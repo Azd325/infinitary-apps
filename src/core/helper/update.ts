@@ -44,6 +44,7 @@ import {
   putBack,
   setAside,
   setAsidePath,
+  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -152,6 +153,7 @@ export async function canRestart(
  */
 export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHere> {
   const { dataDir, grant } = options;
+  if (trialInProgress(dataDir)) throw new Error("The previous update is still on trial.");
   const installed = readInstalled(dataDir);
   const first = keepsFirst(options, installed);
   const { chip } = thisDeviceSystem();
@@ -216,10 +218,9 @@ type FirstCopy = {
 
 /**
  * This Linux computer keeps no copy of its own for the update order to
- * replace: the order answers `needsPackage`, and its hello says
- * `systemPackage` (`system-package-hello`). Ubuntu's system package is one
- * such run, and only that one has a package route over Remote Login; an
- * AppImage started by hand, or another system's package, is updated there.
+ * replace. Its hello says `systemPackage` (`system-package-hello`). Unless
+ * it can keep a first copy on trial, the update order answers `needsPackage`
+ * to a home that understands the package route.
  */
 export function runsSystemPackage(
   options: Pick<UpdateHereOptions, "dataDir" | "background" | "fromSource">,
@@ -416,6 +417,7 @@ const CODESIGN = "/usr/bin/codesign";
  */
 export async function downloadHere(options: DownloadHereOptions): Promise<DownloadedHere> {
   const { dataDir } = options;
+  if (trialInProgress(dataDir)) return { fallback: "failed", received: 0 };
   const installed = readInstalled(dataDir);
   const first = keepsFirst(options, installed);
   if (!installed.app && !first) return { ...(await updateHere(options)), received: 0 };

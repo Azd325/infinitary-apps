@@ -1259,8 +1259,10 @@ One that takes no work is still connected, so it reads "seen just now" and "no n
 `inf:devices:update` (`Computers.update`) brings a computer that runs work to this Mac's version, the app by itself as that computer connects (above, "Updating by itself") or the captain's own click on Match in Devices or on the first mate's card:
 
 - **Added by its address**: over Remote Login, as above ("Adding a computer by its address", "Updating").
-- **Joined Linux worker**: three routes, by what its hello says, and only the captain's click takes the package route over verified Remote Login (`packageFallback`, from Match in Devices or the card's Update it, which opens Devices).
-  - *Takes the package install order* (`packageOrder`: its hello says `systemPackage`, names `packageKind: "deb"` and lists `package-install-order`, and it was not added by its address): a click asks the password of its account there and installs this Mac's Ubuntu package over the connection, with no Remote Login (below, "Updating a package over the connection").
+- **Joined Linux worker**: the hello determines the update route.
+  - *Can keep a first copy* (`canKeepCopy`, `package-kept-copy`): the home sends its AppImage by itself.
+    The Ubuntu package fallback needs a click in Devices.
+  - *Takes the package install order* (`packageOrder`: its hello says `systemPackage`, names `packageKind: "deb"` and lists `package-install-order`, and it cannot keep a copy and was not added by its address): a click asks the password of its account there and installs this Mac's Ubuntu package over the connection, with no Remote Login (below, "Updating a package over the connection").
     It is never updated by itself.
   - *Keeps no copy of its own* (`systemPackage`, contract change `system-package-hello`, the fact its update order answers `needsPackage` from): it is never sent that order and never updated by itself.
     A click with `packageFallback` goes to the package route at once; any other update is refused at once, before its crew's work is saved, with "Mac mini keeps no copy of Infinitary for this connection to replace." and "If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, update it over Remote Login in Devices on the computer where your first mate lives.
@@ -1412,7 +1414,8 @@ If the probe fails, the computer keeps the existing package route below.
 ### Updating a package over the connection
 
 A joined Linux computer that cannot keep its own copy may still run work from Infinitary's Ubuntu package, and an SSH server may not reach it, such as Ubuntu under WSL on a Windows PC behind its network address translation.
-From contract change `package-install-order` its hello names its package kind (`packageKind`, from the package's own `resources/package-type`), and a computer whose hello says `systemPackage`, names `deb` and lists the change takes the package install order, `inf:package:install` (`packageOrders`, `src/shared/workUpdate.ts`; `installPackageOverConnection`, `src/core/devices/packageOverConnection.ts`).
+From contract change `package-install-order` its hello names its package kind (`packageKind`, from the package's own `resources/package-type`).
+A computer whose hello says `systemPackage`, names `deb` and lists the change can take the package install order, `inf:package:install` (`packageOrders`, `src/shared/workUpdate.ts`; `installPackageOverConnection`, `src/core/devices/packageOverConnection.ts`).
 Devices lists it with `packageOrder`, and its row says Match "asks for the password of its account there, then installs the new package over this connection, with no Remote Login."
 
 1. A click on Match, or the card's Update it, which opens Devices, sends `connection` with `packageFallback`.

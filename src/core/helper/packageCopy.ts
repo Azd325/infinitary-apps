@@ -12,10 +12,11 @@ import {
 import { fetchedLauncher, keepApp } from "./join";
 import {
   beginTrial,
+  disarmTrial,
   putBack,
   setAside,
   setAsidePath,
-  trialPathOf,
+  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -60,6 +61,8 @@ export async function keepPackageCopy(
     throw new Error("This run cannot save its package service and install record.");
   }
   let kept: string | undefined;
+  let trial = false;
+  let switching = false;
   const reload = () => context.systemctl(["--user", "daemon-reload"]);
   try {
     kept = keepApp(bundle, dataDir);
@@ -77,20 +80,24 @@ export async function keepPackageCopy(
         ...copy.args,
       ],
     };
-    rewriteInBackground(context, service, { launcher, env, app: kept });
     beginTrial(dataDir, kept, previous);
-    // Reload without stopping this run; systemd starts the new unit when the run exits.
-    if (!(await reload()).ok) throw new Error("The user service could not read the new unit.");
+    trial = true;
     await watchTrial(dataDir, watch, {
       seconds,
       required: true,
       restore: { restore: pairs, remove: [kept], commands: watch.reload(service) },
     });
+    if (!trialInProgress(dataDir)) throw new Error("The update trial expired before switching.");
+    switching = true;
+    rewriteInBackground(context, service, { launcher, env, app: kept, recordFirst: true });
+    // Reload without stopping this run; systemd starts the new unit when the run exits.
+    if (!(await reload()).ok) throw new Error("The user service could not read the new unit.");
   } catch (error) {
-    rmSync(trialPathOf(dataDir), { force: true });
-    putBack(pairs, previous);
+    if (trial && !disarmTrial(dataDir)) throw error;
+    if (switching) putBack(pairs, previous);
+    else rmSync(previous, { recursive: true, force: true });
     if (kept) rmSync(kept, { force: true });
-    if (!(await reload()).ok)
+    if (switching && !(await reload()).ok)
       throw new Error("The package unit is back on disk, but systemd could not reload it.", {
         cause: error,
       });

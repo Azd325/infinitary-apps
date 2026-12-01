@@ -6,14 +6,42 @@ import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWor
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 
 import { type BackgroundContext, readInstalled, rewriteInBackground } from "../helper/background";
+import { cleanUp } from "../helper/cleanUp";
 import * as packageCopy from "../helper/packageCopy";
-import { trialPathOf } from "../helper/updateTrial";
+import {
+  beginTrial,
+  endTrial,
+  previousOf,
+  putBack,
+  setAside,
+  setAsidePath,
+  trialPathOf,
+} from "../helper/updateTrial";
 import { hostEnv } from "../hostEnv";
 import * as platform from "../platform";
+
+const mounts = vi.hoisted(() => ({ paths: null as { work: string; config: string } | null }));
+vi.mock("node:fs", async (actual) => {
+  const fs = await actual<typeof import("node:fs")>();
+  return {
+    ...fs,
+    renameSync: (...args: Parameters<typeof fs.renameSync>) => {
+      const paths = mounts.paths;
+      if (
+        paths &&
+        String(args[0]).startsWith(paths.work) &&
+        String(args[1]).startsWith(paths.config)
+      )
+        throw Object.assign(new Error("Invalid cross-device link"), { code: "EXDEV" });
+      return fs.renameSync(...args);
+    },
+  };
+});
 
 vi.setConfig({ testTimeout: 10_000 });
 afterEach(async () => {
   for (const stop of stops.splice(0).reverse()) await stop();
+  mounts.paths = null;
   vi.restoreAllMocks();
 });
 
@@ -34,9 +62,13 @@ async function joinedPackage(eligible: boolean, nudge: boolean) {
   const commands = join(sys, "systemctl-log");
   const systemctl = join(sys, "systemctl");
   writeFileSync(systemctl, `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\n`, { mode: 0o700 });
-  writeFileSync(join(sys, "systemd-run"), `#!/bin/sh\nshift 4\nprintf '%s' "$3" > '${request}'\n`, {
-    mode: 0o700,
-  });
+  const systemdRun = join(sys, "systemd-run");
+  const armedFrom = join(sys, "armed-from.service");
+  writeFileSync(
+    systemdRun,
+    `#!/bin/sh\nshift 4\nprintf '%s' "$3" > '${request}'\ncp '${join(sys, "infinitary-work.service")}' '${armedFrom}'\n`,
+    { mode: 0o700 },
+  );
   const context: BackgroundContext = {
     flavor: "release",
     dataDir: at.dataDir,
@@ -71,15 +103,32 @@ async function joinedPackage(eligible: boolean, nudge: boolean) {
     );
   const run = old();
   await expect.poll(() => at.view()?.otherVersion?.app).toBe(oldVersion);
-  return { at, run, old, service, executable, unit, record, request, commands, context };
+  return {
+    at,
+    run,
+    old,
+    service,
+    executable,
+    unit,
+    record,
+    request,
+    commands,
+    context,
+    armedFrom,
+    systemdRun,
+  };
 }
 
 it("automatically fetches the Mac's AppImage before stopping the package and reports the kept copy when back", async () => {
-  const { at, run, service, executable, context } = await joinedPackage(true, true);
+  const { at, run, service, executable, context, armedFrom, unit } = await joinedPackage(
+    true,
+    true,
+  );
   expect(await run.ended).toBe("updated");
   const kept = join(at.dataDir, "app", "infinitary.AppImage");
   expect(readInstalled(at.dataDir)).toEqual({ service, app: kept });
   expect(readFileSync(kept, "utf8")).toBe(build);
+  expect(readFileSync(armedFrom, "utf8")).toBe(unit);
   expect(readFileSync(service.file, "utf8")).toContain(kept);
   expect(readFileSync(service.file, "utf8")).not.toContain(`"${executable}"`);
   expect(execFileSync(executable, { env: hostEnv(), encoding: "utf8" }).trim()).toBe(oldVersion);
@@ -90,7 +139,7 @@ it("automatically fetches the Mac's AppImage before stopping the package and rep
   expect(at.nudged.updates).toEqual([at.deviceId]);
 });
 
-it("puts back the package unit and record when the first AppImage does not launch", async () => {
+it("puts back the package unit and record when the trial expires without contact", async () => {
   const { at, run, old, service, unit, record, request, commands } = await joinedPackage(
     true,
     false,
@@ -99,7 +148,6 @@ it("puts back the package unit and record when the first AppImage does not launc
   void update.catch(() => {});
   expect(await run.ended).toBe("updated");
   const kept = join(at.dataDir, "app", "infinitary.AppImage");
-  expect(() => execFileSync(kept, { env: hostEnv() })).toThrow();
   execFileSync("/bin/sh", ["-c", readFileSync(request, "utf8")], { env: hostEnv() });
   expect(existsSync(kept)).toBe(false);
   expect(readFileSync(service.file, "utf8")).toBe(unit);
@@ -122,4 +170,53 @@ it("leaves an ineligible package alone and asks for its password only after a cl
   ).toMatchObject({ asks: "password", connection: true });
   expect(readFileSync(service.file, "utf8")).toBe(unit);
   expect(readInstalled(at.dataDir)).toEqual({ service, app: null });
+});
+
+it("leaves the original package selected when the watcher cannot arm", async () => {
+  const { at, service, unit, record, systemdRun } = await joinedPackage(true, false);
+  writeFileSync(systemdRun, "#!/bin/sh\nexit 1\n");
+  await expect(at.computers.update(at.deviceId)).rejects.toThrow();
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+  expect(existsSync(join(at.dataDir, "app", "infinitary.AppImage"))).toBe(false);
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+});
+
+it("cannot let a first-copy watcher claim a later trial, and removes an outstanding trial before its service", async () => {
+  const { at, run, service, request, executable } = await joinedPackage(true, false);
+  const update = at.computers.update(at.deviceId);
+  void update.catch(() => {});
+  expect(await run.ended).toBe("updated");
+  const kept = join(at.dataDir, "app", "infinitary.AppImage");
+  const oldWatcher = readFileSync(request, "utf8");
+  expect(endTrial(at.dataDir)).toBe(true);
+  const previous = previousOf(kept);
+  writeFileSync(previous, build, { mode: 0o700 });
+  beginTrial(at.dataDir, kept, previous);
+  execFileSync("/bin/sh", ["-c", oldWatcher], { env: hostEnv() });
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
+  expect(readFileSync(previous, "utf8")).toBe(build);
+  expect(await cleanUp({ dataDir: at.dataDir, background: null })).toEqual({ kept: [] });
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  expect(existsSync(previous)).toBe(false);
+  expect(existsSync(kept)).toBe(false);
+  expect(existsSync(service.file)).toBe(false);
+  expect(execFileSync(executable, { env: hostEnv(), encoding: "utf8" }).trim()).toBe(oldVersion);
+  await update;
+});
+
+it("restores a saved unit without renaming it across mounts", () => {
+  const work = scratchDir("infinitary-work-mount-");
+  const config = scratchDir("infinitary-config-mount-");
+  const unit = join(config, "infinitary-work.service");
+  writeFileSync(unit, "[Service]\nExecStart=/opt/infinitary/infinitary work run\n");
+  const previous = setAsidePath(work);
+  const pairs = setAside(previous, [{ path: unit }]);
+  writeFileSync(unit, "[Service]\nExecStart=/home/sam/app/infinitary.AppImage work run\n");
+  mounts.paths = { work, config };
+  putBack(pairs, previous);
+  expect(readFileSync(unit, "utf8")).toBe(
+    "[Service]\nExecStart=/opt/infinitary/infinitary work run\n",
+  );
+  expect(existsSync(previous)).toBe(false);
 });

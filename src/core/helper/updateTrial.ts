@@ -1,5 +1,14 @@
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
 import { z } from "zod";
@@ -27,9 +36,8 @@ import type { BackgroundContext, Service } from "./background";
  * takes away what the new copy set up and has the service manager read the
  * agent anew (`TrialRestore`).
  *
- * Whoever renames the trial file first decides: the new run to keep its
- * copy, or the watcher to go back. A rename is one step, so the two never
- * both act.
+ * The watcher and helper claim the same unique file by rename. The record
+ * still signals an active trial until restoration has finished.
  */
 
 const TRIAL_FILE = "trial.json";
@@ -39,6 +47,7 @@ const SET_ASIDE = "before-update";
 
 const trialSchema = z.strictObject({
   version: z.literal(1),
+  id: z.uuid().optional(),
   /** The copy the background starts: the new one while the trial lasts. */
   app: z.string().min(1),
   /** The copy it replaced, kept until the new one reached the home. */
@@ -55,6 +64,11 @@ export function trialPathOf(dataDir: string): string {
   return trialPath(dataDir);
 }
 
+export function trialInProgress(dataDir: string): boolean {
+  const path = trialPath(dataDir);
+  return existsSync(path) || existsSync(`${path}.going`) || existsSync(`${path}.ending`);
+}
+
 function trialPath(dataDir: string): string {
   return join(dataDir, "app", TRIAL_FILE);
 }
@@ -63,36 +77,67 @@ function wentBackPath(dataDir: string): string {
   return join(dataDir, "app", WENT_BACK_FILE);
 }
 
-export function beginTrial(dataDir: string, app: string, previous = previousOf(app)): void {
-  const trial: Trial = { version: 1, app, previous };
-  writePrivate(trialPath(dataDir), `${JSON.stringify(trial, null, 2)}\n`);
+function claimPath(path: string, trial: Trial | null): string {
+  return trial?.id ? `${path}.${trial.id}` : path;
 }
 
-/**
- * The new copy reached the home: the trial ends, and the copy it replaced
- * goes, with any earlier note of a version that did not start. Answers
- * whether a trial ended here; false when none was open, or the watcher went
- * back first.
- */
-export function endTrial(dataDir: string): boolean {
+function readTrial(path: string): Trial {
+  return trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+}
+
+export function beginTrial(dataDir: string, app: string, previous = previousOf(app)): void {
+  if (trialInProgress(dataDir)) throw new Error("An update is already on trial.");
+  const trial: Trial = { version: 1, id: randomUUID(), app, previous };
   const path = trialPath(dataDir);
-  if (!existsSync(path)) return false;
+  const claim = claimPath(path, trial);
+  const text = `${JSON.stringify(trial, null, 2)}\n`;
+  writePrivate(claim, text);
+  try {
+    writePrivate(path, text);
+  } catch (error) {
+    rmSync(claim, { force: true });
+    throw error;
+  }
+}
+
+function takeTrial(dataDir: string, discardBackup = false): "ended" | "restoring" | "none" {
+  const path = trialPath(dataDir);
+  const record = existsSync(path) ? path : `${path}.ending`;
+  if (!existsSync(record)) return existsSync(`${path}.going`) ? "restoring" : "none";
   let trial: Trial | null = null;
   try {
-    trial = trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+    trial = readTrial(record);
   } catch {
-    trial = null;
+    // A record that predates the claim, or is unreadable, uses the record itself.
   }
-  const ending = `${path}.ending`;
+  const claim = claimPath(path, trial);
+  const ending = `${claim}.ending`;
   try {
-    renameSync(path, ending);
+    renameSync(claim, ending);
   } catch {
-    // The watcher took it first: it goes back.
-    return false;
+    if (!existsSync(ending)) return "restoring";
   }
-  if (trial) rmSync(trial.previous, { recursive: true, force: true });
+  if (discardBackup && trial) rmSync(trial.previous, { recursive: true, force: true });
+  rmSync(path, { force: true });
   rmSync(ending, { force: true });
-  rmSync(wentBackPath(dataDir), { force: true });
+  return "ended";
+}
+
+/** A synchronous rollback owns the trial but still needs its backup. */
+export function disarmTrial(dataDir: string): boolean {
+  return takeTrial(dataDir) !== "restoring";
+}
+
+export function endTrial(dataDir: string): boolean {
+  if (takeTrial(dataDir, true) !== "ended") return false;
+  forgetWentBack(dataDir);
+  return true;
+}
+
+/** Do not remove units while a watcher that won the claim can still restore them. */
+export function cancelTrialForRemoval(dataDir: string): boolean {
+  if (takeTrial(dataDir, true) === "restoring") return false;
+  forgetWentBack(dataDir);
   return true;
 }
 
@@ -118,8 +163,10 @@ export function forgetWentBack(dataDir: string): void {
  * for a restart; an update that rewrote the agent puts its file and record
  * back too and has the agent read anew (`TrialWatch.reload`).
  */
+type RestorePair = { from: string; to: string; copy?: true };
+
 export type TrialRestore = {
-  restore: readonly { from: string; to: string }[];
+  restore: readonly RestorePair[];
   remove: readonly string[];
   commands: readonly (readonly string[])[];
 };
@@ -128,25 +175,37 @@ export type TrialRestore = {
  * The watcher, in the system's own shell so it needs nothing of the copy it
  * watches: it waits while the trial is open, up to its seconds; a trial
  * still open then is taken (one rename), each thing set aside is put back at
- * its place, the one there set aside first and put back should the move
- * fail, what the new copy set up goes, the trial is kept as what went back,
+ * its place without first deleting the current copy, what the new copy set
+ * up goes, the trial is kept as what went back,
  * and the service manager's own commands run last.
  */
 export function watcherScript(
-  at: { trial: string; previous: string; back: string; seconds: number },
+  at: { trial: string; claim: string; previous: string; back: string; seconds: number },
   restore: TrialRestore,
 ): string {
   const q = shellWord;
   const trial = q(at.trial);
-  const going = q(`${at.trial}.going`);
+  const claim = q(at.claim);
+  const going = q(`${at.claim}.going`);
   // i18n-exempt: a shell script for the system's own shell, never words a person reads.
   const lines = [
     "i=0",
-    `while [ -e ${trial} ] && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
-    `mv ${trial} ${going} 2>/dev/null || exit 0`,
-    `if [ ! -e ${q(at.previous)} ]; then rm -f ${going}; exit 0; fi`,
+    `while [ -e ${claim} ] && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
+    `mv ${claim} ${going} 2>/dev/null || exit 0`,
+    `trap ${q(`rm -f ${trial} ${going}`)} EXIT`,
+    `if [ ! -e ${q(at.previous)} ]; then exit 0; fi`,
   ];
-  for (const { from, to } of restore.restore) {
+  for (const { from, to, copy } of restore.restore) {
+    if (copy) {
+      // i18n-exempt: shell commands; stage on the destination filesystem before replacing a file.
+      lines.push(
+        `if [ -e ${q(from)} ]; then`,
+        `  tmp=$(mktemp ${q(join(dirname(to), ".infinitary-restore.XXXXXX"))}) || exit 1`,
+        `  if ! cp -p ${q(from)} "$tmp" || ! mv -f "$tmp" ${q(to)}; then rm -f "$tmp"; exit 1; fi`,
+        "fi",
+      );
+      continue;
+    }
     const failed = q(`${to}.failed`);
     // i18n-exempt: shell lines.
     lines.push(
@@ -161,7 +220,12 @@ export function watcherScript(
   // i18n-exempt: shell lines.
   for (const path of restore.remove) lines.push(`rm -rf ${q(path)}`);
   // i18n-exempt: shell lines.
-  lines.push(`rm -rf ${q(at.previous)}`, `mv ${going} ${q(at.back)}`);
+  lines.push(
+    `rm -rf ${q(at.previous)}`,
+    `mv ${going} ${q(at.back)}`,
+    `rm -f ${trial}`,
+    "trap - EXIT",
+  );
   for (const command of restore.commands) lines.push(command.map(q).join(" "));
   return lines.join("\n");
 }
@@ -235,7 +299,7 @@ export async function watchTrial(
   const path = trialPath(dataDir);
   let trial: Trial;
   try {
-    trial = trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+    trial = readTrial(path);
   } catch (error) {
     if (options.required) throw error;
     return;
@@ -247,7 +311,13 @@ export async function watchTrial(
     commands: [watch.restart],
   };
   const script = watcherScript(
-    { trial: path, previous: trial.previous, back: wentBackPath(dataDir), seconds },
+    {
+      trial: path,
+      claim: claimPath(path, trial),
+      previous: trial.previous,
+      back: wentBackPath(dataDir),
+      seconds,
+    },
     restore,
   );
   const args = ["/bin/sh", "-c", script, "infinitary-update-watch"];
@@ -287,26 +357,37 @@ export function setAsidePath(dataDir: string): string {
 export function setAside(
   previous: string,
   items: readonly { path: string; move?: boolean }[],
-): { from: string; to: string }[] {
+): RestorePair[] {
   mkdirSync(previous, { recursive: true, mode: 0o700 });
-  const pairs: { from: string; to: string }[] = [];
+  const pairs: RestorePair[] = [];
   items.forEach(({ path, move }, index) => {
     if (!existsSync(path)) return;
     const from = join(previous, `${index}-${basename(path)}`);
     rmSync(from, { recursive: true, force: true });
     if (move) renameSync(path, from);
     else cpSync(path, from, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
-    pairs.push({ from, to: path });
+    pairs.push({ from, to: path, ...(move ? {} : { copy: true as const }) });
   });
   return pairs;
 }
 
 /** Puts back at once what `setAside` set aside, for an update that stopped before its trial began. */
-export function putBack(pairs: readonly { from: string; to: string }[], previous: string): void {
-  for (const { from, to } of pairs) {
+export function putBack(pairs: readonly RestorePair[], previous: string): void {
+  for (const { from, to, copy } of pairs) {
     if (!existsSync(from)) continue;
-    rmSync(to, { recursive: true, force: true });
-    renameSync(from, to);
+    if (copy) {
+      const temp = mkdtempSync(join(dirname(to), ".infinitary-restore-"));
+      const staged = join(temp, basename(to));
+      try {
+        cpSync(from, staged, { verbatimSymlinks: true, preserveTimestamps: true });
+        renameSync(staged, to);
+      } finally {
+        rmSync(temp, { recursive: true, force: true });
+      }
+    } else {
+      rmSync(to, { recursive: true, force: true });
+      renameSync(from, to);
+    }
   }
   rmSync(previous, { recursive: true, force: true });
 }
