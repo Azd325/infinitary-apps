@@ -108916,6 +108916,9 @@
                                 },
                                 "textSha256": {
                                   "type": "string"
+                                },
+                                "entry": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
