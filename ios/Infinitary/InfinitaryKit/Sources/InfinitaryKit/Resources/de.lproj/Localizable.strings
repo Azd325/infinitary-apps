@@ -808,6 +808,8 @@
 "commandCardsFindNext" = "Nächsten Treffer suchen";
 "commandCardsFindPrevious" = "Vorherigen Treffer suchen";
 "commandCardsFindWords" = "suchen, finden, Wörter, Text, Treffer, hervorheben";
+"commandCardsGoTo" = "Zu einer Karte wechseln";
+"commandCardsGoToWords" = "wechseln, öffnen, springen, auflisten";
 "commandCardsMaximize" = "Karte maximieren oder wiederherstellen";
 "commandCardsMaximizeWords" = "Vollbild, Bildschirm, vergrößern, erweitern, größer";
 "commandCardsMinimize" = "Karte beiseitelegen";
@@ -3037,6 +3039,7 @@
 "refuseNoCardIsShown" = "Es wird keine Karte angezeigt";
 "refuseNoCardIsShownOrPutAside" = "Keine Karte wird angezeigt oder liegt beiseite";
 "refuseNoCardThreadIsReadAboveIts" = "Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen";
+"refuseNoCardsAreOpen" = "Keine Karten sind offen";
 "refuseNoMessageToRevert" = "Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen";
 "refuseNoOtherCardIsNew" = "Keine andere Karte ist neu";
 "refuseNoPageToPointAt" = "Es wird keine Seite angezeigt, auf die du zeigen kannst";
@@ -4865,12 +4868,17 @@
 "shellCardMateAnswering" = "Dein erster Offizier antwortet auf dieser Karte";
 "shellCardNotesFirst" = "Sende die Notizen zuerst als Antwort";
 "shellCardResize" = "Kartengröße ändern";
+"shellCardSearchGroup" = "Karten";
+"shellCardSearchHeld" = "Anderes Projekt";
+"shellCardSearchLabel" = "Offene Karten suchen";
+"shellCardSearchNew" = "Neu";
+"shellCardSearchShown" = "Angezeigt";
 "shellCardShowPanels" = "Panels anzeigen";
 "shellCardTaskRecord" = "Aufgabenprotokoll";
 "shellCommandSearchHint" = "Pfeiltasten wählen · Enter führt aus · Esc geht zurück";
-"shellCommandSearchLabel" = "Befehle suchen";
-"shellCommandSearchList" = "Befehle";
-"shellCommandSearchNoMatch" = "Kein passender Befehl";
+"shellCommandSearchLabel" = "Befehle und Karten suchen";
+"shellCommandSearchList" = "Befehle und Karten";
+"shellCommandSearchNoMatch" = "Keine Treffer";
 "shellComposerNoticeDismiss" = "Hinweis schließen";
 "shellConversationAnswered" = "Beantwortet";
 "shellConversationCards" = "Karten";

@@ -808,6 +808,8 @@
 "commandCardsFindNext" = "Find next match";
 "commandCardsFindPrevious" = "Find previous match";
 "commandCardsFindWords" = "search, look for, words, text, match, highlight";
+"commandCardsGoTo" = "Go to a card";
+"commandCardsGoToWords" = "switch, open, jump, list";
 "commandCardsMaximize" = "Maximize or restore card";
 "commandCardsMaximizeWords" = "full, screen, enlarge, expand, bigger";
 "commandCardsMinimize" = "Put card aside";
@@ -3037,6 +3039,7 @@
 "refuseNoCardIsShown" = "No card is shown";
 "refuseNoCardIsShownOrPutAside" = "No card is shown or put aside";
 "refuseNoCardThreadIsReadAboveIts" = "No card thread is read above its latest message";
+"refuseNoCardsAreOpen" = "No cards are open";
 "refuseNoMessageToRevert" = "No message to revert: it is past a minute old or already reverted";
 "refuseNoOtherCardIsNew" = "No other card is new";
 "refuseNoPageToPointAt" = "No page is shown to point at";
@@ -4865,12 +4868,17 @@
 "shellCardMateAnswering" = "Your first mate is answering on this card";
 "shellCardNotesFirst" = "Send the notes as a reply first";
 "shellCardResize" = "Resize card";
+"shellCardSearchGroup" = "Cards";
+"shellCardSearchHeld" = "Other project";
+"shellCardSearchLabel" = "Search open cards";
+"shellCardSearchNew" = "New";
+"shellCardSearchShown" = "Shown";
 "shellCardShowPanels" = "Show panels";
 "shellCardTaskRecord" = "Task record";
 "shellCommandSearchHint" = "Arrow keys choose · Enter runs · Escape goes back";
-"shellCommandSearchLabel" = "Search commands";
-"shellCommandSearchList" = "Commands";
-"shellCommandSearchNoMatch" = "No command matches";
+"shellCommandSearchLabel" = "Search commands and cards";
+"shellCommandSearchList" = "Commands and cards";
+"shellCommandSearchNoMatch" = "No matches";
 "shellComposerNoticeDismiss" = "Dismiss notice";
 "shellConversationAnswered" = "Answered";
 "shellConversationCards" = "Cards";

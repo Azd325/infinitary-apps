@@ -808,6 +808,8 @@
 "commandCardsFindNext" = "Buscar la siguiente coincidencia";
 "commandCardsFindPrevious" = "Buscar la coincidencia anterior";
 "commandCardsFindWords" = "buscar, encontrar, palabras, texto, coincidencia, resaltar";
+"commandCardsGoTo" = "Ir a una tarjeta";
+"commandCardsGoToWords" = "cambiar, abrir, saltar, listar";
 "commandCardsMaximize" = "Maximizar o restaurar la tarjeta";
 "commandCardsMaximizeWords" = "completa, pantalla, agrandar, expandir, más grande";
 "commandCardsMinimize" = "Apartar la tarjeta";
@@ -3037,6 +3039,7 @@
 "refuseNoCardIsShown" = "No se muestra ninguna tarjeta";
 "refuseNoCardIsShownOrPutAside" = "No se muestra ni está apartada ninguna tarjeta";
 "refuseNoCardThreadIsReadAboveIts" = "Ningún hilo de tarjeta está leído por encima de su último mensaje";
+"refuseNoCardsAreOpen" = "No hay tarjetas abiertas";
 "refuseNoMessageToRevert" = "No hay mensaje que revertir: tiene más de un minuto o ya se revirtió";
 "refuseNoOtherCardIsNew" = "No hay otra tarjeta nueva";
 "refuseNoPageToPointAt" = "No se muestra ninguna página que señalar";
@@ -4865,12 +4868,17 @@
 "shellCardMateAnswering" = "Tu primer oficial está respondiendo en esta tarjeta";
 "shellCardNotesFirst" = "Primero envía las notas como respuesta";
 "shellCardResize" = "Cambiar el tamaño de la tarjeta";
+"shellCardSearchGroup" = "Tarjetas";
+"shellCardSearchHeld" = "Otro proyecto";
+"shellCardSearchLabel" = "Buscar tarjetas abiertas";
+"shellCardSearchNew" = "Nueva";
+"shellCardSearchShown" = "Visible";
 "shellCardShowPanels" = "Mostrar paneles";
 "shellCardTaskRecord" = "Registro de la tarea";
 "shellCommandSearchHint" = "Las flechas eligen · Enter ejecuta · Escape vuelve";
-"shellCommandSearchLabel" = "Buscar comandos";
-"shellCommandSearchList" = "Comandos";
-"shellCommandSearchNoMatch" = "Ningún comando coincide";
+"shellCommandSearchLabel" = "Buscar comandos y tarjetas";
+"shellCommandSearchList" = "Comandos y tarjetas";
+"shellCommandSearchNoMatch" = "No hay coincidencias";
 "shellComposerNoticeDismiss" = "Descartar el aviso";
 "shellConversationAnswered" = "Respondidas";
 "shellConversationCards" = "Tarjetas";
