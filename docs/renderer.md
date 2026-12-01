@@ -144,7 +144,8 @@ That document remains invisible, inert and in birth order, with live subscriptio
 Any other destination mounts afresh.
 Paging and replacements retain the leaving drawing while the selected card gets ready, with a shield taking clicks meant for the held drawing.
 The pager updates its position at the press and dims that numeral to 40% opacity while it holds the previous drawing, restoring it to full opacity at reveal.
-The unread dots and New badge use the held entry’s position until reveal; subsequent presses still step from the latest selection and the total updates immediately.
+The unread dots, New badge and New jump use the held entry’s position until reveal; repeated New jumps keep their unread cycle.
+Arrows still step from the latest selection and the total updates immediately.
 A card that leaves the stack starts its drop immediately, independently of the next body’s readiness; choices, confirmed closes and withdrawals share this path.
 An unready successor stays invisible and unavailable to interaction until its body draws or its wait ends (below), then fades in; retiring a departed drawing never reveals empty chrome.
 Decorative peeks belong inside each entry drawing (`CardPeeks`), sharing its opacity, transform and lifetime; the stack envelope owns only placement and the pager, never a separately painted border.

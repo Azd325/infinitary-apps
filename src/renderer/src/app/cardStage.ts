@@ -18,6 +18,8 @@ export type CardStage = {
   scroll?: (dir: 1 | -1) => boolean;
   /** "N new": shows the next new card besides the shown one, with a jump's crossfade. */
   showNew: () => void;
+  /** The held drawing, not the pending selection, defines which cards New can reach. */
+  visibleId: string | undefined;
   /**
    * The presentation-only corner: live decisions wait, notes are read, and window panels hide.
    */

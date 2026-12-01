@@ -248,7 +248,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const card = shown[index];
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
-  const newLeft = newCardIndex(shown, index, unreadCardIds, newPass) >= 0;
   // How the pager's last move went, for the page number's slide; it counts
   // only for the entry that move brought up.
   const turned = useRef<{ to: string; dir: 1 | -1 | 0 } | null>(null);
@@ -639,6 +638,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const unreadIndex = pendingPage ? outgoingIndex : index;
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
+  const newLeft = newCardIndex(shown, unreadIndex, unreadCardIds, newPass) >= 0;
   const leaving = stage.revealed || departed ? (stage.outgoing?.key ?? null) : null;
   // Capture readiness when the departure starts; becoming ready later must
   // not restart a drop already in progress. A prepared page that drew held
@@ -1001,11 +1001,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   // "N new" is a jump: the stage crossfades and the number changes at once.
   const showNew = () => {
-    const to = newCardIndex(shown, index, unreadCardIds, newPass);
+    const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
     turned.current = { to: entry.id, dir: 0 };
-    showNewCard();
+    // A pending arrow already recorded a slide for this drawing. New replaces it with a jump.
+    if (pendingPage && stage.outgoing) moves.current.set(stage.outgoing.key, { kind: "swap" });
+    showNewCard(unreadEntry?.id);
   };
   // The thread collapses into the card's foot or opens beside it again. A
   // reply field that has focus keeps it; otherwise focus goes to what
@@ -1053,6 +1055,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             ? { scroll: (dir: 1 | -1) => scrollBody(cardId, dir) }
             : {}),
           showNew,
+          visibleId: unreadEntry?.id,
           close: putAside,
           maximized,
           toggleSize: () => toggleSize(true),

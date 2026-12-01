@@ -1,19 +1,28 @@
-import { expect, test } from "@playwright/test";
+import { type ElectronApplication, expect, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
+import { expandDock, nowFrame, pressRow, recordCard } from "./rails";
 import { expectUpdateSeen, pagerAt, shownCard } from "./stack";
+import { pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 const tide = "Tide table for Friday";
 const booking = "Crane booking moved";
 const fees = "Harbour fees paid";
 
-// INF-7928, option 2: preview the destination dimly without moving the unread cues off the held note.
-test("the pager previews pending destinations while unread cues follow the held drawing", async () => {
+function harbour() {
   const userDataDir = scratchDir("infinitary-pending-pager-");
   const db = openDatabase(userDataDir);
   try {
+    const task = seedTask(new TaskService({ db, strict: true }), {
+      id: "harbour-chart",
+      title: "Check the harbour chart",
+      status: "queued",
+      startPolicy: "on-request",
+    });
     const cards = new CardStore(db);
     for (const [index, title] of [tide, booking, fees].entries()) {
       cards.upsert({
@@ -31,11 +40,49 @@ test("the pager previews pending destinations while unread cues follow the held 
         createdAt: 1000 + index,
       });
     }
+    return { userDataDir, task };
   } finally {
     db.close();
   }
+}
+
+// Delay only the real IPC reads that release a drawing, never the renderer clock.
+async function holdRead(app: ElectronApplication, gate: { titles: string[] } | { taskId: string }) {
+  await app.evaluate(({ ipcMain }, gate) => {
+    const channel = "titles" in gate ? "inf:frames:mount" : "inf:tasks:detail";
+    const handlers = (
+      ipcMain as typeof ipcMain & {
+        _invokeHandlers: Map<string, Parameters<typeof ipcMain.handle>[1]>;
+      }
+    )._invokeHandlers;
+    const read = handlers.get(channel);
+    if (!read) throw new Error(`Missing ${channel}`);
+    const pending = new Promise<void>((resolve) => {
+      Object.assign(globalThis, { releasePagerDraws: resolve });
+    });
+    ipcMain.removeHandler(channel);
+    ipcMain.handle(channel, async (event, request) => {
+      if (
+        "titles" in gate
+          ? request?.kind === "card" && gate.titles.includes(request.title)
+          : request === gate.taskId
+      )
+        await pending;
+      return read(event, request);
+    });
+  }, gate);
+  return () =>
+    app.evaluate(() => {
+      (globalThis as typeof globalThis & { releasePagerDraws: () => void }).releasePagerDraws();
+    });
+}
+
+// INF-7928, option 2: preview the destination dimly without moving the unread cues off the held note.
+test("the pager previews pending destinations while unread cues follow the held drawing", async () => {
+  const { userDataDir } = harbour();
   const { app, page, close } = await launchApp({ userDataDir });
   try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const next = page.getByRole("button", { name: "Next card", exact: true });
     const previous = page.getByRole("button", { name: "Previous card", exact: true });
     await shownCard(page, tide).locator("[data-card-title]").click();
@@ -45,28 +92,7 @@ test("the pager previews pending destinations while unread cues follow the held 
     await next.click();
     await expect(shownCard(page, tide)).toHaveCSS("opacity", "1");
 
-    // Gate the actual scripted documents, including any preparation after reload.
-    await app.evaluate(
-      ({ ipcMain }, gated) => {
-        const channel = "inf:frames:mount";
-        const handlers = (
-          ipcMain as typeof ipcMain & {
-            _invokeHandlers: Map<string, Parameters<typeof ipcMain.handle>[1]>;
-          }
-        )._invokeHandlers;
-        const mount = handlers.get(channel);
-        if (!mount) throw new Error("Frame mount handler missing");
-        const pending = new Promise<void>((resolve) => {
-          Object.assign(globalThis, { releasePagerDraws: resolve });
-        });
-        ipcMain.removeHandler(channel);
-        ipcMain.handle(channel, async (event, request) => {
-          if (request?.kind === "card" && gated.includes(request.title)) await pending;
-          return mount(event, request);
-        });
-      },
-      [booking, fees],
-    );
+    const release = await holdRead(app, { titles: [booking, fees] });
     await page.reload();
     await expect(shownCard(page, tide)).toBeVisible();
 
@@ -79,6 +105,7 @@ test("the pager previews pending destinations while unread cues follow the held 
     await next.click();
     await expect(held).toHaveCSS("opacity", "1");
     await expect(pagerAt(page, 2, 3)).toBeVisible();
+    await expect(number).toHaveText("2");
     await expect(after, "the unseen booking is still after the visible tide note").toHaveCount(1);
     await expect(badge).toHaveText("1 new");
     await expect(before).toHaveCount(0);
@@ -86,26 +113,95 @@ test("the pager previews pending destinations while unread cues follow the held 
 
     await next.click();
     await expect(held).toHaveCSS("opacity", "1");
-    await expect(pagerAt(page, 3, 3)).toBeVisible();
+    await expect(number).toHaveText("3");
     await expect(before).toHaveCount(0);
     await expect(number).toHaveCSS("opacity", "0.4");
     await next.click();
-    await expect(pagerAt(page, 1, 3)).toBeVisible();
+    await expect(number).toHaveText("1");
     await expect(held).toHaveCount(0);
     await expect(shownCard(page, tide)).toBeVisible();
     await expect(number).toHaveCSS("opacity", "1");
 
     await next.click();
     await expect(held).toBeVisible();
-    await app.evaluate(() => {
-      (globalThis as typeof globalThis & { releasePagerDraws: () => void }).releasePagerDraws();
-    });
+    await release();
     await expectUpdateSeen(page, "harbour-1");
     await expect(pagerAt(page, 2, 3)).toBeVisible();
+    await expect(number).toHaveText("2");
     await expect(shownCard(page, booking)).toBeVisible();
     await expect(number).toHaveCSS("opacity", "1");
     await expect(after).toHaveCount(0);
     await expect(badge).toHaveCount(0);
+  } finally {
+    await close();
+  }
+});
+
+// INF-7928 keeps New a jump: the first press excludes the drawing, not the pending arrow target.
+test("New and its shortcut jump through unread destinations from the held drawing", async () => {
+  const { userDataDir } = harbour();
+  const { app, page, close } = await launchApp({ userDataDir });
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await shownCard(page, tide).locator("[data-card-title]").click();
+    await expectUpdateSeen(page, "harbour-0");
+    const release = await holdRead(app, { titles: [booking, fees] });
+    await page.reload();
+    await untilWindowCommands(page);
+    const next = page.getByRole("button", { name: "Next card", exact: true });
+    const badge = page.locator("[data-card-new]");
+    const number = page.locator("[data-pager-number]");
+    const held = page.locator('[data-stage-entry="outgoing"][data-stage-entry-id="harbour-0"]');
+    await next.click();
+    await expect(held).toHaveCSS("opacity", "1");
+    await expect(badge).toHaveText("2 new");
+    await badge.click();
+    await expect(
+      number,
+      "New must not skip the first unread note just because an arrow selected it",
+    ).toHaveText("2");
+    await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+    await expect(number).toHaveText("3");
+    await expect(held).toHaveCSS("opacity", "1");
+    await release();
+    await expectUpdateSeen(page, "harbour-2");
+    await expect(shownCard(page, fees)).toBeVisible();
+  } finally {
+    await close();
+  }
+});
+
+// INF-7928 applies to shell-held entries as well as live cards.
+test("paging back to a task record dims its number until its detail draws", async () => {
+  const { userDataDir, task } = harbour();
+  const { app, page, close } = await launchApp({ userDataDir });
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await shownCard(page, tide).locator("[data-card-title]").click();
+    await expectUpdateSeen(page, "harbour-0");
+    await expandDock(page, "now");
+    await nowFrame(page)
+      .locator('[data-now-group-header="backlog"]')
+      .evaluate((el) => (el as HTMLElement).click());
+    await pressRow(page, task.key);
+    const presentation = page.locator("[data-card-presentation]");
+    await expect(presentation).toHaveAttribute("data-card-revealed", "");
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", task.id);
+    await page.getByRole("button", { name: "Next card", exact: true }).click();
+    await expect(shownCard(page, tide)).toBeVisible();
+    await expect(recordCard(page)).toHaveCount(0);
+    const release = await holdRead(app, { taskId: task.id });
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    const held = page.locator('[data-stage-entry="outgoing"][data-stage-entry-id="harbour-0"]');
+    const number = page.locator("[data-pager-number]");
+    await expect(held).toHaveCSS("opacity", "1");
+    await expect(number).toHaveText("1");
+    await expect(number).toHaveCSS("opacity", "0.4");
+    await expect(page.locator('[data-unread-dot="after"]')).toHaveCount(1);
+    await release();
+    await expect(presentation).toHaveAttribute("data-card-revealed", "");
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", task.id);
+    await expect(number).toHaveCSS("opacity", "1");
   } finally {
     await close();
   }
