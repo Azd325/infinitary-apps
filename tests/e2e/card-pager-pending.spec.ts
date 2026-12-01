@@ -212,7 +212,21 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
     await next.click();
     await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
     await expect(page.locator("[data-card-new]")).toHaveText("1 new");
+    await page.evaluate(() => {
+      const delivered = new Promise<void>((resolve) => {
+        const off = window.infinitary.keyboard.onCommand(({ command }) => {
+          if (command !== "cards.next-new") return;
+          off();
+          resolve();
+        });
+      });
+      Object.assign(window, { pagerNewDelivered: delivered });
+    });
     await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+    await page.evaluate(
+      () => (window as Window & { pagerNewDelivered: Promise<void> }).pagerNewDelivered,
+    );
+    await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
     await release();
     await expect(shownCard(page, booking)).toBeVisible();
     await expect.poll(outgoingMove).toBe("0");

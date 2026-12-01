@@ -38,13 +38,7 @@ import {
   type PrepareFacts,
   stageOutcome,
 } from "../../cards/stageMarks";
-import {
-  type PageStep,
-  playIncoming,
-  playStageMove,
-  type StageMove,
-  stageMove,
-} from "../../cards/stageMoves";
+import { playIncoming, playStageMove, type StageMove, stageMove } from "../../cards/stageMoves";
 import {
   emptySlots,
   expireSlot,
@@ -69,7 +63,7 @@ import {
   FRAME_WATCHDOG_MISSES,
 } from "../../plugins/frames/frameController";
 import { giveFocusBack } from "../../plugins/frames/frameFocus";
-import { type CardStage, lendCardStage } from "../cardStage";
+import { type CardStage, lendCardStage, notifyCardStage } from "../cardStage";
 import { dictationKeyTakenByPointer } from "../dictationKey";
 import { useCommandKeys } from "../keyHints";
 import { oncePressesHeard, pressesSoFar } from "../presses";
@@ -421,27 +415,25 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     // Keep Info populated only for this task’s tab visit; leaving it disposes the document.
     selectedTask ? `record:${selectedTask}` : null,
   );
-  // Keep the move with the outgoing drawing. Pager controls can replace it
-  // until reveal starts; a departure starts immediately and cannot be retargeted.
-  const paged = useRef<PageStep | null>(null);
   const moves = useRef(new Map<string, StageMove>());
   for (const key of moves.current.keys())
     if (key !== stage.outgoing?.key) moves.current.delete(key);
-  if (stage.outgoing && !moves.current.has(stage.outgoing.key)) {
-    const previous = stage.outgoing.view.entry;
-    const previousTask = previous.recordTaskId ?? previous.crewmateTaskId ?? previous.browserTaskId;
-    moves.current.set(
-      stage.outgoing.key,
-      stageMove(
-        stage.outgoing.id,
+  const outgoingEntry = stage.outgoing?.view.entry;
+  const previousTask =
+    outgoingEntry?.recordTaskId ?? outgoingEntry?.crewmateTaskId ?? outgoingEntry?.browserTaskId;
+  const turn = turned.current;
+  // A pending pager move belongs to its destination, not an unrelated replacement.
+  const pendingMove = useRef<StageMove>({ kind: "swap" });
+  pendingMove.current = outgoingEntry
+    ? stageMove(
+        outgoingEntry.id,
         shown,
-        paged.current,
+        turn && turn.to === selection && turn.dir !== 0
+          ? { from: outgoingEntry.id, dir: turn.dir }
+          : null,
         selectedTask !== undefined && selectedTask === previousTask,
-      ),
-    );
-  }
-  // An arrow press counts for the selection it made, never a later one.
-  if (selection !== (slots.shown?.id ?? null)) paged.current = null;
+      )
+    : { kind: "swap" };
 
   // Which document each mounted slot last drew, at which width: the shown
   // entry is ready when that is its current one. A prepared page that drew
@@ -719,7 +711,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       finish();
       return;
     }
-    const move = moves.current.get(key) ?? { kind: "swap" };
+    const move = moves.current.get(key) ?? pendingMove.current;
+    moves.current.set(key, move);
     const comes = leaving && !incomingReady.current ? incomingHeld.current : null;
     const opened = cardId ?? null;
     if (comes) {
@@ -811,7 +804,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
   // The arrows and the close, lent to the window's card commands (../cardStage).
   const lentStage = useRef<CardStage | null>(null);
-  useEffect(() => lendCardStage(() => lentStage.current), []);
+  useLayoutEffect(() => lendCardStage(() => lentStage.current), []);
+  useLayoutEffect(notifyCardStage);
   // Where focus goes once the thread has collapsed or opened (FI3-1130): the
   // control that undoes it, ringed when a key did it. Taken in the commit
   // that draws the control, and only once.
@@ -993,11 +987,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
   // and the page number slides the same way, going round included (INF-4541).
   const page = (dir: 1 | -1) => {
-    if (cardId) paged.current = { from: cardId, dir };
     const to = shown[pagedIndex(index, shown.length, dir)]?.id;
     turned.current = to ? { to, dir } : null;
-    if (to && pendingPage && stage.outgoing)
-      moves.current.set(stage.outgoing.key, { kind: "page", dir });
     if (dir === 1) nextCard();
     else prevCard();
   };
@@ -1007,8 +998,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const entry = shown[to];
     if (!entry) return;
     turned.current = { to: entry.id, dir: 0 };
-    // A pending arrow already recorded a slide for this drawing. New replaces it with a jump.
-    if (pendingPage && stage.outgoing) moves.current.set(stage.outgoing.key, { kind: "swap" });
     showNewCard(unreadEntry?.id);
   };
   // The thread collapses into the card's foot or opens beside it again. A

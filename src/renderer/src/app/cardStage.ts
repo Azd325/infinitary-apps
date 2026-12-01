@@ -47,12 +47,34 @@ export function cardReadyForCommands(
 }
 
 let lent: (() => CardStage | null) | null = null;
+const listeners = new Set<() => void>();
+let unreadSnapshot: string | null = null;
+
+/** The store selection can stay unchanged when the drawing reveals. */
+export function notifyCardStage(): void {
+  const stage = cardStage();
+  const next = stage ? JSON.stringify([stage.shownId, stage.hasOtherUnread]) : null;
+  if (next === unreadSnapshot) return;
+  unreadSnapshot = next;
+  for (const listener of listeners) listener();
+}
+
+export function subscribeCardStage(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function cardStageUnreadSnapshot(): string | null {
+  return unreadSnapshot;
+}
 
 /** The card layer lends its controls while it is mounted; the result takes them back. */
 export function lendCardStage(read: () => CardStage | null): () => void {
   lent = read;
   return () => {
-    if (lent === read) lent = null;
+    if (lent !== read) return;
+    lent = null;
+    notifyCardStage();
   };
 }
 

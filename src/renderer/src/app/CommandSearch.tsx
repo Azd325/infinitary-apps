@@ -24,6 +24,7 @@ import {
 } from "./cardSearchRows";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { useProjectFocus } from "./projectFocus";
+import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
 
@@ -74,6 +75,8 @@ function SearchPanel({
   // The window as it would stand once search closes: every row is read
   // again whenever the shell changes, so a reason never goes stale.
   const shell = useShellStore();
+  // Reveal can change New's availability without changing the shell selection.
+  useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
   const { bindings, panels } = useInstalledKeymap();
   const cardsOnly = shell.commandSearchCardsOnly;
   const opening = open ? (cardsOnly ? "cards" : "mixed") : null;
