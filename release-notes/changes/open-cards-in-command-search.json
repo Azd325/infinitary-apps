@@ -11,7 +11,7 @@
         "light": "open-cards-in-command-search-light.webp",
         "alt": "Search open cards lists three cards with their project or author, task key when present, and state."
       },
-      "docsSite": ["keyboard", "cards-and-decisions"],
+      "docsSite": ["cards-and-decisions"],
       "provenance": { "origin": "change" }
     }
   ],
