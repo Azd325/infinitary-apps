@@ -13,6 +13,7 @@ import { fetchedLauncher, keepApp } from "./join";
 import {
   beginTrial,
   disarmTrial,
+  packageTrialWatch,
   putBack,
   reservePackageSwitch,
   setAside,
@@ -48,7 +49,13 @@ export async function keepPackageCopy(
   seconds?: number,
 ): Promise<void> {
   const watch = trialWatchOf(context, service);
-  if (!("systemctl" in context) || !watch?.wrap.length || basename(bundle) !== LINUX_APP_FILE)
+  const systemctl = "systemctl" in context ? context.systemctl.program : undefined;
+  if (
+    !("systemctl" in context) ||
+    !systemctl ||
+    !watch?.wrap.length ||
+    basename(bundle) !== LINUX_APP_FILE
+  )
     throw new Error("This run cannot start the home's AppImage on trial.");
   const { dataDir } = context;
   const previous = setAsidePath(dataDir);
@@ -68,25 +75,27 @@ export async function keepPackageCopy(
     kept = keepApp(bundle, dataDir);
     const copy = fetchedLauncher(kept);
     if (!copy) throw new Error("This run could not keep the home's AppImage.");
+    beginTrial(dataDir, kept, previous, process.pid);
+    trial = true;
+    const restore = { restore: pairs, remove: [kept], commands: watch.reload(service) };
+    const guarded = packageTrialWatch(dataDir, watch, systemctl, restore, [
+      [systemctl, "--user", "daemon-reload"],
+      [systemctl, "--user", "--no-block", "restart", service.label],
+    ]);
     // Probe again at launch; the service must not let an AppImage launcher fall back to no sandbox.
     const launcher = {
       executable: "/bin/sh",
       args: [
         "-c",
         // i18n-exempt: the systemd launcher’s shell command.
-        `${SANDBOX_PROBE} || exit 1; exec "$@"`,
+        `${guarded.guard} ${SANDBOX_PROBE} || exit 1; exec "$@"`,
         "infinitary",
+        ...guarded.args,
         copy.executable,
         ...copy.args,
       ],
     };
-    beginTrial(dataDir, kept, previous, process.pid);
-    trial = true;
-    await watchTrial(dataDir, watch, {
-      seconds,
-      required: true,
-      restore: { restore: pairs, remove: [kept], commands: watch.reload(service) },
-    });
+    await watchTrial(dataDir, guarded.watch, { seconds, required: true, restore });
     const release = reservePackageSwitch(dataDir);
     switching = true;
     rewriteInBackground(context, service, { launcher, env, app: kept, recordFirst: true });

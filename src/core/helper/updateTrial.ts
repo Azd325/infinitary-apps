@@ -236,6 +236,7 @@ export function watcherScript(
     back: string;
     seconds: number;
     packageInstaller?: number;
+    lostWatcher?: true;
   },
   restore: TrialRestore,
 ): string {
@@ -252,15 +253,17 @@ export function watcherScript(
   const lines = [
     "i=0",
     `while ${pending} && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
-    ...(at.packageInstaller
-      ? [
-          `while ! mv ${claim} ${going} 2>/dev/null; do`,
-          `  if [ ! -e ${switching} ]; then mv ${claim} ${going} 2>/dev/null || exit 0; break; fi`,
-          `  if ! kill -0 ${at.packageInstaller} 2>/dev/null; then mv ${switching} ${going} 2>/dev/null || exit 0; break; fi`,
-          "  sleep 1",
-          "done",
-        ]
-      : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
+    ...(at.lostWatcher
+      ? [`mv ${claim} ${going} 2>/dev/null || mv ${switching} ${going} 2>/dev/null || exit 0`]
+      : at.packageInstaller
+        ? [
+            `while ! mv ${claim} ${going} 2>/dev/null; do`,
+            `  if [ ! -e ${switching} ]; then mv ${claim} ${going} 2>/dev/null || exit 0; break; fi`,
+            `  if ! kill -0 ${at.packageInstaller} 2>/dev/null; then mv ${switching} ${going} 2>/dev/null || exit 0; break; fi`,
+            "  sleep 1",
+            "done",
+          ]
+        : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
     `trap ${q(`rm -f ${trial} ${going}`)} EXIT`,
     `if [ ! -e ${q(at.previous)} ]; then exit 0; fi`,
   ];
@@ -351,6 +354,38 @@ export function trialWatchOf(context: BackgroundContext, service: Service): Tria
       [program, "--user", "restart", unit.label],
     ],
     unload: (label) => [program, "--user", "stop", label],
+  };
+}
+
+/** A first-copy launcher can recover the same trial if its transient service was lost. */
+export function packageTrialWatch(
+  dataDir: string,
+  watch: TrialWatch,
+  systemctl: string,
+  restore: TrialRestore,
+  recoveryCommands: TrialRestore["commands"],
+): { watch: TrialWatch; guard: string; args: string[] } {
+  const path = trialPath(dataDir);
+  const trial = readTrial(path);
+  const claim = claimPath(path, trial);
+  const unit = `infinitary-update-${trial.id}.service`;
+  const recovery = watcherScript(
+    {
+      trial: path,
+      claim,
+      previous: trial.previous,
+      back: wentBackPath(dataDir),
+      seconds: 0,
+      lostWatcher: true,
+    },
+    { ...restore, commands: recoveryCommands },
+  );
+  return {
+    watch: { ...watch, wrap: [...watch.wrap.slice(0, -1), `--unit=${unit}`, "--"] },
+    // i18n-exempt: a shell launch guard. Recovery must not wait for a restart of its own unit.
+    guard: `if [ -e "$1.going" ]; then exit 1; fi; if [ -e "$1" ] || [ -e "$1.switching" ]; then if ! "$2" --user --quiet is-active "$3"; then /bin/sh -c "$(printf '%b' "$4")"; exit 1; fi; fi; shift 4;`,
+    // systemd command arguments are single lines; printf decodes just the shell program.
+    args: [claim, systemctl, unit, recovery.replace(/\\/g, "\\\\").replace(/\n/g, "\\n")],
   };
 }
 

@@ -1,10 +1,11 @@
-import { execFile, execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { execStart } from "../../../tests/helpers/unitExecStart";
 
 import { type BackgroundContext, readInstalled, rewriteInBackground } from "../helper/background";
 import { cleanUp } from "../helper/cleanUp";
@@ -62,12 +63,17 @@ async function joinedPackage(eligible: boolean, nudge: boolean, trialSeconds = 1
   const request = join(sys, "systemd-request");
   const commands = join(sys, "systemctl-log");
   const systemctl = join(sys, "systemctl");
-  writeFileSync(systemctl, `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\n`, { mode: 0o700 });
+  const transientUnit = join(sys, "transient-unit");
+  writeFileSync(
+    systemctl,
+    `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\nif [ "$3" = is-active ]; then test -f '${transientUnit}' && test "$(cat '${transientUnit}')" = "$4"; fi\n`,
+    { mode: 0o700 },
+  );
   const systemdRun = join(sys, "systemd-run");
   const armedFrom = join(sys, "armed-from.service");
   writeFileSync(
     systemdRun,
-    `#!/bin/sh\nshift 4\nprintf '%s' "$3" > '${request}'\ncp '${join(sys, "infinitary-work.service")}' '${armedFrom}'\n`,
+    `#!/bin/sh\nshift 3\nprintf '%s' "\${1#--unit=}" > '${transientUnit}'\nshift 2\nprintf '%s' "$3" > '${request}'\ncp '${join(sys, "infinitary-work.service")}' '${armedFrom}'\n`,
     { mode: 0o700 },
   );
   let onReload = () => Promise.resolve();
@@ -121,6 +127,7 @@ async function joinedPackage(eligible: boolean, nudge: boolean, trialSeconds = 1
     context,
     armedFrom,
     systemdRun,
+    transientUnit,
     holdReload,
   };
 }
@@ -288,4 +295,36 @@ it("keeps the expired watcher from restoring while the installer is reloading th
   }
   expect(await run.ended).toBe("updated");
   expect(readFileSync(service.file, "utf8")).toBe(unit);
+});
+
+// INF-7881 requires recovery even when the replacement never reaches the Mac.
+it("runs the package after a new user manager finds a first copy with no watcher", async () => {
+  const { at, run, old, service, unit, record, commands, transientUnit } = await joinedPackage(
+    true,
+    false,
+  );
+  const update = at.computers.update(at.deviceId);
+  void update.catch(() => {});
+  expect(await run.ended).toBe("updated");
+  const kept = join(at.dataDir, "app", "infinitary.AppImage");
+  const watched = readFileSync(transientUnit, "utf8");
+  rmSync(transientUnit);
+  const [launcher, ...args] = execStart(readFileSync(service.file, "utf8"));
+  expect(spawnSync(launcher ?? "", args, { env: hostEnv() }).status).toBe(1);
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+  expect(existsSync(kept)).toBe(false);
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
+    `--user --quiet is-active ${watched}`,
+    "--user daemon-reload",
+    "--user --no-block restart infinitary-work.service",
+  ]);
+  const [program, ...packageArgs] = execStart(readFileSync(service.file, "utf8"));
+  expect(
+    execFileSync(program ?? "", packageArgs, { env: hostEnv(), encoding: "utf8" }).trim(),
+  ).toBe(oldVersion);
+  const restarted = old();
+  await expect.poll(() => restarted.state().contact).toBe("in-reach");
+  await update;
 });
