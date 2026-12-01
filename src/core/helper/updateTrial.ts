@@ -244,6 +244,7 @@ export function watcherScript(
   const claim = q(at.claim);
   const going = q(`${at.claim}.going`);
   const switching = q(`${at.claim}.switching`);
+  // i18n-exempt: shell condition; the second claim check covers a switch that just released it.
   const pending = at.packageInstaller
     ? `{ [ -e ${claim} ] || [ -e ${switching} ] || [ -e ${claim} ]; }`
     : `[ -e ${claim} ]`;

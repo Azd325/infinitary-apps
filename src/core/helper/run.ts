@@ -416,10 +416,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     try {
       const { service } = readInstalled(dataDir);
       if (service && recoverPackageTrial(dataDir, service.file))
-        void packageBackground
-          .systemctl(["--user", "daemon-reload"])
-          .catch((error) => log(`could not reload the restored package unit: ${String(error)}`));
+        void packageBackground.systemctl(["--user", "daemon-reload"]).catch((error) => {
+          // i18n-exempt: worker log, not displayed text.
+          log(`could not reload the restored package unit: ${String(error)}`);
+        });
     } catch (error) {
+      // i18n-exempt: worker log, not displayed text.
       log(`could not recover the interrupted AppImage trial: ${String(error)}`);
     }
   }

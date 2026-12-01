@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 
 import { type BackgroundContext, readInstalled, rewriteInBackground } from "../helper/background";
@@ -249,8 +250,8 @@ it("recovers an interrupted unarmed first copy when the package restarts and let
 
 it("keeps the expired watcher from restoring while the installer is reloading the unit", async () => {
   const { at, run, unit, service, request, holdReload } = await joinedPackage(true, false, 0);
-  const reload = Promise.withResolvers<void>();
-  const reloading = Promise.withResolvers<void>();
+  const reload = deferred<void>();
+  const reloading = deferred<void>();
   holdReload(() => {
     reloading.resolve();
     return reload.promise;
