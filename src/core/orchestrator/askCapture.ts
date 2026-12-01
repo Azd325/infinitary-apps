@@ -391,7 +391,7 @@ export class AskCapture {
    * task its work: a question asked there, or a change before it takes
    * effect (attached again without `tie` once it does).
    */
-  attach(taskId: string, tool: string, starts?: boolean, tie?: "tie"): boolean {
+  attach(taskId: string, tool: string, starts?: boolean, tie?: "tie", refused?: true): boolean {
     this.onAttach?.(taskId, tool);
     const ask = this.current();
     if (!this.tasks.get(taskId)) return false;
@@ -408,6 +408,7 @@ export class AskCapture {
       `tool:${tool}` as AskAttachedVia,
       starts,
       tie === "tie",
+      refused,
     );
     for (const id of this.actionAsk.getStore()?.also ?? []) {
       if (this.tasks.capture.getAsk(id))
@@ -417,6 +418,7 @@ export class AskCapture {
           `tool:${tool}` as AskAttachedVia,
           starts,
           tie === "tie",
+          refused,
         );
     }
     return attached;
