@@ -223,9 +223,11 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
       Object.assign(window, { pagerNewDelivered: delivered });
     });
     await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
-    await page.evaluate(
-      () => (window as Window & { pagerNewDelivered: Promise<void> }).pagerNewDelivered,
-    );
+    await page.evaluate(() => {
+      const { pagerNewDelivered } = window as Window & { pagerNewDelivered?: Promise<void> };
+      if (!pagerNewDelivered) throw new Error("New shortcut listener was not installed");
+      return pagerNewDelivered;
+    });
     await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
     const search = commandSearch(page);
     await pressWindowKey(app, "k", ["meta"]);
