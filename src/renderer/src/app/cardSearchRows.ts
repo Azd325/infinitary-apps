@@ -1,6 +1,6 @@
 import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
-import { changesOff, isView } from "../devices/viewWords";
+import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { commandMatches } from "./commandRows";
 import { shownEntry, visibleCards } from "./stack";
 import type { ShellState } from "./store";
@@ -23,6 +23,10 @@ export function searchableCard(card: Card): boolean {
   return !card.ended && (card.minimized === true || onStage(card));
 }
 
+export function cardSearchRefusal(card: Card, mac: ShellState["thisMac"]): string | null {
+  return card.minimized && isView(mac) && changesOff(mac) ? changesOffWords(mac) : null;
+}
+
 export function cardSearchRows(
   shell: CardSearchState,
   query: string,
@@ -39,14 +43,6 @@ export function cardSearchRows(
   const other = cards.filter(
     (card) => held.has(card.id) && !card.minimized && searchableCard(card),
   );
-  const unavailable =
-    isView(thisMac) && changesOff(thisMac)
-      ? thisMac.readOnly === "newer-there"
-        ? m.shellCardSearchUpdateHere()
-        : thisMac.readOnly === "older-there"
-          ? m.shellCardSearchUpdateThere({ mac: thisMac.name })
-          : m.shellCardSearchWaitForComputer({ mac: thisMac.name })
-      : null;
   const states: Record<State, string> = {
     shown: m.shellCardSearchShown(),
     new: m.shellCardSearchNew(),
@@ -70,7 +66,7 @@ export function cardSearchRows(
           cardId: card.id,
           label: card.title,
           context: [place, key, states[state]].filter(Boolean).join(" · "),
-          refusal: state === "aside" ? unavailable : null,
+          refusal: cardSearchRefusal(card, thisMac),
         },
       ];
     });

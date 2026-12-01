@@ -172,6 +172,15 @@ test("search restores a put-aside card and the cards-only picker finds another p
       new RegExp(`${ASIDE}.*Desktop client.*Shown`),
       new RegExp(`${HELD}.*Website.*Other project`),
     ]);
+    const ended = picker.rows.first();
+    await expect(ended).toHaveAttribute("data-command-card", "release-checklist");
+    await expect(ended).toHaveAttribute("aria-selected", "true");
+    await page.evaluate(() => window.infinitary.cards.noteDone("release-checklist"));
+    await expect(picker.rows).toHaveCount(2);
+    await page.keyboard.press("Enter");
+    await expect(picker.field).toBeFocused();
+    await expect(shownCard(page, ASIDE)).toBeVisible();
+
     await picker.field.fill("website");
     await expect(picker.rows).toHaveText([new RegExp(HELD)]);
     await page.keyboard.press("Enter");

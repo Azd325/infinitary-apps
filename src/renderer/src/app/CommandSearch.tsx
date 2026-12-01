@@ -16,7 +16,12 @@ import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
-import { type CardSearchRow, cardSearchRows } from "./cardSearchRows";
+import {
+  type CardSearchRow,
+  cardSearchRefusal,
+  cardSearchRows,
+  searchableCard,
+} from "./cardSearchRows";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { useProjectFocus } from "./projectFocus";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
@@ -144,15 +149,18 @@ function SearchPanel({
     return () => own?.removeEventListener("focusout", keep);
   }, [open, panel]);
 
-  // Runs a row when it can run: search closes and gives focus back first.
   const choose = (index: number) => {
     const row = rows[index];
-    if (!row || row.refusal !== null) return;
-    closeCommandSearch();
+    if (!row) return;
     if ("cardId" in row) {
       const now = useShellStore.getState();
-      if (now.focusCard(row.cardId) && now.view !== "home") now.setView("home");
+      const card = now.cards.find((candidate) => candidate.id === row.cardId);
+      if (!card || !searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
+      closeCommandSearch();
+      if (now.focusCard(card.id) && now.view !== "home") now.setView("home");
     } else {
+      if (row.refusal !== null) return;
+      closeCommandSearch();
       runWindowCommand(row.id, "command-search");
     }
   };

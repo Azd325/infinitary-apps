@@ -362,7 +362,7 @@ describe("a panel's commands in command search (docs/keyboard.md, \"A panel's co
 });
 
 // INF-7877 part 3: Enter acts on the selected row across live result updates.
-it("does not retarget Enter when rows are added, reordered or removed", () => {
+it("looks up the same selected row ID or no row after list changes", () => {
   let seed = 7877;
   const draw = (size: number) => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
