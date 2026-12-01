@@ -295,8 +295,7 @@ export function pillWords(mac: ViewMac): string | null {
     return mac.readOnly === "newer-there"
       ? m.viewPillNewerHears({ name: mac.name })
       : m.viewPillOlderHears({ name: mac.name });
-  if (mac.readOnly === "newer-there")
-    return `${mac.name} has a newer Infinitary. ${changesOffWords(mac)}.`;
+  if (mac.readOnly === "newer-there") return m.viewPillNewer({ name: mac.name });
   if (mac.readOnly === "older-there")
     return `${mac.name} has an older Infinitary. Update Infinitary there to make changes.`;
   return null;

@@ -5232,6 +5232,7 @@
 "viewHomeUpdateStarting" = "Starting the update on %1$@.";
 "viewHomeUpdateTryAgain" = "Try again";
 "viewHomeUpdateWaitingFor" = "Waiting for %1$@ to finish what is running.";
+"viewPillNewer" = "%1$@ has a newer Infinitary. Update Infinitary on this computer to make changes.";
 "viewPillNewerHears" = "%1$@ has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.";
 "viewPillOlderHears" = "%1$@ has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.";
 "viewReturnPasteLabel" = "The address your browser ended on after %1$@";

@@ -172,15 +172,6 @@ test("search restores a put-aside card and the cards-only picker finds another p
       new RegExp(`${ASIDE}.*Desktop client.*Shown`),
       new RegExp(`${HELD}.*Website.*Other project`),
     ]);
-    const ended = picker.rows.first();
-    await expect(ended).toHaveAttribute("data-command-card", "release-checklist");
-    await expect(ended).toHaveAttribute("aria-selected", "true");
-    await page.evaluate(() => window.infinitary.cards.noteDone("release-checklist"));
-    await expect(picker.rows).toHaveCount(2);
-    await page.keyboard.press("Enter");
-    await expect(picker.field).toBeFocused();
-    await expect(shownCard(page, ASIDE)).toBeVisible();
-
     await picker.field.fill("website");
     await expect(picker.rows).toHaveText([new RegExp(HELD)]);
     await page.keyboard.press("Enter");
@@ -189,6 +180,30 @@ test("search restores a put-aside card and the cards-only picker finds another p
     await expect(shownEntry(page)).toBeFocused();
     await expect(pill).toHaveAttribute("data-pf-focused", "");
     await expect(pill).toContainText("Desktop client");
+  } finally {
+    await close();
+  }
+});
+
+// INF-7877 part 3: Enter cannot open a replacement when the selected card ends.
+test("Enter leaves card search open when the selected card ends", async () => {
+  const userDataDir = scratchDir("infinitary-card-search-removal-");
+  seedDecisions(userDataDir);
+  const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await expect(shownCard(page, SHOWN)).toBeVisible();
+    await runFromSearch(app, page, "cards.go-to");
+    const picker = cardPicker(page);
+    await expect(picker.field).toBeFocused();
+    await expect(picker.rows).toHaveCount(3);
+    const selected = picker.rows.first();
+    await expect(selected).toHaveAttribute("data-command-card", "release-checklist");
+    await expect(selected).toHaveAttribute("aria-selected", "true");
+    await page.evaluate(() => window.infinitary.cards.noteDone("release-checklist"));
+    await expect(picker.rows).toHaveCount(2);
+    await expect(picker.rows.first()).toHaveAttribute("data-command-card", "pricing-review");
+    await page.keyboard.press("Enter");
+    await expect(picker.field).toBeFocused();
   } finally {
     await close();
   }

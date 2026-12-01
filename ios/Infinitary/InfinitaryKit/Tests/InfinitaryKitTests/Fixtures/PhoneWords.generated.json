@@ -4618,6 +4618,7 @@
   {"said":{"m":"viewHomeUpdateStarting","a":{"name":"‹name›"}},"words":"Starting the update on ‹name›."},
   {"said":{"m":"viewHomeUpdateTryAgain"},"words":"Try again"},
   {"said":{"m":"viewHomeUpdateWaitingFor","a":{"tasks":"‹tasks›"}},"words":"Waiting for ‹tasks› to finish what is running."},
+  {"said":{"m":"viewPillNewer","a":{"name":"‹name›"}},"words":"‹name› has a newer Infinitary. Update Infinitary on this computer to make changes."},
   {"said":{"m":"viewPillNewerHears","a":{"name":"‹name›"}},"words":"‹name› has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated."},
   {"said":{"m":"viewPillOlderHears","a":{"name":"‹name›"}},"words":"‹name› has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated."},
   {"said":{"m":"viewReturnPasteLabel","a":{"name":"‹name›"}},"words":"The address your browser ended on after ‹name›"},

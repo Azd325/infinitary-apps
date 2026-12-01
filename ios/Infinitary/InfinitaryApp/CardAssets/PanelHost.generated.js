@@ -131165,6 +131165,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${tasks} to finish what is running.`;
   }
+  function viewPillNewer(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم ${name} إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.`;
+      case "de":
+        return `Auf ${name} läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.`;
+      case "es":
+        return `${name} tiene una versión más reciente de Infinitary. Actualiza Infinitary en esta computadora para hacer cambios.`;
+      case "fr":
+        return `${name} utilise une version plus récente d’Infinitary. Mettez Infinitary à jour sur cet ordinateur pour apporter des modifications.`;
+      case "ja":
+        return `${name} では新しいバージョンの Infinitary が使われています。変更するには、このコンピュータの Infinitary を更新してください。`;
+      case "ko":
+        return `${name}에서 더 최신 버전의 Infinitary를 사용하고 있습니다. 변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `${name} tem uma versão mais recente do Infinitary. Atualize o Infinitary neste computador para fazer alterações.`;
+      case "zh-Hans":
+        return `${name} 上的 Infinitary 版本较新。请更新这台电脑上的 Infinitary 后再进行更改。`;
+      case "zh-Hant":
+        return `${name} 上的 Infinitary 版本較新。請更新這部電腦上的 Infinitary 後再進行變更。`;
+      case "en-XA":
+        return `[${name} ĥáš á ñéŵéŕ Îñƒîñîţáŕý. Ûþðáţé Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ ţö ɱáķé çĥáñĝéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ has a newer Infinitary. Update Infinitary on this computer to make changes.‬`;
+    }
+    return `${name} has a newer Infinitary. Update Infinitary on this computer to make changes.`;
+  }
   function viewPillNewerHears(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -136574,6 +136602,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateStarting,
     viewHomeUpdateTryAgain,
     viewHomeUpdateWaitingFor,
+    viewPillNewer,
     viewPillNewerHears,
     viewPillOlderHears,
     viewReturnPasteLabel,
@@ -140848,6 +140877,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateStarting": ["name"],
     "viewHomeUpdateTryAgain": [],
     "viewHomeUpdateWaitingFor": ["tasks"],
+    "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
     "viewPillOlderHears": ["name"],
     "viewReturnPasteLabel": ["name"],

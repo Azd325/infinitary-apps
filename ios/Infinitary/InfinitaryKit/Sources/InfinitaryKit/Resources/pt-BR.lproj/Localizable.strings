@@ -5232,6 +5232,7 @@
 "viewHomeUpdateStarting" = "Iniciando a atualização em %1$@.";
 "viewHomeUpdateTryAgain" = "Tentar de novo";
 "viewHomeUpdateWaitingFor" = "Esperando %1$@ terminar o que está rodando.";
+"viewPillNewer" = "%1$@ tem uma versão mais recente do Infinitary. Atualize o Infinitary neste computador para fazer alterações.";
 "viewPillNewerHears" = "%1$@ tem um Infinitary mais novo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary deste computador for atualizado.";
 "viewPillOlderHears" = "%1$@ tem um Infinitary mais antigo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary de lá for atualizado.";
 "viewReturnPasteLabel" = "O endereço em que o navegador terminou depois do %1$@";

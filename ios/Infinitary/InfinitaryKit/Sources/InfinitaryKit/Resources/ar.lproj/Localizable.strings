@@ -5232,6 +5232,7 @@
 "viewHomeUpdateStarting" = "جارٍ بدء التحديث على %1$@.";
 "viewHomeUpdateTryAgain" = "حاول مرة أخرى";
 "viewHomeUpdateWaitingFor" = "في انتظار أن تُنهي %1$@ ما يعمل الآن.";
+"viewPillNewer" = "يستخدم %1$@ إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.";
 "viewPillNewerHears" = "لدى %1$@ إصدار أحدث من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary على هذا الحاسوب.";
 "viewPillOlderHears" = "لدى %1$@ إصدار أقدم من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary هناك.";
 "viewReturnPasteLabel" = "العنوان الذي انتهى عنده متصفحك بعد %1$@";
