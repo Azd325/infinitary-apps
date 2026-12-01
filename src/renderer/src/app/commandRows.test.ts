@@ -10,7 +10,13 @@ import {
 } from "@shared/keyboard";
 import { DEFAULT_SAVED_KEYMAP, resolveBindings } from "@shared/keymap";
 import { describe, expect, it } from "vitest";
-import { commandMatches, commandRows, SEARCHED_COMMANDS, stepSelection } from "./commandRows";
+import {
+  commandMatches,
+  commandRows,
+  SEARCHED_COMMANDS,
+  selectedSearchIndex,
+  stepSelection,
+} from "./commandRows";
 
 describe("command search's list", () => {
   it("lists every window command but search itself, in the catalog's order", () => {
@@ -353,4 +359,27 @@ describe("a panel's commands in command search (docs/keyboard.md, \"A panel's co
       setCurrentLanguage("en");
     }
   });
+});
+
+// INF-7877 part 3: Enter acts on the selected row across live result updates.
+it("does not retarget Enter when rows are added, reordered or removed", () => {
+  let seed = 7877;
+  const draw = (size: number) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 2 ** 32) * size);
+  };
+  for (let i = 0; i < 10_000; i++) {
+    const ids = [
+      "command:cards.next-new",
+      "card:offline-results",
+      "card:pricing-review",
+      "card:release-checklist",
+    ];
+    const selected = ids[draw(ids.length)];
+    const rows = ids.filter((id) => id !== selected && draw(2) === 0);
+    if (draw(2) === 0) rows.push("card:installer-smoke");
+    const expected = draw(2) === 0 ? -1 : draw(rows.length + 1);
+    if (expected !== -1) rows.splice(expected, 0, selected);
+    expect(selectedSearchIndex(rows, selected)).toBe(expected);
+  }
 });

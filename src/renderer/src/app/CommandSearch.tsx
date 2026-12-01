@@ -17,7 +17,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
 import { type CardSearchRow, cardSearchRows } from "./cardSearchRows";
-import { type CommandRow, commandRows, stepSelection } from "./commandRows";
+import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { useProjectFocus } from "./projectFocus";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
@@ -111,7 +111,7 @@ function SearchPanel({
   const rows = [...commands, ...cards];
   const label = cardsOnly ? m.shellCardSearchLabel() : m.shellCommandSearchLabel();
   const first = rows[0] ? rowIdentity(rows[0]) : null;
-  const at = rows.findIndex((row) => rowIdentity(row) === (selected ?? first));
+  const at = selectedSearchIndex(rows.map(rowIdentity), selected);
   const chosen = at >= 0 ? rows[at] : undefined;
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
