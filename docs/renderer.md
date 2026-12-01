@@ -173,7 +173,7 @@ The selection alone never authorizes a card command, and a cancelled move cannot
 In the card overlay, card commands also wait for the overlay window’s own entrance.
 An interrupted reveal releases its pending completion when it is cancelled, so returning to the drawing still held can settle without waiting for a finish event that will never arrive.
 The next selection interrupts the reveal of the one it leaves even when the leaving drawing has already retired, as after a close, whose drop is shorter than the next card's coming forward (INF-1154).
-The outgoing drawing keeps its move until it leaves. During a hold, a later arrow or New jump supplies the move instead; a departure starts immediately and cannot be retargeted.
+During a hold, a pager move belongs to the destination that control selected; an unrelated jump cannot inherit its slide. The outgoing drawing keeps its move once motion starts. A departure starts immediately.
 `cards/stageMoves.ts` plays the move (design skill CardStack): an arrow slides both drawings 32px with the arrow over `--dur-page` (300ms); a card that left the stack drops away over `--dur-quick` (200ms), with a ready next card coming forward from the stack's edge and the peeks moving up one place; anything else crossfades over `--dur-fast` (160ms).
 A prepared card that drew held comes forward the same way, starting when it is ready rather than with the drop (`playIncoming`); a next card that was not prepared, or had not drawn, fades in when it is ready.
 At an outgoing animation’s finish, React removes or parks its drawing synchronously before the filled effect is cancelled, so no connected outgoing drawing regains its original opacity or transform.

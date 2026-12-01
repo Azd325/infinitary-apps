@@ -38,10 +38,17 @@ import {
   type PrepareFacts,
   stageOutcome,
 } from "../../cards/stageMarks";
-import { playIncoming, playStageMove, type StageMove, stageMove } from "../../cards/stageMoves";
+import {
+  type PagerTurn,
+  pagerStageMove,
+  playIncoming,
+  playStageMove,
+  type StageMove,
+} from "../../cards/stageMoves";
 import {
   emptySlots,
   expireSlot,
+  heldPagerIndex,
   retireSlot,
   revealSlot,
   selectSlots,
@@ -244,7 +251,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
   // only for the entry that move brought up.
-  const turned = useRef<{ to: string; dir: 1 | -1 | 0 } | null>(null);
+  const turned = useRef<PagerTurn | null>(null);
   // A past card (FI3-579) is read once when its entry comes to the front.
   const pastRead = usePastCard(card?.pastCardId);
   // The shown card's thread is read once, here, and so is the prepared
@@ -421,16 +428,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const outgoingEntry = stage.outgoing?.view.entry;
   const previousTask =
     outgoingEntry?.recordTaskId ?? outgoingEntry?.crewmateTaskId ?? outgoingEntry?.browserTaskId;
-  const turn = turned.current;
-  // A pending pager move belongs to its destination, not an unrelated replacement.
   const pendingMove = useRef<StageMove>({ kind: "swap" });
   pendingMove.current = outgoingEntry
-    ? stageMove(
+    ? pagerStageMove(
         outgoingEntry.id,
         shown,
-        turn && turn.to === selection && turn.dir !== 0
-          ? { from: outgoingEntry.id, dir: turn.dir }
-          : null,
+        selection,
+        turned.current,
         selectedTask !== undefined && selectedTask === previousTask,
       )
     : { kind: "swap" };
@@ -626,8 +630,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   if (departed) departedKey.current = stage.outgoing?.key ?? null;
   // The number previews the latest selection; the unread cues describe the
   // drawing a person can still read until the stage starts its reveal.
-  const pendingPage = !stage.revealed && outgoingIndex >= 0;
-  const unreadIndex = pendingPage ? outgoingIndex : index;
+  const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
+  const pendingPage = heldIndex !== null;
+  const unreadIndex = heldIndex ?? index;
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
   const newLeft = newCardIndex(shown, unreadIndex, unreadCardIds, newPass) >= 0;
