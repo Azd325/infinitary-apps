@@ -119,6 +119,7 @@ function takeTrial(
   dataDir: string,
   finish?: (trial: Trial) => void,
   ownsSwitch = false,
+  abandonedRollback = false,
 ): "ended" | "restoring" | "none" {
   const path = trialPath(dataDir);
   const record = existsSync(path) ? path : `${path}.ending`;
@@ -139,7 +140,12 @@ function takeTrial(
       try {
         renameSync(`${claim}.switching`, ending);
       } catch {
-        return "restoring";
+        if (!abandonedRollback) return "restoring";
+        try {
+          renameSync(`${claim}.going`, ending);
+        } catch {
+          return "restoring";
+        }
       }
     }
   }
@@ -158,8 +164,25 @@ function discardBackup(trial: Trial): void {
   rmSync(trial.previous, { recursive: true, force: true });
 }
 
+function packageWatcherUnit(trial: Trial): string {
+  return `infinitary-update-${trial.id}.service`;
+}
+
+/** The package can start after its unit was restored but before the watcher finished. */
+export function packageRollbackWatcher(dataDir: string): string | undefined {
+  const path = trialPath(dataDir);
+  if (!existsSync(path)) return;
+  const trial = readTrial(path);
+  if (trial.packageInstaller && existsSync(`${claimPath(path, trial)}.going`))
+    return packageWatcherUnit(trial);
+}
+
 /** A restarted package holds the worker lock: its prior installer cannot still write. */
-export function recoverPackageTrial(dataDir: string, unit: string): boolean {
+export function recoverPackageTrial(
+  dataDir: string,
+  unit: string,
+  abandonedRollback = false,
+): boolean {
   const path = trialPath(dataDir);
   if (!existsSync(path) || !readTrial(path).packageInstaller) return false;
   return (
@@ -173,6 +196,7 @@ export function recoverPackageTrial(dataDir: string, unit: string): boolean {
         rmSync(trial.app, { force: true });
       },
       true,
+      abandonedRollback,
     ) === "ended"
   );
 }
@@ -254,7 +278,9 @@ export function watcherScript(
     "i=0",
     `while ${pending} && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
     ...(at.lostWatcher
-      ? [`mv ${claim} ${going} 2>/dev/null || mv ${switching} ${going} 2>/dev/null || exit 0`]
+      ? [
+          `[ -e ${going} ] || mv ${claim} ${going} 2>/dev/null || mv ${switching} ${going} 2>/dev/null || exit 0`,
+        ]
       : at.packageInstaller
         ? [
             `while ! mv ${claim} ${going} 2>/dev/null; do`,
@@ -264,8 +290,12 @@ export function watcherScript(
             "done",
           ]
         : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
-    `trap ${q(`rm -f ${trial} ${going}`)} EXIT`,
-    `if [ ! -e ${q(at.previous)} ]; then exit 0; fi`,
+    ...(at.packageInstaller || at.lostWatcher
+      ? []
+      : [
+          `trap ${q(`rm -f ${trial} ${going}`)} EXIT`,
+          `if [ ! -e ${q(at.previous)} ]; then exit 0; fi`,
+        ]),
   ];
   for (const { from, to, copy } of restore.restore) {
     if (copy) {
@@ -294,8 +324,8 @@ export function watcherScript(
   // i18n-exempt: shell lines.
   lines.push(
     `rm -rf ${q(at.previous)}`,
-    `mv ${going} ${q(at.back)}`,
     `rm -f ${trial}`,
+    `mv ${going} ${q(at.back)}`,
     "trap - EXIT",
   );
   for (const command of restore.commands) lines.push(command.map(q).join(" "));
@@ -368,7 +398,7 @@ export function packageTrialWatch(
   const path = trialPath(dataDir);
   const trial = readTrial(path);
   const claim = claimPath(path, trial);
-  const unit = `infinitary-update-${trial.id}.service`;
+  const unit = packageWatcherUnit(trial);
   const recovery = watcherScript(
     {
       trial: path,
@@ -383,7 +413,7 @@ export function packageTrialWatch(
   return {
     watch: { ...watch, wrap: [...watch.wrap.slice(0, -1), `--unit=${unit}`, "--"] },
     // i18n-exempt: a shell launch guard. Recovery must not wait for a restart of its own unit.
-    guard: `if [ -e "$1.going" ]; then exit 1; fi; if [ -e "$1" ] || [ -e "$1.switching" ]; then if ! "$2" --user --quiet is-active "$3"; then /bin/sh -c "$(printf '%b' "$4")"; exit 1; fi; fi; shift 4;`,
+    guard: `if [ -e "$1" ] || [ -e "$1.switching" ] || [ -e "$1.going" ]; then if ! "$2" --user --quiet is-active "$3"; then /bin/sh -c "$(printf '%b' "$4")"; exit 1; fi; if [ -e "$1.going" ]; then exit 1; fi; fi; shift 4;`,
     // systemd command arguments are single lines; printf decodes just the shell program.
     args: [claim, systemctl, unit, recovery.replace(/\\/g, "\\\\").replace(/\n/g, "\\n")],
   };

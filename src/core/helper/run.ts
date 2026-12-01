@@ -119,7 +119,13 @@ import {
   type UpdatedHere,
   updateHere,
 } from "./update";
-import { endTrial, forgetWentBack, readWentBack, recoverPackageTrial } from "./updateTrial";
+import {
+  endTrial,
+  forgetWentBack,
+  packageRollbackWatcher,
+  readWentBack,
+  recoverPackageTrial,
+} from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 
 /**
@@ -412,17 +418,29 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         ? packageKindHere(process.resourcesPath)
         : null;
   const packageBackground = options.background?.context;
+  let checkingRollback: Promise<void> | undefined;
+  const logRecoveryFailure = (error: unknown) => {
+    // i18n-exempt: worker log, not displayed text.
+    log(`could not recover the interrupted AppImage trial: ${String(error)}`);
+  };
   if (packageKind() && packageBackground && "systemctl" in packageBackground) {
     try {
       const { service } = readInstalled(dataDir);
-      if (service && recoverPackageTrial(dataDir, service.file))
-        void packageBackground.systemctl(["--user", "daemon-reload"]).catch((error) => {
-          // i18n-exempt: worker log, not displayed text.
-          log(`could not reload the restored package unit: ${String(error)}`);
-        });
+      const recover = (abandonedRollback = false) => {
+        if (service && recoverPackageTrial(dataDir, service.file, abandonedRollback))
+          return packageBackground.systemctl(["--user", "daemon-reload"]).then(() => {});
+      };
+      const watcher = packageRollbackWatcher(dataDir);
+      if (watcher)
+        checkingRollback = packageBackground
+          .systemctl(["--user", "--quiet", "is-active", watcher])
+          .then(({ ok }) => {
+            if (!ok && !stopped) return recover(true);
+          })
+          .catch(logRecoveryFailure);
+      else void recover()?.catch(logRecoveryFailure);
     } catch (error) {
-      // i18n-exempt: worker log, not displayed text.
-      log(`could not recover the interrupted AppImage trial: ${String(error)}`);
+      logRecoveryFailure(error);
     }
   }
   // With the folder held, an agent or copy a move left behind goes.
@@ -1248,7 +1266,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.now ? { now: options.now } : {}),
   });
   takeOver.start();
-  link.start();
+  if (checkingRollback)
+    void checkingRollback.then(() => {
+      if (!stopped) link.start();
+    });
+  else link.start();
   return {
     ok: true,
     run: {

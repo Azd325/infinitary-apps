@@ -552,7 +552,7 @@ export class HomeLink {
     this.attempting = true;
     let ending: Ending = { welcomed: false };
     try {
-      const canKeepCopy = await this.options.canKeepCopy?.();
+      const canKeepCopy = this.options.canKeepCopy ? await this.options.canKeepCopy() : undefined;
       if (this.stopped) return;
       this.reachedAt = this.grant.at;
       const socket = await this.dial(this.grant, (at) => {

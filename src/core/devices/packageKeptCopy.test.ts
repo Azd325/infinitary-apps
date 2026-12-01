@@ -298,33 +298,48 @@ it("keeps the expired watcher from restoring while the installer is reloading th
 });
 
 // INF-7881 requires recovery even when the replacement never reaches the Mac.
-it("runs the package after a new user manager finds a first copy with no watcher", async () => {
-  const { at, run, old, service, unit, record, commands, transientUnit } = await joinedPackage(
-    true,
-    false,
-  );
-  const update = at.computers.update(at.deviceId);
-  void update.catch(() => {});
-  expect(await run.ended).toBe("updated");
-  const kept = join(at.dataDir, "app", "infinitary.AppImage");
-  const watched = readFileSync(transientUnit, "utf8");
-  rmSync(transientUnit);
-  const [launcher, ...args] = execStart(readFileSync(service.file, "utf8"));
-  expect(spawnSync(launcher ?? "", args, { env: hostEnv() }).status).toBe(1);
-  expect(readFileSync(service.file, "utf8")).toBe(unit);
-  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
-  expect(existsSync(kept)).toBe(false);
-  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
-  expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
-    `--user --quiet is-active ${watched}`,
-    "--user daemon-reload",
-    "--user --no-block restart infinitary-work.service",
-  ]);
-  const [program, ...packageArgs] = execStart(readFileSync(service.file, "utf8"));
-  expect(
-    execFileSync(program ?? "", packageArgs, { env: hostEnv(), encoding: "utf8" }).trim(),
-  ).toBe(oldVersion);
-  const restarted = old();
-  await expect.poll(() => restarted.state().contact).toBe("in-reach");
-  await update;
-});
+it.each(["before", "after"] as const)(
+  "runs the package after a new user manager starts %s the rollback claim",
+  async (phase) => {
+    const { at, run, old, service, unit, record, commands, request, transientUnit } =
+      await joinedPackage(true, false);
+    const update = at.computers.update(at.deviceId);
+    void update.catch(() => {});
+    expect(await run.ended).toBe("updated");
+    const kept = join(at.dataDir, "app", "infinitary.AppImage");
+    const watched = readFileSync(transientUnit, "utf8");
+    const trialUnit = readFileSync(service.file, "utf8");
+    const [launcher, ...args] = execStart(trialUnit);
+    const start = () => spawnSync(launcher ?? "", args, { env: hostEnv() }).status;
+    if (phase === "after") {
+      const interrupted = spawnSync(
+        "/bin/sh",
+        ["-c", `cp() { exit 77; }\n${readFileSync(request, "utf8")}`],
+        { env: hostEnv() },
+      );
+      expect(interrupted.status).toBe(77);
+      expect(start()).toBe(1);
+      expect(readFileSync(service.file, "utf8")).toBe(trialUnit);
+      expect(existsSync(kept)).toBe(true);
+    }
+    rmSync(transientUnit);
+    expect(start()).toBe(1);
+    expect(readFileSync(service.file, "utf8")).toBe(unit);
+    expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+    expect(existsSync(kept)).toBe(false);
+    expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+    expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
+      ...(phase === "after" ? [`--user --quiet is-active ${watched}`] : []),
+      `--user --quiet is-active ${watched}`,
+      "--user daemon-reload",
+      "--user --no-block restart infinitary-work.service",
+    ]);
+    const [program, ...packageArgs] = execStart(readFileSync(service.file, "utf8"));
+    expect(
+      execFileSync(program ?? "", packageArgs, { env: hostEnv(), encoding: "utf8" }).trim(),
+    ).toBe(oldVersion);
+    const restarted = old();
+    await expect.poll(() => restarted.state().contact).toBe("in-reach");
+    await update;
+  },
+);
