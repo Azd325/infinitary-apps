@@ -375,8 +375,9 @@ it("does not retarget Enter when rows are added, reordered or removed", () => {
       "card:pricing-review",
       "card:release-checklist",
     ];
-    const selected = ids[draw(ids.length)];
-    const rows = ids.filter((id) => id !== selected && draw(2) === 0);
+    const selected = ids.splice(draw(ids.length), 1)[0];
+    if (selected === undefined) throw new Error("Draw must select one of the fixture rows");
+    const rows = ids.filter(() => draw(2) === 0);
     if (draw(2) === 0) rows.push("card:installer-smoke");
     const expected = draw(2) === 0 ? -1 : draw(rows.length + 1);
     if (expected !== -1) rows.splice(expected, 0, selected);

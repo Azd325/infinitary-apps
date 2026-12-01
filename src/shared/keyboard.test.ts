@@ -79,7 +79,6 @@ describe("the command catalog", () => {
       "computers.previous",
       "computers.next",
       "project-focus.clear",
-      "cards.go-to",
       "cards.done",
       "cards.decline",
       "cards.maximize",
@@ -126,6 +125,7 @@ describe("the command catalog", () => {
       "allowance.recheck",
       "devices.update-now", // INF-7992: Update now on Devices is chosen by name.
       "devices.try-again",
+      "cards.go-to",
     ]);
   });
 
