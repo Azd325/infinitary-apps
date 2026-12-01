@@ -421,8 +421,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     // Keep Info populated only for this task’s tab visit; leaving it disposes the document.
     selectedTask ? `record:${selectedTask}` : null,
   );
-  // Which move takes each drawing off the stage: the arrow pressed on it,
-  // the stack it left, or neither. Decided once, when it starts to leave.
+  // Keep the move with the outgoing drawing. Pager controls can replace it
+  // until reveal starts; a departure starts immediately and cannot be retargeted.
   const paged = useRef<PageStep | null>(null);
   const moves = useRef(new Map<string, StageMove>());
   for (const key of moves.current.keys())
@@ -996,6 +996,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (cardId) paged.current = { from: cardId, dir };
     const to = shown[pagedIndex(index, shown.length, dir)]?.id;
     turned.current = to ? { to, dir } : null;
+    if (to && pendingPage && stage.outgoing)
+      moves.current.set(stage.outgoing.key, { kind: "page", dir });
     if (dir === 1) nextCard();
     else prevCard();
   };

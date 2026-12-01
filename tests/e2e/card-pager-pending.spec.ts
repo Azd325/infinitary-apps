@@ -1,4 +1,4 @@
-import { type ElectronApplication, expect, test } from "@playwright/test";
+import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -137,17 +137,34 @@ test("the pager previews pending destinations while unread cues follow the held 
   }
 });
 
+// Observe the real outgoing animation at birth, before a slow poll could miss it.
+async function observeOutgoingMove(page: Page) {
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (this.getAttribute("data-stage-entry") === "outgoing" && Array.isArray(keyframes)) {
+        const end = keyframes.at(-1)?.transform;
+        if (typeof end === "string") {
+          Object.assign(window, { pagerMove: /translateX\((-?[\d.]+)px\)$/.exec(end)?.[1] });
+        }
+      }
+      return animate.call(this, keyframes, options);
+    };
+  });
+  return () => page.evaluate(() => (window as Window & { pagerMove?: string }).pagerMove);
+}
+
 // INF-7928 keeps New a jump: the first press excludes the drawing, not the pending arrow target.
 test("New and its shortcut jump through unread destinations from the held drawing", async () => {
   const { userDataDir } = harbour();
   const { app, page, close } = await launchApp({ userDataDir });
   try {
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await shownCard(page, tide).locator("[data-card-title]").click();
     await expectUpdateSeen(page, "harbour-0");
     const release = await holdRead(app, { titles: [booking, fees] });
     await page.reload();
     await untilWindowCommands(page);
+    const outgoingMove = await observeOutgoingMove(page);
     const next = page.getByRole("button", { name: "Next card", exact: true });
     const badge = page.locator("[data-card-new]");
     const number = page.locator("[data-pager-number]");
@@ -163,9 +180,42 @@ test("New and its shortcut jump through unread destinations from the held drawin
     await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
     await expect(number).toHaveText("3");
     await expect(held).toHaveCSS("opacity", "1");
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    await expect(number).toHaveText("2");
+    await next.click();
+    await expect(number).toHaveText("3");
     await release();
     await expectUpdateSeen(page, "harbour-2");
     await expect(shownCard(page, fees)).toBeVisible();
+    await expect.poll(outgoingMove).toMatch(/^-\d*[1-9]\d*$/);
+  } finally {
+    await close();
+  }
+});
+
+// A pending unread note is still "other" until it replaces the visible one.
+test("the New shortcut crossfades to the only unread pending note", async () => {
+  const { userDataDir } = harbour();
+  const { app, page, close } = await launchApp({ userDataDir });
+  try {
+    const next = page.getByRole("button", { name: "Next card", exact: true });
+    await shownCard(page, tide).locator("[data-card-title]").click();
+    await expectUpdateSeen(page, "harbour-0");
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    await expectUpdateSeen(page, "harbour-2");
+    await next.click();
+    await expect(shownCard(page, tide)).toBeVisible();
+    const release = await holdRead(app, { titles: [booking] });
+    await page.reload();
+    await untilWindowCommands(page);
+    const outgoingMove = await observeOutgoingMove(page);
+    await next.click();
+    await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
+    await expect(page.locator("[data-card-new]")).toHaveText("1 new");
+    await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+    await release();
+    await expect(shownCard(page, booking)).toBeVisible();
+    await expect.poll(outgoingMove).toBe("0");
   } finally {
     await close();
   }
