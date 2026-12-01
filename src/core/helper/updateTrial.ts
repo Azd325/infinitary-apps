@@ -48,6 +48,7 @@ const SET_ASIDE = "before-update";
 const trialSchema = z.strictObject({
   version: z.literal(1),
   id: z.uuid().optional(),
+  packageInstaller: z.number().int().positive().optional(),
   /** The copy the background starts: the new one while the trial lasts. */
   app: z.string().min(1),
   /** The copy it replaced, kept until the new one reached the home. */
@@ -85,9 +86,14 @@ function readTrial(path: string): Trial {
   return trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
 }
 
-export function beginTrial(dataDir: string, app: string, previous = previousOf(app)): void {
+export function beginTrial(
+  dataDir: string,
+  app: string,
+  previous = previousOf(app),
+  packageInstaller?: number,
+): void {
   if (trialInProgress(dataDir)) throw new Error("An update is already on trial.");
-  const trial: Trial = { version: 1, id: randomUUID(), app, previous };
+  const trial: Trial = { version: 1, id: randomUUID(), app, previous, packageInstaller };
   const path = trialPath(dataDir);
   const claim = claimPath(path, trial);
   const text = `${JSON.stringify(trial, null, 2)}\n`;
@@ -100,7 +106,20 @@ export function beginTrial(dataDir: string, app: string, previous = previousOf(a
   }
 }
 
-function takeTrial(dataDir: string, discardBackup = false): "ended" | "restoring" | "none" {
+/** Once reserved, the switch keeps the claim until its last write or the installer exits. */
+export function reservePackageSwitch(dataDir: string): () => void {
+  const path = trialPath(dataDir);
+  const claim = claimPath(path, readTrial(path));
+  const switching = `${claim}.switching`;
+  renameSync(claim, switching);
+  return () => renameSync(switching, claim);
+}
+
+function takeTrial(
+  dataDir: string,
+  finish?: (trial: Trial) => void,
+  ownsSwitch = false,
+): "ended" | "restoring" | "none" {
   const path = trialPath(dataDir);
   const record = existsSync(path) ? path : `${path}.ending`;
   if (!existsSync(record)) return existsSync(`${path}.going`) ? "restoring" : "none";
@@ -115,28 +134,58 @@ function takeTrial(dataDir: string, discardBackup = false): "ended" | "restoring
   try {
     renameSync(claim, ending);
   } catch {
-    if (!existsSync(ending)) return "restoring";
+    if (!existsSync(ending)) {
+      if (!ownsSwitch || !trial?.packageInstaller) return "restoring";
+      try {
+        renameSync(`${claim}.switching`, ending);
+      } catch {
+        return "restoring";
+      }
+    }
   }
-  if (discardBackup && trial) rmSync(trial.previous, { recursive: true, force: true });
+  if (trial) finish?.(trial);
   rmSync(path, { force: true });
   rmSync(ending, { force: true });
   return "ended";
 }
 
 /** A synchronous rollback owns the trial but still needs its backup. */
-export function disarmTrial(dataDir: string): boolean {
-  return takeTrial(dataDir) !== "restoring";
+export function disarmTrial(dataDir: string, ownsSwitch = false): boolean {
+  return takeTrial(dataDir, undefined, ownsSwitch) !== "restoring";
+}
+
+function discardBackup(trial: Trial): void {
+  rmSync(trial.previous, { recursive: true, force: true });
+}
+
+/** A restarted package holds the worker lock: its prior installer cannot still write. */
+export function recoverPackageTrial(dataDir: string, unit: string): boolean {
+  const path = trialPath(dataDir);
+  if (!existsSync(path) || !readTrial(path).packageInstaller) return false;
+  return (
+    takeTrial(
+      dataDir,
+      (trial) => {
+        putBack(
+          savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]),
+          trial.previous,
+        );
+        rmSync(trial.app, { force: true });
+      },
+      true,
+    ) === "ended"
+  );
 }
 
 export function endTrial(dataDir: string): boolean {
-  if (takeTrial(dataDir, true) !== "ended") return false;
+  if (takeTrial(dataDir, discardBackup) !== "ended") return false;
   forgetWentBack(dataDir);
   return true;
 }
 
 /** Do not remove units while a watcher that won the claim can still restore them. */
 export function cancelTrialForRemoval(dataDir: string): boolean {
-  if (takeTrial(dataDir, true) === "restoring") return false;
+  if (takeTrial(dataDir, discardBackup) === "restoring") return false;
   forgetWentBack(dataDir);
   return true;
 }
@@ -180,18 +229,37 @@ export type TrialRestore = {
  * and the service manager's own commands run last.
  */
 export function watcherScript(
-  at: { trial: string; claim: string; previous: string; back: string; seconds: number },
+  at: {
+    trial: string;
+    claim: string;
+    previous: string;
+    back: string;
+    seconds: number;
+    packageInstaller?: number;
+  },
   restore: TrialRestore,
 ): string {
   const q = shellWord;
   const trial = q(at.trial);
   const claim = q(at.claim);
   const going = q(`${at.claim}.going`);
+  const switching = q(`${at.claim}.switching`);
+  const pending = at.packageInstaller
+    ? `{ [ -e ${claim} ] || [ -e ${switching} ] || [ -e ${claim} ]; }`
+    : `[ -e ${claim} ]`;
   // i18n-exempt: a shell script for the system's own shell, never words a person reads.
   const lines = [
     "i=0",
-    `while [ -e ${claim} ] && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
-    `mv ${claim} ${going} 2>/dev/null || exit 0`,
+    `while ${pending} && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
+    ...(at.packageInstaller
+      ? [
+          `while ! mv ${claim} ${going} 2>/dev/null; do`,
+          `  if [ ! -e ${switching} ]; then mv ${claim} ${going} 2>/dev/null || exit 0; break; fi`,
+          `  if ! kill -0 ${at.packageInstaller} 2>/dev/null; then mv ${switching} ${going} 2>/dev/null || exit 0; break; fi`,
+          "  sleep 1",
+          "done",
+        ]
+      : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
     `trap ${q(`rm -f ${trial} ${going}`)} EXIT`,
     `if [ ! -e ${q(at.previous)} ]; then exit 0; fi`,
   ];
@@ -317,6 +385,7 @@ export async function watchTrial(
       previous: trial.previous,
       back: wentBackPath(dataDir),
       seconds,
+      packageInstaller: trial.packageInstaller,
     },
     restore,
   );
@@ -369,6 +438,14 @@ export function setAside(
     pairs.push({ from, to: path, ...(move ? {} : { copy: true as const }) });
   });
   return pairs;
+}
+
+function savedFiles(previous: string, paths: readonly string[]): RestorePair[] {
+  return paths.map((to, index) => ({
+    from: join(previous, `${index}-${basename(to)}`),
+    to,
+    copy: true,
+  }));
 }
 
 /** Puts back at once what `setAside` set aside, for an update that stopped before its trial began. */

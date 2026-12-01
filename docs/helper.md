@@ -413,7 +413,9 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    A joined Linux package worker that passes `unshare -Ur true`, has FUSE 2 and has a running systemd user service with `systemd-run` also keeps its first copy from its home (`keepPackageCopy`).
    It sets aside its unit and `installed.json` and keeps the AppImage in `app/`.
    It arms a transient user watcher before it rewrites the unit; the unit checks the sandbox again before running the AppImage, and systemd reads the new unit without stopping the current run.
+   The switch reserves the trial’s claim until systemd has read the unit, so the watcher cannot restore while the installer still writes.
    If the copy never reconnects, the watcher restores the package’s unit and record and restarts it.
+   A restarted package can also recover an interrupted first-copy trial, even when the watcher never started.
    Later updates replace the kept AppImage as usual; the package and its `infinitary` command are not updated or removed.
 2. It answers `{ restarts }`, whether a background is set up here (`installed.json`'s `service`), and says "MacBook Pro updated Infinitary on this computer to its version." and "It starts again now."
    (or, with nothing set up, "Start it again to run its work.").

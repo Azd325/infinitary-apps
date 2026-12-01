@@ -119,7 +119,7 @@ import {
   type UpdatedHere,
   updateHere,
 } from "./update";
-import { endTrial, forgetWentBack, readWentBack } from "./updateTrial";
+import { endTrial, forgetWentBack, readWentBack, recoverPackageTrial } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 
 /**
@@ -405,6 +405,24 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return { ok: false, reason: "not-joined" };
   }
   const log = options.log ?? workLog(dataDir);
+  const packageKind = (): SystemPackageKind | null =>
+    options.packageKind !== undefined
+      ? options.packageKind
+      : options.packaged
+        ? packageKindHere(process.resourcesPath)
+        : null;
+  const packageBackground = options.background?.context;
+  if (packageKind() && packageBackground && "systemctl" in packageBackground) {
+    try {
+      const { service } = readInstalled(dataDir);
+      if (service && recoverPackageTrial(dataDir, service.file))
+        void packageBackground
+          .systemctl(["--user", "daemon-reload"])
+          .catch((error) => log(`could not reload the restored package unit: ${String(error)}`));
+    } catch (error) {
+      log(`could not recover the interrupted AppImage trial: ${String(error)}`);
+    }
+  }
   // With the folder held, an agent or copy a move left behind goes.
   if (options.background)
     void retireStrays(options.background.context).catch((error) =>
@@ -758,7 +776,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
           log,
           signal: stopUpdating.signal,
-          ...(options.trialSeconds ? { trialSeconds: options.trialSeconds } : {}),
+          ...(options.trialSeconds !== undefined ? { trialSeconds: options.trialSeconds } : {}),
           ...(options.sourceRun ? { fromSource: true } : {}),
         }))
     )(dialing, stopUpdating.signal);
@@ -929,12 +947,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // SHA-256; this computer gets the deb with its own key and root installs it
   // under sudo. Once installed, the answer goes and this run ends, so its
   // service starts the new program. Nothing installed changes nothing here.
-  const packageKind = (): SystemPackageKind | null =>
-    options.packageKind !== undefined
-      ? options.packageKind
-      : options.packaged
-        ? packageKindHere(process.resourcesPath)
-        : null;
   const packageInstall = async (args: unknown): Promise<WorkPackageAnswer> => {
     const [{ password: typed, ...order }] = packageOrders[WORK_PACKAGE_ORDER].request.parse(args);
     if (updating || downloading || building) return { updating: true };

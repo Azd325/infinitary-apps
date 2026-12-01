@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
@@ -50,7 +50,7 @@ const build = "#!/bin/sh\nexit 1\n";
 
 // INF-7881's kept-copy route: the real home connection and watcher shell,
 // with a controllable Linux probe and user's service manager on test hosts.
-async function joinedPackage(eligible: boolean, nudge: boolean) {
+async function joinedPackage(eligible: boolean, nudge: boolean, trialSeconds = 1) {
   vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
   vi.spyOn(platform, "thisDeviceSystem").mockReturnValue({ system: "linux", chip: "x64" });
   vi.spyOn(packageCopy, "canKeepPackageCopy").mockResolvedValue(eligible);
@@ -69,6 +69,10 @@ async function joinedPackage(eligible: boolean, nudge: boolean) {
     `#!/bin/sh\nshift 4\nprintf '%s' "$3" > '${request}'\ncp '${join(sys, "infinitary-work.service")}' '${armedFrom}'\n`,
     { mode: 0o700 },
   );
+  let onReload = () => Promise.resolve();
+  const holdReload = (hold: () => Promise<void>) => {
+    onReload = hold;
+  };
   const context: BackgroundContext = {
     flavor: "release",
     dataDir: at.dataDir,
@@ -77,10 +81,10 @@ async function joinedPackage(eligible: boolean, nudge: boolean) {
     configHome: sys,
     runtime: () => "systemd",
     systemctl: Object.assign(
-      async (args: readonly string[]) => ({
-        ok: true,
-        output: args.includes("show") ? "active" : "",
-      }),
+      async (args: readonly string[]) => {
+        if (args.includes("daemon-reload")) await onReload();
+        return { ok: true, output: args.includes("show") ? "active" : "" };
+      },
       { program: systemctl },
     ),
   };
@@ -96,7 +100,7 @@ async function joinedPackage(eligible: boolean, nudge: boolean) {
         appVersion: oldVersion,
         readsInstallation: true,
         packageKind: "deb",
-        trialSeconds: 1,
+        trialSeconds,
         system: { system: "linux", chip: "x64" },
       },
       context,
@@ -116,6 +120,7 @@ async function joinedPackage(eligible: boolean, nudge: boolean) {
     context,
     armedFrom,
     systemdRun,
+    holdReload,
   };
 }
 
@@ -219,4 +224,67 @@ it("restores a saved unit without renaming it across mounts", () => {
     "[Service]\nExecStart=/opt/infinitary/infinitary work run\n",
   );
   expect(existsSync(previous)).toBe(false);
+});
+
+it("recovers an interrupted unarmed first copy when the package restarts and lets the next update run", async () => {
+  const { at, run, old, service, unit, record } = await joinedPackage(true, false);
+  await run.stop();
+  await run.ended;
+  const kept = join(at.dataDir, "app", "infinitary.AppImage");
+  const previous = setAsidePath(at.dataDir);
+  setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+  writeFileSync(kept, build, { mode: 0o700 });
+  beginTrial(at.dataDir, kept, previous, process.pid);
+  const restarted = old();
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  expect(existsSync(previous)).toBe(false);
+  expect(existsSync(kept)).toBe(false);
+  await expect.poll(() => restarted.state().contact).toBe("in-reach");
+  const update = at.computers.update(at.deviceId);
+  void update.catch(() => {});
+  expect(await restarted.ended).toBe("updated");
+});
+
+it("keeps the expired watcher from restoring while the installer is reloading the unit", async () => {
+  const { at, run, unit, service, request, holdReload } = await joinedPackage(true, false, 0);
+  const reload = Promise.withResolvers<void>();
+  const reloading = Promise.withResolvers<void>();
+  holdReload(() => {
+    reloading.resolve();
+    return reload.promise;
+  });
+  const update = at.computers.update(at.deviceId);
+  void update.catch(() => {});
+  await reloading.promise;
+  const observed = join(scratchDir("infinitary-watcher-wait-"), "waiting");
+  const env = hostEnv();
+  const watcher = new Promise<void>((resolve, reject) => {
+    execFile(
+      "/bin/sh",
+      [
+        "-c",
+        `sleep() { touch '${observed}'; command sleep "$@"; }\n${readFileSync(request, "utf8")}`,
+      ],
+      { env, timeout: 4000 },
+      (error) => (error ? reject(error) : resolve()),
+    );
+  });
+  try {
+    const state = await Promise.race([
+      expect
+        .poll(() => existsSync(observed))
+        .toBe(true)
+        .then(() => "waiting"),
+      watcher.then(() => "restored"),
+    ]);
+    expect(state).toBe("waiting");
+    expect(readFileSync(service.file, "utf8")).toContain("infinitary.AppImage");
+  } finally {
+    reload.resolve();
+    await watcher;
+  }
+  expect(await run.ended).toBe("updated");
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
 });

@@ -14,9 +14,9 @@ import {
   beginTrial,
   disarmTrial,
   putBack,
+  reservePackageSwitch,
   setAside,
   setAsidePath,
-  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -80,20 +80,21 @@ export async function keepPackageCopy(
         ...copy.args,
       ],
     };
-    beginTrial(dataDir, kept, previous);
+    beginTrial(dataDir, kept, previous, process.pid);
     trial = true;
     await watchTrial(dataDir, watch, {
       seconds,
       required: true,
       restore: { restore: pairs, remove: [kept], commands: watch.reload(service) },
     });
-    if (!trialInProgress(dataDir)) throw new Error("The update trial expired before switching.");
+    const release = reservePackageSwitch(dataDir);
     switching = true;
     rewriteInBackground(context, service, { launcher, env, app: kept, recordFirst: true });
     // Reload without stopping this run; systemd starts the new unit when the run exits.
     if (!(await reload()).ok) throw new Error("The user service could not read the new unit.");
+    release();
   } catch (error) {
-    if (trial && !disarmTrial(dataDir)) throw error;
+    if (trial && !disarmTrial(dataDir, switching)) throw error;
     if (switching) putBack(pairs, previous);
     else rmSync(previous, { recursive: true, force: true });
     if (kept) rmSync(kept, { force: true });
