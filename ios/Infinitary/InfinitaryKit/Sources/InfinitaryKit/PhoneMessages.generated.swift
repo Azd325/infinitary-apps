@@ -1239,6 +1239,7 @@ public enum PhoneMessages {
     public static func `devicesJoinStaysBeside`() -> String { PhoneWords.format("devicesJoinStaysBeside", []) }
     public static func `devicesJoinTryAgain`() -> String { PhoneWords.format("devicesJoinTryAgain", []) }
     public static func `devicesJoinYourAccount`() -> String { PhoneWords.format("devicesJoinYourAccount", []) }
+    public static func `devicesKeepsOwnCopy`() -> String { PhoneWords.format("devicesKeepsOwnCopy", []) }
     public static func `devicesMoveLookOff`() -> String { PhoneWords.format("devicesMoveLookOff", []) }
     public static func `devicesMoveLookRoom`(`computer`: String) -> String { PhoneWords.format("devicesMoveLookRoom", [`computer`]) }
     public static func `devicesMoveLookStarted`(`computer`: String) -> String { PhoneWords.format("devicesMoveLookStarted", [`computer`]) }
@@ -6702,6 +6703,7 @@ extension PhoneWords {
         "devicesJoinStaysBeside": [],
         "devicesJoinTryAgain": [],
         "devicesJoinYourAccount": [],
+        "devicesKeepsOwnCopy": [],
         "devicesMoveLookOff": [],
         "devicesMoveLookRoom": ["computer"],
         "devicesMoveLookStarted": ["computer"],

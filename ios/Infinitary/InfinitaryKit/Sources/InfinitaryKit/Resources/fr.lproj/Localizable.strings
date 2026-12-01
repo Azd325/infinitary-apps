@@ -1180,6 +1180,7 @@
 "devicesJoinStaysBeside" = "Un second démarré hors de cette fenêtre fonctionne ici. Arrêtez-le d’abord pour rejoindre un autre ordinateur depuis cette fenêtre.";
 "devicesJoinTryAgain" = "Réessayer";
 "devicesJoinYourAccount" = "Votre compte";
+"devicesKeepsOwnCopy" = "Exécute sa propre copie d’Infinitary";
 "devicesMoveLookOff" = "Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.";
 "devicesMoveLookRoom" = "%1$@ a maintenant la place pour le déplacement.";
 "devicesMoveLookStarted" = "Votre second commence un examen sur %1$@. Sa carte listera ce qui peut partir.";

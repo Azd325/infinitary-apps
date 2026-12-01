@@ -40375,6 +40375,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your account`;
   }
+  function devicesKeepsOwnCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل نسخة خاصة به من Infinitary`;
+      case "de":
+        return `Verwendet eine eigene Kopie von Infinitary`;
+      case "es":
+        return `Ejecuta su propia copia de Infinitary`;
+      case "fr":
+        return `Exécute sa propre copie d’Infinitary`;
+      case "ja":
+        return `専用の Infinitary のコピーで実行中`;
+      case "ko":
+        return `자체 Infinitary 사본을 실행 중`;
+      case "pt-BR":
+        return `Executa sua própria cópia do Infinitary`;
+      case "zh-Hans":
+        return `正在运行自己的 Infinitary 副本`;
+      case "zh-Hant":
+        return `正在執行自己的 Infinitary 副本`;
+      case "en-XA":
+        return `[Ŕûñš á çöþý öƒ Îñƒîñîţáŕý öƒ îţš öŵñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Runs a copy of Infinitary of its own‬`;
+    }
+    return `Runs a copy of Infinitary of its own`;
+  }
   function devicesMoveLookOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -132946,6 +132973,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinStaysBeside,
     devicesJoinTryAgain,
     devicesJoinYourAccount,
+    devicesKeepsOwnCopy,
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
@@ -137208,6 +137236,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinStaysBeside": [],
     "devicesJoinTryAgain": [],
     "devicesJoinYourAccount": [],
+    "devicesKeepsOwnCopy": [],
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
@@ -152784,6 +152813,8 @@ ${startersHtml()}`;
      * `system-package-hello` is sent the list without it.
      */
     systemPackage: union([literal(true), literal("maybe")]).optional(),
+    /** The joined Linux worker runs the AppImage kept for its home. */
+    keepsOwnCopy: literal(true).optional(),
     /**
      * Its system package takes the package install order over its connection
      * (`package-install-order`; docs/devices.md, "Updating a package over the
@@ -158169,6 +158200,8 @@ ${startersHtml()}`;
          * (`system-package-hello`; docs/devices.md, "Updating"). Absent from any other.
          */
         systemPackage: literal(true).optional(),
+        canKeepCopy: literal(true).optional(),
+        keepsOwnCopy: literal(true).optional(),
         /**
          * Which system package it runs from, read from that package's
          * `resources/package-type` (`package-install-order`; docs/devices.md,

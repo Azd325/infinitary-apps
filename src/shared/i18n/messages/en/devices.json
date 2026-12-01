@@ -129,6 +129,7 @@
   "devicesJoinStaysBeside": "A first mate started outside this window runs here. Stop it first to join another computer from this window.",
   "devicesJoinTryAgain": "Try again",
   "devicesJoinYourAccount": "Your account",
+  "devicesKeepsOwnCopy": "Runs a copy of Infinitary of its own",
   "devicesMoveLookOff": "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.",
   "devicesMoveLookRoom": "{computer} has room for the move now.",
   "devicesMoveLookStarted": "Your first mate is starting a look on {computer}. Its card will list what can go.",

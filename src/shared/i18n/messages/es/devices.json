@@ -132,6 +132,7 @@
   "devicesJoinStaysBeside": "Aquí se ejecuta un primer oficial iniciado fuera de esta ventana. Detenlo primero para unirte a otra computadora desde esta ventana.",
   "devicesJoinTryAgain": "Volver a intentarlo",
   "devicesJoinYourAccount": "Tu cuenta",
+  "devicesKeepsOwnCopy": "Ejecuta su propia copia de Infinitary",
   "devicesMoveLookOff": "Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.",
   "devicesMoveLookRoom": "{computer} ya tiene espacio para la mudanza.",
   "devicesMoveLookStarted": "Tu primer oficial está empezando una revisión en {computer}. Su tarjeta listará lo que se puede quitar.",

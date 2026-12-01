@@ -230,13 +230,14 @@ export function trialWatchOf(context: BackgroundContext, service: Service): Tria
 export async function watchTrial(
   dataDir: string,
   watch: TrialWatch,
-  options: { seconds?: number; restore?: TrialRestore } = {},
+  options: { seconds?: number; restore?: TrialRestore; required?: boolean } = {},
 ): Promise<void> {
   const path = trialPath(dataDir);
   let trial: Trial;
   try {
     trial = trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-  } catch {
+  } catch (error) {
+    if (options.required) throw error;
     return;
   }
   const seconds = options.seconds ?? Math.ceil(UPDATE_RETURN_MS / 1000);
@@ -256,9 +257,15 @@ export async function watchTrial(
     child.unref();
     return;
   }
-  await new Promise<void>((resolve) => {
-    child.once("exit", () => resolve());
-    child.once("error", () => resolve());
+  await new Promise<void>((resolve, reject) => {
+    child.once("exit", (code) => {
+      if (options.required && code !== 0) reject(new Error("The update watcher did not start."));
+      else resolve();
+    });
+    child.once("error", (error) => {
+      if (options.required) reject(error);
+      else resolve();
+    });
   });
 }
 

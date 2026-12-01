@@ -396,8 +396,8 @@ On the same major, a home and a computer may still be built from different contr
 
 ## Updated by its home
 
-A separate Linux worker with no kept copy answers `needsPackage` without stopping when its home advertises `joined-ubuntu-update`.
-Its hello says the same fact as `systemPackage` (`system-package-hello`), read from the work folder at each hello, so its home knows before it saves any work that the update order cannot replace Infinitary there.
+A separate Linux worker with no kept copy that cannot run an AppImage on trial answers `needsPackage` without stopping when its home advertises `joined-ubuntu-update`.
+Its hello says `systemPackage` (`system-package-hello`) while running from the package, and adds `canKeepCopy` when it can take the kept-copy route (`package-kept-copy`).
 A home that reads that answer can try a package update over verified Remote Login.
 
 On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update order, `fm:firstmate:update`, whether or not it takes work (`updateHere`, `src/core/helper/update.ts`; `docs/devices.md`, "Updating over the connection"):
@@ -410,6 +410,10 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    A separate Mac whose agent starts its own installed app - one that joined at its first launch (above, "A Mac that also controls") - is not on the home's version, so its first update keeps the home's copy in `app/` as a command-added Mac keeps one, and rewrites its agent to start that copy before the answer goes; once the run let the folder go, a shell in a session of its own takes the agent away and sets it up again, since taking it away ends every process of the run but one in its own session (`reloadInBackground`).
    Should that not happen, the agent starts the copy from the next login; every later update replaces the kept copy, and the installed app is left as it is.
    A home that sends an app the agent's label is not for changes nothing, and the order is refused.
+   A joined Linux package worker that passes `unshare -Ur true`, has FUSE 2 and has a running systemd user service with `systemd-run` also keeps its first copy from its home (`keepPackageCopy`).
+   It sets aside its unit and `installed.json`, keeps the AppImage in `app/` and records it in `installed.json`, and has systemd read the rewritten unit without stopping the current run.
+   It starts a transient user watcher before it answers; the unit checks the sandbox again before running the AppImage, and the watcher restores the package's unit and record and restarts it if the copy never reconnects.
+   Later updates replace the kept AppImage as usual; the package and its `infinitary` command are not updated or removed.
 2. It answers `{ restarts }`, whether a background is set up here (`installed.json`'s `service`), and says "MacBook Pro updated Infinitary on this computer to its version." and "It starts again now."
    (or, with nothing set up, "Start it again to run its work.").
 3. Its run then ends as `updated`: every conversation lets go, as when it quits, and the command exits 0.
@@ -513,7 +517,7 @@ Whoever renames the trial file first decides, the new run to keep its copy or th
 
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):
 
-- A Mac's first copy ("Kept here first" under "Updated by its home"): the agent's file and `installed.json` are copied aside before the agent is rewritten.
+- A Mac's or Linux package worker's first copy ("Updated by its home"): the agent or unit and `installed.json` are copied aside before the service is rewritten.
   Going back puts both back, takes the kept copy away, and has launchd read the agent anew (`bootout`, then `bootstrap`), so it starts the installed app again.
 - A copy under the other name of the rename, whose work stays in its folder: `installed.json` is copied aside before the background moves, and once the run let the folder go the old copy and its agent's file are moved aside before the old agent is let go.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.

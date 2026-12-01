@@ -1400,9 +1400,18 @@ Linux keeps its current delivery path, and a Mac a command added downloads over 
 Each step is a `device_update` feed line, a count with its `copy` and its `run`, and each refusal two `warn` lines that `inf:devices:update` answers as typed data too (`remoteLoginWords.refused`): `out-of-reach`, `current` (it runs this Mac's version already), `not-updatable`, `cannot-send` (another Mac, from a copy of Infinitary with no bundle to send), and `failed` (the computer could not get or keep the copy).
 A turn running there is cut off, as when that computer restarts.
 
+### Keeping a copy on a Linux package computer
+
+A joined Linux computer on a system package can update by itself if its user can create a user namespace, FUSE 2 is available, and its systemd user service can run the trial watcher.
+Its hello then says `canKeepCopy` (`package-kept-copy`), so this Mac sends its AppImage without asking for administrator rights or a password.
+The worker starts the AppImage from its work folder; if it never reaches this Mac, it goes back to the package.
+Once the copy runs, the Devices row says it runs a copy of Infinitary of its own, and later updates replace that copy.
+The installed package and its `infinitary` command stay on their installed version, and removing the computer takes the kept copy and service away, not the package.
+If the probe fails, the computer keeps the existing package route below.
+
 ### Updating a package over the connection
 
-A joined Linux computer that runs work from Infinitary's Ubuntu package keeps no copy for the update order to replace, and an SSH server may not reach it, such as Ubuntu under WSL on a Windows PC behind its network address translation.
+A joined Linux computer that cannot keep its own copy may still run work from Infinitary's Ubuntu package, and an SSH server may not reach it, such as Ubuntu under WSL on a Windows PC behind its network address translation.
 From contract change `package-install-order` its hello names its package kind (`packageKind`, from the package's own `resources/package-type`), and a computer whose hello says `systemPackage`, names `deb` and lists the change takes the package install order, `inf:package:install` (`packageOrders`, `src/shared/workUpdate.ts`; `installPackageOverConnection`, `src/core/devices/packageOverConnection.ts`).
 Devices lists it with `packageOrder`, and its row says Match "asks for the password of its account there, then installs the new package over this connection, with no Remote Login."
 

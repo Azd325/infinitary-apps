@@ -105,6 +105,7 @@ import { configureComputerGit, holdsForgeSignIn } from "./forges";
 import { homePlace } from "./homePlace";
 import { homeDialAddress } from "./join";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
+import { canKeepPackageCopy } from "./packageCopy";
 import { installPackageHere, packageKindHere } from "./packageInstall";
 import { PlacedTasks } from "./placedTasks";
 import { homeDialOptions } from "./route";
@@ -753,6 +754,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           packageFallback:
             onHomeMac === false && link.state().homeChanges?.includes("joined-ubuntu-update"),
           background: options.background ?? null,
+          fromPackage: packageKind() !== null,
           ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
           log,
           signal: stopUpdating.signal,
@@ -1003,6 +1005,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         ...(options.sourceRun ? { fromSource: true } : {}),
       }),
     packageKind,
+    canKeepCopy: async () => {
+      const installed = readInstalled(dataDir);
+      return Boolean(
+        !installed.app &&
+          installed.service &&
+          options.background &&
+          packageKind() &&
+          (await canKeepPackageCopy(options.background.context, installed.service)),
+      );
+    },
+    keepsOwnCopy: () => !!readInstalled(dataDir).app?.endsWith(".AppImage"),
     // A home that reaches this computer through its own SSH connection is
     // dialed at the route its connection keeps now, never at the grant's
     // address; with no route the dial fails, and the link keeps trying.

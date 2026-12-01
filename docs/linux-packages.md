@@ -114,6 +114,9 @@ The check names each case's own store package for its release, and compares the 
 With no store the install must add GNOME Keyring alone, with KWallet's store or KeePassXC's full build it must add none, and with only KeePassXC's minimal build it must add GNOME Keyring; that case must run on every Ubuntu release but 24.04, which keeps KeePassXC whole.
 The no-store case is the check's own container, which the journey then runs on, and each other case runs in a throwaway container of the same image.
 
+The Ubuntu package depends on `libfuse2t64 | libfuse2` so a joined worker that can create a user namespace can run the AppImage it receives from its home.
+The package remains installed when that worker changes to its own copy (`docs/devices.md`, "Keeping a copy on a Linux package computer").
+
 ## The sandbox
 
 Chromium's sandbox stays on in every package: no package, desktop entry or AppImage passes `--no-sandbox`.

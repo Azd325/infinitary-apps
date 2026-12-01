@@ -126,6 +126,7 @@
   "devicesJoinStaysBeside": "这里运行着一个在此窗口之外启动的大副。要从此窗口加入另一台电脑，请先停止它。",
   "devicesJoinTryAgain": "重试",
   "devicesJoinYourAccount": "你的账户",
+  "devicesKeepsOwnCopy": "正在运行自己的 Infinitary 副本",
   "devicesMoveLookOff": "Computer cleanup 操作手册关闭时，你的大副无法查找可腾出的空间。请先在 设置、操作手册 中打开它。",
   "devicesMoveLookRoom": "{computer} 现在有足够空间进行移动。",
   "devicesMoveLookStarted": "你的大副正在 {computer} 上开始查看。它的卡片会列出可以删除的内容。",

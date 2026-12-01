@@ -79,6 +79,7 @@ import { ComputerWorkSaves, UpdateLetGo } from "./computerWorkSaves";
 import { installPackageOverConnection, PackageLines } from "./packageOverConnection";
 import { RemoteLoginRefusedError, type SaveBeforeUpdate } from "./remoteLogin";
 import {
+  canKeepOwnCopy,
   mayKeepNoCopy,
   packageRouteFact,
   systemPackageFact,
@@ -476,15 +477,15 @@ export class Computers {
         if (paused) this.options.resumeTasks?.(deviceId);
       }
     }
-    // A computer that takes the package install order is asked its password
-    // here first, then installs over its connection (docs/devices.md,
-    // "Updating a package over the connection").
     if (options?.connection && takesPackageOrder(device, this.options.work.version(deviceId)))
       return this.packageOverConnection(device, options.password, now, options.continues);
     const packageWorker = mayKeepNoCopy(device, this.options.work.version(deviceId));
     const fallback = options?.packageFallback === true && packageWorker;
     const answer = await this.updateOverConnection(device, { fallback, packageWorker, now });
     if (answer !== "package-address") return answer;
+    // The probe can change after the hello. Only an explicit update can ask for a password.
+    if (options?.connection && takesPackageOrder(device, this.options.work.version(deviceId), true))
+      return this.packageOverConnection(device, options.password);
     const peer = this.options.pairing.packageUpdatePeer(deviceId);
     const address =
       device.packageUpdateAt ??
@@ -925,9 +926,8 @@ export class Computers {
     if (!version) return refuse("out-of-reach");
     if (!compareOtherVersion(device, version, this.options)) return refuse("current");
     if (!takesUpdate(version.contract)) return refuse("not-updatable");
-    // The update order cannot replace a system package there, so nothing is
-    // saved or asked of it first: the package route, or the refusal that names it.
-    if (packageWorker && version.systemPackage) {
+    // Refuse before pausing if the worker needs a package install.
+    if (packageWorker && version.systemPackage && !canKeepOwnCopy(version)) {
       if (fallback) return "package-address";
       return packageMissing();
     }
