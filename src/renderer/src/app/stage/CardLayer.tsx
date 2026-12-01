@@ -246,9 +246,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const shown = stackOf({ cards, heldBackCardIds, records });
   const index = Math.min(cardIndex, shown.length - 1);
   const card = shown[index];
-  // Arrow dots locate other unread cards; the badge also keeps a shown
-  // shared update new until its drawn sighting reaches the owner (INF-2022).
-  const unread = unreadAround(shown, index, unreadCardIds);
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   const newLeft = newCardIndex(shown, index, unreadCardIds, newPass) >= 0;
@@ -631,8 +628,17 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // a cut.
   // A departure starts its drop immediately, independently of the next
   // document. Only paging/replacement may hold a drawing until ready.
-  const departed = stage.outgoing && !shown.some((entry) => entry.id === stage.outgoing?.id);
+  const outgoingIndex = stage.outgoing
+    ? shown.findIndex((entry) => entry.id === stage.outgoing?.id)
+    : -1;
+  const departed = stage.outgoing !== null && outgoingIndex < 0;
   if (departed) departedKey.current = stage.outgoing?.key ?? null;
+  // The number previews the latest selection; the unread cues describe the
+  // drawing a person can still read until the stage starts its reveal.
+  const pendingPage = !stage.revealed && outgoingIndex >= 0;
+  const unreadIndex = pendingPage ? outgoingIndex : index;
+  const unread = unreadAround(shown, unreadIndex, unreadCardIds);
+  const unreadEntry = shown[unreadIndex];
   const leaving = stage.revealed || departed ? (stage.outgoing?.key ?? null) : null;
   // Capture readiness when the departure starts; becoming ready later must
   // not restart a drop already in progress. A prepared page that drew held
@@ -1129,9 +1135,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         <CardStack
           index={index}
           count={shown.length}
+          pendingPage={pendingPage}
           unreadBefore={unread.before}
           unreadAfter={unread.after}
-          unreadCurrent={card !== undefined && unreadCardIds.includes(card.id)}
+          unreadCurrent={unreadEntry !== undefined && unreadCardIds.includes(unreadEntry.id)}
           newLeft={newLeft}
           width="100%"
           envelopeHeight={CARD_MAX_HEIGHT}

@@ -38,6 +38,8 @@ type CommandKeyHint = { keys?: string | undefined; "aria-keyshortcuts"?: string 
 export type CardStackProps = {
   index?: number;
   count?: number;
+  /** The number names a destination whose drawing has not replaced the held one yet. */
+  pendingPage?: boolean;
   /** Unseen cards before the shown one: a dot on "Previous card". */
   unreadBefore?: number;
   /** Unseen cards after the shown one: a dot on "Next card". */
@@ -71,6 +73,7 @@ export type CardStackProps = {
 export function CardStack({
   index = 0,
   count = 1,
+  pendingPage = false,
   unreadBefore = 0,
   unreadAfter = 0,
   unreadCurrent = false,
@@ -138,7 +141,10 @@ export function CardStack({
                 color: "var(--fg-3)",
               }}
             >
-              <PagerNumber value={index + 1} count={count} turn={turn} /> / {count}
+              <span data-pager-number="" style={{ opacity: pendingPage ? 0.4 : undefined }}>
+                <PagerNumber value={index + 1} count={count} turn={turn} />
+              </span>{" "}
+              / {count}
             </span>
             <span style={{ position: "relative", display: "inline-flex" }}>
               <IconButton label={m.uiCardStackNext()} size={28} onClick={onNext} {...nextKeys}>
