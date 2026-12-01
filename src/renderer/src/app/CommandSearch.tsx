@@ -16,8 +16,8 @@ import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
-import { cardSearchRows } from "./cardSearchRows";
-import { commandRows, stepSelection } from "./commandRows";
+import { type CardSearchRow, cardSearchRows } from "./cardSearchRows";
+import { type CommandRow, commandRows, stepSelection } from "./commandRows";
 import { useProjectFocus } from "./projectFocus";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
@@ -53,6 +53,10 @@ export function CommandSearch() {
 
 const NO_TRIGGER = { current: null };
 
+function rowIdentity(row: CommandRow | CardSearchRow): string {
+  return "cardId" in row ? `card:${row.cardId}` : `command:${row.id}`;
+}
+
 function SearchPanel({
   panel,
   open,
@@ -61,13 +65,21 @@ function SearchPanel({
   open: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
   // The window as it would stand once search closes: every row is read
   // again whenever the shell changes, so a reason never goes stale.
   const shell = useShellStore();
   const { bindings, panels } = useInstalledKeymap();
   const cardsOnly = shell.commandSearchCardsOnly;
   const opening = open ? (cardsOnly ? "cards" : "mixed") : null;
+  const [previousOpening, setPreviousOpening] = useState(opening);
+  if (opening !== previousOpening) {
+    setPreviousOpening(opening);
+    if (opening !== null) {
+      setQuery("");
+      setSelected(null);
+    }
+  }
   const includeCards = cardsOnly || query.trim() !== "";
   const { projectNames } = useProjectFocus();
   useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
@@ -98,24 +110,21 @@ function SearchPanel({
     : [];
   const rows = [...commands, ...cards];
   const label = cardsOnly ? m.shellCardSearchLabel() : m.shellCommandSearchLabel();
-  const at = rows.length === 0 ? -1 : Math.min(selected, rows.length - 1);
+  const first = rows[0] ? rowIdentity(rows[0]) : null;
+  const at = rows.findIndex((row) => rowIdentity(row) === (selected ?? first));
   const chosen = at >= 0 ? rows[at] : undefined;
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const field = useRef<HTMLDivElement>(null);
 
-  // Each opening starts afresh with the caret in the field, also when it
-  // opens again while its last closing is still fading out: the panel takes
-  // focus again once its presence has let it (`usePopoverPresence`, whose
-  // layout effect runs after this one's).
-  useLayoutEffect(() => {
-    if (opening === null) return;
-    setQuery("");
-    setSelected(0);
-  }, [opening]);
   useEffect(() => {
     if (opening !== null) field.current?.querySelector("input")?.focus({ preventScroll: true });
   }, [opening]);
+
+  // Pin the first result once it is drawn so later board updates cannot retarget Enter.
+  useLayoutEffect(() => {
+    if (opening !== null && selected === null && first !== null) setSelected(first);
+  }, [opening, first, selected]);
 
   // Search is modal: while it is open the caret stays in its field. Focus a
   // page takes after it opened - a frame answering an earlier way back, say
@@ -168,13 +177,11 @@ function SearchPanel({
           // From the selection as it stands, never as it was last drawn, so
           // two presses that arrive between draws move it twice.
           const step = event.key === "ArrowDown" ? 1 : -1;
-          setSelected((current) =>
-            stepSelection(
-              list.length,
-              list.length === 0 ? -1 : Math.min(current, list.length - 1),
-              step,
-            ),
-          );
+          setSelected((current) => {
+            const from = list.findIndex((row) => rowIdentity(row) === current);
+            const next = list[stepSelection(list.length, from, step)];
+            return next ? rowIdentity(next) : null;
+          });
           break;
         }
         case "Enter":
@@ -239,7 +246,7 @@ function SearchPanel({
           value={query}
           onChange={(event) => {
             setQuery(event.currentTarget.value);
-            setSelected(0);
+            setSelected(null);
           }}
         />
       </div>
@@ -268,7 +275,7 @@ function SearchPanel({
               ? command?.panel
               : undefined;
           return (
-            <Fragment key={card ? `card:${card.cardId}` : command?.id}>
+            <Fragment key={rowIdentity(row)}>
               {heading !== undefined && (
                 <div
                   role="presentation"
@@ -300,7 +307,7 @@ function SearchPanel({
                 data-command={command?.id}
                 data-command-card={card?.cardId}
                 onPointerMove={() => {
-                  if (index !== at) setSelected(index);
+                  if (index !== at) setSelected(rowIdentity(row));
                 }}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => choose(index)}

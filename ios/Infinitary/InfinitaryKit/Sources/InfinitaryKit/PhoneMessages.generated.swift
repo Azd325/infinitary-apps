@@ -5057,11 +5057,15 @@ public enum PhoneMessages {
     public static func `shellCardMateAnswering`() -> String { PhoneWords.format("shellCardMateAnswering", []) }
     public static func `shellCardNotesFirst`() -> String { PhoneWords.format("shellCardNotesFirst", []) }
     public static func `shellCardResize`() -> String { PhoneWords.format("shellCardResize", []) }
+    public static func `shellCardSearchAside`() -> String { PhoneWords.format("shellCardSearchAside", []) }
     public static func `shellCardSearchGroup`() -> String { PhoneWords.format("shellCardSearchGroup", []) }
     public static func `shellCardSearchHeld`() -> String { PhoneWords.format("shellCardSearchHeld", []) }
     public static func `shellCardSearchLabel`() -> String { PhoneWords.format("shellCardSearchLabel", []) }
     public static func `shellCardSearchNew`() -> String { PhoneWords.format("shellCardSearchNew", []) }
     public static func `shellCardSearchShown`() -> String { PhoneWords.format("shellCardSearchShown", []) }
+    public static func `shellCardSearchUpdateHere`() -> String { PhoneWords.format("shellCardSearchUpdateHere", []) }
+    public static func `shellCardSearchUpdateThere`(`mac`: String) -> String { PhoneWords.format("shellCardSearchUpdateThere", [`mac`]) }
+    public static func `shellCardSearchWaitForComputer`(`mac`: String) -> String { PhoneWords.format("shellCardSearchWaitForComputer", [`mac`]) }
     public static func `shellCardShowPanels`() -> String { PhoneWords.format("shellCardShowPanels", []) }
     public static func `shellCardTaskRecord`() -> String { PhoneWords.format("shellCardTaskRecord", []) }
     public static func `shellCommandSearchHint`() -> String { PhoneWords.format("shellCommandSearchHint", []) }
@@ -10528,11 +10532,15 @@ extension PhoneWords {
         "shellCardMateAnswering": [],
         "shellCardNotesFirst": [],
         "shellCardResize": [],
+        "shellCardSearchAside": [],
         "shellCardSearchGroup": [],
         "shellCardSearchHeld": [],
         "shellCardSearchLabel": [],
         "shellCardSearchNew": [],
         "shellCardSearchShown": [],
+        "shellCardSearchUpdateHere": [],
+        "shellCardSearchUpdateThere": ["mac"],
+        "shellCardSearchWaitForComputer": ["mac"],
         "shellCardShowPanels": [],
         "shellCardTaskRecord": [],
         "shellCommandSearchHint": [],

@@ -120256,6 +120256,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Resize card`;
   }
+  function shellCardSearchAside() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موضوعة جانبًا`;
+      case "de":
+        return `Beiseitegelegt`;
+      case "es":
+        return `Apartada`;
+      case "fr":
+        return `Mise de côté`;
+      case "ja":
+        return `脇に置いたカード`;
+      case "ko":
+        return `따로 둠`;
+      case "pt-BR":
+        return `Deixado de lado`;
+      case "zh-Hans":
+        return `已搁置`;
+      case "zh-Hant":
+        return `已擱置`;
+      case "en-XA":
+        return `[Þûţ ášîðé ~~~]`;
+      case "ar-XB":
+        return `‮Put aside‬`;
+    }
+    return `Put aside`;
+  }
   function shellCardSearchGroup() {
     switch (currentLanguage()) {
       case "ar":
@@ -120390,6 +120417,89 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Shown‬`;
     }
     return `Shown`;
+  }
+  function shellCardSearchUpdateHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات`;
+      case "de":
+        return `Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen`;
+      case "es":
+        return `Actualiza Infinitary en este equipo para hacer cambios`;
+      case "fr":
+        return `Mettez à jour Infinitary sur cet ordinateur pour apporter des modifications`;
+      case "ja":
+        return `変更するにはこのコンピューターの Infinitary を更新してください`;
+      case "ko":
+        return `변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요`;
+      case "pt-BR":
+        return `Atualize o Infinitary neste computador para fazer alterações`;
+      case "zh-Hans":
+        return `更新此电脑上的 Infinitary 后才能进行更改`;
+      case "zh-Hant":
+        return `更新此電腦上的 Infinitary 後才能進行變更`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ ţö ɱáķé çĥáñĝéš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on this computer to make changes‬`;
+    }
+    return `Update Infinitary on this computer to make changes`;
+  }
+  function shellCardSearchUpdateThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${mac} لإجراء تغييرات`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${mac}, um Änderungen vorzunehmen`;
+      case "es":
+        return `Actualiza Infinitary en ${mac} para hacer cambios`;
+      case "fr":
+        return `Mettez à jour Infinitary sur ${mac} pour apporter des modifications`;
+      case "ja":
+        return `変更するには ${mac} の Infinitary を更新してください`;
+      case "ko":
+        return `변경하려면 ${mac}의 Infinitary를 업데이트하세요`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${mac} para fazer alterações`;
+      case "zh-Hans":
+        return `更新 ${mac} 上的 Infinitary 后才能进行更改`;
+      case "zh-Hant":
+        return `更新 ${mac} 上的 Infinitary 後才能進行變更`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${mac} ţö ɱáķé çĥáñĝéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${mac}‮ to make changes‬`;
+    }
+    return `Update Infinitary on ${mac} to make changes`;
+  }
+  function shellCardSearchWaitForComputer(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التغييرات معطلة حتى يعود ${mac}`;
+      case "de":
+        return `Änderungen sind erst wieder möglich, wenn ${mac} zurück ist`;
+      case "es":
+        return `No se pueden hacer cambios hasta que vuelva ${mac}`;
+      case "fr":
+        return `Les modifications sont désactivées jusqu’au retour de ${mac}`;
+      case "ja":
+        return `${mac} が戻るまで変更できません`;
+      case "ko":
+        return `${mac}이(가) 돌아올 때까지 변경할 수 없습니다`;
+      case "pt-BR":
+        return `As alterações ficam desativadas até ${mac} voltar`;
+      case "zh-Hans":
+        return `${mac} 恢复连接前无法进行更改`;
+      case "zh-Hant":
+        return `${mac} 恢復連線前無法進行變更`;
+      case "en-XA":
+        return `[Çĥáñĝéš áŕé öƒƒ ûñţîļ ${mac} îš ƀáçķ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Changes are off until ‬${mac}‮ is back‬`;
+    }
+    return `Changes are off until ${mac} is back`;
   }
   function shellCardShowPanels() {
     switch (currentLanguage()) {
@@ -136090,11 +136200,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellCardMateAnswering,
     shellCardNotesFirst,
     shellCardResize,
+    shellCardSearchAside,
     shellCardSearchGroup,
     shellCardSearchHeld,
     shellCardSearchLabel,
     shellCardSearchNew,
     shellCardSearchShown,
+    shellCardSearchUpdateHere,
+    shellCardSearchUpdateThere,
+    shellCardSearchWaitForComputer,
     shellCardShowPanels,
     shellCardTaskRecord,
     shellCommandSearchHint,
@@ -140360,11 +140474,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellCardMateAnswering": [],
     "shellCardNotesFirst": [],
     "shellCardResize": [],
+    "shellCardSearchAside": [],
     "shellCardSearchGroup": [],
     "shellCardSearchHeld": [],
     "shellCardSearchLabel": [],
     "shellCardSearchNew": [],
     "shellCardSearchShown": [],
+    "shellCardSearchUpdateHere": [],
+    "shellCardSearchUpdateThere": ["mac"],
+    "shellCardSearchWaitForComputer": ["mac"],
     "shellCardShowPanels": [],
     "shellCardTaskRecord": [],
     "shellCommandSearchHint": [],
@@ -141143,19 +141261,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       get searchWords() {
         return searchWords(commandProjectFocusClearWords());
       }
-    },
-    "cards.go-to": {
-      get label() {
-        return commandCardsGoTo();
-      },
-      get searchWords() {
-        return searchWords(commandCardsGoToWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
     },
     // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
     // shifted character other input reports (`{` with Shift).
@@ -142062,6 +142167,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         { key: "0", meta: true },
         { key: "0", ctrl: true }
       ]
+    },
+    "cards.go-to": {
+      get label() {
+        return commandCardsGoTo();
+      },
+      get searchWords() {
+        return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
     },
     "message.delete-to-line-start": {
       get label() {

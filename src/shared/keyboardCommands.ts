@@ -471,19 +471,6 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandProjectFocusClearWords());
     },
   },
-  "cards.go-to": {
-    get label() {
-      return m.commandCardsGoTo();
-    },
-    get searchWords() {
-      return searchWords(m.commandCardsGoToWords());
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "navigate",
-    keys: [],
-  },
   // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
   // shifted character other input reports (`{` with Shift).
   "cards.previous": {
@@ -1389,6 +1376,19 @@ export const KEYBOARD_COMMANDS = {
       { key: "0", meta: true },
       { key: "0", ctrl: true },
     ],
+  },
+  "cards.go-to": {
+    get label() {
+      return m.commandCardsGoTo();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsGoToWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
   },
   "message.delete-to-line-start": {
     get label() {

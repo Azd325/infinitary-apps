@@ -97,7 +97,6 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `move.first`, `move.last`, Move to the start or the end | window, run by the main process | none: chosen by name or given a key |
 | `move.page-up`, `move.page-down`, Move up or down a page | window, run by the main process | none: chosen by name or given a key |
 | `cancel`, Cancel | window, run by the main process | none: chosen by name or given a key (escape, close and back find it too) |
-| `cards.go-to`, Go to a card | window, run by the shell page | none: chosen by name |
 | `cards.previous`, Show the previous card | window, run by the shell page | ⇧⌘[ (`[` or `{` with Shift) |
 | `cards.next`, Show the next card | window, run by the shell page | ⇧⌘] (`]` or `}` with Shift) |
 | `cards.next-new`, Show the next new card | window, run by the shell page | ⌥⇧⌘] (`]` or `}` with ⌥ and Shift; unread, new and jump find it too) |
@@ -150,6 +149,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `size.larger` | window | ⌘+ and ⌘= (and ⌃+, ⌃=) |
 | `size.smaller` | window | ⌘- (and ⌃-) |
 | `size.reset` | window | ⌘0 (and ⌃0) |
+| `cards.go-to`, Go to a card | window, run by the shell page | none: chosen by name |
 | `message.delete-to-line-start` | message field | ⌃U |
 | `message.delete-to-line-end` | message field | ⌃K |
 | `message.delete-word-before` | message field | ⌃W |

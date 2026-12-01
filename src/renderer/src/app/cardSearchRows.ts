@@ -1,6 +1,6 @@
 import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
-import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { changesOff, isView } from "../devices/viewWords";
 import { commandMatches } from "./commandRows";
 import { shownEntry, visibleCards } from "./stack";
 import type { ShellState } from "./store";
@@ -39,11 +39,18 @@ export function cardSearchRows(
   const other = cards.filter(
     (card) => held.has(card.id) && !card.minimized && searchableCard(card),
   );
-  const unavailable = isView(thisMac) && changesOff(thisMac) ? changesOffWords(thisMac) : null;
+  const unavailable =
+    isView(thisMac) && changesOff(thisMac)
+      ? thisMac.readOnly === "newer-there"
+        ? m.shellCardSearchUpdateHere()
+        : thisMac.readOnly === "older-there"
+          ? m.shellCardSearchUpdateThere({ mac: thisMac.name })
+          : m.shellCardSearchWaitForComputer({ mac: thisMac.name })
+      : null;
   const states: Record<State, string> = {
     shown: m.shellCardSearchShown(),
     new: m.shellCardSearchNew(),
-    aside: m.cardLeaveAside(),
+    aside: m.shellCardSearchAside(),
     held: m.shellCardSearchHeld(),
   };
   const rows = (group: readonly Card[], stateOf: (card: Card) => State): CardSearchRow[] =>
@@ -56,8 +63,7 @@ export function cardSearchRows(
             ? m.shellConversationCrewmate()
             : "";
       const place = firstmateOwnCard(card) ? author : project;
-      if (!commandMatches(card.title, query, [project ?? "", key ?? "", author, card.meta]))
-        return [];
+      if (!commandMatches(card.title, query, [project ?? "", key ?? "", author])) return [];
       const state = stateOf(card);
       return [
         {

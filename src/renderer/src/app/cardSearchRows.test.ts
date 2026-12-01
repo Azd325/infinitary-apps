@@ -46,6 +46,7 @@ it("requires every typed word, across the card's title, project, task key and au
     },
   ]);
   expect(cardSearchRows(shell, "offline mobile", releaseFacts)).toEqual([]);
+  expect(cardSearchRows(shell, "checklist", releaseFacts)).toEqual([]);
 });
 
 // INF-7877 part 3: pager order, newest put aside, then held by project focus.

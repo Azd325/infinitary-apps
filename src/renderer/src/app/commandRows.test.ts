@@ -71,6 +71,13 @@ describe("command search's list", () => {
     );
   });
 
+  // INF-7877 part 3: the new alias cannot move an existing command out of first place.
+  it("keeps Next new card first for jump while finding Go to a card", () => {
+    const ids = commandRows("jump", () => null, DEFAULT_BINDINGS).map((row) => row.id);
+    expect(ids[0]).toBe("cards.next-new");
+    expect(ids).toContain("cards.go-to");
+  });
+
   it("keeps a command whose words hold every typed word, in any order and case", () => {
     expect(commandMatches("Show the next card", "CARD next")).toBe(true);
     expect(commandMatches("Show the next card", "  ")).toBe(true);
@@ -126,7 +133,6 @@ describe("command search's list", () => {
       { id: "cards.choice-2", label: "Press the second choice", keys: "⌘2", refusal: null },
       { id: "cards.choice-3", label: "Press the third choice", keys: "⌘3", refusal: null },
       { id: "cards.choice-4", label: "Press the fourth choice", keys: "⌘4", refusal: null },
-      { id: "cards.go-to", label: "Go to a card", keys: undefined, refusal: null },
       {
         id: "cards.previous",
         label: "Show the previous card",
@@ -183,6 +189,7 @@ describe("command search's list", () => {
       { id: "browser.card", label: "Back to the card", keys: undefined, refusal: null },
       // INF-6337: the conversation is where a person finds their recent cards.
       { id: "firstmate.reply", label: "Open the conversation", keys: undefined, refusal: null },
+      { id: "cards.go-to", label: "Go to a card", keys: undefined, refusal: null },
     ]);
   });
 
@@ -199,7 +206,6 @@ describe("command search's list", () => {
       ["cards.choice-2", "⌘2"],
       ["cards.choice-3", "⌘3"],
       ["cards.choice-4", "⌘4"],
-      ["cards.go-to", undefined],
       ["cards.previous", "⇧⌘["],
       ["cards.next", "⌘J"],
       ["cards.next-new", "⌥⇧⌘]"],
@@ -215,6 +221,7 @@ describe("command search's list", () => {
       ["cards.show-cards", undefined],
       ["browser.card", undefined],
       ["firstmate.reply", undefined],
+      ["cards.go-to", undefined],
     ]);
     expect(commandRows("keyboard", () => null, bindings).map((row) => row.label)).toEqual([
       "Open Keyboard settings",

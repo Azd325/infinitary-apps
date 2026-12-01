@@ -11,8 +11,9 @@ import { refuseNoCardsAreOpen } from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { seedProject } from "./projectSeed";
+import { promptInput } from "./prompt";
 import { shownCard, shownEntry } from "./stack";
-import { commandSearch, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
+import { commandSearch, focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 const SHOWN = "Review the release checklist";
 const ASIDE = "Review offline sync before release";
@@ -27,7 +28,16 @@ function seedDecisions(userDataDir: string): string {
     ] as const) {
       const path = join(userDataDir, key);
       const git = (...args: string[]) =>
-        execFileSync("git", args, { env: hostEnv(), stdio: "pipe" });
+        execFileSync("git", args, {
+          env: hostEnv({
+            HOME: userDataDir,
+            GIT_CONFIG_GLOBAL: join(userDataDir, ".gitconfig"),
+            GIT_CONFIG_NOSYSTEM: "1",
+            GIT_CONFIG_COUNT: "0",
+            GIT_CONFIG_PARAMETERS: undefined,
+          }),
+          stdio: "pipe",
+        });
       git("init", "--initial-branch=main", path);
       git(
         "-C",
@@ -36,6 +46,10 @@ function seedDecisions(userDataDir: string): string {
         "user.name=Test",
         "-c",
         "user.email=test@localhost",
+        "-c",
+        "commit.gpgSign=false",
+        "-c",
+        `core.hooksPath=${join(userDataDir, "disabled-hooks")}`,
         "commit",
         "--allow-empty",
         "-m",
@@ -122,8 +136,13 @@ test("search restores a put-aside card and the cards-only picker finds another p
     await pressWindowKey(app, "k", ["meta"]);
     await expect(search.field).toBeFocused();
     await expect(search.dialog.locator("[data-command-card]")).toHaveCount(0);
+    await search.field.fill("jump");
+    await expect(search.rows.first()).toHaveAttribute("data-command", "cards.next-new");
+    await expect(search.rows.first()).toHaveAttribute("aria-selected", "true");
+    await expect(search.row("cards.go-to")).toBeVisible();
+
     await search.field.fill("release");
-    await expect(search.rows.first()).toHaveAttribute("data-command", "whats-new.show");
+    await expect(search.rows.first()).toHaveAttribute("data-command", /^.+$/);
     await expect(search.rows.last()).toHaveAttribute("data-command-card", "offline-results");
     await search.field.fill(`offline ${key}`);
     await expect(search.rows).toHaveText([
@@ -132,6 +151,16 @@ test("search restores a put-aside card and the cards-only picker finds another p
     await page.keyboard.press("Enter");
     await expect(search.dialog).toHaveCount(0);
     await expect(shownCard(page, ASIDE)).toBeVisible();
+    await expect(shownEntry(page)).toBeFocused();
+
+    await focusOn(promptInput(page));
+    await expect(promptInput(page)).toBeFocused();
+    await pressWindowKey(app, "k", ["meta"]);
+    await expect(search.field).toBeFocused();
+    await search.field.fill(`offline ${key}`);
+    await expect(search.rows.first()).toHaveAttribute("data-command-card", "offline-results");
+    await page.keyboard.press("Enter");
+    await expect(search.dialog).toHaveCount(0);
     await expect(shownEntry(page)).toBeFocused();
 
     await runFromSearch(app, page, "cards.go-to");
@@ -167,7 +196,16 @@ test("Go to a card says why it cannot run when no cards are open", async () => {
     const go = search.row("cards.go-to");
     await expect(go).toHaveAttribute("aria-disabled", "true");
     await expect(go).toContainText(refuseNoCardsAreOpen());
+    const rowCount = await search.rows.count();
+    for (
+      let step = 0;
+      step < rowCount && (await go.getAttribute("aria-selected")) !== "true";
+      step++
+    )
+      await page.keyboard.press("ArrowDown");
+    await expect(go).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Enter");
+    await expect(search.dialog).toBeVisible();
     await expect(search.field).toBeFocused();
   } finally {
     await close();

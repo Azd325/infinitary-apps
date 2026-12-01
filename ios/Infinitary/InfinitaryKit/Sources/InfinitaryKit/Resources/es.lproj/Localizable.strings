@@ -4868,11 +4868,15 @@
 "shellCardMateAnswering" = "Tu primer oficial está respondiendo en esta tarjeta";
 "shellCardNotesFirst" = "Primero envía las notas como respuesta";
 "shellCardResize" = "Cambiar el tamaño de la tarjeta";
+"shellCardSearchAside" = "Apartada";
 "shellCardSearchGroup" = "Tarjetas";
 "shellCardSearchHeld" = "Otro proyecto";
 "shellCardSearchLabel" = "Buscar tarjetas abiertas";
 "shellCardSearchNew" = "Nueva";
 "shellCardSearchShown" = "Visible";
+"shellCardSearchUpdateHere" = "Actualiza Infinitary en este equipo para hacer cambios";
+"shellCardSearchUpdateThere" = "Actualiza Infinitary en %1$@ para hacer cambios";
+"shellCardSearchWaitForComputer" = "No se pueden hacer cambios hasta que vuelva %1$@";
 "shellCardShowPanels" = "Mostrar paneles";
 "shellCardTaskRecord" = "Registro de la tarea";
 "shellCommandSearchHint" = "Las flechas eligen · Enter ejecuta · Escape vuelve";

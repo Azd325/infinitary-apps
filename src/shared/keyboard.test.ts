@@ -174,7 +174,6 @@ describe("the command catalog", () => {
       "computers.next",
       "project-focus.open",
       "project-focus.clear",
-      "cards.go-to",
       "cards.previous",
       "cards.next",
       "cards.next-new",
@@ -240,6 +239,7 @@ describe("the command catalog", () => {
       "allowance.recheck",
       "devices.update-now",
       "devices.try-again",
+      "cards.go-to",
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([
       "move.left",

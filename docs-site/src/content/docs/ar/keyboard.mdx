@@ -15,6 +15,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 اضغط <kbd>⌘K</kbd> على Mac، أو <kbd>Ctrl+K</kbd> على Linux وWindows، لفتح البحث في الأوامر.
 اكتب بضع كلمات، واختر أمرًا بالأسهم، ثم اضغط Enter.
 كل أمر في هذه الصفحة موجود هناك، ومفتاحه بجانبه، بما في ذلك الأوامر التي ليس لها مفتاح.
+تعثر الكتابة أيضًا على البطاقات المفتوحة حسب العنوان أو المشروع أو مفتاح المهمة أو المؤلف.
+اختر **الانتقال إلى بطاقة** لعرض البطاقات المفتوحة دون تصفية.
 
 ## الإعدادات المسبقة {#presets}
 
@@ -80,7 +82,6 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | حواسيب العمل التالية | — | — |
 | التركيز على مشروع | <kbd>G P</kbd> في غير أثناء الكتابة, <kbd>⇧⌘P</kbd> | <kbd>G P</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+P</kbd> |
 | عرض كل المشاريع | — | — |
-| الانتقال إلى بطاقة | — | — |
 | عرض البطاقة السابقة | <kbd>⇧H</kbd> في غير أثناء الكتابة, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Shift+H</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | عرض البطاقة التالية | <kbd>⇧L</kbd> في غير أثناء الكتابة, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Shift+L</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | عرض البطاقة الجديدة التالية | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
@@ -153,6 +154,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -206,7 +208,6 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | حواسيب العمل التالية | — | — |
 | التركيز على مشروع | <kbd>⌃X P</kbd>, <kbd>⇧⌘P</kbd> | <kbd>Ctrl+X P</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+P</kbd> |
 | عرض كل المشاريع | — | — |
-| الانتقال إلى بطاقة | — | — |
 | عرض البطاقة السابقة | <kbd>⌃X ←</kbd>, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+X ←</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | عرض البطاقة التالية | <kbd>⌃X →</kbd>, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+X →</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | عرض البطاقة الجديدة التالية | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
@@ -279,6 +280,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> في غير أثناء الكتابة, <kbd>Ctrl+X Ctrl+=</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌃X ⌃0</kbd>, <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+X Ctrl+0</kbd> في غير أثناء الكتابة, <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -332,7 +334,6 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | حواسيب العمل التالية | — | — |
 | التركيز على مشروع | <kbd>⌃R</kbd> | — |
 | عرض كل المشاريع | — | — |
-| الانتقال إلى بطاقة | — | — |
 | عرض البطاقة السابقة | <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | عرض البطاقة التالية | <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | عرض البطاقة الجديدة التالية | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
@@ -405,6 +406,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -458,7 +460,6 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | حواسيب العمل التالية | — | — |
 | التركيز على مشروع | <kbd>G P</kbd> في غير أثناء الكتابة, <kbd>⌃B S</kbd>, <kbd>⇧⌘P</kbd> | <kbd>G P</kbd> في غير أثناء الكتابة, <kbd>Ctrl+B S</kbd>, <kbd>Ctrl+Shift+P</kbd> |
 | عرض كل المشاريع | — | — |
-| الانتقال إلى بطاقة | — | — |
 | عرض البطاقة السابقة | <kbd>⇧H</kbd> في غير أثناء الكتابة, <kbd>⌃B P</kbd>, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Shift+H</kbd> في غير أثناء الكتابة, <kbd>Ctrl+B P</kbd>, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | عرض البطاقة التالية | <kbd>⇧L</kbd> في غير أثناء الكتابة, <kbd>⌃B N</kbd>, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Shift+L</kbd> في غير أثناء الكتابة, <kbd>Ctrl+B N</kbd>, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | عرض البطاقة الجديدة التالية | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
@@ -531,6 +532,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -584,7 +586,6 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | حواسيب العمل التالية | — | — |
 | التركيز على مشروع | <kbd>⇧⌘P</kbd> | <kbd>Ctrl+Shift+P</kbd> |
 | عرض كل المشاريع | — | — |
-| الانتقال إلى بطاقة | — | — |
 | عرض البطاقة السابقة | <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
 | عرض البطاقة التالية | <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
 | عرض البطاقة الجديدة التالية | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
@@ -657,6 +658,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
