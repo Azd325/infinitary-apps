@@ -7,7 +7,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { expandDock, nowFrame, pressRow, recordCard } from "./rails";
 import { expectUpdateSeen, pagerAt, shownCard } from "./stack";
-import { pressWindowKey, untilWindowCommands } from "./windowKeys";
+import { commandSearch, pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 const tide = "Tide table for Friday";
 const booking = "Crane booking moved";
@@ -227,9 +227,44 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
       () => (window as Window & { pagerNewDelivered: Promise<void> }).pagerNewDelivered,
     );
     await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
+    const search = commandSearch(page);
+    await pressWindowKey(app, "k", ["meta"]);
+    const newRow = search.row("cards.next-new");
+    await expect(newRow).toBeVisible();
+    await expect(newRow).not.toHaveAttribute("aria-disabled", "true");
+    // INF-8159: defer the seen report's healthcheck so a store update cannot refresh search for it.
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler("inf:app:healthcheck");
+      ipcMain.handle("inf:app:healthcheck", () => new Promise(() => {}));
+    });
     await release();
     await expect(shownCard(page, booking)).toBeVisible();
     await expect.poll(outgoingMove).toBe("0");
+    await expect(newRow).toHaveAttribute("aria-disabled", "true");
+  } finally {
+    await close();
+  }
+});
+
+// INF-8159: a Tasks jump that replaces a pending arrow keeps its own crossfade.
+test("a Tasks jump supersedes the slide of a held arrow destination", async () => {
+  const { userDataDir, task } = harbour();
+  const { app, page, close } = await launchApp({ userDataDir });
+  try {
+    const release = await holdRead(app, { titles: [booking] });
+    await page.reload();
+    await expect(shownCard(page, tide)).toBeVisible();
+    await expandDock(page, "now");
+    await nowFrame(page)
+      .locator('[data-now-group-header="backlog"]')
+      .evaluate((el) => (el as HTMLElement).click());
+    const outgoingMove = await observeOutgoingMove(page);
+    await page.getByRole("button", { name: "Next card", exact: true }).click();
+    await expect(page.locator("[data-pager-number]")).toHaveCSS("opacity", "0.4");
+    await pressRow(page, task.key);
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", task.id);
+    await expect.poll(outgoingMove).toBe("0");
+    await release();
   } finally {
     await close();
   }
