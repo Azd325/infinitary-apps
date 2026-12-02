@@ -540,9 +540,8 @@ describe("RepoRegistry on an SSH host alias", () => {
     const registry = new RepoRegistry(openInMemoryDatabase(), scratchDir("infinitary-fleet-"), {
       readSshHosts,
     });
-    expect((await registry.check({ kind: "adopt", path: aliasClone() })).host).toEqual({
-      kind: "github",
-      name: "github.com",
+    expect(await registry.check({ kind: "adopt", path: aliasClone() })).toMatchObject({
+      host: { kind: "github", name: "github.com" },
     });
   });
 
