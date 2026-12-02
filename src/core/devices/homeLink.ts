@@ -698,10 +698,7 @@ export class HomeLink {
             socket.terminate();
             return;
           }
-          // A push outside the numbering comes to a view that reads only numbered
-          // ones under the newest number again, and keeps the place.
-          if (this.cursor)
-            this.cursor = { epoch: this.cursor.epoch, seq: Math.max(this.cursor.seq, frame.seq) };
+          if (this.cursor) this.cursor = { epoch: this.cursor.epoch, seq: frame.seq };
           // A replayed push a later whole list replaced moves the cursor and carries nothing.
           if (ownChannel(frame.channel) !== REPLACED_PUSH_CHANNEL) {
             try {
@@ -774,10 +771,12 @@ export class HomeLink {
   private welcome(socket: WebSocket, frame: Extract<HomeFrame, { t: "welcome" }>): void {
     const replay = frame.catchUp === "replay" && this.cursor?.epoch === frame.epoch;
     const missed = replay && this.cursor ? Math.max(0, frame.seq - this.cursor.seq) : 0;
-    // A home before major 16 left a replaced whole list out of a replay, so
-    // only its live pushes are counted; this device's place then is the welcome's.
+    // A replay goes on from this device's place, which moves with each
+    // replayed push, so a drop partway through replays the rest. A home before
+    // major 16 left a replaced whole list out of a replay, so only its live
+    // pushes are counted (`skipped`).
     this.wholeReplays = speaksSince(frame.protocolVersion, FOLDED_INTO_16_SINCE);
-    if (!replay || !this.wholeReplays) this.cursor = { epoch: frame.epoch, seq: frame.seq };
+    if (!replay) this.cursor = { epoch: frame.epoch, seq: frame.seq };
     this.welcomedAt = frame.seq;
     this.spelling = spellingFor(
       readSpellings(frame.spellings),

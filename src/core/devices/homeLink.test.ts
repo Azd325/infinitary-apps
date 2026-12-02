@@ -11,6 +11,7 @@ import type { WebSocket } from "ws";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seededRandom } from "../../../tests/helpers/seededRandom";
 import {
   type HomeConnection,
   startConnection,
@@ -217,18 +218,6 @@ function harbourCard(n: number, title: string, long = false) {
 /** The push-order loop's fixed seed and length; a wider local run raises the rounds. */
 const PUSH_ORDER_SEED = 0x5ec2e75;
 const PUSH_ORDER_ROUNDS = 40;
-
-/** A seeded generator of numbers in [0, 1) (mulberry32), so each run tries the same cases. */
-function seeded(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
 
 /** A link from a grant that keeps every state it reports and every push it hears. */
 function follow(
@@ -759,9 +748,9 @@ describe("the device's side of the connection", () => {
     expect(older.link.state().contact).toBe("in-reach");
   });
 
-  // The home-move journey's Secrets card never reached a window, though the
-  // home pushed it and later pushes reached the window; the window now counts
-  // the numbers (docs/connection.md, "Catching up"), as the phone does.
+  // A push lost between the socket and the link is caught up before the next
+  // is handed on: the window counts the numbers, as the phone does
+  // (docs/connection.md, "Catching up").
   it("catches up a push lost on the way before it hands on the next one", async () => {
     const at = await home();
     let lost = 0;
@@ -843,13 +832,43 @@ describe("the device's side of the connection", () => {
     expect(air.sockets).toHaveLength(2);
   });
 
+  it("replays the rest of a major-15 home's replay when the connection drops partway through it", async () => {
+    const at = await home({ protocolVersion: "15.0.0" });
+    // A drop after the first replayed push: nothing after it reaches the link, as on a real drop.
+    let cut = false;
+    let dropped = false;
+    const air = follow(await at.join(), {
+      lose: (frame) => {
+        if (frame.t === "welcome") cut = false;
+        if (frame.t === "push" && frame.seq === 3 && !dropped) {
+          dropped = true;
+          cut = true;
+          air.sockets.at(-1)?.terminate();
+        }
+        return cut;
+      },
+    });
+    air.link.start();
+    await air.until(() => air.link.state().contact === "in-reach");
+    at.events.emit("inf:models:changed", { ok: true });
+    await air.until(() => air.pushes.length === 1);
+    air.sockets.at(-1)?.terminate();
+    const cards = [harbourCard(1, "Moor at the north quay")];
+    at.events.emit("inf:secrets:changed", {});
+    at.events.emit("inf:models:changed", { ok: true });
+    at.events.emit("inf:cards", cards);
+    await air.until(() => air.pushes.length === 4);
+    expect(air.pushes.map((push) => push.payload)).toEqual([{ ok: true }, {}, { ok: true }, cards]);
+    expect(air.catchUps).toEqual(["reload", "replay", "replay"]);
+  });
+
   // The rule, one sentence (docs/connection.md, "Catching up"): whichever
   // numbered pushes are lost on the way, live or replayed, and whenever the
   // connection drops, a window hands on each push at most once and in the
   // home's order, and ends holding the newest of each, as a reload reads it.
   // A hand-written seeded loop: the project adds no property-test package.
   it("hands on each push once and in order, whichever are lost on the way or when the connection drops", async () => {
-    const random = seeded(PUSH_ORDER_SEED);
+    const random = seededRandom(PUSH_ORDER_SEED);
     const at = await home();
     // How many more times each push's frame is lost when it comes.
     const losses = new Map<number, number>();
