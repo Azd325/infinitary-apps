@@ -284,6 +284,11 @@ export async function createServices(
   // Before the runbook is kept on below: that start reads the project list,
   // and the registry would keep the answer it read before the runbook went on.
   runbooks.subscribe(() => repos.runbooksChanged());
+  // Every resource refresh asks this, and offers() rescans the runbook folders.
+  let fseventsdWatched = runbooks.offers().has(FSEVENTSD_WATCH_OFFER);
+  runbooks.subscribe(() => {
+    fseventsdWatched = runbooks.offers().has(FSEVENTSD_WATCH_OFFER);
+  });
   // Someone already batching keeps the runbook on after the update that started it off.
   runbooks.keepOffersInUse();
   // The app's own sign-ins and forges where projects live (docs/forge.md).
@@ -655,7 +660,7 @@ export async function createServices(
     host,
     paths,
     standIns,
-    fseventsdWatched: () => runbooks.offers().has(FSEVENTSD_WATCH_OFFER),
+    fseventsdWatched: () => fseventsdWatched,
     tasks,
     emit,
     broadcastEvent,
@@ -1327,6 +1332,7 @@ export async function createServices(
   const fileEvents = startHomeFseventsd({
     sourceComputer,
     app: host.app,
+    watched: () => fseventsdWatched,
     supervisor,
     settings,
     standIns,

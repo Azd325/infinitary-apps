@@ -57,6 +57,8 @@ export class FseventsdCards {
         automatic: boolean,
       ) => Promise<FseventsdRestartResult>;
       inFrontOf: (computerId: ComputerId) => boolean;
+      /** Whether an enabled runbook offers the watch (`FSEVENTSD_WATCH_OFFER`); absent watches. */
+      watched?: () => boolean;
       homeName?: string;
       /** The last automatic restart already noted for a computer, by its log time. */
       autoNoted?: (computerId: ComputerId) => number | undefined;
@@ -85,6 +87,10 @@ export class FseventsdCards {
   }
 
   observe({ computers }: ComputerResourcesView): void {
+    if (this.options.watched?.() === false) {
+      this.unwatch();
+      return;
+    }
     const fresh = new Set<ComputerId>();
     for (const { computerId, label, reading } of computers) {
       if (reading.status !== "fresh") continue;
@@ -166,6 +172,25 @@ export class FseventsdCards {
     }
   }
 
+  /**
+   * With the watch off no reading arrives, so a card left up would claim the
+   * reading changed. A press still waiting on its prompt keeps its card until
+   * that prompt's deadline, so its outcome is not lost while the person answers.
+   */
+  private unwatch(): void {
+    for (const incident of [...this.incidents.values()]) {
+      if (
+        (incident.state === "asking" || incident.state === "requested") &&
+        incident.deadline !== undefined &&
+        this.now() < incident.deadline
+      )
+        continue;
+      this.incidents.delete(incident.computerId);
+      this.options.keepPending?.(incident.computerId);
+      this.options.withdraw?.(incident.id);
+    }
+  }
+
   private finish(incident: Incident, next: FseventsdReading): void {
     this.incidents.delete(incident.computerId);
     this.options.keepPending?.(incident.computerId);
@@ -191,6 +216,7 @@ export class FseventsdCards {
   check(id: string | undefined, automatic = false): void {
     const incident = this.lookup(id);
     if (
+      this.options.watched?.() === false ||
       !incident?.available ||
       incident.state === "asking" ||
       incident.state === "requested" ||

@@ -91,6 +91,44 @@ describe("file change service restart card", () => {
     expect(cards.at(-1)?.body).toContain("from 80 GB to 3.4 MB");
   });
 
+  // The captain's ruling: with Computer cleanup off, Infinitary does not watch the service at all.
+  it("withdraws its cards once the watch goes off, keeping a press until its prompt's deadline", async () => {
+    const withdrawn: string[] = [];
+    let watched = true;
+    let now = 0;
+    let answer: (result: "cancelled") => void = () => {};
+    const notices = new FseventsdCards({
+      raise: () => {},
+      chosen: () => undefined,
+      withdraw: (id) => withdrawn.push(id),
+      watched: () => watched,
+      now: () => now,
+      inFrontOf: () => true,
+      restart: () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    });
+    notices.observe({
+      computers: view(before).computers.flatMap((computer) => [
+        computer,
+        { ...computer, computerId: "home-mac" },
+      ]),
+    });
+    const work = `file-events:work-mac:${before.pid}:${before.started}`;
+    const pressed = `file-events:home-mac:${before.pid}:${before.started}`;
+    const press = notices.start(pressed);
+    watched = false;
+    expect(() => notices.check(work)).toThrow("did not request a restart");
+    notices.observe({ computers: [] });
+    expect(withdrawn).toEqual([work]);
+    now += 180_000;
+    notices.observe({ computers: [] });
+    expect(withdrawn).toEqual([work, pressed]);
+    answer("cancelled");
+    await press;
+  });
+
   it("leaves a dismissed incident closed when its resource reading disappears", () => {
     const titles: string[] = [];
     let choice: string | undefined;

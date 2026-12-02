@@ -2,6 +2,7 @@
 
 Each Mac that runs work reads the macOS file change service, `fseventsd`, about once a minute without administrator access, but only while an enabled runbook offers the watch (`fseventsd-watch`, which Computer cleanup's manifest names).
 With Computer cleanup off, the home asks no computer to read it (the resource order's `{ fseventsd: false }`) and drops a reading an older computer still sends, so no notice, card or note about it appears; a Mac already opted in to the automatic restart keeps its job.
+Turning it off withdraws an open card, except one whose restart prompt is still waiting, which is withdrawn once that prompt's three minutes pass.
 The optional daemon reading does not hold up ordinary CPU or memory sampling.
 The reading uses the footprint that `top` reports, already including compressed memory, and processor use as a percentage of one core.
 The memory warning identifies this footprint separately from task resident memory and swap.
