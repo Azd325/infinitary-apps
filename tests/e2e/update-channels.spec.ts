@@ -389,6 +389,11 @@ test("a deb copy on an old alpha chooses Stable in Settings and is offered the s
     const evidence = test.info().outputPath("evidence");
     const row = page.locator('[data-setting="update-channel"]');
     await regionShot(row, `${evidence}/deb-update-channel.png`);
+    // A run from source shows the dev-only local model section above Version, which a
+    // packaged copy never draws; the release note's picture shows what a person sees.
+    await page.locator("[data-local-seat]").evaluateAll((sections) => {
+      for (const section of sections) (section as HTMLElement).style.display = "none";
+    });
     await heroShot(app, page, {
       region: row,
       anchors: [version],
