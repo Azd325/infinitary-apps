@@ -53,8 +53,8 @@ const lines = (body: string) =>
 /**
  * The app's strip of when each part and step starts in a plan card's body:
  * its lead, then each part's words by its number and each step's after them,
- * as the plan declared them, whichever row the chart draws them on; its
- * careful ticks, which one test owns, left out.
+ * as the plan declared them, whichever row the chart draws them on or in the
+ * list drawn without a chart; its careful ticks, which one test owns, left out.
  */
 const strip = (body: string) => {
   const start = body.indexOf('<section class="inf-plan-parts"');
@@ -63,7 +63,7 @@ const strip = (body: string) => {
   const lead = section.match(/<div class="inf-plan-parts-k"[^>]*>[^<]*<\/div>/)?.[0] ?? "";
   const rows = [
     ...section.matchAll(
-      /<li data-inf-plan-part="[^"]*"[^>]*><span class="inf-plan-part-n">(.*?)<\/span>(<div>.*?<\/div>)<span class="inf-gantt"/g,
+      /<li data-inf-plan-part="[^"]*"[^>]*><span class="inf-plan-part-n">(.*?)<\/span>(<div>.*?<\/div>)(?:<span class="inf-gantt"|<\/li>)/g,
     ),
   ].map((row) => ({
     number: Number(row[1]) || Number.POSITIVE_INFINITY,
@@ -922,7 +922,8 @@ describe("an approved plan's chain", () => {
     });
 
     // The second review of INF-7986's chart: the graph clears a finished task's wait before it
-    // files the part, so neither a part nor a step waiting on one starts later than approval.
+    // files the part, so neither a part nor a step waiting on one starts later than approval. A
+    // third part waits on the first's approval, so the plan still draws its chart.
     it("starts a part and a step that wait on a finished task where the captain approves", async () => {
       const h = await plannerWithPlanCard({ parts: [GUARD], required_actions: [] });
       const meter = await batchedProject(h);
@@ -951,6 +952,13 @@ describe("an approved plan's chain", () => {
             repo: meter.name,
             needs: [{ on: api.key }, { on: docs.key }],
           },
+          {
+            id: "panel",
+            title: "Build the panel",
+            goal: "The panel works.",
+            repo: meter.name,
+            needs: [{ on: "client" }],
+          },
         ],
         required_actions: [{ ...GOOGLE_REQUEST, prerequisites: [api.key] }],
       });
@@ -962,12 +970,20 @@ describe("an approved plan's chain", () => {
       expect(outsideRows).toHaveLength(2);
       expect(outsideRows.filter((row) => row.includes(api.key))).toHaveLength(1);
       expect(outsideRows.filter((row) => row.includes(docs.key))).toHaveLength(1);
-      // Both waits clear at approval, so each line leaves its own mark there, on the track.
-      const lanes = [
-        ...body.matchAll(/class="inf-gantt-v[^"]*" style="inset-inline-start: ([^"]+)"/g),
-      ];
-      expect(lanes.length).toBeGreaterThan(0);
-      for (const lane of lanes) expect(lane[1]).toBe("0%");
+      // A part's or step's row, from its opening tag up to the next row.
+      const rowOf = (opening: string) =>
+        (body.split(opening)[1] ?? "").split(/<li data-inf-plan-|<\/ol>/)[0] ?? "";
+      const lanes = (row: string, end: "from" | "to") =>
+        [
+          ...row.matchAll(
+            new RegExp(`class="inf-gantt-v inf-gantt-${end}" style="inset-inline-start: ([^"]+)"`, "g"),
+          ),
+        ].map((hit) => hit[1]);
+      // Both waits clear at approval, so each line leaves its own mark there, two from the API's
+      // and one from the docs', and reaches the part and the step there, on the track.
+      expect(outsideRows.flatMap((row) => lanes(row, "from"))).toEqual(["0%", "0%", "0%"]);
+      expect(lanes(rowOf('<li data-inf-plan-part="client"'), "to")).toEqual(["0%", "0%"]);
+      expect(lanes(rowOf(`<li data-inf-plan-part="${GOOGLE_REQUEST.id}"`), "to")).toEqual(["0%"]);
       expect(body).toContain(`>${api.key} “Add the export API” merges</span></div>`);
       expect(body).toMatch(
         /<li data-inf-plan-part="client".*?<i class="inf-gantt-bar[^"]*" style="inset-inline-start: 0%;/,
@@ -1015,6 +1031,78 @@ describe("an approved plan's chain", () => {
       expect(lines(strip(body)).slice(1)).toEqual([
         "Starts after you finish “Ask Google to verify the app's sign-in”",
       ]);
+    });
+
+    // A chart whose every bar starts at approval says nothing the rows do not (docs/task-graph.md,
+    // "An approved plan's chain"): such a plan lists its rows with their words, conditions and
+    // careful ticks, and one row starting later brings the chart back.
+    it("leaves out the chart when every part and step starts as the captain approves, keeping each row's words and tick", async () => {
+      const h = await plannerWithPlanCard({ parts: [GUARD], required_actions: [] });
+      const meter = await batchedProject(h);
+      const api = seedTask(h.tasks, {
+        id: "api",
+        title: "Add the export API",
+        status: "queued",
+        repoId: meter.id,
+        shape: { kind: "implement" },
+      });
+      merge(h, api.id);
+      const PHONE = {
+        id: "phone",
+        title: "Show the chain on the phone",
+        goal: "The phone draws the chain.",
+        when: { question: "show-chain", values: ["draw"] },
+        review: "It changes what every phone draws.",
+        needs: [{ on: api.key }],
+      };
+      const declared = {
+        body: '<p>Two parts.</p><fieldset data-inf-options-only><legend>Show it on the phone?</legend><label><input type="radio" name="show-chain" value="draw" data-inf-recommended> Yes, the phone draws it</label><label><input type="radio" name="show-chain" value="list"> No</label></fieldset>',
+        parts: [GUARD, PHONE],
+      };
+      const sectionOf = (body: string) =>
+        body.slice(body.indexOf('<section class="inf-plan-parts"'), body.indexOf("</section>"));
+
+      // The step waits on the guard's merge, so it starts later than approval: the chart.
+      await h.planCard({
+        ...declared,
+        required_actions: [{ ...GOOGLE_REQUEST, prerequisites: ["guard"] }],
+      });
+      const charted = sectionOf(shownBody(h));
+      expect(charted).toContain('<ol class="inf-gantt-rows">');
+      expect(charted).toContain('class="inf-gantt-note"');
+      expect(lines(strip(shownBody(h))).at(-1)).toBe("Asks you after part 1 merges");
+
+      // Every part and step starts at approval, the phone part's one wait on a task already
+      // merged included: no chart, no outside row, and each row's words and tick as before.
+      await h.planCard({ ...declared, required_actions: [GOOGLE_REQUEST] });
+      const listed = sectionOf(shownBody(h));
+      expect(listed).not.toContain("inf-gantt");
+      expect(listed).not.toContain("data-inf-plan-outside");
+      expect([...listed.matchAll(/<li data-inf-plan-part="([^"]+)"/g)].map((row) => row[1])).toEqual(
+        ["guard", "phone", GOOGLE_REQUEST.id],
+      );
+      expect(lines(strip(shownBody(h)))).toEqual([
+        "When each part and step starts",
+        "Starts when you approve this plan",
+        `Starts after ${api.key} “Add the export API” merges`,
+        "Only if you choose “Yes, the phone draws it”",
+        "Asks you when you approve this plan",
+      ]);
+      expect(listed).toContain('<input type="checkbox" name="careful" value="guard">');
+      expect(listed).toContain(
+        '<input type="checkbox" name="careful" value="phone" checked data-inf-recommended>',
+      );
+      expect(listed).toContain(`<p class="inf-plan-careful-why">${PHONE.review}</p>`);
+
+      // What start_plan files for that answer starts at once, both parts together.
+      h.supervisor.cardActions.act(h.plan.id, "build", "chrome", {
+        answers: [{ name: "show-chain", values: ["draw"], changed: true }],
+      });
+      await tick();
+      const started = h.supervisor.startPlan(h.taskId);
+      if ("refused" in started) throw new Error(started.refused);
+      const filed = new Map(started.filed.map((entry) => [entry.id, entry.task.id]));
+      expect(startsNow(h, filed)).toEqual(["guard", "phone"]);
     });
 
     it("draws nothing on a plan card that declares no parts", async () => {
