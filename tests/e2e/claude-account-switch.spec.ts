@@ -13,6 +13,7 @@ import { readSavedData } from "./savedData";
 import {
   CLAUDE_SWITCH_FIRST_REPORT,
   CLAUDE_SWITCH_MARKER,
+  CLAUDE_SWITCH_MOVED_REPORT,
   CLAUDE_SWITCH_STEER,
   claudeSwitch,
 } from "./scenarios/claudeSwitch";
@@ -25,11 +26,9 @@ import { shownCard } from "./stack";
  * captain's next word for it meets a spent plan; the card offers the other
  * account, and Move reopens the same conversation there. Each account runs
  * in its own folder, so the conversation's transcript is carried into the
- * other account's folder before it resumes.
- *
- * It stops at the move: the word that met the spent plan stays due at the
- * first account's reset after the move (`releaseAfterProviderFailure`'s
- * `notBefore`), so no turn on the other account is asserted here.
+ * other account's folder before it resumes, and the word that met the
+ * spent plan goes to the other account at once, not at the first one's
+ * reset.
  */
 
 const OTHER: OtherClaude = { id: "acct_claude_work", label: "Work", percentRemaining: 90 };
@@ -109,4 +108,9 @@ test("work waiting on a spent Claude account moves with its conversation to the 
       ),
     )
     .toBe(true);
+  // The other account answers the waiting word now; the spent one's reset is hours away.
+  await expect(
+    reportLine(page, key).filter({ hasText: reportSummary(CLAUDE_SWITCH_MOVED_REPORT) }),
+  ).toBeVisible({ timeout: 45_000 });
+  expect(taskRecord(taskId)?.accountId).toBe(OTHER.id);
 });

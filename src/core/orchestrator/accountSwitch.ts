@@ -7,7 +7,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { TaskMovesHost } from "./taskMoves";
 
 export type AccountSwitchDeps = {
-  options: Pick<CrewSupervisorOptions, "tasks" | "router" | "accounts">;
+  options: Pick<CrewSupervisorOptions, "tasks" | "router" | "accounts" | "inbox">;
   host: Pick<
     TaskMovesHost,
     | "machineOf"
@@ -75,6 +75,9 @@ export async function switchTaskAccount(
       },
     });
     host.clearSignInCard(taskId);
+    // What waits was held to the account it left: its spent allowance's
+    // reset, and the attempts it spent there. The new account takes it now.
+    options.inbox.movedProvider(taskId);
     const resumed = await host.resumeTask(taskId, {
       model: routed.model,
       accountId,

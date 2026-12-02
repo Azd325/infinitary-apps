@@ -10,6 +10,7 @@ import { type Scenario, spentPlanRefusal } from "../mockProvider";
 export const CLAUDE_SWITCH_MARKER = "tally the anchor chain";
 export const CLAUDE_SWITCH_STEER = "and count the shackles too";
 export const CLAUDE_SWITCH_FIRST_REPORT = "The anchor chain is tallied: forty fathoms.";
+export const CLAUDE_SWITCH_MOVED_REPORT = "The shackles are counted too.";
 
 export function claudeSwitch(spent: { on: boolean; resetsAt: number }): Scenario {
   return () =>
@@ -19,6 +20,6 @@ export function claudeSwitch(spent: { on: boolean; resetsAt: number }): Scenario
       if (!latestUserTail.includes(CLAUDE_SWITCH_STEER))
         return { calls: [{ name: "report", args: { text: CLAUDE_SWITCH_FIRST_REPORT } }] };
       if (spent.on) return { refusal: spentPlanRefusal(spent.resetsAt) };
-      return { calls: [{ name: "report", args: { text: "The shackles are counted too." } }] };
+      return { calls: [{ name: "report", args: { text: CLAUDE_SWITCH_MOVED_REPORT } }] };
     };
 }

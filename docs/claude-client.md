@@ -82,7 +82,7 @@ The Terminal's login stays as it is; access set up for Claude Code has no sign-i
 
 New tasks, and the first mate at an idle boundary, join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
 A running conversation whose account runs out stays on it and waits for the reset.
-When another Claude account has allowance, the first mate offers the move on a card ("Move waiting Claude work to …?"); the captain's click moves each idle task on the spent account to the other account on the same model (`TaskMoves.switchAccount`), and the conversation continues there.
+When another Claude account has allowance, the first mate offers the move on a card ("Move waiting Claude work to …?"); the captain's click moves each idle task on the spent account to the other account on the same model (`TaskMoves.switchAccount`), and the conversation continues there: what waited for the spent account's reset goes to the other account at once.
 The same card lists work that waits to start because its project's plan side has no room ("Work and personal plans" below), which the click starts on the other account.
 The conversation's transcript is in the folder it last ran in, so the session copies it into the new account's folder before resuming (`carryTranscript`); one the client swept from every folder starts fresh.
 

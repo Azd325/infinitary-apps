@@ -21,7 +21,7 @@ describe("the Claude switch card's Move", () => {
     const opus = { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" };
     const crewmate = fakeCrewmate({ model: opus });
     const moved = fakeCrewmate({ model: opus });
-    const { supervisor, cards, tasks, sessionSpecs, specs } = setup(crewmate, {
+    const { supervisor, cards, tasks, sessionSpecs, specs, inbox } = setup(crewmate, {
       routedModel: opus,
       crewmates: [moved],
       accounts: {
@@ -41,6 +41,10 @@ describe("the Claude switch card's Move", () => {
     await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
     await endTurn(crewmate, taskId, "Waiting for the allowance.");
     expect(tasks.get(taskId)?.accountId).toBe("acct_max");
+    // The captain's words that met the spent allowance, held to its reset.
+    const held = inbox.enqueue(taskId, "Carry on with the login fix.");
+    inbox.markDelivered([held]);
+    inbox.releaseAfterProviderFailure([held], { notBefore: Date.now() + 2 * 60 * 60 * 1000 });
     const before = tasks.get(taskId);
     supervisor.cards.hostCards.raiseHostCard(
       claudeSwitchCard({
@@ -63,6 +67,10 @@ describe("the Claude switch card's Move", () => {
       worktreeDir: before?.worktreeDir,
     });
     expect(specs.at(-1)).toMatchObject({ resumeToken: before?.sessionFile, model: opus });
+    // The other account takes them at once, not at the spent account's reset.
+    await vi.waitFor(() =>
+      expect(moved.promptCalls.join("\n")).toContain("Carry on with the login fix."),
+    );
     expect(crewmate.dispose).toHaveBeenCalled();
     expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "captain",
