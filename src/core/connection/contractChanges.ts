@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CHANGES_LISTED_FIRST } from "./changesListedFirst";
 
 /**
  * The contract's changes, by name (docs/contract.md, "Changes by name";
@@ -21,10 +22,14 @@ import { fileURLToPath } from "node:url";
  * file has, and asks `listsChange` of what the other side listed. A side
  * that listed nothing has no change.
  *
- * This module imports only Node, as `src/core/prompts/contractVersion.ts`
- * does: a packaged app has no source folder to read, so its build lists the
- * files once and bakes the list in (`electron.vite.config.ts`); tests read
- * the folder.
+ * A hello or welcome carries the names in two lists (`changeLists`): the
+ * names every older build may know, fixed in `CHANGES_LISTED_FIRST`, and
+ * every name added since.
+ *
+ * This module imports only Node and that list, as
+ * `src/core/prompts/contractVersion.ts` imports only Node: a packaged app has
+ * no source folder to read, so its build lists the files once and bakes the
+ * list in (`electron.vite.config.ts`); tests read the folder.
  */
 
 export function contractChangesDir(): string {
@@ -85,6 +90,26 @@ export const CONTRACT_CHANGES: ContractChanges = readContractChanges(
     ? contractChangeFiles()
     : __INF_CONTRACT_CHANGES__,
 );
+
+const LISTED_FIRST = new Set(CHANGES_LISTED_FIRST);
+
+/**
+ * How a hello or welcome lists `names` (docs/contract.md, "Two lists of
+ * names"): those in `CHANGES_LISTED_FIRST` in `changes`, which every build
+ * reads, and the rest in `laterChanges`, which a build from before the second
+ * list drops unread, as it knows none of them. An empty list is left out.
+ */
+export function changeLists(names: readonly string[]): {
+  changes?: string[];
+  laterChanges?: string[];
+} {
+  const first = names.filter((name) => LISTED_FIRST.has(name));
+  const later = names.filter((name) => !LISTED_FIRST.has(name));
+  return {
+    ...(first.length ? { changes: first } : {}),
+    ...(later.length ? { laterChanges: later } : {}),
+  };
+}
 
 /** This build's changes but those named, comma-separated; none named leaves the welcome's own list. */
 export function changesWithout(named: string | false | undefined): string[] | undefined {

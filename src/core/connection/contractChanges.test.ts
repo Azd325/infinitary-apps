@@ -1,10 +1,19 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { clientFrameSchema, homeFrameSchema } from "@shared/connection";
+import {
+  CHANGES_LIMIT,
+  clientFrameSchema,
+  homeFrameSchema,
+  LATER_CHANGES_LIMIT,
+  listedChanges,
+} from "@shared/connection";
 import { PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { CHANGES_LISTED_FIRST } from "./changesListedFirst";
 import {
   CONTRACT_CHANGES,
+  changeLists,
   contractChange,
   contractChangeFiles,
   contractChangesDir,
@@ -22,6 +31,18 @@ import {
  * in its file name). Read from the real folder, and from its file list with
  * one change added or a major replaced, as a pull request would.
  */
+function welcomeOf(lists: { changes?: string[]; laterChanges?: string[] }) {
+  return {
+    t: "welcome",
+    protocolVersion: PROTOCOL_VERSION,
+    epoch: "e",
+    seq: 0,
+    catchUp: "reload",
+    access: "full",
+    ...lists,
+  };
+}
+
 describe("the contract's changes by name", () => {
   it("names one major in this build's folder, and the version is the one it allows", () => {
     expect(
@@ -31,19 +52,50 @@ describe("the contract's changes by name", () => {
     const hello = clientFrameSchema.parse({
       t: "hello",
       protocolVersion: PROTOCOL_VERSION,
-      changes: CONTRACT_CHANGES.names,
+      ...changeLists(CONTRACT_CHANGES.names),
     });
-    expect(hello).toMatchObject({ changes: CONTRACT_CHANGES.names });
-    const welcome = homeFrameSchema.parse({
+    expect(hello.t === "hello" && [...(listedChanges(hello).changes ?? [])].sort()).toEqual(
+      CONTRACT_CHANGES.names,
+    );
+    const welcome = homeFrameSchema.parse(welcomeOf(changeLists(CONTRACT_CHANGES.names)));
+    expect(welcome.t === "welcome" && [...(listedChanges(welcome).changes ?? [])].sort()).toEqual(
+      CONTRACT_CHANGES.names,
+    );
+  });
+
+  // INF-8402, the captain's choice "New names go in a second list older builds ignore": the
+  // folder passed the 256 names every older build reads, and one name more refused every connection.
+  it("keeps the names every older build reads within its 256, and the rest in the second list", () => {
+    expect(new Set(CHANGES_LISTED_FIRST).size).toBe(CHANGES_LISTED_FIRST.length);
+    expect(CHANGES_LISTED_FIRST.length).toBeLessThanOrEqual(CHANGES_LIMIT);
+    for (const name of CHANGES_LISTED_FIRST) expect(contractChange(name)).toBe(name);
+    const lists = changeLists(CONTRACT_CHANGES.names);
+    expect(lists.changes).toEqual(CHANGES_LISTED_FIRST);
+    expect(lists.laterChanges).toContain("later-changes");
+    expect(lists.laterChanges?.length).toBeLessThanOrEqual(LATER_CHANGES_LIMIT);
+
+    // What a build from before the second list reads a welcome with: its `changes` capped at 256,
+    // and no `laterChanges`, so the field is dropped unread.
+    const olderWelcome = z.object({
+      t: z.literal("welcome"),
+      changes: z.array(z.string().min(1).max(64)).max(256).optional(),
+    });
+    expect(olderWelcome.parse(welcomeOf(lists))).toEqual({
       t: "welcome",
-      protocolVersion: PROTOCOL_VERSION,
-      epoch: "e",
-      seq: 0,
-      catchUp: "reload",
-      access: "full",
-      changes: CONTRACT_CHANGES.names,
+      changes: CHANGES_LISTED_FIRST,
     });
-    expect(welcome).toMatchObject({ changes: CONTRACT_CHANGES.names });
+    // One list of every name is what the older build refuses, and what this build would have sent.
+    expect(olderWelcome.safeParse(welcomeOf({ changes: [...CONTRACT_CHANGES.names] })).success).toBe(
+      false,
+    );
+  });
+
+  it("finds a name only the second list carries", () => {
+    const welcome = homeFrameSchema.parse(welcomeOf(changeLists(["later-changes"])));
+    expect(welcome).not.toHaveProperty("changes");
+    const listed = welcome.t === "welcome" ? listedChanges(welcome).changes : undefined;
+    expect(listsChange(listed, contractChange("later-changes"))).toBe(true);
+    expect(changeLists([])).toEqual({});
   });
 
   // INF-1109's conflict-required update: these additions reached main before the
