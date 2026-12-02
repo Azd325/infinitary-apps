@@ -1217,6 +1217,60 @@ describe("a place's own question on its confirmation card", () => {
     ]);
   });
 
+  // Review INF-8386: Sheets asked before naming a new sheet's tabs, after Drive made
+  // the file. The crewmate's Not now never reaches the service, so the card's own
+  // turn-down must still tell the crew the sheet exists, or it may make a second one.
+  it("tells the crewmate what already ran when the captain says Not now to a question asked partway through", async () => {
+    const crewmate = fakeCrewmate();
+    const send = vi.fn();
+    const h = setup(crewmate, { sendTakenIntegrationAsk: send });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Track lens rentals",
+      intent: intentOf("track lens rentals"),
+    });
+    await tick();
+    const ran =
+      "Before Google asked, this action already ran Google Drive create_file (id 1sheetLens7), which no answer undoes.";
+    const tabs: IntegrationAsk = {
+      ...ask("ia-tabs", 2),
+      action: "create_spreadsheet",
+      label: "Make a Google Sheet",
+      effect: "changes",
+      reason: "Track the lens rentals.",
+      input: JSON.stringify({ title: "Lens rental", tabs: ["Lenses"] }),
+      confirm: {
+        message: "**Update** the spreadsheet Lens rental?",
+        options: [{ value: "ALLOW_ONCE", label: "Allow once" }],
+        state: '{"tool":"update_spreadsheet"}',
+        asker: "Google Sheets",
+        ran,
+      },
+    };
+    h.tasks.delivery.keepWriteAsk(taskId, tabs);
+    h.supervisor.integrationAsks.askIntegration(taskId, tabs);
+    await endTurn(crewmate, taskId, "Google's question waits on the captain.");
+
+    const cardId = `integration-ask-${tabs.id}`;
+    const notNow = h.supervisor.cards.get(cardId)?.actions.find((action) => action.declines);
+    h.supervisor.cardActions.act(cardId, notNow?.id ?? "", "chrome", { answers: [] });
+    await tick();
+    await tick();
+
+    expect(send).not.toHaveBeenCalled();
+    expect(
+      h.tasks.get(taskId)?.delivery?.writeAsks?.find((kept) => kept.id === tabs.id)?.outcome,
+    ).toEqual({
+      kind: "refused",
+      why: `The captain chose Not now. Nothing ran. ${ran}`,
+      declined: true,
+    });
+    const heard = [
+      ...crewmate.promptCalls,
+      ...crewmate.steer.mock.calls.map(([text]) => String(text)),
+    ].join("\n");
+    expect(heard).toContain(ran);
+  });
+
   // INF-7092's approved spec: "Not now goes when Google offers Don't allow
   // ... It stays only for a question without a deny choice."
   it("keeps Not now only for a question with no Don't allow, and names the place on a question kept before its asker", () => {

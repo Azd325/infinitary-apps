@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { IntegrationAsk, IntegrationScope, WriteAskOutcome } from "@shared/writeAsk";
+import type { IntegrationAsk, IntegrationScope, WriteAsk, WriteAskOutcome } from "@shared/writeAsk";
 import type { IntegrationAskStore } from "./askStore";
 import type {
   IntegrationActionSpec,
@@ -223,8 +223,8 @@ export function confirmAgain(
  * (`IntegrationConfirm.ran`): a refusal or an unknown outcome also names what
  * already ran, so a question that never runs still tells the crew.
  */
-export function withRan(ask: IntegrationAsk, outcome: WriteAskOutcome): WriteAskOutcome {
-  const ran = ask.confirm?.ran;
+export function withRan(ask: WriteAsk, outcome: WriteAskOutcome): WriteAskOutcome {
+  const ran = ask.kind === "integration" ? ask.confirm?.ran : undefined;
   if (!ran || (outcome.kind !== "refused" && outcome.kind !== "unknown")) return outcome;
   return { ...outcome, why: `${outcome.why.replace(/\.?$/, ".")} ${ran}` };
 }
