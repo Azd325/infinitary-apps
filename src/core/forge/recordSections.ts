@@ -124,7 +124,7 @@ function drawn(
   definition: CardSectionDefinition,
   data: ReturnType<typeof liveValidationData>,
 ): SavedCardSection {
-  const { card, markdown } = fillRecordSection(definition, data);
+  const { card, markdown, foot } = fillRecordSection(definition, data);
   const { declaration } = definition;
   return {
     id: declaration.id,
@@ -133,6 +133,7 @@ function drawn(
     ...(declaration.order === undefined ? {} : { order: declaration.order }),
     card,
     markdown,
+    ...(foot ? { foot } : {}),
   };
 }
 
@@ -141,25 +142,32 @@ function drawn(
  * the pull request, since the card joins the record's kept files when it is
  * drawn. A runbook's replacement draws in place of the app's default; one
  * whose schema refuses the record's data or whose card cannot be held
- * draws the default instead, so the record is always shown.
+ * draws the default instead, so the record is always shown, and `fallback`
+ * says why.
  */
+export function liveValidationDrawing(
+  summary: LiveValidationSummary,
+  lookup?: RecordSectionLookup,
+): { section: SavedCardSection; fallback?: { title: string; problem: string } } {
+  const data = liveValidationData(summary);
+  const replacement = lookup?.("live-validation");
+  const own = () => drawn(appCardSection("live-validation"), data);
+  if (!replacement) return { section: own() };
+  const refusal =
+    sectionDataRefusal(replacement, data.card) ?? sectionDataRefusal(replacement, data.markdown);
+  if (refusal)
+    return { section: own(), fallback: { title: replacement.declaration.title, problem: refusal } };
+  const section = drawn(replacement, data);
+  const problem = replacementRefusal(section.card, section.title);
+  return problem ? { section: own(), fallback: { title: section.title, problem } } : { section };
+}
+
+/** The Live validation section as `liveValidationDrawing` draws it. */
 export function liveValidationSection(
   summary: LiveValidationSummary,
   lookup?: RecordSectionLookup,
 ): SavedCardSection {
-  const data = liveValidationData(summary);
-  const replacement = lookup?.("live-validation");
-  if (replacement) {
-    const refusal =
-      sectionDataRefusal(replacement, data.card) ?? sectionDataRefusal(replacement, data.markdown);
-    const section = refusal ? undefined : drawn(replacement, data);
-    const problem = refusal ?? (section && replacementRefusal(section.card, section.title));
-    if (section && !problem) return section;
-    console.warn(
-      `The runbook's live-validation section cannot draw this record, so the app's own draws it: ${problem}`,
-    );
-  }
-  return drawn(appCardSection("live-validation"), data);
+  return liveValidationDrawing(summary, lookup).section;
 }
 
 /** The sections a story draws from the host's records, each at its place. */
@@ -168,4 +176,18 @@ export function recordSections(
   lookup?: RecordSectionLookup,
 ): SavedCardSection[] {
   return story.liveValidation ? [liveValidationSection(story.liveValidation, lookup)] : [];
+}
+
+/**
+ * Why a runbook's replacement for a record's section cannot draw the
+ * story's record, so the app's own draws it; undefined when nothing falls
+ * back.
+ */
+export function recordSectionFallback(
+  story: Pick<ChangePresentation, "liveValidation">,
+  lookup?: RecordSectionLookup,
+): { title: string; problem: string } | undefined {
+  return story.liveValidation
+    ? liveValidationDrawing(story.liveValidation, lookup).fallback
+    : undefined;
 }

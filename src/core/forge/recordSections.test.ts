@@ -10,6 +10,7 @@ import {
   liveValidationData,
   liveValidationSection,
   type RecordSectionLookup,
+  recordSectionFallback,
 } from "./recordSections";
 
 /**
@@ -117,5 +118,20 @@ describe("the Live validation section", () => {
     });
     for (const root of [refusing, field])
       expect(liveValidationSection(SUMMARY, lookupOf(root))).toEqual(own);
+  });
+
+  it("says why a replacement falls back, so the crewmate can report it (the captain's choice on the review)", () => {
+    const field = writeShortValidationRunbook({
+      "sections/validation.card.html":
+        '<section><p>{{label}}</p><input name="again" value="Run again"></section>\n',
+    });
+    expect(recordSectionFallback({ liveValidation: SUMMARY }, lookupOf(field))).toEqual({
+      title: "Scenarios run live",
+      problem:
+        "the part is pictures and words only, with no question, field or button; the merge card's one answer is the app's merge action.",
+    });
+    expect(
+      recordSectionFallback({ liveValidation: SUMMARY }, lookupOf(writeShortValidationRunbook())),
+    ).toBeUndefined();
   });
 });

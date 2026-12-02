@@ -302,6 +302,7 @@ export class MergeCardSteps {
         prepared.revision === before
           ? `Story revision ${prepared.revision} already says these words at this version, so no revision was added.`
           : `Prepared story revision ${prepared.revision} at the committed version.`,
+        ...(prepared.fallback ? [prepared.fallback] : []),
       );
     }
     const record = ledger();

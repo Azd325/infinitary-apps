@@ -284,6 +284,38 @@ function worded(message: Message, tag: string, count: number): string {
 }
 
 /**
+ * A section's state on the merge card's foot, counting the list its
+ * declaration names in the data; undefined when it declares none or the
+ * data holds no such list.
+ */
+function sectionFoot(
+  definition: CardSectionDefinition,
+  data: unknown,
+  context: Record<string, unknown>,
+): SavedCardSection["foot"] {
+  const { declaration, partials } = definition;
+  const list = declaration.foot ? lookupList(data, declaration.foot.count) : undefined;
+  if (!declaration.foot || !list) return undefined;
+  const count = list.length;
+  const english = definition.messages.en ?? {};
+  const words = (name: string) =>
+    Object.fromEntries(
+      Object.entries(definition.messages).flatMap(([tag, messages]) => {
+        const message = messages[name] ?? english[name];
+        return message === undefined ? [] : [[tag, worded(message, tag, count)]];
+      }),
+    );
+  const rest = definition.rest
+    ? fillSectionTemplate(definition.rest, context, (text) => text, partials).trim()
+    : "";
+  return {
+    label: words(declaration.foot.label),
+    value: words(declaration.foot.value),
+    ...(rest ? { rest: rest.slice(0, 2000) } : {}),
+  };
+}
+
+/**
  * A declared section filled with its data, as the saved story keeps it.
  * The caller has checked the data (`sectionDataRefusal`); the card HTML
  * still gets a free-form part's checks where it is saved.
@@ -301,27 +333,7 @@ export function fillCardSection(
     presentationMarkdownText,
     partials,
   ).trim();
-  const list = declaration.foot ? lookupList(data, declaration.foot.count) : undefined;
-  let foot: SavedCardSection["foot"];
-  if (declaration.foot && list) {
-    const count = list.length;
-    const english = definition.messages.en ?? {};
-    const words = (name: string) =>
-      Object.fromEntries(
-        Object.entries(definition.messages).flatMap(([tag, messages]) => {
-          const message = messages[name] ?? english[name];
-          return message === undefined ? [] : [[tag, worded(message, tag, count)]];
-        }),
-      );
-    const rest = definition.rest
-      ? fillSectionTemplate(definition.rest, context, (text) => text, partials).trim()
-      : "";
-    foot = {
-      label: words(declaration.foot.label),
-      value: words(declaration.foot.value),
-      ...(rest ? { rest: rest.slice(0, 2000) } : {}),
-    };
-  }
+  const foot = sectionFoot(definition, data, context);
   return savedCardSectionSchema.parse({
     id: declaration.id,
     title: declaration.title,
@@ -337,27 +349,26 @@ export function fillCardSection(
 /**
  * A section drawn from a host record (`from`), filled each time the host
  * draws the card or the pull request: each output from its own data, since
- * the record shows the card more than it publishes. Nothing is trimmed or
- * bounded: the card's size check measures the whole card.
+ * the record shows the card more than it publishes, and its foot from the
+ * card's. Nothing is trimmed or bounded: the card's size check measures the
+ * whole card.
  */
 export function fillRecordSection(
   definition: CardSectionDefinition,
   data: { card: Record<string, unknown>; markdown: Record<string, unknown> },
-): { card: string; markdown: string } {
+): { card: string; markdown: string; foot?: SavedCardSection["foot"] } {
   const { declaration, partials } = definition;
+  const card = { ...data.card, title: declaration.title };
+  const foot = sectionFoot(definition, data.card, card);
   return {
-    card: fillSectionTemplate(
-      definition.card,
-      { ...data.card, title: declaration.title },
-      presentationHtmlText,
-      partials,
-    ),
+    card: fillSectionTemplate(definition.card, card, presentationHtmlText, partials),
     markdown: fillSectionTemplate(
       definition.pullRequest,
       { ...data.markdown, title: declaration.title },
       presentationMarkdownText,
       partials,
     ),
+    ...(foot ? { foot } : {}),
   };
 }
 

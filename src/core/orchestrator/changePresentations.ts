@@ -62,7 +62,7 @@ import {
   sameAttachmentDestination,
   storyAlone,
 } from "../forge";
-import type { RecordSectionLookup } from "../forge/recordSections";
+import { type RecordSectionLookup, recordSectionFallback } from "../forge/recordSections";
 import { restoreKeptCopy } from "../pi/cardImages";
 import type { StagedChangePresentation } from "../pi/changePresentation";
 import { noteStep } from "../session/requestLimit";
@@ -1100,6 +1100,24 @@ export class ChangePresentations {
         region: presentationMarkdown(story, urls, "pending", this.records(taskId)),
       };
     });
+  }
+
+  /**
+   * What prepare_change's answer adds when a runbook's replacement for a
+   * record's section cannot draw the saved revision's record, so its card
+   * and pull request draw the app's own: the reason, for the crewmate to
+   * report, since the story itself is fine.
+   */
+  async recordFallbackWords(taskId: string, revision: number): Promise<string | undefined> {
+    const branch = await this.options.branch?.(taskId);
+    const story = this.options.tasks.delivery
+      .changePresentation(taskId, branch)
+      ?.revisions.find((saved) => saved.revision === revision);
+    const fallback = story && recordSectionFallback(story, this.records(taskId));
+    return fallback
+      ? // i18n-exempt: served to the crewmate as a tool answer
+        `The runbook's ${fallback.title} section cannot draw this change's record, so its merge card and pull request show the app's own: ${fallback.problem} Report this to the first mate; the runbook's files need the fix.`
+      : undefined;
   }
 
   /**
