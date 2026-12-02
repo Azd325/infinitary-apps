@@ -1,4 +1,5 @@
 import type { CustomListedModel } from "@shared/customApi";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useRef, useState } from "react";
 import { Button } from "../design";
@@ -47,11 +48,20 @@ export function CustomListedModels({
             placeholder={m.accountsCustomApiFilterModels()}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
+            onKeyDown={(event) => {
+              // The dialog closes on Escape from anywhere in it (useModalKeys, on the
+              // document), so a filter with words empties first and keeps the form,
+              // as the app's other searches do (docs/keyboard.md); the next Escape closes.
+              if (event.key !== "Escape" || !filter) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setFilter("");
+            }}
           />
           <span className="fm-custom-pick-count" data-custom-shown-count>
             {m.accountsCustomApiShownCount({
-              shown: String(shown.length),
-              count: String(listed.length),
+              shown: formatNumber(shown.length),
+              count: formatNumber(listed.length),
             })}
           </span>
           <Button

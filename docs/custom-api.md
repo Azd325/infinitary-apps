@@ -109,6 +109,7 @@ This is a transport lifetime, not the account Pause policy.
    **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
    A listed model already added shows a check mark, and pressing it again removes its line.
    Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
+   Escape in the filter while it holds words empties it and keeps the form open; the next Escape closes the form, as the app's other searches do.
    Unknown/zero limits block checks and use rather than inventing limits.
 2. Save, with the address shown above it, is the approval to send the key, headers and content there: the form passes the displayed canonical address as `approvedDestination`, and the owner refuses any other.
    There is no Review step and no general approval checkbox.

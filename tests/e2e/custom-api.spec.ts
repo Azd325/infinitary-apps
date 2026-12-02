@@ -592,8 +592,16 @@ test("the server's model list supplies model names and limits nobody typed", asy
   await pressKey(f.listed("nested-limits"), "Enter");
   await expect(f.row("nested-limits")).toHaveCount(0);
   await expect(f.listed("nested-limits")).toHaveAttribute("aria-pressed", "false");
-  await f.filter.fill("");
+  // Add N shown counts only chat models: the filter shows two of them beside a
+  // decision and an embedding model.
+  await f.filter.fill("model");
+  await expect(f.shownCount).toHaveText(m.accountsCustomApiShownCount({ shown: "4", count: "8" }));
+  await expect(f.addShown).toHaveText(m.accountsCustomApiAddShown({ count: 2 }));
+  // Escape in a filter with words empties it and keeps the form open.
+  await pressKey(f.filter, "Escape");
+  await expect(f.filter).toHaveValue("");
   await expect(f.shownCount).toHaveText(m.accountsCustomApiShownCount({ shown: "8", count: "8" }));
+  await expect(f.form).toBeVisible();
   await f.listed("operator-model").click();
   await expect(f.listed("operator-model")).toHaveAttribute("aria-pressed", "true");
   await expect(f.row("operator-model").getByLabel(/^Context tokens/)).toHaveValue("200000");
