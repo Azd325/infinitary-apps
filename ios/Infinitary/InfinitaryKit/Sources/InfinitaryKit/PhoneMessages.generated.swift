@@ -264,6 +264,7 @@ public enum PhoneMessages {
     public static func `accountsCustomApiRefused`() -> String { PhoneWords.format("accountsCustomApiRefused", []) }
     public static func `accountsCustomApiRefusedSaid`(`reason`: String) -> String { PhoneWords.format("accountsCustomApiRefusedSaid", [`reason`]) }
     public static func `accountsCustomApiRemoveCertificate`() -> String { PhoneWords.format("accountsCustomApiRemoveCertificate", []) }
+    public static func `accountsCustomApiRemoveFailing`(`count`: Int) -> String { PhoneWords.format("accountsCustomApiRemoveFailing", [`count`]) }
     public static func `accountsCustomApiRemoveHeader`() -> String { PhoneWords.format("accountsCustomApiRemoveHeader", []) }
     public static func `accountsCustomApiRemoveModel`(`name`: String) -> String { PhoneWords.format("accountsCustomApiRemoveModel", [`name`]) }
     public static func `accountsCustomApiRemoveSavedKey`() -> String { PhoneWords.format("accountsCustomApiRemoveSavedKey", []) }
@@ -278,6 +279,9 @@ public enum PhoneMessages {
     public static func `accountsCustomApiSave`() -> String { PhoneWords.format("accountsCustomApiSave", []) }
     public static func `accountsCustomApiSaveFailed`() -> String { PhoneWords.format("accountsCustomApiSaveFailed", []) }
     public static func `accountsCustomApiSavePaused`() -> String { PhoneWords.format("accountsCustomApiSavePaused", []) }
+    public static func `accountsCustomApiSavePlanAll`(`count`: Int) -> String { PhoneWords.format("accountsCustomApiSavePlanAll", [`count`]) }
+    public static func `accountsCustomApiSavePlanNone`(`kept`: String) -> String { PhoneWords.format("accountsCustomApiSavePlanNone", [`kept`]) }
+    public static func `accountsCustomApiSavePlanSome`(`count`: Int, `kept`: String) -> String { PhoneWords.format("accountsCustomApiSavePlanSome", [`count`, `kept`]) }
     public static func `accountsCustomApiSavedKeyKept`() -> String { PhoneWords.format("accountsCustomApiSavedKeyKept", []) }
     public static func `accountsCustomApiSavedReasoning`() -> String { PhoneWords.format("accountsCustomApiSavedReasoning", []) }
     public static func `accountsCustomApiSavedValueKept`() -> String { PhoneWords.format("accountsCustomApiSavedValueKept", []) }
@@ -5727,6 +5731,7 @@ extension PhoneWords {
         "accountsCustomApiRefused": [],
         "accountsCustomApiRefusedSaid": ["reason"],
         "accountsCustomApiRemoveCertificate": [],
+        "accountsCustomApiRemoveFailing": ["count"],
         "accountsCustomApiRemoveHeader": [],
         "accountsCustomApiRemoveModel": ["name"],
         "accountsCustomApiRemoveSavedKey": [],
@@ -5741,6 +5746,9 @@ extension PhoneWords {
         "accountsCustomApiSave": [],
         "accountsCustomApiSaveFailed": [],
         "accountsCustomApiSavePaused": [],
+        "accountsCustomApiSavePlanAll": ["count"],
+        "accountsCustomApiSavePlanNone": ["kept"],
+        "accountsCustomApiSavePlanSome": ["count", "kept"],
         "accountsCustomApiSavedKeyKept": [],
         "accountsCustomApiSavedReasoning": [],
         "accountsCustomApiSavedValueKept": [],
@@ -10931,6 +10939,9 @@ extension PhoneWords {
     static let counts: [String: String] = [
         "accountsCustomApiFileRead": "count",
         "accountsCustomApiListed": "count",
+        "accountsCustomApiRemoveFailing": "count",
+        "accountsCustomApiSavePlanAll": "count",
+        "accountsCustomApiSavePlanSome": "count",
         "accountsSavedResetUsed": "count",
         "accountsSavedResetUsedAuto": "count",
         "automationPanelActiveCount": "count",
