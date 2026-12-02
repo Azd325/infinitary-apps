@@ -237,7 +237,7 @@ describe("Subscriptions rowView: which login a Claude row uses", () => {
       "Max · alex@example.com · signed in for Infinitary only",
     );
     expect(rowView({ ...own, claudeLogin: "terminal" }, undefined, 0).sub).toBe(
-      "Max · alex@example.com · your Terminal's Claude Code login",
+      "Max · alex@example.com · the Claude sign-in your terminal uses",
     );
   });
 });

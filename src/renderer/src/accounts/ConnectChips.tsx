@@ -15,7 +15,7 @@ import type React from "react";
 import { useId, useState } from "react";
 import { Button, Input } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
-import { useFirstMateName, useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { CopyCodeButton, useCopyCode } from "./CopyCode";
 import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
 import "./connectChips.css";
@@ -186,7 +186,6 @@ export function ProviderChips({
 }: ProviderChipsProps) {
   const [customOpen, setCustomOpen] = useState(false);
   const home = useFirstMatePlace();
-  const firstMateName = useFirstMateName();
   const groups = groupProviders(providers);
   const connected = new Map<string, AccountView>();
   for (const account of accounts) {
@@ -256,12 +255,7 @@ export function ProviderChips({
     // says that it cannot be added.
     const claudeRest =
       claudeTaken && account && !account.access
-        ? place === "there"
-          ? m.accountsConnectClaudeSignInRestThere({ account: account.label })
-          : m.accountsConnectClaudeSignInRest({
-              here: firstMateName ?? m.placeThisComputer(),
-              account: account.label,
-            })
+        ? m.accountsConnectClaudeSignInRestThere({ account: account.label })
         : undefined;
     const reason =
       provider.authTypes.length === 0

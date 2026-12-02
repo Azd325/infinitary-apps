@@ -1,5 +1,5 @@
 ---
-source: 3ff1247190fde004
+source: 8c7e21370852d4ec
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -27,7 +27,7 @@ Um ihn später zu ändern, öffne das Menü des Kontos und wähl **Umbenennen**.
 Ein Claude-Konto ist anders.
 Jedes meldet sich über die eigene Anmeldung von Claude Code in deinem Browser an, in einem eigenen Claude-Code-Ordner in deinem Benutzerordner neben dem von Claude Code, daher kannst du mehrere hinzufügen.
 Seine Zeile zeigt, wer angemeldet ist und mit welchem Tarif, und es hat kein **Umbenennen**.
-Seine Zeile sagt auch, welche Anmeldung es nutzt: eine nur für Infinitary oder die Claude-Code-Anmeldung deines Terminals.
+Seine Zeile sagt auch, welche Anmeldung es nutzt: eine nur für Infinitary oder die Claude-Anmeldung deines Terminals.
 Die Limits eines Abonnements gehen von normaler Nutzung durch eine Person aus.
 Jedes muss dein eigenes Claude-Abo sein, und dasselbe Claude-Konto lässt sich nicht zweimal hinzufügen.
 Ein Claude-Konto, das du vorher hinzugefügt hast, nutzt weiter die Claude-Anmeldung deines Terminals, bis es sich noch einmal anmeldet; eine Karte bittet darum, und die Anmeldung deines Terminals bleibt, wie sie ist.
@@ -39,17 +39,16 @@ Ein beruflicher Platz, etwa ein Claude-Team- oder Enterprise-Tarif, und ein priv
 
 ## Mehr als ein Claude-Abo {#more-than-one-claude-subscription}
 
-Infinitary nutzt auf jedem Computer ein Claude-Konto: das, bei dem Claude Code dort angemeldet ist, dieselbe Anmeldung, die Claude Code in deinem Terminal nutzt.
-Die Claude-Zeile sagt das mit **Claude-Anmeldung auf diesem Computer** unter ihrem Namen.
-Sobald es verbunden ist, ist die Schaltfläche **Claude** unter **Konto hinzufügen** gedimmt und zeigt **eine Anmeldung pro Computer**.
+Auf diesem Computer fügst du für jedes Claude-Abo, das du hast, ein Claude-Konto hinzu: Jedes meldet sich wie oben in einem eigenen Ordner an, sodass deine Crew sie nebeneinander nutzen kann.
+
+Ein Computer, der Arbeit für dich ausführt, nutzt ein Claude-Konto: das, bei dem Claude Code dort angemeldet ist, dieselbe Anmeldung, die ein Terminal dort nutzt.
+Seine Claude-Zeile sagt das mit **Claude-Anmeldung auf** und dem Namen dieses Computers unter ihrem Namen.
+Sobald es verbunden ist, ist die Schaltfläche **Claude** dieses Computers unter **Konto hinzufügen** gedimmt und zeigt **eine Anmeldung pro Computer**.
 Lass den Mauszeiger darauf ruhen oder geh mit Tab dorthin, um zu sehen, welches Konto genutzt wird.
 
-Um zu einem anderen Claude-Konto zu wechseln, melde Claude Code mit `/login` daran an.
+Um diesen Computer zu einem anderen Claude-Konto zu wechseln, melde Claude Code in einem Terminal dort mit `/login` daran an.
 Infinitary folgt: Die Claude-Zeile nennt das neue Konto bei ihrer nächsten Ablesung, oder sofort, wenn du **Aktualisieren** drückst.
 Du musst Claude nicht trennen und neu verbinden.
-
-Um zwei Claude-Konten gleichzeitig zu nutzen, lass einen anderen Computer Arbeit für dich ausführen.
-Jeder Computer, der Arbeit ausführt, auch einer, der als anderer Benutzer auf diesem Computer läuft, hat seine eigene Claude-Code-Anmeldung, und eine Aufgabe, die dort läuft, nutzt dessen Konto.
 Siehe [Ein Computer, der Arbeit ausführt](/de/your-other-computers/#a-computer-that-runs-work).
 
 Jedes Claude-Konto muss dein eigenes Abo sein.
@@ -58,11 +57,10 @@ Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und sein
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
 
 Wenn Googles Antigravity auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
-Auch dein erster Offizier kann damit arbeiten: Wähle unter **Modell des ersten Offiziers** ein Gemini-Modell.
-Solange er über Antigravity läuft, liest dein erster Offizier Gmail, Kalender und andere Google-Inhalte nicht selbst, weil Antigravity eine eigene Kopie des Gesprächs behält, die **Google-Inhalte löschen** nicht erreicht; deine Crewmitglieder lesen sie weiterhin.
+Dein erster Offizier nutzt es nicht.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
 Antigravitys eigene Google-Anmeldung meldet dich an, sodass Infinitary dein Passwort oder deine Tokens nie sieht, und du kannst ein Antigravity-Konto verbinden.
-Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew oder dein erster Offizier damit arbeitet, und wenn du **Intelligenz** öffnest.
+Sein Kontingent wird alle fünf Minuten gelesen, solange ein Crewmitglied damit arbeitet, und wenn du **Intelligenz** öffnest.
 
 ## Das Kontingent deines Tarifs ablesen {#read-your-plans-allowance}
 

@@ -7782,6 +7782,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Claude uses the login there`;
   }
+  function accountsConnectClaudeOwnSubscription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجب أن يكون كل حساب Claude اشتراكك الخاص. تفترض حدوده استخدامًا عاديًا من شخص واحد.`;
+      case "de":
+        return `Jedes Claude-Konto muss dein eigenes Abonnement sein. Seine Limits gehen von normaler Nutzung durch eine Person aus.`;
+      case "es":
+        return `Cada cuenta de Claude debe ser tu propia suscripción. Sus límites suponen un uso normal por una sola persona.`;
+      case "fr":
+        return `Chaque compte Claude doit être votre propre abonnement. Ses limites supposent un usage ordinaire par une seule personne.`;
+      case "ja":
+        return `Claude アカウントはどれもご自身のサブスクリプションである必要があります。その上限は 1 人による通常の利用を前提としています。`;
+      case "ko":
+        return `각 Claude 계정은 본인의 구독이어야 합니다. 한도는 한 사람의 일반적인 사용을 전제로 합니다.`;
+      case "pt-BR":
+        return `Cada conta do Claude precisa ser a sua própria assinatura. Os limites dela pressupõem o uso comum por uma pessoa.`;
+      case "zh-Hans":
+        return `每个 Claude 账户都必须是你自己的订阅。其额度按一个人的日常使用设定。`;
+      case "zh-Hant":
+        return `每個 Claude 帳號都必須是你自己的訂閱。其額度以一個人的日常使用為前提。`;
+      case "en-XA":
+        return `[Éáçĥ Çļáûðé áççöûñţ ɱûšţ ƀé ýöûŕ öŵñ šûƀšçŕîþţîöñ. Îţš ļîɱîţš áššûɱé öŕðîñáŕý ûšé ƀý öñé þéŕšöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each Claude account must be your own subscription. Its limits assume ordinary use by one person.‬`;
+    }
+    return `Each Claude account must be your own subscription. Its limits assume ordinary use by one person.`;
+  }
   function accountsConnectClaudeSignInNote() {
     switch (currentLanguage()) {
       case "ar":
@@ -7808,35 +7835,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮one sign-in per computer‬`;
     }
     return `one sign-in per computer`;
-  }
-  function accountsConnectClaudeSignInRest(input2) {
-    const account = input2.account;
-    const here = input2.here;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يستخدم Claude تسجيل الدخول إلى Claude على ${here}: ${account}. لاستخدام حساب Claude آخر، سجّل الدخول إليه في الطرفية، وسيتبعه Infinitary.`;
-      case "de":
-        return `Claude nutzt die Claude-Anmeldung auf ${here}: ${account}. Um ein anderes Claude-Konto zu nutzen, melde dich in deinem Terminal damit an, und Infinitary folgt.`;
-      case "es":
-        return `Claude usa el inicio de sesión de Claude de ${here}: ${account}. Para usar otra cuenta de Claude, inicia sesión con ella en tu terminal, e Infinitary la sigue.`;
-      case "fr":
-        return `Claude utilise la connexion Claude de ${here} : ${account}. Pour utiliser un autre compte Claude, connectez-vous à ce compte dans votre terminal, et Infinitary suit.`;
-      case "ja":
-        return `Claude は ${here} の Claude のサインインを使います: ${account}。別の Claude アカウントを使うには、ターミナルでそのアカウントにサインインしてください。Infinitary はそれに従います。`;
-      case "ko":
-        return `Claude는 ${here}의 Claude 로그인을 사용해요: ${account}. 다른 Claude 계정을 쓰려면 터미널에서 그 계정에 로그인하세요. Infinitary가 따라가요.`;
-      case "pt-BR":
-        return `O Claude usa o login do Claude em ${here}: ${account}. Para usar outra conta do Claude, faça login nela no seu terminal, e o Infinitary acompanha.`;
-      case "zh-Hans":
-        return `Claude 使用 ${here} 上的 Claude 登录：${account}。要使用另一个 Claude 账户，请在终端中登录该账户，Infinitary 会随之切换。`;
-      case "zh-Hant":
-        return `Claude 使用 ${here} 上的 Claude 登入：${account}。要使用另一個 Claude 帳號，請在終端機中登入該帳號，Infinitary 會隨之切換。`;
-      case "en-XA":
-        return `[Çļáûðé ûšéš ţĥé Çļáûðé šîĝñ-îñ öñ ${here}: ${account}. Ţö ûšé áñöţĥéŕ Çļáûðé áççöûñţ, šîĝñ îñ ţö îţ îñ ýöûŕ ţéŕɱîñáļ, áñð Îñƒîñîţáŕý ƒöļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Claude uses the Claude sign-in on ‬${here}‮: ‬${account}‮. To use another Claude account, sign in to it in your terminal, and Infinitary follows.‬`;
-    }
-    return `Claude uses the Claude sign-in on ${here}: ${account}. To use another Claude account, sign in to it in your terminal, and Infinitary follows.`;
   }
   function accountsConnectClaudeSignInRestThere(input2) {
     const account = input2.account;
@@ -110193,6 +110191,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sign in with Claude on ${here}.`;
   }
+  function settingsSubscriptionsClaudeOwnLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول لـ Infinitary فقط`;
+      case "de":
+        return `nur für Infinitary angemeldet`;
+      case "es":
+        return `sesión iniciada solo para Infinitary`;
+      case "fr":
+        return `connecté pour Infinitary uniquement`;
+      case "ja":
+        return `Infinitary 専用にサインイン済み`;
+      case "ko":
+        return `Infinitary 전용으로 로그인됨`;
+      case "pt-BR":
+        return `conectado só para o Infinitary`;
+      case "zh-Hans":
+        return `仅为 Infinitary 登录`;
+      case "zh-Hant":
+        return `僅為 Infinitary 登入`;
+      case "en-XA":
+        return `[šîĝñéð îñ ƒöŕ Îñƒîñîţáŕý öñļý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮signed in for Infinitary only‬`;
+    }
+    return `signed in for Infinitary only`;
+  }
   function settingsSubscriptionsClaudeSignIn(input2) {
     const here = input2.here;
     switch (currentLanguage()) {
@@ -110220,6 +110245,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Claude sign-in on ‬${here}`;
     }
     return `Claude sign-in on ${here}`;
+  }
+  function settingsSubscriptionsClaudeTerminalLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول Claude في الطرفية لديك`;
+      case "de":
+        return `die Claude-Anmeldung deines Terminals`;
+      case "es":
+        return `el inicio de sesión de Claude de tu terminal`;
+      case "fr":
+        return `la connexion Claude de votre terminal`;
+      case "ja":
+        return `ターミナルの Claude サインイン`;
+      case "ko":
+        return `터미널의 Claude 로그인`;
+      case "pt-BR":
+        return `o login do Claude do seu terminal`;
+      case "zh-Hans":
+        return `你终端里的 Claude 登录`;
+      case "zh-Hant":
+        return `你終端機裡的 Claude 登入`;
+      case "en-XA":
+        return `[ţĥé Çļáûðé šîĝñ-îñ ýöûŕ ţéŕɱîñáļ ûšéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the Claude sign-in your terminal uses‬`;
+    }
+    return `the Claude sign-in your terminal uses`;
   }
   function settingsSubscriptionsConnecting() {
     switch (currentLanguage()) {
@@ -132525,8 +132577,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectBrowser,
     accountsConnectCancel,
     accountsConnectClaudeLoginThere,
+    accountsConnectClaudeOwnSubscription,
     accountsConnectClaudeSignInNote,
-    accountsConnectClaudeSignInRest,
     accountsConnectClaudeSignInRestThere,
     accountsConnectConnected,
     accountsConnectConnecting,
@@ -135989,7 +136041,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsAsOfMinutes,
     settingsSubscriptionsAsOfTime,
     settingsSubscriptionsClaudeFirstRun,
+    settingsSubscriptionsClaudeOwnLogin,
     settingsSubscriptionsClaudeSignIn,
+    settingsSubscriptionsClaudeTerminalLogin,
     settingsSubscriptionsConnecting,
     settingsSubscriptionsCreditsClaudeAvailable,
     settingsSubscriptionsCreditsClaudeAvailableUsed,
@@ -136811,8 +136865,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectBrowser": [],
     "accountsConnectCancel": [],
     "accountsConnectClaudeLoginThere": [],
+    "accountsConnectClaudeOwnSubscription": [],
     "accountsConnectClaudeSignInNote": [],
-    "accountsConnectClaudeSignInRest": ["account", "here"],
     "accountsConnectClaudeSignInRestThere": ["account"],
     "accountsConnectConnected": ["provider"],
     "accountsConnectConnecting": [],
@@ -140275,7 +140329,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsAsOfMinutes": ["minutes"],
     "settingsSubscriptionsAsOfTime": ["time"],
     "settingsSubscriptionsClaudeFirstRun": ["here"],
+    "settingsSubscriptionsClaudeOwnLogin": [],
     "settingsSubscriptionsClaudeSignIn": ["here"],
+    "settingsSubscriptionsClaudeTerminalLogin": [],
     "settingsSubscriptionsConnecting": [],
     "settingsSubscriptionsCreditsClaudeAvailable": [],
     "settingsSubscriptionsCreditsClaudeAvailableUsed": ["percent"],

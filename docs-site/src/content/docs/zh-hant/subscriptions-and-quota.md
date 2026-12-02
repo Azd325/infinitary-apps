@@ -1,5 +1,5 @@
 ---
-source: 3ff1247190fde004
+source: 8c7e21370852d4ec
 title: 訂閱方案與額度
 description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少，以及額度用完時船員會怎麼做。
 ---
@@ -27,7 +27,7 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 Claude 帳號不太一樣。
 每個帳號都在瀏覽器中透過 Claude Code 自己的登入，登入到你個人資料夾中 Claude Code 資料夾旁邊的一個專屬 Claude Code 資料夾，所以你可以新增多個。
 它那一列會顯示登入的人和方案，它沒有 **重新命名**。
-它那一列也會顯示用的是哪個登入：僅為 Infinitary 登入的，或你終端機裡的 Claude Code 登入。
+它那一列也會顯示用的是哪個登入：僅為 Infinitary 登入的，或你終端機裡的 Claude 登入。
 訂閱的額度以一個人的日常使用為前提。
 每個帳號都必須是你自己的 Claude 訂閱，同一個 Claude 帳號不能新增兩次。
 在此之前新增的 Claude 帳號會繼續使用「終端機」的 Claude 登入，直到再登入一次；會有一張卡片請你登入，「終端機」的登入維持不變。
@@ -39,17 +39,16 @@ Claude 帳號不太一樣。
 
 ## 多個 Claude 訂閱方案 {#more-than-one-claude-subscription}
 
-Infinitary 在每台電腦上使用一個 Claude 帳號：那裡的 Claude Code 登入的帳號，也就是你終端機裡 Claude Code 使用的同一個登入。
-Claude 那一列會在名稱下方寫明 **這台電腦 上的 Claude 登入**。
-連接後，**新增帳號** 底下的 **Claude** 按鈕會變暗，並顯示 **每台電腦一個登入**。
+在這台電腦上，你有幾個 Claude 訂閱方案，就可以新增幾個 Claude 帳號：如上所述，每個帳號都登入到自己的資料夾，所以你的船員可以同時使用它們。
+
+一台為你執行工作的電腦使用一個 Claude 帳號：那裡的 Claude Code 登入的帳號，也就是那裡的終端機使用的同一個登入。
+它的 Claude 那一列會在名稱下方寫明那台電腦的名稱和 **上的 Claude 登入**。
+連接後，那台電腦在 **新增帳號** 底下的 **Claude** 按鈕會變暗，並顯示 **每台電腦一個登入**。
 把指標停在上面，或用 Tab 移到它上面，就能看到正在使用哪個帳號。
 
-要切換到另一個 Claude 帳號，請在 Claude Code 中用 `/login` 登入該帳號。
+要把那台電腦切換到另一個 Claude 帳號，請在那裡的終端機中用 Claude Code 的 `/login` 登入該帳號。
 Infinitary 會隨之切換：Claude 那一列會在下次讀取時顯示新帳號，按 **重新整理** 則會立即顯示。
 你不需要中斷 Claude 再重新連接。
-
-要同時使用兩個 Claude 帳號，請讓另一台電腦為你執行工作。
-每台執行工作的電腦，包括在這台電腦上以另一個使用者身分執行的那台，都有自己的 Claude Code 登入，在那裡執行的任務會使用它的帳號。
 請看[執行工作的電腦](/zh-hant/your-other-computers/#a-computer-that-runs-work)。
 
 每個 Claude 帳號都必須是你自己的訂閱方案。
@@ -58,11 +57,10 @@ Anthropic 的條款不允許共用登入，其方案限額也以一般的個人�
 ## 透過 Antigravity 使用 Google AI 方案 {#your-google-ai-plan-through-antigravity}
 
 如果你的電腦上安裝了 Google 的 Antigravity，**新增帳號** 也會提供 **Antigravity**，讓你的船員使用你 Google AI 方案裡的 Gemini 模型工作。
-你的大副也可以用它工作：在 **大副的模型** 裡選一個 Gemini 模型。
-大副在 Antigravity 上執行時，不會自己讀取 Gmail、日曆或其他 Google 內容，因為 Antigravity 會保留自己的一份對話副本，**刪除 Google 內容** 無法觸及；你的船員仍然可以讀取。
+你的大副不會使用它。
 登入之前，Infinitary 會顯示 Google 條款的內容：條款允許其他應用程式不加修改地執行 Antigravity；如果 Google 認定某種用法違反條款，可以暫停你的 Antigravity 存取權，你可以提出申訴。
 登入由 Antigravity 自己的 Google 登入完成，所以 Infinitary 絕不會看到你的密碼或權杖，你可以連結一個 Antigravity 帳號。
-船員或大副用它工作時，它的額度每五分鐘讀取一次；你打開 **智慧等級** 時也會讀取。
+船員用它工作時，它的額度每五分鐘讀取一次；你打開 **智慧等級** 時也會讀取。
 
 ## 查看方案額度 {#read-your-plans-allowance}
 

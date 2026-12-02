@@ -1,5 +1,5 @@
 ---
-source: 3ff1247190fde004
+source: 8c7e21370852d4ec
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -27,7 +27,7 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 Claude 账户有所不同。
 每个账户都在浏览器中通过 Claude Code 自己的登录，登录到你个人文件夹中 Claude Code 文件夹旁边的一个专属 Claude Code 文件夹，所以你可以添加多个。
 它的行显示登录的人和套餐，它没有 **重命名**。
-它的行还会显示它用的是哪个登录：仅为 Infinitary 登录的，或你终端里的 Claude Code 登录。
+它的行还会显示它用的是哪个登录：仅为 Infinitary 登录的，或你终端里的 Claude 登录。
 订阅的额度按一个人的日常使用设定。
 每个账户都必须是你自己的 Claude 订阅，同一个 Claude 账户不能添加两次。
 在此之前添加的 Claude 账户会继续使用“终端”的 Claude 登录，直到再登录一次；会有一张卡片请你登录，“终端”的登录保持不变。
@@ -39,17 +39,16 @@ Claude 账户有所不同。
 
 ## 多个 Claude 订阅 {#more-than-one-claude-subscription}
 
-Infinitary 在每台电脑上使用一个 Claude 账户：那里的 Claude Code 登录的账户，也就是你终端里 Claude Code 使用的同一个登录。
-Claude 这一行会在名称下方写明 **这台电脑 上的 Claude 登录**。
-连接后，**添加账户** 下的 **Claude** 按钮会变暗，并显示 **每台电脑一个登录**。
+在这台电脑上，你有几个 Claude 订阅，就可以添加几个 Claude 账户：如上所述，每个账户都登录到自己的文件夹，所以你的船员们可以同时使用它们。
+
+一台为你运行工作的电脑使用一个 Claude 账户：那里的 Claude Code 登录的账户，也就是那里的终端使用的同一个登录。
+它的 Claude 这一行会在名称下方写明那台电脑的名称和 **上的 Claude 登录**。
+连接后，那台电脑在 **添加账户** 下的 **Claude** 按钮会变暗，并显示 **每台电脑一个登录**。
 把指针停在上面，或用 Tab 移到它上面，就能看到正在使用哪个账户。
 
-要切换到另一个 Claude 账户，请在 Claude Code 中用 `/login` 登录该账户。
+要把那台电脑切换到另一个 Claude 账户，请在那里的终端中用 Claude Code 的 `/login` 登录该账户。
 Infinitary 会随之切换：Claude 这一行会在下次读取时显示新账户，按 **刷新** 则会立即显示。
 你不需要断开 Claude 再重新连接。
-
-要同时使用两个 Claude 账户，请让另一台电脑为你运行工作。
-每台运行工作的电脑，包括在这台电脑上以另一个用户身份运行的那台，都有自己的 Claude Code 登录，在那里运行的任务使用它的账户。
 请参阅[运行工作的电脑](/zh-hans/your-other-computers/#a-computer-that-runs-work)。
 
 每个 Claude 账户都必须是你自己的订阅。
@@ -58,11 +57,10 @@ Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人�
 ## 通过 Antigravity 使用 Google AI 套餐 {#your-google-ai-plan-through-antigravity}
 
 如果你的电脑上安装了 Google 的 Antigravity，**添加账户** 也会提供 **Antigravity**，让你的船员使用你 Google AI 套餐里的 Gemini 模型工作。
-你的大副也可以用它工作：在 **大副模型** 里选一个 Gemini 模型。
-大副在 Antigravity 上运行时，不会自己读取 Gmail、日历或其他 Google 内容，因为 Antigravity 会保留自己的一份对话副本，**删除 Google 内容** 无法触及；你的船员仍然可以读取。
+你的大副不使用它。
 登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
 登录由 Antigravity 自己的 Google 登录完成，所以 Infinitary 永远看不到你的密码或令牌，你可以连接一个 Antigravity 账户。
-船员或大副用它工作时，它的额度每五分钟读取一次；你打开 **智能** 时也会读取。
+船员用它工作时，它的额度每五分钟读取一次；你打开 **智能** 时也会读取。
 
 ## 查看你的套餐额度 {#read-your-plans-allowance}
 

@@ -46,8 +46,8 @@
 "accountsConnectBrowser" = "Fazer login pelo navegador";
 "accountsConnectCancel" = "Cancelar";
 "accountsConnectClaudeLoginThere" = "O Claude usa o login de lá";
+"accountsConnectClaudeOwnSubscription" = "Cada conta do Claude precisa ser a sua própria assinatura. Os limites dela pressupõem o uso comum por uma pessoa.";
 "accountsConnectClaudeSignInNote" = "um login por computador";
-"accountsConnectClaudeSignInRest" = "O Claude usa o login do Claude em %2$@: %1$@. Para usar outra conta do Claude, faça login nela no seu terminal, e o Infinitary acompanha.";
 "accountsConnectClaudeSignInRestThere" = "O Claude usa o login do Claude de lá: %1$@. Para usar outra conta do Claude, faça login nela em um terminal de lá, e o Infinitary acompanha.";
 "accountsConnectConnected" = "%1$@ está conectado";
 "accountsConnectConnecting" = "Conectando...";
@@ -4531,7 +4531,9 @@
 "settingsSubscriptionsAsOfMinutes" = "há %1$@ min";
 "settingsSubscriptionsAsOfTime" = "às %1$@";
 "settingsSubscriptionsClaudeFirstRun" = "Faça login com o Claude em %1$@.";
+"settingsSubscriptionsClaudeOwnLogin" = "conectado só para o Infinitary";
 "settingsSubscriptionsClaudeSignIn" = "login do Claude em %1$@";
+"settingsSubscriptionsClaudeTerminalLogin" = "o login do Claude do seu terminal";
 "settingsSubscriptionsConnecting" = "Conectando...";
 "settingsSubscriptionsCreditsClaudeAvailable" = "Uso extra ativado";
 "settingsSubscriptionsCreditsClaudeAvailableUsed" = "Uso extra ativado · %1$@%% do seu limite mensal usado";

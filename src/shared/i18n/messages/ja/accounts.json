@@ -48,7 +48,6 @@
   "accountsConnectClaudeLoginThere": "Claude はそちらのログインを使います",
   "accountsConnectClaudeOwnSubscription": "Claude アカウントはどれもご自身のサブスクリプションである必要があります。その上限は 1 人による通常の利用を前提としています。",
   "accountsConnectClaudeSignInNote": "サインインはコンピューターごとに 1 つ",
-  "accountsConnectClaudeSignInRest": "Claude は {here} の Claude のサインインを使います: {account}。別の Claude アカウントを使うには、ターミナルでそのアカウントにサインインしてください。Infinitary はそれに従います。",
   "accountsConnectClaudeSignInRestThere": "Claude はそちらの Claude のサインインを使います: {account}。別の Claude アカウントを使うには、そちらのターミナルでそのアカウントにサインインしてください。Infinitary はそれに従います。",
   "accountsConnectConnected": "{provider} に接続済み",
   "accountsConnectConnecting": "接続中...",

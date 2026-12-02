@@ -607,22 +607,17 @@ test.describe("the real quota sensor, end to end", () => {
     await expect(row).toContainText("alex.one@example.com");
     await expect(row).toContainText("70%");
     expect(stub.seen).toContain("first-token");
-    // INF-7876: the row says it is this computer's
-    // Claude sign-in, and the dimmed Claude chip says why in place and
-    // names the account in use on rest.
-    await expect(row).toContainText(
-      m.settingsSubscriptionsClaudeSignIn({ here: m.placeThisComputer() }),
-    );
+    // INF-7876: an account from before own folders says it still uses the
+    // Terminal's login, which an outside switch moves, and the Claude chip
+    // stays a live way to add another account in a folder of its own.
+    await expect(row).toContainText(m.settingsSubscriptionsClaudeTerminalLogin());
     const claudeChip = app.page.locator(
       `[data-connect-chips="foot"] [data-connect-provider="${CLAUDE_PROVIDER_ID}"]`,
     );
-    await expect(claudeChip).toContainText(m.accountsConnectClaudeSignInNote());
-    await expect(claudeChip).toHaveAccessibleDescription(
-      m.accountsConnectClaudeSignInRest({
-        here: m.placeThisComputer(),
-        account: "alex.one@example.com",
-      }),
+    await expect(claudeChip).toHaveAccessibleName(
+      m.accountsConnectAddAnother({ provider: "Claude" }),
     );
+    await expect(claudeChip).not.toContainText(m.accountsConnectClaudeSignInNote());
 
     claudeHomeWithCredential("second-token", Date.now() + 3600_000)(app.homeDir);
     // e2e-claude-store: mutation -- move the credential stamp backwards to prove every changed stamp refreshes
@@ -635,13 +630,9 @@ test.describe("the real quota sensor, end to end", () => {
     await expect(row).not.toContainText("alex.one@example.com");
     await expect(row).toContainText("70%");
     expect(stub.seen).toContain("second-token");
-    // The switch made outside the app needs no reconnect: the chip names the new account.
-    await expect(claudeChip).toHaveAccessibleDescription(
-      m.accountsConnectClaudeSignInRest({
-        here: m.placeThisComputer(),
-        account: "alex.two@example.com",
-      }),
-    );
+    // The switch made outside the app needs no reconnect: the row still says
+    // it follows the Terminal's login.
+    await expect(row).toContainText(m.settingsSubscriptionsClaudeTerminalLogin());
     const current = await app.page.evaluate(() => window.infinitary.accounts.list());
     expect(current).toContainEqual(
       expect.objectContaining({

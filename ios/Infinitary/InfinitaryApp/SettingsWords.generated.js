@@ -11618,29 +11618,29 @@ ${events}` : prompt;
   function settingsSubscriptionsClaudeTerminalLogin() {
     switch (currentLanguage()) {
       case "ar":
-        return `تسجيل دخول Claude Code في الطرفية لديك`;
+        return `تسجيل دخول Claude في الطرفية لديك`;
       case "de":
-        return `die Claude-Code-Anmeldung deines Terminals`;
+        return `die Claude-Anmeldung deines Terminals`;
       case "es":
-        return `el inicio de sesión de Claude Code de tu Terminal`;
+        return `el inicio de sesión de Claude de tu terminal`;
       case "fr":
-        return `la connexion Claude Code de votre Terminal`;
+        return `la connexion Claude de votre terminal`;
       case "ja":
-        return `ターミナルの Claude Code ログイン`;
+        return `ターミナルの Claude サインイン`;
       case "ko":
-        return `터미널의 Claude Code 로그인`;
+        return `터미널의 Claude 로그인`;
       case "pt-BR":
-        return `o login do Claude Code do seu Terminal`;
+        return `o login do Claude do seu terminal`;
       case "zh-Hans":
-        return `你终端里的 Claude Code 登录`;
+        return `你终端里的 Claude 登录`;
       case "zh-Hant":
-        return `你終端機裡的 Claude Code 登入`;
+        return `你終端機裡的 Claude 登入`;
       case "en-XA":
-        return `[ýöûŕ Ţéŕɱîñáļ'š Çļáûðé Çöðé ļöĝîñ ~~~~~~~~~~~]`;
+        return `[ţĥé Çļáûðé šîĝñ-îñ ýöûŕ ţéŕɱîñáļ ûšéš ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮your Terminal's Claude Code login‬`;
+        return `‮the Claude sign-in your terminal uses‬`;
     }
-    return `your Terminal's Claude Code login`;
+    return `the Claude sign-in your terminal uses`;
   }
   function settingsSubscriptionsCreditsClaudeAvailable() {
     switch (currentLanguage()) {

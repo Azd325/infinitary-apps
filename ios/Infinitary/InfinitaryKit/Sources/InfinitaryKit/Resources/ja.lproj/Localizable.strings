@@ -46,8 +46,8 @@
 "accountsConnectBrowser" = "ブラウザでサインイン";
 "accountsConnectCancel" = "キャンセル";
 "accountsConnectClaudeLoginThere" = "Claude はそちらのログインを使います";
+"accountsConnectClaudeOwnSubscription" = "Claude アカウントはどれもご自身のサブスクリプションである必要があります。その上限は 1 人による通常の利用を前提としています。";
 "accountsConnectClaudeSignInNote" = "サインインはコンピューターごとに 1 つ";
-"accountsConnectClaudeSignInRest" = "Claude は %2$@ の Claude のサインインを使います: %1$@。別の Claude アカウントを使うには、ターミナルでそのアカウントにサインインしてください。Infinitary はそれに従います。";
 "accountsConnectClaudeSignInRestThere" = "Claude はそちらの Claude のサインインを使います: %1$@。別の Claude アカウントを使うには、そちらのターミナルでそのアカウントにサインインしてください。Infinitary はそれに従います。";
 "accountsConnectConnected" = "%1$@ に接続済み";
 "accountsConnectConnecting" = "接続中...";
@@ -4531,7 +4531,9 @@
 "settingsSubscriptionsAsOfMinutes" = "%1$@分前の時点";
 "settingsSubscriptionsAsOfTime" = "%1$@ の時点";
 "settingsSubscriptionsClaudeFirstRun" = "%1$@ で Claude にサインインしてください。";
+"settingsSubscriptionsClaudeOwnLogin" = "Infinitary 専用にサインイン済み";
 "settingsSubscriptionsClaudeSignIn" = "%1$@ の Claude のサインイン";
+"settingsSubscriptionsClaudeTerminalLogin" = "ターミナルの Claude サインイン";
 "settingsSubscriptionsConnecting" = "接続中...";
 "settingsSubscriptionsCreditsClaudeAvailable" = "追加使用量オン";
 "settingsSubscriptionsCreditsClaudeAvailableUsed" = "追加使用量オン · 月間上限の%1$@%%を使用";

@@ -48,7 +48,6 @@
   "accountsConnectClaudeLoginThere": "Claude uses the login there",
   "accountsConnectClaudeOwnSubscription": "Each Claude account must be your own subscription. Its limits assume ordinary use by one person.",
   "accountsConnectClaudeSignInNote": "one sign-in per computer",
-  "accountsConnectClaudeSignInRest": "Claude uses the Claude sign-in on {here}: {account}. To use another Claude account, sign in to it in your terminal, and Infinitary follows.",
   "accountsConnectClaudeSignInRestThere": "Claude uses the Claude sign-in there: {account}. To use another Claude account, sign in to it in a terminal there, and Infinitary follows.",
   "accountsConnectConnected": "{provider} is connected",
   "accountsConnectConnecting": "Connecting...",

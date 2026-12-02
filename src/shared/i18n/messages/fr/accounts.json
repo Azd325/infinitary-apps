@@ -48,7 +48,6 @@
   "accountsConnectClaudeLoginThere": "Claude utilise la connexion de là-bas",
   "accountsConnectClaudeOwnSubscription": "Chaque compte Claude doit être votre propre abonnement. Ses limites supposent un usage ordinaire par une seule personne.",
   "accountsConnectClaudeSignInNote": "une connexion par ordinateur",
-  "accountsConnectClaudeSignInRest": "Claude utilise la connexion Claude de {here} : {account}. Pour utiliser un autre compte Claude, connectez-vous à ce compte dans votre terminal, et Infinitary suit.",
   "accountsConnectClaudeSignInRestThere": "Claude utilise la connexion Claude de là-bas : {account}. Pour utiliser un autre compte Claude, connectez-vous à ce compte dans un terminal là-bas, et Infinitary suit.",
   "accountsConnectConnected": "{provider} est connecté",
   "accountsConnectConnecting": "Connexion...",

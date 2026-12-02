@@ -1403,7 +1403,7 @@
   "settingsSubscriptionsClaudeFirstRun": "Sign in with Claude on {here}.",
   "settingsSubscriptionsClaudeOwnLogin": "signed in for Infinitary only",
   "settingsSubscriptionsClaudeSignIn": "Claude sign-in on {here}",
-  "settingsSubscriptionsClaudeTerminalLogin": "your Terminal's Claude Code login",
+  "settingsSubscriptionsClaudeTerminalLogin": "the Claude sign-in your terminal uses",
   "settingsSubscriptionsConnecting": "Connecting...",
   "settingsSubscriptionsCreditsClaudeAvailable": "Extra usage on",
   "settingsSubscriptionsCreditsClaudeAvailableUsed": "Extra usage on · {percent}% of your monthly limit used",

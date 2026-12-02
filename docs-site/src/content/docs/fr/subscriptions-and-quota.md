@@ -1,5 +1,5 @@
 ---
-source: 3ff1247190fde004
+source: 8c7e21370852d4ec
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -27,7 +27,7 @@ Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
 Un compte Claude est différent.
 Chacun se connecte avec la connexion de Claude Code dans votre navigateur, dans un dossier Claude Code à lui dans votre dossier de départ, à côté de celui de Claude Code, vous pouvez donc en ajouter plusieurs.
 Sa ligne affiche la personne connectée et son forfait, et il n’a pas de **Renommer**.
-Sa ligne indique aussi quelle connexion il utilise : une connexion pour Infinitary uniquement, ou la connexion Claude Code de votre Terminal.
+Sa ligne indique aussi quelle connexion il utilise : une connexion pour Infinitary uniquement, ou la connexion Claude de votre terminal.
 Les limites d’un abonnement supposent un usage ordinaire par une seule personne.
 Chacun doit être votre propre abonnement Claude, et le même compte Claude ne peut pas être ajouté deux fois.
 Un compte Claude ajouté avant cela continue d’utiliser la connexion Claude de votre Terminal jusqu’à ce qu’il se reconnecte ; une carte vous le demande, et la connexion de votre Terminal reste telle quelle.
@@ -39,17 +39,16 @@ Un poste professionnel, comme un forfait Claude Team ou Enterprise, et un forfai
 
 ## Plus d’un abonnement Claude {#more-than-one-claude-subscription}
 
-Infinitary utilise un compte Claude sur chaque ordinateur : celui auquel Claude Code y est connecté, la même connexion que celle de Claude Code dans votre terminal.
-La ligne Claude le dit, avec **connexion Claude de cet ordinateur** sous son nom.
-Une fois connecté, le bouton **Claude** sous **Ajouter un compte** est grisé et indique **une connexion par ordinateur**.
+Sur cet ordinateur, ajoutez un compte Claude pour chaque abonnement Claude que vous avez : chacun se connecte dans un dossier qui lui est propre, comme ci-dessus, pour que votre équipage puisse les utiliser côte à côte.
+
+Un ordinateur qui exécute le travail pour vous utilise un compte Claude : celui auquel Claude Code y est connecté, la même connexion que celle d’un terminal sur cet ordinateur.
+Sa ligne Claude le dit, avec **connexion Claude de** et le nom de cet ordinateur sous son nom.
+Une fois le compte connecté, le bouton **Claude** de cet ordinateur sous **Ajouter un compte** est grisé et affiche **une connexion par ordinateur**.
 Laissez le pointeur dessus, ou atteignez-le avec Tab, pour voir quel compte est utilisé.
 
-Pour passer à un autre compte Claude, connectez Claude Code à ce compte avec `/login`.
+Pour faire passer cet ordinateur à un autre compte Claude, connectez Claude Code à ce compte avec `/login` dans un terminal sur cet ordinateur.
 Infinitary suit : la ligne Claude nomme le nouveau compte à sa prochaine lecture, ou tout de suite quand vous appuyez sur **Actualiser**.
 Vous n’avez pas besoin de déconnecter Claude puis de le reconnecter.
-
-Pour utiliser deux comptes Claude en même temps, laissez un autre ordinateur exécuter du travail pour vous.
-Chaque ordinateur qui exécute le travail, y compris un qui tourne sous un autre utilisateur de cet ordinateur, a sa propre connexion Claude Code, et une tâche qui s’y exécute utilise son compte.
 Voir [Un ordinateur qui exécute le travail](/fr/your-other-computers/#a-computer-that-runs-work).
 
 Chaque compte Claude doit être votre propre abonnement.
@@ -58,11 +57,10 @@ Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
 
 Si Antigravity de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
-Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modèle du second**.
-Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
+Votre second ne l’utilise pas.
 Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
 La connexion Google propre à Antigravity vous connecte, donc Infinitary ne voit jamais votre mot de passe ni vos jetons, et vous pouvez connecter un seul compte Antigravity.
-Son allocation est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille, et quand vous ouvrez **Intelligence**.
+Son allocation est lue toutes les cinq minutes pendant qu’un équipier y travaille, et quand vous ouvrez **Intelligence**.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 
