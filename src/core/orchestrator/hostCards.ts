@@ -897,25 +897,35 @@ export function claudeSwitchArg(from: string, to: string): string {
  * The offer to move work waiting on a spent Claude account to another one
  * with allowance (docs/claude-client.md, "Moving work between Claude
  * accounts"): a running conversation never moves by itself, so the
- * captain's click is the move. `across` says the two accounts sit on
- * different sides, work and personal, which the app keeps apart.
+ * captain's click is the move. `starting` is work not yet started that
+ * waits because its project's plan side, last run on `from`, has no room.
+ * `across` says the two accounts sit on different sides, work and
+ * personal, which the app keeps apart.
  */
 export function claudeSwitchCard(input: {
   from: { id: string; label: string };
   to: { id: string; label: string };
   tasks: string[];
+  starting?: string[];
   across: boolean;
 }): HostCard {
   const from = input.from.label;
   const to = input.to.label;
+  const list = (titles: string[]) =>
+    `<ul>${titles.map((title) => `<li>${escapeHtml(title)}</li>`).join("")}</ul>`;
+  const starting = input.starting ?? [];
   return hostCard({
     id: claudeSwitchCardId(input.from.id),
     title: m.cardClaudeSwitchTitle({ to }),
     meta: FIRSTMATE_CARD_META,
     body: [
-      `<p>${escapeHtml(m.cardClaudeSwitchBody({ from }))}</p>`,
-      `<ul>${input.tasks.map((title) => `<li>${escapeHtml(title)}</li>`).join("")}</ul>`,
-      `<p>${escapeHtml(m.cardClaudeSwitchRoom({ to }))}</p>`,
+      ...(input.tasks.length > 0
+        ? [`<p>${escapeHtml(m.cardClaudeSwitchBody({ from }))}</p>`, list(input.tasks)]
+        : []),
+      ...(starting.length > 0
+        ? [`<p>${escapeHtml(m.cardClaudeSwitchStarting({ from }))}</p>`, list(starting)]
+        : []),
+      `<p>${escapeHtml(input.tasks.length > 0 ? m.cardClaudeSwitchRoom({ to }) : m.cardClaudeSwitchRoomStart({ to }))}</p>`,
       ...(input.across ? [`<p>${escapeHtml(m.cardClaudeSwitchAcross({ to }))}</p>`] : []),
     ].join(""),
     actions: [

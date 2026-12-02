@@ -18,6 +18,7 @@ function world() {
     access: new Set<string>(),
     spent: new Set<string>(),
     waiting: new Map<string, string[]>(),
+    apart: new Map<string, string[]>(),
     room: new Map<string, string>(),
     sides: { acct_max: "personal", acct_seat: "work" } as Record<string, "work" | "personal">,
     organizations: { acct_max: "Alex's Individual Org" } as Record<string, string>,
@@ -31,6 +32,7 @@ function world() {
     onAccess: (id) => state.access.has(id),
     spent: (id) => state.spent.has(id),
     waitingOn: (id) => state.waiting.get(id) ?? [],
+    waitingApart: (id) => state.apart.get(id) ?? [],
     roomElsewhere: (from) => {
       const to = state.room.get(from);
       return to ? { accountId: to, side: state.sides[to] } : undefined;
@@ -123,6 +125,31 @@ describe("the card offering to move waiting Claude work", () => {
     expect(state.up.get("card-claude-switch-acct_max")?.body).toContain(
       "is on a different kind of plan, work or personal",
     );
+  });
+
+  // The captain's keep-apart answer and review finding F4: work not yet
+  // started whose project's side has no room waits, and the switch card
+  // offers the other side's account for it, saying it crosses.
+  it("offers work waiting to start on its project's spent side the other side's account, across", () => {
+    const { state, cards } = world();
+    state.apart.set("acct_max", ["Write the release notes"]);
+    state.room.set("acct_max", "acct_seat");
+    cards.sync();
+    const card = state.up.get("card-claude-switch-acct_max");
+    expect(card?.title).toBe("Move waiting Claude work to alex@work.example?");
+    expect(card?.body).toContain("Write the release notes");
+    expect(card?.body).toContain("has not started yet");
+    expect(card?.body).toContain("Each task starts there.");
+    expect(card?.body).not.toContain("Each conversation carries on there.");
+    expect(card?.body).toContain("is on a different kind of plan, work or personal");
+    expect(card?.actions?.[0]?.effect).toEqual({
+      kind: "host",
+      op: "switch-claude-account",
+      arg: "acct_max:acct_seat",
+    });
+    state.apart.clear();
+    cards.sync();
+    expect(state.withdrawn).toContain("card-claude-switch-acct_max");
   });
 
   it("offers nothing while no other account has room, or nothing waits", () => {

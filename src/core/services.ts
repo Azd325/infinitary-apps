@@ -112,6 +112,7 @@ import { modelChoiceOf } from "./routing/modelChoice";
 import { reconcileModelNews } from "./routing/modelNews";
 import { modelReasonOf } from "./routing/modelReason";
 import { PlacedWorkScores } from "./routing/placedWork";
+import { waitingApart } from "./routing/projectSide";
 import { servedSlots } from "./routing/router";
 import { Runbooks } from "./runbooks/runbooks";
 import type { SecretBroker } from "./secrets/brokers";
@@ -1502,6 +1503,10 @@ export async function createServices(
         .listActive()
         .filter((record) => record.accountId === accountId && !record.deviceId)
         .map((record) => record.title),
+    waitingApart: (accountId) =>
+      waitingApart(tasks.listOpen(), (id, from) => accounts.waitsApartOn(id, from), accountId).map(
+        (record) => record.title,
+      ),
     roomElsewhere: (accountId) => accounts.roomElsewhere(CLAUDE_PROVIDER_ID, accountId),
     planSide: (accountId) => vault.planSideSync(accountId),
     cards: supervisor.cards.hostCards,

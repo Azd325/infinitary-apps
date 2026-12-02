@@ -549,6 +549,8 @@
 "cardClaudeSwitchMove" = "Mover para %1$@";
 "cardClaudeSwitchNothingWaits" = "Nada mais espera por ela";
 "cardClaudeSwitchRoom" = "%1$@ tem franquia agora. Cada conversa continua lá.";
+"cardClaudeSwitchRoomStart" = "%1$@ tem franquia agora. Cada tarefa começa lá.";
+"cardClaudeSwitchStarting" = "Este trabalho ainda não começou. O projeto dele roda no mesmo tipo de plano que %1$@, que está sem espaço agora, então ele espera:";
 "cardClaudeSwitchTitle" = "Mover o trabalho do Claude em espera para %1$@?";
 "cardConsentChanges" = "Altera";
 "cardConsentChangesDetail" = "Estas configurações, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca apaga nada.";

@@ -131,6 +131,8 @@
   "cardClaudeSwitchMove": "{to} に移す",
   "cardClaudeSwitchNothingWaits": "待っている作業はもうありません",
   "cardClaudeSwitchRoom": "{to} には利用枠があります。それぞれの会話はそこで続きます。",
+  "cardClaudeSwitchRoomStart": "{to} には利用枠があります。それぞれのタスクはそこで始まります。",
+  "cardClaudeSwitchStarting": "この作業はまだ始まっていません。プロジェクトは {from} と同じ種類のプランで動いていて、今は空きがないため待っています：",
   "cardClaudeSwitchTitle": "待機中の Claude の作業を {to} に移しますか？",
   "cardConsentChanges": "変更",
   "cardConsentChangesDetail": "これらの設定は、パネル内でクリックかキーを押したときだけ変更します。何かを削除することはありません。",

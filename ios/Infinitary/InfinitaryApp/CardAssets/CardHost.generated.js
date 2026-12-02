@@ -7591,6 +7591,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary couldn't read the Claude login on ${here}, so it didn't start a new sign-in over it. Try again - if it keeps happening, quit Infinitary and open it again.`;
   }
+  function accountsClaudeNotThisAccount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا حساب Claude مختلف عن الحساب الذي كان لهذا الاشتراك. سجّل الدخول إلى الحساب نفسه، أو افصل هذا الاشتراك وأضف الحساب الآخر.`;
+      case "de":
+        return `Das ist ein anderes Claude-Konto als das, das dieses Abo hatte. Melde dich beim selben Konto an, oder trenne dieses Abo und füge das andere Konto hinzu.`;
+      case "es":
+        return `Esa cuenta de Claude no es la que tenía esta suscripción. Inicia sesión en la misma cuenta, o desconecta esta suscripción y añade la otra cuenta.`;
+      case "fr":
+        return `Ce compte Claude n’est pas celui de cet abonnement. Connectez-vous au même compte, ou déconnectez cet abonnement et ajoutez l’autre compte.`;
+      case "ja":
+        return `このサブスクリプションのものとは別の Claude アカウントです。同じアカウントにサインインするか、このサブスクリプションの接続を解除してもう一方のアカウントを追加してください。`;
+      case "ko":
+        return `이 구독에 연결되어 있던 Claude 계정과 다른 계정입니다. 같은 계정으로 로그인하거나, 이 구독의 연결을 해제하고 다른 계정을 추가하세요.`;
+      case "pt-BR":
+        return `Essa não é a conta do Claude que esta assinatura tinha. Entre na mesma conta, ou desconecte esta assinatura e adicione a outra conta.`;
+      case "zh-Hans":
+        return `这不是此订阅原来的 Claude 账户。请登录同一个账户，或断开此订阅并添加另一个账户。`;
+      case "zh-Hant":
+        return `這不是此訂閱原本的 Claude 帳號。請登入同一個帳號，或中斷此訂閱的連接並新增另一個帳號。`;
+      case "en-XA":
+        return `[Ţĥáţ îš á ðîƒƒéŕéñţ Çļáûðé áççöûñţ ƒŕöɱ ţĥé öñé ţĥîš šûƀšçŕîþţîöñ ĥáð. Šîĝñ îñ ţö ţĥé šáɱé áççöûñţ, öŕ ðîšçöññéçţ ţĥîš šûƀšçŕîþţîöñ áñð áðð ţĥé öţĥéŕ áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is a different Claude account from the one this subscription had. Sign in to the same account, or disconnect this subscription and add the other account.‬`;
+    }
+    return `That is a different Claude account from the one this subscription had. Sign in to the same account, or disconnect this subscription and add the other account.`;
+  }
   function accountsConnectAddAnother(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -20324,6 +20351,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${to}‮ has allowance now. Each conversation carries on there.‬`;
     }
     return `${to} has allowance now. Each conversation carries on there.`;
+  }
+  function cardClaudeSwitchRoomStart(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${to} حصة الآن. تبدأ كل مهمة هناك.`;
+      case "de":
+        return `${to} hat jetzt Kontingent. Jede Aufgabe beginnt dort.`;
+      case "es":
+        return `${to} tiene asignación ahora. Cada tarea empieza allí.`;
+      case "fr":
+        return `${to} a de l'allocation maintenant. Chaque tâche commence là-bas.`;
+      case "ja":
+        return `${to} には利用枠があります。それぞれのタスクはそこで始まります。`;
+      case "ko":
+        return `${to}에는 지금 사용 한도가 남아 있어요. 각 작업은 그곳에서 시작돼요.`;
+      case "pt-BR":
+        return `${to} tem franquia agora. Cada tarefa começa lá.`;
+      case "zh-Hans":
+        return `${to} 现在有额度。每个任务都会在那里开始。`;
+      case "zh-Hant":
+        return `${to} 現在有額度。每個任務都會在那裡開始。`;
+      case "en-XA":
+        return `[${to} ĥáš áļļöŵáñçé ñöŵ. Éáçĥ ţášķ šţáŕţš ţĥéŕé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${to}‮ has allowance now. Each task starts there.‬`;
+    }
+    return `${to} has allowance now. Each task starts there.`;
+  }
+  function cardClaudeSwitchStarting(input2) {
+    const from = input2.from;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبدأ هذا العمل بعد. يعمل مشروعه على نفس نوع الباقة الذي عليه ${from}، ولا متسع فيه الآن، لذا ينتظر:`;
+      case "de":
+        return `Diese Arbeit hat noch nicht begonnen. Ihr Projekt läuft auf derselben Art von Tarif wie ${from}, die gerade keinen Platz hat, daher wartet sie:`;
+      case "es":
+        return `Este trabajo aún no ha empezado. Su proyecto usa el mismo tipo de plan que ${from}, que ahora no tiene espacio, así que espera:`;
+      case "fr":
+        return `Ce travail n'a pas encore commencé. Son projet tourne sur le même type de forfait que ${from}, qui n'a plus de place pour l'instant, il attend donc :`;
+      case "ja":
+        return `この作業はまだ始まっていません。プロジェクトは ${from} と同じ種類のプランで動いていて、今は空きがないため待っています：`;
+      case "ko":
+        return `이 작업은 아직 시작하지 않았어요. 프로젝트가 ${from}과(와) 같은 종류의 요금제에서 실행되는데 지금은 여유가 없어서 기다리고 있어요:`;
+      case "pt-BR":
+        return `Este trabalho ainda não começou. O projeto dele roda no mesmo tipo de plano que ${from}, que está sem espaço agora, então ele espera:`;
+      case "zh-Hans":
+        return `这些工作还没有开始。它们的项目使用与 ${from} 相同类型的套餐，现在没有余量，所以在等待：`;
+      case "zh-Hant":
+        return `這些工作還沒有開始。它們的專案使用與 ${from} 相同類型的方案，現在沒有餘量，所以在等待：`;
+      case "en-XA":
+        return `[Ţĥîš ŵöŕķ ĥáš ñöţ šţáŕţéð ýéţ. Îţš þŕöĵéçţ ŕûñš öñ ţĥé šáɱé ķîñð öƒ þļáñ áš ${from}, ŵĥîçĥ ĥáš ñö ŕööɱ ñöŵ, šö îţ ŵáîţš: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This work has not started yet. Its project runs on the same kind of plan as ‬${from}‮, which has no room now, so it waits:‬`;
+    }
+    return `This work has not started yet. Its project runs on the same kind of plan as ${from}, which has no room now, so it waits:`;
   }
   function cardClaudeSwitchTitle(input2) {
     const to = input2.to;
@@ -132435,6 +132518,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsClaudeAlreadyConnected,
     accountsClaudeLoginUnreadable,
     accountsClaudeLoginUnreadableReopen,
+    accountsClaudeNotThisAccount,
     accountsConnectAddAnother,
     accountsConnectAntigravityLoginOn,
     accountsConnectAntigravityLoginThere,
@@ -132868,6 +132952,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardClaudeSwitchMove,
     cardClaudeSwitchNothingWaits,
     cardClaudeSwitchRoom,
+    cardClaudeSwitchRoomStart,
+    cardClaudeSwitchStarting,
     cardClaudeSwitchTitle,
     cardConsentChanges,
     cardConsentChangesDetail,
@@ -136718,6 +136804,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsClaudeAlreadyConnected": [],
     "accountsClaudeLoginUnreadable": ["here"],
     "accountsClaudeLoginUnreadableReopen": ["here"],
+    "accountsClaudeNotThisAccount": [],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectAntigravityLoginOn": ["here"],
     "accountsConnectAntigravityLoginThere": [],
@@ -137151,6 +137238,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardClaudeSwitchMove": ["to"],
     "cardClaudeSwitchNothingWaits": [],
     "cardClaudeSwitchRoom": ["to"],
+    "cardClaudeSwitchRoomStart": ["to"],
+    "cardClaudeSwitchStarting": ["from"],
     "cardClaudeSwitchTitle": ["to"],
     "cardConsentChanges": [],
     "cardConsentChangesDetail": [],

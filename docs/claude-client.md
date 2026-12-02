@@ -83,6 +83,7 @@ The Terminal's login stays as it is; access set up for Claude Code has no sign-i
 New tasks, and the first mate at an idle boundary, join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
 A running conversation whose account runs out stays on it and waits for the reset.
 When another Claude account has allowance, the first mate offers the move on a card ("Move waiting Claude work to …?"); the captain's click moves each idle task on the spent account to the other account on the same model (`TaskMoves.switchAccount`), and the conversation continues there.
+The same card lists work that waits to start because its project's plan side has no room ("Work and personal plans" below), which the click starts on the other account.
 The conversation's transcript is in the folder it last ran in, so the session copies it into the new account's folder before resuming (`carryTranscript`); one the client swept from every folder starts fresh.
 
 ### Work and personal plans
@@ -90,8 +91,12 @@ The conversation's transcript is in the folder it last ran in, so the session co
 A Claude Team or Enterprise seat is a work plan and every other plan is personal, as the client's status names it (`planSide`).
 Each project keeps to one side: a task's work moves by itself only between accounts on the side its project's most recent other task of that provider ran on, read from the task record (`projectSides`).
 A project with no such task takes the side of the pinned account, else the first mate's, else the account picked most recently (`AccountSelector.sideOf`); the first mate's seat moves the same way (`Flagship.sibling`).
-Routing ranks a task's models by the account that side would bind, so the model it picks and the account its spawn binds read the same side; when that side has no room, the pick binds no account of that provider rather than crossing.
+Routing ranks a task's models by the account that side would bind, so the model it picks and the account its spawn binds read the same side.
+When that side has no room, the pick binds no account of that provider, and routing ranks the model by that side's own account, a spent one first (`AccountSelector.crewAccount`): the model reads spent, so the task waits or drops a level as on any spent allowance (`docs/quota.md`, "Keep going on credits"), and never takes the other side's room.
 The switch card may offer an account on the other side, and says so; only the captain's click crosses.
+It also lists work not yet started that is held on its level's allowance because its project's side, last run on the card's account, has no room (`waitingApart`, `AccountSelector.waitsApartOn`), and then names the other side's account.
+The click moves that work across (`AccountSelector.cross`): it binds that account while it serves, else another on the same side, and starts at once; the project then keeps the side its newest task ran on.
+The move is held in memory, like the card that offers it, so after a restart the work waits again and the card offers the move again.
 
 Never let a test or probe start a real Claude sign-in.
 The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_LOGIN_PROBE=1` and stubs the platform opener even then; no test asks a person to authorize a sign-in.

@@ -512,6 +512,8 @@
   {"said":{"m":"cardClaudeSwitchMove","a":{"to":"‹to›"}},"words":"Move to ‹to›"},
   {"said":{"m":"cardClaudeSwitchNothingWaits"},"words":"Nothing waits on it now"},
   {"said":{"m":"cardClaudeSwitchRoom","a":{"to":"‹to›"}},"words":"‹to› has allowance now. Each conversation carries on there."},
+  {"said":{"m":"cardClaudeSwitchRoomStart","a":{"to":"‹to›"}},"words":"‹to› has allowance now. Each task starts there."},
+  {"said":{"m":"cardClaudeSwitchStarting","a":{"from":"‹from›"}},"words":"This work has not started yet. Its project runs on the same kind of plan as ‹from›, which has no room now, so it waits:"},
   {"said":{"m":"cardClaudeSwitchTitle","a":{"to":"‹to›"}},"words":"Move waiting Claude work to ‹to›?"},
   {"said":{"m":"cardConsentChanges"},"words":"Changes"},
   {"said":{"m":"cardConsentChangesDetail"},"words":"These settings, each only when you click or press a key in the panel. It never deletes anything."},

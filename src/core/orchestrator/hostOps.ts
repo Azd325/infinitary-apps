@@ -278,6 +278,12 @@ export class HostOps {
             })
             .catch((error) => this.couldNotMove(record.id, error));
         }
+        // Work that has not started yet, held because its project's plan
+        // side has no room, crosses to the other account and starts there.
+        const accounts = this.core.options.accounts;
+        const starting = accounts?.waitingApart?.(from) ?? [];
+        for (const taskId of starting) accounts?.cross?.(taskId, to);
+        if (starting.length > 0) void this.core.watch.sweepGates(this.core.now());
         return {};
       }
       case "continue-task":

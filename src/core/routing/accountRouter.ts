@@ -60,6 +60,8 @@ export type AccountSelectorOptions = {
    * personal plans").
    */
   projectSide?: (taskId: string, piProviderId: string) => PlanSide | undefined;
+  /** The account that side was read from (`projectAccounts`), which keys the switch card. */
+  projectAccount?: (taskId: string, piProviderId: string) => string | undefined;
 };
 
 export class AccountSelector {
@@ -67,6 +69,13 @@ export class AccountSelector {
     PlacedWorkData,
     ReturnType<NonNullable<AccountSelectorOptions["accountModels"]>> | undefined
   >();
+  /**
+   * Work the captain's switch card moved across, by task: the account it
+   * named, whose side the task then keeps. Held in memory like the cards
+   * that offer it; after a restart the work waits again and the card
+   * offers the move again.
+   */
+  private readonly crossed = new Map<string, string>();
 
   constructor(private readonly options: AccountSelectorOptions) {}
 
@@ -186,6 +195,12 @@ export class AccountSelector {
    * nothing: routing ranks the model by this account's reading, so the
    * model and the account that serves it are judged on the same facts.
    * `placed` is the work the routing evaluation already read.
+   *
+   * When the task's side binds nothing while the other side would, the
+   * model is ranked by its own side's account instead, preferring a spent
+   * one (review finding F4): routing then reads that side's spent allowance
+   * and holds the work as any spent allowance does, rather than taking the
+   * other side's room for a model no account of its side can serve.
    */
   crewAccount(
     piProviderId: string,
@@ -193,7 +208,34 @@ export class AccountSelector {
     placed: PlacedWorkData,
     taskId?: string,
   ): string | undefined {
-    return this.decide(piProviderId, { model }, placed, taskId)?.accountId;
+    const decision = this.decide(piProviderId, { model }, placed, taskId);
+    if (!decision || decision.accountId || !decision.keptApart) return decision?.accountId;
+    const own = decision.pool.filter((row) => row.side === undefined || row.side === decision.side);
+    return (own.find(isExhausted) ?? own[0])?.accountId;
+  }
+
+  /**
+   * Whether a task waits because its project's side, last run on
+   * `fromAccountId`, binds nothing of that account's provider while the
+   * other side would (docs/claude-client.md, "Work and personal plans"):
+   * the switch card offers it the move across. Work the captain already
+   * moved across waits on nothing here.
+   */
+  waitsApartOn(taskId: string, fromAccountId: string): boolean {
+    const provider = this.options.pool.list().find((row) => row.id === fromAccountId)?.providerId;
+    if (!provider || this.crossed.has(taskId)) return false;
+    if (this.options.projectAccount?.(taskId, provider) !== fromAccountId) return false;
+    const decision = this.decide(provider, undefined, undefined, taskId);
+    return decision !== undefined && !decision.accountId && decision.keptApart;
+  }
+
+  /**
+   * The captain's click on the switch card moves waiting work across: the
+   * task binds `accountId` while it serves, else another account on its
+   * side, never one on the side it left.
+   */
+  cross(taskId: string, accountId: string): void {
+    this.crossed.set(taskId, accountId);
   }
 
   private decide(
@@ -207,19 +249,33 @@ export class AccountSelector {
       (row) => !crew?.passing?.includes(row.accountId),
     );
     if (candidates.length === 0) return undefined;
-    const pinned = this.options.pool.pinnedAccount(piProviderId);
+    const moved = taskId ? this.crossed.get(taskId) : undefined;
+    const crossed =
+      moved && this.options.pool.list(piProviderId).some((row) => row.id === moved)
+        ? moved
+        : undefined;
+    const pinned = crossed ?? this.options.pool.pinnedAccount(piProviderId);
     const flagship = this.options.flagshipAccountId();
-    const side = this.sideOf(piProviderId, pinned, flagship, taskId);
-    return selectAccount({
-      providerId: piProviderId,
-      candidates,
-      ...(pinned ? { pinnedAccountId: pinned } : {}),
-      ...(flagship
-        ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
-        : {}),
-      ...(crew ? { bands: true } : {}),
-      ...(side ? { side } : {}),
-    });
+    const side =
+      (crossed ? this.options.pool.planSideSync?.(crossed) : undefined) ??
+      this.sideOf(piProviderId, pinned, flagship, taskId);
+    const keptApart =
+      side !== undefined && candidates.some((row) => row.side !== undefined && row.side !== side);
+    return {
+      ...selectAccount({
+        providerId: piProviderId,
+        candidates,
+        ...(pinned ? { pinnedAccountId: pinned } : {}),
+        ...(flagship
+          ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
+          : {}),
+        ...(crew ? { bands: true } : {}),
+        ...(side ? { side } : {}),
+      }),
+      pool: candidates,
+      side,
+      keptApart,
+    };
   }
 
   /**

@@ -131,6 +131,8 @@
   "cardClaudeSwitchMove": "移到 {to}",
   "cardClaudeSwitchNothingWaits": "现在没有工作在等待它",
   "cardClaudeSwitchRoom": "{to} 现在有额度。每个对话都会在那里继续。",
+  "cardClaudeSwitchRoomStart": "{to} 现在有额度。每个任务都会在那里开始。",
+  "cardClaudeSwitchStarting": "这些工作还没有开始。它们的项目使用与 {from} 相同类型的套餐，现在没有余量，所以在等待：",
   "cardClaudeSwitchTitle": "把等待中的 Claude 工作移到 {to}？",
   "cardConsentChanges": "更改",
   "cardConsentChangesDetail": "这些设置，每次仅在你于面板中点击或按键时更改。它从不删除任何内容。",

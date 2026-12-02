@@ -12,17 +12,17 @@ export type ProjectTasks = {
 };
 
 /**
- * `AccountSelectorOptions.projectSide` read from the task record
- * (docs/claude-client.md, "Work and personal plans"): the side of the
- * account the project's most recent other task of this provider bound, when
- * the account's client said which. Routing asks once per model of every
+ * `AccountSelectorOptions.projectAccount` read from the task record
+ * (docs/claude-client.md, "Work and personal plans"): the account the
+ * project's most recent other task of this provider bound, among those whose
+ * client said which side its plan is on. Routing asks once per model of every
  * evaluation, so each project's bound tasks are grouped once and kept until
  * a task changes; the side itself is read live, since a sign-in can learn it.
  */
-export function projectSides(
+export function projectAccounts(
   tasks: ProjectTasks,
   pool: Pick<AccountPool, "list" | "planSideSync">,
-): (taskId: string, piProviderId: string) => PlanSide | undefined {
+): (taskId: string, piProviderId: string) => string | undefined {
   let byProject: Map<string, ProjectTask[]> | undefined;
   let byId: Map<string, ProjectTask> | undefined;
   tasks.onChange(() => {
@@ -55,9 +55,40 @@ export function projectSides(
     const accounts = new Set(pool.list(piProviderId).map((account) => account.id));
     for (const other of byProject.get(task.projectId) ?? []) {
       if (other.id === taskId || !other.accountId || !accounts.has(other.accountId)) continue;
-      const side = planSide(other.accountId);
-      if (side) return side;
+      if (planSide(other.accountId)) return other.accountId;
     }
     return undefined;
   };
+}
+
+/** `AccountSelectorOptions.projectSide`: the plan side of the project's account (`projectAccounts`). */
+export function projectSides(
+  tasks: ProjectTasks,
+  pool: Pick<AccountPool, "list" | "planSideSync">,
+  accounts = projectAccounts(tasks, pool),
+): (taskId: string, piProviderId: string) => PlanSide | undefined {
+  return (taskId, piProviderId) => {
+    const accountId = accounts(taskId, piProviderId);
+    return accountId ? pool.planSideSync?.(accountId) : undefined;
+  };
+}
+
+/**
+ * This Mac's work held on its level's allowance (a `quota-reset` gate)
+ * before it started, which `waitsApartOn` says waits because its project's
+ * plan side, last run on `fromAccountId`, has no room (docs/claude-client.md,
+ * "Work and personal plans"): the work the switch card offers to move across.
+ */
+export function waitingApart<T extends Pick<TaskRecord, "id" | "startedAt" | "deviceId" | "gate">>(
+  open: readonly T[],
+  waitsApartOn: (taskId: string, fromAccountId: string) => boolean,
+  fromAccountId: string,
+): T[] {
+  return open.filter(
+    (record) =>
+      !record.startedAt &&
+      !record.deviceId &&
+      record.gate?.kind === "quota-reset" &&
+      waitsApartOn(record.id, fromAccountId),
+  );
 }

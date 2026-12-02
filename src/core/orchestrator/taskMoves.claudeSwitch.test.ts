@@ -70,4 +70,34 @@ describe("the Claude switch card's Move", () => {
     ]);
     expect(cards().find((card) => card.id === "card-claude-switch-acct_max")).toBeUndefined();
   });
+
+  // The captain's keep-apart answer and review finding F4: work not yet
+  // started that waits because its project's plan side has no room moves
+  // across to the other side's account on the captain's click.
+  it("moves work waiting to start on the project's spent side to the other side's account", async () => {
+    const cross = vi.fn();
+    const { supervisor } = setup(fakeCrewmate(), {
+      accounts: {
+        selectForSpawn: () => undefined,
+        reselectForResume: () => ({ changed: false }),
+        labelOf: () => undefined,
+        waitingApart: (from) => (from === "acct_max" ? ["task-waiting"] : []),
+        cross,
+      },
+    });
+    supervisor.cards.hostCards.raiseHostCard(
+      claudeSwitchCard({
+        from: { id: "acct_max", label: "alex@example.com" },
+        to: { id: "acct_seat", label: "alex@work.example" },
+        tasks: [],
+        starting: ["Write the release notes"],
+        across: true,
+      }),
+    );
+    await tick();
+    expect(cross).not.toHaveBeenCalled();
+    supervisor.cardActions.act("card-claude-switch-acct_max", "move");
+    await vi.waitFor(() => expect(cross).toHaveBeenCalledWith("task-waiting", "acct_seat"));
+    expect(cross).toHaveBeenCalledTimes(1);
+  });
 });

@@ -549,6 +549,8 @@
 "cardClaudeSwitchMove" = "Zu %1$@ verschieben";
 "cardClaudeSwitchNothingWaits" = "Nichts wartet mehr darauf";
 "cardClaudeSwitchRoom" = "%1$@ hat jetzt Kontingent. Jede Unterhaltung geht dort weiter.";
+"cardClaudeSwitchRoomStart" = "%1$@ hat jetzt Kontingent. Jede Aufgabe beginnt dort.";
+"cardClaudeSwitchStarting" = "Diese Arbeit hat noch nicht begonnen. Ihr Projekt läuft auf derselben Art von Tarif wie %1$@, die gerade keinen Platz hat, daher wartet sie:";
 "cardClaudeSwitchTitle" = "Wartende Claude-Arbeit zu %1$@ verschieben?";
 "cardConsentChanges" = "Ändert";
 "cardConsentChangesDetail" = "Diese Einstellungen, jede nur, wenn du im Panel klickst oder eine Taste drückst. Es löscht nie etwas.";

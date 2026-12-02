@@ -19,7 +19,7 @@ import { AccountSelector } from "./accountRouter";
 import { computerBoardModels } from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
-import { type ProjectTasks, projectSides } from "./projectSide";
+import { type ProjectTasks, projectAccounts, projectSides } from "./projectSide";
 import { Router } from "./router";
 
 /**
@@ -200,6 +200,7 @@ export function startHomeRouting(options: {
    */
   const decisionNamedModels = () =>
     availableModels().filter((model) => model.provider !== "anthropic");
+  const projectAccount = projectAccounts(options.tasks, vault);
   const accounts = new AccountSelector({
     pool: vault,
     placedWork,
@@ -207,7 +208,8 @@ export function startHomeRouting(options: {
     flagshipAccountId: () => settings.getFirstmateAccount(),
     decisions: ledger,
     accountModels: () => vault.availableModelsByAccount(),
-    projectSide: projectSides(options.tasks, vault),
+    projectSide: projectSides(options.tasks, vault, projectAccount),
+    projectAccount,
   });
   const router = new Router({
     quota,

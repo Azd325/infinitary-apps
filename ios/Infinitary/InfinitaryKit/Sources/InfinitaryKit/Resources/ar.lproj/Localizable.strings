@@ -549,6 +549,8 @@
 "cardClaudeSwitchMove" = "النقل إلى %1$@";
 "cardClaudeSwitchNothingWaits" = "لم يعد هناك عمل ينتظره";
 "cardClaudeSwitchRoom" = "لدى %1$@ حصة الآن. تستمر كل محادثة هناك.";
+"cardClaudeSwitchRoomStart" = "لدى %1$@ حصة الآن. تبدأ كل مهمة هناك.";
+"cardClaudeSwitchStarting" = "لم يبدأ هذا العمل بعد. يعمل مشروعه على نفس نوع الباقة الذي عليه %1$@، ولا متسع فيه الآن، لذا ينتظر:";
 "cardClaudeSwitchTitle" = "هل تنقل عمل Claude المنتظر إلى %1$@؟";
 "cardConsentChanges" = "يغيّر";
 "cardConsentChangesDetail" = "هذه الإعدادات، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يحذف أي شيء أبدًا.";

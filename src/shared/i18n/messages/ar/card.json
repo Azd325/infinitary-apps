@@ -171,6 +171,8 @@
   "cardClaudeSwitchMove": "النقل إلى {to}",
   "cardClaudeSwitchNothingWaits": "لم يعد هناك عمل ينتظره",
   "cardClaudeSwitchRoom": "لدى {to} حصة الآن. تستمر كل محادثة هناك.",
+  "cardClaudeSwitchRoomStart": "لدى {to} حصة الآن. تبدأ كل مهمة هناك.",
+  "cardClaudeSwitchStarting": "لم يبدأ هذا العمل بعد. يعمل مشروعه على نفس نوع الباقة الذي عليه {from}، ولا متسع فيه الآن، لذا ينتظر:",
   "cardClaudeSwitchTitle": "هل تنقل عمل Claude المنتظر إلى {to}؟",
   "cardConsentChanges": "يغيّر",
   "cardConsentChangesDetail": "هذه الإعدادات، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يحذف أي شيء أبدًا.",

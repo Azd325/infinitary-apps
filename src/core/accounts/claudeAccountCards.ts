@@ -20,7 +20,10 @@ type PlanSide = "work" | "personal";
  * - Work waiting on a Claude account whose allowance ran out mid-task stays
  *   there until the reset; when another Claude account has allowance, one
  *   card offers to move that work, and the captain's click is the move.
- *   It goes when the account serves again or nothing waits on it.
+ *   Work not yet started that waits because its project's plan side, last
+ *   run on the account, has no room is offered on the same card, which
+ *   then names the other side's account. It goes when the account serves
+ *   again or nothing waits on it.
  *
  * Each is offered once per episode in this process: a card the captain put
  * away is not raised again until its condition ends and comes back.
@@ -38,6 +41,11 @@ export type ClaudeAccountCardsOptions = {
   spent: (accountId: string) => boolean;
   /** The titles of this Mac's started tasks still bound to the account. */
   waitingOn: (accountId: string) => string[];
+  /**
+   * The titles of this Mac's work waiting to start because its project's
+   * plan side, last run on the account, has no room (`waitingApart`).
+   */
+  waitingApart: (accountId: string) => string[];
   /** The account that would take the work if the captain moved it (`AccountSelector.roomElsewhere`). */
   roomElsewhere: (fromAccountId: string) => { accountId: string; side?: PlanSide } | undefined;
   planSide: (accountId: string) => PlanSide | undefined;
@@ -95,7 +103,8 @@ export class ClaudeAccountCards {
 
   private syncSwitch(from: string, enabled: boolean, label: (id: string) => string): void {
     const waiting = enabled && this.options.spent(from) ? this.options.waitingOn(from) : [];
-    if (waiting.length === 0) {
+    const starting = enabled ? this.options.waitingApart(from) : [];
+    if (waiting.length === 0 && starting.length === 0) {
       if (this.offered.delete(from))
         this.options.cards.withdrawHostCard(
           claudeSwitchCardId(from),
@@ -113,6 +122,7 @@ export class ClaudeAccountCards {
         from: { id: from, label: label(from) },
         to: { id: room.accountId, label: label(room.accountId) },
         tasks: waiting,
+        starting,
         across: side !== undefined && room.side !== undefined && side !== room.side,
       }),
     );

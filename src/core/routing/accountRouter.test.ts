@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { type AccountPool, AccountSelector } from "./accountRouter";
-import { projectSides } from "./projectSide";
+import type { PlacedWorkData } from "./placedWork";
+import { projectAccounts, projectSides, waitingApart } from "./projectSide";
 
 const snapshot = (
   rows: { accountId: string; percent: number | undefined }[],
@@ -433,12 +434,23 @@ describe("AccountSelector keeps work and personal plans apart", () => {
     expect(picked).toBe("pro");
   });
 
+  // Review finding F4: once the side has no room the task waits there. No
+  // account on the other side is bound, and routing ranks the model by the
+  // spent pin, so it reads that allowance spent and holds the work.
   it("stays on the pinned account's side once the pin is spent", async () => {
-    const picked = await selector(sided("seat"), null, [0, 30, 60]).selectForSpawn(
-      "t1",
-      "openai-codex",
-    );
+    const accounts = selector(sided("seat"), null, [0, 30, 60]);
+    const picked = await accounts.selectForSpawn("t1", "openai-codex");
     expect(picked).toBeUndefined();
+    const placed: PlacedWorkData = {
+      work: [],
+      samples: [],
+      readings: snapshot([
+        { accountId: "seat", percent: 0 },
+        { accountId: "max", percent: 30 },
+        { accountId: "pro", percent: 60 },
+      ]).providers,
+    };
+    expect(accounts.crewAccount("openai-codex", "gpt-5.5", placed, "t1")).toBe("seat");
   });
 
   // The captain's keep-apart answer: a project keeps to the kind of plan its
@@ -485,6 +497,89 @@ describe("AccountSelector keeps work and personal plans apart", () => {
     expect(await pick("task-acme-3", [20, 90, 0])).toBe("seat");
     expect(await pick("task-home-2", [90, 20, 0])).toBe("max");
     expect(await pick("task-new-1", [90, 20, 0])).toBe("max");
+  });
+
+  // The captain's keep-apart answer and review finding F4: work waiting to
+  // start on its project's spent side is the switch card's to move, the
+  // click moves it across, and the project then follows where it ran.
+  it("moves waiting work across on the captain's click, and its project follows where it ran", async () => {
+    const hour = 3_600_000;
+    const records = [
+      {
+        id: "task-1",
+        projectId: "project-acme",
+        accountId: "max" as string | null,
+        startedAt: hour,
+      },
+      {
+        id: "task-2",
+        projectId: "project-acme",
+        accountId: null as string | null,
+        startedAt: null,
+      },
+      {
+        id: "task-3",
+        projectId: "project-acme",
+        accountId: null as string | null,
+        startedAt: null,
+      },
+    ].map((row) => ({
+      ...row,
+      createdAt: 0,
+      startedAt: row.startedAt as number | null,
+      deviceId: null,
+      gate: { kind: "quota-reset" as const, ref: "bucket:medium" },
+    }));
+    const listeners: (() => void)[] = [];
+    const tasks = {
+      get: (id: string) => records.find((row) => row.id === id),
+      list: () => records,
+      onChange: (listener: () => void) => {
+        listeners.push(listener);
+        return () => {};
+      },
+    };
+    const accountPool = sided();
+    let percents = [80, 0, 0];
+    const projectAccount = projectAccounts(tasks, accountPool);
+    const accounts = new AccountSelector({
+      pool: accountPool,
+      quota: {
+        latest: () =>
+          snapshot([
+            { accountId: "seat", percent: percents[0] },
+            { accountId: "max", percent: percents[1] },
+            { accountId: "pro", percent: percents[2] },
+          ]),
+      },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(openInMemoryDatabase()),
+      projectSide: projectSides(tasks, accountPool, projectAccount),
+      projectAccount,
+    });
+    const waiting = (from: string) =>
+      waitingApart(records, (id, account) => accounts.waitsApartOn(id, account), from).map(
+        (row) => row.id,
+      );
+    // Every personal plan is spent: both waiting tasks wait on the project's
+    // personal account, and neither binds the work seat by itself.
+    expect(waiting("max")).toEqual(["task-2", "task-3"]);
+    expect(await accounts.selectForSpawn("task-2", "openai-codex")).toBeUndefined();
+    // The captain's click on the switch card moves the work across.
+    for (const id of waiting("max")) accounts.cross(id, "seat");
+    expect(waiting("max")).toEqual([]);
+    expect(await accounts.selectForSpawn("task-2", "openai-codex")).toBe("seat");
+    // It ran on the seat; once the personal plans have room again, the
+    // project's next task keeps to the work side its newest task ran on.
+    const [, moved, unstarted] = records;
+    if (!moved || !unstarted) throw new Error("The record lists both waiting tasks.");
+    moved.accountId = "seat";
+    moved.startedAt = 2 * hour;
+    for (const listener of listeners) listener();
+    percents = [80, 90, 90];
+    records.push({ ...unstarted, id: "task-4" });
+    for (const listener of listeners) listener();
+    expect(await accounts.selectForSpawn("task-4", "openai-codex")).toBe("seat");
   });
 
   it("offers the captain room on either side, never on the account work waits on", () => {

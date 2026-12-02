@@ -549,6 +549,8 @@
 "cardClaudeSwitchMove" = "Move to %1$@";
 "cardClaudeSwitchNothingWaits" = "Nothing waits on it now";
 "cardClaudeSwitchRoom" = "%1$@ has allowance now. Each conversation carries on there.";
+"cardClaudeSwitchRoomStart" = "%1$@ has allowance now. Each task starts there.";
+"cardClaudeSwitchStarting" = "This work has not started yet. Its project runs on the same kind of plan as %1$@, which has no room now, so it waits:";
 "cardClaudeSwitchTitle" = "Move waiting Claude work to %1$@?";
 "cardConsentChanges" = "Changes";
 "cardConsentChangesDetail" = "These settings, each only when you click or press a key in the panel. It never deletes anything.";

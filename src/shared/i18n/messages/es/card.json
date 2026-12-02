@@ -147,6 +147,8 @@
   "cardClaudeSwitchMove": "Mover a {to}",
   "cardClaudeSwitchNothingWaits": "Ya no hay nada esperando por ella",
   "cardClaudeSwitchRoom": "{to} tiene asignación ahora. Cada conversación continúa allí.",
+  "cardClaudeSwitchRoomStart": "{to} tiene asignación ahora. Cada tarea empieza allí.",
+  "cardClaudeSwitchStarting": "Este trabajo aún no ha empezado. Su proyecto usa el mismo tipo de plan que {from}, que ahora no tiene espacio, así que espera:",
   "cardClaudeSwitchTitle": "¿Mover el trabajo de Claude en espera a {to}?",
   "cardConsentChanges": "Cambia",
   "cardConsentChangesDetail": "Estos ajustes, cada uno solo cuando haces clic o pulsas una tecla en el panel. Nunca borra nada.",

@@ -139,6 +139,8 @@
   "cardClaudeSwitchMove": "Move to {to}",
   "cardClaudeSwitchNothingWaits": "Nothing waits on it now",
   "cardClaudeSwitchRoom": "{to} has allowance now. Each conversation carries on there.",
+  "cardClaudeSwitchRoomStart": "{to} has allowance now. Each task starts there.",
+  "cardClaudeSwitchStarting": "This work has not started yet. Its project runs on the same kind of plan as {from}, which has no room now, so it waits:",
   "cardClaudeSwitchTitle": "Move waiting Claude work to {to}?",
   "cardConsentChanges": "Changes",
   "cardConsentChangesDetail": "These settings, each only when you click or press a key in the panel. It never deletes anything.",

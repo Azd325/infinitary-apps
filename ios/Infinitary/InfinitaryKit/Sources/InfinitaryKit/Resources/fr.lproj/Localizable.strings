@@ -549,6 +549,8 @@
 "cardClaudeSwitchMove" = "Déplacer vers %1$@";
 "cardClaudeSwitchNothingWaits" = "Plus rien ne l’attend";
 "cardClaudeSwitchRoom" = "%1$@ a de l'allocation maintenant. Chaque conversation continue là-bas.";
+"cardClaudeSwitchRoomStart" = "%1$@ a de l'allocation maintenant. Chaque tâche commence là-bas.";
+"cardClaudeSwitchStarting" = "Ce travail n'a pas encore commencé. Son projet tourne sur le même type de forfait que %1$@, qui n'a plus de place pour l'instant, il attend donc :";
 "cardClaudeSwitchTitle" = "Déplacer le travail Claude en attente vers %1$@ ?";
 "cardConsentChanges" = "Modifie";
 "cardConsentChangesDetail" = "Ces réglages, chacun seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne supprime jamais rien.";
