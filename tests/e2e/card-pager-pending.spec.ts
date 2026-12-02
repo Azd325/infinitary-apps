@@ -6,7 +6,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { expandDock, nowFrame, pressRow, recordCard } from "./rails";
-import { expectUpdateSeen, pagerAt, shownCard } from "./stack";
+import { expectUpdateSeen, pagerAt, shownCard, stageAtRest } from "./stack";
 import { commandSearch, pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 const tide = "Tide table for Friday";
@@ -217,7 +217,7 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
     const release = await holdRead(app, { titles: [booking] });
     await page.reload();
     await untilWindowCommands(page);
-    const outgoingMove = await observeOutgoingMove(page, "harbour-1");
+    const outgoingMove = await observeOutgoingMove(page);
     await next.click();
     await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
     await expect(page.locator("[data-card-new]")).toHaveText("1 new");
@@ -238,27 +238,57 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
       return pagerNewDelivered;
     });
     await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
-    const search = commandSearch(page);
-    await pressWindowKey(app, "k", ["meta"]);
-    const newRow = search.row("cards.next-new");
-    await expect(newRow).toBeVisible();
-    await expect(newRow).not.toHaveAttribute("aria-disabled", "true");
-    // INF-8159: defer the seen report's healthcheck so a store update cannot refresh search for it.
+    await release();
+    await expect(shownCard(page, booking)).toBeVisible();
+    await expect.poll(outgoingMove).toBe("0");
+  } finally {
+    await close();
+  }
+});
+
+// INF-8318: a read destination does not update the shell's New pass when it draws.
+test("open command search follows the visible note before arrival completes", async () => {
+  const { userDataDir } = harbour();
+  const { app, page, close } = await launchApp({ userDataDir });
+  try {
+    const next = page.getByRole("button", { name: "Next card", exact: true });
+    const presentation = page.locator("[data-card-presentation]");
+    await shownCard(page, tide).locator("[data-card-title]").click();
+    await expectUpdateSeen(page, "harbour-0");
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    await expectUpdateSeen(page, "harbour-2");
+    await next.click();
+    await expect(shownCard(page, tide)).toBeVisible();
+    await stageAtRest(page);
+    const release = await holdRead(app, { titles: [fees] });
+    // Leave the booking unread without suppressing the renderer's drawn-note report.
     await app.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler("inf:app:healthcheck");
       ipcMain.handle("inf:app:healthcheck", () => new Promise(() => {}));
     });
-    await release();
+    await page.reload();
+    await untilWindowCommands(page);
+    await next.click();
     await expect(shownCard(page, booking)).toBeVisible();
-    await expect.poll(outgoingMove).toBe("0");
+    await expect(presentation).toHaveAttribute("data-card-revealed", "");
+    await stageAtRest(page);
+    await observeOutgoingMove(page, "harbour-2");
+    await next.click();
+    await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
+    const search = commandSearch(page);
+    await pressWindowKey(app, "k", ["meta"]);
+    const newRow = search.row("cards.next-new");
+    await expect(newRow).toHaveAttribute("aria-disabled", "true");
+    await release();
+    await expect(presentation).toHaveAttribute("data-card-revealed", "");
     // The arrival's readyCardId write would also refresh command search.
-    const incoming = page.locator('[data-stage-entry="shown"][data-stage-entry-id="harbour-1"]');
+    const incoming = page.locator('[data-stage-entry="shown"][data-stage-entry-id="harbour-2"]');
     await expect
       .poll(() =>
         incoming.evaluate((el) => el.getAnimations().some((a) => a.playState === "paused")),
       )
       .toBe(true);
-    await expect(newRow).toHaveAttribute("aria-disabled", "true");
+    await expect(newRow).not.toHaveAttribute("aria-disabled", "true");
     await incoming.evaluate((el) => {
       for (const animation of el.getAnimations()) {
         if (animation.playState === "paused") animation.play();
