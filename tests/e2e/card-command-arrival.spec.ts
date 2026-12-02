@@ -5,8 +5,8 @@ import type { Card } from "../../src/shared/cards";
 import { refuseCardIsComingUp } from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { expectNoCard, pagerAt, SHOWN_ENTRY, shownCard } from "./stack";
-import { commandSearch, pressWindowKey } from "./windowKeys";
+import { expectNoCard, pagerAt, SHOWN_ENTRY, shownCard, shownEntry } from "./stack";
+import { commandSearch, pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 const NOTE = "Release checklist";
 const DECISION = "Choose the release window";
@@ -155,5 +155,37 @@ test("a card key pressed right after paging waits for the card to arrive", async
     expect(actions.map((item) => item.payload.actionId)).toEqual(["morning"]);
   } finally {
     db.close();
+  }
+});
+
+// INF-8302's picked fix 1, and alpha run 108's Escape through a locator
+// (INF-8361): a locator's own key waits for the card to arrive in the same
+// helper. Every card opens maximized here, and an Escape nothing in the
+// card used restores it only once it has arrived (docs/keyboard.md).
+test("a locator's Escape right after paging waits for the card to arrive", async () => {
+  const userDataDir = scratchDir("infinitary-card-locator-key-waits-");
+  seedReleaseCards(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    await page.evaluate(async () =>
+      window.infinitary.settings.setAppearance({
+        ...(await window.infinitary.settings.getAppearance()),
+        defaultCardSize: "maximized",
+      }),
+    );
+    await page.reload();
+    await untilWindowCommands(page);
+    await expect(shownCard(page, NOTE)).toBeVisible();
+    await expect(pagerAt(page, 1, 2)).toBeVisible();
+    await slowIncoming(page);
+    await pressWindowKey(app, "]", ["meta", "shift"], { whileArriving: true });
+    await expect(shownCard(page, DECISION)).toBeVisible();
+    await expect(page.locator(":root")).toHaveAttribute("data-card-maximized", "");
+    await shownEntry(page).press("Escape");
+    await expect(page.locator(":root")).not.toHaveAttribute("data-card-maximized", "");
+    await expect(shownCard(page, DECISION)).toBeVisible();
+  } finally {
+    await launched.close();
   }
 });

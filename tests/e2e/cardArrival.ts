@@ -1,4 +1,4 @@
-import type { ElectronApplication, Page } from "@playwright/test";
+import type { ElectronApplication, Locator, Page } from "@playwright/test";
 
 /**
  * Returns once no card on the window's stage is still arriving: nothing is
@@ -8,8 +8,8 @@ import type { ElectronApplication, Page } from "@playwright/test";
  * its incoming move ends (`cardReadyForCommands`, docs/keyboard.md, "Choices
  * ... wait until the selected card has drawn and finished its incoming
  * move"), and a key pressed before then does nothing, so every journey key
- * waits here first (`pressWindowKey`, `pressKey`, and the keyboard of each
- * page `launchApp` opens). A window with no card layer, such as Settings or
+ * waits here first (`pressWindowKey`, `pressKey`, the keyboard of each page
+ * `launchApp` opens, and every `locator.press`). A window with no card layer, such as Settings or
  * a launch without the shell, has nothing arriving, and neither has a page
  * that is not the app's own, such as a task's browser page, whose frames a
  * hidden window may never draw.
@@ -69,13 +69,33 @@ export async function cardsArrived(app: ElectronApplication): Promise<void> {
 
 const waiting = new WeakSet<Page>();
 
+let locatorsWait = false;
+
 /**
- * Makes `page.keyboard.press` and `page.keyboard.down` wait for `cardArrived`
- * first, so a journey's own key on a card it just brought forward is not
- * refused. `launchApp` calls it for every page of the app it opens; a
- * journey never calls it.
+ * Makes every `locator.press` wait for `cardArrived` in the locator's page
+ * first. Playwright makes a locator wherever a journey asks for one, inside
+ * a card's or a panel's frame too, so the wait goes on the class they all
+ * share, once per worker.
+ */
+function locatorPressesWaitForCards(page: Page): void {
+  if (locatorsWait) return;
+  locatorsWait = true;
+  const shared = Object.getPrototypeOf(page.locator(":root")) as Locator;
+  const press = shared.press;
+  shared.press = async function (this: Locator, ...args: Parameters<Locator["press"]>) {
+    await cardArrived(this.page());
+    return press.apply(this, args);
+  };
+}
+
+/**
+ * Makes `page.keyboard.press`, `page.keyboard.down` and every
+ * `locator.press` wait for `cardArrived` first, so a journey's own key on a
+ * card it just brought forward is not refused. `launchApp` calls it for
+ * every page of the app it opens; a journey never calls it.
  */
 export function keysWaitForCards(page: Page): void {
+  locatorPressesWaitForCards(page);
   if (waiting.has(page)) return;
   waiting.add(page);
   const { keyboard } = page;
