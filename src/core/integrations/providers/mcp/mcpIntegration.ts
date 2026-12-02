@@ -1438,8 +1438,8 @@ function savedLists(
       }),
     ),
     subscribe: lists.subscribe,
-    // Saved only while it says more than `resources` does, so `mcp.json` keeps the shape
-    // an older build reads for every server that lists a resource or declares none.
+    // Set only while it says more than `resources` does: an empty list alone cannot tell
+    // a server that lists none from one that declares no resources.
     noResources: lists.declared && lists.resources.length === 0 ? true : undefined,
   };
 }

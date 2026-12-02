@@ -740,7 +740,8 @@ A grant saved under the earlier wording for the resources the server offers now 
 No file changes shape and nothing asks the person for a step.
 An older build reads the rewritten grant as a changed description and forgets it, so Read a resource asks once there, and once more back on this build.
 A server that declares resources and lists none is named in `integrations/mcp-no-resources.json`, 0600 beside `mcp.json`, which is there only while some server's list is empty; `mcp.json` keeps the shape it had.
-An older build never reads that file, so it still reads `mcp.json` whole, lists every server and keeps every yes; only such a server's Read a resource is missing there until it lists a resource again.
+An older build never reads that file, so it still reads `mcp.json` whole, lists every server and keeps every other yes; only such a server's Read a resource is missing there until it lists a resource again.
+This build reads a damaged or missing mark file as marking no server, so such a server's Read a resource and its Always allow go until it lists a resource again, and its next read asks once.
 
 ## Asking ahead
 

@@ -282,7 +282,7 @@ After an interruption, the current app restores it before pruning grants only if
 If the replacement was published or the saved state cannot verify the original, the retired reference stays retired.
 An older paired Settings view must update before granting new Always allow approvals for local MCP commands; removing grants and approvals for other integrations do not require the update.
 An MCP connection at a web address does not offer this edit.
-The servers, what each runs, its held network class and the lists it answered live in `userData/integrations/mcp.json`, 0600 in the same folder; what a server runs is never shown to the first mate or a crewmate.
+The servers, what each runs, its held network class and the lists it answered live in `userData/integrations/mcp.json`, 0600 in the same folder, with `mcp-no-resources.json` beside it naming the servers that list no resources now; what a server runs is never shown to the first mate or a crewmate.
 
 ## MCP servers that sign in
 

@@ -5,11 +5,12 @@ import { z } from "zod";
 
 /**
  * The MCP servers the person added (docs/integrations.md, "Where it
- * lives"): one file, `userData/integrations/mcp.json` (0600 in the
- * integrations' 0700 folder) - each server's name, what it runs, and the
- * tools and resources it listed when it last answered, so its row shows
- * them with no program running. The MCP binding writes it, only as the
- * integrations service adds, removes or uses a server.
+ * lives"): `userData/integrations/mcp.json` (0600 in the integrations'
+ * 0700 folder) - each server's name, what it runs, and the tools and
+ * resources it listed when it last answered, so its row shows them with no
+ * program running - and `NO_RESOURCES_FILE` beside it. The MCP binding
+ * writes them, only as the integrations service adds, removes or uses a
+ * server.
  */
 
 const MCP_FILE = "mcp.json";
@@ -97,7 +98,11 @@ export class McpServerStore {
     );
   }
 
-  /** A missing or unreadable mark file marks none: the server then lacks its read until it lists again. */
+  /**
+   * A missing or unreadable mark file marks none: such a server then lacks
+   * its read of a resource until it lists one again, so reconciling forgets
+   * that action's Always allow, and its next read asks once.
+   */
   private readNoResources(): Set<string> {
     try {
       const raw = readFileSync(join(this.root, NO_RESOURCES_FILE), "utf8");
@@ -107,7 +112,12 @@ export class McpServerStore {
     }
   }
 
-  /** Write the one file whole, never readable by anyone else even mid-write. */
+  /**
+   * Write `mcp.json` whole, then the mark file (or remove it when nothing is
+   * marked), each never readable by anyone else even mid-write. The two are
+   * not written as one: a stop between them leaves an earlier mark file,
+   * which the next listing writes again.
+   */
   write(servers: readonly McpSavedServer[]): void {
     mkdirSync(this.root, { recursive: true, mode: 0o700 });
     const marked = servers.filter((server) => server.noResources).map((server) => server.id);
