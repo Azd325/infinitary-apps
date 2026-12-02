@@ -90,9 +90,10 @@ export type Remark = { mark: number; scope?: string };
  * prompt carries it, with a started task in the backlog's lead, a renewed conversation's reason, a
  * report the last turn kept, a fold still to tell, the directions, the other pending requests, the
  * review assignment and the home's summary rule. Read without claiming, telling or writing
- * anything. A task with no runtime opens a new conversation, which hears the directions; a review
- * assignment counts as last served. `bare` weighs the shortest order any route makes of the line on any link: a steer
- * under the shortest id in the shortest spelling (`shortestChannel`).
+ * anything. A task with no open conversation is weighed as its reopen serves it: the directions
+ * again, and the fold its record still holds untold (`CrewSessions.foldToTellOnOpen`); a review
+ * assignment counts as last served. `bare` weighs the shortest order any route makes of the line
+ * on any link: a steer under the shortest id in the shortest spelling (`shortestChannel`).
  */
 export function candidateFrameBytes(
   core: CrewCore,
