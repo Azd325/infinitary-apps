@@ -32,10 +32,12 @@ export {
 export {
   ClaudeFiles,
   conversationFiles,
+  type DueFile,
   type DueKind,
   dueIn,
   dueRule,
   rewrite as rewriteOutsideData,
+  rewriteDue as rewriteDueOutsideData,
   textFilesUnder,
 } from "./outsideDataFiles";
 export { FIRSTMATE_READER, OutsideReads } from "./outsideReads";
