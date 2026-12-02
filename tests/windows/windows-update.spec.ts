@@ -363,15 +363,20 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
     // below keeps. The stable job chooses nothing, so its update still proves
     // the hand-over records the channel with the version it installed.
     const chooses = channel === "alpha";
+    await test.step("Settings -> General's Update channel row shows the channel under test", async () => {
+      await versionRow();
+      await expect(
+        page()
+          .getByRole("radiogroup", { name: UPDATE_WORDS.channel })
+          .getByRole("radio", { name: UPDATE_CHANNEL_NAMES[channel], exact: true }),
+      ).toBeChecked();
+    });
     if (chooses)
       await test.step("Settings -> General's Update channel row chooses Stable and back, and Stable offers nothing here", async () => {
         const other: UpdateChannel = "stable";
         const marker = () => JSON.parse(readFileSync(join(dataDir, UPDATE_CHANNEL_MARKER), "utf8"));
         const row = await versionRow();
         const choice = page().getByRole("radiogroup", { name: UPDATE_WORDS.channel });
-        await expect(
-          choice.getByRole("radio", { name: UPDATE_CHANNEL_NAMES[channel], exact: true }),
-        ).toBeChecked();
         await choice.getByRole("radio", { name: UPDATE_CHANNEL_NAMES[other], exact: true }).click();
         // This machine's feed carries only the channel under test.
         await expect
@@ -590,7 +595,8 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
       expect(status.currentVersion).toBe(newer);
       expect(status.updateAvailable).toBe(false);
       const savedMarker = JSON.parse(readFileSync(join(dataDir, UPDATE_CHANNEL_MARKER), "utf8"));
-      // The channel the person chose above names no version, and the update kept it so.
+      // In the alpha job the channel the person chose above names no version, and the update
+      // kept it so; in the stable job nobody chose, and the hand-over wrote the version it installed.
       if (chooses) expect(savedMarker).toEqual({ schemaVersion: 1, channel });
       else expect(savedMarker).toMatchObject({ channel, version: newer });
       expect(await after.evaluate(() => window.infinitary.settings.getNotifications())).toBe(
