@@ -3,15 +3,23 @@ import { HERE } from "@shared/deviceNames";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 
 /**
- * The providers whose accounts stand on the one login their vendor's
- * program keeps for the whole user, by the name their words use: Claude
- * Code's, and the installed Antigravity's (docs/antigravity-client.md). Each
- * has one account at most, and one sign-in running at a time.
+ * The providers whose sign-in runs their vendor's own program on this
+ * computer, by the name their words use: Claude Code, and the installed
+ * Antigravity (docs/antigravity-client.md). Each runs one sign-in at a time.
+ * Antigravity's accounts stand on the one login that program keeps for the
+ * whole user, so it has one account at most; each Claude account keeps its
+ * login in a config folder of its own (docs/claude-client.md).
  */
 // i18n-exempt: product names, and the start of an Error the sign-in throws, as main's Claude one
-const MACHINE_LOGINS: Readonly<Record<string, { name: string; aSignIn: string }>> = {
-  [CLAUDE_PROVIDER_ID]: { name: "Claude", aSignIn: "A Claude sign-in" },
-  [ANTIGRAVITY_PROVIDER_ID]: { name: "Antigravity", aSignIn: "An Antigravity sign-in" },
+const MACHINE_LOGINS: Readonly<
+  Record<string, { name: string; aSignIn: string; oneAccount: boolean }>
+> = {
+  [CLAUDE_PROVIDER_ID]: { name: "Claude", aSignIn: "A Claude sign-in", oneAccount: false },
+  [ANTIGRAVITY_PROVIDER_ID]: {
+    name: "Antigravity",
+    aSignIn: "An Antigravity sign-in",
+    oneAccount: true,
+  },
 };
 
 /** The one sign-in each machine-login provider may run at a time (`AccountVault`). */
@@ -21,7 +29,7 @@ export class MachineLogins {
   /** Refuses connecting a second account to a provider that keeps one login. */
   refuseSecond(providerId: string, connected: number): void {
     const machine = MACHINE_LOGINS[providerId];
-    if (machine && connected > 0) {
+    if (machine?.oneAccount && connected > 0) {
       throw new Error(`${machine.name} uses the login already on ${HERE.this}.`);
     }
   }

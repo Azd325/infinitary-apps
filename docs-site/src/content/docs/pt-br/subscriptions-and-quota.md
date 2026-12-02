@@ -25,8 +25,15 @@ Quando o login não diz o nome da conta, abre-se uma caixa para você digitar um
 Para mudá-lo depois, abra o menu da conta e escolha **Renomear**.
 
 Uma conta do Claude é diferente.
-Ela segue o login do Claude Code no seu computador, então a linha dela mostra quem estiver com login feito ali no momento.
-Ela não tem **Renomear**, e se você trocar o login do Claude Code, a linha acompanha.
+Cada uma entra pelo próprio login do Claude Code no seu navegador, em uma pasta do Claude Code só dela na sua pasta pessoal, ao lado da pasta do Claude Code, então você pode adicionar mais de uma.
+A linha dela mostra quem está com login feito e o plano, e ela não tem **Renomear**.
+Cada uma precisa ser sua própria assinatura do Claude, e a mesma conta do Claude não pode ser adicionada duas vezes.
+Uma conta do Claude adicionada antes disso continua usando o login do Claude do seu Terminal até entrar de novo; um cartão pede esse login, e o login do seu Terminal continua como está.
+Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.
+
+Quando uma conta do Claude esgota a franquia no meio de uma tarefa, essa tarefa espera a franquia ser redefinida.
+Se outra conta do Claude tiver franquia, seu imediato oferece em um cartão mover o trabalho em espera para lá, e a conversa continua.
+Uma vaga de trabalho, como um plano Claude Team ou Enterprise, e um plano pessoal ficam separados: sua tripulação nunca passa de um para o outro sozinha.
 
 ## Mais de uma assinatura do Claude {#more-than-one-claude-subscription}
 

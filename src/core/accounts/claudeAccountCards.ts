@@ -1,0 +1,113 @@
+import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  claudeOwnFolderCard,
+  claudeOwnFolderCardId,
+  claudeSwitchCard,
+  claudeSwitchCardId,
+} from "../orchestrator/hostCards";
+
+type PlanSide = "work" | "personal";
+
+/**
+ * The host's two cards about Claude accounts (docs/claude-client.md):
+ *
+ * - An account connected before each Claude account kept its own Claude
+ *   Code folder still runs on the Terminal's login; one card per account
+ *   asks for the one sign-in that moves it into a folder of its own, and
+ *   goes once it has moved. Access set up for Claude Code has no sign-in,
+ *   so it is never asked.
+ * - Work waiting on a Claude account whose allowance ran out mid-task stays
+ *   there until the reset; when another Claude account has allowance, one
+ *   card offers to move that work, and the captain's click is the move.
+ *   It goes when the account serves again or nothing waits on it.
+ *
+ * Each is offered once per episode in this process: a card the captain put
+ * away is not raised again until its condition ends and comes back.
+ */
+export type ClaudeAccountCardsOptions = {
+  /** This Mac's own Claude accounts. */
+  accounts: () => { id: string; label: string; enabled: boolean }[];
+  /** Whether the account still runs on the Terminal's login (`AccountBinding` `default-login`). */
+  onTerminalLogin: (accountId: string) => boolean;
+  /** Whether the account runs on access set up for Claude Code rather than a sign-in. */
+  onAccess: (accountId: string) => boolean;
+  /** Whether a spent allowance cut the account off (`AccountVault.cutOff` `no_headroom`). */
+  spent: (accountId: string) => boolean;
+  /** The titles of this Mac's started tasks still bound to the account. */
+  waitingOn: (accountId: string) => string[];
+  /** The account that would take the work if the captain moved it (`AccountSelector.roomElsewhere`). */
+  roomElsewhere: (fromAccountId: string) => { accountId: string; side?: PlanSide } | undefined;
+  planSide: (accountId: string) => PlanSide | undefined;
+  cards: {
+    raiseHostCard: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => unknown;
+    withdrawHostCard: (id: string, reason: string) => void;
+  };
+};
+
+export class ClaudeAccountCards {
+  private readonly askedToMove = new Set<string>();
+  private readonly offered = new Set<string>();
+
+  constructor(private readonly options: ClaudeAccountCardsOptions) {}
+
+  /** Raise or withdraw each card as the accounts stand now. */
+  sync(): void {
+    const accounts = this.options.accounts();
+    const label = (id: string) => accounts.find((account) => account.id === id)?.label ?? id;
+    for (const account of accounts) {
+      const legacy =
+        account.enabled &&
+        this.options.onTerminalLogin(account.id) &&
+        !this.options.onAccess(account.id);
+      if (legacy && !this.askedToMove.has(account.id)) {
+        this.askedToMove.add(account.id);
+        this.options.cards.raiseHostCard(
+          claudeOwnFolderCard({ accountId: account.id, label: account.label }),
+        );
+      } else if (!legacy && this.askedToMove.delete(account.id)) {
+        this.options.cards.withdrawHostCard(
+          claudeOwnFolderCardId(account.id),
+          m.cardClaudeOwnFolderMoved(),
+        );
+      }
+      this.syncSwitch(account.id, account.enabled, label);
+    }
+    // An account removed since takes its cards with it.
+    for (const id of [...this.askedToMove]) {
+      if (accounts.some((account) => account.id === id)) continue;
+      this.askedToMove.delete(id);
+      this.options.cards.withdrawHostCard(claudeOwnFolderCardId(id), m.cardClaudeAccountRemoved());
+    }
+    for (const id of [...this.offered]) {
+      if (accounts.some((account) => account.id === id)) continue;
+      this.offered.delete(id);
+      this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
+    }
+  }
+
+  private syncSwitch(from: string, enabled: boolean, label: (id: string) => string): void {
+    const waiting = enabled && this.options.spent(from) ? this.options.waitingOn(from) : [];
+    if (waiting.length === 0) {
+      if (this.offered.delete(from))
+        this.options.cards.withdrawHostCard(
+          claudeSwitchCardId(from),
+          m.cardClaudeSwitchNothingWaits(),
+        );
+      return;
+    }
+    if (this.offered.has(from)) return;
+    const room = this.options.roomElsewhere(from);
+    if (!room) return;
+    const side = this.options.planSide(from);
+    this.offered.add(from);
+    this.options.cards.raiseHostCard(
+      claudeSwitchCard({
+        from: { id: from, label: label(from) },
+        to: { id: room.accountId, label: label(room.accountId) },
+        tasks: waiting,
+        across: side !== undefined && room.side !== undefined && side !== room.side,
+      }),
+    );
+  }
+}

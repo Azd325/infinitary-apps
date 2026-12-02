@@ -25,8 +25,15 @@ Quand la connexion ne nomme pas le compte, un champ s’ouvre pour que vous en t
 Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
 
 Un compte Claude est différent.
-Il suit la connexion de Claude Code sur votre ordinateur, donc sa ligne affiche la personne qui y est connectée en ce moment.
-Il n’a pas de **Renommer**, et si vous changez la connexion de Claude Code, la ligne suit.
+Chacun se connecte avec la connexion de Claude Code dans votre navigateur, dans un dossier Claude Code à lui dans votre dossier de départ, à côté de celui de Claude Code, vous pouvez donc en ajouter plusieurs.
+Sa ligne affiche la personne connectée et son forfait, et il n’a pas de **Renommer**.
+Chacun doit être votre propre abonnement Claude, et le même compte Claude ne peut pas être ajouté deux fois.
+Un compte Claude ajouté avant cela continue d’utiliser la connexion Claude de votre Terminal jusqu’à ce qu’il se reconnecte ; une carte vous le demande, et la connexion de votre Terminal reste telle quelle.
+Votre propre configuration de Claude Code, comme vos instructions, vos skills et vos plugins, vient toujours de votre dossier Claude Code.
+
+Quand un compte Claude épuise son allocation au milieu d’une tâche, cette tâche attend sa réinitialisation.
+Si un autre compte Claude a de l’allocation, votre second vous propose sur une carte d’y déplacer le travail en attente, et la conversation continue.
+Un poste professionnel, comme un forfait Claude Team ou Enterprise, et un forfait personnel restent séparés : votre équipage ne passe jamais de l’un à l’autre de lui-même.
 
 ## Plus d’un abonnement Claude {#more-than-one-claude-subscription}
 

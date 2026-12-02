@@ -431,6 +431,7 @@ export class AccountVault {
         type,
         bridge,
         ...(enterpriseHost ? { enterpriseHost } : {}),
+        ...this.siblingRefs(providerId, id),
       });
       const record: AccountRecord = {
         id,
@@ -468,6 +469,13 @@ export class AccountVault {
     } finally {
       releaseLogin?.();
     }
+  }
+
+  /** A Claude account's siblings, so its backend refuses a login one of them holds. */
+  private siblingRefs(providerId: string, id: string): { relatedAccounts?: AccountRef[] } {
+    if (providerId !== CLAUDE_PROVIDER_ID) return {};
+    const others = this.liveAccounts().filter((a) => a.id !== id && a.providerId === providerId);
+    return { relatedAccounts: others.map((entry) => this.refFor(entry)) };
   }
 
   /**
@@ -704,6 +712,7 @@ export class AccountVault {
         type,
         bridge,
         again: true,
+        ...this.siblingRefs(account.providerId, accountId),
         ...(account.providerId === BEDROCK_PROVIDER_ID
           ? {
               onRelatedRechecked: async (siblingId: string) => {
@@ -920,6 +929,11 @@ export class AccountVault {
    */
   accessSync(accountId: string): ClaudeAccessSource | undefined {
     return this.lastStatus.get(accountId)?.access;
+  }
+
+  /** A work seat or a personal plan, as the account's own client last said (`identity.side`). */
+  planSideSync(accountId: string): "work" | "personal" | undefined {
+    return this.lastStatus.get(accountId)?.identity?.side;
   }
 
   /** Who the account's own client last said is signed in (an email), when it says. */

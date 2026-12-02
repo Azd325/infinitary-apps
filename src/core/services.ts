@@ -7,6 +7,7 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { FSEVENTSD_RESTART_ORDER, fseventsdRestartResultSchema } from "@shared/resources";
 import { BATCHED_PULL_REQUESTS_OFFER } from "@shared/runbooks";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
@@ -19,6 +20,7 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
+import { ClaudeAccountCards } from "./accounts/claudeAccountCards";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { buildProviderViews } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
@@ -622,6 +624,15 @@ export async function createServices(
     claude: bounds.factory(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        configDirOf: (accountId) => claudeStoreDirOf(vault, accountId) ?? defaultClaudeConfigDir(),
+        loginFolders: () => [
+          ...new Set([
+            defaultClaudeConfigDir(),
+            ...vault
+              .list(CLAUDE_PROVIDER_ID)
+              .flatMap((account) => claudeStoreDirOf(vault, account.id) ?? []),
+          ]),
+        ],
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),
@@ -1476,10 +1487,36 @@ export async function createServices(
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.
+  // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
+  // an account connected before the update is asked for, and the offer to
+  // move work waiting on a spent Claude account to one with allowance.
+  const claudeCards = new ClaudeAccountCards({
+    accounts: () => vault.list(CLAUDE_PROVIDER_ID),
+    onTerminalLogin: (accountId) => vault.binding(accountId).via === "default-login",
+    onAccess: (accountId) => vault.accessSync(accountId) !== undefined,
+    spent: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",
+    waitingOn: (accountId) =>
+      tasks
+        .listActive()
+        .filter((record) => record.accountId === accountId && !record.deviceId)
+        .map((record) => record.title),
+    roomElsewhere: (accountId) => accounts.roomElsewhere(CLAUDE_PROVIDER_ID, accountId),
+    planSide: (accountId) => vault.planSideSync(accountId),
+    cards: supervisor.cards.hostCards,
+  });
+  const syncClaudeCards = () => {
+    try {
+      claudeCards.sync();
+    } catch (error) {
+      console.warn("[claude-cards] could not sync:", error);
+    }
+  };
+  ticker.register("claude-account-cards", TICK_PERIOD_MS, syncClaudeCards);
   vault.onCutOffChange(() => {
     scheduleWorkPresentation();
     supervisor.reconcileCutOffs();
     firstmate.onCutOffChanged();
+    syncClaudeCards();
   });
   // A changed login (the machine's Claude login switched, say): what the old
   // login was refused or read is not this account's any more, so its saved
@@ -1532,6 +1569,7 @@ export async function createServices(
     if (snapshot) homeQuota.syncNeedsReauthCards(snapshot, supervisor.cards);
     creditsCards.readHere(snapshot);
     autoSavedResets.read();
+    syncClaudeCards();
     firstmate.onQuotaRefreshed();
     // A refresh may clear a quota-reset gate (R1).
     void supervisor.watch.sweepGates(ticker.now());

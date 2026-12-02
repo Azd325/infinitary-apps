@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "claude-accounts-own-folders",
+      "kind": "feature",
+      "title": "Add more than one Claude account",
+      "body": "Each Claude account now signs in through Claude's own sign-in in your browser and keeps its login in a Claude Code folder of its own, beside Claude Code's, so you can add a second Claude subscription of your own and your crew spreads work across them. Each row shows who is signed in, their plan and how much allowance is left. The same Claude account cannot be added twice. A Claude account you added before asks once on a card to sign in again, and your Terminal's own Claude login stays as it is. When a Claude account runs out of allowance mid-task, that work waits for the reset, and your first mate offers on a card to move it to another Claude account. A Claude Team or Enterprise seat and a personal plan are kept apart unless you choose to move work across.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "claude-accounts-own-folders-dark.webp",
+        "light": "claude-accounts-own-folders-light.webp",
+        "alt": "Settings, Intelligence, listing two Claude accounts, one on a Max plan and one on a Team plan, each with its own session and weekly allowance"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -62,7 +62,8 @@ export type CredentialHealth = {
   /** Access-token expiry in ms, when the backend can observe it. */
   expiresAt?: number;
   authType?: "oauth" | "api_key";
-  identity?: { label?: string; plan?: string };
+  /** `side`: whether the plan is a work seat or personal, when the backend can say (Claude). */
+  identity?: { label?: string; plan?: string; side?: "work" | "personal" };
   /**
    * Where a Claude account's access comes from when it is not a
    * subscription sign-in: a token command an organization or the person set

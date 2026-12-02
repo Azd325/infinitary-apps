@@ -25,8 +25,15 @@ Nennt die Anmeldung das Konto nicht, öffnet sich ein Namensfeld, in das du eine
 Um ihn später zu ändern, öffne das Menü des Kontos und wähl **Umbenennen**.
 
 Ein Claude-Konto ist anders.
-Es folgt der Claude-Code-Anmeldung auf deinem Computer, daher zeigt seine Zeile, wer dort gerade angemeldet ist.
-Es hat kein **Umbenennen**, und wenn du die Claude-Code-Anmeldung wechselst, folgt die Zeile.
+Jedes meldet sich über die eigene Anmeldung von Claude Code in deinem Browser an, in einem eigenen Claude-Code-Ordner in deinem Benutzerordner neben dem von Claude Code, daher kannst du mehrere hinzufügen.
+Seine Zeile zeigt, wer angemeldet ist und mit welchem Tarif, und es hat kein **Umbenennen**.
+Jedes muss dein eigenes Claude-Abo sein, und dasselbe Claude-Konto lässt sich nicht zweimal hinzufügen.
+Ein Claude-Konto, das du vorher hinzugefügt hast, nutzt weiter die Claude-Anmeldung deines Terminals, bis es sich noch einmal anmeldet; eine Karte bittet darum, und die Anmeldung deines Terminals bleibt, wie sie ist.
+Deine eigene Claude-Code-Einrichtung, etwa deine Anweisungen, Skills und Plugins, kommt weiter aus deinem Claude-Code-Ordner.
+
+Ist das Kontingent eines Claude-Kontos mitten in einer Aufgabe aufgebraucht, wartet diese Aufgabe, bis es zurückgesetzt wird.
+Hat ein anderes Claude-Konto Kontingent, bietet dir dein erster Offizier auf einer Karte an, die wartende Arbeit dorthin zu verschieben, und die Unterhaltung geht weiter.
+Ein beruflicher Platz, etwa ein Claude-Team- oder Enterprise-Tarif, und ein privater Tarif werden getrennt gehalten: Deine Crew wechselt nie von selbst zwischen ihnen.
 
 ## Mehr als ein Claude-Abo {#more-than-one-claude-subscription}
 

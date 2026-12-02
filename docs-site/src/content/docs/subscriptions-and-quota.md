@@ -24,8 +24,15 @@ When the sign-in does not name the account, a name box opens so you can type one
 To change it later, open the account's menu and choose **Rename**.
 
 A Claude account is different.
-It follows the Claude Code sign-in on your computer, so its row shows whoever is signed in there now.
-It has no **Rename**, and if you switch the Claude Code sign-in, the row follows.
+Each one signs in through Claude Code's own sign-in in your browser, into a Claude Code folder of its own in your home folder, beside Claude Code's own, so you can add more than one.
+Its row shows who is signed in and their plan, and it has no **Rename**.
+Each must be your own Claude subscription, and the same Claude account cannot be added twice.
+A Claude account added before this keeps using your Terminal's Claude login until it signs in once more; a card asks for that sign-in, and your Terminal's login stays as it is.
+Your own Claude Code setup, such as your instructions, skills and plugins, still comes from your Claude Code folder.
+
+When a Claude account runs out of allowance in the middle of a task, that task waits for the reset.
+If another Claude account has allowance, your first mate offers on a card to move the waiting work there, and the conversation carries on.
+A work seat, such as a Claude Team or Enterprise plan, and a personal plan are kept apart: your crew never moves between them by itself.
 
 ## More than one Claude subscription
 

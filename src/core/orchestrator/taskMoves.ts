@@ -29,6 +29,7 @@ import { TaskService } from "../tasks/taskService";
 import { defaultTaskBranch } from "../workspace/taskBranches";
 import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
 import type { DependencyInstall } from "../workspace/workspaceService";
+import { switchTaskAccount } from "./accountSwitch";
 import { ANSWER_BOUND, ComputerMoveEligibility } from "./computerMoveEligibility";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -540,6 +541,20 @@ export class TaskMoves {
       this.moving.delete(taskId);
       this.host.broadcastCrewCounts();
     }
+  }
+
+  switchAccount(taskId: string, accountId: string): ReturnType<typeof switchTaskAccount> {
+    return switchTaskAccount(
+      {
+        options: this.options,
+        host: this.host,
+        moving: this.moving,
+        effortFor: (record, model, level) => this.effortFor(record, model, level),
+        providerName: (provider) => this.providerName(provider),
+      },
+      taskId,
+      accountId,
+    );
   }
 
   /**

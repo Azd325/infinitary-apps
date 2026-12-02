@@ -8,9 +8,9 @@ import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/s
  *
  * A Claude crewmate's `tasks.session_file` is the session id Infinitary minted
  * for the resume token (session.ts), not a file. The client writes
- * the transcript itself, as JSONL, under the machine's default config root:
- * `~/.claude/projects/<encoded cwd>/<session id>.jsonl` (CD-1=B leaves
- * CLAUDE_CONFIG_DIR unset so the client uses that store). Measured against the vendored client
+ * the transcript itself, as JSONL, under the account's config folder:
+ * `<folder>/projects/<encoded cwd>/<session id>.jsonl`, the folder being
+ * `~/.claude` for an account that runs in the terminal's own login. Measured against the vendored client
  * (2026-09-05): the file appears with the first user line, before the
  * first API call.
  *
@@ -55,11 +55,14 @@ export class ClaudeTranscriptLookup {
     private readonly cwd: string,
   ) {}
 
+  /** Where the client writes a new session's transcript in this folder. */
+  expectedPath(sessionId: string): string {
+    return join(this.configDir, "projects", encodeClaudeProjectDir(this.cwd), `${sessionId}.jsonl`);
+  }
+
   /** The client can write after an earlier miss; misses are never cached. */
   read(sessionId: string): string | null {
-    const path =
-      this.located.get(sessionId) ??
-      join(this.configDir, "projects", encodeClaudeProjectDir(this.cwd), `${sessionId}.jsonl`);
+    const path = this.located.get(sessionId) ?? this.expectedPath(sessionId);
     if (existsSync(path)) return path;
     this.located.delete(sessionId);
     return null;

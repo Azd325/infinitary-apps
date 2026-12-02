@@ -2,7 +2,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import { quotaEntryForPiProvider } from "../quota/auth";
 import { effectiveFromProvider, spentScopes } from "../quota/catalog";
 import type { DecisionStore } from "../storage/decisionStore";
-import { type AccountCandidate, isExhausted, selectAccount } from "./accountPolicy";
+import { type AccountCandidate, isExhausted, type PlanSide, selectAccount } from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
 
 /**
@@ -33,6 +33,8 @@ export type AccountPool = {
   /** Why a connected account serves nothing right now, if it does not. */
   withheldReason(accountId: string): string | undefined;
   markSelected(accountId: string): void;
+  /** Whether the account's plan is a work seat or personal, when its client said (`AccountVault.planSideSync`). */
+  planSideSync?(accountId: string): PlanSide | undefined;
 };
 
 export type AccountSelectorOptions = {
@@ -194,6 +196,7 @@ export class AccountSelector {
     if (candidates.length === 0) return undefined;
     const pinned = this.options.pool.pinnedAccount(piProviderId);
     const flagship = this.options.flagshipAccountId();
+    const side = this.sideOf(piProviderId, pinned, flagship);
     return selectAccount({
       providerId: piProviderId,
       candidates,
@@ -202,7 +205,61 @@ export class AccountSelector {
         ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
         : {}),
       ...(crew ? { bands: true } : {}),
+      ...(side ? { side } : {}),
     });
+  }
+
+  /**
+   * The side work of the provider stays on by itself (docs/claude-client.md,
+   * "Work and personal plans"): the pinned account's, else the first mate's
+   * when it is one of this provider's, else the side of the account picked
+   * most recently. Undefined while no account's plan is known, or when
+   * every known plan sits on one side, which leaves nothing to keep apart.
+   */
+  sideOf(
+    piProviderId: string,
+    pinned = this.options.pool.pinnedAccount(piProviderId),
+    flagship = this.options.flagshipAccountId(),
+  ): PlanSide | undefined {
+    const planSide = this.options.pool.planSideSync?.bind(this.options.pool);
+    if (!planSide) return undefined;
+    const accounts = this.options.pool.list(piProviderId).filter((account) => account.enabled);
+    const sides = new Set(accounts.map((account) => planSide(account.id)).filter(Boolean));
+    if (sides.size < 2) return undefined;
+    const own = (accountId: string | null | undefined) =>
+      accountId && accounts.some((account) => account.id === accountId)
+        ? planSide(accountId)
+        : undefined;
+    const latest = accounts
+      .filter((account) => planSide(account.id) !== undefined)
+      .sort((a, b) => (b.lastSelectedAt ?? 0) - (a.lastSelectedAt ?? 0))[0];
+    return own(pinned) ?? own(flagship) ?? (latest ? planSide(latest.id) : undefined);
+  }
+
+  /**
+   * The account of the provider that would take work off `fromAccountId`
+   * if the captain moved it (the switch card): any side and past the pin,
+   * since the captain's click is the move. Records nothing.
+   */
+  roomElsewhere(
+    piProviderId: string,
+    fromAccountId: string,
+  ): { accountId: string; side?: PlanSide } | undefined {
+    const candidates = this.candidatesFor(piProviderId, undefined, undefined).filter(
+      (row) => row.accountId !== fromAccountId,
+    );
+    if (candidates.length === 0) return undefined;
+    const flagship = this.options.flagshipAccountId();
+    const picked = selectAccount({
+      providerId: piProviderId,
+      candidates,
+      ...(flagship
+        ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
+        : {}),
+    }).accountId;
+    if (!picked) return undefined;
+    const side = this.options.pool.planSideSync?.(picked);
+    return { accountId: picked, ...(side ? { side } : {}) };
   }
 
   /**
@@ -288,7 +345,9 @@ export class AccountSelector {
       const score = row && data ? placedWork?.score(row, now, model, data) : undefined;
       const connected = this.options.pool.connectedSync(account.id);
       const withheld = this.options.pool.withheldReason(account.id);
+      const side = this.options.pool.planSideSync?.(account.id);
       return {
+        ...(side ? { side } : {}),
         accountId: account.id,
         label: account.label,
         enabled: account.enabled,

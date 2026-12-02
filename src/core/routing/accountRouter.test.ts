@@ -396,3 +396,59 @@ describe("selecting an account of a provider with no quota reading at all", () =
     expect(JSON.parse(row?.reasons_json ?? "[]").length).toBeGreaterThan(0);
   });
 });
+
+// The captain's claude-seat-mix answer: work moves between accounts of one
+// side by itself, and only the captain's click crosses to the other.
+describe("AccountSelector keeps work and personal plans apart", () => {
+  const sides: Record<string, "work" | "personal"> = {
+    seat: "work",
+    max: "personal",
+    pro: "personal",
+  };
+  const sided = (pinned?: string) => ({
+    ...pool([{ id: "seat" }, { id: "max" }, { id: "pro", lastSelectedAt: 5 }], pinned),
+    planSideSync: (accountId: string) => sides[accountId],
+  });
+  const selector = (accountPool: AccountPool, flagship: string | null, percents: number[]) =>
+    new AccountSelector({
+      pool: accountPool,
+      quota: {
+        latest: () =>
+          snapshot([
+            { accountId: "seat", percent: percents[0] },
+            { accountId: "max", percent: percents[1] },
+            { accountId: "pro", percent: percents[2] },
+          ]),
+      },
+      flagshipAccountId: () => flagship,
+      decisions: new DecisionStore(openInMemoryDatabase()),
+    });
+
+  it("stays on the first mate's side when nothing is pinned", async () => {
+    const picked = await selector(sided(), "max", [95, 10, 40]).selectForSpawn(
+      "t1",
+      "openai-codex",
+    );
+    expect(picked).toBe("pro");
+  });
+
+  it("stays on the pinned account's side once the pin is spent", async () => {
+    const picked = await selector(sided("seat"), null, [0, 30, 60]).selectForSpawn(
+      "t1",
+      "openai-codex",
+    );
+    expect(picked).toBeUndefined();
+  });
+
+  it("offers the captain room on either side, never on the account work waits on", () => {
+    expect(selector(sided(), "max", [95, 0, 0]).roomElsewhere("openai-codex", "pro")).toEqual({
+      accountId: "seat",
+      side: "work",
+    });
+    // The spent account is never its own room, even reading the most left.
+    expect(selector(sided(), null, [95, 40, 0]).roomElsewhere("openai-codex", "seat")).toEqual({
+      accountId: "max",
+      side: "personal",
+    });
+  });
+});

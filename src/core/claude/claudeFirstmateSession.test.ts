@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { SYSTEM_PROMPT_DYNAMIC_BOUNDARY } from "@anthropic-ai/claude-agent-sdk";
@@ -97,6 +97,8 @@ function seat(
     /** What the client check answers; read at each check, so a test can change it. */
     check?: { current: ClaudeClientCheck };
     env?: NodeJS.ProcessEnv;
+    /** Another Claude account's login folder the app knows of, beside this seat's. */
+    otherFolder?: string;
   } = {},
 ): Seat {
   const dir = scratchDir("infinitary-claude-seat-");
@@ -122,6 +124,9 @@ function seat(
   const sessions = new BoundsWatcher(clock).factory(
     createClaudeSessionFactory({
       configDir,
+      ...(options.otherFolder
+        ? { loginFolders: () => [options.otherFolder ?? "", configDir] }
+        : {}),
       records: (recordDir) => {
         if (recordDir !== claudeDir) throw new Error(`the seat's record is not in ${recordDir}`);
         return store;
@@ -157,7 +162,7 @@ function seat(
 }
 
 /** Lines the client appends to its own transcript of a session, where it keeps it. */
-function clientWrites(s: Seat, sessionId: string, entries: object[]): void {
+function clientWrites(s: Pick<Seat, "configDir">, sessionId: string, entries: object[]): void {
   const dir = join(s.configDir, "projects", encodeClaudeProjectDir(CWD));
   mkdirSync(dir, { recursive: true });
   appendFileSync(
@@ -284,8 +289,8 @@ describe("the Claude seat's options (the contract test)", () => {
     const session = await s.factory(spec());
     await session.prompt("hello");
     const options = s.harness().options;
-    // The machine's default login, nothing ambient, plus the idle signal.
-    expect(options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    // The account's own login folder, nothing ambient, plus the idle signal.
+    expect(options.env?.CLAUDE_CONFIG_DIR).toBe(s.configDir);
     expect(options.env?.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
     expect(options.env?.ANTHROPIC_API_KEY).toBeUndefined();
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
@@ -582,6 +587,34 @@ describe("the Claude seat's attachment", () => {
     await session.prompt("hello");
     expect(s.harness().options.resume).toBeUndefined();
     expect(s.harness().options.sessionId).toBe(session.sessionId);
+    session.dispose();
+  });
+
+  it("resumes a conversation that last ran on another Claude account, carrying its transcript here", async () => {
+    const other = scratchDir("infinitary-claude-other-account-");
+    const s = seat({ onInput: answering(), otherFolder: other });
+    const id = "11111111-2222-4333-8444-555555555555";
+    clientWrites({ configDir: other }, id, [
+      { type: "user", uuid: "u1", message: { role: "user", content: "earlier" } },
+    ]);
+    await s.store.stamp(id, {
+      kind: "contract",
+      at: 1,
+      version: FIRSTMATE_CONTRACT_VERSION,
+      prompt_sha: firstmatePromptSha("claude"),
+      instructions_sha: "sha-1",
+      tools_sha: toolsFingerprint([crewStatus]),
+    });
+    const session = await s.factory(spec({ resume: { backend: "claude", sessionId: id } }));
+    expect(session.sessionId).toBe(id);
+    await session.prompt("hello");
+    expect(s.harness().options.resume).toBe(id);
+    const carried = join(s.configDir, "projects", encodeClaudeProjectDir(CWD), `${id}.jsonl`);
+    expect(readFileSync(carried, "utf8")).toContain("earlier");
+    // The folder it left keeps its own copy.
+    expect(existsSync(join(other, "projects", encodeClaudeProjectDir(CWD), `${id}.jsonl`))).toBe(
+      true,
+    );
     session.dispose();
   });
 

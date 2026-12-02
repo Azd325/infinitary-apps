@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { HERE } from "@shared/deviceNames";
@@ -121,6 +121,17 @@ beforeEach(() => {
   fakes.runtimes.length = 0;
   fakes.failNextCreate.value = false;
 });
+
+/**
+ * The terminal's Claude folder, nested so each Claude account's own folder,
+ * which goes beside it, lands inside the scratch directory and is removed
+ * with it.
+ */
+function claudeTerminalFolder(): string {
+  const dir = join(scratchDir("infinitary-claude-default-"), ".claude");
+  mkdirSync(dir, { mode: 0o700 });
+  return dir;
+}
 
 describe("AccountVault", () => {
   it("adds accounts into isolated 0700 stores with positional default labels", async () => {
@@ -432,7 +443,7 @@ describe("AccountVault", () => {
    * keeps its models in the routing pool.
    */
   it("signs a Claude account in again with Claude's own login, one sign-in at a time (INF-2319)", async () => {
-    const store = scratchDir("infinitary-claude-default-");
+    const store = claudeTerminalFolder();
     const credential = join(store, "credential");
     let logins = 0;
     let releaseSecond: () => void = () => {};
@@ -483,7 +494,7 @@ describe("AccountVault", () => {
   });
 
   it("keeps a Claude account connected and routable when only its client probe is broken", async () => {
-    const store = scratchDir("infinitary-claude-default-");
+    const store = claudeTerminalFolder();
     const vault = AccountVault.create(freshPaths(), {
       backends: [
         new ClaudeAuthBackend({
@@ -528,9 +539,10 @@ describe("AccountVault", () => {
 
     // The premise: this account's usage credential IS readable. That is what
     // put live quota bars on a card badged "sign in again".
-    expect(vault.binding(account.id)).toEqual({ via: "default-login" });
+    const folder = join(dirname(store), `.claude-infinitary-${account.id.slice("acct_".length)}`);
+    expect(vault.binding(account.id)).toEqual({ via: "own-folder", configDir: folder });
     expect(
-      await readClaudeStore(store, {
+      await readClaudeStore(folder, {
         keychain: {
           findGenericPassword: async () => ({ kind: "absent" }),
           readGenericPassword: async () => ({ kind: "absent" }),
@@ -550,7 +562,7 @@ describe("AccountVault", () => {
   });
 
   it("still refuses a Claude account whose store holds no credential at all", async () => {
-    const store = scratchDir("infinitary-claude-default-");
+    const store = claudeTerminalFolder();
     const vault = AccountVault.create(freshPaths(), {
       backends: [
         new ClaudeAuthBackend({
@@ -573,10 +585,12 @@ describe("AccountVault", () => {
    * and it serves no model - a spawn could only fail.
    */
   it("withholds every model from a Claude account whose machine has no client, and says why", async () => {
-    const store = scratchDir("infinitary-claude-noclient-");
+    const store = claudeTerminalFolder();
     // The account was added while the client was there; then the machine
     // lost it (an uninstall, a moved binary) - the credential is untouched.
     let installed = true;
+    // The account's own folder is new: it holds a login once Claude signed in.
+    let signedIn = false;
     const vault = AccountVault.create(freshPaths(), {
       backends: [
         new ClaudeAuthBackend({
@@ -584,12 +598,18 @@ describe("AccountVault", () => {
           client: async () =>
             installed ? { state: "ready", executable: "/x/claude" } : { state: "missing" },
           configDir: () => store,
-          readStore: async () => ({
-            state: "present",
-            auth: { accessToken: "fixture-token" },
-            identity: { label: "kun@example.com" },
-          }),
-          run: async () => ({ code: 0, stdout: JSON.stringify({ loggedIn: true }), stderr: "" }),
+          readStore: async () =>
+            signedIn
+              ? {
+                  state: "present",
+                  auth: { accessToken: "fixture-token" },
+                  identity: { label: "kun@example.com" },
+                }
+              : { state: "absent" },
+          run: async (args) => {
+            if (args[1] === "login") signedIn = true;
+            return { code: 0, stdout: JSON.stringify({ loggedIn: true }), stderr: "" };
+          },
         }),
       ],
       modelsForAccount: ({ providerId }) =>
