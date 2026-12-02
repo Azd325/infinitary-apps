@@ -35,7 +35,7 @@ name: Batch checks
 # act only on the watch of their own run attempt: GitHub's Re-run failed
 # jobs runs again only the failed and cancelled jobs and those after them,
 # so it keeps the passed watch and its outputs, and a rerun of a stopped
-# batch is judged by its own checks, unwatched (INF-8301).
+# batch is judged by its own checks, unwatched.
 #
 # Before any of that, its first job regenerates the phone's generated files,
 # the app parts list and the published contract on the batch's version; when they changed, it pushes them as one commit,

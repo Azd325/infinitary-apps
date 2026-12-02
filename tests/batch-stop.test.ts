@@ -430,11 +430,13 @@ describe("batch-checks.yml stops at a failed code check", () => {
     });
   });
 
-  // INF-8301: GitHub's Re-run failed jobs runs again only the failed and
-  // cancelled jobs and the jobs after them, so a rerun keeps the watch that
-  // passed and its outputs. Batch run 46852374253's second attempt, started
-  // for a judged flake, failed its stopped job two seconds in on the first
-  // attempt's confirm, while its Browser tests passed and its journeys ran on.
+  // A held batch's repair reruns the failed checks for a flake, and the batch
+  // merges once the rerun passes (docs/testing.md, "A held batch's repair").
+  // GitHub's Re-run failed jobs runs again only the failed and cancelled jobs
+  // and the jobs after them, so a rerun keeps the watch that passed and its
+  // outputs: batch run 46852374253's second attempt failed its stopped job two
+  // seconds in on the first attempt's confirm, while its Browser tests passed
+  // and its journeys ran on.
   it("judges a rerun of a stopped batch's failed jobs by its own checks, never by the stop an earlier attempt's watch read", async () => {
     const watcher = jobs.watch!;
     const run1790 = batchRun("batch-run-1790.json");
