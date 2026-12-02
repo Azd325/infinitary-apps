@@ -9,7 +9,7 @@
       "picture": {
         "dark": "claude-accounts-own-folders-dark.webp",
         "light": "claude-accounts-own-folders-light.webp",
-        "alt": "Settings, Intelligence, listing two Claude accounts, one on a Max plan and one on a Team plan, each with its own session and weekly allowance"
+        "alt": "Settings, Intelligence, listing two Claude accounts, one on a Max plan and one on a Team plan, each signed in for Infinitary only, with its own session and weekly allowance"
       },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }
