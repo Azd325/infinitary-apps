@@ -105,7 +105,7 @@ A retry adopts published package bytes before rendering their recipes again.
 A Linux installation updates through the one update reader (`src/core/update/updateChecker.ts`), never a second one, from the builds file above.
 
 - **Which channel.**
-  A deb, an rpm or an AppImage follows its channel marker in the data folder and otherwise its version's channel, and offers Stable or Alpha in Settings → General as a direct Mac copy does.
+  A deb, an rpm or an AppImage follows its channel marker in the data folder and otherwise its version's channel, and offers Stable or Alpha in Settings → General as a direct Mac copy does, except that a change while an update installs is refused rather than stopping the download.
   A choice there saves a marker with no version, which holds through every later version, installed by the app or by hand; an update the app installs keeps it so, and with no choice it writes its channel with the version it installed.
   Arch, Omarchy and NixOS copies offer no choice, since the channel is the recipe's.
 - **Which package it is.**
@@ -134,7 +134,7 @@ A Windows installation updates through the same update reader, from the builds f
 
 - **Which channel.**
   It follows its channel marker in the data folder, which the app writes just before it hands an update over, and otherwise its version's channel, as on a Mac.
-  Settings → General offers Stable or Alpha, as on Linux ("Updates on Linux" above), a window controlling another computer included, so a copy installed from the old alpha downloads page can choose Stable.
+  Settings → General offers Stable or Alpha, as on Linux ("Updates on Linux" above), a window controlling another computer included, so a copy installed from the old alpha downloads page can choose Stable; a change while an update installs is refused, as on Linux.
   A channel whose version carries no Windows installer offers it nothing, and the Version row says no release is available on that channel yet.
 - **One click.**
   The Version row offers Update and restart.

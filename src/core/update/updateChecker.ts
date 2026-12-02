@@ -568,11 +568,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   /**
    * Saves the chosen channel, then reads its newest now. Each channel and
    * tap keeps its own last answer, so the earlier channel's offer is never
-   * shown for the new one; an install under way refuses, so the copy is
-   * never replaced from a channel nobody chose any more.
+   * shown for the new one; an install under way refuses from the moment
+   * install() is called, its first read of the builds file included, so the
+   * copy is never replaced from a channel nobody chose any more.
    */
   async function setChannel(next: UpdateChannel): Promise<UpdateStatus> {
-    if (installing)
+    if (inFlight)
       throw new Error("The update is installing. Change channels after Infinitary restarts.");
     if (!saveChannel) throw new Error("This installation's channel belongs to its installer.");
     await saveChannel(next);

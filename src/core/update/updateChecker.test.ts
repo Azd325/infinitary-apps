@@ -1188,11 +1188,12 @@ describe("choosing Stable or Alpha outside a Mac", () => {
       },
     });
     await updates.getStatus();
+    const refusal = "The update is installing. Change channels after Infinitary restarts.";
     const installing = updates.install();
+    // Before the installer starts, while the install still reads the builds file.
+    await expect(updates.setChannel?.("stable")).rejects.toThrow(refusal);
     await vi.waitFor(() => expect(finish).toBeDefined());
-    await expect(updates.setChannel?.("stable")).rejects.toThrow(
-      "The update is installing. Change channels after Infinitary restarts.",
-    );
+    await expect(updates.setChannel?.("stable")).rejects.toThrow(refusal);
     finish();
     expect(await installing).toEqual({ ok: true });
   });
