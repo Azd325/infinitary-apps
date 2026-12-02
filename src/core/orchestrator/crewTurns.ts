@@ -420,7 +420,11 @@ export class CrewTurns {
    * turn is never counted against the next one's.
    */
   undeliveredSteerRows(task: TaskRuntime): number[] {
-    return task.turn.takeUnheard(task.session?.takeUndeliveredSteers() ?? []);
+    // A fold line no request took stays untold, so the next turn tells it.
+    const unheard = (task.session?.takeUndeliveredSteers() ?? []).filter(
+      (text) => text !== task.foldSteer,
+    );
+    return task.turn.takeUnheard(unheard);
   }
 
   private isLadderTurn(taskId: string, inboxIds: number[]): boolean {

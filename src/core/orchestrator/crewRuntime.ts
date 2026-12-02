@@ -317,6 +317,8 @@ export type TaskRuntime = {
   directions?: HeldDirections;
   /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
   fold?: FoldToTell;
+  /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */
+  foldSteer?: string;
   /**
    * The conversation a turn was last handed to: on a computer that cannot
    * say it folded, every later turn of it names a fold as possible.

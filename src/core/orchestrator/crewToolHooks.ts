@@ -54,7 +54,6 @@ import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
 import type { CrewCore } from "./crewCore";
 import { heardDirections } from "./crewDirections";
-import { heardFold } from "./crewFolds";
 import { CrewmatePrograms } from "./crewmatePrograms";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
@@ -504,7 +503,7 @@ export class CrewToolHooks {
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
         // A fold is told on the next input, until its session reads it.
-        task.fold = heardFold(task.fold, event, task.session?.sessionId);
+        this.core.sessions.hearFold(task, event);
         if (event.type === "background_work_changed") {
           task.clientJobs = event.count;
           task.clientJobsSince =

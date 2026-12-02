@@ -26,6 +26,7 @@ import {
   LOCAL_MACHINE_ID,
   type ModelSession,
   recordNameOf,
+  type SessionEvent,
   type SessionSpec,
 } from "../session/session";
 import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
@@ -40,7 +41,7 @@ import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
 import { withCommitName } from "../workspace/commitName";
 import type { CrewCore } from "./crewCore";
-import { foldRecoveryText, foldTold } from "./crewFolds";
+import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -448,6 +449,27 @@ export class CrewSessions {
       ? this.savedConversation(task.id, this.core.facts.machineOf(task.id), token)
       : undefined;
     return foldRecoveryText({ told, taskKey: task.key || task.id, ...(saved ? { saved } : {}) });
+  }
+
+  /**
+   * What the conversation holds of its folds after one of its session's
+   * events (`crewFolds.ts`). A fold is kept on the task record by the
+   * conversation's resume token until an input telling it is read, so a
+   * reopen still tells it; one in a turn that goes on, or whose backend
+   * cannot say, is steered into that turn at once.
+   */
+  hearFold(task: TaskRuntime, event: SessionEvent): void {
+    const before = task.fold;
+    task.fold = heardFold(before, event, task.session?.sessionId);
+    if (task.fold === before) return;
+    const token = this.core.options.tasks.get(task.id)?.sessionFile;
+    if (event.type === "context_compacted") {
+      if (token) this.core.options.tasks.turns.holdFold(task.id, token);
+      if (event.turn !== undefined) this.core.steer.steerFold(task);
+    } else if (!task.fold) {
+      task.foldSteer = undefined;
+      if (token) this.core.options.tasks.turns.foldTold(task.id, token);
+    }
   }
 
   /**
@@ -1052,6 +1074,17 @@ export class CrewSessions {
       throw new Error("This task's crewmate was let go while its conversation opened.");
     }
     task.session = session;
+    // A reopened conversation, not a renewed one, has had turns, and still
+    // owes the fold the record says no input told it.
+    if (
+      !fresh &&
+      record.sessionFile &&
+      crewmateResumeToken(session.resume()) === record.sessionFile
+    ) {
+      task.turnedIn = session.sessionId;
+      if (this.core.options.tasks.turns.untoldFold(record.id) === record.sessionFile)
+        task.fold = { conversation: session.sessionId };
+    }
     this.endIfLetGo(task);
     this.acceptOpened(session);
     this.core.moves.openedThere(record.id);

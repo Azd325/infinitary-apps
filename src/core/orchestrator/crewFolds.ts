@@ -6,7 +6,8 @@ import type { SessionEvent } from "../session/session";
  * tell (INF-8378 pick 3): a summary can drop the brief, the captain's
  * replies and the cards the crewmate has up, so the next turn says the
  * conversation folded and sends it back to its task record before it goes
- * on. Kept in memory, like the directions it held (`crewDirections.ts`).
+ * on. The task record keeps it until it is told (`TaskTurns.holdFold`),
+ * so a reopened conversation still tells it (`CrewSessions.hearFold`).
  *
  * The fold is told once its session read the input that told it
  * (`input_read` naming that input, or a model request beginning after it
