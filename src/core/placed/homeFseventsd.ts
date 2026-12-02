@@ -5,17 +5,20 @@ import type { HomeDevices } from "../devices/homeDevices";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { StandIns } from "../standIns";
 import type { SettingsStore } from "../storage/settingsStore";
+import { fseventsdHelperPath } from "./fseventsdAutoRestart";
 import { FseventsdCards } from "./fseventsdCards";
 import { requestFseventsdRestart } from "./fseventsdRestart";
 
 export function startHomeFseventsd({
   sourceComputer,
+  app,
   supervisor,
   settings,
   standIns,
   homeDevices,
 }: {
   sourceComputer: string;
+  app: Parameters<typeof fseventsdHelperPath>[0];
   supervisor: Pick<CrewSupervisor, "cards" | "hostOps">;
   settings: Pick<
     SettingsStore,
@@ -58,7 +61,7 @@ export function startHomeFseventsd({
           { pid, started },
           standIns.fseventsdFixture,
           standIns.fseventsdFixturePrompt,
-          automatic,
+          automatic ? fseventsdHelperPath(app) : undefined,
         );
       }
       const raw = await workDevices.ask(

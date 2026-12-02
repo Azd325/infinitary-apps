@@ -1325,6 +1325,7 @@ export async function createServices(
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
   const fileEvents = startHomeFseventsd({
     sourceComputer,
+    app: host.app,
     supervisor,
     settings,
     standIns,
