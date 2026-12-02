@@ -6,6 +6,7 @@ import {
   hasChangeRequests,
   hostOfAddress,
   kindOfHost,
+  useSshHostName,
 } from "./forge";
 import { changePageUrl } from "./forgeKinds";
 import { hostTakesBatches } from "./repos";
@@ -125,6 +126,66 @@ describe("a host on the person's own server", () => {
     expect(hostOfAddress("")).toBeNull();
     expect(hostOfAddress("/Users/me/meter")).toBeNull();
   });
+});
+
+/**
+ * An origin through an SSH host alias (`Host gh-work` / `HostName github.com`
+ * in the person's SSH config) lives on the host the alias names, so a
+ * GitHub project reached that way is GitHub and its checks are watched.
+ */
+describe("an SSH host alias", () => {
+  const sshHostName = (alias: string) =>
+    ({ "gh-work": "github.com", "corp-git": "github.corp.example", box: "git.example.com" })[
+      alias
+    ];
+
+  it("reads an ssh address through an alias as the forge the alias names", () => {
+    for (const origin of [
+      "git@gh-work:octocat/Hello-World.git",
+      "ssh://git@gh-work/octocat/Hello-World.git",
+    ]) {
+      expect(forgeOf(origin, [], sshHostName), origin).toEqual({
+        kind: "github",
+        host: "github.com",
+        owner: "octocat",
+        name: "Hello-World",
+      });
+    }
+    const known = [{ host: "github.corp.example", kind: "github" as const }];
+    expect(forgeOf("git@corp-git:acme/meter.git", known, sshHostName)).toMatchObject({
+      kind: "github",
+      host: "github.corp.example",
+    });
+  });
+
+  it("keeps the address's own host when the alias names no forge or the address is not ssh", () => {
+    expect(forgeOf("git@box:me/notes.git", [], sshHostName)).toMatchObject({
+      kind: "git",
+      host: "box",
+    });
+    expect(forgeOf("https://gh-work/octocat/Hello-World.git", [], sshHostName)).toMatchObject({
+      kind: "git",
+      host: "gh-work",
+    });
+    expect(forgeOf("git@gh-work:octocat/Hello-World.git")).toMatchObject({
+      kind: "git",
+      host: "gh-work",
+    });
+  });
+
+  it("reads every address through the reading the core installed, until it is removed", () => {
+    useSshHostName(sshHostName);
+    try {
+      expect(forgeOf("git@gh-work:octocat/Hello-World.git")).toMatchObject({
+        kind: "github",
+        host: "github.com",
+      });
+    } finally {
+      useSshHostName(undefined);
+    }
+    expect(forgeOf("git@gh-work:octocat/Hello-World.git").kind).toBe("git");
+  });
+
 });
 
 describe("a Bitbucket Data Center server", () => {

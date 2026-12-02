@@ -12,8 +12,14 @@
  * signed in to, or one their projects already live on, which only the core
  * knows. A self-hosted GitLab is known the same way.
  *
- * Pure and total: any string parses to a kind, and nothing here reads git,
- * the network, or a sign-in.
+ * An ssh address through a host alias of the person's SSH config (`Host
+ * gh-work` with `HostName github.com`) lives on the host the alias names.
+ * Only the core can read that config: it installs its reading once at start
+ * (`useSshHostName`), so every reading of an address in that process agrees
+ * on the host, and the window, which installs none, reads the host as written.
+ *
+ * Total: any string parses to a kind, and nothing here reads git, the
+ * network, a sign-in or the SSH config itself.
  */
 
 import {
@@ -119,19 +125,42 @@ export function kindOfHost(host: string, known: readonly KnownForgeHost[] = []):
 const SCP_LIKE = /^(?:[^@/\s]+@)?([^:/\s]+):(?!\/\/)(.+)$/;
 
 /**
+ * The host an SSH host alias names (`ssh -G <alias>`'s `hostname`), read
+ * by the core from the SSH config of the computer that keeps the task
+ * record; undefined when that cannot be read.
+ */
+export type SshHostName = (alias: string) => string | undefined;
+
+let installedSshHostName: SshHostName | undefined;
+
+/** The core's reading of the SSH config, which every later `forgeOf` in this process uses; undefined removes it. */
+export function useSshHostName(read: SshHostName | undefined): void {
+  installedSshHostName = read;
+}
+
+/**
  * What a project's origin says about where it lives. `known` are the hosts
- * on the person's own server the caller knows beyond those known by name.
+ * on the person's own server the caller knows beyond those known by name;
+ * `sshHostName` reads the host an ssh address's alias names.
  */
 export function forgeOf(
   origin: string | null | undefined,
   known: readonly KnownForgeHost[] = [],
+  sshHostName: SshHostName | undefined = installedSshHostName,
 ): ForgeOrigin {
   const raw = origin?.trim() ?? "";
   if (!raw) return { kind: "none", host: null };
   const located = locate(raw);
   if (!located) return { kind: "git", host: null };
-  const host = located.host.toLowerCase().replace(/^www\./, "");
-  const kind = kindOfHost(host, known);
+  let host = located.host.toLowerCase().replace(/^www\./, "");
+  let kind = kindOfHost(host, known);
+  // Only a forge is taken from the alias: an alias naming a plain host keeps
+  // the name the person wrote, which is the one git and their sign-ins use.
+  const named = kind === "git" && located.ssh ? sshHostName?.(host)?.toLowerCase() : undefined;
+  if (named && named !== host && kindOfHost(named, known) !== "git") {
+    host = named;
+    kind = kindOfHost(named, known);
+  }
   const segments = located.path
     .replace(/\/+$/, "")
     .replace(/\.git$/, "")
@@ -182,7 +211,7 @@ export function sameRequestLink(
   return key !== undefined && key === requestIdentity(b);
 }
 
-function locate(raw: string): { host: string; path: string } | undefined {
+function locate(raw: string): { host: string; path: string; ssh: boolean } | undefined {
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
     let url: URL;
     try {
@@ -191,13 +220,17 @@ function locate(raw: string): { host: string; path: string } | undefined {
       return undefined;
     }
     if (url.protocol === "file:" || !url.hostname) return undefined;
-    return { host: url.hostname, path: decodeURIComponent(url.pathname) };
+    return {
+      host: url.hostname,
+      path: decodeURIComponent(url.pathname),
+      ssh: /^(?:ssh|git\+ssh|ssh\+git):$/i.test(url.protocol),
+    };
   }
   // A Windows drive letter ("C:\\...") is a local path, not host:path.
   if (/^[a-z]:[\\/]/i.test(raw)) return undefined;
   const scp = SCP_LIKE.exec(raw);
   if (!scp) return undefined;
-  return { host: scp[1] as string, path: scp[2] as string };
+  return { host: scp[1] as string, path: scp[2] as string, ssh: true };
 }
 
 const PUBLIC_NAMES: Partial<Record<ForgeKind, string>> = {

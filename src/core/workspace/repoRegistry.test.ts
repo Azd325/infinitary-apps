@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
+import { useSshHostName } from "@shared/forge";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { BATCH_HOST_REFUSAL, BATCHES_OFF_REFUSAL, NO_CHECKS_REFUSAL } from "@shared/repos";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -490,6 +491,43 @@ describe("RepoRegistry on a host on the person's own server", () => {
     known = [];
     expect(registry.stampKnownHosts(known)).toBe(0);
     expect(registry.get(meter.id)?.host?.kind).toBe("github");
+  });
+});
+
+/**
+ * A project whose origin goes through an SSH host alias that names a forge
+ * (`Host gh-work` / `HostName github.com`) is stamped that forge, so its
+ * checks are watched; one stamped a plain Git host by an earlier run moves
+ * at the next start.
+ */
+describe("RepoRegistry on an SSH host alias", () => {
+  beforeEach(() => useSshHostName((alias) => (alias === "gh-work" ? "github.com" : undefined)));
+  afterEach(() => useSshHostName(undefined));
+  const aliasClone = () => {
+    const dir = join(scratchDir("infinitary-ssh-alias-"), "Hello-World");
+    execFileSync("git", ["init", "-q", "-b", "main", dir]);
+    execFileSync("git", ["-C", dir, "remote", "add", "origin", "git@gh-work:octocat/Hello-World.git"]);
+    return dir;
+  };
+
+  it("stamps a project added through the alias the forge it names, keeping the address git uses", async () => {
+    const registry = new RepoRegistry(openInMemoryDatabase(), scratchDir("infinitary-fleet-"));
+    const { repo } = await registry.setup({ kind: "adopt", path: aliasClone() });
+    expect(repo.host).toEqual({ kind: "github", name: "github.com" });
+    expect(repo.origin).toBe("git@gh-work:octocat/Hello-World.git");
+  });
+
+  it("stamps a project an earlier run stamped a plain Git host at the next start", async () => {
+    const db = openInMemoryDatabase();
+    const fleet = scratchDir("infinitary-fleet-");
+    // An earlier run, which read no SSH config, stamped it a plain Git host.
+    useSshHostName(undefined);
+    const { repo } = await new RepoRegistry(db, fleet).setup({ kind: "adopt", path: aliasClone() });
+    expect(repo.host).toEqual({ kind: "git", name: "gh-work" });
+    useSshHostName((alias) => (alias === "gh-work" ? "github.com" : undefined));
+    const next = new RepoRegistry(db, fleet);
+    expect(next.stampKnownHosts([])).toBe(1);
+    expect(next.get(repo.id)?.host).toEqual({ kind: "github", name: "github.com" });
   });
 });
 
