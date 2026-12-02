@@ -473,9 +473,9 @@ The phone's card back keeps the same rule, with the same words.
 ## Ready decisions and choice admission
 
 Task waiting follows the version the stage shows, not the durable head (`docs/task-record.md`, "Ready waiting is a presentation projection").
-New crewmate cards still release at report or idle, whichever comes first; report can release a decision while its author keeps working.
+New crewmate cards still release at report or idle, whichever comes first, or when `show-card` shows them; report can release a decision while its author keeps working.
 A reply hides it at once.
-Acknowledgement or an unreleased revision does not redraw it, and neither does a later report: the crewmate's turn end does (INF-926).
+Acknowledgement or an unreleased revision does not redraw it, and neither does a later report: the crewmate's turn end does (INF-926), or `show-card` on a card in no wait of its own ("When a card reaches the stage").
 An unanswered reply keeps its send-time visibility across restart; restart releases close-out.
 These release and durable-gate policies are unchanged.
 
