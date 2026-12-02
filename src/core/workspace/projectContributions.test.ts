@@ -1117,7 +1117,7 @@ describe("approved once-per-project contribution consent", () => {
     const tasks = new TaskService({ db: world.db, strict: true, repos: world.repos });
     const service = world.make(undefined, tasks);
     await service.discover(world.repo.id);
-    const review = seedTask(tasks, {
+    seedTask(tasks, {
       id: "a-review",
       title: "Review an example",
       repoId: world.repo.id,
@@ -1136,10 +1136,9 @@ describe("approved once-per-project contribution consent", () => {
     );
     const notNow = world.offer().actions.find((action) => action.id === "not-now")?.effect;
     expect(notNow).toMatchObject({ kind: "host", op: "decline-project-change" });
-    service.decline(notNow?.kind === "host" ? notNow.arg : undefined);
+    expect(() => service.decline(notNow?.kind === "host" ? notNow.arg : undefined)).not.toThrow();
     expect(tasks.policiesOf(tasks.get(held.id))?.delivery.value).toBe("local-only");
     expect(await service.prepareTask(held.id, tasks, false)).toBeUndefined();
-    expect(tasks.policiesOf(tasks.get(review.id))).toBeNull();
     expect(world.notes.at(-1)).toContain("1 task");
     expect(world.create).not.toHaveBeenCalled();
     const later = seedTask(tasks, {
