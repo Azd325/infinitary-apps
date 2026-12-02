@@ -3697,7 +3697,6 @@
 "settingsDevicesPanelCopyLink" = "Copier le lien";
 "settingsDevicesPanelLinkLabel" = "Nouveau lien";
 "settingsDevicesPanelPhoneAppStore" = "Téléchargez Infinitary pour iPhone et iPad dans l’App Store.";
-"settingsDevicesPanelPhoneAppStoreOpen" = "Ouvrir l’App Store";
 "settingsDevicesPanelPhoneLabel" = "Nouveau lien · un téléphone";
 "settingsDevicesPanelUserCommandLabel" = "Nouvelle commande · sous un autre utilisateur";
 "settingsDevicesPanelUserCommandLogIn" = "Ouvrez une session avec l’utilisateur qui doit exécuter le travail, et exécutez-la une fois dans Terminal.";

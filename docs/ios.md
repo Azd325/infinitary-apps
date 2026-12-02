@@ -15,7 +15,7 @@ Every build of the Mac app offers **A phone**, installed and development alike (
 The panel explains whether its link prefers a detected private-network address, with local fallbacks, or offers local addresses only.
 Both devices need a permitted private-network route, and the computer must stay awake with Infinitary open; a detected address proves neither reachability nor the service that supplied it.
 MagicDNS discovery and broader VPN or IPv6-only private-address discovery are not included.
-The panel says where the phone gets Infinitary, the App Store, with a button that opens its listing (`APP_STORE_PAGE` in `src/shared/sitePages.ts`); `infinitary link --phone` prints the same sentence with the listing's address.
+The panel says where the phone gets Infinitary, the App Store, in a sentence that is itself a link to its listing (`APP_STORE_PAGE` in `src/shared/sitePages.ts`); `infinitary link --phone` prints the same sentence with the listing's address.
 A phone can scan that code, paste its link or open an `infinitary://join` link, then confirms the address of the Mac it is joining.
 On a computer with no screen at hand, `infinitary link --phone` prints the same code and link in its terminal, from the Infinitary running there (`docs/run.md`, "A link by command").
 Its first screen welcomes the person in the Mac's first-launch words, “Welcome aboard Infinitary”, with the three ways in, Scan the code, Paste its link and Join by its address, as rows in one list and Nearby as one plain line under it.

@@ -85176,33 +85176,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Get Infinitary for iPhone and iPad on the App Store.`;
   }
-  function settingsDevicesPanelPhoneAppStoreOpen() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `فتح App Store`;
-      case "de":
-        return `App Store öffnen`;
-      case "es":
-        return `Abrir el App Store`;
-      case "fr":
-        return `Ouvrir l’App Store`;
-      case "ja":
-        return `App Store を開く`;
-      case "ko":
-        return `App Store 열기`;
-      case "pt-BR":
-        return `Abrir a App Store`;
-      case "zh-Hans":
-        return `打开 App Store`;
-      case "zh-Hant":
-        return `打開 App Store`;
-      case "en-XA":
-        return `[Öþéñ ţĥé Åþþ Šţöŕé ~~~~~~]`;
-      case "ar-XB":
-        return `‮Open the App Store‬`;
-    }
-    return `Open the App Store`;
-  }
   function settingsDevicesPanelPhoneLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -134518,7 +134491,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelCopyLink,
     settingsDevicesPanelLinkLabel,
     settingsDevicesPanelPhoneAppStore,
-    settingsDevicesPanelPhoneAppStoreOpen,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelUserCommandLabel,
     settingsDevicesPanelUserCommandLogIn,
@@ -138782,7 +138754,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelCopyLink": [],
     "settingsDevicesPanelLinkLabel": [],
     "settingsDevicesPanelPhoneAppStore": [],
-    "settingsDevicesPanelPhoneAppStoreOpen": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelUserCommandLabel": [],
     "settingsDevicesPanelUserCommandLogIn": [],

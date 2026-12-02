@@ -3697,7 +3697,6 @@
 "settingsDevicesPanelCopyLink" = "リンクをコピー";
 "settingsDevicesPanelLinkLabel" = "新しいリンク";
 "settingsDevicesPanelPhoneAppStore" = "iPhone・iPad 版の Infinitary は App Store で入手できます。";
-"settingsDevicesPanelPhoneAppStoreOpen" = "App Store を開く";
 "settingsDevicesPanelPhoneLabel" = "新しいリンク · スマートフォン";
 "settingsDevicesPanelUserCommandLabel" = "新しいコマンド · 別のユーザーとして実行";
 "settingsDevicesPanelUserCommandLogIn" = "作業を実行するユーザーでログインし、「ターミナル」でこれを一度だけ実行してください。";

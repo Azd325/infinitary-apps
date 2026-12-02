@@ -294,17 +294,17 @@ function OpenLink({
       <div className="fm-devices-panel-say">{here(words.say.join(" "))}</div>
       {make === "phone" && (
         <>
-          <div className="fm-devices-panel-store" data-phone-app-store="">
-            <span>{m.settingsDevicesPanelPhoneAppStore()}</span>
-            <Button
-              variant="secondary"
-              size="sm"
+          <div className="fm-devices-panel-store">
+            <button
+              type="button"
+              className="fm-devices-panel-store-link"
+              data-phone-app-store=""
               onClick={() =>
                 void window.infinitary.app.openExternal(APP_STORE_PAGE).catch(() => {})
               }
             >
-              {m.settingsDevicesPanelPhoneAppStoreOpen()}
-            </Button>
+              {m.settingsDevicesPanelPhoneAppStore()}
+            </button>
           </div>
           <div className="fm-devices-panel-say">{here(phoneRouteWords(invite.link))}</div>
           <PhoneCode link={invite.link} />

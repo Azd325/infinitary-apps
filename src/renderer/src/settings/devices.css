@@ -298,13 +298,22 @@
 
 /* Where a phone gets Infinitary, above the code it scans (components/devices/PhoneView). */
 .fm-devices-panel-store {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
   font-size: var(--text-sm);
-  color: var(--fg-2);
   margin: -2px 0 12px;
+}
+
+.fm-devices-panel-store-link {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  border-radius: var(--radius-s);
+  text-align: start;
 }
 
 /* A home's firewall that may keep its devices out (components/devices/DevicesTab). */

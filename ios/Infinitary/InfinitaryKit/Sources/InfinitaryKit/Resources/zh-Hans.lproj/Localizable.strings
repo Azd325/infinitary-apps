@@ -3697,7 +3697,6 @@
 "settingsDevicesPanelCopyLink" = "复制链接";
 "settingsDevicesPanelLinkLabel" = "新链接";
 "settingsDevicesPanelPhoneAppStore" = "在 App Store 获取 iPhone 和 iPad 版 Infinitary。";
-"settingsDevicesPanelPhoneAppStoreOpen" = "打开 App Store";
 "settingsDevicesPanelPhoneLabel" = "新链接 · 手机";
 "settingsDevicesPanelUserCommandLabel" = "新命令 · 以另一个用户身份运行";
 "settingsDevicesPanelUserCommandLogIn" = "以要运行工作的用户身份登录，然后在“终端”中运行一次。";

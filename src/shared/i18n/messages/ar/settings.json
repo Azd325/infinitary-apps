@@ -503,7 +503,6 @@
   "settingsDevicesPanelCopyLink": "نسخ الرابط",
   "settingsDevicesPanelLinkLabel": "رابط جديد",
   "settingsDevicesPanelPhoneAppStore": "احصل على Infinitary لـ iPhone وiPad من App Store.",
-  "settingsDevicesPanelPhoneAppStoreOpen": "فتح App Store",
   "settingsDevicesPanelPhoneLabel": "رابط جديد · هاتف",
   "settingsDevicesPanelUserCommandLabel": "أمر جديد · التشغيل باسم مستخدم آخر",
   "settingsDevicesPanelUserCommandLogIn": "سجّل الدخول باسم المستخدم الذي يجب أن يشغّل العمل، وشغّل هذا مرة واحدة في Terminal.",

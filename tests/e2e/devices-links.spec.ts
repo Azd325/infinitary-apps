@@ -274,7 +274,13 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
         opened.push(url);
       };
     });
-    await pressKey(panel.getByRole("button", { name: "Open the App Store", exact: true }), "Enter");
+    await pressKey(
+      panel.getByRole("button", {
+        name: "Get Infinitary for iPhone and iPad on the App Store.",
+        exact: true,
+      }),
+      "Enter",
+    );
     await expect
       .poll(() => app.app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened))
       .toEqual(["https://apps.apple.com/app/infinitary/id6838484382"]);
