@@ -1110,4 +1110,37 @@ describe("approved once-per-project contribution consent", () => {
     expect(world.withdrawn).toEqual([world.offer().id]);
     expect(world.create).not.toHaveBeenCalled();
   });
+  // The captain's choice on this fix's card: Not now lets the held task build locally, without a pull request.
+  it("builds the fork card's held tasks locally after Not now, and asks again for a later task", async () => {
+    const world = await fixture(false);
+    const tasks = new TaskService({ db: world.db, strict: true });
+    const service = world.make(undefined, tasks);
+    await service.discover(world.repo.id);
+    const held = seedTask(tasks, {
+      id: "held-start",
+      title: "Update an example",
+      repoId: world.repo.id,
+      status: "queued",
+      shape: { kind: "fix" },
+    });
+    expect(await service.prepareTask(held.id, tasks, false)).toContain(
+      "contribution card needs the captain's choice",
+    );
+    const notNow = world.offer().actions.find((action) => action.id === "not-now")?.effect;
+    expect(notNow).toMatchObject({ kind: "host", op: "decline-project-change" });
+    service.decline(notNow?.kind === "host" ? notNow.arg : undefined);
+    expect(tasks.policiesOf(tasks.get(held.id))?.delivery.value).toBe("local-only");
+    expect(await service.prepareTask(held.id, tasks, false)).toBeUndefined();
+    expect(world.create).not.toHaveBeenCalled();
+    const later = seedTask(tasks, {
+      id: "later-start",
+      title: "Update another example",
+      repoId: world.repo.id,
+      status: "queued",
+      shape: { kind: "fix" },
+    });
+    expect(await service.prepareTask(later.id, tasks, false)).toContain(
+      "contribution card needs the captain's choice",
+    );
+  });
 });

@@ -10,9 +10,11 @@ import {
 } from "@shared/contributions";
 import type { FmEvent } from "@shared/events";
 import { forgeOf } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { type Forge, ForgeAllowanceSpent, ForgeError, ForgeWriteError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
+import { deliverableOf } from "../orchestrator/workShape";
 import type { TaskService } from "../tasks/taskService";
 import { clearManagedOriginPush, git, preserveWorktreeRemotes, setManagedOriginPush } from "./git";
 import type { RepoRegistry } from "./repoRegistry";
@@ -154,7 +156,7 @@ export class ProjectContributions {
 
   private release(repo: RepoView): void {
     const updated = this.options.repos.markContributionChecked(repo.id);
-    this.options.withdraw?.(offerCardId(repo.id), "The sign-in can push to the project.");
+    this.options.withdraw?.(offerCardId(repo.id), "push-access-granted");
     this.announce(updated);
   }
 
@@ -214,7 +216,16 @@ export class ProjectContributions {
         ? [
             action("contribute-upstream", CONTRIBUTION_WORDS.contribute, "upstream", true),
             action("keep-fork", CONTRIBUTION_WORDS.keepFork, "fork"),
-            { id: "not-now", label: "Not now", declines: true },
+            {
+              id: "not-now",
+              label: "Not now",
+              declines: true,
+              effect: {
+                kind: "host" as const,
+                op: "decline-project-change" as const,
+                arg: arg("local"),
+              },
+            },
           ]
         : [
             action(
@@ -223,7 +234,16 @@ export class ProjectContributions {
               "create",
               true,
             ),
-            { id: "not-now", label: "Not now", declines: true },
+            {
+              id: "not-now",
+              label: "Not now",
+              declines: true,
+              effect: {
+                kind: "host" as const,
+                op: "decline-project-change" as const,
+                arg: arg("local"),
+              },
+            },
           ],
     });
   }
@@ -281,6 +301,41 @@ export class ProjectContributions {
         "failed",
       );
     }
+  }
+
+  /**
+   * Not now on the host's card: the change tasks it holds build as local
+   * branches, since without a fork or push access they have nowhere to push.
+   * The route stays, so a later task asks again.
+   */
+  decline(raw: string | undefined): void {
+    const ask = JSON.parse(raw?.slice("contribution:".length) ?? "null") as {
+      repo: string;
+      action: string;
+      before: string;
+    } | null;
+    const repo = ask ? this.options.repos.get(ask.repo) : undefined;
+    const tasks = this.options.tasks;
+    if (ask?.action !== "local" || !repo?.contribution || !tasks) return;
+    if (stamp(repo.contribution) !== ask.before) return;
+    const held = tasks
+      .listLive()
+      .filter(
+        (record) =>
+          record.repoId === repo.id &&
+          deliverableOf(record) === "change" &&
+          opensPullRequest(deliveryForRecord(record, repo.delivery)) &&
+          !record.branch &&
+          !record.worktreeDir &&
+          record.delivery?.prNumber === undefined,
+      );
+    for (const record of held)
+      tasks.updateFields(record.id, { policies: { delivery: "local-only" } }, "captain");
+    if (held.length > 0)
+      this.options.note(
+        m.projectsContributionBuildLocally({ count: held.length, project: repo.name }),
+        "applied",
+      );
   }
 
   private announce(repo: RepoView): void {
