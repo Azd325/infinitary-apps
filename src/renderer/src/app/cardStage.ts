@@ -53,7 +53,7 @@ let unreadSnapshot: string | null = null;
 /** The store selection can stay unchanged when the drawing reveals. */
 export function notifyCardStage(): void {
   const stage = cardStage();
-  const next = stage ? JSON.stringify([stage.shownId, stage.hasOtherUnread]) : null;
+  const next = stage ? JSON.stringify([stage.shownId, stage.visibleId]) : null;
   if (next === unreadSnapshot) return;
   unreadSnapshot = next;
   for (const listener of listeners) listener();

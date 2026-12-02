@@ -5,7 +5,7 @@ import { emptySlots, heldPagerIndex, revealSlot, selectSlots } from "../cards/st
 import { CardStack } from "../design/cards/CardStack";
 import { lendCardStage } from "./cardStage";
 import { commandRefusal } from "./commandRefusals";
-import { shownEntry, stackOf, unreadAround } from "./stack";
+import { shownEntry, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { card, resetShell } from "./storeTestKit";
 
@@ -54,10 +54,9 @@ it("admits the New shortcut with only the pending booking unread", () => {
   harbour();
   state().nextCard();
   useShellStore.setState({ unreadCardIds: [booking] });
-  const unread = unreadAround(stackOf(state()), 0, state().unreadCardIds);
   const restore = lendCardStage(() => ({
     shownId: booking,
-    hasOtherUnread: unread.before + unread.after > 0,
+    visibleId: tide,
     page: () => state().nextCard(),
     showNew: () => state().showNewCard(tide),
     close: () => {},

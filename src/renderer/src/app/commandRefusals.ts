@@ -358,9 +358,10 @@ const REFUSALS: Readonly<
     const shown = stackOf(s);
     const index = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
     const stage = cardStage();
-    const visible = stage?.shownId === shown[index]?.id
-      ? shown.findIndex((entry) => entry.id === stage?.visibleId)
-      : -1;
+    const visible =
+      stage?.shownId === shown[index]?.id
+        ? shown.findIndex((entry) => entry.id === stage?.visibleId)
+        : -1;
     const at = visible >= 0 ? visible : index;
     if (newCardIndex(shown, at, s.unreadCardIds) < 0) return m.refuseNoOtherCardIsNew();
     return newCardIndex(shown, at, s.unreadCardIds, s.newPass) < 0
