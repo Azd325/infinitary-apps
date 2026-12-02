@@ -11,6 +11,8 @@ import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 export type KeptCall = {
   /** The service the call went to: gmail, calendar, drive, docs or sheets. */
   service: string;
+  /** The service's name in words served to the crew, such as Google Drive. */
+  label: string;
   tool: string;
   /** The call's arguments in their canonical form. */
   args: string;

@@ -102,6 +102,13 @@ export type GoogleConfirm = {
   asker: string;
   /** The call Google stopped, by its tool's name, and whether it changes or sends something. */
   call: { tool: string; change: boolean };
+  /**
+   * Words for the crew naming the action's calls that changed or sent
+   * something before Google asked, which no answer undoes; absent when none
+   * did. The crew hears them with every outcome of the question, so a
+   * question that never runs still says what already happened.
+   */
+  ran?: string;
 };
 
 /** The tool call stopped to ask the captain (`GoogleConfirm`). */
@@ -251,6 +258,21 @@ function textOf(result: CallToolResult): string {
 }
 
 /**
+ * What already happened before Google asked, for the crew: each change by
+ * its service and tool, with the id Google gave what it made, so the crew
+ * can find it in Google.
+ */
+function ranWords(changes: readonly KeptCall[]): string {
+  const named = changes.map((call) =>
+    typeof call.result.id === "string"
+      ? `${call.label} ${call.tool} (id ${call.result.id})`
+      : `${call.label} ${call.tool}`,
+  );
+  // i18n-exempt: words served to the crew, which stay English
+  return `Before Google asked, this action already ran ${named.join(", ")}, which no answer undoes.`;
+}
+
+/**
  * Google's question, when it is one the captain can answer on a card: a
  * form with one choice among named values. Anything else is refused, since
  * the host answers nothing itself.
@@ -323,8 +345,10 @@ function confirmOf(
       ? { changed: true as const }
       : {}),
   };
+  const changes = run.finished.filter((call) => call.change);
   return {
     message: params.message,
+    ...(changes.length > 0 ? { ran: ranWords(changes) } : {}),
     // Google words its question line in the choice's own title.
     ...(typeof schema.title === "string" && schema.title.trim() ? { question: schema.title } : {}),
     options,
@@ -539,6 +563,7 @@ export function googleMcp(options: GoogleMcpOptions): {
       const finished = (result: Record<string, unknown>) => {
         run.finished.push({
           service: options.service,
+          label: options.label,
           tool,
           args: canonical(args),
           result,

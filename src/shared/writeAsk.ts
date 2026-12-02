@@ -254,6 +254,8 @@ export type IntegrationAsk = {
    * absent on a question kept before the card named them. `step` names the
    * call the place asks about, by its own name (get_message), when that
    * call only reads, as a step of an action that changes or sends something.
+   * `ran` is words for the crew naming what the action already changed
+   * before the place asked, which every outcome of this ask repeats.
    */
   confirm?: {
     message: string;
@@ -262,6 +264,7 @@ export type IntegrationAsk = {
     state: string;
     asker?: string;
     step?: string;
+    ran?: string;
   };
   at: number;
   sentAt?: number;

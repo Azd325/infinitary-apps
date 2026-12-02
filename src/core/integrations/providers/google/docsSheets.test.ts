@@ -543,6 +543,66 @@ describe("Google's questions inside a Docs or Sheets action", () => {
     ]);
   });
 
+  /**
+   * The crew asks for a spreadsheet and the captain approves it; Sheets then
+   * asks before naming its tabs, after Drive made the file. Answers the
+   * question's ask and the outcome that told the crew of it.
+   */
+  async function askedAfterTheFile(world: GoogleWorld) {
+    world.google.knobs.confirm.add("update_spreadsheet");
+    await call(world, "create_spreadsheet", {
+      title: "Lens rental",
+      tabs: ["Lenses"],
+      rows: [["Lens", "Days"]],
+    });
+    const asks = () => world.tasks.get("task-1")?.delivery?.writeAsks ?? [];
+    const sent = await world.integrations.sendAsk("task-1", asks().at(0)?.id ?? "");
+    const question = asks().find(
+      (ask) => sent.outcome.kind === "refused" && ask.id === sent.outcome.confirming,
+    );
+    expect(
+      question?.kind === "integration" && JSON.parse(question.confirm?.state ?? "{}").tool,
+    ).toBe("update_spreadsheet");
+    const [file] = titled(world, "Lens rental");
+    return { question: question?.id ?? "", sent, file: file?.id ?? "" };
+  }
+
+  // The review of the fix for the captain's report of a question asked again
+  // after Allow: a question that never runs still tells the crew the sheet exists.
+  it("tells the crew the spreadsheet Drive made exists when the captain says Not now to Sheets", async () => {
+    const world = await signedIn();
+    const { question, sent, file } = await askedAfterTheFile(world);
+    expect(sent.outcome.kind === "refused" && sent.outcome.why).toContain(
+      `Google Drive create_file (id ${file})`,
+    );
+
+    const declined = await world.integrations.sendAsk("task-1", question, "deny");
+
+    expect(declined.outcome.kind === "refused" && declined.outcome.why).toContain(
+      `Google Drive create_file (id ${file})`,
+    );
+    expect(titled(world, "Lens rental")).toHaveLength(1);
+  });
+
+  // The app quits or the sign-in goes between Google's question and the click:
+  // the made file's answer is gone, so the retry makes no second sheet.
+  it("makes no second spreadsheet when the app let go of the made one before the click", async () => {
+    const world = await signedIn();
+    const { question, file } = await askedAfterTheFile(world);
+    await world.binding.close?.();
+
+    const sent = await world.integrations.sendAsk("task-1", question, "once", "ALLOW_ONCE");
+
+    expect(sent.outcome.kind).toBe("refused");
+    const why = sent.outcome.kind === "refused" ? sent.outcome.why : "";
+    expect(why).toContain("no longer holds that step's answer, so nothing ran again");
+    expect(why).toContain(`Google Drive create_file (id ${file})`);
+    expect(world.google.calls("drive").filter((seen) => seen.tool === "create_file")).toHaveLength(
+      1,
+    );
+    expect(titled(world, "Lens rental")).toHaveLength(1);
+  });
+
   it("makes one doc when Drive asks before making it", async () => {
     const world = await signedIn();
     world.google.knobs.confirm.add("create_file");
