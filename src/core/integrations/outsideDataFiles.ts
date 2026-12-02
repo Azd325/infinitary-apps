@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
-import { encodeClaudeProjectDir, locateClaudeTranscript } from "../claude/claudeTranscript";
+import { locateClaudeTranscript } from "../claude/claudeTranscript";
 import {
   type LegacyCalls,
   type Scrubbed,
@@ -79,43 +79,45 @@ export function conversationFiles(
 /**
  * Where the Claude client keeps a session: its transcript, and the folder
  * beside it with the outputs too long for the transcript and its helpers'
- * own transcripts. A full pass lists the client's folders once rather than
- * searching them for each session.
+ * own transcripts. Each Claude account may keep its sessions in a folder of
+ * its own, and a conversation moved between accounts leaves a copy in each,
+ * so every folder is searched and every copy found. A full pass lists the
+ * client's folders once rather than searching them for each session.
  */
 export class ClaudeFiles {
-  private index: Map<string, string> | undefined;
+  private index: Map<string, string[]> | undefined;
 
   constructor(
-    private readonly configDir: string,
+    private readonly configDirs: readonly string[],
     private readonly listAll: boolean,
   ) {}
 
   filesOf(sessionId: string, cwd: string): string[] {
-    const transcript = this.locate(sessionId, cwd);
-    if (!transcript) return [];
-    return [transcript, ...textFilesUnder(join(dirname(transcript), sessionId))];
+    return this.locate(sessionId, cwd).flatMap((transcript) => [
+      transcript,
+      ...textFilesUnder(join(dirname(transcript), sessionId)),
+    ]);
   }
 
-  private locate(sessionId: string, cwd: string): string | null {
-    if (!this.listAll) return locateClaudeTranscript({ configDir: this.configDir, cwd, sessionId });
-    const direct = join(
-      this.configDir,
-      "projects",
-      encodeClaudeProjectDir(cwd),
-      `${sessionId}.jsonl`,
-    );
-    if (isFile(direct)) return direct;
+  private locate(sessionId: string, cwd: string): string[] {
+    if (!this.listAll)
+      return this.configDirs.flatMap(
+        (configDir) => locateClaudeTranscript({ configDir, cwd, sessionId }) ?? [],
+      );
     this.index ??= this.list();
-    return this.index.get(sessionId) ?? null;
+    return this.index.get(sessionId) ?? [];
   }
 
-  private list(): Map<string, string> {
-    const index = new Map<string, string>();
-    const projects = join(this.configDir, "projects");
-    for (const dir of entriesOf(projects)) {
-      for (const name of entriesOf(join(projects, dir))) {
-        if (name.endsWith(".jsonl"))
-          index.set(name.slice(0, -".jsonl".length), join(projects, dir, name));
+  private list(): Map<string, string[]> {
+    const index = new Map<string, string[]>();
+    for (const configDir of this.configDirs) {
+      const projects = join(configDir, "projects");
+      for (const dir of entriesOf(projects)) {
+        for (const name of entriesOf(join(projects, dir))) {
+          if (!name.endsWith(".jsonl")) continue;
+          const id = name.slice(0, -".jsonl".length);
+          index.set(id, [...(index.get(id) ?? []), join(projects, dir, name)]);
+        }
       }
     }
     return index;

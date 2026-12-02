@@ -45,6 +45,7 @@
   "accountsConnectBrowser": "Mit deinem Browser anmelden",
   "accountsConnectCancel": "Abbrechen",
   "accountsConnectClaudeLoginThere": "Claude nutzt die Anmeldung dort",
+  "accountsConnectClaudeOwnSubscription": "Jedes Claude-Konto muss dein eigenes Abonnement sein. Seine Limits gehen von normaler Nutzung durch eine Person aus.",
   "accountsConnectClaudeSignInNote": "eine Anmeldung pro Computer",
   "accountsConnectClaudeSignInRest": "Claude nutzt die Claude-Anmeldung auf {here}: {account}. Um ein anderes Claude-Konto zu nutzen, melde dich in deinem Terminal damit an, und Infinitary folgt.",
   "accountsConnectClaudeSignInRestThere": "Claude nutzt die Claude-Anmeldung dort: {account}. Um ein anderes Claude-Konto zu nutzen, melde dich dort in einem Terminal damit an, und Infinitary folgt.",

@@ -164,6 +164,7 @@
   "cardClaudeOwnFolderMoved": "أصبح له الآن مجلد Claude Code خاص به",
   "cardClaudeOwnFolderSignIn": "تسجيل الدخول",
   "cardClaudeOwnFolderTitle": "سجّل الدخول إلى {account} مرة أخرى",
+  "cardClaudeOwnFolderWho": "سجّل الدخول باسم {account} في {organization}، ليبقى الحساب على تسجيل الدخول نفسه.",
   "cardClaudeSwitchAcross": "{to} على نوع مختلف من الباقات، للعمل أو شخصية. يُبقي Infinitary هذين النوعين منفصلين، لذا لا ينقل العمل بينهما إلا عندما تختار ذلك.",
   "cardClaudeSwitchBody": "نفدت حصة {from}، لذا ينتظر هذا العمل إعادة تعيينها:",
   "cardClaudeSwitchKeepWaiting": "متابعة الانتظار",

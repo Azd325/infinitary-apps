@@ -570,6 +570,7 @@ public enum PhoneMessages {
     public static func `cardClaudeOwnFolderMoved`() -> String { PhoneWords.format("cardClaudeOwnFolderMoved", []) }
     public static func `cardClaudeOwnFolderSignIn`() -> String { PhoneWords.format("cardClaudeOwnFolderSignIn", []) }
     public static func `cardClaudeOwnFolderTitle`(`account`: String) -> String { PhoneWords.format("cardClaudeOwnFolderTitle", [`account`]) }
+    public static func `cardClaudeOwnFolderWho`(`account`: String, `organization`: String) -> String { PhoneWords.format("cardClaudeOwnFolderWho", [`account`, `organization`]) }
     public static func `cardClaudeSwitchAcross`(`to`: String) -> String { PhoneWords.format("cardClaudeSwitchAcross", [`to`]) }
     public static func `cardClaudeSwitchBody`(`from`: String) -> String { PhoneWords.format("cardClaudeSwitchBody", [`from`]) }
     public static func `cardClaudeSwitchKeepWaiting`() -> String { PhoneWords.format("cardClaudeSwitchKeepWaiting", []) }
@@ -6053,6 +6054,7 @@ extension PhoneWords {
         "cardClaudeOwnFolderMoved": [],
         "cardClaudeOwnFolderSignIn": [],
         "cardClaudeOwnFolderTitle": ["account"],
+        "cardClaudeOwnFolderWho": ["account", "organization"],
         "cardClaudeSwitchAcross": ["to"],
         "cardClaudeSwitchBody": ["from"],
         "cardClaudeSwitchKeepWaiting": [],

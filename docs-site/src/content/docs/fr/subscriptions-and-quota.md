@@ -27,6 +27,8 @@ Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
 Un compte Claude est différent.
 Chacun se connecte avec la connexion de Claude Code dans votre navigateur, dans un dossier Claude Code à lui dans votre dossier de départ, à côté de celui de Claude Code, vous pouvez donc en ajouter plusieurs.
 Sa ligne affiche la personne connectée et son forfait, et il n’a pas de **Renommer**.
+Sa ligne indique aussi quelle connexion il utilise : une connexion pour Infinitary uniquement, ou la connexion Claude Code de votre Terminal.
+Les limites d’un abonnement supposent un usage ordinaire par une seule personne.
 Chacun doit être votre propre abonnement Claude, et le même compte Claude ne peut pas être ajouté deux fois.
 Un compte Claude ajouté avant cela continue d’utiliser la connexion Claude de votre Terminal jusqu’à ce qu’il se reconnecte ; une carte vous le demande, et la connexion de votre Terminal reste telle quelle.
 Votre propre configuration de Claude Code, comme vos instructions, vos skills et vos plugins, vient toujours de votre dossier Claude Code.

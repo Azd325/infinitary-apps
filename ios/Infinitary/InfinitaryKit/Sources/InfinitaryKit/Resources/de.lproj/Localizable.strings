@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "Es hat jetzt einen eigenen Claude-Code-Ordner";
 "cardClaudeOwnFolderSignIn" = "Anmelden";
 "cardClaudeOwnFolderTitle" = "Melde dich noch einmal bei %1$@ an";
+"cardClaudeOwnFolderWho" = "Melde dich als %1$@ in %2$@ an, damit das Konto dieselbe Anmeldung behält.";
 "cardClaudeSwitchAcross" = "%1$@ hat eine andere Art von Tarif, beruflich oder privat. Infinitary hält diese getrennt und verschiebt Arbeit nur dann hinüber, wenn du es wählst.";
 "cardClaudeSwitchBody" = "Das Kontingent von %1$@ ist aufgebraucht, daher wartet diese Arbeit, bis es zurückgesetzt wird:";
 "cardClaudeSwitchKeepWaiting" = "Weiter warten";

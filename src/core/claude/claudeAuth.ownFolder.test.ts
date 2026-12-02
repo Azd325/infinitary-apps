@@ -178,6 +178,25 @@ describe("ClaudeAuthBackend on this computer: each account's own folder", () => 
     expect(readFileSync(join(terminal, "credential"), "utf8")).toBe("the-terminal-login");
   });
 
+  it("never signs out or deletes a folder a damaged record names that is not an account's own", async () => {
+    const client = fakeClient();
+    const terminal = accountDir("own-damaged");
+    writeFileSync(join(terminal, "credential"), "the-terminal-login");
+    const dir = accountDir("own-damaged-vault");
+    writeFileSync(join(dir, FOLDER_RECORD), JSON.stringify({ version: 1, configDir: terminal }));
+    const backend = new ClaudeAuthBackend({
+      run: client.run,
+      available: () => true,
+      readStore: fakeStore,
+      configDir: () => terminal,
+    });
+
+    await backend.logout({ providerId: CLAUDE_PROVIDER_ID, accountId: "acct_9", dir });
+
+    expect(client.calls.filter((call) => call.args[1] === "logout")).toEqual([]);
+    expect(readFileSync(join(terminal, "credential"), "utf8")).toBe("the-terminal-login");
+  });
+
   it("moves an account still on the terminal's login into its own folder on its Sign in", async () => {
     const client = fakeClient();
     const terminal = accountDir("own-move");
@@ -205,6 +224,23 @@ describe("ClaudeAuthBackend on this computer: each account's own folder", () => 
       configDir: folder,
     });
     expect(backend.binding(ref)).toEqual({ via: "own-folder", configDir: folder });
+  });
+
+  it("tells health which login an account uses: its own folder's, or the terminal's", async () => {
+    const terminal = accountDir("login-kind");
+    const backend = new ClaudeAuthBackend({
+      run: unspawnableClient,
+      available: () => true,
+      readStore: fakeStore,
+      configDir: () => terminal,
+    });
+    writeFileSync(join(terminal, "credential"), "the-terminal-login");
+    const own = ownFolderAccount(terminal, "kind");
+    writeFileSync(join(own.folder, "credential"), "this-accounts-login");
+    expect((await backend.health(own.ref)).claudeLogin).toBe("own-folder");
+    expect((await backend.health(accountRef(accountDir("login-kind-vault")))).claudeLogin).toBe(
+      "terminal",
+    );
   });
 
   it("gives health a work side for team and enterprise and a personal side for max and pro", async () => {

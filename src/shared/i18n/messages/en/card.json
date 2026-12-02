@@ -132,6 +132,7 @@
   "cardClaudeOwnFolderMoved": "It has its own Claude Code folder now",
   "cardClaudeOwnFolderSignIn": "Sign in",
   "cardClaudeOwnFolderTitle": "Sign in to {account} once more",
+  "cardClaudeOwnFolderWho": "Sign in as {account} in {organization}, so the account keeps the same login.",
   "cardClaudeSwitchAcross": "{to} is on a different kind of plan, work or personal. Infinitary keeps those apart, so it moves work across only when you choose.",
   "cardClaudeSwitchBody": "{from} ran out of allowance, so this work waits for it to reset:",
   "cardClaudeSwitchKeepWaiting": "Keep waiting",

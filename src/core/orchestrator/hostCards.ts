@@ -852,8 +852,14 @@ export function claudeOwnFolderCardId(accountId: string): string {
  * connected before the update"): until then it keeps the Terminal's login,
  * and its Sign in moves it into a folder of its own.
  */
-export function claudeOwnFolderCard(input: { accountId: string; label: string }): HostCard {
+export function claudeOwnFolderCard(input: {
+  accountId: string;
+  label: string;
+  /** The organization the login signs in under, when its client named one. */
+  organization?: string;
+}): HostCard {
   const account = input.label;
+  const organization = input.organization;
   return hostCard({
     id: claudeOwnFolderCardId(input.accountId),
     title: m.cardClaudeOwnFolderTitle({ account }),
@@ -861,6 +867,9 @@ export function claudeOwnFolderCard(input: { accountId: string; label: string })
     body: [
       `<p>${escapeHtml(m.cardClaudeOwnFolderBody({ account }))}</p>`,
       `<p>${escapeHtml(m.cardClaudeOwnFolderKeeps({ account }))}</p>`,
+      ...(organization
+        ? [`<p>${escapeHtml(m.cardClaudeOwnFolderWho({ account, organization }))}</p>`]
+        : []),
     ].join(""),
     actions: [
       {

@@ -27,6 +27,8 @@ Um ihn später zu ändern, öffne das Menü des Kontos und wähl **Umbenennen**.
 Ein Claude-Konto ist anders.
 Jedes meldet sich über die eigene Anmeldung von Claude Code in deinem Browser an, in einem eigenen Claude-Code-Ordner in deinem Benutzerordner neben dem von Claude Code, daher kannst du mehrere hinzufügen.
 Seine Zeile zeigt, wer angemeldet ist und mit welchem Tarif, und es hat kein **Umbenennen**.
+Seine Zeile sagt auch, welche Anmeldung es nutzt: eine nur für Infinitary oder die Claude-Code-Anmeldung deines Terminals.
+Die Limits eines Abonnements gehen von normaler Nutzung durch eine Person aus.
 Jedes muss dein eigenes Claude-Abo sein, und dasselbe Claude-Konto lässt sich nicht zweimal hinzufügen.
 Ein Claude-Konto, das du vorher hinzugefügt hast, nutzt weiter die Claude-Anmeldung deines Terminals, bis es sich noch einmal anmeldet; eine Karte bittet darum, und die Anmeldung deines Terminals bleibt, wie sie ist.
 Deine eigene Claude-Code-Einrichtung, etwa deine Anweisungen, Skills und Plugins, kommt weiter aus deinem Claude-Code-Ordner.

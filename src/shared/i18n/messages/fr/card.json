@@ -140,6 +140,7 @@
   "cardClaudeOwnFolderMoved": "Il a maintenant son propre dossier Claude Code",
   "cardClaudeOwnFolderSignIn": "Se connecter",
   "cardClaudeOwnFolderTitle": "Connectez-vous encore une fois à {account}",
+  "cardClaudeOwnFolderWho": "Connectez-vous en tant que {account} dans {organization}, pour que le compte garde la même connexion.",
   "cardClaudeSwitchAcross": "{to} a un autre type de forfait, professionnel ou personnel. Infinitary les garde séparés et n'y déplace du travail que si vous le choisissez.",
   "cardClaudeSwitchBody": "{from} a épuisé son allocation, ce travail attend donc sa réinitialisation :",
   "cardClaudeSwitchKeepWaiting": "Continuer d'attendre",

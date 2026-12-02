@@ -371,7 +371,7 @@ Persistence:
   A temporary folder the app provisioned, `crewmates/<taskId>/temp/`, goes when the task closes, after its writers stop; evidence keeps the week (FI3-1701, `docs/task-retention.md`).
   The purge in Settings is the ONE control that deletes the record: every task, event, link, ask, card, lane and session directory; projects stay.
   Those session directories are each crewmate's `sessions/`, `firstmate/sessions/`, `firstmate/claude/` and a retired `supervision/sessions/` if one remains.
-  The Claude client's own copies under `~/.claude/projects/` stay.
+  The Claude client's own copies under `~/.claude/projects/` and each Claude account's own folder stay.
   The purge itself then leaves one fresh captain-attributed operation and feed line, as every act in the catalog does.
   Session JSONL is the one unbounded store by choice - `pnpm measure:sessions` sizes it by byte class and `docs/task-retention.md` scopes the scrubbing pass the captain may one day order; nothing prunes on its own.
   The record leaves the box only on request: `pnpm export:tasks` (JSONL, round-trip tested).

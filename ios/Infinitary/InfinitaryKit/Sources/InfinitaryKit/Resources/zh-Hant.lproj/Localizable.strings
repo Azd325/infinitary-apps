@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "它現在有了自己的 Claude Code 資料夾";
 "cardClaudeOwnFolderSignIn" = "登入";
 "cardClaudeOwnFolderTitle" = "再登入一次 %1$@";
+"cardClaudeOwnFolderWho" = "請以 %2$@ 中的 %1$@ 登入，讓該帳號保持同一登入。";
 "cardClaudeSwitchAcross" = "%1$@ 的方案類型不同，分為工作和個人。Infinitary 會把它們分開，只有在你選擇時才把工作移過去。";
 "cardClaudeSwitchBody" = "%1$@ 的額度已用完，所以這些工作在等待額度重設：";
 "cardClaudeSwitchKeepWaiting" = "繼續等待";

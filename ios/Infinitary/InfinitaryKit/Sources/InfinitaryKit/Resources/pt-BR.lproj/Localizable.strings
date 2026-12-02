@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "Agora ela tem a própria pasta do Claude Code";
 "cardClaudeOwnFolderSignIn" = "Entrar";
 "cardClaudeOwnFolderTitle" = "Entre em %1$@ mais uma vez";
+"cardClaudeOwnFolderWho" = "Entre como %1$@ em %2$@, para que a conta mantenha o mesmo login.";
 "cardClaudeSwitchAcross" = "%1$@ tem outro tipo de plano, de trabalho ou pessoal. O Infinitary os mantém separados e só move trabalho entre eles quando você escolhe.";
 "cardClaudeSwitchBody" = "%1$@ esgotou a franquia, então este trabalho espera ela ser redefinida:";
 "cardClaudeSwitchKeepWaiting" = "Continuar esperando";

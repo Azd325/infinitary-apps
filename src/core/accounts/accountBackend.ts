@@ -48,14 +48,16 @@ export type AccountStatus = {
    * when the backend has one. Claude reports an email address and a plan;
    * Pi reports a Copilot account's GitHub username, read when it signs in.
    */
-  /** `side`: whether the plan is a work seat or personal, when the backend can say (Claude). */
-  identity?: { label?: string; plan?: string; side?: "work" | "personal" };
+  /** `side`: whether the plan is a work seat or personal, and `organization`: which organization the login signs in under, when the backend can say (Claude). */
+  identity?: { label?: string; plan?: string; side?: "work" | "personal"; organization?: string };
   /** Where a Claude account's access comes from, when not a subscription (CredentialHealth). */
   access?: ClaudeAccessSource;
   /** Who set the address a Claude subscription's requests go to (CredentialHealth). */
   gateway?: ClaudeAccessSource;
   /** The organization address's host a Bedrock account sends through (CredentialHealth). */
   sentThrough?: string;
+  /** Which login a Claude subscription uses (CredentialHealth). */
+  claudeLogin?: "own-folder" | "terminal";
   /**
    * Why connectedness could not be confirmed by the client's own status
    * read. Present only when this is not a positive client determination.
@@ -178,6 +180,7 @@ export function statusFromHealth(health: CredentialHealth): AccountStatus {
     ...(health.access ? { access: health.access } : {}),
     ...(health.gateway ? { gateway: health.gateway } : {}),
     ...(health.sentThrough ? { sentThrough: health.sentThrough } : {}),
+    ...(health.claudeLogin ? { claudeLogin: health.claudeLogin } : {}),
     ...(health.reason ? { reason: health.reason } : {}),
     ...(health.detail ? { detail: health.detail } : {}),
   };

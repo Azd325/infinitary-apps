@@ -375,6 +375,7 @@ export class AccountVault {
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
           ...(status.identity?.label ? { identity: status.identity.label } : {}),
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
+          ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
           ...(status.access ? { access: status.access } : {}),
           ...(status.gateway ? { gateway: status.gateway } : {}),
           ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
@@ -941,12 +942,13 @@ export class AccountVault {
     return this.lastStatus.get(accountId)?.identity?.label;
   }
 
+  organizationSync(accountId: string): string | undefined {
+    return this.lastStatus.get(accountId)?.identity?.organization;
+  }
+
   /**
-   * A fresh credential read (health or allowance) names the current store.
-   * No token crosses this seam. Refusal facts keep their persisted stamps;
-   * Claude's row follows the current identity, not the old saved label:
-   * on access set up for Claude Code that identity is the access, never
-   * the subscription's email it carried before.
+   * A fresh credential read (health or allowance) names the current store; no token crosses here.
+   * Refusals keep their stamps; Claude's row follows the current identity, never an old label.
    */
   noteCredentialRead(
     accountId: string,

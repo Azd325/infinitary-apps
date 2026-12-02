@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "أصبح له الآن مجلد Claude Code خاص به";
 "cardClaudeOwnFolderSignIn" = "تسجيل الدخول";
 "cardClaudeOwnFolderTitle" = "سجّل الدخول إلى %1$@ مرة أخرى";
+"cardClaudeOwnFolderWho" = "سجّل الدخول باسم %1$@ في %2$@، ليبقى الحساب على تسجيل الدخول نفسه.";
 "cardClaudeSwitchAcross" = "%1$@ على نوع مختلف من الباقات، للعمل أو شخصية. يُبقي Infinitary هذين النوعين منفصلين، لذا لا ينقل العمل بينهما إلا عندما تختار ذلك.";
 "cardClaudeSwitchBody" = "نفدت حصة %1$@، لذا ينتظر هذا العمل إعادة تعيينها:";
 "cardClaudeSwitchKeepWaiting" = "متابعة الانتظار";

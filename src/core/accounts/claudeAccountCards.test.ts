@@ -20,11 +20,13 @@ function world() {
     waiting: new Map<string, string[]>(),
     room: new Map<string, string>(),
     sides: { acct_max: "personal", acct_seat: "work" } as Record<string, "work" | "personal">,
+    organizations: { acct_max: "Alex's Individual Org" } as Record<string, string>,
     up: new Map<string, Card>(),
     withdrawn: [] as string[],
   };
   const cards = new ClaudeAccountCards({
     accounts: () => state.accounts,
+    organization: (id) => state.organizations[id],
     onTerminalLogin: (id) => state.terminal.has(id),
     onAccess: (id) => state.access.has(id),
     spent: (id) => state.spent.has(id),
@@ -56,6 +58,9 @@ describe("the card asking an older Claude account to sign in once more", () => {
     cards.sync();
     const card = state.up.get("card-claude-own-folder-acct_max");
     expect(card?.title).toBe("Sign in to alex@example.com once more");
+    // The approved plan: it names the row's email and organization, so the
+    // captain signs in as the same person.
+    expect(card?.body).toContain("Sign in as alex@example.com in Alex&#39;s Individual Org");
     expect(card?.actions?.[0]?.effect).toEqual({
       kind: "host",
       op: "restore-account",

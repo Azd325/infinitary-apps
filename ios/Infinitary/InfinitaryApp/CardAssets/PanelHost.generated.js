@@ -20338,6 +20338,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sign in to ${account} once more`;
   }
+  function cardClaudeOwnFolderWho(input2) {
+    const account = input2.account;
+    const organization = input2.organization;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول باسم ${account} في ${organization}، ليبقى الحساب على تسجيل الدخول نفسه.`;
+      case "de":
+        return `Melde dich als ${account} in ${organization} an, damit das Konto dieselbe Anmeldung behält.`;
+      case "es":
+        return `Inicia sesión como ${account} en ${organization}, para que la cuenta conserve el mismo inicio de sesión.`;
+      case "fr":
+        return `Connectez-vous en tant que ${account} dans ${organization}, pour que le compte garde la même connexion.`;
+      case "ja":
+        return `同じログインのままにするため、${organization} の ${account} としてサインインしてください。`;
+      case "ko":
+        return `계정이 같은 로그인을 유지하도록 ${organization}의 ${account}(으)로 로그인하세요.`;
+      case "pt-BR":
+        return `Entre como ${account} em ${organization}, para que a conta mantenha o mesmo login.`;
+      case "zh-Hans":
+        return `请以 ${organization} 中的 ${account} 登录，让该账户保持同一登录。`;
+      case "zh-Hant":
+        return `請以 ${organization} 中的 ${account} 登入，讓該帳號保持同一登入。`;
+      case "en-XA":
+        return `[Šîĝñ îñ áš ${account} îñ ${organization}, šö ţĥé áççöûñţ ķééþš ţĥé šáɱé ļöĝîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in as ‬${account}‮ in ‬${organization}‮, so the account keeps the same login.‬`;
+    }
+    return `Sign in as ${account} in ${organization}, so the account keeps the same login.`;
+  }
   function cardClaudeSwitchAcross(input2) {
     const to = input2.to;
     switch (currentLanguage()) {
@@ -133040,6 +133069,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardClaudeOwnFolderMoved,
     cardClaudeOwnFolderSignIn,
     cardClaudeOwnFolderTitle,
+    cardClaudeOwnFolderWho,
     cardClaudeSwitchAcross,
     cardClaudeSwitchBody,
     cardClaudeSwitchKeepWaiting,
@@ -137322,6 +137352,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardClaudeOwnFolderMoved": [],
     "cardClaudeOwnFolderSignIn": [],
     "cardClaudeOwnFolderTitle": ["account"],
+    "cardClaudeOwnFolderWho": ["account", "organization"],
     "cardClaudeSwitchAcross": ["to"],
     "cardClaudeSwitchBody": ["from"],
     "cardClaudeSwitchKeepWaiting": [],
@@ -148716,6 +148747,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     identity: string().optional(),
     /** The plan the provider reports ("Max", "Pro"), when it reports one. */
     plan: string().optional(),
+    /**
+     * Which login a Claude subscription on this computer uses: its own Claude
+     * Code folder, signed in for Infinitary only, or the Terminal's login an
+     * account connected before each kept its own folder still uses
+     * (docs/claude-client.md). Absent for other accounts.
+     */
+    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
     /**
      * Where a Claude account's access comes from when it is not a
      * subscription sign-in: a token command set up for Claude Code by an

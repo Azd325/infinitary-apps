@@ -999,6 +999,33 @@ describe("readClaudeStore", () => {
     });
   });
 
+  it("uses CLAUDE_CONFIG_DIR for the non-legacy config location", async () => {
+    // The Terminal's own folder, read while this process carries
+    // CLAUDE_CONFIG_DIR, finds .claude.json where that variable says.
+    const home = scratchDir("infinitary-claude-home-");
+    const configuredHome = scratchDir("infinitary-claude-config-");
+    const dir = join(home, ".claude");
+    mkdirSync(dir);
+    writeFileSync(join(dir, ".credentials.json"), credentialJson("tok"));
+    writeFileSync(
+      join(configuredHome, ".claude.json"),
+      JSON.stringify({ oauthAccount: { emailAddress: "configured@example.com" } }),
+    );
+    writeFileSync(
+      join(home, ".claude.json"),
+      JSON.stringify({ oauthAccount: { emailAddress: "wrong-home@example.com" } }),
+    );
+    expect(
+      await readClaudeStore(dir, {
+        keychain: fakeKeychain({}),
+        env: { CLAUDE_CONFIG_DIR: configuredHome, HOME: home },
+      }),
+    ).toMatchObject({
+      state: "present",
+      identity: { label: "configured@example.com" },
+    });
+  });
+
   it("names an account's own folder from the config the client keeps inside it", async () => {
     // Pointed at a folder of its own, the client keeps .claude.json in that
     // folder, never in the home folder the Terminal's login uses.
@@ -1008,7 +1035,9 @@ describe("readClaudeStore", () => {
     writeFileSync(join(dir, ".credentials.json"), credentialJson("tok"));
     writeFileSync(
       join(dir, ".claude.json"),
-      JSON.stringify({ oauthAccount: { emailAddress: "own@example.com" } }),
+      JSON.stringify({
+        oauthAccount: { emailAddress: "own@example.com", organizationName: "Example Co" },
+      }),
     );
     writeFileSync(
       join(home, ".claude.json"),
@@ -1018,7 +1047,7 @@ describe("readClaudeStore", () => {
       await readClaudeStore(dir, { keychain: fakeKeychain({}), env: { HOME: home } }),
     ).toMatchObject({
       state: "present",
-      identity: { label: "own@example.com" },
+      identity: { label: "own@example.com", organization: "Example Co" },
     });
   });
 

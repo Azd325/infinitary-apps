@@ -606,6 +606,8 @@ export type ClaudeStoreIdentity = {
   label?: string;
   accountUuid?: string;
   organizationUuid?: string;
+  /** The organization's name, as the client saved it beside the login. */
+  organization?: string;
 };
 
 export function readClaudeStore(
@@ -767,8 +769,12 @@ async function readAccountIdentityRecord(
       typeof record.organizationUuid === "string" && record.organizationUuid
         ? { organizationUuid: record.organizationUuid }
         : {};
+    const organization =
+      typeof record.organizationName === "string" && record.organizationName
+        ? { organization: record.organizationName }
+        : {};
     const result = {
-      identity: { ...email, ...accountUuid, ...organizationUuid },
+      identity: { ...email, ...accountUuid, ...organizationUuid, ...organization },
       observed: { ...observed, ...accountUuid },
     };
     identityCache.set(configDir, result);

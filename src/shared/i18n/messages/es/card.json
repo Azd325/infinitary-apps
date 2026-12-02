@@ -140,6 +140,7 @@
   "cardClaudeOwnFolderMoved": "Ahora tiene su propia carpeta de Claude Code",
   "cardClaudeOwnFolderSignIn": "Iniciar sesión",
   "cardClaudeOwnFolderTitle": "Inicia sesión en {account} una vez más",
+  "cardClaudeOwnFolderWho": "Inicia sesión como {account} en {organization}, para que la cuenta conserve el mismo inicio de sesión.",
   "cardClaudeSwitchAcross": "{to} tiene otro tipo de plan, de trabajo o personal. Infinitary los mantiene separados, así que solo mueve trabajo entre ellos cuando tú lo eliges.",
   "cardClaudeSwitchBody": "{from} agotó su asignación, así que este trabajo espera a que se restablezca:",
   "cardClaudeSwitchKeepWaiting": "Seguir esperando",

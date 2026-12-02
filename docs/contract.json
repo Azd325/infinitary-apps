@@ -16000,6 +16000,13 @@
                           "plan": {
                             "type": "string"
                           },
+                          "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -35297,6 +35304,13 @@
             "plan": {
               "type": "string"
             },
+            "claudeLogin": {
+              "type": "string",
+              "enum": [
+                "own-folder",
+                "terminal"
+              ]
+            },
             "access": {
               "type": "string",
               "enum": [
@@ -35438,6 +35452,13 @@
           "plan": {
             "type": "string"
           },
+          "claudeLogin": {
+            "type": "string",
+            "enum": [
+              "own-folder",
+              "terminal"
+            ]
+          },
           "access": {
             "type": "string",
             "enum": [
@@ -35556,6 +35577,13 @@
           },
           "plan": {
             "type": "string"
+          },
+          "claudeLogin": {
+            "type": "string",
+            "enum": [
+              "own-folder",
+              "terminal"
+            ]
           },
           "access": {
             "type": "string",
@@ -110381,6 +110409,13 @@
                     "plan": {
                       "type": "string"
                     },
+                    "claudeLogin": {
+                      "type": "string",
+                      "enum": [
+                        "own-folder",
+                        "terminal"
+                      ]
+                    },
                     "access": {
                       "type": "string",
                       "enum": [
@@ -127573,6 +127608,13 @@
                           "plan": {
                             "type": "string"
                           },
+                          "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -129417,6 +129459,13 @@
                           },
                           "plan": {
                             "type": "string"
+                          },
+                          "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
                           },
                           "access": {
                             "type": "string",
@@ -133810,6 +133859,13 @@
                   },
                   "plan": {
                     "type": "string"
+                  },
+                  "claudeLogin": {
+                    "type": "string",
+                    "enum": [
+                      "own-folder",
+                      "terminal"
+                    ]
                   },
                   "access": {
                     "type": "string",

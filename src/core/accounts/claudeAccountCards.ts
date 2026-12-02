@@ -28,6 +28,8 @@ type PlanSide = "work" | "personal";
 export type ClaudeAccountCardsOptions = {
   /** This Mac's own Claude accounts. */
   accounts: () => { id: string; label: string; enabled: boolean }[];
+  /** The organization the account's client last named (`AccountVault.organizationSync`). */
+  organization: (accountId: string) => string | undefined;
   /** Whether the account still runs on the Terminal's login (`AccountBinding` `default-login`). */
   onTerminalLogin: (accountId: string) => boolean;
   /** Whether the account runs on access set up for Claude Code rather than a sign-in. */
@@ -62,8 +64,13 @@ export class ClaudeAccountCards {
         !this.options.onAccess(account.id);
       if (legacy && !this.askedToMove.has(account.id)) {
         this.askedToMove.add(account.id);
+        const organization = this.options.organization(account.id);
         this.options.cards.raiseHostCard(
-          claudeOwnFolderCard({ accountId: account.id, label: account.label }),
+          claudeOwnFolderCard({
+            accountId: account.id,
+            label: account.label,
+            ...(organization ? { organization } : {}),
+          }),
         );
       } else if (!legacy && this.askedToMove.delete(account.id)) {
         this.options.cards.withdrawHostCard(

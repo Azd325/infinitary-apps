@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
-import { CLAUDE_ACCESS_IN_USE_TEXT } from "@shared/claudeAccess";
+import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { CLAUDE_CHIP_INSTALL_NOTE, CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -45,6 +45,7 @@ import {
   readClaudeStore,
 } from "./claudeQuota";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
+import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 
 /**
  * The Claude account backend (account-broker phase 7). Each Claude account
@@ -89,16 +90,24 @@ export const CLAUDE_FOLDER_FILE = "claude-folder.json";
  */
 export function ownFolderFor(terminalFolder: string, accountId: string): string {
   const name = accountId.replace(/^acct_/, "").replace(/[^A-Za-z0-9-]/g, "");
-  return join(dirname(terminalFolder), `.claude-infinitary-${name}`);
+  return join(dirname(terminalFolder), `${OWN_FOLDER_PREFIX}${name}`);
 }
 
-/** The folder an account's record names, or nothing when it has none or it is not one. */
+/**
+ * The folder an account's record names, or nothing when it has none or it is
+ * not one. Only a folder named as `ownFolderFor` names one counts: signing an
+ * account out deletes its folder, so a damaged or restored record naming
+ * `~/.claude` or any other folder must never reach that.
+ */
 export function readOwnFolder(accountDir: string): string | undefined {
   try {
     const parsed: unknown = JSON.parse(readFileSync(join(accountDir, CLAUDE_FOLDER_FILE), "utf8"));
     if (!parsed || typeof parsed !== "object") return undefined;
     const { version, configDir } = parsed as Record<string, unknown>;
-    return version === 1 && typeof configDir === "string" && isAbsolute(configDir)
+    return version === 1 &&
+      typeof configDir === "string" &&
+      isAbsolute(configDir) &&
+      basename(configDir).startsWith(OWN_FOLDER_PREFIX)
       ? configDir
       : undefined;
   } catch {
@@ -331,6 +340,12 @@ export class ClaudeAuthBackend implements AccountBackend {
       return;
     }
     if (this.pasteCode) {
+      // Where work runs, every account stands on the one terminal folder, so
+      // a second account would be the same login: one allowance, two rows.
+      if ((request.relatedAccounts ?? []).length > 0) {
+        // i18n-exempt: the start of an Error the sign-in throws, as the machine-login refusal
+        throw new Error(`Claude uses the login already on ${HERE.this}.`);
+      }
       const dir = this.configDir();
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       await this.loginWithPastedCode(request, dir);
@@ -807,10 +822,7 @@ export class ClaudeAuthBackend implements AccountBackend {
           access: access.source,
           stamp: { login: `access:${access.digest}`, ...(version ? { client: version } : {}) },
         }
-      : {
-          ...(await this.storeHealth(this.folderOf(account), version)),
-          ...(gateway ? { gateway } : {}),
-        };
+      : await this.subscriptionHealth(account, version, gateway);
     // The client is a fact beside the credential (F14): a live login with
     // no client to run it is degraded with the sentence, never a sign-out,
     // and a sign-out stays a sign-out whatever the client's state.
@@ -820,6 +832,20 @@ export class ClaudeAuthBackend implements AccountBackend {
     }
     const detail = claudeClientIssueText(client);
     return { ...health, state: "degraded", reason: issue, ...(detail ? { detail } : {}) };
+  }
+
+  /** A subscription's health, saying which login it is when it has one (`AccountView.claudeLogin`). */
+  private async subscriptionHealth(
+    account: AccountRef,
+    version: string | undefined,
+    gateway: ClaudeAccessSource | undefined,
+  ): Promise<CredentialHealth> {
+    const health = {
+      ...(await this.storeHealth(this.folderOf(account), version)),
+      ...(gateway ? { gateway } : {}),
+    };
+    if (health.state === "unsigned") return health;
+    return { ...health, claudeLogin: readOwnFolder(account.dir) ? "own-folder" : "terminal" };
   }
 
   /** Health, identity and the real-refusal stamp from one silent read of the store. */
@@ -838,6 +864,7 @@ export class ClaudeAuthBackend implements AccountBackend {
     if (read.state === "present") {
       const identity = {
         ...(read.identity.label ? { label: read.identity.label } : {}),
+        ...(read.identity.organization ? { organization: read.identity.organization } : {}),
         ...(read.auth.subscriptionType
           ? {
               plan: planLabel(read.auth.subscriptionType),
@@ -899,10 +926,12 @@ function parseJsonStatus(stdout: string): AccountStatus | undefined {
   const email = typeof record.email === "string" ? record.email : undefined;
   const subscription =
     typeof record.subscriptionType === "string" ? record.subscriptionType : undefined;
+  const organization = typeof record.orgName === "string" && record.orgName ? record.orgName : "";
   const identity =
     email || subscription
       ? {
           ...(email ? { label: email } : {}),
+          ...(organization ? { organization } : {}),
           ...(subscription ? { plan: planLabel(subscription), side: planSide(subscription) } : {}),
         }
       : undefined;

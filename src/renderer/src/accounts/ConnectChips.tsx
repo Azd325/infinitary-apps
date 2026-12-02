@@ -618,6 +618,11 @@ export function AuthAside({
           style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
         >
           {notice.message}
+          {notice.providerId === CLAUDE_PROVIDER_ID && notice.kind !== "info" && (
+            <div data-claude-own-subscription="" style={{ marginTop: 6 }}>
+              {m.accountsConnectClaudeOwnSubscription()}
+            </div>
+          )}
           {notice.url && (
             <div style={{ marginTop: 8 }}>
               <Button

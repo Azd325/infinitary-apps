@@ -27,6 +27,8 @@ Para mudá-lo depois, abra o menu da conta e escolha **Renomear**.
 Uma conta do Claude é diferente.
 Cada uma entra pelo próprio login do Claude Code no seu navegador, em uma pasta do Claude Code só dela na sua pasta pessoal, ao lado da pasta do Claude Code, então você pode adicionar mais de uma.
 A linha dela mostra quem está com login feito e o plano, e ela não tem **Renomear**.
+A linha também diz qual login ela usa: um só para o Infinitary ou o login do Claude Code do seu Terminal.
+Os limites de uma assinatura pressupõem o uso comum por uma pessoa.
 Cada uma precisa ser sua própria assinatura do Claude, e a mesma conta do Claude não pode ser adicionada duas vezes.
 Uma conta do Claude adicionada antes disso continua usando o login do Claude do seu Terminal até entrar de novo; um cartão pede esse login, e o login do seu Terminal continua como está.
 Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.

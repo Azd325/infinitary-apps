@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "Il a maintenant son propre dossier Claude Code";
 "cardClaudeOwnFolderSignIn" = "Se connecter";
 "cardClaudeOwnFolderTitle" = "Connectez-vous encore une fois à %1$@";
+"cardClaudeOwnFolderWho" = "Connectez-vous en tant que %1$@ dans %2$@, pour que le compte garde la même connexion.";
 "cardClaudeSwitchAcross" = "%1$@ a un autre type de forfait, professionnel ou personnel. Infinitary les garde séparés et n'y déplace du travail que si vous le choisissez.";
 "cardClaudeSwitchBody" = "%1$@ a épuisé son allocation, ce travail attend donc sa réinitialisation :";
 "cardClaudeSwitchKeepWaiting" = "Continuer d'attendre";

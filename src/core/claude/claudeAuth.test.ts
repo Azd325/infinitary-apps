@@ -562,7 +562,11 @@ describe("ClaudeAuthBackend", () => {
     written = "file:2";
     expect((await backend.health(accountRef(store))).stamp?.written).toBe("file:2");
     // The stamp is the vault's, never the account view's.
-    expect(await backend.status(accountRef(store))).toEqual({ connected: true, authType: "oauth" });
+    expect(await backend.status(accountRef(store))).toEqual({
+      connected: true,
+      authType: "oauth",
+      claudeLogin: "terminal",
+    });
 
     // A test that injects the store read never reaches a real login.
     const unstamped = new ClaudeAuthBackend({
@@ -685,6 +689,7 @@ describe("ClaudeAuthBackend", () => {
       connected: true,
       authType: "oauth",
       identity: { label: "kun@example.com" },
+      claudeLogin: "terminal",
     });
   });
 
@@ -1024,6 +1029,25 @@ describe("ClaudeAuthBackend on a computer that runs work: a code pasted back", (
       type: "oauth",
       bridge: relay,
     });
+
+  // The goal: the same Claude account cannot connect twice, and there every
+  // account stands on the one login in the terminal's folder.
+  it("refuses a second Claude account on a computer that runs work, running no sign-in", async () => {
+    const client = pasteClient();
+    const store = accountDir("paste-second");
+    const { relay, prompts } = pasting(async () => "good-code#s1");
+    await expect(
+      computer(store, client.run).login({
+        providerId: CLAUDE_PROVIDER_ID,
+        accountId: "acct_q",
+        dir: accountDir("paste-second-vault"),
+        type: "oauth",
+        bridge: relay,
+        relatedAccounts: [accountRef(accountDir("paste-first-vault"))],
+      }),
+    ).rejects.toThrow("Claude uses the login already on");
+    expect(prompts).toEqual([]);
+  });
 
   it("sends the link whose page shows a code, takes the code pasted back, and opens no browser", async () => {
     const client = pasteClient();

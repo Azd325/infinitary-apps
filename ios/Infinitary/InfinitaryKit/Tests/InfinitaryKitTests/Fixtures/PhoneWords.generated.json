@@ -504,6 +504,7 @@
   {"said":{"m":"cardClaudeOwnFolderMoved"},"words":"It has its own Claude Code folder now"},
   {"said":{"m":"cardClaudeOwnFolderSignIn"},"words":"Sign in"},
   {"said":{"m":"cardClaudeOwnFolderTitle","a":{"account":"‹account›"}},"words":"Sign in to ‹account› once more"},
+  {"said":{"m":"cardClaudeOwnFolderWho","a":{"account":"‹account›","organization":"‹organization›"}},"words":"Sign in as ‹account› in ‹organization›, so the account keeps the same login."},
   {"said":{"m":"cardClaudeSwitchAcross","a":{"to":"‹to›"}},"words":"‹to› is on a different kind of plan, work or personal. Infinitary keeps those apart, so it moves work across only when you choose."},
   {"said":{"m":"cardClaudeSwitchBody","a":{"from":"‹from›"}},"words":"‹from› ran out of allowance, so this work waits for it to reset:"},
   {"said":{"m":"cardClaudeSwitchKeepWaiting"},"words":"Keep waiting"},

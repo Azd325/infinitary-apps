@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "専用の Claude Code フォルダができました";
 "cardClaudeOwnFolderSignIn" = "サインイン";
 "cardClaudeOwnFolderTitle" = "%1$@ にもう一度サインインしてください";
+"cardClaudeOwnFolderWho" = "同じログインのままにするため、%2$@ の %1$@ としてサインインしてください。";
 "cardClaudeSwitchAcross" = "%1$@ は仕事用と個人用の別の種類のプランです。Infinitary はこれらを分けているので、あなたが選んだときだけ作業を移します。";
 "cardClaudeSwitchBody" = "%1$@ の利用枠を使い切ったため、この作業はリセットを待っています：";
 "cardClaudeSwitchKeepWaiting" = "このまま待つ";

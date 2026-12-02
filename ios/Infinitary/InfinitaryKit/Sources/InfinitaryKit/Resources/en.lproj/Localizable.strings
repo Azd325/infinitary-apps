@@ -541,6 +541,7 @@
 "cardClaudeOwnFolderMoved" = "It has its own Claude Code folder now";
 "cardClaudeOwnFolderSignIn" = "Sign in";
 "cardClaudeOwnFolderTitle" = "Sign in to %1$@ once more";
+"cardClaudeOwnFolderWho" = "Sign in as %1$@ in %2$@, so the account keeps the same login.";
 "cardClaudeSwitchAcross" = "%1$@ is on a different kind of plan, work or personal. Infinitary keeps those apart, so it moves work across only when you choose.";
 "cardClaudeSwitchBody" = "%1$@ ran out of allowance, so this work waits for it to reset:";
 "cardClaudeSwitchKeepWaiting" = "Keep waiting";

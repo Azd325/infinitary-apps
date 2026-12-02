@@ -228,6 +228,16 @@ export async function createServices(
   });
   await vault.warm();
   await loginPath;
+  // Every folder Claude sessions live in: the Terminal's, and each Claude
+  // account's own (docs/claude-client.md, "Each Claude account's own folder").
+  const claudeLoginFolders = () => [
+    ...new Set([
+      defaultClaudeConfigDir(),
+      ...vault
+        .list(CLAUDE_PROVIDER_ID)
+        .flatMap((account) => claudeStoreDirOf(vault, account.id) ?? []),
+    ]),
+  ];
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
@@ -625,14 +635,7 @@ export async function createServices(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
         configDirOf: (accountId) => claudeStoreDirOf(vault, accountId) ?? defaultClaudeConfigDir(),
-        loginFolders: () => [
-          ...new Set([
-            defaultClaudeConfigDir(),
-            ...vault
-              .list(CLAUDE_PROVIDER_ID)
-              .flatMap((account) => claudeStoreDirOf(vault, account.id) ?? []),
-          ]),
-        ],
+        loginFolders: claudeLoginFolders,
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),
@@ -1429,7 +1432,7 @@ export async function createServices(
     tasks: () => tasks.list(),
     kept: () => integrations.kept(),
     legacy: () => integrations.legacyCalls(),
-    claudeConfigDir: () => defaultClaudeConfigDir(),
+    claudeConfigDirs: claudeLoginFolders,
     firstmateClaudeSessions: () => {
       const current = settings.getFirstmateClaudeSession();
       return current ? [current] : [];
@@ -1484,14 +1487,12 @@ export async function createServices(
       now: ticker.now,
       broadcastEvent,
     });
-  // A cut-off recorded or cleared is heard now, not at the next tick: a
-  // held lane goes on the moment its account serves again, and so does a
-  // paused seat.
   // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
   // an account connected before the update is asked for, and the offer to
   // move work waiting on a spent Claude account to one with allowance.
   const claudeCards = new ClaudeAccountCards({
     accounts: () => vault.list(CLAUDE_PROVIDER_ID),
+    organization: (accountId) => vault.organizationSync(accountId),
     onTerminalLogin: (accountId) => vault.binding(accountId).via === "default-login",
     onAccess: (accountId) => vault.accessSync(accountId) !== undefined,
     spent: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",
@@ -1512,6 +1513,9 @@ export async function createServices(
     }
   };
   ticker.register("claude-account-cards", TICK_PERIOD_MS, syncClaudeCards);
+  // A cut-off recorded or cleared is heard now, not at the next tick: a
+  // held lane goes on the moment its account serves again, and so does a
+  // paused seat.
   vault.onCutOffChange(() => {
     scheduleWorkPresentation();
     supervisor.reconcileCutOffs();

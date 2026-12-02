@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { access, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/sessionReader";
 
 /**
@@ -19,6 +19,30 @@ import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/s
  * stat; the fallback walks `projects/` for the id, so a future encoding
  * change degrades to a directory scan rather than to a blank pane.
  */
+/** How each Claude account's own folder beside the terminal's is named (`ownFolderFor`). */
+export const OWN_FOLDER_PREFIX = ".claude-infinitary-";
+
+/**
+ * Every Claude Code folder that may hold this computer's sessions: the
+ * terminal's own, and each Claude account's own folder beside it.
+ */
+export function claudeSessionFolders(terminalFolder: string): string[] {
+  const parent = dirname(terminalFolder);
+  let names: string[];
+  try {
+    names = readdirSync(parent);
+  } catch {
+    names = [];
+  }
+  return [
+    terminalFolder,
+    ...names
+      .filter((name) => name.startsWith(OWN_FOLDER_PREFIX))
+      .sort()
+      .map((name) => join(parent, name)),
+  ];
+}
+
 export function encodeClaudeProjectDir(cwd: string): string {
   return cwd.replace(/[^A-Za-z0-9-]/g, "-");
 }

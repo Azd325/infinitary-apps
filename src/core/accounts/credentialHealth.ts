@@ -63,7 +63,7 @@ export type CredentialHealth = {
   expiresAt?: number;
   authType?: "oauth" | "api_key";
   /** `side`: whether the plan is a work seat or personal, when the backend can say (Claude). */
-  identity?: { label?: string; plan?: string; side?: "work" | "personal" };
+  identity?: { label?: string; plan?: string; side?: "work" | "personal"; organization?: string };
   /**
    * Where a Claude account's access comes from when it is not a
    * subscription sign-in: a token command an organization or the person set
@@ -77,6 +77,8 @@ export type CredentialHealth = {
   gateway?: ClaudeAccessSource;
   /** The host an Amazon Bedrock account's requests go through, when it saved an organization address. */
   sentThrough?: string;
+  /** Which login a Claude subscription uses: its own folder's, or the Terminal's (`AccountView.claudeLogin`). */
+  claudeLogin?: "own-folder" | "terminal";
   /**
    * What the store and its client look like from outside, when the backend
    * can say: the stamp a cut-off is recorded under, so it clears only when
