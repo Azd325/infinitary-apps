@@ -44,6 +44,7 @@ type Raised = Parameters<ConstructorParameters<typeof FseventsdOffCards>[0]["rai
 
 function offCardsFor({ inFront = true, canTurnOff = true } = {}) {
   let watched = true;
+  let reachable = canTurnOff;
   let stored: OptedIn[] = [];
   const raised: Raised[] = [];
   const withdrawn: string[] = [];
@@ -60,7 +61,7 @@ function offCardsFor({ inFront = true, canTurnOff = true } = {}) {
       stored = stored.filter((entry) => entry.computerId !== computerId);
       if (name !== undefined) stored.push({ computerId, name });
     },
-    canTurnOff: () => canTurnOff,
+    canTurnOff: () => reachable,
     inFrontOf: () => inFront,
     turnOff: async (computerId) => {
       turnOffs.push(computerId);
@@ -75,6 +76,9 @@ function offCardsFor({ inFront = true, canTurnOff = true } = {}) {
     chosen,
     turnOffs,
     stored: () => stored,
+    setReachable: (on: boolean) => {
+      reachable = on;
+    },
     setWatched: (on: boolean) => {
       watched = on;
     },
@@ -139,6 +143,20 @@ describe("turning automatic restart off with Computer cleanup", () => {
       { id: "keep", label: "Keep it on", default: true },
     ]);
     expect(older.raised.at(-1)?.body).toContain("launchctl bootout");
+  });
+
+  it("offers Turn off once a work Mac that was out of reach can take the order", () => {
+    const off = offCardsFor({ canTurnOff: false });
+    off.cards.observe(view(optedInReading));
+    off.setWatched(false);
+    off.cards.observe({ computers: [] });
+    const id = off.raised.at(-1)?.id;
+    expect(off.raised.at(-1)?.actions.map((action) => action.id)).toEqual(["keep"]);
+    off.setReachable(true);
+    off.cards.observe({ computers: [] });
+    expect(off.raised.at(-1)?.id).toBe(id);
+    expect(off.raised.at(-1)?.actions.map((action) => action.id)).toEqual(["turn-off", "keep"]);
+    expect(() => off.cards.check(id)).not.toThrow();
   });
 
   it("withdraws the ask when Computer cleanup is on again, and forgets a Mac read off", () => {

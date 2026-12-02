@@ -13,15 +13,17 @@ type OffCard = {
   computerId: ComputerId;
   name: string;
   state: "ready" | "asking" | "cancelled" | "failed";
+  /** Whether the last offer showed Turn off: a work Mac can take the order only once it is in reach. */
+  turnOff?: boolean;
 };
 
 const PREFIX = "file-events-off:";
 
 /**
- * Turning Computer cleanup off removes each opted-in Mac's automatic restart
- * job too, behind an administrator prompt on that Mac (docs/fseventsd.md,
- * "Automatic restart"). With the watch off no reading arrives, so the Macs to
- * ask are the ones the last readings named on, kept across restarts.
+ * Turning Computer cleanup off offers to remove each opted-in Mac's automatic
+ * restart job, behind an administrator prompt on that Mac (docs/fseventsd.md,
+ * opening section). With the watch off no reading arrives, so the Macs to ask
+ * are the ones the last readings named on, kept across restarts.
  */
 export class FseventsdOffCards {
   private readonly cards = new Map<ComputerId, OffCard>();
@@ -75,6 +77,8 @@ export class FseventsdOffCards {
         // A Mac the person chose to leave on is not asked again until a reading names it on.
         this.cards.delete(computerId);
         this.options.keepOptedIn(computerId);
+      } else if (card.state !== "asking" && card.turnOff !== this.options.canTurnOff(computerId)) {
+        this.offer(card);
       }
     }
   }
@@ -151,6 +155,7 @@ export class FseventsdOffCards {
             ? m.fseventsdNotOff()
             : undefined;
     const asking = state === "asking";
+    if (!asking) card.turnOff = this.options.canTurnOff(card.computerId);
     this.options.raise(
       {
         id,
@@ -160,7 +165,7 @@ export class FseventsdOffCards {
         actions: asking
           ? []
           : [
-              ...(this.options.canTurnOff(card.computerId)
+              ...(card.turnOff
                 ? [
                     {
                       id: "turn-off",
@@ -173,7 +178,7 @@ export class FseventsdOffCards {
               {
                 id: "keep",
                 label: m.fseventsdKeepOn(),
-                ...(this.options.canTurnOff(card.computerId) ? {} : { default: true }),
+                ...(card.turnOff ? {} : { default: true }),
               },
             ],
       },
