@@ -211,9 +211,10 @@ export class CardRelease {
    * its close-out has nothing to focus (INF-8284): a crewmate that raises a
    * card mid-turn and keeps working may not close out for a long time.
    * Showing it is its arrival, run as the per-card idle close-out so its
-   * held revisions reach the thread too; a story note's merge or a rework's
-   * checks still hold it. A card the stage already shows - one the captain
-   * replied under - keeps waiting for its crewmate's turn end (INF-926).
+   * held revisions reach the thread too; a story note still waits for its
+   * merge. A card the stage already shows - one the captain replied under,
+   * a reworked merge card among them - keeps waiting for its crewmate's turn
+   * end (INF-926).
    */
   shown(cardId: string): void {
     const card = this.cards.get(cardId);

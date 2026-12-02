@@ -81,7 +81,7 @@ Captain-approved on a board in two rounds on 2026-09-27 ("ship it", verdict "Shi
 **One rule for every crewmate card** (the captain's Q1 A and Q5 A): a crewmate's card - new, revised, or answered in its thread - reaches the stage at the crewmate's CLOSE-OUT after its last write.
 A new card's close-out is its next `report`, or its idle (its resumable turn ending), whichever comes first.
 A crewmate's card rules say so, and tell it to report right after a card it raises mid-turn that the captain needs now (INF-8284).
-Showing a card is its arrival too: `show-card` on a new card held off the stage for its close-out (`inf:cards:show`, `CardService.showOpenCard`) brings it up at once, with its held revisions, recorded as an idle close-out, unless a story note's merge or a reworked merge card's checks hold it; a card the stage already shows keeps its wait.
+Showing a card is its arrival too: `show-card` on a new card held off the stage for its close-out (`inf:cards:show`, `CardService.showOpenCard`) brings it up at once, with its held revisions, recorded as an idle close-out, unless it is a story note waiting for its merge; a card the stage already shows, a reworked merge card included, keeps its wait.
 Two exceptions wait for something other than their crewmate.
 The story note of a task that merges on its own stays in its close-out wait until the merge has a result, and shows once with its merged or close line (INF-2533; `docs/card-authoring.md`, "Work that closed without the captain's click").
 A merge card the captain replied under whose change moved to a newer version stays in its close-out wait until that version's checks end ("A reworked merge card" below).
