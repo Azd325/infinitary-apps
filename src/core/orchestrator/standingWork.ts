@@ -103,6 +103,13 @@ export type StandingRow =
       kind: "idle";
     })
   | (RowBase & {
+      /** An after-merge step a merge left to the first mate, open until it closes the row. */
+      kind: "firstmate-step";
+      /** The merged task that listed it. */
+      origin: string;
+      goal: string;
+    })
+  | (RowBase & {
       kind: "linked-wait";
       /** The work only a start begins that it waits on, and whether each is the captain's to move (`TaskStarts.startIsCaptains`). */
       waits: { taskId: string; key: string; title: string; stopped: boolean }[];
@@ -289,6 +296,26 @@ function idleRow(host: StandingWorkHost, record: TaskRecord, now: number): Unmar
   return { kind: "idle", taskId: record.id, key: keyOrId(record), title: record.title, since };
 }
 
+/**
+ * An open after-merge step the first mate has not closed
+ * (`TaskDeliveries.activateFirstmateSteps`): no wake comes back for it once
+ * its merge's settled wake is read, so the list names it from its filing on.
+ */
+function firstmateStep(tasks: TaskService, record: TaskRecord): Unmarked | undefined {
+  const step = record.delivery?.firstmateStep;
+  if (record.status !== "open" || record.kind !== "operation" || !step) return;
+  const origin = tasks.get(step.origin);
+  return {
+    kind: "firstmate-step",
+    taskId: record.id,
+    key: keyOrId(record),
+    title: record.title,
+    since: record.createdAt,
+    origin: origin ? keyOrId(origin) : step.origin,
+    goal: step.goal,
+  };
+}
+
 function savedPlan(tasks: TaskService, record: TaskRecord): boolean {
   const basis = tasks.graph.basisOf(record);
   const plan = basis ? tasks.resolve(basis.ref) : undefined;
@@ -301,6 +328,11 @@ export function standingWork(host: StandingWorkHost, now: number): StandingWork 
   const filedForLater = { under3Days: 0, days3To14: 0, over14Days: 0 };
   const savedPlans: StandingWork["savedPlans"] = { count: 0 };
   for (const record of tasks.listLive()) {
+    const step = firstmateStep(tasks, record);
+    if (step) {
+      found.push(step);
+      continue;
+    }
     if (record.kind !== "work" || TaskService.isDeliveryChild(record)) continue;
     const onRequest = record.status === "open" && record.startPolicy === "on-request";
     const row =
@@ -370,6 +402,11 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
         return { reason: reason(row) };
       case "idle":
         return {};
+      case "firstmate-step":
+        return {
+          origin: row.origin,
+          goal: readerSavedLine(`standing:${row.taskId}:goal`, row.goal),
+        };
       case "held":
         return {
           until: iso(row.until),
@@ -398,7 +435,7 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
   }));
   const standing_work = {
     // i18n-exempt: sent to the first mate in English; a heartbeat's History shows it as sent
-    note: `Waiting work: parked parts, waits nothing ends, holds over a day, waits on unstarted work and work idle over ${IDLE_ROW_MS / 3_600_000} hours that nothing runs or watches, rows marked new first, then oldest first. A row is new when it joins the list and again at 1, 3 and 7 days, then every 7 days. Reading it grants no permission.`,
+    note: `Waiting work: parked parts, waits nothing ends, holds over a day, waits on unstarted work, work idle over ${IDLE_ROW_MS / 3_600_000} hours that nothing runs or watches, and after-merge steps left to you that you have not closed, rows marked new first, then oldest first. A row is new when it joins the list and again at 1, 3 and 7 days, then every 7 days. Reading it grants no permission.`,
     rows,
     ...(list.more > 0 ? { more: list.more } : {}),
     filed_for_later: {

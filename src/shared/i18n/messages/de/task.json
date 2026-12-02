@@ -46,6 +46,7 @@
   "taskQueueWaitSince": "{wait} · seit {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · Beginn der Wartezeit nicht erfasst",
   "taskQueueWaitTag": "Wartet auf ein Tag, das {tasks} enthält",
+  "taskStartFirstmateStep": "{task} kann nicht starten: Dein erster Offizier erledigt diesen Schritt mit seinen eigenen Werkzeugen, daher startet ihn kein Crewmitglied.",
   "taskStartWaitsTag": "{task} kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.",
   "taskStatusComputerRestarting": "{computer} wird neu gestartet",
   "taskStatusComputerUpdating": "{computer} wird aktualisiert",

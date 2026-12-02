@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "Imediato · problema: %1$@";
 "feedFirstMateSaid" = "Imediato: %1$@";
 "feedFirstMateSet" = "Imediato · %1$@";
+"feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
+"feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
 "feedModelCreditsRanOut" = "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · início da espera não registrado";
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
+"taskStartFirstmateStep" = "Não é possível iniciar %1$@: é uma etapa que seu imediato faz com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ está atualizando";

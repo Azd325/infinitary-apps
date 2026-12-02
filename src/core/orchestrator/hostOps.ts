@@ -657,6 +657,11 @@ export class HostOps {
     audience: "tool" | "captain",
     handle = `${record.key || record.id} "${record.title}"`,
   ): string | undefined {
+    if (record.status === "open" && record.delivery?.firstmateStep)
+      return audience === "captain"
+        ? m.taskStartFirstmateStep({ task: handle })
+        : // i18n-exempt: served to the first mate's start tools, never shown to a person
+          `Cannot start ${handle}: it is an after-merge step left to you, which no crewmate starts. Do it with your own tools, then close it with settle_task done, why finished; drop it with update_task drop and a reason when other work covers it.`;
     if (record.status !== "open" || record.kind !== "work") {
       return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? " On the captain’s request, use update_task start_again to create a replacement." : " Use Start again on its record to create a replacement.") : ""}`;
     }

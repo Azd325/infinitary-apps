@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "نائب القبطان · مشكلة: %1$@";
 "feedFirstMateSaid" = "نائب القبطان: %1$@";
 "feedFirstMateSet" = "نائب القبطان · %1$@";
+"feedFirstmateStepFiled" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج";
+"feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
 "feedMerged" = "دُمجت";
 "feedMergesOnItsOwn" = "يدمج تلقائيًا";
 "feedModelCreditsRanOut" = "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · منذ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · لم يُسجَّل بدء الانتظار";
 "taskQueueWaitTag" = "بانتظار وسم يتضمن %1$@";
+"taskStartFirstmateStep" = "لا يمكن بدء %1$@: إنها خطوة ينجزها نائب القبطان بأدواته، فلا يبدؤها أي فرد من الطاقم.";
 "taskStartWaitsTag" = "لا يمكن بدء %1$@ بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.";
 "taskStatusComputerRestarting" = "%1$@ قيد إعادة التشغيل";
 "taskStatusComputerUpdating" = "%1$@ قيد التحديث";

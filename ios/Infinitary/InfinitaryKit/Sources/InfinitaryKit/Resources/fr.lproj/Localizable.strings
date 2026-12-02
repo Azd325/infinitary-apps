@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "Second · problème : %1$@";
 "feedFirstMateSaid" = "Second : %1$@";
 "feedFirstMateSet" = "Second · %1$@";
+"feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
+"feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · depuis %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · début de l’attente non enregistré";
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
+"taskStartFirstmateStep" = "Impossible de démarrer %1$@ : c’est une étape que votre second fait avec ses propres outils, donc aucun membre d’équipage ne la démarre.";
 "taskStartWaitsTag" = "Impossible de démarrer %1$@ pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.";
 "taskStatusComputerRestarting" = "%1$@ redémarre";
 "taskStatusComputerUpdating" = "%1$@ se met à jour";

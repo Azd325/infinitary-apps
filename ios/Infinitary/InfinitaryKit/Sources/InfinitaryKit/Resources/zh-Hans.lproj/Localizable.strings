@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "大副 · 问题：%1$@";
 "feedFirstMateSaid" = "大副：%1$@";
 "feedFirstMateSet" = "大副 · %1$@";
+"feedFirstmateStepFiled" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务";
+"feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";
 "feedModelCreditsRanOut" = "这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · 自 %1$@ 起";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 未记录等待开始时间";
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的标签";
+"taskStartFirstmateStep" = "无法开始 %1$@：这是你的大副用自己的工具完成的步骤，所以不会有船员开始它。";
 "taskStartWaitsTag" = "暂时无法开始 %1$@：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。";
 "taskStatusComputerRestarting" = "%1$@ 正在重启";
 "taskStatusComputerUpdating" = "%1$@ 正在更新";

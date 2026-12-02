@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "Primer oficial · problema: %1$@";
 "feedFirstMateSaid" = "Primer oficial: %1$@";
 "feedFirstMateSet" = "Primer oficial · %1$@";
+"feedFirstmateStepFiled" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión";
+"feedFirstmateStepFiledWhy" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión: %2$@";
 "feedMerged" = "Fusionada";
 "feedMergesOnItsOwn" = "fusiona por su cuenta";
 "feedModelCreditsRanOut" = "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · inicio de la espera no registrado";
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
+"taskStartFirstmateStep" = "No se puede iniciar %1$@: es un paso que tu primer oficial hace con sus propias herramientas, así que ningún tripulante lo inicia.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ se está actualizando";

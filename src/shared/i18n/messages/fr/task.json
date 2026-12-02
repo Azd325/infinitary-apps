@@ -46,6 +46,7 @@
   "taskQueueWaitSince": "{wait} · depuis {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · début de l’attente non enregistré",
   "taskQueueWaitTag": "Attend un tag qui contienne {tasks}",
+  "taskStartFirstmateStep": "Impossible de démarrer {task} : c’est une étape que votre second fait avec ses propres outils, donc aucun membre d’équipage ne la démarre.",
   "taskStartWaitsTag": "Impossible de démarrer {task} pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.",
   "taskStatusComputerRestarting": "{computer} redémarre",
   "taskStatusComputerUpdating": "{computer} se met à jour",

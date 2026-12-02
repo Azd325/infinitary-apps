@@ -139,6 +139,7 @@ export class DoneClose {
     // The real limits.
     const stepRefusal = refuseStepDone(record);
     if (stepRefusal) return stepRefusal;
+    if (record.delivery?.firstmateStep) return this.closeFirstmateStep(record, input, refuse);
     if (record.kind !== "work") return refuse("it is not crew work.");
     const pending = this.locks.holder(record.id);
     if (pending || record.pendingSettle)
@@ -564,6 +565,40 @@ export class DoneClose {
       .blocking(record.id)
       .find((task) => !TaskService.isClosed(task));
     return waiting ? { task: waiting, data: { waitedOnBy: waiting.id } } : undefined;
+  }
+
+  /**
+   * A first-mate step's row (`fileFirstmateSteps`): the first mate did it
+   * with its own tools and says so with why finished, whose evidence and
+   * closing sentence name what it changed. It never started, so no crewmate,
+   * delivery or card holds it; another why is refused, since work another
+   * task covers is a drop with a reason.
+   */
+  private async closeFirstmateStep(
+    record: TaskRecord,
+    input: DoneCloseInput,
+    refuse: (why: string) => DoneCloseResult,
+  ): Promise<DoneCloseResult> {
+    // i18n-exempt: served to the first mate's settle_task, never shown to a person
+    if (TaskService.isClosed(record)) return refuse(`it is already ${describeStatus(record)}.`);
+    if (input.why !== "finished")
+      return refuse(
+        // i18n-exempt: served to the first mate's settle_task, never shown to a person
+        "it is an after-merge step left to you. Close it with why finished once you did it, with a closing sentence naming what you changed, or drop it with update_task drop and a reason when other work covers it.",
+      );
+    const evidence = input.evidence?.trim();
+    if (!evidence)
+      // i18n-exempt: served to the first mate's settle_task, never shown to a person
+      return refuse("finished needs evidence: what you changed and what shows it.");
+    await this.closing.closeTask(record.id, {
+      status: "done",
+      reason: "finished",
+      actor: "firstmate",
+      text: `finished: ${evidence}`,
+      data: { firstmateStep: true, completionEvidence: evidence },
+    });
+    // i18n-exempt: served to the first mate's settle_task, never shown to a person
+    return { ok: true, text: `Closed ${record.key || record.id} "${record.title}" as finished.` };
   }
 
   /**

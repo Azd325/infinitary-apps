@@ -8,6 +8,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { declareFirstmateSteps, RULE_STEP } from "../../../tests/helpers/firstmateStepStory";
 import { InboxStore } from "../storage/inboxStore";
 import { startPlan } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";
@@ -755,6 +756,47 @@ describe("the standing list", () => {
       );
       expect(text).toContain("work idle over 2 hours that nothing runs or watches");
     });
+  });
+
+  // INF-8221 part 1, the captain's step_reminder answer "Keep it listed for
+  // the first mate, and on Heartbeat's list": an after-merge step left to the
+  // first mate stands as its own row until the first mate closes it.
+  it("lists an after-merge step left to the first mate until it closes the row, and counts it nowhere else", () => {
+    const f = fixture();
+    seedTask(f.tasks, { id: "origin", title: "Repair batches", status: "idle", createdAt: T0 });
+    declareFirstmateSteps(f.tasks, "origin", [RULE_STEP]);
+    f.merge("origin");
+    const [filed] = f.tasks.delivery.openFirstmateSteps();
+    if (!filed) throw new Error("The merge should file the step's row.");
+
+    f.at(1 * HOUR);
+    const list = f.read();
+    expect(list.rows).toEqual([
+      expect.objectContaining({
+        kind: "firstmate-step",
+        taskId: filed.id,
+        origin: f.tasks.get("origin")?.key,
+        goal: RULE_STEP.goal,
+        since: T0,
+        new: true,
+      }),
+    ]);
+    expect(list.filedForLater).toEqual({ under3Days: 0, days3To14: 0, over14Days: 0 });
+    const text = standingWorkText(f.tasks, list, T0 + HOUR);
+    expect(text).toContain("after-merge steps left to you that you have not closed");
+    expect(text).toContain(`firstmate-step,${filed.key},`);
+
+    const [row] = list.rows;
+    f.inbox.enqueueSteerOnce(filed.id, {
+      facts: { kind: "scheduled", prompt: "beat", catchUp: false, run: 1, rule: { id: "beat" } },
+      once: row?.once ?? "",
+    });
+    expect(f.read().rows.map((seen) => seen.new)).toEqual([false]);
+    f.at(3 * DAY);
+    expect(f.read().rows.map((again) => again.new)).toEqual([true]);
+
+    f.tasks.close(filed.id, { status: "done", reason: "finished", actor: "firstmate" });
+    expect(f.read().rows).toEqual([]);
   });
 
   it("compiles no statement for each live task when read again", () => {

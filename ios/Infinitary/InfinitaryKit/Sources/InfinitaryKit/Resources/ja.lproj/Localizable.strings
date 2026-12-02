@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "一等航海士 · 問題：%1$@";
 "feedFirstMateSaid" = "一等航海士：%1$@";
 "feedFirstMateSet" = "一等航海士 · %1$@";
+"feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
+"feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · %1$@ から";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 待機開始時刻は記録されていません";
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
+"taskStartFirstmateStep" = "%1$@ は開始できません。一等航海士が自分のツールで行うステップなので、クルーは開始しません。";
 "taskStartWaitsTag" = "%1$@ はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。";
 "taskStatusComputerRestarting" = "%1$@ は再起動中";
 "taskStatusComputerUpdating" = "%1$@ は更新中";

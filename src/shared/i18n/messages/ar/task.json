@@ -46,6 +46,7 @@
   "taskQueueWaitSince": "{wait} · منذ {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · لم يُسجَّل بدء الانتظار",
   "taskQueueWaitTag": "بانتظار وسم يتضمن {tasks}",
+  "taskStartFirstmateStep": "لا يمكن بدء {task}: إنها خطوة ينجزها نائب القبطان بأدواته، فلا يبدؤها أي فرد من الطاقم.",
   "taskStartWaitsTag": "لا يمكن بدء {task} بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.",
   "taskStatusComputerRestarting": "{computer} قيد إعادة التشغيل",
   "taskStatusComputerUpdating": "{computer} قيد التحديث",

@@ -1059,9 +1059,14 @@ export function afterMergeWords(
       ? `It started nothing for ${named(skipped)}, closed before the merge; decide whether its work still needs a task.`
       : "",
     firstmate.length
-      ? `Its merge card left these after-merge steps to you, changes in the app that no crewmate can reach; no task was filed for them, so do each now with your own tools: ${firstmate
-          .map((step) => `"${step.title}": ${step.goal}${step.why ? ` (why: ${step.why})` : ""}`)
-          .join("; ")}.`
+      ? `Its merge card left these after-merge steps to you, changes in the app that no crewmate can reach; each is your own open row, which nothing starts and which stays in your context until you close it: ${firstmate
+          .map(
+            (step) =>
+              `${step.key ? `${step.key} ` : ""}"${step.title}": ${step.goal}${step.why ? ` (why: ${step.why})` : ""}`,
+          )
+          .join(
+            "; ",
+          )}. Do each with your own tools, then close its row with settle_task done, why finished, and a closing sentence naming what you changed; drop a row with update_task drop and a reason only when other work covers it.`
       : "",
   ]
     .filter(Boolean)

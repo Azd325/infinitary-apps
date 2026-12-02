@@ -46,6 +46,7 @@
   "taskQueueWaitSince": "{wait} · {since} から",
   "taskQueueWaitSinceUnrecorded": "{wait} · 待機開始時刻は記録されていません",
   "taskQueueWaitTag": "{tasks} を含むタグ待ち",
+  "taskStartFirstmateStep": "{task} は開始できません。一等航海士が自分のツールで行うステップなので、クルーは開始しません。",
   "taskStartWaitsTag": "{task} はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。",
   "taskStatusComputerRestarting": "{computer} は再起動中",
   "taskStatusComputerUpdating": "{computer} は更新中",

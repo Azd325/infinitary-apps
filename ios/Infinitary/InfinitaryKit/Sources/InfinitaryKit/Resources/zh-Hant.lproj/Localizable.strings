@@ -1414,6 +1414,8 @@
 "feedFirstMateProblem" = "大副 · 問題：%1$@";
 "feedFirstMateSaid" = "大副：%1$@";
 "feedFirstMateSet" = "大副 · %1$@";
+"feedFirstmateStepFiled" = "%1$@ 合併時，依其合併卡片所列，記為大副的任務";
+"feedFirstmateStepFiledWhy" = "%1$@ 合併時，依其合併卡片所列，記為大副的任務：%2$@";
 "feedMerged" = "已合併";
 "feedMergesOnItsOwn" = "自行合併";
 "feedModelCreditsRanOut" = "這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續";
@@ -5099,6 +5101,7 @@
 "taskQueueWaitSince" = "%2$@ · 自 %1$@ 起";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 未記錄等待開始時間";
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的標籤";
+"taskStartFirstmateStep" = "無法開始 %1$@：這是你的大副用自己的工具完成的步驟，所以不會有船員開始它。";
 "taskStartWaitsTag" = "暫時無法開始 %1$@：當其專案的某個標籤包含它所等待的全部已合併工作時，它才會開始。";
 "taskStatusComputerRestarting" = "%1$@ 正在重新啟動";
 "taskStatusComputerUpdating" = "%1$@ 正在更新";

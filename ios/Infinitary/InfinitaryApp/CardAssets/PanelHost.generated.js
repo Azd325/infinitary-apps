@@ -47663,6 +47663,63 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate · ${text}`;
   }
+  function feedFirstmateStepFiled(input2) {
+    const change = input2.change;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّلت لنائب القبطان عند دمج ${change}، كما ذكرت بطاقة الدمج`;
+      case "de":
+        return `Für deinen ersten Offizier angelegt, als ${change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte`;
+      case "es":
+        return `Registrada para tu primer oficial cuando se fusionó ${change}, como indicaba su tarjeta de fusión`;
+      case "fr":
+        return `Enregistrée pour votre second quand ${change} a été fusionnée, comme sa carte de fusion l’indiquait`;
+      case "ja":
+        return `${change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録`;
+      case "ko":
+        return `${change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함`;
+      case "pt-BR":
+        return `Registrada para seu imediato quando ${change} foi mesclada, como o cartão de mesclagem listava`;
+      case "zh-Hans":
+        return `${change} 合并时，按其合并卡片所列，记为大副的任务`;
+      case "zh-Hant":
+        return `${change} 合併時，依其合併卡片所列，記為大副的任務`;
+      case "en-XA":
+        return `[Ƒîļéð ƒöŕ ýöûŕ ƒîŕšţ ɱáţé ŵĥéñ ${change} ɱéŕĝéð, áš îţš ɱéŕĝé çáŕð ļîšţéð ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Filed for your first mate when ‬${change}‮ merged, as its merge card listed‬`;
+    }
+    return `Filed for your first mate when ${change} merged, as its merge card listed`;
+  }
+  function feedFirstmateStepFiledWhy(input2) {
+    const change = input2.change;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّلت لنائب القبطان عند دمج ${change}، كما ذكرت بطاقة الدمج: ${why}`;
+      case "de":
+        return `Für deinen ersten Offizier angelegt, als ${change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: ${why}`;
+      case "es":
+        return `Registrada para tu primer oficial cuando se fusionó ${change}, como indicaba su tarjeta de fusión: ${why}`;
+      case "fr":
+        return `Enregistrée pour votre second quand ${change} a été fusionnée, comme sa carte de fusion l’indiquait : ${why}`;
+      case "ja":
+        return `${change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録: ${why}`;
+      case "ko":
+        return `${change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: ${why}`;
+      case "pt-BR":
+        return `Registrada para seu imediato quando ${change} foi mesclada, como o cartão de mesclagem listava: ${why}`;
+      case "zh-Hans":
+        return `${change} 合并时，按其合并卡片所列，记为大副的任务：${why}`;
+      case "zh-Hant":
+        return `${change} 合併時，依其合併卡片所列，記為大副的任務：${why}`;
+      case "en-XA":
+        return `[Ƒîļéð ƒöŕ ýöûŕ ƒîŕšţ ɱáţé ŵĥéñ ${change} ɱéŕĝéð, áš îţš ɱéŕĝé çáŕð ļîšţéð: ${why} ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Filed for your first mate when ‬${change}‮ merged, as its merge card listed: ‬${why}`;
+    }
+    return `Filed for your first mate when ${change} merged, as its merge card listed: ${why}`;
+  }
   function feedMerged() {
     switch (currentLanguage()) {
       case "ar":
@@ -127196,6 +127253,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for a tag holding ${tasks}`;
   }
+  function taskStartFirstmateStep(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن بدء ${task}: إنها خطوة ينجزها نائب القبطان بأدواته، فلا يبدؤها أي فرد من الطاقم.`;
+      case "de":
+        return `${task} kann nicht starten: Dein erster Offizier erledigt diesen Schritt mit seinen eigenen Werkzeugen, daher startet ihn kein Crewmitglied.`;
+      case "es":
+        return `No se puede iniciar ${task}: es un paso que tu primer oficial hace con sus propias herramientas, así que ningún tripulante lo inicia.`;
+      case "fr":
+        return `Impossible de démarrer ${task} : c’est une étape que votre second fait avec ses propres outils, donc aucun membre d’équipage ne la démarre.`;
+      case "ja":
+        return `${task} は開始できません。一等航海士が自分のツールで行うステップなので、クルーは開始しません。`;
+      case "ko":
+        return `${task}은(는) 시작할 수 없어요. 일등항해사가 자기 도구로 하는 단계라서 크루가 시작하지 않아요.`;
+      case "pt-BR":
+        return `Não é possível iniciar ${task}: é uma etapa que seu imediato faz com as próprias ferramentas, então nenhum tripulante a inicia.`;
+      case "zh-Hans":
+        return `无法开始 ${task}：这是你的大副用自己的工具完成的步骤，所以不会有船员开始它。`;
+      case "zh-Hant":
+        return `無法開始 ${task}：這是你的大副用自己的工具完成的步驟，所以不會有船員開始它。`;
+      case "en-XA":
+        return `[Çáññöţ šţáŕţ ${task}: îţ îš á šţéþ ýöûŕ ƒîŕšţ ɱáţé ðöéš ŵîţĥ îţš öŵñ ţööļš, šö ñö çŕéŵɱáţé šţáŕţš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot start ‬${task}‮: it is a step your first mate does with its own tools, so no crewmate starts it.‬`;
+    }
+    return `Cannot start ${task}: it is a step your first mate does with its own tools, so no crewmate starts it.`;
+  }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -135600,6 +135685,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateProblem,
     feedFirstMateSaid,
     feedFirstMateSet,
+    feedFirstmateStepFiled,
+    feedFirstmateStepFiledWhy,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -138317,6 +138404,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskStartFirstmateStep,
     taskStartWaitsTag,
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
@@ -139930,6 +140018,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateProblem": ["problem"],
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
+    "feedFirstmateStepFiled": ["change"],
+    "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -142647,6 +142737,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskStartFirstmateStep": ["task"],
     "taskStartWaitsTag": ["task"],
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
