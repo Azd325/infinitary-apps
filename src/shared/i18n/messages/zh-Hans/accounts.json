@@ -174,11 +174,6 @@
   "accountsCustomApiFileTitle": "连接文件",
   "accountsCustomApiFileUnreadable": "Infinitary 无法读取此文件。其中的连接保持上次读取的内容。",
   "accountsCustomApiFileUnused": "此处不使用：{keys}",
-  "accountsCustomApiFillModels": {
-    "plural": "count",
-    "other": "填充 {count} 个模型"
-  },
-  "accountsCustomApiFillNeeded": "请输入要填充的上下文或输出大小。",
   "accountsCustomApiFilterModels": "筛选模型",
   "accountsCustomApiFindReasoning": "检查时查找",
   "accountsCustomApiFindReasoningHint": "查找会比较回复，观察推理是否开始或停止。检查找到的级别前，每个模型最多可能收到四次简短的测试请求。",
@@ -332,14 +327,6 @@
   "accountsCustomApiTrustHint": "只连接你信任的服务器。它会收到你的密钥和 Infinitary 发送的内容，可能会对请求收费，它的模型还能指挥 {who} 上的工作。密钥保存在 {who} 上的私有文件中，而不是加密存储里。",
   "accountsCustomApiUnencrypted": "未加密",
   "accountsCustomApiUnreachable": "无法连接到 {host}。请确认它正在运行，并且你在它所在的网络中。",
-  "accountsCustomApiUnsized": {
-    "plural": "count",
-    "other": "这 {count} 个模型还没有上下文或输出大小：{models}"
-  },
-  "accountsCustomApiUnsizedMore": {
-    "plural": "count",
-    "other": "另外 {count} 个"
-  },
   "accountsCustomApiUseFix": "使用 {address}",
   "accountsCustomApiUseForFirstMate": "让大副使用 {model}",
   "accountsCustomApiUseModel": "使用 {model}",

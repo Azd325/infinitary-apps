@@ -176,12 +176,6 @@
   "accountsCustomApiFileTitle": "Connection file",
   "accountsCustomApiFileUnreadable": "Infinitary can't read this file. Its connections keep their last reading.",
   "accountsCustomApiFileUnused": "Not used here: {keys}",
-  "accountsCustomApiFillModels": {
-    "plural": "count",
-    "one": "Fill {count} model",
-    "other": "Fill {count} models"
-  },
-  "accountsCustomApiFillNeeded": "Enter a context or output size to fill with.",
   "accountsCustomApiFilterModels": "Filter models",
   "accountsCustomApiFindReasoning": "Find when checking",
   "accountsCustomApiFindReasoningHint": "Find compares replies to see if reasoning starts or stops. It can send up to four short test requests per model before checking the levels it finds.",
@@ -339,16 +333,6 @@
   "accountsCustomApiTrustHint": "Connect only a server you trust. It receives your key and what Infinitary sends, may charge for requests, and its model can direct work on {who}. Keys are kept in private files on {who}, not encrypted storage.",
   "accountsCustomApiUnencrypted": "Unencrypted",
   "accountsCustomApiUnreachable": "Could not reach {host}. Check that it is running and that you are on its network.",
-  "accountsCustomApiUnsized": {
-    "plural": "count",
-    "one": "{models} has no context or output size yet.",
-    "other": "These {count} models have no context or output size yet: {models}."
-  },
-  "accountsCustomApiUnsizedMore": {
-    "plural": "count",
-    "one": "{count} more",
-    "other": "{count} more"
-  },
   "accountsCustomApiUseFix": "Use {address}",
   "accountsCustomApiUseForFirstMate": "Use {model} for your first mate",
   "accountsCustomApiUseModel": "Use {model}",

@@ -166,7 +166,6 @@
 "accountsCustomApiFileTitle" = "接続ファイル";
 "accountsCustomApiFileUnreadable" = "Infinitary はこのファイルを読み込めません。接続は前回読み込んだ内容のままです。";
 "accountsCustomApiFileUnused" = "ここでは使わない設定：%1$@";
-"accountsCustomApiFillNeeded" = "入力するコンテキストまたは出力のサイズを入れてください。";
 "accountsCustomApiFilterModels" = "モデルを絞り込む";
 "accountsCustomApiFindReasoning" = "確認時に検出";
 "accountsCustomApiFindReasoningHint" = "検出では応答を比較し、推論が始まるか止まるかを確認します。見つけたレベルの確認前に、モデルごとに最大4件の短いリクエストを送る場合があります。";

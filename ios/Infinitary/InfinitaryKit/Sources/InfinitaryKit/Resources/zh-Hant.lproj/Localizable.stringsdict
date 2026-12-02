@@ -31,20 +31,6 @@
       <string>已從這個檔案讀取 %1$ld 個連線。</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillModels</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>填入 %1$ld 個模型</string>
-    </dict>
-  </dict>
   <key>accountsCustomApiListed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -57,76 +43,6 @@
       <string>ld</string>
       <key>other</key>
       <string>這台伺服器列出 %1$ld 個模型。選擇你想使用的模型：</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiRemoveFailing</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>移除 %1$ld 個未通過的模型</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanAll</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>「儲存」會檢查全部 %1$ld 個模型。</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanSome</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>「儲存」會檢查 %1$ld 個模型。保留的檢查：%2$@。</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsized</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>這 %1$ld 個模型還沒有上下文或輸出大小：%2$@</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsizedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>另外 %1$ld 個</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>
@@ -1765,20 +1681,6 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 個工作中</string>
-    </dict>
-  </dict>
-  <key>projectsContributionBuildLocally</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%2$@ 中的 %1$ld 個任務現在改為在本機建置，不建立 pull request。</string>
     </dict>
   </dict>
   <key>projectsMoveAsks</key>

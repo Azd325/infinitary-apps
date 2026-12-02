@@ -5,11 +5,11 @@
       "kind": "improvement",
       "area": "subscriptions",
       "title": "Pick many models from a custom API's list at once",
-      "body": "When a custom API server lists many models, type in Filter models to narrow the list by any part of a model's name, then press Add shown to add every chat model it shows, each with the sizes the server states. Pressing a model that is already added takes its line away again. When some added models still have no context or output size, one row above them names those models and fills every empty size at once, leaving the sizes you typed.",
+      "body": "When a custom API server lists many models, type in Filter models to narrow the list by any part of a model's name, then press Add shown to add every chat model it shows, each with the sizes the server states. Pressing a model that is already added takes its line away again.",
       "picture": {
         "dark": "custom-api-pick-many-dark.webp",
         "light": "custom-api-pick-many-light.webp",
-        "alt": "The custom API form's model list filtered to qwen, showing 3 of 18 with Add 3 shown, and a row below naming the model with no sizes and offering to fill it"
+        "alt": "The custom API form's model list filtered to qwen, showing 3 of 18 with Add 3 shown"
       },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }

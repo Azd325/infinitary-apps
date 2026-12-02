@@ -38,16 +38,6 @@ export function customApiForm(page: Page) {
     addShown: form
       .locator("[data-custom-listed-models]")
       .getByRole("button", { name: /^(Add \d+ shown|All shown are added)$/ }),
-    /** The one row that names the models missing a size and fills their empty sizes. */
-    fill: (() => {
-      const fillRow = form.locator("[data-custom-fill]");
-      return {
-        row: fillRow,
-        context: fillRow.getByLabel("Context", { exact: true }),
-        output: fillRow.getByLabel("Output", { exact: true }),
-        go: fillRow.getByRole("button", { name: /^Fill \d+ models?$/ }),
-      };
-    })(),
     row,
     /** A model line's folded name and prices. */
     price: (id: string) => {

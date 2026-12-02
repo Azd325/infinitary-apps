@@ -30,7 +30,6 @@ Separate checkbox labels approve the destination, local HTTP, public CA fingerpr
 Saving paused makes no requests; a billable synthetic check and explicit first mate or model-board placement are distinct actions.
 Fetch from server lists the server's models in a dashed box above the model lines, each a mono pill reading "+ id", "✓ id" with an `--accent` border once added (pressing it again removes the line), or disabled with "· Not a chat model".
 Above the pills sits one wrapping row: a search Input "Filter models" that narrows them by any part of the ID, ignoring case, a mono `--text-xs` `--fg-3` count ("12 of 41") and a small secondary Button "Add N shown", which reads "All shown are added" and is disabled when nothing shown is left to add.
-While added lines lack a size, one row in `--warn-dim` with `--radius-s` sits above the lines: a sentence naming the models missing a size (the first three, then "N more"), a "Context" and an "Output" mono Input 104px wide with visible labels, and a small secondary Button "Fill N models"; its refusal reads under it in `--danger`, outlining the field at fault.
 The account row uses the existing rename, Pause/Resume and Disconnect actions.
 Disconnect asks once with its work-stopping and local-only consequences.
 Checked is not selected; unknown allowance, usage and price are not zero.

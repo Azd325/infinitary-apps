@@ -184,16 +184,6 @@
   "accountsCustomApiFileTitle": "ملف الاتصالات",
   "accountsCustomApiFileUnreadable": "لا يستطيع Infinitary قراءة هذا الملف. تحتفظ اتصالاته بآخر قراءة.",
   "accountsCustomApiFileUnused": "غير مستخدَم هنا: {keys}",
-  "accountsCustomApiFillModels": {
-    "plural": "count",
-    "zero": "املأ النماذج ({count})",
-    "one": "املأ النماذج ({count})",
-    "two": "املأ النماذج ({count})",
-    "few": "املأ النماذج ({count})",
-    "many": "املأ النماذج ({count})",
-    "other": "املأ النماذج ({count})"
-  },
-  "accountsCustomApiFillNeeded": "أدخل حجم سياق أو مخرجات للملء.",
   "accountsCustomApiFilterModels": "تصفية النماذج",
   "accountsCustomApiFindReasoning": "البحث عند التحقق",
   "accountsCustomApiFindReasoningHint": "يقارن البحث الردود ليرى ما إذا كان الاستدلال يبدأ أم يتوقف. قد يرسل حتى أربعة طلبات اختبار قصيرة لكل نموذج قبل التحقق من المستويات.",
@@ -367,24 +357,6 @@
   "accountsCustomApiTrustHint": "لا تربط إلا خادمًا تثق به. فهو يتلقى مفتاحك وما يرسله Infinitary، وقد يفرض رسومًا على الطلبات، ويمكن لنموذجه أن يوجّه العمل على {who}. تُحفظ المفاتيح في ملفات خاصة على {who}، لا في تخزين مشفّر.",
   "accountsCustomApiUnencrypted": "غير مشفّر",
   "accountsCustomApiUnreachable": "تعذّر الوصول إلى {host}. تحقّق من أنه يعمل وأنك على شبكته.",
-  "accountsCustomApiUnsized": {
-    "plural": "count",
-    "zero": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
-    "one": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
-    "two": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
-    "few": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
-    "many": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
-    "other": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}."
-  },
-  "accountsCustomApiUnsizedMore": {
-    "plural": "count",
-    "zero": "{count} أخرى",
-    "one": "{count} أخرى",
-    "two": "{count} أخرى",
-    "few": "{count} أخرى",
-    "many": "{count} أخرى",
-    "other": "{count} أخرى"
-  },
   "accountsCustomApiUseFix": "استخدام {address}",
   "accountsCustomApiUseForFirstMate": "استخدام {model} لنائب القبطان",
   "accountsCustomApiUseModel": "استخدام {model}",

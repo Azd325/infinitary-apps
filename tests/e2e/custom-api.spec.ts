@@ -567,9 +567,8 @@ test("the server's model list supplies model names and limits nobody typed", asy
     .getByRole("button", { name: /^Remove/ })
     .click();
   // Picking many listed models at once, by keys (docs/custom-api.md, "Setup, models and
-  // selection"): the filter matches any part of the ID whatever its case, Add N shown
-  // adds every shown chat model with its stated sizes, and one fill gives the lines
-  // still missing sizes theirs.
+  // selection"): the filter matches any part of the ID whatever its case, and Add N shown
+  // adds every shown chat model with its stated sizes.
   await pressKey(f.fetch, "Tab");
   await typeInto(f.filter, "LIMITS");
   await expect(f.shownCount).toHaveText(m.accountsCustomApiShownCount({ shown: "2", count: "8" }));
@@ -581,23 +580,11 @@ test("the server's model list supplies model names and limits nobody typed", asy
   await expect(f.filter).toBeFocused();
   await expect(f.row("nested-limits").getByLabel(/^Context tokens/)).toHaveValue("1050000");
   await expect(f.row("unlisted-limits").getByLabel(/^Context tokens/)).toHaveValue("");
-  await expect(f.fill.row).toContainText(
-    m.accountsCustomApiUnsized({ count: 1, models: "unlisted-limits" }),
-  );
-  await focusOn(f.fill.context);
-  await typeInto(f.fill.context, "64000");
-  await focusOn(f.fill.output);
-  await typeInto(f.fill.output, "64000");
-  await pressKey(f.fill.go, "Enter");
-  await expect(f.error("fill")).toHaveText(m.accountsCustomApiOutputTooLarge());
-  await expect(f.row("unlisted-limits").getByLabel(/^Context tokens/)).toHaveValue("");
-  await f.fill.output.fill("8000");
-  await pressKey(f.fill.go, "Enter");
-  await expect(f.fill.row).toHaveCount(0);
-  await expect(f.row("unlisted-limits").getByLabel(/^Context tokens/)).toHaveValue("64000");
-  await expect(f.row("unlisted-limits").getByLabel(/^Output tokens/)).toHaveValue("8000");
-  await expect(f.row("unlisted-limits").getByLabel(/^Context tokens/)).toBeFocused();
-  // The server's sizes stand: the fill only takes empty ones.
+  // A listed model the server states no sizes for takes them on its own line.
+  await focusOn(f.row("unlisted-limits").getByLabel(/^Context tokens/));
+  await typeInto(f.row("unlisted-limits").getByLabel(/^Context tokens/), "64000");
+  await focusOn(f.row("unlisted-limits").getByLabel(/^Output tokens/));
+  await typeInto(f.row("unlisted-limits").getByLabel(/^Output tokens/), "8000");
   await expect(f.row("nested-limits").getByLabel(/^Context tokens/)).toHaveValue("1050000");
   await expect(f.row("nested-limits").getByLabel(/^Output tokens/)).toHaveValue("128000");
   // A listed model already added is pressed again to take its line away.

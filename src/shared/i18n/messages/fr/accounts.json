@@ -178,13 +178,6 @@
   "accountsCustomApiFileTitle": "Fichier de connexions",
   "accountsCustomApiFileUnreadable": "Infinitary ne peut pas lire ce fichier. Ses connexions gardent leur dernière lecture.",
   "accountsCustomApiFileUnused": "Non utilisé ici : {keys}",
-  "accountsCustomApiFillModels": {
-    "plural": "count",
-    "one": "Remplir {count} modèle",
-    "many": "Remplir {count} modèles",
-    "other": "Remplir {count} modèles"
-  },
-  "accountsCustomApiFillNeeded": "Saisissez une taille de contexte ou de sortie pour remplir.",
   "accountsCustomApiFilterModels": "Filtrer les modèles",
   "accountsCustomApiFindReasoning": "Détecter lors de la vérification",
   "accountsCustomApiFindReasoningHint": "La détection compare les réponses pour voir si le raisonnement commence ou s’arrête. Elle peut envoyer jusqu’à quatre requêtes courtes par modèle avant de vérifier les niveaux trouvés.",
@@ -346,18 +339,6 @@
   "accountsCustomApiTrustHint": "Ne connectez qu’un serveur de confiance. Il reçoit votre clé et ce qu’Infinitary envoie, peut facturer les requêtes, et son modèle peut diriger le travail sur {who}. Les clés sont gardées dans des fichiers privés sur {who}, pas dans un stockage chiffré.",
   "accountsCustomApiUnencrypted": "Non chiffré",
   "accountsCustomApiUnreachable": "Impossible de joindre {host}. Vérifiez qu’il fonctionne et que vous êtes sur son réseau.",
-  "accountsCustomApiUnsized": {
-    "plural": "count",
-    "one": "{models} n'a pas encore de taille de contexte ni de sortie.",
-    "many": "Ces {count} modèles n'ont pas encore de taille de contexte ni de sortie : {models}.",
-    "other": "Ces {count} modèles n'ont pas encore de taille de contexte ni de sortie : {models}."
-  },
-  "accountsCustomApiUnsizedMore": {
-    "plural": "count",
-    "one": "{count} autre",
-    "many": "{count} autres",
-    "other": "{count} autres"
-  },
   "accountsCustomApiUseFix": "Utiliser {address}",
   "accountsCustomApiUseForFirstMate": "Utiliser {model} pour votre second",
   "accountsCustomApiUseModel": "Utiliser {model}",

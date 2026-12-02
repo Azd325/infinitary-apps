@@ -11249,127 +11249,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not used here: ${keys}`;
   }
-  function accountsCustomApiFillModels(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `املأ النماذج (${count})`;
-          case "one":
-            return `املأ النماذج (${count})`;
-          case "two":
-            return `املأ النماذج (${count})`;
-          case "few":
-            return `املأ النماذج (${count})`;
-          case "many":
-            return `املأ النماذج (${count})`;
-          default:
-            return `املأ النماذج (${count})`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Modell füllen`;
-          default:
-            return `${count} Modelle füllen`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Completar ${count} modelo`;
-          case "many":
-            return `Completar ${count} modelos`;
-          default:
-            return `Completar ${count} modelos`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Remplir ${count} modèle`;
-          case "many":
-            return `Remplir ${count} modèles`;
-          default:
-            return `Remplir ${count} modèles`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count}個のモデルに入力`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `모델 ${count}개 채우기`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Preencher ${count} modelo`;
-          case "many":
-            return `Preencher ${count} modelos`;
-          default:
-            return `Preencher ${count} modelos`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `填充 ${count} 个模型`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `填入 ${count} 個模型`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[Ƒîļļ ${count} ɱöðéļ ~~~~]`;
-          default:
-            return `[Ƒîļļ ${count} ɱöðéļš ~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `‮Fill ‬${count}‮ model‬`;
-          default:
-            return `‮Fill ‬${count}‮ models‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `Fill ${count} model`;
-      default:
-        return `Fill ${count} models`;
-    }
-  }
-  function accountsCustomApiFillNeeded() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أدخل حجم سياق أو مخرجات للملء.`;
-      case "de":
-        return `Gib eine Kontext- oder Ausgabegröße zum Füllen ein.`;
-      case "es":
-        return `Escribe un tamaño de contexto o de salida para completar.`;
-      case "fr":
-        return `Saisissez une taille de contexte ou de sortie pour remplir.`;
-      case "ja":
-        return `入力するコンテキストまたは出力のサイズを入れてください。`;
-      case "ko":
-        return `채울 컨텍스트나 출력 크기를 입력하세요.`;
-      case "pt-BR":
-        return `Digite um tamanho de contexto ou de saída para preencher.`;
-      case "zh-Hans":
-        return `请输入要填充的上下文或输出大小。`;
-      case "zh-Hant":
-        return `請輸入要填入的上下文或輸出大小。`;
-      case "en-XA":
-        return `[Éñţéŕ á çöñţéẋţ öŕ öûţþûţ šîžé ţö ƒîļļ ŵîţĥ. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Enter a context or output size to fill with.‬`;
-    }
-    return `Enter a context or output size to fill with.`;
-  }
   function accountsCustomApiFilterModels() {
     switch (currentLanguage()) {
       case "ar":
@@ -15487,195 +15366,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Could not reach ‬${host}‮. Check that it is running and that you are on its network.‬`;
     }
     return `Could not reach ${host}. Check that it is running and that you are on its network.`;
-  }
-  function accountsCustomApiUnsized(input2) {
-    const count = formatNumber(input2.count);
-    const models = input2.models;
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (${count}): ${models}.`;
-          case "one":
-            return `لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (${count}): ${models}.`;
-          case "two":
-            return `لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (${count}): ${models}.`;
-          case "few":
-            return `لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (${count}): ${models}.`;
-          case "many":
-            return `لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (${count}): ${models}.`;
-          default:
-            return `لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (${count}): ${models}.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${models} hat noch keine Kontext- oder Ausgabegröße.`;
-          default:
-            return `Diese ${count} Modelle haben noch keine Kontext- oder Ausgabegröße: ${models}.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${models} aún no tiene tamaño de contexto ni de salida.`;
-          case "many":
-            return `Estos ${count} modelos aún no tienen tamaño de contexto ni de salida: ${models}.`;
-          default:
-            return `Estos ${count} modelos aún no tienen tamaño de contexto ni de salida: ${models}.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${models} n'a pas encore de taille de contexte ni de sortie.`;
-          case "many":
-            return `Ces ${count} modèles n'ont pas encore de taille de contexte ni de sortie : ${models}.`;
-          default:
-            return `Ces ${count} modèles n'ont pas encore de taille de contexte ni de sortie : ${models}.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `コンテキストまたは出力のサイズがまだないモデル（${count}個）：${models}`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `컨텍스트나 출력 크기가 아직 없는 모델 ${count}개: ${models}`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${models} ainda não tem tamanho de contexto nem de saída.`;
-          case "many":
-            return `Estes ${count} modelos ainda não têm tamanho de contexto nem de saída: ${models}.`;
-          default:
-            return `Estes ${count} modelos ainda não têm tamanho de contexto nem de saída: ${models}.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `这 ${count} 个模型还没有上下文或输出大小：${models}`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `這 ${count} 個模型還沒有上下文或輸出大小：${models}`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${models} ĥáš ñö çöñţéẋţ öŕ öûţþûţ šîžé ýéţ. ~~~~~~~~~~~~]`;
-          default:
-            return `[Ţĥéšé ${count} ɱöðéļš ĥáṽé ñö çöñţéẋţ öŕ öûţþûţ šîžé ýéţ: ${models}. ~~~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${models}‮ has no context or output size yet.‬`;
-          default:
-            return `‮These ‬${count}‮ models have no context or output size yet: ‬${models}‮.‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${models} has no context or output size yet.`;
-      default:
-        return `These ${count} models have no context or output size yet: ${models}.`;
-    }
-  }
-  function accountsCustomApiUnsizedMore(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} أخرى`;
-          case "one":
-            return `${count} أخرى`;
-          case "two":
-            return `${count} أخرى`;
-          case "few":
-            return `${count} أخرى`;
-          case "many":
-            return `${count} أخرى`;
-          default:
-            return `${count} أخرى`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} weiteres`;
-          default:
-            return `${count} weitere`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} más`;
-          case "many":
-            return `${count} más`;
-          default:
-            return `${count} más`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} autre`;
-          case "many":
-            return `${count} autres`;
-          default:
-            return `${count} autres`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `ほか${count}個`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `외 ${count}개`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `mais ${count}`;
-          case "many":
-            return `mais ${count}`;
-          default:
-            return `mais ${count}`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `另外 ${count} 个`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `另外 ${count} 個`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ɱöŕé ~~]`;
-          default:
-            return `[${count} ɱöŕé ~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ more‬`;
-          default:
-            return `${count}‮ more‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} more`;
-      default:
-        return `${count} more`;
-    }
   }
   function accountsCustomApiUseFix(input2) {
     const address = input2.address;
@@ -134280,8 +133970,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiFileTitle,
     accountsCustomApiFileUnreadable,
     accountsCustomApiFileUnused,
-    accountsCustomApiFillModels,
-    accountsCustomApiFillNeeded,
     accountsCustomApiFilterModels,
     accountsCustomApiFindReasoning,
     accountsCustomApiFindReasoningHint,
@@ -134423,8 +134111,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiTrustHint,
     accountsCustomApiUnencrypted,
     accountsCustomApiUnreachable,
-    accountsCustomApiUnsized,
-    accountsCustomApiUnsizedMore,
     accountsCustomApiUseFix,
     accountsCustomApiUseForFirstMate,
     accountsCustomApiUseModel,
@@ -138606,8 +138292,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiFileTitle": [],
     "accountsCustomApiFileUnreadable": [],
     "accountsCustomApiFileUnused": ["keys"],
-    "accountsCustomApiFillModels": ["count"],
-    "accountsCustomApiFillNeeded": [],
     "accountsCustomApiFilterModels": [],
     "accountsCustomApiFindReasoning": [],
     "accountsCustomApiFindReasoningHint": [],
@@ -138749,8 +138433,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiTrustHint": ["who"],
     "accountsCustomApiUnencrypted": [],
     "accountsCustomApiUnreachable": ["host"],
-    "accountsCustomApiUnsized": ["count", "models"],
-    "accountsCustomApiUnsizedMore": ["count"],
     "accountsCustomApiUseFix": ["address"],
     "accountsCustomApiUseForFirstMate": ["model"],
     "accountsCustomApiUseModel": ["model"],

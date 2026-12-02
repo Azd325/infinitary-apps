@@ -109,8 +109,6 @@ This is a transport lifetime, not the account Pause policy.
    **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
    A listed model already added shows a check mark, and pressing it again removes its line.
    Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
-   While any line with an ID lacks a context or output size, one row above the lines names those models (the first three, then how many more) and takes one context and one output size; **Fill N models** fills only the empty sizes, so a typed or listed size stands.
-   It refuses an output that is not below its context, and leaves a line whose own size would end up with its output not below its context as it is; the keyboard lands on the first filled line's context.
    Unknown/zero limits block checks and use rather than inventing limits.
 2. Save, with the address shown above it, is the approval to send the key, headers and content there: the form passes the displayed canonical address as `approvedDestination`, and the owner refuses any other.
    There is no Review step and no general approval checkbox.

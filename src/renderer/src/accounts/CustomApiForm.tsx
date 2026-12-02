@@ -35,12 +35,7 @@ import { HERE } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { FirstmateChoice } from "./CustomApiFirstmate";
-import {
-  CustomFillSizes,
-  CustomListedModels,
-  fillEmptySizes,
-  lacksSizes,
-} from "./CustomModelPicker";
+import { CustomListedModels } from "./CustomModelPicker";
 import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
 import {
   CustomReasoningDetail,
@@ -377,7 +372,6 @@ export function CustomApiForm({
   const [listed, setListed] = useState<CustomListedModel[]>();
   const [noList, setNoList] = useState(false);
   const addedIds = new Set(models.map((model) => model.id.trim()));
-  const unsized = models.filter(lacksSizes);
   const [line, setLine] = useState<CustomApiAddress>(
     original ? { destination: original.baseUrl, network: original.mode } : {},
   );
@@ -551,29 +545,6 @@ export function CustomApiForm({
       Object.fromEntries(Object.entries(current).filter(([uiId]) => !gone.includes(uiId))),
     );
     setModels((current) => current.filter((model) => !gone.includes(model.uiId)));
-  };
-  const fillSizes = (context: number, output: number) => {
-    if (!context && !output) return m.accountsCustomApiFillNeeded();
-    if (context && output && output >= context) return m.accountsCustomApiOutputTooLarge();
-    const fill = fillEmptySizes(models, context, output);
-    if (!fill.filled.length)
-      return fill.crossed ? m.accountsCustomApiOutputTooLarge() : m.accountsCustomApiFillNeeded();
-    const changed = fill.filled.map((row) => row.uiId);
-    edited("models");
-    setRowErrors((current) =>
-      Object.fromEntries(Object.entries(current).filter(([uiId]) => !changed.includes(uiId))),
-    );
-    // A filled size is part of the line's check, so its Checked status goes.
-    setModels(
-      fill.lines.map((row) =>
-        changed.includes(row.uiId) ? { ...row, state: undefined, reasonsOnItsOwn: undefined } : row,
-      ),
-    );
-    // The row goes once every line has its sizes; the keyboard lands on the first filled line.
-    const first = fill.lines.findIndex((row) => row.uiId === changed[0]);
-    const target = document.getElementById(`${id}-model-${first}-context`);
-    if (target) focusWithRing(target);
-    return undefined;
   };
   const cancel = () => {
     closed.current = true;
@@ -1516,13 +1487,6 @@ export function CustomApiForm({
                 onRemove={removeListed}
               />
             )}
-            {unsized.length > 0 && (
-              <CustomFillSizes
-                models={unsized.map((model) => model.id.trim())}
-                disabled={busy !== ""}
-                onFill={fillSizes}
-              />
-            )}
             {models.length ? (
               <div className="fm-custom-rows">
                 <div className="fm-custom-cols" aria-hidden="true">
@@ -1564,7 +1528,6 @@ export function CustomApiForm({
                       <FormInput
                         mono
                         inputMode="numeric"
-                        id={`${id}-model-${index}-context`}
                         aria-label={m.accountsCustomApiContextFor({ name })}
                         invalid={rowErrors[model.uiId]?.at === "sizes" && !model.context}
                         placeholder={m.accountsCustomApiContext()}

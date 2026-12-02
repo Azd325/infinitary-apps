@@ -1,5 +1,5 @@
 ---
-source: e461d1d32922f22f
+source: 588b8582ddc0baec
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -155,7 +155,6 @@ Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
 Se a sua organização tem o próprio servidor de IA, escolha **API personalizada** em **Adicionar conta**.
 Dê a ela um nome, o endereço do servidor, uma chave se ele precisar e os modelos a usar.
 **Buscar no servidor** lista os modelos do servidor: digite em **Filtrar modelos** para estreitar a lista, pressione um modelo para adicioná-lo ou pressione de novo para retirá-lo, ou pressione **Adicionar N exibidos** para adicionar cada modelo de chat que a lista mostra.
-Quando ainda faltar a alguns modelos adicionados o tamanho de contexto ou de saída, uma faixa acima deles os nomeia e preenche todos os tamanhos vazios de uma vez, mantendo os que você digitou.
 **Salvar** verifica cada modelo antes que sua tripulação possa usá-lo.
 Depois, você escolhe no quadro **Modelos** se sua tripulação usa esses modelos.
 

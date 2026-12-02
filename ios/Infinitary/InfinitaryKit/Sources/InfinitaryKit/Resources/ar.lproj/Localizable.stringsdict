@@ -51,30 +51,6 @@
       <string>قُرئ %1$ld اتصال من هذا الملف.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillModels</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>املأ النماذج (%1$ld)</string>
-      <key>one</key>
-      <string>املأ النماذج (%1$ld)</string>
-      <key>two</key>
-      <string>املأ النماذج (%1$ld)</string>
-      <key>few</key>
-      <string>املأ النماذج (%1$ld)</string>
-      <key>many</key>
-      <string>املأ النماذج (%1$ld)</string>
-      <key>other</key>
-      <string>املأ النماذج (%1$ld)</string>
-    </dict>
-  </dict>
   <key>accountsCustomApiListed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -97,126 +73,6 @@
       <string>يعرض هذا الخادم %1$ld نموذجًا. اختر ما تريد استخدامه:</string>
       <key>other</key>
       <string>يعرض هذا الخادم %1$ld نموذج. اختر ما تريد استخدامه:</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiRemoveFailing</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>إزالة النماذج التي لم تنجح</string>
-      <key>one</key>
-      <string>إزالة النموذج الذي لم ينجح</string>
-      <key>two</key>
-      <string>إزالة النموذجين اللذين لم ينجحا</string>
-      <key>few</key>
-      <string>إزالة %1$ld نماذج لم تنجح</string>
-      <key>many</key>
-      <string>إزالة %1$ld نموذجًا لم تنجح</string>
-      <key>other</key>
-      <string>إزالة %1$ld نموذج لم تنجح</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanAll</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>لن يفحص «حفظ» أي نموذج.</string>
-      <key>one</key>
-      <string>يفحص «حفظ» نموذجًا واحدًا.</string>
-      <key>two</key>
-      <string>يفحص «حفظ» النموذجين كليهما.</string>
-      <key>few</key>
-      <string>يفحص «حفظ» النماذج الـ%1$ld كلها.</string>
-      <key>many</key>
-      <string>يفحص «حفظ» النماذج الـ%1$ld كلها.</string>
-      <key>other</key>
-      <string>يفحص «حفظ» النماذج الـ%1$ld كلها.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanSome</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>لن يفحص «حفظ» أي نموذج. الفحوص المحفوظة: %2$@.</string>
-      <key>one</key>
-      <string>يفحص «حفظ» نموذجًا واحدًا. الفحوص المحفوظة: %2$@.</string>
-      <key>two</key>
-      <string>يفحص «حفظ» نموذجين. الفحوص المحفوظة: %2$@.</string>
-      <key>few</key>
-      <string>يفحص «حفظ» %1$ld نماذج. الفحوص المحفوظة: %2$@.</string>
-      <key>many</key>
-      <string>يفحص «حفظ» %1$ld نموذجًا. الفحوص المحفوظة: %2$@.</string>
-      <key>other</key>
-      <string>يفحص «حفظ» %1$ld نموذج. الفحوص المحفوظة: %2$@.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsized</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
-      <key>one</key>
-      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
-      <key>two</key>
-      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
-      <key>few</key>
-      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
-      <key>many</key>
-      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
-      <key>other</key>
-      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsizedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>%1$ld أخرى</string>
-      <key>one</key>
-      <string>%1$ld أخرى</string>
-      <key>two</key>
-      <string>%1$ld أخرى</string>
-      <key>few</key>
-      <string>%1$ld أخرى</string>
-      <key>many</key>
-      <string>%1$ld أخرى</string>
-      <key>other</key>
-      <string>%1$ld أخرى</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>
@@ -3025,30 +2881,6 @@
       <string>%1$ld قيد العمل</string>
       <key>other</key>
       <string>%1$ld قيد العمل</string>
-    </dict>
-  </dict>
-  <key>projectsContributionBuildLocally</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>لا مهام في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
-      <key>one</key>
-      <string>مهمة واحدة في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
-      <key>two</key>
-      <string>مهمتان في %2$@ تُنفَّذان الآن محليًا، دون طلب سحب.</string>
-      <key>few</key>
-      <string>%1$ld مهام في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
-      <key>many</key>
-      <string>%1$ld مهمةً في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
-      <key>other</key>
-      <string>%1$ld مهمة في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
     </dict>
   </dict>
   <key>projectsMoveAsks</key>

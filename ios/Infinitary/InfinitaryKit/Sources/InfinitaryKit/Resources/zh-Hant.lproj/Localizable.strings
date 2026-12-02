@@ -166,7 +166,6 @@
 "accountsCustomApiFileTitle" = "連線檔案";
 "accountsCustomApiFileUnreadable" = "Infinitary 無法讀取這個檔案。其中的連線保持上次讀取的內容。";
 "accountsCustomApiFileUnused" = "此處不使用：%1$@";
-"accountsCustomApiFillNeeded" = "請輸入要填入的上下文或輸出大小。";
 "accountsCustomApiFilterModels" = "篩選模型";
 "accountsCustomApiFindReasoning" = "檢查時尋找";
 "accountsCustomApiFindReasoningHint" = "尋找會比較回覆，觀察推理是否開始或停止。檢查找到的等級前，每個模型最多可能收到四次簡短的測試請求。";

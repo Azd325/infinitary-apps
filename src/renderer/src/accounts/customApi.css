@@ -537,32 +537,3 @@
   color: var(--fg-2);
   border-color: var(--accent);
 }
-/* One row for every line still missing a size, above the lines it fills. */
-.fm-custom-fill {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-s);
-  background: var(--warn-dim);
-  color: var(--fg-1);
-  font-size: var(--text-sm);
-}
-.fm-custom-fill > span {
-  flex: 1 1 100%;
-}
-.fm-custom-fill-size {
-  display: grid;
-  grid-template-columns: auto 104px;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--fg-2);
-}
-.fm-custom-fill p {
-  width: 100%;
-}
-.fm-custom-fill-name {
-  font-family: var(--font-mono);
-  white-space: nowrap;
-}

@@ -166,7 +166,6 @@
 "accountsCustomApiFileTitle" = "ملف الاتصالات";
 "accountsCustomApiFileUnreadable" = "لا يستطيع Infinitary قراءة هذا الملف. تحتفظ اتصالاته بآخر قراءة.";
 "accountsCustomApiFileUnused" = "غير مستخدَم هنا: %1$@";
-"accountsCustomApiFillNeeded" = "أدخل حجم سياق أو مخرجات للملء.";
 "accountsCustomApiFilterModels" = "تصفية النماذج";
 "accountsCustomApiFindReasoning" = "البحث عند التحقق";
 "accountsCustomApiFindReasoningHint" = "يقارن البحث الردود ليرى ما إذا كان الاستدلال يبدأ أم يتوقف. قد يرسل حتى أربعة طلبات اختبار قصيرة لكل نموذج قبل التحقق من المستويات.";

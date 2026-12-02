@@ -174,11 +174,6 @@
   "accountsCustomApiFileTitle": "接続ファイル",
   "accountsCustomApiFileUnreadable": "Infinitary はこのファイルを読み込めません。接続は前回読み込んだ内容のままです。",
   "accountsCustomApiFileUnused": "ここでは使わない設定：{keys}",
-  "accountsCustomApiFillModels": {
-    "plural": "count",
-    "other": "{count}個のモデルに入力"
-  },
-  "accountsCustomApiFillNeeded": "入力するコンテキストまたは出力のサイズを入れてください。",
   "accountsCustomApiFilterModels": "モデルを絞り込む",
   "accountsCustomApiFindReasoning": "確認時に検出",
   "accountsCustomApiFindReasoningHint": "検出では応答を比較し、推論が始まるか止まるかを確認します。見つけたレベルの確認前に、モデルごとに最大4件の短いリクエストを送る場合があります。",
@@ -332,14 +327,6 @@
   "accountsCustomApiTrustHint": "信頼できるサーバーだけに接続してください。サーバーはキーと Infinitary が送る内容を受け取り、リクエストに料金がかかることがあり、そのモデルは {who} での作業を指示できます。キーは暗号化された保管場所ではなく、{who} の非公開ファイルに保存されます。",
   "accountsCustomApiUnencrypted": "暗号化なし",
   "accountsCustomApiUnreachable": "{host} に接続できませんでした。起動しているか、同じネットワークにいるかを確認してください。",
-  "accountsCustomApiUnsized": {
-    "plural": "count",
-    "other": "コンテキストまたは出力のサイズがまだないモデル（{count}個）：{models}"
-  },
-  "accountsCustomApiUnsizedMore": {
-    "plural": "count",
-    "other": "ほか{count}個"
-  },
   "accountsCustomApiUseFix": "{address} を使う",
   "accountsCustomApiUseForFirstMate": "一等航海士に {model} を使う",
   "accountsCustomApiUseModel": "{model} を使う",

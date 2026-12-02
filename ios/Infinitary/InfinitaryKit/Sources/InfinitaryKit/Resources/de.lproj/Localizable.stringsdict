@@ -35,22 +35,6 @@
       <string>%1$ld Verbindungen aus dieser Datei gelesen.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillModels</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld Modell füllen</string>
-      <key>other</key>
-      <string>%1$ld Modelle füllen</string>
-    </dict>
-  </dict>
   <key>accountsCustomApiListed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -65,86 +49,6 @@
       <string>Dieser Server listet %1$ld Modell auf. Wähl die aus, die du verwenden möchtest:</string>
       <key>other</key>
       <string>Dieser Server listet %1$ld Modelle auf. Wähl die aus, die du verwenden möchtest:</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiRemoveFailing</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Das fehlgeschlagene Modell entfernen</string>
-      <key>other</key>
-      <string>Die %1$ld fehlgeschlagenen Modelle entfernen</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanAll</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Speichern prüft %1$ld Modell.</string>
-      <key>other</key>
-      <string>Speichern prüft alle %1$ld Modelle.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanSome</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Speichern prüft %1$ld Modell. Behaltene Prüfungen: %2$@.</string>
-      <key>other</key>
-      <string>Speichern prüft %1$ld Modelle. Behaltene Prüfungen: %2$@.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsized</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ hat noch keine Kontext- oder Ausgabegröße.</string>
-      <key>other</key>
-      <string>Diese %1$ld Modelle haben noch keine Kontext- oder Ausgabegröße: %2$@.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsizedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld weiteres</string>
-      <key>other</key>
-      <string>%1$ld weitere</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>
@@ -2017,22 +1921,6 @@
       <string>%1$ld arbeitet</string>
       <key>other</key>
       <string>%1$ld arbeiten</string>
-    </dict>
-  </dict>
-  <key>projectsContributionBuildLocally</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld Aufgabe in %2$@ wird jetzt lokal erledigt, ohne Pull Request.</string>
-      <key>other</key>
-      <string>%1$ld Aufgaben in %2$@ werden jetzt lokal erledigt, ohne Pull Request.</string>
     </dict>
   </dict>
   <key>projectsMoveAsks</key>

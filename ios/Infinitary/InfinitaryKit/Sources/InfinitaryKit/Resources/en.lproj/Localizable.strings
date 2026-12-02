@@ -166,7 +166,6 @@
 "accountsCustomApiFileTitle" = "Connection file";
 "accountsCustomApiFileUnreadable" = "Infinitary can't read this file. Its connections keep their last reading.";
 "accountsCustomApiFileUnused" = "Not used here: %1$@";
-"accountsCustomApiFillNeeded" = "Enter a context or output size to fill with.";
 "accountsCustomApiFilterModels" = "Filter models";
 "accountsCustomApiFindReasoning" = "Find when checking";
 "accountsCustomApiFindReasoningHint" = "Find compares replies to see if reasoning starts or stops. It can send up to four short test requests per model before checking the levels it finds.";

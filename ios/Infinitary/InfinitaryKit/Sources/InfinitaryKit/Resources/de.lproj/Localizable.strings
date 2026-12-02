@@ -166,7 +166,6 @@
 "accountsCustomApiFileTitle" = "Verbindungsdatei";
 "accountsCustomApiFileUnreadable" = "Infinitary kann diese Datei nicht lesen. Ihre Verbindungen behalten den letzten gelesenen Stand.";
 "accountsCustomApiFileUnused" = "Hier nicht verwendet: %1$@";
-"accountsCustomApiFillNeeded" = "Gib eine Kontext- oder Ausgabegröße zum Füllen ein.";
 "accountsCustomApiFilterModels" = "Modelle filtern";
 "accountsCustomApiFindReasoning" = "Beim Prüfen ermitteln";
 "accountsCustomApiFindReasoningHint" = "Die Suche vergleicht Antworten und prüft, ob das Denken beginnt oder aufhört. Vor der Prüfung der Stufen sind bis zu vier kurze Anfragen pro Modell möglich.";

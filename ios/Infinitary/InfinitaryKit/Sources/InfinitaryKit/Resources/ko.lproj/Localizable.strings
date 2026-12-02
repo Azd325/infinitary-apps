@@ -166,7 +166,6 @@
 "accountsCustomApiFileTitle" = "연결 파일";
 "accountsCustomApiFileUnreadable" = "Infinitary가 이 파일을 읽을 수 없어요. 연결은 마지막으로 읽은 내용을 유지해요.";
 "accountsCustomApiFileUnused" = "여기서 쓰지 않는 설정: %1$@";
-"accountsCustomApiFillNeeded" = "채울 컨텍스트나 출력 크기를 입력하세요.";
 "accountsCustomApiFilterModels" = "모델 필터";
 "accountsCustomApiFindReasoning" = "확인할 때 찾기";
 "accountsCustomApiFindReasoningHint" = "탐색은 응답을 비교해 추론이 시작되거나 멈추는지 확인해요. 찾은 수준을 확인하기 전에 모델마다 짧은 요청을 최대 4개 보낼 수 있어요.";

@@ -174,11 +174,6 @@
   "accountsCustomApiFileTitle": "연결 파일",
   "accountsCustomApiFileUnreadable": "Infinitary가 이 파일을 읽을 수 없어요. 연결은 마지막으로 읽은 내용을 유지해요.",
   "accountsCustomApiFileUnused": "여기서 쓰지 않는 설정: {keys}",
-  "accountsCustomApiFillModels": {
-    "plural": "count",
-    "other": "모델 {count}개 채우기"
-  },
-  "accountsCustomApiFillNeeded": "채울 컨텍스트나 출력 크기를 입력하세요.",
   "accountsCustomApiFilterModels": "모델 필터",
   "accountsCustomApiFindReasoning": "확인할 때 찾기",
   "accountsCustomApiFindReasoningHint": "탐색은 응답을 비교해 추론이 시작되거나 멈추는지 확인해요. 찾은 수준을 확인하기 전에 모델마다 짧은 요청을 최대 4개 보낼 수 있어요.",
@@ -332,14 +327,6 @@
   "accountsCustomApiTrustHint": "신뢰하는 서버만 연결하세요. 서버는 키와 Infinitary가 보내는 내용을 받고, 요청에 요금을 청구할 수 있으며, 서버의 모델이 {who}에서 하는 작업을 지시할 수 있어요. 키는 암호화된 저장소가 아니라 {who}의 비공개 파일에 보관돼요.",
   "accountsCustomApiUnencrypted": "암호화 안 됨",
   "accountsCustomApiUnreachable": "{host}에 연결할 수 없었어요. 서버가 실행 중인지, 그 네트워크에 연결되어 있는지 확인하세요.",
-  "accountsCustomApiUnsized": {
-    "plural": "count",
-    "other": "컨텍스트나 출력 크기가 아직 없는 모델 {count}개: {models}"
-  },
-  "accountsCustomApiUnsizedMore": {
-    "plural": "count",
-    "other": "외 {count}개"
-  },
   "accountsCustomApiUseFix": "{address} 사용",
   "accountsCustomApiUseForFirstMate": "일등항해사에 {model} 사용",
   "accountsCustomApiUseModel": "{model} 사용",

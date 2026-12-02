@@ -39,24 +39,6 @@
       <string>%1$ld conexões lidas deste arquivo.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillModels</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Preencher %1$ld modelo</string>
-      <key>many</key>
-      <string>Preencher %1$ld modelos</string>
-      <key>other</key>
-      <string>Preencher %1$ld modelos</string>
-    </dict>
-  </dict>
   <key>accountsCustomApiListed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -73,96 +55,6 @@
       <string>Este servidor lista %1$ld modelos. Escolha os que você quer usar:</string>
       <key>other</key>
       <string>Este servidor lista %1$ld modelos. Escolha os que você quer usar:</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiRemoveFailing</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Remover o modelo que falhou</string>
-      <key>many</key>
-      <string>Remover os %1$ld modelos que falharam</string>
-      <key>other</key>
-      <string>Remover os %1$ld modelos que falharam</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanAll</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Salvar verifica %1$ld modelo.</string>
-      <key>many</key>
-      <string>Salvar verifica todos os %1$ld modelos.</string>
-      <key>other</key>
-      <string>Salvar verifica todos os %1$ld modelos.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiSavePlanSome</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Salvar verifica %1$ld modelo. Verificações mantidas: %2$@.</string>
-      <key>many</key>
-      <string>Salvar verifica %1$ld modelos. Verificações mantidas: %2$@.</string>
-      <key>other</key>
-      <string>Salvar verifica %1$ld modelos. Verificações mantidas: %2$@.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsized</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ ainda não tem tamanho de contexto nem de saída.</string>
-      <key>many</key>
-      <string>Estes %1$ld modelos ainda não têm tamanho de contexto nem de saída: %2$@.</string>
-      <key>other</key>
-      <string>Estes %1$ld modelos ainda não têm tamanho de contexto nem de saída: %2$@.</string>
-    </dict>
-  </dict>
-  <key>accountsCustomApiUnsizedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>mais %1$ld</string>
-      <key>many</key>
-      <string>mais %1$ld</string>
-      <key>other</key>
-      <string>mais %1$ld</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>
@@ -2269,24 +2161,6 @@
       <string>%1$ld trabalhando</string>
       <key>other</key>
       <string>%1$ld trabalhando</string>
-    </dict>
-  </dict>
-  <key>projectsContributionBuildLocally</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld tarefa em %2$@ agora é feita localmente, sem solicitação de pull.</string>
-      <key>many</key>
-      <string>%1$ld tarefas em %2$@ agora são feitas localmente, sem solicitação de pull.</string>
-      <key>other</key>
-      <string>%1$ld tarefas em %2$@ agora são feitas localmente, sem solicitação de pull.</string>
     </dict>
   </dict>
   <key>projectsMoveAsks</key>
