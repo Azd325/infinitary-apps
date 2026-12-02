@@ -10,7 +10,7 @@
       "picture": {
         "dark": "update-channel-on-windows-and-linux-dark.webp",
         "light": "update-channel-on-windows-and-linux-light.webp",
-        "alt": "Settings on a Linux copy: the Version row says version 0.8.13 is available, above the Update channel row with Stable chosen"
+        "alt": "Settings → General on a Linux copy: the Version row says version 0.8.13 is available with Install, above the Update channel row with Stable chosen"
       },
       "provenance": { "origin": "change" }
     }
