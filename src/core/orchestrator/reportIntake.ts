@@ -565,6 +565,7 @@ export class ReportIntake {
       // An open decision keeps the report on the captain's turn with no
       // wake (row 1), so only a note promises the first mate's one read.
       const decision = open.some((card) => cardWord(card) === "decision");
+      // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
       receipt.push(
         `${reviewers ? "A card about your task is still open, so finished does not close your task while it is up." : decision ? "A card of yours is still open, so finished does not close your task while it is up." : "A card of yours is still open, so finished does not close your task while it is up; the first mate reads a finish once, not after every reply."} ${ORDINARY_NOTE_READ_ACK} When the captain reads your note, the first mate is woken to close your task and no new turn starts for you. A decision waits for its choice; Done receipts a marked answer note or its record.`,
       );
