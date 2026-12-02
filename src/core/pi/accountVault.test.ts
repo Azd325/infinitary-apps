@@ -8,7 +8,12 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { standInCodex } from "../../../tests/helpers/codexAppServer";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type AccountBackend, type AccountRef, statusFromHealth } from "../accounts/accountBackend";
+import {
+  type AccountBackend,
+  type AccountLoginRequest,
+  type AccountRef,
+  statusFromHealth,
+} from "../accounts/accountBackend";
 import type {
   CredentialHealth,
   CredentialStamp,
@@ -831,10 +836,11 @@ describe("a typed cut-off on the account", () => {
         outcome: "renewed",
       }),
     );
+    const login = vi.fn(async (_request: AccountLoginRequest) => {});
     const backend: AccountBackend = {
       id: "claude",
       authTypes: () => ["oauth"],
-      login: async () => {},
+      login,
       logout: async () => undefined,
       health: async () => ({ ...facts.health, stamp: { ...facts.stamp } }),
       renew,
@@ -849,7 +855,7 @@ describe("a typed cut-off on the account", () => {
           providerId === CLAUDE_PROVIDER_ID ? claudeAvailableModels() : [],
         now: () => facts.now,
       });
-    return { facts, renew, paths, open };
+    return { facts, renew, login, paths, open };
   }
 
   async function signedInClaude(world: ReturnType<typeof claudeWorld>) {
@@ -1358,6 +1364,19 @@ describe("a typed cut-off on the account", () => {
     await vault.signIn(id, bridge());
     expect(vault.cutOff(id)).toBeUndefined();
     expect(vault.servesSync(id)).toBe(true);
+  });
+
+  // The captain's answer to review finding F5: a Claude account's sign-in
+  // holds its new login against the login the row last read.
+  it("gives a Claude sign-in the login the account last read", async () => {
+    const world = claudeWorld();
+    const { vault, id } = await signedInClaude(world);
+    expect(world.login.mock.calls[0]?.[0]).not.toHaveProperty("formerLogin");
+    await vault.health(id, { refresh: true });
+
+    await vault.signIn(id, bridge());
+
+    expect(world.login.mock.calls[1]?.[0]).toMatchObject({ again: true, formerLogin: "login-a" });
   });
 
   it("adopts the stamp from the first read that can see it, never counting that as a change", async () => {

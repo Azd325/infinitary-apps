@@ -364,14 +364,25 @@ export class ClaudeAuthBackend implements AccountBackend {
   /**
    * The account's first sign-in into a folder of its own. The folder is
    * new, so Claude's browser sign-in always runs; the folder is recorded
-   * only once it holds a login no other account has, and otherwise it is
-   * signed out and deleted, leaving the account as it was.
+   * only once it holds a login no other account has and, for an account
+   * moving from the terminal's login, the login it had (`formerLogin`), so
+   * the row stays the person it names. Otherwise it is signed out and
+   * deleted, leaving the account as it was; a row moves to another person
+   * by Disconnect and Add.
    */
   private async signInIntoOwnFolder(request: AccountLoginRequest): Promise<void> {
     const folder = ownFolderFor(this.configDir(), request.accountId);
     mkdirSync(folder, { recursive: true, mode: 0o700 });
     try {
       await this.loginWithBrowser(request, folder, true);
+      if (request.formerLogin !== undefined) {
+        const { login } = claudeCredentialStamp(
+          await this.readStore(folder, { bypassCache: true }).catch(
+            (): ClaudeStoreRead => ({ state: "unreadable" }),
+          ),
+        );
+        if (login !== request.formerLogin) throw new Error(m.accountsClaudeNotThisAccount());
+      }
       await this.refuseRepeatedLogin(request, folder, true);
       writeFileSync(
         join(request.dir, CLAUDE_FOLDER_FILE),

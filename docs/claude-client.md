@@ -75,6 +75,7 @@ Each account must be the person's own subscription: Anthropic's terms let a pers
 
 A Claude account connected before each account kept its own folder has no `claude-folder.json`, so it keeps today's login, the Terminal's `~/.claude`, and works as it did.
 The first mate asks once on a card for the one sign-in that moves it (`ClaudeAccountCards`, "Sign in to … once more"); its Sign in, like the row's, opens the account's row and runs Connect's sign-in into a new folder of its own.
+That sign-in must come back as the login the row last read (`AccountLoginRequest.formerLogin`): another Claude account is refused, and its new folder is signed out and deleted, so a row stays the person it names; moving a row to another person takes Disconnect, then Add.
 The Terminal's login stays as it is; access set up for Claude Code has no sign-in and is never asked.
 
 ### Moving work between Claude accounts

@@ -16,6 +16,7 @@ import {
 import { ClaudeAuthBackend } from "./claudeAuth";
 import type { RunClaude } from "./claudeCli";
 import type { ClaudeStoreRead } from "./claudeQuota";
+import { claudeCredentialStamp } from "./claudeQuota";
 
 describe("ClaudeAuthBackend on this computer: each account's own folder", () => {
   const ALREADY_CONNECTED = m.accountsClaudeAlreadyConnected();
@@ -223,6 +224,59 @@ describe("ClaudeAuthBackend on this computer: each account's own folder", () => 
       version: 1,
       configDir: folder,
     });
+    expect(backend.binding(ref)).toEqual({ via: "own-folder", configDir: folder });
+  });
+
+  // The captain's answer to review finding F5: an account still on the
+  // terminal's login moves into its own folder only as the same person.
+  it("refuses a different Claude account on a terminal-login account's move, signing out and removing the new folder", async () => {
+    let signsInAs = "account-b";
+    const calls: { args: string[]; configDir: string }[] = [];
+    const run: RunClaude = async (args, configDir) => {
+      calls.push({ args, configDir });
+      const marker = join(configDir, "credential");
+      if (args[1] === "login") {
+        writeFileSync(marker, "a-new-login");
+        writeFileSync(join(configDir, "account"), signsInAs);
+        return { code: 0, stdout: "", stderr: "" };
+      }
+      if (args[1] === "logout") {
+        writeFileSync(marker, "");
+        return { code: 0, stdout: "", stderr: "" };
+      }
+      const loggedIn = existsSync(marker) && readFileSync(marker, "utf8").length > 0;
+      return { code: loggedIn ? 0 : 1, stdout: JSON.stringify({ loggedIn }), stderr: "" };
+    };
+    const terminal = accountDir("own-move-other");
+    writeFileSync(join(terminal, "credential"), "the-terminal-login");
+    const backend = new ClaudeAuthBackend({
+      run,
+      available: () => true,
+      readStore: storeWithAccount,
+      configDir: () => terminal,
+    });
+    const vault = accountDir("own-move-other-vault");
+    const ref = { providerId: CLAUDE_PROVIDER_ID, accountId: "acct_4", dir: vault };
+    // The row's stored login, as the vault keeps it from the terminal's store.
+    const formerLogin = claudeCredentialStamp({
+      state: "present",
+      identity: { accountUuid: "account-a" },
+    } as ClaudeStoreRead).login;
+    const folder = join(dirname(terminal), ".claude-infinitary-4");
+
+    await expect(
+      backend.login({ ...ref, type: "oauth", bridge: bridge(), again: true, formerLogin }),
+    ).rejects.toThrow(m.accountsClaudeNotThisAccount());
+    expect(calls.filter((call) => call.args[1] === "logout").map((call) => call.configDir)).toEqual(
+      [folder],
+    );
+    expect(existsSync(folder)).toBe(false);
+    expect(existsSync(join(vault, FOLDER_RECORD))).toBe(false);
+    expect(backend.binding(ref)).toEqual({ via: "default-login" });
+    expect(readFileSync(join(terminal, "credential"), "utf8")).toBe("the-terminal-login");
+
+    signsInAs = "account-a";
+    await backend.login({ ...ref, type: "oauth", bridge: bridge(), again: true, formerLogin });
     expect(backend.binding(ref)).toEqual({ via: "own-folder", configDir: folder });
   });
 

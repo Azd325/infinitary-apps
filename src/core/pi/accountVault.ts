@@ -63,7 +63,7 @@ import {
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
-import { MachineLogins } from "./machineLogins";
+import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { type ModelHold, ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
@@ -432,7 +432,7 @@ export class AccountVault {
         type,
         bridge,
         ...(enterpriseHost ? { enterpriseHost } : {}),
-        ...this.siblingRefs(providerId, id),
+        ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
       const record: AccountRecord = {
         id,
@@ -470,13 +470,6 @@ export class AccountVault {
     } finally {
       releaseLogin?.();
     }
-  }
-
-  /** A Claude account's siblings, so its backend refuses a login one of them holds. */
-  private siblingRefs(providerId: string, id: string): { relatedAccounts?: AccountRef[] } {
-    if (providerId !== CLAUDE_PROVIDER_ID) return {};
-    const others = this.liveAccounts().filter((a) => a.id !== id && a.providerId === providerId);
-    return { relatedAccounts: others.map((entry) => this.refFor(entry)) };
   }
 
   /**
@@ -713,7 +706,9 @@ export class AccountVault {
         type,
         bridge,
         again: true,
-        ...this.siblingRefs(account.providerId, accountId),
+        ...claudeLoginContext(account.providerId, accountId, this.liveAccounts(), (a) =>
+          this.refFor(a),
+        ),
         ...(account.providerId === BEDROCK_PROVIDER_ID
           ? {
               onRelatedRechecked: async (siblingId: string) => {

@@ -1,6 +1,7 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { HERE } from "@shared/deviceNames";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import type { AccountLoginRequest, AccountRef } from "../accounts/accountBackend";
 
 /**
  * The providers whose sign-in runs their vendor's own program on this
@@ -47,4 +48,26 @@ export class MachineLogins {
     this.running.add(providerId);
     return () => this.running.delete(providerId);
   }
+}
+
+/**
+ * What a Claude sign-in holds its new login against: the other Claude
+ * accounts, whose logins it may not repeat, and the account's own last
+ * login, which its move from the terminal's login into a folder of its own
+ * keeps (docs/claude-client.md).
+ */
+export function claudeLoginContext<A extends { id: string; providerId: string; login?: string }>(
+  providerId: string,
+  id: string,
+  live: readonly A[],
+  refFor: (account: A) => AccountRef,
+): Pick<AccountLoginRequest, "relatedAccounts" | "formerLogin"> {
+  if (providerId !== CLAUDE_PROVIDER_ID) return {};
+  const login = live.find((account) => account.id === id)?.login;
+  return {
+    relatedAccounts: live
+      .filter((account) => account.id !== id && account.providerId === providerId)
+      .map(refFor),
+    ...(login ? { formerLogin: login } : {}),
+  };
 }

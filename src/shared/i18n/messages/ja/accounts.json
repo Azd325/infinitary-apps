@@ -39,6 +39,7 @@
   "accountsClaudeAlreadyConnected": "この Claude アカウントはすでに接続されています。別のアカウントを追加するには、別の Claude アカウントにサインインしてください。",
   "accountsClaudeLoginUnreadable": "Infinitary は {here} の Claude のログインを読み取れなかったため、その上に新しいサインインを始めませんでした。もう一度お試しください。繰り返し起きる場合は、Infinitary を終了して Dock から開いてください。",
   "accountsClaudeLoginUnreadableReopen": "Infinitary は {here} の Claude のログインを読み取れなかったため、その上に新しいサインインを始めませんでした。もう一度お試しください。繰り返し起きる場合は、Infinitary を終了してもう一度開いてください。",
+  "accountsClaudeNotThisAccount": "このサブスクリプションのものとは別の Claude アカウントです。同じアカウントにサインインするか、このサブスクリプションの接続を解除してもう一方のアカウントを追加してください。",
   "accountsConnectAddAnother": "{provider} アカウントをもう1つ追加",
   "accountsConnectAntigravityLoginOn": "Antigravity は {here} のログインを使います",
   "accountsConnectAntigravityLoginThere": "Antigravity はそちらのログインを使います",

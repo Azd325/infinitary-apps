@@ -107,6 +107,12 @@ export type AccountLoginRequest = AccountRef & {
    * account's login.
    */
   relatedAccounts?: readonly AccountRef[];
+  /**
+   * The login this account's store last named (`AccountRecord.login`), on a
+   * Claude sign-in: an account moving from the terminal's login into its own
+   * folder must come back as the same person.
+   */
+  formerLogin?: string;
   onRelatedRechecked?: (accountId: string) => Promise<void>;
 };
 

@@ -39,6 +39,7 @@
   "accountsClaudeAlreadyConnected": "This Claude account is already connected. To add another, sign in to a different Claude account.",
   "accountsClaudeLoginUnreadable": "Infinitary couldn't read the Claude login on {here}, so it didn't start a new sign-in over it. Try again - if it keeps happening, quit Infinitary and open it from the Dock.",
   "accountsClaudeLoginUnreadableReopen": "Infinitary couldn't read the Claude login on {here}, so it didn't start a new sign-in over it. Try again - if it keeps happening, quit Infinitary and open it again.",
+  "accountsClaudeNotThisAccount": "That is a different Claude account from the one this subscription had. Sign in to the same account, or disconnect this subscription and add the other account.",
   "accountsConnectAddAnother": "Add another {provider} account",
   "accountsConnectAntigravityLoginOn": "Antigravity uses the login on {here}",
   "accountsConnectAntigravityLoginThere": "Antigravity uses the login there",

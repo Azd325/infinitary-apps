@@ -39,6 +39,7 @@
 "accountsClaudeAlreadyConnected" = "حساب Claude هذا متصل بالفعل. لإضافة حساب آخر، سجّل الدخول إلى حساب Claude مختلف.";
 "accountsClaudeLoginUnreadable" = "تعذّر على Infinitary قراءة تسجيل دخول Claude على %1$@، لذا لم يبدأ تسجيل دخول جديدًا فوقه. حاول مرة أخرى، وإذا تكرر ذلك، فأغلق Infinitary وافتحه من شريط Dock.";
 "accountsClaudeLoginUnreadableReopen" = "تعذّر على Infinitary قراءة تسجيل دخول Claude على %1$@، لذا لم يبدأ تسجيل دخول جديدًا فوقه. حاول مرة أخرى، وإذا تكرر ذلك، فأغلق Infinitary وافتحه من جديد.";
+"accountsClaudeNotThisAccount" = "هذا حساب Claude مختلف عن الحساب الذي كان لهذا الاشتراك. سجّل الدخول إلى الحساب نفسه، أو افصل هذا الاشتراك وأضف الحساب الآخر.";
 "accountsConnectAddAnother" = "إضافة حساب %1$@ آخر";
 "accountsConnectAntigravityLoginOn" = "يستخدم Antigravity تسجيل الدخول على %1$@";
 "accountsConnectAntigravityLoginThere" = "يستخدم Antigravity تسجيل الدخول هناك";
