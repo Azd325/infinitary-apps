@@ -100,8 +100,9 @@ export class McpServerStore {
 
   /**
    * A missing or unreadable mark file marks none: such a server then lacks
-   * its read of a resource until it lists one again, so reconciling forgets
-   * that action's Always allow, and its next read asks once.
+   * its read of a resource until its next listing, which marks it again;
+   * reconciling forgets that action's Always allow, and its next read asks
+   * once.
    */
   private readNoResources(): Set<string> {
     try {
