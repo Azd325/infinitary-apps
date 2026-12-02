@@ -120,11 +120,14 @@ extension PhoneJourney {
             app.activate()
             XCTAssertTrue(app.links["privacy-policy"].waitForPresence(timeout: 10), app.debugDescription)
         }
-        // Every control works from the keyboard: Tab reaches the App Store link past the privacy policy; this
-        // follows the policy visit, whose Return must find nothing focused.
+        // Every control works from the keyboard: the first Tab rings the privacy policy and the second the App Store
+        // link. This follows the policy visit, whose Return must find nothing ringed.
         if pad {
-            for _ in 0..<3 where !appStore.hasFocus { app.typeKey("\t", modifierFlags: []) }
-            XCTAssertTrue(appStore.hasFocus, "Tab reaches the App Store link: \(app.debugDescription)")
+            app.typeKey("\t", modifierFlags: [])
+            XCTAssertTrue(app.links["privacy-policy"].isSelected, "Tab rings the privacy policy: \(app.debugDescription)")
+            app.typeKey("\t", modifierFlags: [])
+            XCTAssertTrue(appStore.isSelected, "Tab rings the App Store link: \(app.debugDescription)")
+            XCTAssertFalse(app.links["privacy-policy"].isSelected, "One link is ringed at a time")
         }
         tapOnPhone(app.buttons["phone-settings-back"])
         let devices = app.buttons["phone-settings-devices"]
