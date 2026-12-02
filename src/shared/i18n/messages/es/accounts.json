@@ -178,11 +178,11 @@
   "accountsCustomApiFileTitle": "Archivo de conexiones",
   "accountsCustomApiFileUnreadable": "Infinitary no puede leer este archivo. Sus conexiones mantienen la última lectura.",
   "accountsCustomApiFileUnused": "No se usa aquí: {keys}",
-  "accountsCustomApiFillLines": {
+  "accountsCustomApiFillModels": {
     "plural": "count",
-    "one": "Completar {count} línea",
-    "many": "Completar {count} líneas",
-    "other": "Completar {count} líneas"
+    "one": "Completar {count} modelo",
+    "many": "Completar {count} modelos",
+    "other": "Completar {count} modelos"
   },
   "accountsCustomApiFillNeeded": "Escribe un tamaño de contexto o de salida para completar.",
   "accountsCustomApiFilterModels": "Filtrar modelos",
@@ -348,9 +348,15 @@
   "accountsCustomApiUnreachable": "No se pudo conectar con {host}. Comprueba que esté en marcha y que estés en su red.",
   "accountsCustomApiUnsized": {
     "plural": "count",
-    "one": "{count} línea no tiene tamaño de contexto ni de salida.",
-    "many": "{count} líneas no tienen tamaño de contexto ni de salida.",
-    "other": "{count} líneas no tienen tamaño de contexto ni de salida."
+    "one": "{models} aún no tiene tamaño de contexto ni de salida.",
+    "many": "Estos {count} modelos aún no tienen tamaño de contexto ni de salida: {models}.",
+    "other": "Estos {count} modelos aún no tienen tamaño de contexto ni de salida: {models}."
+  },
+  "accountsCustomApiUnsizedMore": {
+    "plural": "count",
+    "one": "{count} más",
+    "many": "{count} más",
+    "other": "{count} más"
   },
   "accountsCustomApiUseFix": "Usar {address}",
   "accountsCustomApiUseForFirstMate": "Usar {model} para tu primer oficial",

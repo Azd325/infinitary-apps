@@ -176,10 +176,10 @@
   "accountsCustomApiFileTitle": "Connection file",
   "accountsCustomApiFileUnreadable": "Infinitary can't read this file. Its connections keep their last reading.",
   "accountsCustomApiFileUnused": "Not used here: {keys}",
-  "accountsCustomApiFillLines": {
+  "accountsCustomApiFillModels": {
     "plural": "count",
-    "one": "Fill {count} line",
-    "other": "Fill {count} lines"
+    "one": "Fill {count} model",
+    "other": "Fill {count} models"
   },
   "accountsCustomApiFillNeeded": "Enter a context or output size to fill with.",
   "accountsCustomApiFilterModels": "Filter models",
@@ -341,8 +341,13 @@
   "accountsCustomApiUnreachable": "Could not reach {host}. Check that it is running and that you are on its network.",
   "accountsCustomApiUnsized": {
     "plural": "count",
-    "one": "{count} line has no context or output size.",
-    "other": "{count} lines have no context or output size."
+    "one": "{models} has no context or output size yet.",
+    "other": "These {count} models have no context or output size yet: {models}."
+  },
+  "accountsCustomApiUnsizedMore": {
+    "plural": "count",
+    "one": "{count} more",
+    "other": "{count} more"
   },
   "accountsCustomApiUseFix": "Use {address}",
   "accountsCustomApiUseForFirstMate": "Use {model} for your first mate",

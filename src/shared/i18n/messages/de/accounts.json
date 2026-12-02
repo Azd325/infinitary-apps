@@ -176,10 +176,10 @@
   "accountsCustomApiFileTitle": "Verbindungsdatei",
   "accountsCustomApiFileUnreadable": "Infinitary kann diese Datei nicht lesen. Ihre Verbindungen behalten den letzten gelesenen Stand.",
   "accountsCustomApiFileUnused": "Hier nicht verwendet: {keys}",
-  "accountsCustomApiFillLines": {
+  "accountsCustomApiFillModels": {
     "plural": "count",
-    "one": "{count} Zeile füllen",
-    "other": "{count} Zeilen füllen"
+    "one": "{count} Modell füllen",
+    "other": "{count} Modelle füllen"
   },
   "accountsCustomApiFillNeeded": "Gib eine Kontext- oder Ausgabegröße zum Füllen ein.",
   "accountsCustomApiFilterModels": "Modelle filtern",
@@ -341,8 +341,13 @@
   "accountsCustomApiUnreachable": "{host} war nicht erreichbar. Prüfe, ob der Server läuft und ob du in seinem Netzwerk bist.",
   "accountsCustomApiUnsized": {
     "plural": "count",
-    "one": "{count} Zeile hat keine Kontext- oder Ausgabegröße.",
-    "other": "{count} Zeilen haben keine Kontext- oder Ausgabegröße."
+    "one": "{models} hat noch keine Kontext- oder Ausgabegröße.",
+    "other": "Diese {count} Modelle haben noch keine Kontext- oder Ausgabegröße: {models}."
+  },
+  "accountsCustomApiUnsizedMore": {
+    "plural": "count",
+    "one": "{count} weiteres",
+    "other": "{count} weitere"
   },
   "accountsCustomApiUseFix": "{address} verwenden",
   "accountsCustomApiUseForFirstMate": "{model} für deinen ersten Offizier verwenden",

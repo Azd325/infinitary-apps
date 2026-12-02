@@ -562,3 +562,7 @@
 .fm-custom-fill p {
   width: 100%;
 }
+.fm-custom-fill-name {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}

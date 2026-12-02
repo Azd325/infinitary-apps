@@ -31,7 +31,7 @@
       <string>已從這個檔案讀取 %1$ld 個連線。</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -42,7 +42,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>填入 %1$ld 行</string>
+      <string>填入 %1$ld 個模型</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -112,7 +112,21 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld 行沒有上下文或輸出大小。</string>
+      <string>這 %1$ld 個模型還沒有上下文或輸出大小：%2$@</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>另外 %1$ld 個</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

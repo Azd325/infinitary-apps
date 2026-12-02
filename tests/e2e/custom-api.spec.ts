@@ -581,7 +581,9 @@ test("the server's model list supplies model names and limits nobody typed", asy
   await expect(f.filter).toBeFocused();
   await expect(f.row("nested-limits").getByLabel(/^Context tokens/)).toHaveValue("1050000");
   await expect(f.row("unlisted-limits").getByLabel(/^Context tokens/)).toHaveValue("");
-  await expect(f.fill.row).toContainText(m.accountsCustomApiUnsized({ count: 1 }));
+  await expect(f.fill.row).toContainText(
+    m.accountsCustomApiUnsized({ count: 1, models: "unlisted-limits" }),
+  );
   await focusOn(f.fill.context);
   await typeInto(f.fill.context, "64000");
   await focusOn(f.fill.output);

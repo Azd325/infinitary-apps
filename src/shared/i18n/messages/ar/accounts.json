@@ -184,14 +184,14 @@
   "accountsCustomApiFileTitle": "ملف الاتصالات",
   "accountsCustomApiFileUnreadable": "لا يستطيع Infinitary قراءة هذا الملف. تحتفظ اتصالاته بآخر قراءة.",
   "accountsCustomApiFileUnused": "غير مستخدَم هنا: {keys}",
-  "accountsCustomApiFillLines": {
+  "accountsCustomApiFillModels": {
     "plural": "count",
-    "zero": "املأ السطور ({count})",
-    "one": "املأ السطور ({count})",
-    "two": "املأ السطور ({count})",
-    "few": "املأ السطور ({count})",
-    "many": "املأ السطور ({count})",
-    "other": "املأ السطور ({count})"
+    "zero": "املأ النماذج ({count})",
+    "one": "املأ النماذج ({count})",
+    "two": "املأ النماذج ({count})",
+    "few": "املأ النماذج ({count})",
+    "many": "املأ النماذج ({count})",
+    "other": "املأ النماذج ({count})"
   },
   "accountsCustomApiFillNeeded": "أدخل حجم سياق أو مخرجات للملء.",
   "accountsCustomApiFilterModels": "تصفية النماذج",
@@ -369,12 +369,21 @@
   "accountsCustomApiUnreachable": "تعذّر الوصول إلى {host}. تحقّق من أنه يعمل وأنك على شبكته.",
   "accountsCustomApiUnsized": {
     "plural": "count",
-    "zero": "سطور بلا حجم سياق أو مخرجات: {count}",
-    "one": "سطور بلا حجم سياق أو مخرجات: {count}",
-    "two": "سطور بلا حجم سياق أو مخرجات: {count}",
-    "few": "سطور بلا حجم سياق أو مخرجات: {count}",
-    "many": "سطور بلا حجم سياق أو مخرجات: {count}",
-    "other": "سطور بلا حجم سياق أو مخرجات: {count}"
+    "zero": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
+    "one": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
+    "two": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
+    "few": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
+    "many": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}.",
+    "other": "لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج ({count}): {models}."
+  },
+  "accountsCustomApiUnsizedMore": {
+    "plural": "count",
+    "zero": "{count} أخرى",
+    "one": "{count} أخرى",
+    "two": "{count} أخرى",
+    "few": "{count} أخرى",
+    "many": "{count} أخرى",
+    "other": "{count} أخرى"
   },
   "accountsCustomApiUseFix": "استخدام {address}",
   "accountsCustomApiUseForFirstMate": "استخدام {model} لنائب القبطان",

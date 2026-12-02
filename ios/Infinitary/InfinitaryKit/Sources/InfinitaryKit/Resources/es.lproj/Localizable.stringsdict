@@ -39,7 +39,7 @@
       <string>%1$ld conexiones leídas de este archivo.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -50,11 +50,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Completar %1$ld línea</string>
+      <string>Completar %1$ld modelo</string>
       <key>many</key>
-      <string>Completar %1$ld líneas</string>
+      <string>Completar %1$ld modelos</string>
       <key>other</key>
-      <string>Completar %1$ld líneas</string>
+      <string>Completar %1$ld modelos</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -140,11 +140,29 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld línea no tiene tamaño de contexto ni de salida.</string>
+      <string>%2$@ aún no tiene tamaño de contexto ni de salida.</string>
       <key>many</key>
-      <string>%1$ld líneas no tienen tamaño de contexto ni de salida.</string>
+      <string>Estos %1$ld modelos aún no tienen tamaño de contexto ni de salida: %2$@.</string>
       <key>other</key>
-      <string>%1$ld líneas no tienen tamaño de contexto ni de salida.</string>
+      <string>Estos %1$ld modelos aún no tienen tamaño de contexto ni de salida: %2$@.</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld más</string>
+      <key>many</key>
+      <string>%1$ld más</string>
+      <key>other</key>
+      <string>%1$ld más</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

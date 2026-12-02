@@ -1,4 +1,5 @@
 import type { CustomListedModel } from "@shared/customApi";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useId, useRef, useState } from "react";
 import { Button } from "../design";
@@ -136,17 +137,26 @@ export function fillEmptySizes<Line extends Sized>(
   return { lines: next, filled, crossed };
 }
 
+/** The most models the fill row names before it counts the rest. */
+const NAMED = 3;
 /**
- * One row above the lines while any lacks a size: one context and one output
- * size, and Fill N lines. `onFill` answers the refusal's words, or nothing once
- * it filled.
+ * Marks each model's place in the sentence, so the sentence stays one message
+ * while an ID is drawn as an ID that never breaks at its hyphens.
+ */
+const NAME_MARK = "\u0000";
+
+/**
+ * One row above the lines while any lacks a size: it names those models, takes
+ * one context and one output size, and Fill N models. `onFill` answers the
+ * refusal's words, or nothing once it filled.
  */
 export function CustomFillSizes({
-  count,
+  models,
   disabled,
   onFill,
 }: {
-  count: number;
+  /** The IDs of the lines missing a size, in the lines' order. */
+  models: string[];
   disabled: boolean;
   onFill: (context: number, output: number) => string | undefined;
 }) {
@@ -154,9 +164,32 @@ export function CustomFillSizes({
   const [output, setOutput] = useState(0);
   const [refusal, setRefusal] = useState("");
   const id = useId();
+  const count = models.length;
+  const named = models.slice(0, NAMED);
+  const rest = count - named.length;
   return (
     <div className="fm-custom-fill" data-custom-fill>
-      <span>{m.accountsCustomApiUnsized({ count })}</span>
+      <span>
+        {m
+          .accountsCustomApiUnsized({
+            count,
+            models: formatList([
+              ...named.map((_, index) => `${NAME_MARK}${index}${NAME_MARK}`),
+              ...(rest > 0 ? [m.accountsCustomApiUnsizedMore({ count: rest })] : []),
+            ]),
+          })
+          .split(NAME_MARK)
+          .map((part, index) =>
+            // Odd parts are the marked places, each a model ID drawn whole in the mono face.
+            index % 2 ? (
+              <span key={part} className="fm-custom-fill-name">
+                {named[Number(part)]}
+              </span>
+            ) : (
+              part
+            ),
+          )}
+      </span>
       <label className="fm-custom-fill-size" htmlFor={`${id}-context`}>
         <span>{m.accountsCustomApiContext()}</span>
         <FormInput
@@ -197,7 +230,7 @@ export function CustomFillSizes({
           setOutput(0);
         }}
       >
-        {m.accountsCustomApiFillLines({ count })}
+        {m.accountsCustomApiFillModels({ count })}
       </Button>
       {refusal && (
         <p role="alert" className="fm-custom-field-error" data-custom-error="fill">

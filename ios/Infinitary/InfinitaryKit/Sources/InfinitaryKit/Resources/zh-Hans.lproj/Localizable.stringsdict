@@ -31,7 +31,7 @@
       <string>已从此文件读取 %1$ld 个连接。</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -42,7 +42,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>填充 %1$ld 行</string>
+      <string>填充 %1$ld 个模型</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -112,7 +112,21 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld 行没有上下文或输出大小。</string>
+      <string>这 %1$ld 个模型还没有上下文或输出大小：%2$@</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>另外 %1$ld 个</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

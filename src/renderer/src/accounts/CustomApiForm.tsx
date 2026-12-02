@@ -1517,7 +1517,11 @@ export function CustomApiForm({
               />
             )}
             {unsized.length > 0 && (
-              <CustomFillSizes count={unsized.length} disabled={busy !== ""} onFill={fillSizes} />
+              <CustomFillSizes
+                models={unsized.map((model) => model.id.trim())}
+                disabled={busy !== ""}
+                onFill={fillSizes}
+              />
             )}
             {models.length ? (
               <div className="fm-custom-rows">

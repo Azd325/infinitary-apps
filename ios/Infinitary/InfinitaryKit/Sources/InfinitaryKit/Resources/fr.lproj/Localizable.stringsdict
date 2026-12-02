@@ -39,7 +39,7 @@
       <string>%1$ld connexions lues depuis ce fichier.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -50,11 +50,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Remplir %1$ld ligne</string>
+      <string>Remplir %1$ld modèle</string>
       <key>many</key>
-      <string>Remplir %1$ld lignes</string>
+      <string>Remplir %1$ld modèles</string>
       <key>other</key>
-      <string>Remplir %1$ld lignes</string>
+      <string>Remplir %1$ld modèles</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -140,11 +140,29 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld ligne n'a pas de taille de contexte ni de sortie.</string>
+      <string>%2$@ n'a pas encore de taille de contexte ni de sortie.</string>
       <key>many</key>
-      <string>%1$ld lignes n'ont pas de taille de contexte ni de sortie.</string>
+      <string>Ces %1$ld modèles n'ont pas encore de taille de contexte ni de sortie : %2$@.</string>
       <key>other</key>
-      <string>%1$ld lignes n'ont pas de taille de contexte ni de sortie.</string>
+      <string>Ces %1$ld modèles n'ont pas encore de taille de contexte ni de sortie : %2$@.</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld autre</string>
+      <key>many</key>
+      <string>%1$ld autres</string>
+      <key>other</key>
+      <string>%1$ld autres</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

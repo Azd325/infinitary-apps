@@ -51,7 +51,7 @@
       <string>قُرئ %1$ld اتصال من هذا الملف.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -62,17 +62,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>املأ السطور (%1$ld)</string>
+      <string>املأ النماذج (%1$ld)</string>
       <key>one</key>
-      <string>املأ السطور (%1$ld)</string>
+      <string>املأ النماذج (%1$ld)</string>
       <key>two</key>
-      <string>املأ السطور (%1$ld)</string>
+      <string>املأ النماذج (%1$ld)</string>
       <key>few</key>
-      <string>املأ السطور (%1$ld)</string>
+      <string>املأ النماذج (%1$ld)</string>
       <key>many</key>
-      <string>املأ السطور (%1$ld)</string>
+      <string>املأ النماذج (%1$ld)</string>
       <key>other</key>
-      <string>املأ السطور (%1$ld)</string>
+      <string>املأ النماذج (%1$ld)</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -182,17 +182,41 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>سطور بلا حجم سياق أو مخرجات: %1$ld</string>
+      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
       <key>one</key>
-      <string>سطور بلا حجم سياق أو مخرجات: %1$ld</string>
+      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
       <key>two</key>
-      <string>سطور بلا حجم سياق أو مخرجات: %1$ld</string>
+      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
       <key>few</key>
-      <string>سطور بلا حجم سياق أو مخرجات: %1$ld</string>
+      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
       <key>many</key>
-      <string>سطور بلا حجم سياق أو مخرجات: %1$ld</string>
+      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
       <key>other</key>
-      <string>سطور بلا حجم سياق أو مخرجات: %1$ld</string>
+      <string>لا يوجد حجم سياق أو مخرجات بعد لهذه النماذج (%1$ld): %2$@.</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld أخرى</string>
+      <key>one</key>
+      <string>%1$ld أخرى</string>
+      <key>two</key>
+      <string>%1$ld أخرى</string>
+      <key>few</key>
+      <string>%1$ld أخرى</string>
+      <key>many</key>
+      <string>%1$ld أخرى</string>
+      <key>other</key>
+      <string>%1$ld أخرى</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

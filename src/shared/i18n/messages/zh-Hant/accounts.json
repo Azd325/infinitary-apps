@@ -174,9 +174,9 @@
   "accountsCustomApiFileTitle": "連線檔案",
   "accountsCustomApiFileUnreadable": "Infinitary 無法讀取這個檔案。其中的連線保持上次讀取的內容。",
   "accountsCustomApiFileUnused": "此處不使用：{keys}",
-  "accountsCustomApiFillLines": {
+  "accountsCustomApiFillModels": {
     "plural": "count",
-    "other": "填入 {count} 行"
+    "other": "填入 {count} 個模型"
   },
   "accountsCustomApiFillNeeded": "請輸入要填入的上下文或輸出大小。",
   "accountsCustomApiFilterModels": "篩選模型",
@@ -334,7 +334,11 @@
   "accountsCustomApiUnreachable": "連不上 {host}。請確認它正在執行，而且你在它所在的網路上。",
   "accountsCustomApiUnsized": {
     "plural": "count",
-    "other": "{count} 行沒有上下文或輸出大小。"
+    "other": "這 {count} 個模型還沒有上下文或輸出大小：{models}"
+  },
+  "accountsCustomApiUnsizedMore": {
+    "plural": "count",
+    "other": "另外 {count} 個"
   },
   "accountsCustomApiUseFix": "使用 {address}",
   "accountsCustomApiUseForFirstMate": "讓你的大副使用 {model}",

@@ -31,7 +31,7 @@
       <string>このファイルから %1$ld 件の接続を読み込みました。</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -42,7 +42,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld行に入力</string>
+      <string>%1$ld個のモデルに入力</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -112,7 +112,21 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld行にコンテキストまたは出力のサイズがありません。</string>
+      <string>コンテキストまたは出力のサイズがまだないモデル（%1$ld個）：%2$@</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>ほか%1$ld個</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

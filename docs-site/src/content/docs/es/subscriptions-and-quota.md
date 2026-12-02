@@ -1,5 +1,5 @@
 ---
-source: c22c997b7c223abd
+source: e461d1d32922f22f
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -155,7 +155,7 @@ Esto renueva la misma cuenta, conservando su etiqueta y sus opciones.
 Si tu organización tiene su propio servidor de IA, elige **API personalizada** en **Agregar cuenta**.
 Dale un nombre, la dirección del servidor, una clave si la necesita y los modelos que usar.
 **Obtener del servidor** muestra los modelos del servidor: escribe en **Filtrar modelos** para acotar la lista, pulsa un modelo para agregarlo o vuelve a pulsarlo para quitarlo, o pulsa **Agregar N mostrados** para agregar cada modelo de chat que muestra la lista.
-Cuando a algunas líneas aún les falta el tamaño de contexto o de salida, la fila de arriba completa todos los tamaños vacíos a la vez y deja los que escribiste.
+Cuando a algunos modelos agregados aún les falta el tamaño de contexto o de salida, una fila encima los nombra y completa todos los tamaños vacíos a la vez, dejando los que escribiste.
 **Guardar** comprueba cada modelo antes de que tu tripulación pueda usarlo.
 Luego eliges en el tablero **Modelos** si tu tripulación usa estos modelos.
 

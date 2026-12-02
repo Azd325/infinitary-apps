@@ -35,7 +35,7 @@
       <string>%1$ld connections read from this file.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -46,9 +46,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Fill %1$ld line</string>
+      <string>Fill %1$ld model</string>
       <key>other</key>
-      <string>Fill %1$ld lines</string>
+      <string>Fill %1$ld models</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -126,9 +126,25 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld line has no context or output size.</string>
+      <string>%2$@ has no context or output size yet.</string>
       <key>other</key>
-      <string>%1$ld lines have no context or output size.</string>
+      <string>These %1$ld models have no context or output size yet: %2$@.</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld more</string>
+      <key>other</key>
+      <string>%1$ld more</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

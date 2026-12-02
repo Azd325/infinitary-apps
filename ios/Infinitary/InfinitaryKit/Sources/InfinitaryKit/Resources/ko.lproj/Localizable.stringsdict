@@ -31,7 +31,7 @@
       <string>이 파일에서 연결 %1$ld개를 읽었어요.</string>
     </dict>
   </dict>
-  <key>accountsCustomApiFillLines</key>
+  <key>accountsCustomApiFillModels</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -42,7 +42,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld개 줄 채우기</string>
+      <string>모델 %1$ld개 채우기</string>
     </dict>
   </dict>
   <key>accountsCustomApiListed</key>
@@ -112,7 +112,21 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld개 줄에 컨텍스트나 출력 크기가 없어요.</string>
+      <string>컨텍스트나 출력 크기가 아직 없는 모델 %1$ld개: %2$@</string>
+    </dict>
+  </dict>
+  <key>accountsCustomApiUnsizedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>외 %1$ld개</string>
     </dict>
   </dict>
   <key>accountsSavedResetUsed</key>

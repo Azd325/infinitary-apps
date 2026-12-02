@@ -174,9 +174,9 @@
   "accountsCustomApiFileTitle": "连接文件",
   "accountsCustomApiFileUnreadable": "Infinitary 无法读取此文件。其中的连接保持上次读取的内容。",
   "accountsCustomApiFileUnused": "此处不使用：{keys}",
-  "accountsCustomApiFillLines": {
+  "accountsCustomApiFillModels": {
     "plural": "count",
-    "other": "填充 {count} 行"
+    "other": "填充 {count} 个模型"
   },
   "accountsCustomApiFillNeeded": "请输入要填充的上下文或输出大小。",
   "accountsCustomApiFilterModels": "筛选模型",
@@ -334,7 +334,11 @@
   "accountsCustomApiUnreachable": "无法连接到 {host}。请确认它正在运行，并且你在它所在的网络中。",
   "accountsCustomApiUnsized": {
     "plural": "count",
-    "other": "{count} 行没有上下文或输出大小。"
+    "other": "这 {count} 个模型还没有上下文或输出大小：{models}"
+  },
+  "accountsCustomApiUnsizedMore": {
+    "plural": "count",
+    "other": "另外 {count} 个"
   },
   "accountsCustomApiUseFix": "使用 {address}",
   "accountsCustomApiUseForFirstMate": "让大副使用 {model}",
