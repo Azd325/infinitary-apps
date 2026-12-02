@@ -2651,6 +2651,7 @@
 "phoneSessionRequestRefused" = "Seu computador recusou este pedido.";
 "phoneSessionUpdateComputer" = "Atualize o Infinitary no seu computador para fazer alterações.";
 "phoneSessionUpdatePhone" = "Atualize o Infinitary neste celular para fazer alterações.";
+"phoneSettingsAppStore" = "Infinitary na App Store";
 "phoneSettingsAppearance" = "Aparência";
 "phoneSettingsApprovalCode" = "Código %1$@";
 "phoneSettingsApprovalCodesDiffer" = "Se os códigos forem diferentes, escolha Agora não lá.";
@@ -3695,6 +3696,8 @@
 "settingsDevicesPanelCopyCommand" = "Copiar comando";
 "settingsDevicesPanelCopyLink" = "Copiar link";
 "settingsDevicesPanelLinkLabel" = "Novo link";
+"settingsDevicesPanelPhoneAppStore" = "Baixe o Infinitary para iPhone e iPad na App Store.";
+"settingsDevicesPanelPhoneAppStoreOpen" = "Abrir a App Store";
 "settingsDevicesPanelPhoneLabel" = "Novo link · um celular";
 "settingsDevicesPanelUserCommandLabel" = "Novo comando · rodando como outro usuário";
 "settingsDevicesPanelUserCommandLogIn" = "Faça login como o usuário que deve rodar o trabalho e execute isto uma vez no Terminal.";

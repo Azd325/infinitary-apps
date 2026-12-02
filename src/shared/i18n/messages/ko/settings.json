@@ -467,6 +467,8 @@
   "settingsDevicesPanelCopyCommand": "명령 복사",
   "settingsDevicesPanelCopyLink": "링크 복사",
   "settingsDevicesPanelLinkLabel": "새 링크",
+  "settingsDevicesPanelPhoneAppStore": "iPhone 및 iPad용 Infinitary는 App Store에서 받을 수 있어요.",
+  "settingsDevicesPanelPhoneAppStoreOpen": "App Store 열기",
   "settingsDevicesPanelPhoneLabel": "새 링크 · 휴대폰",
   "settingsDevicesPanelUserCommandLabel": "새 명령 · 다른 사용자로 실행",
   "settingsDevicesPanelUserCommandLogIn": "작업을 실행할 사용자로 로그인한 뒤 터미널에서 이 명령을 한 번 실행하세요.",

@@ -30,6 +30,7 @@ struct PhoneSettingsSheet: View {
     @FocusState private var foldFocused: Bool
     @FocusState private var pencilFocused: Bool
     @FocusState private var groupingFocused: Bool
+    @FocusState private var appStoreFocused: Bool
     @Environment(\.openURL) private var openURL
     @State private var section: Section?
     /// The pages opened inside a section, outermost first: an automation, its review, a project.
@@ -172,14 +173,23 @@ struct PhoneSettingsSheet: View {
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent).frame(minHeight: 44)
                         .padding(.top, PhoneTheme.space3).accessibilityIdentifier("privacy-policy")
                         .pressedByKeys { openURL(privacy) }
-                        // The page's only control on a sample or a computer that offers no update, so Return or Space opens
-                        // it from the start through the scene's native keyboard owner: SwiftUI focus set as the page
-                        // appears inside this sheet can fail to land, as it did on the sample's Your computer.
+                        // The page's first control on a sample or a computer that offers no update, so Return or Space
+                        // opens it from the start through the scene's native keyboard owner: SwiftUI focus set as the page
+                        // appears inside this sheet can fail to land, as it did on the sample's Your computer. That owner
+                        // takes Return before the App Store link's own keys, so it opens the App Store once Tab reached it.
                         .background {
                             PhoneBrowsingKeys(active: !session.homeUpdates, returnOpens: true, keys: [.open]) { key in
-                                if key == .open { openURL(privacy) }
+                                guard key == .open else { return }
+                                if appStoreFocused, let store = URL(string: PhoneContract.appStorePage) { openURL(store) }
+                                else { openURL(privacy) }
                             }.frame(width: 0, height: 0).accessibilityHidden(true)
                         }
+                }
+                if let store = URL(string: PhoneContract.appStorePage) {
+                    Link(PhoneMessages.phoneSettingsAppStore(), destination: store)
+                        .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent).frame(minHeight: 44)
+                        .accessibilityIdentifier("app-store")
+                        .pressedByKeys { openURL(store) }.focused($appStoreFocused)
                 }
             }
         case .appearance:

@@ -2768,6 +2768,7 @@ public enum PhoneMessages {
     public static func `phoneSessionRequestRefused`() -> String { PhoneWords.format("phoneSessionRequestRefused", []) }
     public static func `phoneSessionUpdateComputer`() -> String { PhoneWords.format("phoneSessionUpdateComputer", []) }
     public static func `phoneSessionUpdatePhone`() -> String { PhoneWords.format("phoneSessionUpdatePhone", []) }
+    public static func `phoneSettingsAppStore`() -> String { PhoneWords.format("phoneSettingsAppStore", []) }
     public static func `phoneSettingsAppearance`() -> String { PhoneWords.format("phoneSettingsAppearance", []) }
     public static func `phoneSettingsApprovalCode`(`code`: String) -> String { PhoneWords.format("phoneSettingsApprovalCode", [`code`]) }
     public static func `phoneSettingsApprovalCodesDiffer`() -> String { PhoneWords.format("phoneSettingsApprovalCodesDiffer", []) }
@@ -3854,6 +3855,8 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelCopyCommand`() -> String { PhoneWords.format("settingsDevicesPanelCopyCommand", []) }
     public static func `settingsDevicesPanelCopyLink`() -> String { PhoneWords.format("settingsDevicesPanelCopyLink", []) }
     public static func `settingsDevicesPanelLinkLabel`() -> String { PhoneWords.format("settingsDevicesPanelLinkLabel", []) }
+    public static func `settingsDevicesPanelPhoneAppStore`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppStore", []) }
+    public static func `settingsDevicesPanelPhoneAppStoreOpen`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppStoreOpen", []) }
     public static func `settingsDevicesPanelPhoneLabel`() -> String { PhoneWords.format("settingsDevicesPanelPhoneLabel", []) }
     public static func `settingsDevicesPanelUserCommandLabel`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLabel", []) }
     public static func `settingsDevicesPanelUserCommandLogIn`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLogIn", []) }
@@ -8231,6 +8234,7 @@ extension PhoneWords {
         "phoneSessionRequestRefused": [],
         "phoneSessionUpdateComputer": [],
         "phoneSessionUpdatePhone": [],
+        "phoneSettingsAppStore": [],
         "phoneSettingsAppearance": [],
         "phoneSettingsApprovalCode": ["code"],
         "phoneSettingsApprovalCodesDiffer": [],
@@ -9317,6 +9321,8 @@ extension PhoneWords {
         "settingsDevicesPanelCopyCommand": [],
         "settingsDevicesPanelCopyLink": [],
         "settingsDevicesPanelLinkLabel": [],
+        "settingsDevicesPanelPhoneAppStore": [],
+        "settingsDevicesPanelPhoneAppStoreOpen": [],
         "settingsDevicesPanelPhoneLabel": [],
         "settingsDevicesPanelUserCommandLabel": [],
         "settingsDevicesPanelUserCommandLogIn": [],

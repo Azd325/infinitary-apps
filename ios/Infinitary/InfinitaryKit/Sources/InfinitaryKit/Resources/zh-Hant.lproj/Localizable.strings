@@ -2651,6 +2651,7 @@
 "phoneSessionRequestRefused" = "你的電腦拒絕了這項要求。";
 "phoneSessionUpdateComputer" = "請更新你電腦上的 Infinitary 才能進行變更。";
 "phoneSessionUpdatePhone" = "請更新這支手機上的 Infinitary 才能進行變更。";
+"phoneSettingsAppStore" = "App Store 上的 Infinitary";
 "phoneSettingsAppearance" = "外觀";
 "phoneSettingsApprovalCode" = "代碼 %1$@";
 "phoneSettingsApprovalCodesDiffer" = "如果代碼不同，請在那裡選擇「暫時不要」。";
@@ -3695,6 +3696,8 @@
 "settingsDevicesPanelCopyCommand" = "複製指令";
 "settingsDevicesPanelCopyLink" = "複製連結";
 "settingsDevicesPanelLinkLabel" = "新連結";
+"settingsDevicesPanelPhoneAppStore" = "在 App Store 取得 iPhone 和 iPad 版 Infinitary。";
+"settingsDevicesPanelPhoneAppStoreOpen" = "打開 App Store";
 "settingsDevicesPanelPhoneLabel" = "新連結 · 手機";
 "settingsDevicesPanelUserCommandLabel" = "新指令 · 以另一位使用者身分執行";
 "settingsDevicesPanelUserCommandLogIn" = "以要執行工作的使用者身分登入，然後在「終端機」中執行一次。";

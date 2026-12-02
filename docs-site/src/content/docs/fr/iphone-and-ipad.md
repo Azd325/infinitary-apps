@@ -1,7 +1,7 @@
 ---
-source: 4912d179a1caf0db
+source: 4331f70a62a7d51a
 title: iPhone et iPad
-description: Demandez une invitation TestFlight privée pour Infinitary sur iPhone et iPad, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
+description: Téléchargez Infinitary pour iPhone et iPad dans l’App Store, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
 ---
 
 Infinitary sur iPhone et iPad affiche le second de votre ordinateur.
@@ -12,8 +12,8 @@ Il nécessite iOS 18 ou une version ultérieure.
 
 ## L’obtenir {#getting-it}
 
-Infinitary pour iPhone et iPad est disponible en TestFlight privé.
-[Écrivez à help@getinfinitary.com pour demander une invitation](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Téléchargez Infinitary pour iPhone et iPad dans l’[App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Pour essayer les nouvelles versions en avance, [écrivez à help@getinfinitary.com pour rejoindre TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Rejoindre votre ordinateur {#join-your-computer}
 

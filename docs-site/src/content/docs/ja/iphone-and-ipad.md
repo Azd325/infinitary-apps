@@ -1,7 +1,7 @@
 ---
-source: 4912d179a1caf0db
+source: 4331f70a62a7d51a
 title: iPhone と iPad
-description: iPhone と iPad 版 Infinitary の TestFlight 非公開招待を申し込み、コンピューターに接続して、カードを読んだりメッセージを送ったりできます。
+description: iPhone と iPad 版 Infinitary を App Store で入手し、コンピューターに接続して、カードを読んだりメッセージを送ったりできます。
 ---
 
 iPhone と iPad 版の Infinitary には、コンピューターにいる一等航海士が表示されます。
@@ -12,8 +12,8 @@ iOS 18 以降が必要です。
 
 ## 入手する {#getting-it}
 
-iPhone と iPad 版の Infinitary は、TestFlight で非公開に提供しています。
-[help@getinfinitary.com にメールして招待を申し込む](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
+iPhone と iPad 版の Infinitary は [App Store](https://apps.apple.com/app/infinitary/id6838484382) で入手できます。
+新しいバージョンをいち早く試すには、[help@getinfinitary.com にメールして TestFlight に参加してください](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
 
 ## コンピューターに接続する {#join-your-computer}
 

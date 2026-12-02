@@ -225,7 +225,7 @@ Tasks uses the desktop's five groups, search, status/key/title/project rows and 
 
 On the computer, + A phone opens the existing link panel with a locally encoded scan code, a Copy link alternative and Stop it.
 The code has a white quiet margin in both themes because the phone's camera must read it.
-The panel says the phone app comes from TestFlight for now, only to people asked to test it, so it implies neither App Store availability nor that anyone can install it.
+Under its first lines the panel says the phone gets Infinitary on the App Store, with a secondary Open the App Store button that opens the listing in the browser.
 
 ## Talk and tasks
 

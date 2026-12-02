@@ -1,7 +1,7 @@
 ---
-source: 4912d179a1caf0db
+source: 4331f70a62a7d51a
 title: iPhone과 iPad
-description: iPhone과 iPad용 Infinitary의 비공개 TestFlight 초대를 요청하고, 컴퓨터에 연결해 카드를 읽고 메시지를 보내세요.
+description: App Store에서 iPhone과 iPad용 Infinitary를 받고, 컴퓨터에 연결해 카드를 읽고 메시지를 보내세요.
 ---
 
 iPhone과 iPad용 Infinitary는 컴퓨터에 있는 일등항해사를 보여 줘요.
@@ -12,8 +12,8 @@ iOS 18 이상이 필요해요.
 
 ## 받기 {#getting-it}
 
-iPhone과 iPad용 Infinitary는 비공개 TestFlight로 제공돼요.
-[help@getinfinitary.com으로 메일을 보내 초대를 요청하세요](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitary/id6838484382)에서 받을 수 있어요.
+새 버전을 먼저 써 보려면 [help@getinfinitary.com으로 메일을 보내 TestFlight에 참여하세요](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## 컴퓨터에 연결하기 {#join-your-computer}
 

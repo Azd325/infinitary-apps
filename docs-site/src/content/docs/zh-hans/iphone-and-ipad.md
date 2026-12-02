@@ -1,7 +1,7 @@
 ---
-source: 4912d179a1caf0db
+source: 4331f70a62a7d51a
 title: iPhone 和 iPad
-description: 申请 iPhone 和 iPad 版 Infinitary 的私有 TestFlight 邀请，然后连接你的电脑，阅读卡片并发送消息。
+description: 在 App Store 获取 iPhone 和 iPad 版 Infinitary，然后连接你的电脑，阅读卡片并发送消息。
 ---
 
 iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
@@ -12,8 +12,8 @@ iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
 
 ## 获取 {#getting-it}
 
-iPhone 和 iPad 版 Infinitary 目前处于私有 TestFlight 阶段。
-[发邮件到 help@getinfinitary.com 申请邀请](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
+在 [App Store](https://apps.apple.com/app/infinitary/id6838484382) 获取 iPhone 和 iPad 版 Infinitary。
+想提前试用新版本，请[发邮件到 help@getinfinitary.com 加入 TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
 
 ## 加入你的电脑 {#join-your-computer}
 

@@ -266,6 +266,18 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
     const panel = page.locator('[data-panel-state="open"]');
     await expect(panel).toContainText(PANEL_WORDS.phone.say.join(" "));
     await expect(panel.locator("[data-phone-code]")).toBeVisible();
+    // INF-7401's approved plan, piece 6: the panel sends the phone to the live App Store listing, by keyboard too.
+    await app.app.evaluate(({ shell }) => {
+      const opened: string[] = [];
+      (globalThis as { __fmOpened?: string[] }).__fmOpened = opened;
+      shell.openExternal = async (url: string) => {
+        opened.push(url);
+      };
+    });
+    await pressKey(panel.getByRole("button", { name: "Open the App Store", exact: true }), "Enter");
+    await expect
+      .poll(() => app.app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened))
+      .toEqual(["https://apps.apple.com/app/infinitary/id6838484382"]);
     const link = await panel.locator("[data-device-link]").innerText();
     const phone = await claimLink(link, { kind: "mac", name: "Test iPhone", system: "ios" });
     expect(phone.kind).toBe("view");

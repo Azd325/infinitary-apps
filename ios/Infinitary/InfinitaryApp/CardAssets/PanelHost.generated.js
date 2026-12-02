@@ -85357,6 +85357,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `New link`;
   }
+  function settingsDevicesPanelPhoneAppStore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احصل على Infinitary لـ iPhone وiPad من App Store.`;
+      case "de":
+        return `Hol dir Infinitary für iPhone und iPad im App Store.`;
+      case "es":
+        return `Consigue Infinitary para iPhone y iPad en el App Store.`;
+      case "fr":
+        return `Téléchargez Infinitary pour iPhone et iPad dans l’App Store.`;
+      case "ja":
+        return `iPhone・iPad 版の Infinitary は App Store で入手できます。`;
+      case "ko":
+        return `iPhone 및 iPad용 Infinitary는 App Store에서 받을 수 있어요.`;
+      case "pt-BR":
+        return `Baixe o Infinitary para iPhone e iPad na App Store.`;
+      case "zh-Hans":
+        return `在 App Store 获取 iPhone 和 iPad 版 Infinitary。`;
+      case "zh-Hant":
+        return `在 App Store 取得 iPhone 和 iPad 版 Infinitary。`;
+      case "en-XA":
+        return `[Ĝéţ Îñƒîñîţáŕý ƒöŕ îÞĥöñé áñð îÞáð öñ ţĥé Åþþ Šţöŕé. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Get Infinitary for iPhone and iPad on the App Store.‬`;
+    }
+    return `Get Infinitary for iPhone and iPad on the App Store.`;
+  }
+  function settingsDevicesPanelPhoneAppStoreOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح App Store`;
+      case "de":
+        return `App Store öffnen`;
+      case "es":
+        return `Abrir el App Store`;
+      case "fr":
+        return `Ouvrir l’App Store`;
+      case "ja":
+        return `App Store を開く`;
+      case "ko":
+        return `App Store 열기`;
+      case "pt-BR":
+        return `Abrir a App Store`;
+      case "zh-Hans":
+        return `打开 App Store`;
+      case "zh-Hant":
+        return `打開 App Store`;
+      case "en-XA":
+        return `[Öþéñ ţĥé Åþþ Šţöŕé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Open the App Store‬`;
+    }
+    return `Open the App Store`;
+  }
   function settingsDevicesPanelPhoneLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -134671,6 +134725,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelCopyCommand,
     settingsDevicesPanelCopyLink,
     settingsDevicesPanelLinkLabel,
+    settingsDevicesPanelPhoneAppStore,
+    settingsDevicesPanelPhoneAppStoreOpen,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelUserCommandLabel,
     settingsDevicesPanelUserCommandLogIn,
@@ -138933,6 +138989,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelCopyCommand": [],
     "settingsDevicesPanelCopyLink": [],
     "settingsDevicesPanelLinkLabel": [],
+    "settingsDevicesPanelPhoneAppStore": [],
+    "settingsDevicesPanelPhoneAppStoreOpen": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelUserCommandLabel": [],
     "settingsDevicesPanelUserCommandLogIn": [],

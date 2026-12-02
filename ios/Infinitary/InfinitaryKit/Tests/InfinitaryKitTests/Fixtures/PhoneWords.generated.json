@@ -2921,6 +2921,8 @@
   {"said":{"m":"settingsDevicesPanelCopyCommand"},"words":"Copy command"},
   {"said":{"m":"settingsDevicesPanelCopyLink"},"words":"Copy link"},
   {"said":{"m":"settingsDevicesPanelLinkLabel"},"words":"New link"},
+  {"said":{"m":"settingsDevicesPanelPhoneAppStore"},"words":"Get Infinitary for iPhone and iPad on the App Store."},
+  {"said":{"m":"settingsDevicesPanelPhoneAppStoreOpen"},"words":"Open the App Store"},
   {"said":{"m":"settingsDevicesPanelPhoneLabel"},"words":"New link · a phone"},
   {"said":{"m":"settingsDevicesPanelUserCommandLabel"},"words":"New command · running as another user"},
   {"said":{"m":"settingsDevicesPanelUserCommandLogIn"},"words":"Log in as the user who should run the work, and run this once in Terminal."},

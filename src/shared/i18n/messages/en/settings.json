@@ -474,6 +474,8 @@
   "settingsDevicesPanelCopyCommand": "Copy command",
   "settingsDevicesPanelCopyLink": "Copy link",
   "settingsDevicesPanelLinkLabel": "New link",
+  "settingsDevicesPanelPhoneAppStore": "Get Infinitary for iPhone and iPad on the App Store.",
+  "settingsDevicesPanelPhoneAppStoreOpen": "Open the App Store",
   "settingsDevicesPanelPhoneLabel": "New link · a phone",
   "settingsDevicesPanelUserCommandLabel": "New command · running as another user",
   "settingsDevicesPanelUserCommandLogIn": "Log in as the user who should run the work, and run this once in Terminal.",

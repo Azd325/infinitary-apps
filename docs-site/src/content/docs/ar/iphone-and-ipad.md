@@ -1,7 +1,7 @@
 ---
-source: 4912d179a1caf0db
+source: 4331f70a62a7d51a
 title: iPhone وiPad
-description: اطلب دعوة خاصة عبر TestFlight إلى Infinitary على iPhone وiPad، ثم انضم إلى حاسوبك لقراءة البطاقات وإرسال الرسائل.
+description: احصل على Infinitary لـ iPhone وiPad من App Store، ثم انضم إلى حاسوبك لقراءة البطاقات وإرسال الرسائل.
 ---
 
 يعرض Infinitary على iPhone وiPad نائب القبطان الموجود على حاسوبك.
@@ -12,8 +12,8 @@ description: اطلب دعوة خاصة عبر TestFlight إلى Infinitary عل
 
 ## الحصول عليه {#getting-it}
 
-يتوفر Infinitary لـ iPhone وiPad عبر TestFlight بشكل خاص.
-[راسل help@getinfinitary.com لطلب دعوة](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+احصل على Infinitary لـ iPhone وiPad من [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+لتجربة الإصدارات الجديدة مبكرًا، [راسل help@getinfinitary.com للانضمام إلى TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## الانضمام إلى حاسوبك {#join-your-computer}
 

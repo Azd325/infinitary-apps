@@ -7,6 +7,7 @@ import {
   phoneRouteWords,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import { APP_STORE_PAGE } from "@shared/sitePages";
 import { useEffect, useState } from "react";
 import { Button } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
@@ -293,6 +294,18 @@ function OpenLink({
       <div className="fm-devices-panel-say">{here(words.say.join(" "))}</div>
       {make === "phone" && (
         <>
+          <div className="fm-devices-panel-store" data-phone-app-store="">
+            <span>{m.settingsDevicesPanelPhoneAppStore()}</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                void window.infinitary.app.openExternal(APP_STORE_PAGE).catch(() => {})
+              }
+            >
+              {m.settingsDevicesPanelPhoneAppStoreOpen()}
+            </Button>
+          </div>
           <div className="fm-devices-panel-say">{here(phoneRouteWords(invite.link))}</div>
           <PhoneCode link={invite.link} />
         </>

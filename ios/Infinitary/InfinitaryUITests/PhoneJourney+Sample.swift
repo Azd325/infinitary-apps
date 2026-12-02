@@ -76,6 +76,10 @@ extension PhoneJourney {
         XCTAssertFalse(app.buttons["phone-settings-integrations"].exists, "The sample shows only this phone's own pages")
         tapOnPhone(general)
         XCTAssertTrue(app.links["privacy-policy"].waitForPresence(timeout: 10), app.debugDescription)
+        // INF-7401's approved plan, piece 6: General links the live App Store listing in the phone's words.
+        let appStore = app.links["app-store"]
+        XCTAssertTrue(appStore.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(appStore.label, "Infinitary on the App Store")
         picture("sample-settings-general")
         // The approved plan: every control works from the keyboard. With no update offered, Return on General opens the
         // privacy policy in the browser, with nothing focused first. That visits the public policy page, which only an
@@ -115,6 +119,12 @@ extension PhoneJourney {
                           "The address field shows \(policyPage): \(safari.debugDescription)")
             app.activate()
             XCTAssertTrue(app.links["privacy-policy"].waitForPresence(timeout: 10), app.debugDescription)
+        }
+        // Every control works from the keyboard: Tab reaches the App Store link past the privacy policy; this
+        // follows the policy visit, whose Return must find nothing focused.
+        if pad {
+            for _ in 0..<3 where !appStore.hasFocus { app.typeKey("\t", modifierFlags: []) }
+            XCTAssertTrue(appStore.hasFocus, "Tab reaches the App Store link: \(app.debugDescription)")
         }
         tapOnPhone(app.buttons["phone-settings-back"])
         let devices = app.buttons["phone-settings-devices"]
