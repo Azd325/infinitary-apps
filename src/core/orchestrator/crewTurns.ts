@@ -33,6 +33,7 @@ import { AccountRefusals } from "./accountRefusals";
 import type { CrewCore } from "./crewCore";
 import { handedDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
+import { handedFold } from "./crewFolds";
 import { type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { signInCardText } from "./crewSignIn";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
@@ -220,6 +221,8 @@ export class CrewTurns {
     // after a renewed conversation's reason, so the crewmate checks and
     // reports again instead of redoing the work.
     const kept = this.keptReportToTell(task);
+    // A fold since the last input is told ahead of the words that came after it.
+    const fold = this.core.sessions.foldToTell(task);
     let laneText = text;
     let laneImages = images;
     const compose = (directions?: string, assignment?: string) =>
@@ -227,6 +230,7 @@ export class CrewTurns {
         label: task.key || task.id,
         ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
         ...(kept !== undefined ? { kept } : {}),
+        ...(fold !== undefined ? { fold } : {}),
         lane: laneText,
         laneIds,
         ids,
@@ -275,6 +279,8 @@ export class CrewTurns {
       const conversation = task.session?.sessionId;
       if (directions && conversation)
         task.directions = handedDirections(conversation, directions, served);
+      if (fold && task.fold) task.fold = handedFold(task.fold, served);
+      task.turnedIn = conversation;
       // Kept guidance is noted delivered once the session took it. A session on another computer
       // took it only when its read names this prompt's order (`CrewSteer.readInput`): its answer
       // comes for a turn an update stopped before its model, and can come after the turn ended.

@@ -10,6 +10,7 @@ import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import type { CommittedVersion } from "./carefulReview";
 import type { HeldDirections } from "./crewDirections";
+import type { FoldToTell } from "./crewFolds";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
@@ -314,6 +315,13 @@ export type TaskRuntime = {
    * current set. Kept in memory, so a restart of this app sends them once.
    */
   directions?: HeldDirections;
+  /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
+  fold?: FoldToTell;
+  /**
+   * The conversation a turn was last handed to: on a computer that cannot
+   * say it folded, every later turn of it names a fold as possible.
+   */
+  turnedIn?: string;
   /** The steers the previous twenty-minute check found unread: one still unread at the next wakes the first mate once. */
   steersAtCheck?: readonly UnreadSteer[];
   /** The app's own reads a conversation on this Mac has open, which the twenty-minute check may answer. */

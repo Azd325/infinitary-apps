@@ -40,6 +40,7 @@ import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
 import { withCommitName } from "../workspace/commitName";
 import type { CrewCore } from "./crewCore";
+import { foldRecoveryText, foldTold } from "./crewFolds";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -415,18 +416,7 @@ export class CrewSessions {
       .filter((event) => event.kind === "briefed")
       .at(-1);
     const brief = briefed ? this.core.options.tasks.servedBrief(briefed) : undefined;
-    // A Pi conversation's token is its file; a Claude or Antigravity one's
-    // names the app's record in the task's sessions folder.
-    const named = (dir: string) =>
-      isAbsolute(restart.from) ? restart.from : join(dir, `${recordNameOf(restart.from)}.jsonl`);
-    let earlier: string | undefined;
-    if (machine === LOCAL_MACHINE_ID) {
-      const path = named(crewmateSessionsDir(this.core.options.paths, taskId));
-      if (existsSync(path)) earlier = path;
-    } else {
-      const folders = this.core.options.machines?.folders(machine, taskId);
-      if (folders) earlier = named(folders.sessions);
-    }
+    const earlier = this.savedConversation(taskId, machine, restart.from);
     this.core.options.inbox.enqueueWake(
       taskId,
       conversationRestartWake({
@@ -438,6 +428,43 @@ export class CrewSessions {
       "agent",
       taskId,
     );
+  }
+
+  /**
+   * What a turn of the task tells of a fold, or undefined when there is none
+   * to tell: a fold heard and not yet read, or, on a computer that cannot
+   * say it folded, the possibility on every turn after the conversation's first.
+   */
+  foldToTell(task: TaskRuntime): string | undefined {
+    const told = foldTold({
+      fold: task.fold,
+      conversation: task.session?.sessionId,
+      foldsHeard: this.core.facts.foldsHeard(task.id),
+      turnedIn: task.turnedIn,
+    });
+    if (!told) return undefined;
+    const token = this.core.options.tasks.get(task.id)?.sessionFile;
+    const saved = token
+      ? this.savedConversation(task.id, this.core.facts.machineOf(task.id), token)
+      : undefined;
+    return foldRecoveryText({ told, taskKey: task.key || task.id, ...(saved ? { saved } : {}) });
+  }
+
+  /**
+   * Where the conversation `token` names is saved on the computer it runs
+   * on, when that is known: on this Mac only once the file is there.
+   */
+  savedConversation(taskId: string, machine: string, token: string): string | undefined {
+    // A Pi conversation's token is its file; a Claude or Antigravity one's
+    // names the app's record in the task's sessions folder.
+    const named = (dir: string) =>
+      isAbsolute(token) ? token : join(dir, `${recordNameOf(token)}.jsonl`);
+    if (machine === LOCAL_MACHINE_ID) {
+      const path = named(crewmateSessionsDir(this.core.options.paths, taskId));
+      return existsSync(path) ? path : undefined;
+    }
+    const folders = this.core.options.machines?.folders(machine, taskId);
+    return folders ? named(folders.sessions) : undefined;
   }
 
   /**
