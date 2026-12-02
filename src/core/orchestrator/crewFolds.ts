@@ -9,15 +9,21 @@ import type { SessionEvent } from "../session/session";
  * on. The task record keeps it until it is told (`TaskTurns.holdFold`),
  * so a reopened conversation still tells it (`CrewSessions.hearFold`).
  *
- * The fold is told once its session read the input that told it
- * (`input_read` naming that input, or a model request beginning after it
- * was handed over), so a turn that never reached its model tells it again.
+ * The fold is told once its session read the input that told it: a turn's
+ * own input by `input_read` naming it or any model request beginning after
+ * it was handed over, since that input precedes every request; a line
+ * steered into a running turn only by its own `input_read`, since a request
+ * can begin before a steer is taken (Pi's retry after a fold, or Claude's
+ * client, which takes a steer at its next step). A turn that never read it
+ * tells it again, as does a backend that never reports a steer's read.
  */
 export type FoldToTell = {
   /** The conversation that folded: its session's id, which a renewal changes. */
   conversation: string;
   /** The digest of the input that told it, once handed over. */
   input?: string;
+  /** Handed over as a steer into a running turn, which only its own read witnesses. */
+  steered?: true;
 };
 
 /** What is left to tell after one of the conversation's session events. */
@@ -29,7 +35,7 @@ export function heardFold(
   if (event.type === "context_compacted")
     return conversation === undefined ? fold : { conversation };
   if (fold?.input === undefined) return fold;
-  if (event.type === "request_started") return undefined;
+  if (event.type === "request_started") return fold.steered ? fold : undefined;
   if (event.type === "input_read" && event.textSha256 === fold.input) return undefined;
   return fold;
 }
@@ -51,9 +57,13 @@ export function foldTold(input: {
   return input.fold?.conversation === input.conversation ? "folded" : undefined;
 }
 
-/** The fold as told in `served`, unread until its session says so. */
-export function handedFold(fold: FoldToTell, served: string): FoldToTell {
-  return { ...fold, input: sha256(served) };
+/** The fold as told in `served`, a turn's input or a steer, unread until its session says so. */
+export function handedFold(fold: FoldToTell, served: string, steered = false): FoldToTell {
+  return {
+    conversation: fold.conversation,
+    input: sha256(served),
+    ...(steered ? { steered: true as const } : {}),
+  };
 }
 
 /**

@@ -1134,7 +1134,7 @@ export class CrewSteer {
    * The fold line steered into the running turn the fold landed in, as the
    * first mate's recovery is (`FirstmateAgent.afterFold`), so the rest of
    * that turn reads it before going on. It is no lane row: a turn that ends
-   * before a request takes it leaves the fold untold for the next turn
+   * before the line is read leaves the fold untold for the next turn
    * (`CrewTurns`' undelivered steers). A backend that takes guidance only
    * between turns, a review, and a turn held for its computer leave it to
    * the next turn's input.
@@ -1148,9 +1148,13 @@ export class CrewSteer {
     if (this.core.facts.outOfReach(task.id) || this.core.updates.heldForUpdate(task.id)) return;
     const text = this.core.sessions.foldToTell(task);
     if (!text) return;
-    task.fold = handedFold(fold, text);
+    task.fold = handedFold(fold, text, true);
     task.foldSteer = text;
-    session.steer(text).catch(() => {
+    // Ahead of the steers still queued, so the turn's next request reads it
+    // before going on; Pi's plain steer awaits before queueing, so its retry
+    // after a fold could start without it.
+    const steer = session.steerFirst ? session.steerFirst(text) : session.steer(text);
+    steer.catch(() => {
       // Not taken: no read can witness it, so the next input tells it.
       if (task.foldSteer !== text) return;
       task.foldSteer = undefined;

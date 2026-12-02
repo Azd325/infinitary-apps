@@ -7,6 +7,7 @@
  * the task record until it is told".
  */
 
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -23,6 +24,12 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 fakeCrewTimersEachTest();
 
 const FOLDED = "Your conversation was folded into a summary since your last input";
+
+/** The session's word that it read `text`, as Pi's and Claude's sessions say it. */
+const readOf = (text: string) => ({
+  type: "input_read" as const,
+  textSha256: createHash("sha256").update(text).digest("hex"),
+});
 
 async function foldingTask() {
   const saved = join(scratchDir("crew-fold"), "s1.jsonl");
@@ -52,6 +59,7 @@ describe("a fold inside a running turn", () => {
       expect(folds()).toHaveLength(1);
       expect(folds()[0]?.text).toContain(`tasks (key ${h.tasks.get(taskId)?.key})`);
       // The turn's next request reads it.
+      crewmate.emit(readOf(folds()[0]?.text ?? ""));
       crewmate.emit({ type: "request_started" });
       crewmate.finishPrompt();
       await tick();
@@ -61,6 +69,42 @@ describe("a fold inside a running turn", () => {
       expect(folds()).toHaveLength(1);
     },
   );
+
+  it("steers the line ahead of the steers still queued where the session can", async () => {
+    const { crewmate, folds } = await foldingTask();
+    const first: string[] = [];
+    crewmate.steerFirst = async (text) => {
+      first.push(text);
+    };
+    crewmate.emit({ type: "request_started" });
+    crewmate.emit({ type: "context_compacted", turn: "goes-on" });
+    await tick();
+    expect(first).toHaveLength(1);
+    expect(first[0]).toContain(FOLDED);
+    expect(folds()).toHaveLength(0);
+  });
+
+  it("tells the line on the next turn when a request began before the steer was taken and the turn ended without it", async () => {
+    const { h, crewmate, taskId, folds } = await foldingTask();
+    crewmate.emit({ type: "request_started" });
+    await h.supervisor.steer.steerCrewmate(taskId, "Count the long presses too.");
+    await tick();
+    crewmate.emit({ type: "request_started" });
+    crewmate.holdSteers();
+    crewmate.emit({ type: "context_compacted", turn: "goes-on" });
+    await tick();
+    expect(folds()).toHaveLength(1);
+    // Pi's retry after the fold, or Claude's next step, began before the
+    // queued line was taken; the turn then ends with it untaken.
+    crewmate.emit({ type: "request_started" });
+    crewmate.finishPrompt();
+    await tick();
+    await h.supervisor.steer.steerCrewmate(taskId, "Report when the meter passes.");
+    await tick();
+    const next = crewmate.promptCalls.at(-1) ?? "";
+    expect(next.split(FOLDED)).toHaveLength(2);
+    expect(next).not.toContain("Count the long presses too.");
+  });
 
   it("leaves a fold after the turn's last request to the next turn, steering nothing", async () => {
     const { h, crewmate, taskId, folds } = await foldingTask();
