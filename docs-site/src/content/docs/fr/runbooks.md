@@ -1,5 +1,5 @@
 ---
-source: de4bb31121604974
+source: d1e52c25ad333357
 title: Procédures
 description: Les consignes écrites que suivent votre second et votre équipage pour certains types de travail, et comment les activer ou les désactiver, les lire, créer les vôtres ou en ajouter.
 ---
