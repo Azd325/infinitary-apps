@@ -4,6 +4,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  type Stats,
   statSync,
   utimesSync,
   writeFileSync,
@@ -330,11 +331,7 @@ export function rewriteDue(due: DueFile, rule: ScrubRule, legacy: readonly Legac
  * (`carryTranscript`, `newestClientTranscript`): a scrub that dated a frozen
  * copy now would make it win over the conversation's live copy.
  */
-function replaceWith(
-  file: string,
-  written: Buffer | string,
-  facts: ReturnType<typeof statSync>,
-): void {
+function replaceWith(file: string, written: Buffer | string, facts: Stats): void {
   const temp = `${file}.${process.pid}.outside`;
   writeFileSync(temp, written, { mode: facts.mode & 0o777 });
   renameSync(temp, file);
