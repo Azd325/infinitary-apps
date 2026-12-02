@@ -97,8 +97,9 @@ export type ReportFacts =
       finished?: true;
       /**
        * Its answer still waits on the captain (INF-8358): a saved answer
-       * waiting for their Done in its record, or finished work whose own
-       * card is still on their screen. The task closes from there.
+       * waiting for their Done in its record, which closes the task, or
+       * finished work whose own note is still on their screen, after whose
+       * reading the first mate closes the task.
        */
       answerUp?: "saved" | "card";
       /** The report declared that the Firstmate must act, and what on (FI3-710). */
@@ -274,7 +275,7 @@ function finishedText(facts: { finished?: true; answerUp?: "saved" | "card" }): 
     return ` ${lead} saved answer waits for the captain's Done in its record, which closes the task.`;
   if (facts.answerUp === "card")
     // i18n-exempt: served to the first mate in a report wake, stays English
-    return ` ${lead} card is still on the captain's screen, where their Done or choice ends the task.`;
+    return ` ${lead} note is still on the captain's screen; once they read it, you close the task.`;
   return facts.finished
     ? ` ${FINISHED_REPORT_WORDS}: the captain has read its outcome and nothing is left for it.`
     : "";

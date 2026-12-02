@@ -36,6 +36,13 @@ export function relayRecovery(declared: ReportDeclaration | undefined): string |
 }
 
 /** The idle ladder's rule ids: its wakes are the host's own, never a report's. */
+/**
+ * The inbox once-name recorded on a task when its answer-up wake (row 1f)
+ * goes out: a later report reads it as `answerHeard`, so a finished answer
+ * wakes the first mate once per task, across restarts (INF-731, INF-8358).
+ */
+export const ANSWER_UP_ONCE = "answer-up";
+
 const IDLE_RULES: ReadonlySet<string> = new Set<IdleRule>([
   "idle-nudge",
   "idle-wake",
@@ -233,8 +240,7 @@ export class ReportSorting {
         ...(witnesses.carefulUnreviewed ? { carefulUnreviewed: witnesses.carefulUnreviewed } : {}),
       },
     };
-    const answerHeard = previous?.declared.finished === true;
-    return { wake, record, witnesses, stall, recoveryWays, waiting, review, answerHeard };
+    return { wake, record, witnesses, stall, recoveryWays, waiting, review };
   }
 
   private sortReportInProjection(
@@ -262,8 +268,12 @@ export class ReportSorting {
     )
       return;
     const finished = declared?.finished === true;
-    const { wake, record, witnesses, stall, recoveryWays, waiting, review, answerHeard } =
-      this.reportWake(task, report, turn, declared);
+    const { wake, record, witnesses, stall, recoveryWays, waiting, review } = this.reportWake(
+      task,
+      report,
+      turn,
+      declared,
+    );
     // A program's part answering its call is the program's to read (INF-799);
     // one that names a check-back says its work still runs (INF-2037).
     const programPart =
@@ -280,7 +290,7 @@ export class ReportSorting {
       filedFollowups: filed.length > 0,
       internalStep: record?.shape?.internal_step === true,
       finished,
-      answerHeard,
+      answerHeard: this.core.options.inbox.woken(task.id, ANSWER_UP_ONCE),
       needsFirstmate: needsFirstmate !== undefined,
       recovery: stall !== undefined || recoveryWays !== undefined,
       waitedOn: waiting.length > 0,
@@ -298,6 +308,7 @@ export class ReportSorting {
       workObservable: task.session?.controlProfile.backgroundWork === "host",
     });
     this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
+      if (sort.rule === "answer-up") this.core.options.inbox.recordOnce(task.id, ANSWER_UP_ONCE);
       if (sort.wake) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
     });
     // Follow-ups it filed wake the first mate; the program still reads its answer.

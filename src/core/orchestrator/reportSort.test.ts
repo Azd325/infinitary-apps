@@ -236,8 +236,8 @@ describe("sortReport", () => {
       wake: false,
     },
     {
-      // INF-731 keeps the captain's Done or choice the move that ends it;
-      // INF-8358's chosen fix wakes the first mate to read what it found.
+      // INF-731 holds the close until the captain reads the note; INF-8358's
+      // chosen fix wakes the first mate to read what it found.
       name: "1f. it declared its work finished with its own card still up: wake, so the first mate reads what it found",
       facts: facts({ finished: true, finishedCardUp: true, workObservable: true }),
       rule: "answer-up",

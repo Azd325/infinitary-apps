@@ -213,12 +213,6 @@ export type Witnesses = {
    */
   finishedCardUp?: boolean;
   /**
-   * The report before this one already declared its work finished, so its
-   * first mate heard the finish once (INF-731, INF-8358): a crewmate that
-   * declares it again after each reply under its card wakes nobody.
-   */
-  answerHeard?: boolean;
-  /**
    * Its crewmate's last report declared its work finished and no card of
    * its own is up (INF-1428): the Firstmate's close is the next move, and
    * its crewmate has nothing left to do. The idle ladder alone reads it,
@@ -357,6 +351,12 @@ export type ReportSortFacts = Witnesses & {
   filedFollowups: boolean;
   /** The report declared its work finished (the report tool's `finished`). */
   finished?: boolean;
+  /**
+   * An answer-up wake (row 1f) already went out for this task, by its
+   * inbox once-name (`ANSWER_UP_ONCE`): its first mate reads a finished
+   * answer once per task, not once per reply (INF-731).
+   */
+  answerHeard?: boolean;
   /** The report declared that the Firstmate must act (the report tool's `needs_firstmate`). */
   needsFirstmate?: boolean;
   /**
@@ -480,12 +480,11 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
         "its Careful work is committed with no review open and no pass covering it; the first mate starts its review.",
     };
   }
-  // A finished answer still waits on the captain's Done or choice, but its
-  // first mate reads what it found (INF-8358): a finding that shows other
-  // fleet work falling short reached it only as a context row before. A
-  // decision card or a declared wait on the captain keeps row 1, and so does
-  // a finish repeated after each reply under the card (INF-731: "once per
-  // task, not once per reply").
+  // A finished answer still waits on the captain, but its first mate reads
+  // what it found, since a finding can show other fleet work falling short
+  // (INF-8358). A decision card or a declared wait on the captain keeps row
+  // 1, and once this wake has gone out for the task every later report does
+  // too (INF-731: "once per task, not once per reply").
   if (
     (facts.answerReady || facts.finishedCardUp) &&
     !facts.decisionCardOpen &&
@@ -498,7 +497,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       // i18n-exempt: the sort's record for the first mate and the replay scorer
       reason: facts.answerReady
         ? "its saved answer waits for the captain's Done in its record; the first mate reads what it found."
-        : "its crewmate finished its work while its own card is still open; the first mate reads what it found, and the captain's Done or choice ends it.",
+        : "its crewmate finished its work while its own note is still open; the first mate reads what it found, and closes the task once the captain reads the note.",
     };
   }
   if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp) {

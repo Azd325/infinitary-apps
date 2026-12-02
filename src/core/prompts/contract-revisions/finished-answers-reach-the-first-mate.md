@@ -10,8 +10,8 @@ Each piece is an app change every Infinitary user gets.
 
 What the first mate is now told:
 
-- A report that finishes an answer still waiting on the captain wakes it (`answer-up`, docs/report-sort.md row 1f): a saved answer waiting for the captain's Done, or finished work whose own card is still up. A decision card or a declared wait on the captain keeps row 1, and a finish repeated right after another wakes nobody, so a crewmate that re-declares finished after each reply under its card is heard once (INF-731).
-- That wake says where the answer waits instead of "the captain has read its outcome and nothing is left for it": "It declared its work finished; its card is still on the captain's screen, where their Done or choice ends the task." or "...; its saved answer waits for the captain's Done in its record, which closes the task."
+- A report that finishes an answer still waiting on the captain wakes it (`answer-up`, docs/report-sort.md row 1f): a saved answer waiting for the captain's Done, or finished work whose own card is still up. A decision card or a declared wait on the captain keeps row 1, and once that wake has gone out for a task, the host records it in the inbox and every later report of the task stays row 1, so a crewmate whose answer gets replies is heard once (INF-731).
+- That wake says where the answer waits instead of "the captain has read its outcome and nothing is left for it": "It declared its work finished; its note is still on the captain's screen; once they read it, you close the task." or "...; its saved answer waits for the captain's Done in its record, which closes the task."
 - The context block's line for a note the captain closed names the captain's action: "marked the answer Done" for a saved answer's Done, "read the note (Got it)" for any other note. It used to read "dismissed", the word for putting a card aside, which resolves nothing.
 - The core gains one goal sentence: "You answer for the outcome the captain is after, not only the message in front of you: when anything you learn shows the fleet's work falls short of it, act or ask."
 - Two lines narrow to what they were written for. "Thread activity and state in context are records, not requests." becomes "A reply under a crewmate's card is that crewmate's to answer, not a request to you." In the answer-shape section, "Record their facts if needed, then stop; a closed answer is acknowledgement, not build permission." becomes "Record their facts if needed and build nothing on them; a closed answer is acknowledgement, not build permission."
@@ -20,7 +20,7 @@ A crewmate's finished receipt now says the first mate reads a finish once, not a
 
 Homes: the wake sentence is the report wake's only, the resolution words are the context block's only, and the goal sentence and the two narrowed lines stay in the homes they had (the core, and the card contract's answer-shape passage).
 The fixed context grows by the goal sentence and the longer thread line, about 45 tokens.
-The host reads only typed facts: the report's own finish, the previous report's finish, whether the saved answer still offers Done, which cards of the task are up, and the closed task's reason.
+The host reads only typed facts: the report's own finish, whether that wake already went out for the task (its inbox once-name), whether the saved answer still offers Done, which cards of the task are up, and the closed task's reason.
 
 Served sentences removed or altered (`node scripts/served-sentences.ts`):
 
