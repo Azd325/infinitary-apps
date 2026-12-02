@@ -291,7 +291,11 @@ export const PACKAGE_INSTALL_STEPS = ["fetch", "mismatch", "install"] as const;
 /** The longest account password the package install order carries, in characters. */
 export const PACKAGE_ORDER_PASSWORD_MAX = 1024;
 
+export const WORK_PACKAGE_COPY_CHECK = "inf:package:copy-check";
+
 export const packageOrders = {
+  // A worker listing package-kept-copy can check its route without saving work.
+  [WORK_PACKAGE_COPY_CHECK]: { effect: "read", request: z.tuple([]), response: z.boolean() },
   "inf:package:install": {
     effect: "change",
     request: z.tuple([

@@ -49,6 +49,7 @@ import {
   type UpdateProgress,
   updateOrders,
   WORK_DOWNLOAD_ORDER,
+  WORK_PACKAGE_COPY_CHECK,
   WORK_PACKAGE_ORDER,
   WORK_PROGRESS_ORDER,
   WORK_RESTART_ORDER,
@@ -417,6 +418,16 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       : options.packaged
         ? packageKindHere(process.resourcesPath)
         : null;
+  const canKeepCopy = async () => {
+    const installed = readInstalled(dataDir);
+    return Boolean(
+      !installed.app &&
+        installed.service &&
+        options.background &&
+        packageKind() &&
+        (await canKeepPackageCopy(options.background.context, installed.service)),
+    );
+  };
   const packageBackground = options.background?.context;
   let checkingRollback: Promise<void> | undefined;
   const logRecoveryFailure = (error: unknown) => {
@@ -1037,16 +1048,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         ...(options.sourceRun ? { fromSource: true } : {}),
       }),
     packageKind,
-    canKeepCopy: async () => {
-      const installed = readInstalled(dataDir);
-      return Boolean(
-        !installed.app &&
-          installed.service &&
-          options.background &&
-          packageKind() &&
-          (await canKeepPackageCopy(options.background.context, installed.service)),
-      );
-    },
+    canKeepCopy,
     keepsOwnCopy: () => !packageKind() && !!readInstalled(dataDir).app?.endsWith(".AppImage"),
     // A home that reaches this computer through its own SSH connection is
     // dialed at the route its connection keeps now, never at the grant's
@@ -1110,6 +1112,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (stopped) throw new Error("This computer is stopping.");
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
+      if (channel === WORK_PACKAGE_COPY_CHECK) {
+        packageOrders[WORK_PACKAGE_COPY_CHECK].request.parse(args);
+        return canKeepCopy();
+      }
       if (channel === WORK_UPDATE_ORDER) return update(args);
       if (channel === WORK_RESTART_ORDER) return restart(args);
       if (channel === WORK_DOWNLOAD_ORDER) return download(args);

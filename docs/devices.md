@@ -1328,6 +1328,9 @@ Every route of `Computers.update` - over Remote Login, over the connection and M
 - **Update now.**
   Update now on the row (which `devices.update-now` in command search focuses) or on that card updates that one computer with no wait (`inf:devices:update` with `now: true`): this Mac stops the turns there from here, as for a computer without `work-update-saving`, and they carry on after as below.
   Its offer is taken at the save itself, after every question the update asks first - an address, a host to confirm, a password - so each reply carries Update now to that save (`ComputerWorkSaves.save`).
+  For a Linux package worker that advertised a kept copy, the home checks eligibility before saving.
+  If it has already lost eligibility, the package route asks for the password before taking the offer.
+  If it loses eligibility after the check, the kept-copy attempt stops without a password prompt; a new click checks the route again.
   An Update now pressed while this Mac still lets the last save go there waits for that release first, so the turn that save held is cut from here and keeps its row (`CrewUpdates.pauseForUpdate`).
   That wait ends with nothing paused once the save's limit passes first; the row shows no saving strip and no Update later until that release is answered.
   A computer that reaches this Mac's commit before a source build's save, or as it ends, is sent no build and nothing there is cut.

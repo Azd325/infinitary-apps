@@ -46,6 +46,7 @@ import {
 } from "@shared/workSetup";
 import {
   downloadOrders,
+  packageOrders,
   SOURCE_BUILDS_CHANGE,
   type SourceBuildStep,
   sourceOrders,
@@ -53,6 +54,7 @@ import {
   type UpdateDownload,
   updateOrders,
   WORK_DOWNLOAD_ORDER,
+  WORK_PACKAGE_COPY_CHECK,
   WORK_PROGRESS_ORDER,
   WORK_SOURCE_ORDER,
   WORK_UPDATE_ORDER,
@@ -477,7 +479,10 @@ export class Computers {
         if (paused) this.options.resumeTasks?.(deviceId);
       }
     }
-    if (options?.connection && takesPackageOrder(device, this.options.work.version(deviceId)))
+    if (
+      options?.connection &&
+      takesPackageOrder(device, this.options.work.version(deviceId), !!options.password)
+    )
       return this.packageOverConnection(device, options.password, now, options.continues);
     const packageWorker = mayKeepNoCopy(device, this.options.work.version(deviceId));
     const fallback = options?.packageFallback === true && packageWorker;
@@ -927,7 +932,8 @@ export class Computers {
     if (!compareOtherVersion(device, version, this.options)) return refuse("current");
     if (!takesUpdate(version.contract)) return refuse("not-updatable");
     // Refuse before pausing if the worker needs a package install.
-    if (packageWorker && version.systemPackage && !canKeepOwnCopy(version)) {
+    const keptCopyRoute = packageWorker && version.systemPackage && canKeepOwnCopy(version);
+    if (packageWorker && version.systemPackage && !keptCopyRoute) {
       if (fallback) return "package-address";
       return packageMissing();
     }
@@ -946,10 +952,23 @@ export class Computers {
       }
       return false;
     });
+    let followed = false;
     try {
+      if (keptCopyRoute) {
+        let eligible: boolean;
+        try {
+          eligible = packageOrders[WORK_PACKAGE_COPY_CHECK].response.parse(
+            await work.ask(device.id, WORK_PACKAGE_COPY_CHECK, [], { anyVersion: true }),
+          );
+        } catch (error) {
+          return refuse(error instanceof DeviceOutOfReachError ? "out-of-reach" : "failed");
+        }
+        if (!eligible) return fallback ? "package-address" : packageMissing();
+      }
       say("updating", remoteLoginWords.updating(device));
       // Its crew's work is saved before anything there stops, and carries on after; from its pause it reads updating.
       this.follow(device.id);
+      followed = true;
       const caughtUp = () => this.runsThisVersion(device);
       const saved = await this.workSaves.save(device, () => refuse("out-of-reach"), {
         caughtUp,
@@ -1038,7 +1057,8 @@ export class Computers {
       // A late answer from an older connection gives way to a newer one on this Mac's version.
       if (this.runsThisVersion(device)) return this.ranThisVersion(device);
       if (answer.needsPackage) {
-        if (fallback) return "package-address";
+        // A fresh click can choose a different route, but a save cannot lead to a new prompt.
+        if (fallback && !keptCopyRoute) return "package-address";
         return packageMissing();
       }
       if (!answer.restarts) {
@@ -1049,7 +1069,7 @@ export class Computers {
       if (await back.came()) say("done", remoteLoginWords.updated(device, "running"));
       else if (this.runsThisVersion(device)) return this.ranThisVersion(device);
       else if (legacyPackage && !sentBytes) {
-        if (fallback) return "package-address";
+        if (fallback && !keptCopyRoute) return "package-address";
         return packageMissing();
       } else if (work.version(device.id)) say("done", this.updateNotConfirmed(device), "warn");
       else for (const line of remoteLoginWords.notBack(device)) say("done", line, "warn");
@@ -1057,8 +1077,10 @@ export class Computers {
     } finally {
       back.cancel();
       this.updating.delete(device.id);
-      this.unfollow(device.id);
-      this.options.resumeTasks?.(device.id);
+      if (followed) {
+        this.unfollow(device.id);
+        this.options.resumeTasks?.(device.id);
+      }
     }
   }
 

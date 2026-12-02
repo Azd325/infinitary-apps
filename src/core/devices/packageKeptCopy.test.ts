@@ -1,6 +1,7 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
 import { deferred } from "../../../tests/helpers/deferred";
@@ -52,13 +53,18 @@ const build = "#!/bin/sh\nexit 1\n";
 
 // INF-7881's kept-copy route: the real home connection and watcher shell,
 // with a controllable Linux probe and user's service manager on test hosts.
-async function joinedPackage(eligible: boolean, nudge: boolean, trialSeconds = 1) {
+async function joinedPackage(
+  eligible: boolean,
+  nudge: boolean,
+  trialSeconds = 1,
+  workSave: Pick<NonNullable<Parameters<typeof world>[0]>, "schedule" | "pauseTasks"> = {},
+) {
   vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
   vi.spyOn(platform, "thisDeviceSystem").mockReturnValue({ system: "linux", chip: "x64" });
-  vi.spyOn(packageCopy, "canKeepPackageCopy").mockResolvedValue(eligible);
+  const eligibility = vi.spyOn(packageCopy, "canKeepPackageCopy").mockResolvedValue(eligible);
   const linuxAppImage = join(scratchDir("infinitary-image-source-"), "infinitary.AppImage");
   writeFileSync(linuxAppImage, build, { mode: 0o700 });
-  const at = await world({ linuxAppImage, nudge, fromAnotherMac: true });
+  const at = await world({ linuxAppImage, nudge, fromAnotherMac: true, ...workSave });
   const sys = scratchDir("infinitary-systemd-");
   const request = join(sys, "systemd-request");
   const commands = join(sys, "systemctl-log");
@@ -128,6 +134,7 @@ async function joinedPackage(eligible: boolean, nudge: boolean, trialSeconds = 1
     armedFrom,
     systemdRun,
     transientUnit,
+    eligibility,
     holdReload,
   };
 }
@@ -341,5 +348,65 @@ it.each(["before", "after"] as const)(
     const restarted = old();
     await expect.poll(() => restarted.state().contact).toBe("in-reach");
     await update;
+  },
+);
+
+// Docs/devices.md, “Update now”: a package password question cannot take the cut.
+it.each(["before route check", "after route check"] as const)(
+  "keeps the password question ahead of the turn cut when eligibility changes %s",
+  async (loss) => {
+    const limit = deferred<() => void>();
+    const cuts: boolean[] = [];
+    let loseEligibility = () => {};
+    const { at, eligibility } = await joinedPackage(true, false, 1, {
+      schedule: (ms, run) => {
+        if (ms === UPDATE_SAVE_LIMIT_MS) {
+          limit.resolve(run);
+          return () => {};
+        }
+        const timer = setTimeout(run, ms);
+        return () => clearTimeout(timer);
+      },
+      pauseTasks: (_id, { signal, waiting, now }) => {
+        if (now) {
+          cuts.push(true);
+          if (loss === "after route check") loseEligibility();
+          return Promise.resolve("saved");
+        }
+        waiting(["Fix the footer"]);
+        return new Promise((resolve) => {
+          signal.addEventListener("abort", () => resolve("withdrawn"), { once: true });
+        });
+      },
+    });
+    loseEligibility = () => {
+      eligibility.mockResolvedValue(false);
+    };
+    const form = { connection: true, packageFallback: true };
+    const held = at.computers.update(at.deviceId, form);
+    void held.catch(() => {});
+    await expect.poll(() => at.view()?.updateWork?.tasks).toEqual(["Fix the footer"]);
+    (await limit.promise)();
+    await held;
+    expect(at.view()?.updateLetGo).toEqual({ tasks: ["Fix the footer"] });
+    if (loss === "before route check") {
+      loseEligibility();
+      expect(await at.computers.update(at.deviceId, { ...form, now: true })).toMatchObject({
+        asks: "password",
+        connection: true,
+      });
+      expect(cuts).toEqual([]);
+      expect(at.view()?.updateLetGo).toEqual({ tasks: ["Fix the footer"] });
+      eligibility.mockResolvedValue(true);
+      // The password reply belongs to the package route, even if the probe now passes.
+      await expect(
+        at.computers.update(at.deviceId, { ...form, now: true, password: "worker-test" }),
+      ).rejects.toMatchObject({ refusal: "cannot-send" });
+      expect(cuts).toEqual([true]);
+      expect(at.view()?.updateLetGo).toBeUndefined();
+    } else {
+      await expect(at.computers.update(at.deviceId, { ...form, now: true })).rejects.toThrow();
+      expect(cuts).toEqual([true]);
+    }
   },
 );

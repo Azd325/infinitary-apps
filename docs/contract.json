@@ -143882,6 +143882,17 @@
   "packageOrders": {
     "change": "package-install-order",
     "requests": {
+      "inf:package:copy-check": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "boolean"
+        }
+      },
       "inf:package:install": {
         "effect": "change",
         "request": {
