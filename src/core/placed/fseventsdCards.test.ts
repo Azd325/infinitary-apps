@@ -254,7 +254,7 @@ describe("file change service restart card", () => {
   describe("automatic restart", () => {
     type Raised = Parameters<ConstructorParameters<typeof FseventsdCards>[0]["raise"]>[0];
     const off = { ...before, automatic: { on: false } };
-    function cardsFor(inFront = true, offered = true) {
+    function cardsFor(inFront = true) {
       const cards: Raised[] = [];
       const withdrawn: string[] = [];
       const requests: [string | null, boolean][] = [];
@@ -264,7 +264,6 @@ describe("file change service restart card", () => {
         chosen: () => undefined,
         withdraw: (id) => withdrawn.push(id),
         inFrontOf: () => inFront,
-        automaticOffered: () => offered,
         clock: () => Date.parse("2026-12-02T10:00:00Z"),
         autoNoted: () => noted,
         keepAutoNoted: (_mac, at) => {
@@ -315,23 +314,6 @@ describe("file change service restart card", () => {
       expect(on.cards[0]?.actions.map((action) => action.id)).toEqual(["restart", "later"]);
       expect(on.cards[0]?.body).toContain("Automatic restart is on for Work Mac");
       expect(() => on.notices.check(on.cards[0]?.id, true)).toThrow("did not request a restart");
-    });
-
-    it("offers nothing while no runbook offers it, and keeps an opted-in Mac's state", async () => {
-      const withoutRunbook = cardsFor(true, false);
-      withoutRunbook.notices.observe(view(off));
-      expect(withoutRunbook.cards[0]?.actions.map((action) => action.id)).toEqual([
-        "restart",
-        "later",
-      ]);
-      expect(withoutRunbook.cards[0]?.body).not.toContain("Keep it in check from now on");
-      await expect(withoutRunbook.notices.start(withoutRunbook.cards[0]?.id, true)).rejects.toThrow(
-        "did not request a restart",
-      );
-      expect(withoutRunbook.requests).toEqual([]);
-      const on = cardsFor(true, false);
-      on.notices.observe(view({ ...before, automatic: { on: true } }));
-      expect(on.cards[0]?.body).toContain("Automatic restart is on for Work Mac");
     });
 
     it("asks for the press on that Mac, where its prompt appears", async () => {

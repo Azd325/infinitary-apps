@@ -196,7 +196,12 @@ export const resourceOrders = {
   },
   [RESOURCE_ORDER]: {
     effect: "read",
-    request: z.union([z.tuple([]), z.tuple([diskReceiptSchema])]),
+    // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).
+    request: z.union([
+      z.tuple([]),
+      z.tuple([diskReceiptSchema]),
+      z.tuple([diskReceiptSchema.nullable(), z.object({ fseventsd: z.literal(false) })]),
+    ]),
     response: resourceObservationSchema,
   },
 } as const;

@@ -57,8 +57,6 @@ export class FseventsdCards {
         automatic: boolean,
       ) => Promise<FseventsdRestartResult>;
       inFrontOf: (computerId: ComputerId) => boolean;
-      /** Whether an enabled runbook offers the automatic restart (`FSEVENTSD_AUTO_RESTART_OFFER`). */
-      automaticOffered?: () => boolean;
       homeName?: string;
       /** The last automatic restart already noted for a computer, by its log time. */
       autoNoted?: (computerId: ComputerId) => number | undefined;
@@ -67,18 +65,6 @@ export class FseventsdCards {
       clock?: () => number;
     },
   ) {}
-
-  /**
-   * Only while an enabled runbook offers it, and only for a computer whose
-   * reading names the job and has it off.
-   */
-  private offersAutomatic(incident: Incident): boolean {
-    return (
-      this.options.automaticOffered?.() === true &&
-      incident.before.automatic !== undefined &&
-      !incident.before.automatic.on
-    );
-  }
 
   restore(cards: Iterable<Card>): void {
     for (const card of cards) {
@@ -209,7 +195,7 @@ export class FseventsdCards {
       incident.state === "asking" ||
       incident.state === "requested" ||
       incident.state === "unknown" ||
-      (automatic && !this.offersAutomatic(incident))
+      (automatic && !offersAutomatic(incident))
     )
       throw new Error(m.fseventsdReadingChanged());
     if (!this.options.inFrontOf(incident.computerId))
@@ -288,7 +274,7 @@ export class FseventsdCards {
         ? `<details><summary>${text(m.fseventsdTerminalTitle())}</summary><p>${text(m.fseventsdTerminal({ computer: name }))}</p><p style="overflow-wrap:anywhere"><code>/usr/bin/sudo ${text(fseventsdRestartCommand(before))}</code></p></details>`
         : "";
     const limit = footprint(FSEVENTSD_AUTO_RESTART_BYTES);
-    const offersAuto = available && !pending && this.offersAutomatic(incident);
+    const offersAuto = available && !pending && offersAutomatic(incident);
     const automatic = before.automatic?.on
       ? `<p>${text(m.fseventsdAutomaticOn({ computer: name, size: limit }))}</p>${offLine(name)}`
       : offersAuto
@@ -392,6 +378,11 @@ export class FseventsdCards {
       { note: true },
     );
   }
+}
+
+/** Only a computer whose reading names the job, and has it off, can turn it on. */
+function offersAutomatic(incident: Incident): boolean {
+  return incident.before.automatic !== undefined && !incident.before.automatic.on;
 }
 
 function offLine(computer: string): string {

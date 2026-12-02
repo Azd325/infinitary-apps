@@ -1,6 +1,7 @@
 # When the Mac file change service uses too much memory
 
-Each Mac that runs work reads the macOS file change service, `fseventsd`, about once a minute without administrator access.
+Each Mac that runs work reads the macOS file change service, `fseventsd`, about once a minute without administrator access, but only while an enabled runbook offers the watch (`fseventsd-watch`, which Computer cleanup's manifest names).
+With Computer cleanup off, the home asks no computer to read it (the resource order's `{ fseventsd: false }`) and drops a reading an older computer still sends, so no notice, card or note about it appears; a Mac already opted in to the automatic restart keeps its job.
 The optional daemon reading does not hold up ordinary CPU or memory sampling.
 The reading uses the footprint that `top` reports, already including compressed memory, and processor use as a percentage of one core.
 The memory warning identifies this footprint separately from task resident memory and swap.
@@ -28,8 +29,7 @@ It does not reopen other applications’ watches.
 ## Automatic restart
 
 Automatic restart is off until the person turns it on for one Mac, and it stays per Mac.
-While an enabled runbook offers it (`fseventsd-auto-restart`, which Computer cleanup's manifest names), the restart card offers Restart and keep it in check beside Restart on a Mac whose reading says the job is off; with Computer cleanup off, the card offers only Restart, and a Mac already opted in keeps its job and its notes.
-A computer built before it, whose reading carries no automatic field, is offered only Restart.
+The restart card offers Restart and keep it in check beside Restart on a Mac whose reading says the job is off; a computer built before it, whose reading carries no automatic field, is offered only Restart.
 That button restarts the service and turns the job on in the same macOS administrator prompt, so it works only on that Mac's own screen; from another computer the card says to press it there.
 It is the only place to turn the job on, and the one administrator line the card shows turns it off: `sudo /bin/sh -c '/bin/launchctl bootout system/com.getinfinitary.infinitary.fseventsd-restart; /bin/rm -f /Library/LaunchDaemons/com.getinfinitary.infinitary.fseventsd-restart.plist /Library/PrivilegedHelperTools/com.getinfinitary.infinitary.fseventsd-restart.sh /Library/PrivilegedHelperTools/com.getinfinitary.infinitary.fseventsd-restart'`.
 Turning it on adds a system job by the person's choice, where starting Infinitary at boot on a Mac deliberately needs no administrator (`docs/run.md`, "Starting at boot").

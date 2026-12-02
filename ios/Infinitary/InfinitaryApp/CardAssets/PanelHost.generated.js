@@ -156385,7 +156385,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       ])
     },
     [RESOURCE_ORDER]: {
-      request: union([tuple([]), tuple([diskReceiptSchema])])
+      // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).
+      request: union([
+        tuple([]),
+        tuple([diskReceiptSchema]),
+        tuple([diskReceiptSchema.nullable(), object({ fseventsd: literal(false) })])
+      ])
     }
   });
   function panelComputerResources(view) {

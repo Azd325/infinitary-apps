@@ -16939,7 +16939,12 @@ ${events}` : prompt;
       ])
     },
     [RESOURCE_ORDER]: {
-      request: union([tuple([]), tuple([diskReceiptSchema])])
+      // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).
+      request: union([
+        tuple([]),
+        tuple([diskReceiptSchema]),
+        tuple([diskReceiptSchema.nullable(), object({ fseventsd: literal(false) })])
+      ])
     }
   });
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];

@@ -64,7 +64,7 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
   It brings an automation you can pause in Settings → **Automation**, and turning the runbook off removes it.
 - **Computer cleanup**: a look that only reads, after you agree, and a card to choose which leftovers to stop.
   See [What you can ask for](/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
-  While it is on, the card about macOS's file change service on a Mac also offers **Restart and keep it in check**.
+  While it is on, Infinitary also watches macOS's file change service on each Mac and shows a card when it uses too much memory, which offers **Restart and keep it in check**; while it is off, Infinitary does not check that service at all.
 - **Moving secrets in**: how a crewmate moves secrets from another tool into **Secrets** without any agent seeing a value.
   A crewmate reads it only during such a move.
   See [Secrets](/secrets/).

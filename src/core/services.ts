@@ -6,7 +6,7 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_AUTO_RESTART_OFFER } from "@shared/runbooks";
+import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import type { TaskRunsOn } from "@shared/taskPolicies";
 import {
@@ -655,6 +655,7 @@ export async function createServices(
     host,
     paths,
     standIns,
+    fseventsdWatched: () => runbooks.offers().has(FSEVENTSD_WATCH_OFFER),
     tasks,
     emit,
     broadcastEvent,
@@ -1326,7 +1327,6 @@ export async function createServices(
   const fileEvents = startHomeFseventsd({
     sourceComputer,
     app: host.app,
-    automaticOffered: () => runbooks.offers().has(FSEVENTSD_AUTO_RESTART_OFFER),
     supervisor,
     settings,
     standIns,

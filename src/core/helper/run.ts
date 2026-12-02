@@ -1169,8 +1169,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         );
       }
       if (channel === RESOURCE_ORDER) {
-        const [receipt] = resourceOrders[RESOURCE_ORDER].request.parse(args);
-        return resources.read(receipt);
+        const [receipt, skip] = resourceOrders[RESOURCE_ORDER].request.parse(args);
+        return resources.read(receipt ?? undefined, skip);
       }
       if (isSignInOrderChannel(channel)) return (await signingIn()).host.answer(channel, args);
       if (isFileOrderChannel(channel)) return files.answer(channel, args);

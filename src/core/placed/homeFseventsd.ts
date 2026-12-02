@@ -12,7 +12,6 @@ import { requestFseventsdRestart } from "./fseventsdRestart";
 export function startHomeFseventsd({
   sourceComputer,
   app,
-  automaticOffered,
   supervisor,
   settings,
   standIns,
@@ -20,7 +19,6 @@ export function startHomeFseventsd({
 }: {
   sourceComputer: string;
   app: Parameters<typeof fseventsdHelperPath>[0];
-  automaticOffered: () => boolean;
   supervisor: Pick<CrewSupervisor, "cards" | "hostOps">;
   settings: Pick<
     SettingsStore,
@@ -42,7 +40,6 @@ export function startHomeFseventsd({
     autoNoted: (id) => settings.fseventsdAutoNoted(id),
     keepAutoNoted: (id, at) => settings.setFseventsdAutoNoted(id, at),
     withdraw: (id) => supervisor.cards.hostCards.withdrawHostCard(id, "fseventsd-reading-ended"),
-    automaticOffered,
     inFrontOf: (computerId) => {
       if (
         askedFromTheCommand() ||
