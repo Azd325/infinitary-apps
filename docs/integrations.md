@@ -118,7 +118,7 @@ The first mate's explicit button choice closes the card's row and takes its ask 
 Putting that card aside leaves its row and ask open and sends no outcome wake.
 Grants live in `action-approvals.json` beside the older strict `settings.json`, keyed by connection reference and action, and bound to the action's description and effect.
 A missing or unreadable grant file asks again; an existing connection has no grant until the captain chooses one.
-Settings changes, removing or replacing a connection, signing in as another account, or changing an MCP tool's description or read-only mark end Always allow.
+Settings changes, removing or replacing a connection, signing in as another account, or changing an MCP tool's description or read-only mark end Always allow; what an action `offers` now, such as a server's resource addresses, is not part of it ("MCP servers").
 MCP refreshes its declarations before the grant check, including on a restarted server; invalidated grants are forgotten, so changing a tool back cannot revive them.
 Always allow here's places live apart, in `place-approvals.json`, keyed by connection reference and action, at most `PLACES_PER_ACTION` per action, each bound to the action's signature and rule mark as a task's allowance is (`IntegrationPlaceGrant`, `IntegrationYeses`); `IntegrationsService` is their one writer.
 Remove in Settings, turning the action off, changing its rule, removing or replacing the connection, signing in again or changing the action ends a place, and an ended place is forgotten.
@@ -262,6 +262,9 @@ An address is reached the way a custom API is (`guardedFetch.ts`): its network c
 Adding connects at once and keeps the server's own list (the captain's q7, "trust the server's list and show it after"): each tool is an action under the name it had when first seen, in snake case, with the server's own JSON Schema as its input, and a server that cannot connect is refused with why and leaves no row.
 A tool the server marks read-only (`readOnlyHint`) reads; every other tool changes.
 A server with resources gains one more read, `read_resource`, which reads one by its address.
+Its description is fixed, "Read one of the server's resources by its address.", and the first 20 addresses the server offers, each with its title, ride beside it in the action's `offers`, which the crew reads after the description in `show` and no yes binds (`actionSignature`), so a resource the server adds or drops keeps the action's Always allow and a task's allowance.
+The server dropping its last resource removes the action, which ends its yeses as any action gone does.
+A yes saved by an earlier build, whose description named the addresses, carries over once: the action's `earlier` holds that wording for the resources offered now, and `reconcileRows` saves a grant that matches it again under the fixed description; a task's allowance and a waiting ask that match it hold too (`signatureHolds`).
 Its reads and changes follow the same per-action rule ("The rules").
 Every page of the tool and resource lists is kept, without a total-action row cutoff, on addition and refresh.
 Existing tools keep their action names and approval rules when the list grows; new actions start by asking.

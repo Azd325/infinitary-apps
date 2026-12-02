@@ -6,7 +6,8 @@
  *
  * It lists three tools, two read-only and one that changes the notes, and
  * one resource, `notes://all`, whose changes it tells a subscribed client
- * about. Over HTTP the test changes the notes itself; over stdio the child
+ * about; over HTTP it can offer notebook pages as more resources, which the
+ * test changes between listings. Over HTTP the test changes the notes itself; over stdio the child
  * reads its notes from a file, writes a note it adds back to it, and tells
  * when the file changes.
  *
@@ -52,6 +53,10 @@ export const SAMPLE_NOTES = [
   "Mia's birthday is on the 14th - she wanted the blue raincoat",
 ];
 
+/** A notebook page the server offers as a resource beside `NOTES_URI` (INF-8365 part 2). */
+export const pageUri = (page: string) => `notes://page/${page}`;
+export const pageTitle = (page: string) => `Page ${page}`;
+
 export const NOTES_LIST_TITLE = "List notes";
 export const NOTES_ADD_TOOL = "add_note";
 export const addedNote = (count: number) => `Added note ${count}.`;
@@ -68,7 +73,12 @@ function noteOf(book: NotesBook, id: number): string {
   return book.notes[id - 1] ?? `There is no note ${id}.`;
 }
 
-function modernNotes(book: NotesBook, added: () => void, notebooks: string[] = []): McpServer {
+function modernNotes(
+  book: NotesBook,
+  added: () => void,
+  notebooks: string[] = [],
+  pages: string[] = [],
+): McpServer {
   const server = new McpServer(
     { name: "notes-stand-in", version: "1.0.0" },
     { capabilities: { resources: { subscribe: true } } },
@@ -113,6 +123,15 @@ function modernNotes(book: NotesBook, added: () => void, notebooks: string[] = [
     { title: "All notes", mimeType: "text/plain" },
     async (uri) => ({ contents: [{ uri: uri.href, text: listed(book) }] }),
   );
+  for (const page of pages)
+    server.registerResource(
+      page,
+      pageUri(page),
+      { title: pageTitle(page), mimeType: "text/plain" },
+      async (uri) => ({
+        contents: [{ uri: uri.href, text: `${pageTitle(page)}: ${listed(book)}` }],
+      }),
+    );
   return server;
 }
 
@@ -120,6 +139,7 @@ function legacyNotes(
   book: NotesBook,
   added: () => void,
   notebooks: string[] = [],
+  pages: string[] = [],
 ): LegacyMcpServer {
   const server = new LegacyMcpServer(
     { name: "notes-stand-in", version: "1.0.0" },
@@ -163,6 +183,15 @@ function legacyNotes(
     { title: "All notes", mimeType: "text/plain" },
     async (uri) => ({ contents: [{ uri: uri.href, text: listed(book) }] }),
   );
+  for (const page of pages)
+    server.registerResource(
+      page,
+      pageUri(page),
+      { title: pageTitle(page), mimeType: "text/plain" },
+      async (uri) => ({
+        contents: [{ uri: uri.href, text: `${pageTitle(page)}: ${listed(book)}` }],
+      }),
+    );
   return server;
 }
 
@@ -184,13 +213,14 @@ export async function serveNotesHttp(
   era: StandInEra,
   notebooks: () => string[] = () => [],
   guard?: (request: IncomingMessage, reply: ServerResponse) => boolean,
+  pages: () => string[] = () => [],
 ): Promise<NotesHttpServer> {
   const book: NotesBook = { notes: [...SAMPLE_NOTES] };
   let tell: () => void;
   let stop: () => Promise<void>;
   let respond: (request: IncomingMessage, reply: ServerResponse, body: unknown) => Promise<void>;
   if (era === "modern") {
-    const handler = createMcpHandler(() => modernNotes(book, () => tell(), notebooks()), {
+    const handler = createMcpHandler(() => modernNotes(book, () => tell(), notebooks(), pages()), {
       legacy: "reject",
     });
     tell = () => handler.notify.resourceUpdated(NOTES_URI);
@@ -236,7 +266,7 @@ export async function serveNotesHttp(
           );
           return;
         }
-        const server = legacyNotes(book, () => tell(), notebooks());
+        const server = legacyNotes(book, () => tell(), notebooks(), pages());
         const transport: LegacyHttpTransport = new LegacyHttpTransport({
           sessionIdGenerator: () => randomUUID(),
           onsessioninitialized: (sessionId) => {

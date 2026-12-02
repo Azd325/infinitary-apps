@@ -128,12 +128,14 @@ export type McpIntegrationOptions = {
 export const MCP_RESOURCE_EVENT = "resource_changed";
 /** The action that reads a resource, beside the server's own tools. */
 export const MCP_READ_RESOURCE = "read_resource";
+/** What the read of a resource does, the same whatever the server offers. */
+export const READ_RESOURCE_DESCRIPTION = "Read one of the server's resources by its address.";
 
 /** Five minutes unused stops a program; a rule that listens looks every minute, so it stays. */
 const IDLE_MS = 5 * 60_000;
 /** Changes kept for looks; a look whose cursor is older starts again from now. */
 const CHANGES_KEPT = 500;
-/** Resources the read action's description names; the event's items name every one. */
+/** Resources the read action's offer names; the event's items name every one. */
 const RESOURCES_NAMED = 20;
 /** Lines of a failed program's own words shown when it stops before answering. */
 const STDERR_LINES = 4;
@@ -1465,11 +1467,16 @@ function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
       .slice(0, RESOURCES_NAMED)
       .map((resource) => `${resource.uri} (${titleOf(resource)})`);
     const more = server.resources.length - named.length;
+    const list = `${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}`;
     actions.push({
       name: MCP_READ_RESOURCE,
       label: "Read a resource",
       effect: "reads",
-      description: `Read one of the server's resources by its address: ${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`,
+      // The addresses stay out of the description, which every yes binds, so a
+      // resource the server adds or drops keeps Always allow (INF-8365 part 2).
+      description: READ_RESOURCE_DESCRIPTION,
+      offers: `Its resources now: ${list}.`,
+      earlier: `Read one of the server's resources by its address: ${list}.`,
       input: z.strictObject({ uri: z.string().min(1).max(2048) }),
     });
   }
