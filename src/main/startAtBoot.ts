@@ -83,13 +83,13 @@ export const BOOT_WORDS = {
   wasOff: (user: string) => [`Infinitary was not set to start at boot as ${user}.`],
   /** Linux's --off: the service and its link are gone, and systemd would not stop the run going now. */
   linuxStopRefused: (user: string, reason: string) => [
-    `Infinitary no longer starts at boot as ${user}, but systemd did not stop the run going now: ${reason}`,
-    "Run this again to stop it.",
+    m.bootOffStopRefusedLinux({ user, reason }),
+    m.bootOffRunAgain(),
   ],
   /** A Mac's --off: launchd would not stop the agent's run, so the agent stays and still starts it. */
   macStopRefused: (user: string, reason: string) => [
-    `launchd did not stop Infinitary's run, so it still starts at boot as ${user}: ${reason}`,
-    "Run this again to stop it.",
+    m.bootOffStopRefusedMac({ user, reason }),
+    m.bootOffRunAgain(),
   ],
   /** No systemctl to ask, or systemd does not run here: nothing can start the service. */
   noSystemd: [
