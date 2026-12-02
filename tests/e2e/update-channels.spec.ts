@@ -1,11 +1,13 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { thisDeviceSystem } from "../../src/core/platform";
 import {
   buildDownloadUrl,
   buildUpdateTarget,
+  UPDATE_CHANNEL_MARKER,
   type UpdateTarget,
   upgradeCommandFor,
 } from "../../src/core/update/updateChannels";
@@ -408,4 +410,74 @@ test("a deb copy on an old alpha chooses Stable in Settings and is offered the s
   await expect
     .poll(() => updateStatus(again.page))
     .toMatchObject({ channel: "stable", latestVersion: "0.8.13" });
+});
+
+// INF-8407: the reported PC was a window controlling Infinitary on another
+// computer. Its Update channel row belongs to its own copy: the choice saves
+// in its own data folder and leaves the computer it controls alone.
+test("a deb window controlling another computer chooses its own channel", async () => {
+  test.skip(process.platform !== "linux", "a deb copy is a Linux installation");
+  tap = await startTap();
+  tap.reply.builds = {
+    status: 200,
+    body: {
+      schemaVersion: 1,
+      channels: { stable: debBuild("0.8.13"), alpha: debBuild("0.8.14-alpha.106") },
+    },
+  };
+  const homeData = scratchDir("fm-update-view-home-");
+  const home = await launchApp({
+    userDataDir: homeData,
+    env: { ...tap.env, INFINITARY_DEVICE_NAME: "Home computer" },
+  });
+  let view: LaunchedApp | undefined;
+  try {
+    const invite = await home.page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "mac" }),
+    );
+    const viewData = scratchDir("fm-update-view-");
+    view = await launchApp({
+      userDataDir: viewData,
+      env: {
+        ...tap.env,
+        INFINITARY_DEVICE_NAME: "Linux PC",
+        INFINITARY_UPDATE_CURRENT_VERSION: "0.8.9-alpha.42",
+        INFINITARY_UPDATE_LINUX_PACKAGE: "deb",
+      },
+    });
+    // Joining starts the window over, so its answer may never return to this page.
+    await view.page.evaluate((link) => {
+      void window.infinitary.devices.join(link);
+    }, invite.link);
+    await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+    );
+    const { app, page } = view;
+    await runFromSearch(app, page, "updates.check");
+    const versionRow = page.locator('[data-setting="version"]');
+    await expect(versionRow.locator("[data-update-line]")).toContainText(
+      UPDATE_NOTICES.available("0.8.14-alpha.106"),
+    );
+    const choice = page.getByRole("radiogroup", { name: UPDATE_WORDS.channel });
+    await pressKey(choice.getByRole("radio", { name: "Alpha", exact: true }), "ArrowLeft");
+    await expect(choice.getByRole("radio", { name: "Stable", exact: true })).toBeChecked();
+    await expect(versionRow.locator("[data-update-line]")).toContainText(
+      UPDATE_NOTICES.available("0.8.13"),
+    );
+    expect(JSON.parse(readFileSync(join(viewData, UPDATE_CHANNEL_MARKER), "utf8"))).toEqual({
+      schemaVersion: 1,
+      channel: "stable",
+    });
+    expect(existsSync(join(homeData, UPDATE_CHANNEL_MARKER))).toBe(false);
+    if (test.info().repeatEachIndex === 0 && test.info().retry === 0) {
+      await regionShot(
+        page.locator('[data-setting="update-channel"]'),
+        `${test.info().outputPath("evidence")}/view-update-channel.png`,
+      );
+    }
+  } finally {
+    await view?.close();
+    await home.close();
+  }
 });
