@@ -105,7 +105,7 @@ A retry adopts published package bytes before rendering their recipes again.
 A Linux installation updates through the one update reader (`src/core/update/updateChecker.ts`), never a second one, from the builds file above.
 
 - **Which channel.**
-  A deb, an rpm or an AppImage follows its channel marker in the data folder and otherwise its version's channel, and offers Stable or Alpha in Settings → General as a direct Mac copy does, except that a change while an update installs is refused rather than stopping the download.
+  A deb, an rpm or an AppImage follows its channel marker in the data folder and otherwise its version's channel, and offers Stable or Alpha in Settings → General as a direct Mac copy does, except that a change while an update installs is refused rather than stopping the download, and the row locks while that window's install runs (`channelLocked`).
   A choice there saves a marker with no version, which holds through every later version, installed by the app or by hand; an update the app installs keeps it so, and with no choice it writes its channel with the version it installed.
   Arch, Omarchy and NixOS copies offer no choice, since the channel is the recipe's.
 - **Which package it is.**
