@@ -138,7 +138,9 @@ export function candidateFrameBytes(
   const report = core.options.tasks.turns.keptReport(taskId);
   const lane = core.facts.inBacklog(taskId) ? `${BACKLOG_STEER_LINE}\n\n${lines}` : lines;
   const ids = [...leading.map((other) => other.id), id];
-  const fold = task ? core.sessions.foldToTell(task) : undefined;
+  const fold = task?.session
+    ? core.sessions.foldToTell(task)
+    : core.sessions.foldToTellOnOpen(taskId);
   const { served } = composePrompt(
     core,
     taskId,

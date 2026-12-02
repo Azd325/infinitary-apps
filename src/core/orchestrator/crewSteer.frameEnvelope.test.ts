@@ -126,6 +126,7 @@ describe("a refused line weighed by the envelope its computer's link gives an or
         ready,
         frameRoom: linkRoom(boot),
         folders: () => ({ work: "/tmp/wt", sessions: "/tmp/sessions" }),
+        reportsFolds: () => true,
         factories: () => ({ claude: factory, pi: { ...factory, backend: "pi" as const } }),
       }),
     });

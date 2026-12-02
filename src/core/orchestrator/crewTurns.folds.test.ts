@@ -144,7 +144,7 @@ describe("a fold inside a running turn", () => {
 });
 
 describe("a fold no input told before the conversation reopened", () => {
-  it("is told once on the first turn after the reopen, and not on the turn after it", async () => {
+  it("is told once on the first turn after the reopen, as weighed before it, and not on the turn after it", async () => {
     const { h, crewmate, saved, taskId } = await foldingTask();
     crewmate.emit({ type: "request_started" });
     // Pi's fold after the turn's last request: the next input would tell it.
@@ -158,10 +158,14 @@ describe("a fold no input told before the conversation reopened", () => {
       h,
       vi.fn(async () => boot),
     );
+    // A line's order is weighed before the conversation opens (`candidateFrameBytes`), with the
+    // fold line the reopen then tells.
+    const weighed = fresh.sessions.foldToTellOnOpen(taskId) ?? "";
+    expect(weighed).toContain(FOLDED);
     await fresh.steer.steerCrewmate(taskId, "Carry on with the meter.");
     await tick();
     const first = boot.promptCalls.at(-1) ?? "";
-    expect(first).toContain(FOLDED);
+    expect(first).toContain(weighed);
     expect(first).toContain(saved);
     boot.emit({ type: "request_started" });
     boot.finishPrompt();
@@ -191,6 +195,7 @@ describe("a fold no input told before the conversation reopened", () => {
       h,
       vi.fn(async () => boot),
     );
+    expect(fresh.sessions.foldToTellOnOpen(taskId)).toBeUndefined();
     await fresh.steer.steerCrewmate(taskId, "Carry on with the meter.");
     await tick();
     expect(boot.promptCalls.at(-1)).not.toContain(FOLDED);

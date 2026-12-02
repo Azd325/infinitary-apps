@@ -452,6 +452,31 @@ export class CrewSessions {
   }
 
   /**
+   * The fold line `foldToTell` gives once the task's conversation opens, for
+   * a task with none open: the open resumes the conversation its record
+   * names, which has had turns and owes the fold no input told it
+   * (`openResumed`), unless a waiting restart opens it fresh. A weighing of
+   * the order that would carry a line counts it, as that order holds it.
+   */
+  foldToTellOnOpen(taskId: string): string | undefined {
+    const record = this.core.options.tasks.get(taskId);
+    const token = record?.sessionFile;
+    if (!record || !token || this.waitingRestart(record)) return undefined;
+    const told = foldTold({
+      fold:
+        this.core.options.tasks.turns.untoldFold(taskId) === token
+          ? { conversation: token }
+          : undefined,
+      conversation: token,
+      foldsHeard: this.core.facts.foldsHeard(taskId),
+      turnedIn: token,
+    });
+    if (!told) return undefined;
+    const saved = this.savedConversation(taskId, this.core.facts.machineOf(taskId), token);
+    return foldRecoveryText({ told, taskKey: record.key || taskId, ...(saved ? { saved } : {}) });
+  }
+
+  /**
    * What the conversation holds of its folds after one of its session's
    * events (`crewFolds.ts`). A fold is kept on the task record by the
    * conversation's resume token until an input telling it is read, so a
