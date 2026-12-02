@@ -62,7 +62,7 @@ import {
   sameAttachmentDestination,
   storyAlone,
 } from "../forge";
-import { type RecordSectionLookup, recordSectionFallback } from "../forge/recordSections";
+import { type RecordSectionLookup, recordFallbackWords } from "../forge/recordSections";
 import { restoreKeptCopy } from "../pi/cardImages";
 import type { StagedChangePresentation } from "../pi/changePresentation";
 import { noteStep } from "../session/requestLimit";
@@ -147,8 +147,7 @@ async function storyDestination(target: PresentationTarget): Promise<Presentatio
 /**
  * The story as its merge card shows it: each validation row names the kept
  * proof the record holds for it. Each log is named on the card, never read
- * into it: the log reader opens its kept file
- * (`resources/card-sections/live-validation/evidence.card.html`).
+ * into it: the log reader opens its kept file (the section's evidence partial).
  */
 function withKeptEvidence(
   story: ChangePresentation,
@@ -201,9 +200,8 @@ export class ChangePresentations {
       /**
        * The card section a runbook that is on declares under an id for the
        * task's project (`Runbooks.cardSection`), read when a story is
-       * saved and, for a host record's section, each time the card or pull
-       * request is drawn; absent, no declared section can be given and the
-       * app's own draws each record.
+       * saved, and at each draw for a host record's section; absent, no
+       * declared section can be given and the app's own draws each record.
        */
       cardSection?: (taskId: string, id: string) => RankedCardSection | undefined;
       /**
@@ -1095,36 +1093,19 @@ export class ChangePresentations {
         throw new Error("A batch needs a host that keeps a description.");
       await this.validatePrepared(story, forge, true);
       const urls = await this.uploadAssets(story, branch, forge, story.destination);
-      return {
-        story,
-        region: presentationMarkdown(story, urls, "pending", this.records(taskId)),
-      };
+      return { story, region: presentationMarkdown(story, urls, "pending", this.records(taskId)) };
     });
   }
 
-  /**
-   * What prepare_change's answer adds when a runbook's replacement for a
-   * record's section cannot draw the saved revision's record, so its card
-   * and pull request draw the app's own: the reason, for the crewmate to
-   * report, since the story itself is fine.
-   */
+  /** prepare_change's words when a saved revision's record falls back (`recordFallbackWords`). */
   async recordFallbackWords(taskId: string, revision: number): Promise<string | undefined> {
     const branch = await this.options.branch?.(taskId);
-    const story = this.options.tasks.delivery
-      .changePresentation(taskId, branch)
-      ?.revisions.find((saved) => saved.revision === revision);
-    const fallback = story && recordSectionFallback(story, this.records(taskId));
-    return fallback
-      ? // i18n-exempt: served to the crewmate as a tool answer
-        `The runbook's ${fallback.title} section cannot draw this change's record, so its merge card and pull request show the app's own: ${fallback.problem} Report this to the first mate; the runbook's files need the fix.`
-      : undefined;
+    const saved = this.options.tasks.delivery.changePresentation(taskId, branch)?.revisions;
+    const story = saved?.find((entry) => entry.revision === revision);
+    return story && recordFallbackWords(story, this.records(taskId));
   }
 
-  /**
-   * A runbook's replacement for a section the host draws from its records,
-   * among the runbooks that are on for the task's project, read when the
-   * card or the pull request is drawn.
-   */
+  /** The runbooks' sections for the host's records, read at each draw (`RecordSectionLookup`). */
   private records(taskId: string): RecordSectionLookup {
     return (id) => this.options.cardSection?.(taskId, id);
   }

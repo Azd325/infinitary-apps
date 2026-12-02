@@ -191,3 +191,20 @@ export function recordSectionFallback(
     ? liveValidationDrawing(story.liveValidation, lookup).fallback
     : undefined;
 }
+
+/**
+ * What prepare_change's answer adds when a runbook's section for a record
+ * cannot draw the story's record, so its card and pull request draw the
+ * app's own: the reason, for the crewmate to report, since the story itself
+ * is fine; undefined when nothing falls back.
+ */
+export function recordFallbackWords(
+  story: Pick<ChangePresentation, "liveValidation">,
+  lookup?: RecordSectionLookup,
+): string | undefined {
+  const fallback = recordSectionFallback(story, lookup);
+  return fallback
+    ? // i18n-exempt: served to the crewmate as a tool answer
+      `The runbook's ${fallback.title} section cannot draw this change's record, so its merge card and pull request show the app's own: ${fallback.problem} Report this to the first mate; the runbook's files need the fix.`
+    : undefined;
+}

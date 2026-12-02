@@ -10,7 +10,7 @@ import {
   liveValidationData,
   liveValidationSection,
   type RecordSectionLookup,
-  recordSectionFallback,
+  recordFallbackWords,
 } from "./recordSections";
 
 /**
@@ -125,13 +125,11 @@ describe("the Live validation section", () => {
       "sections/validation.card.html":
         '<section><p>{{label}}</p><input name="again" value="Run again"></section>\n',
     });
-    expect(recordSectionFallback({ liveValidation: SUMMARY }, lookupOf(field))).toEqual({
-      title: "Scenarios run live",
-      problem:
-        "the part is pictures and words only, with no question, field or button; the merge card's one answer is the app's merge action.",
-    });
+    expect(recordFallbackWords({ liveValidation: SUMMARY }, lookupOf(field))).toBe(
+      "The runbook's Scenarios run live section cannot draw this change's record, so its merge card and pull request show the app's own: the part is pictures and words only, with no question, field or button; the merge card's one answer is the app's merge action. Report this to the first mate; the runbook's files need the fix.",
+    );
     expect(
-      recordSectionFallback({ liveValidation: SUMMARY }, lookupOf(writeShortValidationRunbook())),
+      recordFallbackWords({ liveValidation: SUMMARY }, lookupOf(writeShortValidationRunbook())),
     ).toBeUndefined();
   });
 });
