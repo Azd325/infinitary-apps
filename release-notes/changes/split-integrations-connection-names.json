@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "split-integrations-connection-names",
-      "reason": "The integration service delegates connection naming and lookup to a separate module without changing behavior."
+      "reason": "The integration service delegates connection name reservations and repair to a separate module without changing behavior."
     }
   ]
 }

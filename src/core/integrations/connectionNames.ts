@@ -4,8 +4,7 @@ import {
   integrationNameSchema,
 } from "@shared/integrations";
 import { appEventSource } from "./appEvents";
-import type { IntegrationAnswer, IntegrationBinding, IntegrationConnection } from "./binding";
-import { IntegrationRefusal } from "./serviceTypes";
+import type { IntegrationBinding, IntegrationConnection } from "./binding";
 import type { IntegrationSettings, IntegrationSettingsStore } from "./store";
 
 /**
@@ -18,9 +17,6 @@ export type IntegrationRow = {
   settings: IntegrationSettings;
   ref: string;
 };
-
-/** A connection's reference as `reconcileRows` gives it. */
-const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Holder =
   | { row: IntegrationRow }
@@ -41,7 +37,6 @@ export class IntegrationConnectionNames {
     private readonly bindings: readonly IntegrationBinding[],
     private readonly store: IntegrationSettingsStore,
     private readonly rows: () => IntegrationRow[],
-    private readonly viewName: (row: IntegrationRow) => string,
   ) {}
 
   /**
@@ -105,7 +100,7 @@ export class IntegrationConnectionNames {
     });
   }
 
-  private nameKey(name: string): string {
+  nameKey(name: string): string {
     return name.trim().toLowerCase();
   }
 
@@ -151,31 +146,6 @@ export class IntegrationConnectionNames {
     return byId ? { row: byId } : undefined;
   }
 
-  /** Two holders never share a name: a name is how the crew and the first mate reach one. */
-  assertNameFree(name: string, except?: string): void {
-    if (CONNECTION_REF.test(name.trim()))
-      throw new IntegrationRefusal(
-        `${name.trim()} reads as a connection's reference, which the app gives. Choose another name.`,
-      );
-    const holder = this.holder(name, { id: except });
-    if (!holder) return;
-    if ("row" in holder)
-      throw new IntegrationRefusal(
-        `An integration is already named ${this.viewName(holder.row)}. Choose another name.`,
-      );
-    if ("claim" in holder)
-      throw new IntegrationRefusal(
-        `An integration named ${name.trim()} is being added. Choose another name.`,
-      );
-    if ("app" in holder)
-      throw new IntegrationRefusal(
-        `${name.trim()} names the app's own ${holder.app} events. Choose another name.`,
-      );
-    throw new IntegrationRefusal(
-      `${name.trim()} belongs to your ${holder.reserved} connection${holder.signedOut ? ", even while signed out" : ""}. Choose another name.`,
-    );
-  }
-
   /** Hold a name or an id for one addition or sign-in until it lets go. */
   claim(name: string, kind: IntegrationKind, by: symbol): void {
     this.claims.set(this.nameKey(name), { kind, by });
@@ -183,51 +153,5 @@ export class IntegrationConnectionNames {
 
   release(by: symbol): void {
     for (const [key, claim] of this.claims) if (claim.by === by) this.claims.delete(key);
-  }
-
-  /**
-   * The row a caller means (docs/integrations.md, "Names"). A connection's
-   * reference reaches only that connection, and one removed or replaced is
-   * refused, never looked up again as a name. Anything else is a name or an
-   * id in any case, reaching a row only when exactly one answers to it.
-   */
-  find(name: string, rows: IntegrationRow[] = this.rows()): IntegrationRow | IntegrationAnswer {
-    const wanted = name.trim();
-    if (CONNECTION_REF.test(wanted)) {
-      const row = rows.find((entry) => entry.ref === wanted);
-      if (row) return row;
-      return {
-        text: `No integration is connection ${wanted} now: it was removed or replaced. List the integrations again and use one's connection or name.`,
-        refused: "invalid",
-      };
-    }
-    const key = this.nameKey(wanted);
-    const matches = rows.filter(
-      (row) => row.connection.id === key || this.nameKey(this.rowName(row)) === key,
-    );
-    const [only, ...more] = matches;
-    if (!only) return this.unknown(name, rows);
-    if (more.length === 0) return only;
-    return {
-      text: `"${wanted}" could mean ${matches.map((row) => `${this.viewName(row)} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
-      refused: "invalid",
-    };
-  }
-
-  byId(id: string, rows: IntegrationRow[] = this.rows()): IntegrationRow {
-    const row = rows.find((entry) => entry.connection.id === id);
-    if (!row) throw new IntegrationRefusal(this.unknown(id).text);
-    return row;
-  }
-
-  private unknown(name: string, rows: IntegrationRow[] = this.rows()): IntegrationAnswer {
-    const names = rows.map((row) => this.rowName(row));
-    return {
-      text:
-        names.length > 0
-          ? `No integration named "${name}". Connected: ${names.join(", ")}.`
-          : `No integration named "${name}": nothing is connected. The captain connects one in Settings → Integrations.`,
-      refused: "invalid",
-    };
   }
 }

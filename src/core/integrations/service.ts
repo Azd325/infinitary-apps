@@ -93,6 +93,9 @@ function yesRow(row: Row): YesRow {
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
 
+/** A connection's reference as `reconcileRows` gives it. */
+const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 /** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
 const FENCE_VALUE_BYTES = 8;
 
@@ -113,12 +116,7 @@ export class IntegrationsService {
 
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
-    this.names = new IntegrationConnectionNames(
-      options.bindings,
-      options.store,
-      () => this.rows(),
-      (row) => this.viewOf(row).name,
-    );
+    this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
   }
 
   /**
@@ -219,7 +217,7 @@ export class IntegrationsService {
         actions: [],
         events: own.events.map((spec) => eventShown(own.id, spec)),
       };
-    const row = this.names.find(name);
+    const row = this.find(name);
     if (!("connection" in row)) return row;
     const view = this.viewOf(row);
     return {
@@ -277,7 +275,7 @@ export class IntegrationsService {
     integration: string,
     event: string,
   ): IntegrationListen | undefined {
-    const row = this.names.find(integration, rows);
+    const row = this.find(integration, rows);
     if (!("connection" in row)) return undefined;
     const spec = row.connection.events?.find((entry) => entry.name === event);
     if (!spec) return undefined;
@@ -416,7 +414,7 @@ export class IntegrationsService {
     | { row: Row; view: IntegrationView; spec: IntegrationActionSpec; parsed: unknown }
     | IntegrationAnswer
   > {
-    let row = this.names.find(name);
+    let row = this.find(name);
     if (!("connection" in row)) return row;
     if (caller.kind === "panel") {
       const unnamed = this.panelRefusal(caller.panel, row, { action });
@@ -439,7 +437,7 @@ export class IntegrationsService {
       this.panelRead(caller, row, this.names.rowName(row), action, text);
       return { text, refused: "refused" };
     }
-    row = this.names.find(name);
+    row = this.find(name);
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
     const view = this.viewOf(row);
@@ -690,7 +688,7 @@ export class IntegrationsService {
    * every slot is refused and nothing is written.
    */
   setSecret(id: string, slot: string, _value: string | null): IntegrationsView {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     throw new IntegrationRefusal(`${this.viewOf(row).name} has no key named ${slot}.`);
   }
 
@@ -861,7 +859,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   private panelUse(panel: PanelCaller, row: Row): PanelIntegrationUse | undefined {
     return panel.uses.find((use) => {
-      const named = this.names.find(use.integration);
+      const named = this.find(use.integration);
       return "connection" in named && named.connection.id === row.connection.id;
     });
   }
@@ -917,7 +915,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           ];
         }),
       show: (name) => {
-        const row = this.names.find(name);
+        const row = this.find(name);
         if (!("connection" in row)) return row;
         const unnamed = this.panelRefusal(panel, row);
         if (unnamed) return unnamed;
@@ -941,7 +939,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       },
       call: (name, action, input) => this.call(caller, name, action, input),
       look: async (name, event, cursor) => {
-        const row = this.names.find(name);
+        const row = this.find(name);
         if (!("connection" in row)) return row;
         const unnamed = this.panelRefusal(panel, row, { event });
         if (unnamed) return unnamed;
@@ -978,7 +976,7 @@ Do not repeat this call; read ${name} to check what happened first.`
         }
       },
       every: (name, event) => {
-        const row = this.names.find(name);
+        const row = this.find(name);
         if (!("connection" in row) || this.panelRefusal(panel, row, { event })) return undefined;
         return row.connection.events?.find((spec) => spec.name === event)?.every;
       },
@@ -1006,7 +1004,7 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
   setRule(id: string, action: string, allowed: boolean, expected?: string): IntegrationsView {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     if (allowed) checkGrant(row, expected);
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
@@ -1021,7 +1019,7 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /** The captain's Remove on one saved place, in Settings: the next call there asks. */
   forgetPlace(id: string, action: string, scope: string): IntegrationPlacesView {
-    if (this.yeses.forget(this.names.byId(id).ref, action, scope)) this.changed();
+    if (this.yeses.forget(this.byId(id).ref, action, scope)) this.changed();
     return this.places();
   }
 
@@ -1045,7 +1043,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   forReader(taskId: string): TaskIntegrations {
     const reach = (name: string): Row | IntegrationAnswer => {
-      const row = this.names.find(name);
+      const row = this.find(name);
       if ("connection" in row && READER_REFUSED_KINDS.has(row.binding.kind))
         return { text: READER_WORDS.forge, refused: "refused" };
       return row;
@@ -1113,7 +1111,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       );
     // The name and the id are held before the place is asked, so an addition
     // or a sign-in that overlaps this one cannot take either (INF-948).
-    this.names.assertNameFree(input.name);
+    this.assertNameFree(input.name);
     const by = Symbol(kind);
     this.names.claim(input.name, kind, by);
     // Only Settings' own form signs in, in the person's browser; the first
@@ -1148,7 +1146,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    * ends on each of its actions, since the sign-in may be another account.
    */
   async signInAgain(id: string): Promise<IntegrationsView> {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     if (!row.binding.signInAgain || !row.connection.signIn)
       throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
     const waiting = this.waitForSignIn(this.viewOf(row).name);
@@ -1161,7 +1159,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     } finally {
       waiting.done();
     }
-    const after = this.names.byId(id);
+    const after = this.byId(id);
     for (const spec of after.connection.actions)
       if (this.allowed(after, spec)) this.grant(after, spec, false);
     this.yeses.forgetConnection(after.ref);
@@ -1306,7 +1304,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     reader: IntegrationCaller = { kind: "firstmate" },
     rows?: Row[],
   ): Promise<IntegrationLook> {
-    const row = this.names.byId(id, rows);
+    const row = this.byId(id, rows);
     const view = this.viewOf(row);
     if (connection !== undefined && connection !== row.ref)
       throw new IntegrationRefusal(
@@ -1415,7 +1413,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   async editRuns(id: string, runs: string, expected?: string): Promise<IntegrationsView> {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     if (!row.binding.editRuns || !row.connection.canEditRuns)
       throw new IntegrationRefusal(m.integrationsMcpEditUnavailable());
     if (expected !== undefined && expected !== commandRevision(row))
@@ -1442,13 +1440,13 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   configure(id: string, patch: IntegrationSettingsPatch): IntegrationsView {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     const all = this.options.store.read();
     const next: IntegrationSettings = { ...(all[id] ?? {}) };
     if (patch.name !== undefined) {
       // A reset is a rename to the default name, checked the same way (INF-938).
       const name = patch.name ?? this.names.defaultName(row);
-      this.names.assertNameFree(name, id);
+      this.assertNameFree(name, id);
       if (name === this.names.defaultName(row)) delete next.name;
       else next.name = name;
       delete next.renamed;
@@ -1487,7 +1485,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    * the row goes whatever the place answered.
    */
   async remove(id: string): Promise<IntegrationsView> {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
@@ -1521,7 +1519,7 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /** Ask the place now, and show its answer as the row's health. */
   async check(id: string): Promise<IntegrationsView> {
-    const row = this.names.byId(id);
+    const row = this.byId(id);
     await row.binding.check(row.connection.id);
     return this.changed();
   }
@@ -1578,6 +1576,77 @@ Do not repeat this call; read ${name} to check what happened first.`
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),
+    };
+  }
+
+  /** Two holders never share a name: a name is how the crew and the first mate reach one. */
+  private assertNameFree(name: string, except?: string): void {
+    if (CONNECTION_REF.test(name.trim()))
+      throw new IntegrationRefusal(
+        `${name.trim()} reads as a connection's reference, which the app gives. Choose another name.`,
+      );
+    const holder = this.names.holder(name, { id: except });
+    if (!holder) return;
+    if ("row" in holder)
+      throw new IntegrationRefusal(
+        `An integration is already named ${this.viewOf(holder.row).name}. Choose another name.`,
+      );
+    if ("claim" in holder)
+      throw new IntegrationRefusal(
+        `An integration named ${name.trim()} is being added. Choose another name.`,
+      );
+    if ("app" in holder)
+      throw new IntegrationRefusal(
+        `${name.trim()} names the app's own ${holder.app} events. Choose another name.`,
+      );
+    throw new IntegrationRefusal(
+      `${name.trim()} belongs to your ${holder.reserved} connection${holder.signedOut ? ", even while signed out" : ""}. Choose another name.`,
+    );
+  }
+
+  /**
+   * The row a caller means (docs/integrations.md, "Names"). A connection's
+   * reference reaches only that connection, and one removed or replaced is
+   * refused, never looked up again as a name. Anything else is a name or an
+   * id in any case, reaching a row only when exactly one answers to it.
+   */
+  private find(name: string, rows: Row[] = this.rows()): Row | IntegrationAnswer {
+    const wanted = name.trim();
+    if (CONNECTION_REF.test(wanted)) {
+      const row = rows.find((entry) => entry.ref === wanted);
+      if (row) return row;
+      return {
+        text: `No integration is connection ${wanted} now: it was removed or replaced. List the integrations again and use one's connection or name.`,
+        refused: "invalid",
+      };
+    }
+    const key = this.names.nameKey(wanted);
+    const matches = rows.filter(
+      (row) => row.connection.id === key || this.names.nameKey(this.names.rowName(row)) === key,
+    );
+    const [only, ...more] = matches;
+    if (!only) return this.unknown(name, rows);
+    if (more.length === 0) return only;
+    return {
+      text: `"${wanted}" could mean ${matches.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
+      refused: "invalid",
+    };
+  }
+
+  private byId(id: string, rows: Row[] = this.rows()): Row {
+    const row = rows.find((entry) => entry.connection.id === id);
+    if (!row) throw new IntegrationRefusal(this.unknown(id).text);
+    return row;
+  }
+
+  private unknown(name: string, rows: Row[] = this.rows()): IntegrationAnswer {
+    const names = rows.map((row) => this.names.rowName(row));
+    return {
+      text:
+        names.length > 0
+          ? `No integration named "${name}". Connected: ${names.join(", ")}.`
+          : `No integration named "${name}": nothing is connected. The captain connects one in Settings → Integrations.`,
+      refused: "invalid",
     };
   }
 }
