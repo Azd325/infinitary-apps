@@ -53,9 +53,11 @@ linux:
   vendor: Infinitary Labs, Inc.
   synopsis: "Your own AI studio: a first mate and crew that work for you"
   description: Infinitary is a desktop app with a first mate that plans your work and a crew of AI agents that each do one task, on this computer, with your own AI subscriptions.
-  # Never --no-sandbox: Chromium's sandbox stays on (docs/linux-packages.md,
-  # "The sandbox"). An empty list also replaces the AppImage's default one,
-  # which is --no-sandbox.
+  # Never --no-sandbox here: Chromium's sandbox stays on wherever it can
+  # start, and each launcher, the AppImage's and the packages' command,
+  # turns it off only where it cannot (docs/linux-packages.md, "The
+  # sandbox"). An empty list also replaces the AppImage's default one, which
+  # is --no-sandbox.
   executableArgs: []
   desktop:
     entry:
@@ -121,6 +123,7 @@ deb:
     - --conflicts=firstmate-3000
     - --provides=firstmate-3000
     - packaging/linux/package-type/deb=/opt/infinitary/resources/package-type
+    - packaging/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
     - packaging/generated/linux/app.infinitary.secrets.approve.policy=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
   depends:
     - polkitd
@@ -152,6 +155,7 @@ rpm:
     - "--rpm-tag=Recommends: (gnome-keyring or kf6-kwallet or keepassxc)"
     - "--rpm-tag=Suggests: gnome-keyring"
     - packaging/linux/package-type/rpm=/opt/infinitary/resources/package-type
+    - packaging/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
     - packaging/generated/linux/app.infinitary.secrets.approve.policy=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
   depends:
     - polkit

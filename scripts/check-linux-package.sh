@@ -168,6 +168,31 @@ start_box() {
   in_box "cat /etc/os-release" | tee "$EVIDENCE/os-release.txt"
 }
 
+# Chromium aborts before any of the app's code runs where it can make
+# neither its namespaces nor its setuid helper's, as in a container with
+# Docker's defaults: its seccomp filter refuses user namespaces and its root
+# lacks CAP_SYS_ADMIN. There the package's command starts the app without
+# the sandbox, and the app says so (docs/linux-packages.md, "The sandbox").
+# The installed box, copied as an image, runs once more that way, as the
+# person: --version must not abort, and a run must say its sandbox is off.
+SANDBOX_OFF_WORDS="Infinitary cannot turn its sandbox on here."
+container_without_sandbox() {
+  local snapshot="$NAME-defaults" out="$EVIDENCE/container-without-sandbox.txt"
+  docker commit "$NAME" "$snapshot" >/dev/null
+  # shellcheck disable=SC2016 # the shell in the container expands it
+  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/person "$snapshot" bash -c '
+    cd /tmp/person
+    if unshare -Ur true 2>/dev/null; then echo "unshare: a user namespace"; else echo "unshare: none"; fi
+    stat -c "helper: %a %U" /opt/infinitary/chrome-sandbox
+    timeout 60 infinitary --version > version.log 2>&1; echo "version exit: $?"; cat version.log
+    timeout 30 infinitary run > run.log 2>&1; echo "run exit: $?"; cat run.log' | tee "$out" || true
+  docker rmi -f "$snapshot" >/dev/null
+  grep -qx "unshare: none" "$out" || fail "the container with Docker's defaults made a user namespace, so it checks nothing"
+  ! grep -q "FATAL" "$out" || fail "Chromium aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
+  ! grep -qx "version exit: 133" "$out" || fail "infinitary --version aborted in a container with Docker's defaults"
+  grep -qxF "$SANDBOX_OFF_WORDS" "$out" || fail "the run in a container with Docker's defaults did not say its sandbox is off"
+}
+
 case "$SYSTEM" in
   ubuntu-host)
     deb_recommends_store
@@ -199,6 +224,7 @@ case "$SYSTEM" in
     judge_store_case keepassxc-full "$keepassxc_full" "" no
     store_case "$DEB" keepassxc-minimal
     judge_store_case keepassxc-minimal keepassxc-minimal gnome-keyring "$minimal_may_be_missing"
+    container_without_sandbox
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     ;;

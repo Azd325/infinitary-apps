@@ -1,18 +1,23 @@
 #!/bin/bash
 # The Ubuntu and Fedora packages' install script (electron-builder.linux.yml):
-# electron-builder 26.15.3's own templates/linux/after-install.tpl, with one
-# steps added after its command link, marked below. electron-builder fills in
+# electron-builder 26.15.3's own templates/linux/after-install.tpl, with its
+# command link changed and steps added after it, marked below. electron-builder fills in
 # each dollar-brace name it knows and refuses any other, so the added step
 # writes its shell variables without braces.
 
+# Changed: the command leads to the package's launcher, which starts the
+# program with Chromium's sandbox wherever it can start and without it where
+# it cannot, as in a container (docs/linux-packages.md, "The sandbox"). An
+# earlier package registered the program itself, which is taken away first.
 if type update-alternatives >/dev/null 2>&1; then
     # Remove previous link if it doesn't use update-alternatives
     if [ -L '/usr/bin/${executable}' -a -e '/usr/bin/${executable}' -a "`readlink '/usr/bin/${executable}'`" != '/etc/alternatives/${executable}' ]; then
         rm -f '/usr/bin/${executable}'
     fi
-    update-alternatives --install '/usr/bin/${executable}' '${executable}' '/opt/${sanitizedProductName}/${executable}' 100 || ln -sf '/opt/${sanitizedProductName}/${executable}' '/usr/bin/${executable}'
+    update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}' >/dev/null 2>&1 || true
+    update-alternatives --install '/usr/bin/${executable}' '${executable}' '/opt/${sanitizedProductName}/resources/launcher/${executable}' 100 || ln -sf '/opt/${sanitizedProductName}/resources/launcher/${executable}' '/usr/bin/${executable}'
 else
-    ln -sf '/opt/${sanitizedProductName}/${executable}' '/usr/bin/${executable}'
+    ln -sf '/opt/${sanitizedProductName}/resources/launcher/${executable}' '/usr/bin/${executable}'
 fi
 
 # Added: the old program path (docs/linux-packages.md, "The old program

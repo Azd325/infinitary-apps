@@ -116,10 +116,17 @@ The no-store case is the check's own container, which the journey then runs on, 
 
 ## The sandbox
 
-Chromium's sandbox stays on in every package: no package, desktop entry or AppImage passes `--no-sandbox`.
+Chromium's sandbox stays on in every package wherever it can start: no package, desktop entry or AppImage passes `--no-sandbox` itself.
 On Ubuntu 24.04 and newer, which restrict user namespaces, the Ubuntu package's install script loads electron-builder's AppArmor profile that allows them; without user namespaces it makes the sandbox helper setuid instead.
 Fedora, Arch and NixOS allow user namespaces, so the Arch recipe and the Nix package keep the helper an ordinary program.
 An AppImage's launcher turns the sandbox off on a system where it cannot make a user namespace, so the app asks there too.
+
+Chromium aborts before any of the app's own code runs when it can make neither its namespaces nor its setuid helper's, so even `infinitary --version` would stop at once.
+A container shows both: Docker's default seccomp filter refuses user namespaces and its root lacks `CAP_SYS_ADMIN`, and a privileged container on a system that restricts user namespaces lets root make them but no other user, so the install script, run as root, leaves the helper an ordinary program.
+So the Ubuntu, Fedora and Arch packages' command, `/usr/bin/infinitary`, leads to a launcher, `/opt/infinitary/resources/launcher/infinitary` (`packaging/linux/launcher/infinitary`), rather than to the program itself.
+It keeps the sandbox on where the person can make a user namespace (`unshare -Ur true`), where the system restricts them and the package's AppArmor profile is installed, or where the helper is setuid root, may gain `CAP_SYS_ADMIN` and is not held by `no_new_privs`; anywhere else it adds `--no-sandbox`, and the app says its sandbox is off ("What the app checks at start").
+The desktop entry and Firstmate 3000's program path still lead to the program itself, and the Nix package wraps the program, not the launcher.
+`scripts/check-linux-package.sh` runs the Ubuntu package once more in an unprivileged container, with Docker's defaults, where the sandbox cannot start, and requires it to start without the sandbox and say so.
 A computer added by its address on any other Linux system gets the AppImage, with nobody there to ask, so the home refuses to add one where the sandbox would be off and points to the package and a link instead (`docs/devices.md`, "Adding, step by step").
 The command for another computer gets the AppImage too, so on such a computer it stops before it asks or gets anything, with the same pointer to the package and a link (`docs/devices.md`, "Joining by a command").
 Ubuntu 24.04 and 26.04 added by address get this package instead: the home installs it over SSH, so the profile loads and the sandbox stays on (`docs/devices.md`, "The Ubuntu package").

@@ -3,9 +3,10 @@ import { findOnPath } from "@core/userBin";
 /**
  * What an installed Linux app checks before it opens its window
  * (docs/linux-packages.md, "What the app checks at start"). Each Linux
- * package requires the system's git and keeps Chromium's sandbox on; an
- * AppImage can promise neither, so the app asks instead: quit, the default,
- * or open anyway.
+ * package requires the system's git and keeps Chromium's sandbox on wherever
+ * the system lets it; an AppImage can promise neither, and a launcher turns
+ * the sandbox off where it cannot start, as in a container, so the app asks
+ * instead: quit, the default, or open anyway.
  */
 
 export type StartupAsk = {
@@ -27,7 +28,7 @@ export const SANDBOX_ASK: StartupAsk = {
   id: "sandbox",
   message: "Infinitary cannot turn its sandbox on here.",
   detail:
-    "The sandbox keeps web pages and cards apart from the rest of your computer. The Infinitary package for your system keeps it on: install that one instead.",
+    "The sandbox keeps web pages and cards apart from the rest of your computer. This system does not let Infinitary make it, as in a container. Outside a container, the Infinitary package for your system keeps it on.",
 };
 
 export type StartupFacts = {
