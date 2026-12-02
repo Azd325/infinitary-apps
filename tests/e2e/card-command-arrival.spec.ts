@@ -62,6 +62,25 @@ async function holdIncoming(page: Page): Promise<void> {
   }, SHOWN_ENTRY);
 }
 
+/**
+ * Slows the move of the card the stage shows next to 2.5 seconds, as a
+ * loaded runner draws it: the move the journeys of three held batches
+ * pressed a key during.
+ */
+async function slowIncoming(page: Page): Promise<void> {
+  await page.evaluate((shown) => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      const motion = animate.call(this, frames, options);
+      if (this.matches(shown)) {
+        Element.prototype.animate = animate;
+        motion.playbackRate = Number(motion.effect?.getTiming().duration) / 2_500;
+      }
+      return motion;
+    };
+  }, SHOWN_ENTRY);
+}
+
 async function heldIncoming(page: Page, finish = false): Promise<boolean> {
   return page.locator(SHOWN_ENTRY).evaluate((entry, finish) => {
     const motion = entry.getAnimations().find((item) => item.playState === "paused");
@@ -83,8 +102,8 @@ test("a choice waits for the incoming card, and command search says why", async 
     await pressWindowKey(app, "]", ["meta", "shift"]);
     await expect(shownCard(page, DECISION)).toBeVisible();
     await expect.poll(() => heldIncoming(page)).toBe(true);
-    await pressWindowKey(app, "1", ["meta"]);
-    await pressWindowKey(app, "k", ["meta"]);
+    await pressWindowKey(app, "1", ["meta"], { whileArriving: true });
+    await pressWindowKey(app, "k", ["meta"], { whileArriving: true });
     const search = commandSearch(page);
     await expect(search.field).toBeFocused();
     const choice = search.row("cards.choice-1");
@@ -97,6 +116,34 @@ test("a choice waits for the incoming card, and command search says why", async 
     await expect(choice.locator("[data-command-refusal]")).toHaveCount(0);
     await pressWindowKey(app, "Escape");
     await expect(search.dialog).toHaveCount(0);
+    await pressWindowKey(app, "1", ["meta"]);
+    await expectNoCard(page, DECISION);
+  } finally {
+    await launched.close();
+  }
+  const db = openDatabase(userDataDir);
+  try {
+    const actions = new CardStore(db).observations(ID).filter((item) => item.kind === "action");
+    expect(actions.map((item) => item.payload.actionId)).toEqual(["morning"]);
+  } finally {
+    db.close();
+  }
+});
+
+// INF-8302's picked fix 1: a journey's card key waits for the card to arrive
+// in one shared helper (`cardArrived`), so a key pressed right after paging
+// needs no wait of the journey's own.
+test("a card key pressed right after paging waits for the card to arrive", async () => {
+  const userDataDir = scratchDir("infinitary-card-key-waits-");
+  seedReleaseCards(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    await expect(shownCard(page, NOTE)).toBeVisible();
+    await expect(pagerAt(page, 1, 2)).toBeVisible();
+    await slowIncoming(page);
+    await pressWindowKey(app, "]", ["meta", "shift"]);
+    await expect(shownCard(page, DECISION)).toBeVisible();
     await pressWindowKey(app, "1", ["meta"]);
     await expectNoCard(page, DECISION);
   } finally {
