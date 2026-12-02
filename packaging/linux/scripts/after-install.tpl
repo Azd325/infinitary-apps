@@ -52,6 +52,15 @@ for NAME in infinitary-axi infinitary-inbox-axi; do
     ln -sfn "/opt/${sanitizedProductName}/resources/axi-bin/$NAME" "$LINK"
 done
 
+# Added: the menu entry starts the package's launcher too, as the command
+# does (docs/linux-packages.md, "The sandbox"). electron-builder writes the
+# program itself there and refuses any other Exec; the entry is named after
+# the executable (desktopName in electron-builder.linux.yml).
+DESKTOP_ENTRY='/usr/share/applications/${executable}.desktop'
+if [ -f "$DESKTOP_ENTRY" ]; then
+    sed -i 's|^Exec=/opt/${sanitizedProductName}/${executable} |Exec=/opt/${sanitizedProductName}/resources/launcher/${executable} |' "$DESKTOP_ENTRY" || true
+fi
+
 if hash update-mime-database 2>/dev/null; then
     update-mime-database /usr/share/mime || true
 fi

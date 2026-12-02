@@ -96,6 +96,13 @@ OLD_PATH='for old in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000;
   [ "$to" = /opt/infinitary/infinitary ] || { echo "$old leads to ${to:-nothing}, not /opt/infinitary/infinitary" >&2; exit 1; }
 done'
 
+# The menu entry starts the package's launcher, as /usr/bin/infinitary
+# does, so a start from the menu turns the sandbox off only where it cannot
+# start (docs/linux-packages.md, "The sandbox").
+# shellcheck disable=SC2016 # the shell in the box expands it
+MENU_ENTRY='exec="$(grep "^Exec=" /usr/share/applications/infinitary.desktop || true)"
+[ "$exec" = "Exec=/opt/infinitary/resources/launcher/infinitary %U" ] || { echo "the menu entry has ${exec:-no Exec line}, not the launcher" >&2; exit 1; }'
+
 # Secrets keeps its keys in the session's secret store, so the Ubuntu
 # package recommends one, the Fedora package carries the same as a weak
 # dependency and suggests GNOME Keyring, and the Arch recipe lists them as
@@ -211,6 +218,7 @@ case "$SYSTEM" in
     "$WORKSPACE/scripts/apt-install.sh" "$DEB"
     [[ -f /etc/apparmor.d/infinitary ]] || fail "the package loaded no AppArmor profile"
     bash -euo pipefail -c "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
+    bash -euo pipefail -c "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     cat /etc/os-release > "$EVIDENCE/os-release.txt"
     INFINITARY_INSTALLED_APP=/usr/bin/infinitary INFINITARY_INSTALLED_VERSION="$VERSION" \
       INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" INFINITARY_INSTALLED_SECRET_POLICY="$SECRET_POLICY" \
@@ -222,6 +230,7 @@ case "$SYSTEM" in
     in_box "'$WORKSPACE/scripts/linux-store-case.sh' '$DEB' none" | tee "$EVIDENCE/store-none.txt"
     judge_store_case none "" gnome-keyring no
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
+    in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     # Only Ubuntu 24.04 keeps KeePassXC whole and KWallet at version 5; every
     # later release splits KeePassXC and ships kwallet6, so there the minimal
     # build must be installed and judged.
@@ -254,6 +263,7 @@ case "$SYSTEM" in
     store_case "$RPM" keepassxc-full
     judge_store_case keepassxc-full keepassxc "" no
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
+    in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     ;;
@@ -264,6 +274,7 @@ case "$SYSTEM" in
     # The recipe is built as a person, with its checksum checked.
     in_box "cd /tmp/build && su builder -c 'makepkg --cleanbuild --nodeps'"
     in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.zst"
+    in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "pacman -Qi \$(pacman -Qq | grep '^infinitary')" | tee "$EVIDENCE/pacman.txt"
     # Each optional dependency's name, in order, from the field and its
     # continuation lines.
