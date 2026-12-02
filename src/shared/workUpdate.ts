@@ -291,11 +291,7 @@ export const PACKAGE_INSTALL_STEPS = ["fetch", "mismatch", "install"] as const;
 /** The longest account password the package install order carries, in characters. */
 export const PACKAGE_ORDER_PASSWORD_MAX = 1024;
 
-export const WORK_PACKAGE_COPY_CHECK = "inf:package:copy-check";
-
 export const packageOrders = {
-  // A worker listing package-kept-copy can check its route without saving work.
-  [WORK_PACKAGE_COPY_CHECK]: { effect: "read", request: z.tuple([]), response: z.boolean() },
   "inf:package:install": {
     effect: "change",
     request: z.tuple([
@@ -325,3 +321,11 @@ export const WORK_PACKAGE_ORDER = "inf:package:install" satisfies PackageOrderCh
 export type WorkPackageAnswer = z.infer<
   (typeof packageOrders)[typeof WORK_PACKAGE_ORDER]["response"]
 >;
+
+export const PACKAGE_KEPT_COPY_CHANGE = "package-kept-copy";
+export const WORK_PACKAGE_COPY_CHECK = "inf:package:copy-check";
+export const packageCopyCheck = {
+  effect: "read",
+  request: z.tuple([]),
+  response: z.boolean(),
+} as const;

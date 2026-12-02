@@ -405,7 +405,10 @@ it.each(["before route check", "after route check"] as const)(
       expect(cuts).toEqual([true]);
       expect(at.view()?.updateLetGo).toBeUndefined();
     } else {
-      await expect(at.computers.update(at.deviceId, { ...form, now: true })).rejects.toThrow();
+      await expect(at.computers.update(at.deviceId, { ...form, now: true })).rejects.toMatchObject({
+        refusal: "failed",
+        lines: [expect.stringContaining("keeps no copy"), "Try the update again from Devices."],
+      });
       expect(cuts).toEqual([true]);
     }
   },

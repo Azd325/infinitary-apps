@@ -46,7 +46,7 @@ import {
 } from "@shared/workSetup";
 import {
   downloadOrders,
-  packageOrders,
+  packageCopyCheck,
   SOURCE_BUILDS_CHANGE,
   type SourceBuildStep,
   sourceOrders,
@@ -916,11 +916,11 @@ export class Computers {
       this.sayRefusal(device, lines, facts);
       throw new RemoteLoginRefusedError(refusal, lines, lines.join(" "));
     };
-    const packageMissing = (): never =>
+    const packageMissing = (retry = false): never =>
       refused(
         "failed",
-        remoteLoginWords.packageCopyMissing(label),
-        remoteLoginWords.packageCopyMissingSaid(label),
+        remoteLoginWords.packageCopyMissing(label, retry),
+        remoteLoginWords.packageCopyMissingSaid(label, retry),
       );
     const refuse = (refusal: RemoteLoginRefusal): never =>
       refused(
@@ -933,6 +933,12 @@ export class Computers {
     if (!takesUpdate(version.contract)) return refuse("not-updatable");
     // Refuse before pausing if the worker needs a package install.
     const keptCopyRoute = packageWorker && version.systemPackage && canKeepOwnCopy(version);
+    const packageAfterSave = (): "package-address" => {
+      // The kept-copy attempt has already saved work; it cannot ask for a password now.
+      if (keptCopyRoute)
+        return packageMissing(takesPackageOrder(device, work.version(device.id), true));
+      return fallback ? "package-address" : packageMissing();
+    };
     if (packageWorker && version.systemPackage && !keptCopyRoute) {
       if (fallback) return "package-address";
       return packageMissing();
@@ -957,7 +963,7 @@ export class Computers {
       if (keptCopyRoute) {
         let eligible: boolean;
         try {
-          eligible = packageOrders[WORK_PACKAGE_COPY_CHECK].response.parse(
+          eligible = packageCopyCheck.response.parse(
             await work.ask(device.id, WORK_PACKAGE_COPY_CHECK, [], { anyVersion: true }),
           );
         } catch (error) {
@@ -1056,11 +1062,7 @@ export class Computers {
       }
       // A late answer from an older connection gives way to a newer one on this Mac's version.
       if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-      if (answer.needsPackage) {
-        // A fresh click can choose a different route, but a save cannot lead to a new prompt.
-        if (fallback && !keptCopyRoute) return "package-address";
-        return packageMissing();
-      }
+      if (answer.needsPackage) return packageAfterSave();
       if (!answer.restarts) {
         say("done", remoteLoginWords.updatedByHand(device));
         return this.viewOf(device.id) ?? device;
@@ -1068,10 +1070,8 @@ export class Computers {
       start();
       if (await back.came()) say("done", remoteLoginWords.updated(device, "running"));
       else if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-      else if (legacyPackage && !sentBytes) {
-        if (fallback && !keptCopyRoute) return "package-address";
-        return packageMissing();
-      } else if (work.version(device.id)) say("done", this.updateNotConfirmed(device), "warn");
+      else if (legacyPackage && !sentBytes) return packageAfterSave();
+      else if (work.version(device.id)) say("done", this.updateNotConfirmed(device), "warn");
       else for (const line of remoteLoginWords.notBack(device)) say("done", line, "warn");
       return this.viewOf(device.id) ?? device;
     } finally {

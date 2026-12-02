@@ -138,6 +138,14 @@ describe("the published contract", () => {
     expect(Object.keys(published.sourceOrders.requests)).toEqual(SOURCE_ORDER_CHANNELS);
   });
 
+  // docs/contract.md: checking for a kept copy and installing a package are separate capabilities.
+  it("publishes the package route check separately from the install order", () => {
+    expect(published.packageCopyOrders.change).toBe("package-kept-copy");
+    expect(Object.keys(published.packageCopyOrders.requests)).toEqual(["inf:package:copy-check"]);
+    expect(published.packageOrders.change).toBe("package-install-order");
+    expect(Object.keys(published.packageOrders.requests)).toEqual(["inf:package:install"]);
+  });
+
   describe("gives a standard validator a schema for every shape, on its own", () => {
     it("reads a shape from every request, push, order and frame", () => {
       expect(shapes).toHaveLength(

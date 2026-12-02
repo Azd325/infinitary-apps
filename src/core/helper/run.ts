@@ -42,6 +42,7 @@ import { worktreesDirOf } from "@shared/work";
 import { isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
   downloadOrders,
+  packageCopyCheck,
   packageOrders,
   restartOrders,
   type SystemPackageKind,
@@ -1113,7 +1114,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
       if (channel === WORK_PACKAGE_COPY_CHECK) {
-        packageOrders[WORK_PACKAGE_COPY_CHECK].request.parse(args);
+        packageCopyCheck.request.parse(args);
         return canKeepCopy();
       }
       if (channel === WORK_UPDATE_ORDER) return update(args);

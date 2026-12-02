@@ -1262,6 +1262,7 @@ public enum PhoneMessages {
     public static func `devicesPackageOnly`(`device`: String) -> String { PhoneWords.format("devicesPackageOnly", [`device`]) }
     public static func `devicesPackageOnlyCard`() -> String { PhoneWords.format("devicesPackageOnlyCard", []) }
     public static func `devicesPackageOnlyMatch`() -> String { PhoneWords.format("devicesPackageOnlyMatch", []) }
+    public static func `devicesPackageOnlyRetry`() -> String { PhoneWords.format("devicesPackageOnlyRetry", []) }
     public static func `devicesPackageOnlyUpdate`() -> String { PhoneWords.format("devicesPackageOnlyUpdate", []) }
     public static func `devicesPackageOrderCard`() -> String { PhoneWords.format("devicesPackageOrderCard", []) }
     public static func `devicesPackageOrderMatch`() -> String { PhoneWords.format("devicesPackageOrderMatch", []) }
@@ -6726,6 +6727,7 @@ extension PhoneWords {
         "devicesPackageOnly": ["device"],
         "devicesPackageOnlyCard": [],
         "devicesPackageOnlyMatch": [],
+        "devicesPackageOnlyRetry": [],
         "devicesPackageOnlyUpdate": [],
         "devicesPackageOrderCard": [],
         "devicesPackageOrderMatch": [],

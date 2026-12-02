@@ -1203,6 +1203,7 @@
 "devicesPackageOnly" = "%1$@ keeps no copy of Infinitary for this connection to replace.";
 "devicesPackageOnlyCard" = "It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.";
 "devicesPackageOnlyMatch" = "It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.";
+"devicesPackageOnlyRetry" = "Try the update again from Devices.";
 "devicesPackageOnlyUpdate" = "If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.";
 "devicesPackageOrderCard" = "It runs Infinitary's Ubuntu package. Update it asks for the password of its account there, here in Devices, then installs the new package over this connection, with no Remote Login.";
 "devicesPackageOrderMatch" = "It runs Infinitary's Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.";
