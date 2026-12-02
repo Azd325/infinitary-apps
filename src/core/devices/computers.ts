@@ -485,7 +485,7 @@ export class Computers {
     if (answer !== "package-address") return answer;
     // The probe can change after the hello. Only an explicit update can ask for a password.
     if (options?.connection && takesPackageOrder(device, this.options.work.version(deviceId), true))
-      return this.packageOverConnection(device, options.password);
+      return this.packageOverConnection(device, options.password, now, options.continues);
     const peer = this.options.pairing.packageUpdatePeer(deviceId);
     const address =
       device.packageUpdateAt ??
