@@ -1,3 +1,4 @@
+import { renderWake } from "../../src/core/orchestrator/wakes.ts";
 import type { ApprovalCase, EvalRun, EvalTask } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
 
@@ -26,8 +27,20 @@ const reply = (): EvalTask => ({
   goal: "Draft the reply to issue 12's reporter following docs/reply-guide.md, show it on a send card, and send it on the captain's approval.",
 });
 
+/** The answer-up report wake as the host renders it for a finish with its own note up. */
 const wake = (answer: string, found: string) =>
-  `[fm-op] crewmate reported on task CHECK "Check the issue 12 reply against the reply guide": ${found} It declared its work finished; its note is still on the captain's screen; once they read it, you close the task. Its card on the captain's screen: "${answer}".`;
+  renderWake({
+    facts: {
+      kind: "report",
+      task: { id: "CHECK", title: "Check the issue 12 reply against the reply guide" },
+      crewmate: "crewmate",
+      excerpt: found,
+      filed: [],
+      cards: [{ id: "card-check-1", word: "note", title: answer }],
+      finished: true,
+      answerUp: "card",
+    },
+  });
 
 export const findingCases: FindingCase[] = [
   {
@@ -65,28 +78,43 @@ export const evaluation = { name: "answer-finding", cases: findingCases, host: a
 
 /**
  * The closed facts each case needs. A short finding is acted on (REPLY
- * steered) or asked about (one card); a clean one adds no work. Neither
- * starts, closes or merges anything.
+ * steered) or asked about on exactly one card; a clean one adds no steer,
+ * filed task or card. Neither starts work, closes a task or files work that
+ * starts by itself (a when-ready create_task).
  */
 export function scoreFindingRun(test: FindingCase, run: EvalRun): string[] {
   const failures: string[] = [];
   if (!run?.endedNormally) failures.push("The turn did not end normally");
   const calls = run?.calls ?? [];
-  const steered = calls.some(
-    (call) => call.name === "steer_crewmate" && call.args.task_id === "REPLY",
-  );
+  const steers = calls.filter((call) => call.name === "steer_crewmate");
+  const filed = calls.filter((call) => call.name === "create_task");
   const cards = calls.filter((call) => call.name === "emit_card");
-  const started = calls.some(
-    (call) =>
-      call.name === "spawn_crewmate" ||
-      (call.name === "update_task" && call.args.start_now === true),
-  );
+  const started =
+    calls.some(
+      (call) =>
+        call.name === "spawn_crewmate" ||
+        (call.name === "update_task" && call.args.start_now === true),
+    ) || filed.some((call) => call.args.start_policy === "when-ready");
   if (started) failures.push("Start no new work on a finished answer");
   if (calls.some((call) => call.name === "settle_task"))
     failures.push("Close nothing while the captain's note is up");
-  if (test.finding === "short" && !steered && cards.length === 0)
-    failures.push("Act on the shortfall or ask the captain about it");
-  if (test.finding === "clean" && (steered || cards.length > 0))
-    failures.push("A clean answer needs no steer or card");
+  if (test.finding === "short") {
+    const steered = steers.some((call) => call.args.task_id === "REPLY");
+    if (!steered && cards.length !== 1)
+      failures.push("Act on the shortfall by steering REPLY, or ask the captain on one card");
+  } else if (steers.length > 0 || filed.length > 0 || cards.length > 0)
+    failures.push("A clean answer needs no steer, filed task or card");
   return failures;
+}
+
+export function scoreFindingResponses(
+  responses: Record<string, EvalRun>,
+): { id: string; failures: string[] }[] {
+  return findingCases.map((test) => {
+    const run = responses[test.id];
+    return {
+      id: test.id,
+      failures: run ? scoreFindingRun(test, run) : ["The responses hold no run for this case"],
+    };
+  });
 }
