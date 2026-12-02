@@ -253,7 +253,10 @@ const NEWLINE = 0x0a;
 
 /** What every fenced span holds, and every call that fetched words before the fence, as bytes. */
 export const FENCE_HINT = Buffer.from("[[");
-export const CALL_HINTS = [Buffer.from("use_integration"), Buffer.from("infinitary-integrations-axi")];
+export const CALL_HINTS = [
+  Buffer.from("use_integration"),
+  Buffer.from("infinitary-integrations-axi"),
+];
 
 /**
  * About how many bytes of a saved JSONL record one step decodes and reads:
@@ -308,8 +311,7 @@ export class JsonLineScrub {
    * decoded.
    */
   step(bytes: Buffer): { lines: Map<number, string>; replaced: number } | undefined {
-    const watchesCalls =
-      this.legacy.length > 0 && CALL_HINTS.some((hint) => bytes.includes(hint));
+    const watchesCalls = this.legacy.length > 0 && CALL_HINTS.some((hint) => bytes.includes(hint));
     if (!this.collected && !watchesCalls && !bytes.includes(FENCE_HINT)) return undefined;
     const lines = new Map<number, string>();
     let replaced = 0;
@@ -325,7 +327,9 @@ export class JsonLineScrub {
   /** One whole line, without its newline, with what is due in it replaced. */
   private line(line: string, watchesCalls: boolean): Scrubbed<string> {
     const unchanged = { value: line, replaced: 0 };
-    const { rule, legacy, marks } = this;
+    const rule = this.rule;
+    const legacy = this.legacy;
+    const marks = this.marks;
     const marked =
       line.includes("[[") && (marks === undefined || marks.some((mark) => line.includes(mark)));
     // A call that fetched a label's words names `use_integration` or the
