@@ -125,6 +125,7 @@ export type ReportSortRule =
   | "review-reread"
   | "proof-unread"
   | "careful-unreviewed"
+  | "answer-up"
   | "captain-card"
   | "put-off"
   | "waits-stopped"
@@ -211,6 +212,12 @@ export type Witnesses = {
    * holds a report's turn.
    */
   finishedCardUp?: boolean;
+  /**
+   * The report before this one already declared its work finished, so its
+   * first mate heard the finish once (INF-731, INF-8358): a crewmate that
+   * declares it again after each reply under its card wakes nobody.
+   */
+  answerHeard?: boolean;
   /**
    * Its crewmate's last report declared its work finished and no card of
    * its own is up (INF-1428): the Firstmate's close is the next move, and
@@ -471,6 +478,27 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       // i18n-exempt: the sort's record for the first mate and the replay scorer
       reason:
         "its Careful work is committed with no review open and no pass covering it; the first mate starts its review.",
+    };
+  }
+  // A finished answer still waits on the captain's Done or choice, but its
+  // first mate reads what it found (INF-8358): a finding that shows other
+  // fleet work falling short reached it only as a context row before. A
+  // decision card or a declared wait on the captain keeps row 1, and so does
+  // a finish repeated after each reply under the card (INF-731: "once per
+  // task, not once per reply").
+  if (
+    (facts.answerReady || facts.finishedCardUp) &&
+    !facts.decisionCardOpen &&
+    !facts.answerHeard
+  ) {
+    return {
+      rule: "answer-up",
+      verdict: "captain",
+      wake: true,
+      // i18n-exempt: the sort's record for the first mate and the replay scorer
+      reason: facts.answerReady
+        ? "its saved answer waits for the captain's Done in its record; the first mate reads what it found."
+        : "its crewmate finished its work while its own card is still open; the first mate reads what it found, and the captain's Done or choice ends it.",
     };
   }
   if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp) {

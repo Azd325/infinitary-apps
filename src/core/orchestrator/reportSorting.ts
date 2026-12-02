@@ -177,6 +177,15 @@ export class ReportSorting {
     // A wait it declared with nothing on the captain's screen to answer is
     // the card the Firstmate owes (INF-11): the wake says what he must decide.
     const unseenWait = witnesses.decisionCardOpen ? undefined : record?.delivery?.captainWait;
+    // A finished answer still on the captain's screen is named as such, so
+    // the wake never reads as "nothing is left" while their Done is to come.
+    const answerUp = witnesses.decisionCardOpen
+      ? undefined
+      : witnesses.answerReady
+        ? ("saved" as const)
+        : finished && witnesses.finishedCardUp
+          ? ("card" as const)
+          : undefined;
     const wake: TypedWake = {
       facts: {
         kind: "report",
@@ -197,6 +206,7 @@ export class ReportSorting {
         ...(withdrawn.length > 0 ? { withdrawn } : {}),
         ...(unseenWait ? { captainWait: unseenWait.reason } : {}),
         ...(finished ? { finished: true } : {}),
+        ...(answerUp ? { answerUp } : {}),
         ...(needsFirstmate ? { needsFirstmate } : {}),
         ...(pending ? { midTurn: true as const } : {}),
         ...(declared?.captainWords
@@ -223,7 +233,8 @@ export class ReportSorting {
         ...(witnesses.carefulUnreviewed ? { carefulUnreviewed: witnesses.carefulUnreviewed } : {}),
       },
     };
-    return { wake, record, witnesses, stall, recoveryWays, waiting, review };
+    const answerHeard = previous?.declared.finished === true;
+    return { wake, record, witnesses, stall, recoveryWays, waiting, review, answerHeard };
   }
 
   private sortReportInProjection(
@@ -251,12 +262,8 @@ export class ReportSorting {
     )
       return;
     const finished = declared?.finished === true;
-    const { wake, record, witnesses, stall, recoveryWays, waiting, review } = this.reportWake(
-      task,
-      report,
-      turn,
-      declared,
-    );
+    const { wake, record, witnesses, stall, recoveryWays, waiting, review, answerHeard } =
+      this.reportWake(task, report, turn, declared);
     // A program's part answering its call is the program's to read (INF-799);
     // one that names a check-back says its work still runs (INF-2037).
     const programPart =
@@ -273,6 +280,7 @@ export class ReportSorting {
       filedFollowups: filed.length > 0,
       internalStep: record?.shape?.internal_step === true,
       finished,
+      answerHeard,
       needsFirstmate: needsFirstmate !== undefined,
       recovery: stall !== undefined || recoveryWays !== undefined,
       waitedOn: waiting.length > 0,
