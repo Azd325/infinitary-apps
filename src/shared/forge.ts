@@ -15,7 +15,7 @@
  * An ssh address through a host alias of the person's SSH config (`Host
  * gh-work` with `HostName github.com`) lives on the host the alias names.
  * Only the core can read that config: it installs its reading once at start
- * (`useSshHostName`), so every reading of an address in that process agrees
+ * (`installSshHostName`), so every reading of an address in that process agrees
  * on the host, and the window, which installs none, reads the host as written.
  *
  * Total: any string parses to a kind, and nothing here reads git, the
@@ -134,8 +134,16 @@ export type SshHostName = (alias: string) => string | undefined;
 let installedSshHostName: SshHostName | undefined;
 
 /** The core's reading of the SSH config, which every later `forgeOf` in this process uses; undefined removes it. */
-export function useSshHostName(read: SshHostName | undefined): void {
+export function installSshHostName(read: SshHostName | undefined): void {
   installedSshHostName = read;
+}
+
+/** The host of an ssh address that may be an alias of the SSH config: one no public or `.ghe.com` name already names. */
+export function sshAliasOf(origin: string | null | undefined): string | undefined {
+  const located = locate(origin?.trim() ?? "");
+  if (!located?.ssh) return undefined;
+  const host = located.host.toLowerCase().replace(/^www\./, "");
+  return kindByName(host) ? undefined : host;
 }
 
 /**

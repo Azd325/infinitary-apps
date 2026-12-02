@@ -99,6 +99,12 @@ export type RepoRegistryOptions = {
    * own server").
    */
   knownHosts?: () => readonly KnownForgeHost[];
+  /**
+   * Reads the SSH config's host for each address's alias before a project's
+   * host is stamped or shown (`readSshHostNames`, `docs/forge.md`, "An SSH
+   * host alias"); absent, an alias reads as the reading already installed says.
+   */
+  readSshHosts?: (origins: readonly (string | null | undefined)[]) => Promise<void>;
   /** The active naming runbook's rule, which names a new project's first commit; absent or null, none is on. */
   namingRule?: () => NamingRule | null;
   /**
@@ -429,7 +435,7 @@ export class RepoRegistry {
    * the app's start): each project there stamped a plain Git host is
    * stamped the kind it runs - GitHub for a GitHub Enterprise host, or a
    * `.ghe.com` host known by its name, or the forge an ssh address's host
-   * alias names (`useSshHostName`). Nothing is ever stamped back: a
+   * alias names (`installSshHostName`). Nothing is ever stamped back: a
    * sign-out leaves the host what it is, the way a github.com project stays
    * GitHub. Says how many projects moved.
    */
@@ -531,8 +537,10 @@ export class RepoRegistry {
             .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND kind = 'project'`)
             .get(origin) as Row | undefined)
         : undefined;
-    const lives = (origin: string | null) =>
-      repoHostFrom(forgeOf(origin, this.options.knownHosts?.() ?? []));
+    const lives = async (origin: string | null) => {
+      await this.options.readSshHosts?.([origin]);
+      return repoHostFrom(forgeOf(origin, this.options.knownHosts?.() ?? []));
+    };
     if (spec.kind === "clone") {
       const origin = spec.origin.trim();
       if (!origin) throw new Error("clone needs a remote URL in origin.");
@@ -544,13 +552,19 @@ export class RepoRegistry {
         return {
           name: left.name,
           origin: left.origin,
-          host: lives(left.origin),
+          host: await lives(left.origin),
           startsGit: false,
           leftFolder: left.path,
           ...this.chosenPlace(spec),
         };
       const name = this.uniqueName(spec.name ?? nameFromOrigin(origin), parent);
-      return { name, origin, host: lives(origin), startsGit: false, ...this.chosenPlace(spec) };
+      return {
+        name,
+        origin,
+        host: await lives(origin),
+        startsGit: false,
+        ...this.chosenPlace(spec),
+      };
     }
     if (spec.kind === "init") {
       const name = spec.name.trim();
@@ -586,7 +600,7 @@ export class RepoRegistry {
     return {
       name: this.uniqueName(spec.name ?? basename(abs), undefined, left && realPath(left)),
       origin,
-      host: lives(origin),
+      host: await lives(origin),
       startsGit,
       ...(left ? { leftFolder: left } : {}),
       ...this.chosenPlace(spec),
@@ -876,6 +890,8 @@ export class RepoRegistry {
         throw new Error("Choose the git project's main folder, not a folder inside it.");
     }
     if (changes.origin !== undefined) {
+      // configure, which follows, stamps the host from what is read here.
+      await this.options.readSshHosts?.([changes.origin]);
       if (changes.origin?.includes("://")) {
         const address = new URL(changes.origin);
         if (address.password || (address.username && address.protocol !== "ssh:"))
@@ -1137,7 +1153,7 @@ export class RepoRegistry {
       const index = join(this.fleetRoot, left.name);
       if (left.path !== index) linkFolder(left.path, index);
       const createdInitialCommit = await this.ensureInitialCommit(left.path);
-      const repo = this.insert({
+      const repo = await this.insertReading({
         name: left.name,
         path: left.path,
         setupKind: "clone",
@@ -1160,7 +1176,7 @@ export class RepoRegistry {
     // An empty remote clones with an unborn HEAD; seed it like init so task
     // worktrees can branch.
     const createdInitialCommit = await this.ensureInitialCommit(target);
-    const repo = this.insert({
+    const repo = await this.insertReading({
       name: repoName,
       path: target,
       setupKind: "clone",
@@ -1228,7 +1244,7 @@ export class RepoRegistry {
     // repo, the data stays put. A folder already in the fleet root indexes
     // itself under its own name.
     if (path !== join(this.fleetRoot, repoName)) linkFolder(path, join(this.fleetRoot, repoName));
-    const repo = this.insert({
+    const repo = await this.insertReading({
       name: repoName,
       path,
       setupKind: "adopt",
@@ -1309,6 +1325,12 @@ export class RepoRegistry {
         if (remote && sameProject(remote, origin, known)) return { name, path, origin: remote };
       }
     }
+  }
+
+  /** `insert`, once the SSH config's host for the origin's alias is read. */
+  private async insertReading(spec: Parameters<RepoRegistry["insert"]>[0]): Promise<RepoView> {
+    await this.options.readSshHosts?.([spec.origin]);
+    return this.insert(spec);
   }
 
   private insert(spec: {

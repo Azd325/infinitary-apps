@@ -5,8 +5,9 @@ import {
   forgePlace,
   hasChangeRequests,
   hostOfAddress,
+  installSshHostName,
   kindOfHost,
-  useSshHostName,
+  sshAliasOf,
 } from "./forge";
 import { changePageUrl } from "./forgeKinds";
 import { hostTakesBatches } from "./repos";
@@ -135,9 +136,7 @@ describe("a host on the person's own server", () => {
  */
 describe("an SSH host alias", () => {
   const sshHostName = (alias: string) =>
-    ({ "gh-work": "github.com", "corp-git": "github.corp.example", box: "git.example.com" })[
-      alias
-    ];
+    ({ "gh-work": "github.com", "corp-git": "github.corp.example", box: "git.example.com" })[alias];
 
   it("reads an ssh address through an alias as the forge the alias names", () => {
     for (const origin of [
@@ -173,19 +172,26 @@ describe("an SSH host alias", () => {
     });
   });
 
+  it("names the host of an ssh address no public name names, which the core reads the SSH config for", () => {
+    expect(sshAliasOf("git@gh-work:octocat/Hello-World.git")).toBe("gh-work");
+    expect(sshAliasOf("ssh://git@Box/me/notes.git")).toBe("box");
+    expect(sshAliasOf("git@github.com:octocat/Hello-World.git")).toBeUndefined();
+    expect(sshAliasOf("https://gh-work/octocat/Hello-World.git")).toBeUndefined();
+    expect(sshAliasOf(null)).toBeUndefined();
+  });
+
   it("reads every address through the reading the core installed, until it is removed", () => {
-    useSshHostName(sshHostName);
+    installSshHostName(sshHostName);
     try {
       expect(forgeOf("git@gh-work:octocat/Hello-World.git")).toMatchObject({
         kind: "github",
         host: "github.com",
       });
     } finally {
-      useSshHostName(undefined);
+      installSshHostName(undefined);
     }
     expect(forgeOf("git@gh-work:octocat/Hello-World.git").kind).toBe("git");
   });
-
 });
 
 describe("a Bitbucket Data Center server", () => {
