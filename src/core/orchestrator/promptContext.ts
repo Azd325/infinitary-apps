@@ -88,10 +88,10 @@ export type Remark = { mark: number; scope?: string };
  * there unsent. A running turn that takes steers
  * takes the row as a native steer, its line alone (`CrewWatch.sweepTaskLane`); otherwise the next
  * prompt carries it, with a started task in the backlog's lead, a renewed conversation's reason, a
- * report the last turn kept, a fold still to tell, the directions, the other pending requests, the review assignment and
- * the home's summary rule. Read without claiming, telling or writing anything. A task with no
- * runtime opens a new conversation, which hears the directions; a review assignment counts as
- * last served. `bare` weighs the shortest order any route makes of the line on any link: a steer
+ * report the last turn kept, a fold still to tell, the directions, the other pending requests, the
+ * review assignment and the home's summary rule. Read without claiming, telling or writing
+ * anything. A task with no runtime opens a new conversation, which hears the directions; a review
+ * assignment counts as last served. `bare` weighs the shortest order any route makes of the line on any link: a steer
  * under the shortest id in the shortest spelling (`shortestChannel`).
  */
 export function candidateFrameBytes(
