@@ -41010,6 +41010,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
   }
+  function devicesPackageOnlyRetry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حاول التحديث مجددًا من الأجهزة.`;
+      case "de":
+        return `Versuche das Update unter Geräte erneut.`;
+      case "es":
+        return `Vuelve a intentar la actualización desde Dispositivos.`;
+      case "fr":
+        return `Relancez la mise à jour depuis Appareils.`;
+      case "ja":
+        return `「デバイス」からもう一度アップデートしてください。`;
+      case "ko":
+        return `기기에서 업데이트를 다시 시도하세요.`;
+      case "pt-BR":
+        return `Tente atualizar novamente em Dispositivos.`;
+      case "zh-Hans":
+        return `请在「设备」中重试更新。`;
+      case "zh-Hant":
+        return `請在「裝置」中重試更新。`;
+      case "en-XA":
+        return `[Ţŕý ţĥé ûþðáţé áĝáîñ ƒŕöɱ Ðéṽîçéš. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Try the update again from Devices.‬`;
+    }
+    return `Try the update again from Devices.`;
+  }
   function devicesPackageOnlyUpdate() {
     switch (currentLanguage()) {
       case "ar":
@@ -132996,6 +133023,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOnly,
     devicesPackageOnlyCard,
     devicesPackageOnlyMatch,
+    devicesPackageOnlyRetry,
     devicesPackageOnlyUpdate,
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
@@ -137259,6 +137287,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOnly": ["device"],
     "devicesPackageOnlyCard": [],
     "devicesPackageOnlyMatch": [],
+    "devicesPackageOnlyRetry": [],
     "devicesPackageOnlyUpdate": [],
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
