@@ -174,8 +174,8 @@ start_box() {
 # lacks CAP_SYS_ADMIN. There the package's command starts the app without
 # the sandbox, and the app says so (docs/linux-packages.md, "The sandbox").
 # The installed box, copied as an image, runs once more that way, as the
-# person: --version must answer without Chromium's abort (exit 133), and a
-# run must say its sandbox is off and reach its running line. Chromium may
+# person: --version must answer with the package's version, which the
+# launcher gives before Chromium starts, and a run must say its sandbox is off and reach its running line. Chromium may
 # still stop its GPU process fatally once the run is told to stop, with no
 # screen to draw on, so only what comes before the run's stop is judged.
 SANDBOX_OFF_WORDS="Infinitary cannot turn its sandbox on here."
@@ -183,8 +183,9 @@ RUNNING_WORDS="Infinitary is running here with no window, started by a command."
 judge_container_without_sandbox() {
   local out="$1" before_stop
   grep -qx "unshare: none" "$out" || fail "the container with Docker's defaults made a user namespace, so it checks nothing"
-  grep -qx "version exit: [0-9]*" "$out" || fail "infinitary --version gave no exit code"
   ! grep -qx "version exit: 133" "$out" || fail "infinitary --version aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
+  grep -qx "version exit: 0" "$out" || fail "infinitary --version did not exit 0"
+  grep -qxF "Infinitary $VERSION" "$out" || fail "infinitary --version did not answer Infinitary $VERSION"
   before_stop="$(sed '/^Infinitary stopped\.$/q' "$out")"
   ! grep -q "FATAL" <<< "$before_stop" || fail "Chromium aborted in a container with Docker's defaults: $(grep -m1 FATAL <<< "$before_stop")"
   grep -qxF "$SANDBOX_OFF_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not say its sandbox is off"

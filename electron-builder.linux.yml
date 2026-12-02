@@ -90,7 +90,8 @@ linux:
 # firstmate-3000, Firstmate 3000's package, so installing it takes that
 # package's place (fpm writes --replaces as the Ubuntu package's Replaces
 # and the Fedora package's Obsoletes). Its install script, electron-builder's
-# own with one step added (packaging/linux/scripts/), leaves Firstmate
+# own with steps added and its command link and sandbox helper test changed
+# (packaging/linux/scripts/), leaves Firstmate
 # 3000's program path, /opt/firstmate-3000/firstmate-3000 and
 # /usr/bin/firstmate-3000, as links to its own program, so an older app
 # that installed it as an update starts again from where it started; its
@@ -123,7 +124,7 @@ deb:
     - --conflicts=firstmate-3000
     - --provides=firstmate-3000
     - packaging/linux/package-type/deb=/opt/infinitary/resources/package-type
-    - packaging/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
+    - packaging/generated/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
     - packaging/generated/linux/app.infinitary.secrets.approve.policy=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
   depends:
     - polkitd
@@ -155,7 +156,7 @@ rpm:
     - "--rpm-tag=Recommends: (gnome-keyring or kf6-kwallet or keepassxc)"
     - "--rpm-tag=Suggests: gnome-keyring"
     - packaging/linux/package-type/rpm=/opt/infinitary/resources/package-type
-    - packaging/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
+    - packaging/generated/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
     - packaging/generated/linux/app.infinitary.secrets.approve.policy=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
   depends:
     - polkit

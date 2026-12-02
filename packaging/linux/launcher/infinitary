@@ -4,16 +4,25 @@
 # sandbox on wherever Chromium can make it, and with --no-sandbox where it
 # cannot, as the AppImage's own launcher does; the app then says its sandbox
 # is off (src/main/linuxStartup.ts). Without this, Chromium aborts before any
-# of the app's own code runs, so even `infinitary --version` fails.
+# of the app's own code runs, so every start fails there.
 #
 # Chromium makes its sandbox from user namespaces first, then from its setuid
-# helper. A container shows both failing: Docker's default seccomp filter
-# refuses user namespaces and its root lacks CAP_SYS_ADMIN, so the helper
-# cannot make namespaces either; a privileged container on a system that
-# restricts user namespaces lets root make them but no other user, and the
-# install script, run as root, then leaves the helper an ordinary program.
+# helper. A container with Docker's defaults shows both failing: its seccomp
+# filter refuses user namespaces and its root lacks CAP_SYS_ADMIN, so the
+# setuid helper the install script leaves there cannot make namespaces
+# either. A privileged container keeps CAP_SYS_ADMIN, so its helper works.
 DIR=/opt/infinitary
 APP="$DIR/infinitary"
+# The package's version, filled in as the package is built
+# (packaging/linux/prepare-policy.mjs).
+VERSION='@VERSION@'
+
+# The app has no version command, and Chromium would decide on its sandbox
+# before any of the app's code could answer, so the launcher answers itself.
+if [ "$#" = 1 ] && { [ "$1" = --version ] || [ "$1" = -v ]; }; then
+  echo "Infinitary $VERSION"
+  exit 0
+fi
 
 sandbox_starts() {
   # User namespaces this user can make.

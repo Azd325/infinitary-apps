@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Ubuntu and Fedora packages' install script (electron-builder.linux.yml):
 # electron-builder 26.15.3's own templates/linux/after-install.tpl, with its
-# command link changed and steps added after it, marked below. electron-builder fills in
+# command link and sandbox helper test changed and steps added, marked below. electron-builder fills in
 # each dollar-brace name it knows and refuses any other, so the added step
 # writes its shell variables without braces.
 
@@ -52,14 +52,6 @@ for NAME in infinitary-axi infinitary-inbox-axi; do
     ln -sfn "/opt/${sanitizedProductName}/resources/axi-bin/$NAME" "$LINK"
 done
 
-# Check if user namespaces are supported by the kernel and working with a quick test:
-if ! { [[ -L /proc/self/ns/user ]] && unshare --user true; }; then
-    # Use SUID chrome-sandbox only on systems without user namespaces:
-    chmod 4755 '/opt/${sanitizedProductName}/chrome-sandbox' || true
-else
-    chmod 0755 '/opt/${sanitizedProductName}/chrome-sandbox' || true
-fi
-
 if hash update-mime-database 2>/dev/null; then
     update-mime-database /usr/share/mime || true
 fi
@@ -78,6 +70,7 @@ fi
 #
 # Unfortunately, at the moment AppArmor doesn't have a good story for backwards compatibility.
 # https://askubuntu.com/questions/1517272/writing-a-backwards-compatible-apparmor-profile
+APPARMOR_LOADED=
 if apparmor_status --enabled > /dev/null 2>&1; then
   APPARMOR_PROFILE_SOURCE='/opt/${sanitizedProductName}/resources/apparmor-profile'
   APPARMOR_PROFILE_TARGET='/etc/apparmor.d/${executable}'
@@ -91,9 +84,26 @@ if apparmor_status --enabled > /dev/null 2>&1; then
       # Extra flags taken from dh_apparmor:
       # > By using '-W -T' we ensure that any abstraction updates are also pulled in.
       # https://wiki.debian.org/AppArmor/Contribute/FirstTimeProfileImport
-      apparmor_parser --replace --write-cache --skip-read-cache "$APPARMOR_PROFILE_TARGET"
+      apparmor_parser --replace --write-cache --skip-read-cache "$APPARMOR_PROFILE_TARGET" && APPARMOR_LOADED=1
     fi
   else
     echo "Skipping the installation of the AppArmor profile as this version of AppArmor does not seem to support the bundled profile"
   fi
+fi
+
+# Changed: whether Chromium can make its sandbox from user namespaces is
+# tested as a person, with a uid map, as Chromium makes them, rather than as
+# root: a privileged container on a system that restricts user namespaces
+# lets root make one but no other user (docs/linux-packages.md, "The
+# sandbox"). The AppArmor profile loaded above lets the app's own program
+# make them where the test, run under no such profile, fails, as on every
+# Ubuntu 24.04 machine, so the helper stays an ordinary program there. Run
+# after the profile step, which this test depends on.
+if [[ -L /proc/self/ns/user ]] && runuser -u nobody -- unshare -Ur true >/dev/null 2>&1; then
+    chmod 0755 '/opt/${sanitizedProductName}/chrome-sandbox' || true
+elif [ -n "$APPARMOR_LOADED" ]; then
+    chmod 0755 '/opt/${sanitizedProductName}/chrome-sandbox' || true
+else
+    # Use SUID chrome-sandbox only where nothing else gives the sandbox:
+    chmod 4755 '/opt/${sanitizedProductName}/chrome-sandbox' || true
 fi
