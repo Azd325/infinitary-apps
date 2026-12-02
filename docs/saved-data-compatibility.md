@@ -735,7 +735,7 @@ An ask kept before `always` keeps the whole action's Always allow its card showe
 
 ## Read a resource's fixed description
 
-An MCP server's `read_resource` grant in `action-approvals.json`, a place and a task's allowance bind its description, which named the server's resource addresses before and is now one fixed sentence (`docs/integrations.md`, "MCP servers").
+An MCP server's `read_resource` grant in `action-approvals.json` and a task's allowance bind its description, which named the server's resource addresses before and is now one fixed sentence (`docs/integrations.md`, "MCP servers").
 A grant saved under the earlier wording for the resources the server offers now is saved again under the fixed sentence the first time this build lists the server, and a task's allowance or waiting ask in that wording still holds; a wording for other resources ends as before.
 No file changes shape and nothing asks the person for a step.
 An older build reads the rewritten grant as a changed description and forgets it, so Read a resource asks once there, and once more back on this build.
