@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "contract-names-within-hello-limit",
-      "reason": "Internal: two contract change names that merged together now share one, so a hello's list of names stays within the 256 it may carry, and the command process's test bundle keeps SQLite outside it as the app's build does; the features both names describe keep their release notes, and nothing a person sees changes."
+      "reason": "Internal: two contract change names that merged together now share one, so a hello's list of names stays within the 256 it may carry; the command process's test bundle keeps SQLite outside it as the app's build does; and the pending pager journey presses its keys during the held card move it tests. The features both names describe keep their release notes, and nothing a person sees changes."
     }
   ]
 }
