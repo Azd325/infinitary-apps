@@ -98,10 +98,15 @@ done'
 
 # The menu entry starts the package's launcher, as /usr/bin/infinitary
 # does, so a start from the menu turns the sandbox off only where it cannot
-# start (docs/linux-packages.md, "The sandbox").
+# start (docs/linux-packages.md, "The sandbox"). Only the program is judged:
+# electron-builder writes the empty argument list as a second space before
+# %U.
 # shellcheck disable=SC2016 # the shell in the box expands it
 MENU_ENTRY='exec="$(grep "^Exec=" /usr/share/applications/infinitary.desktop || true)"
-[ "$exec" = "Exec=/opt/infinitary/resources/launcher/infinitary %U" ] || { echo "the menu entry has ${exec:-no Exec line}, not the launcher" >&2; exit 1; }'
+case "$exec" in
+  "Exec=/opt/infinitary/resources/launcher/infinitary "*) ;;
+  *) echo "the menu entry has ${exec:-no Exec line}, not the launcher" >&2; exit 1 ;;
+esac'
 
 # Secrets keeps its keys in the session's secret store, so the Ubuntu
 # package recommends one, the Fedora package carries the same as a weak
