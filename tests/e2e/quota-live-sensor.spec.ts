@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { claudeOwnFolderCardId } from "../../src/core/orchestrator/hostCards";
 import { claudeWindowLabel } from "../../src/core/quota/providers/claude";
 import { COPILOT_PLAN, COPILOT_PREMIUM_LABEL } from "../../src/core/quota/providers/copilot";
 import {
@@ -440,6 +441,11 @@ function seedCopilotAccounts(userDataDir: string, signIns: Record<string, string
   );
 }
 
+/**
+ * A Claude account connected before each account kept its own folder: it
+ * runs on the Terminal's `~/.claude` login, which these readings are about,
+ * so it has no folder record and the first mate asks once to move it.
+ */
 function seedAccounts(userDataDir: string) {
   seedAccountStore(userDataDir, "anthropic-claude", CLAUDE_PERSONAL, {
     recursive: true,
@@ -561,6 +567,13 @@ test.describe("the real quota sensor, end to end", () => {
     await expect(row.getByText(claudeWindowLabel(UNRELEASED_WINDOW))).toHaveCount(0);
     // The request really carried the account's own stored token.
     expect(stub.seen).toContain("live-token");
+    // On the Terminal's login, the account is asked once to move into its own folder.
+    const { page } = app;
+    await expect
+      .poll(async () =>
+        (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.id),
+      )
+      .toContain(claudeOwnFolderCardId(CLAUDE_PERSONAL));
   });
 
   // INF-2318, approved slim step 2: one reading owns the current identity
