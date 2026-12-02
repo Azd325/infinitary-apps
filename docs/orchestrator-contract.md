@@ -277,6 +277,7 @@ Each input the first mate is served opens with one context, and a context carrie
   Until it is read the fold is kept on the task record by the conversation's resume token (`TaskTurns.holdFold`, `foldTold`), so the same conversation reopened after a quit, an update, a move or a stop still tells it on its first turn.
   A renewed conversation hears none, since it starts from its brief with the restart's own reason.
   A conversation on a computer that does not report its folds hears on every turn after its first that it may have folded, with the same reread.
+  A line weighed against one frame while no conversation is open counts the fold line its reopen tells (`CrewSessions.foldToTellOnOpen`, `candidateFrameBytes`).
 
 `src/core/orchestrator/contextDelivery.test.ts` and the "INF-1712" tests in `src/core/orchestrator/firstmateAgent.context.test.ts` hold the first mate's fold, and `src/core/orchestrator/crewTurns.test.ts` ("a crewmate's turn after its conversation folded into a summary"), `src/core/orchestrator/crewTurns.folds.test.ts` and `src/core/orchestrator/crewFolds.test.ts` hold the crewmate's; `latestContext` in `tests/e2e/providerRequest.ts` folds a request's contexts in order the way the model reads them.
 
