@@ -5,7 +5,7 @@ import type {
   CardObservationSource,
   CardThread,
 } from "@shared/cards";
-import { cardWord, mergeEffectOf } from "@shared/cards";
+import { cardWord, mergeEffectOf, onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type { CardEvidence } from "./cardEvidence";
 import type { CardAuthorRef, CardServiceHost, CloseOut } from "./cardStackTypes";
@@ -207,15 +207,20 @@ export class CardRelease {
   }
 
   /**
-   * A card was shown (`show-card`). A crewmate's card still waiting for its
-   * close-out has never been on the stage, so focusing it alone found
-   * nothing to show (INF-8284): a crewmate that raises a card mid-turn and
-   * keeps working may not close out for a long time. Showing it is its
-   * arrival; a story note's merge or a rework's checks still hold it.
+   * A card was shown (`show-card`). A crewmate's card held off the stage for
+   * its close-out has nothing to focus (INF-8284): a crewmate that raises a
+   * card mid-turn and keeps working may not close out for a long time.
+   * Showing it is its arrival, run as the per-card idle close-out so its
+   * held revisions reach the thread too; a story note's merge or a rework's
+   * checks still hold it. A card the stage already shows - one the captain
+   * replied under - keeps waiting for its crewmate's turn end (INF-926).
    */
   shown(cardId: string): void {
     const card = this.cards.get(cardId);
-    if (card?.author === "crewmate" && card.awaiting === "close-out") this.release(card, "idle");
+    if (card?.author !== "crewmate" || card.awaiting !== "close-out" || onStage(card)) return;
+    const released: string[] = [];
+    this.releaseWrites(card, "idle", released);
+    this.broadcastReleased(released);
   }
 
   /** Keep a reworked merge card off the stage for what holds it. */

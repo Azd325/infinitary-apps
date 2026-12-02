@@ -51,4 +51,84 @@ describe("show-card on a crewmate card waiting for its close-out", () => {
     expect(raised).toHaveLength(1);
     cards.dispose();
   });
+
+  // The incident's crewmate revised step 1 into step 2 under the first
+  // mate's thread line while the card was held; showing it releases the
+  // revision's line with the card.
+  it("releases the revision lines written while the card was held", () => {
+    const f = setup();
+    seedTask(f.tasks, {
+      id: "t1",
+      title: "Give every Claude account its own login",
+      status: "running",
+    });
+    const cards = f.make();
+    const step = {
+      id: "live-proof-steps",
+      title: "Live proof: sign in with your other Claude account now",
+      body: "<p>Step 1 of 5: sign in with your other Claude account.</p>",
+      actions: [],
+      holdsPlace: true,
+    };
+    const id = cards.emitCrewmateCard("t1", step, "m");
+    cards.addMessage(id, "firstmate", "Signed in on the work account; go on to step 2.");
+    cards.emitCrewmateCard(
+      "t1",
+      {
+        ...step,
+        body: "<p>Step 2 of 5: open Settings, then Subscriptions.</p>",
+        reply: "Step 2 is up.",
+      },
+      "m",
+    );
+    const revisionLine = () => f.cardStore.messages(id).find((message) => message.revision);
+    expect(revisionLine()?.revision?.released).toBe(false);
+
+    cards.showOpenCard(id);
+
+    expect(onTheStack(cards, id)).toBe(true);
+    expect(revisionLine()?.revision?.released).toBe(true);
+    cards.dispose();
+  });
+
+  // INF-926 and INF-797: a card the captain replied under is already on the
+  // stage; once its crewmate answers mid-turn it waits for that turn's end,
+  // and showing it does not end that wait early.
+  it("leaves a replied-under card waiting for its crewmate's turn end", () => {
+    const f = setup();
+    seedTask(f.tasks, {
+      id: "t1",
+      title: "Give every Claude account its own login",
+      status: "running",
+    });
+    const cards = f.make();
+    const id = cards.emitCrewmateCard(
+      "t1",
+      {
+        id: "pick-account",
+        title: "Which Claude account signs in first?",
+        body: "<p>Pick the account to sign in with first.</p>",
+        actions: [
+          { id: "work", label: "Work account", default: true },
+          { id: "home", label: "Home account" },
+        ],
+      },
+      "m",
+    );
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
+    const question = cards.addMessage(id, "captain", "why the work account first?");
+    cards.replyFromCrewmate("t1", {
+      cardId: id,
+      text: "It holds the subscription.",
+      answersMessage: question.id,
+    });
+    expect(cards.get(id)?.awaiting).toBe("close-out");
+
+    cards.showOpenCard(id);
+
+    expect(cards.get(id)?.awaiting).toBe("close-out");
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
+    expect(cards.get(id)?.awaiting).toBeUndefined();
+    cards.dispose();
+  });
 });
