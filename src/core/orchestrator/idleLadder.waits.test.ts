@@ -1224,7 +1224,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     // its time brings one steer.
     it("the hold the stall wake offers, taken through update_task, ends the stall until its time", async () => {
       const harness = await stopped();
-      const { supervisor, crewmate, ops, cards, taskId, tasks, idleSince, at } = harness;
+      const { supervisor, crewmate, ops, cards, taskId, idleSince, at } = harness;
       await at(minutes(10));
       await endTurn(crewmate, taskId);
       await at(minutes(20));

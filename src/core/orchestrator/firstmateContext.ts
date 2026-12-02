@@ -334,6 +334,7 @@ export class FirstmateContext {
     // A captain's "close" is only ever a live note's own button (INF-2794):
     // Done on a saved answer, which closes its task answered, or Got it on
     // any other note. Putting a card aside resolves nothing (INF-8358).
+    // i18n-exempt: the first mate's context line, never shown to a person
     const what =
       action === "close"
         ? card.answering === true && task?.closedReason === "answered"

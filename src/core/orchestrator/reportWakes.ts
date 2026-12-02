@@ -267,10 +267,13 @@ export const FINISHED_REPORT_WORDS = "It declared its work finished";
 
 /** What a report's finish says: an answer still up names where it waits, never that nothing is left. */
 function finishedText(facts: { finished?: true; answerUp?: "saved" | "card" }): string {
+  // i18n-exempt: served to the first mate in a report wake, stays English
   const lead = facts.finished ? `${FINISHED_REPORT_WORDS}; its` : "Its";
   if (facts.answerUp === "saved")
+    // i18n-exempt: served to the first mate in a report wake, stays English
     return ` ${lead} saved answer waits for the captain's Done in its record, which closes the task.`;
   if (facts.answerUp === "card")
+    // i18n-exempt: served to the first mate in a report wake, stays English
     return ` ${lead} card is still on the captain's screen, where their Done or choice ends the task.`;
   return facts.finished
     ? ` ${FINISHED_REPORT_WORDS}: the captain has read its outcome and nothing is left for it.`
