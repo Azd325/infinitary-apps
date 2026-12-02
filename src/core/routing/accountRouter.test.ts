@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { type AccountPool, AccountSelector } from "./accountRouter";
+import { projectSides } from "./projectSide";
 
 const snapshot = (
   rows: { accountId: string; percent: number | undefined }[],
@@ -438,6 +439,52 @@ describe("AccountSelector keeps work and personal plans apart", () => {
       "openai-codex",
     );
     expect(picked).toBeUndefined();
+  });
+
+  // The captain's keep-apart answer: a project keeps to the kind of plan its
+  // work first ran on, a work seat or a personal plan.
+  it("keeps each project on the side its earlier task ran on, and a new project on the pin's", async () => {
+    const hour = 3_600_000;
+    const task = (id: string, projectId: string, accountId: string | null, startedAt: number) => ({
+      id,
+      projectId,
+      accountId,
+      createdAt: startedAt - hour,
+      startedAt: accountId ? startedAt : null,
+    });
+    const records = [
+      task("task-acme-1", "project-acme", "max", 1 * hour),
+      task("task-acme-2", "project-acme", "seat", 2 * hour),
+      task("task-home-1", "project-home", "max", 3 * hour),
+      task("task-acme-3", "project-acme", null, 4 * hour),
+      task("task-home-2", "project-home", null, 5 * hour),
+      task("task-new-1", "project-new", null, 6 * hour),
+    ];
+    const tasks = {
+      get: (id: string) => records.find((row) => row.id === id),
+      list: () => records,
+      onChange: () => () => {},
+    };
+    const accountPool = sided("pro");
+    const pick = (taskId: string, percents: number[]) =>
+      new AccountSelector({
+        pool: accountPool,
+        quota: {
+          latest: () =>
+            snapshot([
+              { accountId: "seat", percent: percents[0] },
+              { accountId: "max", percent: percents[1] },
+              { accountId: "pro", percent: percents[2] },
+            ]),
+        },
+        flagshipAccountId: () => null,
+        decisions: new DecisionStore(openInMemoryDatabase()),
+        projectSide: projectSides(tasks, accountPool),
+      }).selectForSpawn(taskId, "openai-codex");
+    // The pinned personal plan is spent; each project still keeps its side.
+    expect(await pick("task-acme-3", [20, 90, 0])).toBe("seat");
+    expect(await pick("task-home-2", [90, 20, 0])).toBe("max");
+    expect(await pick("task-new-1", [90, 20, 0])).toBe("max");
   });
 
   it("offers the captain room on either side, never on the account work waits on", () => {

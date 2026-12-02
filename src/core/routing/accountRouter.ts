@@ -53,6 +53,13 @@ export type AccountSelectorOptions = {
    * sibling's list names the model.
    */
   accountModels?: () => { accountId: string; models: { provider: string; id: string }[] }[];
+  /**
+   * The plan side the task's project already ran this provider's work on:
+   * the known side of the account its most recent other task bound, so a
+   * project keeps to one kind of plan (docs/claude-client.md, "Work and
+   * personal plans").
+   */
+  projectSide?: (taskId: string, piProviderId: string) => PlanSide | undefined;
 };
 
 export class AccountSelector {
@@ -124,7 +131,7 @@ export class AccountSelector {
     const placed = await this.options.placedWork?.prepare(
       this.options.quota.latest()?.providers ?? [],
     );
-    const decision = this.decide(piProviderId, crew, placed);
+    const decision = this.decide(piProviderId, crew, placed, taskId);
     if (!decision) return { record: () => {}, selected: () => {} };
     const record = () => {
       this.options.decisions.recordAccount({
@@ -180,14 +187,20 @@ export class AccountSelector {
    * model and the account that serves it are judged on the same facts.
    * `placed` is the work the routing evaluation already read.
    */
-  crewAccount(piProviderId: string, model: string, placed: PlacedWorkData): string | undefined {
-    return this.decide(piProviderId, { model }, placed)?.accountId;
+  crewAccount(
+    piProviderId: string,
+    model: string,
+    placed: PlacedWorkData,
+    taskId?: string,
+  ): string | undefined {
+    return this.decide(piProviderId, { model }, placed, taskId)?.accountId;
   }
 
   private decide(
     piProviderId: string,
     crew: { model: string; passing?: readonly string[] } | undefined,
     placed: PlacedWorkData | undefined,
+    taskId?: string,
   ) {
     // An account that already failed to open the model is passed over.
     const candidates = this.candidatesFor(piProviderId, crew?.model, placed).filter(
@@ -196,7 +209,7 @@ export class AccountSelector {
     if (candidates.length === 0) return undefined;
     const pinned = this.options.pool.pinnedAccount(piProviderId);
     const flagship = this.options.flagshipAccountId();
-    const side = this.sideOf(piProviderId, pinned, flagship);
+    const side = this.sideOf(piProviderId, pinned, flagship, taskId);
     return selectAccount({
       providerId: piProviderId,
       candidates,
@@ -211,15 +224,17 @@ export class AccountSelector {
 
   /**
    * The side work of the provider stays on by itself (docs/claude-client.md,
-   * "Work and personal plans"): the pinned account's, else the first mate's
-   * when it is one of this provider's, else the side of the account picked
-   * most recently. Undefined while no account's plan is known, or when
-   * every known plan sits on one side, which leaves nothing to keep apart.
+   * "Work and personal plans"): the side the task's project already ran on,
+   * else the pinned account's, else the first mate's when it is one of this
+   * provider's, else the side of the account picked most recently.
+   * Undefined while no account's plan is known, or when every known plan
+   * sits on one side, which leaves nothing to keep apart.
    */
   sideOf(
     piProviderId: string,
     pinned = this.options.pool.pinnedAccount(piProviderId),
     flagship = this.options.flagshipAccountId(),
+    taskId?: string,
   ): PlanSide | undefined {
     const planSide = this.options.pool.planSideSync?.bind(this.options.pool);
     if (!planSide) return undefined;
@@ -233,6 +248,8 @@ export class AccountSelector {
     const latest = accounts
       .filter((account) => planSide(account.id) !== undefined)
       .sort((a, b) => (b.lastSelectedAt ?? 0) - (a.lastSelectedAt ?? 0))[0];
+    const project = taskId ? this.options.projectSide?.(taskId, piProviderId) : undefined;
+    if (project && sides.has(project)) return project;
     return own(pinned) ?? own(flagship) ?? (latest ? planSide(latest.id) : undefined);
   }
 

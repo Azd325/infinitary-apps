@@ -335,7 +335,7 @@ export class TaskMoves {
       source.record.shape ?? undefined,
     );
     const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
-    return this.preparedMove(taskId, model, prepared);
+    return this.preparedMove(taskId, model, prepared && { ...prepared, taskId });
   }
 
   async requestMove(taskId: string, ask: MoveAsk) {
@@ -757,7 +757,7 @@ export class TaskMoves {
         !passed.has(offeringKey(model)) &&
         failed?.has(offeringKey(model)) !== true;
       const look = (on = prepared) => {
-        const preview = router.preview(record.prompt, shape, { ...on, only });
+        const preview = router.preview(record.prompt, shape, { ...on, only, taskId });
         const choice = preview.result.choice;
         if (!choice || preview.requiresReasoningWait) return undefined;
         if (offeringKey(choice) === offeringKey(from)) return undefined;

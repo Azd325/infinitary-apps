@@ -596,6 +596,7 @@ export async function createServices(
     quota,
     placedWork,
     ledger,
+    tasks,
     ticker,
   });
   const {

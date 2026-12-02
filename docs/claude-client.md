@@ -88,7 +88,9 @@ The conversation's transcript is in the folder it last ran in, so the session co
 ### Work and personal plans
 
 A Claude Team or Enterprise seat is a work plan and every other plan is personal, as the client's status names it (`planSide`).
-Work moves by itself only between accounts on one side: the side of the pinned account, else the first mate's, else the account picked most recently (`AccountSelector.sideOf`); the first mate's seat moves the same way (`Flagship.sibling`).
+Each project keeps to one side: a task's work moves by itself only between accounts on the side its project's most recent other task of that provider ran on, read from the task record (`projectSides`).
+A project with no such task takes the side of the pinned account, else the first mate's, else the account picked most recently (`AccountSelector.sideOf`); the first mate's seat moves the same way (`Flagship.sibling`).
+Routing ranks a task's models by the account that side would bind, so the model it picks and the account its spawn binds read the same side; when that side has no room, the pick binds no account of that provider rather than crossing.
 The switch card may offer an account on the other side, and says so; only the captain's click crosses.
 
 Never let a test or probe start a real Claude sign-in.
