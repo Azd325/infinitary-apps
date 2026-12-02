@@ -311,7 +311,9 @@ test("paging back to a task record dims its number until its detail draws", asyn
     await expect(recordCard(page)).toHaveAttribute("data-task-record", task.id);
     await page.getByRole("button", { name: "Next card", exact: true }).click();
     await expect(shownCard(page, tide)).toBeVisible();
-    await expect(recordCard(page)).toHaveCount(0);
+    // The shown slot can be measurable at opacity zero, before it has a drawing to hold.
+    await expect(presentation).toHaveAttribute("data-card-revealed", "");
+    await expect(page.locator('[data-stage-entry="outgoing"]')).toHaveCount(0);
     const release = await holdRead(app, { taskId: task.id });
     await page.getByRole("button", { name: "Previous card", exact: true }).click();
     const held = page.locator('[data-stage-entry="outgoing"][data-stage-entry-id="harbour-0"]');
