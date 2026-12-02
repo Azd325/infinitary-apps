@@ -1,6 +1,6 @@
 import type { AppDatabase } from "./db";
-import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
 import { RUN_INDEXES } from "./runTasks";
+import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
 import { ORIGIN_EVENT, STOP_LINE } from "./taskEventStore";
 import { EVERY_STATUS, MISSING_INVARIANTS } from "./taskInvariants";

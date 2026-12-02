@@ -472,7 +472,7 @@ describe("a rule's run's round", () => {
         title: `Check issue ${id}`,
         status: "running",
         parentId,
-        shape: { program_part: { call: 0, hash: id, label: id } },
+        shape: { kind: "research", program_part: { call: 0, hash: id, label: id } },
       });
     part("run-1-part", program);
     part("run-1-part-of-part", "run-1-part");

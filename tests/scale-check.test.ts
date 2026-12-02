@@ -394,7 +394,7 @@ async function buildRecord() {
     status: "queued",
     startPolicy: "on-request",
     parentId: "round-0",
-    shape: { program_part: { call: 0, hash: "round-part", label: "issue" } },
+    shape: { kind: "research", program_part: { call: 0, hash: "round-part", label: "issue" } },
   });
   for (let index = 0; index < QUEUED; index += 1)
     seedTask(tasks, {

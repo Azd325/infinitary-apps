@@ -38,6 +38,7 @@ export const RUN_INDEXES = `
  * task's first one. Its bare column names resolve to the inner row, as the
  * index's own text needs to match.
  */
+// i18n-exempt: SQL, never shown to a person
 const noEarlierRunNote = (task: string, after?: string) => `NOT EXISTS (
   SELECT 1 FROM task_events earlier INDEXED BY task_events_run_order
   WHERE earlier.task_id = ${task} AND ${RUN_EVENT}
@@ -57,6 +58,7 @@ export function runTaskIds(
   run: number,
   partsInProgramTable: boolean,
 ): string[] {
+  // i18n-exempt: SQL, never shown to a person
   const part = partsInProgramTable
     ? `EXISTS (SELECT 1 FROM task_programs p WHERE p.task_id = t.id
         AND json_extract(p.value_json, '$.program_part') IS NOT NULL)`
