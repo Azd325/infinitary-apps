@@ -13,12 +13,12 @@ import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seededRandom } from "../../../tests/helpers/seededRandom";
+import { CHANGES_LISTED_FIRST } from "../connection/changesListedFirst";
 import {
   type HomeConnection,
   startConnection,
   type WorkDeviceVersion,
 } from "../connection/connection";
-import { CHANGES_LISTED_FIRST } from "../connection/changesListedFirst";
 import {
   CONTRACT_CHANGES,
   contractChange,

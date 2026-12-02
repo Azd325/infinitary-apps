@@ -242,7 +242,6 @@
                   }
                 },
                 "laterChanges": {
-                  "maxItems": 2048,
                   "type": "array",
                   "items": {
                     "type": "string",
@@ -560,7 +559,6 @@
               }
             },
             "laterChanges": {
-              "maxItems": 2048,
               "type": "array",
               "items": {
                 "type": "string",

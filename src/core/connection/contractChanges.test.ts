@@ -4,7 +4,6 @@ import {
   CHANGES_LIMIT,
   clientFrameSchema,
   homeFrameSchema,
-  LATER_CHANGES_LIMIT,
   listedChanges,
 } from "@shared/connection";
 import { PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
@@ -72,7 +71,6 @@ describe("the contract's changes by name", () => {
     const lists = changeLists(CONTRACT_CHANGES.names);
     expect(lists.changes).toEqual(CHANGES_LISTED_FIRST);
     expect(lists.laterChanges).toContain("later-changes");
-    expect(lists.laterChanges?.length).toBeLessThanOrEqual(LATER_CHANGES_LIMIT);
 
     // What a build from before the second list reads a welcome with: its `changes` capped at 256,
     // and no `laterChanges`, so the field is dropped unread.
@@ -85,9 +83,9 @@ describe("the contract's changes by name", () => {
       changes: CHANGES_LISTED_FIRST,
     });
     // One list of every name is what the older build refuses, and what this build would have sent.
-    expect(olderWelcome.safeParse(welcomeOf({ changes: [...CONTRACT_CHANGES.names] })).success).toBe(
-      false,
-    );
+    expect(
+      olderWelcome.safeParse(welcomeOf({ changes: [...CONTRACT_CHANGES.names] })).success,
+    ).toBe(false);
   });
 
   it("finds a name only the second list carries", () => {
@@ -96,6 +94,9 @@ describe("the contract's changes by name", () => {
     const listed = welcome.t === "welcome" ? listedChanges(welcome).changes : undefined;
     expect(listsChange(listed, contractChange("later-changes"))).toBe(true);
     expect(changeLists([])).toEqual({});
+    // The second list has no count of its own, so a build that reads it is never refused for its length.
+    const many = Array.from({ length: 5000 }, (_, at) => `later-name-${at}`);
+    expect(homeFrameSchema.safeParse(welcomeOf({ laterChanges: many })).success).toBe(true);
   });
 
   // INF-1109's conflict-required update: these additions reached main before the

@@ -343,9 +343,6 @@ const spellingsSchema = z.array(z.string().min(1).max(32)).max(16).optional();
  */
 export const CHANGES_LIMIT = 256;
 
-/** The most names `laterChanges` holds; only builds that read the field know this number. */
-export const LATER_CHANGES_LIMIT = 2048;
-
 /**
  * The name of each minor contract change a side has, one per file in
  * `src/shared/contract-changes/` but the major's
@@ -355,12 +352,12 @@ export const LATER_CHANGES_LIMIT = 2048;
  * such a build drops unread. A reader takes both as one (`listedChanges`).
  * A feature that needs the other side to have a change waits for its name
  * there; a side that says nothing has none. Open strings, as spellings are.
+ * `laterChanges` has no count of its own: the frame's size bounds it
+ * (`CONNECTION_MAX_FRAME_BYTES`), so a build that reads it never refuses a
+ * hello or welcome for how many names it lists.
  */
 const changesSchema = z.array(z.string().min(1).max(64)).max(CHANGES_LIMIT).optional();
-const laterChangesSchema = z
-  .array(z.string().min(1).max(64))
-  .max(LATER_CHANGES_LIMIT)
-  .optional();
+const laterChangesSchema = z.array(z.string().min(1).max(64)).optional();
 
 /**
  * A hello or welcome with both its lists of change names read as one, in
