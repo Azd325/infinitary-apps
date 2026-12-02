@@ -13,6 +13,8 @@ import {
   cardReaderWritesLead,
   integrationsConfirmKeeps,
   integrationsConfirmNotNow,
+  integrationsConfirmStepLine,
+  integrationsConfirmStepTitle,
   integrationsConfirmTitle,
 } from "@shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS, integrationApprovalsTitle } from "@shared/integrations";
@@ -36,6 +38,7 @@ import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { TaskService } from "../tasks/taskService";
 import { CardChoiceUnavailableError } from "./cardActions";
+import { escapeCardText } from "./cardText";
 import { WRITE_ANSWERED_LEAD } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
 import { integrationAheadCard } from "./integrationAheadCard";
@@ -1240,5 +1243,54 @@ describe("a place's own question on its confirmation card", () => {
       [integrationsConfirmNotNow(), "deny", undefined, false, true],
       ["Allow once", "once", "ALLOW_ONCE", true, false],
     ]);
+  });
+
+  // INF-8374: every card in the captain's chain read Gmail asks before “Send a message”,
+  // including those where Google asked only to read the mail being answered. The task
+  // asked that such a card name what Google asks to run.
+  it("names the read Google asks about as a step of the action, not as the send", () => {
+    const step = {
+      ...question,
+      message: "**Read** this email?",
+      question: "Allow Infinitary to use get_message for this email?",
+      step: "get_message",
+    };
+    const card = integrationApprovalCard(
+      { ...ask("ia-read", 2), confirm: step },
+      { id: "task-1", title: "Answer Lena" },
+    );
+    expect(card.title).toBe(
+      integrationsConfirmStepTitle({
+        asker: "Gmail",
+        step: "get_message",
+        action: "Send an email",
+      }),
+    );
+    expect(card.title).not.toBe(
+      integrationsConfirmTitle({ asker: "Gmail", action: "Send an email" }),
+    );
+    expect(card.body).toContain(
+      escapeCardText(
+        integrationsConfirmStepLine({
+          asker: "Gmail",
+          step: "get_message",
+          action: "Send an email",
+        }),
+      ),
+    );
+    // The same question about the send itself keeps the action's title and no step line.
+    const own = integrationApprovalCard(
+      { ...ask("ia-send", 3), confirm: question },
+      { id: "task-1", title: "Answer Lena" },
+    );
+    expect(own.body).not.toContain(
+      escapeCardText(
+        integrationsConfirmStepLine({
+          asker: "Gmail",
+          step: "get_message",
+          action: "Send an email",
+        }),
+      ),
+    );
   });
 });

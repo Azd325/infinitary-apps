@@ -482,3 +482,77 @@ describe("Docs and Sheets at Asks you", () => {
       expect(world.google.calls(service)).toEqual([]);
   });
 });
+
+// INF-8374: after the captain's Allow once on Google's question, the action runs
+// again with that answer. The task asked that it reuse every call that finished,
+// so create_spreadsheet and create_document "must never make a second file".
+describe("Google's questions inside a Docs or Sheets action", () => {
+  /**
+   * The captain approves the crew's call, then answers each question Google
+   * asks with Allow once. Answers each question's service and tool, in order,
+   * and the last outcome's answer.
+   */
+  async function allowingEach(world: GoogleWorld, action: string, input: unknown) {
+    await call(world, action, input);
+    const asks = () => world.tasks.get("task-1")?.delivery?.writeAsks ?? [];
+    let sent = await world.integrations.sendAsk("task-1", asks().at(0)?.id ?? "");
+    const questions: string[] = [];
+    while (sent.outcome.kind === "refused" && sent.outcome.confirming) {
+      const question = asks().find(
+        (ask) => sent.outcome.kind === "refused" && ask.id === sent.outcome.confirming,
+      );
+      const confirm = question?.kind === "integration" ? question.confirm : undefined;
+      questions.push(`${confirm?.asker} ${JSON.parse(confirm?.state ?? "{}").tool}`);
+      if (questions.length > 6) throw new Error(`Google kept asking: ${questions.join(", ")}`);
+      sent = await world.integrations.sendAsk("task-1", question?.id ?? "", "once", "ALLOW_ONCE");
+    }
+    expect(sent.outcome).toEqual({ kind: "ran" });
+    return { questions, made: parsed(sent.answer ?? "") };
+  }
+
+  const titled = (world: GoogleWorld, title: string) =>
+    [...world.google.files.values()].filter((file) => file.title === title);
+
+  it("makes one spreadsheet with its tabs and rows when Drive and Sheets each ask first", async () => {
+    const world = await signedIn();
+    for (const tool of ["create_file", "update_spreadsheet", "update_formulas"])
+      world.google.knobs.confirm.add(tool);
+    const { questions, made } = await allowingEach(world, "create_spreadsheet", {
+      title: "Lens rental",
+      tabs: ["Lenses"],
+      rows: [["Lens", "Days"]],
+    });
+
+    expect(questions).toEqual([
+      "Google Drive create_file",
+      "Google Sheets update_spreadsheet",
+      "Google Sheets update_formulas",
+    ]);
+    expect(titled(world, "Lens rental")).toHaveLength(1);
+    expect(world.google.calls("drive").filter((seen) => seen.tool === "create_file")).toHaveLength(
+      2,
+    );
+    expect(made).toMatchObject({ name: "Lens rental", tabs: ["Lenses"], rows: 1 });
+    expect(fileOf(world, String(made.id))?.tabs).toEqual([
+      { sheetId: 0, title: "Lenses", rows: [["Lens", "Days"]] },
+    ]);
+    expect(world.google.answers.map((answer) => `${answer.tool} ${answer.choice}`)).toEqual([
+      "create_file ALLOW_ONCE",
+      "update_spreadsheet ALLOW_ONCE",
+      "update_formulas ALLOW_ONCE",
+    ]);
+  });
+
+  it("makes one doc when Drive asks before making it", async () => {
+    const world = await signedIn();
+    world.google.knobs.confirm.add("create_file");
+    const { questions, made } = await allowingEach(world, "create_document", {
+      title: "Call sheet, Oct 24",
+      text: "Roof at 6am",
+    });
+
+    expect(questions).toEqual(["Google Drive create_file"]);
+    expect(titled(world, "Call sheet, Oct 24")).toHaveLength(1);
+    expect(made).toMatchObject({ id: titled(world, "Call sheet, Oct 24")[0]?.id });
+  });
+});

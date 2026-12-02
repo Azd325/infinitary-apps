@@ -251,7 +251,9 @@ export type IntegrationAsk = {
    * and the state the same call takes back with the captain's pick. Its
    * card offers one button per choice, each sending that pick once.
    * `asker` names the service that asks (Gmail); it and `question` are
-   * absent on a question kept before the card named them.
+   * absent on a question kept before the card named them. `step` names the
+   * call the place asks about, by its own name (get_message), when that
+   * call only reads, as a step of an action that changes or sends something.
    */
   confirm?: {
     message: string;
@@ -259,6 +261,7 @@ export type IntegrationAsk = {
     options: { value: string; label: string }[];
     state: string;
     asker?: string;
+    step?: string;
   };
   at: number;
   sentAt?: number;
