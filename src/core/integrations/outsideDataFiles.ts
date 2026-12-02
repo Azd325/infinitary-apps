@@ -5,6 +5,7 @@ import {
   readFileSync,
   renameSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
@@ -219,7 +220,11 @@ export async function dueIn(
 
 /**
  * Write a file again with what is due replaced: read, replaced and renamed
- * into place in one go, keeping its mode. Answers how many it replaced.
+ * into place in one go, keeping its mode and its times. Answers how many it
+ * replaced. The times stay because readers pick the live copy of a Claude
+ * conversation, left in several login folders, by the one written last
+ * (`carryTranscript`, `newestClientTranscript`): a scrub that dated a frozen
+ * copy now would make it win over the conversation's live copy.
  */
 export function rewrite(file: string, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
   let facts: ReturnType<typeof statSync>;
@@ -235,5 +240,6 @@ export function rewrite(file: string, rule: ScrubRule, legacy: readonly LegacyCa
   const temp = `${file}.${process.pid}.outside`;
   writeFileSync(temp, done.value, { mode: facts.mode & 0o777 });
   renameSync(temp, file);
+  utimesSync(file, facts.atime, facts.mtime);
   return done.replaced;
 }
