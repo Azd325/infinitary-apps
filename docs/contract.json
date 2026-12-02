@@ -240,6 +240,15 @@
                     "minLength": 1,
                     "maxLength": 64
                   }
+                },
+                "laterChanges": {
+                  "maxItems": 2048,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
                 }
               },
               "required": [
@@ -543,6 +552,15 @@
             },
             "changes": {
               "maxItems": 256,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "laterChanges": {
+              "maxItems": 2048,
               "type": "array",
               "items": {
                 "type": "string",

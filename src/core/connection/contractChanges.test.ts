@@ -54,12 +54,12 @@ describe("the contract's changes by name", () => {
       protocolVersion: PROTOCOL_VERSION,
       ...changeLists(CONTRACT_CHANGES.names),
     });
-    expect(hello.t === "hello" && [...(listedChanges(hello).changes ?? [])].sort()).toEqual(
-      CONTRACT_CHANGES.names,
+    expect(hello.t === "hello" && new Set(listedChanges(hello).changes)).toEqual(
+      new Set(CONTRACT_CHANGES.names),
     );
     const welcome = homeFrameSchema.parse(welcomeOf(changeLists(CONTRACT_CHANGES.names)));
-    expect(welcome.t === "welcome" && [...(listedChanges(welcome).changes ?? [])].sort()).toEqual(
-      CONTRACT_CHANGES.names,
+    expect(welcome.t === "welcome" && new Set(listedChanges(welcome).changes)).toEqual(
+      new Set(CONTRACT_CHANGES.names),
     );
   });
 
