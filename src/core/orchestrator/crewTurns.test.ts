@@ -342,7 +342,11 @@ describe("a crewmate's turn after its conversation folded into a summary", () =>
     await tick();
     expect(await steer("Say what blocks you, or finish.")).not.toContain(FOLDED);
     await read();
+    // A fold the turn goes on after is followed by its next model request,
+    // which must not count as reading a fold no input has told yet.
     crewmate.emit({ type: "context_compacted", turn: "goes-on" });
+    crewmate.emit({ type: "request_started" });
+    await tick();
     expect(await steer("Report when the meter passes.")).toContain(FOLDED);
   });
 });

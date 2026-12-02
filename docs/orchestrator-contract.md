@@ -270,12 +270,12 @@ Each input the first mate is served opens with one context, and a context carrie
   The recovery stays on each input until one carrying it is read, and its steer is never redelivered as the captain's words.
   `src/core/orchestrator/openWork.ts` reads the owners' saved records and changes nothing.
 - **A crewmate's fold sends it back to its record.**
-  After a crewmate's conversation folds, its next turn's input says so ahead of the words that came after the fold, and tells it to read its brief, the captain's replies under its cards and its open cards from its task record with `tasks` before going on, naming where its whole conversation is saved (`crewFolds.ts`, `CrewTurns.foldToTell`).
+  After a crewmate's conversation folds, its next turn's input says so ahead of the words that came after the fold, and tells it to read its brief, the captain's replies under its cards and its open cards from its task record with `tasks` before going on, naming where its whole conversation is saved (`crewFolds.ts`, `CrewSessions.foldToTell`).
   The line stays on each turn until one carrying it is read, as the directions a fold drops do (`primitives/standing-directions.md`); a fold during a turn that goes on is told on the next turn, never steered into the running one.
   A renewed conversation hears none, since it starts from its brief with the restart's own reason.
   A conversation on a computer that does not report its folds hears on every turn after its first that it may have folded, with the same reread.
 
-`src/core/orchestrator/contextDelivery.test.ts` and the "INF-1712" tests in `src/core/orchestrator/firstmateAgent.context.test.ts` hold it; `latestContext` in `tests/e2e/providerRequest.ts` folds a request's contexts in order the way the model reads them.
+`src/core/orchestrator/contextDelivery.test.ts` and the "INF-1712" tests in `src/core/orchestrator/firstmateAgent.context.test.ts` hold the first mate's fold, and `src/core/orchestrator/crewTurns.test.ts` ("a crewmate's turn after its conversation folded into a summary") and `src/core/orchestrator/crewFolds.test.ts` hold the crewmate's; `latestContext` in `tests/e2e/providerRequest.ts` folds a request's contexts in order the way the model reads them.
 
 ## What the served text may name
 
