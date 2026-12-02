@@ -618,9 +618,8 @@ describe("the Claude seat's attachment", () => {
     session.dispose();
   });
 
-  // Found in the live proof: the first mate's seat moved to a second account
-  // resumed the Terminal folder's copy from before its first account had a
-  // folder of its own, and lost every turn since.
+  // Each folder a conversation left keeps a frozen copy, so the copy written
+  // last is the conversation; resuming any other loses every turn since.
   it("carries the copy written last, wherever it is, over frozen copies of the folders it left", async () => {
     const terminal = scratchDir("infinitary-claude-terminal-");
     const first = scratchDir("infinitary-claude-first-account-");

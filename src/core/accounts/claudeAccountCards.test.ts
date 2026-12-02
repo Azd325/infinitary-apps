@@ -77,9 +77,8 @@ describe("the card asking an older Claude account to sign in once more", () => {
     expect(state.withdrawn).toContain("card-claude-own-folder-acct_max");
   });
 
-  // Found in the live proof: the captain's F5 answer refuses another account
-  // with "Sign in to the same account", but the card the click answered was
-  // the only way to that sign-in, so nothing let them try again.
+  // The card is the only way to that sign-in, so a sign-in that leaves the
+  // account on the Terminal's login must raise it again.
   it("asks again after a sign-in that left the account on the Terminal's login", () => {
     const { state, cards } = world();
     state.terminal.add("acct_max");

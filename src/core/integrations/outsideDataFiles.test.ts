@@ -49,8 +49,8 @@ describe("the Claude client's files of a session", () => {
 
 // Each login folder a conversation left keeps a frozen copy of its
 // transcript, and the live copy is the one written last (docs/claude-client.md,
-// "Moving work between Claude accounts"); found in review: a scrub that dated
-// a frozen copy now made it win over the live one.
+// "Moving work between Claude accounts"), so a scrub must not date a frozen
+// copy newer than the live one.
 describe("replacing due words in a Claude transcript", () => {
   it("keeps the file's times, so a frozen copy stays older than the live one", () => {
     const day = 24 * 60 * 60 * 1000;

@@ -26,7 +26,10 @@ type PlanSide = "work" | "personal";
  *   again or nothing waits on it.
  *
  * Each is offered once per episode in this process: a card the captain put
- * away is not raised again until its condition ends and comes back.
+ * away is not raised again until its condition ends and comes back. The one
+ * exception is the sign-in card: the card is the only way to that sign-in,
+ * so a sign-in that leaves the account on the Terminal's login raises it
+ * again (`signInEnded`).
  */
 export type ClaudeAccountCardsOptions = {
   /** This Mac's own Claude accounts. */
