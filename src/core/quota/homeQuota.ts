@@ -113,6 +113,21 @@ export function claudeStoreDirOf(vault: AccountVault, accountId: string): string
   return binding.via === "own-folder" ? binding.configDir : defaultClaudeConfigDir();
 }
 
+/**
+ * Every folder Claude sessions live in: the Terminal's, and each Claude
+ * account's own (docs/claude-client.md, "Each Claude account's own folder").
+ */
+export function claudeLoginFoldersOf(vault: AccountVault): string[] {
+  return [
+    ...new Set([
+      defaultClaudeConfigDir(),
+      ...vault
+        .list(CLAUDE_PROVIDER_ID)
+        .flatMap((account) => claudeStoreDirOf(vault, account.id) ?? []),
+    ]),
+  ];
+}
+
 export function startHomeQuota(options: {
   host: Pick<HostCapabilities, "keychain">;
   standIns: Pick<StandIns, "quotaFixtureDir" | "quotaEndpoints">;

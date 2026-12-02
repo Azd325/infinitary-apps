@@ -7,7 +7,6 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { FSEVENTSD_RESTART_ORDER, fseventsdRestartResultSchema } from "@shared/resources";
 import { BATCHED_PULL_REQUESTS_OFFER } from "@shared/runbooks";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
@@ -20,7 +19,7 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
-import { ClaudeAccountCards } from "./accounts/claudeAccountCards";
+import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { buildProviderViews } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
@@ -104,7 +103,7 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
 import { startHomeCredits } from "./quota/homeCredits";
-import { claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
+import { claudeLoginFoldersOf, claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
@@ -112,7 +111,6 @@ import { modelChoiceOf } from "./routing/modelChoice";
 import { reconcileModelNews } from "./routing/modelNews";
 import { modelReasonOf } from "./routing/modelReason";
 import { PlacedWorkScores } from "./routing/placedWork";
-import { waitingApart } from "./routing/projectSide";
 import { servedSlots } from "./routing/router";
 import { Runbooks } from "./runbooks/runbooks";
 import type { SecretBroker } from "./secrets/brokers";
@@ -229,16 +227,7 @@ export async function createServices(
   });
   await vault.warm();
   await loginPath;
-  // Every folder Claude sessions live in: the Terminal's, and each Claude
-  // account's own (docs/claude-client.md, "Each Claude account's own folder").
-  const claudeLoginFolders = () => [
-    ...new Set([
-      defaultClaudeConfigDir(),
-      ...vault
-        .list(CLAUDE_PROVIDER_ID)
-        .flatMap((account) => claudeStoreDirOf(vault, account.id) ?? []),
-    ]),
-  ];
+  const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
@@ -1492,33 +1481,14 @@ export async function createServices(
   // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
   // an account connected before the update is asked for, and the offer to
   // move work waiting on a spent Claude account to one with allowance.
-  const claudeCards = new ClaudeAccountCards({
-    accounts: () => vault.list(CLAUDE_PROVIDER_ID),
-    organization: (accountId) => vault.organizationSync(accountId),
-    onTerminalLogin: (accountId) => vault.binding(accountId).via === "default-login",
-    onAccess: (accountId) => vault.accessSync(accountId) !== undefined,
-    spent: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",
-    waitingOn: (accountId) =>
-      tasks
-        .listActive()
-        .filter((record) => record.accountId === accountId && !record.deviceId)
-        .map((record) => record.title),
-    waitingApart: (accountId) =>
-      waitingApart(tasks.listOpen(), (id, from) => accounts.waitsApartOn(id, from), accountId).map(
-        (record) => record.title,
-      ),
-    roomElsewhere: (accountId) => accounts.roomElsewhere(CLAUDE_PROVIDER_ID, accountId),
-    planSide: (accountId) => vault.planSideSync(accountId),
+  const claudeCards = startClaudeAccountCards({
+    vault,
+    tasks,
+    accounts,
     cards: supervisor.cards.hostCards,
+    ticker,
   });
-  const syncClaudeCards = () => {
-    try {
-      claudeCards.sync();
-    } catch (error) {
-      console.warn("[claude-cards] could not sync:", error);
-    }
-  };
-  ticker.register("claude-account-cards", TICK_PERIOD_MS, syncClaudeCards);
+  const syncClaudeCards = claudeCards.sync;
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.
@@ -1700,13 +1670,7 @@ export async function createServices(
     auth,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
-    claudeSignInEnded: (accountId) => {
-      try {
-        claudeCards.signInEnded(accountId);
-      } catch (error) {
-        console.warn("[claude-cards] could not sync:", error);
-      }
-    },
+    claudeSignInEnded: claudeCards.signInEnded,
     redeemSavedReset: (accountId, options) => {
       if (!savedResets) throw new Error("Infinitary is still starting.");
       return savedResets.use(accountId, options);
