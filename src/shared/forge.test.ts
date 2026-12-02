@@ -193,6 +193,24 @@ describe("an SSH host alias", () => {
     expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({ kind: "git", host: "corp-git" });
   });
 
+  it("asks the core's known hosts only for an alias no name or caller's list makes a forge, and never from inside that read", () => {
+    let reads = 0;
+    installSshHostName(sshHostName, () => {
+      reads += 1;
+      // A project row with no stamp is read while the known hosts are listed.
+      expect(forgeOf("git@corp-git:acme/ledger.git").kind).toBe("git");
+      return [{ host: "github.corp.example", kind: "github" }];
+    });
+    try {
+      expect(forgeOf("git@gh-work:octocat/Hello-World.git").host).toBe("github.com");
+      expect(reads).toBe(0);
+      expect(forgeOf("git@corp-git:acme/meter.git").kind).toBe("github");
+      expect(reads).toBe(1);
+    } finally {
+      installSshHostName(undefined);
+    }
+  });
+
   it("reads every address through the reading the core installed, until it is removed", () => {
     installSshHostName(sshHostName);
     try {

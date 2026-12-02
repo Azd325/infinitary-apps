@@ -146,6 +146,30 @@ export function installSshHostName(
   installed = read ? { read, known } : undefined;
 }
 
+let readingKnown = false;
+
+/**
+ * The kind of host an alias names: by its name or the caller's `known`
+ * first, and only otherwise by the core's known hosts, whose reading lists
+ * sign-in files and the projects. A reading of an address inside that one
+ * (a project row with no stamp) does not consult them again, so it cannot
+ * call itself without end.
+ */
+function aliasKind(
+  named: string,
+  known: readonly KnownForgeHost[],
+  coreKnown: (() => readonly KnownForgeHost[]) | undefined,
+): ForgeKind {
+  const kind = kindOfHost(named, known);
+  if (kind !== "git" || !coreKnown || readingKnown) return kind;
+  readingKnown = true;
+  try {
+    return kindOfHost(named, coreKnown());
+  } finally {
+    readingKnown = false;
+  }
+}
+
 /** The host of an ssh address that may be an alias of the SSH config: one no public or `.ghe.com` name already names. */
 export function sshAliasOf(origin: string | null | undefined): string | undefined {
   const located = locate(origin?.trim() ?? "");
@@ -174,10 +198,10 @@ export function forgeOf(
   // the name the person wrote, which is the one git and their sign-ins use.
   const reading = sshHostName ? { read: sshHostName, known: () => [] } : installed;
   const named = kind === "git" && located.ssh ? reading?.read(host)?.toLowerCase() : undefined;
-  const aliasKnown = named ? [...known, ...(reading?.known() ?? [])] : known;
-  if (named && named !== host && kindOfHost(named, aliasKnown) !== "git") {
+  const namedKind = named && named !== host ? aliasKind(named, known, reading?.known) : "git";
+  if (named && namedKind !== "git") {
     host = named;
-    kind = kindOfHost(named, aliasKnown);
+    kind = namedKind;
   }
   const segments = located.path
     .replace(/\/+$/, "")
