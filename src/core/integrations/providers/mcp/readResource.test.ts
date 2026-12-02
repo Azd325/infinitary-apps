@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -111,6 +111,7 @@ describe("Read a resource on an MCP server", () => {
     const server = () =>
       (JSON.parse(readFileSync(join(root, "mcp.json"), "utf8")) as { servers: McpSavedServer[] })
         .servers[0];
+    const marks = join(root, "mcp-no-resources.json");
     const revision = notes.service
       .view()
       .integrations.find((row) => row.id === notes.id)?.runsRevision;
@@ -123,11 +124,15 @@ describe("Read a resource on an MCP server", () => {
     // The captain's answer on the review: Read a resource stays while the server lists none.
     offered = [];
     await notes.service.check(notes.id);
-    expect(server()).toMatchObject({ resources: [], noResources: true });
+    // The captain's answer on the review: the mark lives in a file of its own, so a build
+    // that does not know it still reads mcp.json whole.
+    expect(server()).toEqual(expect.objectContaining({ resources: [] }));
+    expect(server()).not.toHaveProperty("noResources");
+    expect(JSON.parse(readFileSync(marks, "utf8"))).toEqual({ servers: [server()?.id] });
     expect(notes.rule()).toBe("allow");
     offered = [pageUri("monday")];
     await notes.service.check(notes.id);
-    expect(server()?.noResources).toBeUndefined();
+    expect(existsSync(marks)).toBe(false);
     expect((await notes.read(pageUri("monday"))).text).toContain(`${pageTitle("monday")}: 1.`);
 
     expect(notes.asks).toEqual([]);

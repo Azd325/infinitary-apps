@@ -739,8 +739,8 @@ An MCP server's `read_resource` grant in `action-approvals.json` and a task's al
 A grant saved under the earlier wording for the resources the server offers now is saved again under the fixed sentence the first time this build lists the server, and a task's allowance or waiting ask in that wording still holds; a wording for other resources ends as before.
 No file changes shape and nothing asks the person for a step.
 An older build reads the rewritten grant as a changed description and forgets it, so Read a resource asks once there, and once more back on this build.
-A server in `integrations/mcp.json` that declares resources and lists none carries `noResources: true`, written only while its list is empty; every other server keeps the shape it had.
-An older build reads a file holding it as one it cannot read whole, because its schema is strict: it shows no MCP server and forgets no key, and the file stays as it is unless the person adds an MCP server there, which saves that one server alone over it.
+A server that declares resources and lists none is named in `integrations/mcp-no-resources.json`, 0600 beside `mcp.json`, which is there only while some server's list is empty; `mcp.json` keeps the shape it had.
+An older build never reads that file, so it still reads `mcp.json` whole, lists every server and keeps every yes; only such a server's Read a resource is missing there until it lists a resource again.
 
 ## Asking ahead
 
