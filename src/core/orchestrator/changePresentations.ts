@@ -62,6 +62,7 @@ import {
   sameAttachmentDestination,
   storyAlone,
 } from "../forge";
+import type { RecordSectionLookup } from "../forge/recordSections";
 import { restoreKeptCopy } from "../pi/cardImages";
 import type { StagedChangePresentation } from "../pi/changePresentation";
 import { noteStep } from "../session/requestLimit";
@@ -360,6 +361,7 @@ export class ChangePresentations {
               story.views.some((view) => view.map !== undefined)
                 ? await this.options.mapPart?.()
                 : undefined,
+              this.records(taskId),
             ),
             STORY_SHRINK,
           );
@@ -654,6 +656,7 @@ export class ChangePresentations {
               ]),
             ),
             existing ? checks : "pending",
+            this.records(taskId),
           ),
         ),
       existing,
@@ -663,7 +666,10 @@ export class ChangePresentations {
     // Uploading may have taken time. No write until code, destination and all retained files still match.
     await this.validateCurrent(story, forge, branch, remoteOnly);
     const region =
-      kept?.region ?? attested(presentationMarkdown(story, urls, existing ? checks : "pending"));
+      kept?.region ??
+      attested(
+        presentationMarkdown(story, urls, existing ? checks : "pending", this.records(taskId)),
+      );
     const fresh = await forge.changeFor(branch);
     if (existing?.number !== fresh?.number)
       throw new Error(`The ${words.change} changed during publication. Read it again.`);
@@ -882,6 +888,7 @@ export class ChangePresentations {
           cardStory.views.some((view) => view.map !== undefined)
             ? await this.options.mapPart?.()
             : undefined,
+          this.records(taskId),
         );
         // Measured as the window will receive it (INF-3887): a merge card too
         // large to open goes back to its crewmate, never to the captain.
@@ -1085,8 +1092,20 @@ export class ChangePresentations {
         throw new Error("A batch needs a host that keeps a description.");
       await this.validatePrepared(story, forge, true);
       const urls = await this.uploadAssets(story, branch, forge, story.destination);
-      return { story, region: presentationMarkdown(story, urls, "pending") };
+      return {
+        story,
+        region: presentationMarkdown(story, urls, "pending", this.records(taskId)),
+      };
     });
+  }
+
+  /**
+   * A runbook's replacement for a section the host draws from its records,
+   * among the runbooks that are on for the task's project, read when the
+   * card or the pull request is drawn.
+   */
+  private records(taskId: string): RecordSectionLookup {
+    return (id) => this.options.cardSection?.(taskId, id);
   }
 
   private currentValidation(taskId: string, story: ChangePresentation) {
