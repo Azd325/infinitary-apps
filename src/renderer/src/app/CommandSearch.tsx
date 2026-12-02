@@ -22,9 +22,9 @@ import {
   cardSearchRows,
   searchableCard,
 } from "./cardSearchRows";
+import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { useProjectFocus } from "./projectFocus";
-import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
 
