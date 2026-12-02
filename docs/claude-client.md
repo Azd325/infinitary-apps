@@ -81,7 +81,8 @@ The Terminal's login stays as it is; access set up for Claude Code has no sign-i
 
 ### Moving work between Claude accounts
 
-New tasks, and the first mate at an idle boundary, join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
+New tasks join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
+The first mate moves by itself only when its own account cannot serve it or runs on credits: at an idle boundary it moves to another Claude account with room (`FirstmateSeat.admitTurn`, `Flagship.sibling`), never because its account became less preferred.
 A running conversation whose account runs out stays on it and waits for the reset.
 When another Claude account has allowance, the first mate offers the move on a card ("Move waiting Claude work to …?"); the captain's click moves each idle task on the spent account to the other account on the same model (`TaskMoves.switchAccount`), and the conversation continues there: what waited for the spent account's reset goes to the other account at once.
 The same card lists work that waits to start because its project's plan side has no room ("Work and personal plans" below), which the click starts on the other account.
