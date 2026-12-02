@@ -1956,7 +1956,7 @@ The home draws it first among the sections at its order, so a section with the s
 The pull request's data carries no kept files and no approvals, so no template can publish them.
 A runbook that is on replaces a record's section by declaring the record's id with `from` naming the record; that id belongs to the record, so a manifest declaring it without `from`, or `from` under another id, is invalid.
 The replacement draws at its own title, place and order; when its schema refuses the record's data, or its card holds a question, field or button other than the log reader's, or fails the card shape check, the app's own section draws instead, so the record is always shown.
-Then the answer of prepare_change, or of show_merge_card when it prepares the story, names the replacement and why, for the crewmate to report to the first mate; the story is still saved.
+Then the answer of prepare_change, or of show_merge_card when it prepares the story or saves it again with proof accepted since, names the replacement and why, for the crewmate to report to the first mate; the story is still saved.
 A replacement may declare a foot, counted in the record's card data and drawn on the fact strip like any section's (`docs/card-authoring.md`, "The host's settle facts"); the app's own Live validation declares none.
 A story that gives a record's id in its `sections` is refused at prepare, and an ask naming a record's id asks only for its other ids.
 The Careful hold and the review attestation read the record itself, never the drawing.

@@ -128,6 +128,16 @@ describe("the Live validation section", () => {
     expect(recordFallbackWords({ liveValidation: SUMMARY }, lookupOf(field))).toBe(
       "The runbook's Scenarios run live section cannot draw this change's record, so its merge card and pull request show the app's own: the part is pictures and words only, with no question, field or button; the merge card's one answer is the app's merge action. Report this to the first mate; the runbook's files need the fix.",
     );
+    const refusing = writeShortValidationRunbook({
+      "sections/validation.schema.json": JSON.stringify({
+        type: "object",
+        required: ["score"],
+        properties: { score: { type: "integer" } },
+      }),
+    });
+    expect(recordFallbackWords({ liveValidation: SUMMARY }, lookupOf(refusing))).toBe(
+      "The runbook's Scenarios run live section cannot draw this change's record, so its merge card and pull request show the app's own: the Scenarios run live section's data does not match sections/validation.schema.json: at score, expected number, received undefined. Report this to the first mate; the runbook's files need the fix.",
+    );
     expect(
       recordFallbackWords({ liveValidation: SUMMARY }, lookupOf(writeShortValidationRunbook())),
     ).toBeUndefined();
