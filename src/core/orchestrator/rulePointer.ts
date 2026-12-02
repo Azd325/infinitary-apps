@@ -14,6 +14,7 @@ export type WakeRule = { id: string; name: string };
 export const AUTOMATION_RULE_READ = "automation.rule";
 
 /** The pointer's sentence; `task` names the task the wake is about, by key where the wake names several. */
+// i18n-exempt: a wake served to the first mate's model
 export function rulePointerText(rule: WakeRule | undefined, task = "This task"): string {
   if (!rule) return "";
   // i18n-exempt: a wake served to the first mate's model
