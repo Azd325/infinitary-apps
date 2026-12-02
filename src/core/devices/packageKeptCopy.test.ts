@@ -382,7 +382,7 @@ it.each(["before route check", "after route check"] as const)(
     loseEligibility = () => {
       eligibility.mockResolvedValue(false);
     };
-    const form = { connection: true, packageFallback: true };
+    const form = { connection: true, packageFallback: true } as const;
     const held = at.computers.update(at.deviceId, form);
     void held.catch(() => {});
     await expect.poll(() => at.view()?.updateWork?.tasks).toEqual(["Fix the footer"]);
