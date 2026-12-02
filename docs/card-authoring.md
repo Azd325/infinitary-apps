@@ -305,7 +305,7 @@ The refusal names the fix, the figure that holds it.
 
 ## Proof logs
 
-A merge card's live validation table names each transcript a live validation run kept by one line: its words, a button, and its size beside it (`validationCard`, `src/core/forge/presentationValidation.ts`).
+A merge card's live validation table names each transcript a live validation run kept by one line: its words, a button, and its size beside it (the app's Live validation section, `resources/card-sections/live-validation/evidence.card.html`, drawn by `src/core/forge/recordSections.ts`).
 The button carries `data-inf-log`, the log's address, `app-frame://logs/` and its kept name (`cardLogUrl`, `src/shared/cardPictures.ts`), and `data-inf-log-bytes`, its size; the log's text never rides the card (INF-3887: a card that pasted 37 transcripts was 1,383,135 characters long and could not open).
 A press on the button, by pointer or key, asks the frame bridge to open the log (the `log` message, `src/shared/plugins/frameScript.ts`), and the window opens it only when the card's own body names that address (`logSources`).
 The log reader opens over the whole window, the way a picture opens in the picture viewer (`LogReader`, `src/renderer/src/design/cards/LogReader.tsx`; the design skill's `components/cards/PictureViewer.prompt.md`, "A proof log"): the line's words and the size in its header, the log's text below in the mono face, Esc or its close button to leave.

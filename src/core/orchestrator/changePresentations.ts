@@ -147,7 +147,8 @@ async function storyDestination(target: PresentationTarget): Promise<Presentatio
 /**
  * The story as its merge card shows it: each validation row names the kept
  * proof the record holds for it. Each log is named on the card, never read
- * into it: the log reader opens its kept file (`validationCard`).
+ * into it: the log reader opens its kept file
+ * (`resources/card-sections/live-validation/evidence.card.html`).
  */
 function withKeptEvidence(
   story: ChangePresentation,
@@ -200,7 +201,9 @@ export class ChangePresentations {
       /**
        * The card section a runbook that is on declares under an id for the
        * task's project (`Runbooks.cardSection`), read when a story is
-       * saved; absent, no declared section can be given.
+       * saved and, for a host record's section, each time the card or pull
+       * request is drawn; absent, no declared section can be given and the
+       * app's own draws each record.
        */
       cardSection?: (taskId: string, id: string) => RankedCardSection | undefined;
       /**

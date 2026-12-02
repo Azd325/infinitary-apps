@@ -4,7 +4,7 @@ import type { CardSectionRecord, SavedCardSection } from "@shared/cardSections";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { type LiveValidationSummary, liveValidationLine } from "@shared/liveValidationSummary";
 import { runbookManifestSchema } from "@shared/runbooks";
-import { lintCardShape } from "../pi/cardLint";
+import { storyPartRefusal } from "../pi/changePresentation";
 import {
   type CardSectionDefinition,
   fillRecordSection,
@@ -111,16 +111,13 @@ export function liveValidationData(summary: LiveValidationSummary): {
 const LOG_BUTTON = /<button type="button" data-inf-log="[^"<>]*"(?: data-inf-log-bytes="\d+")?>/g;
 
 /**
- * What a runbook's replacement draws that a merge card cannot hold: a
- * question, field or button other than the log reader's, or a shape the
- * card check refuses; undefined when it holds.
+ * What a runbook's replacement draws that a merge card cannot hold, by the
+ * rule for any HTML inside the merge card (`storyPartRefusal`), apart from
+ * the log reader's own buttons, which the record's kept transcripts need;
+ * undefined when it holds.
  */
 function replacementRefusal(card: string, title: string): string | undefined {
-  const rest = card.replace(LOG_BUTTON, "");
-  if (/<\s*(?:input|select|textarea|button|form)\b/i.test(rest) || /data-inf-action\b/i.test(rest))
-    // i18n-exempt: a runbook author's problem, written to the app's log
-    return "it draws a question, field or button";
-  return lintCardShape({ title, body: card, actions: [] });
+  return storyPartRefusal(card.replace(LOG_BUTTON, ""), title);
 }
 
 function drawn(
