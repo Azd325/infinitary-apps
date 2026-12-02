@@ -210,7 +210,7 @@ function expected(saved: Edit | undefined, saves: Edit[]): Map<string, boolean> 
   return retry ? new Map(now.models.map((model) => [model.id, false])) : counts;
 }
 
-it("counts a model's saved check after an edit exactly when its line and the connection's checked settings are unchanged (600 edits and retries, seed 8364)", async () => {
+it("counts a model's saved check after an edit exactly when its line and the connection's checked settings are unchanged (300 Saves, about half retried from their draft, seed 8364)", async () => {
   const api = await fixture();
   const world = vault();
   const savedBaseUrl = api.baseUrl;

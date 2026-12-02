@@ -929,7 +929,8 @@ export function CustomApiForm({
     m.accountsCustomApiSentTest(),
   ];
   const failing = models.filter((model) => model.state === "bad");
-  // Removing a line helps only when the lines are at fault, not a field such as the key.
+  // Offered whenever no field is marked: a failure a field owns, such as the key, is not fixed
+  // by removing a line.
   const lineFailure = Object.keys(errors).every((field) => field === "save");
   const removeFailing = () => {
     const kept = (uiId: string) => !failing.some((model) => model.uiId === uiId);

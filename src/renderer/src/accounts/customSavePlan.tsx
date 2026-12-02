@@ -22,25 +22,35 @@ const typedLines = (label: string, rows: readonly FormModel[]) =>
       ]),
   ]);
 
+/** The lines as typed, and whether every model line was Checked then. */
+const snapshot = (label: string, rows: readonly FormModel[]) => {
+  const named = rows.filter((row) => row.id.trim());
+  return {
+    lines: typedLines(label, rows),
+    allChecked: named.every((row) => row.state === "ok"),
+  };
+};
+
 /**
  * The line under Save: how many models Save will check and how many keep
- * their checks. A line marked Checked keeps its check; when every line does
- * and nothing was typed since the last Save or Fetch prepared a draft, Save
- * checks every model again, since Save is how a person retries a check.
- * `prepared` marks that a Save or Fetch prepared a draft; once it ends, the
- * lines as they then stand are what the next Save builds on.
+ * their checks. A line marked Checked keeps its check. When every line was
+ * Checked as the next Save builds on it and the lines still read the same,
+ * Save checks every model again, since Save is how a person retries a check;
+ * a field typed back to its old value clears its Checked mark but still reads
+ * the same to Save. `prepared` marks that a Save or Fetch prepared a draft;
+ * once it ends, the lines as they then stand are what the next Save builds on.
  */
 export function useSavePlan(label: string, models: readonly FormModel[], busy: string) {
-  const [builtOn, setBuiltOn] = useState(() => typedLines(label, models));
+  const [builtOn, setBuiltOn] = useState(() => snapshot(label, models));
   const due = useRef(false);
   useEffect(() => {
     if (busy || !due.current) return;
     due.current = false;
-    setBuiltOn(typedLines(label, models));
+    setBuiltOn(snapshot(label, models));
   }, [busy, label, models]);
   const named = models.filter((model) => model.id.trim());
   const keeping = named.filter((model) => model.state === "ok").length;
-  const retryAll = keeping === named.length && typedLines(label, models) === builtOn;
+  const retryAll = builtOn.allChecked && typedLines(label, models) === builtOn.lines;
   const text = !named.length
     ? ""
     : retryAll || !keeping
