@@ -48,8 +48,7 @@ export async function readProjectSshHosts(
   for (const { origin, host } of projects) {
     const alias = sshAliasOf(origin);
     if (!alias || read.get(alias) !== undefined) continue;
-    if (host?.name && host.name !== alias && host.kind !== "git" && host.kind !== "none")
-      read.set(alias, host.name);
+    if (host?.name && host.name !== alias && host.kind !== "git") read.set(alias, host.name);
   }
 }
 
