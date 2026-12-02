@@ -28,7 +28,8 @@ const FETCHERS = [
   { name: "release.yml's rehearsal publication job", steps: release.jobs.publish?.steps ?? [] },
 ];
 
-const usesTheAction = (step: Step) => step.uses?.endsWith(".github/actions/linux-packages") === true;
+const usesTheAction = (step: Step) =>
+  step.uses?.endsWith(".github/actions/linux-packages") === true;
 
 /**
  * Which of the job's fetches run, in order, when each one that runs ends as

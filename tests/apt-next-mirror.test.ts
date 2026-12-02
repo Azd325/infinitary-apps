@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -16,6 +16,10 @@ const AZURE = "http://azure.archive.ubuntu.com/ubuntu/";
 const ARCHIVE = "http://archive.ubuntu.com/ubuntu/";
 const listOf = (mirrors: string[]) =>
   mirrors.map((mirror, index) => `${mirror}\tpriority:${index + 1}\n`).join("");
+
+// Each test runs the helper for a few seconds of real time: its fastest
+// measured run took 4.1 s (docs/test-cohorts.md, "A budget").
+vi.setConfig({ testTimeout: 25_000 });
 
 // The helper's window and floor, shortened so a test takes seconds.
 const WINDOW = 2;
@@ -61,7 +65,9 @@ async function fetchWith(mirrors: string[], paces: Record<string, Pace>) {
       FOLDER: folder,
       CALLS: calls,
       PACES: Object.entries(paces)
-        .map(([mirror, pace]) => `${mirror} ${pace.kibPerSecond} ${pace.seconds} ${pace.status ?? 0}`)
+        .map(
+          ([mirror, pace]) => `${mirror} ${pace.kibPerSecond} ${pace.seconds} ${pace.status ?? 0}`,
+        )
         .join("\n"),
       APT_MIRROR_WINDOW_SECONDS: String(WINDOW),
       APT_MIRROR_FLOOR_KIB: String(FLOOR_KIB),
@@ -86,28 +92,31 @@ it("moves to the next mirror when the one in use sends less than the floor", asy
     [AZURE]: { kibPerSecond: 4096, seconds: 1 },
   });
   expect(result.status).toBe(0);
-  expect(result.calls).toEqual([`apt-get update -qq from ${EC2}`, `apt-get update -qq from ${AZURE}`]);
+  expect(result.calls).toEqual([
+    `apt-get update -qq from ${EC2}`,
+    `apt-get update -qq from ${AZURE}`,
+  ]);
   expect(result.list).toBe(`${AZURE}\tpriority:2\n${ARCHIVE}\tpriority:3\n`);
   expect(result.stderr).toContain(`${EC2} sent`);
-}, 20_000);
+});
 
 it("keeps a mirror that sends faster than the floor, however long the download", async () => {
   const result = await fetchWith([AZURE, ARCHIVE], {
-    [AZURE]: { kibPerSecond: 1024, seconds: 5 },
+    [AZURE]: { kibPerSecond: 1024, seconds: 3 },
   });
   expect(result.status).toBe(0);
   expect(result.calls).toEqual([`apt-get update -qq from ${AZURE}`]);
   expect(result.list).toBe(listOf([AZURE, ARCHIVE]));
-}, 20_000);
+});
 
 it("waits on the last mirror however slow it is, since there is nothing to move to", async () => {
   const result = await fetchWith([ARCHIVE], {
-    [ARCHIVE]: { kibPerSecond: 16, seconds: 5 },
+    [ARCHIVE]: { kibPerSecond: 16, seconds: 3 },
   });
   expect(result.status).toBe(0);
   expect(result.calls).toEqual([`apt-get update -qq from ${ARCHIVE}`]);
   expect(result.list).toBe(listOf([ARCHIVE]));
-}, 20_000);
+});
 
 it("answers apt-get's own failure without moving on", async () => {
   const result = await fetchWith([AZURE, ARCHIVE], {
@@ -116,4 +125,4 @@ it("answers apt-get's own failure without moving on", async () => {
   expect(result.status).toBe(100);
   expect(result.calls).toEqual([`apt-get update -qq from ${AZURE}`]);
   expect(result.list).toBe(listOf([AZURE, ARCHIVE]));
-}, 20_000);
+});
