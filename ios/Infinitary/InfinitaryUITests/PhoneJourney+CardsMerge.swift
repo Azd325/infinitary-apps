@@ -180,11 +180,13 @@ extension PhoneJourney {
         picture("merge-card-since-seen")
         // The foot: the host's fact strip stays with the choices.
         XCTAssertTrue(app.webViews["card-facts"].staticTexts.firstMatch.waitForPresence(timeout: 20), app.debugDescription)
-        // INF-3149: what happens after the merge leads the body, the captain's actions before the crew's steps.
+        // INF-3149, the captain's actions before the crew's steps; INF-8391, the captain's "it should be close to the
+        // bottom": what happens after the merge follows the story.
         let required = app.staticTexts[try XCTUnwrap(fixture["requiredLead"] as? String)]
         let crew = app.staticTexts[try XCTUnwrap(fixture["crewLead"] as? String)]
         XCTAssertTrue(required.exists, app.debugDescription)
         XCTAssertTrue(crew.exists, app.debugDescription)
+        XCTAssertLessThan(why.frame.minY, required.frame.minY, "The story comes before what happens after the merge")
         XCTAssertLessThan(required.frame.minY, crew.frame.minY, "The captain's actions come first")
         // INF-8062 finding 4: the captain chose to see why the crew cannot do the step.
         let reason = app.staticTexts["Why only you: The crew cannot reach the noticeboard inside the harbour office."]
