@@ -91,9 +91,50 @@ describe("show-card on a crewmate card waiting for its close-out", () => {
     cards.dispose();
   });
 
+  // The captain's choice on INF-8285's review: a step card already on the
+  // stack that its crewmate revises in place mid-turn shows the new step
+  // when it is shown, without waiting for the crewmate's turn to end.
+  it("brings up a held edit of a card already on the stack", () => {
+    const f = setup();
+    seedTask(f.tasks, {
+      id: "t1",
+      title: "Give every Claude account its own login",
+      status: "running",
+    });
+    const cards = f.make();
+    const step = {
+      id: "live-proof-steps",
+      title: "Live proof: sign in with your other Claude account now",
+      body: "<p>Step 1 of 5: sign in with your other Claude account.</p>",
+      actions: [],
+      holdsPlace: true,
+    };
+    const id = cards.emitCrewmateCard("t1", step, "m");
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
+    cards.addMessage(id, "firstmate", "Signed in on the work account; go on to step 2.");
+    const drawn = () => cards.snapshot().find((card) => card.id === id)?.body;
+    expect(drawn()).toBe(step.body);
+    const stepTwo = "<p>Step 2 of 5: open Settings, then Subscriptions.</p>";
+    cards.emitCrewmateCard("t1", { ...step, body: stepTwo }, "m");
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
+    expect(drawn()).toBe(step.body);
+
+    const revisionLine = () => f.cardStore.messages(id).find((message) => message.revision);
+    expect(revisionLine()?.revision?.released).toBe(false);
+
+    cards.showOpenCard(id);
+
+    expect(drawn()).toBe(stepTwo);
+    expect(revisionLine()?.revision?.released).toBe(true);
+    const before = cards.snapshot().find((card) => card.id === id);
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
+    expect(cards.snapshot().find((card) => card.id === id)).toEqual(before);
+    cards.dispose();
+  });
+
   // INF-926 and INF-797: a card the captain replied under is already on the
-  // stage; once its crewmate answers mid-turn it waits for that turn's end,
-  // and showing it does not end that wait early.
+  // stage; once its crewmate answers and edits it mid-turn it waits for that
+  // turn's end, and showing it neither ends the wait nor draws the edit early.
   it("leaves a replied-under card waiting for its crewmate's turn end", () => {
     const f = setup();
     seedTask(f.tasks, {
@@ -117,18 +158,32 @@ describe("show-card on a crewmate card waiting for its close-out", () => {
     );
     cards.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
     const question = cards.addMessage(id, "captain", "why the work account first?");
-    cards.replyFromCrewmate("t1", {
-      cardId: id,
-      text: "It holds the subscription.",
-      answersMessage: question.id,
-    });
+    cards.emitCrewmateCard(
+      "t1",
+      {
+        id: "pick-account",
+        title: "Which Claude account signs in first?",
+        body: "<p>Pick the account that holds the subscription first.</p>",
+        actions: [
+          { id: "work", label: "Work account", default: true },
+          { id: "home", label: "Home account" },
+        ],
+        reply: "It holds the subscription.",
+        answersMessage: question.id,
+      },
+      "m",
+    );
     expect(cards.get(id)?.awaiting).toBe("close-out");
+    const drawn = () => cards.snapshot().find((card) => card.id === id)?.body;
+    expect(drawn()).toBe("<p>Pick the account to sign in with first.</p>");
 
     cards.showOpenCard(id);
 
     expect(cards.get(id)?.awaiting).toBe("close-out");
+    expect(drawn()).toBe("<p>Pick the account to sign in with first.</p>");
     cards.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
     expect(cards.get(id)?.awaiting).toBeUndefined();
+    expect(drawn()).toBe("<p>Pick the account that holds the subscription first.</p>");
     cards.dispose();
   });
 });
