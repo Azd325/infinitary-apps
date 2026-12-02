@@ -49,6 +49,7 @@ The project keeps the confirmed fork and reuses it; its route stores host projec
 A create request is marked attempted before sending, so a lost response is reconciled by reading for the fork and is never automatically repeated.
 A definite refusal clears that attempt and permits another explicit consent-button attempt.
 A fork that the person adds as a project asks once whether changes should contribute to its original project or stay in the fork.
+Not now on that question does the same as on the fork card: the change tasks it holds move to local-only delivery, and a later task asks again.
 Settings → Projects exposes that choice as Target project, with Original project and My fork.
 The first destination choice works for an imported project with prepared working copies; those tasks keep their previous push and publication targets.
 A later destination change waits until the project's current code working copies finish.

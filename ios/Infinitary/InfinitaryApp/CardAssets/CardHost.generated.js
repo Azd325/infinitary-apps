@@ -60321,9 +60321,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} Aufgabe in ${project} wird jetzt lokal erledigt, ohne Pull-Request.`;
+            return `${count} Aufgabe in ${project} wird jetzt lokal erledigt, ohne Pull Request.`;
           default:
-            return `${count} Aufgaben in ${project} werden jetzt lokal erledigt, ohne Pull-Request.`;
+            return `${count} Aufgaben in ${project} werden jetzt lokal erledigt, ohne Pull Request.`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
@@ -60337,11 +60337,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} tâche de ${project} se fait désormais en local, sans pull request.`;
+            return `${count} tâche de ${project} se fait désormais en local, sans demande de tirage.`;
           case "many":
-            return `${count} tâches de ${project} se font désormais en local, sans pull request.`;
+            return `${count} tâches de ${project} se font désormais en local, sans demande de tirage.`;
           default:
-            return `${count} tâches de ${project} se font désormais en local, sans pull request.`;
+            return `${count} tâches de ${project} se font désormais en local, sans demande de tirage.`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
@@ -60351,16 +60351,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project}의 작업 ${count}개는 이제 풀 리퀘스트 없이 로컬에서 진행됩니다.`;
+            return `${project}의 작업 ${count}개는 이제 끌어오기 요청 없이 로컬에서 진행됩니다.`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} tarefa em ${project} agora é feita localmente, sem pull request.`;
+            return `${count} tarefa em ${project} agora é feita localmente, sem solicitação de pull.`;
           case "many":
-            return `${count} tarefas em ${project} agora são feitas localmente, sem pull request.`;
+            return `${count} tarefas em ${project} agora são feitas localmente, sem solicitação de pull.`;
           default:
-            return `${count} tarefas em ${project} agora são feitas localmente, sem pull request.`;
+            return `${count} tarefas em ${project} agora são feitas localmente, sem solicitação de pull.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
@@ -60370,7 +60370,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project} 中的 ${count} 個任務現在改為在本機建置，不建立提取要求。`;
+            return `${project} 中的 ${count} 個任務現在改為在本機建置，不建立 pull request。`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {

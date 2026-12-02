@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import { saidLine } from "@shared/i18n/said";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
@@ -47,8 +48,9 @@ export function startHomeProjects({
     raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
     note: (text, outcome) => {
-      broadcastEvent({ type: "firstmate_note", text });
-      notify({ facts: { kind: "project-change", outcome, title: text } });
+      const line = typeof text === "string" ? { text } : saidLine(text);
+      broadcastEvent({ type: "firstmate_note", ...line });
+      notify({ facts: { kind: "project-change", outcome, title: line.text } });
     },
   });
   const projectSetups = new ProjectSetups({

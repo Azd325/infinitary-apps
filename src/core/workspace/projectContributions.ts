@@ -10,11 +10,10 @@ import {
 } from "@shared/contributions";
 import type { FmEvent } from "@shared/events";
 import { forgeOf } from "@shared/forge";
-import * as m from "@shared/i18n/messages.generated";
+import { type Said, said } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { type Forge, ForgeAllowanceSpent, ForgeError, ForgeWriteError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
-import { deliverableOf } from "../orchestrator/workShape";
 import type { TaskService } from "../tasks/taskService";
 import { clearManagedOriginPush, git, preserveWorktreeRemotes, setManagedOriginPush } from "./git";
 import type { RepoRegistry } from "./repoRegistry";
@@ -40,7 +39,7 @@ export class ProjectContributions {
       forgeFor: (repo: RepoView) => Pick<Forge, "contributions" | "defaultBranch">;
       raise: (card: HostCard) => void;
       withdraw?: (id: string, reason: string) => void;
-      note: (text: string, outcome: "applied" | "failed") => void;
+      note: (text: string | Said, outcome: "applied" | "failed") => void;
       /** A later destination change waits for the project's current code tasks. */
       hasWorkingCopy?: (repoId: string) => boolean;
     },
@@ -305,8 +304,8 @@ export class ProjectContributions {
 
   /**
    * Not now on the host's card: the change tasks it holds build as local
-   * branches, since without a fork or push access they have nowhere to push.
-   * The route stays, so a later task asks again.
+   * branches instead of waiting for the captain's choice. The route stays, so
+   * a later task asks again.
    */
   decline(raw: string | undefined): void {
     const ask = JSON.parse(raw?.slice("contribution:".length) ?? "null") as {
@@ -318,13 +317,14 @@ export class ProjectContributions {
     const tasks = this.options.tasks;
     if (ask?.action !== "local" || !repo?.contribution || !tasks) return;
     if (stamp(repo.contribution) !== ask.before) return;
+    // Only a row with a delivery policy can change it: the first mate's decision
+    // rows, reviews and folder repairs in the project have none, and updateFields refuses them.
     const held = tasks
       .listLive()
       .filter(
         (record) =>
           record.repoId === repo.id &&
-          deliverableOf(record) === "change" &&
-          opensPullRequest(deliveryForRecord(record, repo.delivery)) &&
+          opensPullRequest(tasks.policiesOf(record)?.delivery.value) &&
           !record.branch &&
           !record.worktreeDir &&
           record.delivery?.prNumber === undefined,
@@ -333,7 +333,7 @@ export class ProjectContributions {
       tasks.updateFields(record.id, { policies: { delivery: "local-only" } }, "captain");
     if (held.length > 0)
       this.options.note(
-        m.projectsContributionBuildLocally({ count: held.length, project: repo.name }),
+        said("projectsContributionBuildLocally", { count: held.length, project: repo.name }),
         "applied",
       );
   }

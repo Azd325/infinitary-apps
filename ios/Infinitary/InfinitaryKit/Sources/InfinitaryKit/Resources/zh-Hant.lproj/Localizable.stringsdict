@@ -1680,7 +1680,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ 中的 %1$ld 個任務現在改為在本機建置，不建立提取要求。</string>
+      <string>%2$@ 中的 %1$ld 個任務現在改為在本機建置，不建立 pull request。</string>
     </dict>
   </dict>
   <key>projectsMoveAsks</key>

@@ -10,6 +10,7 @@ import {
   waitingForMaintainers,
 } from "@shared/contributions";
 import type { FmEvent } from "@shared/events";
+import { englishOf } from "@shared/i18n/said";
 import { PULL_REQUEST_COMMENTS_WAKE } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
 import { MERGE_WORDS } from "@shared/vocabulary";
@@ -143,7 +144,7 @@ async function fixture(imported = true, host = "github.com") {
       forgeFor: (_repo: RepoView) => ({ contributions: operations, defaultBranch: branchReader }),
       raise: (card) => cards.push(card),
       withdraw: (id) => withdrawn.push(id),
-      note: (text) => notes.push(text),
+      note: (text) => notes.push(typeof text === "string" ? text : englishOf(text)),
     });
   const offer = () => {
     const card = cards.at(-1);
@@ -1085,7 +1086,6 @@ describe("approved once-per-project contribution consent", () => {
     expect(world.notes.at(-1)).toContain("No create request was repeated");
   });
 
-  // Outside report: once the sign-in can push, the fork card stops holding the project's tasks.
   it("releases a project held by the fork card once the sign-in can push to it", async () => {
     const world = await fixture(false);
     const tasks = new TaskService({ db: world.db, strict: true });
@@ -1110,12 +1110,20 @@ describe("approved once-per-project contribution consent", () => {
     expect(world.withdrawn).toEqual([world.offer().id]);
     expect(world.create).not.toHaveBeenCalled();
   });
-  // The captain's choice on this fix's card: Not now lets the held task build locally, without a pull request.
+
+  // The captain chose Build locally for the fork card's Not now.
   it("builds the fork card's held tasks locally after Not now, and asks again for a later task", async () => {
     const world = await fixture(false);
-    const tasks = new TaskService({ db: world.db, strict: true });
+    const tasks = new TaskService({ db: world.db, strict: true, repos: world.repos });
     const service = world.make(undefined, tasks);
     await service.discover(world.repo.id);
+    const review = seedTask(tasks, {
+      id: "a-review",
+      title: "Review an example",
+      repoId: world.repo.id,
+      status: "queued",
+      shape: { kind: "review" },
+    });
     const held = seedTask(tasks, {
       id: "held-start",
       title: "Update an example",
@@ -1131,6 +1139,8 @@ describe("approved once-per-project contribution consent", () => {
     service.decline(notNow?.kind === "host" ? notNow.arg : undefined);
     expect(tasks.policiesOf(tasks.get(held.id))?.delivery.value).toBe("local-only");
     expect(await service.prepareTask(held.id, tasks, false)).toBeUndefined();
+    expect(tasks.policiesOf(tasks.get(review.id))).toBeNull();
+    expect(world.notes.at(-1)).toContain("1 task");
     expect(world.create).not.toHaveBeenCalled();
     const later = seedTask(tasks, {
       id: "later-start",

@@ -1918,9 +1918,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld Aufgabe in %2$@ wird jetzt lokal erledigt, ohne Pull-Request.</string>
+      <string>%1$ld Aufgabe in %2$@ wird jetzt lokal erledigt, ohne Pull Request.</string>
       <key>other</key>
-      <string>%1$ld Aufgaben in %2$@ werden jetzt lokal erledigt, ohne Pull-Request.</string>
+      <string>%1$ld Aufgaben in %2$@ werden jetzt lokal erledigt, ohne Pull Request.</string>
     </dict>
   </dict>
   <key>projectsMoveAsks</key>
