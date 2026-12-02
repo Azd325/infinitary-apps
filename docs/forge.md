@@ -213,7 +213,8 @@ A person with two GitHub accounts often reaches one through an alias in their SS
   Only where the project lives changes, never how git reaches it.
 - **How it is read**: `readSshHostNames` (`src/core/workspace/sshHostName.ts`) runs `ssh -G <alias>`, which prints the resolved options and connects to nothing, and keeps its `hostname`; it runs off the main thread, before a project is added or its address changes and once at start for every project already here.
   It reads each alias once per run, so an SSH config edited later is read at the next start.
-  The core installs the kept answers once at start (`installSshHostName`, `src/shared/forge.ts`), so every reading of an address in the core agrees on the host; the window installs none and reads the host as written.
+  An alias ssh cannot read at start, a failure or the 3-second limit, keeps the forge host its project is already stamped with (`readProjectSshHosts`), as nothing is stamped back.
+  The core installs the kept answers once at start with its known hosts (`installSshHostName`, `src/shared/forge.ts`), so every reading of an address in the core agrees on the host, a known server's alias included, even where a caller passes no known hosts; the window installs none and reads the host as written.
 - **Whose SSH config**: the computer that keeps the task record reads its own SSH config, and only that computer: a project is stamped there when it is added or its address changes, and `stampKnownHosts` re-stamps one an earlier run stamped a plain Git host at each start.
   The stamp travels with the project, so a task on another computer works on the same forge whatever that computer's SSH config says.
   That computer's git still reaches the alias through its own SSH config, as it does for any ssh address.

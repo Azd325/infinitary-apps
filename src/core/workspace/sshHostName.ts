@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { sshAliasOf } from "@shared/forge";
+import type { RepoHost } from "@shared/repos";
 import { hostEnv } from "../hostEnv";
 
 const run = promisify(execFile);
@@ -32,6 +33,24 @@ export async function readSshHostNames(
       .filter((alias) => !read.has(alias))
       .map(async (alias) => read.set(alias, await resolved(alias))),
   );
+}
+
+/**
+ * `readSshHostNames` for the projects already here. An alias ssh could not
+ * read keeps the forge host its project is already stamped with, the way
+ * nothing is stamped back, so the core's readings still agree with the
+ * stamp and with what was saved against it.
+ */
+export async function readProjectSshHosts(
+  projects: readonly { origin: string | null; host: RepoHost }[],
+): Promise<void> {
+  await readSshHostNames(projects.map((project) => project.origin));
+  for (const { origin, host } of projects) {
+    const alias = sshAliasOf(origin);
+    if (!alias || read.get(alias) !== undefined) continue;
+    if (host?.name && host.name !== alias && host.kind !== "git" && host.kind !== "none")
+      read.set(alias, host.name);
+  }
 }
 
 async function resolved(alias: string): Promise<string | undefined> {

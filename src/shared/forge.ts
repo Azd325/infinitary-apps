@@ -131,11 +131,19 @@ const SCP_LIKE = /^(?:[^@/\s]+@)?([^:/\s]+):(?!\/\/)(.+)$/;
  */
 export type SshHostName = (alias: string) => string | undefined;
 
-let installedSshHostName: SshHostName | undefined;
+let installed: { read: SshHostName; known: () => readonly KnownForgeHost[] } | undefined;
 
-/** The core's reading of the SSH config, which every later `forgeOf` in this process uses; undefined removes it. */
-export function installSshHostName(read: SshHostName | undefined): void {
-  installedSshHostName = read;
+/**
+ * The core's reading of the SSH config, which every later `forgeOf` in this
+ * process uses, and the hosts the core knows on the person's own server,
+ * which decide whether an alias names a forge even where a caller passes no
+ * `known`; undefined removes it.
+ */
+export function installSshHostName(
+  read: SshHostName | undefined,
+  known: () => readonly KnownForgeHost[] = () => [],
+): void {
+  installed = read ? { read, known } : undefined;
 }
 
 /** The host of an ssh address that may be an alias of the SSH config: one no public or `.ghe.com` name already names. */
@@ -154,7 +162,7 @@ export function sshAliasOf(origin: string | null | undefined): string | undefine
 export function forgeOf(
   origin: string | null | undefined,
   known: readonly KnownForgeHost[] = [],
-  sshHostName: SshHostName | undefined = installedSshHostName,
+  sshHostName?: SshHostName,
 ): ForgeOrigin {
   const raw = origin?.trim() ?? "";
   if (!raw) return { kind: "none", host: null };
@@ -164,10 +172,12 @@ export function forgeOf(
   let kind = kindOfHost(host, known);
   // Only a forge is taken from the alias: an alias naming a plain host keeps
   // the name the person wrote, which is the one git and their sign-ins use.
-  const named = kind === "git" && located.ssh ? sshHostName?.(host)?.toLowerCase() : undefined;
-  if (named && named !== host && kindOfHost(named, known) !== "git") {
+  const reading = sshHostName ? { read: sshHostName, known: () => [] } : installed;
+  const named = kind === "git" && located.ssh ? reading?.read(host)?.toLowerCase() : undefined;
+  const aliasKnown = named ? [...known, ...(reading?.known() ?? [])] : known;
+  if (named && named !== host && kindOfHost(named, aliasKnown) !== "git") {
     host = named;
-    kind = kindOfHost(named, known);
+    kind = kindOfHost(named, aliasKnown);
   }
   const segments = located.path
     .replace(/\/+$/, "")

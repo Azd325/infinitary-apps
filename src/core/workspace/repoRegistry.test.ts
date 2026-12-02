@@ -545,6 +545,32 @@ describe("RepoRegistry on an SSH host alias", () => {
     });
   });
 
+  it("moves a batched project's address to the alias, read before its deliveries are judged", async () => {
+    const registry = new RepoRegistry(openInMemoryDatabase(), scratchDir("infinitary-fleet-"), {
+      readSshHosts,
+    });
+    const dir = join(scratchDir("infinitary-ssh-alias-"), "Hello-World");
+    execFileSync("git", ["init", "-q", "-b", "main", dir]);
+    execFileSync("git", [
+      "-C",
+      dir,
+      "remote",
+      "add",
+      "origin",
+      "git@github.com:octocat/Hello-World.git",
+    ]);
+    const { repo } = await registry.setup({ kind: "adopt", path: dir });
+    registry.configure(repo.id, { delivery: "queue-pr" });
+    const origin = "git@gh-work:octocat/Hello-World.git";
+    execFileSync("git", ["-C", dir, "remote", "set-url", "origin", origin]);
+    await registry.checkDetails(repo.id, { origin });
+    expect(registry.configure(repo.id, { origin })).toMatchObject({
+      origin,
+      delivery: "queue-pr",
+      host: { kind: "github", name: "github.com" },
+    });
+  });
+
   it("stamps a project an earlier run stamped a plain Git host once the next start reads the alias", async () => {
     const db = openInMemoryDatabase();
     const fleet = scratchDir("infinitary-fleet-");

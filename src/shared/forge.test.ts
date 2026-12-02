@@ -180,6 +180,19 @@ describe("an SSH host alias", () => {
     expect(sshAliasOf(null)).toBeUndefined();
   });
 
+  it("reads an alias for a host the core knows as that forge, where a caller passes no known hosts", () => {
+    installSshHostName(sshHostName, () => [{ host: "github.corp.example", kind: "github" }]);
+    try {
+      expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({
+        kind: "github",
+        host: "github.corp.example",
+      });
+    } finally {
+      installSshHostName(undefined);
+    }
+    expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({ kind: "git", host: "corp-git" });
+  });
+
   it("reads every address through the reading the core installed, until it is removed", () => {
     installSshHostName(sshHostName);
     try {

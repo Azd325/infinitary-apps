@@ -880,6 +880,9 @@ export class RepoRegistry {
 
   /** Also check git for a new folder or address; failure never clears a saved address. */
   async checkDetails(id: string, changes: RepoPolicyPatch): Promise<void> {
+    // Before checkConfigure, which judges the deliveries against the host the
+    // new address lives on, and configure, which stamps it.
+    if (changes.origin !== undefined) await this.options.readSshHosts?.([changes.origin]);
     const repo = this.checkConfigure(id, changes);
     const path = changes.path ?? repo.path;
     if (changes.path !== undefined) {
@@ -890,8 +893,6 @@ export class RepoRegistry {
         throw new Error("Choose the git project's main folder, not a folder inside it.");
     }
     if (changes.origin !== undefined) {
-      // configure, which follows, stamps the host from what is read here.
-      await this.options.readSshHosts?.([changes.origin]);
       if (changes.origin?.includes("://")) {
         const address = new URL(changes.origin);
         if (address.password || (address.username && address.protocol !== "ssh:"))
