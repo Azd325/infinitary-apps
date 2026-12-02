@@ -66,6 +66,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
 - **Computer cleanup**: una revisión que solo lee, después de que aceptas, y una tarjeta para elegir qué restos detener.
   Consulta [Lo que puedes pedir](/es/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
   Mientras está activado, Infinitary también vigila el servicio de cambios de archivos de macOS en cada Mac y muestra una tarjeta cuando usa demasiada memoria, que ofrece **Reiniciar y mantener bajo control**; mientras está desactivado, Infinitary no revisa ese servicio en absoluto.
+  Al desactivarlo, una tarjeta ofrece quitar el reinicio automático de cada Mac donde está activado.
 - **Moving secrets in**: cómo un tripulante pasa secretos de otra herramienta a **Secretos** sin que ningún agente vea un valor.
   Un tripulante solo lo lee durante ese traslado.
   Consulta [Secretos](/es/secrets/).

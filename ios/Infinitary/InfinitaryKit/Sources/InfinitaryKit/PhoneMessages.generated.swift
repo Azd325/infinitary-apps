@@ -1619,7 +1619,12 @@ public enum PhoneMessages {
     public static func `fseventsdCompressed`(`size`: String) -> String { PhoneWords.format("fseventsdCompressed", [`size`]) }
     public static func `fseventsdCpu`(`percent`: String) -> String { PhoneWords.format("fseventsdCpu", [`percent`]) }
     public static func `fseventsdHeld`() -> String { PhoneWords.format("fseventsdHeld", []) }
+    public static func `fseventsdKeepOn`() -> String { PhoneWords.format("fseventsdKeepOn", []) }
     public static func `fseventsdLater`() -> String { PhoneWords.format("fseventsdLater", []) }
+    public static func `fseventsdNotOff`() -> String { PhoneWords.format("fseventsdNotOff", []) }
+    public static func `fseventsdOffCancelled`() -> String { PhoneWords.format("fseventsdOffCancelled", []) }
+    public static func `fseventsdOffChanged`() -> String { PhoneWords.format("fseventsdOffChanged", []) }
+    public static func `fseventsdOffThere`(`computer`: String) -> String { PhoneWords.format("fseventsdOffThere", [`computer`]) }
     public static func `fseventsdOffer`() -> String { PhoneWords.format("fseventsdOffer", []) }
     public static func `fseventsdPressureLine`(`heading`: String, `size`: String) -> String { PhoneWords.format("fseventsdPressureLine", [`heading`, `size`]) }
     public static func `fseventsdReadingChanged`() -> String { PhoneWords.format("fseventsdReadingChanged", []) }
@@ -1629,10 +1634,15 @@ public enum PhoneMessages {
     public static func `fseventsdRestartAutomatic`() -> String { PhoneWords.format("fseventsdRestartAutomatic", []) }
     public static func `fseventsdSizeGB`(`size`: String) -> String { PhoneWords.format("fseventsdSizeGB", [`size`]) }
     public static func `fseventsdSizeMB`(`size`: String) -> String { PhoneWords.format("fseventsdSizeMB", [`size`]) }
+    public static func `fseventsdStillOn`(`computer`: String) -> String { PhoneWords.format("fseventsdStillOn", [`computer`]) }
+    public static func `fseventsdStillOnTitle`(`computer`: String) -> String { PhoneWords.format("fseventsdStillOnTitle", [`computer`]) }
     public static func `fseventsdSwap`(`size`: String) -> String { PhoneWords.format("fseventsdSwap", [`size`]) }
     public static func `fseventsdTerminal`(`computer`: String) -> String { PhoneWords.format("fseventsdTerminal", [`computer`]) }
     public static func `fseventsdTerminalTitle`() -> String { PhoneWords.format("fseventsdTerminalTitle", []) }
     public static func `fseventsdTitle`(`computer`: String) -> String { PhoneWords.format("fseventsdTitle", [`computer`]) }
+    public static func `fseventsdTurnedOff`(`computer`: String) -> String { PhoneWords.format("fseventsdTurnedOff", [`computer`]) }
+    public static func `fseventsdTurnedOffTitle`(`computer`: String) -> String { PhoneWords.format("fseventsdTurnedOffTitle", [`computer`]) }
+    public static func `fseventsdTurningOff`() -> String { PhoneWords.format("fseventsdTurningOff", []) }
     public static func `fseventsdUnconfirmed`() -> String { PhoneWords.format("fseventsdUnconfirmed", []) }
     public static func `handoverQuit`() -> String { PhoneWords.format("handoverQuit", []) }
     public static func `handoverRunBothFolders`(`from`: String, `to`: String) -> String { PhoneWords.format("handoverRunBothFolders", [`from`, `to`]) }
@@ -7297,7 +7307,12 @@ extension PhoneWords {
         "fseventsdCompressed": ["size"],
         "fseventsdCpu": ["percent"],
         "fseventsdHeld": [],
+        "fseventsdKeepOn": [],
         "fseventsdLater": [],
+        "fseventsdNotOff": [],
+        "fseventsdOffCancelled": [],
+        "fseventsdOffChanged": [],
+        "fseventsdOffThere": ["computer"],
         "fseventsdOffer": [],
         "fseventsdPressureLine": ["heading", "size"],
         "fseventsdReadingChanged": [],
@@ -7307,10 +7322,15 @@ extension PhoneWords {
         "fseventsdRestartAutomatic": [],
         "fseventsdSizeGB": ["size"],
         "fseventsdSizeMB": ["size"],
+        "fseventsdStillOn": ["computer"],
+        "fseventsdStillOnTitle": ["computer"],
         "fseventsdSwap": ["size"],
         "fseventsdTerminal": ["computer"],
         "fseventsdTerminalTitle": [],
         "fseventsdTitle": ["computer"],
+        "fseventsdTurnedOff": ["computer"],
+        "fseventsdTurnedOffTitle": ["computer"],
+        "fseventsdTurningOff": [],
         "fseventsdUnconfirmed": [],
         "handoverQuit": [],
         "handoverRunBothFolders": ["from", "to"],

@@ -5,7 +5,11 @@ import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNot
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
 import { type DecisionsView, decisionsViewBeforeProviders } from "@shared/decisions";
-import { FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_RESTART_OP } from "@shared/hostOps";
+import {
+  FSEVENTSD_AUTO_OFF_OP,
+  FSEVENTSD_AUTO_RESTART_OP,
+  FSEVENTSD_RESTART_OP,
+} from "@shared/hostOps";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
@@ -339,8 +343,9 @@ function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
 }
 
 function unreadFseventsdOps(reads: CardReads): string[] {
-  if (!reads.fseventsd) return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP];
-  return reads.fseventsdAutomatic ? [] : [FSEVENTSD_AUTO_RESTART_OP];
+  if (!reads.fseventsd)
+    return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
+  return reads.fseventsdAutomatic ? [] : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
 }
 
 /** Which added card fields a view's card decoder reads. */

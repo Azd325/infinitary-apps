@@ -21410,6 +21410,7 @@
                             "enum": [
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
+                              "turn-off-fseventsd-automatic",
                               "restore-account",
                               "move-flagship",
                               "retry-firstmate",
@@ -22937,6 +22938,7 @@
                               "enum": [
                                 "restart-fseventsd",
                                 "restart-fseventsd-automatic",
+                                "turn-off-fseventsd-automatic",
                                 "restore-account",
                                 "move-flagship",
                                 "retry-firstmate",
@@ -97605,6 +97607,7 @@
                                   "enum": [
                                     "restart-fseventsd",
                                     "restart-fseventsd-automatic",
+                                    "turn-off-fseventsd-automatic",
                                     "restore-account",
                                     "move-flagship",
                                     "retry-firstmate",
@@ -115809,6 +115812,7 @@
                             "enum": [
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
+                              "turn-off-fseventsd-automatic",
                               "restore-account",
                               "move-flagship",
                               "retry-firstmate",
@@ -144105,6 +144109,22 @@
                 "unknown"
               ]
             }
+          ]
+        }
+      },
+      "inf:computer:fseventsd-auto-off": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "string",
+          "enum": [
+            "off",
+            "cancelled",
+            "failed"
           ]
         }
       },

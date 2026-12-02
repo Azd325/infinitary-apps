@@ -16,6 +16,7 @@ import { LOAD_ORDER } from "@shared/load";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
 import {
   DISK_ORDER,
+  FSEVENTSD_AUTO_OFF_ORDER,
   FSEVENTSD_RESTART_ORDER,
   RESOURCE_ORDER,
   type ResourceMemory,
@@ -79,7 +80,7 @@ import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
-import { requestFseventsdRestart } from "../placed/fseventsdRestart";
+import { requestAutoRestartOff, requestFseventsdRestart } from "../placed/fseventsdRestart";
 import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
@@ -1166,6 +1167,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           fileEventsFixture,
           fileEventsFixturePrompt,
           turnOn?.automatic === true ? options.fseventsdHelper : undefined,
+        );
+      }
+      if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
+        resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
+        if ((isolatedResources && !fileEventsFixture) || !options.fseventsdHelper) return "failed";
+        return requestAutoRestartOff(
+          options.fseventsdHelper,
+          fileEventsFixture,
+          fileEventsFixturePrompt,
         );
       }
       if (channel === RESOURCE_ORDER) {

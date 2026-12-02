@@ -1,7 +1,9 @@
 # When the Mac file change service uses too much memory
 
 Each Mac that runs work reads the macOS file change service, `fseventsd`, about once a minute without administrator access, but only while an enabled runbook offers the watch (`fseventsd-watch`, which Computer cleanup's manifest names).
-With Computer cleanup off, the home asks no computer to read it (the resource order's `{ fseventsd: false }`) and drops a reading an older computer still sends, so no notice, card or note about it appears; a Mac already opted in to the automatic restart keeps its job.
+With Computer cleanup off, the home asks no computer to read it (the resource order's `{ fseventsd: false }`) and drops a reading an older computer still sends, so no notice, card or note about it appears.
+The home remembers each Mac a reading named opted in to the automatic restart (`file-events:opted-in` in settings) and, when Computer cleanup goes off, raises one card per such Mac: Turn automatic restart off runs the off line behind an administrator prompt on that Mac (the `inf:computer:fseventsd-auto-off` order for a Mac that runs work), and Keep it on leaves the job and forgets the Mac.
+The prompt opens only on the Mac in front of the person; a Mac whose version lacks the order shows only the Terminal line, and turning Computer cleanup on again withdraws the card.
 Turning it off withdraws an open card, except one whose restart prompt is still waiting, which is withdrawn once that prompt's three minutes pass.
 The optional daemon reading does not hold up ordinary CPU or memory sampling.
 The reading uses the footprint that `top` reports, already including compressed memory, and processor use as a percentage of one core.

@@ -192,10 +192,15 @@ export function withAutomaticRestart(restart: string, install: string): string {
   return `/bin/sh -c ${quote(`r=$(${restart}); ${install} >/dev/null 2>&1 || :; printf %s "$r"`)}`;
 }
 
-/** The one administrator line that turns the job off; the log stays. */
-export function autoRestartOffLine(paths = autoRestartPaths): string {
+/** What turns the job off, run as root; the log stays. */
+export function autoRestartOff(paths = autoRestartPaths): string {
   // i18n-exempt: a machine-readable command for the system shell.
-  return `/usr/bin/sudo /bin/sh -c ${quote(`/bin/launchctl bootout system/${AUTO_RESTART_LABEL}; /bin/rm -f ${paths.plist} ${paths.script} ${paths.helper}`)}`;
+  return `/bin/sh -c ${quote(`/bin/launchctl bootout system/${AUTO_RESTART_LABEL}; /bin/rm -f ${paths.plist} ${paths.script} ${paths.helper}`)}`;
+}
+
+/** The one administrator line that turns the job off, for Terminal. */
+export function autoRestartOffLine(paths = autoRestartPaths): string {
+  return `/usr/bin/sudo ${autoRestartOff(paths)}`;
 }
 
 async function rootOwned(file: string, expected?: string | Buffer): Promise<boolean> {

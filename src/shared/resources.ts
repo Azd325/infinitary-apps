@@ -77,6 +77,9 @@ export const fseventsdRestartResultSchema = z.union([
   z.enum(["changed", "cancelled", "failed", "unknown"]),
 ]);
 export type FseventsdRestartResult = z.infer<typeof fseventsdRestartResultSchema>;
+export const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
+export const fseventsdAutoOffResultSchema = z.enum(["off", "cancelled", "failed"]);
+export type FseventsdAutoOffResult = z.infer<typeof fseventsdAutoOffResultSchema>;
 
 const processShareSchema = z.object({
   processCount: z.number().int().nonnegative(),
@@ -193,6 +196,11 @@ export const resourceOrders = {
       ]),
     ]),
     response: fseventsdRestartResultSchema,
+  },
+  [FSEVENTSD_AUTO_OFF_ORDER]: {
+    effect: "change",
+    request: z.tuple([]),
+    response: fseventsdAutoOffResultSchema,
   },
   [RESOURCE_ORDER]: {
     effect: "read",

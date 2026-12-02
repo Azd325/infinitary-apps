@@ -411,7 +411,7 @@ function offersAutomatic(incident: Incident): boolean {
   return incident.before.automatic !== undefined && !incident.before.automatic.on;
 }
 
-function offLine(computer: string): string {
+export function offLine(computer: string): string {
   const text = escapeHtml;
   return `<details><summary>${text(m.fseventsdAutomaticOffTitle())}</summary><p>${text(m.fseventsdAutomaticOff({ computer }))}</p><p style="overflow-wrap:anywhere"><code>${text(autoRestartOffLine())}</code></p></details>`;
 }

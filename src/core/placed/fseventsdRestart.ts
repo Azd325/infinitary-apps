@@ -1,13 +1,21 @@
 import { execFile } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import {
   FSEVENTSD_NOTICE_BYTES,
+  type FseventsdAutoOffResult,
   type FseventsdReading,
   type FseventsdRestartResult,
 } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { autoRestartInstall, shippedHelper, withAutomaticRestart } from "./fseventsdAutoRestart";
+import {
+  autoRestartInstall,
+  autoRestartOff,
+  readAutoRestart,
+  shippedHelper,
+  withAutomaticRestart,
+} from "./fseventsdAutoRestart";
 import { FSEVENTSD_PATH, fseventsdFixture, readFseventsd } from "./fseventsdReading";
 import { footprintOver, quote } from "./fseventsdShell";
 
@@ -118,11 +126,49 @@ export async function requestFseventsdRestart(
       ? { status: "requested", footprintBytes }
       : "unknown";
   } catch (error) {
-    return error &&
+    return cancelledPrompt(error) ? "cancelled" : "unknown";
+  }
+}
+
+function cancelledPrompt(error: unknown): boolean {
+  return Boolean(
+    error &&
       typeof error === "object" &&
       "stderr" in error &&
-      /\(-128\)\s*$/.test(String(error.stderr))
-      ? "cancelled"
-      : "unknown";
+      /\(-128\)\s*$/.test(String(error.stderr)),
+  );
+}
+
+/**
+ * Removes the Mac's automatic restart job behind its own administrator
+ * prompt, then reads the job back: only a reading of off answers off.
+ */
+export async function requestAutoRestartOff(
+  /** The app's own helper, which the read-back compares root's copy with. */
+  helperSource: string,
+  fixture?: string,
+  fixturePrompt = false,
+): Promise<FseventsdAutoOffResult> {
+  if (hostPlatform() !== "darwin") return "failed";
+  try {
+    // i18n-exempt: the AppleScript authorization clause is syntax, not displayed text.
+    const script =
+      fixture && !fixturePrompt
+        ? OS_AUTHORIZATION.replace(" with administrator privileges", "")
+        : OS_AUTHORIZATION;
+    await exec("/usr/bin/osascript", ["-e", script, fixture ? "/usr/bin/true" : autoRestartOff()], {
+      env: hostEnv(),
+      maxBuffer: 32_768,
+    });
+  } catch (error) {
+    return cancelledPrompt(error) ? "cancelled" : "failed";
   }
+  if (fixture) {
+    // The isolated stand-in removes nothing: the fixture's reading is what turns off.
+    const reading = JSON.parse(await readFile(fixture, "utf8")) as Record<string, unknown>;
+    await writeFile(fixture, JSON.stringify({ ...reading, automatic: { on: false } }));
+    return "off";
+  }
+  const state = await readAutoRestart(helperSource).catch(() => undefined);
+  return state && !state.on ? "off" : "failed";
 }

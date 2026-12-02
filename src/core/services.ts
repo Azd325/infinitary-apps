@@ -1329,7 +1329,7 @@ export async function createServices(
     firstmate.notifyOp(wake, "agent");
   });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
-  const fileEvents = startHomeFseventsd({
+  const observeFseventsd = startHomeFseventsd({
     sourceComputer,
     app: host.app,
     watched: () => fseventsdWatched,
@@ -1345,7 +1345,7 @@ export async function createServices(
     work: workDevices,
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     inbox,
-    observeDaemon: (view) => fileEvents.observe(view),
+    observeDaemon: observeFseventsd,
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
     broadcast: broadcastEvent,
   });
