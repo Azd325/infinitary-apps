@@ -1,3 +1,4 @@
+import type { CustomApiView } from "@shared/customApi";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
@@ -68,6 +69,20 @@ export function useSavePlan(label: string, models: readonly FormModel[], busy: s
     },
   };
 }
+
+/**
+ * Each line as the prepared draft holds it, before Save's checks run, so a
+ * line this Save will check again never shows its earlier Checked mark if
+ * Save stops partway.
+ */
+export const asPrepared = (rows: FormModel[], view: CustomApiView): FormModel[] =>
+  rows.map((row) => {
+    if (!row.id.trim()) return row;
+    const held = view.models.find((model) => model.id === row.id.trim());
+    return held?.checked
+      ? { ...row, state: "ok", reasonsOnItsOwn: held.reasonsOnItsOwn }
+      : { ...row, state: undefined, reasonsOnItsOwn: undefined };
+  });
 
 /** After a failed Save, one press removes the lines whose check failed. */
 export function RemoveFailing({ count, onPress }: { count: number; onPress: () => void }) {

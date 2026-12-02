@@ -1314,6 +1314,59 @@ it("uses a model's stated name and prices, and keeps its saved check when only t
   ]);
   await world.vault.customSave(retried.draftId ?? "", false);
   expect(api.requests).toHaveLength(sentBeforeRetry);
+
+  // The captain's answer to INF-8406's review: once an unchanged Save's draft
+  // has run a check, a Save from it builds on that draft, so a model whose
+  // check just failed, or never ran, is checked again rather than saved on
+  // its old check.
+  const unchanged = editTo(kept);
+  api.refuse(503);
+  await world.vault.customCheck(unchanged.draftId ?? "", "gpt-4o");
+  api.refuse(200);
+  const renamedAfterFailure = world.vault.customPrepare({
+    ...input(api.baseUrl),
+    key: "",
+    replaceAccountId: account.id,
+    sourceDraftId: unchanged.draftId,
+    models: [
+      { id: "gpt-4o", context: 65536, output: 1024 },
+      { id: "operator-model", context: 65536, output: 1024, name: "Operator again", cost: free },
+    ],
+  });
+  expect(checkedOf(renamedAfterFailure)).toEqual([
+    ["gpt-4o", false],
+    ["operator-model", false],
+  ]);
+  world.vault.customCancel(renamedAfterFailure.draftId ?? "");
+  const unchangedAgain = editTo(kept);
+  api.refuse(503);
+  await world.vault.customCheck(unchangedAgain.draftId ?? "", "gpt-4o");
+  api.refuse(200);
+  const savedAgainAfterFailure = world.vault.customPrepare({
+    ...input(api.baseUrl),
+    key: "",
+    replaceAccountId: account.id,
+    sourceDraftId: unchangedAgain.draftId,
+    models: kept,
+  });
+  expect(checkedOf(savedAgainAfterFailure)).toEqual([
+    ["gpt-4o", false],
+    ["operator-model", false],
+  ]);
+  world.vault.customCancel(savedAgainAfterFailure.draftId ?? "");
+  const stoppedAfterOne = editTo(kept);
+  await world.vault.customCheck(stoppedAfterOne.draftId ?? "", "gpt-4o");
+  const retriedAfterOne = world.vault.customPrepare({
+    ...input(api.baseUrl),
+    key: "",
+    replaceAccountId: account.id,
+    sourceDraftId: stoppedAfterOne.draftId,
+    models: kept,
+  });
+  expect(checkedOf(retriedAfterOne)).toEqual([
+    ["gpt-4o", true],
+    ["operator-model", false],
+  ]);
 });
 
 // INF-6581's plan: a catalog match with nothing stated prices as before. Pi's

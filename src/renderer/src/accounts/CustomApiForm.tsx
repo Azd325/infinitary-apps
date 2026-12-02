@@ -41,7 +41,7 @@ import {
   CustomReasoningPicker,
   canFindCustomReasoning,
 } from "./CustomReasoningStatus";
-import { RemoveFailing, useSavePlan } from "./customSavePlan";
+import { asPrepared, RemoveFailing, useSavePlan } from "./customSavePlan";
 import { FormInput } from "./FormInput";
 
 type RowState = "run" | "ok" | "bad";
@@ -809,7 +809,7 @@ export function CustomApiForm({
           found.save = m.accountsCustomApiPrepareFailed();
           return stop();
         }
-        let current = filled(models, view);
+        let current = asPrepared(filled(models, view), view);
         const mark = (uiId: string, state: RowState, checked?: CustomApiView["models"][number]) => {
           current = current.map((row) =>
             row.uiId === uiId

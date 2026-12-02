@@ -82,8 +82,9 @@ type Draft = Stored & {
   checking?: string;
   /**
    * The checks an unchanged Save set aside to check every model again. Fetch
-   * prepares a draft too, so until this draft earns a check of its own, the
-   * next Save from it builds on these.
+   * prepares a draft too, so until this draft runs a check, the next Save from
+   * it builds on these; once it has, a check that failed or never ran here
+   * must not count again on its old proof.
    */
   setAside?: Pick<Stored, "credentialRevision" | "storageRevision" | "proofs">;
 };
@@ -331,7 +332,7 @@ export class CustomApiAccountOwner {
     // still count.
     const basis: Stored | undefined =
       source && sameAddress(source.input)
-        ? source.setAside && !Object.keys(source.proofs).length
+        ? source.setAside
           ? { ...source, ...source.setAside }
           : source
         : original && input.replaceAccountId
@@ -415,6 +416,7 @@ export class CustomApiAccountOwner {
     if (draft.running) throw new Error("A connection check is already running.");
     draft.running = true;
     draft.checking = modelId;
+    draft.setAside = undefined;
     draft.failures.delete(modelId);
     try {
       const candidate = this.candidate(draft, modelId);
