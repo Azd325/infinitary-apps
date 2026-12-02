@@ -18,6 +18,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { TaskDetail } from "@shared/tasks";
 import type { UpdateChannel } from "@shared/update";
 import {
+  UPDATE_CHANNEL_NAMES,
   UPDATE_NOTICES,
   UPDATE_WORDS,
   updateResumedWords,
@@ -81,7 +82,8 @@ import {
  * the way a person's double-click does. The journey gives the PC Git for
  * Windows on the person's yes, so the window starts the command through
  * Task Scheduler as it does every day, signs in, changes a setting and
- * starts a task whose crewmate's turn is still running. Then the feed
+ * starts a task whose crewmate's turn is still running. The person
+ * chooses the other channel in Settings -> General and back. Then the feed
  * offers the newer version three ways, each pressed on Settings -> General's
  * Version row: with a checksum the download does not match, which installs
  * nothing; with a download that stops partway, which Try again installs
@@ -355,6 +357,36 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
       }
     });
 
+    // INF-8407: a Windows copy installed from the early alpha downloads page
+    // followed Alpha with no way to choose Stable. The choice saves the
+    // channel with no version, which the update below keeps.
+    await test.step("Settings -> General's Update channel row saves the person's choice, and the other channel offers nothing here", async () => {
+      const other: UpdateChannel = channel === "alpha" ? "stable" : "alpha";
+      const marker = () => JSON.parse(readFileSync(join(dataDir, UPDATE_CHANNEL_MARKER), "utf8"));
+      const row = await versionRow();
+      const choice = page().getByRole("radiogroup", { name: UPDATE_WORDS.channel });
+      await expect(
+        choice.getByRole("radio", { name: UPDATE_CHANNEL_NAMES[channel], exact: true }),
+      ).toBeChecked();
+      await choice.getByRole("radio", { name: UPDATE_CHANNEL_NAMES[other], exact: true }).click();
+      // This machine's feed carries only the channel under test.
+      await expect
+        .poll(() => updateStatus(page()))
+        .toMatchObject({ channel: other, channelChoice: true, updateAvailable: false });
+      await expect(row.locator("[data-update-line]")).toContainText(UPDATE_NOTICES.none);
+      expect(marker()).toEqual({ schemaVersion: 1, channel: other });
+      if (evidence) {
+        keep("status-other-channel.json", JSON.stringify(await updateStatus(page()), null, 2));
+        await row.screenshot({ path: join(evidence, "update-channel-other.png") });
+      }
+      await choice.getByRole("radio", { name: UPDATE_CHANNEL_NAMES[channel], exact: true }).click();
+      await expect
+        .poll(() => updateStatus(page()))
+        .toMatchObject({ channel, latestVersion: newer, updateAvailable: true });
+      expect(marker()).toEqual({ schemaVersion: 1, channel });
+      if (evidence) await row.screenshot({ path: join(evidence, "update-channel-chosen.png") });
+    });
+
     await test.step("a download that does not match its published checksum installs nothing, and the older copy goes on", async () => {
       await installsNothing(
         "wrong-checksum",
@@ -551,9 +583,10 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
       keep("status-after.json", JSON.stringify(status, null, 2));
       expect(status.currentVersion).toBe(newer);
       expect(status.updateAvailable).toBe(false);
-      expect(JSON.parse(readFileSync(join(dataDir, UPDATE_CHANNEL_MARKER), "utf8"))).toMatchObject({
+      // The channel the person chose above names no version, and the update kept it so.
+      expect(JSON.parse(readFileSync(join(dataDir, UPDATE_CHANNEL_MARKER), "utf8"))).toEqual({
+        schemaVersion: 1,
         channel,
-        version: newer,
       });
       expect(await after.evaluate(() => window.infinitary.settings.getNotifications())).toBe(
         notifications.before,
