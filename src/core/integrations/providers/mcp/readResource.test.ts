@@ -16,7 +16,7 @@ import { atUtilityQos } from "../../../utilityQos";
 import { reconcileRows } from "../../connectionRows";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { MCP_READ_RESOURCE, mcpIntegration, READ_RESOURCE_DESCRIPTION } from "./mcpIntegration";
-import { type McpSavedResource, McpServerStore } from "./store";
+import { type McpSavedResource, type McpSavedServer, McpServerStore } from "./store";
 
 /**
  * Read a resource's Always allow outlives the server's resource list
@@ -79,10 +79,10 @@ function serviceIn(root: string, allowances: IntegrationAllowance[] = []) {
 
 async function notesServer(
   root: string,
-  pages: () => string[],
+  offered: () => readonly string[],
   allowances?: IntegrationAllowance[],
 ) {
-  const http = await serveNotesHttp("modern", undefined, undefined, pages);
+  const http = await serveNotesHttp("modern", undefined, undefined, offered);
   const { service, asks } = serviceIn(root, allowances);
   opened.push({ service, http });
   const { id } = await service.add("mcp", { name: "Notes", runs: http.url });
@@ -104,22 +104,31 @@ async function notesServer(
 }
 
 describe("Read a resource on an MCP server", () => {
-  it("keeps its Always allow while the server gains and loses a resource", async () => {
+  it("keeps its Always allow while the server gains and loses resources, its last one included", async () => {
     const root = scratchDir("mcp-read-resource-");
-    let pages: string[] = [];
-    const notes = await notesServer(root, () => pages);
+    let offered = [NOTES_URI];
+    const notes = await notesServer(root, () => offered);
+    const server = () =>
+      (JSON.parse(readFileSync(join(root, "mcp.json"), "utf8")) as { servers: McpSavedServer[] })
+        .servers[0];
     const revision = notes.service
       .view()
       .integrations.find((row) => row.id === notes.id)?.runsRevision;
     notes.service.setRule(notes.id, MCP_READ_RESOURCE, true, revision);
 
     expect((await notes.read(NOTES_URI)).text).toContain(`1. ${SAMPLE_NOTES[0]}`);
-    pages = ["monday"];
+    offered = [NOTES_URI, pageUri("monday")];
     await notes.service.check(notes.id);
     expect((await notes.read(pageUri("monday"))).text).toContain(`${pageTitle("monday")}: 1.`);
-    pages = [];
+    // The captain's answer on the review: Read a resource stays while the server lists none.
+    offered = [];
     await notes.service.check(notes.id);
-    expect((await notes.read(NOTES_URI)).text).toContain(`1. ${SAMPLE_NOTES[0]}`);
+    expect(server()).toMatchObject({ resources: [], noResources: true });
+    expect(notes.rule()).toBe("allow");
+    offered = [pageUri("monday")];
+    await notes.service.check(notes.id);
+    expect(server()?.noResources).toBeUndefined();
+    expect((await notes.read(pageUri("monday"))).text).toContain(`${pageTitle("monday")}: 1.`);
 
     expect(notes.asks).toEqual([]);
     expect(notes.rule()).toBe("allow");
@@ -128,8 +137,8 @@ describe("Read a resource on an MCP server", () => {
 
   it("lists the addresses it offers after its description, the first 20 by name", async () => {
     const root = scratchDir("mcp-read-resource-list-");
-    let pages: string[] = [];
-    const notes = await notesServer(root, () => pages);
+    let offered = [NOTES_URI];
+    const notes = await notesServer(root, () => offered);
     const described = () =>
       (
         notes.service.show("Notes") as { actions: { name: string; description: string }[] }
@@ -138,7 +147,8 @@ describe("Read a resource on an MCP server", () => {
       "Read one of the server's resources by its address. Its resources now: notes://all (All notes).",
     );
 
-    pages = Array.from({ length: 22 }, (_, index) => `p${index + 1}`);
+    const pages = Array.from({ length: 22 }, (_, index) => `p${index + 1}`);
+    offered = [NOTES_URI, ...pages.map(pageUri)];
     await notes.service.check(notes.id);
     const named = [
       "notes://all (All notes)",
@@ -147,11 +157,17 @@ describe("Read a resource on an MCP server", () => {
     expect(described()).toBe(
       `Read one of the server's resources by its address. Its resources now: ${named.join(", ")}, and 3 more.`,
     );
+
+    offered = [];
+    await notes.service.check(notes.id);
+    expect(described()).toBe(
+      "Read one of the server's resources by its address. Its resources now: none.",
+    );
   });
 
   it("carries over a yes saved under the earlier wording for the resources it offers now", async () => {
     const root = scratchDir("mcp-read-resource-carry-");
-    const notes = await notesServer(root, () => []);
+    const notes = await notesServer(root, () => [NOTES_URI]);
     const ref = notes.ref();
     const earlier = saved(
       "Read one of the server's resources by its address: notes://all (All notes).",
@@ -166,7 +182,7 @@ describe("Read a resource on an MCP server", () => {
 
   it("forgets a yes saved under the earlier wording for other resources, and the read asks", async () => {
     const root = scratchDir("mcp-read-resource-stale-");
-    const notes = await notesServer(root, () => []);
+    const notes = await notesServer(root, () => [NOTES_URI]);
     const ref = notes.ref();
     const stale = saved(
       "Read one of the server's resources by its address: notes://all (All notes), notes://page/gone (Page gone).",
@@ -184,7 +200,7 @@ describe("Read a resource on an MCP server", () => {
   it("lets a task's allowance kept under the earlier wording cover the read", async () => {
     const root = scratchDir("mcp-read-resource-task-");
     const allowances: IntegrationAllowance[] = [];
-    const notes = await notesServer(root, () => [], allowances);
+    const notes = await notesServer(root, () => [NOTES_URI], allowances);
     allowances.push({
       connection: notes.ref(),
       action: MCP_READ_RESOURCE,
@@ -205,8 +221,9 @@ describe("Read a resource on an MCP server", () => {
 
 /**
  * The rule, checked over generated listings with a fixed seed: while the
- * server offers at least one resource, Read a resource's Always allow given
- * under one listing holds at every later one; a yes saved under the earlier
+ * server declares resources, Read a resource's Always allow given under one
+ * listing holds at every later one, a listing of none included (the
+ * captain's answer on the review); a yes saved under the earlier
  * wording carries over exactly when that wording named the same first 20
  * addresses, titles and count as the listing now; any other wording is forgotten.
  */
@@ -223,8 +240,9 @@ describe("Read a resource's Always allow over generated listings", () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed % below;
   };
-  const listing = (): McpSavedResource[] => {
+  const listing = (none = false): McpSavedResource[] => {
     // Mostly short lists from a small pool, so equal listings come up often; some past 20.
+    if (none && next(5) === 0) return [];
     const length = next(5) === 0 ? 19 + next(4) : 1 + next(3);
     return Array.from({ length }, (_, index) => {
       const uri = index < 3 ? (POOL[next(POOL.length)] as string) : `notes://page/${index}`;
@@ -259,6 +277,8 @@ describe("Read a resource's Always allow over generated listings", () => {
         tools: [],
         resources,
         subscribe: false,
+        // As the binding saves a server that declares resources and lists none.
+        ...(resources.length === 0 ? { noResources: true as const } : {}),
       },
     ]);
     return binding(root)
@@ -284,7 +304,7 @@ describe("Read a resource's Always allow over generated listings", () => {
       store.writeApprovals({ [ref]: { [MCP_READ_RESOURCE]: kept } });
       let holds = kind !== 2;
       for (let step = 0; step < 5; step++) {
-        const now = step === 0 && kind === 1 && next(2) === 0 ? first : listing();
+        const now = step === 0 && kind === 1 && next(2) === 0 ? first : listing(true);
         // The earlier wording is only ever read at the first listing after it was saved.
         if (step === 0 && kind === 1) holds = alike(first, now);
         reconcileRows(store, rowsFor(root, now));

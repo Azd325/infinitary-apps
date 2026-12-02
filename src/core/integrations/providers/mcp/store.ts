@@ -47,6 +47,11 @@ const serverSchema = z
     resources: z.array(resourceSchema),
     /** The server tells when a resource changes (`resources.subscribe`). */
     subscribe: z.boolean(),
+    /**
+     * The server declares resources but lists none now, so its read of a
+     * resource stays; absent whenever it lists one or declares none.
+     */
+    noResources: z.literal(true).optional(),
   })
   .strict();
 export type McpSavedServer = z.infer<typeof serverSchema>;

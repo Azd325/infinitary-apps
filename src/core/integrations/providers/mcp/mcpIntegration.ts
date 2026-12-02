@@ -1366,6 +1366,8 @@ function keptWords(state: UseState, name: string, keys: IntegrationKeys): string
 async function listed(client: Client): Promise<{
   tools: Tool[];
   resources: Resource[];
+  /** The server declares resources (`capabilities.resources`), whether or not it lists any now. */
+  declared: boolean;
   subscribe: boolean;
 }> {
   const capabilities = client.getServerCapabilities() ?? {};
@@ -1387,7 +1389,12 @@ async function listed(client: Client): Promise<{
       cursor = page.nextCursor;
     } while (cursor);
   }
-  return { tools, resources, subscribe: capabilities.resources?.subscribe === true };
+  return {
+    tools,
+    resources,
+    declared: capabilities.resources !== undefined,
+    subscribe: capabilities.resources?.subscribe === true,
+  };
 }
 
 /**
@@ -1395,10 +1402,10 @@ async function listed(client: Client): Promise<{
  * before, so an action turned off stays off - and each resource.
  */
 function savedLists(
-  lists: { tools: Tool[]; resources: Resource[]; subscribe: boolean },
+  lists: { tools: Tool[]; resources: Resource[]; declared: boolean; subscribe: boolean },
   before?: McpSavedServer,
-): Pick<McpSavedServer, "tools" | "resources" | "subscribe"> {
-  const taken = new Set<string>(lists.resources.length > 0 ? [MCP_READ_RESOURCE] : []);
+): Pick<McpSavedServer, "tools" | "resources" | "subscribe" | "noResources"> {
+  const taken = new Set<string>(lists.declared ? [MCP_READ_RESOURCE] : []);
   const earlier = new Map((before?.tools ?? []).map((tool) => [tool.tool, tool.action]));
   const names = new Map<string, string>();
   for (const tool of lists.tools) {
@@ -1431,6 +1438,9 @@ function savedLists(
       }),
     ),
     subscribe: lists.subscribe,
+    // Saved only while it says more than `resources` does, so `mcp.json` keeps the shape
+    // an older build reads for every server that lists a resource or declares none.
+    noResources: lists.declared && lists.resources.length === 0 ? true : undefined,
   };
 }
 
@@ -1463,7 +1473,7 @@ function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
     input: looseInput,
     schema: tool.schema,
   }));
-  if (server.resources.length > 0) {
+  if (server.resources.length > 0 || server.noResources) {
     const named = server.resources
       .slice(0, RESOURCES_NAMED)
       .map((resource) => `${resource.uri} (${titleOf(resource)})`);
@@ -1477,9 +1487,14 @@ function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
       // resource the server adds or drops keeps Always allow (INF-8365 part 2).
       description: READ_RESOURCE_DESCRIPTION,
       // i18n-exempt: words served to the crew, which stay English
-      offers: `Its resources now: ${list}.`,
-      // i18n-exempt: an earlier build's served words, matched against kept yeses
-      earlier: `Read one of the server's resources by its address: ${list}.`,
+      offers: `Its resources now: ${named.length > 0 ? list : "none"}.`,
+      // An earlier build offered no read while the server listed none.
+      ...(named.length > 0
+        ? {
+            // i18n-exempt: an earlier build's served words, matched against kept yeses
+            earlier: `Read one of the server's resources by its address: ${list}.`,
+          }
+        : {}),
       input: z.strictObject({ uri: z.string().min(1).max(2048) }),
     });
   }
