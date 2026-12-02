@@ -45,6 +45,7 @@ export function startHomeProjects({
             (Boolean(record.worktreeDir) || record.activity === "starting"),
         ),
     raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
+    withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
     note: (text, outcome) => {
       broadcastEvent({ type: "firstmate_note", text });
       notify({ facts: { kind: "project-change", outcome, title: text } });

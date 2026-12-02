@@ -21,6 +21,8 @@ type HostCard = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 const stamp = (route: ContributionRoute) =>
   createHash("sha256").update(JSON.stringify(route)).digest("hex");
 
+const offerCardId = (repoId: string) => `card-project-contribution-${repoId}`;
+
 /** Project-owned fork routing, with creation reachable only from an app-authored consent card. */
 export class ProjectContributions {
   static ownsOffer(arg: string | undefined): boolean {
@@ -35,6 +37,7 @@ export class ProjectContributions {
       broadcastEvent?: (event: FmEvent) => void;
       forgeFor: (repo: RepoView) => Pick<Forge, "contributions" | "defaultBranch">;
       raise: (card: HostCard) => void;
+      withdraw?: (id: string, reason: string) => void;
       note: (text: string, outcome: "applied" | "failed") => void;
       /** A later destination change waits for the project's current code tasks. */
       hasWorkingCopy?: (repoId: string) => boolean;
@@ -101,7 +104,8 @@ export class ProjectContributions {
     if (!repo?.origin || repo.kind !== "project") return;
     if (!repo.contribution && repo.contributionChecked) return;
     if (repo.contribution) {
-      if (repo.contribution.destination === null || !repo.contribution.fork) this.offer(repo);
+      if (!repo.contribution.fork && (await this.canPushNow(repo))) this.release(repo);
+      else if (repo.contribution.destination === null || !repo.contribution.fork) this.offer(repo);
       else {
         const project =
           repo.contribution.destination === "upstream"
@@ -133,6 +137,25 @@ export class ProjectContributions {
     const saved = this.saveRoute(repo.id, route);
     if (route.destination && route.fork) await this.choose(repo.id, route.destination);
     else this.offer(saved);
+  }
+
+  /**
+   * A route without a fork holds every start until the captain answers, so it
+   * reads push access again: a sign-in granted push since the add needs no fork.
+   * A host that cannot be read keeps the hold the saved route already makes.
+   */
+  private async canPushNow(repo: RepoView): Promise<boolean> {
+    const facts = await this.options
+      .forgeFor(repo)
+      .contributions?.inspect()
+      .catch(() => undefined);
+    return facts?.canPush === true && !(facts.owned && facts.parent);
+  }
+
+  private release(repo: RepoView): void {
+    const updated = this.options.repos.markContributionChecked(repo.id);
+    this.options.withdraw?.(offerCardId(repo.id), "The sign-in can push to the project.");
+    this.announce(updated);
   }
 
   private checkHost(repo: RepoView, raw: ContributionRoute): void {
@@ -177,7 +200,7 @@ export class ProjectContributions {
       effect: { kind: "host" as const, op: "apply-project-change" as const, arg: arg(picked) },
     });
     this.options.raise({
-      id: `card-project-contribution-${repo.id}`,
+      id: offerCardId(repo.id),
       title: choice
         ? CONTRIBUTION_WORDS.destinationTitle(repo.name)
         : CONTRIBUTION_WORDS.consentTitle(repo.name),

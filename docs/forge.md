@@ -43,6 +43,7 @@ Its fork is a repository forked from the project in the person's own project, fo
 Its project identity names the repository by its HTTPS clone address, `scm/<key>/<slug>`, so only a project read over HTTPS is offered a fork.
 Its fork is a repository whose parent is the project, in a workspace the person administers (`/forks?role=admin`); a new fork goes to the person's own workspace, or the only one they administer, and with several to choose from nothing is sent and the refusal asks the person to make the fork on Bitbucket.
 A project the sign-in cannot push to uses an existing verified owned fork, or asks on an app-authored project-change card before creating one.
+Until that card is answered, every start and publication in the project waits, and each one reads the sign-in's push access again: once the sign-in can push, the saved route is cleared, the card is taken down and the project's tasks go on as ordinary pull requests.
 The project keeps the confirmed fork and reuses it; its route stores host project identities, not credentials.
 A create request is marked attempted before sending, so a lost response is reconciled by reading for the fork and is never automatically repeated.
 A definite refusal clears that attempt and permits another explicit consent-button attempt.

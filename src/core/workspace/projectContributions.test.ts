@@ -131,6 +131,7 @@ async function fixture(imported = true, host = "github.com") {
   };
   const cards: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
   const notes: string[] = [];
+  const withdrawn: string[] = [];
   const events: FmEvent[] = [];
   const branchReader = vi.fn(async () => "main");
   const make = (hasWorkingCopy?: (repoId: string) => boolean, tasks?: TaskService) =>
@@ -141,6 +142,7 @@ async function fixture(imported = true, host = "github.com") {
       broadcastEvent: (event) => events.push(event),
       forgeFor: (_repo: RepoView) => ({ contributions: operations, defaultBranch: branchReader }),
       raise: (card) => cards.push(card),
+      withdraw: (id) => withdrawn.push(id),
       note: (text) => notes.push(text),
     });
   const offer = () => {
@@ -173,6 +175,7 @@ async function fixture(imported = true, host = "github.com") {
     branchReader,
     cards,
     notes,
+    withdrawn,
     events,
     make,
     choose,
@@ -1080,5 +1083,31 @@ describe("approved once-per-project contribution consent", () => {
     await service.answer(world.choose(world.cards.at(-1), "make-fork"));
     expect(world.create).toHaveBeenCalledTimes(1);
     expect(world.notes.at(-1)).toContain("No create request was repeated");
+  });
+
+  // Outside report: once the sign-in can push, the fork card stops holding the project's tasks.
+  it("releases a project held by the fork card once the sign-in can push to it", async () => {
+    const world = await fixture(false);
+    const tasks = new TaskService({ db: world.db, strict: true });
+    const service = world.make(undefined, tasks);
+    await service.discover(world.repo.id);
+    const task = seedTask(tasks, {
+      id: "held-start",
+      title: "Update an example",
+      repoId: world.repo.id,
+      status: "queued",
+    });
+    expect(await service.prepareTask(task.id, tasks, false)).toContain(
+      "contribution card needs the captain's choice",
+    );
+    world.operations.inspect = async () => ({
+      project: world.upstream,
+      canPush: true,
+      owned: false,
+    });
+    expect(await service.prepareTask(task.id, tasks, false)).toBeUndefined();
+    expect(world.repos.get(world.repo.id)?.contribution).toBeUndefined();
+    expect(world.withdrawn).toEqual([world.offer().id]);
+    expect(world.create).not.toHaveBeenCalled();
   });
 });
