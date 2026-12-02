@@ -31,6 +31,7 @@ import { BROWSER_ORDER_CHANNELS } from "./workBrowsers";
 import {
   DOWNLOAD_ORDER_CHANNELS,
   downloadOrders,
+  PACKAGE_ORDER_CHANNELS,
   SOURCE_ORDER_CHANNELS,
   UPDATE_ORDER_CHANNELS,
   WORK_PROGRESS_ORDER,
@@ -80,6 +81,8 @@ const shapes: [string, unknown][] = [
   ...pairsOf("sourceOrders.requests", published.sourceOrders.requests),
   ...pairsOf("browserOrders.requests", published.browserOrders.requests),
   ...pairsOf("resourceOrders.requests", published.resourceOrders.requests),
+  ...pairsOf("packageCopyOrders.requests", published.packageCopyOrders.requests),
+  ...pairsOf("packageOrders.requests", published.packageOrders.requests),
   ["connection.clientFrame", published.connection.clientFrame],
   ["connection.homeFrame", published.connection.homeFrame],
   ["connection.pair.request", published.connection.pair.request],
@@ -157,6 +160,7 @@ describe("the published contract", () => {
           2 * DOWNLOAD_ORDER_CHANNELS.length +
           2 * SOURCE_ORDER_CHANNELS.length +
           2 * BROWSER_ORDER_CHANNELS.length +
+          2 * (PACKAGE_ORDER_CHANNELS.length + 1) +
           2 * Object.keys(resourceOrders).length +
           5,
       );
