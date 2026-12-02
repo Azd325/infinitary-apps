@@ -1,5 +1,5 @@
 ---
-source: 4331f70a62a7d51a
+source: d99dd9896f4175d6
 title: iPhone 和 iPad
 description: 在 App Store 获取 iPhone 和 iPad 版 Infinitary，然后连接你的电脑，阅读卡片并发送消息。
 ---
@@ -18,7 +18,8 @@ iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
 ## 加入你的电脑 {#join-your-computer}
 
 1. 在你的电脑上，打开设置 → **设备**，然后点击 **+ 一部手机**。
-   屏幕上会出现一个要扫描的二维码，旁边是它的链接。
+   如果还没有手机加入，会先显示一个打开 App Store 的二维码：用手机相机扫描它来获取 Infinitary。
+   然后点击 **我已有 App**，屏幕上会出现一个要扫描的二维码，旁边是它的链接。
 2. 在手机上打开 Infinitary。
    它会用三种方式欢迎你加入：**扫描二维码**、**粘贴它的链接** 和 **通过地址加入**。
 3. 选择 **扫描二维码**，并把相机对准你电脑上的二维码。

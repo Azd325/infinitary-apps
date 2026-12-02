@@ -1,5 +1,5 @@
 ---
-source: 4331f70a62a7d51a
+source: d99dd9896f4175d6
 title: iPhone et iPad
 description: Téléchargez Infinitary pour iPhone et iPad dans l’App Store, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
 ---
@@ -18,7 +18,8 @@ Pour essayer les nouvelles versions en avance, [écrivez à help@getinfinitary.c
 ## Rejoindre votre ordinateur {#join-your-computer}
 
 1. Sur votre ordinateur, ouvrez Réglages → **Appareils** et appuyez sur **+ Un téléphone**.
-   Un code à scanner apparaît, avec son lien à côté.
+   Si aucun téléphone ne l’a encore rejoint, il affiche d’abord un code qui ouvre l’App Store : scannez-le avec l’appareil photo de votre téléphone pour obtenir Infinitary.
+   Appuyez ensuite sur **J’ai l’app**, et un code à scanner apparaît, avec son lien à côté.
 2. Ouvrez Infinitary sur votre téléphone.
    Il vous accueille avec trois façons d’entrer : **Scanner le code**, **Coller son lien** et **Rejoindre par son adresse**.
 3. Choisissez **Scanner le code** et pointez votre appareil photo vers le code sur votre ordinateur.

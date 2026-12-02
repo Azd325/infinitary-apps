@@ -3855,12 +3855,18 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelCopyCommand`() -> String { PhoneWords.format("settingsDevicesPanelCopyCommand", []) }
     public static func `settingsDevicesPanelCopyLink`() -> String { PhoneWords.format("settingsDevicesPanelCopyLink", []) }
     public static func `settingsDevicesPanelLinkLabel`() -> String { PhoneWords.format("settingsDevicesPanelLinkLabel", []) }
+    public static func `settingsDevicesPanelPhoneAppScan`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppScan", []) }
     public static func `settingsDevicesPanelPhoneAppStore`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppStore", []) }
+    public static func `settingsDevicesPanelPhoneHaveApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneHaveApp", []) }
     public static func `settingsDevicesPanelPhoneLabel`() -> String { PhoneWords.format("settingsDevicesPanelPhoneLabel", []) }
+    public static func `settingsDevicesPanelPhoneStepApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepApp", []) }
+    public static func `settingsDevicesPanelPhoneStepPair`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepPair", []) }
+    public static func `settingsDevicesPanelPhoneSteps`() -> String { PhoneWords.format("settingsDevicesPanelPhoneSteps", []) }
     public static func `settingsDevicesPanelUserCommandLabel`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLabel", []) }
     public static func `settingsDevicesPanelUserCommandLogIn`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLogIn", []) }
     public static func `settingsDevicesPanelUserCommandLogInWindows`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLogInWindows", []) }
     public static func `settingsDevicesPanelUserCommandSwitchBack`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandSwitchBack", []) }
+    public static func `settingsDevicesPhoneAppCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhoneAppCodeLabel", []) }
     public static func `settingsDevicesPhoneCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhoneCodeLabel", []) }
     public static func `settingsDevicesPreferredAddress`() -> String { PhoneWords.format("settingsDevicesPreferredAddress", []) }
     public static func `settingsDevicesRemoveAway`(`device`: String, `state`: String) -> String { PhoneWords.format("settingsDevicesRemoveAway", [`device`, `state`]) }
@@ -9320,12 +9326,18 @@ extension PhoneWords {
         "settingsDevicesPanelCopyCommand": [],
         "settingsDevicesPanelCopyLink": [],
         "settingsDevicesPanelLinkLabel": [],
+        "settingsDevicesPanelPhoneAppScan": [],
         "settingsDevicesPanelPhoneAppStore": [],
+        "settingsDevicesPanelPhoneHaveApp": [],
         "settingsDevicesPanelPhoneLabel": [],
+        "settingsDevicesPanelPhoneStepApp": [],
+        "settingsDevicesPanelPhoneStepPair": [],
+        "settingsDevicesPanelPhoneSteps": [],
         "settingsDevicesPanelUserCommandLabel": [],
         "settingsDevicesPanelUserCommandLogIn": [],
         "settingsDevicesPanelUserCommandLogInWindows": [],
         "settingsDevicesPanelUserCommandSwitchBack": [],
+        "settingsDevicesPhoneAppCodeLabel": [],
         "settingsDevicesPhoneCodeLabel": [],
         "settingsDevicesPreferredAddress": [],
         "settingsDevicesRemoveAway": ["device", "state"],

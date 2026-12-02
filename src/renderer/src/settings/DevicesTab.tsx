@@ -5,6 +5,7 @@ import {
   type DeviceView,
   deviceLabel,
   deviceRunsWork,
+  isPhone,
 } from "@shared/devices";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -55,6 +56,7 @@ import {
   joinedNoticeClears,
   type LinkPanel,
   type PackageLineShown,
+  type PhoneStep,
   type ReachRefusal,
   reachRefusalAfter,
   reachRefusalOf,
@@ -898,6 +900,17 @@ function HomeDevicesTab() {
       await window.infinitary.devices.stop(open.invite.id).catch(() => {});
   };
 
+  // The phone panel's steps (components/devices/PhoneView): pairing makes
+  // the link; going back to getting the app stops the link it showed, so a
+  // later pair starts a fresh clock.
+  const phoneStep = async (step: PhoneStep) => {
+    if (step === "pair") return make("phone");
+    const open = usePanel.getState().panel;
+    usePanel.getState().showApp();
+    if (open?.state === "open")
+      await window.infinitary.devices.stop(open.invite.id).catch(() => {});
+  };
+
   // A link past its thirty minutes reads as expired, whether or not the tab
   // was open when it ran out.
   const shown: LinkPanel | null =
@@ -988,6 +1001,7 @@ function HomeDevicesTab() {
       onLeaveAndAdd={(address) => void addAt(address, { leave: true })}
       onCancelLeave={() => setLeaving(null)}
       onMake={(what) => void make(what)}
+      onPhoneStep={(step) => void phoneStep(step)}
       onStop={() => void stop()}
       onDone={clear}
       onAskRemove={setRemoving}
@@ -1315,7 +1329,7 @@ export function DevicesTabView(
             className="fm-connect-chip"
             data-device-add="phone"
             disabled={busy === "link" || !!packageOwner}
-            onClick={() => props.onMake("phone")}
+            onClick={() => props.onPhoneStep(props.devices.some(isPhone) ? "pair" : "app")}
           >
             {plusIcon}
             <span>{m.settingsDevicesAddPhone()}</span>

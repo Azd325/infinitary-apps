@@ -14,6 +14,9 @@ import type { DeviceSignIns } from "@shared/signIns";
 import { create } from "zustand";
 import type { AddingMac, DevicePanelMake } from "./devicesWords";
 
+/** The phone panel's two steps: get the app, then pair with its code. */
+export type PhoneStep = "app" | "pair";
+
 /**
  * What Settings -> Devices holds (`DevicesTab.tsx`, docs/devices.md): the
  * link or command panel and what is under way over Remote Login, each a
@@ -21,8 +24,13 @@ import type { AddingMac, DevicePanelMake } from "./devicesWords";
  * props every part of the tab reads.
  */
 
-/** The open link's or command's panel: shown, used by a device, or gone unused. */
+/**
+ * The open link's or command's panel: shown, used by a device, or gone
+ * unused. A phone's panel starts at its first step, getting the app, which
+ * holds no link, so the pairing link's clock starts only at its second step.
+ */
 export type LinkPanel =
+  | { state: "app" }
   | { state: "open"; invite: DeviceInvite; make: DevicePanelMake; copied?: boolean }
   | {
       state: "joined";
@@ -89,6 +97,8 @@ type PanelStore = {
   panel: LinkPanel | null;
   stopListening: (() => void) | null;
   show: (invite: DeviceInvite, make: DevicePanelMake, copied?: boolean) => void;
+  /** The phone panel's first step, getting the app. */
+  showApp: () => void;
   clear: () => void;
 };
 
@@ -131,6 +141,10 @@ export const usePanel = create<PanelStore>((set, get) => ({
       panel: { state: "open", invite, make, ...(copied ? { copied: true } : {}) },
       stopListening,
     });
+  },
+  showApp: () => {
+    get().stopListening?.();
+    set({ panel: { state: "app" }, stopListening: null });
   },
   clear: () => {
     get().stopListening?.();
@@ -423,6 +437,8 @@ export type DevicesTabViewProps = {
   onLeaveAndAdd: (address: string) => void;
   onCancelLeave: () => void;
   onMake: (what: DevicePanelMake) => void;
+  /** The phone panel's step: getting the app, or pairing, which makes the link. */
+  onPhoneStep: (step: PhoneStep) => void;
   onStop: () => void;
   onDone: () => void;
   onAskRemove: (deviceId: string | null) => void;

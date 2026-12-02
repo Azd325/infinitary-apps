@@ -223,9 +223,15 @@ Tasks uses the desktop's five groups, search, status/key/title/project rows and 
 
 ## On the computer
 
-On the computer, + A phone opens the existing link panel with a locally encoded scan code, a Copy link alternative and Stop it.
-The code has a white quiet margin in both themes because the phone's camera must read it.
-Under its first lines the panel says the phone gets Infinitary on the App Store, as one accent, underlined link that opens the listing in the browser.
+On the computer, + A phone opens the existing link panel in two steps, one code at a time (captain's pick on INF-7401's piece 6: "Two steps, one code at a time").
+Under the panel's label a step row reads "1 Get the app", a 24-pixel `--line-2` rule, then "2 Pair": each step is an 18-pixel round mark with its number in `--text-xs` and its name in `--text-sm`.
+The current step reads `--fg-1` with an accent mark on `--accent-dim`, a step behind it reads `--fg-2` with an `--ok` check in place of its number, and a step ahead stays `--fg-3`.
+The row is one tablist and one Tab stop, as a task card's tab strip is; the arrows, Home and End move to the other step and show it.
+Get the app says "Scan this code with your phone's camera to get Infinitary from the App Store.", shows a locally encoded code of the App Store listing, and ends with the primary I have the app and a ghost Cancel.
+Pair is the link panel as it was: the phone's words, a locally encoded scan code of the one-use link, a Copy link alternative, the clock and Stop it.
+The panel opens at Get the app, and at Pair when the computer's list already holds a phone, whose person has the app.
+Pair makes the link, so its clock starts there; going back to Get the app stops that link, and the next Pair makes a fresh one.
+Each code has a white quiet margin in both themes because the phone's camera must read it.
 
 ## Talk and tasks
 

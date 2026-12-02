@@ -1,5 +1,5 @@
 ---
-source: 4331f70a62a7d51a
+source: d99dd9896f4175d6
 title: iPhone y iPad
 description: Consigue Infinitary para iPhone y iPad en el App Store, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
 ---
@@ -18,7 +18,8 @@ Para probar las versiones nuevas antes, [escribe a help@getinfinitary.com para u
 ## Unirse a tu computadora {#join-your-computer}
 
 1. En tu computadora, abre Configuración → **Dispositivos** y presiona **+ Un teléfono**.
-   Aparece un código para escanear, con su enlace al lado.
+   Si todavía no se ha unido ningún teléfono, primero muestra un código que abre el App Store: escanéalo con la cámara de tu teléfono para conseguir Infinitary.
+   Luego presiona **Ya tengo la app** y aparece un código para escanear, con su enlace al lado.
 2. Abre Infinitary en tu teléfono.
    Te da la bienvenida con tres formas de entrar: **Escanea el código**, **Pega su enlace** y **Unirse por su dirección**.
 3. Elige **Escanea el código** y apunta la cámara al código de tu computadora.

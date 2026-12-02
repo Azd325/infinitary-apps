@@ -17,7 +17,8 @@ To try new versions early, [email help@getinfinitary.com to join TestFlight](mai
 ## Join your computer
 
 1. On your computer, open Settings → **Devices** and press **+ A phone**.
-   A code to scan appears, with its link beside it.
+   If no phone has joined yet, it first shows a code that opens the App Store: scan it with your phone's camera to get Infinitary.
+   Then press **I have the app**, and a code to scan appears, with its link beside it.
 2. Open Infinitary on your phone.
    It welcomes you with three ways in: **Scan the code**, **Paste its link** and **Join by its address**.
 3. Choose **Scan the code** and point your camera at the code on your computer.
