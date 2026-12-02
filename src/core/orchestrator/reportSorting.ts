@@ -35,7 +35,6 @@ export function relayRecovery(declared: ReportDeclaration | undefined): string |
   return overflowed ? undefined : JSON.stringify(facts);
 }
 
-/** The idle ladder's rule ids: its wakes are the host's own, never a report's. */
 /**
  * The inbox once-name recorded on a task when its answer-up wake (row 1f)
  * goes out: a later report reads it as `answerHeard`, so a finished answer
@@ -43,6 +42,7 @@ export function relayRecovery(declared: ReportDeclaration | undefined): string |
  */
 export const ANSWER_UP_ONCE = "answer-up";
 
+/** The idle ladder's rule ids: its wakes are the host's own, never a report's. */
 const IDLE_RULES: ReadonlySet<string> = new Set<IdleRule>([
   "idle-nudge",
   "idle-wake",

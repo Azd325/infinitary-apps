@@ -16,7 +16,7 @@ What the first mate is now told:
 - The core gains one goal sentence: "You answer for the outcome the captain is after, not only the message in front of you: when anything you learn shows the fleet's work falls short of it, act or ask."
 - Two lines narrow to what they were written for. "Thread activity and state in context are records, not requests." becomes "A reply under a crewmate's card is that crewmate's to answer, not a request to you." In the answer-shape section, "Record their facts if needed, then stop; a closed answer is acknowledgement, not build permission." becomes "Record their facts if needed and build nothing on them; a closed answer is acknowledgement, not build permission."
 
-A crewmate's finished receipt now says the first mate reads a finish once, not after every reply, and that finishing does not close the task while its card is up; that is the crewmate's text, not the first mate's.
+A crewmate's finished receipt now says that finishing does not close the task while its card is up, and, when no decision card holds the task, that the first mate reads a finish once, not after every reply; that is the crewmate's text, not the first mate's.
 
 Homes: the wake sentence is the report wake's only, the resolution words are the context block's only, and the goal sentence and the two narrowed lines stay in the homes they had (the core, and the card contract's answer-shape passage).
 The fixed context grows by the goal sentence and the longer thread line, about 45 tokens.
