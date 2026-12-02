@@ -35,6 +35,12 @@ import { HERE } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { FirstmateChoice } from "./CustomApiFirstmate";
+import {
+  CustomFillSizes,
+  CustomListedModels,
+  fillEmptySizes,
+  lacksSizes,
+} from "./CustomModelPicker";
 import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
 import {
   CustomReasoningDetail,
@@ -370,6 +376,8 @@ export function CustomApiForm({
   }, [models.length, id]);
   const [listed, setListed] = useState<CustomListedModel[]>();
   const [noList, setNoList] = useState(false);
+  const addedIds = new Set(models.map((model) => model.id.trim()));
+  const unsized = models.filter(lacksSizes);
   const [line, setLine] = useState<CustomApiAddress>(
     original ? { destination: original.baseUrl, network: original.mode } : {},
   );
@@ -516,6 +524,56 @@ export function CustomApiForm({
     setModels((current) =>
       current.map((model) => (model.uiId === uiId ? { ...model, ...change } : model)),
     );
+  };
+  /** Each listed model as a new line, with the sizes the server states. */
+  const addListed = (entries: CustomListedModel[]) => {
+    edited("models");
+    setModels((current) => [
+      ...current,
+      ...entries.map((entry) =>
+        withExactProfile(
+          {
+            ...emptyModel(),
+            id: entry.id,
+            context: entry.context ?? 0,
+            output: entry.output ?? 0,
+          },
+          protocol,
+          profiles,
+        ),
+      ),
+    ]);
+  };
+  const removeListed = (modelId: string) => {
+    edited("models");
+    const gone = models.filter((model) => model.id.trim() === modelId).map((row) => row.uiId);
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([uiId]) => !gone.includes(uiId))),
+    );
+    setModels((current) => current.filter((model) => !gone.includes(model.uiId)));
+  };
+  const fillSizes = (context: number, output: number) => {
+    if (!context && !output) return m.accountsCustomApiFillNeeded();
+    if (context && output && output >= context) return m.accountsCustomApiOutputTooLarge();
+    const fill = fillEmptySizes(models, context, output);
+    if (!fill.filled.length)
+      return fill.crossed ? m.accountsCustomApiOutputTooLarge() : m.accountsCustomApiFillNeeded();
+    const changed = fill.filled.map((row) => row.uiId);
+    edited("models");
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([uiId]) => !changed.includes(uiId))),
+    );
+    // A filled size is part of the line's check, so its Checked status goes.
+    setModels(
+      fill.lines.map((row) =>
+        changed.includes(row.uiId) ? { ...row, state: undefined, reasonsOnItsOwn: undefined } : row,
+      ),
+    );
+    // The row goes once every line has its sizes; the keyboard lands on the first filled line.
+    const first = fill.lines.findIndex((row) => row.uiId === changed[0]);
+    const target = document.getElementById(`${id}-model-${first}-context`);
+    if (target) focusWithRing(target);
+    return undefined;
   };
   const cancel = () => {
     closed.current = true;
@@ -1450,51 +1508,16 @@ export function CustomApiForm({
               </p>
             )}
             {listed && (
-              <div className="fm-custom-avail" data-custom-listed-models>
-                <p className="fm-custom-hint">
-                  {listed.length
-                    ? m.accountsCustomApiListed({ count: listed.length })
-                    : m.accountsCustomApiListedNone()}
-                </p>
-                {listed.map((entry) => {
-                  const added = models.some((model) => model.id.trim() === entry.id);
-                  return (
-                    <button
-                      type="button"
-                      key={entry.id}
-                      className="fm-custom-pick"
-                      data-custom-listed={entry.id}
-                      aria-pressed={added}
-                      disabled={added || entry.notChat || busy !== "" || locked}
-                      onClick={() => {
-                        edited("models");
-                        setModels((current) => [
-                          ...current,
-                          withExactProfile(
-                            {
-                              ...emptyModel(),
-                              id: entry.id,
-                              context: entry.context ?? 0,
-                              output: entry.output ?? 0,
-                            },
-                            protocol,
-                            profiles,
-                          ),
-                        ]);
-                      }}
-                    >
-                      {entry.notChat ? "" : added ? "✓ " : "+ "}
-                      {entry.id}
-                      {entry.notChat && (
-                        <span className="fm-custom-pick-note">
-                          {" · "}
-                          {m.accountsCustomApiNotChat()}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <CustomListedModels
+                listed={listed}
+                added={addedIds}
+                disabled={busy !== "" || locked}
+                onAdd={addListed}
+                onRemove={removeListed}
+              />
+            )}
+            {unsized.length > 0 && (
+              <CustomFillSizes count={unsized.length} disabled={busy !== ""} onFill={fillSizes} />
             )}
             {models.length ? (
               <div className="fm-custom-rows">
@@ -1537,6 +1560,7 @@ export function CustomApiForm({
                       <FormInput
                         mono
                         inputMode="numeric"
+                        id={`${id}-model-${index}-context`}
                         aria-label={m.accountsCustomApiContextFor({ name })}
                         invalid={rowErrors[model.uiId]?.at === "sizes" && !model.context}
                         placeholder={m.accountsCustomApiContext()}

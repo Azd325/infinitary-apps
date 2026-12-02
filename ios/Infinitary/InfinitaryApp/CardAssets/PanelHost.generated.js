@@ -8565,6 +8565,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add header`;
   }
+  function accountsCustomApiAddShown(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `أضف النماذج المعروضة (${count})`;
+          case "one":
+            return `أضف النماذج المعروضة (${count})`;
+          case "two":
+            return `أضف النماذج المعروضة (${count})`;
+          case "few":
+            return `أضف النماذج المعروضة (${count})`;
+          case "many":
+            return `أضف النماذج المعروضة (${count})`;
+          default:
+            return `أضف النماذج المعروضة (${count})`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} angezeigtes hinzufügen`;
+          default:
+            return `${count} angezeigte hinzufügen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Agregar ${count} mostrado`;
+          case "many":
+            return `Agregar ${count} mostrados`;
+          default:
+            return `Agregar ${count} mostrados`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ajouter ${count} affiché`;
+          case "many":
+            return `Ajouter les ${count} affichés`;
+          default:
+            return `Ajouter les ${count} affichés`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `表示中の${count}個を追加`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `표시된 ${count}개 추가`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Adicionar ${count} exibido`;
+          case "many":
+            return `Adicionar ${count} exibidos`;
+          default:
+            return `Adicionar ${count} exibidos`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `添加显示的 ${count} 个`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `加入顯示的 ${count} 個`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Åðð ${count} šĥöŵñ ~~~~]`;
+          default:
+            return `[Åðð ${count} šĥöŵñ ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Add ‬${count}‮ shown‬`;
+          default:
+            return `‮Add ‬${count}‮ shown‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Add ${count} shown`;
+      default:
+        return `Add ${count} shown`;
+    }
+  }
   function accountsCustomApiAddTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -8673,6 +8767,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Enter the server's address.‬`;
     }
     return `Enter the server's address.`;
+  }
+  function accountsCustomApiAllShownAdded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُضيفت كل النماذج المعروضة`;
+      case "de":
+        return `Alle angezeigten sind hinzugefügt`;
+      case "es":
+        return `Todos los mostrados están agregados`;
+      case "fr":
+        return `Tous les modèles affichés sont ajoutés`;
+      case "ja":
+        return `表示中のモデルはすべて追加済み`;
+      case "ko":
+        return `표시된 모델을 모두 추가했어요`;
+      case "pt-BR":
+        return `Todos os exibidos foram adicionados`;
+      case "zh-Hans":
+        return `显示的模型都已添加`;
+      case "zh-Hant":
+        return `顯示的模型都已加入`;
+      case "en-XA":
+        return `[Åļļ šĥöŵñ áŕé áððéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮All shown are added‬`;
+    }
+    return `All shown are added`;
   }
   function accountsCustomApiAnswerKind(input2) {
     const address = input2.address;
@@ -11336,6 +11457,154 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not used here: ${keys}`;
   }
+  function accountsCustomApiFillLines(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `املأ السطور (${count})`;
+          case "one":
+            return `املأ السطور (${count})`;
+          case "two":
+            return `املأ السطور (${count})`;
+          case "few":
+            return `املأ السطور (${count})`;
+          case "many":
+            return `املأ السطور (${count})`;
+          default:
+            return `املأ السطور (${count})`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Zeile füllen`;
+          default:
+            return `${count} Zeilen füllen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Completar ${count} línea`;
+          case "many":
+            return `Completar ${count} líneas`;
+          default:
+            return `Completar ${count} líneas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Remplir ${count} ligne`;
+          case "many":
+            return `Remplir ${count} lignes`;
+          default:
+            return `Remplir ${count} lignes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}行に入力`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 줄 채우기`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Preencher ${count} linha`;
+          case "many":
+            return `Preencher ${count} linhas`;
+          default:
+            return `Preencher ${count} linhas`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `填充 ${count} 行`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `填入 ${count} 行`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîļļ ${count} ļîñé ~~~~]`;
+          default:
+            return `[Ƒîļļ ${count} ļîñéš ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Fill ‬${count}‮ line‬`;
+          default:
+            return `‮Fill ‬${count}‮ lines‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Fill ${count} line`;
+      default:
+        return `Fill ${count} lines`;
+    }
+  }
+  function accountsCustomApiFillNeeded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل حجم سياق أو مخرجات للملء.`;
+      case "de":
+        return `Gib eine Kontext- oder Ausgabegröße zum Füllen ein.`;
+      case "es":
+        return `Escribe un tamaño de contexto o de salida para completar.`;
+      case "fr":
+        return `Saisissez une taille de contexte ou de sortie pour remplir.`;
+      case "ja":
+        return `入力するコンテキストまたは出力のサイズを入れてください。`;
+      case "ko":
+        return `채울 컨텍스트나 출력 크기를 입력하세요.`;
+      case "pt-BR":
+        return `Digite um tamanho de contexto ou de saída para preencher.`;
+      case "zh-Hans":
+        return `请输入要填充的上下文或输出大小。`;
+      case "zh-Hant":
+        return `請輸入要填入的上下文或輸出大小。`;
+      case "en-XA":
+        return `[Éñţéŕ á çöñţéẋţ öŕ öûţþûţ šîžé ţö ƒîļļ ŵîţĥ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter a context or output size to fill with.‬`;
+    }
+    return `Enter a context or output size to fill with.`;
+  }
+  function accountsCustomApiFilterModels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفية النماذج`;
+      case "de":
+        return `Modelle filtern`;
+      case "es":
+        return `Filtrar modelos`;
+      case "fr":
+        return `Filtrer les modèles`;
+      case "ja":
+        return `モデルを絞り込む`;
+      case "ko":
+        return `모델 필터`;
+      case "pt-BR":
+        return `Filtrar modelos`;
+      case "zh-Hans":
+        return `筛选模型`;
+      case "zh-Hant":
+        return `篩選模型`;
+      case "en-XA":
+        return `[Ƒîļţéŕ ɱöðéļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Filter models‬`;
+    }
+    return `Filter models`;
+  }
   function accountsCustomApiFindReasoning() {
     switch (currentLanguage()) {
       case "ar":
@@ -12665,6 +12934,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This server doesn’t list its models. Add them by hand.‬`;
     }
     return `This server doesn’t list its models. Add them by hand.`;
+  }
+  function accountsCustomApiNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يطابق أي نموذج مُدرج هذه التصفية.`;
+      case "de":
+        return `Kein gelistetes Modell passt zu diesem Filter.`;
+      case "es":
+        return `Ningún modelo de la lista coincide con este filtro.`;
+      case "fr":
+        return `Aucun modèle de la liste ne correspond à ce filtre.`;
+      case "ja":
+        return `この絞り込みに一致するモデルはありません。`;
+      case "ko":
+        return `이 필터와 일치하는 모델이 없어요.`;
+      case "pt-BR":
+        return `Nenhum modelo da lista corresponde a este filtro.`;
+      case "zh-Hans":
+        return `没有列出的模型符合此筛选。`;
+      case "zh-Hant":
+        return `沒有列出的模型符合這個篩選。`;
+      case "en-XA":
+        return `[Ñö ļîšţéð ɱöðéļ ɱáţçĥéš ţĥîš ƒîļţéŕ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No listed model matches this filter.‬`;
+    }
+    return `No listed model matches this filter.`;
   }
   function accountsCustomApiNoModels() {
     switch (currentLanguage()) {
@@ -14990,6 +15286,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The server could not complete the request. Try again in a moment.`;
   }
+  function accountsCustomApiShownCount(input2) {
+    const count = input2.count;
+    const shown = input2.shown;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${shown} من ${count}`;
+      case "de":
+        return `${shown} von ${count}`;
+      case "es":
+        return `${shown} de ${count}`;
+      case "fr":
+        return `${shown} sur ${count}`;
+      case "ja":
+        return `${shown}/${count}`;
+      case "ko":
+        return `${count}개 중 ${shown}개`;
+      case "pt-BR":
+        return `${shown} de ${count}`;
+      case "zh-Hans":
+        return `${shown} / ${count}`;
+      case "zh-Hant":
+        return `${shown} / ${count}`;
+      case "en-XA":
+        return `[${shown} öƒ ${count} ~~]`;
+      case "ar-XB":
+        return `${shown}‮ of ‬${count}`;
+    }
+    return `${shown} of ${count}`;
+  }
   function accountsCustomApiStatusChecked() {
     switch (currentLanguage()) {
       case "ar":
@@ -15370,6 +15695,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Could not reach ‬${host}‮. Check that it is running and that you are on its network.‬`;
     }
     return `Could not reach ${host}. Check that it is running and that you are on its network.`;
+  }
+  function accountsCustomApiUnsized(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `سطور بلا حجم سياق أو مخرجات: ${count}`;
+          case "one":
+            return `سطور بلا حجم سياق أو مخرجات: ${count}`;
+          case "two":
+            return `سطور بلا حجم سياق أو مخرجات: ${count}`;
+          case "few":
+            return `سطور بلا حجم سياق أو مخرجات: ${count}`;
+          case "many":
+            return `سطور بلا حجم سياق أو مخرجات: ${count}`;
+          default:
+            return `سطور بلا حجم سياق أو مخرجات: ${count}`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Zeile hat keine Kontext- oder Ausgabegröße.`;
+          default:
+            return `${count} Zeilen haben keine Kontext- oder Ausgabegröße.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} línea no tiene tamaño de contexto ni de salida.`;
+          case "many":
+            return `${count} líneas no tienen tamaño de contexto ni de salida.`;
+          default:
+            return `${count} líneas no tienen tamaño de contexto ni de salida.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} ligne n'a pas de taille de contexte ni de sortie.`;
+          case "many":
+            return `${count} lignes n'ont pas de taille de contexte ni de sortie.`;
+          default:
+            return `${count} lignes n'ont pas de taille de contexte ni de sortie.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}行にコンテキストまたは出力のサイズがありません。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 줄에 컨텍스트나 출력 크기가 없어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} linha não tem tamanho de contexto nem de saída.`;
+          case "many":
+            return `${count} linhas não têm tamanho de contexto nem de saída.`;
+          default:
+            return `${count} linhas não têm tamanho de contexto nem de saída.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 行没有上下文或输出大小。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 行沒有上下文或輸出大小。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ļîñé ĥáš ñö çöñţéẋţ öŕ öûţþûţ šîžé. ~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ļîñéš ĥáṽé ñö çöñţéẋţ öŕ öûţþûţ šîžé. ~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ line has no context or output size.‬`;
+          default:
+            return `${count}‮ lines have no context or output size.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} line has no context or output size.`;
+      default:
+        return `${count} lines have no context or output size.`;
+    }
   }
   function accountsCustomApiUseFix(input2) {
     const address = input2.address;
@@ -133873,10 +134292,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiAccessRefused,
     accountsCustomApiAddByHand,
     accountsCustomApiAddHeader,
+    accountsCustomApiAddShown,
     accountsCustomApiAddTitle,
     accountsCustomApiAddTitleOn,
     accountsCustomApiAddressLabel,
     accountsCustomApiAddressNeeded,
+    accountsCustomApiAllShownAdded,
     accountsCustomApiAnswerKind,
     accountsCustomApiAnswerReserved,
     accountsCustomApiApproveCertificates,
@@ -133972,6 +134393,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiFileTitle,
     accountsCustomApiFileUnreadable,
     accountsCustomApiFileUnused,
+    accountsCustomApiFillLines,
+    accountsCustomApiFillNeeded,
+    accountsCustomApiFilterModels,
     accountsCustomApiFindReasoning,
     accountsCustomApiFindReasoningHint,
     accountsCustomApiFirstMate,
@@ -134018,6 +134442,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiNameLabel,
     accountsCustomApiNameNeeded,
     accountsCustomApiNoList,
+    accountsCustomApiNoMatch,
     accountsCustomApiNoModels,
     accountsCustomApiNotChat,
     accountsCustomApiNotOffered,
@@ -134096,6 +134521,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiSentToken,
     accountsCustomApiSeparate,
     accountsCustomApiServer,
+    accountsCustomApiShownCount,
     accountsCustomApiStatusChecked,
     accountsCustomApiStatusNotChecked,
     accountsCustomApiStatusPaused,
@@ -134110,6 +134536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiTrustHint,
     accountsCustomApiUnencrypted,
     accountsCustomApiUnreachable,
+    accountsCustomApiUnsized,
     accountsCustomApiUseFix,
     accountsCustomApiUseForFirstMate,
     accountsCustomApiUseModel,
@@ -138190,10 +138617,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiAccessRefused": [],
     "accountsCustomApiAddByHand": [],
     "accountsCustomApiAddHeader": [],
+    "accountsCustomApiAddShown": ["count"],
     "accountsCustomApiAddTitle": [],
     "accountsCustomApiAddTitleOn": ["on"],
     "accountsCustomApiAddressLabel": [],
     "accountsCustomApiAddressNeeded": [],
+    "accountsCustomApiAllShownAdded": [],
     "accountsCustomApiAnswerKind": ["address", "kind"],
     "accountsCustomApiAnswerReserved": ["address"],
     "accountsCustomApiApproveCertificates": [],
@@ -138289,6 +138718,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiFileTitle": [],
     "accountsCustomApiFileUnreadable": [],
     "accountsCustomApiFileUnused": ["keys"],
+    "accountsCustomApiFillLines": ["count"],
+    "accountsCustomApiFillNeeded": [],
+    "accountsCustomApiFilterModels": [],
     "accountsCustomApiFindReasoning": [],
     "accountsCustomApiFindReasoningHint": [],
     "accountsCustomApiFirstMate": [],
@@ -138335,6 +138767,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiNameLabel": [],
     "accountsCustomApiNameNeeded": [],
     "accountsCustomApiNoList": [],
+    "accountsCustomApiNoMatch": [],
     "accountsCustomApiNoModels": [],
     "accountsCustomApiNotChat": [],
     "accountsCustomApiNotOffered": ["model"],
@@ -138413,6 +138846,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiSentToken": [],
     "accountsCustomApiSeparate": [],
     "accountsCustomApiServer": [],
+    "accountsCustomApiShownCount": ["count", "shown"],
     "accountsCustomApiStatusChecked": [],
     "accountsCustomApiStatusNotChecked": [],
     "accountsCustomApiStatusPaused": [],
@@ -138427,6 +138861,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiTrustHint": ["who"],
     "accountsCustomApiUnencrypted": [],
     "accountsCustomApiUnreachable": ["host"],
+    "accountsCustomApiUnsized": ["count"],
     "accountsCustomApiUseFix": ["address"],
     "accountsCustomApiUseForFirstMate": ["model"],
     "accountsCustomApiUseModel": ["model"],

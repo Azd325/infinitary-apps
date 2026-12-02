@@ -107,6 +107,10 @@ This is a transport lifetime, not the account Pause policy.
    Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
    A folded **Name and price** part under it takes an optional display name, four prices in US dollars per million tokens (input, output, cache read, cache write) and a **Free** switch that sets all four to zero (INF-6581's plan, piece 1); it opens on its own when the line already states one.
    **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
+   A listed model already added shows a check mark, and pressing it again removes its line.
+   Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
+   While any line with an ID lacks a context or output size, one row above the lines says how many and takes one context and one output size; **Fill N lines** fills only the empty sizes, so a typed or listed size stands.
+   It refuses an output that is not below its context, and leaves a line whose own size would end up with its output not below its context as it is; the keyboard lands on the first filled line's context.
    Unknown/zero limits block checks and use rather than inventing limits.
 2. Save, with the address shown above it, is the approval to send the key, headers and content there: the form passes the displayed canonical address as `approvedDestination`, and the owner refuses any other.
    There is no Review step and no general approval checkbox.
@@ -139,7 +143,7 @@ This is a transport lifetime, not the account Pause policy.
    A limit that is not a positive whole number is unknown, and so is an output limit that is not below the stated context.
    A bare `max_tokens` is not read; beside `max_input_tokens` (Anthropic's list) it is the output limit.
    A model typed without limits takes the listed ones; a typed number always stands.
-   An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, since every first mate and crew turn calls tools and its check could never pass.
+   An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, by itself or by **Add N shown**, since every first mate and crew turn calls tools and its check could never pass.
    Typing its ID by hand still adds it, and Save's check decides.
    Listing never imports endpoints, headers, executable configuration, prices or any other capability claim.
    It never checks or activates a model, and saving still needs at least one model.

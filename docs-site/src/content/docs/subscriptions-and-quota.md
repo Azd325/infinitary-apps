@@ -153,6 +153,8 @@ This renews the same account, with its label and choices kept.
 
 If your organization runs its own AI server, choose **Custom API** under **Add account**.
 Give it a name, the server's address, a key if it needs one, and the models to use.
+**Fetch from server** lists the server's models: type in **Filter models** to narrow the list, press a model to add it or press it again to take it away, or press **Add N shown** to add every chat model the list shows.
+When lines still lack a context or output size, the row above them fills every empty size at once and leaves the sizes you typed.
 **Save** checks each model before your crew can use it.
 You then choose on the **Models** board whether your crew uses these models.
 

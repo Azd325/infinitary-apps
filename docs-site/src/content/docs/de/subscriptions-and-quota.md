@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: c22c997b7c223abd
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -154,6 +154,8 @@ Das erneuert dasselbe Konto, mit seiner Bezeichnung und seinen Einstellungen.
 
 Betreibt deine Organisation einen eigenen KI-Server, wähl unter **Konto hinzufügen** die **Eigene API**.
 Gib ihr einen Namen, die Adresse des Servers, einen Schlüssel, falls er einen braucht, und die Modelle, die genutzt werden sollen.
+**Vom Server abrufen** listet die Modelle des Servers auf: Tipp in **Modelle filtern**, um die Liste einzugrenzen, drück ein Modell, um es hinzuzufügen, oder drück es noch einmal, um es wieder zu entfernen, oder drück **N angezeigte hinzufügen**, um jedes Chatmodell der Liste hinzuzufügen.
+Fehlt Zeilen noch eine Kontext- oder Ausgabegröße, füllt die Zeile darüber jede leere Größe auf einmal und lässt die Größen stehen, die du eingegeben hast.
 **Speichern** prüft jedes Modell, bevor deine Crew es nutzen kann.
 Danach wählst du auf der **Modelltafel**, ob deine Crew diese Modelle nutzt.
 
