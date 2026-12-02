@@ -68,6 +68,10 @@ export class FseventsdCards {
     },
   ) {}
 
+  /**
+   * Only while an enabled runbook offers it, and only for a computer whose
+   * reading names the job and has it off.
+   */
   private offersAutomatic(incident: Incident): boolean {
     return (
       this.options.automaticOffered?.() === true &&
@@ -389,8 +393,6 @@ export class FseventsdCards {
     );
   }
 }
-
-/** Only a computer whose reading names the job, and has it off, can turn it on. */
 
 function offLine(computer: string): string {
   const text = escapeHtml;

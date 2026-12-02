@@ -317,8 +317,6 @@ describe("file change service restart card", () => {
       expect(() => on.notices.check(on.cards[0]?.id, true)).toThrow("did not request a restart");
     });
 
-    // The captain's words on the change's card: "can we at least make it so that this doesn't
-    // activate unless the user turns on the computer cleanup runbook?"
     it("offers nothing while no runbook offers it, and keeps an opted-in Mac's state", async () => {
       const withoutRunbook = cardsFor(true, false);
       withoutRunbook.notices.observe(view(off));
