@@ -129,6 +129,7 @@ export const MCP_RESOURCE_EVENT = "resource_changed";
 /** The action that reads a resource, beside the server's own tools. */
 export const MCP_READ_RESOURCE = "read_resource";
 /** What the read of a resource does, the same whatever the server offers. */
+// i18n-exempt: words served to the crew, which stay English
 export const READ_RESOURCE_DESCRIPTION = "Read one of the server's resources by its address.";
 
 /** Five minutes unused stops a program; a rule that listens looks every minute, so it stays. */
@@ -1475,7 +1476,9 @@ function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
       // The addresses stay out of the description, which every yes binds, so a
       // resource the server adds or drops keeps Always allow (INF-8365 part 2).
       description: READ_RESOURCE_DESCRIPTION,
+      // i18n-exempt: words served to the crew, which stay English
       offers: `Its resources now: ${list}.`,
+      // i18n-exempt: an earlier build's served words, matched against kept yeses
       earlier: `Read one of the server's resources by its address: ${list}.`,
       input: z.strictObject({ uri: z.string().min(1).max(2048) }),
     });

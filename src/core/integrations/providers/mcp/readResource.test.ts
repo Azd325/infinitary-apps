@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { IntegrationAllowance } from "@shared/writeAsk";
+import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  type NotesHttpServer,
   NOTES_URI,
+  type NotesHttpServer,
   pageTitle,
   pageUri,
   SAMPLE_NOTES,
@@ -15,7 +15,6 @@ import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
 import { reconcileRows } from "../../connectionRows";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
-import type { IntegrationAsk } from "../../index";
 import { MCP_READ_RESOURCE, mcpIntegration, READ_RESOURCE_DESCRIPTION } from "./mcpIntegration";
 import { type McpSavedResource, McpServerStore } from "./store";
 
