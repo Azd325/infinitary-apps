@@ -16,8 +16,18 @@ export const BATCHED_PULL_REQUESTS_OFFER = "batched-pull-requests";
  */
 export const CLEANUP_LOOK_OFFER = "cleanup-look";
 
+/**
+ * The file change service card offers its automatic restart only while an
+ * enabled runbook offers it (docs/fseventsd.md, "Automatic restart").
+ */
+export const FSEVENTSD_AUTO_RESTART_OFFER = "fseventsd-auto-restart";
+
 /** Every choice a runbook may offer: the host's closed list. */
-export const RUNBOOK_OFFERS = [BATCHED_PULL_REQUESTS_OFFER, CLEANUP_LOOK_OFFER] as const;
+export const RUNBOOK_OFFERS = [
+  BATCHED_PULL_REQUESTS_OFFER,
+  CLEANUP_LOOK_OFFER,
+  FSEVENTSD_AUTO_RESTART_OFFER,
+] as const;
 export type RunbookOffer = (typeof RUNBOOK_OFFERS)[number];
 
 /** Only closed facts already carried by a task may select prompt guidance. */

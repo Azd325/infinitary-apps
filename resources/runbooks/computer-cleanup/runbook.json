@@ -2,7 +2,7 @@
   "id": "computer-cleanup",
   "name": "Computer cleanup",
   "description": "A read-only look after permission, and a card to choose which leftovers to stop or delete.",
-  "offers": ["cleanup-look"],
+  "offers": ["cleanup-look", "fseventsd-auto-restart"],
   "firstmate": "guide.md",
   "skills": "skills",
   "startsOff": true
