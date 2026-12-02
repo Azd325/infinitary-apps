@@ -77,6 +77,26 @@ describe("the card asking an older Claude account to sign in once more", () => {
     expect(state.withdrawn).toContain("card-claude-own-folder-acct_max");
   });
 
+  // Found in the live proof: the captain's F5 answer refuses another account
+  // with "Sign in to the same account", but the card the click answered was
+  // the only way to that sign-in, so nothing let them try again.
+  it("asks again after a sign-in that left the account on the Terminal's login", () => {
+    const { state, cards } = world();
+    state.terminal.add("acct_max");
+    cards.sync();
+    // The card's click answers it; the sign-in it starts is refused.
+    state.up.clear();
+    cards.signInEnded("acct_max");
+    expect(state.up.get("card-claude-own-folder-acct_max")?.title).toBe(
+      "Sign in to alex@example.com once more",
+    );
+    // The next sign-in moves it: the card goes, and is not raised again.
+    state.terminal.delete("acct_max");
+    cards.signInEnded("acct_max");
+    expect(state.up.has("card-claude-own-folder-acct_max")).toBe(false);
+    expect(state.withdrawn).toContain("card-claude-own-folder-acct_max");
+  });
+
   it("never asks an account that runs on access set up for Claude Code", () => {
     const { state, cards } = world();
     state.terminal.add("acct_max");

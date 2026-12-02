@@ -66,10 +66,7 @@ export class ClaudeAccountCards {
     const accounts = this.options.accounts();
     const label = (id: string) => accounts.find((account) => account.id === id)?.label ?? id;
     for (const account of accounts) {
-      const legacy =
-        account.enabled &&
-        this.options.onTerminalLogin(account.id) &&
-        !this.options.onAccess(account.id);
+      const legacy = this.asksToMove(account);
       if (legacy && !this.askedToMove.has(account.id)) {
         this.askedToMove.add(account.id);
         const organization = this.options.organization(account.id);
@@ -99,6 +96,26 @@ export class ClaudeAccountCards {
       this.offered.delete(id);
       this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
     }
+  }
+
+  /**
+   * A sign-in of the account ended, done or not. One that left it on the
+   * Terminal's login - refused as another account, cancelled, timed out -
+   * asks again: the card's click answered it, and nothing else offers that
+   * sign-in. One that moved it takes its card down.
+   */
+  signInEnded(accountId: string): void {
+    const account = this.options.accounts().find((entry) => entry.id === accountId);
+    if (account && this.asksToMove(account)) this.askedToMove.delete(accountId);
+    this.sync();
+  }
+
+  private asksToMove(account: { id: string; enabled: boolean }): boolean {
+    return (
+      account.enabled &&
+      this.options.onTerminalLogin(account.id) &&
+      !this.options.onAccess(account.id)
+    );
   }
 
   private syncSwitch(from: string, enabled: boolean, label: (id: string) => string): void {

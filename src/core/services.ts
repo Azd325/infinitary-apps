@@ -1700,6 +1700,13 @@ export async function createServices(
     auth,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
+    claudeSignInEnded: (accountId) => {
+      try {
+        claudeCards.signInEnded(accountId);
+      } catch (error) {
+        console.warn("[claude-cards] could not sync:", error);
+      }
+    },
     redeemSavedReset: (accountId, options) => {
       if (!savedResets) throw new Error("Infinitary is still starting.");
       return savedResets.use(accountId, options);
