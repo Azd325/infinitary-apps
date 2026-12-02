@@ -138,19 +138,28 @@ test("the pager previews pending destinations while unread cues follow the held 
 });
 
 // Observe the real outgoing animation at birth, before a slow poll could miss it.
-async function observeOutgoingMove(page: Page) {
-  await page.evaluate(() => {
+async function observeOutgoingMove(page: Page, holdArrivalOf?: string) {
+  await page.evaluate((holdId) => {
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (keyframes, options) {
+      const animation = animate.call(this, keyframes, options);
+      if (
+        holdId &&
+        this.matches('[data-stage-entry="shown"]') &&
+        this.getAttribute("data-stage-entry-id") === holdId
+      ) {
+        animation.pause();
+        animation.currentTime = Number(animation.effect?.getComputedTiming().endTime) / 2;
+      }
       if (this.getAttribute("data-stage-entry") === "outgoing" && Array.isArray(keyframes)) {
         const end = keyframes.at(-1)?.transform;
         if (typeof end === "string") {
           Object.assign(window, { pagerMove: /translateX\((-?[\d.]+)px\)$/.exec(end)?.[1] });
         }
       }
-      return animate.call(this, keyframes, options);
+      return animation;
     };
-  });
+  }, holdArrivalOf);
   return () => page.evaluate(() => (window as Window & { pagerMove?: string }).pagerMove);
 }
 
@@ -208,7 +217,7 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
     const release = await holdRead(app, { titles: [booking] });
     await page.reload();
     await untilWindowCommands(page);
-    const outgoingMove = await observeOutgoingMove(page);
+    const outgoingMove = await observeOutgoingMove(page, "harbour-1");
     await next.click();
     await expect(page.locator("[data-stage-shield]")).toHaveCount(1);
     await expect(page.locator("[data-card-new]")).toHaveText("1 new");
@@ -242,7 +251,19 @@ test("the New shortcut crossfades to the only unread pending note", async () => 
     await release();
     await expect(shownCard(page, booking)).toBeVisible();
     await expect.poll(outgoingMove).toBe("0");
+    // The arrival's readyCardId write would also refresh command search.
+    const incoming = page.locator('[data-stage-entry="shown"][data-stage-entry-id="harbour-1"]');
+    await expect
+      .poll(() =>
+        incoming.evaluate((el) => el.getAnimations().some((a) => a.playState === "paused")),
+      )
+      .toBe(true);
     await expect(newRow).toHaveAttribute("aria-disabled", "true");
+    await incoming.evaluate((el) => {
+      for (const animation of el.getAnimations()) {
+        if (animation.playState === "paused") animation.play();
+      }
+    });
   } finally {
     await close();
   }
