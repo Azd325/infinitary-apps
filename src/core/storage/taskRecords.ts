@@ -222,8 +222,8 @@ export class TaskStore {
 
   /**
    * This connection's built records kept between reads (keptTaskRecords.ts).
-   * Every store drops what it writes from it; only a store built with `keep`,
-   * the task writer's, serves and fills it.
+   * Only a store built with `keep`, the task writer's, serves and fills it;
+   * the writer drops what each committed change names.
    */
   private readonly kept: KeptTaskRecords;
   private readonly serves: boolean;
@@ -249,8 +249,9 @@ export class TaskStore {
 
   /**
    * The kept copy when this store may serve and keep records now
-   * (`KeptTaskRecords.current`), asked once per synchronous projection: no
-   * other connection's commit can land inside one.
+   * (`KeptTaskRecords.current`), asked once per synchronous projection:
+   * another process's commit between two of its statements is seen at the
+   * next projection's check, as the projection already holds what it read.
    */
   private keeping(): KeptTaskRecords | undefined {
     if (!this.serves || this.db.inTransaction) return undefined;
@@ -440,7 +441,6 @@ export class TaskStore {
   }
 
   insert(record: TaskRecord): void {
-    this.kept.forget([record.id]);
     this.db.transaction(() => this.insertRows(record))();
   }
 
@@ -624,7 +624,6 @@ export class TaskStore {
 
   /** Apply a patch; only the named fields change, the task's own records with its row. */
   update(id: string, patch: TaskPatch): void {
-    this.kept.forget([id]);
     this.db.transaction(() => this.updateRows(id, patch))();
   }
 
@@ -1657,7 +1656,6 @@ export class TaskStore {
 
   /** Hard delete: a spawn that never ran, or the D-13 purge. */
   delete(id: string): void {
-    this.kept.forget([id]);
     this.changes.deleteFor(id);
     this.delivery.deleteFor(id);
     this.execution.deleteFor(id);
@@ -1667,7 +1665,6 @@ export class TaskStore {
   }
 
   deleteAll(): number {
-    this.kept.forgetAll();
     this.changes.deleteAll();
     this.delivery.deleteAll();
     this.execution.deleteAll();

@@ -16,8 +16,9 @@ export const KEPT_CLOSED = 256;
  *
  * The copy is only as current as the drops it hears, so there is one per
  * connection (`of`): every `TaskWriter` on it drops each task its committed
- * change names, every `TaskStore` on it drops each task it writes itself, and
- * `current()` drops everything once another connection has committed
+ * change names, building a `TaskService` drops everything
+ * (`TaskStore.interruptLeftRunning`), and `current()` drops everything once
+ * another connection has committed
  * (SQLite's `PRAGMA data_version`, which moves only for another connection's
  * commit). It is never read or filled inside a transaction: a record built
  * there may hold rows a rollback takes back.

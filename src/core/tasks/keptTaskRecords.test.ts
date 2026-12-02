@@ -165,7 +165,7 @@ function write(fixture: Fixture, random: ReturnType<typeof generator>, step: num
   const live = all.filter((task) => task.status === "open" || task.status === "active");
   const any = random.pick(all);
   const target = random.pick(live);
-  const roll = random.int(15);
+  const roll = random.int(16);
   try {
     if (roll === 0 || all.length < 3) {
       const id = `task-${step}-${random.int(1_000)}`;
@@ -268,6 +268,10 @@ function write(fixture: Fixture, random: ReturnType<typeof generator>, step: num
           if (!(caught instanceof RolledBack)) throw caught;
         }
         return "rolled back";
+      case 14:
+        // A spawn that never ran is erased: its change names the task as removed.
+        tasks.archive.discardFailedSpawn(any.id);
+        return "removed";
       default:
         if (random.next() < 0.15) {
           tasks.archive.purge();
@@ -319,6 +323,7 @@ describe("the kept task records", () => {
       "parent",
       "basis",
       "rolled back",
+      "removed",
       "reset",
     ])
       expect(kinds.get(kind) ?? 0, kind).toBeGreaterThan(0);

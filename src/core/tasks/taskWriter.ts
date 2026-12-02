@@ -303,6 +303,9 @@ export class TaskWriter {
 
   touch(id: string): void {
     this.pending.taskIds.add(id);
+    // A row write outside any `write()` (a graph move called on its own)
+    // committed already and waits for no commit to drop its kept record.
+    if (this.depth === 0) this.store.forget([id]);
   }
 
   /**
