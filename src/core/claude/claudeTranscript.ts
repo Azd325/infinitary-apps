@@ -150,6 +150,32 @@ async function exists(path: string): Promise<boolean> {
  * alone: the client names the folder after the folder it runs in as the
  * system resolves it, which differs from `cwd` when a link leads there.
  */
+/**
+ * The live copy of a session's transcript across every Claude Code folder
+ * (`claudeSessionFolders`). A conversation moved to another account leaves
+ * its earlier copy in the folder it left (`carryTranscript`), frozen there,
+ * so the copy written last is the one that holds the conversation now.
+ */
+export function newestClientTranscript(
+  terminalFolder: string,
+  cwd: string,
+  sessionId: string,
+): string | null {
+  let newest: { path: string; at: number } | null = null;
+  for (const folder of claudeSessionFolders(terminalFolder)) {
+    const path = clientTranscriptAt(folder, cwd, sessionId);
+    if (!path) continue;
+    let at: number;
+    try {
+      at = statSync(path).mtimeMs;
+    } catch {
+      continue;
+    }
+    if (!newest || at > newest.at) newest = { path, at };
+  }
+  return newest?.path ?? null;
+}
+
 export function clientTranscriptAt(
   configDir: string,
   cwd: string,
