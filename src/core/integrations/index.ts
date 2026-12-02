@@ -36,6 +36,7 @@ export {
   type DueKind,
   dueIn,
   dueRule,
+  keptWrites,
   rewrite as rewriteOutsideData,
   rewriteDue as rewriteDueOutsideData,
   textFilesUnder,

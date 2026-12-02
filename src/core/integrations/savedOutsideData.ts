@@ -21,6 +21,7 @@ import {
   type DueKind,
   dueIn,
   dueRule,
+  keptWrites,
   rewriteDue,
   sessionIdsIn,
   textFilesUnder,
@@ -285,8 +286,9 @@ export class SavedOutsideData {
     if (this.options.conversations.busy(reader)) return "waiting";
     const since = full ? undefined : this.options.reads.earliestDue(reader, cutoff);
     const dueFiles: DueFile[] = [];
+    const kept = keptWrites();
     for (const file of files) {
-      const found = await dueIn(file, rule, legacy, since);
+      const found = await dueIn(file, rule, legacy, since, kept);
       if (found) dueFiles.push(found);
     }
     let changed = records;

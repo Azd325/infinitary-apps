@@ -213,23 +213,43 @@ async function scrubLetting(
 }
 
 /**
- * A file a pass found something due in: what it would be written as, and
- * its size and change time when read, which `rewriteDue` finds it still at.
+ * How much of what a pass would write it keeps for the rewrite, over the
+ * files of one conversation it found something due in before letting it
+ * go: two of a first mate's largest conversations. A delete can find every
+ * file due at once, and the app's memory holds only so many.
+ */
+const KEPT_WRITES_MAX_BYTES = 128 * 1024 * 1024;
+
+/** What a pass may still keep of what it would write, for one conversation's files. */
+export type KeptWrites = { bytes: number };
+
+export function keptWrites(): KeptWrites {
+  return { bytes: KEPT_WRITES_MAX_BYTES };
+}
+
+/**
+ * A file a pass found something due in: what it would be written as, when
+ * the pass could keep it, and its size and change time when read, which
+ * `rewriteDue` finds it still at.
  */
 export type DueFile = {
   file: string;
-  written: Buffer | string;
+  written?: Buffer | string;
   replaced: number;
   size: number;
   mtimeMs: number;
 };
 
-/** What is due in a file, read without changing it; undefined when nothing is. */
+/**
+ * What is due in a file, read without changing it; undefined when nothing
+ * is. What it would write is kept while `kept` has room for it.
+ */
 export async function dueIn(
   file: string,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   since: number | undefined,
+  kept?: KeptWrites,
 ): Promise<DueFile | undefined> {
   let facts: Awaited<ReturnType<typeof stat>>;
   try {
@@ -254,13 +274,13 @@ export async function dueIn(
     done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
   }
   if (done.replaced === 0) return undefined;
-  return {
-    file,
-    written: done.value,
-    replaced: done.replaced,
-    size: facts.size,
-    mtimeMs: facts.mtimeMs,
-  };
+  const due: DueFile = { file, replaced: done.replaced, size: facts.size, mtimeMs: facts.mtimeMs };
+  const size = typeof done.value === "string" ? Buffer.byteLength(done.value) : done.value.length;
+  if (kept && size <= kept.bytes) {
+    kept.bytes -= size;
+    due.written = done.value;
+  }
+  return due;
 }
 
 /**
@@ -286,8 +306,9 @@ export function rewrite(file: string, rule: ScrubRule, legacy: readonly LegacyCa
 /**
  * Write a file `dueIn` found something due in, as that read made it while
  * the file is still the size and change time it was read at; one written
- * since, such as by a turn between the read and now, is read and replaced
- * again in one go. Answers how many it replaced.
+ * since, such as by a turn between the read and now, or one whose result
+ * was not kept, is read and replaced again in one go. Answers how many it
+ * replaced.
  */
 export function rewriteDue(due: DueFile, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
   let facts: ReturnType<typeof statSync>;
@@ -296,7 +317,7 @@ export function rewriteDue(due: DueFile, rule: ScrubRule, legacy: readonly Legac
   } catch {
     return 0;
   }
-  if (facts.size !== due.size || facts.mtimeMs !== due.mtimeMs)
+  if (!due.written || facts.size !== due.size || facts.mtimeMs !== due.mtimeMs)
     return rewrite(due.file, rule, legacy);
   replaceWith(due.file, due.written, facts);
   return due.replaced;

@@ -38,6 +38,7 @@ import {
   type DueFile,
   dueIn,
   dueRule,
+  keptWrites,
   rewriteDueOutsideData,
   type TaskIntegrations,
 } from "../integrations";
@@ -1149,8 +1150,9 @@ export class SessionHost {
       claude ? new ClaudeFiles([claude], true) : undefined,
     );
     const due: DueFile[] = [];
+    const kept = keptWrites();
     for (const file of files) {
-      const found = await dueIn(file, rule, asked.legacy, undefined);
+      const found = await dueIn(file, rule, asked.legacy, undefined, kept);
       if (found) due.push(found);
     }
     if (due.length === 0) return { status: "unchanged", files: [] };
