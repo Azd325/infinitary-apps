@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
@@ -194,8 +194,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     const transcripts = new ClaudeTranscriptLookup(configDirFor(deps, accountId), spec.cwd);
     const recorded =
       requested !== undefined &&
-      ((await transcripts.find(requested)) !== null ||
-        (await carryTranscript(deps, accountId, spec.cwd, transcripts, requested)));
+      (await carryTranscript(deps, accountId, spec.cwd, transcripts, requested));
     if (requested !== undefined && !recorded) {
       noteTo(deps)(`the client has no transcript for session ${requested}; starting fresh`);
     }
@@ -275,10 +274,12 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
 /**
  * A conversation that last ran on another Claude account, or in the
  * Terminal's folder before its account had a folder of its own, has its
- * transcript in that folder alone. Copying it to where this account's
- * client looks lets the conversation resume here instead of starting over;
- * the other folder's file is left alone. One the client swept from every
- * folder still starts fresh.
+ * newest transcript in that folder. Each folder it left keeps a frozen
+ * copy, this account's own among them when it ran here before, so the copy
+ * written last is the conversation: it is copied to where this account's
+ * client looks, and the other folders' files are left alone. It answers
+ * whether this account's client then has a transcript to resume; one the
+ * client swept from every folder starts fresh.
  */
 async function carryTranscript(
   deps: ClaudeSessionDeps,
@@ -288,18 +289,31 @@ async function carryTranscript(
   sessionId: string,
 ): Promise<boolean> {
   const here = configDirFor(deps, accountId);
+  const own = await transcripts.find(sessionId);
+  let newest = own === null ? undefined : { path: own, at: writtenAt(own) };
   for (const folder of deps.loginFolders?.() ?? []) {
     if (folder === here) continue;
     const source = await new ClaudeTranscriptLookup(folder, cwd).find(sessionId);
     if (!source) continue;
-    const target = transcripts.expectedPath(sessionId);
-    try {
-      mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
-      copyFileSync(source, target);
-    } catch {
-      return false;
-    }
-    return transcripts.read(sessionId) !== null;
+    const at = writtenAt(source);
+    if (!newest || at > newest.at) newest = { path: source, at };
   }
-  return false;
+  if (!newest) return false;
+  if (newest.path === own) return true;
+  const target = own ?? transcripts.expectedPath(sessionId);
+  try {
+    mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
+    copyFileSync(newest.path, target);
+  } catch {
+    return own !== null;
+  }
+  return transcripts.read(sessionId) !== null;
+}
+
+function writtenAt(path: string): number {
+  try {
+    return statSync(path).mtimeMs;
+  } catch {
+    return 0;
+  }
 }
