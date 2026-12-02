@@ -1197,4 +1197,63 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     finish();
     expect(await installing).toEqual({ ok: true });
   });
+
+  it("refuses a channel change during a second install that outlived the first", async () => {
+    const offered = {
+      schemaVersion: 1,
+      channels: {
+        alpha: {
+          version: "0.8.14-alpha.106",
+          releaseUrl: target("0.8.14-alpha.106").releaseUrl,
+          sourceCommit: target("0.8.14-alpha.106").sourceCommit,
+          systems: { windows: { x64: { exe: exeOf("0.8.14-alpha.106") } } },
+        },
+      },
+    };
+    let reads = 0;
+    let releaseSecondRead!: () => void;
+    const secondRead = new Promise<void>((resolve) => {
+      releaseSecondRead = resolve;
+    });
+    let failFirst!: (problem: Error) => void;
+    let finishSecond!: () => void;
+    let installs = 0;
+    const updates = createUpdateChecker({
+      currentVersion: "0.8.9-alpha.42",
+      channel: () => "alpha",
+      windows: { chip: "x64" },
+      buildsUrl: "https://builds.example.invalid/infinitary-builds.json",
+      fetchImpl: (async () => {
+        reads += 1;
+        // The third read is the second install's: it waits until the first install has failed.
+        if (reads === 3) await secondRead;
+        return Response.json(offered);
+      }) as typeof fetch,
+      openExternal: () => {},
+      installWindows: () => {
+        installs += 1;
+        return new Promise<void>((resolve, reject) => {
+          if (installs === 1) failFirst = reject;
+          else finishSecond = resolve;
+        });
+      },
+      saveChannel: async () => {
+        throw new Error("nothing is saved while an update installs");
+      },
+    });
+    await updates.getStatus();
+    const first = updates.install();
+    await vi.waitFor(() => expect(failFirst).toBeDefined());
+    const second = updates.install();
+    await vi.waitFor(() => expect(reads).toBe(3));
+    failFirst(new Error("the installer stopped"));
+    expect((await first).ok).toBe(false);
+    releaseSecondRead();
+    await vi.waitFor(() => expect(finishSecond).toBeDefined());
+    await expect(updates.setChannel?.("stable")).rejects.toThrow(
+      "The update is installing. Change channels after Infinitary restarts.",
+    );
+    finishSecond();
+    expect(await second).toEqual({ ok: true });
+  });
 });

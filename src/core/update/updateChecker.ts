@@ -573,7 +573,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
    * copy is never replaced from a channel nobody chose any more.
    */
   async function setChannel(next: UpdateChannel): Promise<UpdateStatus> {
-    if (inFlight)
+    // install() tracks only its first caller: a second call left installing
+    // after the first ended is seen through `installing` alone.
+    if (installing || inFlight)
       throw new Error("The update is installing. Change channels after Infinitary restarts.");
     if (!saveChannel) throw new Error("This installation's channel belongs to its installer.");
     await saveChannel(next);
