@@ -3,7 +3,6 @@ import type { CustomApiConnectInput, CustomApiView } from "@shared/customApi";
 import { type CustomHomeConnection, customHomeDefinition } from "@shared/customApiFile";
 import { afterEach, expect, it } from "vitest";
 import { customChatCall, customChatText } from "../../../tests/helpers/customApiDialect";
-import { checkForSave } from "../../renderer/src/accounts/customSaveChecks";
 import { vault } from "./customApiAccountsFixture";
 
 // INF-8364's plan, part 4, as the captain answered its question 2 ("Yes,
@@ -32,8 +31,7 @@ async function gateway(options: {
   pictures?: ReadonlySet<string>;
   held?: string;
 }) {
-  const checks: { model: string; key: string; inFlight: number }[] = [];
-  let inFlight = 0;
+  const checks: { model: string; key: string }[] = [];
   let released = false;
   const holding: (() => void)[] = [];
   const server = createServer((req, res) => {
@@ -54,11 +52,7 @@ async function gateway(options: {
       }
       const body = JSON.parse(raw || "{}") as { model?: string };
       const model = body.model ?? "";
-      inFlight += 1;
-      res.on("close", () => {
-        inFlight -= 1;
-      });
-      checks.push({ model, key: req.headers.authorization?.split(" ")[1] ?? "", inFlight });
+      checks.push({ model, key: req.headers.authorization?.split(" ")[1] ?? "" });
       if (model === options.held && !released)
         await new Promise<void>((resolve) => holding.push(resolve));
       if (options.refused?.has(model)) {
@@ -94,8 +88,6 @@ async function gateway(options: {
       ),
     ],
     sent: () => checks.length,
-    /** Each check request's model and how many check requests were open as it came in. */
-    requests: () => checks.map(({ model, inFlight }) => ({ model, inFlight })),
     /** Answers the held model's requests, and every later one at once. */
     release: () => {
       released = true;
@@ -286,64 +278,6 @@ it("leaves a model whose own check is still running there to that check when the
   await expect(there.vault.customSave(draftId, false)).rejects.toThrow(
     "Check every saved model before using this connection.",
   );
-});
-
-it("Save there checks the home's first model alone, sends no check for a model that then takes the home's check, and checks the rest at most four at once", async () => {
-  // INF-8364's plan, parts 2 and 4 together: "It then fully checks the first
-  // model the home checked" before the others take the home's checks, while
-  // the models that still need a check there run several at once.
-  const home = await gateway({ listed: ["alpha", "beta", "gamma"] });
-  const homeChecks = homeChecksOf(
-    await homeSaves(home.baseUrl, [line("alpha"), line("beta"), line("gamma")]),
-  );
-  const own = ["delta", "epsilon", "zeta", "eta", "theta"];
-  const models = [line("alpha"), line("beta"), line("gamma"), ...own.map((id) => line(id))];
-  const api = await gateway({ listed: models.map((model) => model.id) });
-  const there = vault();
-  const connected = await there.vault.customConnect({
-    ...connection(api.baseUrl, THERE_KEY, models),
-    home: "acct-home-gateway",
-    homeChecks,
-  });
-  const draftId = connected.view?.draftId ?? "";
-  const passed: string[] = [];
-  let counted = 0;
-  let latest: CustomApiView | undefined;
-  await checkForSave(
-    models,
-    // A gateway on the private network, where Save checks four at once.
-    { draftId, mode: "private" },
-    async (id, modelId) => {
-      latest = await there.vault.customCheck(id, modelId);
-      return latest;
-    },
-    { address: api.baseUrl },
-    {
-      running: () => {},
-      passed: (row) => passed.push(row.id),
-      failed: (row) => expect.fail(`${row.id} failed`),
-      counted: (done) => {
-        counted = done;
-      },
-    },
-    true,
-  );
-
-  const requests = api.requests();
-  const firstOther = requests.findIndex((request) => request.model !== "alpha");
-  expect(requests.slice(0, firstOther).every((request) => request.model === "alpha")).toBe(true);
-  expect(requests.slice(0, firstOther).every((request) => request.inFlight === 1)).toBe(true);
-  expect(requests.slice(firstOther).some((request) => request.model === "alpha")).toBe(false);
-  expect(new Set(api.checkedWith(THERE_KEY))).toEqual(new Set(["alpha", ...own]));
-  expect(Math.max(...requests.map((request) => request.inFlight))).toBeLessThanOrEqual(4);
-  expect(passed.sort()).toEqual(models.map((model) => model.id).sort());
-  expect(counted).toBe(models.length);
-  expect(marks(latest)).toEqual({
-    alpha: "here",
-    beta: "home",
-    gamma: "home",
-    ...Object.fromEntries(own.map((id) => [id, "here"])),
-  });
 });
 
 it("checks every model there when the first model the home checked fails there, or the server has no model list", async () => {

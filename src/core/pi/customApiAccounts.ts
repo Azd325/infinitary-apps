@@ -1063,18 +1063,17 @@ export class CustomApiAccountOwner {
           ...(checked && stored.proofs[model.id]?.checkedOn === "home"
             ? { checkedOnHome: true }
             : {}),
-          state:
-            draft?.checking.has(model.id)
-              ? "checking"
-              : failure
-                ? failure.category === "key-rejected"
-                  ? "key-rejected"
-                  : ["network", "timeout", "stalled", "certificate"].includes(failure.category)
-                    ? "unreachable"
-                    : "incompatible"
-                : checked
-                  ? "checked"
-                  : "untested",
+          state: draft?.checking.has(model.id)
+            ? "checking"
+            : failure
+              ? failure.category === "key-rejected"
+                ? "key-rejected"
+                : ["network", "timeout", "stalled", "certificate"].includes(failure.category)
+                  ? "unreachable"
+                  : "incompatible"
+              : checked
+                ? "checked"
+                : "untested",
           ...(failure ? { failure: failure.message, category: failure.category } : {}),
           ...(failure?.status !== undefined ? { status: failure.status } : {}),
           ...(failure?.reason ? { reason: failure.reason } : {}),
