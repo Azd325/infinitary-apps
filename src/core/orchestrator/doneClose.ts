@@ -2,10 +2,12 @@ import type { BatchRecord } from "@shared/batches";
 import type { DeliveryFact, DoneWhy } from "@shared/deliveryFacts";
 import { type OverridableHold, overridePasses, softHoldWords } from "@shared/holds";
 import { TASK_CARD_VIA } from "@shared/provenance";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import { repairUnanswered } from "../batches/line";
 import type { ForgePull } from "../forge/forge";
 import { otherChangeRepoId } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
+import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { type SettleRefusal, TaskGraphRefusal } from "../tasks/taskGraph";
 import { carriedOnClose, TaskService } from "../tasks/taskService";
 import { cardEmitter } from "./cardEmit";
@@ -139,7 +141,7 @@ export class DoneClose {
     // The real limits.
     const stepRefusal = refuseStepDone(record);
     if (stepRefusal) return stepRefusal;
-    if (record.delivery?.firstmateStep) return this.closeFirstmateStep(record, input, refuse);
+    if (assignedToFirstmate(record)) return this.closeFirstmateTask(record, input, refuse);
     if (record.kind !== "work") return refuse("it is not crew work.");
     const pending = this.locks.holder(record.id);
     if (pending || record.pendingSettle)
@@ -568,34 +570,44 @@ export class DoneClose {
   }
 
   /**
-   * A first-mate step's row (`fileFirstmateSteps`): the first mate did it
-   * with its own tools and says so with why finished, whose evidence and
-   * closing sentence name what it changed. It never started, so no crewmate,
-   * delivery or card holds it; another why is refused, since work another
-   * task covers is a drop with a reason.
+   * A task assigned to the first mate (`WorkShape.doer`): the first mate did
+   * it with its own tools and says so with why finished, whose evidence and
+   * closing sentence name what it changed, or the captain closes it from its
+   * record. No crewmate, delivery or card holds it, so no merge proof
+   * applies; another why is refused, since work another task covers is a
+   * drop with a reason.
    */
-  private async closeFirstmateStep(
+  private async closeFirstmateTask(
     record: TaskRecord,
     input: DoneCloseInput,
     refuse: (why: string) => DoneCloseResult,
   ): Promise<DoneCloseResult> {
     // i18n-exempt: served to the first mate's settle_task, never shown to a person
     if (TaskService.isClosed(record)) return refuse(`it is already ${describeStatus(record)}.`);
-    if (input.why !== "finished")
-      return refuse(
-        // i18n-exempt: served to the first mate's settle_task, never shown to a person
-        "it is an after-merge step left to you. Close it with why finished once you did it, with evidence of what you changed and what shows it, and a closing sentence naming it, or drop it with update_task drop and a reason when other work covers it.",
-      );
+    const words =
+      input.captainWords?.trim() || (input.fromRecord ? CLOSE_AS_DONE_PRESS : undefined);
     const evidence = input.evidence?.trim();
-    if (!evidence)
-      // i18n-exempt: served to the first mate's settle_task, never shown to a person
-      return refuse("finished needs evidence: what you changed and what shows it.");
+    if (!words) {
+      if (input.why !== "finished")
+        // i18n-exempt: served to the first mate's settle_task, never shown to a person
+        return refuse(
+          `it is assigned to you, so it closes as finished. ${FIRSTMATE_TASK_CLOSE_WORDS}`,
+        );
+      if (!evidence)
+        // i18n-exempt: served to the first mate's settle_task, never shown to a person
+        return refuse("finished needs evidence: what you changed and what shows it.");
+    }
     await this.closing.closeTask(record.id, {
       status: "done",
       reason: "finished",
-      actor: "firstmate",
-      text: `finished: ${evidence}`,
-      data: { firstmateStep: true, completionEvidence: evidence },
+      actor: input.fromRecord ? "captain" : "firstmate",
+      text: evidence ? `finished: ${evidence}` : `finished: ${words}`,
+      data: {
+        firstmateTask: true,
+        ...(evidence ? { completionEvidence: evidence } : {}),
+        ...(words ? { captainWords: words } : {}),
+        ...(input.fromRecord ? { via: TASK_CARD_VIA } : {}),
+      },
     });
     // i18n-exempt: served to the first mate's settle_task, never shown to a person
     return { ok: true, text: `Closed ${record.key || record.id} "${record.title}" as finished.` };

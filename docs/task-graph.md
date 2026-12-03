@@ -206,6 +206,22 @@ The same section tells its crewmate to act only once every wait that ships a cha
 The same section names the task's moment.
 On a merge-moment task whose words name a release or a tag as the moment, when no tag holds a merged wait yet, the crewmate reports it, and the first mate holds the task on "Work reaches a tag" naming that work and the product's tag expression (`docs/automation.md`).
 
+## A task assigned to the first mate
+
+A task whose work only the first mate can do with its own tools, such as a change in the app itself - an Automation rule, a setting or a direction - is assigned to the first mate: `doer` `firstmate` on its shape (`WorkShape.doer`, `assignedToFirstmate` in `src/shared/routingPolicy.ts`; INF-8452, the captain's "assigned to first mate").
+It is ordinary work in every other way: it shows in Tasks with Start, waits on other tasks only through `blocks` links, takes the ready query and the start policy, and closes or drops as any task does.
+The first mate files one with `create_task` `doer` `firstmate`, and a merge files one for each after-merge step left to it ("After-merge steps" below).
+
+Starting it hands it to the first mate instead of a crewmate (`Starts.handToFirstmate`, `TaskStarts.handToFirstmate`): the captain's Start, the first mate's `start_now`, and the ready sweep once nothing it waits for is open all do.
+The hand-off opens no session and leaves the task open with no start time, so no crewmate shows for it; its timeline gets a status line marked `handedToFirstmate`, and its start policy turns `on-request`, so the sweep hands it once.
+A start the first mate did not make itself - the captain's Start or the sweep - wakes it with the task's key and goal (`firstmate-task-handed`, `src/core/orchestrator/startWakes.ts`); the first mate's own `start_now` answers it directly.
+A second start is refused (`HostOps.startRefusal`): Tasks shows Start disabled, saying the task is with the first mate already.
+
+Every first mate context lists each live task assigned to it in `firstmate_tasks` (`docs/orchestrator-contract.md`, "What a context carries"), and Heartbeat's standing list shows each as a `firstmate-task` row (`docs/report-sort.md`, "The standing list"), until it closes; the `backlog` count leaves them out.
+The first mate closes one with `settle_task` done, why `finished`, evidence of what it changed and what shows it, and a closing sentence naming it, or drops it with `update_task` `drop` and a reason; `settle_task` refuses any other why, and finished with no evidence (`DoneClose.closeFirstmateTask`), and no host code judges whether the work is done.
+The captain's own words, or Close as done on its record, close it with no evidence asked.
+An earlier build reads no `doer` and treats the task as crew work (`docs/saved-data-compatibility.md`).
+
 ## Following the part under it
 
 A started part follows the part its `built_on` names while that part's work has not merged (`IdleLadder.followBase`, `newestBase`).
@@ -468,12 +484,11 @@ Neither the steps nor their dependency lists have an item-count limit, including
 The existing whole-story guard accepts at most 60,000 UTF-16 code units of serialized JSON, including punctuation and after-merge work, to bound the stored and published story rather than the amount of work.
 An oversized story is refused without truncation: shorten descriptions or file the work as tasks first and list their keys, keeping every authorized task and dependency.
 Each step names who does it (`doer`): a crewmate in a project's working copy, the default, or the first mate, for a change in the app itself such as an Automation rule, a setting or a direction, which no crewmate can reach.
-A first-mate step is a title, goal and why alone, with no `task`, `project`, `repository`, `blockedBy`, `holds` or `uses`, and the merge files it as the first mate's own row (`TaskDeliveries.activateFirstmateSteps`): an open, on-request `operation` that keeps the step's title, goal and why and is `related` to its origin, filed in the merged or landed close's own transaction beside the required actions, so every merge path - the captain's click, a kept approval, a batch member, a land, a merge that leaves its task open and the first mate's own `settle_task` - files it.
-The row's id comes from the change, the story's revision and the step's place, so a restart or a second activation files nothing again, and a row the first mate closed is never filed twice.
-Nothing dispatches it: the ready sweep reads only work, Start and `start_now` refuse it, saying the first mate does it with its own tools (`HostOps.startRefusal`), and Tasks shows it with no Start.
-It raises no outcome card, since it never starts; it is related, not discovered from its origin, because a continuation keeps the origin's served message underway (`AskThreads.workAfter`).
-The merge's settled wake, or the first mate's own `settle_task` result, names each step by its row's key (`TaskDeliveries.firstmateAfterMergeSteps`), and every first mate context lists the open rows (`docs/orchestrator-contract.md`, "What a context carries"), as does Heartbeat's standing list (`docs/report-sort.md`, "The standing list").
-The first mate closes a row with `settle_task` done, why `finished`, evidence of what it changed and what shows it, and a closing sentence naming it, or drops it with `update_task` `drop` and a reason; `settle_task` refuses any other why, and finished with no evidence (`DoneClose`), and no host code judges whether a step is done.
+A first-mate step is a title, goal and why, with any tasks it waits for (`blockedBy`) and no `task`, `project`, `repository`, `holds` or `uses`, and the merge files it as a task assigned to the first mate ("A task assigned to the first mate" above; `TaskDeliveries.activateFirstmateSteps`): a `when-ready` task that keeps the step's title, goal and why, marked `firstmateStep`, `related` to its origin and blocked by each task its `blockedBy` names, filed in the merged or landed close's own transaction beside the required actions, so every merge path - the captain's click, a kept approval, a batch member, a land, a merge that leaves its task open and the first mate's own `settle_task` - files it.
+The task's id comes from the change, the story's revision and the step's place, so a restart or a second activation files nothing again, and a task the first mate closed is never filed twice.
+The ready sweep hands it to the first mate once nothing it waits for is open, and no crewmate ever starts it.
+It is related, not discovered from its origin, because a continuation keeps the origin's served message underway (`AskThreads.workAfter`).
+The merge's settled wake, or the first mate's own `settle_task` result, names each step by its task's key (`TaskDeliveries.firstmateAfterMergeSteps`), and it closes as any task assigned to the first mate does.
 Preparing the story refuses a step whose shape is incomplete, a named task that is running, closed, unknown or the origin itself, a named task already set to start on its own unless it waits on the origin, an unknown or archived project, a repository its project does not hold or a missing one its project needs, a wait on an unknown task, on the origin, or one that would close a cycle, and a held task that is unknown, closed, the origin, the step's own task, not waiting on the origin, held by another step too, or one whose wait on the step would close a cycle (`TaskDeliveries.afterMergeRefusal`).
 The list is optional, and a story without one merges exactly as before (INF-2796, the captain's "a merge can totally end without anything to continue").
 The merge card draws the steps under "After merging, the crew starts", after the captain's own required actions in one strip at the end of its body, from the story the card shows: an existing task by its key, title and goal, read when the card is shown, a waiting step with a line naming what it waits for, and under every step a line naming who does it (`TaskDeliveries.afterMergeShown`).

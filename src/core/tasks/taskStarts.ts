@@ -608,6 +608,56 @@ export class TaskStarts {
     run();
   }
 
+  /**
+   * A start on a task assigned to the first mate (`WorkShape.doer`;
+   * docs/task-graph.md, "A task assigned to the first mate"): it is handed
+   * to the first mate. As a program's run, the task stays open, since no
+   * crewmate holds it, and its hand-off is one event on its timeline -
+   * never startedAt, which draws the Crewmate tab, nor active, which every
+   * surface draws as a crewmate at work. It goes back on request, so the
+   * ready sweep does not hand it again. False when it is no longer open
+   * work or was handed already, so a second start hands nothing.
+   */
+  handToFirstmate(
+    id: string,
+    actor: "captain" | "firstmate" | "host",
+    from?: typeof TASK_CARD_VIA,
+    panel?: string,
+  ): boolean {
+    const run = this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.startAttempts.delete(id);
+      if (record.status !== "open" || record.kind !== "work") return false;
+      if (this.handedToFirstmate(id)) return false;
+      const at = this.writer.now();
+      this.writer.patch(id, {
+        startPolicy: "on-request",
+        gate: null,
+        startNotice: null,
+        updatedAt: at,
+      });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor,
+        kind: "status",
+        text: "handed to the first mate",
+        data: {
+          handedToFirstmate: true,
+          journal: true,
+          ...(from ? { via: from, ...(panel ? { panel } : {}) } : {}),
+        },
+      });
+      return true;
+    });
+    return run();
+  }
+
+  /** Whether a start handed this task to the first mate (`handToFirstmate`). */
+  handedToFirstmate(id: string): boolean {
+    return this.tasks.timeline(id).some((event) => event.data?.handedToFirstmate === true);
+  }
+
   claimForDispatch(
     id: string,
     from?: typeof TASK_CARD_VIA,

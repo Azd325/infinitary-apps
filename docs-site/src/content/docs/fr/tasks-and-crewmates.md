@@ -1,5 +1,5 @@
 ---
-source: cc8650843c2f5fd2
+source: 4e4621131e18e5c2
 title: Tâches et équipiers
 description: Ce qu’est une tâche, comment elle passe de la réserve à terminée, où la suivre et comment orienter l’équipier qui s’en charge.
 ---
@@ -18,7 +18,7 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 - **En attente** : elle démarre d’elle-même une fois terminé ce qu’elle attend, comme une autre tâche.
 - **Réserve** : elle attend que vous la démarriez.
   Appuyez sur **Démarrer** sur sa ligne quand vous voulez qu’elle commence.
-  Une étape que votre second fait lui-même après une fusion, comme retirer une automatisation, attend aussi ici, sans **Démarrer**, jusqu’à ce que votre second la ferme.
+  Une tâche confiée à votre second, comme une étape qu’il fait lui-même après une fusion, attend aussi ici : son bouton **Démarrer** la remet à votre second plutôt qu’à un membre d’équipage, et elle reste jusqu’à ce que votre second la ferme.
 - **Terminées · 7 j** : finies cette semaine.
 
 Une ligne peut ajouter un mot après son titre, comme « bloquée », « retenue », « vérifications » ou « n’a pas pu démarrer ».

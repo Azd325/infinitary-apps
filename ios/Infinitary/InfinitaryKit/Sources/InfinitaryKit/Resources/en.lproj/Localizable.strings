@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "waiting on you";
 "taskGroupWaitingOnOthers" = "waiting on others";
 "taskGroupWorking" = "working";
+"taskHandedToFirstmate" = "Handed %1$@ to your first mate.";
 "taskHoldAsksFirst" = "asking first";
 "taskHoldChecks" = "the checks";
 "taskHoldCostLimit" = "the cost limit";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · since %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · start of wait not recorded";
 "taskQueueWaitTag" = "Waiting for a tag holding %1$@";
-"taskStartFirstmateStep" = "Cannot start %1$@: it is a step your first mate does with its own tools, so no crewmate starts it.";
 "taskStartWaitsTag" = "Cannot start %1$@ yet: it starts once one of its project's tags holds all the merged work it waits on.";
+"taskStartWithFirstmate" = "%1$@ is with your first mate already: it does the work with its own tools, so no crewmate starts it.";
 "taskStatusComputerRestarting" = "%1$@ is restarting";
 "taskStatusComputerUpdating" = "%1$@ is updating";
 "taskTabActivity" = "Activity";

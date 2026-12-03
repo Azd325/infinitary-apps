@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "等你处理";
 "taskGroupWaitingOnOthers" = "等待他人";
 "taskGroupWorking" = "处理中";
+"taskHandedToFirstmate" = "已把 %1$@ 交给你的大副。";
 "taskHoldAsksFirst" = "先询问";
 "taskHoldChecks" = "检查";
 "taskHoldCostLimit" = "费用上限";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · 自 %1$@ 起";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 未记录等待开始时间";
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的标签";
-"taskStartFirstmateStep" = "无法开始 %1$@：这是你的大副用自己的工具完成的步骤，所以不会有船员开始它。";
 "taskStartWaitsTag" = "暂时无法开始 %1$@：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。";
+"taskStartWithFirstmate" = "%1$@ 已交给你的大副：它用自己的工具完成这项工作，所以不会有船员开始它。";
 "taskStatusComputerRestarting" = "%1$@ 正在重启";
 "taskStatusComputerUpdating" = "%1$@ 正在更新";
 "taskTabActivity" = "动态";

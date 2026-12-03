@@ -5269,6 +5269,7 @@ public enum PhoneMessages {
     public static func `taskGroupWaiting`() -> String { PhoneWords.format("taskGroupWaiting", []) }
     public static func `taskGroupWaitingOnOthers`() -> String { PhoneWords.format("taskGroupWaitingOnOthers", []) }
     public static func `taskGroupWorking`() -> String { PhoneWords.format("taskGroupWorking", []) }
+    public static func `taskHandedToFirstmate`(`task`: String) -> String { PhoneWords.format("taskHandedToFirstmate", [`task`]) }
     public static func `taskHoldAsksFirst`() -> String { PhoneWords.format("taskHoldAsksFirst", []) }
     public static func `taskHoldChecks`() -> String { PhoneWords.format("taskHoldChecks", []) }
     public static func `taskHoldCostLimit`() -> String { PhoneWords.format("taskHoldCostLimit", []) }
@@ -5297,8 +5298,8 @@ public enum PhoneMessages {
     public static func `taskQueueWaitSince`(`since`: String, `wait`: String) -> String { PhoneWords.format("taskQueueWaitSince", [`since`, `wait`]) }
     public static func `taskQueueWaitSinceUnrecorded`(`wait`: String) -> String { PhoneWords.format("taskQueueWaitSinceUnrecorded", [`wait`]) }
     public static func `taskQueueWaitTag`(`tasks`: String) -> String { PhoneWords.format("taskQueueWaitTag", [`tasks`]) }
-    public static func `taskStartFirstmateStep`(`task`: String) -> String { PhoneWords.format("taskStartFirstmateStep", [`task`]) }
     public static func `taskStartWaitsTag`(`task`: String) -> String { PhoneWords.format("taskStartWaitsTag", [`task`]) }
+    public static func `taskStartWithFirstmate`(`task`: String) -> String { PhoneWords.format("taskStartWithFirstmate", [`task`]) }
     public static func `taskStatusComputerRestarting`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerRestarting", [`computer`]) }
     public static func `taskStatusComputerUpdating`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerUpdating", [`computer`]) }
     public static func `taskTabActivity`() -> String { PhoneWords.format("taskTabActivity", []) }
@@ -10804,6 +10805,7 @@ extension PhoneWords {
         "taskGroupWaiting": [],
         "taskGroupWaitingOnOthers": [],
         "taskGroupWorking": [],
+        "taskHandedToFirstmate": ["task"],
         "taskHoldAsksFirst": [],
         "taskHoldChecks": [],
         "taskHoldCostLimit": [],
@@ -10832,8 +10834,8 @@ extension PhoneWords {
         "taskQueueWaitSince": ["since", "wait"],
         "taskQueueWaitSinceUnrecorded": ["wait"],
         "taskQueueWaitTag": ["tasks"],
-        "taskStartFirstmateStep": ["task"],
         "taskStartWaitsTag": ["task"],
+        "taskStartWithFirstmate": ["task"],
         "taskStatusComputerRestarting": ["computer"],
         "taskStatusComputerUpdating": ["computer"],
         "taskTabActivity": [],

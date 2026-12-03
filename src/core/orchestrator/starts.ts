@@ -4,12 +4,14 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
 import {
+  assignedToFirstmate,
   isFolderRepair,
   isFolderWork,
   isPullRepair,
@@ -28,6 +30,7 @@ import { isDowngrade } from "../routing/routingEngine";
 import { OpenReads } from "../session/openReads";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
 import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
@@ -1196,6 +1199,17 @@ export class CrewStarts {
       this.core.programs.run(taskId);
       return;
     }
+    // The ready sweep's start, or any other, on a task assigned to the first mate.
+    if (assignedToFirstmate(record)) {
+      this.handToFirstmate(
+        record,
+        `${record.key || record.id} "${record.title}"`,
+        options.requested?.by ?? "host",
+        options.requested?.from,
+        options.requested?.panel,
+      );
+      return;
+    }
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
@@ -1601,6 +1615,19 @@ export class CrewStarts {
       );
     const refused = this.core.hostOps.startRefusal(record, audience, handle);
     if (refused) return refused;
+    // A task assigned to the first mate is handed to it at once: its Start
+    // asks the first mate to do the work itself, so no directions turn waits
+    // in between and no crewmate begins.
+    if (assignedToFirstmate(record)) {
+      this.core.hostOps.pendingStarts.delete(record.id);
+      return this.handToFirstmate(
+        record,
+        handle,
+        audience === "captain" ? "captain" : "firstmate",
+        from,
+        panel,
+      );
+    }
     // The captain's Start goes to the Firstmate first, so his standing
     // directions apply before a crewmate begins. The Firstmate's own
     // start_now on that pending Start is the same press, finished.
@@ -1660,6 +1687,46 @@ export class CrewStarts {
     }
     await this.settle.settleStartAttempt(record, asCaptain ? "captain" : "tool");
     return (await this.settle.startOutcome(record.id, handle, audience)).text;
+  }
+
+  /**
+   * Hands a task assigned to the first mate to it (docs/task-graph.md, "A
+   * task assigned to the first mate"): the record shows it active in the
+   * first mate's hands, and a start the first mate did not make itself
+   * wakes it with the task's key, goal and how to close it. The answer is
+   * for whoever started it.
+   */
+  private handToFirstmate(
+    record: TaskRecord,
+    handle: string,
+    by: "captain" | "firstmate" | "host",
+    from?: typeof TASK_CARD_VIA,
+    panel?: string,
+  ): string {
+    if (!this.core.options.tasks.starts.handToFirstmate(record.id, by, from, panel))
+      return by === "firstmate"
+        ? // i18n-exempt: served to the first mate's start tools
+          `${handle} was handed to you already. ${FIRSTMATE_TASK_CLOSE_WORDS}`
+        : m.taskStartWithFirstmate({ task: handle });
+    if (by !== "firstmate")
+      this.core.hooks().notifyOp(
+        {
+          facts: {
+            kind: "firstmate-task-handed",
+            task: { id: record.id, key: record.key || record.id, title: record.title },
+            goal: record.goal,
+            by,
+          },
+        },
+        "agent",
+        record.id,
+      );
+    this.core.facts.broadcastCrewCounts();
+    this.core.intake.graphChanged();
+    return by === "firstmate"
+      ? // i18n-exempt: served to the first mate's start tools
+        `${handle} is assigned to you, so it is yours now and no crewmate starts on it. ${FIRSTMATE_TASK_CLOSE_WORDS}`
+      : m.taskHandedToFirstmate({ task: handle });
   }
 
   /** Captain-requested dropped work starts as a fresh record, never an escalation. */

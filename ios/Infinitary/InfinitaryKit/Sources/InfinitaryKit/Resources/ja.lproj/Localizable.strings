@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "あなた待ち";
 "taskGroupWaitingOnOthers" = "他の人待ち";
 "taskGroupWorking" = "作業中";
+"taskHandedToFirstmate" = "%1$@ を一等航海士に渡しました。";
 "taskHoldAsksFirst" = "先に確認";
 "taskHoldChecks" = "チェック";
 "taskHoldCostLimit" = "コスト上限";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · %1$@ から";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 待機開始時刻は記録されていません";
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
-"taskStartFirstmateStep" = "%1$@ は開始できません。一等航海士が自分のツールで行うステップなので、クルーは開始しません。";
 "taskStartWaitsTag" = "%1$@ はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。";
+"taskStartWithFirstmate" = "%1$@ はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。";
 "taskStatusComputerRestarting" = "%1$@ は再起動中";
 "taskStatusComputerUpdating" = "%1$@ は更新中";
 "taskTabActivity" = "アクティビティ";

@@ -1,7 +1,7 @@
 import type { AfterMergeStep, FirstmateStepRow } from "@shared/afterMerge";
 import { said, saidLine } from "@shared/i18n/said";
 import { shortTaskTitle } from "@shared/taskTitle";
-import type { TaskRecord } from "../storage/taskRecords";
+import { TaskGraphRefusal } from "./taskGraph";
 import type { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
 
@@ -14,18 +14,21 @@ export type FirstmateStepSource = {
 };
 
 /**
- * Files each first-mate step of a merged story once, as the first mate's own
- * row (part 1 of INF-8221's plan, the captain's "Keep it listed for the
- * first mate, and on Heartbeat's list"; docs/task-graph.md, "After-merge
- * steps"). It runs inside a merged or landed close's transaction, beside the
- * required actions, so no merge path hands a step over without its row.
- * The row is an open, on-request `operation`: the ready sweep reads only
- * work, and Start refuses it, so nothing dispatches it; it stays listed in
- * the first mate's context and on the standing list until the first mate
- * closes it with settle_task done or drops it with a reason. Its id comes
- * from the story's change, revision and the step's place, so a restart, a
- * second activation or a step the first mate already closed files nothing
- * again. No host code judges whether the step is done.
+ * Files each first-mate step of a merged story once, as a task assigned to
+ * the first mate (`WorkShape.doer`; part 1 of INF-8221's plan, the captain's
+ * "Keep it listed for the first mate, and on Heartbeat's list", and their
+ * "build it" on its first version: such a task is assigned to the first
+ * mate, its waits are links, and starting it asks the first mate to do it;
+ * docs/task-graph.md, "After-merge steps"). It runs inside a merged or
+ * landed close's transaction, beside the required actions, so no merge path
+ * hands a step over without its task. The task is when-ready, with a
+ * `blocks` link from each task the step's `blockedBy` names, so the close's
+ * ready sweep hands it to the first mate at once or when those close. It
+ * stays listed in the first mate's context and on the standing list until
+ * the first mate closes it with settle_task done or drops it with a reason.
+ * Its id comes from the story's change, revision and the step's place, so a
+ * restart, a second activation or a step the first mate already closed
+ * files nothing again. No host code judges whether the step is done.
  */
 export function fileFirstmateSteps(
   writer: TaskWriter,
@@ -44,14 +47,16 @@ export function fileFirstmateSteps(
     const why = step.why?.trim();
     tasks.create({
       id,
-      kind: "operation",
+      kind: "work",
       title: shortTaskTitle(title),
       goal,
       prompt: "",
       repoId: null,
       projectId: source.projectId,
+      // The app filed it, so the captain did not ask for its result (INF-4574 change 2).
+      shape: { kind: "unclear", kind_source: "none", internal_step: true, doer: "firstmate" },
+      startPolicy: "when-ready",
       actor: "host",
-      startPolicy: "on-request",
       createdAt: at,
     });
     const mark: FirstmateStepRow = {
@@ -68,6 +73,27 @@ export function fileFirstmateSteps(
     // served underway (`AskThreads.workAfter`), and the first mate's own
     // chore must not hold it.
     tasks.graph.insertLink(sourceId, id, "related", "host", at);
+    for (const ref of step.blockedBy ?? []) {
+      const blocker = tasks.resolve(ref);
+      if (!blocker || blocker.id === id) continue;
+      // Inside the merged close's transaction: a wait that closes a cycle
+      // since the card was shown is skipped and noted, never thrown, so the
+      // merge is still recorded.
+      try {
+        tasks.graph.insertLink(blocker.id, id, "blocks", "host", at);
+      } catch (caught) {
+        if (!(caught instanceof TaskGraphRefusal)) throw caught;
+        writer.addEvent({
+          taskId: id,
+          at,
+          actor: "host",
+          kind: "note",
+          text: `could not wait for "${blocker.title}" (${keyOrId(blocker)}) as its merge card listed: ${caught.message}`,
+          ref: sourceId,
+          feed: false,
+        });
+      }
+    }
     const line = saidLine(
       why
         ? said("feedFirstmateStepFiledWhy", { change, why })
@@ -90,12 +116,4 @@ export function fileFirstmateSteps(
       feed: false,
     });
   }
-}
-
-/** The first mate's open step rows, oldest first: its context and the standing list read them. */
-export function openFirstmateSteps(tasks: TaskService): TaskRecord[] {
-  return tasks
-    .listOpen()
-    .filter((record) => record.kind === "operation" && record.delivery?.firstmateStep)
-    .sort((a, b) => a.createdAt - b.createdAt);
 }

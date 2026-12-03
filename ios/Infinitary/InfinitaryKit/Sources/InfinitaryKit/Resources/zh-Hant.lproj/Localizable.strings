@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "等你處理";
 "taskGroupWaitingOnOthers" = "等待他人";
 "taskGroupWorking" = "進行中";
+"taskHandedToFirstmate" = "已把 %1$@ 交給你的大副。";
 "taskHoldAsksFirst" = "先問過你";
 "taskHoldChecks" = "檢查";
 "taskHoldCostLimit" = "費用上限";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · 自 %1$@ 起";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 未記錄等待開始時間";
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的標籤";
-"taskStartFirstmateStep" = "無法開始 %1$@：這是你的大副用自己的工具完成的步驟，所以不會有船員開始它。";
 "taskStartWaitsTag" = "暫時無法開始 %1$@：當其專案的某個標籤包含它所等待的全部已合併工作時，它才會開始。";
+"taskStartWithFirstmate" = "%1$@ 已交給你的大副：它用自己的工具完成這項工作，所以不會有船員開始它。";
 "taskStatusComputerRestarting" = "%1$@ 正在重新啟動";
 "taskStatusComputerUpdating" = "%1$@ 正在更新";
 "taskTabActivity" = "動態";

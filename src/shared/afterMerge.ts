@@ -22,8 +22,8 @@ const taskRef = z.string().trim().min(1).max(64);
  * names its doer, and app changes go to the first mate"): a crewmate in a
  * project's working copy, the default, or the first mate, for a change in
  * the app itself - an Automation rule, a setting, a direction - which no
- * crewmate can reach. A first-mate step is filed at the merge as the first
- * mate's own open row (`FirstmateStepRow`), which nothing starts.
+ * crewmate can reach. A first-mate step is filed at the merge as a task
+ * assigned to the first mate (`WorkShape.doer`), marked `FirstmateStepRow`.
  */
 export const AFTER_MERGE_DOERS = ["crewmate", "firstmate"] as const;
 export type AfterMergeDoer = (typeof AFTER_MERGE_DOERS)[number];
@@ -74,14 +74,9 @@ export function afterMergeShapeRefusal(step: AfterMergeStep, index: number): str
   const at = `afterMerge step ${index + 1}`;
   if (
     step.doer === "firstmate" &&
-    (step.task ||
-      step.project ||
-      step.repository ||
-      step.blockedBy?.length ||
-      step.holds?.length ||
-      step.uses)
+    (step.task || step.project || step.repository || step.holds?.length || step.uses)
   )
-    return `${at} is the first mate's change in the app, which files no crewmate task: give it a title, a goal and why, with no task, project, repository, blockedBy, holds or uses.`;
+    return `${at} is the first mate's change in the app, filed as a task assigned to the first mate: give it a title, a goal and why, and blockedBy for any task it waits for, with no task, project, repository, holds or uses.`;
   if (step.task)
     return step.title || step.goal || step.project || step.repository
       ? `${at} names an existing task, which keeps its own title, goal, project and repository.`
@@ -137,9 +132,10 @@ export type FirstmateAfterMergeStep = { title: string; goal: string; why?: strin
  * What marks a task row as a first-mate step a merge filed (part 1 of
  * INF-8221's plan, "a first-mate step stays listed until done"): the merged
  * task, the story revision the merge carried and the step's place in it,
- * with the step's words. The row is an open, on-request operation nothing
- * dispatches; only the first mate's `settle_task` done, why finished, or a
- * drop with a reason closes it.
+ * with the step's words. The row is a task assigned to the first mate,
+ * which its start hands to the first mate as soon as its `blockedBy` waits
+ * clear; only the first mate's `settle_task` done, why finished, or a drop
+ * with a reason closes it.
  */
 export type FirstmateStepRow = {
   origin: string;

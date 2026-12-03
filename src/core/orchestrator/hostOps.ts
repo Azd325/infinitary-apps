@@ -22,6 +22,7 @@ import {
   dropMissingRefusal,
   dropStartedRefusal,
 } from "@shared/recordDrop";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import {
   queueMissingRefusal,
   queueStartedBacklogRefusal,
@@ -30,6 +31,7 @@ import {
 import { isUnstartedWork } from "@shared/tasks";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
 import { CardChoiceUnavailableError } from "./cardActions";
 import type { CrewCore } from "./crewCore";
@@ -657,11 +659,15 @@ export class HostOps {
     audience: "tool" | "captain",
     handle = `${record.key || record.id} "${record.title}"`,
   ): string | undefined {
-    if (record.status === "open" && record.delivery?.firstmateStep)
+    if (
+      record.status === "open" &&
+      assignedToFirstmate(record) &&
+      this.core.options.tasks.starts.handedToFirstmate(record.id)
+    )
       return audience === "captain"
-        ? m.taskStartFirstmateStep({ task: handle })
+        ? m.taskStartWithFirstmate({ task: handle })
         : // i18n-exempt: served to the first mate's start tools, never shown to a person
-          `Cannot start ${handle}: it is an after-merge step left to you, which no crewmate starts. Do it with your own tools, then close it with settle_task done, why finished, with evidence of what you changed and what shows it, and a closing sentence naming it; drop it with update_task drop and a reason when other work covers it.`;
+          `${handle} is assigned to you and was handed to you already; no crewmate starts on it. ${FIRSTMATE_TASK_CLOSE_WORDS}`;
     if (record.status !== "open" || record.kind !== "work") {
       return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? " On the captain’s request, use update_task start_again to create a replacement." : " Use Start again on its record to create a replacement.") : ""}`;
     }

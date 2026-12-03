@@ -58,8 +58,8 @@ import { cardScroller, shownCard, stageAtRest } from "./stack";
  * The fourth test is INF-3060's finding 4, the captain's "an after-merge step
  * names its doer, and app changes go to the first mate": a step that removes
  * an Automation rule names the first mate, the card says so, and the merge
- * files it as the first mate's own open row, which no crewmate starts; the
- * first mate's next turn is handed the step by that row's key.
+ * files it as a task assigned to the first mate, which no crewmate starts;
+ * the first mate's next turn is handed the step by that task's key.
  */
 
 const DASHBOARD_FEED_TITLE = "Send the meter feed to the dashboard";
@@ -273,9 +273,9 @@ for (const variant of ["steps", "none", "waits", "firstmate"] as const) {
           startPolicy: "when-ready",
         });
       } else if (variant === "firstmate") {
-        // INF-8221 part 1: the merge files the step as the first mate's own
-        // open row, which no crewmate starts, and the settled wake names it
-        // by that row's key.
+        // INF-8221 part 1: the merge files the step as a task assigned to
+        // the first mate, which no crewmate starts, and the settled wake
+        // names it by that task's key.
         await expect
           .poll(
             async () =>
@@ -308,11 +308,9 @@ for (const variant of ["steps", "none", "waits", "firstmate"] as const) {
           (id) => window.infinitary.tasks.detail(id),
           row?.id ?? "",
         );
-        expect(detail).toMatchObject({
-          status: "open",
-          startPolicy: "on-request",
-          startedAt: null,
-        });
+        // Open with no start, whether or not the ready sweep has handed it
+        // to the first mate yet: a hand-off starts no crewmate.
+        expect(detail).toMatchObject({ status: "open", startedAt: null });
       } else {
         expect(
           (await board()).tasks.filter((row) => row.title.startsWith(AFTER_MERGE_TITLE_PREFIX)),

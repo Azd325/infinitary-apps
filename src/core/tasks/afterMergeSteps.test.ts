@@ -12,6 +12,7 @@ import type { ProjectRecord } from "../storage/projectStore";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import { seedProject } from "../workspace/seedProject";
 import { alreadyAllowed } from "./alreadyAllowed";
+import { liveFirstmateTasks } from "./firstmateTasks";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -540,9 +541,11 @@ describe("after-merge steps at the merge", () => {
   } satisfies AfterMergeStep;
 
   // INF-8221 part 1, the captain's step_reminder answer "Keep it listed for
-  // the first mate, and on Heartbeat's list": the step is the first mate's
-  // own open row, which nothing starts, named in the settled wake by its key.
-  it("files the first mate's app change as its own open row and names it in the settled wake", () => {
+  // the first mate, and on Heartbeat's list", and their ruling on INF-8452
+  // that such a step is a task "assigned to first mate": the step is a task
+  // assigned to the first mate, which no crewmate starts, named in the
+  // settled wake by its key.
+  it("files the first mate's app change as a task assigned to it and names it in the settled wake", () => {
     const { tasks, origin } = setup([INF2959_RULE_STEP, ...DOP299_STEP]);
     expect(tasks.delivery.afterMergeRefusal(origin.id, [INF2959_RULE_STEP])).toBeUndefined();
     expect(tasks.delivery.afterMergeShown([INF2959_RULE_STEP])).toEqual([
@@ -556,21 +559,23 @@ describe("after-merge steps at the merge", () => {
     expect(filed.map((record) => record.title)).toEqual([
       "Continue: Pull the split setup onto the Mac mini, set MAC_QUEUES",
     ]);
-    const [row] = tasks.delivery.openFirstmateSteps();
+    const [row] = liveFirstmateTasks(tasks);
     expect(row).toMatchObject({
       title: INF2959_RULE_STEP.title,
       goal: INF2959_RULE_STEP.goal,
-      kind: "operation",
+      kind: "work",
       status: "open",
-      startPolicy: "on-request",
+      startPolicy: "when-ready",
       projectId: origin.projectId,
     });
+    expect(row?.shape?.doer).toBe("firstmate");
     expect(row?.delivery?.firstmateStep).toMatchObject({
       origin: origin.id,
       index: 0,
       why: INF2959_RULE_STEP.why,
     });
-    expect(tasks.graph.listReady().map((ready) => ready.id)).not.toContain(row?.id);
+    // Nothing it waits for is open, so the next sweep hands it to the first mate.
+    expect(tasks.graph.listReady().map((ready) => ready.id)).toContain(row?.id);
     // A related link: a discovered-from link would make the row a continuation
     // that keeps the origin's served message underway.
     expect(tasks.graph.discoveredOrigins(row?.id ?? "")).toEqual([]);
@@ -593,13 +598,13 @@ describe("after-merge steps at the merge", () => {
     expect(words).toContain("settle_task done, why finished");
   });
 
-  it("refuses a first mate's step that names a task, a project or a wait", () => {
+  it("refuses a first mate's step that names a task or a project, and takes its wait as a link", () => {
     const { tasks, origin, split } = setup();
     const refusal = (step: AfterMergeStep) => tasks.delivery.afterMergeRefusal(origin.id, [step]);
     const firstMates = "is the first mate's change in the app";
     expect(refusal({ doer: "firstmate", task: split.key })).toContain(firstMates);
     expect(refusal({ ...INF2959_RULE_STEP, project: "INF" })).toContain(firstMates);
-    expect(refusal({ ...INF2959_RULE_STEP, blockedBy: [split.key] })).toContain(firstMates);
+    expect(refusal({ ...INF2959_RULE_STEP, blockedBy: [split.key] })).toBeUndefined();
     expect(refusal({ doer: "firstmate", title: INF2959_RULE_STEP.title })).toContain(
       "needs a title, a goal and why",
     );

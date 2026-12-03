@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "aguardando você";
 "taskGroupWaitingOnOthers" = "aguardando outras pessoas";
 "taskGroupWorking" = "trabalhando";
+"taskHandedToFirstmate" = "%1$@ foi entregue ao seu imediato.";
 "taskHoldAsksFirst" = "a consulta prévia";
 "taskHoldChecks" = "as verificações";
 "taskHoldCostLimit" = "o limite de custo";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · início da espera não registrado";
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
-"taskStartFirstmateStep" = "Não é possível iniciar %1$@: é uma etapa que seu imediato faz com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
+"taskStartWithFirstmate" = "%1$@ já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ está atualizando";
 "taskTabActivity" = "Atividade";

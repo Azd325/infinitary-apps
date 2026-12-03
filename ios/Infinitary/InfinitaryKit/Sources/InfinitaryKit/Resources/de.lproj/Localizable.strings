@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "wartet auf dich";
 "taskGroupWaitingOnOthers" = "wartet auf andere";
 "taskGroupWorking" = "in Arbeit";
+"taskHandedToFirstmate" = "%1$@ an deinen ersten Offizier übergeben.";
 "taskHoldAsksFirst" = "das Fragen vorher";
 "taskHoldChecks" = "die Überprüfungen";
 "taskHoldCostLimit" = "die Kostengrenze";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · seit %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · Beginn der Wartezeit nicht erfasst";
 "taskQueueWaitTag" = "Wartet auf ein Tag, das %1$@ enthält";
-"taskStartFirstmateStep" = "%1$@ kann nicht starten: Dein erster Offizier erledigt diesen Schritt mit seinen eigenen Werkzeugen, daher startet ihn kein Crewmitglied.";
 "taskStartWaitsTag" = "%1$@ kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.";
+"taskStartWithFirstmate" = "%1$@ liegt schon bei deinem ersten Offizier: Er erledigt sie mit seinen eigenen Werkzeugen, daher startet sie kein Crewmitglied.";
 "taskStatusComputerRestarting" = "%1$@ wird neu gestartet";
 "taskStatusComputerUpdating" = "%1$@ wird aktualisiert";
 "taskTabActivity" = "Aktivität";

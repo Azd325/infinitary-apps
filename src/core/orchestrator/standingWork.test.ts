@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { declareFirstmateSteps, RULE_STEP } from "../../../tests/helpers/firstmateStepStory";
 import { InboxStore } from "../storage/inboxStore";
+import { liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { startPlan } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -760,21 +761,23 @@ describe("the standing list", () => {
 
   // INF-8221 part 1, the captain's step_reminder answer "Keep it listed for
   // the first mate, and on Heartbeat's list": an after-merge step left to the
-  // first mate stands as its own row until the first mate closes it.
-  it("lists an after-merge step left to the first mate until it closes the row, and counts it nowhere else", () => {
+  // first mate is a task assigned to it, which stands as its own row until
+  // the first mate closes it.
+  it("lists a task assigned to the first mate until it closes it, and counts it nowhere else", () => {
     const f = fixture();
     seedTask(f.tasks, { id: "origin", title: "Repair batches", status: "idle", createdAt: T0 });
     declareFirstmateSteps(f.tasks, "origin", [RULE_STEP]);
     f.merge("origin");
-    const [filed] = f.tasks.delivery.openFirstmateSteps();
+    const [filed] = liveFirstmateTasks(f.tasks);
     if (!filed) throw new Error("The merge should file the step's row.");
 
     f.at(1 * HOUR);
     const list = f.read();
     expect(list.rows).toEqual([
       expect.objectContaining({
-        kind: "firstmate-step",
+        kind: "firstmate-task",
         taskId: filed.id,
+        handed: false,
         origin: f.tasks.get("origin")?.key,
         goal: RULE_STEP.goal,
         since: T0,
@@ -783,8 +786,8 @@ describe("the standing list", () => {
     ]);
     expect(list.filedForLater).toEqual({ under3Days: 0, days3To14: 0, over14Days: 0 });
     const text = standingWorkText(f.tasks, list, T0 + HOUR);
-    expect(text).toContain("after-merge steps left to you that you have not closed");
-    expect(text).toContain(`firstmate-step,${filed.key},`);
+    expect(text).toContain("tasks assigned to you that you have not closed");
+    expect(text).toContain(`firstmate-task,${filed.key},`);
 
     const [row] = list.rows;
     f.inbox.enqueueSteerOnce(filed.id, {

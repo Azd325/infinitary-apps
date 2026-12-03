@@ -5073,6 +5073,7 @@
 "taskGroupWaiting" = "en attente de vous";
 "taskGroupWaitingOnOthers" = "en attente d'autres personnes";
 "taskGroupWorking" = "en cours";
+"taskHandedToFirstmate" = "%1$@ a été confiée à votre second.";
 "taskHoldAsksFirst" = "la demande préalable";
 "taskHoldChecks" = "les vérifications";
 "taskHoldCostLimit" = "le plafond de coût";
@@ -5101,8 +5102,8 @@
 "taskQueueWaitSince" = "%2$@ · depuis %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · début de l’attente non enregistré";
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
-"taskStartFirstmateStep" = "Impossible de démarrer %1$@ : c’est une étape que votre second fait avec ses propres outils, donc aucun membre d’équipage ne la démarre.";
 "taskStartWaitsTag" = "Impossible de démarrer %1$@ pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.";
+"taskStartWithFirstmate" = "%1$@ est déjà chez votre second : il fait le travail avec ses propres outils, donc aucun membre d’équipage ne la démarre.";
 "taskStatusComputerRestarting" = "%1$@ redémarre";
 "taskStatusComputerUpdating" = "%1$@ se met à jour";
 "taskTabActivity" = "Activité";
