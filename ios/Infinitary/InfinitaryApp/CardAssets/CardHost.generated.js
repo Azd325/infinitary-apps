@@ -99477,9 +99477,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Excluir ${what}`;
       case "zh-Hans":
-        return `删除${what}`;
+        return `删除 ${what}`;
       case "zh-Hant":
-        return `刪除${what}`;
+        return `刪除 ${what}`;
       case "en-XA":
         return `[Ðéļéţé ${what} ~~~]`;
       case "ar-XB":
@@ -99534,9 +99534,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Substitui por uma nota o ${what} que seu imediato e sua tripulação leram, em cada conversa salva, em ${computer} e nos computadores que executam seu trabalho. Ele também some sozinho ${days} dias depois de ser lido.`;
       case "zh-Hans":
-        return `在 ${computer} 以及运行你工作的电脑上的每一段已保存的对话中，把你的大副和船员读过的${what}替换成一条说明。它在被读取 ${days} 天后也会自行删除。`;
+        return `在 ${computer} 以及运行你工作的电脑上的每一段已保存的对话中，把你的大副和船员读过的 ${what}替换成一条说明。它在被读取 ${days} 天后也会自行删除。`;
       case "zh-Hant":
-        return `在 ${computer} 以及執行你工作的電腦上的每一段已儲存的對話中，把你的大副和船員讀過的${what}替換成一則說明。它在被讀取 ${days} 天後也會自行刪除。`;
+        return `在 ${computer} 以及執行你工作的電腦上的每一段已儲存的對話中，把你的大副和船員讀過的 ${what}替換成一則說明。它在被讀取 ${days} 天後也會自行刪除。`;
       case "en-XA":
         return `[Ŕéþļáçéš ţĥé ${what} ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ ŕéáð ŵîţĥ á ñöţé, îñ éṽéŕý šáṽéð çöñṽéŕšáţîöñ, öñ ${computer} áñð öñ ţĥé çöɱþûţéŕš ţĥáţ ŕûñ ýöûŕ ŵöŕķ. Îţ áļšö ĝöéš öñ îţš öŵñ ${days} ðáýš áƒţéŕ îţ ŵáš ŕéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":

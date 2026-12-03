@@ -4165,9 +4165,9 @@
 "settingsModelsSummaryDecisionsUnanswered" = "決定：無人回覆";
 "settingsModelsSummaryNew" = "%1$@ 個新模型";
 "settingsModelsSummaryNotInUse" = "%1$@ 個未使用";
-"settingsOutsideDataDelete" = "刪除%1$@";
+"settingsOutsideDataDelete" = "刪除 %1$@";
 "settingsOutsideDataDeleteButton" = "刪除";
-"settingsOutsideDataDescription" = "在 %1$@ 以及執行你工作的電腦上的每一段已儲存的對話中，把你的大副和船員讀過的%3$@替換成一則說明。它在被讀取 %2$@ 天後也會自行刪除。";
+"settingsOutsideDataDescription" = "在 %1$@ 以及執行你工作的電腦上的每一段已儲存的對話中，把你的大副和船員讀過的 %3$@替換成一則說明。它在被讀取 %2$@ 天後也會自行刪除。";
 "settingsOutsideDataGoogleContent" = "Google 內容";
 "settingsPanelsBottom" = "下方";
 "settingsPanelsCollapsed" = "已收合";
