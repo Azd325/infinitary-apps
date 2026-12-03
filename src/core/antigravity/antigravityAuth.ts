@@ -98,8 +98,9 @@ const OFFER_CHECK_FOLDER = "offer-check";
 
 /**
  * What one background offer check found (`checkOffers`): the models and
- * tier of the session it opened, why it did not run, or why the program
- * opened no session.
+ * tier of the session it opened, why it did not run, or why its answer
+ * changes nothing: the program opened no session, or the session it opened
+ * offered no Gemini model (`no-gemini`).
  */
 export type OfferCheck =
   | { outcome: "opened"; offered: OfferedModel[]; tierChanged: boolean }
