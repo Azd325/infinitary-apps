@@ -814,9 +814,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.id,
     );
     if (!carried && this.record.clientTranscript(this.id) !== null) {
+      // i18n-exempt: a log line, not shown
       this.note(`the transcript of session ${this.id} could not be carried to ${configDir}`);
       return;
     }
+    // i18n-exempt: a log line, not shown
     if (carried) this.note(`carried session ${this.id}'s transcript from ${from} to ${configDir}`);
     this.record.follow(transcripts);
   }
