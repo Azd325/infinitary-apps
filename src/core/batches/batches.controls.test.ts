@@ -251,9 +251,7 @@ describe("Stop", () => {
     const head = home.open().head;
     expect(await home.batches.control(REPO, { control: "stop", head })).toBeUndefined();
     expect(home.host.cancels).toEqual([{ number: 31, head, state: "closed" }]);
-    expect(home.heard.notes.filter((note) => note.m === "feedBatchChecksNotCancelled")).toEqual(
-      [],
-    );
+    expect(home.heard.notes.filter((note) => note.m === "feedBatchChecksNotCancelled")).toEqual([]);
   });
 
   it("stands when the host refuses the cancel, with one Activity line saying so", async () => {
@@ -268,15 +266,13 @@ describe("Stop", () => {
       EXPORT.taskId,
     ]);
     expect(home.record().paused).toBeDefined();
-    expect(home.heard.notes.filter((note) => note.m === "feedBatchChecksNotCancelled")).toEqual(
-      [
-        BATCH_WORDS.checksNotCancelled(
-          "meter",
-          "#31",
-          "GitHub answered 403 to POST /repos/acme/meter/actions/runs/7/cancel",
-        ),
-      ],
-    );
+    expect(home.heard.notes.filter((note) => note.m === "feedBatchChecksNotCancelled")).toEqual([
+      BATCH_WORDS.checksNotCancelled(
+        "meter",
+        "#31",
+        "GitHub answered 403 to POST /repos/acme/meter/actions/runs/7/cancel",
+      ),
+    ]);
   });
 
   it("is refused for a held batch, which is answered by its repair or Try again", async () => {

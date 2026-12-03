@@ -213,8 +213,7 @@ export class GitHubChecks {
       (run) =>
         CANCELLED_EVENTS.has(run.event) &&
         run.head_branch === change.branch &&
-        (!run.head_repository?.full_name ||
-          run.head_repository.full_name.toLowerCase() === source),
+        (!run.head_repository?.full_name || run.head_repository.full_name.toLowerCase() === source),
     );
     let cancelled = 0;
     const refused: string[] = [];

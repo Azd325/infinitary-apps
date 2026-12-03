@@ -848,7 +848,11 @@ describe("stopping a stopped batch's Bitbucket pipelines", () => {
     pipeline(2, "PENDING", { type: "pipeline_ref_target", ref_type: "branch", ref_name: BRANCH }),
     pipeline(3, "COMPLETED", { type: "pipeline_ref_target", ref_type: "branch", ref_name: BRANCH }),
     // The same commit pushed to another branch runs that branch's pipeline, not the batch's.
-    pipeline(4, "IN_PROGRESS", { type: "pipeline_ref_target", ref_type: "branch", ref_name: "main" }),
+    pipeline(4, "IN_PROGRESS", {
+      type: "pipeline_ref_target",
+      ref_type: "branch",
+      ref_name: "main",
+    }),
     // An earlier version of the batch's branch is not the stopped one.
     pipeline(
       5,
@@ -873,7 +877,8 @@ describe("stopping a stopped batch's Bitbucket pipelines", () => {
   it("tries every pipeline before a refusal throws, naming how many Bitbucket refused", async () => {
     const { forge, sent } = standIn({
       [LIST]: () => Response.json({ values: PIPELINES, pagelen: 100 }),
-      [stop(1)]: () => Response.json({ type: "error", error: { message: "Forbidden" } }, { status: 403 }),
+      [stop(1)]: () =>
+        Response.json({ type: "error", error: { message: "Forbidden" } }, { status: 403 }),
       [stop(2)]: () => new Response(null, { status: 204 }),
     });
     await expect(forge.cancelChecks(change)).rejects.toMatchObject({
