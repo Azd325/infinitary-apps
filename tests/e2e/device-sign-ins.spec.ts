@@ -1174,9 +1174,6 @@ test("a custom API here is used on a computer, which keeps its own key and follo
   }
 });
 
-// INF-6581's plan, piece 3: a connection from the connection file here is
-// used on a computer too, and the file moving its address pauses it there
-// until it is approved again there, which leaves one working connection.
 // INF-8364's plan, part 4 (the captain's answer "borrow"): Use checks the
 // first model this Mac checked with that computer's own key, and each other
 // model its list names takes this Mac's check; one it does not list is checked there.
@@ -1258,6 +1255,9 @@ test("a custom API used on a computer checks there only the first model this Mac
   }
 });
 
+// INF-6581's plan, piece 3: a connection from the connection file here is
+// used on a computer too, and the file moving its address pauses it there
+// until it is approved again there, which leaves one working connection.
 test("a connection from the connection file here is used on a computer, and a new address there is approved again there", async () => {
   test.setTimeout(150_000);
   const { app, page, deviceId } = await homeAndComputer();
