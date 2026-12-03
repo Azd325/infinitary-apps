@@ -19,6 +19,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
+import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
 import { ResetRow } from "./ResetRow";
 import { SharingSection } from "./SharingSection";
@@ -645,6 +646,7 @@ export function GeneralTab() {
         />
         {!remote && <DictationRow />}
         {!remote && <YourPanelsRow />}
+        <KeptFilesRow remote={remote} />
         <SettingRow
           id="purge-task-data"
           title={m.settingsGeneralPurge()}

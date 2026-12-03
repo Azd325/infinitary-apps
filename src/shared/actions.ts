@@ -47,6 +47,7 @@ import {
   integrationIdSchema,
 } from "./integrations";
 import { type CoreInvokeChannel, invokeContract } from "./ipc";
+import { keptFilesLines } from "./keptFilesActions";
 import type { KeptJobsView } from "./keptJobs";
 import {
   type KnowledgeDirectionHeard,
@@ -1689,6 +1690,7 @@ const actionLines = {
   ...handoverLines,
   ...showLines,
   ...summaryPointLines,
+  ...keptFilesLines,
   ...settingsActs,
 } as const satisfies Record<string, ActionLine>;
 export type ActionName = keyof typeof actionLines;
