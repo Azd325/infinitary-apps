@@ -4,24 +4,30 @@ import type { Said } from "@shared/i18n/said";
  * Crew work on a Claude account that ran out moves by itself
  * (docs/claude-client.md, "Moving work between Claude accounts"): once a
  * spent allowance cut the account off, each started task still bound to
- * it moves between turns to the same-side account with the
- * most room, with its conversation - the move the switch card's click
- * makes. Only that cut-off starts a move: an account that serves, whatever
- * its spend priority, keeps its work, and nothing moves back after a reset.
+ * it moves between turns to the same-side account with the most room, with
+ * its conversation - the move the switch card's click makes. A task of this
+ * Mac's moves among this Mac's accounts; a task on a computer that runs
+ * work, among that computer's own. Only that cut-off starts a move: an
+ * account that serves, whatever its spend priority, keeps its work, and
+ * nothing moves back after a reset.
  *
  * A task mid-turn, or mid-move, is tried again at the next sync, so it
  * moves once its turn ends. A task with no same-side account to go to is
- * left to the switch card (`ClaudeAccountCards`), which asks before
- * crossing between work and personal.
+ * left to the switch card (`ClaudeAccountCards`, `ClaudeAccountCardsThere`),
+ * which asks before crossing between work and personal.
  */
 export type ClaudeRunoutMovesOptions = {
   /** The Claude accounts of one place: this Mac's, or each computer's that runs work by its key. */
   accounts: () => { id: string; label: string; enabled: boolean }[];
-  /** Whether a spent allowance cut the account off (`AccountVault.cutOff` `no_headroom`). */
+  /**
+   * Whether a spent allowance cut the account off (`no_headroom`): this
+   * Mac's `AccountVault.cutOff`, or the cut-off a computer that runs work
+   * last said stands on its own account.
+   */
   spent: (accountId: string) => boolean;
   /** The started tasks still bound to the account. */
   tasksOn: (accountId: string) => { id: string }[];
-  /** The same-side account the task would move to (`AccountSelector.runOutTarget`). */
+  /** The same-side account the task would move to (`claudeRunOutTarget`, `claudeRunOutTargetThere`). */
   target: (taskId: string, fromAccountId: string) => string | undefined;
   /**
    * The move itself (`TaskMoves.switchAccount`): it refuses a task mid-turn

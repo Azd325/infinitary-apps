@@ -16,7 +16,7 @@ import {
 } from "../orchestrator/hostCards";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import { accountKey, parseAccountKey } from "../placed/placedAccounts";
-import { roomThere } from "../routing/computerPool";
+import { roomThere, runOutThere } from "../routing/computerPool";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { ClaudeAccountCardsOptions } from "./claudeAccountCards";
 import { ClaudeRunoutMoves } from "./claudeRunoutMoves";
@@ -34,8 +34,8 @@ function spentThere(
  * its key there (`accountKey`), or undefined while it stays: only off an
  * account of that computer's own a spent allowance cut off, only for a task
  * served a Claude model, and only to another of that computer's own Claude
- * accounts with room on the same plan side (`roomThere`), never to this Mac
- * or another computer. Room only on the other side is left to the switch
+ * accounts on the same plan side with the most room that keeps its model
+ * (`runOutThere`), never to this Mac or another computer. Room only on the other side is left to the switch
  * card, which asks first. The run-out moves there and the first mate's
  * cut-off wake read this one rule, as `claudeRunOutTarget` is read here.
  */
@@ -52,9 +52,10 @@ export function claudeRunOutTargetThere(deps: {
     const account = signIns?.accounts.find((row) => row.id === from.accountId);
     if (!account || account.providerId !== CLAUDE_PROVIDER_ID || !spentThere(account, now))
       return undefined;
-    if (deps.servedModel(taskId)?.provider !== CLAUDE_PROVIDER_ID) return undefined;
-    const room = roomThere(signIns, from.accountId, now);
-    return room && !room.across ? accountKey(from.deviceId, room.account.id) : undefined;
+    const model = deps.servedModel(taskId);
+    if (model?.provider !== CLAUDE_PROVIDER_ID) return undefined;
+    const to = runOutThere(signIns, from.accountId, model, now);
+    return to ? accountKey(from.deviceId, to.id) : undefined;
   };
 }
 

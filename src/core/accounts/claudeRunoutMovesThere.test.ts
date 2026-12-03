@@ -35,12 +35,29 @@ function claude(id: string, extra: Partial<AccountView> = {}): AccountView {
   };
 }
 
-function signIns(accounts: AccountView[]): ComputerSignIns {
-  return { providers: [], accounts, quota: null };
+/** That computer's own Claude reading: each account's percent of allowance left. */
+type Room = Record<string, number>;
+
+function signIns(accounts: AccountView[], room: Room = {}): ComputerSignIns {
+  const providers = Object.entries(room).map(([accountId, percentRemaining]) => ({
+    provider: "claude" as const,
+    label: "Claude",
+    accountId,
+    status: "ok" as const,
+    stale: false,
+    windows: [{ id: "five_hour", label: "5h", percentRemaining }],
+  }));
+  return {
+    providers: [],
+    accounts,
+    quota: providers.length
+      ? { generatedAt: new Date(NOW).toISOString(), fetchedAt: NOW, providers }
+      : null,
+  };
 }
 
 /** One task, "Fix the login page", started on `max` on the Mac mini. */
-function world(computers: Record<string, AccountView[]>, model = CLAUDE_MODEL) {
+function world(computers: Record<string, AccountView[]>, model = CLAUDE_MODEL, room: Room = {}) {
   const state = {
     computers,
     bound: `max@${MINI}`,
@@ -48,7 +65,7 @@ function world(computers: Record<string, AccountView[]>, model = CLAUDE_MODEL) {
     up: new Map<string, { id: string; body?: string }>(),
   };
   const said = (deviceId: string) =>
-    state.computers[deviceId] ? signIns(state.computers[deviceId]) : null;
+    state.computers[deviceId] ? signIns(state.computers[deviceId], room) : null;
   let tick = () => {};
   const host = startClaudeAccountCardsThere({
     computers: () =>
@@ -109,10 +126,31 @@ describe("work on a spent Claude account on a computer that runs work", () => {
     expect(state.up.size).toBe(0);
   });
 
+  it("moves to the account there with the most room, not the one pinned for crew work", async () => {
+    const { state, sync } = world(
+      {
+        [MINI]: [
+          claude("max", { planSide: "personal", cutOff: SPENT }),
+          claude("pinned", { planSide: "personal", pinned: true }),
+          claude("pro", { planSide: "personal" }),
+        ],
+      },
+      CLAUDE_MODEL,
+      { max: 0, pinned: 8, pro: 70 },
+    );
+    sync();
+    await Promise.resolve();
+    expect(state.moves).toEqual([{ taskId: "t1", to: `pro@${MINI}`, from: "max@example.com" }]);
+  });
+
   it("never moves while the account still serves, however much more room another has", async () => {
-    const { state, sync } = world({
-      [MINI]: [claude("max", { planSide: "personal" }), claude("pro", { planSide: "personal" })],
-    });
+    const { state, sync } = world(
+      {
+        [MINI]: [claude("max", { planSide: "personal" }), claude("pro", { planSide: "personal" })],
+      },
+      CLAUDE_MODEL,
+      { max: 5, pro: 95 },
+    );
     sync();
     await Promise.resolve();
     expect(state.moves).toEqual([]);
@@ -174,6 +212,25 @@ describe("the account the first mate's cut-off wake reads as moving there", () =
     ];
     expect(target(accounts)("t1", `max@${MINI}`)).toBe(`pro@${MINI}`);
     expect(target(accounts)("t1", `pro@${MINI}`)).toBeUndefined();
+  });
+
+  it("passes over an account there that does not serve the task's model", () => {
+    const said: ComputerSignIns = {
+      ...signIns([claude("max", { cutOff: SPENT }), claude("roomy"), claude("pro")], {
+        roomy: 90,
+        pro: 40,
+      }),
+      served: [
+        { accountId: "roomy", models: [{ provider: "anthropic-claude", id: "claude-haiku-5-5" }] },
+        { accountId: "pro", models: [CLAUDE_MODEL] },
+      ],
+    };
+    const target = claudeRunOutTargetThere({
+      saidSignIns: () => said,
+      servedModel: () => CLAUDE_MODEL,
+      now: () => NOW,
+    });
+    expect(target("t1", `max@${MINI}`)).toBe(`pro@${MINI}`);
   });
 
   it("names nothing once the spent allowance's reset has passed", () => {
