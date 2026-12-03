@@ -3701,7 +3701,7 @@
 "settingsDevicesPanelPhoneHaveApp" = "앱이 있어요";
 "settingsDevicesPanelPhoneLabel" = "새 링크 · 휴대폰";
 "settingsDevicesPanelPhoneStepApp" = "앱 받기";
-"settingsDevicesPanelPhoneStepJoin" = "참여";
+"settingsDevicesPanelPhoneStepJoin" = "연결";
 "settingsDevicesPanelPhoneSteps" = "휴대폰을 추가하는 단계";
 "settingsDevicesPanelUserCommandLabel" = "새 명령 · 다른 사용자로 실행";
 "settingsDevicesPanelUserCommandLogIn" = "작업을 실행할 사용자로 로그인한 뒤 터미널에서 이 명령을 한 번 실행하세요.";

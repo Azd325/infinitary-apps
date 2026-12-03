@@ -18,7 +18,7 @@ Para experimentar as versões novas antes, [envie um e-mail para help@getinfinit
 ## Conectar-se ao seu computador {#join-your-computer}
 
 1. No seu computador, abra Ajustes → **Dispositivos** e aperte **+ Um celular**.
-   Se nenhum celular entrou ainda, primeiro aparece um código que abre a App Store: leia-o com a câmera do celular para baixar o Infinitary.
+   Se nenhum celular se conectou ainda, primeiro aparece um código que abre a App Store: leia-o com a câmera do celular para baixar o Infinitary.
    Depois aperte **Já tenho o app**, e aparece um código para ler, com o link dele ao lado.
 2. Abra o Infinitary no seu celular.
    Ele dá as boas-vindas com três formas de entrar: **Ler o código**, **Colar o link** e **Conectar pelo endereço**.

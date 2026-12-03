@@ -472,7 +472,7 @@
   "settingsDevicesPanelPhoneHaveApp": "我已有 App",
   "settingsDevicesPanelPhoneLabel": "新链接 · 手机",
   "settingsDevicesPanelPhoneStepApp": "获取 App",
-  "settingsDevicesPanelPhoneStepJoin": "加入",
+  "settingsDevicesPanelPhoneStepJoin": "连接",
   "settingsDevicesPanelPhoneSteps": "添加手机的步骤",
   "settingsDevicesPanelUserCommandLabel": "新命令 · 以另一个用户身份运行",
   "settingsDevicesPanelUserCommandLogIn": "以要运行工作的用户身份登录，然后在“终端”中运行一次。",

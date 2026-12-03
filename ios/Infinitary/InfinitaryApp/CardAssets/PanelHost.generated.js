@@ -85497,19 +85497,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `الانضمام`;
       case "de":
-        return `Beitreten`;
+        return `Verbinden`;
       case "es":
         return `Unirse`;
       case "fr":
         return `Rejoindre`;
       case "ja":
-        return `参加`;
+        return `接続`;
       case "ko":
-        return `참여`;
+        return `연결`;
       case "pt-BR":
-        return `Entrar`;
+        return `Conectar`;
       case "zh-Hans":
-        return `加入`;
+        return `连接`;
       case "zh-Hant":
         return `加入`;
       case "en-XA":
