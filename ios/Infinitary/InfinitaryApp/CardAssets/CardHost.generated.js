@@ -48318,6 +48318,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Project ${name} · now uses the settings in its .infinitary/settings.json at ${commit}.`;
   }
+  function feedFileSettingsCleared(input2) {
+    const commit = input2.commit;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع ${name} · لم يعد ملفه ‎.infinitary/settings.json‎ عند ${commit} يضبط شيئًا، لذا تعود إعدادات المشروع المحفوظة للتطبيق.`;
+      case "de":
+        return `Projekt ${name} · seine .infinitary/settings.json bei ${commit} legt nichts mehr fest, daher gelten wieder die gespeicherten Einstellungen des Projekts.`;
+      case "es":
+        return `Proyecto ${name} · su .infinitary/settings.json en ${commit} ya no establece nada, así que vuelven a aplicarse los ajustes guardados del proyecto.`;
+      case "fr":
+        return `Projet ${name} · son .infinitary/settings.json à ${commit} ne fixe plus rien, donc les réglages enregistrés du projet s’appliquent à nouveau.`;
+      case "ja":
+        return `プロジェクト ${name} · ${commit} 時点の .infinitary/settings.json は何も設定していないため、プロジェクトに保存された設定が再び適用されます。`;
+      case "ko":
+        return `프로젝트 ${name} · ${commit} 시점의 .infinitary/settings.json이 아무것도 설정하지 않으므로 프로젝트에 저장된 설정이 다시 적용됩니다.`;
+      case "pt-BR":
+        return `Projeto ${name} · seu .infinitary/settings.json em ${commit} não define mais nada, então as configurações salvas do projeto voltam a valer.`;
+      case "zh-Hans":
+        return `项目 ${name} · 其 ${commit} 处的 .infinitary/settings.json 不再设置任何内容，因此项目自己保存的设置重新生效。`;
+      case "zh-Hant":
+        return `專案 ${name} · 其 ${commit} 處的 .infinitary/settings.json 不再設定任何內容，因此專案自己儲存的設定重新生效。`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ${name} · îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ áţ ${commit} šéţš ñöţĥîñĝ ñöŵ, šö ţĥé þŕöĵéçţ'š öŵñ šáṽéð šéţţîñĝš áþþļý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Project ‬${name}‮ · its .infinitary/settings.json at ‬${commit}‮ sets nothing now, so the project's own saved settings apply again.‬`;
+    }
+    return `Project ${name} · its .infinitary/settings.json at ${commit} sets nothing now, so the project's own saved settings apply again.`;
+  }
   function feedFileSettingsWaiting(input2) {
     const commit = input2.commit;
     const name = input2.name;
@@ -141434,6 +141463,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedDropped,
     feedFailed,
     feedFileSettingsApplied,
+    feedFileSettingsCleared,
     feedFileSettingsWaiting,
     feedFinished,
     feedFirstMateProblem,
@@ -145980,6 +146010,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedDropped": ["sentence"],
     "feedFailed": ["problem"],
     "feedFileSettingsApplied": ["commit", "name"],
+    "feedFileSettingsCleared": ["commit", "name"],
     "feedFileSettingsWaiting": ["commit", "name"],
     "feedFinished": [],
     "feedFirstMateProblem": ["problem"],

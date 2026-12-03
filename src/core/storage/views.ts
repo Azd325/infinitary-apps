@@ -89,7 +89,9 @@ const PLACEMENT_TASK = "/* placement task */";
  * a database migrating through the versions before that column, the saved
  * column alone.
  */
+// i18n-exempt: SQL, never shown
 const REPO_RIGOR = "/* repo rigor */";
+// i18n-exempt: SQL, never shown
 const RIGOR_WITH_FILE = "COALESCE(json_extract(file_settings_json, '$.settings.rigor'), rigor)";
 
 export const PUBLISHED_VIEWS: readonly PublishedView[] = [
@@ -486,6 +488,7 @@ export function createViews(db: SchemaReader): void {
 /** Whether a column a view reads exists yet. */
 function hasColumn(db: SchemaReader, table: string, column: string): boolean {
   return (
+    // i18n-exempt: SQL, never shown
     db.prepare(`SELECT 1 FROM pragma_table_info('${table}') WHERE name = '${column}'`).all()
       .length > 0
   );

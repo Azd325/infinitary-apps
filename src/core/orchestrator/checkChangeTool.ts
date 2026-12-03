@@ -79,6 +79,7 @@ export const PROJECT_ABSENCE_WORDS = {
   elsewhere:
     "Project not recorded: the app keeps no settings for the project this change is published to, so its checks stay its own.",
   fileRequires:
+    // i18n-exempt: a tool answer served to the agent, not shown to a person
     "Project not recorded: the repository's own .infinitary/settings.json sets requireChecks true, so its checks stay required. Only a change to that file turns them off.",
   ran: (names: readonly string[]) =>
     `Project not recorded: ${names.join(", ")} ran at this version, so the project runs checks.`,
