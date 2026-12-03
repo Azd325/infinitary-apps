@@ -6,6 +6,7 @@ Its brief, reports and outcome were almost never quoted, and the card body was r
 
 A by-key `tasks` read now keeps every field of 1,000 characters or fewer and names each longer one with its length, under a note that each is one field read away.
 It keeps the closing `resolution`, with the captain's answers, and a plan's `plan_parts` at any length while the read fits.
+When the closing offer's body is the newest card, the overview names `card` and `card_words` as that offer's body; a live evaluation's first mate otherwise acted on the offer's actions without reading it.
 A field read is unchanged: one named field from an offset, whole when it fits one page.
 The read also carries `card_words`, the newest card's words without its markup, beside `card`, its markup; a reader's words keep the marks its body has.
 Lists, field reads and the `card` read are unchanged.
@@ -15,6 +16,7 @@ Each rule this revision adds names its one home:
 
 - That a key read is an overview naming long fields, and what `card_words` and `card` hold, is the `tasks` description.
 - That a named field is one field read away, and that nextOffset continues it, is the overview's note.
+- That `card` and `card_words` hold a closing offer's body when the offer carries none is the line naming each field in the overview.
 
 Removed or altered served sentences (`node scripts/served-sentences.ts`), for the first mate and the crewmate alike:
 

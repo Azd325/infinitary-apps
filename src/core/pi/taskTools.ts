@@ -949,6 +949,8 @@ const LIST_NOTE =
 type FieldAs = "text" | "json";
 
 type OmittedField = { field: string; as: FieldAs; length: number };
+/** What a named field holds, said beside its length when its name alone does not. */
+type FieldRoles = Readonly<Record<string, string>>;
 
 function resultHeading(count: number, total: number): string {
   return `${count} of ${total} matching task${total === 1 ? "" : "s"}:\n`;
@@ -977,11 +979,15 @@ function renderOversizedRow(
   note = PAGE_NOTE,
   longest = Number.POSITIVE_INFINITY,
   keeps: ReadonlySet<string> = new Set(),
+  roles: FieldRoles = {},
 ): string {
   const omitted: OmittedField[] = [];
   const kept: Record<string, unknown> = { ...row };
   const render = (): string => {
-    const lines = omitted.map((item) => `${item.field} as ${item.as}, ${item.length} characters`);
+    const lines = omitted.map(
+      (item) =>
+        `${item.field} as ${item.as}, ${item.length} characters${roles[item.field] ? `, ${roles[item.field]}` : ""}`,
+    );
     return `${head}${note}\n${lines.join("\n")}${lines.length ? "\n" : ""}${JSON.stringify([kept], null, 2)}`;
   };
   const sizes = Object.keys(row)
@@ -1041,7 +1047,23 @@ export function renderTaskOverview(result: { rows: TaskQueryRow[]; total: number
     OVERVIEW_NOTE,
     TASK_OVERVIEW_FIELD_CHARACTERS,
     OVERVIEW_KEEPS,
+    overviewRoles(row),
   );
+}
+
+/**
+ * A closing offer whose body is the newest card carries no body of its own
+ * (`taskResolutionBody`), so the overview says which named fields hold it. In
+ * an INF-8711 live evaluation a first mate read the offer's actions, missed
+ * that its body was the named card, and acted without reading it.
+ */
+function overviewRoles(row: TaskQueryRow): FieldRoles {
+  const offer = row.resolution?.offer;
+  if (!offer || Object.hasOwn(offer, "body") || row.card === undefined) return {};
+  return {
+    card: "the closing offer's body as markup",
+    card_words: "the closing offer's body as words",
+  };
 }
 
 /** One field of a by-key row, from a 1-based character offset. nextOffset continues. */
@@ -1085,7 +1107,7 @@ function fieldPageHeader(
 
 const FIELD_PAGE =
   /^field ([A-Za-z0-9_]+) as (text|json), offset (\d+), nextOffset (\d+|none), length (\d+)\n/;
-const OMITTED_FIELD = /^([A-Za-z0-9_]+) as (text|json), (\d+) characters$/;
+const OMITTED_FIELD = /^([A-Za-z0-9_]+) as (text|json), (\d+) characters(?:, .+)?$/;
 
 export type TasksFieldPage = {
   field: string;
