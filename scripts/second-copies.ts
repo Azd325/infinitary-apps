@@ -209,14 +209,6 @@ const merged = (ledger: Ledger, part: Part): number =>
     .flat()
     .reduce((sum, slice) => sum + ("merges" in slice && slice.merges === part ? slice.count : 0), 0);
 
-/**
- * Whether `text` declares `name`: a function, class, variable, type or enum,
- * or a class or object member with a body, a value or a modifier. A side's
- * copy is its declaration, so the side is gone once the one shared version is
- * only imported or called there. Where no declaration of its own carries a
- * copy, such as a guard inside a larger function or a sentence thrown from
- * three places, the side names the exact text, which goes when the copy does.
- */
 /** Where the parenthesis opened just before `from` closes, one past it; undefined when it never does. */
 function closingParen(code: string, from: number): number | undefined {
   let depth = 1;
@@ -227,6 +219,14 @@ function closingParen(code: string, from: number): number | undefined {
   return undefined;
 }
 
+/**
+ * Whether `text` declares `name`: a function, class, variable, type or enum,
+ * or a class or object member with a body, a value or a modifier. A side's
+ * copy is its declaration, so the side is gone once the one shared version is
+ * only imported or called there. Where no declaration of its own carries a
+ * copy, such as a guard inside a larger function or a sentence thrown from
+ * three places, the side names the exact text, which goes when the copy does.
+ */
 export function declares(text: string, name: string): boolean {
   if (!/^[A-Za-z_$][\w$]*$/.test(name)) return text.includes(name);
   const id = name.replace(/\$/g, "\\$");
