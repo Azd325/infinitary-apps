@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { seatSiblingLine } from "../../src/core/orchestrator/firstmateSeat";
 import { firstmatePauseTitle } from "../../src/core/orchestrator/hostCards";
-import { seatSiblingLine } from "../../src/core/orchestrator/seat";
 import { claudeSeatRequests, launchClaudeSeat, type OtherClaudeSeat, say } from "./claudeSeat";
 import type { LaunchedApp } from "./launch";
 import {

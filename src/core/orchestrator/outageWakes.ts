@@ -237,8 +237,10 @@ export function providerCutOffWake(
   account: { id: string; provider: string; model?: string },
   cutOff: { class: CutOffClass; since: number; resetsAt?: number },
   tasks: readonly WakeTask[],
-  moving: readonly WakeTask[] = [],
+  /** Whether a task moves by itself to another account: named as moving, not waiting. */
+  moves: (task: WakeTask) => boolean = () => false,
 ): TypedWake {
+  const moving = tasks.filter(moves);
   return {
     facts: {
       kind: "provider-cut-off",
@@ -249,7 +251,9 @@ export function providerCutOffWake(
         ? { resetsAt: cutOff.resetsAt }
         : {}),
       ...(account.model ? { model: account.model } : {}),
-      tasks: tasks.map((task) => ({ id: task.id, title: task.title })),
+      tasks: tasks
+        .filter((task) => !moves(task))
+        .map((task) => ({ id: task.id, title: task.title })),
       ...(moving.length > 0
         ? { moving: moving.map((task) => ({ id: task.id, title: task.title })) }
         : {}),

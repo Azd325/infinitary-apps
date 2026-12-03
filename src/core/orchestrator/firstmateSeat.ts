@@ -51,7 +51,6 @@ import {
   seatMovedLine,
   seatPausedLine,
   seatSessionSpec,
-  seatSiblingLine,
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 
@@ -80,6 +79,15 @@ export function formatFlagshipError(
   const prefix = `${name} ${model.id}: `;
   if (trimmed.startsWith(prefix)) return trimmed;
   return `${prefix}${trimmed}`;
+}
+
+/**
+ * The feed line once the seat moves by itself to another account of the
+ * same provider (ladder rung 1, or off credits): the account it moved to,
+ * and why.
+ */
+export function seatSiblingLine(to: string, why: string): string {
+  return `Your first mate moved to ${to} - ${why}`;
 }
 
 /**

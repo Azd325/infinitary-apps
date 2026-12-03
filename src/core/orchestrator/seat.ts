@@ -221,15 +221,6 @@ export function seatPausedLine(pause: SeatPauseClass, sentence: string, provider
 }
 
 /**
- * The feed line once the seat moves by itself to another account of the
- * same provider (`FirstmateSeat`'s ladder rung 1, or off credits): the
- * account it moved to, and why.
- */
-export function seatSiblingLine(to: string, why: string): string {
-  return `Your first mate moved to ${to} - ${why}`;
-}
-
-/**
  * The feed line once the seat runs somewhere new (`FirstmateAgent`'s
  * announced move): where Firstmate went, or, when its instructions changed,
  * that it carries on in a new conversation there.
