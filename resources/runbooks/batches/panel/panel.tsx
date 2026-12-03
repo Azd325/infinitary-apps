@@ -115,7 +115,8 @@ export default function BatchesPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [answerOpen, setAnswerOpen] = useState<string | null>(null);
   const focusStop = useRef<string | null>(null);
-  // After a control worked, the stops that take the keyboard in turn, once the list redraws.
+  // After a control worked or was refused, the stops that take the keyboard in turn, once the list
+  // redraws past `before` (a refusal's is null, so its next draw); `held` is where it waits meanwhile.
   const focusNext = useRef<{
     stops: string[];
     before: PanelBatchRepo[] | null;
