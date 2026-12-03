@@ -269,7 +269,9 @@ describe("a closed task's working files kept longer", () => {
     expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
   });
 
-  it("hold back a work computer's cleanup orders until the chosen time ends", async () => {
+  // The captain's choice on the review: a work computer's temporary folder still goes at the close
+  // ("Delete it at the close as today, until part 2"); only its other working files wait.
+  it("send a work computer clean-temp at the close and hold clean-files until the chosen time ends", async () => {
     const { paths, tasks, kept, now, pass, choose } = setup("30-days");
     seedTask(tasks, { id: "away", title: "away", status: "cancelled", deviceId: "mini" });
     const orders: string[] = [];
@@ -303,22 +305,23 @@ describe("a closed task's working files kept longer", () => {
       await temps.sweep();
     };
     await both();
+    expect(orders).toEqual(["temp away"]);
     pass(CLOSED_TASK_FILES_KEPT_MS);
     await both();
     pass(30 * DAY - CLOSED_TASK_FILES_KEPT_MS - 1);
     await both();
-    expect(orders).toEqual([]);
+    expect(orders).toEqual(["temp away"]);
     pass(1);
     await both();
-    expect(orders).toEqual(["files away", "temp away"]);
+    expect(orders).toEqual(["temp away", "files away"]);
 
     // Another, closed now: a shorter choice frees it at the next passes.
     seedTask(tasks, { id: "later", title: "later", status: "cancelled", deviceId: "mini" });
     pass(CLOSED_TASK_FILES_KEPT_MS);
     await both();
-    expect(orders).toHaveLength(2);
+    expect(orders.slice(2)).toEqual(["temp later"]);
     choose("week");
     await both();
-    expect(orders.slice(2)).toEqual(["files later", "temp later"]);
+    expect(orders.slice(3)).toEqual(["files later"]);
   });
 });

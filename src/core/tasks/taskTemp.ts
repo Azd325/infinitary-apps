@@ -230,10 +230,12 @@ export type TaskTempFilesOptions = {
   /**
    * The person's Keep a closed task's working files (docs/task-retention.md,
    * "Keeping working files longer"): longer than a week, a local task's
-   * folder moves apart at the close instead of going, and a task on another
-   * computer gets no cleanup order before the chosen time ends.
+   * folder moves apart at the close instead of going. A task on another
+   * computer still gets its cleanup order at the close: that computer's
+   * folder may hold long tool answers and files from outside, which go at
+   * the close whatever the setting, and only clean-temp reaches them there.
    */
-  keep?: Pick<KeptWorkingFiles, "keptUntil" | "holdsElsewhere" | "keepTemp">;
+  keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp">;
 };
 
 /**
@@ -250,8 +252,6 @@ export class TaskTempFiles {
   private lastPassAt = Number.NEGATIVE_INFINITY;
   /** Closed tasks a pass could not clear yet, tried again at the next. */
   private retry = new Set<string>();
-  /** Tasks on another computer whose cleanup order waits for the keeping time to end, by their close. */
-  private readonly heldThere = new Map<string, number>();
 
   constructor(private readonly options: TaskTempFilesOptions) {}
 
@@ -307,11 +307,7 @@ export class TaskTempFiles {
       since === Number.NEGATIVE_INFINITY ? null : since,
       null,
     );
-    const freed = [...this.heldThere]
-      .filter(([, closedAt]) => !this.options.keep?.holdsElsewhere(closedAt))
-      .map(([id]) => id);
-    for (const id of freed) this.heldThere.delete(id);
-    const left = tasks.retentionFields([...new Set([...this.retry, ...freed])]);
+    const left = tasks.retentionFields([...this.retry]);
     // Only once read: a pass that failed before reads its closes again.
     this.lastPassAt = now;
     this.retry = new Set();
@@ -322,10 +318,6 @@ export class TaskTempFiles {
       if (!TaskService.isClosed(record) || record.closedAt === null) continue;
       const key = `${record.id}@${record.closedAt}`;
       if (this.cleared.has(key)) continue;
-      if (record.deviceId && this.options.keep?.holdsElsewhere(record.closedAt)) {
-        this.heldThere.set(record.id, record.closedAt);
-        continue;
-      }
       this.retry.add(record.id);
       try {
         const result = await this.remove(record);

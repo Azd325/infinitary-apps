@@ -161,7 +161,8 @@ Choosing a shorter time that ends some kept files says how many tasks' files go 
 The purge deletes the whole kept folder with the record, and Reset's question names kept files and their size.
 Kept files are not part of the record: the export leaves them out, and nothing reads them as a task's evidence.
 
-For a task on another computer, the home sends no `inf:session:clean-files` or `inf:session:clean-temp` order before the task's close plus the chosen length, so the files wait in place on that computer; a shorter choice frees the order at the next pass.
+For a task on another computer, the home sends no `inf:session:clean-files` order before the task's close plus the chosen length, so its evidence and leftovers wait in place on that computer; a shorter choice frees the order at the next pass.
+Its `inf:session:clean-temp` still goes at the close, as with a week: that temporary folder may hold long tool answers and files the outside-data ledger names, which go at the close whatever the setting, and only that order reaches them there.
 
 ## The session footprint (measured, not pruned)
 
