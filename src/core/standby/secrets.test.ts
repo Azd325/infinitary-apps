@@ -14,6 +14,7 @@ import { ProtectedSecrets } from "../secrets/protected";
 import { SecretsSettings } from "../secrets/settings";
 import { readStandbyHalf, readStandbyLock, StandbyLockKeeper } from "./lock";
 import {
+  makeHalf,
   makeLock,
   openKeyWith,
   readSealedSecrets,
@@ -669,6 +670,26 @@ describe("the post-quantum half of a copy's lock", () => {
     expect(answer).toEqual({ state: "none", key: null });
     expect(mini.lockCustody.writes).toEqual(["root"]);
     expect(mini.confirms).toBe(0);
+  });
+
+  it("takes no half from an upgrade answer naming a lock other than the one the person confirmed", async () => {
+    const hybrid = { now: false as boolean | undefined };
+    const { mini, userData, standbys } = await keptBefore(hybrid);
+    const confirmed = readStandbyLocks(userData).locks[0]?.key;
+    // A copy answering from a lock the person never confirmed to this home.
+    const other = makeLock().publicKey;
+    const half = makeHalf()?.publicKey;
+    mini.keeper.answer = async () => ({ state: "kept", key: other, pq: half });
+    hybrid.now = true;
+    await standbys.sweep();
+    await until(() => mini.asked.some((each) => each.upgrade === confirmed));
+    await standbys.seal();
+    expect(readStandbyLocks(userData).locks).toEqual([
+      expect.objectContaining({ device: "mini", key: confirmed }),
+    ]);
+    expect(readStandbyLocks(userData).locks[0]?.pq).toBeUndefined();
+    expect(readSealedSecrets(userData)?.keys[0]?.kem).toBeUndefined();
+    standbys.dispose();
   });
 
   it("asks nothing of a copy that does not list the change, whose entry stays X25519", async () => {
