@@ -217,15 +217,30 @@ const merged = (ledger: Ledger, part: Part): number =>
  * copy, such as a guard inside a larger function or a sentence thrown from
  * three places, the side names the exact text, which goes when the copy does.
  */
+/** Where the parenthesis opened just before `from` closes, one past it; undefined when it never does. */
+function closingParen(code: string, from: number): number | undefined {
+  let depth = 1;
+  for (let at = from; at < code.length; at++) {
+    if (code[at] === "(") depth++;
+    else if (code[at] === ")" && --depth === 0) return at + 1;
+  }
+  return undefined;
+}
+
 export function declares(text: string, name: string): boolean {
   if (!/^[A-Za-z_$][\w$]*$/.test(name)) return text.includes(name);
   const id = name.replace(/\$/g, "\\$");
   const code = withoutComments(text);
   const MODIFIER = "(?:export|default|declare|public|private|protected|static|readonly|async|abstract|override|get|set)";
+  // A method: what follows its closing parenthesis, on any line, is a return type or its body.
+  // A call at a line's start, wrapped or not, is followed by `;`, `,`, `)` or more of an expression.
+  const method = new RegExp(String.raw`^[ \t]*(?:${MODIFIER}\s+)*\*?${id}\??\s*(?:<[^>\n]*>\s*)?\(`, "gm");
+  for (const match of code.matchAll(method)) {
+    const after = closingParen(code, (match.index ?? 0) + match[0].length);
+    if (after !== undefined && /^\s*[:{]/.test(code.slice(after))) return true;
+  }
   return [
     String.raw`\b(?:function\*?|class|const|let|var|type|interface|enum)\s+${id}(?![\w$])`,
-    // A method; a call standing as a statement at a line's start ends in `);` and is no declaration.
-    String.raw`^[ \t]*(?:${MODIFIER}\s+)*\*?${id}\??\s*(?:<[^>\n]*>\s*)?\((?![^\n]*\);\s*$)`,
     String.raw`^[ \t]*(?:${MODIFIER}\s+)+${id}[?!]?\s*[:=]`,
     String.raw`^[ \t]*${id}\s*=(?!=)`,
     // An object member whose value is a function: `noteCutOff: (accountId, cutOff) => {`.

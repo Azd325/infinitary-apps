@@ -222,6 +222,21 @@ describe("the second-copies ledger", () => {
       declares("    loaded.vault.noteCutOff(accountId, held.cutOff, held.seen);", "noteCutOff"),
     ).toBe(false);
     expect(declares("  checkPushOrigin(url, target);", "checkPushOrigin")).toBe(false);
+    const wrappedCall = [
+      "    bind: async (binding) =>",
+      "      bindHere(",
+      "        binding,",
+      '        binding.backend === "pi" ? await options.accounts?.() : await options.signedIn?.(),',
+      "      ),",
+    ].join("\n");
+    expect(declares(wrappedCall, "bindHere")).toBe(false);
+    const wrappedMethod = [
+      "  private async ended(",
+      '    event: Extract<PlacedEvent, { type: "turn_ended" }>,',
+      "    unheard = false,",
+      "  ): Promise<void> {",
+    ].join("\n");
+    expect(declares(wrappedMethod, "ended")).toBe(true);
     const thrown = 'throw new Error("This intent already names a different operation.");';
     expect(declares(thrown, "This intent already names a different operation.")).toBe(true);
     expect(

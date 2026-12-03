@@ -423,6 +423,13 @@ export const LEDGER: Ledger = {
       sides: [
         { path: "src/core/helper/runAgent.ts", name: "userUnitsDir" },
         { path: "src/main/workContext.ts", name: "env.XDG_CONFIG_HOME?.trim()" },
+        { path: "src/core/helper/background.ts", name: "systemdUnits" },
+      ],
+    },
+    "systemd-states": {
+      merges: "start-and-update",
+      sides: [
+        { path: "src/core/helper/runAgent.ts", name: "SYSTEMD_STOPPED" },
         { path: "src/core/helper/background.ts", name: "SYSTEMD_RUNNING" },
       ],
     },
