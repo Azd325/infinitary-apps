@@ -27,9 +27,9 @@ export type PhoneStep = "app" | "join";
 /**
  * The open link's or command's panel: shown, used by a device, or gone
  * unused. A phone's panel has a first step, getting the app, which holds no
- * link, so the link's clock starts only at its second step, joining. It opens
- * at getting the app only when no phone is listed; with a phone listed, or
- * when the first mate's card makes the link, it opens at joining.
+ * link, so the link's clock starts only at its second step, joining. From
+ * + A phone or the first mate's card, it opens at getting the app when no
+ * phone is listed and at joining when one is.
  */
 export type LinkPanel =
   | { state: "app" }

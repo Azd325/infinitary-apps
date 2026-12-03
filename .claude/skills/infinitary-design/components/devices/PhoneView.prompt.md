@@ -229,7 +229,7 @@ The current step reads `--fg-1` with an accent mark on `--accent-dim`, a step be
 The row is one tablist and one Tab stop, as a task card's tab strip is; the arrows, Home and End move to the other step and show it.
 Get the app says "Scan this code with your phone's camera to get Infinitary from the App Store.", shows a locally encoded code of the App Store listing, and ends with the primary I have the app and a ghost Cancel.
 Join is the link panel as it was: the phone's words, a locally encoded scan code of the one-use link, a Copy link alternative, the clock and Stop it.
-The panel opens at Get the app, and at Join when the computer's list already holds a phone, whose person has the app.
+The panel opens at Get the app, and at Join when the computer's list already holds a phone, whose person has the app; the first mate's Connect your phone card opens it by the same rule.
 Join makes the link, so its clock starts there; going back to Get the app stops that link, and the next Join makes a fresh one.
 Each code has a white quiet margin in both themes because the phone's camera must read it.
 

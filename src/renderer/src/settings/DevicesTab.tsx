@@ -398,6 +398,20 @@ function HomeDevicesTab() {
     [show],
   );
 
+  // The phone panel's steps (components/devices/PhoneView): joining makes
+  // the link; going back to getting the app stops the link it showed, so a
+  // later join starts a fresh clock.
+  const phoneStep = useCallback(
+    async (step: PhoneStep) => {
+      if (step === "join") return make("phone");
+      const open = usePanel.getState().panel;
+      usePanel.getState().showApp();
+      if (open?.state === "open")
+        await window.infinitary.devices.stop(open.invite.id).catch(() => {});
+    },
+    [make],
+  );
+
   const remove = useCallback(
     async (deviceId: string, when?: DeviceRemoveWhen) => {
       setProblem(null);
@@ -821,6 +835,19 @@ function HomeDevicesTab() {
       shell.clearPendingDeviceArrival();
       return true;
     };
+    if ("make" in arrival && arrival.make === "phone") {
+      // The phone card follows + A phone's rule: a first phone gets the app
+      // before its link exists.
+      void window.infinitary.devices.list().then(
+        (listed) => {
+          if (takeArrival()) void phoneStep(listed.some(isPhone) ? "join" : "app");
+        },
+        () => {
+          if (takeArrival()) void phoneStep("app");
+        },
+      );
+      return;
+    }
     if ("make" in arrival) {
       if (takeArrival()) void make(arrival.make);
       return;
@@ -873,6 +900,7 @@ function HomeDevicesTab() {
   }, [
     arrival,
     make,
+    phoneStep,
     remove,
     addAt,
     openAddressForm,
@@ -896,17 +924,6 @@ function HomeDevicesTab() {
   const stop = async () => {
     const open = usePanel.getState().panel;
     clear();
-    if (open?.state === "open")
-      await window.infinitary.devices.stop(open.invite.id).catch(() => {});
-  };
-
-  // The phone panel's steps (components/devices/PhoneView): joining makes
-  // the link; going back to getting the app stops the link it showed, so a
-  // later join starts a fresh clock.
-  const phoneStep = async (step: PhoneStep) => {
-    if (step === "join") return make("phone");
-    const open = usePanel.getState().panel;
-    usePanel.getState().showApp();
     if (open?.state === "open")
       await window.infinitary.devices.stop(open.invite.id).catch(() => {});
   };
