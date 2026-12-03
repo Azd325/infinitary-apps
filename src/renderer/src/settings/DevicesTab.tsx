@@ -835,20 +835,7 @@ function HomeDevicesTab() {
       shell.clearPendingDeviceArrival();
       return true;
     };
-    if ("make" in arrival && arrival.make === "phone") {
-      // The phone card follows + A phone's rule: a first phone gets the app
-      // before its link exists.
-      void window.infinitary.devices.list().then(
-        (listed) => {
-          if (takeArrival()) void phoneStep(listed.some(isPhone) ? "join" : "app");
-        },
-        () => {
-          if (takeArrival()) void phoneStep("app");
-        },
-      );
-      return;
-    }
-    if ("make" in arrival) {
+    if ("make" in arrival && arrival.make !== "phone") {
       if (takeArrival()) void make(arrival.make);
       return;
     }
@@ -876,6 +863,17 @@ function HomeDevicesTab() {
           if (!takeArrival()) return;
           setSelected(arrival.update);
           void update(arrival.update, now ? { now } : {});
+        },
+      );
+    } else if ("make" in arrival) {
+      // The phone card follows + A phone's rule: a first phone gets the app
+      // before its link exists.
+      void window.infinitary.devices.list().then(
+        (listed) => {
+          if (takeArrival()) void phoneStep(listed.some(isPhone) ? "join" : "app");
+        },
+        () => {
+          if (takeArrival()) void phoneStep("app");
         },
       );
     } else {

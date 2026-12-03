@@ -217,8 +217,8 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
         await ask(page, "device-invite", { how: "phone" });
         card = await handoverCard(page, offer);
         await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-        // The captain's answer on the review of INF-7415: the card follows + A
-        // phone's rule, so a first phone gets the app before any link exists.
+        // The card follows + A phone's rule, so a first phone gets the app
+        // before any link exists.
         const getApp = page.locator('[data-panel-state="app"]');
         await expect(
           getApp.getByRole("img", { name: m.settingsDevicesPhoneAppCodeLabel(), exact: true }),
