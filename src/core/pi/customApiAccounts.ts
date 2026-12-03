@@ -93,7 +93,12 @@ type Draft = Stored & {
    * lines whose check counts there, by model, and the models this
    * computer's own list named when this draft read it (`borrowHomeChecks`).
    */
-  home?: { checks: Map<string, HomeChecked>; listed?: ReadonlySet<string> };
+  home?: {
+    checks: Map<string, HomeChecked>;
+    listed?: ReadonlySet<string>;
+    /** Models this computer's own check failed on, in this Save or the one it retries. */
+    refused: ReadonlySet<string>;
+  };
 };
 type HomeChecked = NonNullable<CustomApiConnectInput["homeChecks"]>[number];
 type Live = {
@@ -409,8 +414,18 @@ export class CustomApiAccountOwner {
       abort: new AbortController(),
       failures: new Map(),
       running: false,
-      ...(input.home && homeChecks?.length
-        ? { home: { checks: new Map(homeChecks.map((line) => [line.id, line])) } }
+      // Only Use, or Approve again of a connection held since the home changed
+      // it: an Edit there, or its retry, checks every model as before.
+      ...(input.home && homeChecks?.length && (!original || held(original))
+        ? {
+            home: {
+              checks: new Map(homeChecks.map((line) => [line.id, line])),
+              refused: new Set([
+                ...(source?.failures.keys() ?? []),
+                ...(source?.home?.refused ?? []),
+              ]),
+            },
+          }
         : {}),
     };
     // A Save that changes nothing on a connection whose every check counts
@@ -490,6 +505,8 @@ export class CustomApiAccountOwner {
         model.id === anchor ||
         !checked ||
         !home.listed.has(model.id) ||
+        home.refused.has(model.id) ||
+        draft.failures.has(model.id) ||
         sentLine(draft.input.protocol, checked) !== sentLine(draft.input.protocol, model) ||
         this.proofMatches(draft, model.id)
       )

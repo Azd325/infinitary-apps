@@ -613,7 +613,15 @@ export function CustomApiForm({
         ),
       ...(defined?.compaction ? { compaction: defined.compaction } : {}),
       ...(fromFile ? { file: fromFile.name } : {}),
-      ...(fromHome ? { home: fromHome.name, homeChecks: homeChecks(fromHome.definition) } : {}),
+      ...(fromHome
+        ? {
+            home: fromHome.name,
+            // Use, or Approve again of one the home's change holds; an Edit there checks every model.
+            ...(!original || (original.home && original.home.state !== "current")
+              ? { homeChecks: homeChecks(fromHome.definition) }
+              : {}),
+          }
+        : {}),
       ...(draftId.current ? { sourceDraftId: draftId.current } : {}),
       ...(original?.accountId ? { replaceAccountId: original.accountId } : {}),
     };

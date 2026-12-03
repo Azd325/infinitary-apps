@@ -73,10 +73,16 @@ async function gateway(options: {
   const baseUrl = `http://127.0.0.1:${address.port}/v1`;
   return {
     baseUrl,
-    /** The models a computer's key sent check requests for, once each, in order. */
-    checkedWith: (key: string) => [
-      ...new Set(checks.filter((entry) => entry.key === key).map((entry) => entry.model)),
+    /** The models a computer's key sent check requests for, once each, in order, from the `from`th request on. */
+    checkedWith: (key: string, from = 0) => [
+      ...new Set(
+        checks
+          .slice(from)
+          .filter((entry) => entry.key === key)
+          .map((entry) => entry.model),
+      ),
     ],
+    sent: () => checks.length,
   };
 }
 const servers: Server[] = [];
@@ -143,12 +149,15 @@ async function connectThere(
   baseUrl: string,
   lines: Model[],
   homeChecks: CustomApiConnectInput["homeChecks"],
+  /** A later Save there: the computer, and what its form adds (its key, the connection it replaces, the draft it retries). */
+  later?: { there: ReturnType<typeof vault>; input: Partial<CustomApiConnectInput> },
 ) {
-  const there = vault();
+  const there = later?.there ?? vault();
   const connected = await there.vault.customConnect({
     ...connection(baseUrl, THERE_KEY, lines),
     home: "acct-home-gateway",
     ...(homeChecks ? { homeChecks } : {}),
+    ...later?.input,
   });
   let view = connected.view as CustomApiView;
   const draftId = view.draftId ?? "";
@@ -161,7 +170,7 @@ async function connectThere(
     ? await there.vault.customSave(draftId, false)
     : undefined;
   const after = saved && there.vault.customViews().find((entry) => entry.accountId === saved.id);
-  return { there, view, saved, after };
+  return { there, view, draftId, saved, after };
 }
 
 const marks = (view: CustomApiView | undefined) =>
@@ -267,6 +276,75 @@ it("checks a model there with its own key once a later change from the home chan
   const now = there.vault.customViews().find((entry) => entry.accountId === after?.accountId);
   expect(api.checkedWith(THERE_KEY)).toEqual(["alpha", "gamma"]);
   expect(marks(now)).toEqual({ alpha: "here", beta: "home", gamma: "here" });
+});
+
+it("an Edit there, with a new key or with nothing changed, checks every model there even when its form sends the home's checks", async () => {
+  const api = await gateway({ listed: ["alpha", "beta", "gamma"] });
+  const models = [line("alpha"), line("beta"), line("gamma")];
+  const homeChecks = homeChecksOf(await homeSaves(api.baseUrl, models));
+  const { there, after } = await connectThere(api.baseUrl, models, homeChecks);
+  expect(marks(after)).toEqual({ alpha: "here", beta: "home", gamma: "home" });
+  const replaceAccountId = after?.accountId ?? "";
+
+  const NEW_KEY = "there-synthetic-secret-2";
+  const fromNewKey = api.sent();
+  const rekeyed = await connectThere(api.baseUrl, models, homeChecks, {
+    there,
+    input: { key: NEW_KEY, replaceAccountId },
+  });
+  expect(api.checkedWith(NEW_KEY, fromNewKey)).toEqual(["alpha", "beta", "gamma"]);
+  expect(marks(rekeyed.after)).toEqual({ alpha: "here", beta: "here", gamma: "here" });
+
+  // Save with nothing changed is the retry: it checks every model again.
+  const fromRetry = api.sent();
+  const retried = await connectThere(api.baseUrl, models, homeChecks, {
+    there,
+    input: { key: "", replaceAccountId: rekeyed.after?.accountId ?? "" },
+  });
+  expect(api.checkedWith(NEW_KEY, fromRetry)).toEqual(["alpha", "beta", "gamma"]);
+  expect(marks(retried.after)).toEqual({ alpha: "here", beta: "here", gamma: "here" });
+});
+
+it("Approve again there, after the home changed what it approves, takes the home's checks as Use does", async () => {
+  const api = await gateway({ listed: ["alpha", "beta", "gamma"] });
+  const models = [line("alpha"), line("beta"), line("gamma")];
+  const definition = await homeSaves(api.baseUrl, models);
+  const { there, after } = await connectThere(api.baseUrl, models, homeChecksOf(definition));
+  const headers = [{ name: "X-Org-Id", value: "synthetic-org", secret: false }];
+  await Promise.all(
+    there.vault.applyCustomHome([
+      { name: "acct-home-gateway", definition: { ...definition, headers } },
+    ]),
+  );
+  expect(
+    there.vault.customViews().find((entry) => entry.accountId === after?.accountId)?.home?.state,
+  ).toBe("changed");
+
+  const from = api.sent();
+  const approved = await connectThere(api.baseUrl, models, homeChecksOf(definition), {
+    there,
+    input: { key: "", headers, replaceAccountId: after?.accountId ?? "" },
+  });
+  expect(api.checkedWith(THERE_KEY, from)).toEqual(["alpha"]);
+  expect(marks(approved.after)).toEqual({ alpha: "here", beta: "home", gamma: "home" });
+});
+
+it("a retried Use never gives the home's check to a model this computer's key was refused for", async () => {
+  const api = await gateway({ listed: ["alpha", "beta", "gamma"] });
+  const models = [line("alpha"), line("beta"), line("gamma")];
+  const homeChecks = homeChecksOf(await homeSaves(api.baseUrl, models));
+  // There, the first model is refused once, and beta is refused for that computer's key.
+  const refused = new Set(["alpha", "beta"]);
+  const there = await gateway({ listed: ["alpha", "beta", "gamma"], refused });
+  const first = await connectThere(there.baseUrl, models, homeChecks);
+  expect(marks(first.view)).toEqual({ alpha: "no", beta: "no", gamma: "here" });
+
+  refused.delete("alpha");
+  const retried = await connectThere(there.baseUrl, models, homeChecks, {
+    there: first.there,
+    input: { key: "", sourceDraftId: first.draftId },
+  });
+  expect(marks(retried.view)).toEqual({ alpha: "here", beta: "no", gamma: "here" });
 });
 
 /** A small seeded generator (mulberry32), so every run tries the same cases. */
