@@ -971,6 +971,7 @@ export class FirstmateContext {
     const listed = [...unique].slice(0, OPEN_ASKS_LISTED);
     const more = unique.size - listed.length;
     return {
+      // i18n-exempt: the first mate's context note, served only to its model
       note: `open_asks lists the captain's messages not yet answered on a card they accepted, one per row by ask_id, at most the newest ${OPEN_ASKS_LISTED}, by when each was sent; their words are in your conversation. A row leaves when its message ends or newer ones push it past the listed few. Each ends on its own accepted answering card; two messages about one task can end on the same card. open_work reads every one, with its words.${more > 0 ? ` ${more} more, older, are not listed.` : ""}`,
       rows: listed.map(([id, value]) => ({ id, value })),
     };
