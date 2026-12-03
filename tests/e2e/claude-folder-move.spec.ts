@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { CLAUDE_FOLDER_FILE } from "../../src/core/claude/claudeAuth";
@@ -97,63 +97,76 @@ async function ask(app: LaunchedApp, words: string): Promise<void> {
     .toEqual({ answers: answers + 1, problem: null });
 }
 
+/**
+ * The first mate on Claude, on an account still on the Terminal's login,
+ * takes in the captain's first words; then the captain signs in from the
+ * card that moves the account into its own folder, with no restart.
+ */
+async function moveWithConversation(mockProvider: Awaited<ReturnType<typeof startMockProvider>>) {
+  // The person signs in once more as the same Claude login, which the
+  // client records inside the new folder (`writeSignInAsClaudeClient`);
+  // every turn still runs on the SDK's own client against the mock.
+  const homeDir = scratchDir("infinitary-home-");
+  const turns = writeMockClaudeClient(homeDir, {
+    turns: {
+      baseUrl: `http://127.0.0.1:${mockProvider.port}`,
+      credential: "subscription",
+      maxRetries: 0,
+    },
+  });
+  const client = writeSignInAsClaudeClient(scratchDir("infinitary-claude-cli-"), turns, {
+    email: CLAUDE_SEAT_LABEL,
+    accountUuid: CLAUDE_SEAT_ACCOUNT,
+  });
+  const seat = await launchClaudeSeat({
+    mockProvider,
+    // Connected before own folders: the account runs on the Terminal's login.
+    claudeLogin: "terminal",
+    homeDir,
+    env: { INFINITARY_CLAUDE_CLI: client },
+  });
+  const { page, userDataDir } = seat;
+  expect(recordedFolder(userDataDir)).toBeUndefined();
+
+  // The first mate takes in the captain's first words on the Terminal's login.
+  await ask(seat, REMEMBER);
+
+  const moveTitle = m.cardClaudeOwnFolderTitle({ account: CLAUDE_SEAT_LABEL });
+  await expect.poll(() => cardTitles(seat), { timeout: 30_000 }).toContain(moveTitle);
+  await showCard(page, moveTitle);
+  await shownCard(page, moveTitle)
+    .getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true })
+    .click();
+  const ownFolder = claudeAccountFolder(homeDir, CLAUDE_SEAT_ACCOUNT);
+  await expect.poll(() => recordedFolder(userDataDir), { timeout: 60_000 }).toBe(ownFolder);
+  await expect.poll(() => cardTitles(seat), { timeout: 30_000 }).not.toContain(moveTitle);
+  await leaveSettings(page);
+  return { seat, ownFolder };
+}
+
+/** The client's last request for the first mate carries each of the captain's messages once. */
+function expectEachMessageOnce(mockProvider: Awaited<ReturnType<typeof startMockProvider>>) {
+  const last = claudeSeatRequests(mockProvider).at(-1) ?? "";
+  expect(occurrences(last, REMEMBER)).toBe(1);
+  expect(occurrences(last, RECALL)).toBe(1);
+}
+
 test("the first mate on Claude keeps its conversation through the account's move into its own folder", async () => {
   test.setTimeout(240_000);
   const mockProvider = await startMockProvider();
   let app: LaunchedApp | undefined;
   try {
-    // The person signs in once more as the same Claude login, which the
-    // client records inside the new folder (`writeSignInAsClaudeClient`);
-    // every turn still runs on the SDK's own client against the mock.
-    const homeDir = scratchDir("infinitary-home-");
-    const turns = writeMockClaudeClient(homeDir, {
-      turns: {
-        baseUrl: `http://127.0.0.1:${mockProvider.port}`,
-        credential: "subscription",
-        maxRetries: 0,
-      },
-    });
-    const client = writeSignInAsClaudeClient(scratchDir("infinitary-claude-cli-"), turns, {
-      email: CLAUDE_SEAT_LABEL,
-      accountUuid: CLAUDE_SEAT_ACCOUNT,
-    });
-    const seat = await launchClaudeSeat({
-      mockProvider,
-      // Connected before own folders: the account runs on the Terminal's login.
-      claudeLogin: "terminal",
-      homeDir,
-      env: { INFINITARY_CLAUDE_CLI: client },
-    });
+    const { seat } = await moveWithConversation(mockProvider);
     app = seat;
-    const { page, userDataDir } = seat;
-    expect(recordedFolder(userDataDir)).toBeUndefined();
-
-    // The first mate takes in the captain's first words on the Terminal's login.
-    await ask(seat, REMEMBER);
-
-    // The app asks for the one sign-in that moves the account; the captain
-    // signs in from the card, with no restart.
-    const moveTitle = m.cardClaudeOwnFolderTitle({ account: CLAUDE_SEAT_LABEL });
-    await expect.poll(() => cardTitles(seat), { timeout: 30_000 }).toContain(moveTitle);
-    await showCard(page, moveTitle);
-    await shownCard(page, moveTitle)
-      .getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true })
-      .click();
-    const ownFolder = claudeAccountFolder(homeDir, CLAUDE_SEAT_ACCOUNT);
-    await expect.poll(() => recordedFolder(userDataDir), { timeout: 60_000 }).toBe(ownFolder);
-    await expect.poll(() => cardTitles(seat), { timeout: 30_000 }).not.toContain(moveTitle);
-    await leaveSettings(page);
+    const { page } = seat;
 
     // The captain's next words, on the same seat and model: the first mate
     // answers in the same conversation, now run in the account's own folder.
     const before = claudeSeatRequests(mockProvider).length;
     await ask(seat, RECALL);
     expect((await firstmateAnswers(seat)).problem).toBeNull();
-    const after = claudeSeatRequests(mockProvider);
-    expect(after.length).toBeGreaterThan(before);
-    const last = after.at(-1) ?? "";
-    expect(occurrences(last, REMEMBER)).toBe(1);
-    expect(occurrences(last, RECALL)).toBe(1);
+    expect(claudeSeatRequests(mockProvider).length).toBeGreaterThan(before);
+    expectEachMessageOnce(mockProvider);
 
     // The answer to the second message, the card that names what it answers.
     await showCard(page, MOCK_ANSWER_TITLE);
@@ -166,6 +179,53 @@ test("the first mate on Claude keeps its conversation through the account's move
     await stageAtRest(page);
     await page.screenshot({ path: test.info().outputPath("claude-folder-move-answer.png") });
   } finally {
+    try {
+      await app?.close();
+    } finally {
+      await mockProvider.close();
+    }
+  }
+});
+
+test("Retry on the first mate's problem card continues the conversation when the move's first turn failed", async () => {
+  test.setTimeout(240_000);
+  const mockProvider = await startMockProvider();
+  let app: LaunchedApp | undefined;
+  const locked: string[] = [];
+  try {
+    const { seat, ownFolder } = await moveWithConversation(mockProvider);
+    app = seat;
+    const { page } = seat;
+
+    // The new folder refuses the conversation's copy, so the next turn
+    // fails the way the captain saw it.
+    const projects = join(ownFolder, "projects");
+    // e2e-claude-store: mutation -- reproduce a new folder that refuses the transcript's carry
+    mkdirSync(projects, { recursive: true });
+    // e2e-claude-store: mutation -- reproduce a new folder that refuses the transcript's carry
+    chmodSync(projects, 0o500);
+    locked.push(projects);
+    await waitForFirstmateIdle(page);
+    await say(page, `${RECALL} ${ANSWER_PROMPT_MARKER}`);
+    await expect
+      .poll(async () => (await firstmateAnswers(seat)).problem, { timeout: 60_000 })
+      .toContain("No conversation found");
+    // e2e-claude-store: mutation -- let the folder take the carry again before Retry
+    chmodSync(projects, 0o700);
+    locked.pop();
+
+    // Retry: the first mate's same conversation answers the waiting words once.
+    const { answers } = await firstmateAnswers(seat);
+    await showCard(page, FIRSTMATE_FAILURE_TITLE);
+    await shownCard(page, FIRSTMATE_FAILURE_TITLE)
+      .getByRole("button", { name: "Retry", exact: true })
+      .click();
+    await expect
+      .poll(() => firstmateAnswers(seat), { timeout: 60_000 })
+      .toEqual({ answers: answers + 1, problem: null });
+    expectEachMessageOnce(mockProvider);
+  } finally {
+    for (const folder of locked) chmodSync(folder, 0o700);
     try {
       await app?.close();
     } finally {
