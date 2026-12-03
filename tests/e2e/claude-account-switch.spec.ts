@@ -30,7 +30,7 @@ import {
  * first one's reset.
  */
 
-const OTHER: OtherClaude = { id: "acct_claude_work", label: "Work", percentRemaining: 90 };
+const OTHER: OtherClaude = { id: "acct_claude_second", label: "Personal B", percentRemaining: 90 };
 const TITLE = `${CLAUDE_SWITCH_MARKER} ${CLAUDE_CREWMATE_MARKER}`;
 
 let launched: LaunchedApp | undefined;
