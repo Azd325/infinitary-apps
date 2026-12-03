@@ -5,4 +5,4 @@ An account's standing cut-off (`AccountView.cutOff`) may also carry `credits: tr
 A side without the change drops that field and shows the hold as a plain refusal.
 A computer's roster (`inf:session:roster`) may also name, on each task, the computer's own account its conversation was last bound to there, also while none is open (`accountId`), so a home reopens it on that account after either side restarted.
 From an older computer that field is absent, and such a reopen binds the account that computer ranks first, as before.
-These fields merged together and no feature waits for any alone, so they share this one name: a hello carries at most 256 names (`changesSchema`, `src/shared/connection.ts`).
+These fields merged together and no feature waits for any alone, so they share this one name.
