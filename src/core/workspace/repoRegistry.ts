@@ -557,7 +557,9 @@ export class RepoRegistry {
       return;
     if (pending) this.fileSettingsWaiting.set(id, pending);
     else this.fileSettingsWaiting.delete(id);
-    this.fileSettingsChanged(id, pending ? { kind: "waiting", commit: pending.commit } : undefined);
+    const kind =
+      kept && pending && sameSettings(kept.settings, pending.settings) ? "moved" : "waiting";
+    this.fileSettingsChanged(id, pending ? { kind, commit: pending.commit } : undefined);
   }
 
   /** Hears a repository's settings from its own file change, or a change to them start waiting. */

@@ -265,6 +265,31 @@ describe("settings from a repository's own files", () => {
     expect(view(repo).fileSettings?.pending).toBeUndefined();
   });
 
+  // The review of part 3 found each unrelated push announcing a waiting
+  // change again, at a commit that did not touch the file.
+  it("announces a waiting change once while unrelated pushes land, and Apply takes the newest commit", async () => {
+    const repo = repository("harbour");
+    const { read, view, reader, registry } = world([repo]);
+    const lines: string[] = [];
+    registry.onFileSettings((one, change) => {
+      if (change.kind !== "moved") lines.push(englishOf(fileSettingsSaid(one.name, change)));
+    });
+    await read(repo);
+    repo.push({ rigor: "reviewed" });
+    await read(repo);
+    const changed = repo.head().slice(0, 7);
+    repo.push({ rigor: "reviewed" });
+    await read(repo);
+    repo.push({ rigor: "reviewed" });
+    await read(repo);
+    expect(lines).toEqual([
+      `Project harbour · its .infinitary/settings.json changed at ${changed} in a change you did not merge. Apply it in Settings → Projects.`,
+    ]);
+    expect(view(repo).fileSettings?.pending?.commit).toBe(repo.head());
+    await reader.applySettings(repo.id, repo.head());
+    expect(view(repo).rigor).toBe("reviewed");
+  });
+
   it("keeps what it applied when the file turns faulty, and refuses a tags key", async () => {
     const repo = repository("harbour");
     const { read, view } = world([repo]);

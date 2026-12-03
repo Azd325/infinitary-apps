@@ -387,13 +387,22 @@ export function noChecksSaid(name: string, change: NoChecksChange): Said {
  * What a repository's own `.infinitary/settings.json` did to what applies:
  * its settings at `commit` now apply, it now sets nothing so the app's saved
  * values apply again, or a change at `commit` waits for the captain's Apply.
+ * `moved` is a waiting change whose settings stayed as they were while the
+ * default branch moved on to `commit`: Apply takes that commit, but nothing
+ * new happened to the file, so it has no Activity line.
  * The commit travels with the change because a file that sets nothing leaves
  * no file settings on the repository's view to read it from.
  */
-export type FileSettingsChange = { kind: "applied" | "cleared" | "waiting"; commit: string };
+export type FileSettingsChange = {
+  kind: "applied" | "cleared" | "waiting" | "moved";
+  commit: string;
+};
 
-/** The Activity line for a `FileSettingsChange`, as a saved fact. */
-export function fileSettingsSaid(name: string, change: FileSettingsChange): Said {
+/** The Activity line for a `FileSettingsChange` that has one, as a saved fact. */
+export function fileSettingsSaid(
+  name: string,
+  change: FileSettingsChange & { kind: "applied" | "cleared" | "waiting" },
+): Said {
   const commit = change.commit.slice(0, 7);
   if (change.kind === "applied") return said("feedFileSettingsApplied", { name, commit });
   if (change.kind === "cleared") return said("feedFileSettingsCleared", { name, commit });

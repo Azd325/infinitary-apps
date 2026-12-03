@@ -63,6 +63,7 @@ A repository's first read applies a file that sets nothing at once, and a file t
 While a recorded no-checks finding would change Require pull request checks, a file that sets it keeps its value: the record is neither written nor ended.
 A faulty `settings.json` keeps the settings last applied and clears a waiting change.
 Each applied or waiting change is an Activity line on the project.
+A push that leaves a waiting change's settings as they were moves the commit Apply takes to the new head, and Settings reads it again, with no further line.
 
 ## What stays in the app
 
