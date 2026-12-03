@@ -47,7 +47,8 @@ Each account keeps its login in a folder of its own there, so the Claude sign-in
 To add another Claude subscription there, press **Add another Claude account** and sign in the same way.
 Work that runs on that computer uses its own Claude accounts, the account set to **Prefer for crew work** first, then the one with the most allowance to spend.
 A work seat and a personal plan stay apart there too: a project's work starts on an account on the same side as the project's other work.
-When an account there runs out mid-task and another account there has allowance, your first mate offers on a card to move the waiting work to it, and the work stays on that computer.
+When an account there runs out mid-task, the tasks on it move by themselves, between turns, to another Claude account there of the same kind with allowance left, and the work stays on that computer.
+When only an account there of the other kind has allowance, your first mate offers on a card to move the waiting work to it.
 **Disconnect** signs that account's folder out there.
 
 A Claude account connected there before this keeps the terminal's sign-in, with **Claude sign-in on** and that computer's name under its name.

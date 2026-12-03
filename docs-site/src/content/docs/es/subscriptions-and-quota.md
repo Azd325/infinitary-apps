@@ -48,7 +48,8 @@ Cada cuenta guarda su inicio de sesión en una carpeta propia ahí, así el inic
 Para agregar otra suscripción de Claude ahí, pulsa **Agregar otra cuenta de Claude** e inicia sesión de la misma manera.
 El trabajo que se ejecuta en esa computadora usa sus propias cuentas de Claude: primero la cuenta marcada con **Preferir para el trabajo de la tripulación**, luego la que tenga más asignación por gastar.
 Un puesto de trabajo y un plan personal también se mantienen separados ahí: el trabajo de un proyecto empieza en una cuenta del mismo lado que el resto del trabajo del proyecto.
-Cuando una cuenta de ahí agota su asignación a mitad de una tarea y otra cuenta de ahí tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera, y el trabajo se queda en esa computadora.
+Cuando una cuenta de ahí agota su asignación a mitad de una tarea, las tareas que tiene se mueven solas, entre turnos, a otra cuenta de Claude de ahí del mismo tipo que aún tenga asignación, y el trabajo se queda en esa computadora.
+Cuando solo una cuenta de ahí del otro tipo tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera.
 **Desconectar** cierra la sesión de la carpeta de esa cuenta ahí.
 
 Una cuenta de Claude conectada ahí antes de esto conserva el inicio de sesión de la terminal, con **inicio de sesión de Claude de** y el nombre de esa computadora bajo su nombre.

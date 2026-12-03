@@ -3,8 +3,8 @@ import type { Said } from "@shared/i18n/said";
 /**
  * Crew work on a Claude account that ran out moves by itself
  * (docs/claude-client.md, "Moving work between Claude accounts"): once a
- * spent allowance cut the account off, each of this Mac's started tasks
- * still bound to it moves between turns to the same-side account with the
+ * spent allowance cut the account off, each started task still bound to
+ * it moves between turns to the same-side account with the
  * most room, with its conversation - the move the switch card's click
  * makes. Only that cut-off starts a move: an account that serves, whatever
  * its spend priority, keeps its work, and nothing moves back after a reset.
@@ -15,11 +15,11 @@ import type { Said } from "@shared/i18n/said";
  * crossing between work and personal.
  */
 export type ClaudeRunoutMovesOptions = {
-  /** This Mac's own Claude accounts. */
+  /** The Claude accounts of one place: this Mac's, or each computer's that runs work by its key. */
   accounts: () => { id: string; label: string; enabled: boolean }[];
   /** Whether a spent allowance cut the account off (`AccountVault.cutOff` `no_headroom`). */
   spent: (accountId: string) => boolean;
-  /** This Mac's started tasks still bound to the account. */
+  /** The started tasks still bound to the account. */
   tasksOn: (accountId: string) => { id: string }[];
   /** The same-side account the task would move to (`AccountSelector.runOutTarget`). */
   target: (taskId: string, fromAccountId: string) => string | undefined;

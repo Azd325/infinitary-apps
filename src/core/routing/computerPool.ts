@@ -129,7 +129,8 @@ function servesThere(account: AccountView, nowMs: number): boolean {
  * docs/helper.md, "Its own sign-ins"): as a resume here keeps a healthy
  * account, one still listed for the model's provider, enabled, signed in,
  * withheld by nothing but a cut-off and still listing the model is kept, so
- * a spent allowance waits for its reset rather than moving by itself. The
+ * a resume never changes account by itself; a spent allowance's tasks move
+ * only through the run-out move (`claudeRunOutTargetThere`). The
  * computer's own list is read, not the pool's, which leaves out an account
  * a cut-off withholds; an account that lists no models (a computer on
  * protocol 2.6.0 through 8.1.0) serves its provider's catalog

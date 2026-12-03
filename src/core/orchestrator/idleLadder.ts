@@ -160,7 +160,7 @@ export type AccountServeability = {
    * held nor called over.
    */
   known?(accountId: string): boolean;
-  /** Whether a task on the cut-off account moves by itself to another (`claudeRunOutTarget`). */
+  /** Whether a task on the cut-off account moves by itself to another (`claudeRunOutTarget`, `claudeRunOutTargetThere`). */
   movesByItself?(taskId: string, accountId: string): boolean;
 };
 
