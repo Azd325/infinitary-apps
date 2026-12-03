@@ -9,7 +9,7 @@
       "picture": {
         "dark": "firstmate-steps-stay-listed-dark.webp",
         "light": "firstmate-steps-stay-listed-light.webp",
-        "alt": "Tasks lists two steps a merge left to the first mate in Backlog, beside a task waiting to start"
+        "alt": "The Tasks board shows a task handed to the first mate under Working, reading With your first mate, beside two tasks in Backlog waiting for Start"
       },
       "docsSite": [
         "tasks-and-crewmates"
