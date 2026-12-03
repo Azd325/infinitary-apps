@@ -6,6 +6,7 @@ import type { FmEvent } from "@shared/events";
 import { fencedSpans } from "@shared/outsideData";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { ScheduleStore } from "../storage/scheduleStore";
@@ -710,7 +711,9 @@ describe("the rule a wake about a task points to", () => {
 // report added go to one open task of the automation at a time, until it reports its page or
 // closes, and no line is kept twice, however briefs, reports, resent reports, the captain's own
 // edits and closes interleave. Each case is a seeded sequence of those steps against the real
-// RuleNotes, Scheduler and ScheduleStore; both halves are checked after every step.
+// RuleNotes, Scheduler and ScheduleStore. After every step no line is kept twice; after every
+// brief no line is handed to a task while another holds it, and every kept line is held by an
+// open task, since a brief takes every line no open task holds.
 describe("a rule's carried lines across any order of briefs, reports and closes", () => {
   const CASES = 30;
   const STEPS = 24;
@@ -724,21 +727,10 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
     "- The audit stops at the first hundred sessions.",
   ];
 
-  /** A small seeded generator (mulberry32), so every run tries the same sequences. */
-  function random(seed: number) {
-    let state = seed >>> 0;
-    return () => {
-      state = (state + 0x6d2b79f5) >>> 0;
-      let t = state;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-    };
-  }
-
   it("hands each carried line to at most one open task, and keeps no line in two carried sets", async () => {
-    const next = random(SEED);
-    const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
+    const next = seededRandom(SEED);
+    const pick = <T>(items: readonly T[]): T => pickFrom(next, items);
+    let delivered = 0;
     for (let index = 0; index < CASES; index += 1) {
       const f = setup();
       f.scheduler.saveNotes(f.rule.id, LEARNED, { by: "captain" });
@@ -754,6 +746,7 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
           if (page) pages.set(id, page);
           const file = /(\/\S+automation-notes-carried\.md)/.exec(section)?.[1];
           if (!file) continue;
+          delivered += 1;
           for (const line of (await readFile(file, "utf8")).split("\n")) {
             const holder = [...holds].find(([other, lines]) => other !== id && lines.has(line));
             expect(
@@ -777,6 +770,12 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
           );
           made += ids.length;
           await brief(ids);
+          const live = new Set(tasks.concat(ids));
+          for (const line of f.store.carriedNotes(f.rule.id).flatMap((set) => set.text.split("\n")))
+            expect(
+              [...holds].some(([id, lines]) => live.has(id) && lines.has(line)),
+              `case ${index} step ${step}: "${line}" is kept but no open task holds it`,
+            ).toBe(true);
         } else if (roll < 0.45) {
           const current = f.scheduler.notes(f.rule.id)?.text ?? LEARNED;
           f.scheduler.saveNotes(f.rule.id, `${current}\n- The captain's line ${step}.`, {
@@ -804,5 +803,6 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
         );
       }
     }
+    expect(delivered, "too few briefs handed a carried file").toBeGreaterThan(CASES);
   });
 });
