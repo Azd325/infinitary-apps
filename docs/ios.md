@@ -1497,7 +1497,7 @@ An affected request still runs a tool test whose own code changed: every pass of
 Because xcodebuild runs no test a `-skip-testing` names, that pass stops skipping the whole tool class the test is in, so the class's other tests run with it.
 This proof-only selection writes no whole-gate timing sample; an ordinary gate still runs every selected product journey and native test.
 Selected parts, starvation, grading and proof-only selection use the normal or placed runner route; the fixed virtual-Mac switch refuses those options rather than silently dropping them.
-A part that chooses a library photo (`talk` and `rest`) starts its tests only after the simulator's Photos says it has opened its shared-with-you library, because Photos hands over no chosen photo before then.
+A part that chooses a library photo (`talk-tasks`, `cards-carried`, `talk-compose` and `rest`, marked `photos` in `scripts/phone-test-plan.ts`) starts its tests only after the simulator's Photos says it has opened its shared-with-you library, because Photos hands over no chosen photo before then.
 With simulators booting side by side that took up to six minutes after boot, and the gate waits for it once per device, from the device's start beside its first part: the wait reads what Photos logged since boot, so a library Photos opened during boot counts, and it fails if Photos has not opened it twenty minutes after boot, or fifteen on a graded run.
 Photos can also fail to open that library, as with error 46110, or wait on a call that the simulator's background-task scheduler never takes up, and then its message never comes.
 The wait reads both in Photos' own log and tells them from a slow start.
