@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createKeyIdentity } from "../core/devices/identity";
 import { preferHybridKeyExchange } from "./hybridKeyExchange";
 
-// The approved spec for turning on hybrid post-quantum TLS: the default leads
-// with X25519MLKEM768, still connects on X25519 to a peer without the hybrid,
-// and a TLS library that lacks a group keeps its own default instead of failing.
+// The approved spec for turning on hybrid post-quantum TLS: the default it sets
+// still connects on X25519 to a peer without the hybrid, and a TLS library that
+// lacks a group keeps its own default instead of failing. That the hybrid is
+// chosen is proved in Electron, whose Node side leaves it out of its own
+// default; plain Node, which runs these tests, already prefers it.
 
 const before = tls.DEFAULT_ECDH_CURVE;
 afterEach(() => {
@@ -69,6 +71,7 @@ describe("the hybrid post-quantum key exchange default", () => {
 
   it("still connects on X25519 to a peer that offers only X25519", async () => {
     expect(preferHybridKeyExchange()).toBe(true);
+    expect(tls.DEFAULT_ECDH_CURVE).toBe("X25519MLKEM768:X25519:P-256:P-384");
     expect(await handshake("X25519")).toEqual({ protocol: "TLSv1.3", group: "X25519" });
   });
 });

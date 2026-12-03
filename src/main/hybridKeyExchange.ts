@@ -8,9 +8,7 @@ import tls from "node:tls";
  * hybrid still connects as it did. Electron's Node side (BoringSSL) leaves the
  * hybrid out of its own default; plain Node and Chromium already lead with it.
  */
-export const HYBRID_KEY_EXCHANGE_GROUPS = "X25519MLKEM768:X25519:P-256:P-384";
-
-type TlsDefaults = Pick<typeof tls, "DEFAULT_ECDH_CURVE" | "createSecureContext">;
+const HYBRID_KEY_EXCHANGE_GROUPS = "X25519MLKEM768:X25519:P-256:P-384";
 
 /**
  * Makes `groups` the default for every TLS context made afterwards, in this
@@ -20,15 +18,12 @@ type TlsDefaults = Pick<typeof tls, "DEFAULT_ECDH_CURVE" | "createSecureContext"
  * one of the groups refuses a context with them; then the default it had stays,
  * so the process keeps connecting rather than failing every handshake.
  */
-export function preferHybridKeyExchange(
-  groups: string = HYBRID_KEY_EXCHANGE_GROUPS,
-  target: TlsDefaults = tls,
-): boolean {
+export function preferHybridKeyExchange(groups: string = HYBRID_KEY_EXCHANGE_GROUPS): boolean {
   try {
-    target.createSecureContext({ ecdhCurve: groups });
+    tls.createSecureContext({ ecdhCurve: groups });
   } catch {
     return false;
   }
-  target.DEFAULT_ECDH_CURVE = groups;
+  tls.DEFAULT_ECDH_CURVE = groups;
   return true;
 }
