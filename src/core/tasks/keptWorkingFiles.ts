@@ -89,7 +89,10 @@ function folderName(key: string): string {
 
 /** The day kept files go, as the timeline says it ("2027-03-03"), the same in every language. */
 function dayOf(until: number): string {
-  return new Date(until).toISOString().slice(0, 10);
+  // This computer's calendar day, as the note in the folder and the person read it; toISOString would give UTC's.
+  const at = new Date(until);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
 }
 
 /** "the evidence folder and 2 other things its crewmate left, 1.4 GB", as a fact. */
@@ -292,26 +295,35 @@ export class KeptWorkingFiles {
   private async expire(): Promise<void> {
     const length = this.options.length();
     const now = this.options.now();
-    for (const entry of [...this.entries.values()]) {
-      if (entry.closedAt + KEPT_FILES_MS[length] > now) continue;
-      const dir = join(this.options.paths.keptFilesDir, folderName(entry.key));
-      const bytes = await trashParts(
-        this.options.paths.keptFilesDir,
-        (await lstat(dir).catch(() => undefined)) ? [folderName(entry.key)] : [],
-        this.options.paths.worktreeTrashDir,
-        entry.taskId,
-        this.options.deleteInBackground,
-      );
-      this.entries.delete(entry.key);
+    const ended = [...this.entries.values()].filter(
+      (entry) => entry.closedAt + KEPT_FILES_MS[length] <= now,
+    );
+    if (ended.length === 0) return;
+    try {
+      for (const entry of ended) await this.expireOne(entry);
+    } finally {
+      // One write for the whole pass, so a shorter choice over many tasks never rewrites the index per task.
       this.write();
-      if (this.options.tasks.get(entry.taskId)) {
-        const gone = bytes || entry.bytes;
-        const line = saidLine(said("taskKeptRemoved", { size: fileSizeWords(gone) }));
-        this.options.tasks.note(entry.taskId, line.text, {
-          news: false,
-          data: { said: line.said, keptRemoved: entry.closedAt, bytes: gone },
-        });
-      }
+    }
+  }
+
+  private async expireOne(entry: KeptEntry): Promise<void> {
+    const dir = join(this.options.paths.keptFilesDir, folderName(entry.key));
+    const bytes = await trashParts(
+      this.options.paths.keptFilesDir,
+      (await lstat(dir).catch(() => undefined)) ? [folderName(entry.key)] : [],
+      this.options.paths.worktreeTrashDir,
+      entry.taskId,
+      this.options.deleteInBackground,
+    );
+    this.entries.delete(entry.key);
+    if (this.options.tasks.get(entry.taskId)) {
+      const gone = bytes || entry.bytes;
+      const line = saidLine(said("taskKeptRemoved", { size: fileSizeWords(gone) }));
+      this.options.tasks.note(entry.taskId, line.text, {
+        news: false,
+        data: { said: line.said, keptRemoved: entry.closedAt, bytes: gone },
+      });
     }
   }
 

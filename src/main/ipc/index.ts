@@ -302,7 +302,6 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
-  // The notice over a window whose command stopped (docs/run.md, "When the command stops").
   handleInvoke("inf:app:open-kept-files", rendererSource, async () => {
     // The Kept working files folder is on the first mate's computer, so only a window there opens it.
     const services = shell.core()?.services;
@@ -313,6 +312,7 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
+  // The notice over a window whose command stopped (docs/run.md, "When the command stops").
   handleInvoke("inf:app:start-here", rendererSource, () => shell.startHere());
   handleInvoke("inf:app:restart-command", rendererSource, () => shell.restartCommand());
   handleInvoke("inf:app:stop-command", rendererSource, () => shell.stopCommand());

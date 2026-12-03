@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { formatDate } from "@shared/i18n/format";
 import type { KeptFilesLength } from "@shared/keptFiles";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -30,7 +29,9 @@ const KEPT = [...APP_KEPT_PARTS].sort();
 
 function setup(start: KeptFilesLength = "30-days") {
   const paths = appPathsFor(scratchDir("infinitary-kept-files-"));
-  let now = 100 * DAY;
+  // 8 PM on April 11, 1970 in this computer's own time zone: each expected day below is typed, and in a
+  // zone behind UTC the UTC day is already the next one, so a day read in UTC fails here.
+  let now = new Date(1970, 3, 11, 20).getTime();
   let length: KeptFilesLength = start;
   const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => now, strict: true });
   const workspace = new WorkspaceService(paths, {
@@ -120,13 +121,8 @@ describe("a closed task's working files kept longer", () => {
     const about = readFileSync(join(dir, "ABOUT THESE FILES.txt"), "utf8");
     expect(about).toContain(`${task.key}: Title of kept-a`);
     expect(about).toContain("They are not the task's record.");
-    const until = new Date(closedAt + 30 * DAY).toISOString().slice(0, 10);
-    // Dates as the app writes them for a person, in this computer's time zone.
-    const day = (at: number) => formatDate(at, { dateStyle: "long" });
-    expect(about).toContain(`The task closed on ${day(closedAt)}.`);
-    expect(about).toContain(
-      `Infinitary keeps these files until ${day(closedAt + 30 * DAY)}, then deletes them.`,
-    );
+    expect(about).toContain("The task closed on April 11, 1970.");
+    expect(about).toContain("Infinitary keeps these files until May 11, 1970, then deletes them.");
     // Owner-only: the folder and each task's folder in it.
     expect(statSync(paths.keptFilesDir).mode & 0o777).toBe(0o700);
     expect(statSync(dir).mode & 0o777).toBe(0o700);
@@ -134,7 +130,7 @@ describe("a closed task's working files kept longer", () => {
     const [keptNote, ...moreKept] = notesWith(tasks, "kept-a", "keptFiles");
     expect(moreKept).toEqual([]);
     expect(keptNote?.text).toBe(
-      `leftover files kept apart until ${until}: the evidence folder and 1 other thing its crewmate left, 4 KB`,
+      `leftover files kept apart until 1970-05-11: the evidence folder and 1 other thing its crewmate left, 4 KB`,
     );
     expect(keptNote?.data).toEqual({
       keptFiles: ["build.log", "evidence"],
@@ -145,7 +141,7 @@ describe("a closed task's working files kept longer", () => {
       said: {
         m: "taskKeptLeftovers",
         a: {
-          until,
+          until: "1970-05-11",
           what: { m: "taskLeftoversEvidenceAnd", a: { count: 1, size: "4 KB" } },
         },
       },
@@ -163,7 +159,7 @@ describe("a closed task's working files kept longer", () => {
   });
 
   it("move the temporary folder apart at the close, without what came from outside", async () => {
-    const { paths, tasks, reads, temps } = setup("90-days");
+    const { paths, tasks, reads, temps, now } = setup("90-days");
     seedTask(tasks, { id: "temp-a", title: "temp-a", status: "idle" });
     const folder = join(paths.crewmatesDir, "temp-a");
     provisionTaskTemp(folder);
@@ -172,7 +168,7 @@ describe("a closed task's working files kept longer", () => {
     mkdirSync(join(temp, HANDOVER_IN_DIR_NAME), { recursive: true });
     writeFileSync(join(temp, HANDOVER_IN_DIR_NAME, "sheet.csv"), "from outside");
     writeFileSync(join(temp, HANDOVER_IN_DIR_NAME, "mine.txt"), "from the person");
-    reads.saved("temp-a", "sheet.csv", "Google Sheets", 100 * DAY);
+    reads.saved("temp-a", "sheet.csv", "Google Sheets", now());
     mkdirSync(join(temp, "answers"), { recursive: true });
     writeFileSync(join(temp, "answers", "long.txt"), "a long tool answer");
     tasks.close("temp-a", { status: "dropped", reason: "cancelled", actor: "captain" });
@@ -185,9 +181,8 @@ describe("a closed task's working files kept longer", () => {
     expect(readdirSync(moved).sort()).toEqual(["download.zip", HANDOVER_IN_DIR_NAME]);
     expect(readdirSync(join(moved, HANDOVER_IN_DIR_NAME))).toEqual(["mine.txt"]);
     expect(reads.filesOf("temp-a")).toEqual([]);
-    const until = new Date(closedAt + 90 * DAY).toISOString().slice(0, 10);
     expect(notesWith(tasks, "temp-a", "tempKept").map((event) => event.text)).toEqual([
-      `temporary files kept apart until ${until}, 2 KB`,
+      `temporary files kept apart until 1970-07-10, 2 KB`,
     ]);
   });
 

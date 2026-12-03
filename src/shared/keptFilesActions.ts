@@ -1,6 +1,15 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
-import { type KeptFilesView, keptFilesLengthSchema } from "./keptFiles";
+import { type KeptFilesLength, type KeptFilesView, keptFilesLengthSchema } from "./keptFiles";
+
+// i18n-exempt: an operation's saved title, written in English like every catalog line's done
+const KEPT_FOR: Record<KeptFilesLength, string> = {
+  week: "for a week",
+  "30-days": "for 30 days",
+  "90-days": "for 90 days",
+  year: "for a year",
+  forever: "until removed",
+};
 
 /**
  * The catalog line for Keep a closed task's working files (INF-8658): the
@@ -18,9 +27,6 @@ export const keptFilesLines = {
     toRequest: (v) => [v.length],
     readValue: (c) => c as KeptFilesView,
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done
-    done: (v) =>
-      v.length === "forever"
-        ? "working files kept until removed"
-        : `working files kept for a ${v.length === "week" ? "week" : String(v.length).replace("-", " ")}`,
+    done: (v) => `working files kept ${KEPT_FOR[v.length as KeptFilesLength]}`,
   },
 } as const satisfies Record<string, ActionLine>;

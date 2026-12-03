@@ -12,7 +12,6 @@ import { APP_KEPT_PARTS, ClosedTaskFiles } from "./closedTaskFiles";
 import { HANDOVER_IN_DIR_NAME } from "./handoverFiles";
 import { KeptWorkingFiles } from "./keptWorkingFiles";
 import { seedTask } from "./seedTask";
-import { NEVER_KEPT_PARTS } from "./taskLeftovers";
 import { TaskService } from "./taskService";
 import { provisionTaskTemp, TaskTempFiles, TEMP_DIR_NAME } from "./taskTemp";
 
@@ -23,11 +22,14 @@ import { provisionTaskTemp, TaskTempFiles, TEMP_DIR_NAME } from "./taskTemp";
  * passes over a scratch userData:
  *
  * 1. A closed task's working file is never deleted before its close plus
- *    the length the person had chosen at some pass since: a week at least.
- * 2. No file the outside-data ledger names, and no long tool answer, ever
- *    sits in the Kept working files folder.
- * 3. The app's own parts of a task folder never move, and what the app
- *    derives is never kept.
+ *    the length the person had chosen at some pass since: a week at least
+ *    for evidence; for the temporary folder, which goes at the close today,
+ *    whenever the length at its close was longer than a week.
+ * 2. A file the outside-data ledger names, and a long tool answer, goes at
+ *    the close whatever the setting: after that close's pass it is in
+ *    neither the task's folder nor the Kept working files folder.
+ * 3. The app's own parts of a task folder never move, and the files the app
+ *    derives (the goal names them) are never kept.
  */
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -35,6 +37,14 @@ const HOUR = 60 * 60 * 1000;
 const SEED = 8658;
 const CASES = 40;
 const STEPS = 14;
+/** The app's derived files, named as the plan names them rather than read from the code under test. */
+const DERIVED = [
+  "completions.sqlite",
+  "completions.sqlite-wal",
+  "completions.sqlite-shm",
+  "browser.json",
+  "stops.json",
+];
 
 function random(seed: number) {
   let state = seed;
@@ -60,10 +70,16 @@ type Planted = {
   id: string;
   key: string;
   closedAt: number;
-  /** The working file evidence/after-<id>.png, the one rule 1 follows. */
+  /** The working file evidence/after-<id>.png, which rule 1 follows. */
   evidence: string;
+  /** The temporary folder's download-<id>.zip, which rule 1 also follows; null without one. */
+  temp: string | null;
   /** Once a pass ran at a time its close plus the chosen length had passed. */
   mayGo: boolean;
+  /** The temporary folder may go: its close's pass read a week, today's behavior. */
+  tempMayGo: boolean;
+  /** What came from outside and the long answers, which rule 2 says go at the close. */
+  closeGoes: string[];
 };
 
 async function runCase(seed: number): Promise<{ closes: number; kept: number; gone: number }> {
@@ -97,7 +113,6 @@ async function runCase(seed: number): Promise<{ closes: number; kept: number; go
   });
   const temps = new TaskTempFiles({ paths, tasks, deleteInBackground, now: () => now, keep: kept });
   const planted: Planted[] = [];
-  const outsideNames: string[] = [];
   let maxKept = 0;
 
   const close = () => {
@@ -108,25 +123,29 @@ async function runCase(seed: number): Promise<{ closes: number; kept: number; go
       mkdirSync(join(folder, part), { recursive: true });
       writeFileSync(join(folder, part, "app.txt"), part);
     }
-    for (const part of NEVER_KEPT_PARTS) if (pick(2) === 0) writeFileSync(join(folder, part), part);
+    for (const part of DERIVED) if (pick(2) === 0) writeFileSync(join(folder, part), part);
     mkdirSync(join(folder, "evidence"), { recursive: true });
     writeFileSync(join(folder, "evidence", `after-${id}.png`), "x".repeat(1 + pick(4000)));
     if (pick(2) === 0) writeFileSync(join(folder, "scratch.log"), "s");
+    const closeGoes: string[] = [];
+    let tempFile: string | null = null;
     if (pick(3) > 0) {
       provisionTaskTemp(folder);
       const temp = join(folder, TEMP_DIR_NAME);
-      writeFileSync(join(temp, "download.zip"), "d".repeat(pick(2000)));
+      tempFile = `download-${id}.zip`;
+      writeFileSync(join(temp, tempFile), "d".repeat(pick(2000)));
       mkdirSync(join(temp, HANDOVER_IN_DIR_NAME), { recursive: true });
       writeFileSync(join(temp, HANDOVER_IN_DIR_NAME, `mine-${id}.txt`), "own");
       for (let n = pick(3); n > 0; n -= 1) {
         const name = `outside-${id}-${n}.csv`;
         writeFileSync(join(temp, HANDOVER_IN_DIR_NAME, name), "from outside");
         reads.saved(id, name, "Google Sheets", now);
-        outsideNames.push(name);
+        closeGoes.push(name);
       }
       if (pick(2) === 0) {
         mkdirSync(join(temp, "answers"), { recursive: true });
         writeFileSync(join(temp, "answers", `answer-${id}.txt`), "a long tool answer");
+        closeGoes.push(`answer-${id}.txt`);
       }
     }
     tasks.close(id, { status: "dropped", reason: "cancelled", actor: "captain" });
@@ -136,7 +155,11 @@ async function runCase(seed: number): Promise<{ closes: number; kept: number; go
       key: record.key,
       closedAt: record.closedAt,
       evidence: `after-${id}.png`,
+      temp: tempFile,
       mayGo: false,
+      // The pass that follows in this same step reads this length.
+      tempMayGo: length === "week",
+      closeGoes,
     });
   };
 
@@ -154,10 +177,20 @@ async function runCase(seed: number): Promise<{ closes: number; kept: number; go
     const keptFiles = walk(paths.keptFilesDir);
     maxKept = Math.max(maxKept, keptFiles.length);
     for (const task of planted) {
+      const inFolder = walk(join(paths.crewmatesDir, task.id));
+      const present = (name: string) =>
+        [...inFolder, ...keptFiles].some((file) => file.split("/").pop() === name);
       // Rule 1.
-      const inPlace = existsSync(join(paths.crewmatesDir, task.id, "evidence", task.evidence));
-      const apart = keptFiles.some((file) => file.endsWith(task.evidence));
-      if (!inPlace && !apart) expect(task.mayGo, `${task.id} went early (seed ${seed})`).toBe(true);
+      if (!present(task.evidence))
+        expect(task.mayGo, `${task.id} evidence went early (seed ${seed})`).toBe(true);
+      if (task.temp && !present(task.temp))
+        expect(
+          task.mayGo || task.tempMayGo,
+          `${task.id} temporary folder went early (seed ${seed})`,
+        ).toBe(true);
+      // Rule 2: gone from everywhere once its close's pass ran.
+      for (const name of task.closeGoes)
+        expect(present(name), `${task.id} still holds ${name} (seed ${seed})`).toBe(false);
       // Rule 3: the app's parts stay where they are, as they were.
       for (const part of APP_KEPT_PARTS)
         expect(readFileSync(join(paths.crewmatesDir, task.id, part, "app.txt"), "utf8")).toBe(part);
@@ -165,13 +198,9 @@ async function runCase(seed: number): Promise<{ closes: number; kept: number; go
     for (const file of keptFiles) {
       const top = file.split("/")[1] ?? "";
       // Rule 3: nothing the app keeps or derives is ever moved apart.
-      expect(APP_KEPT_PARTS.has(top) || NEVER_KEPT_PARTS.has(top), `${file} (seed ${seed})`).toBe(
+      expect(APP_KEPT_PARTS.has(top) || DERIVED.includes(top), `${file} (seed ${seed})`).toBe(
         false,
       );
-      // Rule 2.
-      const name = file.split("/").pop() ?? "";
-      expect(outsideNames.includes(name), `${file} came from outside (seed ${seed})`).toBe(false);
-      expect(name.startsWith("answer-"), `${file} is a tool answer (seed ${seed})`).toBe(false);
     }
   };
 
