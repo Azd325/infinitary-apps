@@ -30,9 +30,10 @@ describe("a replay of INF-8632's recorded morning", () => {
     // 8:47:33 renewed the sign-in. Before this change the sensor sent it 14
     // times that Claude refused: ten 401s and four 429s with retry-after 3600,
     // drawn after runs of rejections. The stand-in plays that service: it
-    // rejects the expired sign-in and limits a caller for an hour after three
-    // rejections in a row.
+    // rejects the expired sign-in and, as recorded, limits the caller for an
+    // hour after runs of three, three and four rejections.
     const world = claudeQuotaWorld(["acct"], pacific("05:23:38"));
+    const runsBeforeALimit = [3, 3, 4];
     let rejectedInARow = 0;
     let limitedUntil = 0;
     world.answer((_account, token, at) => {
@@ -40,7 +41,8 @@ describe("a replay of INF-8632's recorded morning", () => {
         return { status: 429, retryAfter: String(Math.ceil((limitedUntil - at) / 1000)) };
       if (token === "acct-token-1" && at >= pacific("05:24:00")) {
         rejectedInARow += 1;
-        if (rejectedInARow > 3) {
+        if (rejectedInARow > (runsBeforeALimit[0] ?? 4)) {
+          runsBeforeALimit.shift();
           rejectedInARow = 0;
           limitedUntil = at + HOUR;
           return { status: 429, retryAfter: "3600" };
