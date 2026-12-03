@@ -16365,6 +16365,13 @@
                               "terminal"
                             ]
                           },
+                          "planSide": {
+                            "type": "string",
+                            "enum": [
+                              "work",
+                              "personal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -36054,6 +36061,13 @@
                 "terminal"
               ]
             },
+            "planSide": {
+              "type": "string",
+              "enum": [
+                "work",
+                "personal"
+              ]
+            },
             "access": {
               "type": "string",
               "enum": [
@@ -36206,6 +36220,13 @@
               "terminal"
             ]
           },
+          "planSide": {
+            "type": "string",
+            "enum": [
+              "work",
+              "personal"
+            ]
+          },
           "access": {
             "type": "string",
             "enum": [
@@ -36347,6 +36368,13 @@
             "enum": [
               "own-folder",
               "terminal"
+            ]
+          },
+          "planSide": {
+            "type": "string",
+            "enum": [
+              "work",
+              "personal"
             ]
           },
           "access": {
@@ -111502,6 +111530,13 @@
                         "terminal"
                       ]
                     },
+                    "planSide": {
+                      "type": "string",
+                      "enum": [
+                        "work",
+                        "personal"
+                      ]
+                    },
                     "access": {
                       "type": "string",
                       "enum": [
@@ -128782,6 +128817,13 @@
                               "terminal"
                             ]
                           },
+                          "planSide": {
+                            "type": "string",
+                            "enum": [
+                              "work",
+                              "personal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -130639,6 +130681,13 @@
                             "enum": [
                               "own-folder",
                               "terminal"
+                            ]
+                          },
+                          "planSide": {
+                            "type": "string",
+                            "enum": [
+                              "work",
+                              "personal"
                             ]
                           },
                           "access": {
@@ -135051,6 +135100,13 @@
                     "enum": [
                       "own-folder",
                       "terminal"
+                    ]
+                  },
+                  "planSide": {
+                    "type": "string",
+                    "enum": [
+                      "work",
+                      "personal"
                     ]
                   },
                   "access": {
