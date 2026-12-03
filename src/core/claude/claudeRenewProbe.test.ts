@@ -54,10 +54,11 @@ function isolatedProbe(accountDir?: string, timeoutMs = PROBE_TIMEOUT_MS) {
   mkdirSync(configDir, { recursive: true });
   mkdirSync(temp);
   const credentials = join(configDir, ".credentials.json");
-  const env = {
+  // The step's own overlay leaves CLAUDE_CONFIG_DIR to the product, so the
+  // stand-in's recorded folder shows what the step names, not this test.
+  const box = {
     HOME: home,
     CFFIXED_USER_HOME: home,
-    CLAUDE_CONFIG_DIR: configDir,
     XDG_CONFIG_HOME: join(home, ".config"),
     XDG_CACHE_HOME: join(home, ".cache"),
     XDG_DATA_HOME: join(home, ".local", "share"),
@@ -66,9 +67,12 @@ function isolatedProbe(accountDir?: string, timeoutMs = PROBE_TIMEOUT_MS) {
     DISABLE_AUTOUPDATER: "1",
   };
   const status = () =>
-    runClaude([...CLAUDE_AUTH_STATUS_ARGS], configDir, { timeoutMs: PROBE_TIMEOUT_MS, env });
+    runClaude([...CLAUDE_AUTH_STATUS_ARGS], configDir, {
+      timeoutMs: PROBE_TIMEOUT_MS,
+      env: { ...box, CLAUDE_CONFIG_DIR: configDir },
+    });
   /** The production renewal step, boxed: resolves when the client answered, rejects otherwise. */
-  const renewStep = () => askClaudeUsage({ configDir, timeoutMs, env, cwd: home });
+  const renewStep = () => askClaudeUsage({ configDir, timeoutMs, env: box, cwd: home });
   const marker = async () =>
     credentialMarker(
       await readClaudeStore(configDir, { bypassCache: true }).then((read) =>

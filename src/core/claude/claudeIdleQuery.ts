@@ -1,11 +1,10 @@
 import { spawn } from "node:child_process";
-import {
-  type Options,
-  type Query,
-  type SDKUserMessage,
-  type SpawnedProcess,
-  type SpawnOptions,
-  query as sdkQuery,
+import type {
+  Options,
+  Query,
+  SDKUserMessage,
+  SpawnedProcess,
+  SpawnOptions,
 } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { atUtilityQos } from "../utilityQos";
@@ -45,8 +44,8 @@ export type IdleClaudeQueryOptions<Q extends Pick<Query, "close">> = {
   settings?: ClaudeAccessSettings;
   /**
    * Laid over the child's environment after the credential boundary, as
-   * `RunClaude`'s `env` is. Only the renewal probe sets it, to box a client
-   * into scratch folders.
+   * `RunClaude`'s `env` is. Only tests set it, to box a client into scratch
+   * folders.
    */
   env?: NodeJS.ProcessEnv;
 };
@@ -56,12 +55,18 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
   ask: (query: Q) => Promise<T>,
 ): Promise<T> {
   const executable = resolveClaudeExecutable();
-  // The SDK's own factory is typed for the whole Query; a test's narrower
-  // stand-in satisfies Q alone.
-  const factory = options.factory ?? (sdkQuery as unknown as IdleClaudeQueryFactory<Q>);
   if (!options.factory && !executable) {
     throw new Error(CLAUDE_CLIENT_MISSING_TEXT);
   }
+  // Loaded when first asked for: loading the library sets a process-wide
+  // environment variable, which a module that only imports the Claude
+  // sign-in (claudeAuth.ts, through the renewal step) must not do. The SDK's
+  // own factory is typed for the whole Query; a test's narrower stand-in
+  // satisfies Q alone.
+  const factory =
+    options.factory ??
+    ((await import("@anthropic-ai/claude-agent-sdk"))
+      .query as unknown as IdleClaudeQueryFactory<Q>);
   const input = idleInput();
   const query = factory({
     prompt: input,

@@ -1514,18 +1514,18 @@ describe("the one idle client request", () => {
   it.each(["absent", "unreadable"] as const)(
     "does not ask a client for a %s store",
     async (state) => {
-      const run = vi.fn(unspawnableClient);
+      const usageRead = vi.fn(async () => {});
       const dir = accountDir("empty-recovery");
       const backend = new ClaudeAuthBackend({
         available: () => true,
         configDir: () => dir,
-        run,
+        usageRead,
         readStore: async () => ({ state }),
       });
       expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({
         outcome: state === "absent" ? "no_credential" : "unreadable",
       });
-      expect(run).not.toHaveBeenCalled();
+      expect(usageRead).not.toHaveBeenCalled();
     },
   );
 
