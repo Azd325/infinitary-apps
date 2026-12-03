@@ -14,8 +14,8 @@ import type { DeviceSignIns } from "@shared/signIns";
 import { create } from "zustand";
 import type { AddingMac, DevicePanelMake } from "./devicesWords";
 
-/** The phone panel's two steps: get the app, then pair with its code. */
-export type PhoneStep = "app" | "pair";
+/** The phone panel's two steps: get the app, then join with its code. */
+export type PhoneStep = "app" | "join";
 
 /**
  * What Settings -> Devices holds (`DevicesTab.tsx`, docs/devices.md): the
@@ -26,8 +26,10 @@ export type PhoneStep = "app" | "pair";
 
 /**
  * The open link's or command's panel: shown, used by a device, or gone
- * unused. A phone's panel starts at its first step, getting the app, which
- * holds no link, so the pairing link's clock starts only at its second step.
+ * unused. A phone's panel has a first step, getting the app, which holds no
+ * link, so the link's clock starts only at its second step, joining. It opens
+ * at getting the app only when no phone is listed; with a phone listed, or
+ * when the first mate's card makes the link, it opens at joining.
  */
 export type LinkPanel =
   | { state: "app" }
@@ -437,7 +439,7 @@ export type DevicesTabViewProps = {
   onLeaveAndAdd: (address: string) => void;
   onCancelLeave: () => void;
   onMake: (what: DevicePanelMake) => void;
-  /** The phone panel's step: getting the app, or pairing, which makes the link. */
+  /** The phone panel's step: getting the app, or joining, which makes the link. */
   onPhoneStep: (step: PhoneStep) => void;
   onStop: () => void;
   onDone: () => void;

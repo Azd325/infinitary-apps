@@ -3860,7 +3860,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelPhoneHaveApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneHaveApp", []) }
     public static func `settingsDevicesPanelPhoneLabel`() -> String { PhoneWords.format("settingsDevicesPanelPhoneLabel", []) }
     public static func `settingsDevicesPanelPhoneStepApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepApp", []) }
-    public static func `settingsDevicesPanelPhoneStepPair`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepPair", []) }
+    public static func `settingsDevicesPanelPhoneStepJoin`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepJoin", []) }
     public static func `settingsDevicesPanelPhoneSteps`() -> String { PhoneWords.format("settingsDevicesPanelPhoneSteps", []) }
     public static func `settingsDevicesPanelUserCommandLabel`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLabel", []) }
     public static func `settingsDevicesPanelUserCommandLogIn`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLogIn", []) }
@@ -9331,7 +9331,7 @@ extension PhoneWords {
         "settingsDevicesPanelPhoneHaveApp": [],
         "settingsDevicesPanelPhoneLabel": [],
         "settingsDevicesPanelPhoneStepApp": [],
-        "settingsDevicesPanelPhoneStepPair": [],
+        "settingsDevicesPanelPhoneStepJoin": [],
         "settingsDevicesPanelPhoneSteps": [],
         "settingsDevicesPanelUserCommandLabel": [],
         "settingsDevicesPanelUserCommandLogIn": [],

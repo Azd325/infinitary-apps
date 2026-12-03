@@ -3701,7 +3701,7 @@
 "settingsDevicesPanelPhoneHaveApp" = "لدي التطبيق";
 "settingsDevicesPanelPhoneLabel" = "رابط جديد · هاتف";
 "settingsDevicesPanelPhoneStepApp" = "احصل على التطبيق";
-"settingsDevicesPanelPhoneStepPair" = "اقتران";
+"settingsDevicesPanelPhoneStepJoin" = "الانضمام";
 "settingsDevicesPanelPhoneSteps" = "خطوات إضافة هاتف";
 "settingsDevicesPanelUserCommandLabel" = "أمر جديد · التشغيل باسم مستخدم آخر";
 "settingsDevicesPanelUserCommandLogIn" = "سجّل الدخول باسم المستخدم الذي يجب أن يشغّل العمل، وشغّل هذا مرة واحدة في Terminal.";

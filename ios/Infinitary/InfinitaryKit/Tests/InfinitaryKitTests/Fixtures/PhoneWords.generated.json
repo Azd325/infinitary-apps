@@ -2926,7 +2926,7 @@
   {"said":{"m":"settingsDevicesPanelPhoneHaveApp"},"words":"I have the app"},
   {"said":{"m":"settingsDevicesPanelPhoneLabel"},"words":"New link · a phone"},
   {"said":{"m":"settingsDevicesPanelPhoneStepApp"},"words":"Get the app"},
-  {"said":{"m":"settingsDevicesPanelPhoneStepPair"},"words":"Pair"},
+  {"said":{"m":"settingsDevicesPanelPhoneStepJoin"},"words":"Join"},
   {"said":{"m":"settingsDevicesPanelPhoneSteps"},"words":"Steps to add a phone"},
   {"said":{"m":"settingsDevicesPanelUserCommandLabel"},"words":"New command · running as another user"},
   {"said":{"m":"settingsDevicesPanelUserCommandLogIn"},"words":"Log in as the user who should run the work, and run this once in Terminal."},

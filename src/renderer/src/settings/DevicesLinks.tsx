@@ -304,7 +304,7 @@ function OpenLink(props: OpenLinkProps) {
 /**
  * A phone's panel (components/devices/PhoneView): two steps, one code at a
  * time. Getting the app shows a code the phone's camera opens the App Store
- * listing with; pairing shows the one-use link's code. The step row stays
+ * listing with; joining shows the one-use link's code. The step row stays
  * mounted across both, so the arrows keep focus as the step changes.
  */
 function PhonePanel({
@@ -324,7 +324,7 @@ function PhonePanel({
   onDone: () => void;
   onPhoneStep: (step: PhoneStep) => void;
 }) {
-  const step: PhoneStep = panel.state === "app" ? "app" : "pair";
+  const step: PhoneStep = panel.state === "app" ? "app" : "join";
   const id = useId();
   return (
     <div
@@ -348,7 +348,7 @@ function PhonePanel({
             <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
             <PhoneCode link={APP_STORE_PAGE} label={m.settingsDevicesPhoneAppCodeLabel()} />
             <div className="fm-devices-panel-foot">
-              <Button size="sm" disabled={busy === "link"} onClick={() => onPhoneStep("pair")}>
+              <Button size="sm" disabled={busy === "link"} onClick={() => onPhoneStep("join")}>
                 {m.settingsDevicesPanelPhoneHaveApp()}
               </Button>
               <Button variant="ghost" size="sm" onClick={onDone}>
@@ -390,7 +390,7 @@ function PhoneSteps({
 }) {
   const steps: { id: PhoneStep; label: string }[] = [
     { id: "app", label: m.settingsDevicesPanelPhoneStepApp() },
-    { id: "pair", label: m.settingsDevicesPanelPhoneStepPair() },
+    { id: "join", label: m.settingsDevicesPanelPhoneStepJoin() },
   ];
   const at = steps.findIndex((each) => each.id === step);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);

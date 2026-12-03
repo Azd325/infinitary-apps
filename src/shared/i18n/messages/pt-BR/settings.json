@@ -486,7 +486,7 @@
   "settingsDevicesPanelPhoneHaveApp": "Já tenho o app",
   "settingsDevicesPanelPhoneLabel": "Novo link · um celular",
   "settingsDevicesPanelPhoneStepApp": "Baixe o app",
-  "settingsDevicesPanelPhoneStepPair": "Parear",
+  "settingsDevicesPanelPhoneStepJoin": "Entrar",
   "settingsDevicesPanelPhoneSteps": "Etapas para adicionar um celular",
   "settingsDevicesPanelUserCommandLabel": "Novo comando · rodando como outro usuário",
   "settingsDevicesPanelUserCommandLogIn": "Faça login como o usuário que deve rodar o trabalho e execute isto uma vez no Terminal.",

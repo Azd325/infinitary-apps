@@ -486,7 +486,7 @@
   "settingsDevicesPanelPhoneHaveApp": "J’ai l’app",
   "settingsDevicesPanelPhoneLabel": "Nouveau lien · un téléphone",
   "settingsDevicesPanelPhoneStepApp": "Obtenir l’app",
-  "settingsDevicesPanelPhoneStepPair": "Associer",
+  "settingsDevicesPanelPhoneStepJoin": "Rejoindre",
   "settingsDevicesPanelPhoneSteps": "Étapes pour ajouter un téléphone",
   "settingsDevicesPanelUserCommandLabel": "Nouvelle commande · sous un autre utilisateur",
   "settingsDevicesPanelUserCommandLogIn": "Ouvrez une session avec l’utilisateur qui doit exécuter le travail, et exécutez-la une fois dans Terminal.",

@@ -266,7 +266,7 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
     await pressKey(page.locator('[data-device-add="phone"]'), "Enter");
     // INF-7401's approved plan, piece 6, the captain's pick of two steps: with
     // no phone yet, the panel first shows the App Store code, and I have the
-    // app moves on to pairing, by keyboard too.
+    // app moves on to joining, by keyboard too.
     const getApp = page.locator('[data-panel-state="app"]');
     await expect(
       getApp.getByRole("img", { name: m.settingsDevicesPhoneAppCodeLabel(), exact: true }),
@@ -288,7 +288,7 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
         .getByRole("button", { name: "Done", exact: true }),
       "Enter",
     );
-    // With Test iPhone listed, the panel opens at pairing: that person has the app.
+    // With Test iPhone listed, the panel opens at joining: that person has the app.
     await pressKey(page.locator('[data-device-add="phone"]'), "Enter");
     await expect(panel.locator("[data-phone-code]")).toBeVisible();
     await pressKey(panel.getByRole("button", { name: "Stop it", exact: true }), "Enter");

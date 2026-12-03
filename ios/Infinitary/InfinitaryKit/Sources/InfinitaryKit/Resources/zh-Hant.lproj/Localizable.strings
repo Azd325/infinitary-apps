@@ -3701,7 +3701,7 @@
 "settingsDevicesPanelPhoneHaveApp" = "我已有 App";
 "settingsDevicesPanelPhoneLabel" = "新連結 · 手機";
 "settingsDevicesPanelPhoneStepApp" = "取得 App";
-"settingsDevicesPanelPhoneStepPair" = "配對";
+"settingsDevicesPanelPhoneStepJoin" = "加入";
 "settingsDevicesPanelPhoneSteps" = "新增手機的步驟";
 "settingsDevicesPanelUserCommandLabel" = "新指令 · 以另一位使用者身分執行";
 "settingsDevicesPanelUserCommandLogIn" = "以要執行工作的使用者身分登入，然後在「終端機」中執行一次。";

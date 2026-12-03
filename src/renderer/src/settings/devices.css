@@ -297,7 +297,7 @@
 }
 
 /*
- * A phone panel's two steps, Get the app then Pair (components/devices/PhoneView):
+ * A phone panel's two steps, Get the app then Join (components/devices/PhoneView):
  * the current step reads in --fg-1 with an accent mark, a step behind it
  * reads done with a check, and a step ahead stays quiet.
  */

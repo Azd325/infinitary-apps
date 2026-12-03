@@ -85492,32 +85492,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Get the app`;
   }
-  function settingsDevicesPanelPhoneStepPair() {
+  function settingsDevicesPanelPhoneStepJoin() {
     switch (currentLanguage()) {
       case "ar":
-        return `اقتران`;
+        return `الانضمام`;
       case "de":
-        return `Koppeln`;
+        return `Beitreten`;
       case "es":
-        return `Vincular`;
+        return `Unirse`;
       case "fr":
-        return `Associer`;
+        return `Rejoindre`;
       case "ja":
-        return `ペアリング`;
+        return `参加`;
       case "ko":
-        return `페어링`;
+        return `참여`;
       case "pt-BR":
-        return `Parear`;
+        return `Entrar`;
       case "zh-Hans":
-        return `配对`;
+        return `加入`;
       case "zh-Hant":
-        return `配對`;
+        return `加入`;
       case "en-XA":
-        return `[Þáîŕ ~~]`;
+        return `[Ĵöîñ ~~]`;
       case "ar-XB":
-        return `‮Pair‬`;
+        return `‮Join‬`;
     }
-    return `Pair`;
+    return `Join`;
   }
   function settingsDevicesPanelPhoneSteps() {
     switch (currentLanguage()) {
@@ -134865,7 +134865,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelPhoneHaveApp,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelPhoneStepApp,
-    settingsDevicesPanelPhoneStepPair,
+    settingsDevicesPanelPhoneStepJoin,
     settingsDevicesPanelPhoneSteps,
     settingsDevicesPanelUserCommandLabel,
     settingsDevicesPanelUserCommandLogIn,
@@ -139134,7 +139134,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelPhoneHaveApp": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelPhoneStepApp": [],
-    "settingsDevicesPanelPhoneStepPair": [],
+    "settingsDevicesPanelPhoneStepJoin": [],
     "settingsDevicesPanelPhoneSteps": [],
     "settingsDevicesPanelUserCommandLabel": [],
     "settingsDevicesPanelUserCommandLogIn": [],

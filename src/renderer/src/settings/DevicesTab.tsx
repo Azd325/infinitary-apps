@@ -900,11 +900,11 @@ function HomeDevicesTab() {
       await window.infinitary.devices.stop(open.invite.id).catch(() => {});
   };
 
-  // The phone panel's steps (components/devices/PhoneView): pairing makes
+  // The phone panel's steps (components/devices/PhoneView): joining makes
   // the link; going back to getting the app stops the link it showed, so a
-  // later pair starts a fresh clock.
+  // later join starts a fresh clock.
   const phoneStep = async (step: PhoneStep) => {
-    if (step === "pair") return make("phone");
+    if (step === "join") return make("phone");
     const open = usePanel.getState().panel;
     usePanel.getState().showApp();
     if (open?.state === "open")
@@ -1329,7 +1329,7 @@ export function DevicesTabView(
             className="fm-connect-chip"
             data-device-add="phone"
             disabled={busy === "link" || !!packageOwner}
-            onClick={() => props.onPhoneStep(props.devices.some(isPhone) ? "pair" : "app")}
+            onClick={() => props.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
           >
             {plusIcon}
             <span>{m.settingsDevicesAddPhone()}</span>

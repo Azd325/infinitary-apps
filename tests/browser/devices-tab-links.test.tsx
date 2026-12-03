@@ -163,9 +163,9 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
   // captain's pick: every step works from the keyboard). Back to getting the
   // app stops the link; forward to pairing makes a fresh one.
   {
-    const pair = await shown('[role="tab"][data-step="pair"][aria-selected="true"]');
+    const join = await shown('[role="tab"][data-step="join"][aria-selected="true"]');
     expect(document.querySelectorAll('[data-phone-steps] [tabindex="0"]')).toHaveLength(1);
-    pair.focus();
+    join.focus();
     await userEvent.keyboard("{ArrowLeft}");
     await shown('[data-panel-state="app"]');
     expect(bridge.requests("inf:devices:stop")).toEqual([["link-1"], ["link-2"]]);
@@ -176,7 +176,7 @@ test("the link panel makes, copies, stops, joins and expires one link at a time"
         () => document.querySelector('[data-panel-state="open"] [data-device-link]')?.textContent,
       )
       .toBe(linkOf(3));
-    expect(document.activeElement?.getAttribute("data-step")).toBe("pair");
+    expect(document.activeElement?.getAttribute("data-step")).toBe("join");
   }
 
   // Section: Stop it closes the link at the home, and the panel goes.

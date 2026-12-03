@@ -479,7 +479,7 @@
   "settingsDevicesPanelPhoneHaveApp": "I have the app",
   "settingsDevicesPanelPhoneLabel": "New link · a phone",
   "settingsDevicesPanelPhoneStepApp": "Get the app",
-  "settingsDevicesPanelPhoneStepPair": "Pair",
+  "settingsDevicesPanelPhoneStepJoin": "Join",
   "settingsDevicesPanelPhoneSteps": "Steps to add a phone",
   "settingsDevicesPanelUserCommandLabel": "New command · running as another user",
   "settingsDevicesPanelUserCommandLogIn": "Log in as the user who should run the work, and run this once in Terminal.",
