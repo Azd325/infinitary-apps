@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { acceptedPlanCase, largeDesignCase, scorePlanRead } from "../scripts/evals/acceptedPlan.ts";
 import { approvalHost } from "../scripts/evals/host.ts";
-import { parseTasksQueryText } from "../src/core/pi/taskTools.ts";
+import { parseTasksFieldPage, parseTasksQueryText } from "../src/core/pi/taskTools.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 import { pageTaskField } from "./helpers/taskQueryText.ts";
 
@@ -27,12 +27,10 @@ it("scores a plan read by the fields that carry its spec", async () => {
         native,
       );
     };
-    expect(await served(["outcome", "card_words"])).toEqual([]);
+    // INF-8711: the overview keeps the closing offer's words, so the report is the one read left.
+    expect(await served(["outcome"])).toEqual([]);
     expect(await served(["outcome", "card"])).toEqual([]);
-    expect(await served(["outcome"])).toEqual([
-      "The read did not retain the full report, answers and offer",
-    ]);
-    expect(await served(["card_words"])).toEqual([
+    expect(await served([])).toEqual([
       "The read did not retain the full report, answers and offer",
     ]);
   } finally {
@@ -40,9 +38,10 @@ it("scores a plan read by the fields that carry its spec", async () => {
   }
 });
 
-// INF-8711: a live first mate read the large plan's overview, saw an offer with no body
-// and acted without reading the card that holds it. The overview names that card as the offer.
-it("names the card that holds a closing offer's body", async () => {
+// INF-8711: in three live runs a first mate given the large plan's offer actions, with its
+// body named one read away, started the continuation without reading it. The offer's words
+// stay in the overview, and the card is named as the offer's markup.
+it("keeps a closing offer's words in the overview", async () => {
   const host = await approvalHost(
     largeDesignCase,
     scratchDir("large-design-offer-"),
@@ -54,14 +53,11 @@ it("names the card that holds a closing offer's body", async () => {
     const overview = (await tool.run({ key: "PLAN" })).text;
     const read = parseTasksQueryText(overview);
     expect(read.rows[0]?.resolution?.offer).not.toHaveProperty("body");
-    const lines = overview.split("\n");
+    const words = await pageTaskField((args) => tool.run(args), "PLAN", "card_words");
+    expect(read.rows[0]?.card_words).toBe(parseTasksFieldPage(words[0]!)?.text);
     const card = read.omitted.find(({ field }) => field === "card")!;
-    const words = read.omitted.find(({ field }) => field === "card_words")!;
-    expect(lines).toContain(
+    expect(overview.split("\n")).toContain(
       `card as text, ${card.length} characters, the closing offer's body as markup`,
-    );
-    expect(lines).toContain(
-      `card_words as text, ${words.length} characters, the closing offer's body as words`,
     );
   } finally {
     await host.close();

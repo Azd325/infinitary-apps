@@ -736,7 +736,7 @@ Its action, submitted answers and other closing metadata remain in `resolution`;
 The stored resolution is unchanged, and `taskResolutionBody` reads a closing body from its own field or the identical newest body.
 A by-key read is an overview (INF-8684 fix 3): it keeps every field of 1,000 characters or fewer (`TASK_OVERVIEW_FIELD_CHARACTERS`) and names each longer one, whether that field is its own text or JSON, and that field's length, under a note that each is one field read away.
 It keeps `resolution`, the captain's closing choice and answers, and `plan_parts` at any length while the read fits, so a non-default answer is never hidden behind a name (INF-439).
-When the closing offer's body is the newest card, so `resolution.offer` carries none, the overview names `card` and `card_words` as that offer's body, as markup and as words, so a reader acting on the choice knows which field to read.
+When the closing offer's body is the newest card, so `resolution.offer` carries none, the overview keeps `card_words`, that offer's words, at any length while the read fits, and names `card` as the offer's markup, so a reader acting on the captain's choice has what they chose from.
 A record with no longer field keeps the original heading and indented JSON byte for byte.
 It does not compress and does not cut unique content.
 It also carries `card_words`, the newest card's words without its markup (`cardWords`), beside `card`, its markup; for an unsafe data reader the words are taken from the saved body before its marks go around them (`servedNewestWords`).

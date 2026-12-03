@@ -1033,9 +1033,11 @@ export function renderTaskOverview(result: { rows: TaskQueryRow[]; total: number
   const row = result.rows[0];
   if (!row) return "No tasks match.";
   const head = resultHeading(1, result.total);
+  const offerInCard = closingOfferInCard(row);
+  const keeps = offerInCard ? new Set([...OVERVIEW_KEEPS, "card_words"]) : OVERVIEW_KEEPS;
   const long = Object.entries(row).some(
     ([field, value]) =>
-      !OVERVIEW_KEEPS.has(field) &&
+      !keeps.has(field) &&
       value !== undefined &&
       taskFieldBody(value).text.length > TASK_OVERVIEW_FIELD_CHARACTERS,
   );
@@ -1046,25 +1048,28 @@ export function renderTaskOverview(result: { rows: TaskQueryRow[]; total: number
     row,
     OVERVIEW_NOTE,
     TASK_OVERVIEW_FIELD_CHARACTERS,
-    OVERVIEW_KEEPS,
-    overviewRoles(row),
+    keeps,
+    offerInCard ? OFFER_IN_CARD : {},
   );
 }
 
 /**
  * A closing offer whose body is the newest card carries no body of its own
- * (`taskResolutionBody`), so the overview says which named fields hold it. In
- * an INF-8711 live evaluation a first mate read the offer's actions, missed
- * that its body was the named card, and acted without reading it.
+ * (`taskResolutionBody`). The offer is what the captain chose from, so its
+ * words stay in the overview like the rest of the closing resolution while
+ * the read fits. In INF-8711's live evaluation a first mate given only the
+ * offer's actions, with its body named one read away even as the closing
+ * offer, started the continuation without reading it in three of three runs.
  */
-function overviewRoles(row: TaskQueryRow): FieldRoles {
+function closingOfferInCard(row: TaskQueryRow): boolean {
   const offer = row.resolution?.offer;
-  if (!offer || Object.hasOwn(offer, "body") || row.card === undefined) return {};
-  return {
-    card: "the closing offer's body as markup",
-    card_words: "the closing offer's body as words",
-  };
+  return offer !== undefined && !Object.hasOwn(offer, "body") && row.card !== undefined;
 }
+
+const OFFER_IN_CARD: FieldRoles = {
+  card: "the closing offer's body as markup",
+  card_words: "the closing offer's body as words",
+};
 
 /** One field of a by-key row, from a 1-based character offset. nextOffset continues. */
 export function renderTasksFieldPage(row: TaskQueryRow, field: string, offset: number): string {
