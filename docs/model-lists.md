@@ -114,8 +114,9 @@ The captain's two rules:
   - Three more moments start reads on this Mac, none awaited and none sending a model turn:
     - Opening Settings → Intelligence (`inf:quota:opened`) reads each enabled account whose last read that ran started `SETTINGS_READ_GAP_TICKS` periods ago or more, ten minutes in a packaged app (`AccountStore.readStale`), so a plan upgrade shows while the person looks.
       Opening it twice inside that gap reads once.
-      A Pi account's catalog is asked for through Pi, whose own 4-hour window still decides whether pi.dev is asked; Bedrock and custom connections are not asked at all.
+      A Pi account's catalog is asked for through Pi, whose own 4-hour window still decides whether pi.dev is asked, except OpenRouter's, which has none, so each such open asks pi.dev and OpenRouter again; Bedrock and custom connections are not asked at all.
     - A read deferred because a session held its store is no try: the one before it stands, and the next allowance reading starts it again (`ServedModels.retryDeferred`), not the next day.
+      It starts where the allowance read ends (`startHomeQuota`'s `allowanceRead`), never on a snapshot push: a list read's own settle pushes the snapshot again, so a retry started from a push would start itself.
     - An allowance reading that names a different plan than the account's previous reading did (Claude's saved `subscriptionType`, Codex's `plan_type`) starts that account's read once (`PlanWatch`); the first reading only sets what later ones are compared with.
       Computers that run work read on a plan change too.
   - No user path awaits one: not launch, the first-run gate, opening Settings, starting a crewmate, or routing.
@@ -252,6 +253,7 @@ Specified in the design skill, `components/quota/ModelsBoard.prompt.md`:
 
 - `modelListing.test.ts`: the rule against Claude's Sonnet 5.5 listing (including older generations) and each Pi provider's catalog shape.
 - `servedModels.test.ts`: never blocking; failure, deferral and the rail.
+- `homeQuota.test.ts`: a deferred read is tried again once per allowance read, never by the push its own settle makes.
 - `accountStore.test.ts`: Claude in this Mac's pass, a deferred read landing at the next allowance reading, and Settings opens reading an account only once its last read is ten minutes old, the last as a seeded property test.
 - `planWatch.test.ts` and `fetchQuota.test.ts`: a plan change reads once, from Codex's answer or Claude's saved login.
 - `catalogReaders.test.ts`: each reader's failures, and the rail.

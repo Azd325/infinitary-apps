@@ -64,7 +64,6 @@ import {
   createAccountStore,
   SETTINGS_READ_GAP_TICKS,
 } from "./models/accountStore";
-import { PlanWatch } from "./models/planWatch";
 import { isObserveEnabled } from "./observe/gate";
 import { ObserveService } from "./observe/observeService";
 import { createCrewmateTranscriptResolver } from "./observe/transcriptSource";
@@ -556,8 +555,6 @@ export async function createServices(
     settings,
     host.recordProcess ? (input) => recordReader.placed(input) : undefined,
   );
-  // An allowance reading naming another plan reads the account's list once.
-  const plans = new PlanWatch();
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     host,
@@ -567,13 +564,12 @@ export async function createServices(
     served,
     auth,
     claudeAccess: () => claudeBackend.access(),
-    planSeen: (accountId, plan) => {
-      if (plans.changed(accountId, plan)) void readAccount(accountId);
-    },
+    // A plan change can change what the account is offered: its list is read now.
+    planChanged: (accountId) => void readAccount(accountId),
+    // A list read a session's hold on its store deferred is tried again at
+    // the next allowance read, not a day later (docs/model-lists.md).
+    allowanceRead: () => void served.retryDeferred(),
     broadcast: (snapshot) => {
-      // A list read a session's hold on its store deferred is tried again
-      // here, not a day later (docs/model-lists.md, "When a read starts").
-      void served.retryDeferred();
       placedWork.observe("home", snapshot);
       onQuotaRefreshed();
       reconcileFirstRun();

@@ -22,6 +22,7 @@ import {
   readClaudeStore,
 } from "../claude/claudeQuota";
 import type { HostCapabilities } from "../host";
+import { PlanWatch } from "../models/planWatch";
 import type { ServedModels } from "../models/servedModels";
 import type { CardService } from "../orchestrator/cardService";
 import type { AccountVault } from "../pi/accountVault";
@@ -139,10 +140,20 @@ export function startHomeQuota(options: {
   broadcast: (snapshot: QuotaSnapshotView) => void;
   /** Claude access an organization or the person set up for Claude Code (`ClaudeAuthBackend.access`). */
   claudeAccess?: () => Promise<ClaudeAccess | undefined>;
-  /** A fresh reading named this account's plan (`QuotaFetcherOptions.onAccepted`). */
-  planSeen?: (accountId: string, plan: string | undefined) => void;
+  /**
+   * A fresh reading named another plan than the account's previous reading
+   * did (`PlanWatch`), which can change the models it is offered.
+   */
+  planChanged?: (accountId: string) => void;
+  /**
+   * An allowance read ended, whatever it read. Never on `broadcast`: a model
+   * list read's own settle pushes the snapshot again (`QuotaService.recatalog`),
+   * so work started from a push would start itself.
+   */
+  allowanceRead?: () => void;
 }): HomeQuota {
   const { host, db, vault, served, auth } = options;
+  const plans = new PlanWatch();
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
   // The row carries the switch only while the provider has not refused the
@@ -280,7 +291,7 @@ export function startHomeQuota(options: {
         // sensed row: the vendor said no, and the sensor lags behind it.
         onAccepted: (accountId, windows, plan) => {
           vault.noteAccepted(accountId);
-          options.planSeen?.(accountId, plan);
+          if (plans.changed(accountId, plan)) options.planChanged?.(accountId);
           // More left than when the allowance was refused: credits were
           // added, so the hold and its refused reading end now.
           const left = lowestLeft(windows);
@@ -351,7 +362,13 @@ export function startHomeQuota(options: {
         ],
       });
   const quota = new QuotaService({
-    refresh: quotaRefresh,
+    refresh: async (reason) => {
+      try {
+        return await quotaRefresh(reason);
+      } finally {
+        options.allowanceRead?.();
+      }
+    },
     db,
     // The fixture seam (dev/e2e) supplies its own catalog; only the real
     // fetcher's catalog is rebuilt when a read lands.

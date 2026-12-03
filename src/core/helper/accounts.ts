@@ -263,9 +263,10 @@ export async function startComputerAccounts(
     },
     now,
   });
-  // Each account's own model list is read as this Mac reads its own: when it
-  // is first seen here, after a sign-in, and once a day after its last try,
-  // whether that try succeeded or failed. A read that could not start while
+  // Each account's own model list is read here when it is first seen, after
+  // a sign-in, at a plan change, and once a day after its last try, whether
+  // that try succeeded or failed; the home reads its own more often
+  // (docs/model-lists.md, "Where served comes from"). A read that could not start while
   // a session held the login's store is no try, so the next allowance read
   // starts it again.
   const listTried = new Map<string, number>();
