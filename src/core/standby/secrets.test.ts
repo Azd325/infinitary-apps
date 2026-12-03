@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { SECRETS_WORDS } from "@shared/secrets";
@@ -21,7 +21,6 @@ import {
   readStandbyLocks,
   SEALED_SECRETS_FILE,
   STANDBY_LOCKS_FILE,
-  sealKeyTo,
   writeSealedSecrets,
   writeStandbyLocks,
 } from "./sealedSecrets";

@@ -265,6 +265,7 @@ export class StandbySecrets {
       void this.lockOrder(lock.device, randomUUID(), false, true, lock.key).then(
         (answer) => this.upgraded(lock.device, lock.key, answer),
         (error: unknown) =>
+          // i18n-exempt: a developer log line.
           this.options.log(`asking ${lock.device} for its lock's half failed: ${messageOf(error)}`),
       );
     }
@@ -273,6 +274,7 @@ export class StandbySecrets {
   private upgraded(deviceId: string, confirmed: string, answer: StandbyLock): Promise<void> {
     const half = this.halfOf(deviceId, answer);
     if (answer.state !== "kept" || answer.key !== confirmed || !("pq" in half)) {
+      // i18n-exempt: a developer log line.
       this.options.log(`${deviceId} gave no half for its lock: ${answer.state}`);
       return Promise.resolve();
     }
