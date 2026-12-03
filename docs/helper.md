@@ -1613,7 +1613,9 @@ It also counts when a line tests `deviceId`, `machineId` or `outOfReach` for bei
 Each file's count is split into slices: a slice that merges names the plan part that removes it, and a slice that stands names its listed reason and why.
 The count in the code must equal the ledger's, and a new branch needs a slice that stands with a reason.
 What each part merges, summed over the whole ledger, never grows against the branch's base, so a split may carry a part's slice to the new file.
-Each pair of second copies names its sides by file and name; the check refuses a pair whose entry is gone while every side remains, an entry whose file or name is gone, a new pair that does not stand with a reason, and an exported name that is a place-named copy of another export (with a prefix `device`, `placed` or `remote`, or a suffix `There`, `Here`, `Elsewhere`, `Anywhere` or `Remote`) unless a pair or the ledger's list of names that only share a word holds it.
+Each pair of second copies names its sides by file and by the declaration that carries the copy, or by its exact text where no declaration of its own does, such as a guard inside a larger function.
+A side counts as gone once its file is gone or the file no longer declares the name, so a part that leaves only an import or a call of the one shared version may delete the entry.
+The check refuses a pair whose entry is gone while every side remains, an entry whose file or declaration is gone, a new pair that does not stand with a reason, and an exported name that is a place-named copy of another export (with a prefix `device`, `placed` or `remote`, or a suffix `There`, `Here`, `Elsewhere`, `Anywhere` or `Remote`) unless a pair or the ledger's list of names that only share a word holds it.
 A part that merges a pair or a branch deletes its entry in the same change.
 
 ## The checks

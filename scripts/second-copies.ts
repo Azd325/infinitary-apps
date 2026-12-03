@@ -9,7 +9,8 @@
  *             part merges never grows against the branch's base, and every
  *             new branch needs a slice that stands with a listed reason;
  *   pairs     the second copies the plan's survey named, each merged by its
- *             part or standing with a reason; an entry leaves only with a side;
+ *             part or standing with a reason; an entry leaves only once a
+ *             side's file or declaration is gone;
  *   nameOnly  exported names that look like a place-named copy of another
  *             export and are not one.
  *
@@ -50,8 +51,8 @@ export type Part = (typeof PARTS)[number];
 
 export type Owner = { merges: Part } | { stands: Reason; why: string };
 export type Slice = Owner & { count: number };
-/** A side of a pair: a file, and the name it declares when one name carries the copy. */
-export type Side = { path: string; name?: string };
+/** A side of a pair: a file, and the declaration there that carries the copy, or its exact text where none does. */
+export type Side = { path: string; name: string };
 export type Pair = Owner & { sides: Side[] };
 export type Ledger = {
   branches: Record<string, Slice[]>;
@@ -208,11 +209,35 @@ const merged = (ledger: Ledger, part: Part): number =>
     .flat()
     .reduce((sum, slice) => sum + ("merges" in slice && slice.merges === part ? slice.count : 0), 0);
 
+/**
+ * Whether `text` declares `name`: a function, class, variable, type or enum,
+ * or a class or object member with a body, a value or a modifier. A side's
+ * copy is its declaration, so the side is gone once the one shared version is
+ * only imported or called there. Where no declaration of its own carries a
+ * copy, such as a guard inside a larger function or a sentence thrown from
+ * three places, the side names the exact text, which goes when the copy does.
+ */
+export function declares(text: string, name: string): boolean {
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) return text.includes(name);
+  const id = name.replace(/\$/g, "\\$");
+  const code = withoutComments(text);
+  const MODIFIER = "(?:export|default|declare|public|private|protected|static|readonly|async|abstract|override|get|set)";
+  return [
+    String.raw`\b(?:function\*?|class|const|let|var|type|interface|enum)\s+${id}(?![\w$])`,
+    // A method; a call standing as a statement at a line's start ends in `);` and is no declaration.
+    String.raw`^[ \t]*(?:${MODIFIER}\s+)*\*?${id}\??\s*(?:<[^>\n]*>\s*)?\((?![^\n]*\);\s*$)`,
+    String.raw`^[ \t]*(?:${MODIFIER}\s+)+${id}[?!]?\s*[:=]`,
+    String.raw`^[ \t]*${id}\s*=(?!=)`,
+    // An object member whose value is a function: `noteCutOff: (accountId, cutOff) => {`.
+    String.raw`^[ \t]*${id}\??\s*:\s*(?:async\s+)?(?:function\b|\([^)\n]*\)\s*(?::[^=\n]*)?=>|[\w$]+\s*=>)`,
+  ].some((pattern) => new RegExp(pattern, "m").test(code));
+}
+
 function sideProblem(tree: Tree, id: string, side: Side): string | undefined {
   const text = tree.read(side.path);
   if (text === undefined) return `pair ${id}: ${side.path} is gone; delete the entry, or name the file that now holds this side`;
-  if (side.name && !new RegExp(`(?<![\\w$])${side.name.replace(/\$/g, "\\$")}(?![\\w$])`).test(text))
-    return `pair ${id}: ${side.path} no longer names ${side.name}; delete the entry, or name what now holds this side`;
+  if (!declares(text, side.name))
+    return `pair ${id}: ${side.path} no longer declares ${side.name}; delete the entry, or name what now holds this side`;
   return undefined;
 }
 
@@ -262,7 +287,7 @@ export function ledgerProblems(tree: Tree, ledger: Ledger, base: Ledger | null):
     for (const side of pair.sides) {
       const gone = sideProblem(tree, id, side);
       if (gone) problems.push(gone);
-      if (side.name) sides.add(`${side.path} ${side.name}`);
+      sides.add(`${side.path} ${side.name}`);
     }
     if (base && !base.pairs[id] && "merges" in pair)
       problems.push(`scripts/second-copies-ledger.ts: pair ${id} is new and merges with ${pair.merges}; a new pair stands with a listed reason ${POINTER}`);
@@ -271,7 +296,7 @@ export function ledgerProblems(tree: Tree, ledger: Ledger, base: Ledger | null):
     for (const [id, pair] of Object.entries(base.pairs))
       if (!ledger.pairs[id] && pair.sides.every((side) => sideProblem(tree, id, side) === undefined))
         problems.push(
-          `scripts/second-copies-ledger.ts: pair ${id} left the ledger while ${pair.sides.map((side) => side.name ?? side.path).join(" and ")} remain; merge them into one, or keep the entry ${POINTER}`,
+          `scripts/second-copies-ledger.ts: pair ${id} left the ledger while ${pair.sides.map((side) => side.name).join(" and ")} remain; merge them into one, or keep the entry ${POINTER}`,
         );
 
   const copies = new Set<string>();

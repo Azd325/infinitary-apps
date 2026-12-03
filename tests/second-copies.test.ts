@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  declares,
   type Ledger,
   ledgerProblems,
   placeBases,
@@ -173,6 +174,62 @@ describe("the second-copies ledger", () => {
     ]);
     // Once a side is gone, the pair may leave.
     expect(ledgerProblems(tree(merged), left, ledger())).toEqual([]);
+  });
+
+  it("lets a pair leave once a side only imports or calls the one shared version", () => {
+    const HAND_OVER = "src/main/runHandOver.ts";
+    const WORK = "src/main/work.ts";
+    const sides = {
+      [HAND_OVER]: 'export const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;',
+      [WORK]: [
+        'const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;',
+        "  for (const signal of STOP_SIGNALS) process.on(signal, () => stop());",
+      ].join("\n"),
+    };
+    const pair = (): Ledger => {
+      const kept = ledger();
+      kept.pairs["run-scaffolding"] = {
+        merges: "start-and-update",
+        sides: [
+          { path: WORK, name: "STOP_SIGNALS" },
+          { path: HAND_OVER, name: "STOP_SIGNALS" },
+        ],
+      };
+      return kept;
+    };
+    const shared = tree({
+      ...fixture,
+      ...sides,
+      [WORK]: [
+        'import { STOP_SIGNALS } from "./runHandOver";',
+        "  for (const signal of STOP_SIGNALS) process.on(signal, () => stop());",
+      ].join("\n"),
+    });
+    expect(ledgerProblems(shared, pair(), pair())).toEqual([
+      `pair run-scaffolding: ${WORK} no longer declares STOP_SIGNALS; delete the entry, or name what now holds this side`,
+    ]);
+    expect(ledgerProblems(shared, ledger(), pair())).toEqual([]);
+    // While both still declare it, the entry stays.
+    expect(ledgerProblems(tree({ ...fixture, ...sides }), ledger(), pair())).toHaveLength(1);
+  });
+
+  it("reads a method, a member function and exact text as a side's declaration", () => {
+    expect(
+      declares("  private serial<T>(key: string, run: () => Promise<T>): Promise<T> {", "serial"),
+    ).toBe(true);
+    expect(declares("    noteCutOff: (accountId, cutOff) => {", "noteCutOff")).toBe(true);
+    expect(
+      declares("    loaded.vault.noteCutOff(accountId, held.cutOff, held.seen);", "noteCutOff"),
+    ).toBe(false);
+    expect(declares("  checkPushOrigin(url, target);", "checkPushOrigin")).toBe(false);
+    const thrown = 'throw new Error("This intent already names a different operation.");';
+    expect(declares(thrown, "This intent already names a different operation.")).toBe(true);
+    expect(
+      declares(
+        'throw new Error("This intent names a different operation.");',
+        "This intent already names a different operation.",
+      ),
+    ).toBe(false);
   });
 
   it("refuses a new place-named copy of an export, and a new pair a part would merge", () => {

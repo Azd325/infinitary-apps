@@ -208,7 +208,10 @@ export const LEDGER: Ledger = {
     },
     "allowance-sensors": {
       merges: "shared-build",
-      sides: [{ path: "src/core/quota/homeQuota.ts" }, { path: "src/core/helper/accounts.ts" }],
+      sides: [
+        { path: "src/core/quota/homeQuota.ts", name: "resolveQuotaAuth" },
+        { path: "src/core/helper/accounts.ts", name: "claudeUnread" },
+      ],
     },
     "secret-brings": {
       stands: "owns",
@@ -223,49 +226,54 @@ export const LEDGER: Ledger = {
     "client-background-tasks": {
       merges: "restart-rules",
       sides: [
-        { path: "src/core/orchestrator/crewToolHooks.ts" },
-        { path: "src/core/orchestrator/crewSupervisor.ts" },
-        { path: "src/core/helper/sessionHost.ts", name: "jobsChanged" },
+        { path: "src/core/orchestrator/crewToolHooks.ts", name: "keepClientTasks" },
+        { path: "src/core/helper/sessionHost.ts", name: "keepClientTasks" },
       ],
     },
     "stranded-jobs": {
       merges: "restart-rules",
       sides: [
-        { path: "src/core/bootRecovery.ts" },
-        { path: "src/core/storage/jobStore.ts" },
-        { path: "src/core/helper/placedTasks.ts" },
+        { path: "src/core/bootRecovery.ts", name: "interruptedJobNote" },
+        { path: "src/core/storage/jobStore.ts", name: "takeInterrupted" },
+        { path: "src/core/helper/placedTasks.ts", name: "markStoppedByQuit" },
       ],
     },
     "cut-turn": {
       merges: "restart-rules",
       sides: [
-        { path: "src/core/storage/inboxStore.ts" },
-        { path: "src/core/storage/taskRecords.ts" },
-        { path: "src/core/helper/sessionHost.ts" },
-        { path: "src/core/placed/placedSession.ts" },
+        { path: "src/core/storage/inboxStore.ts", name: "resetInFlight" },
+        { path: "src/core/storage/taskRecords.ts", name: "interruptLeftRunning" },
+        { path: "src/core/helper/sessionHost.ts", name: "interruptNumberedTurn" },
+        { path: "src/core/placed/placedSession.ts", name: "ended" },
       ],
     },
     "busy-and-idle-let-go": {
       merges: "restart-rules",
       sides: [
-        { path: "src/core/orchestrator/crewSessions.ts" },
-        { path: "src/core/placed/placedSession.ts" },
-        { path: "src/core/helper/sessionHost.ts" },
+        { path: "src/core/orchestrator/crewSessions.ts", name: "conversationBusy" },
+        { path: "src/core/placed/placedSession.ts", name: "isStreaming" },
+        { path: "src/core/helper/sessionHost.ts", name: "busy" },
       ],
     },
     "outside-data-pass": {
       merges: "restart-rules",
-      sides: [{ path: "src/core/integrations/savedOutsideData.ts" }, { path: "src/core/helper/sessionHost.ts" }],
+      sides: [
+        { path: "src/core/integrations/savedOutsideData.ts", name: "visit" },
+        { path: "src/core/helper/sessionHost.ts", name: "deleteOutside" },
+      ],
     },
     "session-event-follow": {
       merges: "restart-rules",
-      sides: [{ path: "src/core/orchestrator/crewToolHooks.ts" }, { path: "src/core/helper/sessionHost.ts" }],
+      sides: [
+        { path: "src/core/orchestrator/crewToolHooks.ts", name: "follow" },
+        { path: "src/core/helper/sessionHost.ts", name: "held.unsubscribe = await followCompletions(" },
+      ],
     },
     "jsonl-ledgers": {
       merges: "restart-rules",
       sides: [
         { path: "src/core/placed/placedLedger.ts", name: "PlacedLedger" },
-        { path: "src/core/helper/placedTasks.ts" },
+        { path: "src/core/helper/placedTasks.ts", name: "append" },
       ],
     },
     "retry-count": {
@@ -278,19 +286,19 @@ export const LEDGER: Ledger = {
     "tool-crossing": {
       merges: "tool-table",
       sides: [
-        { path: "src/core/placed/placedCallbacks.ts" },
-        { path: "src/core/helper/toolCallbacks.ts" },
+        { path: "src/core/placed/placedCallbacks.ts", name: "answerCall" },
+        { path: "src/core/helper/toolCallbacks.ts", name: "toolCallbacks" },
         { path: "src/core/session/openReads.ts", name: "APP_TOOL_REQUESTS" },
-        { path: "src/shared/work.ts" },
+        { path: "src/shared/work.ts", name: "workRequests" },
       ],
     },
     "session-spec": {
       stands: "link",
       why: "the spec crosses the connection as a wire shape the work computer rebuilds; no part of the plan merges it yet",
       sides: [
-        { path: "src/core/orchestrator/crewSession.ts" },
-        { path: "src/core/placed/placedSpecs.ts" },
-        { path: "src/core/helper/sessionHost.ts" },
+        { path: "src/core/orchestrator/crewSession.ts", name: "crewmateSessionSpec" },
+        { path: "src/core/placed/placedSpecs.ts", name: "askedSpec" },
+        { path: "src/core/helper/sessionHost.ts", name: "sessionSpec" },
       ],
     },
     "placed-card-shapes": {
@@ -329,84 +337,108 @@ export const LEDGER: Ledger = {
       merges: "working-copies",
       sides: [
         { path: "src/core/workspace/workspaceService.ts", name: "taskWorkStatus" },
-        { path: "src/core/helper/workingCopies.ts" },
-        { path: "src/core/helper/cleanUp.ts" },
+        { path: "src/core/helper/workingCopies.ts", name: "This task's working copy holds unmerged work the home has not kept." },
+        { path: "src/core/helper/cleanUp.ts", name: "status.present && (status.dirty || status.unlandedCommits > 0)" },
       ],
     },
     "retire-at-close": {
       merges: "working-copies",
       sides: [
-        { path: "src/core/orchestrator/taskClose.ts" },
-        { path: "src/core/placed/placedCopies.ts" },
-        { path: "src/core/helper/workingCopies.ts" },
+        { path: "src/core/orchestrator/taskClose.ts", name: "retireWorktreeOf" },
+        { path: "src/core/placed/placedCopies.ts", name: "retire" },
+        { path: "src/core/helper/workingCopies.ts", name: "retire" },
       ],
     },
     "leftover-copy": {
       merges: "working-copies",
-      sides: [{ path: "src/core/orchestrator/crewWatch.ts" }, { path: "src/core/placed/placedCopies.ts" }],
+      sides: [
+        { path: "src/core/orchestrator/crewWatch.ts", name: "retireOrphanWorktrees" },
+        { path: "src/core/placed/placedCopies.ts", name: "retireLeftover" },
+      ],
     },
     "fork-push-check": {
       merges: "working-copies",
-      sides: [{ path: "src/shared/contributions.ts" }, { path: "src/core/helper/workingCopies.ts" }],
+      sides: [
+        { path: "src/shared/contributions.ts", name: "contributionOriginMatches" },
+        { path: "src/core/helper/workingCopies.ts", name: "checkPushOrigin" },
+      ],
     },
     "clone-routine": {
       merges: "working-copies",
-      sides: [{ path: "src/core/workspace/repoRegistry.ts" }, { path: "src/core/helper/workingCopies.ts" }],
+      sides: [
+        { path: "src/core/workspace/repoRegistry.ts", name: "clone" },
+        { path: "src/core/helper/workingCopies.ts", name: "clone" },
+      ],
     },
     "git-hosts": {
       merges: "shared-build",
-      sides: [{ path: "src/core/forge/signIns.ts" }, { path: "src/core/helper/forges.ts" }],
+      sides: [
+        { path: "src/core/forge/signIns.ts", name: "forgeGitHosts" },
+        { path: "src/core/helper/forges.ts", name: "hosts" },
+      ],
     },
     "chunked-receive": {
       merges: "shared-build",
       sides: [
-        { path: "src/core/placed/placedCallbacks.ts" },
-        { path: "src/core/placed/placedCopies.ts" },
-        { path: "src/core/helper/workingCopies.ts" },
-        { path: "src/core/helper/placedTasks.ts" },
+        { path: "src/core/placed/placedCallbacks.ts", name: "writePiece" },
+        { path: "src/core/placed/placedCopies.ts", name: "download" },
+        { path: "src/core/helper/workingCopies.ts", name: "The workspace's pieces run past its size." },
+        { path: "src/core/helper/placedTasks.ts", name: "Buffer.from(piece.data, \"base64\")" },
       ],
     },
     "keyed-serial-queue": {
       merges: "shared-build",
-      sides: [{ path: "src/core/placed/placedCopies.ts" }, { path: "src/core/helper/workingCopies.ts" }],
+      sides: [
+        { path: "src/core/placed/placedCopies.ts", name: "inTurn" },
+        { path: "src/core/helper/workingCopies.ts", name: "serial" },
+      ],
     },
 
     // Start, update, resources and main wiring.
     "secret-intent": {
       merges: "shared-build",
       sides: [
-        { path: "src/core/secrets/requests.ts" },
-        { path: "src/core/secrets/elsewhere.ts" },
-        { path: "src/core/helper/secretUses.ts" },
+        { path: "src/core/secrets/requests.ts", name: "This intent already names a different operation." },
+        { path: "src/core/secrets/elsewhere.ts", name: "This intent already names a different operation." },
+        { path: "src/core/helper/secretUses.ts", name: "This intent already names a different operation." },
       ],
     },
     "fseventsd-guard": {
       merges: "shared-build",
-      sides: [{ path: "src/core/placed/homeFseventsd.ts" }, { path: "src/core/helper/run.ts" }],
+      sides: [
+        { path: "src/core/placed/homeFseventsd.ts", name: "!standIns.fseventsdFixture) return \"failed\"" },
+        { path: "src/core/helper/run.ts", name: "!fileEventsFixture) return \"failed\"" },
+      ],
     },
     "agent-lifecycle": {
       merges: "start-and-update",
       sides: [
-        { path: "src/core/helper/background.ts" },
-        { path: "src/core/helper/runAgent.ts" },
-        { path: "src/main/startAtBoot.ts" },
+        { path: "src/core/helper/background.ts", name: "launchd" },
+        { path: "src/core/helper/runAgent.ts", name: "startRunAgent" },
+        { path: "src/main/startAtBoot.ts", name: "runStartAtBoot" },
       ],
     },
     "units-folder": {
       merges: "start-and-update",
       sides: [
-        { path: "src/core/helper/runAgent.ts" },
-        { path: "src/main/workContext.ts" },
-        { path: "src/core/helper/background.ts" },
+        { path: "src/core/helper/runAgent.ts", name: "userUnitsDir" },
+        { path: "src/main/workContext.ts", name: "env.XDG_CONFIG_HOME?.trim()" },
+        { path: "src/core/helper/background.ts", name: "SYSTEMD_RUNNING" },
       ],
     },
     "root-package-install": {
       merges: "start-and-update",
-      sides: [{ path: "src/core/update/linuxInstall.ts" }, { path: "src/core/devices/ubuntuPackage.ts" }],
+      sides: [
+        { path: "src/core/update/linuxInstall.ts", name: "PRIVILEGED_INSTALL" },
+        { path: "src/core/devices/ubuntuPackage.ts", name: "INSTALL_AS_ROOT" },
+      ],
     },
     "checked-download": {
       merges: "start-and-update",
-      sides: [{ path: "src/core/update/updateDownload.ts" }, { path: "src/core/devices/remoteDownload.ts" }],
+      sides: [
+        { path: "src/core/update/updateDownload.ts", name: "downloadChecked" },
+        { path: "src/core/devices/remoteDownload.ts", name: "MAC_DOWNLOAD" },
+      ],
     },
     "capability-bag": {
       merges: "start-and-update",
@@ -420,26 +452,28 @@ export const LEDGER: Ledger = {
       sides: [
         { path: "src/main/work.ts", name: "STOP_SIGNALS" },
         { path: "src/main/runHandOver.ts", name: "STOP_SIGNALS" },
-        { path: "src/main/app.ts" },
       ],
     },
     "save-before-update": {
       merges: "start-and-update",
-      sides: [{ path: "src/core/orchestrator/crewUpdates.ts" }, { path: "src/core/helper/updateSaves.ts" }],
+      sides: [
+        { path: "src/core/orchestrator/crewUpdates.ts", name: "saveForUpdate" },
+        { path: "src/core/helper/updateSaves.ts", name: "saveForUpdate" },
+      ],
     },
 
     // Settings, channels and views.
     "account-list": {
       merges: "sign-in-views",
       sides: [
-        { path: "src/renderer/src/settings/SubscriptionsTab.tsx" },
-        { path: "src/renderer/src/settings/DeviceSignIns.tsx" },
+        { path: "src/renderer/src/settings/SubscriptionsTab.tsx", name: "renderRow={(row) =>" },
+        { path: "src/renderer/src/settings/DeviceSignIns.tsx", name: "DeviceSignInGroups" },
       ],
     },
     "sign-in-aside": {
       merges: "sign-in-views",
       sides: [
-        { path: "src/renderer/src/accounts/ConnectChips.tsx" },
+        { path: "src/renderer/src/accounts/ConnectChips.tsx", name: "AuthAside" },
         { path: "src/renderer/src/settings/ForgeSection.tsx", name: "SignInAside" },
         { path: "src/renderer/src/settings/DeviceSignIns.tsx", name: "DeviceSignInAside" },
       ],
@@ -447,7 +481,7 @@ export const LEDGER: Ledger = {
     "sign-in-flow-state": {
       merges: "sign-in-views",
       sides: [
-        { path: "src/renderer/src/accounts/signInFlight.ts" },
+        { path: "src/renderer/src/accounts/signInFlight.ts", name: "signInFlightSnapshot" },
         { path: "src/shared/signIns.ts", name: "DeviceSignInFlow" },
       ],
     },
@@ -468,9 +502,9 @@ export const LEDGER: Ledger = {
     "sign-in-channels": {
       merges: "sign-in-channels",
       sides: [
-        { path: "src/shared/channels/signIns.ts" },
-        { path: "src/shared/channels/devices.ts" },
-        { path: "src/core/dispatcher/deviceCustomHandlers.ts" },
+        { path: "src/shared/channels/signIns.ts", name: "signInChannels" },
+        { path: "src/shared/channels/devices.ts", name: "deviceChannels" },
+        { path: "src/core/dispatcher/deviceCustomHandlers.ts", name: "deviceCustomHandlers" },
       ],
     },
   },
