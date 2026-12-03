@@ -32,7 +32,8 @@ import {
 import "./customApi.css";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
-import { formatList } from "@shared/i18n/format";
+import { customCheckRetry, customChecksAtOnce, runCustomChecks } from "@shared/customCheckPool";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { FirstmateChoice } from "./CustomApiFirstmate";
 import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
@@ -859,55 +860,81 @@ export function CustomApiForm({
         };
         setModels(current);
         const testable = homeCheckedFirst(current, fromHome?.definition);
-        let latest = view;
         let tested = false;
-        for (const [index, row] of testable.entries()) {
+        const toCheck: typeof testable = [];
+        for (const row of testable) {
           if (!row.context || !row.output) {
             rows[row.uiId] = { text: sizesUnknown(), at: "sizes" };
             mark(row.uiId, "bad");
             continue;
           }
           tested = true;
-          const modelId = row.id.trim();
-          // A check that still counts, such as one on a line this edit left alone
-          // or one the home's check stands in for, is not sent again.
-          const saved = latest.models.find((model) => model.id === modelId);
-          if (saved?.checked) {
-            mark(row.uiId, "ok", saved);
-            continue;
-          }
-          mark(row.uiId, "run");
+          // A check that still counts, such as one on a line this edit left alone, is not sent again.
+          const saved = view.models.find((model) => model.id === row.id.trim());
+          if (saved?.checked) mark(row.uiId, "ok", saved);
+          else toCheck.push(row);
+        }
+        let finished = 0;
+        const counted = () =>
           setProgress(
-            m.accountsCustomApiCheckingModel({
-              model: modelId,
-              index: String(index + 1),
-              total: String(testable.length),
+            m.accountsCustomApiCheckingCount({
+              done: formatNumber(finished),
+              total: formatNumber(toCheck.length),
             }),
           );
-          const checked = await api.check(view.draftId, modelId);
-          latest = checked;
-          const after = checked.models.find((model) => model.id === modelId);
-          if (after?.checked) {
-            mark(row.uiId, "ok", after);
-            continue;
+        if (toCheck.length) counted();
+        let stopped = false;
+        const draftId = view.draftId;
+        await runCustomChecks<
+          FormModel,
+          {
+            after?: CustomApiView["models"][number];
+            category?: CustomApiFailureCategory;
+            placed?: ReturnType<typeof placeCustomApiFailure>;
           }
-          mark(row.uiId, "bad");
-          const category: CustomApiFailureCategory = after?.category ?? "malformed";
-          const placed = placeCustomApiFailure(category, {
-            ...context,
-            stage: "check",
-            model: modelId,
-            ...(after?.status !== undefined ? { status: after.status } : {}),
-            ...(after?.reason ? { reason: after.reason } : {}),
-          });
-          if (placed.at === "row")
-            rows[row.uiId] = { text: placed.text, at: category === "limits" ? "sizes" : "model" };
-          else {
-            // The address or the key is at fault, so the other models would fail the same way.
-            show(placed, found);
-            break;
-          }
-        }
+        >(toCheck, {
+          atOnce: customChecksAtOnce(view.mode),
+          check: async (row) => {
+            const modelId = row.id.trim();
+            mark(row.uiId, "run");
+            const checked = await api.check(draftId, modelId);
+            const after = checked.models.find((model) => model.id === modelId);
+            if (after?.checked) return { result: { after } };
+            const category: CustomApiFailureCategory = after?.category ?? "malformed";
+            const placed = placeCustomApiFailure(category, {
+              ...context,
+              stage: "check",
+              model: modelId,
+              ...(after?.status !== undefined ? { status: after.status } : {}),
+              ...(after?.reason ? { reason: after.reason } : {}),
+            });
+            return {
+              result: { after, category, placed },
+              retry: customCheckRetry({ category, retryAfterMs: after?.retryAfterMs }),
+              // The address or the key is at fault, so the other models would fail the same way.
+              stop: placed.at !== "row",
+            };
+          },
+          finished: (row, { after, category, placed }) => {
+            finished += 1;
+            counted();
+            if (!placed) {
+              mark(row.uiId, "ok", after);
+              return;
+            }
+            mark(row.uiId, "bad");
+            if (placed.at === "row")
+              rows[row.uiId] = { text: placed.text, at: category === "limits" ? "sizes" : "model" };
+            // Checks still in flight when one stops may fail the same way; the first says why.
+            else if (!stopped) {
+              stopped = true;
+              show(placed, found);
+            }
+          },
+        });
+        // A check stopped before its last try leaves its line as it was before Save.
+        current = current.map(({ state, ...row }) => (state === "run" ? row : { ...row, state }));
+        setModels(current);
         // Nothing could be tested, and the list did not answer at this path either.
         if (!tested && noListHint) show(noListHint, found);
         if (Object.keys(found).length || Object.keys(rows).length) return stop();
