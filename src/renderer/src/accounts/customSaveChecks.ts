@@ -37,7 +37,9 @@ export async function checkForSave<Row extends { id: string }>(
   firstAlone = false,
 ): Promise<void> {
   let done = 0;
+  // From final results only: a refusal for rate limits is tried again before it counts.
   let stopped = false;
+  let refused = false;
   let latest: CustomApiView | undefined;
   const run = (batch: readonly Row[], atOnce: number) =>
     runCustomChecks<
@@ -60,18 +62,19 @@ export async function checkForSave<Row extends { id: string }>(
           ...(after?.status !== undefined ? { status: after.status } : {}),
           ...(after?.reason ? { reason: after.reason } : {}),
         });
-        const stop = placed.at !== "row";
-        if (stop) stopped = true;
+        const retry = customCheckRetry({ category, retryAfterMs: after?.retryAfterMs });
+        if (retry?.reason === "rate-limit") refused = true;
         return {
           result: { after, category, placed },
-          retry: customCheckRetry({ category, retryAfterMs: after?.retryAfterMs }),
+          retry,
           // The address or the key is at fault, so the other models would fail the same way.
-          stop,
+          stop: placed.at !== "row",
         };
       },
       finished: (row, { after, category, placed }) => {
         done += 1;
         events.counted(done);
+        if (placed && placed.at !== "row") stopped = true;
         if (placed && category) events.failed(row, category, placed);
         else events.passed(row, after);
       },
@@ -91,5 +94,7 @@ export async function checkForSave<Row extends { id: string }>(
     events.counted(done);
     events.passed(row, after);
   }
-  await run(rest, atOnce);
+  // The first model's run is its own pool, so a refusal for rate limits there
+  // carries over: the rest go one at a time, as the same run would.
+  await run(rest, refused ? 1 : atOnce);
 }
