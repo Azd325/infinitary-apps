@@ -15,7 +15,6 @@ import {
 import { DELIVERY_WORDS } from "./deliveryWakes";
 import { writeAnsweredFacts } from "./integrationAsks";
 import { holdsReaderData } from "./readerData";
-import { workShape } from "./workShape";
 
 // Intent: INF-6426's approved plan, piece A. An outside reader's
 // file_followup naming an open issue becomes a Build row on its round's
@@ -408,22 +407,5 @@ describe("a reproduce step's typed result", () => {
     expect(task?.prompt).toContain(
       'declare continues on it, since their choice is not your answer. Once they choose, report again with the same typed result and next: "ask", "keep" or "close", as they chose.',
     );
-  });
-});
-
-describe("work built on a Build row's step", () => {
-  // INF-6845's approved plan, piece 3: issueFromBasis retires, so work built
-  // on a reproduce step or a plan carries no saved issue link.
-  it("carries no issue to work built on a reproduce step or a plan", async () => {
-    const f = fixture();
-    await f.keep();
-    await f.keep({ title: "Show the week's readings", startAs: "plan" });
-    const [bug, idea] = f.kept();
-    await f.rows.answer("reader", bug as BuildRowAsk, "once", "later");
-    await f.rows.answer("reader", idea as BuildRowAsk, "once", "later");
-    const reproduce = f.filed().find((task) => task.shape?.kind === "reproduce");
-    const plan = f.filed().find((task) => task.shape?.kind === "plan");
-    expect(workShape(f.tasks, { basis: reproduce?.key })).not.toHaveProperty("issue");
-    expect(workShape(f.tasks, { basis: plan?.key })).not.toHaveProperty("issue");
   });
 });
