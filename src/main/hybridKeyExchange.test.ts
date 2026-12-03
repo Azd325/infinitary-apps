@@ -24,7 +24,13 @@ async function handshake(
   const home = createKeyIdentity("test home");
   const device = createKeyIdentity("test device");
   const server = tls.createServer(
-    { key: home.key, cert: home.cert, requestCert: true, rejectUnauthorized: false, minVersion: "TLSv1.3" },
+    {
+      key: home.key,
+      cert: home.cert,
+      requestCert: true,
+      rejectUnauthorized: false,
+      minVersion: "TLSv1.3",
+    },
     (socket) => socket.end(),
   );
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
@@ -44,7 +50,7 @@ async function handshake(
           const info = socket.getEphemeralKeyInfo();
           const protocol = socket.getProtocol();
           socket.end();
-          resolve({ protocol, group: "name" in info ? info.name : undefined });
+          resolve({ protocol, group: info && "name" in info ? info.name : undefined });
         },
       );
       socket.on("error", reject);
