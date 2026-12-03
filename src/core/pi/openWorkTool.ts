@@ -19,7 +19,7 @@ export function createOpenWorkTool(read: (input: OpenWorkInput) => OpenWorkAnswe
     parameters: Type.Object({
       ask: Type.Optional(Type.String({ description: "One message by its ask_id" })),
       card: Type.Optional(Type.String({ description: "One card by its card_id" })),
-      index: Type.Optional(Type.Boolean({ description: "One short row per message and card" })),
+      index: Type.Optional(Type.Boolean()),
       next: Type.Optional(Type.String({ description: "The next part an earlier read named" })),
     }),
     run: async (params) => {

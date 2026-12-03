@@ -9,7 +9,7 @@ What the first mate is now told:
 - `FOLD_RECOVERY` asks for `open_work` with `index`, and to read a row whole by its `ask` or `card` before acting on it.
 
 Homes: the index is `open_work`'s parameter and description; the order of reads after a fold is the recovery line of the context.
-The tool description's change is a reordering of one clause plus four words, and the new parameter adds about a dozen tokens to the fixed context (`tests/firstmate-fixed-context.test.ts`).
+The tool description's change is a reordering of one clause plus four words, and the new parameter, described by the tool, adds a few tokens to the fixed context (`tests/firstmate-fixed-context.test.ts`).
 
 Served sentences removed or altered (`node scripts/served-sentences.ts`), first mate:
 
