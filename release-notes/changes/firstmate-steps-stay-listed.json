@@ -9,7 +9,7 @@
       "picture": {
         "dark": "firstmate-steps-stay-listed-dark.webp",
         "light": "firstmate-steps-stay-listed-light.webp",
-        "alt": "The Tasks board shows a task handed to the first mate under Working, reading With your first mate, beside two tasks in Backlog waiting for Start"
+        "alt": "The Tasks board shows a task marked first mate under Working, reading With your first mate, and two tasks in Backlog waiting for Start, one of them assigned to the first mate"
       },
       "docsSite": [
         "tasks-and-crewmates"
