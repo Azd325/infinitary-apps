@@ -153,7 +153,18 @@ export type AccountRecord = {
    * again on the next try, so a lost answer never uses a second reset.
    */
   savedResetAttempt?: { key: string; creditId?: string };
+  /**
+   * The provider's usage service asked Infinitary to wait until `until`
+   * (epoch ms) before reading this account's allowance again, under the
+   * login named then: Claude's answer 429 (docs/quota.md, "Claude's wait").
+   * Kept on the row so an app restart does not ask inside the wait; a
+   * changed login ends it. Absent is no wait, as on an older row.
+   */
+  quotaWait?: QuotaWait;
 };
+
+/** A saved allowance wait (`AccountRecord.quotaWait`). */
+export type QuotaWait = { until: number; login?: string };
 
 /**
  * A cut-off recorded on an account (the cut-off contract, docs/quota.md
@@ -261,6 +272,8 @@ export class AccountVault {
   private readonly healthInFlight = new Map<string, Promise<CredentialHealth>>();
   /** Pi accounts whose last credential read the provider refused the refresh token for. */
   private readonly lapsedRefresh = new Set<string>();
+  /** `acceptedMark`'s counts, in memory: a restart starts every account at zero. */
+  private readonly acceptedMarks = new Map<string, number>();
 
   private readonly pi: PiAccountBackend;
   private readonly now: () => number;
@@ -1011,9 +1024,38 @@ export class AccountVault {
    * sign-out stood.
    */
   noteAccepted(accountId: string): boolean {
+    this.acceptedMarks.set(accountId, this.acceptedMark(accountId) + 1);
     if (this.cutOff(accountId)?.class !== "signed_out") return false;
     this.clearCutOff(accountId);
     return true;
+  }
+
+  /**
+   * How many times this run the provider accepted the account's login
+   * (`noteAccepted`): a turn served on it, a good allowance reading or its
+   * Sign in. The quota sensor holds a rejected Claude sign-in until this
+   * moves, among other facts (docs/quota.md, "A rejected sign-in is held").
+   */
+  acceptedMark(accountId: string): number {
+    return this.acceptedMarks.get(accountId) ?? 0;
+  }
+
+  /** The allowance wait saved on the account's row, if one stands. */
+  quotaWait(accountId: string): QuotaWait | undefined {
+    const wait = this.registry.accounts.find((entry) => entry.id === accountId)?.quotaWait;
+    return wait ? { ...wait } : undefined;
+  }
+
+  /** Save, replace or end the account's allowance wait; an unchanged one writes nothing. */
+  setQuotaWait(accountId: string, wait: QuotaWait | undefined): void {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (!account) return;
+    const saved = account.quotaWait;
+    if (!wait && !saved) return;
+    if (wait && saved?.until === wait.until && saved.login === wait.login) return;
+    if (wait) account.quotaWait = { ...wait };
+    else delete account.quotaWait;
+    this.saveRegistry();
   }
 
   /**
@@ -1590,7 +1632,10 @@ export class AccountVault {
     const changed = account.login !== undefined;
     account.login = login;
     // The new login's reading is its own: nothing tried on the old one stands.
-    if (changed) delete account.goesByAnswers;
+    if (changed) {
+      delete account.goesByAnswers;
+      delete account.quotaWait;
+    }
     this.saveRegistry();
     if (!changed) return false;
     this.clearCutOff(accountId);
