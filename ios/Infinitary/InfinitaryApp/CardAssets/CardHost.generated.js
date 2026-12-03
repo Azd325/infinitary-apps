@@ -108773,29 +108773,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunbookComputerCleanupDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `نظرة للقراءة فقط بعد الإذن، وبطاقة لاختيار ما يُوقف أو يُحذف من البقايا.`;
+        return `نظرة للقراءة فقط بعد الإذن، وبطاقة لاختيار ما يُوقف أو يُحذف من البقايا، ومراقبة خدمة تغييرات الملفات على كل Mac.`;
       case "de":
-        return `Ein reiner Lese-Blick nach deiner Erlaubnis und eine Karte, um zu wählen, welche Reste gestoppt oder gelöscht werden.`;
+        return `Ein reiner Lese-Blick nach deiner Erlaubnis, eine Karte, um zu wählen, welche Reste gestoppt oder gelöscht werden, und die Beobachtung des Dateiänderungsdienstes auf jedem Mac.`;
       case "es":
-        return `Una revisión de solo lectura tras tu permiso, y una tarjeta para elegir qué restos detener o eliminar.`;
+        return `Una revisión de solo lectura tras tu permiso, una tarjeta para elegir qué restos detener o eliminar, y la vigilancia del servicio de cambios de archivos en cada Mac.`;
       case "fr":
-        return `Un examen en lecture seule après autorisation, et une carte pour choisir les restes à arrêter ou supprimer.`;
+        return `Un examen en lecture seule après autorisation, une carte pour choisir les restes à arrêter ou supprimer, et la surveillance du service de suivi des fichiers sur chaque Mac.`;
       case "ja":
-        return `許可を得てから読み取りだけで確認し、止めるか削除する残りものをカードで選びます。`;
+        return `許可を得てから読み取りだけで確認し、止めるか削除する残りものをカードで選び、各 Mac のファイル変更サービスを見守ります。`;
       case "ko":
-        return `허락을 받은 뒤 읽기만 하며 살펴보고, 멈추거나 삭제할 남은 것들을 카드로 골라요.`;
+        return `허락을 받은 뒤 읽기만 하며 살펴보고, 멈추거나 삭제할 남은 것들을 카드로 고르고, 각 Mac의 파일 변경 서비스를 지켜봐요.`;
       case "pt-BR":
-        return `Uma olhada somente leitura depois da permissão, e um cartão para escolher quais sobras parar ou excluir.`;
+        return `Uma olhada somente leitura depois da permissão, um cartão para escolher quais sobras parar ou excluir, e a vigilância do serviço de alterações de arquivos em cada Mac.`;
       case "zh-Hans":
-        return `获得许可后进行只读查看，并用一张卡片选择要停止或删除哪些残留。`;
+        return `获得许可后进行只读查看，用一张卡片选择要停止或删除哪些残留，并留意每台 Mac 的文件变更服务。`;
       case "zh-Hant":
-        return `獲得許可後進行唯讀查看，並用一張卡片選擇要停止或刪除哪些殘留。`;
+        return `獲得許可後進行唯讀查看，用一張卡片選擇要停止或刪除哪些殘留，並留意每台 Mac 的檔案變更服務。`;
       case "en-XA":
-        return `[Å ŕéáð-öñļý ļööķ áƒţéŕ þéŕɱîššîöñ, áñð á çáŕð ţö çĥööšé ŵĥîçĥ ļéƒţöṽéŕš ţö šţöþ öŕ ðéļéţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Å ŕéáð-öñļý ļööķ áƒţéŕ þéŕɱîššîöñ, á çáŕð ţö çĥööšé ŵĥîçĥ ļéƒţöṽéŕš ţö šţöþ öŕ ðéļéţé, áñð ţĥé ŵáţçĥ öñ éáçĥ Ṁáç'š ƒîļé çĥáñĝé šéŕṽîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A read-only look after permission, and a card to choose which leftovers to stop or delete.‬`;
+        return `‮A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac's file change service.‬`;
     }
-    return `A read-only look after permission, and a card to choose which leftovers to stop or delete.`;
+    return `A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac's file change service.`;
   }
   function settingsRunbookComputerCleanupName() {
     switch (currentLanguage()) {

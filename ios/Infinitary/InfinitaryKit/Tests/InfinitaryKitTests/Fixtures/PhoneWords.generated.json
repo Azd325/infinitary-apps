@@ -3799,7 +3799,7 @@
   {"said":{"m":"settingsRunbookCareName"},"words":"Rigor levels"},
   {"said":{"m":"settingsRunbookCasualProjectsDescription"},"words":"How the first mate sets up small projects for fun or personal use."},
   {"said":{"m":"settingsRunbookCasualProjectsName"},"words":"Casual projects"},
-  {"said":{"m":"settingsRunbookComputerCleanupDescription"},"words":"A read-only look after permission, and a card to choose which leftovers to stop or delete."},
+  {"said":{"m":"settingsRunbookComputerCleanupDescription"},"words":"A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac's file change service."},
   {"said":{"m":"settingsRunbookComputerCleanupName"},"words":"Computer cleanup"},
   {"said":{"m":"settingsRunbookDeliveryDescription"},"words":"How crewmates judge checks, repairs and readiness to merge."},
   {"said":{"m":"settingsRunbookDeliveryName"},"words":"Delivery judgment"},
