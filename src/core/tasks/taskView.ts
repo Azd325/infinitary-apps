@@ -337,6 +337,7 @@ export function viewOf(
       decision:
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
+      handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
     }),
     closedReason: record.closedReason,
     ...(replaced(record) ? { replacedBy: graph.replacedBy.get(record.id) } : {}),

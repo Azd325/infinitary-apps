@@ -88,6 +88,24 @@ describe("the task protocol (task-system P3)", () => {
     });
   });
 
+  // Same choice: a handed task is under Working, so its tile must not read
+  // "Waiting for Start"; an assigned one still waits for the Start that hands it.
+  it("lists no Start wait on a task handed to the first mate", () => {
+    const { tasks, protocol } = taskProtocolFixture();
+    for (const id of ["waiting", "handed"])
+      seedTask(tasks, {
+        id,
+        title: id,
+        shape: { kind: "unclear", doer: "firstmate" },
+        status: "queued",
+        startPolicy: "on-request",
+      });
+    expect(tasks.starts.handToFirstmate("handed", "captain")).toBe(true);
+    const board = Object.fromEntries(protocol.board().tasks.map((task) => [task.id, task]));
+    expect(board.waiting?.waits.map((wait) => wait.label)).toEqual(["Waiting for Start"]);
+    expect(board.handed?.waits).toEqual([]);
+  });
+
   it("publishes actual placement together on the board and task-change stream", () => {
     const { tasks, protocol, events } = taskProtocolFixture();
     tasks.create({ id: "placed", title: "Placed crew", prompt: "p", repoId: "r1" });
