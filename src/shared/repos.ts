@@ -8,6 +8,7 @@ import { type ForgeKind, hasChangeRequests } from "./forge";
 import { changeRequestHost, serverFactsAt } from "./forgeKinds";
 import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
 import { placementRequirementsSchema } from "./placement";
+import { repoFileSettingsSchema } from "./projectFiles";
 import { rigorSchema } from "./rigor";
 
 /**
@@ -382,6 +383,22 @@ export function noChecksSaid(name: string, change: NoChecksChange): Said {
     : said("feedNoChecksEnded", { name, check: change.check, change: change.change });
 }
 
+/**
+ * The Activity line when a repository's own `.infinitary/settings.json`
+ * changed what applies, or a change to it waits for the captain's Apply.
+ */
+export function fileSettingsSaid(
+  repo: Pick<RepoView, "name" | "fileSettings">,
+  change: "applied" | "waiting",
+): Said {
+  const commit = (
+    change === "waiting" ? repo.fileSettings?.pending?.commit : repo.fileSettings?.commit
+  )?.slice(0, 7);
+  return change === "applied"
+    ? said("feedFileSettingsApplied", { name: repo.name, commit: commit ?? "" })
+    : said("feedFileSettingsWaiting", { name: repo.name, commit: commit ?? "" });
+}
+
 export const repoViewSchema = z.object({
   id: z.string(),
   /** The fleet name (unique; names the fleet-root entry), shown in surfaces. */
@@ -451,6 +468,13 @@ export const repoViewSchema = z.object({
    * older home, which offers them by host alone.
    */
   batchesOffered: z.boolean().optional(),
+  /**
+   * The settings its own `.infinitary/settings.json` sets, which `scope`,
+   * `rigor` and `noChecks` above already read, and a change to it waiting
+   * for the captain's Apply (docs/project-files.md, "Settings"); absent
+   * while the file sets nothing and nothing waits.
+   */
+  fileSettings: repoFileSettingsSchema.optional(),
 });
 export type RepoView = z.infer<typeof repoViewSchema>;
 
