@@ -705,3 +705,104 @@ describe("the rule a wake about a task points to", () => {
     expect(f.notes.pointer(audit)).toBeUndefined();
   });
 });
+
+// The rule the approved plan for INF-8592 finding 8 sets, as one sentence: the lines a late
+// report added go to one open task of the automation at a time, until it reports its page or
+// closes, and no line is kept twice, however briefs, reports, resent reports, the captain's own
+// edits and closes interleave. Each case is a seeded sequence of those steps against the real
+// RuleNotes, Scheduler and ScheduleStore; both halves are checked after every step.
+describe("a rule's carried lines across any order of briefs, reports and closes", () => {
+  const CASES = 30;
+  const STEPS = 24;
+  const SEED = 0x8682;
+  const POOL = [
+    "- Sessions from the phone sit in their own folder.",
+    "- Archived sessions are skipped.",
+    "- The captain prefers one task per finding.",
+    "- Memory warnings older than a week are noise.",
+    "- Failed sign-ins are filed under the account's own task.",
+    "- The audit stops at the first hundred sessions.",
+  ];
+
+  /** A small seeded generator (mulberry32), so every run tries the same sequences. */
+  function random(seed: number) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+    };
+  }
+
+  it("hands each carried line to at most one open task, and keeps no line in two carried sets", async () => {
+    const next = random(SEED);
+    const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
+    for (let index = 0; index < CASES; index += 1) {
+      const f = setup();
+      f.scheduler.saveNotes(f.rule.id, LEARNED, { by: "captain" });
+      const pages = new Map<string, string>();
+      const reported = new Set<string>();
+      const holds = new Map<string, Set<string>>();
+      let made = 0;
+      const brief = async (ids: string[]) => {
+        const sections = await Promise.all(ids.map((id) => f.notes.briefSection(id)));
+        for (const [at, id] of ids.entries()) {
+          const section = sections[at] ?? "";
+          const page = /(\/\S+automation-notes\.md)/.exec(section)?.[1];
+          if (page) pages.set(id, page);
+          const file = /(\/\S+automation-notes-carried\.md)/.exec(section)?.[1];
+          if (!file) continue;
+          for (const line of (await readFile(file, "utf8")).split("\n")) {
+            const holder = [...holds].find(([other, lines]) => other !== id && lines.has(line));
+            expect(
+              holder,
+              `case ${index}: "${line}" handed to ${id} while ${holder?.[0]} holds it`,
+            ).toBeUndefined();
+            holds.set(id, (holds.get(id) ?? new Set()).add(line));
+          }
+        }
+      };
+      const open = () =>
+        [...pages.keys()].filter((id) =>
+          ["open", "active"].includes(f.tasks.get(id)?.status ?? ""),
+        );
+      for (let step = 0; step < STEPS; step += 1) {
+        const roll = next();
+        const tasks = open();
+        if (roll < 0.3 || tasks.length === 0) {
+          const ids = Array.from({ length: 1 + Math.floor(next() * 3) }, (_, at) =>
+            f.run(`run-${made + at + 1}`),
+          );
+          made += ids.length;
+          await brief(ids);
+        } else if (roll < 0.45) {
+          const current = f.scheduler.notes(f.rule.id)?.text ?? LEARNED;
+          f.scheduler.saveNotes(f.rule.id, `${current}\n- The captain's line ${step}.`, {
+            by: "captain",
+          });
+        } else if (roll < 0.85) {
+          const id = pick(tasks);
+          const page = pages.get(id) as string;
+          if (!reported.has(id) || next() < 0.5) {
+            const carried = [...(holds.get(id) ?? [])];
+            const added = [...POOL, ...carried].filter(() => next() < 0.4);
+            await writeFile(page, [await readFile(page, "utf8"), ...added].join("\n"));
+          }
+          await f.report(id, [page]);
+          reported.add(id);
+          holds.delete(id);
+        } else {
+          const id = pick(tasks);
+          f.tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+          holds.delete(id);
+        }
+        const kept = f.store.carriedNotes(f.rule.id).flatMap((set) => set.text.split("\n"));
+        expect(new Set(kept).size, `case ${index} step ${step}: ${kept.join(" | ")}`).toBe(
+          kept.length,
+        );
+      }
+    }
+  });
+});
