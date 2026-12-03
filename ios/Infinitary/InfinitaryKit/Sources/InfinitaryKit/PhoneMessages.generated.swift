@@ -787,7 +787,6 @@ public enum PhoneMessages {
     public static func `cardRecordFoldNoPlan`() -> String { PhoneWords.format("cardRecordFoldNoPlan", []) }
     public static func `cardRecordGoal`() -> String { PhoneWords.format("cardRecordGoal", []) }
     public static func `cardRecordHoldsUp`() -> String { PhoneWords.format("cardRecordHoldsUp", []) }
-    public static func `cardRecordIssue`() -> String { PhoneWords.format("cardRecordIssue", []) }
     public static func `cardRecordLoading`() -> String { PhoneWords.format("cardRecordLoading", []) }
     public static func `cardRecordNoPlanWhy`() -> String { PhoneWords.format("cardRecordNoPlanWhy", []) }
     public static func `cardRecordNoReason`() -> String { PhoneWords.format("cardRecordNoReason", []) }
@@ -6489,7 +6488,6 @@ extension PhoneWords {
         "cardRecordFoldNoPlan": [],
         "cardRecordGoal": [],
         "cardRecordHoldsUp": [],
-        "cardRecordIssue": [],
         "cardRecordLoading": [],
         "cardRecordNoPlanWhy": [],
         "cardRecordNoReason": [],

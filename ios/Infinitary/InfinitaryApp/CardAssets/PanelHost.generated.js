@@ -26934,33 +26934,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Holds up`;
   }
-  function cardRecordIssue() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `البلاغ`;
-      case "de":
-        return `Issue`;
-      case "es":
-        return `Incidencia`;
-      case "fr":
-        return `Ticket`;
-      case "ja":
-        return `Issue`;
-      case "ko":
-        return `이슈`;
-      case "pt-BR":
-        return `Issue`;
-      case "zh-Hans":
-        return `议题`;
-      case "zh-Hant":
-        return `議題`;
-      case "en-XA":
-        return `[Îššûé ~~]`;
-      case "ar-XB":
-        return `‮Issue‬`;
-    }
-    return `Issue`;
-  }
   function cardRecordLoading() {
     switch (currentLanguage()) {
       case "ar":
@@ -139013,7 +138986,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordFoldNoPlan,
     cardRecordGoal,
     cardRecordHoldsUp,
-    cardRecordIssue,
     cardRecordLoading,
     cardRecordNoPlanWhy,
     cardRecordNoReason,
@@ -143494,7 +143466,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordFoldNoPlan": [],
     "cardRecordGoal": [],
     "cardRecordHoldsUp": [],
-    "cardRecordIssue": [],
     "cardRecordLoading": [],
     "cardRecordNoPlanWhy": [],
     "cardRecordNoReason": [],
@@ -160268,17 +160239,6 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     result_schema: record(string(), unknown()).optional(),
     /**
-     * The outside issue this task answers, where its project lives
-     * (docs/agents-reach.md, "A reader's Build rows"): written by the host
-     * when the captain's click files a reader's Build row, and carried by a
-     * task built on such a task (`basis`). A fact for the intake round only:
-     * the app writes no closing words from it.
-     */
-    issue: object({
-      number: number().int().positive(),
-      url: string()
-    }).optional(),
-    /**
      * The task, by key, whose last commit this task's working copy starts at
      * (INF-799 piece 1): its branch head while its working copy is present,
      * else its kept ref. Declared by the first mate; the host checks it holds
@@ -162264,9 +162224,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       verdict: string().nullable()
     }).optional(),
     /**
-     * The outside issue the task answers where its project lives
-     * (`WorkShape.issue`), drawn as a link on the record's Info tab; absent
-     * when it answers none.
+     * Retired (`task-detail-issue-retired.md`): a home with that change never
+     * sends it, and a view draws nothing from it. It stays in the schema
+     * because removing a field breaks the contract until the next major.
      */
     issue: object({ number: number().int().positive(), url: string() }).optional(),
     /** Present only while Drop task applies. The footer confirms these lists. */
