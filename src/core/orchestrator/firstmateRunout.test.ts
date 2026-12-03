@@ -86,12 +86,12 @@ const SIDES = ["work", "personal", undefined] as const;
 const READINGS = [undefined, 5, 20, 45, 70, 95] as const;
 
 /**
- * Whether the seat's account could serve at this moment, read from the
- * test's own facts rather than the seat's: a standing cut-off, or 0% left
- * with credits off.
+ * Whether an account could serve at this moment, from the test's own facts
+ * only - the cut-off turns it sent and not yet reset, and its readings -
+ * never from the cut-off the seat under test recorded.
  */
-function serves(account: FlagshipAccount, reading: number | undefined): boolean {
-  return account.cutOff === undefined && reading !== 0;
+function serves(id: string, spent: ReadonlySet<string>, reading: number | undefined): boolean {
+  return !spent.has(id) && reading !== 0;
 }
 
 // The plan's rules R1-R4, checked over generated runs of the real seat:
@@ -134,6 +134,10 @@ describe("the first mate's automatic moves, over generated runs", () => {
       let seated = bound;
       let judged = t.ledger.length;
       let moves = 0;
+      // The test's own record of what it did: accounts it cut off and has
+      // not reset, and how many run-outs it sent.
+      const spent = new Set<string>();
+      let runOuts = 0;
       const answered = new Map<FakeSession, number>([[first, first.prompts.length]]);
       for (let step = 0; step < STEPS; step += 1) {
         // Readings change on every account but the seat's, which a
@@ -145,6 +149,7 @@ describe("the first mate's automatic moves, over generated runs", () => {
         if (random.chance(0.25)) {
           const reset = random.pick(accounts);
           reset.cutOff = undefined;
+          spent.delete(reset.id);
           read(reset.id, 100);
         }
         t.agent.notifyOp(
@@ -159,6 +164,8 @@ describe("the first mate's automatic moves, over generated runs", () => {
           const leaving = t.agent.boundAccount();
           if (leaving && random.chance(0.4)) {
             read(leaving, 0);
+            spent.add(leaving);
+            runOuts += 1;
             await cutOffTurn(session, { class: "no_headroom", resetsAt: Date.now() + 5 * HOUR });
           } else {
             session.emitTurnEnd("Done.");
@@ -188,16 +195,15 @@ describe("the first mate's automatic moves, over generated runs", () => {
         const now = t.agent.boundAccount();
         if (now !== bound && bound !== undefined && now !== undefined) {
           // R1: it moved only off an account that could not serve.
-          expect(serves(byId(bound), readings.get(bound)), context).toBe(false);
+          expect(serves(bound, spent, readings.get(bound)), context).toBe(false);
           // R4: nothing for the first mate waits for the old account's
           // reset - while the account it moved to still serves; one that ran
           // out in turn holds the rows for its own reset.
-          if (serves(byId(now), readings.get(now)))
+          if (serves(now, spent, readings.get(now)))
             for (const row of t.inbox.allFor(FIRSTMATE_RECIPIENT))
               expect(row.nextAttemptAt ?? 0, context).toBeLessThanOrEqual(Date.now() + HOUR);
         }
         // R3: automatic moves never outnumber the run-outs that caused them.
-        const runOuts = t.noted.filter((entry) => entry.cutOff.class === "no_headroom").length;
         expect(moves, context).toBeLessThanOrEqual(runOuts);
         bound = now;
       }
