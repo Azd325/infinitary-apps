@@ -139,6 +139,8 @@ export function startHomeQuota(options: {
   broadcast: (snapshot: QuotaSnapshotView) => void;
   /** Claude access an organization or the person set up for Claude Code (`ClaudeAuthBackend.access`). */
   claudeAccess?: () => Promise<ClaudeAccess | undefined>;
+  /** A fresh reading named this account's plan (`QuotaFetcherOptions.onAccepted`). */
+  planSeen?: (accountId: string, plan: string | undefined) => void;
 }): HomeQuota {
   const { host, db, vault, served, auth } = options;
   const pushedQuota = new PushedQuotaStore(db);
@@ -276,8 +278,9 @@ export function startHomeQuota(options: {
         },
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
-        onAccepted: (accountId, windows) => {
+        onAccepted: (accountId, windows, plan) => {
           vault.noteAccepted(accountId);
+          options.planSeen?.(accountId, plan);
           // More left than when the allowance was refused: credits were
           // added, so the hold and its refused reading end now.
           const left = lowestLeft(windows);
