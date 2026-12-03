@@ -93,8 +93,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 A 429 waits the longer of ten minutes and its Retry-After, read as whole seconds or as an HTTP date and capped at 24 hours (`claudeRateLimitWaitMs`); a missing, past or unreadable Retry-After waits ten minutes.
 The deadline is saved on the account's own registry row on that computer (`AccountRecord.quotaWait`, with the login it was given under), so an app start reads it and asks nothing before it.
-Until then the row stays `rate_limited`, keeping its last windows with their age.
-A changed login ends the wait (`AccountVault`'s login change), the next answered reading clears it, and a 429 never starts a renewal.
+Until then the row keeps its last windows with their age and the reason `rate_limited`.
+A changed login ends the wait (`AccountVault`'s login change), a reading Claude answers clears it, the first tick after it ends removes it from the row, and a 429 never starts a renewal.
 
 ### A rejected sign-in is held
 
