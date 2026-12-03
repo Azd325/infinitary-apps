@@ -102,7 +102,7 @@ describe("the task protocol (task-system P3)", () => {
       });
     expect(tasks.starts.handToFirstmate("handed", "captain")).toBe(true);
     const board = Object.fromEntries(protocol.board().tasks.map((task) => [task.id, task]));
-    expect(board.waiting?.waits.map((wait) => wait.label)).toEqual(["Waiting for Start"]);
+    expect(board.waiting?.waits?.map((wait) => wait.label)).toEqual(["Waiting for Start"]);
     expect(board.handed?.waits).toEqual([]);
   });
 
