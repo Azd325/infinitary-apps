@@ -51,6 +51,7 @@ import {
   seatMovedLine,
   seatPausedLine,
   seatSessionSpec,
+  seatSiblingLine,
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 
@@ -678,7 +679,10 @@ export class FirstmateSeat {
         ]);
         return this.rebind(
           sibling.id,
-          `Your first mate moved to ${sibling.label} - ${label} has used up its allowance, and ${sibling.label} still has some.`,
+          seatSiblingLine(
+            sibling.label,
+            `${label} has used up its allowance, and ${sibling.label} still has some.`,
+          ),
         );
       }
       // A saved reset is weighed now, when its switch is on; credits serve this turn until it lands.
@@ -723,7 +727,7 @@ export class FirstmateSeat {
       // What the cut-off turn read was held for this account's reset or
       // sign-in; the sibling serves it now (INF-8296).
       this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
-      return this.rebind(sibling.id, `Your first mate moved to ${sibling.label} - ${why}`);
+      return this.rebind(sibling.id, seatSiblingLine(sibling.label, why));
     }
     // No sibling has room: a saved reset may end the pause, when the account's
     // switch is on and it beats waiting; a higher reading then resumes the seat.
