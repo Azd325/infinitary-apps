@@ -37,6 +37,8 @@ async function openGeneral(app: Parameters<typeof pressWindowKey>[0], page: Page
  * The length the keyboard picks: a closed select's step keys change it only
  * on Linux (and Windows); on the Mac they open the system menu, which the
  * page cannot drive, so there the focused select takes the option directly.
+ * Each key there saves the length it lands on, and a shorter one that ends
+ * kept files asks and holds the select, so a shorter pick takes one key.
  */
 async function pickLength(select: Locator, steps: string[], value: string) {
   if (process.platform === "linux") {
@@ -99,7 +101,7 @@ test("choose, keep, shorten and remove kept working files from the keyboard", as
     );
 
     // A week would end OLD-1's time: the row asks once, naming one task, with Keep focused.
-    await pickLength(select, ["ArrowUp", "ArrowUp"], "week");
+    await pickLength(select, ["Home"], "week");
     await expect(question).toContainText(
       m.settingsGeneralKeptFilesShorterQuestion({
         count: 1,
@@ -115,7 +117,7 @@ test("choose, keep, shorten and remove kept working files from the keyboard", as
     expect(readdirSync(keptDir).sort()).toEqual(["NEW-2", "OLD-1", "index.json"]);
 
     // Asked again and confirmed: OLD-1's files go, NEW-2's stay, a week is saved.
-    await pickLength(select, ["ArrowUp", "ArrowUp"], "week");
+    await pickLength(select, ["Home"], "week");
     await expect(keep).toBeFocused();
     await pressKey(keep, "Tab");
     const shorten = question.getByRole("button", {
