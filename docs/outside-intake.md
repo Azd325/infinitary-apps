@@ -27,8 +27,8 @@ The rule shares one prompt and one page of notes across its three times (`docs/a
 > Outside intake round.
 > If a task titled "Outside intake round" on Infinitary is still open, start nothing and say so in one line: its card still waits.
 > Otherwise start one answer task on Infinitary titled "Outside intake round", as an unsafe data reader, whose brief is: read docs/outside-intake.md in your working copy and run one round by its method.
-> Before you start it, search the open tasks on Infinitary for side-effect tasks whose goal names an issue of this project, and read each by key; read by key each task its `waits` names, and each such task's basis that is not itself a wait, with tag set to the waiting task's own moment_tag.
-> End the brief with "Issues that already have a waiting task:" and, for each such issue, one line with its address and the waiting task's key, then one line for each task you read for it: its key, state, closing reason, typed result, and, once its change merged, its first_tag or that no tag holds it yet; or write none.
+> Before you start it, search the tasks on Infinitary, open and closed, for side-effect tasks whose goal names an issue of this project, and read each by key; for each open one, read by key each task its `waits` names, and each such task's basis that is not itself a wait, with tag set to the waiting task's own moment_tag.
+> End the brief with "Issues that already have a waiting task:" and, for each such issue, one line with its address, the waiting task's key and, when it closed, its closing reason; for an open one, then one line for each task you read for it: its key, state, closing reason, typed result, and, once its change merged, its first_tag or that no tag holds it yet; or write none.
 > Put nothing else from those tasks in the brief: no title, goal or report.
 > Never read an issue, a pull request or a comment yourself, and put none of their words in the brief.
 > Declare every task you file or start for intake an internal step (internal_step true): each review, send task, thank-you send task and issue's waiting task below, so its report comes to you and it raises no outcome card; close each as answered once it reports.
@@ -93,7 +93,7 @@ An item is listed when one of these holds:
 - it has no crew reply yet;
 - after the clock, its author or another account that cannot write commented, answered on the change or pushed a new version;
 - it is an issue whose waiting task's list holds a task that finished with a result the crew's last reply does not yet answer ("What a round knows of its builds"), unless a published release already holds the fix on that list, which the thank-you send task answers ("After the reproduce step");
-- it is an open issue the crew promised work on, labeled `accepted` or answered with a first reply that carries no mark, that has no waiting task ("When the work ends");
+- it is an open issue the crew promised work on, labeled `accepted` or answered with a first reply that carries no mark, that has no waiting task, open or closed ("When the work ends");
 - it is an outside pull request labeled `accepted` whose newest version has runs waiting for approval, or on which every check passed and the crew's review has not yet published its story comment there ("The review");
 - it is an outside pull request labeled `accepted` and not `edits checks` whose newest version waits on `main`, once `main` passes ("Once main passes");
 - it is a closed item whose newest crew reply carried a mark that closes it, and whose author commented after that reply.
@@ -146,8 +146,9 @@ An issue a pull request says it closes gets no reply of its own; the pull reques
 ### What a round knows of its builds
 
 The round's brief carries one list, and nothing else from the task record: **Issues that already have a waiting task**, from the first mate ("The rule").
-For each issue of this project that an open side-effect task's goal names, it gives the address and that waiting task's key, the task that keeps the issue's waits until its work ends (`docs/task-graph.md`, "A side-effect task").
-Under it come the tasks the waiting task waits on and the step each was built on: the reproduce step or evaluation the issue's Build row filed, and the fix or build on it.
+For each issue of this project that a side-effect task's goal names, it gives the address and that waiting task's key, the task that keeps the issue's waits until its work ends (`docs/task-graph.md`, "A side-effect task").
+A waiting task that already closed, such as one that sent a partial result and left the issue open on purpose, shows with its closing reason and nothing under it, so the round knows the crew already answered the issue's work.
+Under an open one come the tasks the waiting task waits on and the step each was built on: the reproduce step or evaluation the issue's Build row filed, and the fix or build on it.
 Each has its key, state, closing reason (such as `merged`, `superseded` or `answered`), typed result, and, once its change merged, the first tag holding it, or that no tag holds it yet.
 The record keeps no link from a task to an issue, so the waiting task is the only way a round learns of an issue's work (`docs/agents-reach.md`, "A reader's Build rows").
 
