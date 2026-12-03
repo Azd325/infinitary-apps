@@ -160,6 +160,12 @@ export type AccountServeability = {
    * held nor called over.
    */
   known?(accountId: string): boolean;
+  /**
+   * Whether a task of this Mac's on the cut-off account moves by itself,
+   * between turns, to another account (`claudeRunOutTarget`); absent, none
+   * does. The cut-off wake names such a task as moving, not waiting.
+   */
+  movesByItself?(taskId: string, accountId: string): boolean;
 };
 
 /**
@@ -1069,15 +1075,19 @@ export class IdleLadder {
         continue;
       }
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, cutOffOnce(accountId, cutOff.since))) continue;
+      const moves = (task: WakeTask) =>
+        !this.host.tasks.get(task.id)?.deviceId &&
+        serveability.movesByItself?.(task.id, accountId) === true;
       const wake = providerCutOffWake(
         { id: accountId, provider: serveability.providerName(accountId) },
         cutOff,
-        tasks,
+        tasks.filter((task) => !moves(task)),
+        tasks.filter(moves),
       );
       this.recordAccountWake(
         tasks,
         wake,
-        `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept; the first mate heard it once for the account.`,
+        `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept, or moves by itself between turns to a same-side account with room; the first mate heard it once for the account.`,
         "provider-cut-off",
       );
     }

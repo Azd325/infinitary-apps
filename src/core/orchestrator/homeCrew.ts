@@ -3,6 +3,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import type { DecisionModels } from "../decisions/decisionModel";
@@ -223,6 +224,12 @@ export function startHomeCrew({
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
+  // The one run-out rule the Claude moves read too (claudeAccountCardsHost.ts).
+  const runOutTarget = claudeRunOutTarget({
+    vault,
+    accounts,
+    servedModel: (taskId) => router.servedChoice(taskId)?.model,
+  });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     fileRules: (repoId) => later.fileRules(repoId),
@@ -298,6 +305,7 @@ export function startHomeCrew({
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
       },
+      movesByItself: (taskId, accountId) => runOutTarget(taskId, accountId) !== undefined,
     },
     costLimits: {
       store: costLimitStore,

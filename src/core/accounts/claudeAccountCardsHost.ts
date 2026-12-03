@@ -9,6 +9,27 @@ import { ClaudeAccountCards, type ClaudeAccountCardsOptions } from "./claudeAcco
 import { ClaudeRunoutMoves } from "./claudeRunoutMoves";
 
 /**
+ * The same-side Claude account a task on this Mac moves to by itself, or
+ * undefined while it stays: only off an account a spent allowance cut off,
+ * only for a task served a Claude model (`AccountSelector.runOutTarget`).
+ * The run-out moves and the first mate's cut-off wake read this one rule,
+ * so the wake never tells the first mate a task waits that is moving.
+ */
+export function claudeRunOutTarget(deps: {
+  vault: Pick<AccountVault, "cutOff">;
+  accounts: Pick<AccountSelector, "runOutTarget">;
+  servedModel: (taskId: string) => { provider: string; id: string } | undefined;
+}): (taskId: string, fromAccountId: string) => string | undefined {
+  const spent = (accountId: string) => deps.vault.cutOff(accountId)?.class === "no_headroom";
+  return (taskId, from) => {
+    if (!spent(from)) return undefined;
+    const model = deps.servedModel(taskId);
+    if (!model || model.provider !== CLAUDE_PROVIDER_ID) return undefined;
+    return deps.accounts.runOutTarget(CLAUDE_PROVIDER_ID, from, model.id, spent);
+  };
+}
+
+/**
  * The Claude accounts' own cards on this Mac (docs/claude-client.md), read
  * from the vault, the task list and the account selector, and synced each
  * tick, after the moves of work off an account that ran out: work that
@@ -45,11 +66,7 @@ export function startClaudeAccountCards(deps: {
     accounts: () => vault.list(CLAUDE_PROVIDER_ID),
     spent,
     tasksOn: startedOn,
-    target: (taskId, from) => {
-      const model = deps.servedModel(taskId);
-      if (!model || model.provider !== CLAUDE_PROVIDER_ID) return undefined;
-      return accounts.runOutTarget(CLAUDE_PROVIDER_ID, from, model.id, spent);
-    },
+    target: claudeRunOutTarget({ vault, accounts, servedModel: deps.servedModel }),
     move: deps.switchAccount,
     failed: deps.couldNotMove,
   });
