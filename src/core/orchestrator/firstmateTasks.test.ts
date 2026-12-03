@@ -92,6 +92,8 @@ describe("a start on a task assigned to the first mate", () => {
     await supervisor.starts.startQueuedNow(row.key);
     const again = await supervisor.starts.startQueuedNow(row.key);
     expect(again).toContain("was handed to you already");
+    // The record refuses a second hand-off too, for a start already past the refusal.
+    expect(tasks.starts.handToFirstmate(row.id, "host")).toBe(false);
     expect(
       tasks.timeline(row.id).filter((event) => event.data?.handedToFirstmate === true),
     ).toHaveLength(1);
