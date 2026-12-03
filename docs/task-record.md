@@ -735,6 +735,7 @@ The query view omits a closing card or offer body only when it is identical to t
 Its action, submitted answers and other closing metadata remain in `resolution`; a differing historical body stays there too.
 The stored resolution is unchanged, and `taskResolutionBody` reads a closing body from its own field or the identical newest body.
 A by-key read is an overview (INF-8684 fix 3): it keeps every field of 1,000 characters or fewer (`TASK_OVERVIEW_FIELD_CHARACTERS`) and names each longer one, whether that field is its own text or JSON, and that field's length, under a note that each is one field read away.
+It keeps `resolution`, the captain's closing choice and answers, and `plan_parts` at any length while the read fits, so a non-default answer is never hidden behind a name (INF-439).
 A record with no longer field keeps the original heading and indented JSON byte for byte.
 It does not compress and does not cut unique content.
 It also carries `card_words`, the newest card's words without its markup (`cardWords`), beside `card`, its markup; for an unsafe data reader the words are taken from the saved body before its marks go around them (`servedNewestWords`).

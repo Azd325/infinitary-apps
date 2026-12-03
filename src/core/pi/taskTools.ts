@@ -907,7 +907,7 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "Filters: project/status/key/id/title/goal/parent.",
   "Key reads: reports, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
   "Resolution is facts; HANDOFF governs authorization.",
-  "A key read is an overview: each field over 1,000 characters is named with its length, one field read away; card_words is the newest card's words, card its markup.",
+  "A key read is an overview: long fields are named with their length, one field read away; card_words is the newest card's words, card its markup.",
   "Identical card bodies appear once.",
   "card alone reads one card.",
 ].join(" ");
@@ -932,6 +932,12 @@ const PAGE_NOTE =
  * reports, outcome, card - were rarely used, so each is one field read away.
  */
 export const TASK_OVERVIEW_FIELD_CHARACTERS = 1_000;
+/**
+ * Kept at any length while the read fits: the captain's closing choice and
+ * answers (INF-439: a hidden answer was missed) and a plan's declared parts,
+ * which a builder's goal is written from.
+ */
+const OVERVIEW_KEEPS = new Set(["resolution", "plan_parts"]);
 const OVERVIEW_NOTE =
   "An overview: each field below is one read away with field; nextOffset continues it.";
 /** A list that stops short ends by naming the read that continues its one cut. */
@@ -970,6 +976,7 @@ function renderOversizedRow(
   row: TaskQueryRow,
   note = PAGE_NOTE,
   longest = Number.POSITIVE_INFINITY,
+  keeps: ReadonlySet<string> = new Set(),
 ): string {
   const omitted: OmittedField[] = [];
   const kept: Record<string, unknown> = { ...row };
@@ -983,11 +990,17 @@ function renderOversizedRow(
       length: taskFieldBody(row[field as keyof TaskQueryRow]).text.length,
     }))
     .sort((a, b) => b.length - a.length || a.field.localeCompare(b.field));
-  for (const { field, length } of sizes) {
-    if (length <= longest && fitsPage(render())) break;
+  const omit = (field: string) => {
     const body = taskFieldBody(kept[field]);
     omitted.push({ field, as: body.as, length: body.text.length });
     delete kept[field];
+  };
+  for (const { field, length } of sizes) {
+    if (length > longest && !keeps.has(field)) omit(field);
+  }
+  for (const { field } of sizes) {
+    if (fitsPage(render())) break;
+    if (Object.hasOwn(kept, field)) omit(field);
   }
   omitted.sort((a, b) => a.field.localeCompare(b.field));
   return render();
@@ -1014,13 +1027,21 @@ export function renderTaskOverview(result: { rows: TaskQueryRow[]; total: number
   const row = result.rows[0];
   if (!row) return "No tasks match.";
   const head = resultHeading(1, result.total);
-  const long = Object.values(row).some(
-    (value) =>
-      value !== undefined && taskFieldBody(value).text.length > TASK_OVERVIEW_FIELD_CHARACTERS,
+  const long = Object.entries(row).some(
+    ([field, value]) =>
+      !OVERVIEW_KEEPS.has(field) &&
+      value !== undefined &&
+      taskFieldBody(value).text.length > TASK_OVERVIEW_FIELD_CHARACTERS,
   );
   const whole = head + JSON.stringify([row], null, 2);
   if (!long && fitsPage(whole)) return whole;
-  return renderOversizedRow(head, row, OVERVIEW_NOTE, TASK_OVERVIEW_FIELD_CHARACTERS);
+  return renderOversizedRow(
+    head,
+    row,
+    OVERVIEW_NOTE,
+    TASK_OVERVIEW_FIELD_CHARACTERS,
+    OVERVIEW_KEEPS,
+  );
 }
 
 /** One field of a by-key row, from a 1-based character offset. nextOffset continues. */

@@ -795,7 +795,7 @@ describe("the accepted plan through the real Claude client", () => {
               },
         );
         const nextPage = (): { field: string; offset: number } | undefined => {
-          const index = served.find((text) => text.includes("does not fit one read"));
+          const index = served.find((text) => parseTasksFieldPage(text) === undefined);
           if (!index) return undefined;
           const finished = new Set(
             served.flatMap((text) => {

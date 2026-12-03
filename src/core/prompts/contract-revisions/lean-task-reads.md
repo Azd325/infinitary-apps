@@ -5,10 +5,11 @@ Between summaries, task and card reads filled more of the first mate's context t
 Its brief, reports and outcome were almost never quoted, and the card body was read again right afterwards in most whole-record reads.
 
 A by-key `tasks` read now keeps every field of 1,000 characters or fewer and names each longer one with its length, under a note that each is one field read away.
+It keeps the closing `resolution`, with the captain's answers, and a plan's `plan_parts` at any length while the read fits.
 A field read is unchanged: one named field from an offset, whole when it fits one page.
 The read also carries `card_words`, the newest card's words without its markup, beside `card`, its markup; a reader's words keep the marks its body has.
 Lists, field reads and the `card` read are unchanged.
-The description grows by about 25 tokens on every tool surface.
+The description grows by about 20 tokens on every tool surface.
 
 Each rule this revision adds names its one home:
 
@@ -20,4 +21,4 @@ Removed or altered served sentences (`node scripts/served-sentences.ts`), for th
 1. tool tasks
    - Before: Paging names remaining fields/lengths; identical card bodies appear once.
    - After: Identical card bodies appear once.
-   - Mark: moved. Its paging half is now "A key read is an overview: each field over 1,000 characters is named with its length, one field read away", and the rest is kept.
+   - Mark: moved. Its paging half is now "A key read is an overview: long fields are named with their length, one field read away", and the rest is kept.
