@@ -100,6 +100,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.previous`, Show the previous card | window, run by the shell page | ⇧⌘[ (`[` or `{` with Shift) |
 | `cards.next`, Show the next card | window, run by the shell page | ⇧⌘] (`]` or `}` with Shift) |
 | `cards.next-new`, Show the next new card | window, run by the shell page | ⌥⇧⌘] (`]` or `}` with ⌥ and Shift; unread, new and jump find it too) |
+| `cards.view`, Switch between the card stack and the card list | window, run by the shell page | ⇧⌘U |
 | `cards.minimize`, Put card aside | window, run by the shell page | ⇧⌘M |
 | `cards.minimize-all`, Put every card aside or bring them back | window, run by the shell page | ⌥⇧⌘M |
 | `cards.done`, Press the note's Done or Got it | window, run by the shell page | none: chosen by name |
@@ -327,6 +328,8 @@ The main process's own commands, the size keys, are never refused by the page.
   With reduced motion the move is a cut, so there is no wait after the card appears.
   The pager's arrows, New jump and Put every card aside do not wait.
 - `cards.previous` and `cards.next` are the pager's own arrows, with the same slide; `cards.minimize` puts any shown card away without ending work or asking about retained drafts.
+- `cards.view`, Switch between the card stack and the card list (⇧⌘U), changes `appearance.cardView` (`docs/renderer.md`, "The list view").
+  The resting list is one Tab stop: ↑, ↓, Home and End light a row, Enter or Space opens it, and Esc on an entry opened from it shows the list again; the pager's commands light rows, and `cards.minimize` and `cards.done` act on the lit row.
 - `cards.minimize`, Put card aside (⇧⌘M), puts a decision aside, reads a note or hides a window panel through its shared corner; it never ends work.
 - `cards.minimize-all`, Put every card aside or bring them back (⌥⇧⌘M, INF-4002), puts every card in the stack aside in one move while a card is shown, each through its own corner as `cards.minimize` would, and lands focus in the main message.
   On an empty stage it brings back every card put aside; cards the project focus holds back are neither put aside nor brought back.

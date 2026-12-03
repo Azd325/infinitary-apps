@@ -59,11 +59,12 @@ import { useSeenReport } from "../../cards/useSeenReport";
 import { CardStack } from "../../design";
 import { type CardFind, CardFindContext } from "../../design/cards/CardFind";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
-import { CardPeeks } from "../../design/cards/CardStack";
+import { CardPeeks, type CardViewSwitch } from "../../design/cards/CardStack";
 import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
+import { fixedKeys } from "../../design/core/fixedKeys";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -80,15 +81,19 @@ import {
   cardFindable,
   dismissalSuccessor,
   isHeldEntry,
+  listLines,
+  listRests,
   newCardIndex,
   pagedIndex,
   type StackEntry,
   stackOf,
   unreadAround,
 } from "../stack";
+import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { TOP_BAR_HEIGHT } from "../TopBar";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
+import { CardList } from "./CardList";
 import { EntrySurface } from "./EntrySurface";
 import {
   drawnBody,
@@ -103,6 +108,9 @@ import { entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
 
 /** Same symmetric clearance as the script, applied in the resize's layout. */
+/** Depth's one move: the stack's page duration, for its scale and its fade alike. */
+const DEPTH_EASE = "opacity var(--dur-page) var(--ease-out), scale var(--dur-page) var(--ease-out)";
+
 const STAGE_CEILING = `calc(100vw - 2 * max(var(--occupied-rail-left, 0px), var(--occupied-rail-right, 0px)) - ${THREAD_STAGE_MARGIN}px)`;
 
 /**
@@ -201,6 +209,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const minimizeKeys = useCommandKeys("cards.minimize");
   const minimizeAllKeys = useCommandKeys("cards.minimize-all");
   const findKeys = useCommandKeys("cards.find");
+  const viewKeys = useCommandKeys("cards.view");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
   const cards = useShellStore((s) => s.cards);
@@ -247,6 +256,22 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const shown = stackOf({ cards, heldBackCardIds, records });
   const index = Math.min(cardIndex, shown.length - 1);
   const card = shown[index];
+  // The list view (docs/renderer.md, "The list view"): the list rests on the
+  // stage, the shown entry its lit row, until a row opens in front of it.
+  // The stage stays mounted under it, unseen and out of reach.
+  const cardView = useShellStore((s) => s.cardView);
+  const listOpen = useShellStore((s) => s.listOpen);
+  const listView = cardView === "list";
+  const listing = card !== undefined && listRests({ cardView, listOpen });
+  const showList = useShellStore((s) => s.showList);
+  const setCardView = useShellStore((s) => s.setCardView);
+  const lightListRow = useShellStore((s) => s.lightListRow);
+  const openListRow = useShellStore((s) => s.openListRow);
+  const focusCard = useShellStore((s) => s.focusCard);
+  const pressNote = useShellStore((s) => s.pressNote);
+  const letThroughCardIds = useShellStore((s) => s.letThroughCardIds);
+  const letThroughFocus = useShellStore((s) => s.letThroughFocus);
+  const goingAsideCardIds = useShellStore((s) => s.goingAsideCardIds);
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
@@ -289,7 +314,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   ) {
     setSizeChoice(openingSize);
   }
-  const maximized = isMaximized(sizeChoice.at, cardId, focusRequest);
+  // The resting list is never maximized; the card keeps its size for when it opens.
+  const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
 
   const layout = useShellLayout();
   const facts: ViewFacts = {
@@ -304,7 +330,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     requestColumns,
   };
   const view = card ? entryView(card, pastRead, facts, maximized) : undefined;
-  const folded = view?.folded ?? false;
+  const folded = !listing && (view?.folded ?? false);
   // The fold is one CSS state on the document (design/styles.css): the
   // rails keep their panels and give up their width, so the measurement
   // that folded them still reads true and the pair cannot oscillate. A
@@ -521,9 +547,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     view !== undefined &&
     shownKey !== undefined &&
     drawn.current.get(shownKey) === drawKey(card, view);
-  useSeenReport(isHeldEntry(card) ? undefined : card, shownReady && stage.revealed);
+  // Under the resting list the lit row's card is drawn but unseen: it stays new.
+  useSeenReport(isHeldEntry(card) ? undefined : card, shownReady && stage.revealed && !listing);
   // The same drawn reading tells "N new" this card was read (`newCardIndex`).
-  const drawnAtRest = shownReady && stage.revealed ? card : undefined;
+  const drawnAtRest = shownReady && stage.revealed && !listing ? card : undefined;
   useEffect(() => {
     if (drawnAtRest) noteNewDrawn(drawnAtRest);
   }, [drawnAtRest, noteNewDrawn]);
@@ -994,6 +1021,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
   // and the page number slides the same way, going round included (INF-4541).
   const page = (dir: 1 | -1) => {
+    // The resting list's arrows light the next row, and open nothing.
+    if (listing) return lightListRow(pagedIndex(index, shown.length, dir));
     const to = shown[pagedIndex(index, shown.length, dir)]?.id;
     turned.current = to ? { to, dir } : null;
     if (dir === 1) nextCard();
@@ -1004,6 +1033,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
+    if (listing) return lightListRow(to);
     turned.current = { to: entry.id, dir: 0 };
     showNewCard(unreadEntry?.id);
   };
@@ -1049,16 +1079,22 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           shownId: cardId,
           page,
           // A selected incoming entry may be non-inert while the outgoing drawing is still visible.
-          ...(stage.revealed && !card.panelCard && !card.browserTaskId && !card.crewmateTaskId
+          ...(stage.revealed &&
+          !listing &&
+          !card.panelCard &&
+          !card.browserTaskId &&
+          !card.crewmateTaskId
             ? { scroll: (dir: 1 | -1) => scrollBody(cardId, dir) }
             : {}),
           showNew,
           visibleId: unreadEntry?.id,
           close: putAside,
           maximized,
-          toggleSize: () => toggleSize(true),
+          toggleSize: () => {
+            if (!listing) toggleSize(true);
+          },
           minimize: putAside,
-          ...(foldsThread
+          ...(foldsThread && !listing
             ? {
                 thread: () =>
                   showThread(view.collapsed || (view.chatFirst === true && !view.threadOpen), true),
@@ -1084,6 +1120,48 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const canRestoreLonePanels = !cardPlacement(layout.windowWidth, layout.railsWidth, {
     dragged: THREAD_CARD_MAX,
   }).folded;
+  // The list's width: the stack's usual, or full when cards open full or
+  // maximized; it gives way to the docks as a lone card does (`STAGE_CEILING`).
+  const listWidth =
+    defaultCardSize === "full" || defaultCardSize === "maximized"
+      ? CARD_SIZES.full
+      : CARD_SIZES.wide;
+  const lines = listView
+    ? listLines(
+        { cards, heldBackCardIds, records },
+        cardsPutAside({ cards, letThroughCardIds, letThroughFocus, goingAsideCardIds }),
+      )
+    : null;
+  // The switch beside the pager, named for where a press goes. It shows
+  // wherever the pager does, and on an entry open in front of the list.
+  const viewSwitch: CardViewSwitch | undefined = !card
+    ? undefined
+    : listing
+      ? { to: "stack", onPress: () => setCardView("stack"), keys: viewKeys }
+      : listView
+        ? { to: "back", onPress: showList, keys: fixedKeys("Escape") }
+        : shown.length > 1
+          ? { to: "list", onPress: () => setCardView("list"), keys: viewKeys }
+          : undefined;
+  // Depth (design skill CardStack, "The list view"): the stage steps back
+  // behind the resting list with the stack's own scale and fade, held where
+  // it was so the card comes forward from the same place. Durations at zero
+  // make each move a cut; nothing waits for one.
+  const depth = (back: boolean, width: CSSProperties["width"]): CSSProperties =>
+    back
+      ? {
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          width,
+          maxWidth: STAGE_CEILING,
+          translate: "-50% -50%",
+          scale: "var(--scale-stack)",
+          opacity: 0,
+          pointerEvents: "none",
+          transition: DEPTH_EASE,
+        }
+      : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
   // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`).
   const focusRound = (to: "first" | "last") => {
     const layer = shellRef.current?.closest<HTMLElement>("[data-card-layer]");
@@ -1121,14 +1199,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             // maximized card hangs under the top bar instead.
             top: maximized ? MAXIMIZED_TOP : STAGE_TOP,
             transform: maximized ? "translateX(-50%)" : "translate(-50%,-50%)",
-            width: layerView.width,
+            width: listing ? listWidth : layerView.width,
             // The pair fits by construction; a lone card also gets the
             // synchronous symmetric ceiling while script catches up.
-            ...(beside ? {} : { maxWidth: STAGE_CEILING }),
+            ...(beside && !listing ? {} : { maxWidth: STAGE_CEILING }),
             // Replacement bodies mount at their destination width; geometry
             // belongs only to the measured shell's height.
             transition: maximized || sizeChanged ? "none" : STAGE_LIFT_EASE,
-            ...(maximized ? { "--card-max-height": maximizedHeight(shown.length > 1) } : {}),
+            ...(maximized
+              ? { "--card-max-height": maximizedHeight(shown.length > 1 || listView) }
+              : {}),
           } as CSSProperties
         }
       >
@@ -1150,13 +1230,40 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           prevKeys={prevKeys}
           nextKeys={nextKeys}
           newKeys={newKeys}
+          viewSwitch={viewSwitch}
+          listing={listing}
         >
+          {lines && card && (
+            <div style={depth(!listing, listWidth)}>
+              <CardList
+                entries={lines.entries}
+                aside={lines.aside}
+                lit={index}
+                unreadIds={unreadCardIds}
+                width={listWidth}
+                resting={listing}
+                onLight={lightListRow}
+                onOpen={openListRow}
+                onPutAside={(entry) => {
+                  if (isHeldEntry(entry)) {
+                    lightListRow(shown.indexOf(entry));
+                    closeRecord();
+                  } else closeCard(entry.id, entry);
+                }}
+                onDone={(row) => void pressNote(row.id, row)}
+                onBringBack={(row) => void focusCard(row.id)}
+              />
+            </div>
+          )}
           <div
             ref={shellRef}
             data-card-presentation=""
             data-card-revealed={stage.revealed ? "" : undefined}
+            inert={listing}
+            aria-hidden={listing ? true : undefined}
             onPointerDownCapture={presentation.pressGeometry}
             onFocusCapture={presentation.cancelGeometry}
+            style={lines ? depth(listing, layerView.width) : undefined}
           >
             {slotRoles(stage).map(({ id, key, role }) => {
               const held =
@@ -1218,7 +1325,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                       peeks through exactly the same opacity and lifetime. */}
                   <CardPeeks
                     count={shown.length}
-                    style={maximized ? { display: "none" } : undefined}
+                    // A card opened from the list stands alone in front of it.
+                    style={maximized || listView ? { display: "none" } : undefined}
                   />
                   {/* Always provided, so a prepared entry promoted in place keeps its tree. */}
                   <CardSizeContext.Provider value={isShown ? cardSize : null}>
@@ -1260,7 +1368,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               />
             )}
           </div>
-          {lone && cardId && !maximized && (
+          {lone && cardId && !maximized && !listing && (
             <CardEdges
               width={layerView.card}
               max={dragMax}

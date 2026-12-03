@@ -23,7 +23,12 @@ import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
 import { NextKeysHint } from "./NextKeysHint";
-import { escapeToMaximizedCard, followNotTypingKeys, leaveMessageField } from "./notTypingKeys";
+import {
+  escapeToMaximizedCard,
+  followNotTypingKeys,
+  leaveMessageField,
+  typingTarget,
+} from "./notTypingKeys";
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
@@ -125,6 +130,19 @@ export function App() {
           // (docs/ui-plugins.md, "A panel's cards"); one its own field took stays.
           if (shown?.panelCard && event.defaultPrevented) return;
           store.closeRecord();
+        } else if (
+          // A card opened in front of the list goes back to it (docs/renderer.md,
+          // "The list view"); a field keeps its own Escape.
+          store.view === "home" &&
+          shown !== undefined &&
+          store.cardView === "list" &&
+          store.listOpen &&
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          !store.recording &&
+          !event.composedPath().some(typingTarget)
+        ) {
+          store.showList();
         } else if (store.recording) {
           store.abandonRecording();
         } else if (store.view === "settings") {
