@@ -290,8 +290,8 @@ export class BuildRows {
    * The captain's click on a row the card took: Not now and Don't file file
    * nothing; Keep for later files the row's task, which waits on request;
    * Start now files it and starts it. The filed brief is the row's goal and
-   * why as shown, without the issue's number or link, which the record
-   * keeps as a typed link; the first mate hears the filed task and the
+   * why as shown, without the issue's number or link, and the filed task
+   * keeps no link to the issue; the first mate hears the filed task and the
    * issue's address the host read open (`build-row-filed`). With the row's
    * From now on ticked, a filed row's pick also becomes the standing answer
    * of the rule whose run started the reader, for the row's kind.

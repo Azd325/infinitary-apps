@@ -23,11 +23,9 @@ import { workShape } from "./workShape";
 // (Start now, Keep for later, Don't file) and Not now files nothing. The
 // filed brief is the goal and why as shown plus one provenance line, with no
 // issue number or link; a bug files as a read-only reproduce step with a
-// typed result, and the record keeps the issue as a typed link. Each reader's
-// brief lists the project's tasks linked to an issue.
-// INF-6776's approved plan, part 2: that list groups the tasks by issue with
-// each one's closing reason and merge commit, and the reproduce step's
-// result gains next, the captain's choice after a step that did not reproduce.
+// typed result.
+// INF-6776's approved plan, part 2: the reproduce step's result gains next,
+// the captain's choice after a step that did not reproduce.
 // INF-6845's approved plan, piece 2: a filed row's notice to the first mate
 // names the issue's address the app read open, and nothing else is saved.
 // INF-7712's approved plan, part 3: an offer to start work gets the rule's
