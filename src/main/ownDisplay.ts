@@ -1,6 +1,14 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { accessSync, constants, lstatSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  accessSync,
+  constants,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type Socket } from "node:net";
 import { join } from "node:path";
 import { hostEnv } from "@core/hostEnv";
@@ -211,25 +219,52 @@ export function xvfbFailedWords(failed: XvfbFailed): string[] {
  * Xvfb binds the free abstract name, deletes Xwayland's socket file and
  * binds its own there, and the session's X programs reach Xvfb instead.
  *
- * A display is free here with no lock, no socket file and a free abstract
- * name. The claim is a lock in the X servers' own format naming this
+ * A display is free here with no live lock, no socket file and a free
+ * abstract name. The claim is a lock in the X servers' own format naming this
  * process, made only where none is, so another X server that reads locks
  * and another work mode's Xvfb both leave the display alone; `release`
- * removes it once Xvfb is gone.
+ * removes it once Xvfb is gone. A work mode keeps no `stop`, and one may be
+ * killed while it waits for Xvfb, so its lock outlives it: a lock whose
+ * process has ended is taken over, as X servers take one over. Where no
+ * lock can be written at all - a read-only /tmp - Xvfb starts on the free
+ * number unclaimed, so its own words say why it cannot run there.
  */
 async function claimFreeDisplay(): Promise<{ number: number; release: () => void } | null> {
   for (let number = 0; number <= LAST_DISPLAY; number += 1) {
     const lock = `/tmp/.X${number}-lock`;
-    if (present(lock) || present(`${X_SOCKET_DIR}/X${number}`)) continue;
+    const abandoned = present(lock) && lockAbandoned(lock);
+    if ((present(lock) && !abandoned) || present(`${X_SOCKET_DIR}/X${number}`)) continue;
     if (!(await abstractNameFree(`${X_SOCKET_DIR}/X${number}`))) continue;
+    if (abandoned) rmSync(lock, { force: true });
     try {
       writeFileSync(lock, `${String(process.pid).padStart(10)}\n`, { mode: 0o444, flag: "wx" });
-    } catch {
-      continue;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") continue;
+      return { number, release: () => {} };
     }
     return { number, release: () => rmSync(lock, { force: true }) };
   }
   return null;
+}
+
+/**
+ * Whether the process a lock names has ended. A lock that names no process
+ * readable here, or one this user may not signal, counts as held.
+ */
+function lockAbandoned(lock: string): boolean {
+  let pid: number;
+  try {
+    pid = Number(readFileSync(lock, "utf8").trim());
+  } catch {
+    return false;
+  }
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ESRCH";
+  }
 }
 
 /** Whether anything, a dangling link included, is at `path`. */

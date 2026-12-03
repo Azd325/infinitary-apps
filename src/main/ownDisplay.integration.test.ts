@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -21,6 +22,8 @@ import { type OwnDisplayStart, startOwnDisplay } from "./ownDisplay";
 // Intent: INF-8502 - Hyprland's Xwayland holds its display by a socket file and a lock alone, with
 // no abstract socket; the work mode's Xvfb took that display's abstract name, deleted its socket
 // file, and the person's X programs could no longer open their own display.
+// Intent: INF-8200 - a work mode that ended without removing its lock, as one killed while it waits
+// for Xvfb does, left that display number skipped until a restart; a lock whose process still runs is held.
 
 /** The key an X authority entry holds: its fourth length-prefixed field, after address, number and name. */
 function keyIn(file: string): Buffer {
@@ -166,6 +169,26 @@ describe.runIf(process.platform === "linux")("the work mode's own display on Lin
     // Well inside the 10 seconds a display may take: Xvfb stops in about a tenth of a second.
     expect(took).toBeLessThan(5_000);
   });
+
+  it("takes over a display whose lock names a process that has ended", async () => {
+    const number = await lowestFreeDisplay();
+    const lock = `/tmp/.X${number}-lock`;
+    const ended = spawnSync(process.execPath, ["-e", ""]).pid;
+    writeFileSync(lock, `${String(ended).padStart(10)}\n`, { flag: "wx" });
+    cleanups.push(() => rmSync(lock, { force: true }));
+    const { display } = await start();
+    expect(display).toBe(`:${number}`);
+    expect(Number(readFileSync(lock, "utf8"))).toBe(process.pid);
+  });
+
+  it("leaves a display whose lock names a process still running, with no socket file", async () => {
+    const number = await lowestFreeDisplay();
+    const lock = `/tmp/.X${number}-lock`;
+    writeFileSync(lock, `${String(process.pid).padStart(10)}\n`, { flag: "wx" });
+    cleanups.push(() => rmSync(lock, { force: true }));
+    const { display } = await start();
+    expect(display).not.toBe(`:${number}`);
+  });
 });
 
 /** Whether a listener can bind `path`, which then lets it go. */
@@ -177,13 +200,8 @@ function bindable(path: string): Promise<boolean> {
   });
 }
 
-/**
- * Stands in for Hyprland's Xwayland on the lowest display nothing on this computer holds: a lock
- * naming this process in `/tmp/.X{N}-lock` and a listener on `/tmp/.X11-unix/X{N}`, the socket
- * file, with the abstract name of that display left free, as Hyprland makes them by default.
- */
-async function holdLowestFreeDisplay() {
-  mkdirSync("/tmp/.X11-unix", { recursive: true, mode: 0o1777 });
+/** The lowest display with no lock, no socket file and a free abstract name. */
+async function lowestFreeDisplay(): Promise<number> {
   let number = 0;
   while (
     existsSync(`/tmp/.X${number}-lock`) ||
@@ -192,6 +210,17 @@ async function holdLowestFreeDisplay() {
   ) {
     number += 1;
   }
+  return number;
+}
+
+/**
+ * Stands in for Hyprland's Xwayland on the lowest display nothing on this computer holds: a lock
+ * naming this process in `/tmp/.X{N}-lock` and a listener on `/tmp/.X11-unix/X{N}`, the socket
+ * file, with the abstract name of that display left free, as Hyprland makes them by default.
+ */
+async function holdLowestFreeDisplay() {
+  mkdirSync("/tmp/.X11-unix", { recursive: true, mode: 0o1777 });
+  const number = await lowestFreeDisplay();
   const lock = `/tmp/.X${number}-lock`;
   const socketFile = `/tmp/.X11-unix/X${number}`;
   writeFileSync(lock, `${String(process.pid).padStart(10)}\n`, { flag: "wx" });
