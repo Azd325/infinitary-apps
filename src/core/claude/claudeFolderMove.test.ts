@@ -146,7 +146,7 @@ describe("a live Claude session whose account moves into its own folder", () => 
     },
   );
 
-  it("recovers on Retry when the carry failed on the move's first turn", async () => {
+  it("retries the carry on the same open session's next turn when it failed on the move's first turn", async () => {
     const box = moveBox();
     const { session, failures } = await box.open(seat(box.home));
     const id = session.sessionId;
@@ -166,7 +166,9 @@ describe("a live Claude session whose account moves into its own folder", () => 
     }
     const attaches = box.scripted.attachments.length;
 
-    // Retry delivers the waiting words again, on the same live session.
+    // The same open session's next turn tries the carry again (Retry on the
+    // first mate's problem card reopens the session instead: the seat test
+    // and tests/e2e/claude-folder-move.spec.ts own that).
     await session.prompt("Which word?");
 
     expect(box.scripted.attachments.length).toBe(attaches + 1);

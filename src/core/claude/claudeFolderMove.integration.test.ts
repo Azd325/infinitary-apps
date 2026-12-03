@@ -18,8 +18,10 @@ import { createClaudeSessionFactory } from "./session";
  * works ... retry doesn't work either"): after an existing user's update, the
  * own-folder sign-in moves their Claude account out of the Terminal's folder
  * while the first mate's session, or a crewmate's, stays open; the next turn
- * on that session continues the conversation, and Retry recovers a turn the
- * move failed, without a restart or a model switch.
+ * on that session continues the conversation, and a turn whose carry failed
+ * is recovered by that session's next turn, without a restart or a model
+ * switch. Retry on the first mate's problem card reopens the session; the
+ * seat test and tests/e2e/claude-folder-move.spec.ts own that.
  *
  * The SDK's co-released client runs boxed (`claudeSeatBox`: a throwaway
  * HOME, a dummy subscription token, a Keychain shim) against a local stub of
@@ -160,7 +162,7 @@ describe("a live Claude session whose account moves into its own folder, on the 
     15_000,
   );
 
-  it("recovers on Retry, once, when the move's first turn failed", async () => {
+  it("retries the carry, once, on the same open session's next turn when the move's first turn failed", async () => {
     const m = movingAccount();
     const { session, failures } = await m.open(seat(m));
     const id = session.sessionId;
@@ -181,7 +183,7 @@ describe("a live Claude session whose account moves into its own folder, on the 
     }
     expect(stuck).toContain(`No conversation found with session ID: ${id}`);
 
-    // Retry delivers the waiting words again, on the same live session.
+    // The same open session's next turn tries the carry again.
     await session.prompt("Which word?");
 
     const sent = lastRequestUserTexts();
