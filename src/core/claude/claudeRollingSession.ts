@@ -798,9 +798,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * An account's sign-in can move it into another Claude Code folder while
    * this session stays open (the own-folder sign-in, `claudeAuth.ts`). The
    * client then runs in the new folder, so the conversation's transcript is
-   * carried there and read there from now on; deciding to resume from the
-   * old folder's copy had the client answer "No conversation found" on every
-   * attach. A carry that fails leaves the old folder in place, so the next
+   * carried there and read there from now on: resuming from the old
+   * folder's copy would have the client answer "No conversation found". A carry that fails leaves the old folder in place, so the next
    * attach tries again.
    */
   private async followFolder(configDir: string): Promise<void> {
