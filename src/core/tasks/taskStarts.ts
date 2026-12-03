@@ -662,7 +662,7 @@ export class TaskStarts {
     return run();
   }
 
-  /** Whether a start handed this task to the first mate (`handToFirstmate`). */
+  /** Whether this task was handed to the first mate (`handToFirstmate`), by a start or its filing. */
   handedToFirstmate(id: string): boolean {
     return this.tasks.timeline(id).some((event) => event.data?.handedToFirstmate === true);
   }

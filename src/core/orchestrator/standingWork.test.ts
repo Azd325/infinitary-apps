@@ -804,6 +804,32 @@ describe("the standing list", () => {
     expect(f.read().rows).toEqual([]);
   });
 
+  // The captain's message 7874 on INF-8452: a task assigned to the first
+  // mate waits for other work through links, and starting it hands it to the
+  // first mate. Once handed, it is the first mate's work in hand, so started
+  // work linked to wait on it waits on nothing nobody has started.
+  it("reads a wait on a handed task as no wait on unstarted work", () => {
+    const f = fixture();
+    seedTask(f.tasks, {
+      id: "ruleoff",
+      title: "Turn off the nightly batch rule",
+      shape: { kind: "unclear", doer: "firstmate" },
+      status: "queued",
+      startPolicy: "on-request",
+      createdAt: T0,
+    });
+    seedTask(f.tasks, { id: "w", title: "Waits", status: "completed", createdAt: T0 });
+    f.tasks.graph.link("ruleoff", "w", "blocks", "firstmate");
+    f.at(1 * HOUR);
+    expect(f.waits.unstartedWaits(f.tasks.get("w")!).map((task) => task.id)).toEqual(["ruleoff"]);
+
+    expect(f.tasks.starts.handToFirstmate("ruleoff", "firstmate")).toBe(true);
+    expect(f.waits.unstartedWaits(f.tasks.get("w")!)).toEqual([]);
+    expect(f.read().rows).toEqual([
+      expect.objectContaining({ kind: "firstmate-task", taskId: "ruleoff", handed: true }),
+    ]);
+  });
+
   it("compiles no statement for each live task when read again", () => {
     // Intent: INF-6885's diagnosis. Once the Heartbeat rule came due, alpha
     // 0.8.11-alpha.55 read this list on every minute pass, and compiling the

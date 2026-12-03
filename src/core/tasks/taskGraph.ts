@@ -1231,10 +1231,13 @@ export class TaskGraph {
    * Whether only a start - the Firstmate's or the captain's - begins this
    * work (FI3-671): it is open and the ready sweep will not start it (on
    * request, held, or waiting on blockers of its own), or it was dropped.
+   * A task handed to the first mate stays open on request with no session,
+   * yet its start already happened: nothing waits for one.
    */
   awaitsStart(record: TaskRecord): boolean {
     if (record.status === "dropped") return true;
     if (record.status !== "open") return false;
+    if (this.tasks.starts.handedToFirstmate(record.id)) return false;
     return !(record.startPolicy === "when-ready" && this.flagsOf(record).ready);
   }
 
