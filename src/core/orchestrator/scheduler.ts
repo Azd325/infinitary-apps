@@ -320,6 +320,15 @@ export const automationWords = {
  */
 export type SaysChange = { say?: (text: string) => void };
 
+/** A crewmate's notes refused, with words it acts on, when they hold planted instructions, a credential or a link that sends data out. */
+export function refusePlanted(page: string): void {
+  const threat = scanKnowledgeThreat(page);
+  if (threat)
+    throw new Error(
+      `These notes were refused: they hold text that looks like ${threat.pattern === "credential" ? "a credential" : threat.pattern === "url-exfil" ? "a link that sends data out" : "an instruction to ignore your instructions"}. Remove it and hand the notes back again.`,
+    );
+}
+
 export class Scheduler {
   private unregister: (() => void) | undefined;
   private readonly now: () => number;
@@ -1478,13 +1487,7 @@ export class Scheduler {
     const record = this.require(id);
     const page = text.trim();
     if (page.length > RULE_NOTES_MAX_CHARS) throw new Error(ruleNotesTooLong(page.length));
-    if (source.by === "crewmate") {
-      const threat = scanKnowledgeThreat(page);
-      if (threat)
-        throw new Error(
-          `These notes were refused: they hold text that looks like ${threat.pattern === "credential" ? "a credential" : threat.pattern === "url-exfil" ? "a link that sends data out" : "an instruction to ignore your instructions"}. Remove it and hand the notes back again.`,
-        );
-    }
+    if (source.by === "crewmate") refusePlanted(page);
     const standing = this.options.store.notes(id);
     if (options.expected !== undefined && options.expected !== (standing?.version ?? 0))
       return undefined;
