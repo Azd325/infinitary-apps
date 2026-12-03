@@ -6,8 +6,12 @@
       "area": "firstmate",
       "title": "Your first mate keeps track of the steps a merge leaves to it",
       "body": "When a merge card lists a step for your first mate, such as removing an automation rule the change replaces, the merge now adds that step to Tasks as your first mate's own. It stays listed until your first mate does it or says why it is no longer needed, and no crewmate starts it. Before, your first mate heard about the step once when the change merged, and a step it did not do then could be forgotten.",
-      "noPicture": "The step shows in Tasks as a planned row like any other, without a Start button; no view changes how it looks.",
-      "noDocsSite": "No docs site page covers the steps a merge card leaves to the first mate.",
+      "picture": {
+        "dark": "firstmate-steps-stay-listed-dark.webp",
+        "light": "firstmate-steps-stay-listed-light.webp",
+        "alt": "Tasks lists two steps a merge left to the first mate in Backlog, beside a task waiting to start"
+      },
+      "docsSite": ["tasks-and-crewmates"],
       "provenance": { "origin": "change" }
     }
   ],

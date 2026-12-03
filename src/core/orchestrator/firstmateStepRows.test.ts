@@ -34,7 +34,6 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
-import { afterMergeWords } from "./deliveryWakes";
 
 fakeClockEachTest();
 
@@ -50,6 +49,16 @@ function merging() {
   const world = settleWorld();
   declareFirstmateSteps(world.tasks, TASK, [RULE_STEP, DIRECTION_STEP]);
   return world;
+}
+
+function filed() {
+  const crew = crewSetup(fakeCrewmate());
+  seedTask(crew.tasks, { id: "origin", title: "Repair batches", status: "idle" });
+  declareFirstmateSteps(crew.tasks, "origin", [RULE_STEP, DIRECTION_STEP]);
+  crew.tasks.close("origin", { status: "done", reason: "merged", actor: "host" });
+  const [row] = openStepRowsOf(crew.tasks, "origin");
+  if (!row) throw new Error("The merge should file the step's row.");
+  return { ...crew, row };
 }
 
 describe("a first-mate step's row at the merge", () => {
@@ -125,12 +134,14 @@ describe("a first-mate step's row at the merge", () => {
     const [rule, direction] = openStepRowsOf(world.tasks, TASK);
     for (const row of [rule, direction])
       expect(world.cards.snapshot().some((card) => card.taskId === row?.id)).toBe(false);
-    const words = afterMergeWords(
-      world.tasks.delivery.filedAfterMergeSteps(TASK),
-      world.tasks.delivery.firstmateAfterMergeSteps(TASK),
+    const settled = world.wakes.find(
+      (facts): facts is { firstmateSteps: { key?: string; title: string }[] } =>
+        typeof facts === "object" && facts !== null && "firstmateSteps" in facts,
     );
-    expect(words).toContain(`${rule?.key} "${RULE_STEP.title}"`);
-    expect(words).toContain(`${direction?.key} "${DIRECTION_STEP.title}"`);
+    expect(settled?.firstmateSteps.map((step) => [step.key, step.title])).toEqual([
+      [rule?.key, RULE_STEP.title],
+      [direction?.key, DIRECTION_STEP.title],
+    ]);
   });
 
   it("keeps the row through a restart, and a second activation files nothing again", () => {
@@ -197,29 +208,18 @@ describe("closing a first-mate step's row", () => {
     expect(world.tasks.get(row.id)?.status).toBe("open");
   });
 
-  it("drops with a reason, and the merge files nothing again", async () => {
-    const { world, row } = await merged();
-    const dropped = await world.drops.drop(row.id, { actor: "firstmate", reason: "cancelled" });
-    expect(dropped.ok).toBe(true);
-    expect(world.tasks.get(row.id)?.status).toBe("dropped");
-    world.tasks.delivery.activateFirstmateSteps(TASK);
-    expect(openStepRowsOf(world.tasks, TASK).map((open) => open.title)).toEqual([
+  it("drops through update_task drop with a reason, and the merge files nothing again", () => {
+    const { supervisor, tasks, row } = filed();
+    supervisor.intake.dropTask(row.key, { reason: "Another task already removed the rule." });
+    expect(tasks.get(row.id)?.status).toBe("dropped");
+    tasks.delivery.activateFirstmateSteps("origin");
+    expect(openStepRowsOf(tasks, "origin").map((open) => open.title)).toEqual([
       DIRECTION_STEP.title,
     ]);
   });
 });
 
 describe("starting a first-mate step's row", () => {
-  function filed() {
-    const crew = crewSetup(fakeCrewmate());
-    seedTask(crew.tasks, { id: "origin", title: "Repair batches", status: "idle" });
-    declareFirstmateSteps(crew.tasks, "origin", [RULE_STEP]);
-    crew.tasks.close("origin", { status: "done", reason: "merged", actor: "host" });
-    const [row] = openStepRowsOf(crew.tasks, "origin");
-    if (!row) throw new Error("The merge should file the step's row.");
-    return { ...crew, row };
-  }
-
   it("refuses the first mate's start_now, naming the first mate's own tools", async () => {
     const { supervisor, sessions, tasks, row } = filed();
     const answer = await supervisor.starts.startQueuedNow(row.key);
@@ -262,7 +262,8 @@ describe("the first mate's context", () => {
           since: new Date(row?.createdAt ?? 0).toISOString(),
         }),
       ]);
-      expect(JSON.stringify(decodeContext(first).backlog ?? {})).not.toContain(row?.key ?? "");
+      // The row is the only open task, so a backlog that counted it would appear.
+      expect(decodeContext(first).backlog).toBeUndefined();
 
       await h.agent.converse("Carry on.");
       const closed = await toolsOf(h.specs).get("settle_task")?.execute("close-step", {

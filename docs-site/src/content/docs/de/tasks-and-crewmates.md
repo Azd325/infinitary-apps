@@ -1,5 +1,5 @@
 ---
-source: fb907b3d666026e9
+source: cc8650843c2f5fd2
 title: Aufgaben und Crewmitglieder
 description: Was eine Aufgabe ist, wie sie vom Backlog bis zu „Fertig“ wandert, wo du sie verfolgst und wie du das Crewmitglied lenkst, das sie bearbeitet.
 ---
@@ -18,6 +18,7 @@ Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 - **Eingereiht**: Sie startet von selbst, sobald erledigt ist, worauf sie wartet, zum Beispiel eine andere Aufgabe.
 - **Backlog**: Sie wartet darauf, dass du sie startest.
   Drück in ihrer Zeile auf **Starten**, wenn sie beginnen soll.
+  Ein Schritt, den dein erster Offizier nach dem Zusammenführen selbst erledigt, etwa eine Automatisierung entfernen, wartet ebenfalls hier, ohne **Starten**, bis dein erster Offizier ihn schließt.
 - **Fertig · 7 T.**: in dieser Woche abgeschlossen.
 
 Eine Zeile kann nach ihrem Titel ein Wort ergänzen, etwa „blockiert“, „zurückgehalten“, „Überprüfungen“ oder „nicht gestartet“.

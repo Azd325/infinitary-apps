@@ -1,5 +1,5 @@
 ---
-source: fb907b3d666026e9
+source: cc8650843c2f5fd2
 title: Tarefas e tripulantes
 description: O que é uma tarefa, como ela vai do backlog até concluída, onde acompanhá-la e como orientar o tripulante que a faz.
 ---
@@ -18,6 +18,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
+  Uma etapa que seu imediato faz sozinho depois de uma mesclagem, como remover uma automação, também espera aqui sem **Iniciar** até seu imediato fechá-la.
 - **Concluídas · 7 d**: terminadas nesta semana.
 
 Uma linha pode trazer uma palavra depois do título, como “bloqueada”, “retida”, “verificações” ou “não iniciou”.

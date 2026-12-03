@@ -584,7 +584,7 @@ export class DoneClose {
     if (input.why !== "finished")
       return refuse(
         // i18n-exempt: served to the first mate's settle_task, never shown to a person
-        "it is an after-merge step left to you. Close it with why finished once you did it, with a closing sentence naming what you changed, or drop it with update_task drop and a reason when other work covers it.",
+        "it is an after-merge step left to you. Close it with why finished once you did it, with evidence of what you changed and what shows it, and a closing sentence naming it, or drop it with update_task drop and a reason when other work covers it.",
       );
     const evidence = input.evidence?.trim();
     if (!evidence)

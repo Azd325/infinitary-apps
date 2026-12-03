@@ -1066,7 +1066,7 @@ export function afterMergeWords(
           )
           .join(
             "; ",
-          )}. Do each with your own tools, then close its row with settle_task done, why finished, and a closing sentence naming what you changed; drop a row with update_task drop and a reason only when other work covers it.`
+          )}. Do each with your own tools, then close its row with settle_task done, why finished, with evidence of what you changed and what shows it, and a closing sentence naming it; drop a row with update_task drop and a reason only when other work covers it.`
       : "",
   ]
     .filter(Boolean)

@@ -1063,11 +1063,7 @@ export class FirstmateContext {
   }
 
   /**
-   * The backlog (INF-1712): unstarted work, counted per project. The rows
-   * are read with the tasks tool; a count is never a reason to start one.
-   */
-  /**
-   * The first mate's open after-merge steps (`TaskDeliveries.activateFirstmateSteps`),
+   * The first mate's open after-merge steps (`fileFirstmateSteps`),
    * oldest first. Its since is a time, not an age, so a row changes only when
    * the step does.
    */
@@ -1090,13 +1086,17 @@ export class FirstmateContext {
             since: new Date(record.createdAt).toISOString(),
             // i18n-exempt: served to the first mate, never shown to a person
             close:
-              "settle_task done, why finished, once you did it; update_task drop with a reason when other work covers it",
+              "settle_task done, why finished, once you did it, with evidence of what you changed and what shows it, and a closing sentence naming it; update_task drop with a reason when other work covers it",
           },
         },
       ];
     });
   }
 
+  /**
+   * The backlog (INF-1712): unstarted work, counted per project. The rows
+   * are read with the tasks tool; a count is never a reason to start one.
+   */
   private renderBacklog(): Record<string, unknown> | undefined {
     const tasks = this.options.tasks;
     const byProject = new Map<string, TaskRecord[]>();

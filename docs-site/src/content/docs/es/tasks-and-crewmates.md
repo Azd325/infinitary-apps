@@ -1,5 +1,5 @@
 ---
-source: fb907b3d666026e9
+source: cc8650843c2f5fd2
 title: Tareas y tripulantes
 description: Qué es una tarea, cómo pasa de pendiente a terminada, dónde seguirla y cómo orientar al tripulante que la hace.
 ---
@@ -18,6 +18,7 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 - **En cola**: empieza sola cuando termina aquello que espera, como otra tarea.
 - **Pendientes**: espera a que la inicies.
   Presiona **Iniciar** en su fila cuando quieras que empiece.
+  Un paso que tu primer oficial hace por sí mismo después de una fusión, como quitar una automatización, también espera aquí sin **Iniciar** hasta que tu primer oficial lo cierra.
 - **Terminadas · 7 d**: terminadas esta semana.
 
 Una fila puede agregar una palabra después de su título, como «bloqueada», «retenida», «comprobaciones» o «no pudo iniciarse».
