@@ -302,9 +302,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Seine Prüfungen stoppen, und seine %1$ld Änderung wartet wieder, pausiert, bis du sie startest.</string>
+      <string>Sein Pull Request wird geschlossen, und seine %1$ld Änderung wartet wieder, pausiert, bis du sie startest.</string>
       <key>other</key>
-      <string>Seine Prüfungen stoppen, und seine %1$ld Änderungen warten wieder, pausiert, bis du sie startest.</string>
+      <string>Sein Pull Request wird geschlossen, und seine %1$ld Änderungen warten wieder, pausiert, bis du sie startest.</string>
     </dict>
   </dict>
   <key>batchesPanelWaiting</key>

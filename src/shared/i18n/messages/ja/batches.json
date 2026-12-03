@@ -1,8 +1,8 @@
 {
-  "batchesCheckWaitingPaused": "一括プルリクエストのチェックを待っています。新しい一括プルリクエストは一時停止中です",
   "batchesControlNotBatched": "{project} は変更を一括プルリクエストで送っていないため、何もしていません。",
   "batchesControlStartEmpty": "{project} には今一括プルリクエストに入れられる待機中の変更がないため、何も始めていません。",
   "batchesControlStartOpen": "{project} ではすでに {label} が開いているため、新しい一括プルリクエストは始めていません。次はそれが終わってから始まります。",
+  "batchesControlStartOpenPaused": "{project} ではすでに {label} が開いているため、新しい一括プルリクエストは始めていません。新しい一括プルリクエストは一時停止中なので、次はあなたが開始するか再開するまで待ちます。",
   "batchesControlStopEnded": "その一括プルリクエストはそのバージョンではもう開いていないため、何も停止していません。一括プルリクエストのパネルに現在の状態が表示されます。",
   "batchesControlStopHeld": "{label} は保留中のため、停止していません。代わりに再試行するか、変更を差し戻してください。",
   "batchesControlStopOpening": "その一括プルリクエストはまだ開いていないため、何も停止していません。少ししてから再試行してください。",
@@ -113,7 +113,7 @@
   "batchesPanelStopKeep": "続ける",
   "batchesPanelStopSays": {
     "plural": "count",
-    "other": "チェックは止まり、{count}件の変更は待機に戻り、あなたが開始するまで一時停止します。"
+    "other": "プルリクエストは閉じられ、{count}件の変更は待機に戻り、あなたが開始するまで一時停止します。"
   },
   "batchesPanelStopped": "あなたが停止",
   "batchesPanelStoppedNumber": "#{number} あなたが停止",

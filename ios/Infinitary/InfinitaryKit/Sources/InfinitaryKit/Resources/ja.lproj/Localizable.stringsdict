@@ -266,7 +266,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>チェックは止まり、%1$ld件の変更は待機に戻り、あなたが開始するまで一時停止します。</string>
+      <string>プルリクエストは閉じられ、%1$ld件の変更は待機に戻り、あなたが開始するまで一時停止します。</string>
     </dict>
   </dict>
   <key>batchesPanelWaiting</key>

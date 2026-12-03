@@ -239,8 +239,8 @@ export function waitShort(repo: PanelBatchRepo): string | undefined {
 export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][number]): string {
   if (change.fix) return m.batchesPanelWaitsFix();
   if (change.afterKey) return m.batchesPanelWaitsAfter({ key: change.afterKey });
-  if (repo.open?.number) return m.batchesPanelWaitsBatch({ number: String(repo.open.number) });
   if (repo.paused != null) return m.batchesPanelWaitsPaused();
+  if (repo.open?.number) return m.batchesPanelWaitsBatch({ number: String(repo.open.number) });
   if (repo.nextBatchAt !== null) return m.batchesPanelWaitsGap({ time: clock(repo.nextBatchAt) });
   return m.batchesPanelWaitsNow();
 }

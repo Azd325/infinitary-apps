@@ -1,4 +1,4 @@
-import { BATCH_STATUS_WORDS, type BatchChange } from "@shared/batches";
+import { type BatchChange, mergeWait } from "@shared/batches";
 import { englishOf } from "@shared/i18n/said";
 import { describe, expect, it } from "vitest";
 import { failed, passed, REPO, running, setup } from "../../../tests/helpers/batchesHarness";
@@ -123,7 +123,7 @@ describe("Pause and Resume", () => {
     expect(paused).toBeGreaterThan(0);
     expect(home.batches.status(REPO, LEGEND.taskId, LEGEND.head)).toEqual({
       kind: "waiting",
-      words: BATCH_STATUS_WORDS.paused(),
+      words: "Waiting for the batch check; new batches are paused",
     });
     // The line's tasks are told their batch check changed.
     expect(home.heard.settled.at(-1)).toEqual([LEGEND.taskId]);
@@ -154,6 +154,45 @@ describe("Pause and Resume", () => {
     home.advance(3 * HOUR);
     await home.pass();
     expect(home.open()).toMatchObject({ number: 32 });
+  });
+
+  it("keeps the paused line out of a batch every member left, and out of the batch that replaces a merge still running", async () => {
+    const left = await checking();
+    left.approve(LEGEND);
+    await left.batches.control(REPO, { control: "pause" });
+    // With a batch open, the change waiting in line still says new batches are paused.
+    expect(left.batches.status(REPO, LEGEND.taskId, LEGEND.head)).toEqual({
+      kind: "waiting",
+      words: "Waiting for the batch check; new batches are paused",
+    });
+    for (const change of [PARSER, EXPORT]) {
+      left.approvals.delete(change.taskId);
+      await left.batches.withdraw(REPO, change.taskId);
+    }
+    await left.pass();
+    expect(left.record().open).toBeUndefined();
+    expect(left.host.pulls.get(31)?.state).toBe("closed");
+    expect(left.record().line.map((change) => change.taskId)).toEqual([LEGEND.taskId]);
+
+    const waited = setup();
+    waited.host.noVersion = true;
+    waited.approve(PARSER);
+    waited.approve(EXPORT);
+    await waited.pass();
+    waited.host.report([passed("build")]);
+    waited.host.ready("clean");
+    waited.host.unconfirmNext = { task: "31/merge-1" };
+    await waited.pass();
+    await waited.pass();
+    expect(mergeWait(waited.open())).toBeDefined();
+    waited.approve(LEGEND);
+    await waited.batches.control(REPO, { control: "pause" });
+    const { head } = waited.open();
+    expect(await waited.batches.answer(REPO, { action: "try-again", head })).toBeUndefined();
+    expect(waited.open()).toMatchObject({ number: 32 });
+    expect(waited.members()).toEqual([PARSER.taskId, EXPORT.taskId]);
+    expect(waited.record().line.map((change) => change.taskId)).toEqual([LEGEND.taskId]);
+    expect(waited.record().paused).toBeDefined();
   });
 
   it("is refused for a project that does not send its changes in batches", async () => {

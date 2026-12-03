@@ -350,10 +350,10 @@
 "automationWaitsFor" = "Solo si";
 "automationWaitsForNote" = "Tu primer oficial solo actúa ante los eventos que cumplen esto. Mientras el filtro de eventos esté activado en Configuración, un evento que claramente no cumple esto no llega a tu primer oficial y sigue en el historial de esta automatización.";
 "automationWaitsForPlaceholder" = "Cada evento";
-"batchesCheckWaitingPaused" = "Esperando la comprobación del lote; los lotes nuevos están en pausa";
 "batchesControlNotBatched" = "%1$@ no envía sus cambios en lotes, así que no se hizo nada.";
 "batchesControlStartEmpty" = "%1$@ no tiene ningún cambio en espera que pueda entrar ahora en un lote, así que no se inició ningún lote.";
 "batchesControlStartOpen" = "%2$@ ya tiene %1$@ abierto, así que no se inició ningún lote nuevo. El siguiente empieza cuando termine.";
+"batchesControlStartOpenPaused" = "%2$@ ya tiene %1$@ abierto, así que no se inició ningún lote nuevo. Los lotes nuevos están en pausa, así que el siguiente espera a que lo empieces o los reanudes.";
 "batchesControlStopEnded" = "Ese lote ya no está abierto en esa versión, así que no se detuvo nada. El panel Lotes lo muestra como está ahora.";
 "batchesControlStopHeld" = "%1$@ está retenido, así que no se detuvo. Vuelve a intentarlo o devuelve cambios en su lugar.";
 "batchesControlStopOpening" = "La solicitud de cambios de ese lote aún no está abierta, así que no se detuvo nada. Vuelve a intentarlo en un momento.";

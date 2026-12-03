@@ -1,8 +1,8 @@
 {
-  "batchesCheckWaitingPaused": "En attente de la vérification du lot ; les nouveaux lots sont en pause",
   "batchesControlNotBatched": "{project} n’envoie pas ses modifications par lots, donc rien n’a été fait.",
   "batchesControlStartEmpty": "{project} n’a aucune modification en attente qui puisse entrer dans un lot maintenant, donc aucun lot n’a démarré.",
   "batchesControlStartOpen": "{project} a déjà {label} ouvert, donc aucun nouveau lot n’a démarré. Le suivant démarre une fois celui-ci terminé.",
+  "batchesControlStartOpenPaused": "{project} a déjà {label} ouvert, donc aucun nouveau lot n’a démarré. Les nouveaux lots sont en pause : le suivant attend que vous le démarriez ou que vous les repreniez.",
   "batchesControlStopEnded": "Ce lot n’est plus ouvert à cette version, donc rien n’a été arrêté. Le panneau Lots le montre tel qu’il est maintenant.",
   "batchesControlStopHeld": "{label} est retenu, donc il n’a pas été arrêté. Réessayez-le ou renvoyez des modifications à la place.",
   "batchesControlStopOpening": "La demande de fusion de ce lot n’est pas encore ouverte, donc rien n’a été arrêté. Réessayez dans un instant.",
@@ -125,9 +125,9 @@
   "batchesPanelStopKeep": "Le garder",
   "batchesPanelStopSays": {
     "plural": "count",
-    "one": "Ses vérifications s’arrêtent, et sa {count} modification retourne en attente, en pause jusqu’à ce que vous la démarriez.",
-    "many": "Ses vérifications s’arrêtent, et ses {count} modifications retournent en attente, en pause jusqu’à ce que vous les démarriez.",
-    "other": "Ses vérifications s’arrêtent, et ses {count} modifications retournent en attente, en pause jusqu’à ce que vous les démarriez."
+    "one": "Sa demande de tirage est fermée, et sa {count} modification retourne en attente, en pause jusqu’à ce que vous la démarriez.",
+    "many": "Sa demande de tirage est fermée, et ses {count} modifications retournent en attente, en pause jusqu’à ce que vous les démarriez.",
+    "other": "Sa demande de tirage est fermée, et ses {count} modifications retournent en attente, en pause jusqu’à ce que vous les démarriez."
   },
   "batchesPanelStopped": "arrêté par vous",
   "batchesPanelStoppedNumber": "#{number} arrêté par vous",

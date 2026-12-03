@@ -377,10 +377,14 @@ export class Batches {
     if (!place || (place.state === "left-out" && place.alone)) return undefined;
     // In line while the project's batch gap runs: it says when the next batch starts.
     const record = this.record(repoId);
-    const inLine = place.state === "waiting" && place.place === "line" && !record.open;
-    // In line while the captain paused new batches: no time, since none forms until they say.
-    if (inLine && record.paused) return { kind: "waiting", words: BATCH_STATUS_WORDS.paused() };
-    const next = inLine ? nextBatchAt(record, this.options.repos.get(repoId)?.batchGap) : undefined;
+    const inLine = place.state === "waiting" && place.place === "line";
+    // In line while the captain paused new batches, a batch open or not: no time, since none
+    // forms until they say.
+    if (inLine && record.paused) return { kind: "waiting", words: BATCH_STATUS_WORDS.paused };
+    const next =
+      inLine && !record.open
+        ? nextBatchAt(record, this.options.repos.get(repoId)?.batchGap)
+        : undefined;
     return next !== undefined && next > this.options.now()
       ? { kind: "waiting", words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)) }
       : batchStatus(place);
@@ -554,7 +558,7 @@ export class Batches {
   /**
    * A by-hand answer to a held batch, or Try again on a batch waiting on a
    * merge its host still reads as running (`mergeWait`), from Settings, the
-   * first mate or a repair. Try again on a hold combines the batch again at
+   * Batches panel, the first mate or a repair. Try again on a hold combines the batch again at
    * a new version on the same pull request with its approved fixes and
    * nothing else from the line, so its checks run again; on a wait it closes
    * that pull request first and combines on a new one (`replaceWaited`). A
@@ -722,7 +726,12 @@ export class Batches {
         settled = record.line.map((change) => change.taskId);
         return undefined;
       }
-      if (record.open) return BATCH_WORDS.startOpen(repo.name, this.label(repo, record.open));
+      if (record.open)
+        return BATCH_WORDS.startOpen(
+          repo.name,
+          this.label(repo, record.open),
+          record.paused !== undefined,
+        );
       // The whole line, as a pass forms it once the gap passed, never only part of it.
       if (carried(record, "none", (taskId) => !this.options.live(taskId)).length === 0)
         return BATCH_WORDS.startEmpty(repo.name);
@@ -902,8 +911,9 @@ export class Batches {
     const sent = open.unconfirmed?.head === open.head;
     // Every member left: the line takes the batch's branch and pull request, or it ends,
     // unless the batch waits for its repair's fix, which it takes the same way once approved.
+    // While the captain paused new batches the line keeps waiting and the batch ends.
     if (open.members.length === 0 && !sent && !(open.hold && open.awaits !== undefined))
-      return record.line.length
+      return record.line.length && !record.paused
         ? this.recombine(repo, record, "line")
         : this.abandon(repo, record, forge);
     if (open.number === undefined) {
@@ -1157,7 +1167,7 @@ export class Batches {
    * branch holds then, so no new version goes on its pull request. The pull
    * request is closed first and read again; once it reads closed, it is kept
    * as closed, its branch goes and its changes combine with the line on a
-   * new branch and pull request. A close the host refused or did not take keeps
+   * new branch and pull request, or alone while new batches are paused. A close the host refused or did not take keeps
    * the wait and answers so; a merge that finished meanwhile is recorded as
    * merged. Answers the refusal, or nothing once the new batch is combined.
    */
@@ -1170,7 +1180,22 @@ export class Batches {
     if (closed === "ended") return BATCH_WORDS.ended;
     if (closed === "still-open")
       return BATCH_WORDS.stillOpen(this.label(repo, open), this.options.forgeFor(repo).place);
-    await this.recombine(repo, closed, "line");
+    if (!closed.paused) {
+      await this.recombine(repo, closed, "line");
+      return undefined;
+    }
+    // While the captain paused new batches, the waited batch's own changes go up again and
+    // the rest of the line keeps waiting behind whatever of them the combine left out.
+    // The line is saved without the rest first, so whatever the combine saves or throws,
+    // the rest goes back exactly once.
+    const waiting = new Set(record.line);
+    const own = closed.line.filter((change) => !waiting.has(change));
+    try {
+      await this.recombine(repo, this.save(repo.id, { ...closed, line: own }), "line");
+    } finally {
+      const after = this.record(repo.id);
+      this.save(repo.id, { ...after, line: [...after.line, ...record.line] });
+    }
     return undefined;
   }
 

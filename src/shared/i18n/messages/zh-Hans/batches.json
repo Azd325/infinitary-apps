@@ -1,8 +1,8 @@
 {
-  "batchesCheckWaitingPaused": "正在等待批量检查；新的一批已暂停",
   "batchesControlNotBatched": "{project} 不按批发送改动，所以什么也没做。",
   "batchesControlStartEmpty": "{project} 现在没有可以放进一批的等待中的改动，所以没有开始新的一批。",
   "batchesControlStartOpen": "{project} 已经有 {label} 开着，所以没有开始新的一批。它结束后下一批才会开始。",
+  "batchesControlStartOpenPaused": "{project} 已经有 {label} 开着，所以没有开始新的一批。新的一批已暂停，下一批会等到你开始或恢复。",
   "batchesControlStopEnded": "那一批在那个版本已经不再开着，所以没有停止任何东西。批量拉取请求面板会显示它现在的样子。",
   "batchesControlStopHeld": "{label} 已暂缓，所以没有停止。请改为重试，或把改动退回。",
   "batchesControlStopOpening": "那一批的拉取请求还没有打开，所以没有停止任何东西。请稍后重试。",
@@ -113,7 +113,7 @@
   "batchesPanelStopKeep": "保留",
   "batchesPanelStopSays": {
     "plural": "count",
-    "other": "它的检查会停止，{count} 个改动回到等待中，并暂停到你开始为止。"
+    "other": "它的拉取请求会关闭，{count} 个改动回到等待中，并暂停到你开始为止。"
   },
   "batchesPanelStopped": "由你停止",
   "batchesPanelStoppedNumber": "#{number} 由你停止",

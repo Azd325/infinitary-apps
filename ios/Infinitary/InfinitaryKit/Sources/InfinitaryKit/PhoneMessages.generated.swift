@@ -367,10 +367,10 @@ public enum PhoneMessages {
     public static func `automationWaitsFor`() -> String { PhoneWords.format("automationWaitsFor", []) }
     public static func `automationWaitsForNote`() -> String { PhoneWords.format("automationWaitsForNote", []) }
     public static func `automationWaitsForPlaceholder`() -> String { PhoneWords.format("automationWaitsForPlaceholder", []) }
-    public static func `batchesCheckWaitingPaused`() -> String { PhoneWords.format("batchesCheckWaitingPaused", []) }
     public static func `batchesControlNotBatched`(`project`: String) -> String { PhoneWords.format("batchesControlNotBatched", [`project`]) }
     public static func `batchesControlStartEmpty`(`project`: String) -> String { PhoneWords.format("batchesControlStartEmpty", [`project`]) }
     public static func `batchesControlStartOpen`(`label`: String, `project`: String) -> String { PhoneWords.format("batchesControlStartOpen", [`label`, `project`]) }
+    public static func `batchesControlStartOpenPaused`(`label`: String, `project`: String) -> String { PhoneWords.format("batchesControlStartOpenPaused", [`label`, `project`]) }
     public static func `batchesControlStopEnded`() -> String { PhoneWords.format("batchesControlStopEnded", []) }
     public static func `batchesControlStopHeld`(`label`: String) -> String { PhoneWords.format("batchesControlStopHeld", [`label`]) }
     public static func `batchesControlStopOpening`() -> String { PhoneWords.format("batchesControlStopOpening", []) }
@@ -5936,10 +5936,10 @@ extension PhoneWords {
         "automationWaitsFor": [],
         "automationWaitsForNote": [],
         "automationWaitsForPlaceholder": [],
-        "batchesCheckWaitingPaused": [],
         "batchesControlNotBatched": ["project"],
         "batchesControlStartEmpty": ["project"],
         "batchesControlStartOpen": ["label", "project"],
+        "batchesControlStartOpenPaused": ["label", "project"],
         "batchesControlStopEnded": [],
         "batchesControlStopHeld": ["label"],
         "batchesControlStopOpening": [],

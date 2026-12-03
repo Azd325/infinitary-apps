@@ -350,10 +350,10 @@
 "automationWaitsFor" = "조건";
 "automationWaitsForNote" = "일등항해사는 이 조건에 맞는 이벤트에만 대응해요. 설정에서 이벤트 선별이 켜져 있는 동안, 이 조건에 분명히 맞지 않는 이벤트는 일등항해사에게 가지 않고 이 자동화의 기록에는 남아요.";
 "automationWaitsForPlaceholder" = "모든 이벤트";
-"batchesCheckWaitingPaused" = "일괄 끌어오기 요청 검사를 기다리는 중이에요. 새 일괄 끌어오기 요청은 일시 정지됐어요";
 "batchesControlNotBatched" = "%1$@은(는) 변경을 일괄 끌어오기 요청으로 보내지 않아서 아무것도 하지 않았어요.";
 "batchesControlStartEmpty" = "%1$@에는 지금 일괄 끌어오기 요청에 넣을 수 있는 대기 중인 변경이 없어서 시작하지 않았어요.";
 "batchesControlStartOpen" = "%2$@에 이미 %1$@이(가) 열려 있어서 새 일괄 끌어오기 요청을 시작하지 않았어요. 다음 요청은 그것이 끝나면 시작돼요.";
+"batchesControlStartOpenPaused" = "%2$@에 이미 %1$@이(가) 열려 있어서 새 일괄 끌어오기 요청을 시작하지 않았어요. 새 일괄 끌어오기 요청이 일시 정지되어 있어서 다음 요청은 직접 시작하거나 재개할 때까지 기다려요.";
 "batchesControlStopEnded" = "그 일괄 끌어오기 요청은 그 버전에서 더 이상 열려 있지 않아서 아무것도 중지하지 않았어요. 일괄 끌어오기 요청 패널에 지금 상태가 보여요.";
 "batchesControlStopHeld" = "%1$@이(가) 보류 중이라 중지하지 않았어요. 대신 다시 시도하거나 변경을 돌려보내세요.";
 "batchesControlStopOpening" = "그 일괄 끌어오기 요청이 아직 열리지 않아서 아무것도 중지하지 않았어요. 잠시 후 다시 시도하세요.";

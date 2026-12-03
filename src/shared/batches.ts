@@ -601,7 +601,8 @@ export function batchKindOf(state: string): BatchStatus["kind"] {
 
 export const BATCH_STATUS_WORDS = {
   /** A change in line while the captain paused new batches. */
-  paused: (): string => m.batchesCheckWaitingPaused(),
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  paused: `${BATCH_WAITING_WORDS}; new batches are paused`,
   /** A change in line while the project's batch gap runs: the time its next batch starts. */
   waitingUntil: (time: string) => `${BATCH_WAITING_WORDS}; the next batch starts at ${time}`,
   batch: "In a batch; its checks are running",

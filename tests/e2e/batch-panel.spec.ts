@@ -1,4 +1,5 @@
-import { mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
@@ -25,7 +26,7 @@ import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { nowRow, openGroup, recordCard } from "./rails";
 import { settingsSection } from "./settings";
-import { clickInBody, minimizeForLegacyView, shownCard } from "./stack";
+import { minimizeForLegacyView, shownCard } from "./stack";
 import { focusOn, pressKey, pressKeyTakingFrame, runFromSearch } from "./windowKeys";
 
 /**
@@ -778,13 +779,27 @@ test("each left-out row says its next step and who has it, and one that needs yo
 /**
  * A batched project with a 3-hour gap whose batch #31 of two changes runs its checks, and one
  * more change waiting in line; launched against a disposable GitHub serving the batch's pull
- * request with its checks still running.
+ * request with its checks still running. Each change is a real commit on its own branch, so the
+ * app's own combine and push can form the next batch.
  */
 async function launchChecking() {
   const userDataDir = scratchDir("infinitary-batch-controls-");
-  const { repoDir } = seedRepo(userDataDir);
+  const { repoDir, branchHead } = seedRepo(userDataDir);
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", repoDir, ...args], { stdio: "pipe" });
+  const heads = {} as Record<"parser" | "export" | "legend", string>;
+  for (const id of ["parser", "export", "legend"] as const) {
+    git("checkout", "--quiet", "-b", `inf/${id}`, "main");
+    writeFileSync(join(repoDir, `${id}.txt`), `${CHANGES[id]}\n`);
+    git("add", `${id}.txt`);
+    git("commit", "--quiet", "-m", CHANGES[id]);
+    heads[id] = branchHead(`inf/${id}`);
+    git("checkout", "--quiet", "main");
+  }
   const github = await startGitHubStub();
   github.serveNumbered({ number: 31, branch: BRANCH, title: "Batch of 2 changes", headSha: HEAD });
+  // #31's branch was pushed before this copy was made; every later branch is the app's own push.
+  github.headOf((branch) => (branch === BRANCH ? HEAD : branchHead(branch)));
   github.setChecks(RUNNING);
   seedGitHubSignIn(userDataDir);
   const db = openDatabase(userDataDir);
@@ -832,7 +847,7 @@ async function launchChecking() {
           delivery: "direct-pr",
           method: "squash",
         },
-        approvedHead: HEADS[id],
+        approvedHead: heads[id],
         lineage: [],
         proceedWithOpen: false,
         status: "standing",
@@ -842,7 +857,7 @@ async function launchChecking() {
   const change = (id: (typeof ids)[number]) => ({
     taskId: `t-${id}`,
     branch: `inf/${id}`,
-    head: HEADS[id],
+    head: heads[id],
     title: CHANGES[id],
     body: "",
     at: now - 3 * 60 * 60_000,
@@ -877,9 +892,10 @@ async function launchChecking() {
 // The captain's ask for manual control of their batches - "stop current batch, start the waiting
 // batch, hold the waiting batch (past the scheduled gap)" - on the Batches panel, and their answer
 // on Stop: "Close it: changes go back in line, paused". The approved plan's done-when list: Pause
-// holds the waiting batch, Resume lets it go, and Stop closes the pull request, its changes wait
-// paused, and the last day shows it stopped by the captain.
-test("the Batches panel pauses and resumes new batches, and stops the open batch after asking", async () => {
+// holds the waiting batch, Resume lets it go, Stop closes the pull request, its changes wait
+// paused, and the last day shows it stopped by the captain, and Start now forms the next batch at
+// once. Every feature works from the keyboard (docs/keyboard.md), so the panel is driven by keys.
+test("the Batches panel pauses, resumes, stops and starts batches by keys", async () => {
   test.setTimeout(3 * 60_000);
   const { launched, github } = await launchChecking();
   const { page } = launched;
@@ -889,41 +905,49 @@ test("the Batches panel pauses and resumes new batches, and stops the open batch
     if ((await panel.getAttribute("data-side-panel-collapsed")) !== null)
       await panel.getByRole("button", { name: `Expand ${batchesManifest.title}` }).click();
     const body = panelBody(page, PANEL);
-    const control = (which: string) =>
-      body.locator(`[data-batches-control="${which}"]:not([data-batches-confirm] *)`);
+    const at = (stop: string) => body.locator(`[data-batches-stop="${stop}:${REPO}"]`);
 
     await test.step("Pause holds new batches in the captain's own words, and Resume lets them form", async () => {
-      // A batch is open, so Start now waits for it to end.
-      await expect(control("pause")).toBeVisible();
-      await expect(control("start-now")).toHaveCount(0);
-      await clickInBody(control("pause"));
+      // A batch is open, so Start now waits for it to end; End reaches the waiting row's Pause.
+      const first = at("open").locator("button").first();
+      await focusOn(first);
+      await pressKey(first, "End");
+      await expect(at("pause")).toBeFocused();
+      await expect(at("start-now")).toHaveCount(0);
+      await pressKey(at("pause"), "Enter");
       await expect(body.locator("[data-batches-paused]")).toContainText(
         words
           .batchesPanelPausedLine({ time: "" })
           .replace(/\s*\.$/, "")
           .trim(),
       );
-      await expect(control("resume")).toBeVisible();
-      await expect(control("pause")).toHaveCount(0);
-      await clickInBody(control("resume"));
+      // The keyboard stays on the control that took Pause's place.
+      await expect(at("resume")).toBeFocused();
+      await pressKey(at("resume"), "Enter");
       await expect(body.locator("[data-batches-paused]")).toHaveCount(0);
-      await expect(control("pause")).toBeVisible();
+      await expect(at("pause")).toBeFocused();
     });
 
     await test.step("Stop asks first, and Keep it leaves the batch running", async () => {
-      await clickInBody(control("stop"));
+      await pressKey(at("pause"), "Home");
+      await pressKey(at("open").locator("button").first(), "ArrowDown");
+      await expect(at("stop")).toBeFocused();
+      await pressKey(at("stop"), "Enter");
       const confirm = body.locator("[data-batches-confirm]");
       await expect(confirm).toContainText(words.batchesPanelStopAsk({ number: "31" }));
       await expect(confirm).toContainText(words.batchesPanelStopSays({ count: 2 }));
-      await expect(confirm.locator('[data-batches-control="stop"]')).toBeFocused();
-      await clickInBody(confirm.locator('[data-batches-control="keep"]'));
+      await expect(at("confirm")).toBeFocused();
+      await pressKey(at("confirm"), "ArrowDown");
+      await expect(at("keep")).toBeFocused();
+      await pressKey(at("keep"), "Enter");
       await expect(confirm).toHaveCount(0);
+      await expect(at("stop")).toBeFocused();
       expect(github.deletedBranches()).not.toContain(BRANCH);
     });
 
     await test.step("Stop batch closes the pull request and puts its changes back in line, paused", async () => {
-      await clickInBody(control("stop"));
-      await clickInBody(body.locator('[data-batches-confirm] [data-batches-control="stop"]'));
+      await pressKey(at("stop"), "Enter");
+      await pressKey(at("confirm"), "Enter");
       // The app deletes the batch's branch only once GitHub reads its pull request closed.
       await expect.poll(() => github.deletedBranches(), { timeout: 30_000 }).toContain(BRANCH);
       await expect(body.locator("[data-batches-open]")).toHaveCount(0);
@@ -931,14 +955,30 @@ test("the Batches panel pauses and resumes new batches, and stops the open batch
         words.batchesPanelWaiting({ count: 3 }),
       );
       await expect(body.locator("[data-batches-paused]")).toBeVisible();
-      await expect(control("start-now")).toBeVisible();
-      await expect(control("resume")).toBeVisible();
-      await clickInBody(
-        body.getByRole("button", { name: words.batchesPanelLastDay(), exact: false }),
-      );
+      // The keyboard lands on the line its changes went back to.
+      await expect(at("line").locator("button").first()).toBeFocused();
+      await expect(at("resume")).toBeVisible();
+      const lastDay = body.getByRole("button", { name: words.batchesPanelLastDay(), exact: false });
+      await focusOn(lastDay);
+      await pressKey(lastDay, "Enter");
       await expect(body.locator('[data-batches-finished="31"]')).toContainText(
         words.batchesPanelStopped(),
       );
+      expect(github.pulls()).toEqual([]);
+    });
+
+    await test.step("Start now forms the next batch at once with the changes that went back", async () => {
+      const line = at("line").locator("button").first();
+      await focusOn(line);
+      await pressKey(line, "ArrowDown");
+      await expect(at("start-now")).toBeFocused();
+      await pressKey(at("start-now"), "Enter");
+      // The app combines and pushes the three changes and opens the batch's pull request, with
+      // the three-hour gap since #31 formed under an hour gone.
+      await expect.poll(() => github.pulls().length, { timeout: 30_000 }).toBe(1);
+      await expect(body.locator("[data-batches-open]")).toBeVisible();
+      await expect(body.locator("[data-batches-paused]")).toHaveCount(0);
+      await expect(at("open").locator("button").first()).toBeFocused();
     });
   } finally {
     await launched.close();

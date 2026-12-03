@@ -350,10 +350,10 @@
 "automationWaitsFor" = "Seulement si";
 "automationWaitsForNote" = "Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.";
 "automationWaitsForPlaceholder" = "Chaque événement";
-"batchesCheckWaitingPaused" = "En attente de la vérification du lot ; les nouveaux lots sont en pause";
 "batchesControlNotBatched" = "%1$@ n’envoie pas ses modifications par lots, donc rien n’a été fait.";
 "batchesControlStartEmpty" = "%1$@ n’a aucune modification en attente qui puisse entrer dans un lot maintenant, donc aucun lot n’a démarré.";
 "batchesControlStartOpen" = "%2$@ a déjà %1$@ ouvert, donc aucun nouveau lot n’a démarré. Le suivant démarre une fois celui-ci terminé.";
+"batchesControlStartOpenPaused" = "%2$@ a déjà %1$@ ouvert, donc aucun nouveau lot n’a démarré. Les nouveaux lots sont en pause : le suivant attend que vous le démarriez ou que vous les repreniez.";
 "batchesControlStopEnded" = "Ce lot n’est plus ouvert à cette version, donc rien n’a été arrêté. Le panneau Lots le montre tel qu’il est maintenant.";
 "batchesControlStopHeld" = "%1$@ est retenu, donc il n’a pas été arrêté. Réessayez-le ou renvoyez des modifications à la place.";
 "batchesControlStopOpening" = "La demande de fusion de ce lot n’est pas encore ouverte, donc rien n’a été arrêté. Réessayez dans un instant.";

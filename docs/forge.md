@@ -1606,7 +1606,8 @@ Each control's feed line names who did it.
 - **Start now** forms the waiting batch at once, clearing a pause, and moves `formed` to now.
   It is refused while a batch is open or when nothing in line can go.
 - **Pause** saves a pause on the project's record (`BatchRecord.paused`), and no batch forms from the line while it is set (`forms`); it survives a restart, and a second pause keeps the first one's time.
-  Each waiting change's batch check says new batches are paused (`BATCH_STATUS_WORDS.paused`).
+  Nothing else takes the line into a batch while it is set: a batch every member left ends instead of taking the line, and a batch closed to replace a merge the host waited on goes up again with its own changes alone (`follow`, `replaceWaited`).
+  Each waiting change's batch check says new batches are paused, whether a batch is open or not (`BATCH_STATUS_WORDS.paused`).
 - **Resume** clears the pause; the next pass forms the waiting batch once the gap has passed.
 - **Stop** names the open batch's version and closes it: the app closes its pull request, reads it back, deletes its branch, puts its changes back at the front of the line in their order with their approvals, records it in Last day as stopped by the captain (`stopped` on its `finished` entry) and pauses new batches.
   It is refused once the batch ended or moved to another version, while it is held (its repair or Try again answers it), once it is in the host's merge queue, and while its merge is sent but unconfirmed.

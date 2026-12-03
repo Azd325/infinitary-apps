@@ -325,14 +325,10 @@ describe("the core, driven with no Electron in the process", () => {
     try {
       await control({ repoId, control: "pause" });
       expect(core.services.batches.record(repoId).paused?.at).toEqual(expect.any(Number));
-      expect(titles()).toContain(
-        ACTIONS["project-batch-control"].done({ name: "paused-batches", control: "pause" }),
-      );
+      expect(titles()).toContain("paused new batches of paused-batches");
       await control({ repoId, control: "resume" });
       expect(core.services.batches.record(repoId).paused).toBeUndefined();
-      expect(titles()).toContain(
-        ACTIONS["project-batch-control"].done({ name: "paused-batches", control: "resume" }),
-      );
+      expect(titles()).toContain("resumed new batches of paused-batches");
       // Start now with nothing in line is refused in its own words, and changes nothing.
       const refused = await control({ repoId, control: "start-now" });
       expect(refused.text).toContain(

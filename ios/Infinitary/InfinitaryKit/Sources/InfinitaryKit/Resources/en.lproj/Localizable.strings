@@ -350,10 +350,10 @@
 "automationWaitsFor" = "Only if";
 "automationWaitsForNote" = "Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.";
 "automationWaitsForPlaceholder" = "Every event";
-"batchesCheckWaitingPaused" = "Waiting for the batch check; new batches are paused";
 "batchesControlNotBatched" = "%1$@ does not send its changes in batches, so nothing was done.";
 "batchesControlStartEmpty" = "%1$@ has no change in line that can go in a batch now, so no batch started.";
 "batchesControlStartOpen" = "%2$@ already has %1$@ open, so no new batch started. The next one starts once it ends.";
+"batchesControlStartOpenPaused" = "%2$@ already has %1$@ open, so no new batch started. New batches are paused, so the next one waits until you start it or resume new batches.";
 "batchesControlStopEnded" = "That batch is no longer open at that version, so nothing was stopped. The Batches panel shows it as it is now.";
 "batchesControlStopHeld" = "%1$@ is held, so it was not stopped. Try it again or send changes back instead.";
 "batchesControlStopOpening" = "That batch's pull request is not open yet, so nothing was stopped. Try again in a moment.";

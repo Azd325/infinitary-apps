@@ -1,10 +1,10 @@
-import type { BatchChange, BatchControl } from "@shared/batches";
+import type { BatchChange, BatchControl, BatchRecord } from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { failed, passed, REPO, running, setup } from "../../../tests/helpers/batchesHarness";
 
 // Intent: the captain's ask for manual control of their batches and their answer on Stop ("Close
 // it: changes go back in line, paused"), as the approved plan writes its three rules:
-// 1. While new batches are paused, no batch forms.
+// 1. While new batches are paused, no batch forms, and no change waiting in line joins one.
 // 2. Start now forms a batch only when no batch is open.
 // 3. A stopped batch never merges at the stopped version, and its changes go back to the front of
 //    the line in their order, each with its approval.
@@ -45,6 +45,7 @@ const CHANGES: BatchChange[] = [
 
 type Step =
   | { kind: "approve"; change: BatchChange }
+  | { kind: "withdraw"; change: BatchChange }
   | { kind: "advance"; ms: number }
   | { kind: "pass" }
   | { kind: "checks"; state: "running" | "passed" | "failed" }
@@ -58,6 +59,13 @@ function stepOf(next: () => number, unapproved: BatchChange[]): Step {
     return {
       kind: "approve",
       change: unapproved[Math.floor(next() * unapproved.length)] as BatchChange,
+    };
+  // An approval ends, as when its task closes: the change leaves the line or its batch.
+  const approved = CHANGES.filter((change) => !unapproved.includes(change));
+  if (roll < 0.18 && approved.length)
+    return {
+      kind: "withdraw",
+      change: approved[Math.floor(next() * approved.length)] as BatchChange,
     };
   if (roll < 0.24) return { kind: "advance", ms: Math.floor(next() * 4) * HOUR };
   if (roll < 0.4) return { kind: "pass" };
@@ -75,6 +83,20 @@ function stepOf(next: () => number, unapproved: BatchChange[]): Step {
   };
 }
 
+/**
+ * Rule 1 from `from` to `to`, while `from` was paused: no batch formed, and the open batch,
+ * if any, carries none but its own changes.
+ */
+function notJoined(from: BatchRecord, to: BatchRecord, where: string) {
+  if (!from.paused) return;
+  if (!from.open) {
+    expect(to.open, where).toBeUndefined();
+    return;
+  }
+  const own = new Set(from.open.members.map((member) => member.taskId));
+  for (const member of to.open?.members ?? []) expect(own.has(member.taskId), where).toBe(true);
+}
+
 async function runCase(seed: number) {
   const next = random(seed);
   const home = setup(undefined, {
@@ -88,15 +110,25 @@ async function runCase(seed: number) {
   for (let n = 0; n < STEPS; n++) {
     const step = stepOf(next, unapproved);
     trail.push(step);
-    // A pass an approval or a control asked for runs first, so the step starts from a settled record.
+    // A pass an approval or a control asked for runs first, so the step starts from a settled
+    // record; rule 1 holds across that pass too.
+    const unsettled = structuredClone(home.record());
     await home.pass();
-    const before = structuredClone(home.record());
+    const settled = home.record();
+    const settling = `seed ${seed}, settling pass before step ${n}: ${JSON.stringify(trail)}`;
+    notJoined(unsettled, settled, settling);
+    const before = structuredClone(settled);
     const approvalsBefore = new Map(home.approvals);
     let answer: unknown = "none";
     switch (step.kind) {
       case "approve":
         unapproved.splice(unapproved.indexOf(step.change), 1);
         await home.approve(step.change);
+        break;
+      case "withdraw":
+        unapproved.push(step.change);
+        home.approvals.delete(step.change.taskId);
+        await home.batches.withdraw(REPO, step.change.taskId);
         break;
       case "advance":
         home.advance(step.ms);
@@ -138,11 +170,11 @@ async function runCase(seed: number) {
     const after = home.record();
     const where = `seed ${seed}, step ${n}: ${JSON.stringify(trail)}`;
 
-    // Rule 1: while paused, no batch forms - but by the captain's own Start now or Resume.
+    // Rule 1: while paused, no batch forms and the line joins none - but by the captain's own
+    // Start now or Resume.
     const lifts =
       step.kind === "control" && (step.control === "start-now" || step.control === "resume");
-    if (before.paused && !before.open && !lifts) expect(after.open, where).toBeUndefined();
-    if (after.paused && !before.open && after.open) expect(lifts, where).toBe(true);
+    if (!lifts) notJoined(before, after, where);
 
     // Rule 2: Start now forms only when no batch is open; with one open it is refused and the batch is unchanged.
     if (step.kind === "control" && step.control === "start-now" && before.open) {

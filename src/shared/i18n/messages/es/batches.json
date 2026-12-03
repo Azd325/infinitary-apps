@@ -1,8 +1,8 @@
 {
-  "batchesCheckWaitingPaused": "Esperando la comprobación del lote; los lotes nuevos están en pausa",
   "batchesControlNotBatched": "{project} no envía sus cambios en lotes, así que no se hizo nada.",
   "batchesControlStartEmpty": "{project} no tiene ningún cambio en espera que pueda entrar ahora en un lote, así que no se inició ningún lote.",
   "batchesControlStartOpen": "{project} ya tiene {label} abierto, así que no se inició ningún lote nuevo. El siguiente empieza cuando termine.",
+  "batchesControlStartOpenPaused": "{project} ya tiene {label} abierto, así que no se inició ningún lote nuevo. Los lotes nuevos están en pausa, así que el siguiente espera a que lo empieces o los reanudes.",
   "batchesControlStopEnded": "Ese lote ya no está abierto en esa versión, así que no se detuvo nada. El panel Lotes lo muestra como está ahora.",
   "batchesControlStopHeld": "{label} está retenido, así que no se detuvo. Vuelve a intentarlo o devuelve cambios en su lugar.",
   "batchesControlStopOpening": "La solicitud de cambios de ese lote aún no está abierta, así que no se detuvo nada. Vuelve a intentarlo en un momento.",
@@ -125,9 +125,9 @@
   "batchesPanelStopKeep": "Mantenerlo",
   "batchesPanelStopSays": {
     "plural": "count",
-    "one": "Sus comprobaciones se detienen, y su {count} cambio vuelve a la espera, en pausa hasta que lo inicies.",
-    "many": "Sus comprobaciones se detienen, y sus {count} cambios vuelven a la espera, en pausa hasta que los inicies.",
-    "other": "Sus comprobaciones se detienen, y sus {count} cambios vuelven a la espera, en pausa hasta que los inicies."
+    "one": "Su solicitud de incorporación de cambios se cierra, y su {count} cambio vuelve a la espera, en pausa hasta que lo inicies.",
+    "many": "Su solicitud de incorporación de cambios se cierra, y sus {count} cambios vuelven a la espera, en pausa hasta que los inicies.",
+    "other": "Su solicitud de incorporación de cambios se cierra, y sus {count} cambios vuelven a la espera, en pausa hasta que los inicies."
   },
   "batchesPanelStopped": "detenido por ti",
   "batchesPanelStoppedNumber": "#{number} detenido por ti",

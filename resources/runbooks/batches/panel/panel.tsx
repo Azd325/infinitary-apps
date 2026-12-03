@@ -104,7 +104,7 @@ export default function BatchesPanel({
 }: PanelProps) {
   const [repos, setRepos] = useState<PanelBatchRepo[] | null>(null);
   const [stop, setStop] = useState<string | null>(null);
-  // The batch whose Stop asks to be confirmed, by its project; the refusal a control answered.
+  // The batch whose Stop asks to be confirmed, by its project.
   const [confirming, setConfirming] = useState<string | null>(null);
   // A refusal shows under the controls that asked: the open batch's, or the waiting row's.
   const [refused, setRefused] = useState<{
@@ -115,6 +115,8 @@ export default function BatchesPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [answerOpen, setAnswerOpen] = useState<string | null>(null);
   const focusStop = useRef<string | null>(null);
+  // After a control worked, the stops that take the keyboard in turn, once the list redraws.
+  const focusNext = useRef<{ stops: string[]; before: PanelBatchRepo[] | null } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const now = useMinute();
 
@@ -204,6 +206,9 @@ export default function BatchesPanel({
   // A control runs the catalog's own line as the captain; its refusal shows under it.
   const control = async (repo: PanelBatchRepo, which: Control) => {
     if (!settings || busy) return;
+    // A press from inside the panel keeps the keyboard there once the control it pressed goes.
+    const pressedHere = rootRef.current?.contains(document.activeElement) ?? false;
+    const before = repos;
     setBusy(`${which}:${repo.repoId}`);
     setRefused(null);
     const answer: PanelMoveResult =
@@ -221,6 +226,11 @@ export default function BatchesPanel({
     if (which === "stop") setConfirming(null);
     if (!answer.ok)
       setRefused({ repoId: repo.repoId, at: placeOf(which), text: answer.text });
+    else if (pressedHere)
+      focusNext.current = {
+        stops: focusAfter(which).map((stop) => `${stop}:${repo.repoId}`),
+        before,
+      };
   };
   const askStop = (repo: PanelBatchRepo) => {
     setRefused(null);
@@ -268,6 +278,25 @@ export default function BatchesPanel({
     focusStop.current = null;
     setStop(id);
     focusWithRing(target);
+  });
+
+  // A control that worked hands the keyboard to what replaces it once the list redraws, so a
+  // swapped or vanished button never drops focus out of the panel.
+  useEffect(() => {
+    const next = focusNext.current;
+    if (!next || repos === next.before) return;
+    focusNext.current = null;
+    for (const id of next.stops) {
+      const target = rootRef.current?.querySelector<HTMLElement>(
+        `[data-batches-stop="${CSS.escape(id)}"]`,
+      );
+      if (!target) continue;
+      setStop(id);
+      focusWithRing(buttonOf(target));
+      return;
+    }
+    const roving = rootRef.current?.querySelector<HTMLElement>('[data-batches-stop][tabindex="0"]');
+    if (roving) focusWithRing(buttonOf(roving));
   });
 
   // One roving stop over every row, chip and control, in the order they are drawn.
@@ -331,8 +360,7 @@ export default function BatchesPanel({
     const target = rootRef.current?.querySelector<HTMLElement>(
       `[data-batches-stop="${CSS.escape(id)}"]`,
     );
-    const button = target?.matches("button") ? target : target?.querySelector("button");
-    if (button) focusWithRing(button);
+    if (target) focusWithRing(buttonOf(target));
   }
   // A Row draws its own button: its stop rides the list item around it.
   const rowStop = (id: string) => {
@@ -812,15 +840,35 @@ function Chip({
   );
 }
 
-/**
- * Whether a held batch's Try again leads, as Settings' held-batch box has it: while no repair
- * works on it or a setting refuses the merge. Otherwise it folds under Answer it yourself.
- */
+/** What takes focus for a stop: a Row's stop rides the list item around its own button. */
+function buttonOf(stop: HTMLElement): HTMLElement {
+  return stop.matches("button") ? stop : (stop.querySelector<HTMLElement>("button") ?? stop);
+}
+
 /** Where a control's refusal shows: under the open batch for its own controls, else the waiting row. */
 function placeOf(which: Control): "open" | "line" {
   return which === "stop" || which === "try-again" ? "open" : "line";
 }
 
+/**
+ * The stop that takes the keyboard after a control that worked: the control that replaces it
+ * (Pause and Resume swap), the batch Start now formed or Try again combined, and the line a
+ * stopped batch's changes went back to.
+ */
+function focusAfter(which: Control): string[] {
+  return which === "pause"
+    ? ["resume", "line", "open"]
+    : which === "resume"
+      ? ["pause", "open", "line"]
+      : which === "stop"
+        ? ["line", "start-now"]
+        : ["open", "line"];
+}
+
+/**
+ * Whether a held batch's Try again leads, as Settings' held-batch box has it: while no repair
+ * works on it or a setting refuses the merge. Otherwise it folds under Answer it yourself.
+ */
 function answerLeads(hold: HoldState | null): boolean {
   return hold === "setting" || hold === "none";
 }

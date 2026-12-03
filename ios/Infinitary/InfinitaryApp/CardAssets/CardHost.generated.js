@@ -16791,33 +16791,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Every event`;
   }
-  function batchesCheckWaitingPaused() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `في انتظار فحص الدفعة؛ الدفعات الجديدة متوقفة مؤقتًا`;
-      case "de":
-        return `Wartet auf die Bündel-Prüfung; neue Bündel sind pausiert`;
-      case "es":
-        return `Esperando la comprobación del lote; los lotes nuevos están en pausa`;
-      case "fr":
-        return `En attente de la vérification du lot ; les nouveaux lots sont en pause`;
-      case "ja":
-        return `一括プルリクエストのチェックを待っています。新しい一括プルリクエストは一時停止中です`;
-      case "ko":
-        return `일괄 끌어오기 요청 검사를 기다리는 중이에요. 새 일괄 끌어오기 요청은 일시 정지됐어요`;
-      case "pt-BR":
-        return `Aguardando a verificação do lote; novos lotes estão pausados`;
-      case "zh-Hans":
-        return `正在等待批量检查；新的一批已暂停`;
-      case "zh-Hant":
-        return `正在等待批次檢查；新批次已暫停`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ ţĥé ƀáţçĥ çĥéçķ; ñéŵ ƀáţçĥéš áŕé þáûšéð ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting for the batch check; new batches are paused‬`;
-    }
-    return `Waiting for the batch check; new batches are paused`;
-  }
   function batchesControlNotBatched(input2) {
     const project = input2.project;
     switch (currentLanguage()) {
@@ -16902,6 +16875,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}‮ already has ‬${label}‮ open, so no new batch started. The next one starts once it ends.‬`;
     }
     return `${project} already has ${label} open, so no new batch started. The next one starts once it ends.`;
+  }
+  function batchesControlStartOpenPaused(input2) {
+    const label = input2.label;
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${project} بالفعل ${label} مفتوحة، لذا لم تبدأ دفعة جديدة. الدفعات الجديدة موقوفة مؤقتًا، لذا تنتظر التالية حتى تبدأها أو تستأنفها.`;
+      case "de":
+        return `${project} hat ${label} schon offen, also wurde kein neues Bündel gestartet. Neue Bündel sind pausiert, also wartet das nächste, bis du es startest oder sie fortsetzt.`;
+      case "es":
+        return `${project} ya tiene ${label} abierto, así que no se inició ningún lote nuevo. Los lotes nuevos están en pausa, así que el siguiente espera a que lo empieces o los reanudes.`;
+      case "fr":
+        return `${project} a déjà ${label} ouvert, donc aucun nouveau lot n’a démarré. Les nouveaux lots sont en pause : le suivant attend que vous le démarriez ou que vous les repreniez.`;
+      case "ja":
+        return `${project} ではすでに ${label} が開いているため、新しい一括プルリクエストは始めていません。新しい一括プルリクエストは一時停止中なので、次はあなたが開始するか再開するまで待ちます。`;
+      case "ko":
+        return `${project}에 이미 ${label}이(가) 열려 있어서 새 일괄 끌어오기 요청을 시작하지 않았어요. 새 일괄 끌어오기 요청이 일시 정지되어 있어서 다음 요청은 직접 시작하거나 재개할 때까지 기다려요.`;
+      case "pt-BR":
+        return `${project} já tem ${label} aberto, então nenhum lote novo começou. Os lotes novos estão pausados, então o próximo espera até você começá-lo ou retomá-los.`;
+      case "zh-Hans":
+        return `${project} 已经有 ${label} 开着，所以没有开始新的一批。新的一批已暂停，下一批会等到你开始或恢复。`;
+      case "zh-Hant":
+        return `${project} 已經有 ${label} 開著，所以沒有開始新的批次。新的批次已暫停，下一個批次會等到你開始或繼續。`;
+      case "en-XA":
+        return `[${project} áļŕéáðý ĥáš ${label} öþéñ, šö ñö ñéŵ ƀáţçĥ šţáŕţéð. Ñéŵ ƀáţçĥéš áŕé þáûšéð, šö ţĥé ñéẋţ öñé ŵáîţš ûñţîļ ýöû šţáŕţ îţ öŕ ŕéšûɱé ñéŵ ƀáţçĥéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮ already has ‬${label}‮ open, so no new batch started. New batches are paused, so the next one waits until you start it or resume new batches.‬`;
+    }
+    return `${project} already has ${label} open, so no new batch started. New batches are paused, so the next one waits until you start it or resume new batches.`;
   }
   function batchesControlStopEnded() {
     switch (currentLanguage()) {
@@ -134893,10 +134895,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationWaitsFor,
     automationWaitsForNote,
     automationWaitsForPlaceholder,
-    batchesCheckWaitingPaused,
     batchesControlNotBatched,
     batchesControlStartEmpty,
     batchesControlStartOpen,
+    batchesControlStartOpenPaused,
     batchesControlStopEnded,
     batchesControlStopHeld,
     batchesControlStopOpening,
@@ -139242,10 +139244,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationWaitsFor": [],
     "automationWaitsForNote": [],
     "automationWaitsForPlaceholder": [],
-    "batchesCheckWaitingPaused": [],
     "batchesControlNotBatched": ["project"],
     "batchesControlStartEmpty": ["project"],
     "batchesControlStartOpen": ["label", "project"],
+    "batchesControlStartOpenPaused": ["label", "project"],
     "batchesControlStopEnded": [],
     "batchesControlStopHeld": ["label"],
     "batchesControlStopOpening": [],

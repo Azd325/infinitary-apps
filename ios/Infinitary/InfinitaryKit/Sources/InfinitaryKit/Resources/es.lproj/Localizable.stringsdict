@@ -338,11 +338,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Sus comprobaciones se detienen, y su %1$ld cambio vuelve a la espera, en pausa hasta que lo inicies.</string>
+      <string>Su solicitud de incorporación de cambios se cierra, y su %1$ld cambio vuelve a la espera, en pausa hasta que lo inicies.</string>
       <key>many</key>
-      <string>Sus comprobaciones se detienen, y sus %1$ld cambios vuelven a la espera, en pausa hasta que los inicies.</string>
+      <string>Su solicitud de incorporación de cambios se cierra, y sus %1$ld cambios vuelven a la espera, en pausa hasta que los inicies.</string>
       <key>other</key>
-      <string>Sus comprobaciones se detienen, y sus %1$ld cambios vuelven a la espera, en pausa hasta que los inicies.</string>
+      <string>Su solicitud de incorporación de cambios se cierra, y sus %1$ld cambios vuelven a la espera, en pausa hasta que los inicies.</string>
     </dict>
   </dict>
   <key>batchesPanelWaiting</key>

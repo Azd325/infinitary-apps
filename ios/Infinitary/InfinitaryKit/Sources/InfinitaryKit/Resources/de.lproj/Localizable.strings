@@ -350,10 +350,10 @@
 "automationWaitsFor" = "Nur wenn";
 "automationWaitsForNote" = "Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.";
 "automationWaitsForPlaceholder" = "Jedes Ereignis";
-"batchesCheckWaitingPaused" = "Wartet auf die Bündel-Prüfung; neue Bündel sind pausiert";
 "batchesControlNotBatched" = "%1$@ schickt seine Änderungen nicht in Bündeln, also wurde nichts getan.";
 "batchesControlStartEmpty" = "%1$@ hat keine wartende Änderung, die jetzt in ein Bündel kann, also wurde kein Bündel gestartet.";
 "batchesControlStartOpen" = "%2$@ hat %1$@ schon offen, also wurde kein neues Bündel gestartet. Das nächste startet, sobald es endet.";
+"batchesControlStartOpenPaused" = "%2$@ hat %1$@ schon offen, also wurde kein neues Bündel gestartet. Neue Bündel sind pausiert, also wartet das nächste, bis du es startest oder sie fortsetzt.";
 "batchesControlStopEnded" = "Dieses Bündel ist in dieser Version nicht mehr offen, also wurde nichts gestoppt. Das Bündel-Panel zeigt es, wie es jetzt ist.";
 "batchesControlStopHeld" = "%1$@ ist angehalten, also wurde es nicht gestoppt. Versuche es stattdessen erneut oder schicke Änderungen zurück.";
 "batchesControlStopOpening" = "Der Pull Request dieses Bündels ist noch nicht offen, also wurde nichts gestoppt. Versuche es gleich noch einmal.";

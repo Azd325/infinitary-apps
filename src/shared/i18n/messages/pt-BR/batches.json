@@ -1,8 +1,8 @@
 {
-  "batchesCheckWaitingPaused": "Aguardando a verificação do lote; novos lotes estão pausados",
   "batchesControlNotBatched": "{project} não envia suas alterações em lotes, então nada foi feito.",
   "batchesControlStartEmpty": "{project} não tem nenhuma alteração esperando que possa entrar em um lote agora, então nenhum lote começou.",
   "batchesControlStartOpen": "{project} já tem {label} aberto, então nenhum lote novo começou. O próximo começa quando ele terminar.",
+  "batchesControlStartOpenPaused": "{project} já tem {label} aberto, então nenhum lote novo começou. Os lotes novos estão pausados, então o próximo espera até você começá-lo ou retomá-los.",
   "batchesControlStopEnded": "Esse lote não está mais aberto nessa versão, então nada foi parado. O painel Lotes mostra como ele está agora.",
   "batchesControlStopHeld": "{label} está retido, então não foi parado. Tente de novo ou devolva alterações em vez disso.",
   "batchesControlStopOpening": "A solicitação de pull desse lote ainda não está aberta, então nada foi parado. Tente de novo em instantes.",
@@ -125,9 +125,9 @@
   "batchesPanelStopKeep": "Manter",
   "batchesPanelStopSays": {
     "plural": "count",
-    "one": "As verificações param, e a {count} alteração volta a esperar, pausada até você começar.",
-    "many": "As verificações param, e as {count} alterações voltam a esperar, pausadas até você começar.",
-    "other": "As verificações param, e as {count} alterações voltam a esperar, pausadas até você começar."
+    "one": "A solicitação de pull dele é fechada, e a {count} alteração volta a esperar, pausada até você começar.",
+    "many": "A solicitação de pull dele é fechada, e as {count} alterações voltam a esperar, pausadas até você começar.",
+    "other": "A solicitação de pull dele é fechada, e as {count} alterações voltam a esperar, pausadas até você começar."
   },
   "batchesPanelStopped": "parado por você",
   "batchesPanelStoppedNumber": "#{number} parado por você",

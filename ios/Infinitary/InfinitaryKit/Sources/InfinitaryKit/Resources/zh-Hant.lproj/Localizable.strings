@@ -350,10 +350,10 @@
 "automationWaitsFor" = "僅當";
 "automationWaitsForNote" = "你的大副只會處理符合此條件的事件。在設定中開啟事件篩選時，明顯不符合此條件的事件不會交給你的大副，但仍列在此自動化的紀錄中。";
 "automationWaitsForPlaceholder" = "每個事件";
-"batchesCheckWaitingPaused" = "正在等待批次檢查；新批次已暫停";
 "batchesControlNotBatched" = "%1$@ 不以批次送出變更，所以沒有做任何事。";
 "batchesControlStartEmpty" = "%1$@ 現在沒有可以放進批次的等待中變更，所以沒有開始批次。";
 "batchesControlStartOpen" = "%2$@ 已經有 %1$@ 開著，所以沒有開始新的批次。它結束後下一個批次才會開始。";
+"batchesControlStartOpenPaused" = "%2$@ 已經有 %1$@ 開著，所以沒有開始新的批次。新的批次已暫停，下一個批次會等到你開始或繼續。";
 "batchesControlStopEnded" = "那個批次在那個版本已不再開著，所以沒有停止任何東西。批次面板會顯示它現在的樣子。";
 "batchesControlStopHeld" = "%1$@ 已暫緩，所以沒有停止。請改為再試一次，或把變更退回。";
 "batchesControlStopOpening" = "那個批次的 pull request 還沒開啟，所以沒有停止任何東西。請稍後再試一次。";

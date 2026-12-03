@@ -125,8 +125,8 @@ export const BATCH_WORDS = {
     "That batch is no longer held or waiting at that version, so nothing was done; Settings shows it as it is now.",
   /** The captain's batch controls' refusals (docs/forge.md, "Batch controls"), shown where they asked. */
   controlNotBatched: (project: string): Said => said("batchesControlNotBatched", { project }),
-  startOpen: (project: string, label: string): Said =>
-    said("batchesControlStartOpen", { project, label }),
+  startOpen: (project: string, label: string, paused?: boolean): Said =>
+    said(paused ? "batchesControlStartOpenPaused" : "batchesControlStartOpen", { project, label }),
   startEmpty: (project: string): Said => said("batchesControlStartEmpty", { project }),
   stopEnded: said("batchesControlStopEnded"),
   stopHeld: (label: string): Said => said("batchesControlStopHeld", { label }),

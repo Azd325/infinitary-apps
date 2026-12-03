@@ -1,8 +1,8 @@
 {
-  "batchesCheckWaitingPaused": "일괄 끌어오기 요청 검사를 기다리는 중이에요. 새 일괄 끌어오기 요청은 일시 정지됐어요",
   "batchesControlNotBatched": "{project}은(는) 변경을 일괄 끌어오기 요청으로 보내지 않아서 아무것도 하지 않았어요.",
   "batchesControlStartEmpty": "{project}에는 지금 일괄 끌어오기 요청에 넣을 수 있는 대기 중인 변경이 없어서 시작하지 않았어요.",
   "batchesControlStartOpen": "{project}에 이미 {label}이(가) 열려 있어서 새 일괄 끌어오기 요청을 시작하지 않았어요. 다음 요청은 그것이 끝나면 시작돼요.",
+  "batchesControlStartOpenPaused": "{project}에 이미 {label}이(가) 열려 있어서 새 일괄 끌어오기 요청을 시작하지 않았어요. 새 일괄 끌어오기 요청이 일시 정지되어 있어서 다음 요청은 직접 시작하거나 재개할 때까지 기다려요.",
   "batchesControlStopEnded": "그 일괄 끌어오기 요청은 그 버전에서 더 이상 열려 있지 않아서 아무것도 중지하지 않았어요. 일괄 끌어오기 요청 패널에 지금 상태가 보여요.",
   "batchesControlStopHeld": "{label}이(가) 보류 중이라 중지하지 않았어요. 대신 다시 시도하거나 변경을 돌려보내세요.",
   "batchesControlStopOpening": "그 일괄 끌어오기 요청이 아직 열리지 않아서 아무것도 중지하지 않았어요. 잠시 후 다시 시도하세요.",
@@ -113,7 +113,7 @@
   "batchesPanelStopKeep": "유지하기",
   "batchesPanelStopSays": {
     "plural": "count",
-    "other": "검사가 멈추고, 변경 {count}개는 대기로 돌아가 직접 시작할 때까지 일시 정지돼요."
+    "other": "끌어오기 요청이 닫히고, 변경 {count}개는 대기로 돌아가 직접 시작할 때까지 일시 정지돼요."
   },
   "batchesPanelStopped": "직접 중지함",
   "batchesPanelStoppedNumber": "#{number} 직접 중지함",
