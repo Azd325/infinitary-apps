@@ -344,7 +344,7 @@ struct MessageComposer: View {
                     .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneComposerWorking())
                     .accessibilityIdentifier("\(id)-card-working")
             }
-        }.frame(maxWidth: .infinity).accessibilityElement(children: .contain).accessibilityIdentifier("\(id)-card-row")
+        }.frame(maxWidth: .infinity)
     }
 
     /// A card from a Conversation tile, shown on Home: one on the stage comes forward, one put aside comes
