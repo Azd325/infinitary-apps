@@ -69,7 +69,21 @@ describe("the second-copies ledger", () => {
     expect(
       placeBranchesIn('  data-now-out-of-reach={trailing.outOfReach ? "" : undefined}'),
     ).toEqual([1]);
-    // A lookup of one id by another, an optional field and a key are not branches.
+    // Any comparison with the home's id, and a place made a boolean or kept by a list.
+    expect(
+      placeBranchesIn("    if (this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID) {"),
+    ).toEqual([1]);
+    expect(
+      placeBranchesIn(
+        "    if (from === RUNS_ON_THIS_MAC || this.host.beingUpdated(from)) return false;",
+      ),
+    ).toEqual([1]);
+    expect(placeBranchesIn("    (!record.worktreeDir || Boolean(record.deviceId))")).toEqual([1]);
+    expect(placeBranchesIn("      .filter((record) => record.deviceId)")).toEqual([1]);
+    // A lookup of one id by another, an optional field, a key and a mapped id are not branches.
+    expect(
+      placeBranchesIn("    return this.read().standbys.map((each) => each.deviceId);"),
+    ).toEqual([]);
     expect(placeBranchesIn("    if (choice !== second.copy.deviceId) return false;")).toEqual([]);
     expect(
       placeBranchesIn("  deviceId?: string;\n  const where = { deviceId: options.deviceId };"),
@@ -107,7 +121,7 @@ describe("the second-copies ledger", () => {
     raised.branches[HANDLERS] = [{ merges: "computer-port", count: 3 }];
     const problems = ledgerProblems(grown, raised, ledger());
     expect(problems).toEqual([
-      `${HANDLERS}: slices a part merges hold 3 branches, 2 on the base; they only fall, so a new branch stands with a listed reason (${POINTER})`,
+      `scripts/second-copies-ledger.ts: slices computer-port merges hold 3 branches, 2 on the base; they only fall, so a new branch stands with a listed reason (${POINTER})`,
     ]);
     // The same branch standing for a listed reason is a new entry with its reason, and passes.
     const reasoned = ledger();
@@ -116,6 +130,19 @@ describe("the second-copies ledger", () => {
       { stands: "older", why: "a computer on an older contract lacks the order", count: 1 },
     ];
     expect(ledgerProblems(grown, reasoned, ledger())).toEqual([]);
+  });
+
+  it("lets a split carry a part's slice to a new file", () => {
+    const SPLIT = "src/core/dispatcher/accountSignOuts.ts";
+    const split = tree({
+      ...fixture,
+      [HANDLERS]: "    if (deviceId) return services.deviceSignIns.signOut(deviceId, accountId);",
+      [SPLIT]: "    if (deviceId)",
+    });
+    const carried = ledger();
+    carried.branches[HANDLERS] = [{ merges: "computer-port", count: 1 }];
+    carried.branches[SPLIT] = [{ merges: "computer-port", count: 1 }];
+    expect(ledgerProblems(split, carried, ledger())).toEqual([]);
   });
 
   it("asks a fallen count to be lowered, and a reason to say why", () => {

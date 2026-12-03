@@ -27,6 +27,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { baseRef } from "./check-changed.ts";
 
 /** The seven reasons a difference between the home and another computer may stand (docs/principles.md). */
 export const REASONS = ["owns", "one record", "link", "older", "nobody there", "platform", "captain"] as const;
@@ -96,6 +97,14 @@ const TESTED = new RegExp(
   "g",
 );
 
+// Any comparison with the home's id, whatever it compares: `machineOf(task.id) === LOCAL_MACHINE_ID`.
+const HOME = new RegExp(String.raw`${EQ}\s*(?:LOCAL_MACHINE_ID|RUNS_ON_THIS_MAC)\b|\b(?:LOCAL_MACHINE_ID|RUNS_ON_THIS_MAC)\s*${EQ}`);
+// A place made a boolean, or a list kept or searched by whether its place is set.
+const KEPT = new RegExp(
+  String.raw`\bBoolean\(\s*${CHAIN}\b(${PLACE})\s*\)|\.(?:filter|some|every|find|findIndex|findLast)\(\s*(?:\(\s*[\w$]+\s*\)|[\w$]+)\s*=>\s*!?\s*${CHAIN}\b(${PLACE})\s*\)`,
+  "g",
+);
+
 /**
  * The lines of a file that branch on where a task or account lives, 1-based.
  * `machine` is a common word (a state machine), so it counts only in a file
@@ -111,7 +120,8 @@ export function placeBranchesIn(text: string): number[] {
   withoutComments(text)
     .split("\n")
     .forEach((line, index) => {
-      if ([...line.matchAll(COMPARED), ...line.matchAll(TESTED)].some(counts)) lines.push(index + 1);
+      if (HOME.test(line) || [...line.matchAll(COMPARED), ...line.matchAll(TESTED), ...line.matchAll(KEPT)].some(counts))
+        lines.push(index + 1);
     });
   return lines;
 }
@@ -192,8 +202,11 @@ const ownerProblem = (where: string, owner: Owner): string | undefined => {
   return undefined;
 };
 
-const merged = (slices: Slice[] | undefined): number =>
-  (slices ?? []).reduce((sum, slice) => sum + ("merges" in slice ? slice.count : 0), 0);
+/** What `part` merges across the whole ledger, so a split carrying a part's branches to a new file keeps its total. */
+const merged = (ledger: Ledger, part: Part): number =>
+  Object.values(ledger.branches)
+    .flat()
+    .reduce((sum, slice) => sum + ("merges" in slice && slice.merges === part ? slice.count : 0), 0);
 
 function sideProblem(tree: Tree, id: string, side: Side): string | undefined {
   const text = tree.read(side.path);
@@ -233,11 +246,13 @@ export function ledgerProblems(tree: Tree, ledger: Ledger, base: Ledger | null):
       if (wrong) problems.push(wrong);
       if (!Number.isInteger(slice.count) || slice.count < 1) problems.push(`${where} counts ${slice.count}; a slice counts one branch or more`);
     });
-    if (base && merged(slices) > merged(base.branches[path]))
-      problems.push(
-        `${path}: slices a part merges hold ${merged(slices)} branches, ${merged(base.branches[path])} on the base; they only fall, so a new branch stands with a listed reason ${POINTER}`,
-      );
   }
+  if (base)
+    for (const part of PARTS)
+      if (merged(ledger, part) > merged(base, part))
+        problems.push(
+          `scripts/second-copies-ledger.ts: slices ${part} merges hold ${merged(ledger, part)} branches, ${merged(base, part)} on the base; they only fall, so a new branch stands with a listed reason ${POINTER}`,
+        );
 
   const sides = new Set<string>();
   for (const [id, pair] of Object.entries(ledger.pairs)) {
@@ -278,20 +293,6 @@ export function ledgerProblems(tree: Tree, ledger: Ledger, base: Ledger | null):
   return problems;
 }
 
-/** The commit the branch grew from: its merge base with main, or HEAD itself where there is no main. */
-export function baseCommit(root: string): string {
-  const git = (args: string[]) =>
-    execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-  for (const ref of ["origin/main", "main"]) {
-    try {
-      return git(["merge-base", "HEAD", ref]);
-    } catch {
-      // No such ref in this checkout; try the next.
-    }
-  }
-  return git(["rev-parse", "HEAD"]);
-}
-
 /** The ledger as `commit` had it, or null where that commit has none. */
 export async function ledgerAt(root: string, commit: string): Promise<Ledger | null> {
   let text: string;
@@ -326,7 +327,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const { LEDGER } = (await import("./second-copies-ledger.ts")) as { LEDGER: Ledger };
   const at = argv.indexOf("--base");
-  const commit = at >= 0 ? argv[at + 1] : baseCommit(root);
+  const commit = at >= 0 ? argv[at + 1] : baseRef(root);
   if (!commit) throw new Error("--base needs a commit");
   const problems = ledgerProblems(tree, LEDGER, await ledgerAt(root, commit));
   for (const problem of problems) console.error(problem);

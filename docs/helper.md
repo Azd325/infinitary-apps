@@ -1607,9 +1607,12 @@ A difference between "this computer" and "a computer that runs work" stands only
 A plan or a change that keeps two paths names its reason, and a channel, a card, a view or a catalog key does not come in a second copy for another computer: it takes the computer as a parameter, as `ProviderChips` and `CustomApiForm` take a place.
 
 `node scripts/second-copies.ts`, which `pnpm check` and `pnpm check:changed` run, holds the second copies the code has today and every branch on where a task or account lives outside the adapter folders `src/core/placed`, `src/core/helper`, `src/core/devices` and `src/core/computers`, in `scripts/second-copies-ledger.ts`.
-A branch counts when a line tests `deviceId`, `machineId` or `outOfReach` for being set or compares one of them with `LOCAL_MACHINE_ID`, `null` or `undefined`; `machine` counts the same way only in a file that names `LOCAL_MACHINE_ID`, where it is a computer's id.
+A branch counts when a line compares anything with the home's id, `LOCAL_MACHINE_ID` or `RUNS_ON_THIS_MAC`, as in `machineOf(task.id) === LOCAL_MACHINE_ID`.
+It also counts when a line tests `deviceId`, `machineId` or `outOfReach` for being set, makes one a boolean with `Boolean(...)`, keeps or finds list items by one in a `filter`, `some`, `every` or `find` arrow, or compares one with `null` or `undefined`.
+`machine` counts the same way only in a file that names `LOCAL_MACHINE_ID`, where it is a computer's id.
 Each file's count is split into slices: a slice that merges names the plan part that removes it, and a slice that stands names its listed reason and why.
-The count in the code must equal the ledger's, a part's slice never grows against the branch's base, and a new branch needs a slice that stands with a reason.
+The count in the code must equal the ledger's, and a new branch needs a slice that stands with a reason.
+What each part merges, summed over the whole ledger, never grows against the branch's base, so a split may carry a part's slice to the new file.
 Each pair of second copies names its sides by file and name; the check refuses a pair whose entry is gone while every side remains, an entry whose file or name is gone, a new pair that does not stand with a reason, and an exported name that is a place-named copy of another export (with a prefix `device`, `placed` or `remote`, or a suffix `There`, `Here`, `Elsewhere`, `Anywhere` or `Remote`) unless a pair or the ledger's list of names that only share a word holds it.
 A part that merges a pair or a branch deletes its entry in the same change.
 
