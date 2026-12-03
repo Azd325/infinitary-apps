@@ -1177,6 +1177,87 @@ test("a custom API here is used on a computer, which keeps its own key and follo
 // INF-6581's plan, piece 3: a connection from the connection file here is
 // used on a computer too, and the file moving its address pauses it there
 // until it is approved again there, which leaves one working connection.
+// INF-8364's plan, part 4 (the captain's answer "borrow"): Use checks the
+// first model this Mac checked with that computer's own key, and each other
+// model its list names takes this Mac's check; one it does not list is checked there.
+test("a custom API used on a computer checks there only the first model this Mac checked and each model its list does not name", async () => {
+  test.setTimeout(150_000);
+  const { app, page, deviceId } = await homeAndComputer();
+  const port = app.mockProvider?.port;
+  if (!port) throw new Error("The stand-in provider did not start.");
+  const listed = ["studio-large", "studio-small", "studio-fast"];
+  const api = await startCustomApiFixture(port, undefined, {
+    object: "list",
+    data: listed.map((id) => ({ id, context_length: 8192, max_completion_tokens: 1024 })),
+  });
+  const thereKey = "sk-e2e-custom-borrowed-there";
+  try {
+    await openIntelligence(page);
+    await page.locator('[data-connect-chips="foot"] [data-connect-custom-api]').first().click();
+    await fillCustomApi(page, {
+      name: "Studio models",
+      address: api.baseUrl,
+      network: "local",
+      key: "sk-e2e-custom-here",
+      pick: listed,
+      models: [{ id: "studio-private", context: 8192, output: 1024 }],
+    });
+    expect(await saveCustomApi(page)).toBe("saved");
+    const homeId = await page.evaluate(() =>
+      window.infinitary.accounts.custom.list().then((rows) => rows[0]?.accountId ?? ""),
+    );
+    const here = customApiBlock(page, homeId);
+    await expect(here.block).toContainText("Ready");
+
+    const fromThere = api.requests.length;
+    await here.offerOn("as Builder").click();
+    const f = customApiForm(page);
+    await f.http.check();
+    await f.key.fill(thereKey);
+    expect(await saveCustomApi(page)).toBe("saved");
+    const there = await page.evaluate(
+      ({ id, homeId }) =>
+        window.infinitary.devices
+          .signIns()
+          .then((rows) =>
+            rows
+              .find((row) => row.deviceId === id)
+              ?.signIns?.custom?.find((view) => view.home?.name === homeId),
+          ),
+      { id: deviceId, homeId },
+    );
+    const followed = customApiBlock(page, there?.accountId ?? "");
+    await expect(followed.block).toContainText("Ready");
+    // Only the first model this Mac checked, and the one the list does not name, sent a check with that computer's key.
+    const checkedThere = new Set(
+      api.requests
+        .slice(fromThere)
+        .filter(({ key, path }) => key === thereKey && !path.endsWith("/models"))
+        .map(({ body }) => body.model),
+    );
+    expect([...checkedThere].sort()).toEqual(["studio-large", "studio-private"]);
+    expect(
+      Object.fromEntries(
+        (there?.models ?? []).map((model) => [model.id, model.checkedOnHome === true]),
+      ),
+    ).toEqual({
+      "studio-large": false,
+      "studio-small": true,
+      "studio-fast": true,
+      "studio-private": false,
+    });
+    // Each model that took this Mac's check says so in its folded detail.
+    const marks = followed.block.locator("[data-custom-checked-on-home]");
+    await expect(marks).toHaveCount(2);
+    await marks.first().locator("summary").click();
+    await expect(marks.first()).toContainText(
+      m.accountsCustomApiCheckedOnHome({ home: HERE.this }),
+    );
+  } finally {
+    await api.close();
+  }
+});
+
 test("a connection from the connection file here is used on a computer, and a new address there is approved again there", async () => {
   test.setTimeout(150_000);
   const { app, page, deviceId } = await homeAndComputer();
