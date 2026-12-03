@@ -1,5 +1,5 @@
 ---
-source: 46dae1844cac70a2
+source: 522dd558cf5c2308
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---

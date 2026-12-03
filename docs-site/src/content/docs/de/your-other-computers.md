@@ -1,5 +1,5 @@
 ---
-source: 46dae1844cac70a2
+source: 522dd558cf5c2308
 title: Deine anderen Computer
 description: Füge deine anderen Computer hinzu, damit du deinen ersten Offizier von jedem aus steuern kannst, sie die Arbeit deiner Projekte ausführen lassen kannst und eine Kopie behältst, die übernehmen kann.
 ---

@@ -1,5 +1,5 @@
 ---
-source: 46dae1844cac70a2
+source: 522dd558cf5c2308
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
