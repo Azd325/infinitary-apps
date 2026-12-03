@@ -3,7 +3,6 @@ import {
   type CustomApiAddress,
   type CustomApiConnectInput,
   type CustomApiConnectResult,
-  type CustomApiFailureCategory,
   type CustomApiReview,
   type CustomApiView,
   type CustomCapabilityProfile,
