@@ -1483,9 +1483,9 @@ describe("ClaudeAuthBackend health/renew", () => {
     const store = accountDir("renew");
     writeFileSync(join(store, ".credentials.json"), credentialJson("stale", 1000));
     const backend = new ClaudeAuthBackend({
-      run: async (_args, configDir) => {
+      run: unspawnableClient,
+      usageRead: async (configDir) => {
         writeFileSync(join(configDir, ".credentials.json"), credentialJson("fresh", 9e15));
-        return { code: 0, stdout: "{}", stderr: "" };
       },
       available: () => true,
       configDir: () => store,
@@ -1536,9 +1536,9 @@ describe("the one idle client request", () => {
       available: () => true,
       configDir: () => dir,
       readStore: async () => read,
-      run: async () => {
+      run: unspawnableClient,
+      usageRead: async () => {
         read = { state: "unreadable" };
-        return { code: 0, stdout: "{}", stderr: "" };
       },
     });
     expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "unreadable" });
@@ -1547,23 +1547,30 @@ describe("the one idle client request", () => {
   it("reports a client that cannot run as failed without trying another command", async () => {
     const dir = accountDir("failed-recovery");
     const run = vi.fn(unspawnableClient);
+    const usageRead = vi.fn(async () => {
+      throw new Error("spawn claude ENOENT");
+    });
     const backend = new ClaudeAuthBackend({
       available: () => true,
       configDir: () => dir,
       readStore: async () => saved,
       run,
+      usageRead,
     });
     expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "failed" });
-    expect(run).toHaveBeenCalledExactlyOnceWith(["auth", "status", "--json"], dir);
+    expect(usageRead).toHaveBeenCalledExactlyOnceWith(dir);
+    expect(run).not.toHaveBeenCalled();
   });
 
-  it("a failed exit with an unchanged store is not a completed refresh", async () => {
+  it("a refused usage read with an unchanged store is not a completed refresh", async () => {
     const dir = accountDir("failed-exit");
     const backend = new ClaudeAuthBackend({
       available: () => true,
       configDir: () => dir,
       readStore: async () => saved,
-      run: async () => ({ code: 1, stdout: "", stderr: "client failed" }),
+      usageRead: async () => {
+        throw new Error("Unsupported control request subtype: get_usage");
+      },
     });
     expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "failed" });
   });
@@ -1583,13 +1590,12 @@ describe("the one idle client request", () => {
       started();
       await wait;
       read = { ...saved, auth: { accessToken: "fresh" } };
-      return { code: 0, stdout: "{}", stderr: "" };
     });
     const backend = new ClaudeAuthBackend({
       available: () => true,
       configDir: () => dir,
       readStore: async () => read,
-      run,
+      usageRead: run,
     });
     const first = backend.renew(ref(dir), "vendor_rejected");
     await ready;
