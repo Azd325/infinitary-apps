@@ -1462,6 +1462,7 @@
 "feedDropped" = "Dropped: %1$@";
 "feedFailed" = "Failed: %1$@";
 "feedFileSettingsApplied" = "Project %2$@ · now uses the settings in its .infinitary/settings.json at %1$@.";
+"feedFileSettingsCleared" = "Project %2$@ · its .infinitary/settings.json at %1$@ sets nothing now, so the project's own saved settings apply again.";
 "feedFileSettingsWaiting" = "Project %2$@ · its .infinitary/settings.json changed at %1$@ in a change you did not merge. Apply it in Settings → Projects.";
 "feedFinished" = "Finished";
 "feedFirstMateProblem" = "First mate · problem: %1$@";

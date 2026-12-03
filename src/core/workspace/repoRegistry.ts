@@ -26,11 +26,13 @@ import {
   appliedFileSettingsSchema,
   type ProjectFileSettings,
   sameSettings,
+  settingKeysOf,
 } from "@shared/projectFiles";
 import {
   BATCH_HOST_REFUSAL,
   BATCHES_OFF_REFUSAL,
   deliveryChoices,
+  type FileSettingsChange,
   NO_CHECKS_REFUSAL,
   type NoChecksChange,
   type NoChecksRecord,
@@ -341,7 +343,7 @@ export class RepoRegistry {
   private readonly noChecksListeners = new Set<(repo: RepoView, change: NoChecksChange) => void>();
   /** Who hears a repository's settings from its own file change or wait (`onFileSettings`). */
   private readonly fileSettingsListeners = new Set<
-    (repo: RepoView, change: "applied" | "waiting") => void
+    (repo: RepoView, change: FileSettingsChange) => void
   >();
   /**
    * Each repository's change to `.infinitary/settings.json` waiting for the
@@ -538,7 +540,8 @@ export class RepoRegistry {
     const waited = this.fileSettingsWaiting.delete(id);
     // A read that only moved the commit, with the same settings, tells nobody.
     const moved = waited || !sameSettings(before?.settings ?? {}, settings);
-    return this.fileSettingsChanged(id, moved ? "applied" : undefined);
+    const kind = settingKeysOf(settings).length === 0 ? "cleared" : "applied";
+    return this.fileSettingsChanged(id, moved ? { kind, commit } : undefined);
   }
 
   /** Record, or clear with undefined, a change to a repository's settings file waiting for Apply. */
@@ -554,11 +557,11 @@ export class RepoRegistry {
       return;
     if (pending) this.fileSettingsWaiting.set(id, pending);
     else this.fileSettingsWaiting.delete(id);
-    this.fileSettingsChanged(id, pending ? "waiting" : undefined);
+    this.fileSettingsChanged(id, pending ? { kind: "waiting", commit: pending.commit } : undefined);
   }
 
   /** Hears a repository's settings from its own file change, or a change to them start waiting. */
-  onFileSettings(listener: (repo: RepoView, change: "applied" | "waiting") => void): () => void {
+  onFileSettings(listener: (repo: RepoView, change: FileSettingsChange) => void): () => void {
     this.fileSettingsListeners.add(listener);
     return () => {
       this.fileSettingsListeners.delete(listener);
@@ -567,7 +570,7 @@ export class RepoRegistry {
 
   private fileSettingsChanged(
     id: string,
-    change: "applied" | "waiting" | undefined,
+    change: FileSettingsChange | undefined,
   ): RepoView | undefined {
     this.projection?.delete(id);
     const next = this.get(id);

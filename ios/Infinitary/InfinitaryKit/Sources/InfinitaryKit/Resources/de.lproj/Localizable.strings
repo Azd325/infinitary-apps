@@ -1462,6 +1462,7 @@
 "feedDropped" = "Aufgegeben: %1$@";
 "feedFailed" = "Fehlgeschlagen: %1$@";
 "feedFileSettingsApplied" = "Projekt %2$@ · verwendet jetzt die Einstellungen in seiner .infinitary/settings.json bei %1$@.";
+"feedFileSettingsCleared" = "Projekt %2$@ · seine .infinitary/settings.json bei %1$@ legt nichts mehr fest, daher gelten wieder die gespeicherten Einstellungen des Projekts.";
 "feedFileSettingsWaiting" = "Projekt %2$@ · seine .infinitary/settings.json wurde bei %1$@ in einer Änderung geändert, die du nicht zusammengeführt hast. Übernimm sie unter Einstellungen → Projekte.";
 "feedFinished" = "Abgeschlossen";
 "feedFirstMateProblem" = "Erster Offizier · Problem: %1$@";

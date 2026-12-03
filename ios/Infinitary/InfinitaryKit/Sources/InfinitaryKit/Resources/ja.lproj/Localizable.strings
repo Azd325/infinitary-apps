@@ -1462,6 +1462,7 @@
 "feedDropped" = "取りやめ：%1$@";
 "feedFailed" = "失敗：%1$@";
 "feedFileSettingsApplied" = "プロジェクト %2$@ · %1$@ 時点の .infinitary/settings.json の設定を使うようになりました。";
+"feedFileSettingsCleared" = "プロジェクト %2$@ · %1$@ 時点の .infinitary/settings.json は何も設定していないため、プロジェクトに保存された設定が再び適用されます。";
 "feedFileSettingsWaiting" = "プロジェクト %2$@ · .infinitary/settings.json が、あなたがマージしていない変更の %1$@ で変わりました。設定 → プロジェクトで適用してください。";
 "feedFinished" = "完了";
 "feedFirstMateProblem" = "一等航海士 · 問題：%1$@";

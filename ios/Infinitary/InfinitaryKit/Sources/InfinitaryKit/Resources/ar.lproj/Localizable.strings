@@ -1462,6 +1462,7 @@
 "feedDropped" = "أُسقطت: %1$@";
 "feedFailed" = "فشل: %1$@";
 "feedFileSettingsApplied" = "المشروع %2$@ · يستخدم الآن الإعدادات في ملفه ‎.infinitary/settings.json‎ عند %1$@.";
+"feedFileSettingsCleared" = "المشروع %2$@ · لم يعد ملفه ‎.infinitary/settings.json‎ عند %1$@ يضبط شيئًا، لذا تعود إعدادات المشروع المحفوظة للتطبيق.";
 "feedFileSettingsWaiting" = "المشروع %2$@ · تغيّر ملفه ‎.infinitary/settings.json‎ عند %1$@ في تغيير لم تدمجه. طبّقه من الإعدادات ← المشاريع.";
 "feedFinished" = "انتهت";
 "feedFirstMateProblem" = "نائب القبطان · مشكلة: %1$@";

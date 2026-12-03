@@ -1552,6 +1552,7 @@
   {"said":{"m":"feedDropped","a":{"sentence":"‹sentence›"}},"words":"Dropped: ‹sentence›"},
   {"said":{"m":"feedFailed","a":{"problem":"‹problem›"}},"words":"Failed: ‹problem›"},
   {"said":{"m":"feedFileSettingsApplied","a":{"commit":"‹commit›","name":"‹name›"}},"words":"Project ‹name› · now uses the settings in its .infinitary/settings.json at ‹commit›."},
+  {"said":{"m":"feedFileSettingsCleared","a":{"commit":"‹commit›","name":"‹name›"}},"words":"Project ‹name› · its .infinitary/settings.json at ‹commit› sets nothing now, so the project's own saved settings apply again."},
   {"said":{"m":"feedFileSettingsWaiting","a":{"commit":"‹commit›","name":"‹name›"}},"words":"Project ‹name› · its .infinitary/settings.json changed at ‹commit› in a change you did not merge. Apply it in Settings → Projects."},
   {"said":{"m":"feedFinished"},"words":"Finished"},
   {"said":{"m":"feedFirstMateProblem","a":{"problem":"‹problem›"}},"words":"First mate · problem: ‹problem›"},

@@ -1462,6 +1462,7 @@
 "feedDropped" = "Écartée : %1$@";
 "feedFailed" = "Échec : %1$@";
 "feedFileSettingsApplied" = "Projet %2$@ · utilise désormais les réglages de son .infinitary/settings.json à %1$@.";
+"feedFileSettingsCleared" = "Projet %2$@ · son .infinitary/settings.json à %1$@ ne fixe plus rien, donc les réglages enregistrés du projet s’appliquent à nouveau.";
 "feedFileSettingsWaiting" = "Projet %2$@ · son .infinitary/settings.json a changé à %1$@ dans une modification que tu n’as pas fusionnée. Applique-la dans Réglages → Projets.";
 "feedFinished" = "Terminée";
 "feedFirstMateProblem" = "Second · problème : %1$@";

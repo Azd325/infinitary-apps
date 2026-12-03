@@ -384,19 +384,20 @@ export function noChecksSaid(name: string, change: NoChecksChange): Said {
 }
 
 /**
- * The Activity line when a repository's own `.infinitary/settings.json`
- * changed what applies, or a change to it waits for the captain's Apply.
+ * What a repository's own `.infinitary/settings.json` did to what applies:
+ * its settings at `commit` now apply, it now sets nothing so the app's saved
+ * values apply again, or a change at `commit` waits for the captain's Apply.
+ * The commit travels with the change because a file that sets nothing leaves
+ * no file settings on the repository's view to read it from.
  */
-export function fileSettingsSaid(
-  repo: Pick<RepoView, "name" | "fileSettings">,
-  change: "applied" | "waiting",
-): Said {
-  const commit = (
-    change === "waiting" ? repo.fileSettings?.pending?.commit : repo.fileSettings?.commit
-  )?.slice(0, 7);
-  return change === "applied"
-    ? said("feedFileSettingsApplied", { name: repo.name, commit: commit ?? "" })
-    : said("feedFileSettingsWaiting", { name: repo.name, commit: commit ?? "" });
+export type FileSettingsChange = { kind: "applied" | "cleared" | "waiting"; commit: string };
+
+/** The Activity line for a `FileSettingsChange`, as a saved fact. */
+export function fileSettingsSaid(name: string, change: FileSettingsChange): Said {
+  const commit = change.commit.slice(0, 7);
+  if (change.kind === "applied") return said("feedFileSettingsApplied", { name, commit });
+  if (change.kind === "cleared") return said("feedFileSettingsCleared", { name, commit });
+  return said("feedFileSettingsWaiting", { name, commit });
 }
 
 export const repoViewSchema = z.object({

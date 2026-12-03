@@ -14,8 +14,9 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import { ScheduleStore } from "@core/storage/scheduleStore";
+import { englishOf } from "@shared/i18n/said";
 import type { ProjectFileSettings } from "@shared/projectFiles";
-import type { RepoView } from "@shared/repos";
+import { fileSettingsSaid, type RepoView } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { afterEach, describe, expect, it } from "vitest";
@@ -197,6 +198,29 @@ describe("settings from a repository's own files", () => {
     repo.captainSquash({});
     await read(repo);
     expect(view(repo)).toMatchObject({ scope: "Tide tables and charts.", rigor: "quick" });
+  });
+
+  // The review of part 3 found the Activity line ending "at ." once the
+  // applied file set nothing: the line names the commit that cleared it, and
+  // says the app's own settings apply again.
+  it("names the applied commit in Activity, also when the file comes to set nothing", async () => {
+    const repo = repository("harbour");
+    const { read, registry } = world([repo]);
+    const lines: string[] = [];
+    registry.onFileSettings((one, change) =>
+      lines.push(englishOf(fileSettingsSaid(one.name, change))),
+    );
+    await read(repo);
+    repo.captainSquash({ rigor: "reviewed" });
+    await read(repo);
+    const set = repo.head().slice(0, 7);
+    repo.captainSquash(null);
+    await read(repo);
+    const cleared = repo.head().slice(0, 7);
+    expect(lines).toEqual([
+      `Project harbour · now uses the settings in its .infinitary/settings.json at ${set}.`,
+      `Project harbour · its .infinitary/settings.json at ${cleared} sets nothing now, so the project's own saved settings apply again.`,
+    ]);
   });
 
   it("holds a change the captain did not merge for Apply, and Apply takes exactly that change", async () => {
