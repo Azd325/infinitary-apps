@@ -90,7 +90,8 @@ async function setUp(
   const logged: string[] = [];
   const home = new AntigravityHome({
     program: options.program === "missing" ? () => undefined : agy.program,
-    checkTimeoutMs: options.checkTimeoutMs ?? 1_000,
+    // Long enough for the stand-in's own start on a loaded Mac.
+    checkTimeoutMs: options.checkTimeoutMs ?? 5_000,
     now: () => clock,
     log: (line) => logged.push(line),
     // Opening Settings also reads the allowance; never the installed program's report here.
@@ -196,7 +197,7 @@ describe("Antigravity's background offer check", () => {
     [
       "offering no Gemini model",
       { models: [{ id: "claude-sonnet", name: "Claude Sonnet" }], turns: [] },
-      "no Gemini model offered",
+      "no-gemini",
     ],
   ] satisfies [string, AgyScenario, string][])(
     "keeps the offers and tier, records no sign-out and logs once when the program is %s",
@@ -213,15 +214,14 @@ describe("Antigravity's background offer check", () => {
       expect(app.vault.cutOff(ACCOUNT_ID)).toBeUndefined();
       // Read past the row's cache: the tier saved in the account's folder.
       const health = await app.vault.health(ACCOUNT_ID, { refresh: true });
-      // A session that opened names its tier, whatever models it offers.
-      expect(health.identity?.plan).toBe(why === "no Gemini model offered" ? "Another tier" : TIER);
+      expect(health.identity?.plan).toBe(TIER);
       expect(ranLogin(app.agy.log())).toBe(false);
       expect(app.logged).toEqual([
         `${ACCOUNT_ID}: the offer check kept the offers in hand (${why})`,
       ]);
     },
-    // The silent case waits out two 1 s checks.
-    15_000,
+    // The silent case waits out two 5 s checks.
+    30_000,
   );
 
   it("leaves a paused account, a signed-out account and a computer without the program alone", async () => {
@@ -290,7 +290,7 @@ describe("Antigravity's background offer check", () => {
       () => ({ auth: "required" as const }),
       () => ({ silent: true as const }),
     ];
-    const app = await setUp({ models: [A], tier: TIER, turns: [] }, { checkTimeoutMs: 600 });
+    const app = await setUp({ models: [A], tier: TIER, turns: [] }, { checkTimeoutMs: 3_000 });
     await app.home.checkOffers();
     expect(app.listed()).toEqual([A.id]);
     let openedCases = 0;
@@ -331,6 +331,7 @@ describe("Antigravity's background offer check", () => {
     // The seed reaches both sides of the rule.
     expect(openedCases).toBeGreaterThan(5);
     expect(refusedCases).toBeGreaterThan(5);
-    // 30 checks, each starting the stand-in program once, a few waiting out 600 ms.
-  }, 60_000);
+    // 30 checks, each starting the stand-in program once, the silent ones waiting
+    // out 3 s: a shorter limit cut the stand-in's own start on a loaded Mac.
+  }, 120_000);
 });

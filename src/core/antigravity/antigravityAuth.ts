@@ -20,7 +20,7 @@ import {
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome } from "../accounts/credentialHealth";
 import { hostEnv } from "../hostEnv";
-import type { OfferedModel } from "./acpReading";
+import { isGeminiModel, type OfferedModel } from "./acpReading";
 import { resolveAgyExecutable } from "./agyExecutable";
 import { checkSignIn } from "./antigravitySignInCheck";
 import { usageEnv } from "./antigravityUsage";
@@ -103,8 +103,8 @@ const OFFER_CHECK_FOLDER = "offer-check";
  */
 export type OfferCheck =
   | { outcome: "opened"; offered: OfferedModel[]; tierChanged: boolean }
-  | { outcome: "skipped"; why: "missing" | "signing-in" | "busy" }
-  | { outcome: "failed"; why: "signed-out" | "timed-out" | "stopped" | "other" };
+  | { outcome: "skipped"; why: "missing" | "signing-in" }
+  | { outcome: "failed"; why: "signed-out" | "timed-out" | "stopped" | "other" | "no-gemini" };
 
 export type AntigravityAuthBackendOptions = {
   /** Where the program is; the installed `agy` by default. */
@@ -127,8 +127,6 @@ export class AntigravityAuthBackend implements AccountBackend {
   private readonly loginTimeoutMs: number;
   /** Sign-ins running now: a background check waits for none and starts during none. */
   private signingIn = 0;
-  /** Whether a background offer check runs now; only one runs at a time. */
-  private checking = false;
 
   constructor(private readonly options: AntigravityAuthBackendOptions = {}) {
     this.program = options.program ?? defaultAgyProgram;
@@ -180,45 +178,40 @@ export class AntigravityAuthBackend implements AccountBackend {
    * docs/antigravity-client.md, "The model list"): the sign-in check's
    * exchange with no sign-in after it. A session it opened names the models
    * the program offers this sign-in and the plan tier, which it saves for
-   * the row when the program named one. Any other answer changes nothing:
+   * the row when the program named one beside a Gemini model. Any other
+   * answer, a session offering no Gemini model included, changes nothing:
    * a background check never runs the program's own sign-in, never opens a
    * browser and never records a sign-out, since sessions and the person's
    * press stay the only judges of the sign-in. It runs in a folder of the
-   * account's own, never during a sign-in, and one at a time.
+   * account's own and never during a sign-in; its one caller,
+   * `AntigravityHome.checkOffers`, runs one check at a time.
    */
   async checkOffers(account: AccountRef): Promise<OfferCheck> {
     const env = this.env();
     const program = this.program(env);
     if (!program) return { outcome: "skipped", why: "missing" };
     if (this.signingIn > 0) return { outcome: "skipped", why: "signing-in" };
-    if (this.checking) return { outcome: "skipped", why: "busy" };
-    this.checking = true;
-    try {
-      const checked = await checkSignIn({
-        program,
-        env: usageEnv(env),
-        folder: join(account.dir, OFFER_CHECK_FOLDER),
-        clientVersion: this.options.clientVersion ?? "0.0.0",
-        ...(this.options.checkTimeoutMs !== undefined
-          ? { waitMs: this.options.checkTimeoutMs }
-          : {}),
-      });
-      if (!checked.signedIn) return { outcome: "failed", why: checked.why };
-      // A sign-in that began while the program answered may be another
-      // Google account's, so its tier is the sign-in's to write.
-      let tierChanged = false;
-      if (this.signingIn === 0 && checked.tier && checked.tier !== readTier(account.dir)) {
-        try {
-          writeTier(account.dir, checked.tier);
-          tierChanged = true;
-        } catch {
-          // The row keeps the tier it named; the next check writes again.
-        }
+    const checked = await checkSignIn({
+      program,
+      env: usageEnv(env),
+      folder: join(account.dir, OFFER_CHECK_FOLDER),
+      clientVersion: this.options.clientVersion ?? "0.0.0",
+      ...(this.options.checkTimeoutMs !== undefined ? { waitMs: this.options.checkTimeoutMs } : {}),
+    });
+    if (!checked.signedIn) return { outcome: "failed", why: checked.why };
+    if (!checked.offered.some(isGeminiModel)) return { outcome: "failed", why: "no-gemini" };
+    // A sign-in that began while the program answered may be another
+    // Google account's, so its tier is the sign-in's to write.
+    let tierChanged = false;
+    if (this.signingIn === 0 && checked.tier && checked.tier !== readTier(account.dir)) {
+      try {
+        writeTier(account.dir, checked.tier);
+        tierChanged = true;
+      } catch {
+        // The row keeps the tier it named; the next check writes again.
       }
-      return { outcome: "opened", offered: checked.offered, tierChanged };
-    } finally {
-      this.checking = false;
     }
+    return { outcome: "opened", offered: checked.offered, tierChanged };
   }
 
   /** Asks the program whether it is signed in; true when its session opened and was used. */

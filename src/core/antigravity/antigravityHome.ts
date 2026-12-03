@@ -9,7 +9,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PushedQuotaStore } from "../quota/pushedQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { SessionFactory } from "../session/session";
-import { isGeminiModel, type OfferedModel } from "./acpReading";
+import type { OfferedModel } from "./acpReading";
 import { type AgyProgram, AntigravityAuthBackend, type OfferCheck } from "./antigravityAuth";
 import { AntigravityOffers } from "./antigravityModels";
 import type { AgyLaunch, AntigravitySessionDeps } from "./antigravitySession";
@@ -202,13 +202,8 @@ export class AntigravityHome {
         this.logFailure(id, checked.why);
         continue;
       }
-      if (!checked.offered.some(isGeminiModel)) {
-        // i18n-exempt: a log detail for developers
-        this.logFailure(id, "no Gemini model offered");
-      } else {
-        this.loggedFailure.delete(id);
-        if (this.offers.note(id, checked.offered)) await this.served?.refresh(id).catch(() => {});
-      }
+      this.loggedFailure.delete(id);
+      if (this.offers.note(id, checked.offered)) await this.served?.refresh(id).catch(() => {});
       if (checked.tierChanged) await vault.health(id, { refresh: true }).catch(() => {});
     }
   }
