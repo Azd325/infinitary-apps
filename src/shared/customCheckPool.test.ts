@@ -359,8 +359,8 @@ describe("runCustomChecks", () => {
     expect(finished).toEqual(["b"]);
   });
 
-  // Review finding: recheck's `finished` saves a proof, and a full disk or a
-  // permission error there must end the run rather than leave it running.
+  // Recheck's `finished` saves a proof, and a full disk or a permission error
+  // there must end the run rather than leave it running.
   it("rejects with the error a result's own handling threw, and starts nothing more", async () => {
     const started: string[] = [];
     const run = runCustomChecks(["a", "b"], {
