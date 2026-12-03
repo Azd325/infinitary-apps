@@ -338,7 +338,9 @@ test("opening Settings reads a list again: a model the account gained since show
     writeClaudeModelListing(listing, WITH_SONNET_5_6);
 
     // The person comes back to Settings later: the opening reads the list.
+    // Leaving the Intelligence tab and coming back mounts it again.
     await expect(async () => {
+      await openModels(app.page);
       await app.page.getByRole("tab", { name: "General", exact: true }).click();
       await openModels(app.page);
       await expect.poll(readCount, { timeout: 3_000 }).toBeGreaterThan(first);
