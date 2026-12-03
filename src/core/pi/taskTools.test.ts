@@ -14,6 +14,7 @@ import {
   createTasksQueryTool,
   createTaskTools,
   LIST_PAGING_RESTART,
+  parseTasksFieldPage,
   parseTasksQueryText,
   renderTasksFieldPage,
   renderTasksQueryResult,
@@ -583,6 +584,23 @@ it("pages the large design record without losing the report, answers or offer", 
   expect((await tool.run({ key: "182c1d82", offset: 1 })).text).toBe(
     "offset applies only with a field.",
   );
+});
+
+// INF-8684 fix 3: a by-key read is an overview. On the production INF-91 record its
+// brief, card and closing resolution are each named, one field read away, while its
+// short fields - outcome and reports among them - are read at once.
+it("names a key read's long fields and keeps its short ones", async () => {
+  const rows = JSON.parse(readFileSync("tests/fixtures/accepted-plan/inf91.json", "utf8"));
+  const tool = createTasksQueryTool(() => ({ rows, total: 1 }));
+  const overview = (await tool.run({ key: "182c1d82" })).text;
+  const read = parseTasksQueryText(overview);
+  expect(read.omitted.map((item) => item.field)).toEqual(["brief", "card", "resolution"]);
+  expect(read.rows[0]?.outcome).toBe(rows[0].outcome);
+  expect(read.rows[0]?.goal).toBe(rows[0].goal);
+  expect(overview.length).toBeLessThan(5_000);
+  const brief = await pageTaskField((args) => tool.run(args), "182c1d82", "brief");
+  expect(brief).toHaveLength(1);
+  expect(parseTasksFieldPage(brief[0]!)?.text).toBe(rows[0].brief);
 });
 
 // INF-133 F2: captain chose byte-for-byte compatibility for every read that already fits.

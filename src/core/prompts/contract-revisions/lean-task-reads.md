@@ -1,0 +1,23 @@
+# A by-key task read is an overview
+
+INF-8684 fix 3, from the captain's Start the picked fixes on the answer to why the first mate summarized its conversation so often.
+Between summaries, task and card reads filled more of the first mate's context than anything else, and a by-key read ran 20,000 to 46,000 characters.
+Its brief, reports and outcome were almost never quoted, and the card body was read again right afterwards in most whole-record reads.
+
+A by-key `tasks` read now keeps every field of 1,000 characters or fewer and names each longer one with its length, under a note that each is one field read away.
+A field read is unchanged: one named field from an offset, whole when it fits one page.
+The read also carries `card_words`, the newest card's words without its markup, beside `card`, its markup; a reader's words keep the marks its body has.
+Lists, field reads and the `card` read are unchanged.
+The description grows by about 25 tokens on every tool surface.
+
+Each rule this revision adds names its one home:
+
+- That a key read is an overview naming long fields, and what `card_words` and `card` hold, is the `tasks` description.
+- That a named field is one field read away, and that nextOffset continues it, is the overview's note.
+
+Removed or altered served sentences (`node scripts/served-sentences.ts`), for the first mate and the crewmate alike:
+
+1. tool tasks
+   - Before: Paging names remaining fields/lengths; identical card bodies appear once.
+   - After: Identical card bodies appear once.
+   - Mark: moved. Its paging half is now "A key read is an overview: each field over 1,000 characters is named with its length, one field read away", and the rest is kept.

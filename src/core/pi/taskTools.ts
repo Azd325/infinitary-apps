@@ -907,7 +907,8 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "Filters: project/status/key/id/title/goal/parent.",
   "Key reads: reports, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
   "Resolution is facts; HANDOFF governs authorization.",
-  "Paging names remaining fields/lengths; identical card bodies appear once.",
+  "A key read is an overview: each field over 1,000 characters is named with its length, one field read away; card_words is the newest card's words, card its markup.",
+  "Identical card bodies appear once.",
   "card alone reads one card.",
 ].join(" ");
 
@@ -923,6 +924,16 @@ export const TASK_QUERY_PAGE_CHARACTERS = ANSWER_WHOLE_MAX_CHARACTERS;
 
 const PAGE_NOTE =
   "This record does not fit one read. Read remaining fields before acting; nextOffset continues.";
+
+/**
+ * INF-8684 fix 3: a by-key read keeps each field up to this many characters
+ * and names a longer one. The first mate's whole-record reads were a third
+ * of what filled its context between folds, and the long parts - brief,
+ * reports, outcome, card - were rarely used, so each is one field read away.
+ */
+export const TASK_OVERVIEW_FIELD_CHARACTERS = 1_000;
+const OVERVIEW_NOTE =
+  "An overview: each field below is one read away with field; nextOffset continues it.";
 /** A list that stops short ends by naming the read that continues its one cut. */
 const morePagesLine = (next: string) => `More: read with next "${next}" for the next page.`;
 const MORE_PAGES = /\nMore: read with next "[^"]*" for the next page\.$/;
@@ -950,12 +961,21 @@ export function taskFieldBody(value: unknown): { as: FieldAs; text: string } {
   return { as: "json", text: JSON.stringify(value) };
 }
 
-function renderOversizedRow(head: string, row: TaskQueryRow): string {
+/**
+ * The row with its longest fields named instead of shown: every field over
+ * `longest` characters, then the longest that remain until the read fits.
+ */
+function renderOversizedRow(
+  head: string,
+  row: TaskQueryRow,
+  note = PAGE_NOTE,
+  longest = Number.POSITIVE_INFINITY,
+): string {
   const omitted: OmittedField[] = [];
   const kept: Record<string, unknown> = { ...row };
   const render = (): string => {
     const lines = omitted.map((item) => `${item.field} as ${item.as}, ${item.length} characters`);
-    return `${head}${PAGE_NOTE}\n${lines.join("\n")}${lines.length ? "\n" : ""}${JSON.stringify([kept], null, 2)}`;
+    return `${head}${note}\n${lines.join("\n")}${lines.length ? "\n" : ""}${JSON.stringify([kept], null, 2)}`;
   };
   const sizes = Object.keys(row)
     .map((field) => ({
@@ -963,8 +983,8 @@ function renderOversizedRow(head: string, row: TaskQueryRow): string {
       length: taskFieldBody(row[field as keyof TaskQueryRow]).text.length,
     }))
     .sort((a, b) => b.length - a.length || a.field.localeCompare(b.field));
-  for (const { field } of sizes) {
-    if (fitsPage(render())) break;
+  for (const { field, length } of sizes) {
+    if (length <= longest && fitsPage(render())) break;
     const body = taskFieldBody(kept[field]);
     omitted.push({ field, as: body.as, length: body.text.length });
     delete kept[field];
@@ -987,6 +1007,20 @@ export function renderTasksQueryResult(result: { rows: TaskQueryRow[]; total: nu
   if (fitsPage(original)) return original;
   if (result.rows.length !== 1) return head + LIST_NOTE;
   return renderOversizedRow(head, result.rows[0]!);
+}
+
+/** A by-key read: the row's short fields, and each longer one named with its length. */
+export function renderTaskOverview(result: { rows: TaskQueryRow[]; total: number }): string {
+  const row = result.rows[0];
+  if (!row) return "No tasks match.";
+  const head = resultHeading(1, result.total);
+  const long = Object.values(row).some(
+    (value) =>
+      value !== undefined && taskFieldBody(value).text.length > TASK_OVERVIEW_FIELD_CHARACTERS,
+  );
+  const whole = head + JSON.stringify([row], null, 2);
+  if (!long && fitsPage(whole)) return whole;
+  return renderOversizedRow(head, row, OVERVIEW_NOTE, TASK_OVERVIEW_FIELD_CHARACTERS);
 }
 
 /** One field of a by-key row, from a 1-based character offset. nextOffset continues. */
@@ -1074,7 +1108,7 @@ export function parseTasksQueryText(text: string): ParsedTasksQuery {
   const notes = text.slice(0, jsonAt).split("\n").slice(1);
   const omitted: OmittedField[] = [];
   for (const line of notes) {
-    if (!line || line === PAGE_NOTE) continue;
+    if (!line || line === PAGE_NOTE || line === OVERVIEW_NOTE) continue;
     const match = OMITTED_FIELD.exec(line);
     if (!match) throw new Error("A task read note must name a field");
     omitted.push({ field: match[1]!, as: match[2] as FieldAs, length: Number(match[3]) });
@@ -1341,7 +1375,9 @@ function tasksQueryRun(
       }
       return { text };
     }
-    return { text: renderTasksQueryResult(result) };
+    return {
+      text: params.key ? renderTaskOverview(result) : renderTasksQueryResult(result),
+    };
   };
 }
 
