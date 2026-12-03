@@ -178,6 +178,9 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var crewGrouping = "computer"
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
+    /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
+    /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
+    public private(set) var homePreviewsRule = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     public var openStack: [PhoneCard] { cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized } }
@@ -1459,6 +1462,7 @@ public struct PhoneNotice: Equatable, Sendable {
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
+            homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = "computer" }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
