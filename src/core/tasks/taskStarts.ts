@@ -1,5 +1,5 @@
 import type { DropTaskReview } from "@shared/cards";
-import type { Said } from "@shared/i18n/said";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import type { TASK_CARD_VIA } from "@shared/provenance";
 import type { Reasoning } from "@shared/reasoning";
 import {
@@ -630,6 +630,7 @@ export class TaskStarts {
       if (record.status !== "open" || record.kind !== "work") return false;
       if (this.handedToFirstmate(id)) return false;
       const at = this.writer.now();
+      const line = saidLine(said("feedHandedToFirstmate"));
       this.writer.patch(id, {
         startPolicy: "on-request",
         gate: null,
@@ -641,8 +642,9 @@ export class TaskStarts {
         at,
         actor,
         kind: "status",
-        text: "handed to the first mate",
+        text: line.text,
         data: {
+          said: line.said,
           handedToFirstmate: true,
           journal: true,
           ...(from ? { via: from, ...(panel ? { panel } : {}) } : {}),

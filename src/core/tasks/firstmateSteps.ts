@@ -83,12 +83,19 @@ export function fileFirstmateSteps(
         tasks.graph.insertLink(blocker.id, id, "blocks", "host", at);
       } catch (caught) {
         if (!(caught instanceof TaskGraphRefusal)) throw caught;
+        const skipped = saidLine(
+          said("feedFirstmateStepWaitSkipped", {
+            task: `"${blocker.title}" (${keyOrId(blocker)})`,
+            reason: caught.message,
+          }),
+        );
         writer.addEvent({
           taskId: id,
           at,
           actor: "host",
           kind: "note",
-          text: `could not wait for "${blocker.title}" (${keyOrId(blocker)}) as its merge card listed: ${caught.message}`,
+          text: skipped.text,
+          data: { said: skipped.said },
           ref: sourceId,
           feed: false,
         });

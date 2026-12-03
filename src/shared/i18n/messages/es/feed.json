@@ -82,6 +82,8 @@
   "feedFirstMateSet": "Primer oficial · {text}",
   "feedFirstmateStepFiled": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión",
   "feedFirstmateStepFiledWhy": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión: {why}",
+  "feedFirstmateStepWaitSkipped": "No pudo esperar a {task} como indicaba su tarjeta de fusión: {reason}",
+  "feedHandedToFirstmate": "Entregada a tu primer oficial, que la hace con sus propias herramientas",
   "feedMerged": "Fusionada",
   "feedMergesOnItsOwn": "fusiona por su cuenta",
   "feedModelCreditsRanOut": "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca",

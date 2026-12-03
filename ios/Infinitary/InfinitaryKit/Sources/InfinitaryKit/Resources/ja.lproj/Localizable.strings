@@ -1416,6 +1416,8 @@
 "feedFirstMateSet" = "一等航海士 · %1$@";
 "feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
 "feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
+"feedFirstmateStepWaitSkipped" = "マージカードの記載どおりに %2$@ を待てませんでした: %1$@";
+"feedHandedToFirstmate" = "一等航海士に渡しました。一等航海士が自分のツールで行います";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
