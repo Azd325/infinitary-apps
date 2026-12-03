@@ -985,3 +985,34 @@ test("the Batches panel pauses, resumes, stops and starts batches by keys", asyn
     await github.close();
   }
 });
+
+// A control GitHub turns down still keeps the keyboard in the panel (docs/keyboard.md): the
+// pressed button was disabled while it ran, and a refused Stop's confirm is gone, so focus goes
+// back to Stop beside the refusal.
+test("a Stop the app cannot finish says why and keeps the keyboard on Stop", async () => {
+  test.setTimeout(3 * 60_000);
+  const { launched, github } = await launchChecking();
+  const { page } = launched;
+  try {
+    const panel = batchesPanel(page);
+    await expect(panel).toBeAttached({ timeout: 30_000 });
+    if ((await panel.getAttribute("data-side-panel-collapsed")) !== null)
+      await panel.getByRole("button", { name: `Expand ${batchesManifest.title}` }).click();
+    const body = panelBody(page, PANEL);
+    const at = (stop: string) => body.locator(`[data-batches-stop="${stop}:${REPO}"]`);
+    // GitHub cannot read #31 back, so the app cannot tell whether it closed.
+    github.setPullReadFailure(31, { status: 502, message: "Server Error" });
+    const first = at("open").locator("button").first();
+    await focusOn(first);
+    await pressKey(first, "ArrowDown");
+    await expect(at("stop")).toBeFocused();
+    await pressKey(at("stop"), "Enter");
+    await pressKey(at("confirm"), "Enter");
+    await expect(body.locator("[data-batches-refused]")).toBeVisible({ timeout: 30_000 });
+    await expect(body.locator("[data-batches-confirm]")).toHaveCount(0);
+    await expect(at("stop")).toBeFocused();
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});

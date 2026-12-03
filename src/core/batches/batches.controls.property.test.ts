@@ -4,7 +4,8 @@ import { failed, passed, REPO, running, setup } from "../../../tests/helpers/bat
 
 // Intent: the captain's ask for manual control of their batches and their answer on Stop ("Close
 // it: changes go back in line, paused"), as the approved plan writes its three rules:
-// 1. While new batches are paused, no batch forms, and no change waiting in line joins one.
+// 1. While new batches are paused, no batch forms, and no change waiting in line joins one, except
+//    a held batch's own approved fix, which still joins its held batch.
 // 2. Start now forms a batch only when no batch is open.
 // 3. A stopped batch never merges at the stopped version, and its changes go back to the front of
 //    the line in their order, each with its approval.
@@ -171,7 +172,7 @@ async function runCase(seed: number) {
     const where = `seed ${seed}, step ${n}: ${JSON.stringify(trail)}`;
 
     // Rule 1: while paused, no batch forms and the line joins none - but by the captain's own
-    // Start now or Resume.
+    // Start now or Resume. No step here approves a held batch's fix, so none joins one.
     const lifts =
       step.kind === "control" && (step.control === "start-now" || step.control === "resume");
     if (!lifts) notJoined(before, after, where);

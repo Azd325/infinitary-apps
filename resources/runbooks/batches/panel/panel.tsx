@@ -116,7 +116,11 @@ export default function BatchesPanel({
   const [answerOpen, setAnswerOpen] = useState<string | null>(null);
   const focusStop = useRef<string | null>(null);
   // After a control worked, the stops that take the keyboard in turn, once the list redraws.
-  const focusNext = useRef<{ stops: string[]; before: PanelBatchRepo[] | null } | null>(null);
+  const focusNext = useRef<{
+    stops: string[];
+    before: PanelBatchRepo[] | null;
+    held?: Element | null;
+  } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const now = useMinute();
 
@@ -224,9 +228,12 @@ export default function BatchesPanel({
           });
     setBusy(null);
     if (which === "stop") setConfirming(null);
-    if (!answer.ok)
+    if (!answer.ok) {
       setRefused({ repoId: repo.repoId, at: placeOf(which), text: answer.text });
-    else if (pressedHere)
+      // The pressed button was disabled while it ran, which dropped focus, and a refused Stop's
+      // confirm is gone, so the keyboard goes back to the control pressed: Stop, for a Stop.
+      if (pressedHere) focusStop.current = `${which}:${repo.repoId}`;
+    } else if (pressedHere)
       focusNext.current = {
         stops: focusAfter(which).map((stop) => `${stop}:${repo.repoId}`),
         before,
@@ -277,7 +284,7 @@ export default function BatchesPanel({
     if (!target) return;
     focusStop.current = null;
     setStop(id);
-    focusWithRing(target);
+    focusWithRing(buttonOf(target));
   });
 
   // A control that worked hands the keyboard to what replaces it once the list redraws, so a
@@ -285,18 +292,28 @@ export default function BatchesPanel({
   useEffect(() => {
     const next = focusNext.current;
     if (!next || repos === next.before) return;
-    focusNext.current = null;
     for (const id of next.stops) {
       const target = rootRef.current?.querySelector<HTMLElement>(
         `[data-batches-stop="${CSS.escape(id)}"]`,
       );
       if (!target) continue;
+      focusNext.current = null;
       setStop(id);
       focusWithRing(buttonOf(target));
       return;
     }
+    // A result can draw in steps: Start now's line leaves before its batch's row arrives. Until a
+    // named stop is drawn the keyboard waits on the roving stop, or on the frame's body when the
+    // stop it waited on went, and stays put once the person moved it.
+    const here = document.activeElement;
+    const waiting = here === next.held || (here === document.body && document.hasFocus());
+    if (next.held !== undefined && !waiting) {
+      focusNext.current = null;
+      return;
+    }
     const roving = rootRef.current?.querySelector<HTMLElement>('[data-batches-stop][tabindex="0"]');
     if (roving) focusWithRing(buttonOf(roving));
+    focusNext.current = { ...next, before: repos, held: document.activeElement };
   });
 
   // One roving stop over every row, chip and control, in the order they are drawn.
@@ -862,7 +879,9 @@ function focusAfter(which: Control): string[] {
       ? ["pause", "open", "line"]
       : which === "stop"
         ? ["line", "start-now"]
-        : ["open", "line"];
+        : which === "start-now"
+          ? ["open"]
+          : ["open", "line"];
 }
 
 /**
