@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   CUSTOM_CHECKS_AT_ONCE,
-  CUSTOM_RATE_LIMIT_WAIT_DEFAULT_MS,
   CUSTOM_RATE_LIMIT_WAIT_MAX_MS,
   type CustomCheckAttempt,
   customChecksAtOnce,
@@ -138,7 +137,7 @@ function ranBeside(events: Event[], item: string, attempt: number): boolean {
 }
 
 /** The wait a refusal asks for, from the rule: Retry-After, at most 60 seconds, 10 when it names none. */
-const waitFor = (afterMs: number | undefined) => Math.min(Math.max(0, afterMs ?? 10_000), 60_000);
+const waitFor = (afterMs: number | undefined) => Math.min(Math.max(0, afterMs ?? 60_000), 60_000);
 
 function checkRules(events: Event[], scripts: Record<string, Script>, atOnce: number) {
   const items = Object.keys(scripts);
@@ -270,15 +269,14 @@ describe("runCustomChecks", () => {
     ]);
   });
 
-  it("waits at most 60 seconds, and 10 seconds when the refusal names no wait", async () => {
+  it("waits at most 60 seconds, and 60 seconds when the refusal names no wait", async () => {
     expect(CUSTOM_RATE_LIMIT_WAIT_MAX_MS).toBe(60_000);
-    expect(CUSTOM_RATE_LIMIT_WAIT_DEFAULT_MS).toBe(10_000);
     const waits = async (afterMs?: number) =>
       (await simulate({ a: { outcomes: ["rate-limit", "pass"], afterMs } }, 4, () => 0)).flatMap(
         (event) => (event.kind === "wait" ? [event.ms] : []),
       );
     expect(await waits(600_000)).toEqual([60_000]);
-    expect(await waits(undefined)).toEqual([10_000]);
+    expect(await waits(undefined)).toEqual([60_000]);
     expect(await waits(0)).toEqual([0]);
   });
 

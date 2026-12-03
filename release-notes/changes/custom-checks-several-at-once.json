@@ -5,14 +5,16 @@
       "kind": "improvement",
       "area": "subscriptions",
       "title": "Custom connections check up to four models at once",
-      "body": "Saving a Custom API connection with many models is faster: Infinitary now checks up to four models at once, and the line beside Save counts the models it has finished, such as Checking 14 of 40. A server on this computer still gets one check at a time. If the server says it is getting too many requests, Infinitary slows to one model at a time, waits as long as the server asks, up to a minute, and tries that model again. A model that took too long while others were checking is tried once more on its own before it is called too slow. The same applies when Infinitary checks a saved connection again at first launch or after the connection file changes.",
+      "body": "Saving a Custom API connection with many models is faster: Infinitary checks up to four models at once, and the line beside Save counts finished models, such as Checking 14 of 40. A server on this computer still gets one check at a time. If the server says it has too many requests, Infinitary slows to one model at a time, waits as long as it asks, up to a minute, and tries that model again. A model that took too long beside others is tried once more on its own. Checking a saved connection again works the same way.",
       "picture": {
         "dark": "custom-checks-several-at-once-dark.webp",
         "light": "custom-checks-several-at-once-light.webp",
-        "alt": "The Custom API form while Save runs: four model lines checking at once and the line beside Save reading Checking 4 of 9"
+        "alt": "The Custom API form while Save runs: two model lines checking, the next one waiting, and the line beside Save reading Checking 4 of 9"
       },
       "noDocsSite": "The Custom API section of the docs site says Save checks each model before your crew can use it, which stays true; it does not say how many models are checked at a time.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

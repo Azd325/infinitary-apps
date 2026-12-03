@@ -9,13 +9,11 @@ import type { CustomApiFailureCategory } from "./customApi";
 
 /** How many models are checked at once at an address elsewhere. */
 export const CUSTOM_CHECKS_AT_ONCE = 4;
-/** The longest a rate-limit refusal's Retry-After is waited before its model is tried once more. */
-export const CUSTOM_RATE_LIMIT_WAIT_MAX_MS = 60_000;
 /**
- * The wait when a rate-limit refusal names none, or one that cannot be read:
- * long enough for a per-second or few-second window to pass.
+ * The longest a rate-limit refusal is waited out before its model is tried
+ * once more, and the wait when its Retry-After is missing or unreadable.
  */
-export const CUSTOM_RATE_LIMIT_WAIT_DEFAULT_MS = 10_000;
+export const CUSTOM_RATE_LIMIT_WAIT_MAX_MS = 60_000;
 
 /**
  * Checks run one at a time against a server on this computer: it often
@@ -86,7 +84,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
  * once through `finished`.
  *
  * - A rate-limit refusal drops the rest of the run to one check at a time,
- *   waits as its Retry-After says (at most a minute) once the checks in flight
+ *   waits as its Retry-After says (a minute at most, and when it names none) once the checks in flight
  *   end, then tries that item once more; its second refusal is final.
  * - A check that ran past its time limit while another check was in flight is
  *   tried once more alone, after every other item, before its result is final:
@@ -177,7 +175,7 @@ export function runCustomChecks<T, R>(
         limit = 1;
         refused.push(item);
         const ms = Math.min(
-          Math.max(0, retry.afterMs ?? CUSTOM_RATE_LIMIT_WAIT_DEFAULT_MS),
+          Math.max(0, retry.afterMs ?? CUSTOM_RATE_LIMIT_WAIT_MAX_MS),
           CUSTOM_RATE_LIMIT_WAIT_MAX_MS,
         );
         pendingWaitMs = Math.max(pendingWaitMs ?? 0, ms);
