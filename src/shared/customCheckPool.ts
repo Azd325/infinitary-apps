@@ -94,7 +94,8 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
  *   one waiting to be tried alone, is then not reported.
  *
  * Resolves once nothing is in flight and nothing more will start; a check
- * that throws ends the run the same way, which then rejects with its error.
+ * or a `finished` that throws ends the run the same way, which then rejects
+ * with its error.
  */
 export function runCustomChecks<T, R>(
   items: readonly T[],
@@ -154,7 +155,13 @@ export function runCustomChecks<T, R>(
       void options.check(item).then(
         (attempt) => {
           running.delete(mark);
-          settle(item, attempt, mark.beside && !solo);
+          // A caller's `finished` that throws, such as a save that hit a full disk, ends
+          // the run as a thrown check does, so the run's promise still settles.
+          try {
+            settle(item, attempt, mark.beside && !solo);
+          } catch (error) {
+            failed ??= { error };
+          }
           pump();
         },
         (error: unknown) => {

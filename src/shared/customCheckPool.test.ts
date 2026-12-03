@@ -136,7 +136,7 @@ function ranBeside(events: Event[], item: string, attempt: number): boolean {
   return false;
 }
 
-/** The wait a refusal asks for, from the rule: Retry-After, at most 60 seconds, 10 when it names none. */
+/** The wait a refusal asks for, from the rule: Retry-After, at most 60 seconds, and 60 when it names none. */
 const waitFor = (afterMs: number | undefined) => Math.min(Math.max(0, afterMs ?? 60_000), 60_000);
 
 function checkRules(events: Event[], scripts: Record<string, Script>, atOnce: number) {
@@ -357,6 +357,24 @@ describe("runCustomChecks", () => {
     release();
     await expect(run).rejects.toThrow("The draft was cancelled.");
     expect(finished).toEqual(["b"]);
+  });
+
+  // Review finding: recheck's `finished` saves a proof, and a full disk or a
+  // permission error there must end the run rather than leave it running.
+  it("rejects with the error a result's own handling threw, and starts nothing more", async () => {
+    const started: string[] = [];
+    const run = runCustomChecks(["a", "b"], {
+      atOnce: 1,
+      check: async (item) => {
+        started.push(item);
+        return { result: item };
+      },
+      finished: () => {
+        throw new Error("ENOSPC: no space left on device");
+      },
+    });
+    await expect(run).rejects.toThrow("ENOSPC: no space left on device");
+    expect(started).toEqual(["a"]);
   });
 
   it("ends a rate-limit wait at once when the run is stopped", async () => {
