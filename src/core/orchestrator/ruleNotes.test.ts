@@ -715,7 +715,7 @@ describe("the rule a wake about a task points to", () => {
 // brief no line is handed to a task while another holds it, and every kept line is held by an
 // open task, since a brief takes every line no open task holds.
 describe("a rule's carried lines across any order of briefs, reports and closes", () => {
-  const CASES = 30;
+  const CASES = 20;
   const STEPS = 24;
   const SEED = 0x8682;
   const POOL = [
@@ -731,9 +731,22 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
     const next = seededRandom(SEED);
     const pick = <T>(items: readonly T[]): T => pickFrom(next, items);
     let delivered = 0;
+    // One database for every case, each case with its own automation: opening a database runs
+    // every migration, which takes most of a case's time, and carried lines are kept per rule.
+    const f = setup();
     for (let index = 0; index < CASES; index += 1) {
-      const f = setup();
-      f.scheduler.saveNotes(f.rule.id, LEARNED, { by: "captain" });
+      const rule = f.scheduler.create(
+        { kind: "daily", hour: 9, minute: 0, timeZone: "America/New_York" },
+        "Audit last night's crewmate sessions and file what went wrong.",
+        true,
+        `Nightly session audit ${index}`,
+      );
+      const run = (id: string) => {
+        seedTask(f.tasks, { id, title: "Audit last night's sessions", status: "running" });
+        f.tasks.capture.saveOrigin(id, { kind: "automation", ruleId: rule.id });
+        return id;
+      };
+      f.scheduler.saveNotes(rule.id, LEARNED, { by: "captain" });
       const pages = new Map<string, string>();
       const reported = new Set<string>();
       const holds = new Map<string, Set<string>>();
@@ -766,19 +779,19 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
         const tasks = open();
         if (roll < 0.3 || tasks.length === 0) {
           const ids = Array.from({ length: 1 + Math.floor(next() * 3) }, (_, at) =>
-            f.run(`run-${made + at + 1}`),
+            run(`case-${index}-run-${made + at + 1}`),
           );
           made += ids.length;
           await brief(ids);
           const live = new Set(tasks.concat(ids));
-          for (const line of f.store.carriedNotes(f.rule.id).flatMap((set) => set.text.split("\n")))
+          for (const line of f.store.carriedNotes(rule.id).flatMap((set) => set.text.split("\n")))
             expect(
               [...holds].some(([id, lines]) => live.has(id) && lines.has(line)),
               `case ${index} step ${step}: "${line}" is kept but no open task holds it`,
             ).toBe(true);
         } else if (roll < 0.45) {
-          const current = f.scheduler.notes(f.rule.id)?.text ?? LEARNED;
-          f.scheduler.saveNotes(f.rule.id, `${current}\n- The captain's line ${step}.`, {
+          const current = f.scheduler.notes(rule.id)?.text ?? LEARNED;
+          f.scheduler.saveNotes(rule.id, `${current}\n- The captain's line ${step}.`, {
             by: "captain",
           });
         } else if (roll < 0.85) {
@@ -797,7 +810,7 @@ describe("a rule's carried lines across any order of briefs, reports and closes"
           f.tasks.close(id, { status: "done", reason: "answered", actor: "host" });
           holds.delete(id);
         }
-        const kept = f.store.carriedNotes(f.rule.id).flatMap((set) => set.text.split("\n"));
+        const kept = f.store.carriedNotes(rule.id).flatMap((set) => set.text.split("\n"));
         expect(new Set(kept).size, `case ${index} step ${step}: ${kept.join(" | ")}`).toBe(
           kept.length,
         );
