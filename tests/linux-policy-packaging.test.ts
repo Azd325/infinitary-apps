@@ -42,7 +42,10 @@ it("stages both package inputs without inheriting group-write permission", async
   mkdirSync(dirname(join(projectDir, launcherTemplate)), { recursive: true });
   copyFileSync(join(root, launcherTemplate), join(projectDir, launcherTemplate));
   const { default: prepare } = await import(pathToFileURL(join(root, config.beforePack)).href);
-  const context = { electronPlatformName: "linux", packager: { projectDir, appInfo: { version: "0.1.30" } } };
+  const context = {
+    electronPlatformName: "linux",
+    packager: { projectDir, appInfo: { version: "0.1.30" } },
+  };
   const staged = join(projectDir, mapping.input);
 
   await prepare(context);
