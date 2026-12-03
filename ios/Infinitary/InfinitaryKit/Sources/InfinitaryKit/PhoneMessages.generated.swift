@@ -3197,6 +3197,7 @@ public enum PhoneMessages {
     public static func `projectsMoveColumnNow`() -> String { PhoneWords.format("projectsMoveColumnNow", []) }
     public static func `projectsMoveColumnRepository`() -> String { PhoneWords.format("projectsMoveColumnRepository", []) }
     public static func `projectsMoveDirections`(`project`: String) -> String { PhoneWords.format("projectsMoveDirections", [`project`]) }
+    public static func `projectsMoveFileRules`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsMoveFileRules", [`count`, `project`]) }
     public static func `projectsMoveFinishedTasks`(`count`: Int) -> String { PhoneWords.format("projectsMoveFinishedTasks", [`count`]) }
     public static func `projectsMoveKeeps`() -> String { PhoneWords.format("projectsMoveKeeps", []) }
     public static func `projectsMoveLeaves`(`count`: Int) -> String { PhoneWords.format("projectsMoveLeaves", [`count`]) }
@@ -8934,6 +8935,7 @@ extension PhoneWords {
         "projectsMoveColumnNow": [],
         "projectsMoveColumnRepository": [],
         "projectsMoveDirections": ["project"],
+        "projectsMoveFileRules": ["count", "project"],
         "projectsMoveFinishedTasks": ["count"],
         "projectsMoveKeeps": [],
         "projectsMoveLeaves": ["count"],
@@ -11604,6 +11606,7 @@ extension PhoneWords {
         "projectsContributionBuildLocally": "count",
         "projectsMoveAsks": "count",
         "projectsMoveAutomations": "count",
+        "projectsMoveFileRules": "count",
         "projectsMoveFinishedTasks": "count",
         "projectsMoveLeaves": "count",
         "projectsMoveListMore": "count",
