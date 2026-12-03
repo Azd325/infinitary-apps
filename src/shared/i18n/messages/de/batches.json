@@ -9,6 +9,7 @@
   "batchesControlStopQueued": "{label} ist schon in der Zusammenführungs-Warteschlange dort, wo das Projekt liegt, und kann nicht mehr gestoppt werden.",
   "batchesControlStopStillOpen": "{label} wird dort, wo das Projekt liegt, noch als offen gelesen, also läuft das Bündel weiter. Versuche es gleich noch einmal.",
   "batchesControlStopUnconfirmed": "Das Zusammenführen von {label} wurde schon gesendet, also kann es nicht mehr gestoppt werden.",
+  "batchesControlStopUnread": "Die App hat das Schließen von {label} angefordert, konnte es aber dort, wo das Projekt liegt, nicht zurücklesen, also ist unklar, ob es geschlossen wurde. Neue Bündel sind pausiert, und die App liest es beim nächsten Durchgang erneut.",
   "batchesPanelAfter": "nach #{number}",
   "batchesPanelAnswerYourself": "Selbst antworten",
   "batchesPanelBatchTitle": {

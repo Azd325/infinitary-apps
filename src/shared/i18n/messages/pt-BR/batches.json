@@ -9,6 +9,7 @@
   "batchesControlStopQueued": "{label} já está na fila de mesclagem onde o projeto fica, então não pode mais ser parado.",
   "batchesControlStopStillOpen": "{label} ainda aparece aberto onde o projeto fica, então o lote continua. Tente de novo em instantes.",
   "batchesControlStopUnconfirmed": "A mesclagem de {label} já foi enviada, então não pode mais ser parada.",
+  "batchesControlStopUnread": "O app pediu para fechar {label}, mas não conseguiu lê-lo de volta onde o projeto fica, então não sabe se fechou. Novos lotes estão pausados, e o app lê de novo na próxima passagem.",
   "batchesPanelAfter": "após #{number}",
   "batchesPanelAnswerYourself": "Responder você mesmo",
   "batchesPanelBatchTitle": {

@@ -9,6 +9,7 @@
   "batchesControlStopQueued": "{label} موجودة بالفعل في قائمة انتظار الدمج حيث يوجد المشروع، لذا لم يعد بالإمكان إيقافها.",
   "batchesControlStopStillOpen": "لا تزال {label} تظهر مفتوحة حيث يوجد المشروع، لذا تستمر الدفعة. أعد المحاولة بعد قليل.",
   "batchesControlStopUnconfirmed": "أُرسل دمج {label} بالفعل، لذا لم يعد بالإمكان إيقافها.",
+  "batchesControlStopUnread": "طلب التطبيق إغلاق {label} لكنه لم يتمكن من قراءتها مجددًا حيث يوجد المشروع، لذا لا يعرف إن أُغلقت. الدفعات الجديدة متوقفة مؤقتًا، ويقرؤها التطبيق مجددًا في جولته التالية.",
   "batchesPanelAfter": "بعد #{number}",
   "batchesPanelAnswerYourself": "أجب بنفسك",
   "batchesPanelBatchTitle": {

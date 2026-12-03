@@ -306,4 +306,32 @@ describe("Stop", () => {
     expect(landed.place(PARSER)).toMatchObject({ state: "merged", receipt: { number: 31 } });
     expect(landed.record().paused).toBeUndefined();
   });
+
+  it("pauses new batches and says the close is unconfirmed when the pull request cannot be read back", async () => {
+    const home = await checking();
+    home.approve(LEGEND);
+    await home.pass();
+    const head = home.open().head;
+    home.host.duringClose = () => {
+      home.host.pullUnreadable = true;
+    };
+    await expect(home.batches.controlOrThrow(REPO, { control: "stop", head })).rejects.toThrow(
+      "The app asked to close #31 but could not read it back where the project lives",
+    );
+    expect(home.host.pulls.get(31)?.state).toBe("closed");
+    expect(home.record().paused).toBeDefined();
+
+    // Once the pull request reads again, its changes go back in line, and nothing forms.
+    home.host.pullUnreadable = false;
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().line.map((change) => change.taskId)).toEqual([
+      PARSER.taskId,
+      EXPORT.taskId,
+      LEGEND.taskId,
+    ]);
+    expect(home.record().paused).toBeDefined();
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+  });
 });

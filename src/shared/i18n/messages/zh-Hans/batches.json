@@ -9,6 +9,7 @@
   "batchesControlStopQueued": "{label} 已经在项目所在之处的合并队列里，所以不能再停止。",
   "batchesControlStopStillOpen": "在项目所在之处，{label} 仍显示为开着，所以这批改动继续进行。请稍后重试。",
   "batchesControlStopUnconfirmed": "{label} 的合并已经发出，所以不能再停止。",
+  "batchesControlStopUnread": "应用已请求关闭 {label}，但在项目所在之处读不回来，所以不能确定它是否已关闭。新的一批已暂停，应用会在下一轮再读一次。",
   "batchesPanelAfter": "排在 #{number} 之后",
   "batchesPanelAnswerYourself": "自己回答",
   "batchesPanelBatchTitle": {

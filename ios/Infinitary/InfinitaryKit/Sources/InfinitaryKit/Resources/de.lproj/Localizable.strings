@@ -360,6 +360,7 @@
 "batchesControlStopQueued" = "%1$@ ist schon in der Zusammenführungs-Warteschlange dort, wo das Projekt liegt, und kann nicht mehr gestoppt werden.";
 "batchesControlStopStillOpen" = "%1$@ wird dort, wo das Projekt liegt, noch als offen gelesen, also läuft das Bündel weiter. Versuche es gleich noch einmal.";
 "batchesControlStopUnconfirmed" = "Das Zusammenführen von %1$@ wurde schon gesendet, also kann es nicht mehr gestoppt werden.";
+"batchesControlStopUnread" = "Die App hat das Schließen von %1$@ angefordert, konnte es aber dort, wo das Projekt liegt, nicht zurücklesen, also ist unklar, ob es geschlossen wurde. Neue Bündel sind pausiert, und die App liest es beim nächsten Durchgang erneut.";
 "batchesPanelAfter" = "nach #%1$@";
 "batchesPanelAnswerYourself" = "Selbst antworten";
 "batchesPanelChecking" = "prüft seit %1$@";

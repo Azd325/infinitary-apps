@@ -134,6 +134,7 @@ export const BATCH_WORDS = {
   stopUnconfirmed: (label: string): Said => said("batchesControlStopUnconfirmed", { label }),
   stopOpening: said("batchesControlStopOpening"),
   stopStillOpen: (label: string): Said => said("batchesControlStopStillOpen", { label }),
+  stopUnread: (label: string): Said => said("batchesControlStopUnread", { label }),
   // i18n-exempt: a refusal served to the first mate's tool, never shown to a person
   noRepairHeld: "No batch of this project is held, so there is no repair to record.",
   notMember: (task: string) => `${task} is not in the held batch, so nothing was sent back.`,

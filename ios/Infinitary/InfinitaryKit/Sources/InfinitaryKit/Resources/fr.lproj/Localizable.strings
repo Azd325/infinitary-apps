@@ -360,6 +360,7 @@
 "batchesControlStopQueued" = "%1$@ est déjà dans la file de fusion là où se trouve le projet, donc il ne peut plus être arrêté.";
 "batchesControlStopStillOpen" = "%1$@ apparaît encore ouvert là où se trouve le projet, donc le lot continue. Réessayez dans un instant.";
 "batchesControlStopUnconfirmed" = "La fusion de %1$@ a déjà été envoyée, donc il ne peut plus être arrêté.";
+"batchesControlStopUnread" = "L’app a demandé la fermeture de %1$@, mais n’a pas pu le relire là où se trouve le projet, donc elle ne sait pas s’il est fermé. Les nouveaux lots sont en pause, et l’app le relit à son prochain passage.";
 "batchesPanelAfter" = "après #%1$@";
 "batchesPanelAnswerYourself" = "Répondre vous-même";
 "batchesPanelChecking" = "vérification depuis %1$@";

@@ -709,7 +709,16 @@ export class Batches {
         if (open.number === undefined) return BATCH_WORDS.stopOpening;
         const closed = await this.closeAndReadBack(repo, record, (at) =>
           reopened(record, at, true),
-        );
+        ).catch((caught: unknown) => {
+          // The close may have gone through though its reading failed, and a later pass takes
+          // a closed pull request back into the line, so the pause the captain asked for is
+          // saved now: no new batch forms from it whatever that reading finds.
+          console.warn("[batches] could not read a stopped batch back:", caught);
+          this.save(repoId, pausedAt(this.record(repoId), this.options.now()));
+          settled = record.line.map((change) => change.taskId);
+          return "unread" as const;
+        });
+        if (closed === "unread") return BATCH_WORDS.stopUnread(label);
         if (closed === "ended") return BATCH_WORDS.stopEnded;
         if (closed === "still-open") return BATCH_WORDS.stopStillOpen(label);
         settled = [...open.members, ...record.line].map((change) => change.taskId);

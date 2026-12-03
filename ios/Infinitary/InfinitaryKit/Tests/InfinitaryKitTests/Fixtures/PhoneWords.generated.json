@@ -390,6 +390,7 @@
   {"said":{"m":"batchesControlStopQueued","a":{"label":"‹label›"}},"words":"‹label› is already in the merge queue where the project lives, so it can no longer be stopped."},
   {"said":{"m":"batchesControlStopStillOpen","a":{"label":"‹label›"}},"words":"‹label› still reads as open where the project lives, so the batch keeps running. Try again in a moment."},
   {"said":{"m":"batchesControlStopUnconfirmed","a":{"label":"‹label›"}},"words":"The merge of ‹label› was already sent, so it can no longer be stopped."},
+  {"said":{"m":"batchesControlStopUnread","a":{"label":"‹label›"}},"words":"The app asked to close ‹label› but could not read it back where the project lives, so it cannot tell whether it closed. New batches are paused, and the app reads it again on its next pass."},
   {"said":{"m":"batchesReadWords"},"words":"your batches of approved changes"},
   {"said":{"m":"bedrockAddressInvalid"},"words":"That address cannot be used: write it whole, starting with https://, with no sign-in, query or # in it."},
   {"said":{"m":"bedrockAddressMoved","a":{"host":"‹host›"}},"words":"‹host› now points somewhere other than when you approved it. Sign in to Amazon Bedrock again to approve it."},

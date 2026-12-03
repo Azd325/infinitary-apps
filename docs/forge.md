@@ -1613,6 +1613,7 @@ Each control's feed line names who did it.
 - **Stop** names the open batch's version and closes it: the app closes its pull request, reads it back, deletes its branch, puts its changes back at the front of the line in their order with their approvals, records it in Last day as stopped by the captain (`stopped` on its `finished` entry) and pauses new batches.
   It is refused once the batch ended or moved to another version, while it is held (its repair or Try again answers it), once it is in the host's merge queue, and while its merge is sent but unconfirmed.
   A pull request that merged meanwhile is followed as merged; a close the host refuses keeps the batch open and says so.
+  When the pull request cannot be read back after the close, the app saves the pause and says the close is unconfirmed; a later pass that reads it closed puts its changes back in line, still paused.
   Stop closes and reads back the same way the app replaces a batch whose checks the host waited on (`closeAndReadBack`, which `replaceWaited` also calls).
 
 Stop never cancels the batch's check runs, which end on their own; the app no longer reads them.

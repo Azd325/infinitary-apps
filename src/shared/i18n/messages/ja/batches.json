@@ -9,6 +9,7 @@
   "batchesControlStopQueued": "{label} はプロジェクトの置き場所でマージキューにすでに入っているため、もう停止できません。",
   "batchesControlStopStillOpen": "{label} はプロジェクトの置き場所でまだ開いていると読み取れるため、一括プルリクエストは続いています。少ししてから再試行してください。",
   "batchesControlStopUnconfirmed": "{label} のマージはすでに送信済みのため、もう停止できません。",
+  "batchesControlStopUnread": "{label} を閉じるよう依頼しましたが、プロジェクトの置き場所で読み返せなかったため、閉じたかどうかわかりません。新しい一括プルリクエストは一時停止中で、次の確認時にもう一度読み取ります。",
   "batchesPanelAfter": "#{number} の後",
   "batchesPanelAnswerYourself": "自分で回答する",
   "batchesPanelBatchTitle": {

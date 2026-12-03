@@ -13,6 +13,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import { BATCH_HOLD_WORDS } from "../../src/renderer/src/settings/projectsWords";
 import type { BatchRecord } from "../../src/shared/batches";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { panelCommandId } from "../../src/shared/keyboard";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
@@ -986,10 +987,11 @@ test("the Batches panel pauses, resumes, stops and starts batches by keys", asyn
   }
 });
 
-// A control GitHub turns down still keeps the keyboard in the panel (docs/keyboard.md): the
-// pressed button was disabled while it ran, and a refused Stop's confirm is gone, so focus goes
-// back to Stop beside the refusal.
-test("a Stop the app cannot finish says why and keeps the keyboard on Stop", async () => {
+// A Stop whose close GitHub takes but cannot read back still pauses new batches, as the captain's
+// answer on Stop has it ("Close it: changes go back in line, paused"), and says so in the app's
+// words. It keeps the keyboard in the panel (docs/keyboard.md): the pressed button was disabled
+// while it ran, and a refused Stop's confirm is gone, so focus goes back to Stop.
+test("a Stop the app cannot finish says why, pauses new batches and keeps the keyboard on Stop", async () => {
   test.setTimeout(3 * 60_000);
   const { launched, github } = await launchChecking();
   const { page } = launched;
@@ -1008,9 +1010,14 @@ test("a Stop the app cannot finish says why and keeps the keyboard on Stop", asy
     await expect(at("stop")).toBeFocused();
     await pressKey(at("stop"), "Enter");
     await pressKey(at("confirm"), "Enter");
-    await expect(body.locator("[data-batches-refused]")).toBeVisible({ timeout: 30_000 });
+    await expect(body.locator("[data-batches-refused]")).toHaveText(
+      m.batchesControlStopUnread({ label: "#31" }),
+      { timeout: 30_000 },
+    );
     await expect(body.locator("[data-batches-confirm]")).toHaveCount(0);
     await expect(at("stop")).toBeFocused();
+    await expect(body.locator("[data-batches-paused]")).toBeVisible();
+    await expect(at("resume")).toBeVisible();
   } finally {
     await launched.close();
     await github.close();

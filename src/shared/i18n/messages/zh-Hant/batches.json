@@ -9,6 +9,7 @@
   "batchesControlStopQueued": "{label} 已經在專案所在之處的合併佇列中，所以無法再停止。",
   "batchesControlStopStillOpen": "在專案所在之處，{label} 仍顯示為開著，所以批次會繼續進行。請稍後再試一次。",
   "batchesControlStopUnconfirmed": "{label} 的合併已經送出，所以無法再停止。",
+  "batchesControlStopUnread": "應用程式已要求關閉 {label}，但在專案所在之處讀不回來，所以無法確定它是否已關閉。新的批次已暫停，應用程式會在下一輪再讀一次。",
   "batchesPanelAfter": "排在 #{number} 之後",
   "batchesPanelAnswerYourself": "自己回答",
   "batchesPanelBatchTitle": {

@@ -17280,6 +17280,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The merge of ${label} was already sent, so it can no longer be stopped.`;
   }
+  function batchesControlStopUnread(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب التطبيق إغلاق ${label} لكنه لم يتمكن من قراءتها مجددًا حيث يوجد المشروع، لذا لا يعرف إن أُغلقت. الدفعات الجديدة متوقفة مؤقتًا، ويقرؤها التطبيق مجددًا في جولته التالية.`;
+      case "de":
+        return `Die App hat das Schließen von ${label} angefordert, konnte es aber dort, wo das Projekt liegt, nicht zurücklesen, also ist unklar, ob es geschlossen wurde. Neue Bündel sind pausiert, und die App liest es beim nächsten Durchgang erneut.`;
+      case "es":
+        return `La app pidió cerrar ${label}, pero no pudo volver a leerlo donde vive el proyecto, así que no sabe si se cerró. Los lotes nuevos están en pausa, y la app lo vuelve a leer en su próxima pasada.`;
+      case "fr":
+        return `L’app a demandé la fermeture de ${label}, mais n’a pas pu le relire là où se trouve le projet, donc elle ne sait pas s’il est fermé. Les nouveaux lots sont en pause, et l’app le relit à son prochain passage.`;
+      case "ja":
+        return `${label} を閉じるよう依頼しましたが、プロジェクトの置き場所で読み返せなかったため、閉じたかどうかわかりません。新しい一括プルリクエストは一時停止中で、次の確認時にもう一度読み取ります。`;
+      case "ko":
+        return `앱이 ${label}을(를) 닫도록 요청했지만 프로젝트가 있는 곳에서 다시 읽지 못해서 닫혔는지 알 수 없어요. 새 일괄 끌어오기 요청은 일시 정지되어 있고, 앱이 다음 확인 때 다시 읽어요.`;
+      case "pt-BR":
+        return `O app pediu para fechar ${label}, mas não conseguiu lê-lo de volta onde o projeto fica, então não sabe se fechou. Novos lotes estão pausados, e o app lê de novo na próxima passagem.`;
+      case "zh-Hans":
+        return `应用已请求关闭 ${label}，但在项目所在之处读不回来，所以不能确定它是否已关闭。新的一批已暂停，应用会在下一轮再读一次。`;
+      case "zh-Hant":
+        return `應用程式已要求關閉 ${label}，但在專案所在之處讀不回來，所以無法確定它是否已關閉。新的批次已暫停，應用程式會在下一輪再讀一次。`;
+      case "en-XA":
+        return `[Ţĥé áþþ ášķéð ţö çļöšé ${label} ƀûţ çöûļð ñöţ ŕéáð îţ ƀáçķ ŵĥéŕé ţĥé þŕöĵéçţ ļîṽéš, šö îţ çáññöţ ţéļļ ŵĥéţĥéŕ îţ çļöšéð. Ñéŵ ƀáţçĥéš áŕé þáûšéð, áñð ţĥé áþþ ŕéáðš îţ áĝáîñ öñ îţš ñéẋţ þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app asked to close ‬${label}‮ but could not read it back where the project lives, so it cannot tell whether it closed. New batches are paused, and the app reads it again on its next pass.‬`;
+    }
+    return `The app asked to close ${label} but could not read it back where the project lives, so it cannot tell whether it closed. New batches are paused, and the app reads it again on its next pass.`;
+  }
   function batchesReadWords() {
     switch (currentLanguage()) {
       case "ar":
@@ -135114,6 +135142,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     batchesControlStopQueued,
     batchesControlStopStillOpen,
     batchesControlStopUnconfirmed,
+    batchesControlStopUnread,
     batchesReadWords,
     bedrockAddressInvalid,
     bedrockAddressMoved,
@@ -139463,6 +139492,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "batchesControlStopQueued": ["label"],
     "batchesControlStopStillOpen": ["label"],
     "batchesControlStopUnconfirmed": ["label"],
+    "batchesControlStopUnread": ["label"],
     "batchesReadWords": [],
     "bedrockAddressInvalid": [],
     "bedrockAddressMoved": ["host"],

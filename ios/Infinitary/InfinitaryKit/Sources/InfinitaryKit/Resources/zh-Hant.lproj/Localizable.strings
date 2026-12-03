@@ -360,6 +360,7 @@
 "batchesControlStopQueued" = "%1$@ 已經在專案所在之處的合併佇列中，所以無法再停止。";
 "batchesControlStopStillOpen" = "在專案所在之處，%1$@ 仍顯示為開著，所以批次會繼續進行。請稍後再試一次。";
 "batchesControlStopUnconfirmed" = "%1$@ 的合併已經送出，所以無法再停止。";
+"batchesControlStopUnread" = "應用程式已要求關閉 %1$@，但在專案所在之處讀不回來，所以無法確定它是否已關閉。新的批次已暫停，應用程式會在下一輪再讀一次。";
 "batchesPanelAfter" = "排在 #%1$@ 之後";
 "batchesPanelAnswerYourself" = "自己回答";
 "batchesPanelChecking" = "檢查中 %1$@";

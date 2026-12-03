@@ -360,6 +360,7 @@
 "batchesControlStopQueued" = "%1$@ is already in the merge queue where the project lives, so it can no longer be stopped.";
 "batchesControlStopStillOpen" = "%1$@ still reads as open where the project lives, so the batch keeps running. Try again in a moment.";
 "batchesControlStopUnconfirmed" = "The merge of %1$@ was already sent, so it can no longer be stopped.";
+"batchesControlStopUnread" = "The app asked to close %1$@ but could not read it back where the project lives, so it cannot tell whether it closed. New batches are paused, and the app reads it again on its next pass.";
 "batchesPanelAfter" = "after #%1$@";
 "batchesPanelAnswerYourself" = "Answer it yourself";
 "batchesPanelChecking" = "checking %1$@";

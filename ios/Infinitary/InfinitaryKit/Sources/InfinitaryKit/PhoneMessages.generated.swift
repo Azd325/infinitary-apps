@@ -377,6 +377,7 @@ public enum PhoneMessages {
     public static func `batchesControlStopQueued`(`label`: String) -> String { PhoneWords.format("batchesControlStopQueued", [`label`]) }
     public static func `batchesControlStopStillOpen`(`label`: String) -> String { PhoneWords.format("batchesControlStopStillOpen", [`label`]) }
     public static func `batchesControlStopUnconfirmed`(`label`: String) -> String { PhoneWords.format("batchesControlStopUnconfirmed", [`label`]) }
+    public static func `batchesControlStopUnread`(`label`: String) -> String { PhoneWords.format("batchesControlStopUnread", [`label`]) }
     public static func `batchesPanelAfter`(`number`: String) -> String { PhoneWords.format("batchesPanelAfter", [`number`]) }
     public static func `batchesPanelAnswerYourself`() -> String { PhoneWords.format("batchesPanelAnswerYourself", []) }
     public static func `batchesPanelBatchTitle`(`count`: Int, `number`: String) -> String { PhoneWords.format("batchesPanelBatchTitle", [`count`, `number`]) }
@@ -5946,6 +5947,7 @@ extension PhoneWords {
         "batchesControlStopQueued": ["label"],
         "batchesControlStopStillOpen": ["label"],
         "batchesControlStopUnconfirmed": ["label"],
+        "batchesControlStopUnread": ["label"],
         "batchesPanelAfter": ["number"],
         "batchesPanelAnswerYourself": [],
         "batchesPanelBatchTitle": ["count", "number"],

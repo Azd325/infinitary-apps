@@ -228,16 +228,17 @@ export default function BatchesPanel({
           });
     setBusy(null);
     if (which === "stop") setConfirming(null);
-    if (!answer.ok) {
-      setRefused({ repoId: repo.repoId, at: placeOf(which), text: answer.text });
-      // The pressed button was disabled while it ran, which dropped focus, and a refused Stop's
-      // confirm is gone, so the keyboard goes back to the control pressed: Stop, for a Stop.
-      if (pressedHere) focusStop.current = `${which}:${repo.repoId}`;
-    } else if (pressedHere)
-      focusNext.current = {
-        stops: focusAfter(which).map((stop) => `${stop}:${repo.repoId}`),
-        before,
-      };
+    if (!answer.ok) setRefused({ repoId: repo.repoId, at: placeOf(which), text: answer.text });
+    // The pressed button was disabled while it ran, which dropped focus, and a refused Stop's
+    // confirm is gone: a refusal goes back to the control pressed (Stop, for a Stop) on the next
+    // draw, or where that control's success would have gone once a pass took it away.
+    if (pressedHere)
+      focusNext.current = answer.ok
+        ? { stops: focusAfter(which).map((stop) => `${stop}:${repo.repoId}`), before }
+        : {
+            stops: [which, ...focusAfter(which)].map((stop) => `${stop}:${repo.repoId}`),
+            before: null,
+          };
   };
   const askStop = (repo: PanelBatchRepo) => {
     setRefused(null);
@@ -287,8 +288,8 @@ export default function BatchesPanel({
     focusWithRing(buttonOf(target));
   });
 
-  // A control that worked hands the keyboard to what replaces it once the list redraws, so a
-  // swapped or vanished button never drops focus out of the panel.
+  // A control hands the keyboard to what replaces it once the list redraws (a refusal, on the
+  // next draw), so a swapped or vanished button never drops focus out of the panel.
   useEffect(() => {
     const next = focusNext.current;
     if (!next || repos === next.before) return;
