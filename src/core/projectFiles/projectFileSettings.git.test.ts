@@ -207,9 +207,10 @@ describe("settings from a repository's own files", () => {
     const repo = repository("harbour");
     const { read, registry } = world([repo]);
     const lines: string[] = [];
-    registry.onFileSettings((one, change) =>
-      lines.push(englishOf(fileSettingsSaid(one.name, change))),
-    );
+    registry.onFileSettings((one, change) => {
+      const line = fileSettingsSaid(one.name, change);
+      if (line) lines.push(englishOf(line));
+    });
     await read(repo);
     repo.captainSquash({ rigor: "reviewed" });
     await read(repo);
@@ -272,7 +273,8 @@ describe("settings from a repository's own files", () => {
     const { read, view, reader, registry } = world([repo]);
     const lines: string[] = [];
     registry.onFileSettings((one, change) => {
-      if (change.kind !== "moved") lines.push(englishOf(fileSettingsSaid(one.name, change)));
+      const line = fileSettingsSaid(one.name, change);
+      if (line) lines.push(englishOf(line));
     });
     await read(repo);
     repo.push({ rigor: "reviewed" });

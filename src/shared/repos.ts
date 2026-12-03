@@ -398,11 +398,9 @@ export type FileSettingsChange = {
   commit: string;
 };
 
-/** The Activity line for a `FileSettingsChange` that has one, as a saved fact. */
-export function fileSettingsSaid(
-  name: string,
-  change: FileSettingsChange & { kind: "applied" | "cleared" | "waiting" },
-): Said {
+/** The Activity line for a `FileSettingsChange`, as a saved fact; a `moved` one has none. */
+export function fileSettingsSaid(name: string, change: FileSettingsChange): Said | undefined {
+  if (change.kind === "moved") return undefined;
   const commit = change.commit.slice(0, 7);
   if (change.kind === "applied") return said("feedFileSettingsApplied", { name, commit });
   if (change.kind === "cleared") return said("feedFileSettingsCleared", { name, commit });

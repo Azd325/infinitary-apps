@@ -166,10 +166,10 @@ export function startHomeChangeDelivery({
   // waits for Apply (docs/project-files.md, "Settings"): one Activity line,
   // and Settings reads it again.
   repos.onFileSettings((repo, change) => {
+    const line = fileSettingsSaid(repo.name, change);
     // A waiting change the default branch only moved past: Settings reads
     // the commit Apply takes again, with no Activity line.
-    if (change.kind === "moved") return broadcastEvent({ type: "repo_batch", repoId: repo.id });
-    const line = fileSettingsSaid(repo.name, { ...change, kind: change.kind });
+    if (!line) return broadcastEvent({ type: "repo_batch", repoId: repo.id });
     broadcastEvent({ ...repoConfiguredEvent(repo), description: englishOf(line), said: line });
   });
   const githubGateway = new GithubGatewayService({
