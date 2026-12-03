@@ -215,7 +215,8 @@ test("with 60 in the backlog and 300 done this week, the board pages every lane 
         // draws, so focus comes into the board from the window's own page,
         // which tells every page, and then onto the tiles' stop, the first
         // of Waiting on you, where the board put it; never retry the press.
-        const stop = (await laneKeys(page, "waiting"))[0];
+        const [stop] = await laneKeys(page, "waiting");
+        if (!stop) throw new Error("Waiting on you drew no tile");
         await expect.poll(() => focusedTileKey(page)).toBe(stop);
         await focusFrameAfterStage(page, boardFrameElement(page));
         await focusOn(boardTile(page, stop));
