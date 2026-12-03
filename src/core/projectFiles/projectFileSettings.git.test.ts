@@ -16,7 +16,7 @@ import { Scheduler } from "@core/orchestrator/scheduler";
 import { ScheduleStore } from "@core/storage/scheduleStore";
 import { englishOf } from "@shared/i18n/said";
 import type { ProjectFileSettings } from "@shared/projectFiles";
-import { fileSettingsSaid, type RepoView } from "@shared/repos";
+import { fileSettingsSaid, type NoChecksChange, type RepoView } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { afterEach, describe, expect, it } from "vitest";
@@ -221,6 +221,30 @@ describe("settings from a repository's own files", () => {
       `Project harbour · now uses the settings in its .infinitary/settings.json at ${set}.`,
       `Project harbour · its .infinitary/settings.json at ${cleared} sets nothing now, so the project's own saved settings apply again.`,
     ]);
+  });
+
+  // docs/forge.md, "A project with no checks": while the file sets
+  // requireChecks it alone decides, so neither a crewmate's absence
+  // declaration nor a check reading moves the saved record beneath it.
+  it("keeps the saved no-checks record as it was while the file sets requireChecks", () => {
+    const repo = repository("harbour");
+    const { registry, view } = world([repo]);
+    const heard: NoChecksChange[] = [];
+    registry.onNoChecks((_one, change) => heard.push(change));
+    const declared = { at: 1, task: "HAR-1", head: "c".repeat(40), evidence: "No workflows." };
+
+    registry.applyFileSettings(repo.id, "a".repeat(40), { requireChecks: true });
+    registry.recordNoChecks(repo.id, declared);
+    expect(heard).toEqual([]);
+    registry.applyFileSettings(repo.id, "b".repeat(40), {});
+    expect(view(repo).noChecks).toBeUndefined();
+
+    registry.recordNoChecks(repo.id, declared);
+    registry.applyFileSettings(repo.id, "d".repeat(40), { requireChecks: false });
+    registry.endNoChecks(repo.id, { check: "linux-checks", change: "#23" });
+    expect(heard).toEqual([{ kind: "recorded", record: declared }]);
+    registry.applyFileSettings(repo.id, "e".repeat(40), {});
+    expect(view(repo).noChecks).toEqual(declared);
   });
 
   it("holds a change the captain did not merge for Apply, and Apply takes exactly that change", async () => {

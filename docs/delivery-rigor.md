@@ -436,8 +436,8 @@ Stopping decisions belong to the agents' guidance, while consent and version ide
 
 **The repository's rigor is a posture.**
 `app_change project-settings` writes `rigor` beside `delivery` and `autonomy` (`configure_repo` is retired); Settings → Projects writes the same row.
-The project-settings feed line (`repo_configured` in `src/shared/feed.ts`) names the care (`RIGOR_WORDS`: Quick, Default, Careful) only when the column is set, and says nothing when the host derives it.
-The context block does the same: `rigor` is on a repo only when the column is set (`firstmateContext`'s `repos`).
+The project-settings feed line (`repo_configured` in `src/shared/feed.ts`) names the care (`RIGOR_WORDS`: Quick, Default, Careful) only when the repository declares one, from its own `.infinitary/settings.json` or the column, and says nothing when the host derives it.
+The context block does the same: `rigor` is on a repo only when the repository declares one, from its file or the column (`firstmateContext`'s `repos`).
 `rigorFor` reads the repository's rigor as `repoRigor` (rule 2 above): the rigor its own `.infinitary/settings.json` applied, else the column, as `RepoRegistry` lays the file over the row.
 `setup_repo` is retired; `project-setup` puts up the setup card, where the captain may set a new project's care before it is added (`docs/fleet.md` "Asking the first mate to add a project").
 The personal workspace takes no policy at all - its registry refuses the whole patch with one message - because it is a workspace KIND (`repos.kind: personal`, migration 37) rather than a posture.
