@@ -3,7 +3,6 @@ import { cpSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cardSchema } from "@shared/cards";
 import type { Spelling } from "@shared/codeNames";
-import { CHANGES_LIMIT } from "@shared/connection";
 import type { DeviceGrant, DeviceView } from "@shared/devices";
 import type { HomeMoved } from "@shared/homeMove";
 import { HOME_CAPABILITIES, PROTOCOL_VERSION, parseInvokeRequest } from "@shared/ipc";
@@ -1511,7 +1510,7 @@ describe("a home and a computer that list their contract changes", () => {
     const first = CONTRACT_CHANGES.names.filter((name) => CHANGES_LISTED_FIRST.includes(name));
     const later = CONTRACT_CHANGES.names.filter((name) => !CHANGES_LISTED_FIRST.includes(name));
     expect(later).toContain("later-changes");
-    expect(first.length).toBeLessThanOrEqual(CHANGES_LIMIT);
+    expect(first.length).toBeLessThanOrEqual(256);
     for (const frame of [hello, welcome])
       expect(frame).toMatchObject({ changes: first, laterChanges: later });
     expect(mini.link.state().homeChanges).toEqual(CONTRACT_CHANGES.names);

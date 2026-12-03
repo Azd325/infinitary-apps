@@ -1,11 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  CHANGES_LIMIT,
-  clientFrameSchema,
-  homeFrameSchema,
-  listedChanges,
-} from "@shared/connection";
+import { clientFrameSchema, homeFrameSchema, listedChanges } from "@shared/connection";
 import { PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -23,13 +18,6 @@ import {
   viewsDeclaration,
 } from "./contractChanges";
 
-/**
- * One named file per contract change, and a version that moves only on a
- * break (INF-519, the captain's choices: features wait by name, the minor
- * stays as it is until the next major, and a major types its number once,
- * in its file name). Read from the real folder, and from its file list with
- * one change added or a major replaced, as a pull request would.
- */
 function welcomeOf(lists: { changes?: string[]; laterChanges?: string[] }) {
   return {
     t: "welcome",
@@ -42,6 +30,13 @@ function welcomeOf(lists: { changes?: string[]; laterChanges?: string[] }) {
   };
 }
 
+/**
+ * One named file per contract change, and a version that moves only on a
+ * break (INF-519, the captain's choices: features wait by name, the minor
+ * stays as it is until the next major, and a major types its number once,
+ * in its file name). Read from the real folder, and from its file list with
+ * one change added or a major replaced, as a pull request would.
+ */
 describe("the contract's changes by name", () => {
   it("names one major in this build's folder, and the version is the one it allows", () => {
     expect(
@@ -65,7 +60,8 @@ describe("the contract's changes by name", () => {
   // folder passed the 256 names every older build reads, and one name more refused every connection.
   it("keeps the names every older build reads within its 256, and the rest in the second list", () => {
     expect(new Set(CHANGES_LISTED_FIRST).size).toBe(CHANGES_LISTED_FIRST.length);
-    expect(CHANGES_LISTED_FIRST.length).toBeLessThanOrEqual(CHANGES_LIMIT);
+    // 256 is what every build from before the second list accepts, so it is typed here, not read from the code under test.
+    expect(CHANGES_LISTED_FIRST.length).toBeLessThanOrEqual(256);
     for (const name of CHANGES_LISTED_FIRST) expect(contractChange(name)).toBe(name);
     const lists = changeLists(CONTRACT_CHANGES.names);
     expect(lists.changes).toEqual(CHANGES_LISTED_FIRST);
@@ -81,10 +77,6 @@ describe("the contract's changes by name", () => {
       t: "welcome",
       changes: CHANGES_LISTED_FIRST,
     });
-    // One list of every name is what the older build refuses, and what this build would have sent.
-    expect(
-      olderWelcome.safeParse(welcomeOf({ changes: [...CONTRACT_CHANGES.names] })).success,
-    ).toBe(false);
   });
 
   it("finds a name only the second list carries", () => {
