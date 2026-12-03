@@ -5085,6 +5085,7 @@
 "taskHoldRetired" = "une retenue qui n’existe plus";
 "taskHoldStory" = "le récit enregistré";
 "taskHoldWaits" = "les attentes";
+"taskMoveWithFirstmate" = "Elle est entre les mains de votre second.";
 "taskNoteReworkHeld" = "Carte de fusion « %1$@ » gardée de côté jusqu’à la fin des vérifications de sa nouvelle version.";
 "taskNoteSameFiles" = "%1$@ a les mêmes fichiers que %2$@ : la revue et la preuve de cette version le couvrent.";
 "taskOverrideDirectionGone" = "Votre consigne d:%1$@ n’est plus en vigueur : elle ne lève plus %2$@ sur cette tâche.";
@@ -5107,6 +5108,8 @@
 "taskStartWithFirstmate" = "%1$@ est déjà chez votre second : il fait le travail avec ses propres outils, donc aucun membre d’équipage ne la démarre.";
 "taskStatusComputerRestarting" = "%1$@ redémarre";
 "taskStatusComputerUpdating" = "%1$@ se met à jour";
+"taskStatusFirstmateOnStart" = "Votre second s’en charge quand vous appuyez sur Démarrer";
+"taskStatusWithFirstmate" = "Avec votre second";
 "taskTabActivity" = "Activité";
 "taskTabCards" = "Cartes";
 "taskTabCrewmate" = "Équipier";

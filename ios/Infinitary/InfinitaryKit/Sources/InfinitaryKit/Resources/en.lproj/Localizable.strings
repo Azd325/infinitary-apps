@@ -5085,6 +5085,7 @@
 "taskHoldRetired" = "a retired hold";
 "taskHoldStory" = "the saved story";
 "taskHoldWaits" = "the waits";
+"taskMoveWithFirstmate" = "It is with your first mate.";
 "taskNoteReworkHeld" = "Kept the merge card “%1$@” from you until its new version's checks end.";
 "taskNoteSameFiles" = "%1$@ has the same files as %2$@, so the review and proof there cover it.";
 "taskOverrideDirectionGone" = "Your direction d:%1$@ no longer stands, so it stops passing %2$@ on this task.";
@@ -5107,6 +5108,8 @@
 "taskStartWithFirstmate" = "%1$@ is with your first mate already: it does the work with its own tools, so no crewmate starts it.";
 "taskStatusComputerRestarting" = "%1$@ is restarting";
 "taskStatusComputerUpdating" = "%1$@ is updating";
+"taskStatusFirstmateOnStart" = "Your first mate does it when you press Start";
+"taskStatusWithFirstmate" = "With your first mate";
 "taskTabActivity" = "Activity";
 "taskTabCards" = "Cards";
 "taskTabCrewmate" = "Crewmate";

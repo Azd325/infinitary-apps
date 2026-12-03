@@ -5281,6 +5281,7 @@ public enum PhoneMessages {
     public static func `taskHoldRetired`() -> String { PhoneWords.format("taskHoldRetired", []) }
     public static func `taskHoldStory`() -> String { PhoneWords.format("taskHoldStory", []) }
     public static func `taskHoldWaits`() -> String { PhoneWords.format("taskHoldWaits", []) }
+    public static func `taskMoveWithFirstmate`() -> String { PhoneWords.format("taskMoveWithFirstmate", []) }
     public static func `taskNoteReworkHeld`(`title`: String) -> String { PhoneWords.format("taskNoteReworkHeld", [`title`]) }
     public static func `taskNoteSameFiles`(`head`: String, `reviewed`: String) -> String { PhoneWords.format("taskNoteSameFiles", [`head`, `reviewed`]) }
     public static func `taskOverrideDirectionGone`(`direction`: String, `holds`: String) -> String { PhoneWords.format("taskOverrideDirectionGone", [`direction`, `holds`]) }
@@ -5303,6 +5304,8 @@ public enum PhoneMessages {
     public static func `taskStartWithFirstmate`(`task`: String) -> String { PhoneWords.format("taskStartWithFirstmate", [`task`]) }
     public static func `taskStatusComputerRestarting`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerRestarting", [`computer`]) }
     public static func `taskStatusComputerUpdating`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerUpdating", [`computer`]) }
+    public static func `taskStatusFirstmateOnStart`() -> String { PhoneWords.format("taskStatusFirstmateOnStart", []) }
+    public static func `taskStatusWithFirstmate`() -> String { PhoneWords.format("taskStatusWithFirstmate", []) }
     public static func `taskTabActivity`() -> String { PhoneWords.format("taskTabActivity", []) }
     public static func `taskTabCards`() -> String { PhoneWords.format("taskTabCards", []) }
     public static func `taskTabCrewmate`() -> String { PhoneWords.format("taskTabCrewmate", []) }
@@ -10818,6 +10821,7 @@ extension PhoneWords {
         "taskHoldRetired": [],
         "taskHoldStory": [],
         "taskHoldWaits": [],
+        "taskMoveWithFirstmate": [],
         "taskNoteReworkHeld": ["title"],
         "taskNoteSameFiles": ["head", "reviewed"],
         "taskOverrideDirectionGone": ["direction", "holds"],
@@ -10840,6 +10844,8 @@ extension PhoneWords {
         "taskStartWithFirstmate": ["task"],
         "taskStatusComputerRestarting": ["computer"],
         "taskStatusComputerUpdating": ["computer"],
+        "taskStatusFirstmateOnStart": [],
+        "taskStatusWithFirstmate": [],
         "taskTabActivity": [],
         "taskTabCards": [],
         "taskTabCrewmate": [],

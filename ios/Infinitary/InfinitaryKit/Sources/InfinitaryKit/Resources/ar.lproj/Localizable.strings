@@ -5085,6 +5085,7 @@
 "taskHoldRetired" = "تعليق لم يعد موجودًا";
 "taskHoldStory" = "القصة المحفوظة";
 "taskHoldWaits" = "انتظار العمل الآخر";
+"taskMoveWithFirstmate" = "إنها مع نائب القبطان.";
 "taskNoteReworkHeld" = "أبقيتُ بطاقة الدمج «%1$@» عندي حتى تنتهي فحوصات نسختها الجديدة.";
 "taskNoteSameFiles" = "%1$@ فيها الملفات نفسها التي في %2$@، لذا تشملها المراجعة والإثبات هناك.";
 "taskOverrideDirectionGone" = "لم يعد توجيهك d:%1$@ قائمًا، فتوقّف عن تجاوز %2$@ في هذه المهمة.";
@@ -5107,6 +5108,8 @@
 "taskStartWithFirstmate" = "%1$@ لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.";
 "taskStatusComputerRestarting" = "%1$@ قيد إعادة التشغيل";
 "taskStatusComputerUpdating" = "%1$@ قيد التحديث";
+"taskStatusFirstmateOnStart" = "يتولاها نائب القبطان عندما تضغط على بدء";
+"taskStatusWithFirstmate" = "مع نائب القبطان";
 "taskTabActivity" = "النشاط";
 "taskTabCards" = "البطاقات";
 "taskTabCrewmate" = "فرد الطاقم";

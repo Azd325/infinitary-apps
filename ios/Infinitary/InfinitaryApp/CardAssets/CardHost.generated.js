@@ -126594,6 +126594,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `the waits`;
   }
+  function taskMoveWithFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنها مع نائب القبطان.`;
+      case "de":
+        return `Sie liegt bei deinem ersten Offizier.`;
+      case "es":
+        return `Está con tu primer oficial.`;
+      case "fr":
+        return `Elle est entre les mains de votre second.`;
+      case "ja":
+        return `一等航海士が担当しています。`;
+      case "ko":
+        return `일등항해사가 맡고 있어요.`;
+      case "pt-BR":
+        return `Está com seu imediato.`;
+      case "zh-Hans":
+        return `它在你的大副手上。`;
+      case "zh-Hant":
+        return `它在你的大副手上。`;
+      case "en-XA":
+        return `[Îţ îš ŵîţĥ ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is with your first mate.‬`;
+    }
+    return `It is with your first mate.`;
+  }
   function taskNoteReworkHeld(input2) {
     const title = input2.title;
     switch (currentLanguage()) {
@@ -127211,6 +127238,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}‮ is updating‬`;
     }
     return `${computer} is updating`;
+  }
+  function taskStatusFirstmateOnStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتولاها نائب القبطان عندما تضغط على بدء`;
+      case "de":
+        return `Dein erster Offizier erledigt sie, wenn du auf Starten drückst`;
+      case "es":
+        return `Tu primer oficial la hace cuando pulsas Iniciar`;
+      case "fr":
+        return `Votre second s’en charge quand vous appuyez sur Démarrer`;
+      case "ja":
+        return `開始を押すと一等航海士が担当します`;
+      case "ko":
+        return `시작을 누르면 일등항해사가 맡아요`;
+      case "pt-BR":
+        return `Seu imediato faz quando você pressiona Iniciar`;
+      case "zh-Hans":
+        return `按下开始后由你的大副处理`;
+      case "zh-Hant":
+        return `按下開始後由你的大副處理`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ðöéš îţ ŵĥéñ ýöû þŕéšš Šţáŕţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate does it when you press Start‬`;
+    }
+    return `Your first mate does it when you press Start`;
+  }
+  function taskStatusWithFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مع نائب القبطان`;
+      case "de":
+        return `Bei deinem ersten Offizier`;
+      case "es":
+        return `Con tu primer oficial`;
+      case "fr":
+        return `Avec votre second`;
+      case "ja":
+        return `一等航海士が担当中`;
+      case "ko":
+        return `일등항해사가 맡음`;
+      case "pt-BR":
+        return `Com seu imediato`;
+      case "zh-Hans":
+        return `由大副处理`;
+      case "zh-Hant":
+        return `由大副處理`;
+      case "en-XA":
+        return `[Ŵîţĥ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮With your first mate‬`;
+    }
+    return `With your first mate`;
   }
   function taskTabActivity() {
     switch (currentLanguage()) {
@@ -138235,6 +138316,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskHoldRetired,
     taskHoldStory,
     taskHoldWaits,
+    taskMoveWithFirstmate,
     taskNoteReworkHeld,
     taskNoteSameFiles,
     taskOverrideDirectionGone,
@@ -138257,6 +138339,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStartWithFirstmate,
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
+    taskStatusFirstmateOnStart,
+    taskStatusWithFirstmate,
     taskTabActivity,
     taskTabCards,
     taskTabCrewmate,
@@ -142570,6 +142654,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskHoldRetired": [],
     "taskHoldStory": [],
     "taskHoldWaits": [],
+    "taskMoveWithFirstmate": [],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
     "taskOverrideDirectionGone": ["direction", "holds"],
@@ -142592,6 +142677,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
+    "taskStatusFirstmateOnStart": [],
+    "taskStatusWithFirstmate": [],
     "taskTabActivity": [],
     "taskTabCards": [],
     "taskTabCrewmate": [],
@@ -161236,6 +161323,8 @@ ${startersHtml()}`;
       const mark = task.startPolicy === "on-request" ? "backlog" : "queued";
       return reading(mark, "Could not start");
     }
+    if (task.status === "open" && task.firstmate === "handed")
+      return reading("working", taskStatusWithFirstmate());
     if (task.status === "open") {
       const mark = task.partsStatus ?? (task.startPolicy === "on-request" ? "backlog" : "queued");
       if (task.queueWait) return reading(mark, task.queueWait.line);
@@ -161244,7 +161333,7 @@ ${startersHtml()}`;
       if (away) return awayReading(mark, holds);
       return reading(
         mark,
-        holds ?? (mark === "backlog" ? "Starts when you press Start" : "Starts by itself when ready")
+        holds ?? (mark === "backlog" ? task.firstmate === "assigned" ? taskStatusFirstmateOnStart() : "Starts when you press Start" : "Starts by itself when ready")
       );
     }
     const waits = task.blockedBy ?? [];
@@ -161677,6 +161766,13 @@ ${startersHtml()}`;
      * home, so the stage draws a constellation only for a program.
      */
     program: literal(true).optional(),
+    /**
+     * The task is assigned to the first mate (`WorkShape.doer`): `handed` once
+     * a start or its filing handed it over (docs/task-graph.md, "A task
+     * assigned to the first mate"), `assigned` before. Absent on every other
+     * task, and on an older home, so the board draws such a task as any other.
+     */
+    firstmate: _enum(["assigned", "handed"]).optional(),
     /** Where it runs, in words, when another computer runs it; absent on this Mac. */
     place: taskPlaceSchema.optional(),
     /**
@@ -163595,7 +163691,7 @@ ${startersHtml()}`;
     const parent = task.status === "open" && task.children.total > 0;
     const backlog = task.status === "active" && task.backlogSince !== void 0;
     const blocked = !backlog && (task.blockedBy.length > 0 || task.flags.blocked);
-    const startable = backlog || task.status === "open" && !parent && (task.startPolicy === "on-request" || blocked);
+    const startable = backlog || task.status === "open" && !parent && task.firstmate !== "handed" && (task.startPolicy === "on-request" || blocked);
     const next2 = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : mark === "interrupted" ? "continue" : null;
     return {
       end: mark === "starting" ? null : end,
@@ -163644,13 +163740,14 @@ ${startersHtml()}`;
     const started = no("It has already started.");
     const starting = bar?.next === "starting";
     const heldStart = no("It is starting.");
-    const start = starting ? heldStart : bar?.next === "start" || bar?.next === "try-again" ? bar.blocked ? no(`${keyList(task.blockedBy)} must finish first.`) : OK : task.status === "active" ? started : parts ? no("Its parts are the work. Start a part instead.") : bar?.next === "show-card" || task.waitingCardId ? no("It waits for your answer on its card.") : task.startPolicy === "when-ready" ? no("It is queued. It starts by itself once nothing holds it.") : no("It cannot start from here.");
+    const withFirstmate = task.status === "open" && task.firstmate === "handed" ? no(taskMoveWithFirstmate()) : null;
+    const start = starting ? heldStart : withFirstmate ? withFirstmate : bar?.next === "start" || bar?.next === "try-again" ? bar.blocked ? no(`${keyList(task.blockedBy)} must finish first.`) : OK : task.status === "active" ? started : parts ? no("Its parts are the work. Start a part instead.") : bar?.next === "show-card" || task.waitingCardId ? no("It waits for your answer on its card.") : task.startPolicy === "when-ready" ? no("It is queued. It starts by itself once nothing holds it.") : no("It cannot start from here.");
     const stop = bar?.end === "stop-task" ? OK : unstarted ? no("It has not started. Drop task drops it.") : no("It cannot be stopped from here.");
     const resume = bar?.next === "continue" ? OK : no("Only interrupted work continues.");
     const drop = bar?.end === "drop-task" ? OK : task.status === "active" ? no("It has started. Stopping it drops it and keeps a copy of its work.") : no("It cannot be dropped from here.");
     const underway = task.status === "active";
     const inBacklog = underway && task.backlogSince !== void 0;
-    const queueGuard = starting ? heldStart : underway ? null : !unstarted ? started : parts ? no("Its parts do the work. Move a part instead.") : null;
+    const queueGuard = starting ? heldStart : withFirstmate ? withFirstmate : underway ? null : !unstarted ? started : parts ? no("Its parts do the work. Move a part instead.") : null;
     const queue = queueGuard ?? (underway ? no("It has already started. Start picks it up from the backlog.") : task.startPolicy === "when-ready" ? no("It is already queued.") : OK);
     const waitsForWord = underway ? inBacklog : task.startPolicy === "on-request";
     const unqueue = queueGuard ?? (waitsForWord ? no("It already waits for your word.") : OK);

@@ -5085,6 +5085,7 @@
 "taskHoldRetired" = "una retención que ya no existe";
 "taskHoldStory" = "la historia guardada";
 "taskHoldWaits" = "las esperas";
+"taskMoveWithFirstmate" = "Está con tu primer oficial.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";
 "taskOverrideDirectionGone" = "Tu directriz d:%1$@ ya no está vigente, así que deja de superar %2$@ en esta tarea.";
@@ -5107,6 +5108,8 @@
 "taskStartWithFirstmate" = "%1$@ ya está con tu primer oficial: hace el trabajo con sus propias herramientas, así que ningún tripulante la inicia.";
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ se está actualizando";
+"taskStatusFirstmateOnStart" = "Tu primer oficial la hace cuando pulsas Iniciar";
+"taskStatusWithFirstmate" = "Con tu primer oficial";
 "taskTabActivity" = "Actividad";
 "taskTabCards" = "Tarjetas";
 "taskTabCrewmate" = "Tripulante";

@@ -55665,6 +55665,13 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstmate": {
+                  "type": "string",
+                  "enum": [
+                    "assigned",
+                    "handed"
+                  ]
+                },
                 "place": {
                   "type": "object",
                   "properties": {
@@ -57608,6 +57615,13 @@
             "type": "boolean",
             "const": true
           },
+          "firstmate": {
+            "type": "string",
+            "enum": [
+              "assigned",
+              "handed"
+            ]
+          },
           "place": {
             "type": "object",
             "properties": {
@@ -59466,6 +59480,13 @@
                 "program": {
                   "type": "boolean",
                   "const": true
+                },
+                "firstmate": {
+                  "type": "string",
+                  "enum": [
+                    "assigned",
+                    "handed"
+                  ]
                 },
                 "place": {
                   "type": "object",
@@ -65211,6 +65232,13 @@
               "type": "boolean",
               "const": true
             },
+            "firstmate": {
+              "type": "string",
+              "enum": [
+                "assigned",
+                "handed"
+              ]
+            },
             "place": {
               "type": "object",
               "properties": {
@@ -67067,6 +67095,13 @@
             "program": {
               "type": "boolean",
               "const": true
+            },
+            "firstmate": {
+              "type": "string",
+              "enum": [
+                "assigned",
+                "handed"
+              ]
             },
             "place": {
               "type": "object",
@@ -117337,6 +117372,13 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstmate": {
+                  "type": "string",
+                  "enum": [
+                    "assigned",
+                    "handed"
+                  ]
+                },
                 "place": {
                   "type": "object",
                   "properties": {
@@ -119242,6 +119284,13 @@
                 "program": {
                   "type": "boolean",
                   "const": true
+                },
+                "firstmate": {
+                  "type": "string",
+                  "enum": [
+                    "assigned",
+                    "handed"
+                  ]
                 },
                 "place": {
                   "type": "object",
