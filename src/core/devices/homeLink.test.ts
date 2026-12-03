@@ -1514,8 +1514,8 @@ describe("a home and a computer that list their contract changes", () => {
     expect(first.length).toBeLessThanOrEqual(CHANGES_LIMIT);
     for (const frame of [hello, welcome])
       expect(frame).toMatchObject({ changes: first, laterChanges: later });
-    expect(mini.link.state().homeChanges).toEqual([...first, ...later]);
-    await expect.poll(() => heard.at(-1)?.changes).toEqual([...first, ...later]);
+    expect(mini.link.state().homeChanges).toEqual(CONTRACT_CHANGES.names);
+    await expect.poll(() => heard.at(-1)?.changes ?? []).toEqual(CONTRACT_CHANGES.names);
   });
 
   it("has a change only from a side that listed it", async () => {

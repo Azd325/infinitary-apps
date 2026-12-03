@@ -36,10 +36,18 @@ export function contractChangesDir(): string {
   return join(dirname(fileURLToPath(import.meta.url)), "..", "..", "shared", "contract-changes");
 }
 
+/**
+ * Sorted by the change's name, not its file's: a reader puts a hello's two
+ * lists back in that order (`listedChanges`), so the names read the same
+ * whichever list carried each. A file sort would put `batch-rebuild.md`
+ * after `batch-rebuild-while-waiting.md`, as "." sorts after "-".
+ */
 export function contractChangeFiles(dir: string = contractChangesDir()): string[] {
   return readdirSync(dir)
     .filter((name) => name.endsWith(".md") && name !== "README.md")
-    .sort();
+    .map((file) => file.slice(0, -3))
+    .sort()
+    .map((name) => `${name}.md`);
 }
 
 export type ContractChanges = { major: number; names: readonly string[] };

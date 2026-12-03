@@ -53,12 +53,11 @@ describe("the contract's changes by name", () => {
       protocolVersion: PROTOCOL_VERSION,
       ...changeLists(CONTRACT_CHANGES.names),
     });
-    expect(hello.t === "hello" && new Set(listedChanges(hello).changes)).toEqual(
-      new Set(CONTRACT_CHANGES.names),
-    );
+    // Joined back in the order this build lists them, though the second list's names sort among the first's.
+    expect(hello.t === "hello" && listedChanges(hello).changes).toEqual(CONTRACT_CHANGES.names);
     const welcome = homeFrameSchema.parse(welcomeOf(changeLists(CONTRACT_CHANGES.names)));
-    expect(welcome.t === "welcome" && new Set(listedChanges(welcome).changes)).toEqual(
-      new Set(CONTRACT_CHANGES.names),
+    expect(welcome.t === "welcome" && listedChanges(welcome).changes).toEqual(
+      CONTRACT_CHANGES.names,
     );
   });
 

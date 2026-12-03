@@ -362,12 +362,14 @@ const laterChangesSchema = z.array(z.string().min(1).max(64)).optional();
 /**
  * A hello or welcome with both its lists of change names read as one, in
  * `changes`: every feature that waits for a name reads that field alone.
+ * Sorted by name, the order a build lists its own (`contractChangeFiles`),
+ * so the joined list matches the sender's whichever list carried each name.
  */
 export function listedChanges<F extends { changes?: string[]; laterChanges?: string[] }>(
   frame: F,
 ): F {
   return frame.laterChanges?.length
-    ? { ...frame, changes: [...(frame.changes ?? []), ...frame.laterChanges] }
+    ? { ...frame, changes: [...(frame.changes ?? []), ...frame.laterChanges].sort() }
     : frame;
 }
 
