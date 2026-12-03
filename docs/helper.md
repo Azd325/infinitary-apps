@@ -1427,6 +1427,7 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
   A Codex or Grok account's list is also read on each catalog pass, right after pi.dev is asked again, as at the home (`docs/model-lists.md`, "Where "served" comes from").
   An allowance read starts a list read only when the account has never been tried or its last try is a day old, since Claude's read starts its client and holds the login's store.
   A read that could not start while a session held that store is not a try, so the next allowance read starts it again.
+  An allowance reading that names a different plan than the account's previous reading did (Claude's saved `subscriptionType`, Codex's `plan_type`) starts that account's list read once, as at the home (`PlanWatch`).
   For a custom model, the home opens only the account-free control plane and names this computer's checked account; this computer builds the runtime on its own connection.
   After the home restarts, it adopts the conversation with this computer's account again, without requiring a matching custom connection at the home.
   If this computer no longer offers that custom account, reopening is refused rather than choosing another server.
