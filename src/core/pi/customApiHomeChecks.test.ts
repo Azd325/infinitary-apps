@@ -3,6 +3,7 @@ import type { CustomApiConnectInput, CustomApiView } from "@shared/customApi";
 import { type CustomHomeConnection, customHomeDefinition } from "@shared/customApiFile";
 import { afterEach, expect, it } from "vitest";
 import { customChatCall, customChatText } from "../../../tests/helpers/customApiDialect";
+import { checkForSave } from "../../renderer/src/accounts/customSaveChecks";
 import { vault } from "./customApiAccountsFixture";
 
 // INF-8364's plan, part 4, as the captain answered its question 2 ("Yes,
@@ -22,21 +23,25 @@ const line = (id: string, context = 65536): Model => ({ id, context, output: 102
 /**
  * One OpenAI-compatible server both computers reach: it lists `listed` (or
  * has no list at all), refuses each model in `refused`, reads the check's
- * picture for each model in `pictures`, and logs each check request's model
- * and key.
+ * picture for each model in `pictures`, holds each check request for the
+ * model in `held` until `release`, and logs each check request's model and key.
  */
 async function gateway(options: {
   listed?: readonly string[];
   refused?: ReadonlySet<string>;
   pictures?: ReadonlySet<string>;
+  held?: string;
 }) {
-  const checks: { model: string; key: string }[] = [];
+  const checks: { model: string; key: string; inFlight: number }[] = [];
+  let inFlight = 0;
+  let released = false;
+  const holding: (() => void)[] = [];
   const server = createServer((req, res) => {
     let raw = "";
     req.on("data", (chunk) => {
       raw += chunk;
     });
-    req.on("end", () => {
+    req.on("end", async () => {
       if (req.method === "GET") {
         if (!options.listed) {
           res.writeHead(404);
@@ -49,7 +54,13 @@ async function gateway(options: {
       }
       const body = JSON.parse(raw || "{}") as { model?: string };
       const model = body.model ?? "";
-      checks.push({ model, key: req.headers.authorization?.split(" ")[1] ?? "" });
+      inFlight += 1;
+      res.on("close", () => {
+        inFlight -= 1;
+      });
+      checks.push({ model, key: req.headers.authorization?.split(" ")[1] ?? "", inFlight });
+      if (model === options.held && !released)
+        await new Promise<void>((resolve) => holding.push(resolve));
       if (options.refused?.has(model)) {
         res.writeHead(400, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: { message: "This model is not offered." } }));
@@ -83,6 +94,13 @@ async function gateway(options: {
       ),
     ],
     sent: () => checks.length,
+    /** Each check request's model and how many check requests were open as it came in. */
+    requests: () => checks.map(({ model, inFlight }) => ({ model, inFlight })),
+    /** Answers the held model's requests, and every later one at once. */
+    release: () => {
+      released = true;
+      for (const resolve of holding.splice(0)) resolve();
+    },
   };
 }
 const servers: Server[] = [];
@@ -235,6 +253,96 @@ it("checks there a model its list does not name, a line that differs there, and 
     unlisted: "here",
     resized: "here",
     unchecked: "here",
+  });
+});
+
+it("leaves a model whose own check is still running there to that check when the first model passes, so one refused there never counts", async () => {
+  // INF-8364's plan, parts 2 and 4 together: Save there checks several models
+  // at once, so the home's first model can pass while another model's own
+  // check is still waiting for its answer.
+  const home = await gateway({ listed: ["alpha", "beta", "gamma"] });
+  const models = [line("alpha"), line("beta"), line("gamma")];
+  const homeChecks = homeChecksOf(await homeSaves(home.baseUrl, models));
+
+  const api = await gateway({
+    listed: ["alpha", "beta", "gamma"],
+    refused: new Set(["beta"]),
+    held: "beta",
+  });
+  const there = vault();
+  const connected = await there.vault.customConnect({
+    ...connection(api.baseUrl, THERE_KEY, models),
+    home: "acct-home-gateway",
+    homeChecks,
+  });
+  const draftId = connected.view?.draftId ?? "";
+  const beta = there.vault.customCheck(draftId, "beta");
+  await expect.poll(() => api.checkedWith(THERE_KEY)).toEqual(["beta"]);
+  await there.vault.customCheck(draftId, "alpha");
+  api.release();
+  const view = await beta;
+
+  expect(marks(view)).toEqual({ alpha: "here", beta: "no", gamma: "home" });
+  await expect(there.vault.customSave(draftId, false)).rejects.toThrow(
+    "Check every saved model before using this connection.",
+  );
+});
+
+it("Save there checks the home's first model alone, sends no check for a model that then takes the home's check, and checks the rest at most four at once", async () => {
+  // INF-8364's plan, parts 2 and 4 together: "It then fully checks the first
+  // model the home checked" before the others take the home's checks, while
+  // the models that still need a check there run several at once.
+  const home = await gateway({ listed: ["alpha", "beta", "gamma"] });
+  const homeChecks = homeChecksOf(
+    await homeSaves(home.baseUrl, [line("alpha"), line("beta"), line("gamma")]),
+  );
+  const own = ["delta", "epsilon", "zeta", "eta", "theta"];
+  const models = [line("alpha"), line("beta"), line("gamma"), ...own.map((id) => line(id))];
+  const api = await gateway({ listed: models.map((model) => model.id) });
+  const there = vault();
+  const connected = await there.vault.customConnect({
+    ...connection(api.baseUrl, THERE_KEY, models),
+    home: "acct-home-gateway",
+    homeChecks,
+  });
+  const draftId = connected.view?.draftId ?? "";
+  const passed: string[] = [];
+  let counted = 0;
+  let latest: CustomApiView | undefined;
+  await checkForSave(
+    models,
+    // A gateway on the private network, where Save checks four at once.
+    { draftId, mode: "private" },
+    async (id, modelId) => {
+      latest = await there.vault.customCheck(id, modelId);
+      return latest;
+    },
+    { address: api.baseUrl },
+    {
+      running: () => {},
+      passed: (row) => passed.push(row.id),
+      failed: (row) => expect.fail(`${row.id} failed`),
+      counted: (done) => {
+        counted = done;
+      },
+    },
+    true,
+  );
+
+  const requests = api.requests();
+  const firstOther = requests.findIndex((request) => request.model !== "alpha");
+  expect(requests.slice(0, firstOther).every((request) => request.model === "alpha")).toBe(true);
+  expect(requests.slice(0, firstOther).every((request) => request.inFlight === 1)).toBe(true);
+  expect(requests.slice(firstOther).some((request) => request.model === "alpha")).toBe(false);
+  expect(new Set(api.checkedWith(THERE_KEY))).toEqual(new Set(["alpha", ...own]));
+  expect(Math.max(...requests.map((request) => request.inFlight))).toBeLessThanOrEqual(4);
+  expect(passed.sort()).toEqual(models.map((model) => model.id).sort());
+  expect(counted).toBe(models.length);
+  expect(marks(latest)).toEqual({
+    alpha: "here",
+    beta: "home",
+    gamma: "home",
+    ...Object.fromEntries(own.map((id) => [id, "here"])),
   });
 });
 

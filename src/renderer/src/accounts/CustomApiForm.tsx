@@ -45,6 +45,7 @@ import {
 import {
   checkedFromSource,
   fileModelFacts,
+  homeAnchorId,
   homeCheckedFirst,
   homeChecks,
 } from "./customDefinedLines";
@@ -882,21 +883,31 @@ export function CustomApiForm({
           );
         if (toCheck.length) counted(0);
         let stopped = false;
-        await checkForSave(toCheck, view, api.check, context, {
-          running: (row) => mark(row.uiId, "run"),
-          passed: (row, after) => mark(row.uiId, "ok", after),
-          failed: (row, category, placed) => {
-            mark(row.uiId, "bad");
-            if (placed.at === "row")
-              rows[row.uiId] = { text: placed.text, at: category === "limits" ? "sizes" : "model" };
-            // Checks still in flight when one stops may fail the same way; the first says why.
-            else if (!stopped) {
-              stopped = true;
-              show(placed, found);
-            }
+        await checkForSave(
+          toCheck,
+          view,
+          api.check,
+          context,
+          {
+            running: (row) => mark(row.uiId, "run"),
+            passed: (row, after) => mark(row.uiId, "ok", after),
+            failed: (row, category, placed) => {
+              mark(row.uiId, "bad");
+              if (placed.at === "row")
+                rows[row.uiId] = {
+                  text: placed.text,
+                  at: category === "limits" ? "sizes" : "model",
+                };
+              // Checks still in flight when one stops may fail the same way; the first says why.
+              else if (!stopped) {
+                stopped = true;
+                show(placed, found);
+              }
+            },
+            counted,
           },
-          counted,
-        });
+          toCheck[0] !== undefined && toCheck[0].id.trim() === homeAnchorId(fromHome?.definition),
+        );
         // A check stopped before its last try leaves its line as it was before Save.
         current = current.map(({ state, ...row }) => (state === "run" ? row : { ...row, state }));
         setModels(current);
