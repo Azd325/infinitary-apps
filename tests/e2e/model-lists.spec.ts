@@ -20,6 +20,7 @@ import {
   writeMockClaudeClient,
 } from "./mockClaudeClient";
 import { modelsSection } from "./modelsBoard";
+import { regionShot } from "./pictures";
 import { feedLine } from "./rails";
 import { claudeStarter } from "./starters";
 
@@ -356,7 +357,7 @@ test("opening Settings reads a list again: a model the account gained since show
     await expect(
       picker.getByRole("button", { name: `Add Claude Sonnet 5.6 to ${levelList(["low"])}` }),
     ).toBeVisible({ timeout: 25_000 });
-    await app.page.screenshot({ path: test.info().outputPath("settings-open-gained-model.png") });
+    await regionShot(low, test.info().outputPath("evidence", "settings-open-gained-model.png"));
 
     // Every read was a model-list read: no catalog session sent a turn.
     expect(answered().filter((line) => line === "message user")).toEqual([]);
