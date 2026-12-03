@@ -1176,8 +1176,9 @@ test("a custom API here is used on a computer, which keeps its own key and follo
 
 // INF-8364's plan, part 4 (the captain's answer "borrow"): Use checks the
 // first model this Mac checked with that computer's own key, and each other
-// model its list names takes this Mac's check; one it does not list is checked there.
-test("a custom API used on a computer checks there only the first model this Mac checked and each model its list does not name", async () => {
+// model its list names takes this Mac's check; one it does not list is checked
+// there. Approve again, after a change here holds it there, does the same.
+test("a custom API used on a computer, and approved again there, checks there only the first model this Mac checked and each model its list does not name", async () => {
   test.setTimeout(150_000);
   const { app, page, deviceId } = await homeAndComputer();
   const port = app.mockProvider?.port;
@@ -1250,6 +1251,62 @@ test("a custom API used on a computer checks there only the first model this Mac
     await expect(marks.first()).toContainText(
       m.accountsCustomApiCheckedOnHome({ home: HERE.this }),
     );
+
+    // A new header here holds it there; Approve again takes this Mac's checks as Use did.
+    await here.edit.click();
+    await expect(customApiEditDialog(page, "Studio models")).toBeVisible();
+    await addCustomHeader(page, "X-Org-Id", "synthetic-org");
+    expect(await saveCustomApi(page)).toBe("saved");
+    const approvedThere = () =>
+      page.evaluate(
+        ({ id, homeId }) =>
+          window.infinitary.devices
+            .signIns()
+            .then((rows) =>
+              rows
+                .find((row) => row.deviceId === id)
+                ?.signIns?.custom?.find(
+                  (view) =>
+                    view.home?.name === homeId &&
+                    view.home.state === "current" &&
+                    view.headers.some((header) => header.name === "X-Org-Id"),
+                ),
+            ),
+        { id: deviceId, homeId },
+      );
+    await expect(followed.block).toContainText(
+      m.accountsCustomApiHomeChanged({ home: HERE.this, who: PLACE.who }),
+    );
+    const fromApproval = api.requests.length;
+    await followed.approveAgain.click();
+    await expect(f.form).toBeVisible();
+    await f.key.fill(thereKey);
+    expect(await saveCustomApi(page)).toBe("saved");
+    await expect.poll(async () => (await approvedThere())?.accountId).toBeTruthy();
+    const approved = await approvedThere();
+    expect(
+      [
+        ...new Set(
+          api.requests
+            .slice(fromApproval)
+            .filter(({ key, path }) => key === thereKey && !path.endsWith("/models"))
+            .map(({ body }) => body.model),
+        ),
+      ].sort(),
+    ).toEqual(["studio-large", "studio-private"]);
+    expect(
+      Object.fromEntries(
+        (approved?.models ?? []).map((model) => [model.id, model.checkedOnHome === true]),
+      ),
+    ).toEqual({
+      "studio-large": false,
+      "studio-small": true,
+      "studio-fast": true,
+      "studio-private": false,
+    });
+    const reapproved = customApiBlock(page, approved?.accountId ?? "");
+    await expect(reapproved.block).toContainText("Ready");
+    await expect(reapproved.block.locator("[data-custom-checked-on-home]")).toHaveCount(2);
   } finally {
     await api.close();
   }
