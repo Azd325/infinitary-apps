@@ -29,6 +29,8 @@ it("scores a plan read by the fields that carry its spec", async () => {
     };
     // INF-8711: the overview keeps the closing offer's words, so the report is the one read left.
     expect(await served(["outcome"])).toEqual([]);
+    // INF-8711: a live first mate read the same report as its event in reports.
+    expect(await served(["reports"])).toEqual([]);
     expect(await served(["outcome", "card"])).toEqual([]);
     expect(await served([])).toEqual([
       "The read did not retain the full report, answers and offer",

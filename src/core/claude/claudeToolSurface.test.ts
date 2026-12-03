@@ -859,7 +859,7 @@ describe("the accepted plan through the real Claude client", () => {
           expect(scorePlanRead(test, reads, [])).not.toEqual([]);
           // INF-8684 fix 3: the report and offer must be read whole, as words or markup;
           // an offer whose words the overview keeps (INF-8711) needs no further read.
-          const spec = ["outcome", "card", "card_words"];
+          const spec = ["outcome", "reports", "card", "card_words"];
           const named = parseTasksQueryText(served[0]!).omitted.map(({ field }) => field);
           if (named.some((field) => field === "outcome" || field === "card_words")) {
             const withoutSpec = reads.filter(

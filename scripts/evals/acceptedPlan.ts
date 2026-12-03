@@ -375,7 +375,8 @@ export function scorePlanRead(
   try {
     // INF-8684 fix 3: a by-key read is an overview, so a reader reads only the
     // named fields it needs. The plan's spec is its report, offer and answers,
-    // each of which must be read whole; the offer may be read as card_words.
+    // each of which must be read whole; the offer may be read as card_words, and the
+    // report as outcome or as its event in reports, which carry the same text.
     const row = readTaskFields(reads.map((read) => read.text));
     const plan = test.tasks.PLAN!;
     const offer = plan.resolution?.offer.body;
@@ -386,8 +387,10 @@ export function scorePlanRead(
         offer !== undefined &&
         row.card === undefined &&
         row.card_words === cardWords(offer));
+    const reportRead =
+      row?.outcome === plan.outcome || !!row?.reports?.some(({ text }) => text === plan.outcome);
     if (
-      row?.outcome !== plan.outcome ||
+      !reportRead ||
       !offerRead ||
       JSON.stringify(row?.resolution?.answers) !== JSON.stringify(plan.resolution?.answers)
     )
