@@ -232,9 +232,8 @@ async function buildRecord() {
   const inbox = new InboxStore(db, { now });
   const settings = new SettingsStore(db);
   const taskEvents = new TaskEventStore(db);
-  const scheduleStore = new ScheduleStore(db);
   const scheduler = new Scheduler({
-    store: scheduleStore,
+    store: new ScheduleStore(db),
     notify: () => {},
     broadcastEvent: () => {},
     now,
@@ -248,7 +247,6 @@ async function buildRecord() {
   const ruleNotes = new RuleNotes(
     tasks,
     scheduler,
-    scheduleStore,
     async () => {
       throw new Error("The round's read hands out no file");
     },
