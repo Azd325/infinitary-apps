@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { once } from "node:events";
 import { mkdir, stat, statfs, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -139,6 +140,43 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
   const tolerance = 16 * 1024 * 1024;
   expect(actual.volumes[0]?.freeBytes).toBeGreaterThanOrEqual(Math.min(...free) - tolerance);
   expect(actual.volumes[0]?.freeBytes).toBeLessThanOrEqual(Math.max(...free) + tolerance);
+});
+
+it("delivers a real mount reading from the reader's own worker when its first answer misses the round", async () => {
+  // INF-8438: the reader's worker can answer after its round's 150 ms deadline on a busy runner;
+  // the next round still delivers that late answer.
+  const root = scratchDir("infinitary-disk-late-answer-");
+  const roots = [{ path: root, location: { kind: "app-data" as const } }];
+  const metadata = await stat(root, { bigint: true });
+  const identity = createHash("sha256")
+    .update(`${metadata.dev}:${metadata.ino}:${metadata.birthtimeNs}`)
+    .digest("hex");
+  const workers: Worker[] = [];
+  const started = (message: unknown) => workers.push((message as { worker: Worker }).worker);
+  const reader = new DiskVolumeReader();
+  // A late answer stays collectable for 150 ms by performance.now. Holding that clock, and only
+  // that clock, keeps a runner's pause between the answer and the next round from ageing it out,
+  // while the round's own deadline still runs on real time.
+  vi.useFakeTimers({ toFake: ["performance"] });
+  try {
+    subscribe("worker_threads", started);
+    const round = reader.read(roots);
+    unsubscribe("worker_threads", started);
+    const [worker] = workers;
+    if (!worker || workers.length !== 1) throw new Error("The reader did not start one worker");
+    const exited = once(worker, "exit");
+    const first = await round;
+    await exited;
+    // A quiet runner answers within the first round; a busy one leaves it for the next.
+    const delivered = first.incomplete ? await reader.read(roots) : first;
+    expect(delivered).toMatchObject({
+      incomplete: false,
+      volumes: [{ device: metadata.dev, volumeIdentity: identity, location: roots[0]?.location }],
+    });
+  } finally {
+    unsubscribe("worker_threads", started);
+    vi.useRealTimers();
+  }
 });
 
 it("delivers a steady-low warning after the only work root disappears", async () => {
