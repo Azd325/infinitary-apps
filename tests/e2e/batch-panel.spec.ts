@@ -946,7 +946,7 @@ test("the Batches panel pauses, resumes, stops and starts batches by keys", asyn
       await expect(confirm).toHaveCount(0);
       await expect(at("stop")).toBeFocused();
       expect(github.deletedBranches()).not.toContain(BRANCH);
-      expect(github.cancelledRuns()).toEqual([]);
+      expect(github.cancelledCheckRuns()).toEqual([]);
     });
 
     await test.step("Stop batch closes the pull request and puts its changes back in line, paused", async () => {
@@ -955,7 +955,7 @@ test("the Batches panel pauses, resumes, stops and starts batches by keys", asyn
       // The app deletes the batch's branch only once GitHub reads its pull request closed.
       await expect.poll(() => github.deletedBranches(), { timeout: 30_000 }).toContain(BRANCH);
       // Its workflow run still running at the stopped version is cancelled.
-      await expect.poll(() => github.cancelledRuns(), { timeout: 30_000 }).toEqual([7]);
+      await expect.poll(() => github.cancelledCheckRuns(), { timeout: 30_000 }).toEqual([7]);
       await expect(body.locator("[data-batches-open]")).toHaveCount(0);
       await expect(body.locator("[data-batches-line]")).toContainText(
         words.batchesPanelWaiting({ count: 3 }),

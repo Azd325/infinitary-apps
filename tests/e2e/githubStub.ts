@@ -241,8 +241,8 @@ export type GitHubStub = {
   ) => void;
   /** Every failed-job rerun GitHub accepted, `POST /path`, in order. */
   reruns: () => string[];
-  /** Every workflow run the app cancelled (`POST /actions/runs/{id}/cancel`), in order. */
-  cancelledRuns: () => number[];
+  /** Every check run's workflow run (`setChecks` `run`) the app cancelled, in order. */
+  cancelledCheckRuns: () => number[];
   /** A completed measurement workflow on this exact disposable project version. */
   serveWorkflowEvidence: (headSha: string) => void;
   /** GitHub no longer accepts the sign-in: every API request answers 401. */
@@ -395,7 +395,7 @@ export async function startGitHubStub(
   >();
   let nextCommentId = 1;
   const reruns: string[] = [];
-  const cancelledRuns: number[] = [];
+  const cancelledCheckRuns: number[] = [];
   let nextNumber = 100;
   let checkRuns: StubCheckRun[] = [
     { name: "linux-checks", status: "completed", conclusion: "success" },
@@ -774,9 +774,20 @@ export async function startGitHubStub(
         const cancel = /^\/actions\/runs\/(\d+)\/cancel$/.exec(rest);
         if (method === "POST" && cancel) {
           const runId = Number(cancel[1]);
-          if (!dispatches[runId - 1000]) send(404, { message: "Run not found" });
-          else {
+          // A check run's workflow run, as GitHub answers its cancel: 202 while it runs, 409 once it finished.
+          const checks = checkRuns.filter((check) => check.run === runId);
+          if (dispatches[runId - 1000]) {
             cancelledRuns.add(runId);
+            send(202, {});
+          } else if (checks.length === 0) {
+            send(404, { message: "Run not found" });
+          } else if (checks.every((check) => check.status === "completed")) {
+            send(409, { message: "Cannot cancel a workflow run that is completed." });
+          } else {
+            for (const check of checks)
+              if (check.status !== "completed")
+                Object.assign(check, { status: "completed", conclusion: "cancelled" });
+            cancelledCheckRuns.push(runId);
             send(202, {});
           }
           return;
@@ -1192,25 +1203,6 @@ export async function startGitHubStub(
           send(200, { total_count: runs.length, workflow_runs: runs });
           return;
         }
-        // A run's cancel, as GitHub answers it: 202 while it runs, 409 once it finished.
-        const runCancel =
-          method === "POST" ? /^\/actions\/runs\/(\d+)\/cancel$/.exec(rest) : null;
-        if (runCancel?.[1]) {
-          const id = Number(runCancel[1]);
-          const checks = checkRuns.filter((check) => check.run === id);
-          if (checks.length === 0) {
-            send(404, { message: "Not Found" });
-          } else if (checks.every((check) => check.status === "completed")) {
-            send(409, { message: "Cannot cancel a workflow run that is completed." });
-          } else {
-            for (const check of checks)
-              if (check.status !== "completed")
-                Object.assign(check, { status: "completed", conclusion: "cancelled" });
-            cancelledRuns.push(id);
-            send(202, {});
-          }
-          return;
-        }
         const statusPost = method === "POST" ? /^\/statuses\/([^/]+)$/.exec(rest) : null;
         if (statusPost?.[1]) {
           const body = JSON.parse(raw) as { context: string; state: string; description?: string };
@@ -1595,7 +1587,7 @@ export async function startGitHubStub(
       else pullReadFailures.delete(number);
     },
     reruns: () => [...reruns],
-    cancelledRuns: () => [...cancelledRuns],
+    cancelledCheckRuns: () => [...cancelledCheckRuns],
     serveWorkflowEvidence: (headSha) => {
       evidenceHead = headSha;
     },
