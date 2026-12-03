@@ -91,8 +91,10 @@ export function TaskBrowserAddress({
     if (turn !== sent.current) return;
     setSending(false);
     if (text !== null) onRefusal(text);
-    // A slow page may end its load after the captain moved on: the keys stay where they went.
-    else if (document.activeElement === field.current) handBack();
+    // A slow page may end its load after the captain moved on, to another place or to a new
+    // address not yet sent: the keys and that edit stay where they are.
+    else if (document.activeElement === field.current && field.current?.value.trim() === typed)
+      handBack();
   };
   const label = useRestLabelWith(
     readOnlyWhy ? `${m.cardBrowserAddress()} · ${readOnlyWhy}` : undefined,
