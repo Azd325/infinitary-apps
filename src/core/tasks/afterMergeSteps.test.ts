@@ -565,17 +565,19 @@ describe("after-merge steps at the merge", () => {
       goal: INF2959_RULE_STEP.goal,
       kind: "work",
       status: "open",
-      startPolicy: "when-ready",
+      startPolicy: "on-request",
       projectId: origin.projectId,
     });
     expect(row?.shape?.doer).toBe("firstmate");
+    // It waits for nothing, so the merge's own close handed it to the first mate.
+    expect(tasks.starts.handedToFirstmate(row?.id ?? "")).toBe(true);
     expect(row?.delivery?.firstmateStep).toMatchObject({
       origin: origin.id,
       index: 0,
       why: INF2959_RULE_STEP.why,
     });
-    // Nothing it waits for is open, so the next sweep hands it to the first mate.
-    expect(tasks.graph.listReady().map((ready) => ready.id)).toContain(row?.id);
+    // Handed already, so the ready sweep has nothing to hand again.
+    expect(tasks.graph.listReady().map((ready) => ready.id)).not.toContain(row?.id);
     // A related link: a discovered-from link would make the row a continuation
     // that keeps the origin's served message underway.
     expect(tasks.graph.discoveredOrigins(row?.id ?? "")).toEqual([]);

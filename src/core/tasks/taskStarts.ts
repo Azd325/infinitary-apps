@@ -628,7 +628,14 @@ export class TaskStarts {
       const record = this.writer.mustGet(id);
       this.startAttempts.delete(id);
       if (record.status !== "open" || record.kind !== "work") return false;
-      if (this.handedToFirstmate(id)) return false;
+      if (this.handedToFirstmate(id)) {
+        // A start that set it to start on its own first, such as a drag to
+        // Queued, goes back on request, or every ready sweep would read it
+        // as ready and hand nothing.
+        if (record.startPolicy === "when-ready")
+          this.writer.patch(id, { startPolicy: "on-request", updatedAt: this.writer.now() });
+        return false;
+      }
       const at = this.writer.now();
       const line = saidLine(said("feedHandedToFirstmate"));
       this.writer.patch(id, {

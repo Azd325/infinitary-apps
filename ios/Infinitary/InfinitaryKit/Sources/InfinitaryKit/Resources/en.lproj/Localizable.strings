@@ -1416,7 +1416,6 @@
 "feedFirstMateSet" = "First mate · %1$@";
 "feedFirstmateStepFiled" = "Filed for your first mate when %1$@ merged, as its merge card listed";
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
-"feedFirstmateStepWaitSkipped" = "Could not wait for %2$@ as its merge card listed: %1$@";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";

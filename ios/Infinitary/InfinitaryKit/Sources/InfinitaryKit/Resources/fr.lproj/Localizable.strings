@@ -1416,7 +1416,6 @@
 "feedFirstMateSet" = "Second · %1$@";
 "feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
-"feedFirstmateStepWaitSkipped" = "N’a pas pu attendre %2$@ comme sa carte de fusion l’indiquait : %1$@";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";

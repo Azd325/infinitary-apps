@@ -152,6 +152,24 @@ describe("a start on a task assigned to the first mate", () => {
   });
 });
 
+describe("a handed task set to start on its own again", () => {
+  // Review INF-8483 finding R1's drag to Queued: a handed task set when-ready
+  // must not stay ready, or every sweep would hand it again for nothing.
+  it("goes back on request at the next sweep, with no second hand-off or wake", async () => {
+    const { supervisor, tasks, ops, row } = assigned();
+    supervisor.hostOps.runTaskOp(row.id, "start-task");
+    await tick();
+    tasks.updateFields(row.id, { startPolicy: "when-ready" }, "captain");
+    await supervisor.watch.sweepGates(Date.now());
+    expect(tasks.get(row.id)?.startPolicy).toBe("on-request");
+    expect(tasks.graph.listReady().map((ready) => ready.id)).not.toContain(row.id);
+    expect(
+      tasks.timeline(row.id).filter((event) => event.data?.handedToFirstmate === true),
+    ).toHaveLength(1);
+    expect(handedWakes(ops)).toHaveLength(1);
+  });
+});
+
 describe("closing a task assigned to the first mate", () => {
   it("closes with why finished and records what the first mate changed", async () => {
     const world = settleWorld();
@@ -205,6 +223,33 @@ describe("closing a task assigned to the first mate", () => {
     expect(answer.ok).toBe(false);
     expect(answer.text).toContain("finished needs evidence");
     expect(world.tasks.get(row.id)?.status).toBe("open");
+  });
+
+  // Review INF-8483 finding R4: the captain closes it from its record, or in
+  // their own words, with no why or evidence asked.
+  it.each([
+    ["Close as done on its record", { fromRecord: true as const }, "captain"],
+    [
+      "the captain's own words",
+      { captainWords: "The rule is gone, I removed it myself." },
+      "firstmate",
+    ],
+  ] as const)("closes on %s with no evidence asked", async (_how, input, actor) => {
+    const world = settleWorld();
+    const row = seedTask(world.tasks, {
+      id: "ruleoff",
+      title: "Turn off the nightly batch rule",
+      shape: { kind: "unclear", doer: "firstmate" },
+      startPolicy: "on-request",
+      status: "queued",
+    });
+    const answer = await world.done.close(row.id, input);
+    expect(answer).toMatchObject({ ok: true });
+    expect(world.tasks.get(row.id)).toMatchObject({ status: "done", closedReason: "finished" });
+    const closed = world.tasks.timeline(row.id).find((event) => event.data?.firstmateTask === true);
+    expect(closed).toMatchObject({ actor });
+    expect(closed?.data?.captainWords).toBeTruthy();
+    expect(closed?.data?.completionEvidence).toBeUndefined();
   });
 
   it("drops a handed task through update_task drop with a reason", async () => {
@@ -303,7 +348,10 @@ describe("a first-mate step of a merged story", () => {
     ]);
   });
 
-  it("hands a step with no wait over at the merge, and keeps one that waits until its task closes", async () => {
+  // Review INF-8483 finding R3: the settled wake already names each step, so
+  // a step with no wait is handed in the merge's own close, with no second
+  // wake, and only a step whose wait clears later hears the ready wake.
+  it("hands a step with no wait over in the merge's close with no wake, and keeps one that waits until its task closes", async () => {
     const crew = crewSetup(fakeCrewmate());
     const blocker = seedTask(crew.tasks, {
       id: "shipq",
@@ -317,10 +365,12 @@ describe("a first-mate step of a merged story", () => {
       { ...DIRECTION_STEP, blockedBy: [blocker.key] },
     ]);
     crew.tasks.close("origin", { status: "done", reason: "merged", actor: "host" });
-    await crew.supervisor.watch.sweepGates(Date.now());
     const [rule, direction] = liveStepTasksOf(crew.tasks, "origin");
+    // Handed by the close itself, before any sweep runs.
     expect(crew.tasks.starts.handedToFirstmate(rule?.id ?? "")).toBe(true);
+    await crew.supervisor.watch.sweepGates(Date.now());
     expect(crew.tasks.starts.handedToFirstmate(direction?.id ?? "")).toBe(false);
+    expect(handedWakes(crew.ops)).toEqual([]);
     expect(crew.tasks.graph.blockers(direction?.id ?? "").map((task) => task.id)).toEqual([
       blocker.id,
     ]);
@@ -328,6 +378,11 @@ describe("a first-mate step of a merged story", () => {
     crew.tasks.close(blocker.id, { status: "done", reason: "merged", actor: "host" });
     await crew.supervisor.watch.sweepGates(Date.now());
     expect(crew.tasks.starts.handedToFirstmate(direction?.id ?? "")).toBe(true);
+    expect(handedWakes(crew.ops)).toEqual([
+      expect.stringContaining(
+        `task ${direction?.id} ${direction?.key} "${DIRECTION_STEP.title}", assigned to you, is ready`,
+      ),
+    ]);
     expect(crew.sessions.open).not.toHaveBeenCalled();
   });
 
@@ -370,6 +425,8 @@ describe("the first mate's context", () => {
           why: RULE_STEP.why,
           after_merge_of: origin.key,
           since: new Date(row?.createdAt ?? 0).toISOString(),
+          // No wait, so the merge handed it over at once.
+          state: "yours now: it was handed to you",
         }),
       ]);
       // It is the only open task, so a backlog that counted it would appear.
@@ -406,11 +463,49 @@ describe("the first mate's context", () => {
       const [row] = liveFirstmateTasks(h.tasks);
       expect(row).toMatchObject({ title: "Turn off the nightly batch rule", status: "open" });
       expect(row?.shape?.doer).toBe("firstmate");
+      // Filed on request, it waits for a start like any task.
+      expect(h.tasks.starts.handedToFirstmate(row?.id ?? "")).toBe(false);
       const listed = decodeContext(h.agent.buildContextBlock()).firstmate_tasks as Record<
         string,
         unknown
       >[];
       expect(listed.map((entry) => entry.task)).toEqual([row?.key]);
+    } finally {
+      h.agent.dispose();
+      await h.supervisor.disposeAll();
+      h.db.close();
+    }
+  });
+});
+
+describe("a task the first mate files to start at once", () => {
+  // Review INF-8483 finding R3: the first mate filed it with nothing in its
+  // way, so it is its own at once and the ready sweep sends no wake that
+  // would repeat the filing's answer.
+  it("is handed over by the filing itself, and the answer says so", async () => {
+    const h = firstmateSetup({ silent: true });
+    try {
+      await h.agent.converse("Carry on.");
+      const created = await toolsOf(h.specs).get("create_task")?.execute("assign-now", {
+        title: "Turn off the nightly batch rule",
+        goal: "Automation has no nightly rule that starts a batch repair.",
+        doer: "firstmate",
+        start_policy: "when-ready",
+        blocked_by: [],
+      });
+      expect(created?.content[0]?.text).toContain(
+        "is handed to the first mate, since nothing it waits for is open.",
+      );
+      const [row] = liveFirstmateTasks(h.tasks);
+      const handed = h.tasks
+        .timeline(row?.id ?? "")
+        .filter((event) => event.data?.handedToFirstmate === true);
+      // The filing's hand-off is the first mate's own; the sweep's would be the host's.
+      expect(handed.map((event) => event.actor)).toEqual(["firstmate"]);
+      await h.supervisor.watch.sweepGates(Date.now());
+      expect(
+        h.tasks.timeline(row?.id ?? "").filter((event) => event.data?.handedToFirstmate === true),
+      ).toHaveLength(1);
     } finally {
       h.agent.dispose();
       await h.supervisor.disposeAll();

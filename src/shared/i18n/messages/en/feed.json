@@ -80,7 +80,6 @@
   "feedFirstMateSet": "First mate · {text}",
   "feedFirstmateStepFiled": "Filed for your first mate when {change} merged, as its merge card listed",
   "feedFirstmateStepFiledWhy": "Filed for your first mate when {change} merged, as its merge card listed: {why}",
-  "feedFirstmateStepWaitSkipped": "Could not wait for {task} as its merge card listed: {reason}",
   "feedHandedToFirstmate": "Handed to your first mate, which does it with its own tools",
   "feedMerged": "Merged",
   "feedMergesOnItsOwn": "merges on its own",

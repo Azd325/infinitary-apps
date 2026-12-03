@@ -1416,7 +1416,6 @@
 "feedFirstMateSet" = "Imediato · %1$@";
 "feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
 "feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
-"feedFirstmateStepWaitSkipped" = "Não pôde esperar por %2$@ como o cartão de mesclagem listava: %1$@";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";

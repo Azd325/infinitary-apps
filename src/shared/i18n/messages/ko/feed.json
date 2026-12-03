@@ -78,7 +78,6 @@
   "feedFirstMateSet": "일등항해사 · {text}",
   "feedFirstmateStepFiled": "{change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함",
   "feedFirstmateStepFiledWhy": "{change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: {why}",
-  "feedFirstmateStepWaitSkipped": "병합 카드에 적힌 대로 {task}을(를) 기다릴 수 없었음: {reason}",
   "feedHandedToFirstmate": "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요",
   "feedMerged": "병합됨",
   "feedMergesOnItsOwn": "알아서 병합",

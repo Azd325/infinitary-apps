@@ -88,7 +88,6 @@
   "feedFirstMateSet": "نائب القبطان · {text}",
   "feedFirstmateStepFiled": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج",
   "feedFirstmateStepFiledWhy": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج: {why}",
-  "feedFirstmateStepWaitSkipped": "تعذّر انتظار {task} كما ذكرت بطاقة الدمج: {reason}",
   "feedHandedToFirstmate": "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة",
   "feedMerged": "دُمجت",
   "feedMergesOnItsOwn": "يدمج تلقائيًا",

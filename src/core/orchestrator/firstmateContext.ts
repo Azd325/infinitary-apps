@@ -1088,7 +1088,7 @@ export class FirstmateContext {
           goal: record.goal ?? "",
           // i18n-exempt: served to the first mate, never shown to a person
           state: tasks.starts.handedToFirstmate(record.id)
-            ? "yours now: a start handed it to you"
+            ? "yours now: it was handed to you"
             : waits.length > 0
               ? "waits for its blocked_by tasks; it is handed to you when they close"
               : record.startPolicy === "when-ready"

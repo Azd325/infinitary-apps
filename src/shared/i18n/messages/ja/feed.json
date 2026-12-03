@@ -78,7 +78,6 @@
   "feedFirstMateSet": "一等航海士 · {text}",
   "feedFirstmateStepFiled": "{change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録",
   "feedFirstmateStepFiledWhy": "{change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録: {why}",
-  "feedFirstmateStepWaitSkipped": "マージカードの記載どおりに {task} を待てませんでした: {reason}",
   "feedHandedToFirstmate": "一等航海士に渡しました。一等航海士が自分のツールで行います",
   "feedMerged": "マージ済み",
   "feedMergesOnItsOwn": "自動でマージ",

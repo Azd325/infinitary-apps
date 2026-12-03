@@ -80,7 +80,6 @@
   "feedFirstMateSet": "Erster Offizier · {text}",
   "feedFirstmateStepFiled": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte",
   "feedFirstmateStepFiledWhy": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: {why}",
-  "feedFirstmateStepWaitSkipped": "Konnte nicht auf {task} warten, wie die Karte zum Zusammenführen es aufführte: {reason}",
   "feedHandedToFirstmate": "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt",
   "feedMerged": "Zusammengeführt",
   "feedMergesOnItsOwn": "führt selbst zusammen",

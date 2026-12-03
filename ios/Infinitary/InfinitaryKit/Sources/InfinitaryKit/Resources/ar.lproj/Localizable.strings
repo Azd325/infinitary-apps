@@ -1416,7 +1416,6 @@
 "feedFirstMateSet" = "نائب القبطان · %1$@";
 "feedFirstmateStepFiled" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج";
 "feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
-"feedFirstmateStepWaitSkipped" = "تعذّر انتظار %2$@ كما ذكرت بطاقة الدمج: %1$@";
 "feedHandedToFirstmate" = "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة";
 "feedMerged" = "دُمجت";
 "feedMergesOnItsOwn" = "يدمج تلقائيًا";

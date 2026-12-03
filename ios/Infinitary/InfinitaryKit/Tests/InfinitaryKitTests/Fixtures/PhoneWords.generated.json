@@ -1523,7 +1523,6 @@
   {"said":{"m":"feedFirstMateSet","a":{"text":"‹text›"}},"words":"First mate · ‹text›"},
   {"said":{"m":"feedFirstmateStepFiled","a":{"change":"‹change›"}},"words":"Filed for your first mate when ‹change› merged, as its merge card listed"},
   {"said":{"m":"feedFirstmateStepFiledWhy","a":{"change":"‹change›","why":"‹why›"}},"words":"Filed for your first mate when ‹change› merged, as its merge card listed: ‹why›"},
-  {"said":{"m":"feedFirstmateStepWaitSkipped","a":{"reason":"‹reason›","task":"‹task›"}},"words":"Could not wait for ‹task› as its merge card listed: ‹reason›"},
   {"said":{"m":"feedHandedToFirstmate"},"words":"Handed to your first mate, which does it with its own tools"},
   {"said":{"m":"feedMerged"},"words":"Merged"},
   {"said":{"m":"feedMergesOnItsOwn"},"words":"merges on its own"},

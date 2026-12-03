@@ -78,7 +78,6 @@
   "feedFirstMateSet": "大副 · {text}",
   "feedFirstmateStepFiled": "{change} 合併時，依其合併卡片所列，記為大副的任務",
   "feedFirstmateStepFiledWhy": "{change} 合併時，依其合併卡片所列，記為大副的任務：{why}",
-  "feedFirstmateStepWaitSkipped": "無法依合併卡片所列等待 {task}：{reason}",
   "feedHandedToFirstmate": "已交給大副，由大副用自己的工具完成",
   "feedMerged": "已合併",
   "feedMergesOnItsOwn": "自行合併",

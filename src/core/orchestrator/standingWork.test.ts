@@ -777,7 +777,9 @@ describe("the standing list", () => {
       expect.objectContaining({
         kind: "firstmate-task",
         taskId: filed.id,
-        handed: false,
+        // It waits for nothing, so the merge handed it over at once: the
+        // Heartbeat guide's Act rule reads this.
+        handed: true,
         origin: f.tasks.get("origin")?.key,
         goal: RULE_STEP.goal,
         since: T0,

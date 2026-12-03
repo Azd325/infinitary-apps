@@ -47512,35 +47512,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Filed for your first mate when ${change} merged, as its merge card listed: ${why}`;
   }
-  function feedFirstmateStepWaitSkipped(input2) {
-    const reason = input2.reason;
-    const task = input2.task;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر انتظار ${task} كما ذكرت بطاقة الدمج: ${reason}`;
-      case "de":
-        return `Konnte nicht auf ${task} warten, wie die Karte zum Zusammenführen es aufführte: ${reason}`;
-      case "es":
-        return `No pudo esperar a ${task} como indicaba su tarjeta de fusión: ${reason}`;
-      case "fr":
-        return `N’a pas pu attendre ${task} comme sa carte de fusion l’indiquait : ${reason}`;
-      case "ja":
-        return `マージカードの記載どおりに ${task} を待てませんでした: ${reason}`;
-      case "ko":
-        return `병합 카드에 적힌 대로 ${task}을(를) 기다릴 수 없었음: ${reason}`;
-      case "pt-BR":
-        return `Não pôde esperar por ${task} como o cartão de mesclagem listava: ${reason}`;
-      case "zh-Hans":
-        return `无法按合并卡片所列等待 ${task}：${reason}`;
-      case "zh-Hant":
-        return `無法依合併卡片所列等待 ${task}：${reason}`;
-      case "en-XA":
-        return `[Çöûļð ñöţ ŵáîţ ƒöŕ ${task} áš îţš ɱéŕĝé çáŕð ļîšţéð: ${reason} ~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Could not wait for ‬${task}‮ as its merge card listed: ‬${reason}`;
-    }
-    return `Could not wait for ${task} as its merge card listed: ${reason}`;
-  }
   function feedHandedToFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -135563,7 +135534,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateSet,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
-    feedFirstmateStepWaitSkipped,
     feedHandedToFirstmate,
     feedMerged,
     feedMergesOnItsOwn,
@@ -139899,7 +139869,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateSet": ["text"],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
-    "feedFirstmateStepWaitSkipped": ["reason", "task"],
     "feedHandedToFirstmate": [],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],

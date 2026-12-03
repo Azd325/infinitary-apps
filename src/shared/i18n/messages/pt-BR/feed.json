@@ -82,7 +82,6 @@
   "feedFirstMateSet": "Imediato · {text}",
   "feedFirstmateStepFiled": "Registrada para seu imediato quando {change} foi mesclada, como o cartão de mesclagem listava",
   "feedFirstmateStepFiledWhy": "Registrada para seu imediato quando {change} foi mesclada, como o cartão de mesclagem listava: {why}",
-  "feedFirstmateStepWaitSkipped": "Não pôde esperar por {task} como o cartão de mesclagem listava: {reason}",
   "feedHandedToFirstmate": "Entregue ao seu imediato, que a faz com as próprias ferramentas",
   "feedMerged": "Mesclada",
   "feedMergesOnItsOwn": "mescla por conta própria",

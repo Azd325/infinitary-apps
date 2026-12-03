@@ -308,9 +308,13 @@ for (const variant of ["steps", "none", "waits", "firstmate"] as const) {
           (id) => window.infinitary.tasks.detail(id),
           row?.id ?? "",
         );
-        // Open with no start, whether or not the ready sweep has handed it
-        // to the first mate yet: a hand-off starts no crewmate.
-        expect(detail).toMatchObject({ status: "open", startedAt: null });
+        // The step waits for nothing, so the merge handed it to the first
+        // mate: open on request, with no start, since no crewmate holds it.
+        expect(detail).toMatchObject({
+          status: "open",
+          startPolicy: "on-request",
+          startedAt: null,
+        });
       } else {
         expect(
           (await board()).tasks.filter((row) => row.title.startsWith(AFTER_MERGE_TITLE_PREFIX)),
