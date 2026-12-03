@@ -27,7 +27,7 @@ The rule shares one prompt and one page of notes across its three times (`docs/a
 > Outside intake round.
 > If a task titled "Outside intake round" on Infinitary is still open, start nothing and say so in one line: its card still waits.
 > Otherwise start one answer task on Infinitary titled "Outside intake round", as an unsafe data reader, whose brief is: read docs/outside-intake.md in your working copy and run one round by its method.
-> Before you start it, search the tasks on Infinitary, open and closed, for side-effect tasks whose goal names an issue of this project, and read each by key; for each open one, read by key each task its `waits` names, and each such task's basis that is not itself a wait, with tag set to the waiting task's own moment_tag.
+> Before you start it, search the tasks on Infinitary, open and closed, for side-effect tasks whose goal names an issue of this project; read each open one by key, taking a closed one's closing reason from the search, and read by key each task an open one's `waits` names, and each such task's basis that is not itself a wait, with tag set to the waiting task's own moment_tag.
 > End the brief with "Issues that already have a waiting task:" and, for each such issue, one line with its address, the waiting task's key and, when it closed, its closing reason; for an open one, then one line for each task you read for it: its key, state, closing reason, typed result, and, once its change merged, its first_tag or that no tag holds it yet; or write none.
 > Put nothing else from those tasks in the brief: no title, goal or report.
 > Never read an issue, a pull request or a comment yourself, and put none of their words in the brief.
