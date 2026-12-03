@@ -29,7 +29,7 @@ When the page rests on an address its browser refuses and shows the browser's ow
 
 **A page from the project.**
 A card's door may name a page from its task's project instead, such as a finished game's `Play` (the app's `docs/task-browser.md`, "A page from the project").
-Its click opens this view at the front with that page loaded and the row already violet: `127.0.0.1:52011 · you have control · the crewmate cannot see this page`, with no `finishing…` step when no crewmate browser was running.
+Its click opens this view at the front with that page loaded and already the captain's: the address field starts with the control button and the `captain` dot, then `127.0.0.1:52011`, and the notice under the row says the crewmate cannot see this page, with no `finishing…` step when no crewmate browser was running.
 A browser the click started is the captain's own: its control button is `Close page` (primary) in place of `Return control`, with no question, and its foot line reads `temporary · the crewmate never sees this page`.
 `Close page` stops it, and the view shows the stopped panel; no crewmate is told.
 It works on a task that has closed, so a game's note can play it after its task is done.
@@ -42,7 +42,7 @@ Hide sits in that corner on every tab of the task's card, in every state of the 
 - Back, Forward and Reload, 28 px icon buttons (Lucide `chevron-left`, `chevron-right`, `rotate-cw`).
   Navigation belongs to whoever has control, and watching is not control, so while the captain watches all three are marked off (`../core/IconButton.prompt.md`): dimmed, still Tab stops, their labels saying why (`Back · the crewmate is driving`).
   While the captain has control they are enabled and move the captain's page.
-- The address field takes the rest of the row, like a browser's address bar: a `--bg-1` field with a `--line-1` border and `--radius-md` corners.
+- The address field takes the rest of the row, like a browser's address bar: a `--bg-1` field with a `--line-1` border and `--radius-m` corners.
   In order it holds:
   - the control button at its start, a small Button carrying the status dot before its words: `Take control` (secondary) while the crewmate drives or nobody does, `Take control` (primary) while the browser is paused for the captain's help, `Return control` (primary) while the captain has control, `Close page` (primary) on a page the captain's own click opened.
     While the captain's Take control is finishing the crewmate's command, that place shows the `busy` dot and `finishing the crewmate's current action…` with no button.
@@ -187,14 +187,14 @@ While it uses a signed-in site it names it instead: `signed in on aurora.example
 
 **States.**
 
-| State | Status line | Under the row |
+| State | The address field | Under the row |
 | --- | --- | --- |
-| Watching | `busy` dot · site · the crewmate is driving · what it just did | the page |
-| Nobody is driving: the crewmate's turn has ended and its browser stays open | `idle` dot · site · nobody is driving | the page, still |
-| Paused for your help: the crewmate's card asked | ember row · `warn` dot · site · paused for your help · its reason | the page, still |
-| Taking control: the crewmate's command finishing | `busy` dot · site · finishing the crewmate's current action… | the page |
-| You have control | violet row · `captain` dot · site · you have control · the crewmate cannot see this page | the page, taking the captain's input; the visible sharing notice and, in the kept profile, the site's rule under the row |
-| Returned | `busy` dot · site · the crewmate is driving · fresh look at the page | the page |
+| Watching | `busy` dot · `Take control` (secondary) · site · what it just did; read-only | the page |
+| Nobody is driving: the crewmate's turn has ended and its browser stays open | `idle` dot · `Take control` (secondary) · site; read-only | the page, still |
+| Paused for your help: the crewmate's card asked | ember row · `warn` dot · `Take control` (primary) · site · its reason; read-only | the page, still |
+| Taking control: the crewmate's command finishing | `busy` dot · finishing the crewmate's current action… · site | the page |
+| You have control | violet row · `captain` dot · `Return control` (primary) · site; typable | the page, taking the captain's input; the notice that the crewmate cannot see this page and, in the kept profile, the site's rule under the row |
+| Returned | `busy` dot · `Take control` (secondary) · site · fresh look at the page; read-only | the page |
 | Final payment: the crewmate's review card asked | as Paused for your help, then You have control on the payment page | the page; Return control after the captain pays, so the crewmate reads the confirmation |
 | Outcome unknown: the site never confirmed | as Paused for your help, from the crewmate's decision that says so | the page where the site lists it, for the captain to check; the crewmate never pays again |
 | Stopped | no browser row: the card's top names the task, with Hide in its corner | one centred sentence of why, a second line, Open again and its caption; no foot line |

@@ -527,6 +527,7 @@
 "cardBodyStopped" = "这张卡片停止响应了。";
 "cardBrowserActualSize" = "实际大小";
 "cardBrowserAddress" = "地址";
+"cardBrowserAddressFailed" = "无法打开这个地址。请再试一次。";
 "cardBrowserAddressListener" = "Infinitary 没有打开 %1$@：这是服务器监听的地址。请改为输入 localhost 和端口。";
 "cardBrowserAddressPrivate" = "Infinitary 没有打开私有网络上的地址 %1$@。任务浏览器只能通过名称访问私有站点，需在设置中允许该名称。";
 "cardBrowserAddressUpdate" = "运行这个浏览器的电脑上的 Infinitary 需要更新，你才能在这里输入地址。";
@@ -5432,6 +5433,7 @@
 "updateWindowsInstallFailed" = "安装程序在完成前停止了，因此保留了当前这份副本。";
 "updateWindowsNoCopy" = "Infinitary 更新后无法再次打开。请从 %1$@ 下载安装程序并运行；你的任务和设置都会保留。";
 "updateWindowsShutdownTimeout" = "Infinitary 关闭用了超过五分钟，因此更新已停止，未安装任何内容。";
+"viewBrowserAddressUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在这里输入地址。";
 "viewFromHomeOnly" = "这只在 %1$@ 的设置里。请在那里的这张卡片上选择。";
 "viewFromHomeOnlyThere" = "这只在大副的电脑的设置里。请在那里的这张卡片上选择。";
 "viewGoogleUpdateThere" = "请更新 %1$@ 上的 Infinitary，才能从这里登录 Google。";

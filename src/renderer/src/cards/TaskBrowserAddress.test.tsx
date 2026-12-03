@@ -67,6 +67,17 @@ describe("the task browser's address field", () => {
     expect(input?.attribs?.value).toBe(URL_SHOWN);
   });
 
+  // Review: what the crewmate did sits in a drawing screen readers skip, so the field says it too.
+  it("tells a screen reader what the crewmate did, then why the field is read-only", () => {
+    const { input } = field({
+      typable: false,
+      did: "clicked Sign in",
+      readOnlyWhy: "the crewmate is driving",
+    });
+    expect(input?.attribs?.["aria-description"]).toBe("clicked Sign in. the crewmate is driving");
+    expect(field({ typable: true })?.input?.attribs).not.toHaveProperty("aria-description");
+  });
+
   it("takes typing while the captain holds the page", () => {
     const { input, wrapper } = field({ typable: true });
     expect(wrapper?.attribs?.["data-browser-address-state"]).toBe("yours");

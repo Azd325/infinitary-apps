@@ -57,6 +57,7 @@
   "cardBodyStopped": "이 카드가 응답을 멈췄어요.",
   "cardBrowserActualSize": "실제 크기",
   "cardBrowserAddress": "주소",
+  "cardBrowserAddressFailed": "이 주소를 열 수 없어요. 다시 시도해 주세요.",
   "cardBrowserAddressListener": "Infinitary가 {site}을(를) 열지 않았어요. 서버가 연결을 기다리는 주소예요. 대신 localhost와 포트를 입력하세요.",
   "cardBrowserAddressPrivate": "Infinitary가 사설 네트워크의 주소 {site}을(를) 열지 않았어요. 작업 브라우저는 사설 사이트에 이름으로만 닿아요. 설정에서 그 이름을 허용하면 돼요.",
   "cardBrowserAddressUpdate": "여기에 주소를 입력하려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.",

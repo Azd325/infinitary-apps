@@ -64,6 +64,8 @@ export function TaskBrowserAddress({
 }) {
   /** What the field holds while it has focus; null at rest, when it draws the page's address. */
   const [draft, setDraft] = useState<string | null>(null);
+  /** Each Enter's turn; only the newest one's answer moves focus or shows its line. */
+  const sent = useRef(0);
   const [sending, setSending] = useState(false);
   /** A click that focused the field selects the whole address, not a caret where it landed. */
   const freshFocus = useRef(false);
@@ -76,17 +78,21 @@ export function TaskBrowserAddress({
     page()?.focus();
   };
   const open = async (typed: string) => {
+    const turn = ++sent.current;
     setSending(true);
     onRefusal(null);
+    let text: string | null = null;
     try {
       const answer = await window.infinitary.browser.input(taskId, { kind: "open", url: typed });
-      if (answer.ok) handBack();
-      else onRefusal(answer.text);
-    } catch {
-      onRefusal(m.cardBrowserAddressWords());
-    } finally {
-      setSending(false);
+      if (!answer.ok) text = answer.text;
+    } catch (caught) {
+      text = (caught instanceof Error && caught.message) || m.cardBrowserAddressFailed();
     }
+    if (turn !== sent.current) return;
+    setSending(false);
+    if (text !== null) onRefusal(text);
+    // A slow page may end its load after the captain moved on: the keys stay where they went.
+    else if (document.activeElement === field.current) handBack();
   };
   const label = useRestLabelWith(
     readOnlyWhy ? `${m.cardBrowserAddress()} · ${readOnlyWhy}` : undefined,
@@ -110,7 +116,7 @@ export function TaskBrowserAddress({
         if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
         event.preventDefault();
         const typed = (draft ?? "").trim();
-        if (!typable || sending || !typed) return;
+        if (!typable || !typed) return;
         void open(typed);
       },
     },
@@ -168,7 +174,7 @@ export function TaskBrowserAddress({
         {...label}
         type="text"
         aria-label={m.cardBrowserAddress()}
-        aria-description={readOnlyWhy}
+        aria-description={[did, readOnlyWhy].filter(Boolean).join(". ") || undefined}
         aria-busy={sending || undefined}
         readOnly={!typable}
         spellCheck={false}

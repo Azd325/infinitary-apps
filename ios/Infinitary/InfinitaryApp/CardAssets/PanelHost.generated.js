@@ -19591,6 +19591,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Address`;
   }
+  function cardBrowserAddressFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر فتح هذا العنوان. حاول مرة أخرى.`;
+      case "de":
+        return `Diese Adresse konnte nicht geöffnet werden. Bitte versuche es noch einmal.`;
+      case "es":
+        return `No se pudo abrir esta dirección. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’ouvrir cette adresse. Veuillez réessayer.`;
+      case "ja":
+        return `このアドレスを開けませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 주소를 열 수 없어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível abrir este endereço. Tente novamente.`;
+      case "zh-Hans":
+        return `无法打开这个地址。请再试一次。`;
+      case "zh-Hant":
+        return `無法開啟這個位址。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ öþéñ ţĥîš áððŕéšš. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not open this address. Please try again.‬`;
+    }
+    return `Could not open this address. Please try again.`;
+  }
   function cardBrowserAddressListener(input2) {
     const site = input2.site;
     switch (currentLanguage()) {
@@ -136579,6 +136606,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary took more than five minutes to close, so the update stopped and nothing was installed.`;
   }
+  function viewBrowserAddressUpdateThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${mac} قبل كتابة عنوان هنا.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${mac}, bevor du hier eine Adresse eingibst.`;
+      case "es":
+        return `Actualiza Infinitary en ${mac} antes de escribir una dirección aquí.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur ${mac} avant de saisir une adresse ici.`;
+      case "ja":
+        return `ここにアドレスを入力するには、${mac} の Infinitary をアップデートしてください。`;
+      case "ko":
+        return `여기에 주소를 입력하려면 ${mac}의 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${mac} antes de digitar um endereço aqui.`;
+      case "zh-Hans":
+        return `请先更新 ${mac} 上的 Infinitary，才能在这里输入地址。`;
+      case "zh-Hant":
+        return `請先更新 ${mac} 上的 Infinitary，才能在這裡輸入位址。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${mac} ƀéƒöŕé ţýþîñĝ áñ áððŕéšš ĥéŕé. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${mac}‮ before typing an address here.‬`;
+    }
+    return `Update Infinitary on ${mac} before typing an address here.`;
+  }
   function viewFromHomeOnly(input2) {
     const mac = input2.mac;
     switch (currentLanguage()) {
@@ -139031,6 +139086,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBodyStopped,
     cardBrowserActualSize,
     cardBrowserAddress,
+    cardBrowserAddressFailed,
     cardBrowserAddressListener,
     cardBrowserAddressPrivate,
     cardBrowserAddressUpdate,
@@ -143010,6 +143066,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateWindowsInstallFailed,
     updateWindowsNoCopy,
     updateWindowsShutdownTimeout,
+    viewBrowserAddressUpdateThere,
     viewFromHomeOnly,
     viewFromHomeOnlyThere,
     viewGoogleUpdateThere,
@@ -143521,6 +143578,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBodyStopped": [],
     "cardBrowserActualSize": [],
     "cardBrowserAddress": [],
+    "cardBrowserAddressFailed": [],
     "cardBrowserAddressListener": ["site"],
     "cardBrowserAddressPrivate": ["site"],
     "cardBrowserAddressUpdate": [],
@@ -147500,6 +147558,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateWindowsInstallFailed": [],
     "updateWindowsNoCopy": ["page"],
     "updateWindowsShutdownTimeout": [],
+    "viewBrowserAddressUpdateThere": ["mac"],
     "viewFromHomeOnly": ["mac"],
     "viewFromHomeOnlyThere": [],
     "viewGoogleUpdateThere": ["mac"],

@@ -57,6 +57,7 @@
   "cardBodyStopped": "這張卡片停止回應了。",
   "cardBrowserActualSize": "實際大小",
   "cardBrowserAddress": "網址",
+  "cardBrowserAddressFailed": "無法開啟這個位址。請再試一次。",
   "cardBrowserAddressListener": "Infinitary 沒有開啟 {site}：這是伺服器監聽的位址。請改為輸入 localhost 和連接埠。",
   "cardBrowserAddressPrivate": "Infinitary 沒有開啟私人網路上的位址 {site}。任務瀏覽器只能透過名稱連到私人網站，需在設定中允許該名稱。",
   "cardBrowserAddressUpdate": "執行這個瀏覽器的電腦上的 Infinitary 需要更新，你才能在這裡輸入位址。",

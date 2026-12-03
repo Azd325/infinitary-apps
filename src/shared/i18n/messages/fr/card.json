@@ -67,6 +67,7 @@
   "cardBodyStopped": "Cette carte ne répond plus.",
   "cardBrowserActualSize": "Taille réelle",
   "cardBrowserAddress": "Adresse",
+  "cardBrowserAddressFailed": "Impossible d’ouvrir cette adresse. Veuillez réessayer.",
   "cardBrowserAddressListener": "Infinitary n’a pas ouvert {site} : c’est là qu’un serveur écoute. Saisissez plutôt localhost et son port.",
   "cardBrowserAddressPrivate": "Infinitary n’a pas ouvert {site}, une adresse sur un réseau privé. Un navigateur de tâche n’atteint un site privé que par son nom, une fois que vous autorisez ce nom dans les Réglages.",
   "cardBrowserAddressUpdate": "Infinitary sur l'ordinateur où tourne ce navigateur doit être mis à jour avant que vous puissiez saisir une adresse ici.",

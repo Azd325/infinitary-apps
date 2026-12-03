@@ -348,6 +348,7 @@ test("a crewmate asks the captain to sign in, and he takes its browser, signs in
       await expect(view(page, task.id)).toHaveAttribute("data-browser-state", "captain");
       const sharing = view(page, task.id).locator("[data-browser-sharing]");
       await expect(sharing).toContainText(RETURN_CONTROL_NOTICE);
+      await expect(sharing).toContainText(m.cardBrowserCrewmateCannotSee());
       await expect(view(page, task.id).locator("[data-browser-request]")).toContainText(
         MOCK_HANDOFF_CARD_TITLE,
       );

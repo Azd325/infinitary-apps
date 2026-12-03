@@ -527,6 +527,7 @@
 "cardBodyStopped" = "Cette carte ne répond plus.";
 "cardBrowserActualSize" = "Taille réelle";
 "cardBrowserAddress" = "Adresse";
+"cardBrowserAddressFailed" = "Impossible d’ouvrir cette adresse. Veuillez réessayer.";
 "cardBrowserAddressListener" = "Infinitary n’a pas ouvert %1$@ : c’est là qu’un serveur écoute. Saisissez plutôt localhost et son port.";
 "cardBrowserAddressPrivate" = "Infinitary n’a pas ouvert %1$@, une adresse sur un réseau privé. Un navigateur de tâche n’atteint un site privé que par son nom, une fois que vous autorisez ce nom dans les Réglages.";
 "cardBrowserAddressUpdate" = "Infinitary sur l'ordinateur où tourne ce navigateur doit être mis à jour avant que vous puissiez saisir une adresse ici.";
@@ -5432,6 +5433,7 @@
 "updateWindowsInstallFailed" = "Le programme d’installation s’est arrêté avant la fin ; cette copie a donc été conservée.";
 "updateWindowsNoCopy" = "Infinitary n’a pas pu se rouvrir après sa mise à jour. Téléchargez le programme d’installation depuis %1$@ et lancez-le ; vos tâches et réglages sont conservés.";
 "updateWindowsShutdownTimeout" = "Infinitary a mis plus de cinq minutes à se fermer ; la mise à jour s’est donc arrêtée et rien n’a été installé.";
+"viewBrowserAddressUpdateThere" = "Mettez Infinitary à jour sur %1$@ avant de saisir une adresse ici.";
 "viewFromHomeOnly" = "Ceci ne se trouve que dans les Réglages de %1$@. Choisissez-le là-bas sur cette carte.";
 "viewFromHomeOnlyThere" = "Ceci ne se trouve que dans les Réglages de l’ordinateur de votre second. Choisissez-le là-bas sur cette carte.";
 "viewGoogleUpdateThere" = "Mettez Infinitary à jour sur %1$@ pour vous connecter à Google d’ici.";

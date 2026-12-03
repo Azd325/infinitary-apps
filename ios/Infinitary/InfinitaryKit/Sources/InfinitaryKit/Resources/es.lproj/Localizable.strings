@@ -527,6 +527,7 @@
 "cardBodyStopped" = "Esta tarjeta dejó de responder.";
 "cardBrowserActualSize" = "Tamaño real";
 "cardBrowserAddress" = "Dirección";
+"cardBrowserAddressFailed" = "No se pudo abrir esta dirección. Inténtalo de nuevo.";
 "cardBrowserAddressListener" = "Infinitary no abrió %1$@: ahí escucha un servidor. Escribe localhost y su puerto en su lugar.";
 "cardBrowserAddressPrivate" = "Infinitary no abrió %1$@, una dirección de una red privada. Un navegador de tarea llega a un sitio privado solo por su nombre, cuando permites ese nombre en Ajustes.";
 "cardBrowserAddressUpdate" = "Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de que puedas escribir una dirección aquí.";
@@ -5432,6 +5433,7 @@
 "updateWindowsInstallFailed" = "El instalador se detuvo antes de terminar, así que se conservó esta copia.";
 "updateWindowsNoCopy" = "Infinitary no pudo volver a abrirse después de actualizarse. Descarga el instalador desde %1$@ y ejecútalo; tus tareas y ajustes se conservan.";
 "updateWindowsShutdownTimeout" = "Infinitary tardó más de cinco minutos en cerrarse, así que la actualización se detuvo y no se instaló nada.";
+"viewBrowserAddressUpdateThere" = "Actualiza Infinitary en %1$@ antes de escribir una dirección aquí.";
 "viewFromHomeOnly" = "Esto solo está en Configuración en %1$@. Elígelo allí en esta tarjeta.";
 "viewFromHomeOnlyThere" = "Esto solo está en Configuración en la computadora de tu primer oficial. Elígelo allí en esta tarjeta.";
 "viewGoogleUpdateThere" = "Actualiza Infinitary en %1$@ para iniciar sesión en Google desde aquí.";

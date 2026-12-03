@@ -57,6 +57,7 @@
   "cardBodyStopped": "这张卡片停止响应了。",
   "cardBrowserActualSize": "实际大小",
   "cardBrowserAddress": "地址",
+  "cardBrowserAddressFailed": "无法打开这个地址。请再试一次。",
   "cardBrowserAddressListener": "Infinitary 没有打开 {site}：这是服务器监听的地址。请改为输入 localhost 和端口。",
   "cardBrowserAddressPrivate": "Infinitary 没有打开私有网络上的地址 {site}。任务浏览器只能通过名称访问私有站点，需在设置中允许该名称。",
   "cardBrowserAddressUpdate": "运行这个浏览器的电脑上的 Infinitary 需要更新，你才能在这里输入地址。",
