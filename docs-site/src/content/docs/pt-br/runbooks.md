@@ -1,5 +1,5 @@
 ---
-source: a84bde2d26174724
+source: c86d45fc05b40506
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
@@ -54,6 +54,7 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Batched pull requests**: mescla suas mudanças aprovadas juntas, como uma única solicitação de pull em lote, para que as verificações delas rodem uma vez só.
   Ative-o para poder escolher solicitações de pull em lote para um projeto em Ajustes → **Projetos**.
+  O painel **Lotes** dele pode começar, pausar, retomar e parar os lotes de um projeto.
   Veja [Projetos](/pt-br/projects/#how-changes-reach-your-project).
 - **Pull request comments**: um tripulante responde aos comentários na solicitação de pull dele até ela ser mesclada.
   Ele faz sozinho as correções claras e traz as que não estão claras para você, como uma escolha.
@@ -104,8 +105,6 @@ Peça um ao seu imediato, como "Crie um manual que adicione uma seção Leitor d
 O próximo cartão de merge mostra a seção, sem atualizar o Infinitary.
 Um manual pode redesenhar da mesma forma a tabela Live validation do cartão de merge, como "Crie um manual que mostre Live validation em uma linha por cenário."
 O Infinitary a preenche com o próprio registro do que foi verificado ao vivo, então o tripulante nunca a escreve.
-Ele também pode redesenhar a lista de verificações em Checked e a seção recolhida How it was checked, como "Crie um manual que mostre as verificações em uma tabela."
-O tripulante continua escrevendo as verificações que fez, e o Infinitary as desenha com os modelos do manual.
 
 ## Tornar seu um manual incluído {#make-a-built-in-runbook-yours}
 

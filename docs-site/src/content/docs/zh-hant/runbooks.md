@@ -1,5 +1,5 @@
 ---
-source: a84bde2d26174724
+source: c86d45fc05b40506
 title: 作業手冊
 description: 大副和船員針對各種工作遵循的書面指引，以及如何開啟或關閉、閱讀，和製作或加入你自己的作業手冊。
 ---
@@ -54,6 +54,7 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
   請看 [你可以請它做什麼](/zh-hant/what-you-can-ask-for/#a-subject-learned-across-days)。
 - **批次 pull request**：把你核准的變更合在一起，成為一個批次 pull request，讓它們的檢查只跑一次。
   開啟它之後，就能在設定 → **專案** 裡為某個專案選擇批次 pull request。
+  它的 **批次** 面板可以開始、暫停、繼續和停止專案的批次。
   請看 [專案](/zh-hant/projects/#how-changes-reach-your-project)。
 - **pull request 留言**：船員會回答它的 pull request 上的留言，直到合併為止。
   明確的修正它會自己做，不明確的則會當成選擇交給你。
@@ -104,8 +105,6 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 下一張合併卡片就會顯示這一節，無需更新 Infinitary。
 作業手冊也可以用同樣的方式重畫合併卡片上的 Live validation 表格，例如：「做一個作業手冊，把 Live validation 顯示為每個情境一行。」
 Infinitary 用它自己對實際檢查內容的記錄來填寫這張表格，所以船員從不撰寫它。
-它也可以重畫 Checked 下的檢查清單和摺疊的 How it was checked，例如：「做一個作業手冊，把檢查顯示為表格。」
-船員仍然寫下自己做過的檢查，Infinitary 用作業手冊的模板來畫。
 
 ## 把內建作業手冊變成你的 {#make-a-built-in-runbook-yours}
 

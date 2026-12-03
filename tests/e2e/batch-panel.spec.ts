@@ -25,7 +25,7 @@ import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { nowRow, openGroup, recordCard } from "./rails";
 import { settingsSection } from "./settings";
-import { minimizeForLegacyView, shownCard } from "./stack";
+import { clickInBody, minimizeForLegacyView, shownCard } from "./stack";
 import { focusOn, pressKey, pressKeyTakingFrame, runFromSearch } from "./windowKeys";
 
 /**
@@ -308,6 +308,10 @@ test("the Batches panel shows a held batch, its line and its last day, and point
       const first = body.locator('[data-batches-stop="open:repo-meterlab"] button');
       await focusOn(first);
       await pressKey(first, "ArrowDown");
+      // With no one answering the hold, Try again leads, ahead of Open in Settings.
+      const tryAgain = body.locator('[data-batches-stop="try-again:repo-meterlab"]');
+      await expect(tryAgain).toBeFocused();
+      await pressKey(tryAgain, "ArrowDown");
       const answer = body.locator('[data-batches-stop="answer:repo-meterlab"]');
       await expect(answer).toBeFocused();
       await pressKey(answer, "ArrowDown");
@@ -764,6 +768,177 @@ test("each left-out row says its next step and who has it, and one that needs yo
         words.batchesPanelLeftOutBecause({ reason: LEFT_OUT.rejoins.reason }),
       );
       if (evidence) await regionShot(group, join(evidence, "batches-details-left-out.png"));
+    });
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+/**
+ * A batched project with a 3-hour gap whose batch #31 of two changes runs its checks, and one
+ * more change waiting in line; launched against a disposable GitHub serving the batch's pull
+ * request with its checks still running.
+ */
+async function launchChecking() {
+  const userDataDir = scratchDir("infinitary-batch-controls-");
+  const { repoDir } = seedRepo(userDataDir);
+  const github = await startGitHubStub();
+  github.serveNumbered({ number: 31, branch: BRANCH, title: "Batch of 2 changes", headSha: HEAD });
+  github.setChecks(RUNNING);
+  seedGitHubSignIn(userDataDir);
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: REPO,
+    path: repoDir,
+    name: "meterlab",
+    setupKind: "clone",
+    origin: "https://github.com/o/meterlab.git",
+    runsOn: null,
+    delivery: "queue-pr",
+    rigor: "quick",
+  });
+  db.prepare("UPDATE repos SET batch_gap_minutes = 180 WHERE id = ?").run(REPO);
+  seedHostedOrigins(db, userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  const now = Date.now();
+  const ids = ["parser", "export", "legend"] as const;
+  const keys = {} as Record<(typeof ids)[number], string>;
+  for (const id of ids) {
+    keys[id] = seedTask(tasks, {
+      id: `t-${id}`,
+      title: CHANGES[id],
+      repoId: REPO,
+      repoDir,
+      branch: `inf/${id}`,
+      status: "idle",
+      startPolicy: "on-request",
+    }).key;
+    // The captain's merge click kept each change's approval at its version.
+    seedDelivery(tasks, `t-${id}`, {
+      mergeAuthorization: {
+        version: 1,
+        id: `approval-${id}`,
+        generation: 1,
+        issuer: "captain",
+        at: now - 3 * 60 * 60_000,
+        card: { id: `card-${id}`, offerId: `offer-${id}`, actionId: "merge" },
+        target: {
+          repoId: REPO,
+          host: "github.com",
+          owner: "o",
+          name: "meterlab",
+          branch: `inf/${id}`,
+          delivery: "direct-pr",
+          method: "squash",
+        },
+        approvedHead: HEADS[id],
+        lineage: [],
+        proceedWithOpen: false,
+        status: "standing",
+      },
+    });
+  }
+  const change = (id: (typeof ids)[number]) => ({
+    taskId: `t-${id}`,
+    branch: `inf/${id}`,
+    head: HEADS[id],
+    title: CHANGES[id],
+    body: "",
+    at: now - 3 * 60 * 60_000,
+  });
+  new RepoRegistry(db, userDataDir).recordBatch(REPO, {
+    line: [change("legend")],
+    open: {
+      branch: BRANCH,
+      base: "0000000000000000000000000000000000000000",
+      head: HEAD,
+      since: now - 41 * 60_000,
+      number: 31,
+      url: "https://github.com/o/meterlab/pull/31",
+      members: [
+        { ...change("parser"), commit: "a".repeat(40) },
+        { ...change("export"), commit: HEAD },
+      ],
+    },
+    formed: now - 41 * 60_000,
+    receipts: [],
+    leftOut: [],
+  });
+  db.close();
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    env: { ...github.env, ...SHORT_TICK },
+  });
+  return { launched, github, keys };
+}
+
+// The captain's ask for manual control of their batches - "stop current batch, start the waiting
+// batch, hold the waiting batch (past the scheduled gap)" - on the Batches panel, and their answer
+// on Stop: "Close it: changes go back in line, paused". The approved plan's done-when list: Pause
+// holds the waiting batch, Resume lets it go, and Stop closes the pull request, its changes wait
+// paused, and the last day shows it stopped by the captain.
+test("the Batches panel pauses and resumes new batches, and stops the open batch after asking", async () => {
+  test.setTimeout(3 * 60_000);
+  const { launched, github } = await launchChecking();
+  const { page } = launched;
+  try {
+    const panel = batchesPanel(page);
+    await expect(panel).toBeAttached({ timeout: 30_000 });
+    if ((await panel.getAttribute("data-side-panel-collapsed")) !== null)
+      await panel.getByRole("button", { name: `Expand ${batchesManifest.title}` }).click();
+    const body = panelBody(page, PANEL);
+    const control = (which: string) =>
+      body.locator(`[data-batches-control="${which}"]:not([data-batches-confirm] *)`);
+
+    await test.step("Pause holds new batches in the captain's own words, and Resume lets them form", async () => {
+      // A batch is open, so Start now waits for it to end.
+      await expect(control("pause")).toBeVisible();
+      await expect(control("start-now")).toHaveCount(0);
+      await clickInBody(control("pause"));
+      await expect(body.locator("[data-batches-paused]")).toContainText(
+        words
+          .batchesPanelPausedLine({ time: "" })
+          .replace(/\s*\.$/, "")
+          .trim(),
+      );
+      await expect(control("resume")).toBeVisible();
+      await expect(control("pause")).toHaveCount(0);
+      await clickInBody(control("resume"));
+      await expect(body.locator("[data-batches-paused]")).toHaveCount(0);
+      await expect(control("pause")).toBeVisible();
+    });
+
+    await test.step("Stop asks first, and Keep it leaves the batch running", async () => {
+      await clickInBody(control("stop"));
+      const confirm = body.locator("[data-batches-confirm]");
+      await expect(confirm).toContainText(words.batchesPanelStopAsk({ number: "31" }));
+      await expect(confirm).toContainText(words.batchesPanelStopSays({ count: 2 }));
+      await expect(confirm.locator('[data-batches-control="stop"]')).toBeFocused();
+      await clickInBody(confirm.locator('[data-batches-control="keep"]'));
+      await expect(confirm).toHaveCount(0);
+      expect(github.deletedBranches()).not.toContain(BRANCH);
+    });
+
+    await test.step("Stop batch closes the pull request and puts its changes back in line, paused", async () => {
+      await clickInBody(control("stop"));
+      await clickInBody(body.locator('[data-batches-confirm] [data-batches-control="stop"]'));
+      // The app deletes the batch's branch only once GitHub reads its pull request closed.
+      await expect.poll(() => github.deletedBranches(), { timeout: 30_000 }).toContain(BRANCH);
+      await expect(body.locator("[data-batches-open]")).toHaveCount(0);
+      await expect(body.locator("[data-batches-line]")).toContainText(
+        words.batchesPanelWaiting({ count: 3 }),
+      );
+      await expect(body.locator("[data-batches-paused]")).toBeVisible();
+      await expect(control("start-now")).toBeVisible();
+      await expect(control("resume")).toBeVisible();
+      await clickInBody(
+        body.getByRole("button", { name: words.batchesPanelLastDay(), exact: false }),
+      );
+      await expect(body.locator('[data-batches-finished="31"]')).toContainText(
+        words.batchesPanelStopped(),
+      );
     });
   } finally {
     await launched.close();

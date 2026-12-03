@@ -367,7 +367,18 @@ public enum PhoneMessages {
     public static func `automationWaitsFor`() -> String { PhoneWords.format("automationWaitsFor", []) }
     public static func `automationWaitsForNote`() -> String { PhoneWords.format("automationWaitsForNote", []) }
     public static func `automationWaitsForPlaceholder`() -> String { PhoneWords.format("automationWaitsForPlaceholder", []) }
+    public static func `batchesCheckWaitingPaused`() -> String { PhoneWords.format("batchesCheckWaitingPaused", []) }
+    public static func `batchesControlNotBatched`(`project`: String) -> String { PhoneWords.format("batchesControlNotBatched", [`project`]) }
+    public static func `batchesControlStartEmpty`(`project`: String) -> String { PhoneWords.format("batchesControlStartEmpty", [`project`]) }
+    public static func `batchesControlStartOpen`(`label`: String, `project`: String) -> String { PhoneWords.format("batchesControlStartOpen", [`label`, `project`]) }
+    public static func `batchesControlStopEnded`() -> String { PhoneWords.format("batchesControlStopEnded", []) }
+    public static func `batchesControlStopHeld`(`label`: String) -> String { PhoneWords.format("batchesControlStopHeld", [`label`]) }
+    public static func `batchesControlStopOpening`() -> String { PhoneWords.format("batchesControlStopOpening", []) }
+    public static func `batchesControlStopQueued`(`label`: String) -> String { PhoneWords.format("batchesControlStopQueued", [`label`]) }
+    public static func `batchesControlStopStillOpen`(`label`: String) -> String { PhoneWords.format("batchesControlStopStillOpen", [`label`]) }
+    public static func `batchesControlStopUnconfirmed`(`label`: String) -> String { PhoneWords.format("batchesControlStopUnconfirmed", [`label`]) }
     public static func `batchesPanelAfter`(`number`: String) -> String { PhoneWords.format("batchesPanelAfter", [`number`]) }
+    public static func `batchesPanelAnswerYourself`() -> String { PhoneWords.format("batchesPanelAnswerYourself", []) }
     public static func `batchesPanelBatchTitle`(`count`: Int, `number`: String) -> String { PhoneWords.format("batchesPanelBatchTitle", [`count`, `number`]) }
     public static func `batchesPanelChecking`(`duration`: String) -> String { PhoneWords.format("batchesPanelChecking", [`duration`]) }
     public static func `batchesPanelCheckingFix`(`key`: String) -> String { PhoneWords.format("batchesPanelCheckingFix", [`key`]) }
@@ -429,16 +440,32 @@ public enum PhoneMessages {
     public static func `batchesPanelNextRejoinsSentence`() -> String { PhoneWords.format("batchesPanelNextRejoinsSentence", []) }
     public static func `batchesPanelNextReview`() -> String { PhoneWords.format("batchesPanelNextReview", []) }
     public static func `batchesPanelNextReviewSentence`(`key`: String) -> String { PhoneWords.format("batchesPanelNextReviewSentence", [`key`]) }
+    public static func `batchesPanelNoneWaiting`() -> String { PhoneWords.format("batchesPanelNoneWaiting", []) }
+    public static func `batchesPanelNothingToControl`() -> String { PhoneWords.format("batchesPanelNothingToControl", []) }
     public static func `batchesPanelOpenSettings`() -> String { PhoneWords.format("batchesPanelOpenSettings", []) }
     public static func `batchesPanelOpenTask`(`key`: String) -> String { PhoneWords.format("batchesPanelOpenTask", [`key`]) }
     public static func `batchesPanelOpening`() -> String { PhoneWords.format("batchesPanelOpening", []) }
+    public static func `batchesPanelPause`() -> String { PhoneWords.format("batchesPanelPause", []) }
+    public static func `batchesPanelPausedFor`(`duration`: String) -> String { PhoneWords.format("batchesPanelPausedFor", [`duration`]) }
+    public static func `batchesPanelPausedHeading`() -> String { PhoneWords.format("batchesPanelPausedHeading", []) }
+    public static func `batchesPanelPausedLine`(`time`: String) -> String { PhoneWords.format("batchesPanelPausedLine", [`time`]) }
     public static func `batchesPanelRepairing`(`duration`: String) -> String { PhoneWords.format("batchesPanelRepairing", [`duration`]) }
     public static func `batchesPanelRerunPassed`() -> String { PhoneWords.format("batchesPanelRerunPassed", []) }
+    public static func `batchesPanelResume`() -> String { PhoneWords.format("batchesPanelResume", []) }
+    public static func `batchesPanelStartNow`() -> String { PhoneWords.format("batchesPanelStartNow", []) }
     public static func `batchesPanelStateChecking`(`time`: String) -> String { PhoneWords.format("batchesPanelStateChecking", [`time`]) }
     public static func `batchesPanelStateCombining`() -> String { PhoneWords.format("batchesPanelStateCombining", []) }
     public static func `batchesPanelStateOpening`() -> String { PhoneWords.format("batchesPanelStateOpening", []) }
     public static func `batchesPanelStateQueue`() -> String { PhoneWords.format("batchesPanelStateQueue", []) }
+    public static func `batchesPanelStop`() -> String { PhoneWords.format("batchesPanelStop", []) }
+    public static func `batchesPanelStopAsk`(`number`: String) -> String { PhoneWords.format("batchesPanelStopAsk", [`number`]) }
+    public static func `batchesPanelStopConfirm`() -> String { PhoneWords.format("batchesPanelStopConfirm", []) }
+    public static func `batchesPanelStopKeep`() -> String { PhoneWords.format("batchesPanelStopKeep", []) }
+    public static func `batchesPanelStopSays`(`count`: Int) -> String { PhoneWords.format("batchesPanelStopSays", [`count`]) }
+    public static func `batchesPanelStopped`() -> String { PhoneWords.format("batchesPanelStopped", []) }
+    public static func `batchesPanelStoppedNumber`(`number`: String) -> String { PhoneWords.format("batchesPanelStoppedNumber", [`number`]) }
     public static func `batchesPanelTitle`() -> String { PhoneWords.format("batchesPanelTitle", []) }
+    public static func `batchesPanelTryAgain`() -> String { PhoneWords.format("batchesPanelTryAgain", []) }
     public static func `batchesPanelWaiting`(`count`: Int) -> String { PhoneWords.format("batchesPanelWaiting", [`count`]) }
     public static func `batchesPanelWaitingCount`(`count`: Int) -> String { PhoneWords.format("batchesPanelWaitingCount", [`count`]) }
     public static func `batchesPanelWaitingHeading`() -> String { PhoneWords.format("batchesPanelWaitingHeading", []) }
@@ -447,6 +474,7 @@ public enum PhoneMessages {
     public static func `batchesPanelWaitsFix`() -> String { PhoneWords.format("batchesPanelWaitsFix", []) }
     public static func `batchesPanelWaitsGap`(`time`: String) -> String { PhoneWords.format("batchesPanelWaitsGap", [`time`]) }
     public static func `batchesPanelWaitsNow`() -> String { PhoneWords.format("batchesPanelWaitsNow", []) }
+    public static func `batchesPanelWaitsPaused`() -> String { PhoneWords.format("batchesPanelWaitsPaused", []) }
     public static func `batchesPanelWhoApprove`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoApprove", [`key`]) }
     public static func `batchesPanelWhoCard`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoCard", [`key`]) }
     public static func `batchesPanelWhoFixing`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixing", [`key`]) }
@@ -989,6 +1017,14 @@ public enum PhoneMessages {
     public static func `commandNoticeWindowUpdating`() -> String { PhoneWords.format("commandNoticeWindowUpdating", []) }
     public static func `commandPanelBatchesPanelOpen`() -> String { PhoneWords.format("commandPanelBatchesPanelOpen", []) }
     public static func `commandPanelBatchesPanelOpenWords`() -> String { PhoneWords.format("commandPanelBatchesPanelOpenWords", []) }
+    public static func `commandPanelBatchesPanelPause`() -> String { PhoneWords.format("commandPanelBatchesPanelPause", []) }
+    public static func `commandPanelBatchesPanelPauseWords`() -> String { PhoneWords.format("commandPanelBatchesPanelPauseWords", []) }
+    public static func `commandPanelBatchesPanelResume`() -> String { PhoneWords.format("commandPanelBatchesPanelResume", []) }
+    public static func `commandPanelBatchesPanelResumeWords`() -> String { PhoneWords.format("commandPanelBatchesPanelResumeWords", []) }
+    public static func `commandPanelBatchesPanelStartNow`() -> String { PhoneWords.format("commandPanelBatchesPanelStartNow", []) }
+    public static func `commandPanelBatchesPanelStartNowWords`() -> String { PhoneWords.format("commandPanelBatchesPanelStartNowWords", []) }
+    public static func `commandPanelBatchesPanelStop`() -> String { PhoneWords.format("commandPanelBatchesPanelStop", []) }
+    public static func `commandPanelBatchesPanelStopWords`() -> String { PhoneWords.format("commandPanelBatchesPanelStopWords", []) }
     public static func `commandPanelKnowledgeOpen`() -> String { PhoneWords.format("commandPanelKnowledgeOpen", []) }
     public static func `commandPanelKnowledgeOpenWords`() -> String { PhoneWords.format("commandPanelKnowledgeOpenWords", []) }
     public static func `commandPanelNowBoard`() -> String { PhoneWords.format("commandPanelNowBoard", []) }
@@ -4375,6 +4411,7 @@ public enum PhoneMessages {
     public static func `settingsProjectsBatchGapHours`(`count`: Int) -> String { PhoneWords.format("settingsProjectsBatchGapHours", [`count`]) }
     public static func `settingsProjectsBatchGapMinutes`(`count`: Int) -> String { PhoneWords.format("settingsProjectsBatchGapMinutes", [`count`]) }
     public static func `settingsProjectsBatchGapNow`() -> String { PhoneWords.format("settingsProjectsBatchGapNow", []) }
+    public static func `settingsProjectsBatchGapPaused`(`time`: String) -> String { PhoneWords.format("settingsProjectsBatchGapPaused", [`time`]) }
     public static func `settingsProjectsBatchHeld`() -> String { PhoneWords.format("settingsProjectsBatchHeld", []) }
     public static func `settingsProjectsBatchHeldChecks`(`checks`: String, `count`: Int, `since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldChecks", [`checks`, `count`, `since`]) }
     public static func `settingsProjectsBatchHeldChecksUnnamed`(`count`: Int, `since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldChecksUnnamed", [`count`, `since`]) }
@@ -5899,7 +5936,18 @@ extension PhoneWords {
         "automationWaitsFor": [],
         "automationWaitsForNote": [],
         "automationWaitsForPlaceholder": [],
+        "batchesCheckWaitingPaused": [],
+        "batchesControlNotBatched": ["project"],
+        "batchesControlStartEmpty": ["project"],
+        "batchesControlStartOpen": ["label", "project"],
+        "batchesControlStopEnded": [],
+        "batchesControlStopHeld": ["label"],
+        "batchesControlStopOpening": [],
+        "batchesControlStopQueued": ["label"],
+        "batchesControlStopStillOpen": ["label"],
+        "batchesControlStopUnconfirmed": ["label"],
         "batchesPanelAfter": ["number"],
+        "batchesPanelAnswerYourself": [],
         "batchesPanelBatchTitle": ["count", "number"],
         "batchesPanelChecking": ["duration"],
         "batchesPanelCheckingFix": ["key"],
@@ -5961,16 +6009,32 @@ extension PhoneWords {
         "batchesPanelNextRejoinsSentence": [],
         "batchesPanelNextReview": [],
         "batchesPanelNextReviewSentence": ["key"],
+        "batchesPanelNoneWaiting": [],
+        "batchesPanelNothingToControl": [],
         "batchesPanelOpenSettings": [],
         "batchesPanelOpenTask": ["key"],
         "batchesPanelOpening": [],
+        "batchesPanelPause": [],
+        "batchesPanelPausedFor": ["duration"],
+        "batchesPanelPausedHeading": [],
+        "batchesPanelPausedLine": ["time"],
         "batchesPanelRepairing": ["duration"],
         "batchesPanelRerunPassed": [],
+        "batchesPanelResume": [],
+        "batchesPanelStartNow": [],
         "batchesPanelStateChecking": ["time"],
         "batchesPanelStateCombining": [],
         "batchesPanelStateOpening": [],
         "batchesPanelStateQueue": [],
+        "batchesPanelStop": [],
+        "batchesPanelStopAsk": ["number"],
+        "batchesPanelStopConfirm": [],
+        "batchesPanelStopKeep": [],
+        "batchesPanelStopSays": ["count"],
+        "batchesPanelStopped": [],
+        "batchesPanelStoppedNumber": ["number"],
         "batchesPanelTitle": [],
+        "batchesPanelTryAgain": [],
         "batchesPanelWaiting": ["count"],
         "batchesPanelWaitingCount": ["count"],
         "batchesPanelWaitingHeading": [],
@@ -5979,6 +6043,7 @@ extension PhoneWords {
         "batchesPanelWaitsFix": [],
         "batchesPanelWaitsGap": ["time"],
         "batchesPanelWaitsNow": [],
+        "batchesPanelWaitsPaused": [],
         "batchesPanelWhoApprove": ["key"],
         "batchesPanelWhoCard": ["key"],
         "batchesPanelWhoFixing": ["key"],
@@ -6521,6 +6586,14 @@ extension PhoneWords {
         "commandNoticeWindowUpdating": [],
         "commandPanelBatchesPanelOpen": [],
         "commandPanelBatchesPanelOpenWords": [],
+        "commandPanelBatchesPanelPause": [],
+        "commandPanelBatchesPanelPauseWords": [],
+        "commandPanelBatchesPanelResume": [],
+        "commandPanelBatchesPanelResumeWords": [],
+        "commandPanelBatchesPanelStartNow": [],
+        "commandPanelBatchesPanelStartNowWords": [],
+        "commandPanelBatchesPanelStop": [],
+        "commandPanelBatchesPanelStopWords": [],
         "commandPanelKnowledgeOpen": [],
         "commandPanelKnowledgeOpenWords": [],
         "commandPanelNowBoard": [],
@@ -9907,6 +9980,7 @@ extension PhoneWords {
         "settingsProjectsBatchGapHours": ["count"],
         "settingsProjectsBatchGapMinutes": ["count"],
         "settingsProjectsBatchGapNow": [],
+        "settingsProjectsBatchGapPaused": ["time"],
         "settingsProjectsBatchHeld": [],
         "settingsProjectsBatchHeldChecks": ["checks", "count", "since"],
         "settingsProjectsBatchHeldChecksUnnamed": ["count", "since"],
@@ -11085,6 +11159,7 @@ extension PhoneWords {
         "batchesPanelMinutes": "count",
         "batchesPanelMore": "count",
         "batchesPanelNewBatchTitle": "count",
+        "batchesPanelStopSays": "count",
         "batchesPanelWaiting": "count",
         "batchesPanelWaitingCount": "count",
         "cardAfterMergeWait": "count",
