@@ -1930,6 +1930,7 @@
   {"said":{"m":"panelChangePersonalResources"},"words":"Your personal resources"},
   {"said":{"m":"panelChangePrivateSiteRemove"},"words":"Take back a private site a task browser may reach"},
   {"said":{"m":"panelChangeProjectBatchAnswer"},"words":"Answer a project's batch question"},
+  {"said":{"m":"panelChangeProjectBatchControl"},"words":"Start, pause, resume or stop a project's batches"},
   {"said":{"m":"panelChangeProjectMove"},"words":"Which project a repository is in"},
   {"said":{"m":"panelChangeProjectName"},"words":"A project's name"},
   {"said":{"m":"panelChangeProjectRunsOn"},"words":"Which computer runs a project's tasks"},

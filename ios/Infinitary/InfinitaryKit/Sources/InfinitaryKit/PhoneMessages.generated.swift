@@ -2263,6 +2263,7 @@ public enum PhoneMessages {
     public static func `panelChangePersonalResources`() -> String { PhoneWords.format("panelChangePersonalResources", []) }
     public static func `panelChangePrivateSiteRemove`() -> String { PhoneWords.format("panelChangePrivateSiteRemove", []) }
     public static func `panelChangeProjectBatchAnswer`() -> String { PhoneWords.format("panelChangeProjectBatchAnswer", []) }
+    public static func `panelChangeProjectBatchControl`() -> String { PhoneWords.format("panelChangeProjectBatchControl", []) }
     public static func `panelChangeProjectMove`() -> String { PhoneWords.format("panelChangeProjectMove", []) }
     public static func `panelChangeProjectName`() -> String { PhoneWords.format("panelChangeProjectName", []) }
     public static func `panelChangeProjectRunsOn`() -> String { PhoneWords.format("panelChangeProjectRunsOn", []) }
@@ -7833,6 +7834,7 @@ extension PhoneWords {
         "panelChangePersonalResources": [],
         "panelChangePrivateSiteRemove": [],
         "panelChangeProjectBatchAnswer": [],
+        "panelChangeProjectBatchControl": [],
         "panelChangeProjectMove": [],
         "panelChangeProjectName": [],
         "panelChangeProjectRunsOn": [],

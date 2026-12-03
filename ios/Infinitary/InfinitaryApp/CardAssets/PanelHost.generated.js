@@ -58800,6 +58800,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Answer a project's batch question`;
   }
+  function panelChangeProjectBatchControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء دفعات مشروع أو إيقافها مؤقتًا أو استئنافها أو إيقافها`;
+      case "de":
+        return `Bündel eines Projekts starten, pausieren, fortsetzen oder stoppen`;
+      case "es":
+        return `Iniciar, pausar, reanudar o detener los lotes de un proyecto`;
+      case "fr":
+        return `Démarrer, mettre en pause, reprendre ou arrêter les lots d’un projet`;
+      case "ja":
+        return `プロジェクトの一括プルリクエストを開始、一時停止、再開、停止する`;
+      case "ko":
+        return `프로젝트의 일괄 끌어오기 요청을 시작, 일시 정지, 재개 또는 중지하기`;
+      case "pt-BR":
+        return `Iniciar, pausar, retomar ou parar os lotes de um projeto`;
+      case "zh-Hans":
+        return `开始、暂停、恢复或停止项目的批次`;
+      case "zh-Hant":
+        return `開始、暫停、繼續或停止專案的批次`;
+      case "en-XA":
+        return `[Šţáŕţ, þáûšé, ŕéšûɱé öŕ šţöþ á þŕöĵéçţ'š ƀáţçĥéš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start, pause, resume or stop a project's batches‬`;
+    }
+    return `Start, pause, resume or stop a project's batches`;
+  }
   function panelChangeProjectMove() {
     switch (currentLanguage()) {
       case "ar":
@@ -136538,6 +136565,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangePersonalResources,
     panelChangePrivateSiteRemove,
     panelChangeProjectBatchAnswer,
+    panelChangeProjectBatchControl,
     panelChangeProjectMove,
     panelChangeProjectName,
     panelChangeProjectRunsOn,
@@ -140888,6 +140916,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangePersonalResources": [],
     "panelChangePrivateSiteRemove": [],
     "panelChangeProjectBatchAnswer": [],
+    "panelChangeProjectBatchControl": [],
     "panelChangeProjectMove": [],
     "panelChangeProjectName": [],
     "panelChangeProjectRunsOn": [],
