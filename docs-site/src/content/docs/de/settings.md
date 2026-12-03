@@ -1,5 +1,5 @@
 ---
-source: d8babfef273249fd
+source: 7bb7689f2f8ec9f0
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -45,7 +45,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Arbeitsdateien abgeschlossener Aufgaben behalten** legt fest, wie lange die Belege, der temporäre Ordner und die Entwürfe eines Crewmitglieds nach dem Abschluss seiner Aufgabe bleiben: **Eine Woche**, **30 Tage**, **90 Tage**, **Ein Jahr** oder **Bis ich sie entferne**.
   Eine längere Zeit verschiebt sie in einen Ordner für behaltene Arbeitsdateien, getrennt vom Verlauf der Aufgabe, und löscht sie, wenn die Zeit abläuft.
   **Ordner öffnen** zeigt sie, und **Entfernen** löscht sie nach einer Rückfrage alle; eine kürzere Zeit sagt, von wie vielen Aufgaben sie Dateien löscht, und fragt vorher.
-  Manche Dateien gehen nach ihrer eigenen Regel, egal was du wählst: Dateien von Google und anderen externen Diensten nach 30 Tagen, die Arbeitskopie einer Aufgabe beim Abschluss und Dateien, die Infinitary für sich selbst erzeugt.
+  Manche Dateien gehen nach ihrer eigenen Regel, egal was du wählst: Dateien von Google nach 30 Tagen, die Arbeitskopie einer Aufgabe beim Abschluss und Dateien, die Infinitary für sich selbst erzeugt.
   Andere liegen außerhalb der Reichweite von Infinitary: die eigenen Dateien der KI-Programme, Entwürfe, die sie im temporären Ordner deines Computers lassen, was KI-Anbieter aufbewahren, Protokolle beim Host deines Projekts und deine Backups.
 - **Aufgabendaten endgültig löschen** entfernt jede Aufgabe mit ihrer Arbeitskopie, ihren Notizen, ihren Karten und ihren behaltenen Arbeitsdateien sowie das Wissen, das deine Crew festgehalten hat.
   Deine Projekte, Anmeldungen und Einstellungen bleiben.

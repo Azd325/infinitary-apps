@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { KeptFilesLength } from "@shared/keptFiles";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { OutsideReads } from "../integrations/outsideReads";
 import { type AppPaths, appPathsFor } from "../paths";
@@ -29,8 +29,8 @@ const KEPT = [...APP_KEPT_PARTS].sort();
 
 function setup(start: KeptFilesLength = "30-days") {
   const paths = appPathsFor(scratchDir("infinitary-kept-files-"));
-  // 8 PM on April 11, 1970 in this computer's own time zone: each expected day below is typed, and in a
-  // zone behind UTC the UTC day is already the next one, so a day read in UTC fails here.
+  // 8 PM on April 11, 1970 in Los Angeles, where every case runs (the zone is pinned below): the UTC
+  // day is already April 12, so a day read in UTC fails here on any runner, and each expected day is typed.
   let now = new Date(1970, 3, 11, 20).getTime();
   let length: KeptFilesLength = start;
   const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => now, strict: true });
@@ -104,6 +104,17 @@ const notesWith = (tasks: TaskService, id: string, field: string) =>
   tasks.timeline(id).filter((event) => event.data?.[field] !== undefined);
 
 describe("a closed task's working files kept longer", () => {
+  // Pinned so the typed days above hold on every runner, whatever its own zone.
+  let zone: string | undefined;
+  beforeEach(() => {
+    zone = process.env.TZ;
+    process.env.TZ = "America/Los_Angeles";
+  });
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
   it("move apart a week after the close instead of going, saying until when", async () => {
     const { paths, tasks, workspace, kept, leftovers, pass, closed } = setup("30-days");
     const task = closed("kept-a");
@@ -173,7 +184,6 @@ describe("a closed task's working files kept longer", () => {
     writeFileSync(join(temp, "answers", "long.txt"), "a long tool answer");
     tasks.close("temp-a", { status: "dropped", reason: "cancelled", actor: "captain" });
     const key = (tasks.get("temp-a") as { key: string }).key;
-    const closedAt = tasks.get("temp-a")?.closedAt as number;
     await temps.sweep();
 
     expect(existsSync(temp)).toBe(false);

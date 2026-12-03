@@ -117,10 +117,12 @@ test("choose, keep, shorten and remove kept working files from the keyboard", as
     await pickLength(select, ["ArrowUp", "ArrowUp"], "week");
     await expect(keep).toBeFocused();
     await pressKey(keep, "Tab");
-    await pressKey(
-      question.getByRole("button", { name: m.settingsGeneralKeptFilesShorterConfirm() }),
-      "Enter",
-    );
+    const shorten = question.getByRole("button", {
+      name: m.settingsGeneralKeptFilesShorterConfirm(),
+    });
+    // Tab from Keep reaches the confirming button, the one key between keeping and deleting.
+    await expect(shorten).toBeFocused();
+    await pressKey(shorten, "Enter");
     await expect(question).toHaveCount(0);
     await expect(select).toHaveValue("week");
     await expect.poll(() => existsSync(join(keptDir, "OLD-1"))).toBe(false);
@@ -143,10 +145,12 @@ test("choose, keep, shorten and remove kept working files from the keyboard", as
     await expect(question).toContainText(m.settingsGeneralKeptFilesRemoveQuestion());
     await expect(keep).toBeFocused();
     await pressKey(keep, "Tab");
-    await pressKey(
-      question.getByRole("button", { name: m.settingsGeneralKeptFilesRemoveConfirm() }),
-      "Enter",
-    );
+    const removeAll = question.getByRole("button", {
+      name: m.settingsGeneralKeptFilesRemoveConfirm(),
+    });
+    // Tab from Keep reaches the confirming button, the one key between keeping and deleting.
+    await expect(removeAll).toBeFocused();
+    await pressKey(removeAll, "Enter");
     await expect(question).toHaveCount(0);
     await expect(remove).toHaveCount(0);
     await expect(row.locator("[data-kept-files-held]")).toHaveCount(0);
