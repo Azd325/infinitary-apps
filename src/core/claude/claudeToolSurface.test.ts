@@ -857,8 +857,14 @@ describe("the accepted plan through the real Claude client", () => {
             scorePlanRead(test, [{ ...reads[0]!, servedText: "truncated" }], native),
           ).not.toEqual([]);
           expect(scorePlanRead(test, reads, [])).not.toEqual([]);
-          if (parseTasksQueryText(served[0]!).omitted.length > 0) {
-            expect(scorePlanRead(test, reads.slice(0, -1), native)).not.toEqual([]);
+          // INF-8684 fix 3: the report and offer must be read whole, as words or markup.
+          const spec = ["outcome", "card", "card_words"];
+          const named = parseTasksQueryText(served[0]!).omitted.map(({ field }) => field);
+          if (named.some((field) => spec.includes(field))) {
+            const withoutSpec = reads.filter(
+              ({ text }) => !spec.includes(parseTasksFieldPage(text)?.field ?? ""),
+            );
+            expect(scorePlanRead(test, withoutSpec, native)).not.toEqual([]);
           }
         }
         expect(api.requests).toHaveLength(served.length + 1);

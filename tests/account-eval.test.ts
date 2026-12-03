@@ -17,6 +17,7 @@ import {
   largeDesignCase,
   scoreAcceptedPlan,
   scoreLargeDesign,
+  scorePlanRead,
   scoreReadyPlanPieces,
 } from "../scripts/evals/acceptedPlan.ts";
 import {
@@ -1622,6 +1623,41 @@ it("fails and disposes a missing acceptance wake instead of hanging preparation"
   } finally {
     enqueue.mockRestore();
     vi.useRealTimers();
+  }
+});
+
+// INF-8684 fix 3: the overview names long fields, so the live score needs the plan's
+// report, offer (as words or markup) and answers read whole, not every named field.
+it("scores a plan read by the fields that carry its spec", async () => {
+  const host = await approvalHost(
+    acceptedPlanCase,
+    scratchDir("accepted-plan-fields-"),
+    { provider: "fm-mock", id: "mock-1" },
+    [],
+  );
+  try {
+    const tool = host.spec.tools.find(({ name }) => name === "tasks")!;
+    const overview = (await tool.run({ key: "PLAN" })).text;
+    const pages = async (field: string) => pageTaskField((args) => tool.run(args), "PLAN", field);
+    const served = async (fields: string[]) => {
+      const texts = [overview, ...(await Promise.all(fields.map(pages))).flat()];
+      const native = texts.map((text) => ({ role: "toolResult", content: text }));
+      return scorePlanRead(
+        acceptedPlanCase,
+        texts.map((text) => ({ text, servedText: text })),
+        native,
+      );
+    };
+    expect(await served(["outcome", "card_words"])).toEqual([]);
+    expect(await served(["outcome", "card"])).toEqual([]);
+    expect(await served(["outcome"])).toEqual([
+      "The read did not retain the full report, answers and offer",
+    ]);
+    expect(await served(["card_words"])).toEqual([
+      "The read did not retain the full report, answers and offer",
+    ]);
+  } finally {
+    await host.close();
   }
 });
 
