@@ -116,7 +116,6 @@ async function heldHome(options: { held?: boolean; plan?: string } = {}) {
     vault: store.vault,
     served: store.served,
     auth: { catalogModels: () => [] } as never,
-    allowanceRead: () => void store.served.retryDeferred(),
     planChanged: (accountId) => void store.readAccount(accountId),
     broadcast: () => {
       pushes += 1;

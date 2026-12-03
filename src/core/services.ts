@@ -566,9 +566,6 @@ export async function createServices(
     claudeAccess: () => claudeBackend.access(),
     // A plan change can change what the account is offered: its list is read now.
     planChanged: (accountId) => void readAccount(accountId),
-    // A list read a session's hold on its store deferred is tried again at
-    // the next allowance read, not a day later (docs/model-lists.md).
-    allowanceRead: () => void served.retryDeferred(),
     broadcast: (snapshot) => {
       placedWork.observe("home", snapshot);
       onQuotaRefreshed();

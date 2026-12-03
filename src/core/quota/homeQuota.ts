@@ -145,12 +145,6 @@ export function startHomeQuota(options: {
    * did (`PlanWatch`), which can change the models it is offered.
    */
   planChanged?: (accountId: string) => void;
-  /**
-   * An allowance read ended, whatever it read. Never on `broadcast`: a model
-   * list read's own settle pushes the snapshot again (`QuotaService.recatalog`),
-   * so work started from a push would start itself.
-   */
-  allowanceRead?: () => void;
 }): HomeQuota {
   const { host, db, vault, served, auth } = options;
   const plans = new PlanWatch();
@@ -366,7 +360,11 @@ export function startHomeQuota(options: {
       try {
         return await quotaRefresh(reason);
       } finally {
-        options.allowanceRead?.();
+        // A list read a session's hold on its store deferred is tried again
+        // here, not a day later, and never on a snapshot push: a list read's
+        // own settle pushes the snapshot again (`QuotaService.recatalog`), so
+        // a retry started from a push would start itself.
+        void served.retryDeferred();
       }
     },
     db,
