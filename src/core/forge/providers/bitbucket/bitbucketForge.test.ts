@@ -870,7 +870,7 @@ describe("stopping a stopped batch's Bitbucket pipelines", () => {
       [stop(1)]: () => new Response(null, { status: 204 }),
       [stop(2)]: () => new Response(null, { status: 204 }),
     });
-    expect(await forge.cancelChecks(change)).toBe(2);
+    await expect(forge.cancelChecks(change)).resolves.toBeUndefined();
     expect(stops(sent)).toEqual([stop(1).slice(5), stop(2).slice(5)]);
   });
 

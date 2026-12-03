@@ -429,8 +429,8 @@ export class GitHubForge implements Forge {
     return this.checkReads(change).read(change, movedPast);
   }
 
-  async cancelChecks(change: ForgeChange): Promise<number> {
-    return this.checkReads(change).cancel(change, async (run) => {
+  async cancelChecks(change: ForgeChange): Promise<void> {
+    await this.checkReads(change).cancel(change, async (run) => {
       let status: number | undefined;
       try {
         await this.request(
@@ -444,11 +444,9 @@ export class GitHubForge implements Forge {
             status = observed;
           },
         );
-        return true;
       } catch (caught) {
         // GitHub answers 409 for a run that finished between the reading and the cancel.
-        if (status === 409) return false;
-        throw caught;
+        if (status !== 409) throw caught;
       }
     });
   }

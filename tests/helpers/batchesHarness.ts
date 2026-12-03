@@ -374,7 +374,6 @@ function standInHost(ways: MergeWays) {
         head: change.headSha,
         state: pull?.state ?? "open",
       });
-      return 1;
     },
     ownComments: async (number: number, marker: string) =>
       (host.comments.get(number) ?? [])

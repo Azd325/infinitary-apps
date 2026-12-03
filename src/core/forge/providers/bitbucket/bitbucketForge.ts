@@ -770,12 +770,11 @@ export class BitbucketForge implements Forge {
    * for its pull request; each one not completed is stopped. A pipeline older than the
    * newest page of the repository's pipelines has long finished.
    */
-  async cancelChecks(change: ForgeChange): Promise<number> {
+  async cancelChecks(change: ForgeChange): Promise<void> {
     const listed = await this.read<{ values?: PipelineListJson[] } | null>(
       `${this.repositoryPath()}/pipelines?sort=-created_on&pagelen=${PIPELINE_PAGE_LENGTH}`,
     );
     if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pipelines");
-    let cancelled = 0;
     const refused: string[] = [];
     for (const pipeline of listed.values) {
       const target = pipeline.target;
@@ -791,7 +790,6 @@ export class BitbucketForge implements Forge {
           "POST",
           `${this.repositoryPath()}/pipelines/${encodeURIComponent(pipeline.uuid)}/stopPipeline`,
         );
-        cancelled += 1;
       } catch (caught) {
         if (isSignInForgeFailure(caught)) throw caught;
         refused.push(caught instanceof Error ? caught.message : String(caught));
@@ -803,7 +801,6 @@ export class BitbucketForge implements Forge {
         // i18n-exempt: the host's own refusal, kept beside the Activity line that names it
         `${this.place} did not stop ${refused.length} of the pipelines: ${refused.join("; ")}`,
       );
-    return cancelled;
   }
 
   label(change: ForgeChange): string {

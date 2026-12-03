@@ -126,10 +126,10 @@ const TEAM_QUEUE_FILES: Record<string, readonly string[]> = {
   ".gitlab/infinitary": ["compose.sh", "rules.mjs", "message.mjs", "gitlab.mjs", "gitlab-cli.mjs"],
 };
 
-/** A merge request's own refs: its head, its merged result, its merge train. */
 /** A pipeline's statuses past cancelling: finished, or already being cancelled. */
 const PIPELINE_ENDED = new Set(["success", "failed", "canceled", "canceling", "skipped"]);
 
+/** A merge request's own refs: its head, its merged result, its merge train. */
 const MERGE_REQUEST_REF = /^refs\/merge-requests\/(\d+)\/(head|merge|train)$/;
 
 export class GitLabForge implements Forge {
@@ -365,7 +365,7 @@ export class GitLabForge implements Forge {
    * The pipelines that speak for the closed change's head, as `checks` counts them, on its
    * own branch or its merge request's refs; each one not finished is cancelled.
    */
-  async cancelChecks(change: ForgeChange): Promise<number> {
+  async cancelChecks(change: ForgeChange): Promise<void> {
     const iid = change.number;
     const ofRequest =
       iid === undefined
@@ -375,7 +375,6 @@ export class GitLabForge implements Forge {
       `${this.sourcePath()}/pipelines?sha=${encodeURIComponent(change.headSha)}&per_page=100`,
     );
     const counted = await this.countedPipelines([...ofRequest, ...onHead], change.headSha, iid);
-    let cancelled = 0;
     const refused: string[] = [];
     for (const pipeline of counted) {
       const ref = MERGE_REQUEST_REF.exec(pipeline.ref);
@@ -388,7 +387,6 @@ export class GitLabForge implements Forge {
           undefined,
           GITLAB_READ_MAX_BYTES,
         );
-        cancelled += 1;
       } catch (caught) {
         if (isSignInForgeFailure(caught)) throw caught;
         refused.push(caught instanceof Error ? caught.message : String(caught));
@@ -400,7 +398,6 @@ export class GitLabForge implements Forge {
         // i18n-exempt: the host's own refusal, kept beside the Activity line that names it
         `${this.place} did not cancel ${refused.length} of the pipelines: ${refused.join("; ")}`,
       );
-    return cancelled;
   }
 
   /**

@@ -571,11 +571,11 @@ export interface Forge {
    * Cancel the runs still queued or running at a closed change's version on its own
    * branch or for its pull request (docs/forge.md, "Batch controls"); a run that
    * finished meanwhile is left as it is. Every run is tried before
-   * a refusal throws, naming how many the host refused. Answers how many it cancelled.
+   * a refusal throws, naming how many the host refused.
    * Absent on a host whose checks the app cannot cancel, such as Bitbucket Data Center's
    * build statuses, which another service posts.
    */
-  cancelChecks?(change: ForgeChange): Promise<number>;
+  cancelChecks?(change: ForgeChange): Promise<void>;
   /** Close a change with a note saying where its work went. */
   closeWithNote?(change: ForgeChange, note: string): Promise<void>;
   /**

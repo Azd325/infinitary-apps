@@ -313,7 +313,7 @@ describe("cancelling a stopped batch's GitLab pipelines", () => {
 
   it("cancels the batch's own pipelines not finished, its merged result's included, and none other", async () => {
     const { forge, calls } = hostAnswering((id) => Response.json({ id, status: "canceling" }));
-    expect(await forge.cancelChecks(stopped)).toBe(2);
+    await expect(forge.cancelChecks(stopped)).resolves.toBeUndefined();
     expect(cancelsOf(calls)).toEqual([
       "/api/v4/projects/7/pipelines/501/cancel",
       "/api/v4/projects/7/pipelines/502/cancel",

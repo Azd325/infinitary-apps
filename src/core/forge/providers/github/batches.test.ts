@@ -449,15 +449,15 @@ describe("cancelling a stopped batch's GitHub Actions runs", () => {
 
   it("cancels the batch's own runs still queued or in progress, and none other", async () => {
     const { forge, calls } = hostAnswering(() => new Response(null, { status: 202 }));
-    expect(await forge.cancelChecks(stopped)).toBe(2);
+    await expect(forge.cancelChecks(stopped)).resolves.toBeUndefined();
     expect(cancelsOf(calls)).toEqual([
       "/repos/acme/meter/actions/runs/7001/cancel",
       "/repos/acme/meter/actions/runs/7002/cancel",
     ]);
   });
 
-  it("counts a run GitHub says finished meanwhile as nothing to cancel", async () => {
-    const { forge } = hostAnswering((id) =>
+  it("takes a run GitHub says finished meanwhile as nothing left to cancel, not a refusal", async () => {
+    const { forge, calls } = hostAnswering((id) =>
       id === 7001
         ? Response.json(
             { message: "Cannot cancel a workflow run that is completed." },
@@ -465,7 +465,11 @@ describe("cancelling a stopped batch's GitHub Actions runs", () => {
           )
         : new Response(null, { status: 202 }),
     );
-    expect(await forge.cancelChecks(stopped)).toBe(1);
+    await expect(forge.cancelChecks(stopped)).resolves.toBeUndefined();
+    expect(cancelsOf(calls)).toEqual([
+      "/repos/acme/meter/actions/runs/7001/cancel",
+      "/repos/acme/meter/actions/runs/7002/cancel",
+    ]);
   });
 
   it("tries every run before a refusal throws, naming how many GitHub refused", async () => {
