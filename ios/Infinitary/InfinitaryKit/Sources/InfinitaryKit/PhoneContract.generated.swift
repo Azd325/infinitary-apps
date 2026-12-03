@@ -265,6 +265,7 @@ public enum PhoneTaskRowWords {
     public static let held = PhoneMessages.`nowPanelRowHeld`()
     public static let maintainers = PhoneMessages.`nowPanelRowMaintainers`()
     public static let putOff = PhoneMessages.`nowPanelRowPutOff`()
+    public static let firstmate = PhoneMessages.`nowPanelRowFirstmate`()
     public static let reachConnecting = PhoneMessages.`nowPanelRowConnecting`()
     public static let reachUpdating = PhoneMessages.`nowPanelRowUpdating`()
     public static let reachRestarting = PhoneMessages.`nowPanelRowRestarting`()

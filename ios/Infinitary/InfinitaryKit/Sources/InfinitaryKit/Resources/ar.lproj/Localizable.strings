@@ -2065,6 +2065,7 @@
 "nowPanelRowChecks" = "الفحوصات";
 "nowPanelRowConnecting" = "جارٍ الاتصال";
 "nowPanelRowCouldNotStart" = "تعذّر البدء";
+"nowPanelRowFirstmate" = "نائب القبطان";
 "nowPanelRowFoundOn" = "وُجدت في %1$@";
 "nowPanelRowHeld" = "معلّقة";
 "nowPanelRowMaintainers" = "المشرفون";

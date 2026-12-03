@@ -2065,6 +2065,7 @@
 "nowPanelRowChecks" = "검사";
 "nowPanelRowConnecting" = "연결 중";
 "nowPanelRowCouldNotStart" = "시작하지 못함";
+"nowPanelRowFirstmate" = "일등항해사";
 "nowPanelRowFoundOn" = "%1$@에서 발견";
 "nowPanelRowHeld" = "보류";
 "nowPanelRowMaintainers" = "메인테이너";

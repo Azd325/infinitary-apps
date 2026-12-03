@@ -2065,6 +2065,7 @@
 "nowPanelRowChecks" = "checks";
 "nowPanelRowConnecting" = "connecting";
 "nowPanelRowCouldNotStart" = "could not start";
+"nowPanelRowFirstmate" = "first mate";
 "nowPanelRowFoundOn" = "found on %1$@";
 "nowPanelRowHeld" = "held";
 "nowPanelRowMaintainers" = "maintainers";

@@ -2065,6 +2065,7 @@
 "nowPanelRowChecks" = "检查";
 "nowPanelRowConnecting" = "正在连接";
 "nowPanelRowCouldNotStart" = "无法开始";
+"nowPanelRowFirstmate" = "大副";
 "nowPanelRowFoundOn" = "发现于 %1$@";
 "nowPanelRowHeld" = "暂缓";
 "nowPanelRowMaintainers" = "维护者";

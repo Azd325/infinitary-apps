@@ -2160,6 +2160,7 @@ public enum PhoneMessages {
     public static func `nowPanelRowConnecting`() -> String { PhoneWords.format("nowPanelRowConnecting", []) }
     public static func `nowPanelRowCouldNotStart`() -> String { PhoneWords.format("nowPanelRowCouldNotStart", []) }
     public static func `nowPanelRowFailedCount`(`count`: Int) -> String { PhoneWords.format("nowPanelRowFailedCount", [`count`]) }
+    public static func `nowPanelRowFirstmate`() -> String { PhoneWords.format("nowPanelRowFirstmate", []) }
     public static func `nowPanelRowFoundOn`(`key`: String) -> String { PhoneWords.format("nowPanelRowFoundOn", [`key`]) }
     public static func `nowPanelRowHeld`() -> String { PhoneWords.format("nowPanelRowHeld", []) }
     public static func `nowPanelRowMaintainers`() -> String { PhoneWords.format("nowPanelRowMaintainers", []) }
@@ -7700,6 +7701,7 @@ extension PhoneWords {
         "nowPanelRowConnecting": [],
         "nowPanelRowCouldNotStart": [],
         "nowPanelRowFailedCount": ["count"],
+        "nowPanelRowFirstmate": [],
         "nowPanelRowFoundOn": ["key"],
         "nowPanelRowHeld": [],
         "nowPanelRowMaintainers": [],

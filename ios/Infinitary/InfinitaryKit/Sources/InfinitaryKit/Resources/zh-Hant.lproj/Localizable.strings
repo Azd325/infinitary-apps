@@ -2065,6 +2065,7 @@
 "nowPanelRowChecks" = "檢查";
 "nowPanelRowConnecting" = "連線中";
 "nowPanelRowCouldNotStart" = "無法啟動";
+"nowPanelRowFirstmate" = "大副";
 "nowPanelRowFoundOn" = "發現於 %1$@";
 "nowPanelRowHeld" = "暫緩";
 "nowPanelRowMaintainers" = "維護者";

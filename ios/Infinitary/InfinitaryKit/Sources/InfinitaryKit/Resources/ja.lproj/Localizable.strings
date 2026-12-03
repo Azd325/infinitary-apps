@@ -2065,6 +2065,7 @@
 "nowPanelRowChecks" = "チェック";
 "nowPanelRowConnecting" = "接続中";
 "nowPanelRowCouldNotStart" = "開始できません";
+"nowPanelRowFirstmate" = "一等航海士";
 "nowPanelRowFoundOn" = "%1$@ で発見";
 "nowPanelRowHeld" = "保留中";
 "nowPanelRowMaintainers" = "メンテナー";
