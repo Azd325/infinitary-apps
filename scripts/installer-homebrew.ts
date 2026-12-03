@@ -31,8 +31,10 @@ export function prepareInstallerHomebrew(
   // formula and metadata file Homebrew reads, about 13 MB. `brew tap` clones
   // all 1.4 GB of history, which took seven minutes on the Mac mini's virtual
   // Mac and passed fifteen in release run 47006533527. The clone takes `brew
-  // tap`'s own options. Only `brew update` refuses a shallow core tap, and the
-  // check never runs it (HOMEBREW_NO_AUTO_UPDATE).
+  // tap`'s own options and Homebrew's own core address: Homebrew trusts the
+  // core tap's formulae, which a cask upgrade reads, only when the tap's
+  // origin is that address. Only `brew update` refuses a shallow core tap, and
+  // the check never runs it (HOMEBREW_NO_AUTO_UPDATE).
   if (!taps().includes("homebrew/core")) {
     const remote = env.HOMEBREW_CORE_GIT_REMOTE || HOMEBREW_CORE_DEFAULT_GIT_REMOTE;
     run(
