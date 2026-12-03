@@ -33,7 +33,7 @@ type Asking = { kind: "shorter"; length: KeptFilesLength; count: number } | { ki
  * that would delete kept files, and Remove, ask once on the row itself,
  * with the choice that keeps them focused so Enter never deletes.
  */
-export function KeptFilesRow({ remote }: { remote: boolean }) {
+export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?: number }) {
   const save = useSettingSave(() => window.infinitary.retention.keptFiles());
   const view = save.value;
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -44,9 +44,10 @@ export function KeptFilesRow({ remote }: { remote: boolean }) {
   // Where focus goes back when the question closes: the control that asked it.
   const answered = useRef<Asking["kind"] | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: purges counts Purge task data's runs, which delete kept files, so the row reads them again
   useEffect(() => {
     void save.refresh();
-  }, [save.refresh]);
+  }, [save.refresh, purges]);
   useLayoutEffect(() => {
     if (asking) {
       if (keep.current) focusWithRing(keep.current);

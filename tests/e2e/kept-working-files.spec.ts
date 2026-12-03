@@ -17,7 +17,8 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
  * many tasks' files go and asks once, with Keep focused so Enter keeps them;
  * confirming deletes only those; Open folder asks the system to open the
  * folder (recorded here instead of opening Finder); Remove asks once and
- * deletes everything kept, and focus comes back to the row.
+ * deletes everything kept, and focus comes back to the row; Purge task data
+ * deletes kept files too, and the row stops counting them.
  */
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -159,5 +160,30 @@ test("choose, keep, shorten and remove kept working files from the keyboard", as
     await expect.poll(() => existsSync(join(keptDir, "NEW-2"))).toBe(false);
   } finally {
     await second.close();
+  }
+
+  // Purge task data deletes kept files with the tasks (the captain's purge
+  // answer on INF-8658), and the row above it stops counting them.
+  seedKeptFiles(userDataDir, [
+    { key: "LATE-3", closedAt: Date.now() - 2 * DAY, evidenceBytes: EVIDENCE_BYTES },
+  ]);
+  const third = await launchApp({ userDataDir });
+  try {
+    const { app, page } = third;
+    await openGeneral(app, page);
+    const row = settingRow(page, "kept-working-files");
+    await expect(row.locator("[data-kept-files-held]")).toHaveText(
+      m.settingsGeneralKeptFilesHeld({ count: 1, size: fileSizeWords(EVIDENCE_BYTES) }),
+    );
+    const purge = settingRow(page, "purge-task-data");
+    await pressKey(purge.getByRole("button", { name: m.settingsGeneralPurgeButton() }), "Enter");
+    await pressKey(purge.getByRole("button", { name: m.settingsGeneralPurgeConfirm() }), "Enter");
+    await expect.poll(() => existsSync(join(keptDir, "LATE-3"))).toBe(false);
+    await expect(row.locator("[data-kept-files-held]")).toHaveCount(0);
+    await expect(row.getByRole("button", { name: m.settingsGeneralKeptFilesRemove() })).toHaveCount(
+      0,
+    );
+  } finally {
+    await third.close();
   }
 });
