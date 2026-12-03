@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it } from "vitest";
@@ -721,6 +721,18 @@ describe("the post-quantum half of a copy's lock", () => {
     const key = file && openKeyWith(held, file);
     expect(key?.length).toBe(32);
     key?.fill(0);
+    standbys.dispose();
+  });
+
+  it("leaves the copies' lock file alone on a sweep that changes nothing, once a lock carries its half", async () => {
+    const { userData, standbys } = await keptBefore({ now: true });
+    expect(readStandbyLocks(userData).locks[0]?.pq).toEqual(expect.any(String));
+    const path = join(userData, STANDBY_LOCKS_FILE);
+    // Spaced out as this app never writes it, so any rewrite shows.
+    const spaced = JSON.stringify(JSON.parse(readFileSync(path, "utf8")), null, 2);
+    writeFileSync(path, spaced);
+    await standbys.sweep();
+    expect(readFileSync(path, "utf8")).toBe(spaced);
     standbys.dispose();
   });
 

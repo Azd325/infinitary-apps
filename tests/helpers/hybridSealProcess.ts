@@ -10,8 +10,9 @@ import {
 /**
  * Entry the hybrid seal test bundles and runs inside Electron as Node: makes
  * a lock and its ML-KEM-768 half, seals an invented archive's key to them,
- * and prints as JSON whether the half was made, the entry is hybrid, both
- * halves open it, and the X25519 lock alone does not.
+ * and prints as JSON whether the half was made, the bytes its keychain item
+ * holds, whether the entry is hybrid, both halves open it, and the X25519
+ * lock alone does not.
  */
 const lock = makeLock();
 const half = makeHalf();
@@ -35,6 +36,7 @@ console.log(
     electron: process.versions.electron ?? null,
     platform: process.platform,
     half: half !== undefined,
+    heldBytes: Buffer.byteLength(JSON.stringify(half ?? {})),
     hybrid: entry.kem !== undefined,
     opened: openKeyWith(lock, file, half)?.equals(key) ?? false,
     alone: openKeyWith(lock, file) !== undefined,

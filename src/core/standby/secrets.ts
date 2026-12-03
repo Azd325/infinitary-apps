@@ -236,11 +236,11 @@ export class StandbySecrets {
       // A computer that no longer lists the change, as after a downgrade, is sealed X25519 again.
       const kept = locks.locks
         .filter((each) => listed.has(each.device))
-        .map(({ pq, ...each }) =>
-          pq && this.options.hybrid?.(each.device) === false
-            ? each
-            : { ...each, ...(pq ? { pq } : {}) },
-        );
+        .map((lock) => {
+          if (!lock.pq || this.options.hybrid?.(lock.device) !== false) return lock;
+          const { pq: _dropped, ...each } = lock;
+          return each;
+        });
       if (JSON.stringify(kept) !== JSON.stringify(locks.locks))
         writeStandbyLocks(this.options.userData, { locks: kept });
       await this.sealNow();

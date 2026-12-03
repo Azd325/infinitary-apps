@@ -113,9 +113,10 @@ const heldLockSchema = z.object({
 export type HeldLock = z.infer<typeof heldLockSchema>;
 
 /**
- * A lock's ML-KEM-768 half as its keychain keeps it, in an item of its own
- * (`POST_QUANTUM_SLOT`), so a failed write never touches the X25519 lock the
- * person confirmed.
+ * A lock's ML-KEM-768 half as its keychain keeps it, in the "post-quantum"
+ * custody slot of its own, so a failed write never touches the X25519 lock the
+ * person confirmed. Its private half is the 64-byte seed form of PKCS#8
+ * (`seedOnly`).
  */
 const heldHalfSchema = z.object({
   format: z.literal(1),
@@ -152,14 +153,48 @@ export function readHeldLock(bytes: Buffer): HeldLock | undefined {
 export function makeHalf(): HeldHalf | undefined {
   try {
     const pair = generateKeyPairSync(KEM);
-    return {
-      format: 1,
-      privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
-      publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
-    };
+    const full = pair.privateKey.export({ format: "der", type: "pkcs8" });
+    const seed = seedOnly(full);
+    full.fill(0);
+    if (!seed) return undefined;
+    const publicKey = pair.publicKey.export({ format: "der", type: "spki" }).toString("base64");
+    const same =
+      createPublicKey(createPrivateKey({ key: seed, format: "der", type: "pkcs8" }))
+        .export({ format: "der", type: "spki" })
+        .toString("base64") === publicKey;
+    const privateKey = seed.toString("base64");
+    seed.fill(0);
+    return same ? { format: 1, privateKey, publicKey } : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** ML-KEM-768's PKCS#8 head: version 0 and the algorithm's object id. */
+const KEM_PKCS8_HEAD = "020100300b0609608648016503040402";
+/** The seed-and-key form OpenSSL exports by default: the seed, then the 2,400-byte expanded key. */
+const BOTH_HEAD = Buffer.from(`308209be${KEM_PKCS8_HEAD}048209aa308209a60440`, "hex");
+/** The seed-only form, `[0]` holding the 64-byte seed. */
+const SEED_HEAD = Buffer.from(`3054${KEM_PKCS8_HEAD}04428040`, "hex");
+const SEED_BYTES = 64;
+const BOTH_BYTES = 2498;
+
+/**
+ * The seed-only PKCS#8 form of an ML-KEM-768 private key: 86 bytes against
+ * OpenSSL's default form's 2,498. Windows Credential Manager keeps at most
+ * 2,560 bytes in one item, which the default form's JSON (about 5,000) would
+ * overflow. Electron's runtime already exports the seed-only form; a Node
+ * built on OpenSSL exports both. Undefined for a form this does not recognise.
+ */
+function seedOnly(der: Buffer): Buffer | undefined {
+  if (
+    der.length === SEED_HEAD.length + SEED_BYTES &&
+    der.subarray(0, SEED_HEAD.length).equals(SEED_HEAD)
+  )
+    return Buffer.from(der);
+  if (der.length !== BOTH_BYTES) return undefined;
+  if (!der.subarray(0, BOTH_HEAD.length).equals(BOTH_HEAD)) return undefined;
+  return Buffer.concat([SEED_HEAD, der.subarray(BOTH_HEAD.length, BOTH_HEAD.length + SEED_BYTES)]);
 }
 
 /** A half read back from its keychain item; undefined when it is not one. */

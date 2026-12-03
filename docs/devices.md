@@ -1090,6 +1090,7 @@ It keeps which exact sealed file it took beside the record, never in it (`standb
 
 Each lock can also carry an ML-KEM-768 half, so that computer's entry in the sealed file opens only with both private halves, under the contract change `standby-secrets-hybrid` (`src/shared/contract-changes/standby-secrets-hybrid.md`).
 The computer keeps the half's private key in a second item under the same Standby Secrets name (the custody slot `post-quantum`), beside its X25519 lock, which it never writes again (`keepHalf`, `src/core/standby/lock.ts`).
+It keeps the private key in ML-KEM's 64-byte seed form, so the item fits the 2,560 bytes one Windows credential holds (`makeHalf`, `src/core/standby/sealedSecrets.ts`).
 A home asks for a half only of a computer in reach whose hello lists the change.
 A new Keep Secrets asks with `hybrid`, and that computer makes its half after the same one confirmation it asks today.
 A computer that kept its lock before the change is asked once per connection with `upgrade`, naming the lock the home holds for it; it answers its half with no confirmation, and only when that is its own lock, so the person's earlier confirmation carries.

@@ -13,12 +13,16 @@ describe("the hybrid seal inside Electron", () => {
     const inElectron = await bundleForElectron("tests/helpers/hybridSealProcess.ts");
     const run = inElectron();
     expect(run.status, run.stderr).toBe(0);
-    expect(JSON.parse(run.stdout.trim().split("\n").at(-1) ?? "{}")).toMatchObject({
+    const result = JSON.parse(run.stdout.trim().split("\n").at(-1) ?? "{}");
+    expect(result).toMatchObject({
       electron: expect.any(String),
       half: true,
       hybrid: true,
       opened: true,
       alone: false,
     });
+    // Windows Credential Manager keeps at most CRED_MAX_CREDENTIAL_BLOB_SIZE,
+    // 2,560 bytes, in one item, and its custody writes the half as one item.
+    expect(result.heldBytes).toBeLessThanOrEqual(2560);
   });
 });
