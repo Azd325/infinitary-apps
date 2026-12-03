@@ -842,6 +842,27 @@ describe("the standing list", () => {
       for (let part = 1; part <= parts; part++) f.parked(`p${part}`, `Part ${part}`, "plan");
       f.at(1 * HOUR);
       expect(f.read().rows).toHaveLength(Math.min(parts, 12));
+      // INF-8452: each task assigned to the first mate, and each started
+      // task waiting on one, asks whether it was handed over on every pass.
+      for (let part = 1; part <= parts; part++) {
+        seedTask(f.tasks, {
+          id: `fm${part}`,
+          title: `First mate ${part}`,
+          shape: { kind: "unclear", doer: "firstmate" },
+          status: "queued",
+          startPolicy: "on-request",
+          createdAt: T0,
+        });
+        if (part % 2 === 0) f.tasks.starts.handToFirstmate(`fm${part}`, "firstmate");
+        seedTask(f.tasks, {
+          id: `w${part}`,
+          title: `Waits ${part}`,
+          status: "running",
+          createdAt: T0,
+        });
+        f.tasks.graph.link(`fm${part}`, `w${part}`, "blocks", "firstmate");
+      }
+      f.read();
       const prepare = vi.spyOn(f.db, "prepare");
       f.read();
       return prepare.mock.calls.length;

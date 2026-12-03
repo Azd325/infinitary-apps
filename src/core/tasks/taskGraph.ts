@@ -1,6 +1,7 @@
 import type { OpenEffect } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import { taskStatusSchema } from "@shared/tasks";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskLink, TaskLinkType } from "../storage/taskLinkStore";
@@ -1237,7 +1238,7 @@ export class TaskGraph {
   awaitsStart(record: TaskRecord): boolean {
     if (record.status === "dropped") return true;
     if (record.status !== "open") return false;
-    if (this.tasks.starts.handedToFirstmate(record.id)) return false;
+    if (assignedToFirstmate(record) && this.tasks.starts.handedToFirstmate(record.id)) return false;
     return !(record.startPolicy === "when-ready" && this.flagsOf(record).ready);
   }
 

@@ -664,7 +664,9 @@ export class TaskStarts {
 
   /** Whether this task was handed to the first mate (`handToFirstmate`), by a start or its filing. */
   handedToFirstmate(id: string): boolean {
-    return this.tasks.timeline(id).some((event) => event.data?.handedToFirstmate === true);
+    // Every wait chain and standing-list pass asks this (`TaskGraph.awaitsStart`),
+    // so it seeks the one event in SQLite rather than decoding the timeline.
+    return this.writer.events.hasEventWith(id, "status", "handedToFirstmate", 1);
   }
 
   claimForDispatch(
