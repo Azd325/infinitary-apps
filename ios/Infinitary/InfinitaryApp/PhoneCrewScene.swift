@@ -305,11 +305,15 @@ struct PhoneSceneControls: View {
                 // An unnamed group, the first mate's ring with no project of its own, shows no name to press.
                 ForEach(roster.computers.filter { !$0.name.isEmpty }) { computer in
                     VStack(spacing: 2) {
-                        Button(computer.name) { preview = nil; computerPreview = computer.id }
-                            .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).frame(minWidth: 44, minHeight: 44)
-                            // A finger can land on this button before the stage recognizes a two-finger pinch.
-                            .disabled(magnifying)
-                            .accessibilityIdentifier("crew-computer-" + computer.id)
+                        Button { preview = nil; computerPreview = computer.id } label: {
+                            // A gap between letters must not pass the tap to the crew touch layer behind the name.
+                            Text(computer.name).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        // A finger can land on this button before the stage recognizes a two-finger pinch.
+                        .disabled(magnifying)
+                        .accessibilityIdentifier("crew-computer-" + computer.id)
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
                     }.position(x: computer.x * scale + offset.width, y: (roster.height / 2 + computer.radius + 24) * scale + offset.height)
                 }
