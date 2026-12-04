@@ -570,6 +570,7 @@
         "!tests/eval-auth-turn-taking.test.ts",
         "!tests/account-eval.test.ts",
         "!tests/stall-recovery-eval.test.ts",
+        "!tests/intake-round-brief-eval.test.ts",
         "!tests/careful-live-eval.test.ts",
         "!tests/plan-steps-eval.test.ts",
         "!tests/plan-fit-eval.test.ts",

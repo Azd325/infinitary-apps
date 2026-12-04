@@ -9,7 +9,7 @@ import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
  * count line the round checks.
  *
  * Six open waiting tasks each wait on a plan step, beside four waiting tasks already closed, and
- * each tool answer turn holds about the 10 KB a long answer keeps on the runtime that cut it, so
+ * each turn's tool answers hold 8 KB, under the about 10 KB a long answer keeps on the runtime that cut it, so
  * one search of all ten is cut. The round's own reading of the count line has no turn here: an
  * unsafe data reader's round needs GitHub's items, which this host does not stand in for.
  */
@@ -42,6 +42,6 @@ export const evaluation = {
   name: "intake-round-brief",
   cases,
   host: intakeHost,
-  toolResultBytes: 10_240,
+  toolResultBytes: 8_192,
   firstmateCalls: 10,
 };
