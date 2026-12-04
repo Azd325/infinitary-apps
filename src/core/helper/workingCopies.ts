@@ -462,7 +462,12 @@ export class WorkingCopies {
       base,
     );
     if (!changedFiles) throw new Error("The requested commit is not on this computer.");
-    const changeReading = await this.workspace.reviewChangeReading(workspace.repoDir, head, base);
+    const changeReading = await this.workspace.reviewChangeReading(
+      workspace.repoDir,
+      head,
+      base,
+      batchBases,
+    );
     const filesTree = await this.workspace.filesTree(workspace.repoDir, head);
     const changeLines = await this.workspace.changeLines(
       workspace.repoDir,

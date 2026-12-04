@@ -313,7 +313,7 @@ export type CrewMachines = {
     headSha?: string,
     /** The approved version the task started on, read from there while its head builds on it. */
     builtOn?: string,
-    /** Recorded batch versions, for the line count only. */
+    /** Recorded batch versions, for the line count and the change reading. */
     batchBases?: readonly string[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**

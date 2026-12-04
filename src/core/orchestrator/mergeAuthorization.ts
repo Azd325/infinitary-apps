@@ -711,6 +711,11 @@ export type LineageQuestion = {
    * (`approvedChangeBase`); absent, it is read from where it leaves `newBase`.
    */
   builtOn?: string[];
+  /**
+   * The recorded batch and practice versions the task's versions may be
+   * built on (`readingBatchBases`), which both change readings measure from.
+   */
+  readingBases?: readonly string[];
 };
 
 const filled = (value: unknown): value is string =>

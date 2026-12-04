@@ -3,9 +3,9 @@ import { checksThatRan } from "@shared/checkSnapshot";
 import type { BatchPassedRefusal } from "../batches/batches";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
+import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { fileManages } from "../workspace/repoFileSettings";
-import { readChangeReading } from "../workspace/workspaceService";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -29,6 +29,7 @@ import {
 } from "./mergeAuthorization";
 import type { MergeReviews } from "./mergeReviews";
 import { publicationRepo, savedRequestAtRepo } from "./publicationRepo";
+import { readingBasesOf } from "./reviewCarry";
 
 /** What check_change answers a declaration about the project's held batch. */
 export const BATCH_DECLARATION_WORDS = {
@@ -257,6 +258,7 @@ export class CheckChangeTool {
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
               ...(builtOn.length ? { builtOn } : {}),
+              readingBases: readingBasesOf(this.options.repos, record),
             }).catch(
               (caught: unknown): LineageFacts => ({
                 known: false,
@@ -547,8 +549,10 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.
   const [approvedReading, repairedReading] = await Promise.all([
-    readChangeReading(dir, approvedHead).catch(() => null),
-    readChangeReading(dir, toHead).catch(() => null),
+    readChangeReading(dir, approvedHead, { batchBases: question.readingBases ?? [] }).catch(
+      () => null,
+    ),
+    readChangeReading(dir, toHead, { batchBases: question.readingBases ?? [] }).catch(() => null),
   ]);
   return {
     known: true,
