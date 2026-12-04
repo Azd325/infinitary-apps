@@ -218,7 +218,9 @@ export type IntegrationAnswer = {
  * service within the place that asks, such as Gmail within Google, which
  * the card names as the one asking. `step` names the call asked about when
  * it only reads, as a step of an action that changes or sends something,
- * such as Gmail's get_message before a reply's send. `ran` is words for the
+ * such as Gmail's get_message before a reply's send. `tool` names the call
+ * asked about by the place's own name, step or not; absent on a question
+ * kept before it was named. `ran` is words for the
  * crew naming what the action already changed before the place asked,
  * which the crew hears with every outcome of the question.
  */
@@ -229,6 +231,7 @@ export type IntegrationConfirm = {
   state: string;
   asker?: string;
   step?: string;
+  tool?: string;
   ran?: string;
 };
 

@@ -38,6 +38,8 @@
   "integrationsClientFileNotTaken": "{name} n’accepte pas de fichier de client dans cette version d’Infinitary.",
   "integrationsConfirmKeeps": "Un choix « toujours » est gardé par {asker}, pas par Infinitary.",
   "integrationsConfirmNotNow": "Pas maintenant",
+  "integrationsConfirmSendAllowed": "« {action} » est « Toujours autorisée » dans vos réglages : un choix « toujours » ici laisse partir chacun sans aucune question. {asker} le garde, pas Infinitary.",
+  "integrationsConfirmSendAsks": "Infinitary vous demande avant chaque « {action} » tant que votre réglage est « Vous demande » : un choix « toujours » ici arrête seulement la question de {asker}. {asker} le garde, pas Infinitary.",
   "integrationsConfirmStepLine": "Cette question porte sur {step}, une lecture dont « {action} » a besoin. Votre clic y répond, puis « {action} » continue, et {asker} peut redemander avant son étape suivante.",
   "integrationsConfirmStepTitle": "{asker} demande avant {step}, une étape de « {action} »",
   "integrationsConfirmTitle": "{asker} demande avant « {action} »",

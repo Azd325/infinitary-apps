@@ -6,6 +6,7 @@ import {
   type IntegrationApprovalChoice,
   type IntegrationKind,
   type IntegrationPlacesView,
+  type IntegrationRule,
   type IntegrationSettingsPatch,
   type IntegrationSignInConsent,
   type IntegrationsView,
@@ -40,6 +41,7 @@ import { eventShown, eventView } from "./eventViews";
 import { undeletableWords } from "./firstmateWithheld";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { IntegrationPlaceKeeps } from "./placeKeeps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -129,9 +131,11 @@ export class IntegrationsService {
 
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
+  private readonly keeps: IntegrationPlaceKeeps;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
+    this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
   }
 
@@ -682,6 +686,8 @@ export class IntegrationsService {
       ask.confirm && picked !== undefined
         ? { state: ask.confirm.state, choice: picked }
         : undefined;
+    // An Always choice is kept as it leaves for the place, whatever the call then answers (INF-9048).
+    if (picked !== undefined && this.keeps.keep(row.ref, ask, picked)) this.changed();
     const { answer, unknown } = await this.run(
       row,
       view.name,
@@ -1026,6 +1032,18 @@ Do not repeat this call; read ${name} to check what happened first.`
     marks[row.ref] = { ...(marks[row.ref] ?? {}), [spec.name]: randomUUID() };
     this.options.store.writeRuleMarks(marks);
     this.changed();
+    this.options.ruleChanged?.();
+  }
+
+  /**
+   * The captain's rule now for `action` of the connection `id`, while it is
+   * still the connection `ref` names; undefined once it is gone or replaced.
+   */
+  actionRule(id: string, ref: string | undefined, action: string): IntegrationRule | undefined {
+    const row = this.rows().find((entry) => entry.connection.id === id);
+    const spec = row?.connection.actions.find((entry) => entry.name === action);
+    if (!row || !spec || ref === undefined || row.ref !== ref) return undefined;
+    return integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name));
   }
 
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
@@ -1611,6 +1629,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.names.repairNames(rows, settings);
     reconcileRows(this.options.store, rows);
     this.yeses.prune(rows.map(yesRow));
+    this.keeps.prune(rows.map((row) => row.ref));
     return rows;
   }
 
@@ -1631,12 +1650,14 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.binding.client ? { client: row.binding.client() } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
+        const kept = this.keeps.keptFor(row.ref, spec.name);
         return {
           name: spec.name,
           label: spec.label,
           effect: spec.effect,
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
+          ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),
