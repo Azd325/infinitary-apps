@@ -25,11 +25,13 @@ struct PhoneSettingsSheet: View {
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     /// Why the computer refused the last turn of Group crew animation by project, shown under its switch.
     @State private var groupingProblem: String?
+    @State private var calmProblem: String?
     @FocusState private var themeFocused: Bool
     @FocusState private var languageFocused: Bool
     @FocusState private var foldFocused: Bool
     @FocusState private var pencilFocused: Bool
     @FocusState private var groupingFocused: Bool
+    @FocusState private var calmFocused: Bool
     /// Which General link the keyboard rings; none until Tab is pressed.
     @State private var generalRing: String?
     @Environment(\.openURL) private var openURL
@@ -490,6 +492,7 @@ struct PhoneSettingsSheet: View {
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
             if groupingShown { crewGrouping }
+            if session.homeCalmsFirstmate { calmFirstmate }
         }
     }
 
@@ -531,6 +534,41 @@ struct PhoneSettingsSheet: View {
         Task {
             do { try await session.setCrewGrouping(on ? "project" : "computer") }
             catch { groupingProblem = error.localizedDescription }
+        }
+    }
+
+    /// The calm first mate is the computer's own switch (docs/ios.md, "The calm first mate"), shown once the computer
+    /// reads it. Tab reaches it; Return or Space turns it.
+    private var calmFirstmate: some View {
+        let on = Binding(get: { session.calmFirstmate }, set: { turnCalm($0) })
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            HStack(spacing: PhoneTheme.space3) {
+                Text(PhoneMessages.phoneSettingsCalmFirstmate()).font(PhoneFont.headline)
+                Spacer(minLength: 0)
+                Toggle(PhoneMessages.phoneSettingsCalmFirstmate(), isOn: on)
+                    .labelsHidden().tint(PhoneTheme.accent).disabled(!session.canChange)
+                    .focusable().focused($calmFocused)
+                    .onKeyPress(.return) { turnCalm(!session.calmFirstmate); return .handled }
+                    .onKeyPress(.space) { turnCalm(!session.calmFirstmate); return .handled }
+                    .overlay { if calmFocused { Capsule().strokeBorder(PhoneTheme.accent, lineWidth: 1.5).padding(-3) } }
+                    .accessibilityIdentifier("phone-calm-firstmate")
+            }
+            .padding(.top, PhoneTheme.space3)
+            Text(PhoneMessages.phoneSettingsCalmFirstmateScope(computer: session.mac.name))
+                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
+            if let calmProblem {
+                Text(calmProblem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.danger)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("phone-calm-firstmate-problem")
+            }
+        }
+    }
+
+    private func turnCalm(_ on: Bool) {
+        guard session.canChange else { return }
+        calmProblem = nil
+        Task {
+            do { try await session.setCalmFirstmate(on) }
+            catch { calmProblem = error.localizedDescription }
         }
     }
 

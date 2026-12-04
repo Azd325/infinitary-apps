@@ -1835,6 +1835,16 @@
     "depth": 1,
     "glowSpill": 0.12
   },
+  "calm": {
+    "riseS": 1.2,
+    "fallS": 2.4,
+    "breathS": 6,
+    "breathMax": 0.35,
+    "driftSa": 0.05,
+    "driftSb": 0.03,
+    "restOuter": 0,
+    "restInner": 0.5235987755982988
+  },
   "cinch": {
     "tightness": 0.45,
     "inMs": 900,

@@ -17,6 +17,8 @@ struct CharacterMachine {
     private var fidgetAfter: Double
     private var heldReply: Emote?
     private var listening = false
+    /// The calm first mate (CharacterCalm): no fidget starts, idle, after the stage clears or asked for.
+    private var calm = false
     /// The captain's press cleared the stage while another emote played: the fidget it plays next.
     private var heldClearFidget = false
     private let random: () -> Double
@@ -29,7 +31,9 @@ struct CharacterMachine {
         if to == .idle { fidgetAfter = 9 + random() * 7 }
         if to != .fidget { variant = nil }
     }
-    mutating func setInputs(listening: Bool, busy: Bool, now: Double) {
+    mutating func setInputs(listening: Bool, busy: Bool, calm: Bool = false, now: Double) {
+        self.calm = calm
+        if calm { heldClearFidget = false }
         let fell = !busy && self.busy
         self.busy = busy
         let reply = fell ? heldReply : nil
@@ -50,6 +54,7 @@ struct CharacterMachine {
             heldReply = emote; return true
         }
         guard mode == .idle || mode == .working else { return false }
+        if emote == .fidget && calm { return false }
         if emote == .fidget {
             let pool = Fidget.allCases.filter { $0 != lastFidget }
             self.variant = variant ?? pool[min(pool.count - 1, Int(random() * Double(pool.count)))]
@@ -59,7 +64,7 @@ struct CharacterMachine {
     }
     /// The captain's own press took the last card off the stage: one fidget, after any emote playing; attention wins.
     @discardableResult mutating func stageCleared(now: Double) -> Bool {
-        if listening { return false }
+        if listening || calm { return false }
         if request(.fidget, now: now) { return true }
         heldClearFidget = true; return true
     }

@@ -78,6 +78,13 @@ private struct CharacterDrawing: View {
 
     static func greetOnNextSight() { greetingPending = true }
 
+    /// The computer's calm first mate switch (CharacterCalm), read by every character's render thread at each frame.
+    private nonisolated static let calmSwitch = Mutex(false)
+    nonisolated static var calm: Bool {
+        get { calmSwitch.withLock { $0 } }
+        set { calmSwitch.withLock { $0 = newValue } }
+    }
+
     /// This phone's own presses on cards, by card id; a card leaving within 15 s of one counts as the captain's.
     private static var pressedAt: [String: Date] = [:]
     static func pressed(_ cardID: String, at now: Date = Date()) {
@@ -149,6 +156,8 @@ struct CharacterPose: Sendable {
     var cinch: CharacterCinch.Frame?
     var cinchGate = 0.0
     var still = false
+    /// The calm first mate's lights while its switch is on, else nil (CharacterCalm).
+    var calm: CharacterCalm?
     /// The cinch's tightness as drawn.
     var cinchK: Double { (cinch?.k ?? 0) * cinchGate }
 
@@ -282,7 +291,8 @@ final class CharacterMotion: @unchecked Sendable {
         cinch?.update(time, fold)
         guard var machine else { return pose }
         // Inputs first, then the request: a nod asked for as a turn starts is held for that turn's end.
-        machine.setInputs(listening: state == .listening, busy: state == .working, now: time)
+        let calmOn = CharacterCues.calm
+        machine.setInputs(listening: state == .listening, busy: state == .working, calm: calmOn, now: time)
         for (emote, variant) in requests { machine.request(emote, now: time, variant: variant) }
         requests.removeAll(keepingCapacity: true)
         let (mode, et) = machine.update(now: time)
@@ -292,9 +302,20 @@ final class CharacterMotion: @unchecked Sendable {
         pose.mode = mode
         pose.progress = et
         pose.variant = machine.variant
-        pose.flicker = flickerBoost * CharacterFlicker.envelope(time - flickerAt)
-        pose.cur = pose.cur.eased(toward: .of(mode), by: min(dt * 4, 1))
-        pose.heat += ((state == .working ? 1 : 0) - pose.heat) * min(dt * 3, 1)
+        pose.flicker = calmOn ? 0 : flickerBoost * CharacterFlicker.envelope(time - flickerAt)
+        let heatTarget: Double = state == .working ? 1 : 0
+        if calmOn {
+            // The shapes keep their morphs; size, pulse, shimmer, breath and shake rest, and light moves only at the fade rates.
+            var target = CharacterTargets.of(mode)
+            target.scale = 1; target.pulse = 0; target.shimmer = 0; target.breath = 0; target.jitter = 0
+            let glow = CharacterCalm.fade(pose.cur.glow, toward: target.glow, dt: dt)
+            pose.cur = pose.cur.eased(toward: target, by: min(dt * 4, 1))
+            pose.cur.glow = glow
+            pose.heat = CharacterCalm.fade(pose.heat, toward: heatTarget, dt: dt)
+        } else {
+            pose.cur = pose.cur.eased(toward: .of(mode), by: min(dt * 4, 1))
+            pose.heat += (heatTarget - pose.heat) * min(dt * 3, 1)
+        }
         pose.still = false
         pose.cinch = cinch?.frame(time)
         pose.cinchGate += ((mode == .working ? 1 : 0) - pose.cinchGate) * min(dt * 3, 1)
@@ -306,14 +327,21 @@ final class CharacterMotion: @unchecked Sendable {
         let meteor = CharacterMeteors.body(of: pose)
         let meteorEyes = CharacterMeteors.eyes(of: pose, home: stormHome.count == 32 ? stormHome : [Double](repeating: 0, count: 32))
         let meteorSpin = meteor?.spin ?? 1
-        pose.a += (pose.cur.sa * body.spin * meteorSpin + (warp?.sa ?? 0) + (CharacterSupernova.body(of: pose)?.spin ?? 0)) * dt
-        pose.b += (pose.cur.sb * body.spin * meteorSpin + (warp?.sb ?? 0)) * dt
+        let turnA = pose.cur.sa * body.spin * meteorSpin + (warp?.sa ?? 0) + (CharacterSupernova.body(of: pose)?.spin ?? 0)
+        let turnB = pose.cur.sb * body.spin * meteorSpin + (warp?.sb ?? 0)
+        pose.a += (calmOn ? CharacterCalm.drift(turnA, limit: CharacterCalm.driftSa) : turnA) * dt
+        pose.b += (calmOn ? CharacterCalm.drift(turnB, limit: CharacterCalm.driftSb) : turnB) * dt
         let follow = pose.variant == .fireball ? meteor?.follow ?? 0 : 0
         if meteor != nil, pose.variant == .fireball { pose.a += (follow - meteorFollow) * 0.55 }
         meteorFollow = follow
         pose.hs += dt * vel * pose.cur.flat
         pose.milliseconds += dt * 1000
         let reply = CharacterReply.frame(mode, et)
+        if calmOn {
+            var calm = pose.calm ?? CharacterCalm()
+            calm.step(listening: mode == .listening, replyGlow: reply.glow, lift: (pose.cinch?.lift ?? 0) * pose.cinchGate, dt: dt, now: time)
+            pose.calm = calm
+        } else { pose.calm = nil }
         var look: (x: Double, y: Double)? = reply.gaze.map { ($0.x, $0.y) }
         switch mode {
         case .listening: look = (0, 0)
@@ -455,7 +483,8 @@ enum CharacterPainter {
         let boost = colors.boost, haloBoost = colors.haloBoost
         let cur = p.cur, heat = p.heat, now = p.milliseconds, et = p.progress
         let bright = acc.mix(hot, heat), dimUse = dim.mix(RGB(hot.r * 0.55, hot.g * 0.5, hot.b * 0.45), heat)
-        let breathe = 1 + cur.breath * sin(now / 650)
+        let calm = p.calm
+        let breathe = calm != nil ? 1 : 1 + cur.breath * sin(now / 650)
         let warp = CharacterWarp.pose(of: p)
         // The supernova (CharacterSupernova): the collapse, the bounce and the eyes.
         let nova = CharacterSupernova.body(of: p), novaEyes = nova.map { _ in CharacterSupernova.eyes(et) }
@@ -474,21 +503,22 @@ enum CharacterPainter {
         var trails: [(point: CGPoint, angle: Double, k: Double)] = []
         let R0 = s * 0.27 * breathe * cur.scale * (warp?.scale ?? 1)
         // The cinch draws the body tight, and it springs back past its size.
-        let cinchK = p.cinchK, cinchKz = clamp01(cinchK), cinchLift = (p.cinch?.lift ?? 0) * p.cinchGate
+        let cinchK = p.cinchK, cinchKz = clamp01(cinchK), cinchLift = calm?.lift ?? (p.cinch?.lift ?? 0) * p.cinchGate
         let cinchBody = CharacterCinch.body(cinchK)
         let cinchFlight = p.cinch.map { p.still ? (motes: [], arrival: 0) : CharacterCinch.motes($0) } ?? (motes: [], arrival: 0)
         let R = R0 * cinchBody.scale
 
         // Every body transform feeds the same projected points for the combined glow and crisp pass.
         let reply = CharacterReply.frame(p.mode, et)
-        var rotation = reply.rot, ty = reply.ty * s, sx = reply.sx, sy = reply.sy
-        let pitch = reply.pitch, replyGlow = reply.glow
-        var spin = reply.spin
+        // The calm first mate's reply keeps its size and plays without a spin.
+        var rotation = reply.rot, ty = reply.ty * s, sx = calm != nil ? 1 : reply.sx, sy = calm != nil ? 1 : reply.sy
+        let pitch = reply.pitch, replyGlow = calm?.replyGlow ?? reply.glow
+        var spin = calm != nil ? 0 : reply.spin
         if p.mode == .greet {
             let bow = sin(min(1, et / 0.55) * .pi) * 0.14
             rotation = bow * 0.5; ty = bow * s * 0.12
         } else if p.mode == .ponder { rotation = -0.1 * sin(min(1, et * 1.4) * .pi) }
-        else if p.mode == .confused {
+        else if p.mode == .confused && calm == nil {
             rotation = sin(et * .pi * 3) * 0.08 * sin(et * .pi)
             spin += sin(et * .pi * 5) * 0.9 * sin(et * .pi) * 0.2
         } else if p.mode == .fidget {
@@ -510,6 +540,7 @@ enum CharacterPainter {
         let glowA = haloBoost * cur.glow * (warp?.glow ?? 1) * (nova?.glow ?? 1)
             // The hush sinks the glow; a meteor's light on the frame lifts it.
             * (1 - 0.7 * meteorHush) * (1 + 3 * meteorLit) * (0.1 + heat * 0.16 + cur.breath * 0.6 * (0.5 + 0.5 * sin(now / 650))) + replyGlow * 0.18
+            + (calm.map { $0.light(ring: 0) * 0.25 * cur.flat } ?? 0)
             + cinchKz * 0.08 * (0.4 + 0.6 * cinchFlight.arrival) + cinchLift * 0.3
         context.fill(Path(CGRect(x: 0, y: 0, width: s, height: s)), with: .radialGradient(
             PenGradient(colors: [bright.color(glowA), bright.color(0)]), center: CGPoint(x: c, y: c), startRadius: 0, endRadius: s / 2))
@@ -532,7 +563,9 @@ enum CharacterPainter {
                     cache.points[i].x += (c - cache.points[i].x) * f; cache.points[i].y += (c - cache.points[i].y) * f
                     continue
                 }
-                let angle = (slot.ring == 0 ? 1 : -1) * p.hs + Double(slot.k) / Double(slot.n) * 2 * .pi - .pi / 2
+                // The calm rings hold the app icon's pose; otherwise they turn with the spin.
+                let turn = calm != nil ? CharacterCalm.rest[slot.ring] : (slot.ring == 0 ? 1 : -1) * p.hs
+                let angle = turn + Double(slot.k) / Double(slot.n) * 2 * .pi - .pi / 2
                 let radius = (slot.ring == 0 ? 1 : 0.62) * rf
                 cache.points[i].x += (c + cos(angle) * radius - cache.points[i].x) * f
                 cache.points[i].y += (c + sin(angle) * radius - cache.points[i].y) * f
@@ -592,7 +625,7 @@ enum CharacterPainter {
             let P = cache.points[p0], Q = cache.points[q0]
             let depth = (P.depth + Q.depth) / 2 - 0.9
             var alpha = max(0.3, min(0.9, 0.35 + depth * 0.5)) * boost
-            if cur.shimmer > 0 { alpha *= 1 - cur.shimmer * 0.3 * (0.5 + 0.5 * sin(now / 240 + Double(i) * 2.7)) }
+            if cur.shimmer > 0 && calm == nil { alpha *= 1 - cur.shimmer * 0.3 * (0.5 + 0.5 * sin(now / 240 + Double(i) * 2.7)) }
             if !ringEdge[i] {
                 alpha *= 1 - f
             } else {
@@ -616,7 +649,7 @@ enum CharacterPainter {
         for i in 0..<16 {
             let P = cache.points[i]
             let fade = (slots[i].ring == 2 ? 1 - f : 1) * cache.sky[i].fade
-            let pulseK = 1 + cur.pulse * 0.6 * max(0, sin(now / 300 + Double(i) * 0.8))
+            let pulseK = calm != nil ? 1 : 1 + cur.pulse * 0.6 * max(0, sin(now / 300 + Double(i) * 0.8))
             let m = max(clamp01(0.5 + P.w * 0.6), f)
             cache.prims.dotMix[i] = m
             cache.prims.dotR[i] = (2.1 + 0.7 * m) * pulseK * (s / 280) * cache.sky[i].scale
@@ -653,6 +686,26 @@ enum CharacterPainter {
             }
         }
 
+        if let calm, f > 0.01 {
+            // The slow breath lights the rings: a soft wide stroke under a bright thin one. On a light background a
+            // white core would vanish, so the rings take the accent there.
+            let lightBg = (bg.r + bg.g + bg.b) / 3 > 128
+            let wide = lightBg ? acc : bright, core = lightBg ? acc : bright.mix(RGB(255, 248, 235), 0.8)
+            for (index, ring) in rings.prefix(2).enumerated() {
+                let L = min(1, calm.light(ring: index)) * f
+                if L < 0.02 { continue }
+                let path = Path { path in
+                    for (k, v) in ring.enumerated() {
+                        let point = CGPoint(x: cache.points[v].x, y: cache.points[v].y)
+                        if k == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
+                    path.closeSubpath()
+                }
+                for (width, color, alpha) in [(7.0, wide, 0.2 * L), (3.2, wide, 0.34 * L), (1.5, core, min(1, 0.95 * L))] {
+                    context.stroke(path, with: .color(color.color(alpha)), style: StrokeStyle(lineWidth: width * s / 280, lineJoin: .round))
+                }
+            }
+        }
         if !stormGlints.isEmpty {
             CharacterMeteors.drawGlints(stormGlints, wire: bright, background: bg, boost: boost, k: s / 280, in: &context)
         }

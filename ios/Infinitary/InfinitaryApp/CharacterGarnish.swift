@@ -16,7 +16,8 @@ enum CharacterGarnish {
             let k = band(t, 0.1, 0.2, 0.85, 0.15), angle = t * 9
             dot(c - r * 0.75 + cos(angle) * r * 0.16, c - r * (0.95 + t * 0.25) + sin(angle) * r * 0.08, 2.2 * px, 0.9 * k)
         }
-        if p.mode == .celebrate {
+        // The calm first mate's celebration lights no sparkles.
+        if p.mode == .celebrate && p.calm == nil {
             let k = band(t, 0.12, 0.1, 0.7, 0.3)
             for i in 0..<8 {
                 let a = Double(i) / 8 * 2 * .pi, x = c + cos(a) * r * 1.5, y = c + sin(a) * r * 1.5
