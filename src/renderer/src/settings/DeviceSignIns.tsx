@@ -22,7 +22,8 @@ import {
   ProviderChips,
 } from "../accounts/ConnectChips";
 import { RemoteCustomConnection, useHomeCustomDefinitions } from "../accounts/CustomApiConnections";
-import { CustomApiDialog, CustomApiForm, deviceCustomClient } from "../accounts/CustomApiForm";
+import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
+import { deviceCustomClient } from "../accounts/customApiClient";
 import "../accounts/customApi.css";
 import { useShellStore } from "../app/store";
 import type { RowMenuItem } from "../design";

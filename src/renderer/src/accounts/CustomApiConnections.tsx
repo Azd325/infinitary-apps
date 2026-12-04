@@ -1,7 +1,9 @@
+import type { AccountView } from "@shared/accounts";
 import { CUSTOM_READS_PICTURES, CUSTOM_TOKEN_FAILURE, type CustomApiView } from "@shared/customApi";
+import type { QuotaSnapshotView } from "@shared/quota";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Badge, Button, StatusDot } from "../design";
+import { Badge, Button, QuotaMicroMeter, StatusDot } from "../design";
 import { CustomReasoningStatus } from "./CustomReasoningStatus";
 import { CUSTOM_EXCEPTION_WORDS } from "./customApiFailures";
 import "./customApi.css";
@@ -14,16 +16,13 @@ import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { measuredAgeText, rowView } from "../settings/accountRows";
 import { useDeviceSignIns } from "../settings/useDeviceSignIns";
 import { CustomApiFileRow, FileApproval, FileConnectionRow, FileWarnings } from "./CustomApiFile";
 import { type FirstmateModel, FirstmateRadio } from "./CustomApiFirstmate";
-import {
-  type CustomApiClient,
-  CustomApiDialog,
-  CustomApiForm,
-  deviceCustomClient,
-} from "./CustomApiForm";
+import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
 import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
+import { type CustomApiClient, deviceCustomClient } from "./customApiClient";
 
 /**
  * What each of the first mate's computer's own connections says now, by its
@@ -243,7 +242,9 @@ export function RemoteCustomConnection({
 /** The Settings list: one block per connection, one line per model. */
 export function CustomApiAccountsSection() {
   const [views, setViews] = useState<CustomApiView[]>([]);
-  const [providers, setProviders] = useState<Record<string, string>>({});
+  const [accounts, setAccounts] = useState<Record<string, AccountView>>({});
+  // Allowance its reader read, for a connection with one (docs/custom-api.md, "An allowance reader").
+  const [snapshot, setSnapshot] = useState<QuotaSnapshotView | null>(null);
   const [chosen, setChosen] = useState<FirstmateModel>(null);
   // A choice in flight is shown at once; the poll does not put the old one back meanwhile.
   const choosing = useRef(false);
@@ -268,12 +269,11 @@ export function CustomApiAccountsSection() {
     ])
       .then(([custom, accounts, selected]) => {
         setViews(custom);
-        setProviders(
-          Object.fromEntries(accounts.map((account) => [account.id, account.providerId])),
-        );
+        setAccounts(Object.fromEntries(accounts.map((account) => [account.id, account])));
         if (!choosing.current) setChosen(selected);
       })
       .catch(() => setError(m.accountsCustomApiListFailed()));
+    window.infinitary.quota.snapshot().then(setSnapshot, () => {});
     // On its own: a home too old to read a connection file still lists every connection.
     window.infinitary.accounts.custom.file().then(setFile, () => setFile(undefined));
   }, []);
@@ -308,7 +308,14 @@ export function CustomApiAccountsSection() {
       />
       {views.map((view) => {
         const accountId = view.accountId ?? "";
-        const provider = providers[accountId] ?? "";
+        const account = accounts[accountId];
+        const provider = account?.providerId ?? "";
+        const quotaRow = snapshot?.providers.find((row) => row.accountId === accountId);
+        const now = Date.now();
+        const reading =
+          view.allowanceReader && account
+            ? rowView({ ...account, allowanceReader: view.allowanceReader }, quotaRow, now)
+            : undefined;
         const checked = view.models.length > 0 && view.models.every((model) => model.checked);
         // A change in the file to its address, protocol or headers holds it until approved again.
         const held = Boolean(view.file && view.file.state !== "current");
@@ -342,6 +349,15 @@ export function CustomApiAccountsSection() {
               )}
               {view.tokenCommand && (
                 <span className="fm-custom-tag">{m.accountsCustomApiTokenCommand()}</span>
+              )}
+              {view.allowanceReader && (
+                <span
+                  className="fm-custom-tag"
+                  title={m.settingsSubscriptionsReaderTagTitle()}
+                  data-reader-tag=""
+                >
+                  {m.settingsSubscriptionsReaderTag()}
+                </span>
               )}
               {view.addressException && (
                 <span className="fm-custom-tag" data-tone="warn">
@@ -400,6 +416,36 @@ export function CustomApiAccountsSection() {
                 </Button>
               </span>
             </div>
+            {reading && (
+              <div className="fm-custom-allowance" data-custom-allowance="">
+                {reading.meters.map((meter) => (
+                  <QuotaMicroMeter
+                    key={meter.id}
+                    label={meter.label}
+                    {...(meter.percent !== undefined ? { percentRemaining: meter.percent } : {})}
+                    pace={meter.pace}
+                    {...(meter.resetText ? { resetText: meter.resetText } : {})}
+                    {...(meter.clock !== undefined ? { clockPercent: meter.clock } : {})}
+                    stale={reading.kind === "stale"}
+                  />
+                ))}
+                {reading.verdict && (
+                  <span className="fm-custom-allowance-note" data-tone={reading.verdict.tone}>
+                    {reading.verdict.text}
+                  </span>
+                )}
+                {reading.kind === "ok" && quotaRow?.measuredAt !== undefined && (
+                  <span className="fm-custom-allowance-note">
+                    {measuredAgeText(quotaRow.measuredAt, now)}
+                  </span>
+                )}
+                {reading.stateText && (
+                  <span className="fm-custom-allowance-note" data-tone={reading.stateTone}>
+                    {reading.stateText}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
               <span>{m.accountsCustomApiColumnModel()}</span>
               <span>{m.accountsCustomApiColumnStatus()}</span>
