@@ -5,8 +5,8 @@ import { DEFAULT_ORBIT, type OrbitFrame } from "./orbit";
  * Framing the crew scene to the room the open side panels leave
  * (docs/crew-orbits.md, "The room the panels leave"; INF-8767's approved
  * plan). The room is the window less each rail that holds an expanded
- * panel; a folded rail or a collapsed header gives 0. The scene's height
- * fit is today's and stays the caller's; this adds the width.
+ * panel; a folded rail or a collapsed header gives 0. The caller gives the
+ * fit to the window's height; the width comes from the room.
  */
 
 /** How far the scene reaches each side of the first mate's center, scene px, clear air included. */
@@ -19,12 +19,6 @@ export type SceneReach = { left: number; right: number };
  */
 export type FirstMatePlace = "slide" | "keep";
 
-/**
- * `fit` shrinks the scene to the room's width; `pan` keeps today's height
- * fit with no width shrink, for a stage that pans like the phone's.
- */
-export type SceneApproach = "fit" | "pan";
-
 export type SceneFrameInput = {
   /** The window's width, px. */
   width: number;
@@ -34,7 +28,6 @@ export type SceneFrameInput = {
   /** Today's fit to the window's height, already at or over its floor where it has one. */
   heightFit: number;
   firstMate?: FirstMatePlace;
-  approach?: SceneApproach;
 };
 
 /** The scene's scale, and how far the first mate sits right of the window's center, px. */
@@ -51,7 +44,8 @@ const GLYPH_REACH_PX = (DEFAULT_ORBIT.glyph * 1.16) / 2;
  * How far the painted scene reaches left and right of the first mate's
  * center, from its orbits rather than its crew: every crewmate at rest sits
  * on its orbit, an idle one a share further out, so the reach holds still
- * while they circle. A fixed star (./fixedStars.ts) holds its own place in
+ * while they circle; it changes as crew go out or come home, and the
+ * stylesheet glides it (./scene.css). A fixed star (./fixedStars.ts) holds its own place in
  * the sky and counts where it is. Clear air from the room's edges is added.
  */
 export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew">): SceneReach {
@@ -86,7 +80,6 @@ export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew">): SceneRea
 export function frameScene(input: SceneFrameInput): SceneFrame {
   const { width, rails, reach, heightFit } = input;
   const firstMate = input.firstMate ?? "slide";
-  const approach = input.approach ?? "fit";
   const left = Math.max(0, reach.left);
   const right = Math.max(0, reach.right);
   const mid = width / 2;
@@ -94,17 +87,14 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
   const roomRight = width - rails.right;
   const room = Math.max(0, roomRight - roomLeft);
   let widthFit = Number.POSITIVE_INFINITY;
-  if (approach === "fit") {
-    if (firstMate === "slide") {
-      if (left + right > 0) widthFit = room / (left + right);
-    } else {
-      if (left > 0) widthFit = Math.min(widthFit, Math.max(0, mid - roomLeft) / left);
-      if (right > 0) widthFit = Math.min(widthFit, Math.max(0, roomRight - mid) / right);
-    }
+  if (firstMate === "slide") {
+    if (left + right > 0) widthFit = room / (left + right);
+  } else {
+    if (left > 0) widthFit = Math.min(widthFit, Math.max(0, mid - roomLeft) / left);
+    if (right > 0) widthFit = Math.min(widthFit, Math.max(0, roomRight - mid) / right);
   }
   const scale = Math.min(heightFit, Math.max(CLUSTER_LAYOUT.minFit, widthFit));
   if (firstMate === "keep") return { scale, offset: 0 };
-  if (approach === "pan") return { scale, offset: (roomLeft + roomRight) / 2 - mid };
   const lo = roomLeft + left * scale - mid;
   const hi = roomRight - right * scale - mid;
   const offset = lo <= hi ? Math.min(Math.max(0, lo), hi) : (lo + hi) / 2;
@@ -117,7 +107,7 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
  * `--crew-room-right`, which glide as a rail opens or folds, and
  * `--crew-reach-left` and `--crew-reach-right`, which the loop writes. A
  * still frame under reduced motion keeps fitting as the window or a panel
- * changes. Only the app's own answer, fit and slide, has a stylesheet form.
+ * changes. Only the app's own place for the first mate, slide, has a stylesheet form.
  */
 export function frameSceneScaleCss(heightFit: string): string {
   const room = "(100vw - var(--crew-room-left) - var(--crew-room-right))";

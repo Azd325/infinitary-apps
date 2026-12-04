@@ -55,7 +55,13 @@ import { CREW_MODEL_LABEL, crewModelLabelPlacement, crewModelLabelsVisible } fro
 import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 import { crewRush } from "./rush";
-import { FRAME_SCENE_OFFSET_CSS, frameScene, frameSceneScaleCss, sceneReach } from "./sceneFrame";
+import {
+  FRAME_SCENE_OFFSET_CSS,
+  frameScene,
+  frameSceneScaleCss,
+  type SceneReach,
+  sceneReach,
+} from "./sceneFrame";
 import {
   CREW_STATE_WORD,
   crewStateWordPlacement,
@@ -306,15 +312,30 @@ export function sceneHeightFitCss(
   return `max(${CLUSTER_LAYOUT.minFit}, min(1, ${room} / ${extent}px, ${room} / ${height}px))`;
 }
 
-/** The px a rail holding an expanded panel takes, as the scene's own glide has reached it. */
-function sceneRails(wrap: HTMLElement | null): { left: number; right: number } {
-  if (!wrap) return { left: 0, right: 0 };
+/**
+ * The room and the reach as the scene's own glide has reached them
+ * (./scene.css): the px each rail holding an expanded panel takes, and how
+ * far the scene reaches each side. The stylesheet fits and slides the scene
+ * from the same values, so the hit tests read what is drawn.
+ */
+function sceneGlide(wrap: HTMLElement | null): { rails: SceneReach; reach: SceneReach } {
+  if (!wrap) return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } };
   const styles = getComputedStyle(wrap);
   const read = (name: string) => {
     const value = Number.parseFloat(styles.getPropertyValue(name));
     return Number.isFinite(value) ? value : 0;
   };
-  return { left: read("--crew-room-left"), right: read("--crew-room-right") };
+  return {
+    rails: { left: read("--crew-room-left"), right: read("--crew-room-right") },
+    reach: { left: read("--crew-reach-left"), right: read("--crew-reach-right") },
+  };
+}
+
+/** The rails' room as the stylesheet sets it, before the scene's glide. */
+function roomKeyOf(wrap: HTMLElement | null): string {
+  if (!wrap) return "";
+  const styles = getComputedStyle(wrap);
+  return `${styles.getPropertyValue("--occupied-rail-left")}:${styles.getPropertyValue("--occupied-rail-right")}`;
 }
 
 /**
@@ -515,6 +536,15 @@ export function CrewOrbit({
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
+  // A panel opening or folding moves the scene through the stylesheet; the
+  // loop starts again so a still frame under reduced motion re-reads the
+  // scale its hit tests, brackets and names use.
+  const [roomKey, setRoomKey] = useState("");
+  useEffect(() => {
+    const read = () => setRoomKey(roomKeyOf(wrapRef.current));
+    read();
+    return observeSummaryRoom?.(read);
+  }, [observeSummaryRoom]);
   const nameKey = JSON.stringify(names);
   // A reroute names another model on the same button. Its fade
   // (./modelLabels.css) replays there, so the keyboard focus stays on it.
@@ -716,9 +746,11 @@ export function CrewOrbit({
       );
     };
     // The formation's box is re-measured on layout changes and at most every
-    // quarter second of movement, so a sweep never forces a layout per event.
+    // quarter second of movement, so a sweep never forces a layout per event;
+    // while the scene glides it is measured on every move.
     let rect: DOMRect | null = null;
     let measuredAt = 0;
+    let gliding = false;
     const invalidate = () => {
       rect = null;
     };
@@ -734,7 +766,7 @@ export function CrewOrbit({
         return;
       }
       const real = performance.now();
-      if (!rect || real - measuredAt > 250) {
+      if (!rect || gliding || real - measuredAt > 250) {
         rect = wrap.getBoundingClientRect();
         measuredAt = real;
       }
@@ -789,13 +821,24 @@ export function CrewOrbit({
     window.addEventListener("blur", leave);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", invalidate);
-    // The scene glides into the room as a panel opens or folds: measure it afresh while it moves.
     const scene = wrapRef.current;
-    scene?.addEventListener("transitionrun", invalidate);
-    scene?.addEventListener("transitionend", invalidate);
+    const glideStarts = (e: TransitionEvent) => {
+      if (e.target !== scene) return;
+      gliding = true;
+      rect = null;
+    };
+    const glideEnds = (e: TransitionEvent) => {
+      if (e.target !== scene) return;
+      gliding = false;
+      rect = null;
+    };
+    scene?.addEventListener("transitionrun", glideStarts);
+    scene?.addEventListener("transitionend", glideEnds);
+    scene?.addEventListener("transitioncancel", glideEnds);
     return () => {
-      scene?.removeEventListener("transitionrun", invalidate);
-      scene?.removeEventListener("transitionend", invalidate);
+      scene?.removeEventListener("transitionrun", glideStarts);
+      scene?.removeEventListener("transitionend", glideEnds);
+      scene?.removeEventListener("transitioncancel", glideEnds);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerover", onOver);
       window.removeEventListener("pointerdown", onDown, true);
@@ -912,25 +955,33 @@ export function CrewOrbit({
         setNamed(namedKey);
       }
       // The scene fits the room the open panels leave and slides into it
-      // (./sceneFrame.ts). The stylesheet holds the same rule over the
-      // gliding room, so the hit tests read the room as the glide has it.
-      const reach = sceneReach(frame);
+      // (./sceneFrame.ts). The stylesheet glides the room and the reach and
+      // holds the same rule over them, so the scale here is read from the
+      // glide as it stands. A warp draws the orbits in for a few seconds;
+      // the reach keeps its last value meanwhile, so the scene does not zoom.
       const wrapNow = wrapRef.current;
-      const { scale } = frameScene({
-        width: viewportWidth,
-        rails: sceneRails(wrapNow),
-        reach,
-        heightFit: sceneHeightFit(frame, viewportHeight, extent),
-      });
       if (wrapNow) {
-        writeStyle(wrapNow, "--crew-reach-left", `${reach.left}px`);
-        writeStyle(wrapNow, "--crew-reach-right", `${reach.right}px`);
+        if (!warp) {
+          const reach = sceneReach(frame);
+          writeStyle(wrapNow, "--crew-reach-left", `${reach.left}px`);
+          writeStyle(wrapNow, "--crew-reach-right", `${reach.right}px`);
+        }
         writeStyle(
           wrapNow,
           "--crew-fit-scale",
           frameSceneScaleCss(sceneHeightFitCss(frame.scene, extent)),
         );
       }
+      const glide = sceneGlide(wrapNow);
+      // The first reach lands before the glide is switched on (./scene.css).
+      if (wrapNow && !wrapNow.hasAttribute("data-crew-reach-glides"))
+        wrapNow.setAttribute("data-crew-reach-glides", "");
+      const { scale } = frameScene({
+        width: viewportWidth,
+        rails: glide.rails,
+        reach: glide.reach,
+        heightFit: sceneHeightFit(frame, viewportHeight, extent),
+      });
       viewRef.current = { frame, now, scale, box };
       // A crewmate that is gone, or going, lets its summary and its pause go.
       const inspected = inspectingRef.current;
@@ -1143,7 +1194,7 @@ export function CrewOrbit({
         meteors,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
   );
 
   // A move to another display, or the size control's zoom, changes the pixel
