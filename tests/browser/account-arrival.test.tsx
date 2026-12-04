@@ -186,9 +186,7 @@ test("once the started sign-in's step shows, focus moves to its first control, a
     // The pressed button turns pending and drops focus; then the step shows.
     (document.activeElement as HTMLElement | null)?.blur();
     draw([{ key: "codex:1", providerId: "openai-codex", accountId: "codex" }]);
-    const step = await shown(
-      '[data-sign-in-step="openai-codex"]',
-    );
+    const step = await shown('[data-sign-in-step="openai-codex"]');
     await expect.poll(() => step.contains(document.activeElement)).toBe(true);
     expect(mount.querySelector("[data-arrived]")).not.toBeNull();
     draw([]);
