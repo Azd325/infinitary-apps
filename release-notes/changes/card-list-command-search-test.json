@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-list-command-search-test",
+      "reason": "Brings the command search test's list of card commands up to date with the switch between the card stack and the card list, which the list view change adds on purpose, so the two changes pass together; nothing a person sees changes."
+    }
+  ]
+}
