@@ -250,7 +250,7 @@ describe("a repair declared none, read from the approved version's own base", ()
           : {}),
       });
       const record = batchRecord(facts, base);
-      const builtOn = approvedBaseCandidates(tasks, tasks.get(own.id)!, {
+      const builtOn = approvedBaseCandidates(tasks, own, {
         get: () => ({ batch: record }),
       });
       const approved = facts.own[base];

@@ -231,7 +231,7 @@ describe("following the part under it", () => {
   it("briefs a repair's assessment with the approved change read from the version the part was built on", async () => {
     const facts = chain();
     const { tasks, later } = setup(facts);
-    const recorded = approvedBaseCandidates(tasks, tasks.get(later.id)!);
+    const recorded = approvedBaseCandidates(tasks, later);
     expect(recorded).toEqual([facts.first]);
     const approvedBase = await approvedChangeBase(facts.repo, facts.second, facts.newer, recorded);
     expect(approvedBase).toBe(facts.first);

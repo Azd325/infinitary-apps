@@ -15,9 +15,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewTimersEachTest,
   intentOf,
-  reportTurn,
+  reviewTurn,
   tick,
-  typedReview,
 } from "../../../tests/helpers/crewHarness";
 import {
   APPROVED,
@@ -53,8 +52,9 @@ async function undecided() {
   vi.mocked(h.workspace.branchHead).mockResolvedValue(REPAIRED);
   await repairTurn(h, async () => {
     h.forge.headSha = REPAIRED;
-    const declared = repair("unknown");
-    await h.declare({ conflictRepair: { ...declared.conflictRepair!, toHead: REPAIRED } });
+    const { conflictRepair } = repair("unknown");
+    if (!conflictRepair) throw new Error("the fixture declares a conflict repair");
+    await h.declare({ conflictRepair: { ...conflictRepair, toHead: REPAIRED } });
   });
   await vi.waitFor(() => expect(h.authorization()?.waiting).toMatchObject({ on: "evidence" }));
   await tick();
@@ -98,10 +98,7 @@ describe("a Careful repair declared unknown, settled by its review (INF-8988 par
 
     seedDelivery(h.tasks, h.taskId, { liveValidation: noSurfaceProof(REPAIRED, reviewId) });
     const words = "impact: none\nThe repair replays the approved commit on the newer base.";
-    await h.specs[1]!.onReport!(words, undefined, {
-      validation: typedReview(h.tasks, reviewId, { code: "clear" }),
-    });
-    await reportTurn(h.reviewer, reviewId, words);
+    await reviewTurn(h, h.reviewer, 1, reviewId, words, { code: "clear" });
     await vi.waitFor(() =>
       expect(h.authorization()?.lineage[0]?.assessment).toMatchObject({ verdict: "none" }),
     );
@@ -133,10 +130,7 @@ describe("a Careful repair declared unknown, settled by its review (INF-8988 par
     const h = await undecided();
     const reviewId = await reviewed(h);
     const words = "The code reads well; no findings.";
-    await h.specs[1]!.onReport!(words, undefined, {
-      validation: typedReview(h.tasks, reviewId, { code: "clear" }),
-    });
-    await reportTurn(h.reviewer, reviewId, words);
+    await reviewTurn(h, h.reviewer, 1, reviewId, words, { code: "clear" });
     await vi.waitFor(() =>
       expect(h.authorization()?.undecided?.assessment?.taskId).not.toBe(reviewId),
     );

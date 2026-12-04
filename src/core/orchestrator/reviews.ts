@@ -5,6 +5,7 @@ import { cardPictureFiles } from "@shared/cardPictures";
 import { isRepairAssessment, REPAIR_ASSESSMENT_SOURCE } from "@shared/checkRepair";
 import { COMPUTER } from "@shared/deviceNames";
 import { standingOverride } from "@shared/holds";
+import { said, saidLine } from "@shared/i18n/said";
 import {
   acceptedValidation,
   type KeptValidationInput,
@@ -543,11 +544,11 @@ export class Reviews {
         },
       },
     });
-    this.options.tasks.note(
-      builderId,
-      `The review at ${head.slice(0, 7)} settles the impact of the repair to it; no separate assessment starts.`,
-      { news: true, data: { repairAssessment: reviewId } },
-    );
+    const line = saidLine(said("feedReviewSettlesRepair", { head: head.slice(0, 7) }));
+    this.options.tasks.note(builderId, line.text, {
+      news: true,
+      data: { said: line.said, repairAssessment: reviewId },
+    });
   }
 
   /**

@@ -1354,9 +1354,9 @@ export function renderRepairAssessmentBrief(facts: RepairAssessmentFacts): strin
  * starts for the same version.
  */
 export function repairImpactSection(facts: RepairAssessmentFacts): string[] {
+  // i18n-exempt: served to a crewmate reading a repair, stays English
   return [
     "",
-    // i18n-exempt: served to the reviewer crewmate in its brief, stays English
     `This version is also a repair of an approved change, so your review settles its impact: no separate assessment reads it. ${repairStory(facts)} The crewmate could not tell whether that kept the approved work as it was. ${repairDiffs(facts)}`,
     REPAIR_IMPACT_RULE,
     "Every path either change touches; a path only one of them touches is the first place to look:",
@@ -1366,24 +1366,29 @@ export function repairImpactSection(facts: RepairAssessmentFacts): string[] {
   ];
 }
 
+// i18n-exempt: served to a crewmate reading a repair, stays English
 const REPAIR_IMPACT_RULE =
   "none: the repaired change does what the approved one did, whatever the repair was - such as resolved conflicts, an interface newer work renamed adapted without changing behavior, or a reworded commit message - with the tests and documents it directly needs. changed-work: anything else - new or removed behavior, unrelated fixes, weakened tests or protections, or edits the repair did not need. Who wrote a commit, how few lines changed, or edits only in conflicted files prove nothing. If you cannot settle it within this one look, answer unknown: unknown never merges.";
 
 function repairStory(facts: RepairAssessmentFacts): string {
-  // i18n-exempt: served to the assessor in its brief, stays English
+  // i18n-exempt: served to a crewmate reading a repair, stays English
   const builtOn = facts.approvedBase
     ? ` The approved change was built on ${facts.approvedBase}, the version its own difference is read from.`
     : "";
+  // i18n-exempt: served to a crewmate reading a repair, stays English
   return `The captain approved merging ${facts.change} at ${facts.approvedHead}. Its crewmate then repaired it, from ${facts.fromHead} to ${facts.toHead}, on ${facts.newBase}.${builtOn}`;
 }
 
 function repairDiffs(facts: RepairAssessmentFacts): string {
+  // i18n-exempt: served to a crewmate reading a repair, stays English
   const approvedBase =
     facts.approvedBase ?? `$(git merge-base ${facts.approvedHead} ${facts.newBase})`;
+  // i18n-exempt: served to a crewmate reading a repair, stays English
   return `This repository's working copies share commits: the approved change is git diff ${approvedBase} ${facts.approvedHead}, the repaired one is git diff ${facts.newBase} ${facts.toHead}, and git range-diff ${approvedBase}..${facts.approvedHead} ${facts.newBase}..${facts.toHead} lines them up commit by commit.`;
 }
 
 function repairAccount(facts: RepairAssessmentFacts): string[] {
+  // i18n-exempt: served to a crewmate reading a repair, stays English
   return [
     "The crewmate's account of the repair:",
     `Evidence: ${facts.evidence}`,
