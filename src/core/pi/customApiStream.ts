@@ -18,6 +18,8 @@ export function customApiStream(
     release: () => void;
     generation: Omit<CustomGeneration, "context">;
   }>,
+  /** A turn the server refused, as translated; never one the caller cancelled. */
+  refused?: (error: CustomApiError) => void,
 ): StreamFunction<string, SimpleStreamOptions> {
   return (model, context, options) => {
     const stream = createAssistantMessageEventStream();
@@ -42,6 +44,7 @@ export function customApiStream(
         );
       } catch (error) {
         const safe = error instanceof CustomApiError ? error : new CustomApiError("malformed");
+        if (!options?.signal?.aborted) refused?.(safe);
         const unknown = Number.NaN;
         const message: AssistantMessage = {
           role: "assistant",
