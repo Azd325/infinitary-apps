@@ -393,6 +393,8 @@ function ListRow({
           <span
             data-list-row-time=""
             style={{
+              // The faded time lies over the quick actions: presses go through it.
+              pointerEvents: "none",
               position: "absolute",
               insetInlineEnd: "var(--space-1)",
               fontSize: "var(--text-xs)",
