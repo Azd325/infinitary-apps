@@ -138,9 +138,10 @@ export function computerContract(
       expect(w.vault.get(accounts.claude)?.keepGoingOnCredits).toBe(true);
     });
 
-    it("names an account's own list only for a Codex or Grok account", async () => {
+    it("leaves a Claude account's own list out of what it says", async () => {
       // Each world's source names a list for every account (`LISTED`); the
-      // report keeps it only where the home's rail narrows by it (signInsReport.ts).
+      // report keeps one only for a Codex or Grok account, which the home's
+      // rail narrows by (signInsReport.ts). This store holds only Claude.
       const { world: w } = await world();
       const served = (await w.computer.signIns.fresh())?.signIns.served ?? [];
       expect(served.length).toBeGreaterThan(0);
