@@ -9,13 +9,13 @@
  * (tests/helpers/crewHarnessGit.ts) is a real project folder.
  */
 
-import type { TaskRecord } from "@shared/tasks";
 import { MERGE_WORDS } from "@shared/vocabulary";
 import { workPostureLabel } from "@shared/workPosture";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
 import { ForgeError } from "../forge";
+import type { TaskRecord } from "../storage/taskRecords";
 import { Ticker } from "./ticker";
 
 /** GitHub's answer to a merge its branch rules hold for an approving review. */
@@ -126,6 +126,65 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
       }),
     );
     expect(h.forge.merges).toEqual([]);
+    await h.supervisor.disposeAll();
+  });
+});
+
+/** What GitHub does between two reads of a kept merge that waits on a review. */
+const HOST_EVENTS = ["still-required", "changes", "unknown", "approve", "push"] as const;
+type HostEvent = (typeof HOST_EVENTS)[number];
+
+/**
+ * The rule's answer, worked out from the rule alone: the approved version
+ * merges once a read finds GitHub's approval while the branch is still at
+ * that version; a version pushed after the click never merges on it.
+ */
+function mergesApproved(events: readonly HostEvent[]): boolean {
+  const push = events.indexOf("push");
+  const approve = events.indexOf("approve");
+  return approve >= 0 && (push < 0 || approve < push);
+}
+
+// INF-8759, the rule the captain's merge click rests on: "a merge goes only
+// after your click and the host's approval, at the approved version".
+// Bounded check: every sequence of two host events after the click, each
+// followed by the kept approval's own run, on the real supervisor.
+describe("a merge goes only after the click and the host's approval, at the approved version (INF-8759)", () => {
+  const sequences = HOST_EVENTS.flatMap((first) =>
+    HOST_EVENTS.map((second) => [first, second] as const),
+  );
+  it.each(sequences)("after %s then %s", async (...events) => {
+    const h = await approved();
+    h.forge.readiness = "blocked";
+    h.forge.review = { state: "required", waitsOn: [{ name: "alice" }] };
+    await h.checkService.checks.readForOffer(h.taskId);
+    h.forge.refuse = new ForgeError("refused", REVIEW_REFUSAL);
+    h.supervisor.cardActions.act(h.card.id, "merge");
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("review"));
+    h.forge.refuse = undefined;
+    // Nothing merges on the click alone.
+    expect(h.forge.merges).toEqual([]);
+    let pushes = 0;
+    for (const event of events) {
+      if (event === "push") {
+        pushes += 1;
+        h.forge.headSha = `pushed${pushes}`.padEnd(12, "0");
+      } else if (event === "approve") {
+        h.forge.readiness = "clean";
+        h.forge.review = undefined;
+      } else {
+        h.forge.readiness = "blocked";
+        h.forge.review =
+          event === "changes"
+            ? { state: "changes-requested", changesBy: [{ name: "alice" }] }
+            : event === "unknown"
+              ? { state: "unknown" }
+              : { state: "required", waitsOn: [{ name: "alice" }] };
+      }
+      await h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
+      await tick();
+    }
+    expect(h.forge.merges).toEqual(mergesApproved(events) ? [APPROVED] : []);
     await h.supervisor.disposeAll();
   });
 });

@@ -199,10 +199,11 @@ export class MergeCardActions {
     const head = offer.baseline.headSha;
     // A review the host still requires holds a merge the checks would let
     // through: the click keeps the approval until it clears (docs/forge.md,
-    // "A review the host requires").
-    const held =
-      !merge?.review &&
-      heldPullReview(record.delivery?.pullReview, record.delivery?.prNumber, head);
+    // "A review the host requires"). A named pull request is held at its own
+    // number and reviewed version.
+    const held = merge?.review
+      ? reviewed && heldPullReview(record.delivery?.pullReview, reviewed.number, reviewed.headSha)
+      : heldPullReview(record.delivery?.pullReview, record.delivery?.prNumber, head);
     const passed = reviewed?.batch
       ? MERGE_WORDS.batch
       : held
