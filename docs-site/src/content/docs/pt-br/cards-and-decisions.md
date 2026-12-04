@@ -1,5 +1,5 @@
 ---
-source: a0b2405367fa5b59
+source: 6f4237402f2fd3ab
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---

@@ -1,5 +1,5 @@
 ---
-source: a0b2405367fa5b59
+source: 6f4237402f2fd3ab
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
