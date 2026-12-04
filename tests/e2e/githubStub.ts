@@ -1405,6 +1405,8 @@ export async function startGitHubStub(
           } else if (ordinary && conflicted(body.sha)) {
             knownConflicts.add(body.sha);
             failed("Pull Request has merge conflicts");
+          } else if (ordinary && reviewHolds(number) && !reviewsHeld.get(number)?.adminMayMerge) {
+            failed(STUB_REVIEW_REFUSAL);
           } else if (ordinary && mergeQueue && body.merge_action !== "direct_merge") {
             // A merge queue merges its own way and writes its own commit
             // words: GitHub's answer, read on a real queue, to a request
