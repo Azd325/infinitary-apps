@@ -618,7 +618,7 @@ const runs = Number(process.env.BEFORE_AFTER_RUNS ?? 3);
 if (!Number.isSafeInteger(runs) || runs < 1 || runs > 5) throw new Error("BEFORE_AFTER_RUNS is 1 to 5");
 
 // Run-major: each run passes over every arm's eight fixtures, so a stop that ends the round early
-// (a provider failure, a case at its request cap) leaves every arm measured the same number of times.
+// (a provider failure, a case at its request cap) leaves the arms' measured runs at most one apart.
 const cases = Array.from({ length: runs }, (_, i) =>
   arms.flatMap((arm) => FIXTURES.map((fixture) => caseFor(arm, fixture, i + 1))),
 ).flat();

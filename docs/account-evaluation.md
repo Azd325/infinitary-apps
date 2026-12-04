@@ -370,7 +370,7 @@ Each case serves the production builder preset at Default rigor with three fixtu
 Arm `a0` serves today's words; `a1` adds a sentence to the story refusal asking for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
 Each arm adds its sentence to the one before.
 `BEFORE_AFTER_ARMS` names a round's arms (default `a0,a1,a2,a3`) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).
-The cases run one run at a time over every arm, so a round that stops early has measured every arm the same number of times.
+The cases run one run at a time over every arm, so a round that stops early leaves the arms' measured runs at most one apart.
 The module raises a case's request allowance to 12 (`builderCalls`) and reserves the whole round's calls and input on one sheet.
 `scorePictures` fails a case that did not end normally, then reads its first accepted story: a seen case passes with no no-picture line and, for each named view, one view whose Before was captured at base and whose After at head, as a recording where the jump needs one; an unseen case passes with a no-picture line and no pictured view.
 Score with `node scripts/evals/before-after-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `before-after-pictures-scores.json` with each arm's seen and unseen passes, refused stories and runs that took a base capture.
