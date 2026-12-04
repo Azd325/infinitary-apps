@@ -50,14 +50,11 @@ import {
   type ClaudeRenewalStep,
   claudeRenewalRecordAt,
   cleanRenewalText,
+  refreshLineCollector,
 } from "./claudeRenewalRecord";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
-import { claudeRenewalStep, renewalStepEnd } from "./claudeUsageRead";
-
-function isRenewalStep(value: unknown): value is ClaudeRenewalStep {
-  return typeof value === "object" && value !== null && "ended" in value && "lines" in value;
-}
+import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
 
 /**
  * The Claude account backend (account-broker phase 7). Each Claude account
@@ -250,12 +247,17 @@ export type ClaudeAuthBackendOptions = {
    */
   access?: () => Promise<ClaudeAccessRead>;
   /**
-   * The idle renewal step in an account's folder (`askClaudeUsage`).
-   * Injectable for tests; a test that injects `available` and not this gets
-   * a step that fails, so no unit test spawns the developer's real client.
-   * A stand-in that resolves with nothing answered; one that throws did not.
+   * The idle renewal step in an account's folder (`askClaudeUsage`), handed
+   * this run's client output. Injectable for tests; a test that injects
+   * `available` and not this gets a step that fails, so no unit test spawns
+   * the developer's real client. A stand-in that resolves answered, with
+   * nothing when it has no plan windows to tell of; one that throws did not.
    */
-  usageRead?: (configDir: string) => Promise<ClaudeRenewalStep | unknown>;
+  usageRead?: (
+    configDir: string,
+    output: (text: string) => void,
+    // biome-ignore lint/suspicious/noConfusingVoidType: a stand-in that answered may resolve with nothing.
+  ) => Promise<{ planWindows: boolean } | void>;
   /**
    * The local file each renewal's record goes to (`claudeRenewalRecord.ts`);
    * absent, nothing is recorded.
@@ -302,7 +304,7 @@ export class ClaudeAuthBackend implements AccountBackend {
         ? async () => {
             throw new Error("A test that stands in for the client names its usage read.");
           }
-        : (configDir) => claudeRenewalStep({ configDir, utilityQos: true }));
+        : (configDir, output) => askClaudeUsage({ configDir, utilityQos: true, output }));
     this.renewalRecord = options.renewalRecord
       ? claudeRenewalRecordAt(options.renewalRecord)
       : undefined;
@@ -814,45 +816,48 @@ export class ClaudeAuthBackend implements AccountBackend {
   async renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
     if (reason !== "vendor_rejected") return { outcome: "unsupported" };
     const started = Date.now();
-    let step: ClaudeRenewalStep | undefined;
-    const outcome = await this.renewOnce(account, (ran) => {
-      step = ran;
-    });
+    const { step, ...outcome } = await this.renewOnce(account);
     await this.recordRenewal(account, outcome, step, Date.now() - started);
     return outcome;
   }
 
+  /** The outcome, and the client step when one ran. */
   private async renewOnce(
     account: AccountRef,
-    ran: (step: ClaudeRenewalStep) => void,
-  ): Promise<RenewalOutcome> {
+  ): Promise<RenewalOutcome & { step?: ClaudeRenewalStep }> {
     // The client runs the token command again itself after a refusal; the
     // app has nothing of its own to renew.
     if (await this.access()) return { outcome: "unsupported" };
     const dir = this.folderOf(account);
-    const claimed = await tryExclusiveStoreTask(dir, async (): Promise<RenewalOutcome> => {
-      const options = { preferKeychain: true, bypassCache: true };
-      const before = await this.readStore(dir, options);
-      if (before.state !== "present") {
-        return { outcome: before.state === "absent" ? "no_credential" : "unreadable" };
-      }
-      const step = await this.usageRead(dir).then(
-        (answered): ClaudeRenewalStep =>
-          isRenewalStep(answered) ? answered : { ended: "answered", lines: [] },
-        (caught: unknown): ClaudeRenewalStep => ({
-          ended: renewalStepEnd(caught),
-          lines: [],
-          error: cleanRenewalText(caught instanceof Error ? caught.message : String(caught)),
-        }),
-      );
-      ran(step);
-      const after = await this.readStore(dir, options);
-      if (after.state !== "present") return { outcome: "unreadable" };
-      if (credentialMarker(after.auth) !== credentialMarker(before.auth)) {
-        return { outcome: "renewed" };
-      }
-      return { outcome: step.ended === "answered" ? "unchanged" : "failed" };
-    });
+    const claimed = await tryExclusiveStoreTask(
+      dir,
+      async (): Promise<RenewalOutcome & { step?: ClaudeRenewalStep }> => {
+        const options = { preferKeychain: true, bypassCache: true };
+        const before = await this.readStore(dir, options);
+        if (before.state !== "present") {
+          return { outcome: before.state === "absent" ? "no_credential" : "unreadable" };
+        }
+        const output = refreshLineCollector();
+        const step = await this.usageRead(dir, output.write).then(
+          (answer): ClaudeRenewalStep => ({
+            ended: "answered",
+            ...(answer ? { planWindows: answer.planWindows } : {}),
+            lines: output.lines(),
+          }),
+          (caught: unknown): ClaudeRenewalStep => ({
+            ended: renewalStepEnd(caught),
+            lines: output.lines(),
+            error: cleanRenewalText(caught instanceof Error ? caught.message : String(caught)),
+          }),
+        );
+        const after = await this.readStore(dir, options);
+        if (after.state !== "present") return { outcome: "unreadable", step };
+        if (credentialMarker(after.auth) !== credentialMarker(before.auth)) {
+          return { outcome: "renewed", step };
+        }
+        return { outcome: step.ended === "answered" ? "unchanged" : "failed", step };
+      },
+    );
     return claimed.ran
       ? claimed.value
       : { outcome: claimed.refusal === "session_active" ? "deferred_session" : "deferred_busy" };

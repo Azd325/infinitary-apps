@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -43,6 +43,15 @@ describe("the renewal record file", () => {
     expect(readFileSync(record.path, "utf8").trim().split("\n")).toHaveLength(200);
   });
 
+  it("writes the file 0600 in a new 0700 folder, as the helper's data folder keeps its files", async () => {
+    const folder = join(scratchDir("infinitary-renewals-mode-"), "logs");
+    const record = new ClaudeRenewalRecord(join(folder, "claude-renewals.jsonl"));
+    await record.append(line(1));
+    await record.append(line(2));
+    expect(statSync(folder).mode & 0o777).toBe(0o700);
+    expect(statSync(record.path).mode & 0o777).toBe(0o600);
+  });
+
   it("serializes appends that arrive together", async () => {
     const record = new ClaudeRenewalRecord(
       join(scratchDir("infinitary-renewals-race-"), "r.jsonl"),
@@ -74,7 +83,9 @@ const TOKEN_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456
 
 describe("the client's refresh lines", () => {
   it("never keep a token or an email from the client's output, over 400 seeded runs", () => {
-    // Property test (seed 8807): each case varies the refresh failure type,
+    // Property test (seed 8807) over the shapes it draws: sk-ant oat01 and
+    // ort01 tokens, bearer values, and access or refresh token fields. Each
+    // case varies the refresh failure wording,
     // the token's shape and place, the email, unrelated debug lines around it
     // and where the stream is cut into chunks.
     const random = seeded(8807);
@@ -147,7 +158,10 @@ describe("a renewal's record", () => {
   });
   const ref = (dir: string) => ({ providerId: CLAUDE_PROVIDER_ID, accountId: "acct_held", dir });
 
-  function backend(usageRead: () => Promise<unknown>, read: () => ClaudeStoreRead = () => saved) {
+  function backend(
+    usageRead: () => Promise<{ planWindows: boolean }>,
+    read: () => ClaudeStoreRead = () => saved,
+  ) {
     const dir = scratchDir("infinitary-renewal-account-");
     const path = join(scratchDir("infinitary-renewal-logs-"), "claude-renewals.jsonl");
     const claude = new ClaudeAuthBackend({
@@ -155,7 +169,7 @@ describe("a renewal's record", () => {
       client: async () => ({ state: "ready", executable: "stand-in", version: "2.1.335" }),
       configDir: () => dir,
       readStore: async () => read(),
-      usageRead: usageRead as never,
+      usageRead,
       renewalRecord: path,
     });
     return { claude, dir, records: () => new ClaudeRenewalRecord(path).read() };
@@ -182,11 +196,7 @@ describe("a renewal's record", () => {
   });
 
   it("records an answer that carried plan windows as unchanged, judged by the saved sign-in alone", async () => {
-    const { claude, dir, records } = backend(async () => ({
-      ended: "answered",
-      planWindows: true,
-      lines: [],
-    }));
+    const { claude, dir, records } = backend(async () => ({ planWindows: true }));
     expect(await claude.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "unchanged" });
     expect(await records()).toMatchObject([
       { outcome: "unchanged", step: "answered", planWindows: true },

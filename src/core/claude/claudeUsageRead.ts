@@ -5,12 +5,7 @@ import {
   IdleClaudeQueryTimeout,
   withIdleClaudeQuery,
 } from "./claudeIdleQuery";
-import {
-  type ClaudeRenewalStep,
-  cleanRenewalText,
-  type RenewalStepEnd,
-  refreshLineCollector,
-} from "./claudeRenewalRecord";
+import type { RenewalStepEnd } from "./claudeRenewalRecord";
 
 /**
  * The step that renews an idle Claude sign-in: the installed client's own
@@ -60,27 +55,6 @@ export async function askClaudeUsage(options: {
       return { planWindows: answer?.rate_limits != null };
     },
   );
-}
-
-/**
- * The renewal step as the renewal record sees it: the usage read with the
- * client's error and debug output read for this run alone, its refresh lines
- * kept, and how the step ended. It never throws.
- */
-export async function claudeRenewalStep(
-  options: Omit<Parameters<typeof askClaudeUsage>[0], "output">,
-): Promise<ClaudeRenewalStep> {
-  const output = refreshLineCollector();
-  try {
-    const { planWindows } = await askClaudeUsage({ ...options, output: output.write });
-    return { ended: "answered", planWindows, lines: output.lines() };
-  } catch (caught) {
-    return {
-      ended: renewalStepEnd(caught),
-      lines: output.lines(),
-      error: cleanRenewalText(caught instanceof Error ? caught.message : String(caught)),
-    };
-  }
 }
 
 /** How a step that threw ended. */

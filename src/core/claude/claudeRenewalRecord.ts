@@ -29,7 +29,7 @@ export const RENEWAL_LINE_CHARS = 500;
  */
 export type RenewalStepEnd = "answered" | "failed" | "timed_out" | "no_client";
 
-/** What the renewal step hands back, its lines already chosen and cleaned. */
+/** How a renewal's client step went, its lines already chosen and cleaned. */
 export type ClaudeRenewalStep = {
   ended: RenewalStepEnd;
   /** Whether the usage answer carried plan windows (`rate_limits` present). */
@@ -52,7 +52,8 @@ export type ClaudeRenewalLine = {
 };
 
 // The client's debug and error lines that speak of its sign-in refresh, such
-// as Claude Code's oauth_refresh_* failure types and "OAuth refresh failed".
+// as Claude Code's "OAuth refresh failed (expected): <error message>". Its
+// oauth_refresh_* failure types are analytics codes it does not print.
 const REFRESH_LINE = /oauth|refresh/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 
@@ -120,9 +121,14 @@ export class ClaudeRenewalRecord {
     const next = this.writing.then(async () => {
       try {
         const kept = [...(await this.existing()), JSON.stringify(line)].slice(-this.max);
-        await mkdir(dirname(this.path), { recursive: true });
+        // The data folder of a computer that runs work keeps its folders 0700
+        // and its files 0600 (docs/helper.md); this file does too everywhere.
+        await mkdir(dirname(this.path), { recursive: true, mode: 0o700 });
         const beside = `${this.path}.writing`;
-        await writeFile(beside, kept.map((each) => `${each}\n`).join(""), "utf8");
+        await writeFile(beside, kept.map((each) => `${each}\n`).join(""), {
+          encoding: "utf8",
+          mode: 0o600,
+        });
         await rename(beside, this.path);
       } catch {
         // A record that cannot be written is lost; the renewal's outcome stands.

@@ -148,8 +148,9 @@ function idleInput(): AsyncIterable<SDKUserMessage> & { end: () => void } {
 /**
  * The SDK's spawn, at utility QoS (`atUtilityQos`, the same treatment git
  * and pnpm get): a background read must never compete with the
- * character's frame. The SDK reads no stderr from a spawn of its own
- * making, so stderr is piped only when `output` takes it.
+ * character's frame. The SDK reads no stderr from a custom spawn such as
+ * this one, so this spawn pipes stderr to `output` itself, and only when
+ * `output` is given.
  */
 function spawnAtUtilityQos(options: SpawnOptions, output?: (text: string) => void): SpawnedProcess {
   const command = atUtilityQos(options.command, options.args);

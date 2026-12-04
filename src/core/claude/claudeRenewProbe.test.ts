@@ -22,7 +22,7 @@ import {
 import { credentialMarker, readClaudeStore } from "./claudeQuota";
 import { ClaudeRenewalRecord } from "./claudeRenewalRecord";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
-import { askClaudeUsage, claudeRenewalStep } from "./claudeUsageRead";
+import { askClaudeUsage } from "./claudeUsageRead";
 
 /**
  * Ordinary runs exercise the probe's isolation through a recording client
@@ -164,8 +164,9 @@ function throwawayAccountDir(input: string): string {
  * (`none`), renew the saved sign-in first as the real client does (`write`),
  * lose it (`delete`), refuse the request as a client that does not know it
  * (`refuse`), never answer (`silent`), or answer after printing a refresh
- * failure to its debug output as the real client does when told
- * `--debug-to-stderr` (`refresh-fails`).
+ * failure to its debug output in the real client's shape, "OAuth refresh
+ * failed (expected): <error message>", only when told `--debug-to-stderr`
+ * (`refresh-fails`).
  */
 type UsageEffect = "none" | "write" | "delete" | "refuse" | "silent" | "refresh-fails";
 
@@ -229,7 +230,7 @@ lines.on('line', (line) => {
   if (effect === 'delete') fs.rmSync(credentials, { force: true });
   if (effect === 'refresh-fails' && args.includes('--debug-to-stderr')) {
     process.stderr.write('[DEBUG] Loaded settings from flagSettings\\n');
-    process.stderr.write('[DEBUG] OAuth refresh failed (expected): oauth_refresh_invalid_grant ' +
+    process.stderr.write('[DEBUG] OAuth refresh failed (expected): Request failed with status code 400 ' +
       ${JSON.stringify(PRINTED_TOKEN)} + ' for ' + ${JSON.stringify(PRINTED_EMAIL)} + '\\n');
   }
   answer(message.request_id, { subtype: 'success', response: { session: {}, rate_limits_available: false, rate_limits: null } });
@@ -368,8 +369,8 @@ describe("the renewal probe's store boundary (recording client only)", () => {
         available: () => true,
         client: async () => ({ state: "ready", executable: "stand-in", version: "2.1.335" }),
         configDir: () => account,
-        usageRead: (configDir) =>
-          claudeRenewalStep({ configDir, utilityQos, cwd: home, env: { HOME: home } }),
+        usageRead: (configDir, output) =>
+          askClaudeUsage({ configDir, utilityQos, cwd: home, env: { HOME: home }, output }),
         renewalRecord: path,
       });
       const ref = { providerId: "claude", accountId: "acct_held", dir: account };
@@ -383,7 +384,7 @@ describe("the renewal probe's store boundary (recording client only)", () => {
         planWindows: false,
         client: "2.1.335",
         lines: [
-          "[DEBUG] OAuth refresh failed (expected): oauth_refresh_invalid_grant [redacted api key] for [email]",
+          "[DEBUG] OAuth refresh failed (expected): Request failed with status code 400 [redacted api key] for [email]",
         ],
       });
       const file = readFileSync(path, "utf8");
@@ -396,6 +397,30 @@ describe("the renewal probe's store boundary (recording client only)", () => {
       expect(started?.args).not.toContain("--debug");
     },
   );
+
+  it("plan part 3: a renewal whose client never answers records the step as timed out", async () => {
+    resetStoreLeasesForTest();
+    const { account } = syntheticAccount();
+    recordingClient("silent");
+    const home = scratchDir("infinitary-renew-record-silent-home-");
+    const path = join(scratchDir("infinitary-renew-record-silent-logs-"), "claude-renewals.jsonl");
+    const backend = new ClaudeAuthBackend({
+      available: () => true,
+      configDir: () => account,
+      usageRead: (configDir, output) =>
+        askClaudeUsage({ configDir, timeoutMs: 1_500, cwd: home, env: { HOME: home }, output }),
+      renewalRecord: path,
+    });
+    const ref = { providerId: "claude", accountId: "acct_held", dir: account };
+    expect(await backend.renew(ref, "vendor_rejected")).toEqual({ outcome: "failed" });
+    expect(await new ClaudeRenewalRecord(path).read()).toMatchObject([
+      {
+        outcome: "failed",
+        step: "timed_out",
+        error: "Claude did not answer its usage read in time.",
+      },
+    ]);
+  });
 
   it("refuses the default login, its aliases and relative paths before running a client", () => {
     const { defaultDir } = syntheticAccount();

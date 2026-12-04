@@ -33,13 +33,15 @@ Each renewal past the reason gate appends one JSON line to `logs/claude-renewals
 `ClaudeRenewalRecord` (`src/core/claude/claudeRenewalRecord.ts`) is the file’s one writer: appends are serialized, each write is whole, the newest 200 lines are kept, and a line that cannot be written is lost without changing the renewal’s outcome.
 Nothing sends it anywhere; a person or a crewmate looking into why a renewal did not renew reads it on that computer.
 
+The file is 0600 in a 0700 folder.
 A line holds the time, the account by its internal id, the outcome, how the client step ended (`answered`, `failed`, `timed_out` or `no_client`, absent when no step ran), whether the usage answer carried plan windows (`rate_limits` present), the client’s version, the duration in milliseconds, and the step’s error.
-It also holds the client’s own lines about its sign-in refresh, such as the `oauth_refresh_account_on_hold`, `oauth_refresh_invalid_grant` and `oauth_refresh_request_failed` failures and its “OAuth refresh failed” lines: the newest 20, each passed through `redactObserveText` (`src/core/observe/redact.ts`) with email addresses replaced and cut to 500 characters.
+It also holds the client’s own lines about its sign-in refresh, such as “OAuth refresh failed (expected): <error message>”: the newest 20, each passed through `redactObserveText` (`src/core/observe/redact.ts`) with email addresses replaced and cut to 500 characters.
+The client prints the refresh’s error message, such as a request that failed with status 400 or a network error, and keeps its failure types (`oauth_refresh_invalid_grant`, `oauth_refresh_account_on_hold`, `oauth_refresh_request_failed`) as analytics codes it does not print, so a record cannot tell an invalid grant from an account on hold.
 A line too long to hold whole is dropped rather than kept in parts, so a token split across them cannot escape redaction.
 Never a token, the store’s contents or an email.
 The plan windows are noted as present or not and never become an allowance reading; renewal is still judged only by whether the saved sign-in changed.
 
-For the renewal run alone, the step reads the client’s error output and starts it with `--debug-to-stderr`, so its debug lines arrive on stderr instead of in a debug file in the account’s folder (`output` in `claudeIdleQuery.ts`); the SDK reads stderr from a spawn of its own, and the utility-QoS spawn pipes it only then.
+For the renewal run alone, the step reads the client’s error output and starts it with `--debug-to-stderr`, so its debug lines arrive on stderr instead of in a debug file in the account’s folder (`output` in `claudeIdleQuery.ts`); the SDK reads stderr from the client it starts itself, and the utility-QoS spawn, which the SDK reads no stderr from, pipes it to the step only then.
 Other idle reads, such as the model list read, read no client output.
 
 ## The probe
