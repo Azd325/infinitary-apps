@@ -201,16 +201,39 @@ test("the frame reports only the dial preview's reachable named questions as ste
     dial("sets"),
     null,
     `${BODY}
+    <style>.folded { visibility: hidden } @media (max-width: 400px) { #finish { display: none } }</style>
     <input type="hidden" name="units" value="degrees">
     <label>Dial face <select name="face"><option value="white">White</option></select></label>
     <label>Mount <select name="mount" disabled><option value="wall">Wall</option></select></label>
-    <label hidden>Installed height <input name="height" value="140 cm"></label>`,
+    <label id="finish">Finish <input name="finish" value="matte"></label>
+    <label id="installed-height" hidden>Installed height <input name="height" value="140 cm"></label>
+    <fieldset disabled><legend>Bracket</legend><label>Width <input name="bracket" value="4 cm"></label></fieldset>
+    <details><summary>Service</summary><label id="interval" class="folded">Service interval <input name="interval" value="1 year"></label></details>`,
   );
-  await expect.poll(body.reading).toMatchObject({ of: 4, steps: 1 });
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 2 });
   expect(body.reading()?.answers?.map(({ name }) => name)).toEqual([
     "units",
     "face",
+    "finish",
     "height",
+    "bracket",
+    "interval",
     "look",
   ]);
+  await inFrame(() => {
+    document.getElementById("installed-height")?.removeAttribute("hidden");
+  });
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 3 });
+  await inFrame(() => {
+    document.getElementById("interval")?.classList.remove("folded");
+  });
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 4 });
+  await inFrame(() => {
+    document.getElementById("installed-height")?.setAttribute("hidden", "");
+  });
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 3 });
+  const frame = document.querySelector<HTMLIFrameElement>(`iframe[name="${FRAME}"]`);
+  if (!frame) throw new Error("The dial preview frame was not mounted");
+  frame.style.width = "360px";
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 2 });
 });

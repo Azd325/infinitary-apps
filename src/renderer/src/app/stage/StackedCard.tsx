@@ -773,6 +773,13 @@ export function StackedCard({
             }}
             form={{
               fill: () => useShellStore.getState().cardAnswers[card.id]?.answers,
+              onDocumentChange: () => {
+                heldAnswers.current = null;
+                if (!admitted.current) return;
+                const reading = useShellStore.getState().cardAnswers[card.id];
+                if (reading?.steps !== undefined)
+                  setCardAnswers(card.id, { ...reading, steps: undefined });
+              },
               onAnswers: (reading) => {
                 if (admitted.current) setCardAnswers(card.id, reading);
                 else heldAnswers.current = reading;

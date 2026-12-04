@@ -8,7 +8,14 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
   // card's questions"): each question with a control a person can reach, in
   // the order the body asks them. A preview's staged settings have none.
   function reachable(control) {
-    return !control.disabled && kindOf(control) !== "hidden" && !boxless(control);
+    if (control.matches(":disabled") || kindOf(control) === "hidden" || getComputedStyle(control).visibility !== "visible") return false;
+    if (!boxless(control)) return true;
+    // A folded section can be opened on landing, but not a control hidden independently of it.
+    if (!control.closest("details:not([open])")) return false;
+    for (var node = control; node; node = node.parentElement) {
+      if (node.hidden || getComputedStyle(node).display === "none") return false;
+    }
+    return true;
   }
   function askable() {
     return questions().filter(function (group) { return group.controls.some(reachable); });

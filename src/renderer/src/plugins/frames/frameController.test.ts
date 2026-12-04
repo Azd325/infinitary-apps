@@ -4,7 +4,7 @@ import {
   type PersonalStoreChange,
   type PersonalStoreRequest,
 } from "@shared/personal/manifest";
-import type { HostMessage } from "@shared/plugins/bridge";
+import type { FrameAnswers, HostMessage } from "@shared/plugins/bridge";
 import { FRAME_MAX_IN_FLIGHT, FRAME_MAX_SUBSCRIPTIONS } from "@shared/plugins/bridge";
 import type { MediatedFetchResult } from "@shared/plugins/fetch";
 import { PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
@@ -1284,6 +1284,32 @@ describe("a card body's form (inline decisions, contract 4.22)", () => {
       controller.receive({ fm: 2, type: "answers", ...bad });
     }
     expect(onAnswers).not.toHaveBeenCalled();
+  });
+
+  it("INF-8777: a replacement document invalidates steps before it reads the retained draft", () => {
+    const active: FrameAnswers = { ...reading, steps: 2 };
+    let observed = active;
+    const { controller, posted } = harness({
+      form: {
+        fill: () => observed.answers,
+        onAnswers: (fresh) => {
+          observed = fresh;
+        },
+        onDocumentChange: () => {
+          observed = { ...observed, steps: undefined };
+        },
+      },
+    });
+    controller.receive({ fm: 2, type: "ready", document: "survey" });
+    controller.receive({ fm: 2, type: "answers", document: "survey", ...active });
+    controller.expectDocument();
+    controller.receive({ fm: 2, type: "answers", document: "survey", ...active });
+    expect(observed.steps).toBeUndefined();
+    controller.receive({ fm: 2, type: "ready", document: "revised-survey" });
+    expect(posted).toContainEqual({ fm: 2, type: "form", fill: active.answers });
+    controller.receive({ fm: 2, type: "answers", document: "revised-survey", ...active, steps: 1 });
+    expect(observed.steps).toBe(1);
+    controller.dispose();
   });
 
   it("INF-8777: accepts a step count only within the frame's answer total", () => {

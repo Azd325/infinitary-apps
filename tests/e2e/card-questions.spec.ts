@@ -1010,12 +1010,17 @@ const PLUGIN_SOURCES = `<fieldset><legend>2. Whose plugins?</legend>
 const PLUGIN_PLAN_STYLE = `<style>.pf fieldset label{display:block;margin:6px 0}.pf .lit{fill:var(--accent-dim)}</style>`;
 const PREVIEW_DRAWING = `<figure aria-label="Preview the plugin list">
   <button type="button" id="zoom" aria-keyshortcuts="=">Increase preview size</button>
-  <output id="preview-size">100%</output></figure>`;
+  <output id="preview-size">100%</output>
+  <button type="button" id="toggle-sources">Show or hide the source question</button></figure>`;
 const PREVIEW_SCRIPT = `<script>
   const zoom = document.getElementById("zoom");
   const size = document.getElementById("preview-size");
   const increase = () => { size.textContent = "125%"; };
   zoom.addEventListener("click", increase);
+  document.getElementById("toggle-sources").addEventListener("click", () => {
+    const question = document.querySelector('[name="plugin_sources"]')?.closest("fieldset");
+    if (question) question.hidden = !question.hidden;
+  });
   zoom.addEventListener("keydown", (event) => {
     if (event.key !== "=") return;
     event.preventDefault();
@@ -1104,8 +1109,24 @@ for (const { shape, decoration, folded } of [
       }
       if (shape === "script outside a figure") {
         await expect(answersLine(page)).toHaveText(answeredLine(2, 2));
-        await pressKey(frame.getByRole("button", { name: "Increase preview size" }), "=");
+        const zoom = frame.getByRole("button", { name: "Increase preview size" });
+        await focusOn(approve);
+        await pressWindowKey(app, "J", ["meta", "shift"]);
+        await untilFocused(frame.locator('input[value="claude-code"]'));
+        await pressKey(zoom, "=");
         await expect(frame.locator("#preview-size")).toHaveText("125%");
+        await pressKey(zoom, "Shift+BracketLeft");
+        await untilFocused(recommended);
+        await pressKey(zoom, "Shift+BracketRight");
+        await untilFocused(frame.locator('input[value="claude-code"]'));
+        await pressWindowKey(app, "J", ["meta", "shift"]);
+        await untilFocused(recommended);
+        const sources = frame.getByRole("button", { name: "Show or hide the source question" });
+        await pressKey(sources, "Enter");
+        await expect(entry.locator("[data-card-question-step]")).toHaveCount(0);
+        await expect(entry.locator("button[data-card-answers]")).toBeVisible();
+        await pressKey(sources, "Enter");
+        await expect(entry.locator("[data-card-question-step]")).toHaveCount(2);
         await runFromSearch(app, page, "cards.maximize");
         await expect(page.locator(":root")).toHaveAttribute("data-card-maximized", "");
         await expect(entry.locator("[data-card-question-step]")).toHaveCount(2);

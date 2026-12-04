@@ -833,6 +833,7 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      if (form.on) readForm();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
       var read = reading(height, width);
@@ -898,6 +899,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   document.addEventListener("scroll", leaveKey, true);
   new ResizeObserver(resize).observe(document.documentElement);
+  window.addEventListener("resize", resize);
   window.addEventListener("load", resize);
   ["click", "focusin", "input", "keydown"].forEach(function (type) {
     document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
@@ -934,4 +936,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-kC8Sg6oNEmBaSBZ6ygDra9rlOt71FphdH4dsBHKiUmE=";
+export const FRAME_BRIDGE_SHA256 = "sha256-snhvVtbSw/7CwNliTcgwIFRUJM22ZWIfcnbqFkh8ddM=";

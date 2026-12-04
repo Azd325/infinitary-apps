@@ -72,6 +72,15 @@ extension PhoneJourney {
         waitForShownBodyRevealed()
         XCTAssertTrue(app.staticTexts["2 of 2 answered · 1 changed"].waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertFalse(count.exists || previous.exists || next.exists, app.debugDescription)
+        // A native shortcut would give the WebView first responder even when there is no question to focus.
+        let reply = keyboardInput("card-reply")
+        focusForPhoneTyping(reply, in: app)
+        let questionChords: [XCUIElement.KeyModifierFlags] = [.command, [.command, .shift]]
+        for modifiers in questionChords {
+            app.typeKey("j", modifierFlags: modifiers)
+            XCTAssertEqual(reply.value(forKey: "hasKeyboardFocus") as? Bool, true, "A settings-only shortcut moved focus out of the reply")
+        }
+        try await dismissKeyboardForProbe()
 
         // INF-4425, the captain: "change the pill to "default" in such cases ... and footer says "2 defaults"?". Data: the
         // phone home's `default-card`, one required question and a select the captain may skip with Friday marked.
