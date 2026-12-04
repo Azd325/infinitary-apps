@@ -549,7 +549,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
           model: "claude-fable-5-2",
         },
       },
-      words: `[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" was asked to run on claude-fable-5-2, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. When claude-fable-5-2 is no model's key but an everyday name for exactly one offered model (app_state read models.offered), set that key with update_task override_model_id and start_now without asking. Otherwise ask the captain on a card whether to keep waiting for claude-fable-5-2, such as until they sign in to it on a computer, or to run it on another model: on their words, update_task override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.`,
+      words: `[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" was asked to run on claude-fable-5-2, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. When claude-fable-5-2 is no model's key but an everyday name for exactly one placed model in models_by_intelligence_bucket, or, when none fits, for exactly one off model in app_state read models.offered, set that key with update_task override_model_id and start_now without asking. Otherwise ask the captain on a card whether to keep waiting for claude-fable-5-2, such as until they sign in to it on a computer, or to run it on another model: on their words, update_task override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.`,
     },
   ],
   "computer-left-out": [
