@@ -55,7 +55,10 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewSessions.ts": [merges("restart-rules", 22)],
     "src/core/orchestrator/crewSteer.ts": [merges("restart-rules", 2), stands("owns", "a file kept for a message is copied to the computer that runs the task", 2)],
     "src/core/orchestrator/crewSupervisor.ts": [merges("restart-rules", 2)],
-    "src/core/orchestrator/crewToolHooks.ts": [merges("tool-table", 11)],
+    "src/core/orchestrator/crewToolHooks.ts": [
+      merges("tool-table", 11),
+      stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
+    ],
     "src/core/orchestrator/crewTurns.ts": [
       merges("restart-rules", 3),
       stands("owns", "a cut-off is recorded on the computer whose own sign-in met it, which keeps that account", 1),
