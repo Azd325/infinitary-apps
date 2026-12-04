@@ -94,6 +94,7 @@ const outgoingSchema = z
   })
   .refine((value) => value.reply_to === undefined || value.subject !== undefined, {
     path: ["subject"],
+    // i18n-exempt: words served to the crew, which stay English
     message:
       "a reply names its subject: Re: and the subject search_mail or read_message lists for the message it answers. The app reads no mail to make one",
   });
