@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { namesCases, namesHost } from "../scripts/evals/everydayModelNames";
 import { decodeContext } from "./helpers/firstmateHarness";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -8,6 +8,9 @@ import { scratchDir } from "./helpers/scratchDirs";
 // its six Gemini models in no level. These no-cost checks show what each case serves and that
 // the evaluated calls reach the disposable host; only a live run shows a model following them.
 const model = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+
+// Each case registers a disposable project through real git; the slowest test measured 2.4 s at its fastest.
+vi.setConfig({ testTimeout: 15_000 });
 
 function caseOf(id: string) {
   const test = namesCases.find((entry) => entry.id === id);
