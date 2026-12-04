@@ -1,0 +1,20 @@
+/* The room the open side panels leave the crew scene (./sceneFrame.ts,
+   docs/crew-orbits.md, "The room the panels leave"). Registered as lengths
+   so a rail opening or folding glides the scene's fit and slide with it,
+   over the rails' own motion token; under reduced motion the token is zero
+   and the scene lands at once. */
+@property --crew-room-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --crew-room-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+[data-crew-scene] {
+  transition:
+    --crew-room-left var(--dur-med) var(--ease-out),
+    --crew-room-right var(--dur-med) var(--ease-out);
+}
