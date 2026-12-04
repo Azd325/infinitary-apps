@@ -1121,11 +1121,11 @@ for (const { shape, decoration, folded } of [
         await expect(frame.locator("#preview-size")).toHaveText("125%");
         await frameHoldsWindowFocus(zoom);
         await pressWindowKey(app, "{", ["shift"]);
-        await pressKey(zoom, "{");
+        await pressKey(zoom, "Shift+BracketLeft");
         await untilFocused(recommended);
         await focusOn(zoom);
         await pressWindowKey(app, "}", ["shift"]);
-        await pressKey(zoom, "}");
+        await pressKey(zoom, "Shift+BracketRight");
         await untilFocused(frame.locator('input[value="claude-code"]'));
         await pressWindowKey(app, "J", ["meta", "shift"]);
         await untilFocused(recommended);
