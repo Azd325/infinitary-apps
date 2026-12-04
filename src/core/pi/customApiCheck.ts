@@ -470,7 +470,7 @@ export async function checkCustomApiModel(
         );
         if (!reasoningSent || reasoned(reply) === baselineReasoned) continue;
         if (baselineReasoned && reply.stopReason === "length") continue;
-        // A found way's levels get the whole check's time, not what discovery left:
+        // A found way's levels get a new 60 seconds, not what probing left:
         // five listed levels at two requests each, with room to reason.
         const refused: CustomListedLevel[] = [];
         const proof = await run(

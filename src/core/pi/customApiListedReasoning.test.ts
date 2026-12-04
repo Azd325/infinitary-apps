@@ -298,7 +298,11 @@ function subset(mask: number): CustomListedLevel[] {
 // Formal verification, bounded check: every non-empty listed set of the six
 // levels and every refused subset of it (3^6 - 1 cases a protocol), on the real
 // check and Pi's own rule for offered levels.
-// Rule 1: a model whose list names levels never offers a level outside it.
+// Rule 1: a model whose list names levels, found on a way that carries a level
+// (effort, Responses or Messages), never offers a level outside the list. A
+// switch way only turns reasoning on or off and keeps Low, Medium and High, so
+// this rule does not cover it; the stand-in server honors the effort field, so
+// Chat finds its effort way here.
 // Rule 2: a level Save's check did not accept is never offered.
 describe.each(["openai-responses", "openai-completions"] as const)(
   "%s: listed and refused levels, every case",

@@ -147,18 +147,18 @@ export function customReasoningSwitch(way: CustomReasoningWay): boolean {
 }
 
 /**
- * Reasoning a connection file states for a model with no catalog profile:
- * the provider's own value for each level (null where it refuses one) and
- * the few compatibility settings that say how the server reads reasoning
- * and history. Checked like a profile's, at every level it offers.
- */
-/**
  * The reasoning levels a server's model list may name, in Pi's order. Off and
  * none are not levels a list offers: a list naming only them names none.
  */
 export const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
 export const customListedLevelSchema = z.enum(CUSTOM_LISTED_LEVELS);
 export type CustomListedLevel = z.infer<typeof customListedLevelSchema>;
+/**
+ * Reasoning a connection file states for a model with no catalog profile:
+ * the provider's own value for each level (null where it refuses one) and
+ * the few compatibility settings that say how the server reads reasoning
+ * and history. Checked like a profile's, at every level it offers.
+ */
 export const customStatedReasoningSchema = z.object({
   discovered: customReasoningWaySchema.optional(),
   thinkingLevelMap: z
