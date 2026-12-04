@@ -76,6 +76,8 @@ import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTak
 const HOME_RESET = contractChange("home-reset");
 /** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
 const PICTURE_SETS = contractChange("message-picture-sets");
+/** A browser sign-in's attempt named from here (`integration-sign-in-attempts.md`). */
+const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
 /** Settings -> Secrets from a view (`secrets-from-a-view.md`). */
@@ -617,6 +619,9 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
+      ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
+        ? { signInAttempts: true as const }
+        : {}),
       heardAt: state.heardAt,
       caughtUp: this.caughtUp,
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),

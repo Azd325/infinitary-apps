@@ -868,7 +868,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:integrations:sign-in-again", () =>
           invoke("inf:integrations:sign-in-again", id),
         ),
-      openSignInPage: () => invoke("inf:integrations:sign-in-page"),
+      openSignInPage: (only) =>
+        only
+          ? invoke("inf:integrations:sign-in-page", only)
+          : invoke("inf:integrations:sign-in-page"),
       signIn: (kind, consent) =>
         readableRequest("inf:integrations:sign-in", () =>
           invoke("inf:integrations:sign-in", kind, consent),

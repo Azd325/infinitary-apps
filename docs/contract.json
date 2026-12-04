@@ -40512,6 +40512,11 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
               "page": {
                 "type": "string",
                 "minLength": 1,
@@ -41170,6 +41175,11 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
               "page": {
                 "type": "string",
                 "minLength": 1,
@@ -41782,6 +41792,11 @@
             "type": "object",
             "properties": {
               "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
@@ -42737,6 +42752,11 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
               "page": {
                 "type": "string",
                 "minLength": 1,
@@ -43337,6 +43357,11 @@
             "type": "object",
             "properties": {
               "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
@@ -43961,6 +43986,11 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
               "page": {
                 "type": "string",
                 "minLength": 1,
@@ -44579,6 +44609,11 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
               "page": {
                 "type": "string",
                 "minLength": 1,
@@ -44629,6 +44664,11 @@
               "signIn": {
                 "type": "boolean",
                 "const": true
+              },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
               }
             },
             "required": [
@@ -45215,6 +45255,11 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "attempt": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
@@ -45829,6 +45874,11 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
               "page": {
                 "type": "string",
                 "minLength": 1,
@@ -45852,8 +45902,24 @@
       "reach": "views",
       "request": {
         "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "attempt"
+            ],
+            "additionalProperties": false
+          }
+        ],
         "items": false,
-        "maxItems": 0
+        "maxItems": 1
       },
       "response": {
         "type": "object",
@@ -46422,6 +46488,11 @@
             "type": "object",
             "properties": {
               "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
@@ -47059,6 +47130,11 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
+                  "attempt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "page": {
                     "type": "string",
                     "minLength": 1,
@@ -47142,14 +47218,14 @@
           {
             "type": "object",
             "properties": {
-              "name": {
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
               }
             },
             "required": [
-              "name"
+              "attempt"
             ],
             "additionalProperties": false
           }
@@ -47724,6 +47800,11 @@
             "type": "object",
             "properties": {
               "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
@@ -48321,6 +48402,11 @@
             "type": "object",
             "properties": {
               "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
@@ -131504,6 +131590,11 @@
             "type": "object",
             "properties": {
               "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64

@@ -458,21 +458,55 @@ describe("One owner for integration names (INF-946)", () => {
     }
   });
 
+  /** MCP servers whose additions open a sign-in page and wait until it ends. */
+  function signInServers() {
+    const reopened: string[] = [];
+    const binding: IntegrationBinding = {
+      kind: "mcp",
+      many: true,
+      connections: () => [],
+      add: (input, _claim, handle) =>
+        new Promise<string>((_resolve, reject) => {
+          const { name } = input as { name: string };
+          handle?.signal.addEventListener("abort", () => reject(new Error("ended")));
+          const page = `https://sign-in.example/${encodeURIComponent(name)}`;
+          handle?.opened({ page, again: async () => void reopened.push(page) });
+        }),
+      check: async () => {},
+      remove: () => {},
+      call: async () => ({ text: "answered" }),
+    };
+    return { binding, reopened };
+  }
+
   // INF-8837 problem 1's review: a refilled MCP form ends its own server's
-  // sign-in, never one another window started since.
-  it("ends a sign-in by its name only when it is that name's", async () => {
-    const browser = browserKind();
-    const { service } = open([browser.binding]);
+  // sign-in, never one another window or a retry started since, even under
+  // the same name once the first let it go.
+  it("ends and reopens a sign-in only by the attempt it was for", async () => {
+    const mcp = signInServers();
+    const { service } = open([mcp.binding]);
     const integrations = service();
-    const signingIn = integrations.signIn("stand-in");
+    const first = integrations.add("mcp", { name: "Notes" }, true, "first-form");
+    expect(integrations.view().signingIn).toMatchObject({ name: "Notes", attempt: "first-form" });
+    integrations.cancelSignIn("first-form");
+    await expect(first).rejects.toThrow("The sign-in was cancelled.");
+
+    const second = integrations.add("mcp", { name: "Notes" }, true, "second-form");
     let settled = false;
-    void signingIn.catch(() => {}).finally(() => (settled = true));
-    integrations.cancelSignIn("Acme EU");
+    void second.catch(() => {}).finally(() => (settled = true));
+    await expect(integrations.openSignInPage("first-form")).rejects.toThrow(
+      "No sign-in is waiting.",
+    );
+    integrations.cancelSignIn("first-form");
     // A cancelled sign-in has settled by the next turn of the event loop.
     await new Promise((resolve) => setImmediate(resolve));
     expect(settled).toBe(false);
-    integrations.cancelSignIn("Stand-in");
-    await expect(signingIn).rejects.toThrow("The sign-in was cancelled.");
+    expect(mcp.reopened).toEqual([]);
+
+    await integrations.openSignInPage("second-form");
+    expect(mcp.reopened).toEqual(["https://sign-in.example/Notes"]);
+    integrations.cancelSignIn("second-form");
+    await expect(second).rejects.toThrow("The sign-in was cancelled.");
   });
 
   it("holds the name a sign-in will take until it comes back or is cancelled", async () => {

@@ -1,3 +1,4 @@
+import type { ThisMac } from "@shared/devices";
 import type { IntegrationsView, IntegrationView } from "@shared/integrations";
 import { expect } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -41,9 +42,10 @@ export const EMPTY: IntegrationsView = {
  * Settings → Integrations with the first server's sign-in waiting on a
  * page that has not come back; `settle` answers that server's add.
  */
-export async function waitingOnEu() {
+export async function waitingOnEu(thisMac?: ThisMac) {
   await openSize();
   const bridge = fakeBridge(freshHome());
+  if (thisMac) bridge.answer("inf:devices:this-mac", thisMac);
   let view = EMPTY;
   const settle: { add: (answer: Error | { id: string; view: IntegrationsView }) => void } = {
     add: () => {},
@@ -62,11 +64,19 @@ export async function waitingOnEu() {
   arrive(EU);
   const form = page.getByRole("form", { name: /MCP server/i });
   await userEvent.click(form.getByRole("button", { name: "Connect", exact: true }));
-  view = { ...EMPTY, signingIn: { name: EU.name, page: EU_PAGE } };
+  // The attempt the form named on its add, which a home that knows attempts
+  // names back; an older home names none.
+  await expect.poll(() => bridge.requests("inf:integrations:add").length).toBe(1);
+  const [[, how]] = bridge.requests("inf:integrations:add") as [[unknown, { attempt?: string }]];
+  view = {
+    ...EMPTY,
+    signingIn: { name: EU.name, page: EU_PAGE, ...(how.attempt ? { attempt: how.attempt } : {}) },
+  };
   bridge.push("inf:integrations", view);
   await expect.element(page.getByRole("button", { name: "Open the page again" })).toBeVisible();
   return {
     bridge,
+    attempt: how.attempt,
     form,
     settle,
     clear: () => {

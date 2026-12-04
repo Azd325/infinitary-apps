@@ -119,6 +119,9 @@ import "./forges.css";
 
 const EMPTY: IntegrationsView = { integrations: [], addable: [] };
 const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null };
+
+/** The MCP form whose connect waits on a browser sign-in: its key, its server's name and its attempt. */
+type McpFormWait = { form: number; name: string; attempt?: string };
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 
 export function IntegrationsTab() {
@@ -141,7 +144,7 @@ export function IntegrationsTab() {
    * connected, by its key and the server's name, or the row signing in
    * again, by its id.
    */
-  const [mcpWait, setMcpWait] = useState<{ form: number; name: string } | string | null>(null);
+  const [mcpWait, setMcpWait] = useState<McpFormWait | string | null>(null);
   const mcpWaitNow = useRef(mcpWait);
   mcpWaitNow.current = mcpWait;
   const [error, setError] = useState<string | null>(null);
@@ -349,13 +352,17 @@ export function IntegrationsTab() {
   const openMcpForm = useCallback((preset: { server: IntegrationMcpAdd; go: boolean } | null) => {
     setError(null);
     // The form it replaces may still wait on its own sign-in, whose page
-    // names another server: that sign-in ends, so the new form offers
-    // Connect rather than the old server's wait (INF-8837). Only that
-    // server's sign-in ends, never one another window started since.
+    // names another server: the new form offers Connect rather than the old
+    // server's wait (INF-8837), and that attempt alone ends, never one
+    // another window or a retry started since. An older home names no
+    // attempt, so its sign-in goes on until the person ends it.
     const replaced = mcpWaitNow.current;
     if (replaced !== null && typeof replaced === "object") {
       setMcpWait(null);
-      void window.infinitary.integrations.cancelSignIn({ name: replaced.name }).then(setView);
+      if (replaced.attempt)
+        void window.infinitary.integrations
+          .cancelSignIn({ attempt: replaced.attempt })
+          .then(setView, () => undefined);
     }
     mcpForm.current++;
     setMcpPreset(preset);
@@ -375,13 +382,24 @@ export function IntegrationsTab() {
   };
   // Read at render, so a form's own callbacks keep its key after it is replaced.
   const mcpFormKey = mcpForm.current;
-  const mcpSignInWait = mcpWait !== null && view.signingIn && (
+  // The panel acts on the attempt it shows; an older home names none.
+  const shown = view.signingIn;
+  const shownAttempt = shown?.attempt ? { attempt: shown.attempt } : undefined;
+  const mcpSignInWait = mcpWait !== null && shown && (
     <McpSignInWait
-      signingIn={view.signingIn}
-      onAgain={() => change(() => window.infinitary.integrations.openSignInPage())}
-      onCancel={() => void window.infinitary.integrations.cancelSignIn().then(setView)}
+      signingIn={shown}
+      onAgain={() => change(() => window.infinitary.integrations.openSignInPage(shownAttempt))}
+      onCancel={() => void window.infinitary.integrations.cancelSignIn(shownAttempt).then(setView)}
     />
   );
+  // A form's wait shows only its own attempt's page.
+  const formWait =
+    typeof mcpWait === "object" &&
+    mcpWait?.form === mcpFormKey &&
+    shown &&
+    (shown.attempt === undefined ? shown.name === mcpWait.name : shown.attempt === mcpWait.attempt)
+      ? mcpSignInWait
+      : null;
 
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
   // filled in; connecting stays the captain's press.
@@ -764,13 +782,12 @@ export function IntegrationsTab() {
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}
-                waiting={
-                  typeof mcpWait === "object" && mcpWait?.form === mcpFormKey ? mcpSignInWait : null
-                }
-                onSigningIn={(name) =>
+                attempts={!isView(thisMac) || thisMac.signInAttempts === true}
+                waiting={formWait}
+                onSigningIn={(attempt) =>
                   setMcpWait((current) =>
-                    name !== null
-                      ? { form: mcpFormKey, name }
+                    attempt !== null
+                      ? { form: mcpFormKey, ...attempt }
                       : typeof current === "object" && current?.form === mcpFormKey
                         ? null
                         : current,
@@ -1582,6 +1599,7 @@ const TOO_LONG_STYLE = { fontSize: "var(--text-sm)", color: "var(--danger)" } as
  */
 function McpAddForm({
   preset,
+  attempts,
   waiting,
   onSigningIn,
   onAdded,
@@ -1589,10 +1607,12 @@ function McpAddForm({
 }: {
   /** The server it opens with, and whether it connects at once (a pick). */
   preset: { server: IntegrationMcpAdd; go: boolean } | null;
+  /** The home names a sign-in's attempt, so each connect makes its own. */
+  attempts: boolean;
   /** The sign-in its connect waits on, which takes the place of Connect and Cancel. */
   waiting: ReactNode;
-  /** Its connect may wait for the browser's sign-in, from start (the server's name) to answer (null). */
-  onSigningIn: (name: string | null) => void;
+  /** Its connect may wait for the browser's sign-in, from start (the server's name and attempt) to answer (null). */
+  onSigningIn: (attempt: Omit<McpFormWait, "form"> | null) => void;
   onAdded: (id: string) => void;
   onCancel: () => void;
 }) {
@@ -1610,9 +1630,13 @@ function McpAddForm({
     if (!ready || connecting) return;
     setConnecting(true);
     setProblem("");
-    onSigningIn(name.trim());
+    const attempt = attempts ? crypto.randomUUID() : undefined;
+    onSigningIn({ name: name.trim(), ...(attempt ? { attempt } : {}) });
     try {
-      const { id } = await window.infinitary.integrations.addMcp({ name, runs }, { signIn: true });
+      const { id } = await window.infinitary.integrations.addMcp(
+        { name, runs },
+        { signIn: true, ...(attempt ? { attempt } : {}) },
+      );
       onAdded(id);
     } catch (caught) {
       setProblem(caught instanceof Error ? caught.message : String(caught));
