@@ -242,6 +242,8 @@ export async function startGoogleStandIn() {
     lasts: 604_799 as number | undefined,
     /** Runs as each code exchange arrives, before Google answers it: what the person does meanwhile. */
     onExchange: undefined as (() => void) | undefined,
+    /** Runs as each revoke arrives, before Google forgets anything: what happens meanwhile. */
+    onRevoke: undefined as (() => void) | undefined,
     /**
      * The client is not marked "Use this client for an AI-powered agent":
      * Google's MCP servers answer every key 401, fresh or not.
@@ -561,6 +563,7 @@ export async function startGoogleStandIn() {
       return json(response, 400, { error: "unsupported_grant_type" });
     }
     if (request.method === "POST" && url.pathname === "/revoke") {
+      knobs.onRevoke?.();
       const token = new URLSearchParams(body).get("token") ?? "";
       revoked.push(token);
       const refresh = live.get(token) ?? token;

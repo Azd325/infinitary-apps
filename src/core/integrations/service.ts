@@ -1225,6 +1225,19 @@ Do not repeat this call; read ${name} to check what happened first.`
     }, SIGN_IN_WAIT_MS);
     limit.unref?.();
     controller.signal.addEventListener("abort", () => clearTimeout(limit), { once: true });
+    // The wait stops being this sign-in's to end: Cancel, the limit or
+    // another sign-in no longer reach it. False when one already had.
+    const settle = () => {
+      clearTimeout(limit);
+      if (this.signingIn !== controller || controller.signal.aborted) return false;
+      this.signingIn = undefined;
+      this.signingInAttempt = undefined;
+      if (this.signInPage) {
+        this.signInPage = undefined;
+        this.changed();
+      }
+      return true;
+    };
     return {
       /** The words an ended wait refuses with, or undefined while it was not ended. */
       ended: () =>
@@ -1241,16 +1254,8 @@ Do not repeat this call; read ${name} to check what happened first.`
           this.changed();
         },
       },
-      done: () => {
-        clearTimeout(limit);
-        if (this.signingIn !== controller) return;
-        this.signingIn = undefined;
-        this.signingInAttempt = undefined;
-        if (this.signInPage) {
-          this.signInPage = undefined;
-          this.changed();
-        }
-      },
+      settle,
+      done: () => void settle(),
     };
   }
 
@@ -1300,7 +1305,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const by = Symbol(kind);
     this.names.claim(name, kind, by);
     try {
-      const id = await binding.signIn(waiting.handle.signal);
+      const id = await binding.signIn(waiting.handle.signal, waiting.settle);
       return { id, view: this.changed() };
     } catch (error) {
       const ended = waiting.ended();

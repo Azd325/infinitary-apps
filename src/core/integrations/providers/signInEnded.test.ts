@@ -282,29 +282,34 @@ describe("a Google sign-in whose wait ends while an earlier one stands", () => {
   });
 
   // The same account signs in again, so both sign-ins stand on one grant,
-  // which Google's revoke ends whole. Google granted too little, so the new
-  // sign-in fails and would leave none, but its wait ends while it forgets
-  // its own key: the earlier sign-in stays, and still works.
-  it("keeps the earlier sign-in working when the wait ends as a failed sign-in is undone", async () => {
-    const { world, kept } = await signedIn();
+  // which Google's revoke ends whole; Google granted too little, so the new
+  // sign-in fails, which leaves no sign-in once it is final.
+  function failsOnSharedGrant(world: Awaited<ReturnType<typeof signedIn>>["world"]) {
     world.google.knobs.account = STAND_IN_ACCOUNT;
     world.google.knobs.consent.grant = GOOGLE_SCOPES.filter((scope) => !scope.includes("gmail"));
-    const forget = world.keys.keys.forgetHidden.bind(world.keys.keys);
-    vi.spyOn(world.keys.keys, "forgetHidden").mockImplementationOnce(async (ref) => {
-      await forget(ref);
-      world.integrations.cancelSignIn();
-    });
-    await expect(world.integrations.signIn("google", NOTICE_ACCEPTED)).rejects.toThrow(
-      /^The sign-in was cancelled\.$/,
-    );
-    expect(world.integrations.view().integrations).toMatchObject([
-      { id: "google", account: STAND_IN_ACCOUNT },
-    ]);
-    expect((await world.keys.entries()).map((entry) => entry.ref)).toEqual(kept);
-    expect(world.google.revoked).toEqual([]);
+  }
+
+  it("keeps the earlier sign-in working when the wait ends before the failure is final", async () => {
+    const { world, kept } = await signedIn();
+    failsOnSharedGrant(world);
+    endWaitAtKeep(world.keys, () => world.integrations.cancelSignIn());
+    await expectEarlierStands(world, kept);
     await world.integrations.check("google");
     expect(world.integrations.view().integrations).toMatchObject([
       { id: "google", account: STAND_IN_ACCOUNT, health: "ok" },
     ]);
+  });
+
+  it("says the failure, never that the wait ended, once the failure took the wait", async () => {
+    const { world } = await signedIn();
+    failsOnSharedGrant(world);
+    // The wait ends while Google forgets the grant, past the point the
+    // failure was final.
+    world.google.knobs.onRevoke = () => world.integrations.cancelSignIn();
+    await expect(world.integrations.signIn("google", NOTICE_ACCEPTED)).rejects.toThrow(
+      /^Google did not grant the Gmail permission\./,
+    );
+    expect(world.integrations.view().signingIn).toBeUndefined();
+    expect(world.google.revoked).toHaveLength(1);
   });
 });
