@@ -54,7 +54,7 @@ public struct PhoneNotice: Equatable, Sendable {
     }
     /// The held cards the captain pointed at under the focus that holds now (`pointAt`).
     public private(set) var letThrough = PhoneProjectFocus.LetThrough() { didSet { settleHome() } }
-    /// What the bar, Home and the Filter read of the board, set only when it reads differently (`PhoneHomeReadings`).
+    /// What the bar, Home and the Filter read of the board, worked out again when what it rests on changes (`PhoneHomeReadings`).
     private let homeReadings = PhoneHomeReadings()
     /// The project the phone is focused on now (`PhoneProjectFocus.held`), or nil for All projects.
     public var projectFocus: String? { homeReadings.projectFocus }

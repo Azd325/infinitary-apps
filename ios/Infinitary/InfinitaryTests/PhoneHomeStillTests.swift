@@ -6,13 +6,14 @@ import XCTest
 /// INF-8811, the captain: "the ios app i’m running right now jitters slightly almost every couple of seconds. this is
 /// most obvious when scrolling a card body up and down, but also noticeable when panning center animation left and right
 /// too." Each task board the computer pushed while its crew worked drew Home again from its root, because Home's
-/// readings of the session read the whole board. A board update that changes nothing Home shows sets none of them
+/// readings of the session read the whole board. A board update that changes nothing Home shows changes none of them
 /// (`docs/ios.md`, "Smooth while the crew works"). Runs against the disposable real-core home, as `PhoneReopenTests` does.
 @MainActor final class PhoneHomeStillTests: XCTestCase {
-    private func home(_ command: String) async throws -> [String: Any] {
+    private func home(_ command: String, body: String? = nil) async throws -> [String: Any] {
         let control = try XCTUnwrap(ProcessInfo.processInfo.environment["PHONE_TEST_HOME"])
         var request = URLRequest(url: try XCTUnwrap(URL(string: control + "/" + command)))
         request.httpMethod = "POST"
+        request.httpBody = body.map { Data($0.utf8) }
         let (data, response) = try await URLSession.shared.data(for: request)
         XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -37,7 +38,7 @@ import XCTest
         } onChange: { changed() }
     }
 
-    func testABoardUpdateHomeDoesNotShowSetsNoneOfHomesReadings() async throws {
+    func testABoardUpdateHomeDoesNotShowChangesNoneOfHomesReadings() async throws {
         #if !targetEnvironment(simulator)
         throw PhoneError.refused("This check requires a disposable simulator.")
         #endif
@@ -55,6 +56,23 @@ import XCTest
         // A crewmate's card about its own task, so Home's card reads that task's row of the board.
         let fixture = try await home("answer-note-fixture")
         let task = try XCTUnwrap(fixture["taskId"] as? String)
+        let title = try XCTUnwrap(fixture["title"] as? String)
+        var failure: Error?
+        do { try await boardUpdates(session, task: task) } catch { failure = error }
+
+        // Closing the card changes what Home shows, so the same watch sees it. The other checks share this home and
+        // count its open cards, so the card is closed whatever the checks above found.
+        let closed = Changed()
+        watchHome(session, task: task) { closed.mark() }
+        do {
+            _ = try await home("close-titled", body: title)
+            try await until("Home's readings changing for the closed card") { closed.seen }
+        } catch { failure = failure ?? error }
+        _ = try await home("remove")
+        if let failure { throw failure }
+    }
+
+    private func boardUpdates(_ session: ReadOnlySession, task: String) async throws {
         try await until("the crewmate's card on Home with its task") {
             session.stack.contains { $0.value["taskId"].text == task } && session.cardTask(task)?.key.isEmpty == false
         }
@@ -76,18 +94,12 @@ import XCTest
             return added.allSatisfy(ids.contains)
         }
         XCTAssertNotEqual(session.board?.seq, seq)
-        XCTAssertFalse(changed.seen, "A board update Home does not show set one of Home's readings")
+        XCTAssertFalse(changed.seen, "A board update Home does not show changed one of Home's readings")
         // What Home kept is still what the newest board says.
         let board = try XCTUnwrap(session.board)
         XCTAssertEqual(session.cardTask(task), board.tasks.first { $0.id == task }.map(PhoneCardTask.init))
         XCTAssertEqual(session.projectPills, PhoneProjectFocus.pills(board))
         XCTAssertEqual(session.projectFocus, PhoneProjectFocus.held(session.savedProjectFocus, board: board))
-
-        // A card the computer puts up is something Home shows, so the same watch sees it.
-        watchHome(session, task: task) { changed.mark() }
-        _ = try await home("answer-note-fixture")
-        try await until("Home's readings changing for a new card") { changed.seen }
-        _ = try await home("remove")
     }
 }
 
