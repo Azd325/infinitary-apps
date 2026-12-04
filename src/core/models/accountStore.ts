@@ -106,10 +106,12 @@ export type AccountStore = {
    */
   readAccount: (accountId: string) => Promise<void>;
   /**
-   * The read `readAccount` starts, on the person's Check for new models,
-   * answering how it ended (docs/model-lists.md, "Checking one account
-   * now"). Bedrock and custom connections, and an account that is gone or
-   * paused, have nothing to check. Never rejects.
+   * One account's read on the person's Check for new models, answering how
+   * it ended (docs/model-lists.md, "Checking one account now"): the read
+   * `readAccount` starts, except that a Pi account's catalog is asked of
+   * pi.dev even inside Pi's window, and failing it fails the check. Bedrock
+   * and custom connections, and an account that is gone or paused, have
+   * nothing to check. Never rejects.
    */
   checkAccount: (accountId: string) => Promise<ModelCheckOutcome>;
   /**
@@ -247,9 +249,11 @@ export function createAccountStore(
     ]);
   };
   // Settles as the account's own list did; a Pi account with no list of its
-  // own settles once Pi's catalog has, which Pi does not report failing.
-  // A person's press (`force`) asks pi.dev inside Pi's own window too, and a
-  // catalog that did not land fails the read, since nothing new was asked.
+  // own settles once Pi's catalog has. On the schedule a catalog that did not
+  // land leaves the last one serving and the read goes on; a person's press
+  // (`force`) asks pi.dev inside Pi's window too, and there a catalog that
+  // did not land fails the read before its own list is read, since the press
+  // found out nothing new.
   const readAccount = async (
     accountId: string,
     force = false,
