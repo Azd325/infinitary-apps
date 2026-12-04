@@ -23,7 +23,8 @@ function sameReview(a: KeptPullReview | undefined, b: KeptPullReview | undefined
     a.signInMaySkip === b.signInMaySkip &&
     (a.asks === undefined) === (b.asks === undefined) &&
     reviewerHandles(a.asks) === reviewerHandles(b.asks) &&
-    codeOwnerHandles(a.asks) === codeOwnerHandles(b.asks)
+    codeOwnerHandles(a.asks) === codeOwnerHandles(b.asks) &&
+    a.asksEligible === b.asksEligible
   );
 }
 
@@ -54,7 +55,8 @@ function ownPull(tasks: TaskService, taskId: string, number: number): boolean {
  * card's words, its Approval state and a kept merge's review wait read it.
  * A pull request its host reads clean is held by no review, so the fact
  * goes; one read without a review fact, or with an unknown one at the
- * version already kept, keeps the last. A reading that changes nothing
+ * version already kept, keeps the last, with a draft's fresh list of who
+ * its readying would reach. A reading that changes nothing
  * writes nothing, and so does a reading of another pull request the task
  * reviews.
  *
@@ -79,12 +81,23 @@ export function observePullReview(
     pull.review?.state === "unknown" &&
     before?.number === pull.number &&
     before.head === pull.headSha;
+  // Who a draft's readying would reach is read apart from the review
+  // decision, which a draft often leaves unknown: a fresh list replaces the kept one.
+  const { asks: _asks, asksEligible: _eligible, ...decision } = before ?? {};
+  const refreshed =
+    unsaid && before && pull.review?.asks
+      ? {
+          ...(decision as KeptPullReview),
+          asks: pull.review.asks,
+          ...(pull.review.asksEligible ? { asksEligible: true as const } : {}),
+        }
+      : before;
   const next: KeptPullReview | undefined =
     open && pull.review && !unsaid
       ? { ...pull.review, number: pull.number, head: pull.headSha, at }
       : open && pull.readiness === "clean"
         ? undefined
-        : before;
+        : refreshed;
   observeReviewDraft(tasks, taskId, pull);
   if (sameReview(before, next)) return;
   tasks.delivery.recordChangeEvidence(taskId, { pullReview: next });

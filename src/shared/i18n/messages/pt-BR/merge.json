@@ -16,7 +16,6 @@
   "mergeReviewChangesRunbook": "{who} pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.",
   "mergeReviewChangesRunbookUnnamed": "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.",
   "mergeSentForReview": "{change} enviada para revisão; {place} pediu revisão a {who}.",
-  "mergeSentForReviewNoOne": "{change} enviada para revisão; {place} não pediu revisão a ninguém, então indique quem revisa numa resposta.",
   "mergeSentForReviewUnnamed": "{change} enviada para revisão no {place}.",
   "mergeSetByFirstMate": "Definido pelo seu imediato para esta tarefa.",
   "mergeSetInProject": "Definido nos ajustes deste projeto.",

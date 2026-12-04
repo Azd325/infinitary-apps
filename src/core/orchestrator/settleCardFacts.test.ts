@@ -489,6 +489,24 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
     );
   });
 
+  // Review finding eligibility-is-not-notification: who a draft's rules let
+  // approve is not who the click asks.
+  it("names who may approve, never as asked, when the host requests no one on ready", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: {
+          state: "unknown",
+          asks: [{ name: "alice", codeOwner: true }, { name: "bob" }],
+          asksEligible: true,
+          ...at,
+        },
+      }).approval,
+    ).toBe(
+      "Approval your click sends it for review; its rules let @alice and @bob approve, then it merges once approved",
+    );
+  });
+
   // INF-8780, the captain's answer: such a sign-in "still merges at once".
   it("says a sign-in that may skip the review merges at once", () => {
     expect(

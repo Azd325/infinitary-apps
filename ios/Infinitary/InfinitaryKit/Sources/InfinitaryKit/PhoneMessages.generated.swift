@@ -2116,7 +2116,6 @@ public enum PhoneMessages {
     public static func `mergeReviewChangesRunbook`(`who`: String) -> String { PhoneWords.format("mergeReviewChangesRunbook", [`who`]) }
     public static func `mergeReviewChangesRunbookUnnamed`() -> String { PhoneWords.format("mergeReviewChangesRunbookUnnamed", []) }
     public static func `mergeSentForReview`(`change`: String, `place`: String, `who`: String) -> String { PhoneWords.format("mergeSentForReview", [`change`, `place`, `who`]) }
-    public static func `mergeSentForReviewNoOne`(`change`: String, `place`: String) -> String { PhoneWords.format("mergeSentForReviewNoOne", [`change`, `place`]) }
     public static func `mergeSentForReviewUnnamed`(`change`: String, `place`: String) -> String { PhoneWords.format("mergeSentForReviewUnnamed", [`change`, `place`]) }
     public static func `mergeSetByFirstMate`() -> String { PhoneWords.format("mergeSetByFirstMate", []) }
     public static func `mergeSetInProject`() -> String { PhoneWords.format("mergeSetInProject", []) }
@@ -5401,6 +5400,7 @@ public enum PhoneMessages {
     public static func `settleApprovalDraftAsks`(`who`: String) -> String { PhoneWords.format("settleApprovalDraftAsks", [`who`]) }
     public static func `settleApprovalDraftAsksOwners`(`who`: String) -> String { PhoneWords.format("settleApprovalDraftAsksOwners", [`who`]) }
     public static func `settleApprovalDraftAsksSomeOwners`(`owners`: String, `who`: String) -> String { PhoneWords.format("settleApprovalDraftAsksSomeOwners", [`owners`, `who`]) }
+    public static func `settleApprovalDraftEligible`(`who`: String) -> String { PhoneWords.format("settleApprovalDraftEligible", [`who`]) }
     public static func `settleApprovalDraftNoOne`() -> String { PhoneWords.format("settleApprovalDraftNoOne", []) }
     public static func `settleApprovalDraftSignInMaySkip`() -> String { PhoneWords.format("settleApprovalDraftSignInMaySkip", []) }
     public static func `settleApprovalDraftUnknown`() -> String { PhoneWords.format("settleApprovalDraftUnknown", []) }
@@ -7997,7 +7997,6 @@ extension PhoneWords {
         "mergeReviewChangesRunbook": ["who"],
         "mergeReviewChangesRunbookUnnamed": [],
         "mergeSentForReview": ["change", "place", "who"],
-        "mergeSentForReviewNoOne": ["change", "place"],
         "mergeSentForReviewUnnamed": ["change", "place"],
         "mergeSetByFirstMate": [],
         "mergeSetInProject": [],
@@ -11282,6 +11281,7 @@ extension PhoneWords {
         "settleApprovalDraftAsks": ["who"],
         "settleApprovalDraftAsksOwners": ["who"],
         "settleApprovalDraftAsksSomeOwners": ["owners", "who"],
+        "settleApprovalDraftEligible": ["who"],
         "settleApprovalDraftNoOne": [],
         "settleApprovalDraftSignInMaySkip": [],
         "settleApprovalDraftUnknown": [],

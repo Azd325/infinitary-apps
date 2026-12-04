@@ -2026,7 +2026,6 @@
 "mergeReviewChangesRunbook" = "%1$@ 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeReviewChangesRunbookUnnamed" = "一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeSentForReview" = "已將 %1$@ 送交審查；%2$@ 請 %3$@ 審查。";
-"mergeSentForReviewNoOne" = "已將 %1$@ 送交審查；%2$@ 沒有請任何人審查，請在回覆中指定審查人。";
 "mergeSentForReviewUnnamed" = "已在 %2$@ 將 %1$@ 送交審查。";
 "mergeSetByFirstMate" = "由你的大副為這項任務設定。";
 "mergeSetInProject" = "依這個專案的設定。";
@@ -5203,6 +5202,7 @@
 "settleApprovalDraftAsks" = "你的點擊會請 %1$@ 審查，他們核准後合併";
 "settleApprovalDraftAsksOwners" = "你的點擊會請 %1$@（程式碼擁有者）審查，他們核准後合併";
 "settleApprovalDraftAsksSomeOwners" = "你的點擊會請 %2$@（程式碼擁有者：%1$@）審查，他們核准後合併";
+"settleApprovalDraftEligible" = "你的點擊會將它送交審查；依規則 %1$@ 可以核准，核准後合併";
 "settleApprovalDraftNoOne" = "不會自動請任何人審查；請在回覆中指定審查人";
 "settleApprovalDraftSignInMaySkip" = "你的點擊會將它標記為就緒並立即合併；你的登入帳號可以不經審查直接合併";
 "settleApprovalDraftUnknown" = "你的點擊會將它送交審查，核准後合併";

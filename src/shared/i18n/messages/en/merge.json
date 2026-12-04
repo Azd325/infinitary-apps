@@ -16,7 +16,6 @@
   "mergeReviewChangesRunbook": "{who} asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.",
   "mergeReviewChangesRunbookUnnamed": "A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.",
   "mergeSentForReview": "Sent {change} for review; {place} asked {who}.",
-  "mergeSentForReviewNoOne": "Sent {change} for review; {place} asked no one, so name a reviewer in a reply.",
   "mergeSentForReviewUnnamed": "Sent {change} for review on {place}.",
   "mergeSetByFirstMate": "Set by your first mate for this task.",
   "mergeSetInProject": "Set in this project's settings.",

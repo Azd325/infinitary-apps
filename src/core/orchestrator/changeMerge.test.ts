@@ -621,7 +621,9 @@ describe("a review draft the captain's click sends for review", () => {
     expect(readied()).toHaveLength(2);
   });
 
-  it("says no one was asked when the host asked no one", async () => {
+  // Review finding eligibility-is-not-notification: Activity names only the
+  // reviewers the host reads as asked once ready, never a guess.
+  it("names no one when the host reads no reviewer asked once ready", async () => {
     const { service, forge, guard, activity } = await drafted();
     forge.review = { state: "none", asks: [] };
     forge.markReady = async function (this: DraftForge, change, beforeSend) {
@@ -632,9 +634,7 @@ describe("a review draft the captain's click sends for review", () => {
       return { ...change, draft: false };
     };
     await service.merges.merge("ab12cd34", guard());
-    expect(activity()).toEqual([
-      "Sent #23 for review; GitHub asked no one, so name a reviewer in a reply.",
-    ]);
+    expect(activity()).toEqual(["Sent #23 for review on GitHub."]);
   });
 
   it("sends nothing without the captain's approval, on the captain's newer words, or for a draft the crew did not open for review", async () => {

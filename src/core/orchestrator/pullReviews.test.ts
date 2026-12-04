@@ -88,6 +88,37 @@ describe("the review a task's pull request reading keeps", () => {
     expect(kept(tasks)).toMatchObject({ state: "unknown", head: NEWER });
   });
 
+  // Review finding stale-draft-recipients: who a draft's ready would reach
+  // can change at the same version (a reviewer added, a rule edited), and
+  // the strip names them from the newest reading.
+  it("takes a draft's newest recipients at the same version, keeping the review fact", () => {
+    const tasks = fixture();
+    observePullReview(tasks, "invite", pull(), 5_000, false);
+    observePullReview(
+      tasks,
+      "invite",
+      pull({ readiness: "draft", review: { state: "unknown", asks: [{ name: "alice" }] } }),
+      6_000,
+      false,
+    );
+    expect(kept(tasks)).toMatchObject({ state: "required", asks: [{ name: "alice" }] });
+    observePullReview(
+      tasks,
+      "invite",
+      pull({
+        readiness: "draft",
+        review: { state: "unknown", asks: [{ name: "dana" }], asksEligible: true },
+      }),
+      7_000,
+      false,
+    );
+    expect(kept(tasks)).toMatchObject({
+      state: "required",
+      asks: [{ name: "dana" }],
+      asksEligible: true,
+    });
+  });
+
   it("tells the captain once about the Pull request comments runbook while it is off", () => {
     const tasks = fixture();
     const changes = pull({ review: { state: "changes-requested", changesBy: [{ name: "bob" }] } });

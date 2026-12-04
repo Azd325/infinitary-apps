@@ -4,6 +4,7 @@
   "settleApprovalDraftAsks": "tu clic pide revisión a {who} y fusiona cuando la aprueben",
   "settleApprovalDraftAsksOwners": "tu clic pide revisión a {who} (propietarios del código) y fusiona cuando la aprueben",
   "settleApprovalDraftAsksSomeOwners": "tu clic pide revisión a {who} (propietarios del código: {owners}) y fusiona cuando la aprueben",
+  "settleApprovalDraftEligible": "tu clic la envía a revisión; sus reglas permiten aprobar a {who} y fusiona cuando se apruebe",
   "settleApprovalDraftNoOne": "no se le pediría revisión a nadie automáticamente; indica quién la revisa en una respuesta",
   "settleApprovalDraftSignInMaySkip": "tu clic la marca como lista y fusiona de inmediato; tu sesión puede fusionar sin revisión",
   "settleApprovalDraftUnknown": "tu clic la envía a revisión y fusiona cuando se apruebe",

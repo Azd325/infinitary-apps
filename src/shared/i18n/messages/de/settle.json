@@ -4,6 +4,7 @@
   "settleApprovalDraftAsks": "dein Klick fragt {who} und führt zusammen, sobald sie genehmigen",
   "settleApprovalDraftAsksOwners": "dein Klick fragt {who} (Code-Verantwortliche) und führt zusammen, sobald sie genehmigen",
   "settleApprovalDraftAsksSomeOwners": "dein Klick fragt {who} (Code-Verantwortliche: {owners}) und führt zusammen, sobald sie genehmigen",
+  "settleApprovalDraftEligible": "dein Klick sendet ihn zum Review; seine Regeln lassen {who} genehmigen, dann führt er zusammen, sobald er genehmigt ist",
   "settleApprovalDraftNoOne": "niemand würde automatisch gefragt; nenne in einer Antwort jemanden für das Review",
   "settleApprovalDraftSignInMaySkip": "dein Klick markiert ihn als bereit und führt sofort zusammen; deine Anmeldung darf ohne Review zusammenführen",
   "settleApprovalDraftUnknown": "dein Klick sendet ihn zum Review und führt zusammen, sobald er genehmigt ist",

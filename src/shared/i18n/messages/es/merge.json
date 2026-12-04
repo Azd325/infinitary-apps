@@ -16,7 +16,6 @@
   "mergeReviewChangesRunbook": "{who} pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.",
   "mergeReviewChangesRunbookUnnamed": "Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.",
   "mergeSentForReview": "Se envió {change} a revisión; {place} pidió revisión a {who}.",
-  "mergeSentForReviewNoOne": "Se envió {change} a revisión; {place} no se la pidió a nadie, así que indica quién la revisa en una respuesta.",
   "mergeSentForReviewUnnamed": "Se envió {change} a revisión en {place}.",
   "mergeSetByFirstMate": "Lo configuró tu primer oficial para esta tarea.",
   "mergeSetInProject": "Se configura en los ajustes de este proyecto.",

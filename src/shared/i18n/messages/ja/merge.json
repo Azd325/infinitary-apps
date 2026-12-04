@@ -16,7 +16,6 @@
   "mergeReviewChangesRunbook": "{who} がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。",
   "mergeReviewChangesRunbookUnnamed": "レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。",
   "mergeSentForReview": "{change} をレビューに送りました。{place} が {who} にレビューを依頼しました。",
-  "mergeSentForReviewNoOne": "{change} をレビューに送りました。{place} は誰にも依頼しなかったので、返信でレビュー担当者を指定してください。",
   "mergeSentForReviewUnnamed": "{place} で {change} をレビューに送りました。",
   "mergeSetByFirstMate": "このタスクのために一等航海士が設定しました。",
   "mergeSetInProject": "このプロジェクトの設定で決まっています。",

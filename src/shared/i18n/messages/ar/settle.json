@@ -4,6 +4,7 @@
   "settleApprovalDraftAsks": "نقرتك تطلب المراجعة من {who}، ثم تدمج بعد موافقتهم",
   "settleApprovalDraftAsksOwners": "نقرتك تطلب المراجعة من {who} (مالكو الشيفرة)، ثم تدمج بعد موافقتهم",
   "settleApprovalDraftAsksSomeOwners": "نقرتك تطلب المراجعة من {who} (مالكو الشيفرة: {owners})، ثم تدمج بعد موافقتهم",
+  "settleApprovalDraftEligible": "نقرتك ترسله للمراجعة؛ تسمح قواعده لـ {who} بالموافقة، ثم تدمج بعد الموافقة",
   "settleApprovalDraftNoOne": "لن يُطلب من أحد المراجعة تلقائيًا؛ سمِّ مراجِعًا في رد",
   "settleApprovalDraftSignInMaySkip": "نقرتك تجعله جاهزًا وتدمج فورًا؛ يمكن لتسجيل دخولك الدمج من دون مراجعة",
   "settleApprovalDraftUnknown": "نقرتك ترسله للمراجعة، ثم تدمج بعد الموافقة",

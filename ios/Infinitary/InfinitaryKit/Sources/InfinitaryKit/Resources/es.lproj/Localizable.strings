@@ -2026,7 +2026,6 @@
 "mergeReviewChangesRunbook" = "%1$@ pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeReviewChangesRunbookUnnamed" = "Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeSentForReview" = "Se envió %1$@ a revisión; %2$@ pidió revisión a %3$@.";
-"mergeSentForReviewNoOne" = "Se envió %1$@ a revisión; %2$@ no se la pidió a nadie, así que indica quién la revisa en una respuesta.";
 "mergeSentForReviewUnnamed" = "Se envió %1$@ a revisión en %2$@.";
 "mergeSetByFirstMate" = "Lo configuró tu primer oficial para esta tarea.";
 "mergeSetInProject" = "Se configura en los ajustes de este proyecto.";
@@ -5203,6 +5202,7 @@
 "settleApprovalDraftAsks" = "tu clic pide revisión a %1$@ y fusiona cuando la aprueben";
 "settleApprovalDraftAsksOwners" = "tu clic pide revisión a %1$@ (propietarios del código) y fusiona cuando la aprueben";
 "settleApprovalDraftAsksSomeOwners" = "tu clic pide revisión a %2$@ (propietarios del código: %1$@) y fusiona cuando la aprueben";
+"settleApprovalDraftEligible" = "tu clic la envía a revisión; sus reglas permiten aprobar a %1$@ y fusiona cuando se apruebe";
 "settleApprovalDraftNoOne" = "no se le pediría revisión a nadie automáticamente; indica quién la revisa en una respuesta";
 "settleApprovalDraftSignInMaySkip" = "tu clic la marca como lista y fusiona de inmediato; tu sesión puede fusionar sin revisión";
 "settleApprovalDraftUnknown" = "tu clic la envía a revisión y fusiona cuando se apruebe";

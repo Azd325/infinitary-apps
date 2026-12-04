@@ -2026,7 +2026,6 @@
 "mergeReviewChangesRunbook" = "%1$@ pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeReviewChangesRunbookUnnamed" = "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeSentForReview" = "%1$@ enviada para revisão; %2$@ pediu revisão a %3$@.";
-"mergeSentForReviewNoOne" = "%1$@ enviada para revisão; %2$@ não pediu revisão a ninguém, então indique quem revisa numa resposta.";
 "mergeSentForReviewUnnamed" = "%1$@ enviada para revisão no %2$@.";
 "mergeSetByFirstMate" = "Definido pelo seu imediato para esta tarefa.";
 "mergeSetInProject" = "Definido nos ajustes deste projeto.";
@@ -5203,6 +5202,7 @@
 "settleApprovalDraftAsks" = "seu clique pede revisão a %1$@ e mescla quando aprovarem";
 "settleApprovalDraftAsksOwners" = "seu clique pede revisão a %1$@ (donos do código) e mescla quando aprovarem";
 "settleApprovalDraftAsksSomeOwners" = "seu clique pede revisão a %2$@ (donos do código: %1$@) e mescla quando aprovarem";
+"settleApprovalDraftEligible" = "seu clique envia para revisão; as regras permitem que %1$@ aprove, e mescla quando for aprovada";
 "settleApprovalDraftNoOne" = "ninguém seria chamado para revisar automaticamente; indique quem revisa numa resposta";
 "settleApprovalDraftSignInMaySkip" = "seu clique marca como pronta e mescla na hora; sua conta conectada pode mesclar sem revisão";
 "settleApprovalDraftUnknown" = "seu clique envia para revisão e mescla quando for aprovada";

@@ -1018,8 +1018,9 @@ export function storyNoteMergeReceipt(record: TaskRecord, card: Card): ChangeRec
 
 /**
  * What the merge click does with the crew's review draft, as the Approval
- * state says it: who the host would ask, code owners marked; that no one
- * would be asked, so the captain may name someone; or, when the host could
+ * state says it: who the host would ask, code owners marked, or who its
+ * rules let approve where it asks no one by itself; that no one would be
+ * asked, so the captain may name someone; or, when the host could
  * not say, only that it sends it. A sign-in the host lets merge past the
  * review merges at once.
  */
@@ -1029,6 +1030,8 @@ function draftApprovalWords(review: KeptPullReview | undefined): Said {
   if (!asks) return said("settleApprovalDraftUnknown");
   if (asks.length === 0) return said("settleApprovalDraftNoOne");
   const handles = [...new Set(asks.map(reviewerHandle))];
+  if (review?.asksEligible)
+    return said("settleApprovalDraftEligible", { who: formatList(handles) });
   const owners = [...new Set(asks.filter((item) => item.codeOwner).map(reviewerHandle))];
   const who = formatList(handles);
   if (owners.length === 0) return said("settleApprovalDraftAsks", { who });

@@ -1448,4 +1448,18 @@ describe("the crew's pull request in a project whose merges need a review", () =
     expect(off.forge.drafts).toEqual([false]);
     expect(off.forge.ruleReads).toEqual([]);
   });
+
+  // Review finding project-review-switch-race: the person's switch set while
+  // the host's rules are read wins over what the rules said.
+  it("opens it ready when the person turns the switch off while the rules are read", async () => {
+    const racing = await opening(true);
+    racing.forge.reviewRequired = async (branch: string) => {
+      racing.forge.ruleReads.push(branch);
+      racing.repos.configure(racing.repoId, { reviewGate: false });
+      return true;
+    };
+    await racing.open();
+    expect(racing.forge.drafts).toEqual([false]);
+    expect(racing.repos.get(racing.repoId)?.reviewGate).toMatchObject({ state: "off" });
+  });
 });

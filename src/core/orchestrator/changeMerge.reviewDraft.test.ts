@@ -1,7 +1,15 @@
 import type { PullReview } from "@shared/pullReview";
 import { describe, expect, it, vi } from "vitest";
+import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
-import type { ForgeChange, ForgeCheckState, ForgePull, ForgeReadiness } from "../forge";
+import {
+  type ForgeChange,
+  type ForgeCheckState,
+  ForgeError,
+  type ForgePull,
+  type ForgeReadiness,
+} from "../forge";
+import { createChangeDelivery } from "./changeDelivery";
 import type { MergeGuard } from "./changeMerge";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -160,5 +168,103 @@ describe("the crew's draft is marked ready only on an approved merge of it, once
       }
     }
     expect(cases).toBe(EVENTS.length + EVENTS.length ** 2 + EVENTS.length ** 3);
+  });
+});
+
+/**
+ * The orders a spec check of the same rule found (the spec, ReadySend.tla,
+ * with its runs, is kept with this change's evidence): with every order of
+ * two approvals, two versions, a lost answer and one restart explored, the
+ * rule fails when the approval is read only before the send, and when the
+ * send is kept only once its answer comes. Each replays here on the real
+ * ChangeMerge.
+ */
+describe("the orders the spec check found", () => {
+  async function drafted() {
+    const forge = new DraftForge();
+    const harness = setup({ forge });
+    await insertDirectPrTask(harness.tasks, harness.repos);
+    harness.tasks.delivery.recordChangeEvidence("ab12cd34", {
+      prNumber: 23,
+      reviewDraft: { number: 23, draft: true },
+    });
+    const sent = () =>
+      harness.tasks
+        .timeline("ab12cd34")
+        .filter((event) => event.text.startsWith("Sent "))
+        .map((event) => event.text);
+    return { ...harness, forge, sent };
+  }
+
+  /** The host takes the ready request, and its answer never reaches the app. */
+  function loseAnswer(forge: DraftForge, taken: boolean) {
+    forge.markReady = async function (this: DraftForge, change, beforeSend) {
+      beforeSend();
+      this.readied.push({ approval: this.current?.approval, head: change.headSha });
+      if (taken) this.state.readiness = "blocked";
+      throw new ForgeError("transient", "the connection closed before the answer");
+    };
+  }
+
+  it("sends nothing when the approval ends between the pull request's read and the send", async () => {
+    const { service, forge } = await drafted();
+    // The captain's newer words land while the app reads the pull request:
+    // only the last look before the ready request sees them.
+    const ending: MergeGuard = {
+      ...guard("approval-1", APPROVED),
+      beforeDispatch: (_head, mark) => (mark ? "the captain wrote after approving" : undefined),
+    };
+    const answer = await service.merges.merge("ab12cd34", ending);
+    expect(answer).toMatchObject({ ok: false, stop: "guidance" });
+    expect(forge.readied).toEqual([]);
+  });
+
+  it("never sends again under the approval whose answer was lost, even after a restart", async () => {
+    const { service, forge, tasks, repos, presentations, sent } = await drafted();
+    loseAnswer(forge, false);
+    forge.current = guard("approval-1", APPROVED);
+    const lost = await service.merges.merge("ab12cd34", forge.current);
+    expect(lost).toMatchObject({ ok: false });
+    expect(forge.readied).toHaveLength(1);
+    expect(tasks.get("ab12cd34")?.delivery?.reviewDraft?.sent).toMatchObject({
+      approval: "approval-1",
+      unanswered: true,
+    });
+
+    // The app restarts: a new delivery service over the same task record.
+    const restarted = createChangeDelivery({
+      namingRule: () => BUNDLED_NAMING,
+      tasks,
+      repos,
+      forgeFor: () => forge,
+      presentations,
+      validateRange: async () => {},
+      proofDir: () => "",
+    });
+    const again = await restarted.merges.merge("ab12cd34", forge.current);
+    expect(again).toMatchObject({ ok: false, stop: "draft" });
+    expect(forge.readied).toHaveLength(1);
+    expect(sent()).toEqual([]);
+
+    // A new click sends it again.
+    forge.markReady = DraftForge.prototype.markReady;
+    forge.current = guard("approval-2", APPROVED);
+    await restarted.merges.merge("ab12cd34", forge.current);
+    expect(forge.readied.map((ready) => ready.approval)).toEqual(["approval-1", "approval-2"]);
+  });
+
+  it("says the send went once the host reads ready a draft whose answer was lost", async () => {
+    const { service, forge, tasks, sent } = await drafted();
+    loseAnswer(forge, true);
+    forge.current = guard("approval-1", APPROVED);
+    await service.merges.merge("ab12cd34", forge.current);
+    await service.merges.merge("ab12cd34", forge.current);
+    expect(forge.readied).toHaveLength(1);
+    expect(sent()).toEqual(["Sent #23 for review; GitHub asked @alice."]);
+    expect(tasks.get("ab12cd34")?.delivery?.reviewDraft?.sent).toMatchObject({
+      approval: "approval-1",
+      asked: [{ name: "alice" }],
+    });
+    expect(tasks.get("ab12cd34")?.delivery?.reviewDraft?.sent?.unanswered).toBeUndefined();
   });
 });

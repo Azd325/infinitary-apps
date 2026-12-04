@@ -4,6 +4,7 @@
   "settleApprovalDraftAsks": "seu clique pede revisão a {who} e mescla quando aprovarem",
   "settleApprovalDraftAsksOwners": "seu clique pede revisão a {who} (donos do código) e mescla quando aprovarem",
   "settleApprovalDraftAsksSomeOwners": "seu clique pede revisão a {who} (donos do código: {owners}) e mescla quando aprovarem",
+  "settleApprovalDraftEligible": "seu clique envia para revisão; as regras permitem que {who} aprove, e mescla quando for aprovada",
   "settleApprovalDraftNoOne": "ninguém seria chamado para revisar automaticamente; indique quem revisa numa resposta",
   "settleApprovalDraftSignInMaySkip": "seu clique marca como pronta e mescla na hora; sua conta conectada pode mesclar sem revisão",
   "settleApprovalDraftUnknown": "seu clique envia para revisão e mescla quando for aprovada",

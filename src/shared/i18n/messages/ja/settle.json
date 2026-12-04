@@ -4,6 +4,7 @@
   "settleApprovalDraftAsks": "クリックで {who} にレビューを依頼し、承認されたらマージします",
   "settleApprovalDraftAsksOwners": "クリックで {who}（コードオーナー）にレビューを依頼し、承認されたらマージします",
   "settleApprovalDraftAsksSomeOwners": "クリックで {who}（コードオーナー: {owners}）にレビューを依頼し、承認されたらマージします",
+  "settleApprovalDraftEligible": "クリックでレビューに送ります。ルール上 {who} が承認でき、承認されたらマージします",
   "settleApprovalDraftNoOne": "自動では誰にも依頼されません。返信でレビュー担当者を指定してください",
   "settleApprovalDraftSignInMaySkip": "クリックで準備完了にしてすぐにマージします。あなたのサインインはレビューなしでマージできます",
   "settleApprovalDraftUnknown": "クリックでレビューに送り、承認されたらマージします",

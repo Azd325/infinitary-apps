@@ -58876,35 +58876,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sent ${change} for review; ${place} asked ${who}.`;
   }
-  function mergeSentForReviewNoOne(input2) {
-    const change = input2.change;
-    const place = input2.place;
-    switch (currentLanguage()) {
-      case "ar":
-        return `أُرسل ${change} للمراجعة؛ ولم يطلب ${place} المراجعة من أحد، لذا سمِّ مراجِعًا في رد.`;
-      case "de":
-        return `${change} zum Review gesendet; ${place} hat niemanden gefragt, nenne also in einer Antwort jemanden für das Review.`;
-      case "es":
-        return `Se envió ${change} a revisión; ${place} no se la pidió a nadie, así que indica quién la revisa en una respuesta.`;
-      case "fr":
-        return `${change} envoyée en revue ; ${place} n’a demandé de revue à personne, alors nommez quelqu’un dans une réponse.`;
-      case "ja":
-        return `${change} をレビューに送りました。${place} は誰にも依頼しなかったので、返信でレビュー担当者を指定してください。`;
-      case "ko":
-        return `${change}의 검토를 요청했어요. ${place}에서 아무에게도 요청하지 않았으니 답장으로 검토할 사람을 알려 주세요.`;
-      case "pt-BR":
-        return `${change} enviada para revisão; ${place} não pediu revisão a ninguém, então indique quem revisa numa resposta.`;
-      case "zh-Hans":
-        return `已将 ${change} 送去审查；${place} 没有请任何人审查，请在回复中指定审查人。`;
-      case "zh-Hant":
-        return `已將 ${change} 送交審查；${place} 沒有請任何人審查，請在回覆中指定審查人。`;
-      case "en-XA":
-        return `[Šéñţ ${change} ƒöŕ ŕéṽîéŵ; ${place} ášķéð ñö öñé, šö ñáɱé á ŕéṽîéŵéŕ îñ á ŕéþļý. ~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Sent ‬${change}‮ for review; ‬${place}‮ asked no one, so name a reviewer in a reply.‬`;
-    }
-    return `Sent ${change} for review; ${place} asked no one, so name a reviewer in a reply.`;
-  }
   function mergeSentForReviewUnnamed(input2) {
     const change = input2.change;
     const place = input2.place;
@@ -129735,6 +129706,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `your click asks ${who} (code owners: ${owners}), then merges once they approve`;
   }
+  function settleApprovalDraftEligible(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك ترسله للمراجعة؛ تسمح قواعده لـ ${who} بالموافقة، ثم تدمج بعد الموافقة`;
+      case "de":
+        return `dein Klick sendet ihn zum Review; seine Regeln lassen ${who} genehmigen, dann führt er zusammen, sobald er genehmigt ist`;
+      case "es":
+        return `tu clic la envía a revisión; sus reglas permiten aprobar a ${who} y fusiona cuando se apruebe`;
+      case "fr":
+        return `votre clic l’envoie en revue ; ses règles permettent à ${who} d’approuver, puis il fusionne une fois approuvée`;
+      case "ja":
+        return `クリックでレビューに送ります。ルール上 ${who} が承認でき、承認されたらマージします`;
+      case "ko":
+        return `클릭하면 검토를 요청해요. 규칙상 ${who}님이 승인할 수 있고, 승인되면 병합해요`;
+      case "pt-BR":
+        return `seu clique envia para revisão; as regras permitem que ${who} aprove, e mescla quando for aprovada`;
+      case "zh-Hans":
+        return `你的点击会将它送去审查；按规则 ${who} 可以批准，批准后合并`;
+      case "zh-Hant":
+        return `你的點擊會將它送交審查；依規則 ${who} 可以核准，核准後合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ šéñðš îţ ƒöŕ ŕéṽîéŵ; îţš ŕûļéš ļéţ ${who} áþþŕöṽé, ţĥéñ îţ ɱéŕĝéš öñçé áþþŕöṽéð ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click sends it for review; its rules let ‬${who}‮ approve, then it merges once approved‬`;
+    }
+    return `your click sends it for review; its rules let ${who} approve, then it merges once approved`;
+  }
   function settleApprovalDraftNoOne() {
     switch (currentLanguage()) {
       case "ar":
@@ -145559,7 +145558,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeReviewChangesRunbook,
     mergeReviewChangesRunbookUnnamed,
     mergeSentForReview,
-    mergeSentForReviewNoOne,
     mergeSentForReviewUnnamed,
     mergeSetByFirstMate,
     mergeSetInProject,
@@ -147977,6 +147975,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleApprovalDraftAsks,
     settleApprovalDraftAsksOwners,
     settleApprovalDraftAsksSomeOwners,
+    settleApprovalDraftEligible,
     settleApprovalDraftNoOne,
     settleApprovalDraftSignInMaySkip,
     settleApprovalDraftUnknown,
@@ -150219,7 +150218,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeReviewChangesRunbook": ["who"],
     "mergeReviewChangesRunbookUnnamed": [],
     "mergeSentForReview": ["change", "place", "who"],
-    "mergeSentForReviewNoOne": ["change", "place"],
     "mergeSentForReviewUnnamed": ["change", "place"],
     "mergeSetByFirstMate": [],
     "mergeSetInProject": [],
@@ -152637,6 +152635,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleApprovalDraftAsks": ["who"],
     "settleApprovalDraftAsksOwners": ["who"],
     "settleApprovalDraftAsksSomeOwners": ["owners", "who"],
+    "settleApprovalDraftEligible": ["who"],
     "settleApprovalDraftNoOne": [],
     "settleApprovalDraftSignInMaySkip": [],
     "settleApprovalDraftUnknown": [],

@@ -866,7 +866,8 @@ export class ChangePublication {
     base: string | undefined,
   ): Promise<boolean> {
     if (!repo || repo.kind === "personal") return false;
-    if (repo.reviewGate) return reviewGateOn(repo);
+    const kept = this.options.repos.get(repo.id)?.reviewGate;
+    if (kept) return kept.state === "on";
     if (!forge.reviewRequired) return false;
     try {
       const branch = base ?? (await forge.defaultBranch());
@@ -875,12 +876,15 @@ export class ChangePublication {
       if (isSignInForgeFailure(caught)) throw caught;
       return false;
     }
-    this.options.repos.recordReviewGate(repo.id, {
-      at: this.context.now(),
-      from: "rules",
-      ...(record.key ? { task: record.key } : {}),
-    });
-    return true;
+    // The project as it stands once the reads answered: a switch the person
+    // set while they ran wins over the rules.
+    return reviewGateOn(
+      this.options.repos.recordReviewGate(repo.id, {
+        at: this.context.now(),
+        from: "rules",
+        ...(record.key ? { task: record.key } : {}),
+      }),
+    );
   }
 
   /**

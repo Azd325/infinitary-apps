@@ -16,7 +16,6 @@
   "mergeReviewChangesRunbook": "{who}님이 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.",
   "mergeReviewChangesRunbookUnnamed": "검토자가 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.",
   "mergeSentForReview": "{change}의 검토를 요청했어요. {place}에서 {who}님에게 요청했어요.",
-  "mergeSentForReviewNoOne": "{change}의 검토를 요청했어요. {place}에서 아무에게도 요청하지 않았으니 답장으로 검토할 사람을 알려 주세요.",
   "mergeSentForReviewUnnamed": "{place}에서 {change}의 검토를 요청했어요.",
   "mergeSetByFirstMate": "일등항해사가 이 작업에 맞춰 정했어요.",
   "mergeSetInProject": "이 프로젝트의 설정에서 정했어요.",

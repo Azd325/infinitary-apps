@@ -2026,7 +2026,6 @@
 "mergeReviewChangesRunbook" = "%1$@ a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.";
 "mergeReviewChangesRunbookUnnamed" = "Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.";
 "mergeSentForReview" = "%1$@ envoyée en revue ; %2$@ a demandé une revue à %3$@.";
-"mergeSentForReviewNoOne" = "%1$@ envoyée en revue ; %2$@ n’a demandé de revue à personne, alors nommez quelqu’un dans une réponse.";
 "mergeSentForReviewUnnamed" = "%1$@ envoyée en revue sur %2$@.";
 "mergeSetByFirstMate" = "Défini par votre second pour cette tâche.";
 "mergeSetInProject" = "Défini dans les réglages de ce projet.";
@@ -5203,6 +5202,7 @@
 "settleApprovalDraftAsks" = "votre clic demande une revue à %1$@, puis fusionne une fois qu’ils approuvent";
 "settleApprovalDraftAsksOwners" = "votre clic demande une revue à %1$@ (propriétaires du code), puis fusionne une fois qu’ils approuvent";
 "settleApprovalDraftAsksSomeOwners" = "votre clic demande une revue à %2$@ (propriétaires du code : %1$@), puis fusionne une fois qu’ils approuvent";
+"settleApprovalDraftEligible" = "votre clic l’envoie en revue ; ses règles permettent à %1$@ d’approuver, puis il fusionne une fois approuvée";
 "settleApprovalDraftNoOne" = "personne ne serait sollicité automatiquement ; nommez quelqu’un pour la revue dans une réponse";
 "settleApprovalDraftSignInMaySkip" = "votre clic la marque prête et fusionne aussitôt ; votre connexion peut fusionner sans revue";
 "settleApprovalDraftUnknown" = "votre clic l’envoie en revue, puis fusionne une fois approuvée";

@@ -2026,7 +2026,6 @@
 "mergeReviewChangesRunbook" = "%1$@ がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeReviewChangesRunbookUnnamed" = "レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeSentForReview" = "%1$@ をレビューに送りました。%2$@ が %3$@ にレビューを依頼しました。";
-"mergeSentForReviewNoOne" = "%1$@ をレビューに送りました。%2$@ は誰にも依頼しなかったので、返信でレビュー担当者を指定してください。";
 "mergeSentForReviewUnnamed" = "%2$@ で %1$@ をレビューに送りました。";
 "mergeSetByFirstMate" = "このタスクのために一等航海士が設定しました。";
 "mergeSetInProject" = "このプロジェクトの設定で決まっています。";
@@ -5203,6 +5202,7 @@
 "settleApprovalDraftAsks" = "クリックで %1$@ にレビューを依頼し、承認されたらマージします";
 "settleApprovalDraftAsksOwners" = "クリックで %1$@（コードオーナー）にレビューを依頼し、承認されたらマージします";
 "settleApprovalDraftAsksSomeOwners" = "クリックで %2$@（コードオーナー: %1$@）にレビューを依頼し、承認されたらマージします";
+"settleApprovalDraftEligible" = "クリックでレビューに送ります。ルール上 %1$@ が承認でき、承認されたらマージします";
 "settleApprovalDraftNoOne" = "自動では誰にも依頼されません。返信でレビュー担当者を指定してください";
 "settleApprovalDraftSignInMaySkip" = "クリックで準備完了にしてすぐにマージします。あなたのサインインはレビューなしでマージできます";
 "settleApprovalDraftUnknown" = "クリックでレビューに送り、承認されたらマージします";

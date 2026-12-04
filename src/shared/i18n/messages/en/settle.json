@@ -4,6 +4,7 @@
   "settleApprovalDraftAsks": "your click asks {who}, then merges once they approve",
   "settleApprovalDraftAsksOwners": "your click asks {who} (code owners), then merges once they approve",
   "settleApprovalDraftAsksSomeOwners": "your click asks {who} (code owners: {owners}), then merges once they approve",
+  "settleApprovalDraftEligible": "your click sends it for review; its rules let {who} approve, then it merges once approved",
   "settleApprovalDraftNoOne": "no one would be asked automatically; name a reviewer in a reply",
   "settleApprovalDraftSignInMaySkip": "your click marks it ready and merges at once; your sign-in may merge without a review",
   "settleApprovalDraftUnknown": "your click sends it for review, then merges once approved",
