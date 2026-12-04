@@ -371,7 +371,7 @@ export async function approvalHost(
       availableModels: () => [model],
       quotaModels: () => undefined,
       ...test.models,
-      quotaLine: () => "evaluation",
+      quotaLine: () => test.quotaLine ?? "evaluation",
       repos,
       tasks,
       broadcastEvent: () => {},

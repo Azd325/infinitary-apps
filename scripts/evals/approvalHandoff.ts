@@ -108,6 +108,8 @@ export type ApprovalCase = {
    * app effect stays disconnected.
    */
   appReads?: (channel: string, args: unknown[]) => Promise<unknown>;
+  /** The first mate's allowance line, for a case about what it says; "evaluation" when absent. */
+  quotaLine?: string;
 };
 
 const countSpec = readFileSync(
