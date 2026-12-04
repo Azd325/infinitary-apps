@@ -433,6 +433,7 @@ async function runRemove(delegate: PersonalizeDelegate, params: Params): Promise
     }.`;
   }
   if (result.why === "building") {
+    // i18n-exempt: a tool answer served to the agent, not shown to a person
     return `"${result.title}" is still being built by a crewmate; interrupt that task or wait for its report, then remove it.`;
   }
   return surface.kind === "installed"
