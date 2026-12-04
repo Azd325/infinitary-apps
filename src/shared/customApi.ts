@@ -152,12 +152,24 @@ export function customReasoningSwitch(way: CustomReasoningWay): boolean {
  * the few compatibility settings that say how the server reads reasoning
  * and history. Checked like a profile's, at every level it offers.
  */
+/**
+ * The reasoning levels a server's model list may name, in Pi's order. Off and
+ * none are not levels a list offers: a list naming only them names none.
+ */
+export const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
+export const customListedLevelSchema = z.enum(CUSTOM_LISTED_LEVELS);
+export type CustomListedLevel = z.infer<typeof customListedLevelSchema>;
 export const customStatedReasoningSchema = z.object({
   discovered: customReasoningWaySchema.optional(),
   thinkingLevelMap: z
     .partialRecord(z.enum(CUSTOM_THINKING_LEVELS), z.string().max(64).nullable())
     .optional(),
   compat: z.record(z.string().max(64), z.union([z.boolean(), z.string().max(64)])).optional(),
+  /**
+   * Levels the server's list named that its check refused, on a way Find
+   * found from that list: each maps to null, and the line names them.
+   */
+  refused: z.array(customListedLevelSchema).max(CUSTOM_LISTED_LEVELS.length).optional(),
 });
 export type CustomStatedReasoning = z.infer<typeof customStatedReasoningSchema>;
 export const customModelInputSchema = z.object({
@@ -280,6 +292,15 @@ export const customListedModelSchema = z.object({
   output: z.number().int().positive().optional(),
   /** The server says this model takes no chat turn; the form shows it unpickable. */
   notChat: z.literal(true).optional(),
+  /**
+   * The reasoning levels the server's list names for it, in Pi's order: a
+   * suggestion Find tries and Save's check proves, never an offered level.
+   */
+  reasoningLevels: z
+    .array(customListedLevelSchema)
+    .min(1)
+    .max(CUSTOM_LISTED_LEVELS.length)
+    .optional(),
 });
 export type CustomListedModel = z.infer<typeof customListedModelSchema>;
 type CustomModelLimits = Pick<z.infer<typeof customModelInputSchema>, "id" | "context" | "output">;

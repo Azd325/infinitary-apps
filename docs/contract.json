@@ -18955,6 +18955,21 @@
                                           }
                                         ]
                                       }
+                                    },
+                                    "refused": {
+                                      "maxItems": 6,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "enum": [
+                                          "minimal",
+                                          "low",
+                                          "medium",
+                                          "high",
+                                          "xhigh",
+                                          "max"
+                                        ]
+                                      }
                                     }
                                   }
                                 },
@@ -20425,6 +20440,21 @@
                               }
                             ]
                           }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          }
                         }
                       }
                     },
@@ -20625,6 +20655,21 @@
                                 "type": "string",
                                 "maxLength": 64
                               }
+                            ]
+                          }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
                             ]
                           }
                         }
@@ -20993,6 +21038,21 @@
                               }
                             ]
                           }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          }
                         }
                       }
                     },
@@ -21126,6 +21186,22 @@
                 "notChat": {
                   "type": "boolean",
                   "const": true
+                },
+                "reasoningLevels": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -21518,6 +21594,21 @@
                           }
                         ]
                       }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      }
                     }
                   }
                 },
@@ -21673,6 +21764,22 @@
             "notChat": {
               "type": "boolean",
               "const": true
+            },
+            "reasoningLevels": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             }
           },
           "required": [
@@ -22047,6 +22154,21 @@
                             "type": "string",
                             "maxLength": 64
                           }
+                        ]
+                      }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
                         ]
                       }
                     }
@@ -22489,6 +22611,21 @@
                             "type": "string",
                             "maxLength": 64
                           }
+                        ]
+                      }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
                         ]
                       }
                     }
@@ -33930,6 +34067,21 @@
                               }
                             ]
                           }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          }
                         }
                       }
                     },
@@ -34130,6 +34282,21 @@
                                 "type": "string",
                                 "maxLength": 64
                               }
+                            ]
+                          }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
                             ]
                           }
                         }
@@ -34498,6 +34665,21 @@
                               }
                             ]
                           }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          }
                         }
                       }
                     },
@@ -34631,6 +34813,22 @@
                 "notChat": {
                   "type": "boolean",
                   "const": true
+                },
+                "reasoningLevels": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -34941,6 +35139,21 @@
                                 "type": "string",
                                 "maxLength": 64
                               }
+                            ]
+                          }
+                        },
+                        "refused": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
                             ]
                           }
                         }
@@ -35335,6 +35548,21 @@
                             "type": "string",
                             "maxLength": 64
                           }
+                        ]
+                      }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
                         ]
                       }
                     }
@@ -35775,6 +36003,21 @@
                           }
                         ]
                       }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      }
                     }
                   }
                 },
@@ -35923,6 +36166,22 @@
             "notChat": {
               "type": "boolean",
               "const": true
+            },
+            "reasoningLevels": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             }
           },
           "required": [
@@ -36283,6 +36542,21 @@
                             "type": "string",
                             "maxLength": 64
                           }
+                        ]
+                      }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
                         ]
                       }
                     }
@@ -36720,6 +36994,21 @@
                           }
                         ]
                       }
+                    },
+                    "refused": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      }
                     }
                   }
                 },
@@ -37104,6 +37393,21 @@
                                     }
                                   ]
                                 }
+                              },
+                              "refused": {
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "minimal",
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "xhigh",
+                                    "max"
+                                  ]
+                                }
                               }
                             }
                           },
@@ -37439,6 +37743,21 @@
                                       "type": "string",
                                       "maxLength": 64
                                     }
+                                  ]
+                                }
+                              },
+                              "refused": {
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "minimal",
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "xhigh",
+                                    "max"
                                   ]
                                 }
                               }
@@ -37808,6 +38127,21 @@
                               "type": "string",
                               "maxLength": 64
                             }
+                          ]
+                        }
+                      },
+                      "refused": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
                           ]
                         }
                       }
@@ -117053,6 +117387,21 @@
                                     }
                                   ]
                                 }
+                              },
+                              "refused": {
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "minimal",
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "xhigh",
+                                    "max"
+                                  ]
+                                }
                               }
                             }
                           },
@@ -134466,6 +134815,21 @@
                                           }
                                         ]
                                       }
+                                    },
+                                    "refused": {
+                                      "maxItems": 6,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "enum": [
+                                          "minimal",
+                                          "low",
+                                          "medium",
+                                          "high",
+                                          "xhigh",
+                                          "max"
+                                        ]
+                                      }
                                     }
                                   }
                                 },
@@ -136338,6 +136702,21 @@
                                             "type": "string",
                                             "maxLength": 64
                                           }
+                                        ]
+                                      }
+                                    },
+                                    "refused": {
+                                      "maxItems": 6,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "enum": [
+                                          "minimal",
+                                          "low",
+                                          "medium",
+                                          "high",
+                                          "xhigh",
+                                          "max"
                                         ]
                                       }
                                     }
@@ -140854,6 +141233,21 @@
                                   }
                                 ]
                               }
+                            },
+                            "refused": {
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "minimal",
+                                  "low",
+                                  "medium",
+                                  "high",
+                                  "xhigh",
+                                  "max"
+                                ]
+                              }
                             }
                           }
                         },
@@ -142023,6 +142417,21 @@
                                 }
                               ]
                             }
+                          },
+                          "refused": {
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "minimal",
+                                "low",
+                                "medium",
+                                "high",
+                                "xhigh",
+                                "max"
+                              ]
+                            }
                           }
                         }
                       },
@@ -142223,6 +142632,21 @@
                                   "type": "string",
                                   "maxLength": 64
                                 }
+                              ]
+                            }
+                          },
+                          "refused": {
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "minimal",
+                                "low",
+                                "medium",
+                                "high",
+                                "xhigh",
+                                "max"
                               ]
                             }
                           }
@@ -142592,6 +143016,21 @@
                                 }
                               ]
                             }
+                          },
+                          "refused": {
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "minimal",
+                                "low",
+                                "medium",
+                                "high",
+                                "xhigh",
+                                "max"
+                              ]
+                            }
                           }
                         }
                       },
@@ -142724,6 +143163,22 @@
                   "notChat": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "reasoningLevels": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "minimal",
+                        "low",
+                        "medium",
+                        "high",
+                        "xhigh",
+                        "max"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -143110,6 +143565,21 @@
                             }
                           ]
                         }
+                      },
+                      "refused": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
+                          ]
+                        }
                       }
                     }
                   },
@@ -143258,6 +143728,22 @@
               "notChat": {
                 "type": "boolean",
                 "const": true
+              },
+              "reasoningLevels": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                }
               }
             },
             "required": [
@@ -143620,6 +144106,21 @@
                               "type": "string",
                               "maxLength": 64
                             }
+                          ]
+                        }
+                      },
+                      "refused": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
                           ]
                         }
                       }
@@ -144057,6 +144558,21 @@
                             }
                           ]
                         }
+                      },
+                      "refused": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
+                          ]
+                        }
                       }
                     }
                   },
@@ -144375,6 +144891,21 @@
                                         "type": "string",
                                         "maxLength": 64
                                       }
+                                    ]
+                                  }
+                                },
+                                "refused": {
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "minimal",
+                                      "low",
+                                      "medium",
+                                      "high",
+                                      "xhigh",
+                                      "max"
                                     ]
                                   }
                                 }
