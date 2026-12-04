@@ -122,6 +122,12 @@ const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null 
 
 /** The MCP form whose connect waits on a browser sign-in: its key, its server's name and its attempt. */
 type McpFormWait = { form: number; name: string; attempt?: string };
+/**
+ * The attempt this window's MCP form still waits on, kept past the tab: the
+ * person leaves Settings to press a card, and the card's arrival at the
+ * form ends that attempt as it would with the tab still open.
+ */
+let mcpFormAttempt: string | undefined;
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 
 export function IntegrationsTab() {
@@ -356,14 +362,11 @@ export function IntegrationsTab() {
     // server's wait (INF-8837), and that attempt alone ends, never one
     // another window or a retry started since. An older home names no
     // attempt, so its sign-in goes on until the person ends it.
-    const replaced = mcpWaitNow.current;
-    if (replaced !== null && typeof replaced === "object") {
-      setMcpWait(null);
-      if (replaced.attempt)
-        void window.infinitary.integrations
-          .cancelSignIn({ attempt: replaced.attempt })
-          .then(setView, () => undefined);
-    }
+    if (typeof mcpWaitNow.current === "object") setMcpWait(null);
+    const attempt = mcpFormAttempt;
+    mcpFormAttempt = undefined;
+    if (attempt)
+      void window.infinitary.integrations.cancelSignIn({ attempt }).then(setView, () => undefined);
     mcpForm.current++;
     setMcpPreset(preset);
     setAdding(true);
@@ -1631,6 +1634,7 @@ function McpAddForm({
     setConnecting(true);
     setProblem("");
     const attempt = attempts ? crypto.randomUUID() : undefined;
+    mcpFormAttempt = attempt;
     onSigningIn({ name: name.trim(), ...(attempt ? { attempt } : {}) });
     try {
       const { id } = await window.infinitary.integrations.addMcp(
@@ -1641,6 +1645,7 @@ function McpAddForm({
     } catch (caught) {
       setProblem(caught instanceof Error ? caught.message : String(caught));
     } finally {
+      if (mcpFormAttempt === attempt) mcpFormAttempt = undefined;
       onSigningIn(null);
       setConnecting(false);
     }
