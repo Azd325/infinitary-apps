@@ -3,6 +3,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
@@ -22,6 +23,8 @@ const seeds = [
     title: "Which payment methods should the first release take?",
   },
   { id: "list-3", task: "Fix the rate limit on search", title: "Ship the rate limit fix today?" },
+  { id: "list-4", task: "Measure search speed", title: "Publish the search speed measurements?" },
+  { id: "list-5", task: "Update the docs site", title: "The docs site is updated", note: true },
 ] as const;
 
 const list = (page: Page) => page.locator("[data-card-list-resting]");
@@ -45,10 +48,14 @@ function seed(userDataDir: string): void {
       taskId: task.id,
       priority: 20,
       status: "ready",
-      actions: [
-        { id: "yes", label: "Approve", default: true },
-        { id: "no", label: "Not now" },
-      ],
+      // A note offers only its acknowledgement.
+      actions:
+        "note" in row
+          ? []
+          : [
+              { id: "yes", label: "Approve", default: true },
+              { id: "no", label: "Not now" },
+            ],
       createdAt: Date.now() - (seeds.length - index) * 600_000,
     });
   });
@@ -65,13 +72,13 @@ test("the card list opens a card, goes back, and returns once the card is handle
     await expect(shownCard(page, seeds[0].title)).toBeVisible();
     // The first card counts as seen only once it has rested in view; until
     // then it is still new, and a card that leaves brings up the first new one.
-    await expect(page.locator("[data-card-new]")).toHaveText("2 new");
+    await expect(page.locator("[data-card-new]")).toHaveText("4 new");
 
     // List shows every card as a row, in the pager's order.
     await viewSwitch(page, "list").click();
     await expect(rows(page)).toHaveText(seeds.map((row) => new RegExp(literal(row.title))));
     await expect(shownCard(page, seeds[0].title)).toHaveCount(0);
-    await expect(page.locator("[data-card-list-count]")).toHaveText("3 cards");
+    await expect(page.locator("[data-card-list-count]")).toHaveText("5 cards");
 
     // A row press opens its card in front of the list; Esc goes back with that row lit.
     await rows(page).nth(1).click();
@@ -80,7 +87,7 @@ test("the card list opens a card, goes back, and returns once the card is handle
     await page.keyboard.press("Escape");
     await expect(litRow(page)).toContainText(seeds[1].title);
 
-    // From the keyboard alone: the list holds focus, ↓ lights the last row,
+    // From the keyboard alone: the list holds focus, ↓ lights the third row,
     // ↑ the second again, and Enter opens it.
     await expect(list(page).getByRole("listbox")).toBeFocused();
     await page.keyboard.press("ArrowDown");
@@ -94,7 +101,29 @@ test("the card list opens a card, goes back, and returns once the card is handle
       .locator("[data-card-actions] button", { hasText: "Approve" })
       .click();
     await expectNoCard(page, seeds[1].title);
+    await expect(rows(page)).toHaveCount(4);
+    await expect(litRow(page)).toContainText(seeds[2].title);
+
+    // A row's quick actions act on it without opening it, though the row's
+    // faded time lies over them, and the list stays at rest on its lit row:
+    // Put aside folds the row away at the foot, a note's check ends it.
+    const row = (title: string) => rows(page).filter({ hasText: title });
+    // Pressed once shown in full, as a person presses them: while they fade
+    // in they draw above the time and hide what this step guards.
+    const hoverShown = async (title: string) => {
+      await row(title).hover();
+      await expect(row(title).locator("[data-list-row-quick]")).toHaveCSS("opacity", "1");
+    };
+    await hoverShown(seeds[3].title);
+    await row(seeds[3].title).locator("[data-list-put-aside]").click();
+    await expect(rows(page)).toHaveCount(3);
+    await expect(list(page).locator("[data-card-list-aside]")).toContainText(
+      m.uiCardListAside({ count: 1 }),
+    );
+    await hoverShown(seeds[4].title);
+    await row(seeds[4].title).locator("[data-answer-done-control]").click();
     await expect(rows(page)).toHaveCount(2);
+    await expect(list(page)).toBeVisible();
     await expect(litRow(page)).toContainText(seeds[2].title);
   } finally {
     await first.close();
