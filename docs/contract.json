@@ -102105,6 +102105,10 @@
                 "yours",
                 "installed"
               ]
+            },
+            "sharedData": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
