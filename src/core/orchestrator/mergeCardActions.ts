@@ -174,8 +174,9 @@ export class MergeCardActions {
    * otherwise Merge the pull request. Raw check results remain separate. The captain's override on the checks
    * at the card's version passes either, so a click merges now and it reads
    * Merge the pull request (INF-756). At green, a review the host still
-   * requires of the task's pull request reads Merge once approved, while
-   * check words keep their place on pending or failed checks. Undefined - the
+   * requires of the task's pull request reads Merge once approved, unless
+   * the host lets the sign-in skip it, while check words keep their place on
+   * pending or failed checks. Undefined - the
    * label as it stands - on a card whose click approves nothing
    * (`approvableOffer`), where a click on such checks is only refused.
    */
@@ -201,9 +202,12 @@ export class MergeCardActions {
     // through: the click keeps the approval until it clears (docs/forge.md,
     // "A review the host requires"). It is the fact the strip's Approval
     // state shows, and holds only the pull request and version this card offers.
+    // A sign-in the host lets skip the review merges at once on the click, so
+    // its button keeps the plain merge words (INF-8780 f1, the captain's answer).
     const kept = offeredPullReview(record.delivery);
     const held =
       kept &&
+      !kept.signInMaySkip &&
       kept.head === (merge?.review ? reviewed?.headSha : head) &&
       (!merge?.review || reviewed?.number === kept.number);
     const passed = reviewed?.batch

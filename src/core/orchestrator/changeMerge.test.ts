@@ -240,6 +240,28 @@ describe("ChangeMerge", () => {
     ]);
   });
 
+  // INF-8780 f1, the captain's answer: a sign-in GitHub lets skip the review
+  // merges at once, and its Activity line says the review was skipped.
+  it("says a merge went past the review the host lets this sign-in skip", async () => {
+    const { tasks, repos, service } = setup();
+    await insertDirectPrTask(tasks, repos);
+    const kept = { state: "required", number: 23, head: "feedbeef", at: 0 } as const;
+    tasks.delivery.recordChangeEvidence("ab12cd34", {
+      pullReview: { ...kept, waitsOn: [{ name: "alice" }], signInMaySkip: true },
+    });
+    await expect(service.merges.merge("ab12cd34")).resolves.toMatchObject({
+      ok: true,
+      line: "Merged #23 on GitHub. GitHub let your sign-in skip the review @alice was asked for",
+    });
+    // A review the sign-in may not skip, had it let the merge through, is not claimed as skipped.
+    const plain = setup();
+    await insertDirectPrTask(plain.tasks, plain.repos);
+    plain.tasks.delivery.recordChangeEvidence("ab12cd34", { pullReview: kept });
+    await expect(plain.service.merges.merge("ab12cd34")).resolves.toMatchObject({
+      line: "Merged #23 on GitHub",
+    });
+  });
+
   // Captain INF-1555 F12: the offer carries readiness; legacy verdicts add no check hold.
   it.each(["red", "missing"] as const)(
     "does not add a separate %s readiness hold over passing checks",

@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "دُمج %1$@ على %2$@ مع دفع أُجري بعد النسخة المعتمدة";
 "mergedChangeOn" = "دُمج %1$@ على %2$@";
 "mergedChangeOnHost" = "دُمج %1$@ على مستضيف المشروع";
+"mergedChangeSkippedReview" = "دُمج %1$@ على %2$@. سمح %2$@ لتسجيل دخولك بتخطي المراجعة المطلوبة من %3$@";
+"mergedChangeSkippedReviewUnnamed" = "دُمج %1$@ على %2$@. سمح %2$@ لتسجيل دخولك بتخطي المراجعة التي يتطلبها";
 "mergedChangeWhereItLives" = "دُمج %1$@ حيث يُستضاف المشروع";
 "mergedInCommit" = "دُمج في الإيداع %1$@";
 "mergedInPull" = "دُمج في طلب السحب %1$@";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "طلب %1$@ تغييرات";
 "settleApprovalLabel" = "الموافقة";
 "settleApprovalNoOne" = "مطلوبة، ولم يُطلب من أحد بعد";
+"settleApprovalSignInMaySkip" = "%1$@؛ يمكن لتسجيل دخولك الدمج من دونها";
 "settleApprovalWaitsOn" = "بانتظار %1$@";
 "settleApprovalWaitsOnOwners" = "بانتظار %1$@ (مالكو الشيفرة)";
 "settleApprovalWaitsOnSomeOwners" = "بانتظار %2$@ (مالكو الشيفرة: %1$@)";

@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "{who}님이 변경 요청",
   "settleApprovalLabel": "승인",
   "settleApprovalNoOne": "필수, 아직 요청받은 사람 없음",
+  "settleApprovalSignInMaySkip": "{state}. 내 로그인으로는 이것 없이 병합할 수 있습니다",
   "settleApprovalWaitsOn": "{who} 기다리는 중",
   "settleApprovalWaitsOnOwners": "{who} 기다리는 중(코드 소유자)",
   "settleApprovalWaitsOnSomeOwners": "{who} 기다리는 중(코드 소유자: {owners})",

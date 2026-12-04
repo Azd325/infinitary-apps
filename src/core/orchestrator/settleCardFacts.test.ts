@@ -404,6 +404,17 @@ describe("a merge card's Approval state (INF-8759)", () => {
     });
   });
 
+  // INF-8780 f1, the captain's answer: a sign-in GitHub lets skip the review
+  // reads that it may merge without it, since its button merges at once.
+  it("says when the sign-in may merge without the review", () => {
+    expect(
+      strip({ state: "required", waitsOn: [{ name: "alice" }], signInMaySkip: true, ...at }),
+    ).toEqual({
+      level: "waiting",
+      words: "Approval waits on @alice; your sign-in may merge without it",
+    });
+  });
+
   it("shows nothing once approved, or for a review of an earlier version", () => {
     expect(strip({ state: "approved", ...at })).toBeUndefined();
     expect(

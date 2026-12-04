@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "{who} 要求修改",
   "settleApprovalLabel": "核准",
   "settleApprovalNoOne": "必要，尚未請人審查",
+  "settleApprovalSignInMaySkip": "{state}；你的登入帳號可以不經此核准直接合併",
   "settleApprovalWaitsOn": "等待 {who}",
   "settleApprovalWaitsOnOwners": "等待 {who}（程式碼擁有者）",
   "settleApprovalWaitsOnSomeOwners": "等待 {who}（程式碼擁有者：{owners}）",

@@ -538,22 +538,25 @@ export class SettleFacts {
       const who = reviewWho(approval);
       // Each reviewer asked as a code owner is marked; all of them in one word.
       const owners = codeOwnerHandles(approval);
+      const held =
+        approval.state === "changes-requested"
+          ? who
+            ? said("settleApprovalChangesBy", { who })
+            : said("settleApprovalChanges")
+          : who
+            ? !owners
+              ? said("settleApprovalWaitsOn", { who })
+              : owners === who
+                ? said("settleApprovalWaitsOnOwners", { who })
+                : said("settleApprovalWaitsOnSomeOwners", { who, owners })
+            : said("settleApprovalNoOne");
       state(
         "approval",
         approval.state === "changes-requested" ? "warn" : "idle",
         saidMark(said("settleApprovalLabel")),
+        // The button then merges at once, so the strip promises no wait.
         saidMark(
-          approval.state === "changes-requested"
-            ? who
-              ? said("settleApprovalChangesBy", { who })
-              : said("settleApprovalChanges")
-            : who
-              ? !owners
-                ? said("settleApprovalWaitsOn", { who })
-                : owners === who
-                  ? said("settleApprovalWaitsOnOwners", { who })
-                  : said("settleApprovalWaitsOnSomeOwners", { who, owners })
-              : said("settleApprovalNoOne"),
+          approval.signInMaySkip ? said("settleApprovalSignInMaySkip", { state: held }) : held,
         ),
       );
     }

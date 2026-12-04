@@ -36,6 +36,13 @@ export const pullReviewSchema = z.strictObject({
   waitsOn: z.array(pullReviewerSchema).optional(),
   /** Whose newest review asks for changes. */
   changesBy: z.array(pullReviewerSchema).optional(),
+  /**
+   * The host lets the signed-in account merge without this review, as an
+   * administrator under rules that allow it: the captain's click merges at
+   * once, so the card offers a plain merge and says so (INF-8780 f1, the
+   * captain's answer).
+   */
+  signInMaySkip: z.literal(true).optional(),
 });
 export type PullReview = z.infer<typeof pullReviewSchema>;
 

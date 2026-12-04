@@ -58798,6 +58798,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merged ${change} on the project's host`;
   }
+  function mergedChangeSkippedReview(input2) {
+    const change = input2.change;
+    const place = input2.place;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دُمج ${change} على ${place}. سمح ${place} لتسجيل دخولك بتخطي المراجعة المطلوبة من ${who}`;
+      case "de":
+        return `${change} auf ${place} zusammengeführt. ${place} ließ deine Anmeldung das Review überspringen, um das ${who} gebeten wurde`;
+      case "es":
+        return `Se fusionó ${change} en ${place}. ${place} permitió a tu sesión omitir la revisión que se pidió a ${who}`;
+      case "fr":
+        return `${change} fusionnée sur ${place}. ${place} a laissé votre connexion passer outre la revue demandée à ${who}`;
+      case "ja":
+        return `${place} で ${change} をマージしました。${place} はあなたのサインインに ${who} へ依頼したレビューの省略を許可しました`;
+      case "ko":
+        return `${place}에서 ${change} 병합됨. ${place}이(가) 내 로그인에 ${who}에게 요청한 리뷰를 건너뛰도록 허용했습니다`;
+      case "pt-BR":
+        return `${change} mesclada no ${place}. O ${place} deixou sua conta conectada pular a revisão pedida a ${who}`;
+      case "zh-Hans":
+        return `已在 ${place} 上合并 ${change}。${place} 允许你的登录账号跳过向 ${who} 请求的审查`;
+      case "zh-Hant":
+        return `已在 ${place} 合併 ${change}。${place} 允許你的登入帳號略過向 ${who} 請求的審查`;
+      case "en-XA":
+        return `[Ṁéŕĝéð ${change} öñ ${place}. ${place} ļéţ ýöûŕ šîĝñ-îñ šķîþ ţĥé ŕéṽîéŵ ${who} ŵáš ášķéð ƒöŕ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merged ‬${change}‮ on ‬${place}‮. ‬${place}‮ let your sign-in skip the review ‬${who}‮ was asked for‬`;
+    }
+    return `Merged ${change} on ${place}. ${place} let your sign-in skip the review ${who} was asked for`;
+  }
+  function mergedChangeSkippedReviewUnnamed(input2) {
+    const change = input2.change;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دُمج ${change} على ${place}. سمح ${place} لتسجيل دخولك بتخطي المراجعة التي يتطلبها`;
+      case "de":
+        return `${change} auf ${place} zusammengeführt. ${place} ließ deine Anmeldung das verlangte Review überspringen`;
+      case "es":
+        return `Se fusionó ${change} en ${place}. ${place} permitió a tu sesión omitir la revisión que exige`;
+      case "fr":
+        return `${change} fusionnée sur ${place}. ${place} a laissé votre connexion passer outre la revue qu'il exige`;
+      case "ja":
+        return `${place} で ${change} をマージしました。${place} はあなたのサインインに必須レビューの省略を許可しました`;
+      case "ko":
+        return `${place}에서 ${change} 병합됨. ${place}이(가) 내 로그인에 필수 리뷰를 건너뛰도록 허용했습니다`;
+      case "pt-BR":
+        return `${change} mesclada no ${place}. O ${place} deixou sua conta conectada pular a revisão que exige`;
+      case "zh-Hans":
+        return `已在 ${place} 上合并 ${change}。${place} 允许你的登录账号跳过它要求的审查`;
+      case "zh-Hant":
+        return `已在 ${place} 合併 ${change}。${place} 允許你的登入帳號略過它要求的審查`;
+      case "en-XA":
+        return `[Ṁéŕĝéð ${change} öñ ${place}. ${place} ļéţ ýöûŕ šîĝñ-îñ šķîþ ţĥé ŕéṽîéŵ îţ ŕéǫûîŕéš ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merged ‬${change}‮ on ‬${place}‮. ‬${place}‮ let your sign-in skip the review it requires‬`;
+    }
+    return `Merged ${change} on ${place}. ${place} let your sign-in skip the review it requires`;
+  }
   function mergedChangeWhereItLives(input2) {
     const change = input2.change;
     switch (currentLanguage()) {
@@ -128763,6 +128822,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `required, no one is asked yet`;
   }
+  function settleApprovalSignInMaySkip(input2) {
+    const state = input2.state;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${state}؛ يمكن لتسجيل دخولك الدمج من دونها`;
+      case "de":
+        return `${state}; deine Anmeldung darf ohne sie zusammenführen`;
+      case "es":
+        return `${state}; tu sesión puede fusionar sin ella`;
+      case "fr":
+        return `${state} ; votre connexion peut fusionner sans elle`;
+      case "ja":
+        return `${state}。あなたのサインインはこれなしでマージできます`;
+      case "ko":
+        return `${state}. 내 로그인으로는 이것 없이 병합할 수 있습니다`;
+      case "pt-BR":
+        return `${state}; sua conta conectada pode mesclar sem ela`;
+      case "zh-Hans":
+        return `${state}；你的登录账号可以不经此审批直接合并`;
+      case "zh-Hant":
+        return `${state}；你的登入帳號可以不經此核准直接合併`;
+      case "en-XA":
+        return `[${state}; ýöûŕ šîĝñ-îñ ɱáý ɱéŕĝé ŵîţĥöûţ îţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${state}‮; your sign-in may merge without it‬`;
+    }
+    return `${state}; your sign-in may merge without it`;
+  }
   function settleApprovalWaitsOn(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -128818,6 +128905,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮waits on ‬${who}‮ (code owners)‬`;
     }
     return `waits on ${who} (code owners)`;
+  }
+  function settleApprovalWaitsOnSomeOwners(input2) {
+    const owners = input2.owners;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار ${who} (مالكو الشيفرة: ${owners})`;
+      case "de":
+        return `wartet auf ${who} (Code-Verantwortliche: ${owners})`;
+      case "es":
+        return `espera a ${who} (propietarios del código: ${owners})`;
+      case "fr":
+        return `attend ${who} (propriétaires du code : ${owners})`;
+      case "ja":
+        return `${who} 待ち（コードオーナー: ${owners}）`;
+      case "ko":
+        return `${who} 기다리는 중(코드 소유자: ${owners})`;
+      case "pt-BR":
+        return `aguarda ${who} (donos do código: ${owners})`;
+      case "zh-Hans":
+        return `等待 ${who}（代码所有者：${owners}）`;
+      case "zh-Hant":
+        return `等待 ${who}（程式碼擁有者：${owners}）`;
+      case "en-XA":
+        return `[ŵáîţš öñ ${who} (çöðé öŵñéŕš: ${owners}) ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮waits on ‬${who}‮ (code owners: ‬${owners}‮)‬`;
+    }
+    return `waits on ${who} (code owners: ${owners})`;
   }
   function settleBranchOpenElsewhere() {
     switch (currentLanguage()) {
@@ -144346,6 +144462,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergedChangeNewerOn,
     mergedChangeOn,
     mergedChangeOnHost,
+    mergedChangeSkippedReview,
+    mergedChangeSkippedReviewUnnamed,
     mergedChangeWhereItLives,
     mergedInCommit,
     mergedInPull,
@@ -146732,8 +146850,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleApprovalChangesBy,
     settleApprovalLabel,
     settleApprovalNoOne,
+    settleApprovalSignInMaySkip,
     settleApprovalWaitsOn,
     settleApprovalWaitsOnOwners,
+    settleApprovalWaitsOnSomeOwners,
     settleBranchOpenElsewhere,
     settleCannotMerge,
     settleCouldNotDiscard,
@@ -148970,6 +149090,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergedChangeNewerOn": ["change", "place"],
     "mergedChangeOn": ["change", "place"],
     "mergedChangeOnHost": ["change"],
+    "mergedChangeSkippedReview": ["change", "place", "who"],
+    "mergedChangeSkippedReviewUnnamed": ["change", "place"],
     "mergedChangeWhereItLives": ["change"],
     "mergedInCommit": ["commit"],
     "mergedInPull": ["change"],
@@ -151356,8 +151478,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleApprovalChangesBy": ["who"],
     "settleApprovalLabel": [],
     "settleApprovalNoOne": [],
+    "settleApprovalSignInMaySkip": ["state"],
     "settleApprovalWaitsOn": ["who"],
     "settleApprovalWaitsOnOwners": ["who"],
+    "settleApprovalWaitsOnSomeOwners": ["owners", "who"],
     "settleBranchOpenElsewhere": [],
     "settleCannotMerge": ["problem"],
     "settleCouldNotDiscard": ["problem"],

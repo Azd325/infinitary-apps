@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "mudanças pedidas por {who}",
   "settleApprovalLabel": "Aprovação",
   "settleApprovalNoOne": "obrigatória, ninguém foi chamado ainda",
+  "settleApprovalSignInMaySkip": "{state}; sua conta conectada pode mesclar sem ela",
   "settleApprovalWaitsOn": "aguarda {who}",
   "settleApprovalWaitsOnOwners": "aguarda {who} (donos do código)",
   "settleApprovalWaitsOnSomeOwners": "aguarda {who} (donos do código: {owners})",

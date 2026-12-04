@@ -103,6 +103,8 @@ export type StubReview = {
   requested?: { login?: string; team?: string; codeOwner?: boolean }[];
   /** Whose newest review asks for changes. */
   changesBy?: string[];
+  /** The signed-in account may merge past the rules, as an administrator. */
+  adminMayMerge?: boolean;
 };
 
 /** GitHub's answer to a merge its rules hold for an approving review. */
@@ -683,6 +685,7 @@ export async function startGitHubStub(
                 repository: {
                   pullRequest: {
                     reviewDecision: review?.decision ?? null,
+                    viewerCanMergeAsAdmin: review?.adminMayMerge === true,
                     reviewRequests: {
                       nodes: (review?.requested ?? []).map((who) => ({
                         asCodeOwner: who.codeOwner === true,

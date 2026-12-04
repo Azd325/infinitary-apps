@@ -6,10 +6,12 @@ import { ForgeError } from "../../forge";
  * carry: `reviewDecision` says whether the branch's rules still wait on an
  * approval (null when no rule asks for one), the open review requests name
  * who was asked - a code owner marked as one - and the newest opinionated
- * review of each person says who asked for changes.
+ * review of each person says who asked for changes. `viewerCanMergeAsAdmin`
+ * says the signed-in account may merge past the branch's rules, the review
+ * among them.
  */
 export const REVIEW_QUERY =
-  "query Review($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewDecision reviewRequests(first: 50) { nodes { asCodeOwner requestedReviewer { __typename ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Team { slug organization { login } } } } } latestOpinionatedReviews(first: 50) { nodes { state author { login } } } } } }";
+  "query Review($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewDecision viewerCanMergeAsAdmin reviewRequests(first: 50) { nodes { asCodeOwner requestedReviewer { __typename ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Team { slug organization { login } } } } } latestOpinionatedReviews(first: 50) { nodes { state author { login } } } } } }";
 
 type ReviewAnswer = {
   errors?: unknown[];
@@ -17,6 +19,7 @@ type ReviewAnswer = {
     repository?: {
       pullRequest?: {
         reviewDecision?: string | null;
+        viewerCanMergeAsAdmin?: boolean;
         reviewRequests?: {
           nodes?: ({
             asCodeOwner?: boolean;
@@ -78,5 +81,6 @@ export function reviewOfAnswer(answer: unknown, place: string, number: number): 
     state,
     ...(waitsOn.length ? { waitsOn } : {}),
     ...(changesBy.length ? { changesBy } : {}),
+    ...(pull.viewerCanMergeAsAdmin === true ? { signInMaySkip: true as const } : {}),
   };
 }

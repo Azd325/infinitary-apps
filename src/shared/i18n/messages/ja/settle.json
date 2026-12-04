@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "{who} が変更を要求",
   "settleApprovalLabel": "承認",
   "settleApprovalNoOne": "必須、まだ誰にも依頼されていません",
+  "settleApprovalSignInMaySkip": "{state}。あなたのサインインはこれなしでマージできます",
   "settleApprovalWaitsOn": "{who} 待ち",
   "settleApprovalWaitsOnOwners": "{who} 待ち（コードオーナー）",
   "settleApprovalWaitsOnSomeOwners": "{who} 待ち（コードオーナー: {owners}）",

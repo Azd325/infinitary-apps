@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "%1$@ auf %2$@ zusammengeführt, mit einem Push nach der freigegebenen Version";
 "mergedChangeOn" = "%1$@ auf %2$@ zusammengeführt";
 "mergedChangeOnHost" = "%1$@ beim Host des Projekts zusammengeführt";
+"mergedChangeSkippedReview" = "%1$@ auf %2$@ zusammengeführt. %2$@ ließ deine Anmeldung das Review überspringen, um das %3$@ gebeten wurde";
+"mergedChangeSkippedReviewUnnamed" = "%1$@ auf %2$@ zusammengeführt. %2$@ ließ deine Anmeldung das verlangte Review überspringen";
 "mergedChangeWhereItLives" = "%1$@ dort zusammengeführt, wo das Projekt liegt";
 "mergedInCommit" = "Im Commit %1$@ zusammengeführt";
 "mergedInPull" = "Im Pull Request %1$@ zusammengeführt";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "Änderungen angefordert von %1$@";
 "settleApprovalLabel" = "Genehmigung";
 "settleApprovalNoOne" = "erforderlich, noch niemand angefragt";
+"settleApprovalSignInMaySkip" = "%1$@; deine Anmeldung darf ohne sie zusammenführen";
 "settleApprovalWaitsOn" = "wartet auf %1$@";
 "settleApprovalWaitsOnOwners" = "wartet auf %1$@ (Code-Verantwortliche)";
 "settleApprovalWaitsOnSomeOwners" = "wartet auf %2$@ (Code-Verantwortliche: %1$@)";

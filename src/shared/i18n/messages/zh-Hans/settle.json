@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "{who} 要求修改",
   "settleApprovalLabel": "批准",
   "settleApprovalNoOne": "必需，尚未请人审查",
+  "settleApprovalSignInMaySkip": "{state}；你的登录账号可以不经此审批直接合并",
   "settleApprovalWaitsOn": "等待 {who}",
   "settleApprovalWaitsOnOwners": "等待 {who}（代码所有者）",
   "settleApprovalWaitsOnSomeOwners": "等待 {who}（代码所有者：{owners}）",

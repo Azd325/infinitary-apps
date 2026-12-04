@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "Merged %1$@ on %2$@, with a push made after the approved version";
 "mergedChangeOn" = "Merged %1$@ on %2$@";
 "mergedChangeOnHost" = "Merged %1$@ on the project's host";
+"mergedChangeSkippedReview" = "Merged %1$@ on %2$@. %2$@ let your sign-in skip the review %3$@ was asked for";
+"mergedChangeSkippedReviewUnnamed" = "Merged %1$@ on %2$@. %2$@ let your sign-in skip the review it requires";
 "mergedChangeWhereItLives" = "Merged %1$@ where the project lives";
 "mergedInCommit" = "Merged in commit %1$@";
 "mergedInPull" = "Merged in pull request %1$@";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "changes requested by %1$@";
 "settleApprovalLabel" = "Approval";
 "settleApprovalNoOne" = "required, no one is asked yet";
+"settleApprovalSignInMaySkip" = "%1$@; your sign-in may merge without it";
 "settleApprovalWaitsOn" = "waits on %1$@";
 "settleApprovalWaitsOnOwners" = "waits on %1$@ (code owners)";
 "settleApprovalWaitsOnSomeOwners" = "waits on %2$@ (code owners: %1$@)";

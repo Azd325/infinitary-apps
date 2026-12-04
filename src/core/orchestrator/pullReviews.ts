@@ -17,7 +17,8 @@ function sameReview(a: KeptPullReview | undefined, b: KeptPullReview | undefined
     a.state === b.state &&
     reviewerHandles(a.waitsOn) === reviewerHandles(b.waitsOn) &&
     reviewerHandles(a.changesBy) === reviewerHandles(b.changesBy) &&
-    codeOwners(a) === codeOwners(b)
+    codeOwners(a) === codeOwners(b) &&
+    a.signInMaySkip === b.signInMaySkip
   );
 }
 
@@ -112,7 +113,7 @@ export function heldPullReview(
  * so the button never says it waits on a review the strip does not show.
  */
 export function offeredPullReview(
-  delivery: { pullReview?: KeptPullReview; prNumber?: number; headSha?: string } | undefined,
+  delivery: { pullReview?: KeptPullReview; prNumber?: number; headSha?: string } | null | undefined,
 ): KeptPullReview | undefined {
   return heldPullReview(delivery?.pullReview, delivery?.prNumber, delivery?.headSha);
 }

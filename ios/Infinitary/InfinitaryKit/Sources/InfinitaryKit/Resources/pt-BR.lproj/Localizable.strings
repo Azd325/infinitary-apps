@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "%1$@ mesclada no %2$@, com um envio feito depois da versão aprovada";
 "mergedChangeOn" = "%1$@ mesclada no %2$@";
 "mergedChangeOnHost" = "%1$@ mesclada no host do projeto";
+"mergedChangeSkippedReview" = "%1$@ mesclada no %2$@. O %2$@ deixou sua conta conectada pular a revisão pedida a %3$@";
+"mergedChangeSkippedReviewUnnamed" = "%1$@ mesclada no %2$@. O %2$@ deixou sua conta conectada pular a revisão que exige";
 "mergedChangeWhereItLives" = "%1$@ mesclada onde o projeto fica";
 "mergedInCommit" = "Mesclada no commit %1$@";
 "mergedInPull" = "Mesclada na solicitação de pull %1$@";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "mudanças pedidas por %1$@";
 "settleApprovalLabel" = "Aprovação";
 "settleApprovalNoOne" = "obrigatória, ninguém foi chamado ainda";
+"settleApprovalSignInMaySkip" = "%1$@; sua conta conectada pode mesclar sem ela";
 "settleApprovalWaitsOn" = "aguarda %1$@";
 "settleApprovalWaitsOnOwners" = "aguarda %1$@ (donos do código)";
 "settleApprovalWaitsOnSomeOwners" = "aguarda %2$@ (donos do código: %1$@)";

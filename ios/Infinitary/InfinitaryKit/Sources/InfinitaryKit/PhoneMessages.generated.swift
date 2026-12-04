@@ -2121,6 +2121,8 @@ public enum PhoneMessages {
     public static func `mergedChangeNewerOn`(`change`: String, `place`: String) -> String { PhoneWords.format("mergedChangeNewerOn", [`change`, `place`]) }
     public static func `mergedChangeOn`(`change`: String, `place`: String) -> String { PhoneWords.format("mergedChangeOn", [`change`, `place`]) }
     public static func `mergedChangeOnHost`(`change`: String) -> String { PhoneWords.format("mergedChangeOnHost", [`change`]) }
+    public static func `mergedChangeSkippedReview`(`change`: String, `place`: String, `who`: String) -> String { PhoneWords.format("mergedChangeSkippedReview", [`change`, `place`, `who`]) }
+    public static func `mergedChangeSkippedReviewUnnamed`(`change`: String, `place`: String) -> String { PhoneWords.format("mergedChangeSkippedReviewUnnamed", [`change`, `place`]) }
     public static func `mergedChangeWhereItLives`(`change`: String) -> String { PhoneWords.format("mergedChangeWhereItLives", [`change`]) }
     public static func `mergedInCommit`(`commit`: String) -> String { PhoneWords.format("mergedInCommit", [`commit`]) }
     public static func `mergedInPull`(`change`: String) -> String { PhoneWords.format("mergedInPull", [`change`]) }
@@ -5374,6 +5376,7 @@ public enum PhoneMessages {
     public static func `settleApprovalChangesBy`(`who`: String) -> String { PhoneWords.format("settleApprovalChangesBy", [`who`]) }
     public static func `settleApprovalLabel`() -> String { PhoneWords.format("settleApprovalLabel", []) }
     public static func `settleApprovalNoOne`() -> String { PhoneWords.format("settleApprovalNoOne", []) }
+    public static func `settleApprovalSignInMaySkip`(`state`: String) -> String { PhoneWords.format("settleApprovalSignInMaySkip", [`state`]) }
     public static func `settleApprovalWaitsOn`(`who`: String) -> String { PhoneWords.format("settleApprovalWaitsOn", [`who`]) }
     public static func `settleApprovalWaitsOnOwners`(`who`: String) -> String { PhoneWords.format("settleApprovalWaitsOnOwners", [`who`]) }
     public static func `settleApprovalWaitsOnSomeOwners`(`owners`: String, `who`: String) -> String { PhoneWords.format("settleApprovalWaitsOnSomeOwners", [`owners`, `who`]) }
@@ -7967,6 +7970,8 @@ extension PhoneWords {
         "mergedChangeNewerOn": ["change", "place"],
         "mergedChangeOn": ["change", "place"],
         "mergedChangeOnHost": ["change"],
+        "mergedChangeSkippedReview": ["change", "place", "who"],
+        "mergedChangeSkippedReviewUnnamed": ["change", "place"],
         "mergedChangeWhereItLives": ["change"],
         "mergedInCommit": ["commit"],
         "mergedInPull": ["change"],
@@ -11220,6 +11225,7 @@ extension PhoneWords {
         "settleApprovalChangesBy": ["who"],
         "settleApprovalLabel": [],
         "settleApprovalNoOne": [],
+        "settleApprovalSignInMaySkip": ["state"],
         "settleApprovalWaitsOn": ["who"],
         "settleApprovalWaitsOnOwners": ["who"],
         "settleApprovalWaitsOnSomeOwners": ["owners", "who"],

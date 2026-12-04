@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "已在 %2$@ 上合并 %1$@，其中包含批准版本之后的推送";
 "mergedChangeOn" = "已在 %2$@ 上合并 %1$@";
 "mergedChangeOnHost" = "已在项目的托管平台上合并 %1$@";
+"mergedChangeSkippedReview" = "已在 %2$@ 上合并 %1$@。%2$@ 允许你的登录账号跳过向 %3$@ 请求的审查";
+"mergedChangeSkippedReviewUnnamed" = "已在 %2$@ 上合并 %1$@。%2$@ 允许你的登录账号跳过它要求的审查";
 "mergedChangeWhereItLives" = "已在项目托管处合并 %1$@";
 "mergedInCommit" = "已通过提交 %1$@ 合并";
 "mergedInPull" = "已通过拉取请求 %1$@ 合并";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "%1$@ 要求修改";
 "settleApprovalLabel" = "批准";
 "settleApprovalNoOne" = "必需，尚未请人审查";
+"settleApprovalSignInMaySkip" = "%1$@；你的登录账号可以不经此审批直接合并";
 "settleApprovalWaitsOn" = "等待 %1$@";
 "settleApprovalWaitsOnOwners" = "等待 %1$@（代码所有者）";
 "settleApprovalWaitsOnSomeOwners" = "等待 %2$@（代码所有者：%1$@）";

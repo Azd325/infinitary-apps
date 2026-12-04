@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "modifications demandées par {who}",
   "settleApprovalLabel": "Approbation",
   "settleApprovalNoOne": "requise, personne n’est encore sollicité",
+  "settleApprovalSignInMaySkip": "{state} ; votre connexion peut fusionner sans elle",
   "settleApprovalWaitsOn": "attend {who}",
   "settleApprovalWaitsOnOwners": "attend {who} (propriétaires du code)",
   "settleApprovalWaitsOnSomeOwners": "attend {who} (propriétaires du code : {owners})",

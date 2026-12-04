@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "%2$@ で %1$@ をマージしました。承認後のバージョンへのプッシュも含まれています";
 "mergedChangeOn" = "%2$@ で %1$@ をマージしました";
 "mergedChangeOnHost" = "プロジェクトのホストで %1$@ をマージしました";
+"mergedChangeSkippedReview" = "%2$@ で %1$@ をマージしました。%2$@ はあなたのサインインに %3$@ へ依頼したレビューの省略を許可しました";
+"mergedChangeSkippedReviewUnnamed" = "%2$@ で %1$@ をマージしました。%2$@ はあなたのサインインに必須レビューの省略を許可しました";
 "mergedChangeWhereItLives" = "プロジェクトの保管先で %1$@ をマージしました";
 "mergedInCommit" = "コミット %1$@ でマージしました";
 "mergedInPull" = "プルリクエスト %1$@ でマージしました";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "%1$@ が変更を要求";
 "settleApprovalLabel" = "承認";
 "settleApprovalNoOne" = "必須、まだ誰にも依頼されていません";
+"settleApprovalSignInMaySkip" = "%1$@。あなたのサインインはこれなしでマージできます";
 "settleApprovalWaitsOn" = "%1$@ 待ち";
 "settleApprovalWaitsOnOwners" = "%1$@ 待ち（コードオーナー）";
 "settleApprovalWaitsOnSomeOwners" = "%2$@ 待ち（コードオーナー: %1$@）";

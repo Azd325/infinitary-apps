@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "Änderungen angefordert von {who}",
   "settleApprovalLabel": "Genehmigung",
   "settleApprovalNoOne": "erforderlich, noch niemand angefragt",
+  "settleApprovalSignInMaySkip": "{state}; deine Anmeldung darf ohne sie zusammenführen",
   "settleApprovalWaitsOn": "wartet auf {who}",
   "settleApprovalWaitsOnOwners": "wartet auf {who} (Code-Verantwortliche)",
   "settleApprovalWaitsOnSomeOwners": "wartet auf {who} (Code-Verantwortliche: {owners})",

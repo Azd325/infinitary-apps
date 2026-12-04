@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "changes requested by {who}",
   "settleApprovalLabel": "Approval",
   "settleApprovalNoOne": "required, no one is asked yet",
+  "settleApprovalSignInMaySkip": "{state}; your sign-in may merge without it",
   "settleApprovalWaitsOn": "waits on {who}",
   "settleApprovalWaitsOnOwners": "waits on {who} (code owners)",
   "settleApprovalWaitsOnSomeOwners": "waits on {who} (code owners: {owners})",

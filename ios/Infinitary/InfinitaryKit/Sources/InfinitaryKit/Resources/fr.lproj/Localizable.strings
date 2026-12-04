@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "%1$@ fusionnée sur %2$@, avec un envoi fait après la version approuvée";
 "mergedChangeOn" = "%1$@ fusionnée sur %2$@";
 "mergedChangeOnHost" = "%1$@ fusionnée chez l’hébergeur du projet";
+"mergedChangeSkippedReview" = "%1$@ fusionnée sur %2$@. %2$@ a laissé votre connexion passer outre la revue demandée à %3$@";
+"mergedChangeSkippedReviewUnnamed" = "%1$@ fusionnée sur %2$@. %2$@ a laissé votre connexion passer outre la revue qu'il exige";
 "mergedChangeWhereItLives" = "%1$@ fusionnée là où le projet est hébergé";
 "mergedInCommit" = "Fusionnée dans le commit %1$@";
 "mergedInPull" = "Fusionnée dans la demande de tirage %1$@";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "modifications demandées par %1$@";
 "settleApprovalLabel" = "Approbation";
 "settleApprovalNoOne" = "requise, personne n’est encore sollicité";
+"settleApprovalSignInMaySkip" = "%1$@ ; votre connexion peut fusionner sans elle";
 "settleApprovalWaitsOn" = "attend %1$@";
 "settleApprovalWaitsOnOwners" = "attend %1$@ (propriétaires du code)";
 "settleApprovalWaitsOnSomeOwners" = "attend %2$@ (propriétaires du code : %1$@)";

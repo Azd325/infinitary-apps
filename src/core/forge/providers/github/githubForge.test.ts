@@ -1139,6 +1139,27 @@ describe("GitHubForge", () => {
       });
     });
 
+    // INF-8780 f1, the captain's answer: a sign-in GitHub lets merge as an
+    // administrator is told it may merge without the review.
+    it("says when GitHub lets the signed-in account merge without the review", async () => {
+      const { forge } = await answering(
+        "blocked",
+        decided({
+          reviewDecision: "REVIEW_REQUIRED",
+          viewerCanMergeAsAdmin: true,
+          reviewRequests: {
+            nodes: [{ asCodeOwner: false, requestedReviewer: { __typename: "User", login: "alice" } }],
+          },
+          latestOpinionatedReviews: { nodes: [] },
+        }),
+      );
+      expect((await forge.pull(23)).review).toEqual({
+        state: "required",
+        waitsOn: [{ name: "alice" }],
+        signInMaySkip: true,
+      });
+    });
+
     it("reads no review rule as none, and a failed or empty read as unknown", async () => {
       const none = await answering(
         "blocked",

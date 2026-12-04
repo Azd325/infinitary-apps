@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "已在 %2$@ 合併 %1$@，其中包含核准版本之後的推送";
 "mergedChangeOn" = "已在 %2$@ 合併 %1$@";
 "mergedChangeOnHost" = "已在專案的主機上合併 %1$@";
+"mergedChangeSkippedReview" = "已在 %2$@ 合併 %1$@。%2$@ 允許你的登入帳號略過向 %3$@ 請求的審查";
+"mergedChangeSkippedReviewUnnamed" = "已在 %2$@ 合併 %1$@。%2$@ 允許你的登入帳號略過它要求的審查";
 "mergedChangeWhereItLives" = "已在專案所在處合併 %1$@";
 "mergedInCommit" = "已透過提交 %1$@ 合併";
 "mergedInPull" = "已透過 pull request %1$@ 合併";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "%1$@ 要求修改";
 "settleApprovalLabel" = "核准";
 "settleApprovalNoOne" = "必要，尚未請人審查";
+"settleApprovalSignInMaySkip" = "%1$@；你的登入帳號可以不經此核准直接合併";
 "settleApprovalWaitsOn" = "等待 %1$@";
 "settleApprovalWaitsOnOwners" = "等待 %1$@（程式碼擁有者）";
 "settleApprovalWaitsOnSomeOwners" = "等待 %2$@（程式碼擁有者：%1$@）";

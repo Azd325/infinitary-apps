@@ -3,6 +3,7 @@
   "settleApprovalChangesBy": "طلب {who} تغييرات",
   "settleApprovalLabel": "الموافقة",
   "settleApprovalNoOne": "مطلوبة، ولم يُطلب من أحد بعد",
+  "settleApprovalSignInMaySkip": "{state}؛ يمكن لتسجيل دخولك الدمج من دونها",
   "settleApprovalWaitsOn": "بانتظار {who}",
   "settleApprovalWaitsOnOwners": "بانتظار {who} (مالكو الشيفرة)",
   "settleApprovalWaitsOnSomeOwners": "بانتظار {who} (مالكو الشيفرة: {owners})",

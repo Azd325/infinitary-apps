@@ -97,6 +97,23 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
     await h.supervisor.disposeAll();
   });
 
+  // INF-8780 f1, the captain's answer: "Show Merge the pull request for such
+  // sign-ins; still merges at once."
+  it("offers Merge the pull request to a sign-in the host lets skip the review, and the click merges at once", async () => {
+    const h = await approved();
+    h.forge.readiness = "blocked";
+    h.forge.review = { state: "required", waitsOn: [{ name: "alice" }], signInMaySkip: true };
+    await h.checkService.checks.readForOffer(h.taskId);
+    const merge = () =>
+      h.supervisor.cards
+        .get(h.card.id)
+        ?.actions.find((action) => action.effect?.kind === "merge" && !action.passes);
+    expect(merge()?.label).toBe(MERGE_WORDS["merge-pr"]);
+    h.supervisor.cardActions.act(h.card.id, "merge");
+    await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+    await h.supervisor.disposeAll();
+  });
+
   // The rule the captain's merge card rests on (INF-8759): a merge goes only
   // after the click and the host's approval, at the approved version.
   it("never merges a version pushed while the review is owed", async () => {

@@ -2031,6 +2031,8 @@
 "mergedChangeNewerOn" = "Se fusionó %1$@ en %2$@, con un envío posterior a la versión aprobada";
 "mergedChangeOn" = "Se fusionó %1$@ en %2$@";
 "mergedChangeOnHost" = "Se fusionó %1$@ en el sitio que aloja el proyecto";
+"mergedChangeSkippedReview" = "Se fusionó %1$@ en %2$@. %2$@ permitió a tu sesión omitir la revisión que se pidió a %3$@";
+"mergedChangeSkippedReviewUnnamed" = "Se fusionó %1$@ en %2$@. %2$@ permitió a tu sesión omitir la revisión que exige";
 "mergedChangeWhereItLives" = "Se fusionó %1$@ donde se aloja el proyecto";
 "mergedInCommit" = "Se fusionó en la confirmación %1$@";
 "mergedInPull" = "Se fusionó en la solicitud de incorporación de cambios %1$@";
@@ -5176,6 +5178,7 @@
 "settleApprovalChangesBy" = "%1$@ pidió cambios";
 "settleApprovalLabel" = "Aprobación";
 "settleApprovalNoOne" = "obligatoria, aún no se pidió a nadie";
+"settleApprovalSignInMaySkip" = "%1$@; tu sesión puede fusionar sin ella";
 "settleApprovalWaitsOn" = "espera a %1$@";
 "settleApprovalWaitsOnOwners" = "espera a %1$@ (propietarios del código)";
 "settleApprovalWaitsOnSomeOwners" = "espera a %2$@ (propietarios del código: %1$@)";

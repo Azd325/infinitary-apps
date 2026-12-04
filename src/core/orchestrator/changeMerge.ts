@@ -1441,12 +1441,24 @@ export class ChangeMerge {
     const place = forge.place;
     if (change.number !== undefined) {
       const label = forge.label(change);
+      // A review still held this version and the host lets this sign-in skip
+      // it: the merge went past the review, which the line says (INF-8780 f1).
+      const skipped = heldPullReview(
+        this.options.tasks.get(taskId)?.delivery?.pullReview,
+        change.number,
+        change.headSha,
+      );
+      const skippedWho = skipped?.signInMaySkip ? reviewWho(skipped) : undefined;
       const lineSaid =
         place && newer
           ? said("mergedChangeNewerOn", { change: label, place })
-          : place
-            ? said("mergedChangeOn", { change: label, place })
-            : said("mergedChangeWhereItLives", { change: label });
+          : place && skippedWho !== undefined
+            ? skippedWho
+              ? said("mergedChangeSkippedReview", { change: label, place, who: skippedWho })
+              : said("mergedChangeSkippedReviewUnnamed", { change: label, place })
+            : place
+              ? said("mergedChangeOn", { change: label, place })
+              : said("mergedChangeWhereItLives", { change: label });
       const line = englishOf(lineSaid);
       const { told } = otherMergedFacts(place, label, newer, change.headSha);
       return { text: `${line}.${url ? ` ${url}` : ""}${told}`, line, lineSaid };
