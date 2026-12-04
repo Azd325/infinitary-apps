@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "placed-tool-fields-kept",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate on another of your computers keeps every detail its tools send",
+      "body": "A crewmate working on another of your computers now keeps the issue a follow-up answers, the tasks its report says it waits on, and the tag a task search narrows to. Before, those details were lost on the way to your first mate, so a follow-up for an issue was filed as an ordinary one and a waiting task showed no wait.",
+      "noPicture": "This changes what reaches the existing task record, follow-ups and waits, not how any view looks.",
+      "noDocsSite": "The docs site already describes follow-ups, waits and task search the same way on every computer.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
