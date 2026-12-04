@@ -266,6 +266,9 @@ describe("reconciling an already-directed exclusion", () => {
     await home.reload().reconcileExcluded(home.repo);
     await home.reload().reconcileExcluded(home.repo);
     expect(home.wakes.map(({ on }) => on)).toEqual([replacement.head]);
+    for (const key of ["user.name", "user.email"]) {
+      run(home.at.home, "config", "--local", key, run(home.at.work, "config", "--local", key));
+    }
     const tree = run(home.at.home, "rev-parse", `${replacement.head}^{tree}`);
     const descendant = run(
       home.at.home,
