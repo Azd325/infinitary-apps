@@ -318,6 +318,17 @@ export function promptBytes(host: EvalHost): number {
 export function boundedToolText(text: string, bytes: number): string {
   return Buffer.byteLength(text) <= bytes ? text : text.slice(0, Math.floor(bytes / 4));
 }
+/**
+ * A picture's share of a request's tool-result allowance, counted in the tokens Claude bills for
+ * it (width x height / 750), since the reservation counts one byte as one token. A picture that is
+ * not a PNG counts its whole encoded size.
+ */
+export function imageCost(image: { data: string; mimeType: string }): number {
+  const bytes = Buffer.from(image.data, "base64");
+  return image.mimeType === "image/png" && bytes.length >= 24
+    ? Math.ceil((bytes.readUInt32BE(16) * bytes.readUInt32BE(20)) / 750)
+    : bytes.length;
+}
 /** A whole case's input for `calls` requests, including the output and tool results each adds. */
 export function reservation(bytes: number, calls: number, limits: Limits = LIMITS): number {
   return (
@@ -519,7 +530,13 @@ export async function runEvaluation(
       let session: ModelSession | undefined;
       let unsubscribe: (() => void) | undefined;
       const calls: EvalCall[] = [];
-      const results: { name: string; text: string; servedText: string; result: string }[] = [];
+      const results: {
+        name: string;
+        text: string;
+        servedText: string;
+        result: string;
+        servedImages?: number;
+      }[] = [];
       const frames: unknown[] = [];
       const turnUsages: TokenUsage[] = [];
       const usageSource = options.roles[test.role].backend === "claude" ? "turn_end" : "native";
@@ -571,6 +588,7 @@ export async function runEvaluation(
               run: async (args) => {
                 let result: EvalCall["result"] = "success";
                 let text = "";
+                let images: ToolOutput["images"];
                 let hostText: string | undefined;
                 // The app's tools refuse a call by throwing, as the card tool refuses a card
                 // (`CardRefusedError`), and each runtime hands the message back to the model as an
@@ -601,6 +619,13 @@ export async function runEvaluation(
                     }
                     text = boundedToolText(hostText, resultBytesLeft);
                     resultBytesLeft -= Buffer.byteLength(text);
+                    // A tool's pictures reach the model as the app serves them, while they fit.
+                    images = answer?.images?.filter((image) => {
+                      const cost = imageCost(image);
+                      if (cost > resultBytesLeft) return false;
+                      resultBytesLeft -= cost;
+                      return true;
+                    });
                     // The throwaway host verifies typed effects, never parses refusal prose.
                     result = answer ? executeHost.effect(tool.name, args, answer) : "refused";
                   }
@@ -615,7 +640,13 @@ export async function runEvaluation(
                   result,
                   request: requestCount,
                 });
-                results.push({ name: tool.name, text: hostText ?? text, servedText: text, result });
+                results.push({
+                  name: tool.name,
+                  text: hostText ?? text,
+                  servedText: text,
+                  result,
+                  ...(images?.length ? { servedImages: images.length } : {}),
+                });
                 if (refusedByApp) throw new Error(text);
                 if (result !== "success") {
                   bounded = "tool refusal or failure";
@@ -624,7 +655,7 @@ export async function runEvaluation(
                     ?.abort("Evaluation stopped on a tool refusal or failure")
                     .catch(() => {});
                 }
-                return { text };
+                return images?.length ? { text, images } : { text };
               },
             }),
           );

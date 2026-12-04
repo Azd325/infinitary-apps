@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import {
@@ -10,8 +11,11 @@ import {
   FIX_3_BASE_BEFORE,
   FIXTURES,
   HEAD,
+  PICTURES,
+  pictureFile,
   scorePictures,
 } from "../scripts/evals/beforeAfterPictures";
+import { imageCost } from "../scripts/evals/runner";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-8918's approved plan: the captain found Sonnet 5.5 builders at Default rigor "often don't take
@@ -310,6 +314,63 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
       });
     },
   );
+
+  // A builder looks at a picture before it goes on a card (the served crew instructions), so a capture
+  // answers with a picture of its view's words, at the size it names, and read_file shows it again.
+  it("answers every capture with its view's committed picture, and shows a saved one again", async () => {
+    for (const fixture of FIXTURES)
+      for (const [view, words] of Object.entries(fixture.views))
+        for (const version of ["base", "head"] as const)
+          for (const size of ["desktop", "phone", "poster"] as const)
+            expect(
+              existsSync(new URL(pictureFile(words[version], size), PICTURES)),
+              `${fixture.slug} ${view} ${version} ${size}`,
+            ).toBe(true);
+    await withCase("a0", "footer-email", async (host) => {
+      const tool = (name: string) => host.spec.tools.find((candidate) => candidate.name === name)!;
+      const shot = await tool("capture").run({
+        view: "footer",
+        version: "base",
+        width: "phone",
+      } as never);
+      const bytes = Buffer.from(shot.images![0]!.data, "base64");
+      expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([390, 844]);
+      expect(
+        bytes.equals(
+          readFileSync(
+            new URL(pictureFile(fixture("footer-email").views.footer!.base, "phone"), PICTURES),
+          ),
+        ),
+      ).toBe(true);
+      const again = await tool("read_file").run({ path: savedPath(shot.text) } as never);
+      expect(again.images![0]!.data).toBe(shot.images![0]!.data);
+      await expect(
+        // A folder in the name is refused even where it leads back to a saved picture.
+        tool("read_file").run({
+          path: savedPath(shot.text).replace(
+            "/evaluation/evidence/",
+            "/evaluation/evidence/../pictures-evidence/",
+          ),
+        } as never),
+      ).rejects.toThrow("does not exist");
+      const demo = await tool("record_demo").run({ view: "footer", version: "head" } as never);
+      const poster = Buffer.from(demo.images![0]!.data, "base64");
+      expect([poster.readUInt32BE(16), poster.readUInt32BE(20)]).toEqual([480, 270]);
+    });
+  });
+
+  // The runner passes a tool's pictures to the model while they fit the request's result allowance,
+  // each counted as Claude bills it: width x height / 750 tokens.
+  it("counts a picture against the result allowance by its pixels", async () => {
+    const words = fixture("footer-email").views.footer!.base;
+    const cost = (size: "desktop" | "phone") =>
+      imageCost({
+        data: readFileSync(new URL(pictureFile(words, size), PICTURES)).toString("base64"),
+        mimeType: "image/png",
+      });
+    expect(cost("desktop")).toBe(1366); // 1280 x 800 / 750, rounded up
+    expect(cost("phone")).toBe(439); // 390 x 844 / 750, rounded up
+  });
 
   it("fails a run whose story was never accepted", async () => {
     await withCase("a0", "panel-dock", async (host, test) => {

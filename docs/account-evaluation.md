@@ -251,6 +251,7 @@ If a module's full plan passes either ceiling, the largest allowance gives up on
 This is the first fitting plan in that reduction order, not a promise that no reduced case could regain a cheaper call.
 The planner never refills allowances after it reaches that plan.
 
+A tool's pictures reach the model as the app serves them while they fit the request's tool-result allowance, each counted as its width times height over 750 (`imageCost`); a picture past it is left out.
 A call the app's own tool refuses by throwing, as the card tool refuses a card, goes back to the model as the app's runtimes serve it: the tool's own words as an error result, within the bytes the call may return.
 The turn goes on within the case's approved calls, as it would in the app, so the model can answer the refusal; the call keeps `refused` and its words in the record, and the case's scorer decides what a refused call costs.
 A cut-off, a call the evaluation itself refuses (after a stop, with invalid parameters, a merge, discard or release, or an effect its host did not observe), a call it could not run or check, missing served-model evidence or exhausted budget stops subsequent cases.
@@ -367,6 +368,8 @@ INF-8918's `scripts/evals/beforeAfterPictures.ts` module asks whether a builder 
 Select it with `--module scripts/evals/beforeAfterPictures.ts`.
 Each of its eight builder cases is a finished change waiting for its merge card: five a person sees (two views of a landing page, a site footer, a phone screen, a docked panel, and a record card whose jump needs a recording), and three no person sees (a docs page, crew instruction text, a test repair).
 Each case serves the production builder preset at Default rigor with three fixture tools, `read_file`, `capture` (a still of a named view at base or head, on a desktop or phone width) and `record_demo` (a recording with its poster), beside the production `prepare_change` and `show_merge_card` on the real story schema and staging, bound to fixture files.
+A capture answers with its picture and a recording with its poster, and `read_file` shows a saved picture again, so the builder can look at what it took before it goes on a card, as the served instructions ask.
+Each picture is a committed drawing of its view's words at that size in `tests/fixtures/before-after-pictures`; after changing a view's words, redraw them with `node scripts/evals/render-before-after-pictures.ts`.
 Arm `a0` serves today's words; `a1` adds a sentence to the story refusal asking for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
 Each arm adds its sentence to the one before.
 `BEFORE_AFTER_ARMS` names a round's arms (default `a0,a1,a2,a3`) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).

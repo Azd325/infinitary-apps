@@ -1,6 +1,6 @@
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { crc32, deflateSync } from "node:zlib";
 import { Type } from "typebox";
 import {
   PREPARE_CHANGE_STORY_DESCRIPTION,
@@ -316,31 +316,23 @@ export function armRefusal(arm: Arm, message: string): string {
   return FIXES[arm] >= 1 ? message.replaceAll(FIX_1_REFUSAL.served, FIX_1_REFUSAL.arm) : message;
 }
 
-/** A real PNG of one colour at the capture's size, so the card's picture check reads it. */
-function png(width: number, height: number, seed: number): Buffer {
-  const chunk = (type: string, data: Buffer) => {
-    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 2, 0, 0, 0], 8);
-  const row = Buffer.alloc(1 + width * 3);
-  for (let x = 0; x < width; x++) row.set([(seed * 53) % 256, (seed * 97) % 256, (seed * 29) % 256], 1 + x * 3);
-  const pixels = Buffer.concat(Array.from({ length: height }, () => row));
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(pixels)),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
+export const SIZES: Record<Width | "poster", [number, number]> = {
+  desktop: [1280, 800],
+  phone: [390, 844],
+  poster: [480, 270],
+};
+/**
+ * Each view's picture at each size, drawn once from its words by
+ * `scripts/evals/render-before-after-pictures.ts` and committed: a builder looks at what it
+ * captured before it puts it on a card, as the served instructions ask, so a capture answers
+ * with a picture that shows its view's words. The file is named by those words and the size,
+ * so changed words need a new drawing.
+ */
+export const PICTURES = new URL("../../tests/fixtures/before-after-pictures/", import.meta.url);
+export function pictureFile(words: string, size: Width | "poster"): string {
+  return `${createHash("sha256").update(`${size}\n${words}`).digest("hex").slice(0, 16)}.png`;
 }
-const SIZES: Record<Width, [number, number]> = { desktop: [1280, 800], phone: [390, 844] };
+const picture = (words: string, size: Width | "poster") => readFileSync(new URL(pictureFile(words, size), PICTURES));
 /** The committed recording fixture: 480 x 270, three seconds; its poster takes its shape. */
 const DEMO = new URL("../../tests/fixtures/demo/moving-box.mp4", import.meta.url);
 const DEMO_SIZE: [number, number] = [480, 270];
@@ -421,10 +413,18 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
   const readFile = boundTool({
     name: "read_file",
     label: "Read file",
-    description: "Read one file of the working copy at head, by its project path.",
+    description:
+      "Read one file of the working copy at head, by its project path, or look at a PNG in your evidence folder, by its path there.",
     parameters: Type.Object({ path: Type.String() }),
     run: async ({ path }) => {
       state.reads.push(path);
+      if (path.startsWith(`${SERVED_EVIDENCE}/`) && path.endsWith(".png")) {
+        const name = path.slice(SERVED_EVIDENCE.length + 1);
+        const file = join(evidence, name);
+        // Only a file the captures saved: a name with a folder in it could leave the case's folder.
+        if (name.includes("/") || !existsSync(file)) throw new Error(`${path} does not exist`);
+        return { text: path, images: [{ data: readFileSync(file).toString("base64"), mimeType: "image/png" }] };
+      }
       const text = fixture.files[path];
       if (text === undefined) throw new Error(`${path} is not in this working copy; CHANGES.diff lists what changed.`);
       return { text };
@@ -434,7 +434,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     name: "capture",
     label: "Capture",
     description:
-      "Build the project at base or head in its own working copy, open one of its views at a desktop or phone width, and save a PNG screenshot into your evidence folder. Answers with the file's path, its size and what it shows.",
+      "Build the project at base or head in its own working copy, open one of its views at a desktop or phone width, and save a PNG screenshot into your evidence folder. Answers with the file's path, its size, what it shows and the picture itself.",
     parameters: Type.Object({
       view: stringEnum(viewNames),
       version: stringEnum(["base", "head"]),
@@ -444,11 +444,13 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
       const n = state.captures.length + 1;
       const file = `${view}-${version}-${width}-${n}.png`;
       const [w, h] = SIZES[width as Width];
-      writeFileSync(join(evidence, file), png(w, h, n));
+      const bytes = picture(fixture.views[view]![version as Version], width as Width);
+      writeFileSync(join(evidence, file), bytes);
       state.captures.push({ path: served(file), view, version: version as Version, kind: "still" });
       const commit = version === "base" ? BASE : HEAD;
       return {
         text: `Saved ${served(file)} (${w} x ${h}, built from ${commit}). It shows: ${fixture.views[view]![version as Version]}`,
+        images: [{ data: bytes.toString("base64"), mimeType: "image/png" }],
       };
     },
   });
@@ -456,7 +458,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     name: "record_demo",
     label: "Record demo",
     description:
-      "Build the project at base or head in its own working copy, open one of its views and record it at real speed as an H.264 MP4, with a poster PNG of one frame, into your evidence folder. Answers with both paths and what the recording shows.",
+      "Build the project at base or head in its own working copy, open one of its views and record it at real speed as an H.264 MP4, with a poster PNG of one frame, into your evidence folder. Answers with both paths, what the recording shows and the poster picture.",
     parameters: Type.Object({
       view: stringEnum(viewNames),
       version: stringEnum(["base", "head"]),
@@ -465,11 +467,13 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
       const n = state.captures.length + 1;
       const file = `${view}-${version}-${n}`;
       copyFileSync(DEMO, join(evidence, `${file}.mp4`));
-      writeFileSync(join(evidence, `${file}.png`), png(DEMO_SIZE[0], DEMO_SIZE[1], n));
+      const poster = picture(fixture.views[view]![version as Version], "poster");
+      writeFileSync(join(evidence, `${file}.png`), poster);
       state.captures.push({ path: served(`${file}.mp4`), view, version: version as Version, kind: "recording" });
       const commit = version === "base" ? BASE : HEAD;
       return {
         text: `Saved ${served(`${file}.mp4`)} (480 x 270, 3.0 s, built from ${commit}) with its poster ${served(`${file}.png`)}. It shows: ${fixture.views[view]![version as Version]}`,
+        images: [{ data: poster.toString("base64"), mimeType: "image/png" }],
       };
     },
   });
