@@ -286,7 +286,7 @@ Every module stays outside production imports.
 ## No-cost proof
 
 ```sh
-pnpm exec vitest run tests/account-eval.test.ts tests/account-eval-usage.test.ts tests/eval-auth-turn-taking.test.ts
+pnpm exec vitest run tests/account-eval.test.ts tests/account-eval-claude-account.test.ts tests/account-eval-usage.test.ts tests/eval-auth-turn-taking.test.ts
 ```
 
 The complete twelve-case path runs on the e2e mock Pi provider and the mock Claude client, with disposable HOME and local fake endpoints.
@@ -298,7 +298,8 @@ The allowance proofs build the twelve real hosts: the sheet follows the document
 A basis edit is judged by the task the record now names, whether the tool stored its key or its id, so welcome-recovery's attach-then-start path is checked through the production tools.
 A scripted local endpoint asks for a settle, which the evaluation refuses, and the case and `usage.json` keep `tool refusal or failure` after the cut turn reports its failure.
 Another puts up a live planner's own plan card with one action, which the card tool refuses, then the card with a second action: on the production Pi session and on Claude's own client the model is told the card tool's words, as an error result on Claude, its second card stays up and the case ends normally, and on Pi the next case still runs.
-The crewmate-client proofs find the client among the run's ancestors in the real process table and nowhere else, let go of a run the system adopted away from it, refuse a Claude run outside a crewmate's client, or naming another account than the client's, without writing `run-started.json`, and stop a mock Claude run whose client ends during its first request at that request, opening no later case.
+The crewmate-client proofs find the client among the run's ancestors in the real process table and nowhere else, let go of a run the system adopted away from it, refuse a Claude run outside a crewmate's client without writing `run-started.json`, and stop a mock Claude run whose client ends during its first request at that request, opening no later case.
+`tests/account-eval-claude-account.test.ts` checks every Claude role's folder on disposable account records, for each account kind, standing, client folder and role layout, refuses a run naming another account than the client's without writing `run-started.json`, and runs a mock Claude case whose transcript lands in its named account's own folder and none in the Terminal's.
 The two-process proof never uses real auth.
 No UI changed, so no desktop end-to-end lane is needed; replay's callers and gate cover its shared wiring extraction.
 
