@@ -1152,6 +1152,16 @@ test("Open over http lets a held page move to a plain-http site, never to a priv
       await pressWindowKey(app, "l", ["alt", "meta"]);
       await typeInto(field, `${plain}/again`);
       await page.keyboard.press("Enter");
+      // The words must outlast the failed https load's page address, which may land after them.
+      await expect
+        .poll(
+          async () => {
+            const browser = (await detail()).browser;
+            return browser?.state === "open" ? browser.url : "";
+          },
+          { timeout: 30_000 },
+        )
+        .toContain(`${plain}/again`);
       await expect(notice).toHaveAttribute("data-browser-notice", "address", { timeout: 30_000 });
       await expect(notice).toHaveText(m.cardBrowserAddressPrivate({ site: plain }));
       await expect(offer).toHaveCount(0);

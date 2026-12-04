@@ -826,7 +826,7 @@ export function TaskBrowserView({
   useEffect(() => {
     if (factUrl !== undefined) setRefusal(null);
     setAddressRefusal((now) =>
-      now?.http !== undefined && factUrl !== undefined && onTypedHttps(now.http, factUrl)
+      now?.typed !== undefined && factUrl !== undefined && onTypedHttps(now.typed, factUrl)
         ? now
         : null,
     );

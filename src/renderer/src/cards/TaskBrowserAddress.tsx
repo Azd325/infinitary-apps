@@ -28,10 +28,11 @@ const CUT: React.CSSProperties = { overflow: "hidden", textOverflow: "ellipsis",
 
 /**
  * Why an address the captain typed did not open, for the line under the row,
- * and, when https did not answer at a public site, what they typed, for Open
- * over http (docs/task-browser.md, "Open over http").
+ * with what they typed, since that load's failed https form may land after
+ * the answer; and, when https did not answer at a public site, the same
+ * address again for Open over http (docs/task-browser.md, "Open over http").
  */
-export type AddressRefusal = { text: string; http?: string };
+export type AddressRefusal = { text: string; typed?: string; http?: string };
 
 /** The address after its host: path, query and fragment, as the field draws them at rest. */
 export function addressRest(url: string): string {
@@ -94,10 +95,12 @@ export function TaskBrowserAddress({
     let refusal: AddressRefusal | null = null;
     try {
       const answer = await window.infinitary.browser.input(taskId, { kind: "open", url: typed });
-      if (!answer.ok) refusal = { text: answer.text, ...(answer.http ? { http: typed } : {}) };
+      if (!answer.ok)
+        refusal = { text: answer.text, typed, ...(answer.http ? { http: typed } : {}) };
     } catch (caught) {
       refusal = {
         text: (caught instanceof Error && caught.message) || m.cardBrowserAddressFailed(),
+        typed,
       };
     }
     if (turn !== sent.current) return;

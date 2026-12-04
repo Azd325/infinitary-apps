@@ -778,8 +778,8 @@ export function notSecureAddress(url: string): boolean {
 /**
  * Whether a page's address is the https form of a typed address's site,
  * where that address's failed https load lands, often after the answer
- * offering Open over http: the offer stays there, and goes once the page
- * moves on, over http included.
+ * saying why it did not open: those words, and any Open over http offer,
+ * stay there, and go once the page moves on, over http included.
  */
 export function onTypedHttps(typed: string, url: string): boolean {
   try {
