@@ -62,11 +62,11 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
 /** A computer's provider rows over its own store: Pi's providers and the other backends it runs. */
 export function providerViewsOf(
   vault: Pick<AccountVault, "list" | "connectedSync">,
-  piProviders: () => ProviderView[],
+  pi: { providers: () => ProviderView[] },
   backends: AccountBackend[],
 ): ProviderView[] {
   return buildProviderViews({
-    piProviders,
+    piProviders: () => pi.providers(),
     backends: new Map(backends.map((backend) => [backend.id, backend] as const)),
     accounts: () =>
       vault.list().map((account) => ({

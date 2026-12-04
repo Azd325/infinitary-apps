@@ -167,7 +167,7 @@ export async function startComputerAccounts(
       ...(options.log ? { log: options.log } : {}),
     },
   );
-  const providers = () => providerViewsOf(vault, () => base.providers(), [claude]);
+  const providers = () => providerViewsOf(vault, base, [claude]);
 
   // Claude's allowance is read with the account's own login - its folder's,
   // or the terminal's for an account connected before accounts had folders

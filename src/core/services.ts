@@ -1512,12 +1512,10 @@ export async function createServices(
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
-  const providerViews = () =>
-    providerViewsOf(vault, () => auth.providers(), [claudeBackend, antigravity.backend]);
+  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
   const computerPort = computerPortOf(
     {
       providers: providerViews,
-      quota,
       forges: forgeSignIns,
       vault,
       homeQuota,

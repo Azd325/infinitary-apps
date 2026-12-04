@@ -34,10 +34,12 @@ export type HomeUpkeep = {
 export type HomeComputerOptions = {
   /** What it can sign in to, with why it cannot (`buildProviderViews`). */
   providers: () => ProviderView[];
-  quota: { latest: () => QuotaSnapshotView | undefined };
   forges: { view: () => ForgesView };
   vault: AccountVault;
-  homeQuota: { setKeepGoingOnCredits: (accountId: string, on: boolean) => void };
+  homeQuota: {
+    quota: { latest: () => QuotaSnapshotView | undefined };
+    setKeepGoingOnCredits: (accountId: string, on: boolean) => void;
+  };
   upkeep: HomeUpkeep;
   /** Read at each change: the first-run gate starts after the port does. */
   firstRun: () => { reconcile: () => unknown };
@@ -50,7 +52,7 @@ export function homeComputer(options: HomeComputerOptions): Computer {
     signIns: await signInsReport({
       vault: options.vault,
       providers: options.providers,
-      allowance: () => options.quota.latest() ?? null,
+      allowance: () => options.homeQuota.quota.latest() ?? null,
       forges: () => computerForgesOf(options.forges.view()),
       ...servedLists(options.upkeep.served),
     }),

@@ -22,10 +22,10 @@ async function homeWorld(prefix: string) {
   const told = { modelsChanged: 0 };
   const computer = homeComputer({
     providers: () => [],
-    quota: { latest: () => undefined },
     forges: { view: () => ({ ...NO_FORGES, flow: null, ended: null }) },
     vault,
     homeQuota: {
+      quota: { latest: () => undefined },
       setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
     },
     upkeep: {
