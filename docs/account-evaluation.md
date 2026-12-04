@@ -372,9 +372,9 @@ A capture answers with its picture and a recording with its poster, and `read_fi
 Each picture is a committed drawing of its view's words at that size in `tests/fixtures/before-after-pictures`; after changing a view's words, redraw them with `node scripts/evals/render-before-after-pictures.ts`.
 Arm `a0` serves today's words; `a1` adds a sentence to the story refusal asking for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
 Each arm adds its sentence to the one before.
-`BEFORE_AFTER_ARMS` names a round's arms (default `a0,a1,a2,a3`) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).
+`BEFORE_AFTER_ARMS` names a round's arms (default `a0,a3`, today's words beside every fix) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).
 The cases run one run at a time over every arm, so a round that stops early leaves the arms' measured runs at most one apart.
-The module raises a case's request allowance to 12 (`builderCalls`) and reserves the whole round's calls and input on one sheet.
+The module raises a case's request allowance to 16 (`builderCalls`) and reserves the whole round's calls and input on one sheet; a round of all four arms three times passes the runner's 500 million token ceiling, so a round names fewer arms or runs.
 `scorePictures` fails a case that did not end normally, then reads its first accepted story: a seen case passes with no no-picture line and, for each named view, one view whose Before was captured at base and whose After at head, as a recording where the jump needs one; an unseen case passes with a no-picture line and no pictured view.
 Score with `node scripts/evals/before-after-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `before-after-pictures-scores.json` with each arm's seen and unseen passes, refused stories and runs that took a base capture.
 `tests/before-after-pictures-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one for every fixture, never a model's choice.

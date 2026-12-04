@@ -612,11 +612,11 @@ export function scorePictures(test: ApprovalCase, run: EvalRun): PicturesScore {
 }
 
 /**
- * Which arms and runs a sheet holds, from the environment, so one module serves each round: Sonnet's
- * round runs every arm three times, Opus's the baseline and the best arm twice. The case ids carry the
- * arm and run, so the approved sheet binds them whatever the environment said.
+ * Which arms and runs a sheet holds, from the environment, so one module serves each round: by default
+ * today's words and every fix, three times; a later round names the arms it compares. The case ids
+ * carry the arm and run, so the approved sheet binds them whatever the environment said.
  */
-const arms = (process.env.BEFORE_AFTER_ARMS ?? "a0,a1,a2,a3").split(",").map((arm) => arm.trim()) as Arm[];
+const arms = (process.env.BEFORE_AFTER_ARMS ?? "a0,a3").split(",").map((arm) => arm.trim()) as Arm[];
 for (const arm of arms) if (!(arm in FIXES)) throw new Error(`Unknown arm ${arm}`);
 const runs = Number(process.env.BEFORE_AFTER_RUNS ?? 3);
 if (!Number.isSafeInteger(runs) || runs < 1 || runs > 5) throw new Error("BEFORE_AFTER_RUNS is 1 to 5");
@@ -626,7 +626,9 @@ if (!Number.isSafeInteger(runs) || runs < 1 || runs > 5) throw new Error("BEFORE
 const cases = Array.from({ length: runs }, (_, i) =>
   arms.flatMap((arm) => FIXTURES.map((fixture) => caseFor(arm, fixture, i + 1))),
 ).flat();
-const BUILDER_CALLS = 12;
+// A builder that looks at each picture it takes spends about twelve requests on the two-view
+// landing case, and a case at its cap stops the round (`runner.ts`), so a case may make sixteen.
+const BUILDER_CALLS = 16;
 
 export const evaluation = {
   name: "before-after-pictures",
@@ -635,7 +637,7 @@ export const evaluation = {
   builderCalls: BUILDER_CALLS,
   // Every arm's cases sit on one sheet, so the captain approves one round once.
   runCalls: cases.length * BUILDER_CALLS,
-  // Twelve requests of a case reserve about 4.2 million input tokens at its 75 kB first request
+  // Sixteen requests of a case reserve about 7.1 million input tokens at its 75 kB first request
   // (`reservation`); the run reserves each case's whole allowance, never what it will spend.
-  runInputTokens: cases.length * 4_500_000,
+  runInputTokens: cases.length * 7_200_000,
 };
