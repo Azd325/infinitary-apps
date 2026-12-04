@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "personalize-ledger-shared-panel-data",
+      "reason": "A test of the words the first mate is served now expects the panel removal tool's new description, which says saved data another panel shares stays; only the test changes."
+    }
+  ]
+}
