@@ -437,7 +437,7 @@ export const FM_WINDING_RANK: readonly number[] = BH_RANK;
 export function createSim(
   size: number,
   canvas: HTMLCanvasElement,
-  kick: number,
+  _kick: number,
   foldStarts: number,
 ): Sim {
   const dpr = window.devicePixelRatio || 1;
@@ -616,7 +616,7 @@ export function drawFrame(
   real: number,
   snap: MachineSnapshot,
   level: number,
-  kick: number,
+  _kick: number,
   pointerSetup: PointerSetup,
 ): void {
   const ctx = canvas.getContext("2d");
