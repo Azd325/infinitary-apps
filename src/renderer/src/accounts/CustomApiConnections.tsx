@@ -1,9 +1,10 @@
 import type { AccountView } from "@shared/accounts";
 import { CUSTOM_READS_PICTURES, CUSTOM_TOKEN_FAILURE, type CustomApiView } from "@shared/customApi";
-import type { QuotaSnapshotView } from "@shared/quota";
+import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Badge, Button, QuotaMicroMeter, StatusDot } from "../design";
+import { Badge, Button, StatusDot } from "../design";
+import { CustomAllowance, CustomReaderTag } from "./CustomAllowance";
 import { CustomReasoningStatus } from "./CustomReasoningStatus";
 import { CUSTOM_EXCEPTION_WORDS } from "./customApiFailures";
 import "./customApi.css";
@@ -16,7 +17,6 @@ import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { measuredAgeText, rowView } from "../settings/accountRows";
 import { useDeviceSignIns } from "../settings/useDeviceSignIns";
 import { CustomApiFileRow, FileApproval, FileConnectionRow, FileWarnings } from "./CustomApiFile";
 import { type FirstmateModel, FirstmateRadio } from "./CustomApiFirstmate";
@@ -67,6 +67,8 @@ export function useHomeCustomDefinitions(active: boolean): Map<string, CustomHom
  */
 export function RemoteCustomConnection({
   view,
+  account,
+  quotaRow,
   homeDefinition,
   replaced = false,
   client,
@@ -76,6 +78,9 @@ export function RemoteCustomConnection({
   pauseOff,
 }: {
   view: CustomApiView;
+  /** Its account on that computer, and that computer's allowance row for it. */
+  account?: AccountView;
+  quotaRow?: QuotaProviderView;
   /** What the first mate's computer's connection it was approved from says now. */
   homeDefinition?: CustomHomeConnection;
   /** Approved again there as a new connection, the same home connection already runs; this one only waits to be disconnected. */
@@ -111,6 +116,7 @@ export function RemoteCustomConnection({
             {m.accountsCustomApiHomeTag({ home: home.this })}
           </span>
         )}
+        <CustomReaderTag view={view} />
         <span
           className="fm-custom-tag"
           data-tone={view.tokenCommandFailed ? "danger" : ready ? "ok" : "idle"}
@@ -157,6 +163,7 @@ export function RemoteCustomConnection({
           {CUSTOM_TOKEN_FAILURE.row}
         </p>
       )}
+      <CustomAllowance view={view} account={account} row={quotaRow} />
       <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
         <span>{m.accountsCustomApiColumnModel()}</span>
         <span>{m.accountsCustomApiColumnStatus()}</span>
@@ -311,11 +318,6 @@ export function CustomApiAccountsSection() {
         const account = accounts[accountId];
         const provider = account?.providerId ?? "";
         const quotaRow = snapshot?.providers.find((row) => row.accountId === accountId);
-        const now = Date.now();
-        const reading =
-          view.allowanceReader && account
-            ? rowView({ ...account, allowanceReader: view.allowanceReader }, quotaRow, now)
-            : undefined;
         const checked = view.models.length > 0 && view.models.every((model) => model.checked);
         // A change in the file to its address, protocol or headers holds it until approved again.
         const held = Boolean(view.file && view.file.state !== "current");
@@ -350,15 +352,7 @@ export function CustomApiAccountsSection() {
               {view.tokenCommand && (
                 <span className="fm-custom-tag">{m.accountsCustomApiTokenCommand()}</span>
               )}
-              {view.allowanceReader && (
-                <span
-                  className="fm-custom-tag"
-                  title={m.settingsSubscriptionsReaderTagTitle()}
-                  data-reader-tag=""
-                >
-                  {m.settingsSubscriptionsReaderTag()}
-                </span>
-              )}
+              <CustomReaderTag view={view} />
               {view.addressException && (
                 <span className="fm-custom-tag" data-tone="warn">
                   {CUSTOM_EXCEPTION_WORDS.tag}
@@ -416,36 +410,7 @@ export function CustomApiAccountsSection() {
                 </Button>
               </span>
             </div>
-            {reading && (
-              <div className="fm-custom-allowance" data-custom-allowance="">
-                {reading.meters.map((meter) => (
-                  <QuotaMicroMeter
-                    key={meter.id}
-                    label={meter.label}
-                    {...(meter.percent !== undefined ? { percentRemaining: meter.percent } : {})}
-                    pace={meter.pace}
-                    {...(meter.resetText ? { resetText: meter.resetText } : {})}
-                    {...(meter.clock !== undefined ? { clockPercent: meter.clock } : {})}
-                    stale={reading.kind === "stale"}
-                  />
-                ))}
-                {reading.verdict && (
-                  <span className="fm-custom-allowance-note" data-tone={reading.verdict.tone}>
-                    {reading.verdict.text}
-                  </span>
-                )}
-                {reading.kind === "ok" && quotaRow?.measuredAt !== undefined && (
-                  <span className="fm-custom-allowance-note">
-                    {measuredAgeText(quotaRow.measuredAt, now)}
-                  </span>
-                )}
-                {reading.stateText && (
-                  <span className="fm-custom-allowance-note" data-tone={reading.stateTone}>
-                    {reading.stateText}
-                  </span>
-                )}
-              </div>
-            )}
+            <CustomAllowance view={view} account={account} row={quotaRow} />
             <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
               <span>{m.accountsCustomApiColumnModel()}</span>
               <span>{m.accountsCustomApiColumnStatus()}</span>
