@@ -470,6 +470,11 @@ export interface Forge {
     title: string;
     body: string;
     draft?: boolean;
+    /**
+     * With `draft`: a host that refuses drafts in this repository, as GitHub
+     * does on some plans, opens it ready instead of refusing the change.
+     */
+    readyWithoutDraft?: boolean;
     base?: string;
     source?: string;
   }): Promise<ForgeChange>;
@@ -629,6 +634,14 @@ export interface Forge {
    * may skip it. GitHub only (FI3-1571 piece 2); absent elsewhere.
    */
   branchRules?(branch: string): Promise<ForgeRuleset[]>;
+  /**
+   * Whether the host's own rules ask for a person's approval before a change
+   * merges into `branch` (docs/forge.md, "A project whose merges need a
+   * review"): GitHub's rule sets with a required approval or code owner
+   * review, GitLab's approval rules. False when no rule the app can read
+   * asks for one; a failed read throws. Absent where the host has none.
+   */
+  reviewRequired?(branch: string): Promise<boolean>;
   /**
    * Merge the change with squash past the rules this sign-in may skip, only
    * while its head is still `headSha`, and read the result. Sent once and
