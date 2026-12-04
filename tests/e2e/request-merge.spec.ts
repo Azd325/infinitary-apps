@@ -32,7 +32,7 @@ import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { expandDock, noteLines, nowRow, taskKey, taskLine } from "./rails";
+import { expandDock, noteLines, nowRow, putInLine, taskKey, taskLine } from "./rails";
 import { readSavedData } from "./savedData";
 import { MOCK_GITHUB_STORY } from "./scenarios/changeStory";
 import {
@@ -439,7 +439,7 @@ test("a sign-in GitHub lets skip the review sees Merge the pull request, and its
       ]);
     await expandDock(page, "activity");
     await expect(
-      noteLines(page, key).filter({
+      putInLine(page, key).filter({
         hasText: m.mergedChangeSkippedReview({
           change: `#${change.number}`,
           place: "GitHub",
