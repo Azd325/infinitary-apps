@@ -395,7 +395,7 @@ Hermetic tests use a stand-in System One server and fake account credentials, ne
 ### OpenRouter
 
 The address is `https://openrouter.ai/api/v1/systemone`, OpenRouter's System One equivalent of its alpha Decisions API.
-The Pi 1.5.0 catalog lists OPENROUTER_COUNT decision models there from MAKER_COUNT makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
+The Pi 1.5.0 catalog lists 33 decision models there from 14 makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
 `INFINITARY_OPENROUTER_DECISIONS_BASE_URL` redirects only this classifier's request address inside Pi's request callback in unpackaged dev/e2e runs; packaged builds ignore it.
 
 ### OpenCode Go
