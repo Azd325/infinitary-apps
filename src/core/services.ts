@@ -1221,6 +1221,7 @@ export async function createServices(
     settings,
     outsideReads,
     devices: () => devices.list(),
+    devicesReadable: () => devices.readable(),
     homeName,
   });
   const flagship = new Flagship({
