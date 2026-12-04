@@ -1,7 +1,7 @@
 import { awayWord } from "@shared/devices";
 import { kindByName } from "@shared/forge";
 import { keyFormStartHost } from "@shared/forgeKinds";
-import { FORGE_CLI_WORDS, type ForgeServerView } from "@shared/forges";
+import { FORGE_CLI_WORDS, type ForgeServerView, forgeCliProblemText } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import type { ComputerForges, DeviceSignInFlow, DeviceSignIns } from "@shared/signIns";
 import {
@@ -404,6 +404,8 @@ function DeviceForgeRowLine({
   // Signed in through GitHub CLI there, it signs in again there: the row checks again (Check now).
   const cli = row.signIn?.way === "cli";
   const [checking, setChecking] = useState(false);
+  // Why that computer's GitHub CLI still did not sign in, under the row.
+  const [problem, setProblem] = useState("");
   const lineFit = useOverflowTitle(notSignedIn ? view.line : undefined);
   // Signed in, or asked to sign in again, the dot's word is drawn beside it.
   const nativeTitle =
@@ -411,81 +413,103 @@ function DeviceForgeRowLine({
     row.signIn?.state !== "needs_reauth" &&
     !(notSignedIn && view.line.startsWith(view.label) && !lineFit.hidden);
   return (
-    <div
-      className="fm-forges-row"
-      data-device-forge-row={row.deviceId}
-      data-forge-host={row.host}
-      data-forge-state={row.signIn?.state ?? "none"}
-    >
-      <span className="fm-forges-dot">
-        <StatusDot tone={view.tone} label={view.label} nativeTitle={nativeTitle} focusable />
-      </span>
-      <span className="fm-forges-name">{view.title}</span>
-      <span className="fm-forges-who">
-        {row.signIn &&
-          (view.reauth ? (
-            <span className="fm-forges-state" data-tone="danger">
-              {cli ? FORGE_CLI_WORDS.reauth : m.settingsForgeSignInAgainSay()}
-            </span>
-          ) : (
-            <Badge tone="ok">{m.settingsForgeSignedIn()}</Badge>
-          ))}
-        <span className="fm-forges-sub" ref={notSignedIn ? lineFit.ref : undefined}>
-          {view.line}
+    <>
+      <div
+        className="fm-forges-row"
+        data-device-forge-row={row.deviceId}
+        data-forge-host={row.host}
+        data-forge-state={row.signIn?.state ?? "none"}
+      >
+        <span className="fm-forges-dot">
+          <StatusDot tone={view.tone} label={view.label} nativeTitle={nativeTitle} focusable />
         </span>
-      </span>
-      <span className="fm-forges-action">
-        {cli && view.reauth && (
-          <Button
-            variant="primary"
-            size="sm"
-            pending={checking}
-            pendingLabel={FORGE_CLI_WORDS.checking}
-            disabled={!row.inReach}
-            onClick={() => {
-              setChecking(true);
-              void window.infinitary.devices
-                .forgeSignInWithCli(row.deviceId, row.host)
-                .catch(() => {})
-                .finally(() => setChecking(false));
-            }}
-          >
-            {m.settingsIntegrationsCheckNow()}
-          </Button>
-        )}
-        {(!row.signIn || (view.reauth && !cli)) && (
-          <Button
-            variant={view.reauth ? "primary" : "secondary"}
-            size="sm"
-            pending={starting}
-            pendingLabel={m.settingsForgeStarting()}
-            disabled={!row.inReach || open}
-            off={Boolean(signInOff)}
-            note={signInOff}
-            onClick={onSignIn}
-          >
-            {view.reauth ? m.settingsForgeSignInAgain() : m.settingsForgeSignIn()}
-          </Button>
-        )}
-      </span>
-      <span className="fm-forges-menu">
-        {row.signIn && (
-          <RowMenu
-            label={m.settingsForgeRowActions({
-              host: row.hostName,
-              where: wordedPlace(row.place).where,
-            })}
-            items={[
-              {
-                id: "sign-out",
-                label: m.settingsForgeSignOut(),
-                tone: "danger",
-                onSelect: onSignOut,
-              },
-            ]}
-          />
-        )}
-      </span>
-    </div>
+        <span className="fm-forges-name">{view.title}</span>
+        <span className="fm-forges-who">
+          {row.signIn &&
+            (view.reauth ? (
+              <span className="fm-forges-state" data-tone="danger">
+                {cli ? FORGE_CLI_WORDS.reauth : m.settingsForgeSignInAgainSay()}
+              </span>
+            ) : (
+              <Badge tone="ok">{m.settingsForgeSignedIn()}</Badge>
+            ))}
+          <span className="fm-forges-sub" ref={notSignedIn ? lineFit.ref : undefined}>
+            {view.line}
+          </span>
+        </span>
+        <span className="fm-forges-action">
+          {cli && view.reauth && (
+            <Button
+              variant="primary"
+              size="sm"
+              pending={checking}
+              pendingLabel={FORGE_CLI_WORDS.checking}
+              disabled={!row.inReach}
+              onClick={() => {
+                setChecking(true);
+                setProblem("");
+                void window.infinitary.devices
+                  .forgeSignInWithCli(row.deviceId, row.host)
+                  .then((result) => {
+                    if (!result.ok)
+                      setProblem(forgeCliProblemText(result.problem, result.host, row.place.where));
+                  })
+                  .catch(() => setProblem(FORGE_CLI_WORDS.failed))
+                  .finally(() => setChecking(false));
+              }}
+            >
+              {m.settingsIntegrationsCheckNow()}
+            </Button>
+          )}
+          {(!row.signIn || (view.reauth && !cli)) && (
+            <Button
+              variant={view.reauth ? "primary" : "secondary"}
+              size="sm"
+              pending={starting}
+              pendingLabel={m.settingsForgeStarting()}
+              disabled={!row.inReach || open}
+              off={Boolean(signInOff)}
+              note={signInOff}
+              onClick={onSignIn}
+            >
+              {view.reauth ? m.settingsForgeSignInAgain() : m.settingsForgeSignIn()}
+            </Button>
+          )}
+        </span>
+        <span className="fm-forges-menu">
+          {row.signIn && (
+            <RowMenu
+              label={m.settingsForgeRowActions({
+                host: row.hostName,
+                where: wordedPlace(row.place).where,
+              })}
+              items={[
+                {
+                  id: "sign-out",
+                  label: m.settingsForgeSignOut(),
+                  tone: "danger",
+                  onSelect: onSignOut,
+                },
+              ]}
+            />
+          )}
+        </span>
+      </div>
+      {problem && (
+        <p
+          role="alert"
+          className="fm-forges-cli-problem"
+          data-device-forge-problem={row.deviceId}
+          style={{
+            margin: 0,
+            padding: `0 var(--space-4) var(--space-2)`,
+            fontSize: "var(--text-sm)",
+            color: "var(--danger)",
+          }}
+        >
+          {problem}
+        </p>
+      )}
+    </>
   );
 }

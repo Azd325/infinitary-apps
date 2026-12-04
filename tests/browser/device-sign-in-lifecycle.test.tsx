@@ -427,6 +427,10 @@ test("a landed sign-in waits under its row while the computer is away, starts on
     expect(away.textContent).toContain(
       "Work computer is out of reach. Signing in starts when it is back.",
     );
+    // The person pressing elsewhere takes the mark, never the kept request.
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await gone("[data-arrived]");
+    expect(mount.querySelector('[data-arrival-wait="away"]')).not.toBeNull();
     publish(at("connecting"));
     await expect
       .poll(() => mount.querySelector("[data-arrival-wait]")?.textContent ?? "")
@@ -469,5 +473,189 @@ test("a landed sign-in waits under its row while the computer is away, starts on
     root.unmount();
     mount.remove();
     useShellStore.setState({ accountArrival: null });
+  }
+});
+
+test("a card's sign-in for a computer that has not reported yet waits there, starts once it reports, and is dropped when Settings closes", async () => {
+  const seat = {
+    id: "seat",
+    providerId: "openai-codex",
+    kind: "subscription_oauth",
+    label: "Work",
+    enabled: true,
+    connected: false,
+    pinned: false,
+    createdAt: 1,
+  } as const;
+  const reported = [
+    { ...DEVICE, signIns: { ...DEVICE.signIns, providers: [], accounts: [seat] } },
+  ] as DeviceSignIns[];
+  const unreported: DeviceSignIns[] = [{ ...DEVICE, reach: "connecting", signIns: null }];
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:sign-ins": unreported,
+    "inf:devices:sign-in": () => ({ signInId: "seat-sign-in" }),
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  root.render(<ComputerAccountGroups />);
+  try {
+    await shown('[data-device-sign-ins="work"]');
+    useShellStore.setState({
+      view: "settings",
+      accountArrival: { group: "work", accountId: "seat" },
+    });
+    const wait = await shown('[data-arrival-wait="connecting"]');
+    expect(wait.textContent).toContain(
+      "Work computer is reconnecting. Signing in starts when it is back.",
+    );
+    expect(bridge.requests("inf:devices:sign-in")).toEqual([]);
+    bridge.answer("inf:devices:sign-ins", reported);
+    bridge.push("inf:devices:sign-ins", reported);
+    await expect
+      .poll(() => bridge.requests("inf:devices:sign-in"))
+      .toEqual([["work", "openai-codex", "oauth", "seat"]]);
+    // One still kept when Settings closes starts nothing on a later visit.
+    useShellStore.setState({ accountArrival: { group: "elsewhere", accountId: "seat" } });
+    useShellStore.getState().setView("home");
+    expect(useShellStore.getState().accountArrival).toBeNull();
+  } finally {
+    root.unmount();
+    mount.remove();
+    useShellStore.setState({ view: "home", accountArrival: null });
+  }
+});
+
+test("a computer's GitHub CLI Check now and New code show what that computer refused under the row", async () => {
+  const now = Date.now();
+  const devices: DeviceSignIns[] = [
+    {
+      ...DEVICE,
+      flows: [
+        {
+          signInId: "codex-sign-in",
+          deviceId: "work",
+          providerId: "openai-codex",
+          target: "account",
+          phase: "ended",
+          notice: { ...NOTICE, providerId: "openai-codex", expiresAt: now - 1000 },
+          ended: { kind: "ended", outcome: "failed", error: "The code expired." },
+        },
+      ],
+      signIns: {
+        ...DEVICE.signIns,
+        providers: [],
+        forges: {
+          hosts: [{ host: "github.com", name: "GitHub" }],
+          signIns: [
+            {
+              host: "github.com",
+              name: "GitHub",
+              login: "octocat",
+              state: "needs_reauth",
+              since: now,
+              way: "cli",
+            },
+          ],
+        },
+      },
+    } as DeviceSignIns,
+  ];
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:sign-ins": devices,
+    "inf:devices:forge-sign-in-cli": { ok: false, problem: "none", host: "github.com" },
+    "inf:devices:sign-in": () => {
+      throw new Error("Work computer is out of reach, so no sign-in started.");
+    },
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  root.render(
+    <>
+      <ComputerAccountGroups />
+      <DeviceForgeRows />
+    </>,
+  );
+  try {
+    await userEvent.click(button(await shown('[data-device-forge-row="work"]'), "Check now"));
+    const problem = await shown('[data-device-forge-problem="work"]');
+    expect(problem.textContent).toBe(
+      "GitHub CLI is not signed in to github.com. Sign in to GitHub CLI, then try again.",
+    );
+    await userEvent.click(
+      button(await shown('[data-code-expired="openai-codex"]'), "Get a new code"),
+    );
+    const refusal = await shown("[data-account-error]");
+    expect(refusal.textContent).toContain("Work computer is out of reach, so no sign-in started.");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("a computer's custom connection shows that computer's refused Pause under its block", async () => {
+  const devices: DeviceSignIns[] = [
+    {
+      ...DEVICE,
+      customApi: true,
+      accountSettings: true,
+      signIns: {
+        ...DEVICE.signIns,
+        providers: [],
+        custom: [
+          {
+            accountId: "custom-work",
+            label: "Local gateway",
+            baseUrl: "http://localhost:1234/v1",
+            mode: "local",
+            protocol: "openai-completions",
+            keyPresent: false,
+            noKey: true,
+            headers: [],
+            enabled: true,
+            allowStorageDefault: false,
+            certificates: [],
+            models: [
+              {
+                id: "qwen/qwen3-32b",
+                context: 32768,
+                output: 4096,
+                checked: true,
+                state: "checked",
+              },
+            ],
+          },
+        ],
+      },
+    } as DeviceSignIns,
+  ];
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:sign-ins": devices,
+    "inf:accounts:set-enabled": () => {
+      throw new Error("Work computer is out of reach, so nothing changed there.");
+    },
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  root.render(<ComputerAccountGroups />);
+  try {
+    const block = await shown('[data-custom-account="custom-work"]');
+    await userEvent.click(button(block, "Pause"));
+    const error = await shown("[data-custom-error]");
+    // The window leads with what failed (`readableRequest`), then that computer's words.
+    expect(error.textContent).toBe(
+      "Could not pause or resume this account: Work computer is out of reach, so nothing changed there.",
+    );
+  } finally {
+    root.unmount();
+    mount.remove();
   }
 });

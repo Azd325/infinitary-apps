@@ -49,7 +49,7 @@ export type AccountActions = {
   /** Leaves an ended step. */
   close: (flow: SignInView) => void;
   /** Starts a sign-in whose code ran out again, for a new code. */
-  newCode: (flow: SignInView) => void;
+  newCode: (flow: SignInView) => Promise<unknown>;
   rename: (account: AccountView, label: string) => Promise<unknown>;
   setEnabled: (account: AccountView, enabled: boolean) => Promise<unknown>;
   pin: (account: AccountView) => Promise<unknown>;
@@ -214,7 +214,12 @@ export function AccountGroup({
         if (value !== null) actions.answer(flow, value);
       }}
       onCancel={() => actions.cancel(flow)}
-      onNewCode={() => actions.newCode(flow)}
+      onNewCode={() => {
+        setRefusal(null);
+        void actions
+          .newCode(flow)
+          .catch((caught: unknown) => refused(flow.accountId ?? flow.providerId, caught));
+      }}
       onClose={() => actions.close(flow)}
       {...(actions.enterprise?.(flow) ? { enterprise: actions.enterprise(flow) } : {})}
     />
@@ -254,7 +259,7 @@ export function AccountGroup({
                 flows.some((flow) => flow.accountId === account.id && !flow.ended)
               }
               refreshing={more.refreshing ?? false}
-              arrived={arrived}
+              arrived={arrived && landing.marked}
               onStartRename={() => setRenaming(account.id)}
               onRename={(label) => rename(account, label)}
               onCancelRename={() => setRenaming(null)}
@@ -300,34 +305,36 @@ export function AccountGroup({
         );
       })}
       {children}
-      {foot && (
-        <div
-          className="fm-subs-add"
-          ref={landing.at === FOOT ? landing.ref : undefined}
-          data-arrived={landing.at === FOOT ? "" : undefined}
-        >
-          <span style={LABEL_STYLE}>{m.settingsSubscriptionsAddAccount()}</span>
-          <ProviderChips
-            {...foot}
+      {/* The foot's landing holds what a new account's sign-in shows under it. */}
+      <div ref={landing.at === FOOT ? landing.ref : undefined}>
+        {foot && (
+          <div
+            className="fm-subs-add"
+            data-arrived={landing.at === FOOT && landing.marked ? "" : undefined}
+          >
+            <span style={LABEL_STYLE}>{m.settingsSubscriptionsAddAccount()}</span>
+            <ProviderChips
+              {...foot}
+              {...(place ? { placeName: place.who } : {})}
+              accounts={listed}
+              busyProviderId={busyProviderId}
+              onConnect={connect}
+              variant="foot"
+            />
+          </div>
+        )}
+        {landing.at === FOOT ? landing.line : null}
+        {choice && (
+          <AuthMethodChoice
+            provider={choice}
             {...(place ? { placeName: place.who } : {})}
-            accounts={listed}
-            busyProviderId={busyProviderId}
-            onConnect={connect}
-            variant="foot"
+            onPick={(type) => add(choice, type)}
+            onCancel={() => setChoice(null)}
           />
-        </div>
-      )}
-      {landing.at === FOOT ? landing.line : null}
-      {choice && (
-        <AuthMethodChoice
-          provider={choice}
-          {...(place ? { placeName: place.who } : {})}
-          onPick={(type) => add(choice, type)}
-          onCancel={() => setChoice(null)}
-        />
-      )}
-      {refusal && !isListed(refusal.accountId) ? refusalUnder(refusal.accountId) : null}
-      {flows.filter((flow) => !isListed(flow.accountId)).map(step)}
+        )}
+        {refusal && !isListed(refusal.accountId) ? refusalUnder(refusal.accountId) : null}
+        {flows.filter((flow) => !isListed(flow.accountId)).map(step)}
+      </div>
     </div>
   );
 }
@@ -339,7 +346,9 @@ const FOOT = "\u0000foot";
  * A card's landing in one group: takes the store's arrival once its target
  * is listed, marks the row or foot and puts focus on its action, then starts
  * the sign-in as `arrivalNext` says while its computer's reach changes. The
- * mark goes once focus or a press leaves it.
+ * mark goes once focus or a press leaves it; a request still kept for a
+ * computer that is away stays, with its line, until it starts or the person
+ * cancels it.
  */
 function useLanding({
   group,
@@ -356,13 +365,19 @@ function useLanding({
   accounts: readonly AccountView[];
   providers: readonly ProviderView[];
   start: (target: { account?: AccountView; provider?: ProviderView }) => void;
-}): { at: string | null; ref: React.RefObject<HTMLDivElement | null>; line: React.ReactNode } {
+}): {
+  at: string | null;
+  marked: boolean;
+  ref: React.RefObject<HTMLDivElement | null>;
+  line: React.ReactNode;
+} {
   const arrival = useShellStore((s) => s.accountArrival);
   const [landed, setLanded] = useState<{
     at: string;
     account?: AccountView;
     provider?: ProviderView;
   } | null>(null);
+  const [marked, setMarked] = useState(false);
   const [phase, setPhase] = useState<ArrivalPhase>("dropped");
   // The phase the last start read, so a second run of an effect never starts twice.
   const phaseNow = useRef<ArrivalPhase>("dropped");
@@ -378,6 +393,7 @@ function useLanding({
     phaseNow.current = "kept";
     setPhase("kept");
     setLanded(target);
+    setMarked(true);
   }, [arrival, group, accounts, providers]);
 
   useEffect(() => {
@@ -388,60 +404,105 @@ function useLanding({
     if (next.start) startRef.current(landed);
   }, [landed, reach]);
 
-  // Into view and focus once it lands; the mark leaves with the person.
+  // The landing ends once the mark is gone and nothing is kept to start.
+  useEffect(() => {
+    if (landed && !marked && phase !== "kept") setLanded(null);
+  }, [landed, marked, phase]);
+
+  // Into view and focus once it lands, and again on the step's first control
+  // whenever focus falls to nowhere while it is marked: the started sign-in
+  // turns the pressed button pending, then its step shows. The mark leaves
+  // with the person.
   useEffect(() => {
     const element = ref.current;
-    if (!landed || !element) return;
+    if (!landed || !marked || !element) return;
+    const provider = landed.provider?.id;
+    const place = (force = false) => {
+      const now = document.activeElement;
+      if (now && element.contains(now)) return;
+      if (!force && now && now !== document.body) return;
+      const action = [
+        ".fm-sign-in-step :is(button, input, textarea, select):not([disabled])",
+        "[data-arrival-wait] button",
+        ...(provider ? [`[data-connect-provider="${CSS.escape(provider)}"]`] : []),
+        ".fm-subs-flow button:not([disabled])",
+        ".fm-subs-add button:not([disabled])",
+        ".fm-subs-menu button",
+      ]
+        .map((selector) => element.querySelector<HTMLElement>(selector))
+        .find(Boolean);
+      action?.focus();
+    };
     element.scrollIntoView({ block: "center" });
-    const action = [
-      ".fm-sign-in-step button",
-      ".fm-subs-flow button:not([disabled])",
-      ".fm-subs-add button:not([disabled])",
-      ".fm-subs-menu button",
-    ]
-      .map((selector) => element.querySelector<HTMLElement>(selector))
-      .find(Boolean);
-    action?.focus();
+    place(true);
+    const watch = new MutationObserver(() => place());
+    watch.observe(element, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled", "aria-busy"],
+    });
     const leave = (event: Event) => {
       const next = event instanceof FocusEvent ? event.relatedTarget : event.target;
       // Focus dropped to nowhere, as when the started sign-in turns its button pending, is not the person leaving.
-      if (event instanceof FocusEvent && next === null) return;
+      if (event instanceof FocusEvent && next === null) {
+        requestAnimationFrame(() => place());
+        return;
+      }
       if (next instanceof Node && element.contains(next)) return;
-      setLanded((current) => (current === landed ? null : current));
+      setMarked(false);
     };
     element.addEventListener("focusout", leave);
     document.addEventListener("pointerdown", leave, true);
     return () => {
+      watch.disconnect();
       element.removeEventListener("focusout", leave);
       document.removeEventListener("pointerdown", leave, true);
     };
-  }, [landed]);
+  }, [landed, marked]);
 
-  const waiting = landed && phase === "kept" && reach !== "in-reach";
-  const words = {
-    connecting: m.accountsArrivalReconnecting({ computer: who }),
-    away: m.accountsArrivalAway({ computer: who }),
-    older: REMOTE_SIGN_IN_UPDATE_NOTE,
-  };
   return {
     at: landed?.at ?? null,
+    marked,
     ref,
-    line: waiting ? (
-      <div className="fm-connect-aside fm-arrival-wait" data-arrival-wait={reach}>
-        <span className="fm-sign-in-step-line">{words[reach as keyof typeof words]}</span>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
+    line:
+      landed && phase === "kept" && reach !== "in-reach" ? (
+        <ArrivalWait
+          reach={reach}
+          who={who}
+          onCancel={() => {
             phaseNow.current = arrivalNext(phaseNow.current, "cancel").phase;
             setPhase(phaseNow.current);
           }}
-        >
-          {m.settingsDevicesCancel()}
-        </Button>
-      </div>
-    ) : null,
+        />
+      ) : null,
   };
+}
+
+/** Under a landed row whose computer is not in reach: why the sign-in waits, with Cancel. */
+export function ArrivalWait({
+  reach,
+  who,
+  onCancel,
+}: {
+  reach: ArrivalReach;
+  who: string;
+  onCancel: () => void;
+}) {
+  const words =
+    reach === "older"
+      ? REMOTE_SIGN_IN_UPDATE_NOTE
+      : reach === "away"
+        ? m.accountsArrivalAway({ computer: who })
+        : m.accountsArrivalReconnecting({ computer: who });
+  return (
+    <div className="fm-connect-aside fm-arrival-wait" data-arrival-wait={reach}>
+      <span className="fm-sign-in-step-line">{words}</span>
+      <Button variant="ghost" size="sm" onClick={onCancel}>
+        {m.settingsDevicesCancel()}
+      </Button>
+    </div>
+  );
 }
 
 function targetOf(

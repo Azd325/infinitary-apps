@@ -3,6 +3,7 @@ import type { ProviderView } from "@shared/providers";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import type { SignInView } from "../../src/renderer/src/accounts/signInFlow";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { type AccountActions, AccountGroup } from "../../src/renderer/src/settings/AccountGroup";
 import { HOME_GROUP } from "../../src/renderer/src/settings/accountArrival";
@@ -71,7 +72,7 @@ function recorded() {
     answer: () => {},
     cancel: () => {},
     close: () => {},
-    newCode: () => {},
+    newCode: done,
     rename: done,
     setEnabled: done,
     pin: done,
@@ -90,20 +91,23 @@ function mountGroup(actions: AccountActions) {
   const mount = document.createElement("div");
   document.body.append(mount);
   const root = createRoot(mount);
-  root.render(
-    <AccountGroup
-      group={HOME_GROUP}
-      accounts={[CODEX, CLAUDE]}
-      providers={PROVIDERS}
-      quotaRow={() => undefined}
-      flows={[]}
-      busyProviderId={null}
-      actions={actions}
-      foot={{ providers: PROVIDERS }}
-    />,
-  );
+  const draw = (flows: SignInView[]) =>
+    root.render(
+      <AccountGroup
+        group={HOME_GROUP}
+        accounts={[CODEX, CLAUDE]}
+        providers={PROVIDERS}
+        quotaRow={() => undefined}
+        flows={flows}
+        busyProviderId={null}
+        actions={actions}
+        foot={{ providers: PROVIDERS }}
+      />,
+    );
+  draw([]);
   return {
     mount,
+    draw,
     close: () => {
       root.unmount();
       mount.remove();
@@ -165,6 +169,36 @@ test("a card's Sign in for a new account lands on the Add account foot and start
     await expect.poll(() => adds).toEqual(["anthropic-claude"]);
     expect(signIns).toEqual([]);
     expect(mount.querySelectorAll("[data-arrived]")).toHaveLength(1);
+  } finally {
+    close();
+  }
+});
+
+test("once the started sign-in's step shows, focus moves to its first control, and a new account's lands on its own chip", async () => {
+  const bridge = fakeBridge({});
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const { actions, signIns, adds } = recorded();
+  const { mount, draw, close } = mountGroup(actions);
+  try {
+    await shown('[data-account-row="codex"]');
+    useShellStore.setState({ accountArrival: { group: HOME_GROUP, accountId: "codex" } });
+    await expect.poll(() => signIns).toEqual(["codex"]);
+    // The pressed button turns pending and drops focus; then the step shows.
+    (document.activeElement as HTMLElement | null)?.blur();
+    draw([{ key: "codex:1", providerId: "openai-codex", accountId: "codex" }]);
+    const step = await shown(
+      '[data-sign-in-step="openai-codex"]',
+    );
+    await expect.poll(() => step.contains(document.activeElement)).toBe(true);
+    expect(mount.querySelector("[data-arrived]")).not.toBeNull();
+    draw([]);
+    // A new account lands on its own provider's chip, not the first one.
+    (document.activeElement as HTMLElement | null)?.blur();
+    useShellStore.setState({ accountArrival: { group: HOME_GROUP, providerId: "openai-codex" } });
+    await expect.poll(() => adds).toEqual(["openai-codex"]);
+    await expect
+      .poll(() => document.activeElement?.getAttribute("data-connect-provider"))
+      .toBe("openai-codex");
   } finally {
     close();
   }

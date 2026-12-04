@@ -705,3 +705,10 @@ export const useShellStore = create<ShellState>()((set, get) => ({
 useShellStore.subscribe((state, previous) =>
   mirrorCardAnswers(state.cardAnswers, previous.cardAnswers),
 );
+
+// A card's landed sign-in lives only while Settings stays open (INF-8749):
+// one left for a computer that never reported starts nothing on a later visit.
+useShellStore.subscribe((state, previous) => {
+  if (previous.view === "settings" && state.view !== "settings" && state.accountArrival)
+    useShellStore.setState({ accountArrival: null });
+});

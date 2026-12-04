@@ -343,13 +343,17 @@ export function ComputerCustomConnection({
   homeDefinition?: CustomHomeConnection;
   client: CustomApiClient;
   place: { who: string; on: string };
-  onDisconnect: (accountId: string) => void;
-  onSetEnabled: (accountId: string, enabled: boolean) => void;
+  onDisconnect: (accountId: string) => Promise<unknown>;
+  onSetEnabled: (accountId: string, enabled: boolean) => Promise<unknown>;
   pauseOff?: string;
   /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
   useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
 }) {
   const home = useFirstMatePlace().this;
+  // A refusal from that computer shows under its block, as this computer's own do.
+  const [error, setError] = useState("");
+  const failed = (fallback: string) => (caught: unknown) =>
+    setError(caught instanceof Error ? caught.message : fallback);
   const accountId = view.accountId ?? "";
   // A change at the home to its address, protocol or headers holds it there until approved again.
   const held = Boolean(view.home && view.home.state !== "current");
@@ -392,16 +396,28 @@ export function ComputerCustomConnection({
         ) : null
       }
       approveAgain={view.home?.state === "changed" && Boolean(homeDefinition)}
-      onSetEnabled={(enabled) => onSetEnabled(accountId, enabled)}
+      onSetEnabled={(enabled) => {
+        setError("");
+        void onSetEnabled(accountId, enabled).catch(failed(m.accountsCustomApiChangeFailed()));
+      }}
       {...(pauseOff ? { pauseOff } : {})}
       {...(useOn ? { useOn } : {})}
       disconnect={{
         warning: m.accountsCustomApiDisconnectRemote({ who: place.who, here: HERE.This }),
         label: m.accountsCustomApiDisconnect(),
-        run: () => onDisconnect(accountId),
+        run: () => {
+          setError("");
+          void onDisconnect(accountId).catch(failed(m.accountsCustomApiDisconnectFailed()));
+        },
       }}
       crewUse={m.accountsCustomApiCrewUseRemote({ who: place.who })}
-    />
+    >
+      {error && (
+        <p role="alert" className="fm-custom-field-error" data-custom-error="">
+          {error}
+        </p>
+      )}
+    </CustomConnection>
   );
 }
 

@@ -562,7 +562,7 @@ export function SubscriptionsTab() {
     answer: (_flow, value) => answerPrompt(value),
     cancel: (flow) => (flow.prompt ? answerPrompt(null) : cancelSignIn()),
     close: () => setSignInEnded(null),
-    newCode: (flow) => {
+    newCode: async (flow) => {
       const account = accountOf(flow.accountId);
       const provider = providerOf(flow.providerId);
       if (account) signIn(account);

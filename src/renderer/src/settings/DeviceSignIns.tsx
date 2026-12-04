@@ -21,7 +21,7 @@ import { choicesForUseOn, type UseOnProject, useUseOnProjects } from "../account
 import "../accounts/customApi.css";
 import { useShellStore } from "../app/store";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
+import { type AccountActions, AccountGroup, ArrivalWait, LABEL_STYLE } from "./AccountGroup";
 import type { ArrivalReach } from "./accountArrival";
 import { awayNote, DEVICE_SIGN_INS_WORDS } from "./accountRows";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
@@ -96,7 +96,7 @@ function computerActions(
     },
     cancel: stop,
     close: stop,
-    newCode: (flow) => void start(flow.providerId, "oauth", flow.accountId).catch(() => {}),
+    newCode: (flow) => start(flow.providerId, "oauth", flow.accountId),
     rename: (account, label) => window.infinitary.accounts.rename(account.id, label, deviceId),
     setEnabled: (account, enabled) =>
       window.infinitary.accounts.setEnabled(account.id, enabled, deviceId),
@@ -169,6 +169,9 @@ export function ComputerAccountGroups({
       applyAutoResets(deviceId, pendingAuto.slice(0, at), true);
   }, [pendingAuto, groups]);
 
+  // A card's sign-in for a computer that has not reported yet waits above its group, which takes it once it does.
+  const arrival = useShellStore((s) => s.accountArrival);
+
   if (groups.length === 0) return null;
   const now = Date.now();
   return (
@@ -214,6 +217,13 @@ export function ComputerAccountGroups({
               <OutOfReachNote device={device} />
             ) : (
               <DeviceSignInWait device={device} line={deviceSignInWaitLine(device, home.this)} />
+            )}
+            {!device.signIns && arrival?.group === device.deviceId && (
+              <ArrivalWait
+                reach={reachOf(device) === "in-reach" ? "connecting" : reachOf(device)}
+                who={place.who}
+                onCancel={() => useShellStore.getState().clearAccountArrival()}
+              />
             )}
             {device.signIns || drawn.length > 0 ? (
               <AccountGroup
@@ -263,14 +273,10 @@ export function ComputerAccountGroups({
                     client={customClient}
                     place={placeWords}
                     onDisconnect={(accountId) =>
-                      void window.infinitary.devices
-                        .signOut(device.deviceId, accountId)
-                        .catch(() => {})
+                      window.infinitary.devices.signOut(device.deviceId, accountId)
                     }
                     onSetEnabled={(accountId, enabled) =>
-                      void window.infinitary.accounts
-                        .setEnabled(accountId, enabled, device.deviceId)
-                        .catch(() => {})
+                      window.infinitary.accounts.setEnabled(accountId, enabled, device.deviceId)
                     }
                     useOn={{
                       current: customAccount(view.accountId).account?.useOn,

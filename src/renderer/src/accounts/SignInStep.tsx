@@ -195,23 +195,36 @@ function StepBody({
       />
     );
   }
-  if (prompt) {
-    return <PromptStep key={flow.key} prompt={prompt} onAnswer={onAnswer} onCancel={onCancel} />;
-  }
   const site = page ?? catalogEntry(flow.providerId)?.codeSignIn?.site ?? hostOf(notice?.url);
-  if (notice?.kind === "device_code" && notice.userCode && site) {
+  const code =
+    notice?.kind === "device_code" && notice.userCode && site ? (
+      <CodeStep
+        key={`${flow.providerId}:${notice.userCode}`}
+        providerId={flow.providerId}
+        site={site}
+        code={notice.userCode}
+        {...(notice.url ? { url: notice.url } : {})}
+        {...(place ? { finishes: place.who } : {})}
+        onCancel={onCancel}
+        {...(enterprise ? { enterprise } : {})}
+      />
+    ) : null;
+  if (prompt) {
+    // This computer's sign-in can send its page and a paste box together
+    // (Claude, Codex, Antigravity): the provider's words and Open the
+    // sign-in page stay above the box, the only way back to a closed tab.
     return (
       <>
-        <CodeStep
-          key={`${flow.providerId}:${notice.userCode}`}
-          providerId={flow.providerId}
-          site={site}
-          code={notice.userCode}
-          {...(notice.url ? { url: notice.url } : {})}
-          {...(place ? { finishes: place.who } : {})}
-          onCancel={onCancel}
-          {...(enterprise ? { enterprise } : {})}
-        />
+        {!place &&
+          (code ?? (notice && <NoticeLine notice={notice} waiting={false} onCancel={onCancel} />))}
+        <PromptStep key={flow.key} prompt={prompt} onAnswer={onAnswer} onCancel={onCancel} />
+      </>
+    );
+  }
+  if (code) {
+    return (
+      <>
+        {code}
         {children}
       </>
     );
@@ -237,7 +250,26 @@ function StepBody({
   // This computer's own sign-in waiting on the person's browser has no
   // other way out short of its code running out, which can take as long as
   // the provider allows.
-  const waiting = notice.kind === "auth_url" || notice.kind === "device_code";
+  return (
+    <NoticeLine
+      notice={notice}
+      waiting={notice.kind === "auth_url" || notice.kind === "device_code"}
+      onCancel={onCancel}
+    />
+  );
+}
+
+/** What this computer's own sign-in says, with Open the sign-in page while it has a page. */
+function NoticeLine({
+  notice,
+  waiting,
+  onCancel,
+}: {
+  notice: NonNullable<SignInView["notice"]>;
+  /** Offers Cancel: nothing else ends a step waiting on the browser. */
+  waiting: boolean;
+  onCancel: () => void;
+}) {
   return (
     <div className="fm-sign-in-step-line" data-sign-in-notice={notice.kind}>
       {notice.message}
@@ -493,7 +525,7 @@ function CodeStep({
   return (
     <div className="fm-code-step" data-code-step={providerId}>
       <div className="fm-code-step-line">
-        {CODE_STEP_WORDS.enter(page)}
+        {m.accountsCodeStepEnter({ site: page })}
         <span className="fm-code-step-code" data-code-step-code="">
           {code}
         </span>
@@ -511,7 +543,7 @@ function CodeStep({
               void window.infinitary.app.openExternal(url).catch(() => {});
             }}
           >
-            {CODE_STEP_WORDS.copyAndOpen(page)}
+            {m.accountsCodeStepCopyAndOpen({ site: page })}
           </Button>
         )}
         <Button variant="ghost" size="sm" onClick={onCancel}>
@@ -531,7 +563,7 @@ function CodeStep({
       <p className="fm-code-step-waiting" data-code-step-waiting="">
         {finishes
           ? m.settingsDevicesSignInsEnterCode({ who: finishes })
-          : `${CODE_STEP_WORDS.waiting(page)}${copilot ? ` ${CODE_STEP_WORDS.approve}` : ""}`}
+          : `${m.accountsCodeStepWaiting({ site: page })}${copilot ? ` ${CODE_STEP_WORDS.approve}` : ""}`}
       </p>
     </div>
   );
