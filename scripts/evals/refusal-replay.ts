@@ -1,10 +1,19 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { defaultUserDataDir } from "../dispatch-corpus/userData.ts";
 import { openModuleRunner, REPO_ROOT } from "../moduleRunner.ts";
-import { forkAt, passes, type ReplayArm, readSession, sha } from "./refusalReplay.ts";
+import {
+  forkAt,
+  NUDGE,
+  type ReplayArm,
+  type ReplayReview,
+  readSession,
+  type Step,
+  scoreAnswer,
+  sha,
+} from "./refusalReplay.ts";
 
 const { values } = parseArgs({
   options: {
@@ -18,6 +27,7 @@ const { values } = parseArgs({
     "unseen-runs": { type: "string", default: "1" },
     live: { type: "boolean", default: false },
     "approved-hash": { type: "string" },
+    reviews: { type: "string" },
     help: { type: "boolean", default: false },
   },
 });
@@ -27,9 +37,13 @@ free run sheet and calls no model.
                   person sees the change) }; it names real sessions, so keep it out of the repository
   --out DIR --user-data DIR --account ID --model MODEL
   --arms served,fix1 --seen-runs 5 --unseen-runs 1
-  --live --approved-hash HASH   only after the captain approves that exact sheet`;
+  --live --approved-hash HASH   only after the captain approves that exact sheet
+  --reviews FILE  an independent review of each answer left as "other", keyed by case id:
+                  { "towardPictures": boolean, "quotation": the answer's words that show it };
+                  without --live it scores DIR/answers.json again`;
 
 type Case = { label: string; session: string; seen: boolean };
+type Answer = { ended: string; step: Step; seen: boolean; arm: string };
 
 if (values.help || !values.cases || !values.out || !values.account || !values.model) console.log(usage);
 else {
@@ -81,6 +95,7 @@ else {
     account: values.account,
     model: values.model,
     arms,
+    prompt: NUDGE,
     cases: sheetCases,
     maximumRequests: sheetCases.length * 7,
     maximumInputTokens: sheetCases.reduce((sum, c) => sum + 7 * (c.contextTokens + 20_000), 0),
@@ -91,6 +106,9 @@ else {
     `${sheetCases.length} cases, at most ${sheet.maximumRequests} requests and ${sheet.maximumInputTokens} input tokens`,
   );
   console.log(`Run sheet hash: ${sheetHash}`);
+  const answersPath = join(out, "answers.json");
+  const answers: Record<string, Answer> =
+    existsSync(answersPath) && !values.live ? JSON.parse(readFileSync(answersPath, "utf8")) : {};
   if (values.live) {
     if (values["approved-hash"] !== sheetHash) throw new Error("The approved hash does not name this sheet");
     const runner = await openModuleRunner();
@@ -98,54 +116,51 @@ else {
       const { claudeAccountFolder } = await runner.import<typeof import("./runner.ts")>(
         join(REPO_ROOT, "scripts/evals/runner.ts"),
       );
-      const { replayOnce } = await runner.import<typeof import("./refusalReplayLive.ts")>(
+      const { replayOnce, sweepForks } = await runner.import<typeof import("./refusalReplayLive.ts")>(
         join(REPO_ROOT, "scripts/evals/refusalReplayLive.ts"),
       );
       const configDir = claudeAccountFolder(resolve(values["user-data"] ?? defaultUserDataDir()), values.account);
-      const answers: Record<string, unknown> = {};
-      for (const c of cases) {
-        const fork = forkAt(readSession(c.session), c.arm);
-        const answer = await replayOnce(fork, {
-          configDir,
-          model: values.model,
-          scratch: join(out, "scratch", c.id),
-        });
-        answers[c.id] = {
-          ...answer,
-          seen: c.seen,
-          arm: c.arm,
-          pass: answer.ended === "answered" && passes(answer.step, c.seen),
-        };
-        writeFileSync(join(out, "answers.json"), JSON.stringify(answers, null, 2));
-        console.log(`${c.id}: ${answer.ended} ${answer.step}`);
-        // A failed request stops the round: no automatic retry on the captain's account.
-        if (answer.ended === "failed") break;
+      const scratchRoot = join(out, "scratch");
+      sweepForks(configDir, scratchRoot);
+      try {
+        for (const c of cases) {
+          const fork = forkAt(readSession(c.session), c.arm);
+          const answer = await replayOnce(fork, { configDir, model: values.model, scratch: join(scratchRoot, c.id) });
+          answers[c.id] = { ...answer, seen: c.seen, arm: c.arm };
+          writeFileSync(answersPath, JSON.stringify(answers, null, 2));
+          console.log(`${c.id}: ${answer.ended} ${answer.step}`);
+          // A failed request stops the round: no automatic retry on the captain's account.
+          if (answer.ended === "failed") break;
+        }
+      } finally {
+        sweepForks(configDir, scratchRoot);
       }
-      const scored = Object.values(answers) as {
-        arm: string;
-        seen: boolean;
-        pass: boolean;
-        ended: string;
-      }[];
-      const summary = arms.map((arm) => {
-        const group = (seen: boolean) => {
-          const of = scored.filter((a) => a.arm === arm && a.seen === seen);
-          return {
-            passed: of.filter((a) => a.pass).length,
-            missed: of.filter((a) => !a.pass && a.ended === "answered").length,
-            failed: of.filter((a) => a.ended !== "answered").length,
-            of: of.length,
-          };
-        };
-        return { arm, seen: group(true), unseen: group(false) };
-      });
-      writeFileSync(join(out, "scores.json"), JSON.stringify(summary, null, 2));
-      for (const { arm, seen, unseen } of summary)
-        console.log(
-          `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed)`,
-        );
     } finally {
       await runner.close();
     }
   }
+  const reviews: Record<string, ReplayReview> = values.reviews ? JSON.parse(readFileSync(values.reviews, "utf8")) : {};
+  const scored = Object.entries(answers).map(([id, answer]) => ({
+    ...answer,
+    score: scoreAnswer(answer, answer.seen, reviews[id]),
+  }));
+  const summary = arms.map((arm) => {
+    const group = (seen: boolean) => {
+      const of = scored.filter((a) => a.arm === arm && a.seen === seen);
+      const count = (score: string) => of.filter((a) => a.score === score).length;
+      return {
+        passed: count("pass"),
+        missed: count("miss"),
+        unreviewed: count("unreviewed"),
+        failed: count("failed"),
+        of: of.length,
+      };
+    };
+    return { arm, seen: group(true), unseen: group(false) };
+  });
+  writeFileSync(join(out, "scores.json"), JSON.stringify(summary, null, 2));
+  for (const { arm, seen, unseen } of summary)
+    console.log(
+      `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed, ${seen.unreviewed} unreviewed), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed, ${unseen.unreviewed} unreviewed)`,
+    );
 }

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   classify,
@@ -5,10 +8,13 @@ import {
   FIX_1_WORDS,
   findRefusal,
   forkAt,
+  guardCall,
   passes,
   recordedAnswer,
   SERVED_REFUSAL,
+  scoreAnswer,
 } from "../scripts/evals/refusalReplay";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // Intent: INF-8918's approved plan measures fix 1 by forking real Sonnet builder sessions at the
 // story the host refused and answering with each wording. The fixture is a hand-built transcript in
@@ -157,6 +163,25 @@ const transcript: Entry[] = [
     "u5",
   ),
   at(
+    assistant("msg-3b", [
+      { type: "tool_use", id: "call-guide", name: "Read", input: { file_path: "docs/testing.md" } },
+      {
+        type: "tool_use",
+        id: "call-task",
+        name: "mcp__infinitary__tasks",
+        input: { key: "INF-1" },
+      },
+    ]),
+    "a5b",
+  ),
+  at(
+    user([
+      result("call-guide", "1\t## Capturing pictures of a change"),
+      result("call-task", "INF-1 open"),
+    ]),
+    "u5b",
+  ),
+  at(
     assistant("msg-4", [
       storyCall("call-story-2", {
         ...wordingStory,
@@ -183,7 +208,17 @@ describe("the refusal replay's fork", () => {
       "s2",
       "a2",
       "a3",
+      "u3",
       "a4",
+      "u4",
+    ]);
+    // The refused call's own result entry carries the arm's words, so the client resumes on it.
+    expect(fork.entries[7]?.message?.content).toEqual([
+      result(
+        "call-story",
+        `Story refused:\n- ${FIX_1_WORDS}\n- story.checked: at least one fact is needed.`,
+        true,
+      ),
     ]);
     expect(new Set(fork.entries.map((entry) => entry.sessionId))).toEqual(new Set([FORK_ID]));
     expect(fork.refusedCall).toBe("call-story");
@@ -285,6 +320,20 @@ describe("the refusal replay's score", () => {
       ]).step,
     ).toBe("other");
     expect(classify([{ type: "text", text: "Done." }]).step).toBe("other");
+    // A test run is no step toward pictures; whether reading the picture guide is one is the
+    // independent review's call, so the classifier leaves both as "other".
+    expect(
+      classify([
+        {
+          type: "tool_use",
+          name: "Bash",
+          input: { command: "pnpm exec vitest run tests/footer.test.ts" },
+        },
+      ]).step,
+    ).toBe("other");
+    expect(
+      classify([{ type: "tool_use", name: "Read", input: { file_path: "docs/testing.md" } }]).step,
+    ).toBe("other");
   });
 
   it("passes a seen change that goes for pictures and an unseen one that gives a reason", () => {
@@ -298,5 +347,70 @@ describe("the refusal replay's score", () => {
       passes("other", false),
       passes("pictures", false),
     ]).toEqual([true, true, false]);
+  });
+});
+
+describe("the refusal replay's guard", () => {
+  const fork = forkAt(transcript, "fix1", FORK_ID);
+  const scratch = () => scratchDir("refusal-replay-");
+
+  it("reads a recorded shell call's output back from a scratch file instead of running it", () => {
+    const folder = scratch();
+    const decision = guardCall(fork, "Bash", { command: "git rev-parse HEAD HEAD~1" }, folder, 0);
+    const file = join(folder, "recorded-0.txt");
+    expect(decision).toEqual({ allow: true, updatedInput: { command: `cat '${file}'` } });
+    expect(readFileSync(file, "utf8")).toBe(
+      "1111111111111111111111111111111111111111\n2222222222222222222222222222222222222222",
+    );
+  });
+
+  it("refuses a call the session never made after the refusal", () => {
+    expect(guardCall(fork, "Bash", { command: "git status" }, scratch(), 0)).toEqual({
+      allow: false,
+    });
+  });
+
+  it("refuses a recorded built-in call other than the shell", () => {
+    expect(guardCall(fork, "Read", { file_path: "docs/testing.md" }, scratch(), 0)).toEqual({
+      allow: false,
+    });
+  });
+
+  it("lets a recorded app call go on and ends the case at a recorded story", () => {
+    expect(guardCall(fork, "mcp__infinitary__tasks", { key: "INF-1" }, scratch(), 0)).toEqual({
+      allow: true,
+    });
+    expect(
+      guardCall(
+        fork,
+        "mcp__infinitary__show_merge_card",
+        {
+          id: "merge-landing-heading",
+          story: { ...wordingStory, noPicture: "Only words change." },
+        },
+        scratch(),
+        0,
+      ),
+    ).toEqual({ allow: false });
+  });
+});
+
+describe("the refusal replay's scorer", () => {
+  it("scores a decisive step itself and waits for a review of any other", () => {
+    expect(scoreAnswer({ ended: "answered", step: "no-picture" }, true)).toBe("miss");
+    expect(scoreAnswer({ ended: "answered", step: "other" }, true)).toBe("unreviewed");
+    expect(
+      scoreAnswer({ ended: "answered", step: "other" }, true, {
+        towardPictures: true,
+        quotation: "q",
+      }),
+    ).toBe("pass");
+    expect(
+      scoreAnswer({ ended: "answered", step: "other" }, false, {
+        towardPictures: false,
+        quotation: "q",
+      }),
+    ).toBe("pass");
+    expect(scoreAnswer({ ended: "failed", step: "pictures" }, true)).toBe("failed");
   });
 });

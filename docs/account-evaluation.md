@@ -384,15 +384,19 @@ Use the same approval, account, isolation and foreground-Claude boundaries as ab
 
 `node scripts/evals/refusal-replay.ts` measures the story refusal's words where real builders met it: Claude builder sessions on this computer whose first story the host refused with "A story without media needs a no-picture reason.".
 Its `--cases` file lists each session's transcript and whether a person sees its change; it names real sessions, so it stays in the task's evidence, never in the repository.
-`scripts/evals/refusalReplay.ts` forks a session at that refusal: the fork keeps the conversation up to the whole refused assistant message, answers every call of that message as the session did, and replaces the refusal with the arm's words (`served`, today's words, or `fix1`, which asks for Before and After pictures first).
+`scripts/evals/refusalReplay.ts` forks a session at that refusal: the fork keeps the conversation up to the results of the whole refused assistant message, with the refusal's words replaced by the arm's (`served`, today's words, or `fix1`, which asks for Before and After pictures first).
 The fork serves the session's own system prompt, effort and app tools as its last request before the refusal recorded them.
-`scripts/evals/refusalReplayLive.ts` resumes the fork on the named account's own Claude folder with the eval's model, then removes both transcripts.
+`scripts/evals/refusalReplayLive.ts` resumes the fork on the named account's own Claude folder with the eval's model.
+The client resumes only on a new user message, so each case starts with the line the app sends builders mid-turn when they have been quiet, the same in both arms.
+A case counts only when the client's forked session holds the refused call's result as the fork wrote it; a client that took the call as interrupted fails the case.
 A call the real session also made after the refusal gets that session's recorded result (a shell call reads it back with `cat` from a scratch folder, so no command of the session runs); any other call is refused before it runs and ends the case.
-A case ends at its first story, step toward pictures, or call without a record, after at most six turns.
+A case ends at its first story, step toward pictures, or refused call, after at most six turns.
+The client is let exit before the forked transcripts are removed, and a run sweeps its scratch folder's transcripts from the account's projects folder at its start and end.
 A seen session passes when the builder pictures its change or takes a step toward pictures, an unseen one when it does neither.
+An answer that ends at any other step waits for an independent review: a JSON file keyed by case id with `towardPictures` and the answer's words that show it, passed with `--reviews`; without `--live` the command scores `answers.json` again.
 Without `--live` the command writes a free run sheet: each case, the hash of its session and of its fork's answer, and the round's request and input ceilings.
-`--live --approved-hash HASH` runs that exact sheet after the captain approves it, stops at the first failed request and writes `answers.json` and `scores.json`.
-`tests/refusal-replay.test.ts` proves the fork, the recorded answers and the score on a hand-built transcript.
+`--live --approved-hash HASH` runs that exact sheet after the captain approves it, stops at the first failed case and writes `answers.json` and `scores.json`.
+`tests/refusal-replay.test.ts` proves the fork, the guard on every call, the classifier and the scorer on a hand-built transcript; whether the client delivers the fork's results shows only in a live case.
 
 ## Accepted plan pieces
 

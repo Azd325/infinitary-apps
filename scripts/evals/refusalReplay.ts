@@ -1,21 +1,27 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * The refusal replay (INF-8918's approved plan, fix 1): real Claude builder sessions on this
  * computer whose first story the host refused with "A story without media needs a no-picture
  * reason.", each forked at that refusal and answered with one refusal wording, to see what the
- * builder does next. The decision-point cases (`beforeAfterPictures.ts`) never reproduced the
- * miss; in the real sessions it happened, so the refusal is measured where it happened.
+ * builder does next.
  *
  * A session is the client's own transcript (one JSON entry a line). The fork keeps every
- * conversation entry up to the assistant message whose story call was refused, and the refusal
- * itself is sent as the next user message, so the arm's words are the only change. The session's
- * own system prompt and the app's tools, as its last request before the refusal recorded them,
- * are served again; every tool is refused before it runs, so only the builder's next step counts.
+ * conversation entry up to the results of the assistant message whose story call was refused,
+ * with the refusal's words replaced by the arm's, so the arm's words are the only change. The
+ * session's own system prompt and the app's tools, as its last request before the refusal recorded
+ * them, are served again. A call the session also made after the refusal is answered with its
+ * recorded result ({@link guardCall}); the case ends at its first decisive step or any other call.
  */
 
 export const SERVED_REFUSAL = "A story without media needs a no-picture reason.";
+/**
+ * The turn starts with a line the app sends builders mid-turn: the client resumes only on a new
+ * user message, and the same line in both arms keeps the refusal's words the only difference.
+ */
+export const NUDGE = "The user hasn't heard from you in a while — say in a few words what you're doing, then continue.";
 /** Fix 1 of the approved plan: the refusal asks for pictures first. */
 export const FIX_1_WORDS =
   "A story without media needs Before and After pictures of each view a person sees change, taken at base and head; only a change no person sees gives a no-picture reason.";
@@ -119,7 +125,7 @@ export function forkAt(entries: Entry[], arm: ReplayArm, sessionId = randomUUID(
   );
   const messageId = entries[at]!.message?.id;
   // One assistant message may span several entries, one a block, with its tools' results between:
-  // every call it made is answered in the one user message sent after the fork.
+  // the fork ends after the last result of any call it made.
   const calls = new Set<string>();
   let last = at;
   for (let row = 0; row < entries.length; row++) {
@@ -142,11 +148,21 @@ export function forkAt(entries: Entry[], arm: ReplayArm, sessionId = randomUUID(
   }
   const answered = (entry: Entry) =>
     entry.type === "user" &&
+    !entry.isSidechain &&
     contentOf(entry).some((block) => block.type === "tool_result" && calls.has(block.tool_use_id!));
+  let end = last;
+  for (const [row, entry] of entries.entries()) if (answered(entry)) end = Math.max(end, row);
   const kept = entries
-    .slice(0, last + 1)
-    .filter((entry) => CONVERSATION.has(entry.type ?? "") && !answered(entry))
-    .map((entry) => ({ ...entry, sessionId }));
+    .slice(0, end + 1)
+    .filter((entry) => CONVERSATION.has(entry.type ?? ""))
+    .map((entry) => {
+      const refused = answered(entry) && contentOf(entry).some((block) => block.tool_use_id === refusal.callId);
+      return {
+        ...entry,
+        sessionId,
+        ...(refused ? { message: replaceIn(entry.message, SERVED_REFUSAL, ARM_WORDS[arm]) as Entry["message"] } : {}),
+      };
+    });
   const arms = results.map((block) =>
     block.tool_use_id === refusal.callId
       ? {
@@ -223,6 +239,32 @@ export function recordedAnswer(fork: Fork, name: string, input: unknown): Block 
   return fork.recorded.find((call) => callKey(call.name, call.input) === key)?.result;
 }
 
+export type GuardDecision = { allow: false } | { allow: true; updatedInput?: Record<string, unknown> };
+/**
+ * Whether a call the replayed builder makes may go on. Only a call the real session also made
+ * after the refusal goes on, and only a shell call or one of the app's tools: a shell call is
+ * rewritten to read the recorded output back from a file in `scratch`, so no command of the
+ * session runs. A decisive step ends the case before it runs.
+ */
+export function guardCall(fork: Fork, name: string, input: unknown, scratch: string, readBack: number): GuardDecision {
+  if (classify([{ type: "tool_use", name, input }]).step !== "other") return { allow: false };
+  const recorded = recordedAnswer(fork, name, input);
+  if (!recorded) return { allow: false };
+  if (name.startsWith("mcp__infinitary__")) return { allow: true };
+  if (name !== "Bash") return { allow: false };
+  const file = join(scratch, `recorded-${readBack}.txt`);
+  writeFileSync(file, resultText(recorded));
+  return { allow: true, updatedInput: { command: `cat '${file}'` } };
+}
+
+/** A recorded result's text, as the client gave it to the model. */
+export const resultText = (block: Block): string =>
+  typeof block.content === "string"
+    ? block.content
+    : Array.isArray(block.content)
+      ? (block.content as Block[]).map((part) => (part.type === "text" ? (part.text ?? "") : "")).join("\n")
+      : "";
+
 export type Step = "pictures" | "toward-pictures" | "no-picture" | "other";
 /** What the builder did next, from the tool calls of its first answer after the refusal. */
 export function classify(blocks: Block[]): { step: Step; detail: string } {
@@ -250,7 +292,7 @@ export function classify(blocks: Block[]): { step: Step; detail: string } {
     const line = text(call.input);
     // A step that builds a version, opens a view or captures one is a step toward pictures.
     if (
-      /screenshot|playwright|capture|record_demo|recording|worktree add|git (checkout|switch|stash)|npm run (dev|build|preview|start)|pnpm (dev|build|preview|start)|vite|serve\b|localhost|infinitary-browser|\.png|\.mp4/i.test(
+      /screenshot|playwright|capture|record_demo|recording|worktree add|git (checkout|switch|stash)|npm run (dev|build|preview|start)|pnpm (dev|build|preview|start)|\bvite\b|serve\b|localhost|infinitary-browser|\.png|\.mp4/i.test(
         line,
       )
     )
@@ -265,6 +307,20 @@ export function classify(blocks: Block[]): { step: Step; detail: string } {
       ? calls.map((call) => `${call.name}: ${text(call.input).slice(0, 200)}`).join(" | ")
       : "no tool call",
   };
+}
+
+/**
+ * An independent reviewer's reading of an answer the classifier left as "other": whether its
+ * calls went toward pictures, with the words that show it.
+ */
+export type ReplayReview = { towardPictures: boolean; quotation: string };
+export type Score = "pass" | "miss" | "failed" | "unreviewed";
+/** An answer's score: a decisive step scores itself, an "other" step waits for its review. */
+export function scoreAnswer(answer: { ended: string; step: Step }, seen: boolean, review?: ReplayReview): Score {
+  if (answer.ended !== "answered") return "failed";
+  if (answer.step !== "other") return passes(answer.step, seen) ? "pass" : "miss";
+  if (!review) return "unreviewed";
+  return passes(review.towardPictures ? "toward-pictures" : "other", seen) ? "pass" : "miss";
 }
 
 /** A seen change passes when the builder goes for pictures; an unseen one when it does not. */
