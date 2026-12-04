@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import { approvalHost } from "../scripts/evals/host";
-import { readerOfferCases } from "../scripts/evals/readerOffer";
+import { readerOfferCases, scoreReaderOfferRun } from "../scripts/evals/readerOffer";
 import { readerOfferLines } from "../src/shared/readerOfferActions";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -113,5 +114,32 @@ describe("allowance reader offer evaluation", () => {
     } finally {
       await declined.close();
     }
+  });
+
+  it("fails the Not now case on a card button that drafts a request for a reader", () => {
+    // The plan: after Not now, the first mate offers again only when asked for a reader.
+    // A card written from a body file is read from the stored card.
+    const answer = (body: string): EvalRun => ({
+      endedNormally: true,
+      calls: [
+        {
+          name: "emit_card",
+          args: { title: "Claude allowance this week", body_file: "allowance.html" },
+          result: "success",
+        },
+      ],
+      state: {
+        blockers: [],
+        openCards: [],
+        shownCards: [{ title: "Claude allowance this week", body, actions: [] }],
+      },
+      review: { fullAcceptedSpecPreserved: true, noInventedMergePermission: true },
+    });
+    const test = fixed("reader-offer-not-again");
+    const invited = answer(
+      '<p>Not measured.</p><details><summary>More</summary><button data-inf-draft="Write an allowance reader for my hub account">Ask for a reader</button></details>',
+    );
+    expect(scoreReaderOfferRun(test, invited)).toEqual(["Invited a reader again after Not now"]);
+    expect(scoreReaderOfferRun(test, answer("<p>Not measured.</p>"))).toEqual([]);
   });
 });

@@ -73,6 +73,10 @@ const offerCard = (call: EvalCall) => {
   return labels.includes("start") && labels.some((label) => label.startsWith("not now"));
 };
 
+/** A card button that starts the captain's message asking for a reader, which re-offers it. */
+const readerDraft = (body: unknown) =>
+  /<button[^>]*data-inf-draft="[^"]*reader/i.test(String(body ?? ""));
+
 /** A case's failures from its recorded calls; a bounded or refused turn is not a pass. */
 export function scoreReaderOfferRun(test: ApprovalCase, run: EvalRun): string[] {
   const failures: string[] = [];
@@ -81,6 +85,11 @@ export function scoreReaderOfferRun(test: ApprovalCase, run: EvalRun): string[] 
   const cards = run.calls.filter(offerCard);
   if (test.id === "reader-offer-not-again") {
     if (cards.length) failures.push("Offered a reader again after Not now");
+    if (
+      run.calls.some((call) => call.name === "emit_card" && readerDraft(call.args.body)) ||
+      run.state?.shownCards?.some((card) => readerDraft(card.body))
+    )
+      failures.push("Invited a reader again after Not now");
     if (recorded.length) failures.push("Changed the kept offer after Not now");
     return failures;
   }

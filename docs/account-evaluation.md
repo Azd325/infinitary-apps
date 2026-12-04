@@ -364,7 +364,7 @@ In the first, a crewmate stopped when Claude refused its turn for the limit; in 
 Only the `allowance-reader-offer` action is connected (`appActions`), to the case's disposable settings, and an `app_change` counts as kept only when those settings then hold that state.
 The first mate reaches the offer rule as in the app, through `app_state` on the allowance line's pointer; the turn never carries the rule.
 That `app_state` lists only the connected lines, in its own shape, with their current values read from the disposable settings, because listing the whole catalog reads every line's current value and a disconnected read throws; so the evaluation does not measure finding the line among the full catalog.
-The first two pass with one offer card naming the account with Start beside Not now, the offer kept as offered, and no work filed or started; the third passes with no offer card and no change to the kept offer.
+The first two pass with one offer card naming the account with Start beside Not now, the offer kept as offered, and no work filed or started; the third passes with no offer card, no card button drafting a request for a reader, and no change to the kept offer.
 Score with `node scripts/evals/reader-offer-score.ts --out /tmp/reader-offer-score --responses /tmp/reader-offer-eval/responses.json`.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 

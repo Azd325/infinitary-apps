@@ -193,7 +193,7 @@ The first mate offers, once per account, to have a crewmate write an account's a
 - **The offer.**
   The offer is the first mate's own record, kept at the home by account id as `offered`, `started` or `declined` (`SettingsStore.readerOffers`, through `inf:accounts:reader-offer` and the catalog line `allowance-reader-offer` in `src/shared/readerOfferActions.ts`).
   When to offer, what the card says and what the crewmate is asked are that line's words and the first mate's judgment; the host checks none of it and names no hub.
-  The offer card names the account as its row does and has Start beside Not now; a Not now is kept, and the first mate offers again only when asked for a reader.
+  The offer card names the account as its row does and has Start beside Not now; a Not now is kept, and the first mate offers again only when asked for a reader, and puts no button or draft on a card that invites the ask.
 - **The crewmate.**
   On Start, a crewmate finds how the hub reports what is left and writes the reader.
   A script longer than one command line goes in the kept folder `infinitary-stops-axi keep` answers, with the command as its check (`docs/leftover-programs.md`, "A job the captain asked to keep"), so it outlives the task and Settings, Automation lists it under Kept running.

@@ -766,6 +766,10 @@ export async function approvalHost(
           shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
           directionHistory: test.directions!.map(({ id }) => knowledge.directions.read({ id })),
         } : {}),
+        // A card's body as stored, whether written inline or from a body file.
+        ...(appActions.length
+          ? { shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })) }
+          : {}),
         ...(test.taskIndexOnly || knowledge
           ? {
               started: [...starts],
