@@ -135,6 +135,7 @@ Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like C
 ## An allowance reader
 
 Claude Code access a company set up (`docs/claude-client.md`, "Access a company set up") bills wherever its hub bills, so the sensor cannot read its allowance and the row is not measured.
+A custom connection on a token command takes the same reader, saved in its connection form; its reading is read, shown and held as below (`docs/custom-api.md`, "An allowance reader").
 An allowance reader is a command the person gives the account that asks their hub how much is left and prints one reading as JSON (`src/shared/allowanceReader.ts`, `src/core/quota/allowanceReader.ts`):
 
 ```json
