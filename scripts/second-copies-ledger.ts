@@ -430,13 +430,6 @@ export const LEDGER: Ledger = {
         { path: "src/core/helper/run.ts", name: "!fileEventsFixture) return \"failed\"" },
       ],
     },
-    "root-package-install": {
-      merges: "start-and-update",
-      sides: [
-        { path: "src/core/update/linuxInstall.ts", name: "PRIVILEGED_INSTALL" },
-        { path: "src/core/devices/ubuntuPackage.ts", name: "INSTALL_AS_ROOT" },
-      ],
-    },
     "checked-download": {
       stands: "platform",
       why: "a Mac's download runs by shell over SSH before any copy of the app is on it, an older Mac's and a join command's included; the home's runs in its own app",

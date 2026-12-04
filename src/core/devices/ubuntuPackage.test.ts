@@ -14,13 +14,12 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { LINGER_OFF_LINE, STAGE_KEPT_LINE } from "../update/rootInstall";
 import { shellWord } from "./shellWord";
 import {
   INSTALL_AS_ROOT,
-  LINGER_OFF_LINE,
   STAGE_AS_ROOT,
   STAGE_DEB_LINE,
-  STAGE_KEPT_LINE,
   STAGE_READY_LINE,
   STAGE_RECEIVED_LINE,
 } from "./ubuntuPackage";
