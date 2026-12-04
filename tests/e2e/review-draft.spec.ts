@@ -29,7 +29,7 @@ import { pressKey } from "./windowKeys";
  * INF-8759's approved plan, piece 2, from publication to merge: in a project
  * whose merges need a review, the crew's pull request opens as a draft, so
  * no teammate is asked before the captain's click; the strip reads "#42 ·
- * draft · your teammates have not seen it" and names who the click asks;
+ * draft · your click marks it ready" and names who the click asks;
  * the button reads Send for review, and one click marks the draft ready and
  * keeps the approval; Activity names who the host asked; once a reviewer
  * approves, the kept approval merges that version, once.
