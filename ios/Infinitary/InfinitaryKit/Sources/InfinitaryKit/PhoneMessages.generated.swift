@@ -2298,6 +2298,7 @@ public enum PhoneMessages {
     public static func `panelChangeAccountPause`() -> String { PhoneWords.format("panelChangeAccountPause", []) }
     public static func `panelChangeAccountPrefer`() -> String { PhoneWords.format("panelChangeAccountPrefer", []) }
     public static func `panelChangeAccountRename`() -> String { PhoneWords.format("panelChangeAccountRename", []) }
+    public static func `panelChangeAccountUseOn`() -> String { PhoneWords.format("panelChangeAccountUseOn", []) }
     public static func `panelChangeAmbientAway`() -> String { PhoneWords.format("panelChangeAmbientAway", []) }
     public static func `panelChangeAmbientMusic`() -> String { PhoneWords.format("panelChangeAmbientMusic", []) }
     public static func `panelChangeAmbientOwnStyle`() -> String { PhoneWords.format("panelChangeAmbientOwnStyle", []) }
@@ -8252,6 +8253,7 @@ extension PhoneWords {
         "panelChangeAccountPause": [],
         "panelChangeAccountPrefer": [],
         "panelChangeAccountRename": [],
+        "panelChangeAccountUseOn": [],
         "panelChangeAmbientAway": [],
         "panelChangeAmbientMusic": [],
         "panelChangeAmbientOwnStyle": [],

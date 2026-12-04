@@ -21429,6 +21429,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing waits on it now`;
   }
+  function cardClaudeSwitchOutdated() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ظهرت بطاقة النقل هذه قبل أن تسمّي العمل الذي تنقله، لذلك لم يُنقل شيء. البطاقة الجديدة تسمّي العمل الذي تنقله.`;
+      case "de":
+        return `Diese Umzugskarte erschien, bevor sie die Arbeit nannte, die sie verschiebt, daher wurde nichts verschoben. Eine neue Karte nennt die Arbeit, die sie verschiebt.`;
+      case "es":
+        return `Esta tarjeta de traslado apareció antes de nombrar el trabajo que mueve, así que no se movió nada. Una tarjeta nueva nombra el trabajo que mueve.`;
+      case "fr":
+        return `Cette carte de déplacement est apparue avant de nommer le travail qu’elle déplace, donc rien n’a été déplacé. Une nouvelle carte nomme le travail qu’elle déplace.`;
+      case "ja":
+        return `この移動カードは移す作業を示す前に表示されたため、何も移動していません。新しいカードには移す作業が表示されます。`;
+      case "ko":
+        return `이 이동 카드는 옮길 작업을 표시하기 전에 나타났기 때문에 아무것도 옮기지 않았습니다. 새 카드에는 옮길 작업이 표시됩니다.`;
+      case "pt-BR":
+        return `Este cartão de mudança apareceu antes de indicar o trabalho que move, então nada foi movido. Um novo cartão indica o trabalho que move.`;
+      case "zh-Hans":
+        return `这张移动卡片在列出要移动的工作之前就已出现，因此没有移动任何内容。新的卡片会列出要移动的工作。`;
+      case "zh-Hant":
+        return `這張移動卡片在列出要移動的工作之前就已出現，因此沒有移動任何內容。新的卡片會列出要移動的工作。`;
+      case "en-XA":
+        return `[Ţĥîš ɱöṽé çáŕð ŵáš ŕáîšéð ƀéƒöŕé îţ ñáɱéð ţĥé ŵöŕķ îţ ɱöṽéš, šö ñöţĥîñĝ ɱöṽéð. Å ñéŵ çáŕð ñáɱéš ţĥé ŵöŕķ îţ ɱöṽéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This move card was raised before it named the work it moves, so nothing moved. A new card names the work it moves.‬`;
+    }
+    return `This move card was raised before it named the work it moves, so nothing moved. A new card names the work it moves.`;
+  }
   function cardClaudeSwitchRoom(input2) {
     const to = input2.to;
     switch (currentLanguage()) {
@@ -63968,6 +63995,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮this computer‬`;
     }
     return `this computer`;
+  }
+  function placeUseOnNoneHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد حساب على هذا الكمبيوتر مسموح له بتشغيل عمل هذا المشروع. أضف المشروع إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.`;
+      case "de":
+        return `Kein Konto auf diesem Computer darf die Arbeit dieses Projekts ausführen. Füge das Projekt unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.`;
+      case "es":
+        return `Ninguna cuenta de este ordenador tiene permitido ejecutar el trabajo de este proyecto. Añade el proyecto al «Usar en» de una cuenta en Configuración → Inteligencia.`;
+      case "fr":
+        return `Aucun compte de cet ordinateur ne peut faire tourner le travail de ce projet. Ajoutez le projet au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.`;
+      case "ja":
+        return `このコンピュータには、このプロジェクトの作業を実行できるアカウントがありません。設定 → インテリジェンス で、どれかのアカウントの使用先にこのプロジェクトを加えてください。`;
+      case "ko":
+        return `이 컴퓨터에는 이 프로젝트의 작업을 실행할 수 있는 계정이 없습니다. 설정 → 지능에서 계정의 사용 범위에 이 프로젝트를 추가하세요.`;
+      case "pt-BR":
+        return `Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.`;
+      case "zh-Hans":
+        return `这台电脑上没有账户可以运行这个项目的工作。在 设置 → 智能 中把这个项目加入某个账户的“用于”。`;
+      case "zh-Hant":
+        return `這台電腦上沒有帳號可以執行這個專案的工作。在 設定 → 智慧等級 中把這個專案加入某個帳號的「用於」。`;
+      case "en-XA":
+        return `[Ñö áççöûñţ öñ ţĥîš çöɱþûţéŕ ɱáý ŕûñ ţĥîš þŕöĵéçţ'š ŵöŕķ. Åðð ţĥé þŕöĵéçţ ţö áñ áççöûñţ'š Ûšé öñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No account on this computer may run this project's work. Add the project to an account's Use on in Settings → Intelligence.‬`;
+    }
+    return `No account on this computer may run this project's work. Add the project to an account's Use on in Settings → Intelligence.`;
   }
   function placeUseOnWait(input2) {
     const project = input2.project;
@@ -146173,6 +146227,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardClaudeSwitchKeepWaiting,
     cardClaudeSwitchMove,
     cardClaudeSwitchNothingWaits,
+    cardClaudeSwitchOutdated,
     cardClaudeSwitchRoom,
     cardClaudeSwitchThere,
     cardClaudeSwitchTitle,
@@ -147620,6 +147675,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeRunningAs,
     placeTaskWait,
     placeThisComputer,
+    placeUseOnNoneHere,
     placeUseOnWait,
     planNeedEvent,
     planNeedPartApproved,
@@ -150904,6 +150960,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardClaudeSwitchKeepWaiting": [],
     "cardClaudeSwitchMove": ["to"],
     "cardClaudeSwitchNothingWaits": [],
+    "cardClaudeSwitchOutdated": [],
     "cardClaudeSwitchRoom": ["to"],
     "cardClaudeSwitchThere": ["to", "where"],
     "cardClaudeSwitchTitle": ["to"],
@@ -152351,6 +152408,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeRunningAs": ["user"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
+    "placeUseOnNoneHere": [],
     "placeUseOnWait": ["project"],
     "planNeedEvent": ["event"],
     "planNeedPartApproved": ["part"],
