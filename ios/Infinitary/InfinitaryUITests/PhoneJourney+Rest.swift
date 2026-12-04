@@ -343,6 +343,7 @@ extension PhoneJourney {
         let computerPreview = app.otherElements["crew-computer-preview"]
         XCTAssertTrue(homeName.isHittable, "The fitted stage shows the home computer name")
         let computerName = homeName.label
+        XCTAssertFalse(computerPreview.exists, "The final pinch leaves the computer preview closed before the deliberate tap")
         tapOnPhone(homeName, repeatDiscarded: false)
         XCTAssertTrue(computerPreview.waitForPresence(timeout: 10), "A deliberate name tap still opens the computer preview after pinch")
         XCTAssertTrue(computerPreview.staticTexts[computerName].exists)
