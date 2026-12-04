@@ -1,6 +1,8 @@
 import type { ComputerReach } from "@shared/devices";
 import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
+import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
+import { type HomeComputerOptions, homeComputer } from "./homeComputer";
 
 /**
  * The computer port (docs/helper.md, "A new feature"; docs/architecture.md
@@ -69,4 +71,9 @@ export class ComputerPort {
   at(deviceId: string | null): Computer {
     return deviceId === null ? this.home : this.there(deviceId);
   }
+}
+
+/** The port over the home's own adapter and one for each computer that runs work. */
+export function computerPortOf(home: HomeComputerOptions, there: DeviceComputerOptions) {
+  return new ComputerPort(homeComputer(home), (deviceId) => deviceComputer(there, deviceId));
 }

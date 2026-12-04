@@ -19,7 +19,7 @@ import type { WorkPosture } from "@shared/workPosture";
 import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
 import { startClaudeAccountCardsThere } from "./accounts/claudeAccountCardsThere";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
-import { buildProviderViews } from "./accounts/providerViews";
+import { providerViewsOf } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
@@ -31,10 +31,7 @@ import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { ComputerPort } from "./computers/computers";
-import { deviceComputer } from "./computers/deviceComputer";
-import { homeComputer } from "./computers/homeComputer";
-import { computerForgesOf } from "./computers/signInsReport";
+import { computerPortOf } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeDecisions } from "./decisions/homeDecisions";
@@ -1516,50 +1513,19 @@ export async function createServices(
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
   const providerViews = () =>
-    buildProviderViews({
-      piProviders: () => auth.providers(),
-      backends: new Map([claudeBackend, antigravity.backend].map((b) => [b.id, b] as const)),
-      accounts: () =>
-        vault.list().map((account) => ({
-          providerId: account.providerId,
-          connected: vault.connectedSync(account.id),
-        })),
-    });
-  // The computer port (src/core/computers/): the home and each computer that runs work, alike.
-  const computerPort = new ComputerPort(
-    homeComputer({
-      report: {
-        providers: () => providerViews(),
-        allowance: () => quota.latest() ?? null,
-        forges: () => computerForgesOf(forgeSignIns.view()),
-        accountList: (accountId) => served.read(accountId)?.models.map((model) => model.id),
-        speedCapabilities: (accountId, id) => served.speeds(accountId, id),
-        speedExpiresAt: (accountId, id) => served.speedExpiresAt(accountId, id),
-      },
+    providerViewsOf(vault, () => auth.providers(), [claudeBackend, antigravity.backend]);
+  const computerPort = computerPortOf(
+    {
+      providers: providerViews,
+      quota,
+      forges: forgeSignIns,
       vault,
-      keepGoing: (accountId, on) => homeQuota.setKeepGoingOnCredits(accountId, on),
-      upkeep: {
-        served,
-        disconnect: async (accountId) => {
-          await firstmate.disconnectAccount(accountId);
-          await supervisor.sessions.disconnectAccount(accountId);
-        },
-        forgetProvider: (providerId) => slots.forgetProvider(providerId),
-        settings,
-        reconcile: () => void firstLaunch.firstRun.reconcile(),
-        modelsChanged: () => emit("inf:models:changed", { ok: true }),
-      },
+      homeQuota,
+      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
+      firstRun: () => firstLaunch.firstRun,
       now: ticker.now,
-    }),
-    (deviceId) =>
-      deviceComputer(
-        {
-          signIns: deviceSignIns,
-          reachOf,
-          changesOf: (id) => workDevices.version(id)?.changes,
-        },
-        deviceId,
-      ),
+    },
+    { signIns: deviceSignIns, reachOf, changesOf: (id) => workDevices.version(id)?.changes },
   );
   const credits = startHomeCredits({
     homeQuota,

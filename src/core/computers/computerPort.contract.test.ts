@@ -21,24 +21,30 @@ async function homeWorld(prefix: string) {
   const settings = new SettingsStore(db);
   const told = { modelsChanged: 0 };
   const computer = homeComputer({
-    report: {
-      providers: () => [],
-      allowance: () => null,
-      forges: () => NO_FORGES,
-      accountList: LISTED,
-    },
+    providers: () => [],
+    quota: { latest: () => undefined },
+    forges: { view: () => ({ ...NO_FORGES, flow: null, ended: null }) },
     vault,
-    keepGoing: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
+    homeQuota: {
+      setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
+    },
     upkeep: {
-      served: { forget: () => {}, refresh: () => undefined },
-      disconnect: async () => {},
-      forgetProvider: () => {},
+      served: {
+        forget: () => {},
+        refresh: () => undefined,
+        read: () => ({ models: LISTED().map((id) => ({ id })), at: 0 }),
+        speeds: () => undefined,
+        speedExpiresAt: () => undefined,
+      },
       settings,
-      reconcile: () => {},
-      modelsChanged: () => {
+      slots: { forgetProvider: () => {} },
+      firstmate: { disconnectAccount: async () => {} },
+      sessions: { disconnectAccount: async () => {} },
+      emit: () => {
         told.modelsChanged += 1;
       },
     },
+    firstRun: () => ({ reconcile: () => {} }),
     now: Date.now,
   });
   const close = async () => {

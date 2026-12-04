@@ -445,6 +445,11 @@
     },
     {
       "from": "computers",
+      "to": "models",
+      "why": "reports what each account's served models list"
+    },
+    {
+      "from": "computers",
       "to": "claude",
       "why": "reads Claude models' reasoning levels"
     },

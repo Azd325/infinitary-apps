@@ -11,6 +11,7 @@ import {
   servedForHome,
 } from "@shared/signIns";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
+import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
 
 /**
@@ -104,5 +105,19 @@ export function computerForgesOf(view: ForgesView): ComputerForges {
     hosts: view.hosts,
     ...(view.servers?.length ? { servers: view.servers } : {}),
     ...(view.githubCli ? { githubCli: true } : {}),
+  };
+}
+
+/** The served models' reads `servedLists` asks of each account. */
+export type ServedLists = Pick<ServedModels, "read" | "speeds" | "speedExpiresAt">;
+
+/** What a computer's served models say of each account, as `SignInsSource` reads it. */
+export function servedLists(
+  served: ServedLists,
+): Pick<SignInsSource, "accountList" | "speedCapabilities" | "speedExpiresAt"> {
+  return {
+    accountList: (accountId) => served.read(accountId)?.models.map((model) => model.id),
+    speedCapabilities: (accountId, id) => served.speeds(accountId, id),
+    speedExpiresAt: (accountId, id) => served.speedExpiresAt(accountId, id),
   };
 }

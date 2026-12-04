@@ -1,46 +1,59 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import type { RoutingSettings } from "@shared/quota";
+import type { ForgesView } from "@shared/forges";
+import type { ProviderView } from "@shared/providers";
+import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
 import type { AccountVault } from "../pi/accountVault";
 import type { AccountChange, Computer } from "./computers";
-import { type SignInsSource, signInsReport } from "./signInsReport";
+import { computerForgesOf, type ServedLists, servedLists, signInsReport } from "./signInsReport";
 
 /**
  * What the home keeps in step with its own accounts, beside the store: the
  * conversations bound to one, its served models, the model slots, routing's
- * pins, the first mate's account and the first-run gate. A computer that
- * runs work keeps none of these for its own accounts; the home reads its
- * rows back instead.
+ * pins, the first mate's account and the window's model pickers. A computer
+ * that runs work keeps none of these for its own accounts; the home reads
+ * its rows back instead.
  */
 export type HomeUpkeep = {
-  served: { forget: (accountId: string) => void; refresh: (accountId: string) => unknown };
-  /** Ends the conversations bound to a custom connection before its account goes. */
-  disconnect: (accountId: string) => Promise<void>;
-  forgetProvider: (providerId: string) => void;
+  served: ServedLists & {
+    forget: (accountId: string) => void;
+    refresh: (accountId: string) => unknown;
+  };
   settings: {
     getRoutingSettings: () => RoutingSettings;
     setRoutingSettings: (settings: RoutingSettings) => void;
     getFirstmateAccount: () => string | null;
     setFirstmateAccount: (accountId: string | null) => void;
   };
-  reconcile: () => void;
-  /** Tells the window and the pickers that the models on offer changed. */
-  modelsChanged: () => void;
+  slots: { forgetProvider: (providerId: string) => void };
+  /** These two end the conversations bound to a custom connection before its account goes. */
+  firstmate: { disconnectAccount: (accountId: string) => Promise<unknown> };
+  sessions: { disconnectAccount: (accountId: string) => Promise<unknown> };
+  emit: (channel: "inf:models:changed", payload: { ok: true }) => void;
 };
 
 export type HomeComputerOptions = {
-  /** The home's own sign-ins, read in place. */
-  report: Omit<SignInsSource, "vault" | "rows">;
+  /** What it can sign in to, with why it cannot (`buildProviderViews`). */
+  providers: () => ProviderView[];
+  quota: { latest: () => QuotaSnapshotView | undefined };
+  forges: { view: () => ForgesView };
   vault: AccountVault;
-  /** Keep going on credits for the home's own account (`HomeQuota.setKeepGoingOnCredits`). */
-  keepGoing: (accountId: string, on: boolean) => void;
+  homeQuota: { setKeepGoingOnCredits: (accountId: string, on: boolean) => void };
   upkeep: HomeUpkeep;
+  /** Read at each change: the first-run gate starts after the port does. */
+  firstRun: () => { reconcile: () => unknown };
   now: () => number;
 };
 
 /** The home through the computer port (`./computers.ts`): its own store, called directly. */
 export function homeComputer(options: HomeComputerOptions): Computer {
   const said = async () => ({
-    signIns: await signInsReport({ ...options.report, vault: options.vault }),
+    signIns: await signInsReport({
+      vault: options.vault,
+      providers: options.providers,
+      allowance: () => options.quota.latest() ?? null,
+      forges: () => computerForgesOf(options.forges.view()),
+      ...servedLists(options.upkeep.served),
+    }),
     asOf: options.now(),
   });
   return {
@@ -62,7 +75,7 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
   switch (change.kind) {
     case "rename":
       vault.rename(change.accountId, change.label);
-      upkeep.modelsChanged();
+      modelsChanged(upkeep);
       return;
     case "set-enabled": {
       const { accountId, enabled } = change;
@@ -70,15 +83,15 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
       if (enabled && isCustomApiProvider(vault.get(accountId)?.providerId ?? ""))
         await vault.runtimeFor(accountId);
       if (enabled) void upkeep.served.refresh(accountId);
-      upkeep.reconcile();
-      upkeep.modelsChanged();
+      void options.firstRun().reconcile();
+      modelsChanged(upkeep);
       return;
     }
     case "pin":
       vault.setPin(change.providerId, change.accountId);
       return;
     case "keep-going":
-      options.keepGoing(change.accountId, change.on);
+      options.homeQuota.setKeepGoingOnCredits(change.accountId, change.on);
       return;
     case "remove":
       return removeHere(options, change.accountId);
@@ -91,22 +104,28 @@ async function removeHere(options: HomeComputerOptions, accountId: string): Prom
   const custom = isCustomApiProvider(removed?.providerId ?? "");
   if (custom) {
     vault.customClose(accountId);
-    await upkeep.disconnect(accountId);
+    await upkeep.firstmate.disconnectAccount(accountId);
+    await upkeep.sessions.disconnectAccount(accountId);
   }
   await vault.remove(accountId);
   upkeep.served.forget(accountId);
   if (custom && removed) {
-    upkeep.forgetProvider(removed.providerId);
+    upkeep.slots.forgetProvider(removed.providerId);
     const routing = upkeep.settings.getRoutingSettings();
     upkeep.settings.setRoutingSettings({
       ...routing,
       pins: routing.pins.filter((pin) => pin.provider !== removed.providerId),
     });
   }
-  upkeep.modelsChanged();
+  modelsChanged(upkeep);
   // A removed flagship un-pins; the agent re-derives at the next idle
   // boundary and announces the move.
   if (!custom && upkeep.settings.getFirstmateAccount() === accountId)
     upkeep.settings.setFirstmateAccount(null);
-  upkeep.reconcile();
+  void options.firstRun().reconcile();
+}
+
+/** Tells the window and the pickers that the models on offer changed. */
+function modelsChanged(upkeep: HomeUpkeep): void {
+  upkeep.emit("inf:models:changed", { ok: true });
 }
