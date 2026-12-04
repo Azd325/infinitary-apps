@@ -203,8 +203,11 @@ type Uncarried<C extends WorkToolChannel> = Entry<C>["carries"] extends "fields"
 type NotCarried = {
   /** The home resolves these, and only the first mate declares the rest (`EmittedCardInput`). */
   "inf:work:card": "taskId" | "reviewTaskId" | "attachment" | "risk" | "afterMerge" | "aboutTask";
-  /** The home reads the captain's words itself, from the card `captainWordsFrom` names. */
-  "inf:work:report": "captainWords";
+  /**
+   * The home reads the captain's words itself, from the card `captainWordsFrom`
+   * names, and keeps an ask's whole words itself when it cuts them (`deliveredAsk`).
+   */
+  "inf:work:report": "captainWords" | "whole";
   /** A release file never leaves its computer: the forwarder refuses it (`PLACED_RELEASE_FILE_REFUSAL`). */
   "inf:work:github-write": "file";
 };
