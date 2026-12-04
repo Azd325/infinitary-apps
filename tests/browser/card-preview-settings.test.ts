@@ -236,4 +236,12 @@ test("the frame reports only the dial preview's reachable named questions as ste
   if (!frame) throw new Error("The dial preview frame was not mounted");
   frame.style.width = "360px";
   await expect.poll(body.reading).toMatchObject({ of: 7, steps: 2 });
+  await inFrame(() => {
+    document.querySelector("details")?.setAttribute("inert", "");
+  });
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 1 });
+  await inFrame(() => {
+    document.querySelector("details")?.removeAttribute("inert");
+  });
+  await expect.poll(body.reading).toMatchObject({ of: 7, steps: 2 });
 });

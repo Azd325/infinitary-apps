@@ -1305,8 +1305,9 @@ describe("a card body's form (inline decisions, contract 4.22)", () => {
     controller.expectDocument();
     controller.receive({ fm: 2, type: "answers", document: "survey", ...active });
     expect(observed.steps).toBeUndefined();
+    const beforeBirth = posted.length;
     controller.receive({ fm: 2, type: "ready", document: "revised-survey" });
-    expect(posted).toContainEqual({ fm: 2, type: "form", fill: active.answers });
+    expect(posted.slice(beforeBirth)).toContainEqual({ fm: 2, type: "form", fill: active.answers });
     controller.receive({ fm: 2, type: "answers", document: "revised-survey", ...active, steps: 1 });
     expect(observed.steps).toBe(1);
     controller.dispose();

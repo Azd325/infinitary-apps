@@ -8,7 +8,7 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
   // card's questions"): each question with a control a person can reach, in
   // the order the body asks them. A preview's staged settings have none.
   function reachable(control) {
-    if (control.matches(":disabled") || kindOf(control) === "hidden" || getComputedStyle(control).visibility !== "visible") return false;
+    if (control.closest("[inert]") || control.matches(":disabled") || kindOf(control) === "hidden" || getComputedStyle(control).visibility !== "visible") return false;
     if (!boxless(control)) return true;
     // A folded section can be opened on landing, but not a control hidden independently of it.
     if (!control.closest("details:not([open])")) return false;
@@ -17,8 +17,8 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     }
     return true;
   }
-  function askable() {
-    return questions().filter(function (group) { return group.controls.some(reachable); });
+  function askable(groups) {
+    return (groups || questions()).filter(function (group) { return group.controls.some(reachable); });
   }
   // The Something else row whose field this is, and its question.
   function rowOfField(field) {
@@ -80,7 +80,7 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     var box = holderOf(control) || control;
     var row = control.closest("[data-inf-plan-part]");
     if (row && box.contains(row)) box = row;
-    for (var ancestor = box.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === "DETAILS") ancestor.open = true;
+    for (var ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === "DETAILS") ancestor.open = true;
     if (keyboard) control.focus({ preventScroll: true });
     resize();
     requestAnimationFrame(function () {

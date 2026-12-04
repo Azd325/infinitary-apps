@@ -1070,7 +1070,10 @@ for (const { shape, decoration, folded } of [
   test(`reachable questions step on a plan with ${shape}`, async () => {
     const userDataDir = scratchDir("infinitary-plugin-plan-questions-");
     const first = folded
-      ? `<details><summary>Which files travel</summary>${PLUGIN_FILES}</details>`
+      ? PLUGIN_FILES.replace(
+          "</legend>",
+          "</legend><details><summary>Which files travel</summary>",
+        ).replace("</fieldset>", "</details></fieldset>")
       : PLUGIN_FILES;
     seedPluginPlan(
       userDataDir,

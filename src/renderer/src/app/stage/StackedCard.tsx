@@ -263,6 +263,15 @@ export function StackedCard({
   const threadLoaded = useShellStore((s) => s.threadsLoaded[card.id] === true);
   const bodyPending = cardTakesReplies(card) && !threadLoaded;
   const showThread = inPlaceThread && showing === "thread";
+  const forgetStepReading = useCallback(() => {
+    heldAnswers.current = null;
+    if (!admitted.current) return;
+    const reading = useShellStore.getState().cardAnswers[card.id];
+    if (reading?.steps !== undefined) setCardAnswers(card.id, { ...reading, steps: undefined });
+  }, [card.id, setCardAnswers]);
+  useLayoutEffect(() => {
+    if (bodyPending || showThread) forgetStepReading();
+  }, [bodyPending, showThread, forgetStepReading]);
   // A line that arrives after the thread's first read - the captain's own
   // reply, or its author's answer - turns an in-place thread into view, as
   // it opens a collapsed one beside the card (`applyThread`): left on the
@@ -309,7 +318,7 @@ export function StackedCard({
   const unanswered = asking && answers.answered < answers.of;
   const closeRef = useRef<HTMLButtonElement>(null);
   const playable = isPlayableBody(card.body);
-  const steps = answers?.steps ?? 0;
+  const steps = bodyPending || showThread ? 0 : (answers?.steps ?? 0);
   const stepping = steps > 0;
   const questionRef = useRef<StepQuestions | null>(null);
   const bodyElement = useRef<HTMLDivElement | null>(null);
@@ -773,13 +782,7 @@ export function StackedCard({
             }}
             form={{
               fill: () => useShellStore.getState().cardAnswers[card.id]?.answers,
-              onDocumentChange: () => {
-                heldAnswers.current = null;
-                if (!admitted.current) return;
-                const reading = useShellStore.getState().cardAnswers[card.id];
-                if (reading?.steps !== undefined)
-                  setCardAnswers(card.id, { ...reading, steps: undefined });
-              },
+              onDocumentChange: forgetStepReading,
               onAnswers: (reading) => {
                 if (admitted.current) setCardAnswers(card.id, reading);
                 else heldAnswers.current = reading;
