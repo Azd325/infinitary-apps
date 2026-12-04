@@ -167,10 +167,12 @@ function mergesApproved(events: readonly HostEvent[]): boolean {
 }
 
 // INF-8759, the rule the captain's merge click rests on: "a merge goes only
-// after your click and the host's approval, at the approved version".
+// after your click and the host's approval, at the approved version", for a
+// sign-in the host does not let skip the review (INF-8780 f1, the captain's
+// answer: such a sign-in is offered a plain merge that merges at once).
 // Bounded check: every sequence of two host events after the click, each
 // followed by the kept approval's own run, on the real supervisor.
-describe("a merge goes only after the click and the host's approval, at the approved version (INF-8759)", () => {
+describe("for a sign-in that cannot skip the review, a merge goes only after the click and the host's approval, at the approved version (INF-8759)", () => {
   const sequences = HOST_EVENTS.flatMap((first) =>
     HOST_EVENTS.map((second) => [first, second] as const),
   );
