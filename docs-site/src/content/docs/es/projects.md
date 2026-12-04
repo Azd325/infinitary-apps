@@ -1,5 +1,5 @@
 ---
-source: 094c188eba624425
+source: 56bf1c2da54e03d0
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---
@@ -174,6 +174,9 @@ Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salv
 **Preguntar antes de fusionar** decide quién fusiona.
 Está activado para un proyecto nuevo, así que el trabajo terminado espera tu palabra.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
+
+**Las fusiones necesitan revisión** se activa sola cuando las reglas del proyecto, o su primera solicitud de incorporación de cambios, muestran que una fusión espera la revisión de una persona, y también puedes activarla o desactivarla tú.
+Mientras está activada, cada solicitud de incorporación de cambios se abre como borrador, y **Enviar a revisión** en su tarjeta la muestra a tus compañeros de equipo.
 
 **Cuidado** define con qué minuciosidad se comprueba el trabajo: **Rápido**, **Predeterminado** o **Cuidadoso**.
 La descripción de una solicitud de incorporación de cambios contiene la historia del cambio sin líneas ocultas.
