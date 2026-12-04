@@ -1,7 +1,7 @@
 import type { DeviceView } from "@shared/devices";
 import { describe, expect, it } from "vitest";
 import { computerContract, LISTED, ownStore } from "../../../tests/helpers/computerContract";
-import { DeviceOutOfReachError } from "../connection/connection";
+import { DeviceOutOfReachError, type WorkDeviceVersion } from "../connection/connection";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { DeviceSignIns } from "../devices/deviceSignIns";
 import type { HeldForges } from "../helper/forges";
@@ -22,6 +22,13 @@ const NO_COPIES: ComputerCopiesSide = {
   keep: async () => null,
   take: async () => {},
   retire: async () => {},
+};
+
+/** The computer that runs work said hello on this contract, listing every change. */
+const SAID_HELLO: WorkDeviceVersion = {
+  contract: "16.0.0",
+  takesWork: true,
+  changes: [...CONTRACT_CHANGES.names],
 };
 
 /** The home's adapter over a store `ownStore` made, with what its upkeep was asked to do. */
@@ -130,11 +137,7 @@ computerContract("a computer that runs work's", async () => {
       },
       onWorkDevice: () => () => {},
       inReach: () => inReach,
-      version: () => ({
-        contract: "16.0.0",
-        takesWork: true,
-        changes: [...CONTRACT_CHANGES.names],
-      }),
+      version: () => SAID_HELLO,
     },
     emit: () => {},
     broadcastEvent: () => {},
@@ -144,8 +147,8 @@ computerContract("a computer that runs work's", async () => {
     {
       signIns: there,
       reachOf: () => (inReach ? "in-reach" : "out-of-reach"),
-      changesOf: () => CONTRACT_CHANGES.names,
-      copies: () => NO_COPIES,
+      versions: { version: () => SAID_HELLO },
+      copies: { copiesOn: () => NO_COPIES },
     },
     MINI.id,
   );

@@ -32,7 +32,7 @@ import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { computerPortOf } from "./computers/computers";
-import { homeCopies, recordedCopy } from "./computers/homeCopies";
+import { homeCopies, homeCopyKeeper, recordedCopy } from "./computers/homeCopies";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeDecisions } from "./decisions/homeDecisions";
@@ -153,7 +153,6 @@ import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { sayingLetGo } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
-import { homeCopyKeeper } from "./workspace/copyKeeper";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
 
@@ -1514,7 +1513,6 @@ export async function createServices(
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
   const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
-  const changesOf = (id: string) => workDevices.version(id)?.changes;
   const computerPort = computerPortOf(
     {
       providers: providerViews,
@@ -1526,7 +1524,7 @@ export async function createServices(
       now: ticker.now,
       copies: homeCopies(workspace, recordedCopy(tasks, workspace)),
     },
-    { signIns: deviceSignIns, reachOf, changesOf, copies: (id) => placed.copies.copiesOn(id) },
+    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
   );
   const credits = startHomeCredits({
     homeQuota,

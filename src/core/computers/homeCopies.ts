@@ -1,7 +1,14 @@
 import { existsSync } from "node:fs";
+import type { KnownForgeHost } from "@shared/forge";
+import type { NamingRule } from "@shared/runbooks";
 import type { TaskRecord } from "../storage/taskRecords";
-import { gitFailure } from "../workspace/git";
-import type { TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
+import { copyKeeper } from "../workspace/copyKeeper";
+import { gitFailure, REMOTE_TIMEOUT_MS } from "../workspace/git";
+import type {
+  TaskWorkspace,
+  WorkspacePaths,
+  WorkspaceService,
+} from "../workspace/workspaceService";
 import { type ComputerCopiesSide, refuseUnkeptWork } from "./copies";
 
 /**
@@ -77,4 +84,16 @@ export function homeCopies(
       await workspace.removeTaskWorktree(found);
     },
   };
+}
+
+/**
+ * The home's copy keeper: the naming runbook's rule, the hosts the person
+ * signs in to, the pool's own limits and the dispatch fetch's bound.
+ */
+export function homeCopyKeeper(
+  paths: WorkspacePaths,
+  namingRule: () => NamingRule | null,
+  knownHosts: () => readonly KnownForgeHost[],
+): WorkspaceService {
+  return copyKeeper(paths, { namingRule, knownHosts, pool: {}, fetchTimeoutMs: REMOTE_TIMEOUT_MS });
 }
