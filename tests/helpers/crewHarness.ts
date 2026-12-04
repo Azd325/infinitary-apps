@@ -462,6 +462,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   /** The typed facts each ledger row carries beside that text (P6); undefined for a line. */
   const ledgerFacts: (WakeFacts | undefined)[] = [];
   let cards: Card[] = [];
+  /** Every cards broadcast, oldest first: what the Mac notifier and phone pushes observe. */
+  const cardBroadcasts: Card[][] = [];
   const threads: CardThread[] = [];
   const workspace = {
     createTaskWorktree: vi.fn(async (taskId: string) => ({
@@ -724,6 +726,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     broadcastEvent: (event: FmEvent) => events.push(event),
     broadcastCards: (snapshot: Card[]) => {
       cards = snapshot;
+      cardBroadcasts.push(snapshot);
     },
     broadcastThread: (thread) => threads.push(thread),
   });
@@ -741,6 +744,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ledger,
     ledgerFacts,
     cards: () => cards,
+    cardBroadcasts,
     threads,
     sessions: { open },
     workspace,

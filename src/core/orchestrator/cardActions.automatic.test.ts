@@ -141,6 +141,19 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
   it("chooses with no card in a project set to Choose quietly, and keeps the choice on the task", async () => {
     const h = await raised({ project: "quiet" });
     expect(h.supervisor.cards.snapshot().filter((card) => card.taskId === h.taskId)).toEqual([]);
+    // The Mac notifier and the phone pushes observe the cards broadcast, so a card no
+    // broadcast carries reaches neither.
+    h.supervisor.cards.flushBroadcast();
+    const decisionId = h.supervisor.cards.newestResolutionForTask(h.taskId, undefined, true)?.card
+      .id;
+    expect(decisionId).toBeDefined();
+    expect(h.cardBroadcasts.length).toBeGreaterThan(0);
+    expect(h.cardBroadcasts.flat().filter((card) => card.taskId === h.taskId)).toEqual([]);
+    const past = h.supervisor.cards.past(decisionId ?? "");
+    expect(past?.ending).toMatchObject({ how: "chose", by: "host", label: "Build it" });
+    expect(past && pastCardEndingWords(past)).toBe(
+      m.pastEndingChosenAutomatically({ label: "Build it" }),
+    );
     expect(quietNotes(h)).toEqual([
       m.taskNoteChosenQuietly({ title: "Pick the readings store", label: "Build it" }),
     ]);
