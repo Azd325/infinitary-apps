@@ -496,7 +496,9 @@ export class AutomaticPlacement {
           wait = {
             wait: shown,
             ...(held ? { held } : {}),
-            ...(signIn ? { signIn: { ...signIn, place: this.forgeWord(origin, signIn.host) } } : {}),
+            ...(signIn
+              ? { signIn: { ...signIn, place: this.forgeWord(origin, signIn.host) } }
+              : {}),
             ...(unserved ? { unserved } : {}),
             ...(namedUnserved && shown.kind === "model" ? { namedUnserved } : {}),
             ...(leftOut.length ? { leftOut } : {}),

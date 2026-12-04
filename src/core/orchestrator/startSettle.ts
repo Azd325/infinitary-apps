@@ -92,8 +92,10 @@ export class StartSettle {
    * offers Drop task.
    */
   settleFailedStart(taskId: string, caught: unknown, machine: string, swept: boolean): void {
-    if (caught instanceof ForgeAuthRequiredError)
-      return this.holdForSignIn(taskId, machine, caught.host, caught.place);
+    if (caught instanceof ForgeAuthRequiredError) {
+      this.holdForSignIn(taskId, machine, caught.host, caught.place);
+      return;
+    }
     this.core.options.tasks.starts.returnStart(taskId, {
       kind: "failed",
       reason: startFailureReason(caught),

@@ -200,7 +200,11 @@ describe("an Automatic task for a project whose host asks for a sign-in this com
       knownForgeHosts: () => [{ host: HOST, kind: "github" }],
     });
     try {
-      const { repo } = await repos.setup({ kind: "adopt", path: ledgerDir(origin), name: "ledger" });
+      const { repo } = await repos.setup({
+        kind: "adopt",
+        path: ledgerDir(origin),
+        name: "ledger",
+      });
       expect(repos.get(repo.id)?.runsOn).toBe(AUTOMATIC_COMPUTER);
       const { taskId, started } = await supervisor.intake.commission({
         title: "Fix the ledger footer",
