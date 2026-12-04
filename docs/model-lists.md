@@ -140,10 +140,12 @@ Each of this Mac's account rows in Settings → Intelligence offers "Check for n
 It reads that one account's list now through `inf:models:check` (`AccountStore.checkAccount`), the same read the schedule above starts: a Pi account's catalog inside Pi's own window and then its own list, a Claude account's client list, and for Antigravity the offer check (`AntigravityHome.checkAccount`, `docs/antigravity-client.md`, "The model list").
 No read sends a model turn, and a newly offered model lands as any read's does ("The news").
 The answer is one of a closed set (`ModelCheckOutcome`, `src/shared/modelCheck.ts`), and the row says it for a minute under its name (`modelChecks.ts`): "Checked just now", or why not - busy (a session holds the Claude store, or Antigravity's sign-in runs), signed out, too slow, the provider's program missing, or any other failure.
+A busy or failed check needs no second press: the deferred read runs again on its own at the next allowance reading, and the row says so.
 Bedrock, custom connections and a paused account offer no item (`checksModelsFree`): Bedrock's check sends a request per model that AWS may bill, and a custom connection's listing sends the person's key to their server, so both stay on their own Sign in again and Fetch from server.
 A computer that runs work's rows build their own menu and offer none either; their lists keep that computer's schedule.
 Command search's `models.check`, Check for new models, checks every row that offers the item and opens Subscriptions on the first row, so each row says how its check ended (`docs/keyboard.md`).
 A window controlling a home without the `model-check` change sends nothing and says that home needs an update.
+It is the asked catalog line `models-check` (`src/shared/settingsActs.ts`), an act like Recheck allowance, so the first mate checks an account when the captain asks, and each check that found an account to read leaves one Activity line.
 `accountStore.test.ts` and `antigravityOffers.integration.test.ts` own the outcomes, `modelChecks.test.ts` the row's line and which rows offer it, and `tests/e2e/model-lists.spec.ts` drives it by keys and from command search.
 
 ## Crew speed
