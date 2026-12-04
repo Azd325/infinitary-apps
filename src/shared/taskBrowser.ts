@@ -775,11 +775,17 @@ export function notSecureAddress(url: string): boolean {
   return !/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
 }
 
-/** Whether a typed address and a page's address name the same host, whatever their schemes. */
-export function sameSite(typed: string, url: string): boolean {
+/**
+ * Whether a page's address is the https form of a typed address's site,
+ * where that address's failed https load lands, often after the answer
+ * offering Open over http: the offer stays there, and goes once the page
+ * moves on, over http included.
+ */
+export function onTypedHttps(typed: string, url: string): boolean {
   try {
     const written = /^[a-z][a-z\d+.-]*:\/\//i.test(typed) ? typed : `http://${typed}`;
-    return new URL(written).hostname === new URL(url).hostname;
+    const page = new URL(url);
+    return page.protocol === "https:" && new URL(written).hostname === page.hostname;
   } catch {
     return false;
   }

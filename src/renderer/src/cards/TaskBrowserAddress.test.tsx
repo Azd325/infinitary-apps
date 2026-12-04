@@ -3,7 +3,7 @@
 // the rest quieter, what the crewmate did after it, read-only with its reason
 // while the crewmate drives, and open to typing while the captain holds the page.
 
-import { notSecureAddress, sameSite } from "@shared/taskBrowser";
+import { notSecureAddress, onTypedHttps } from "@shared/taskBrowser";
 import { ElementType, parseDocument } from "htmlparser2";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -128,18 +128,20 @@ describe("the task browser's address field", () => {
 
   // Live proof of Open over http: a typed address's failed https load moved the page to that
   // site after the answer offering http, and the offer must stay for the page it was about.
-  it("keeps a typed address's http offer while the page is on that site, whatever the scheme", () => {
+  it("keeps a typed address's http offer while the page is on that site's https form, and no further", () => {
     for (const [typed, url] of [
       ["httpforever.com/?code=1", "https://httpforever.com/?code=1"],
       ["http://httpforever.com/", "https://httpforever.com/"],
       ["plain.example:54632/again", "https://plain.example:54632/again"],
     ] as [string, string][])
-      expect(sameSite(typed, url), `${typed} ${url}`).toBe(true);
+      expect(onTypedHttps(typed, url), `${typed} ${url}`).toBe(true);
     for (const [typed, url] of [
       ["httpforever.com", "http://127.0.0.1:5173/"],
       ["httpforever.com", "https://www.httpforever.com/"],
       ["not an address with spaces", "https://example.com/"],
+      // Once Open over http loads the site, the offer has done its work.
+      ["httpforever.com/?code=1", "http://httpforever.com/?code=1"],
     ] as [string, string][])
-      expect(sameSite(typed, url), `${typed} ${url}`).toBe(false);
+      expect(onTypedHttps(typed, url), `${typed} ${url}`).toBe(false);
   });
 });
