@@ -362,13 +362,17 @@ export async function catalogRefreshesSettled(): Promise<void> {
  * holds a credential for it, and its own post-sign-in refresh is offline, so
  * a sign-in that lands after the runtime was created runs this again or the
  * provider's pi.dev-only models never load until a restart. Unscoped, so
- * Pi's availability pass narrows Copilot and key providers again.
+ * Pi's availability pass narrows Copilot and key providers again. `force`
+ * asks pi.dev even inside Pi's own 4-hour window, for a person's Check for
+ * new models (docs/model-lists.md, "Checking one account now"). It answers
+ * whether the network refresh landed, uncut and with no provider failing.
  */
 export function refreshCatalogInBackground(
   runtime: ModelRuntime,
   onRefreshed?: () => void,
-): Promise<void> {
-  return tracked(refreshInBackground(runtime, onRefreshed));
+  options: { force?: boolean } = {},
+): Promise<boolean> {
+  return tracked(refreshInBackground(runtime, onRefreshed, options.force === true));
 }
 
 /**
@@ -380,11 +384,20 @@ export function refreshCatalogInBackground(
  * would wait for the next pass: that pass runs offline here - the list may
  * grow when the overlay lands, never shrink because it did not.
  */
-async function refreshInBackground(runtime: ModelRuntime, onRefreshed?: () => void): Promise<void> {
+async function refreshInBackground(
+  runtime: ModelRuntime,
+  onRefreshed: (() => void) | undefined,
+  force: boolean,
+): Promise<boolean> {
   let cut = true;
+  let landed = false;
   try {
-    cut = (await runtime.refresh({ signal: AbortSignal.timeout(MODEL_REFRESH_TIMEOUT_MS) }))
-      .aborted;
+    const result = await runtime.refresh({
+      signal: AbortSignal.timeout(MODEL_REFRESH_TIMEOUT_MS),
+      ...(force ? { force } : {}),
+    });
+    cut = result.aborted;
+    landed = !result.aborted && result.errors.size === 0;
   } catch {
     // A failed refresh leaves the offline catalog, and its pass runs again below.
   }
@@ -394,4 +407,5 @@ async function refreshInBackground(runtime: ModelRuntime, onRefreshed?: () => vo
   } catch {
     // A listener's failure is its own; the catalog is already in place.
   }
+  return landed;
 }

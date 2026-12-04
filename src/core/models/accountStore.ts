@@ -248,18 +248,27 @@ export function createAccountStore(
   };
   // Settles as the account's own list did; a Pi account with no list of its
   // own settles once Pi's catalog has, which Pi does not report failing.
-  const readAccount = async (accountId: string): Promise<CatalogReadSettled | undefined> => {
+  // A person's press (`force`) asks pi.dev inside Pi's own window too, and a
+  // catalog that did not land fails the read, since nothing new was asked.
+  const readAccount = async (
+    accountId: string,
+    force = false,
+  ): Promise<CatalogReadSettled | undefined> => {
     const account = vault.list().find((entry) => entry.id === accountId && entry.enabled);
     if (!account) return undefined;
     if (!isPi(account.providerId)) return ownLists.refresh(accountId);
     piTried.set(accountId, now());
-    await pi.refreshCatalog({ accountId, providerId: account.providerId });
+    const landed = await pi.refreshCatalog(
+      { accountId, providerId: account.providerId },
+      { force },
+    );
+    if (force && !landed) return "failed";
     return ownLists.reads(account.providerId) ? ownLists.refresh(accountId) : "ok";
   };
   const checkAccount = async (accountId: string): Promise<ModelCheckOutcome> => {
     const account = vault.list().find((entry) => entry.id === accountId && entry.enabled);
     if (!account || !checksModelsFree(account.providerId)) return "none";
-    const settled = await readAccount(accountId).catch(() => "failed" as const);
+    const settled = await readAccount(accountId, true).catch(() => "failed" as const);
     if (settled === "deferred") return "busy";
     if (settled !== "failed") return "checked";
     const why = ownLists.lastFailure(accountId);
