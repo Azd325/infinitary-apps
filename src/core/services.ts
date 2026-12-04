@@ -1240,6 +1240,27 @@ export async function createServices(
     inbox,
     ticker,
   });
+  // Before boot recovery: its cut-off sweep reads accounts through it.
+  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const computerPort = computerPortOf(
+    {
+      providers: providerViews,
+      forges: forgeSignIns,
+      vault,
+      homeQuota: {
+        ...homeQuota,
+        setKeepGoingOnCredits: (accountId, on) => {
+          own.allowance.setKeepGoingOnCredits(accountId, on, quota.latest());
+          quota.restamp();
+        },
+      },
+      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
+      firstRun: () => firstLaunch.firstRun,
+      now: ticker.now,
+      copies: homeCopiesOf(tasks, workspace),
+    },
+    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
+  );
   if (!options.paused) ticker.start();
   // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.
   tellJobEnd = (end) =>
@@ -1261,26 +1282,6 @@ export async function createServices(
       now: ticker.now,
       broadcastEvent,
     });
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
-  const computerPort = computerPortOf(
-    {
-      providers: providerViews,
-      forges: forgeSignIns,
-      vault,
-      homeQuota: {
-        ...homeQuota,
-        setKeepGoingOnCredits: (accountId, on) => {
-          own.allowance.setKeepGoingOnCredits(accountId, on, quota.latest());
-          quota.restamp();
-        },
-      },
-      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
-      firstRun: () => firstLaunch.firstRun,
-      now: ticker.now,
-      copies: homeCopiesOf(tasks, workspace),
-    },
-    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
-  );
   const claudeCardIds = () => deviceSignIns.view().map((computer) => computer.deviceId);
   const claudeCards = startHomeClaudeCards({
     computerIds: () => claudeCardIds(),
