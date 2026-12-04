@@ -813,7 +813,7 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "ccf6273ac03d786ee0e77d3745394ae04c5835c4bdd1e18b46b746c06f459433",
+    "e61b0e5cdb85263c669498f5a6a4c5f757bde6f434ea024436b853ceb81fce65",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.
