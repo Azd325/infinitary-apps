@@ -439,17 +439,11 @@ export const LEDGER: Ledger = {
       ],
     },
     "capability-bag": {
-      merges: "start-and-update",
+      stands: "owns",
+      why: "the command's context takes the capabilities it shares with the window from HostCapabilities by name, and adds what only the command reads",
       sides: [
         { path: "src/core/host.ts", name: "HostCapabilities" },
         { path: "src/core/helper/cli.ts", name: "CliContext" },
-      ],
-    },
-    "run-scaffolding": {
-      merges: "start-and-update",
-      sides: [
-        { path: "src/main/work.ts", name: "STOP_SIGNALS" },
-        { path: "src/main/runHandOver.ts", name: "STOP_SIGNALS" },
       ],
     },
     "save-before-update": {
