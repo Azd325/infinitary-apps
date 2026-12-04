@@ -1665,7 +1665,7 @@
 "integrationsConfirmKeeps" = "Eine Immer-Auswahl speichert %1$@, nicht Infinitary.";
 "integrationsConfirmNotNow" = "Nicht jetzt";
 "integrationsConfirmSendAllowed" = "„%1$@“ ist in deinen Einstellungen „Immer erlaubt“. Eine Immer-Auswahl hier lässt also jedes ohne Frage los. %2$@ speichert sie, nicht Infinitary.";
-"integrationsConfirmSendAsks" = "Infinitary fragt dich vor jedem „%1$@“, solange deine Einstellung dafür „Fragt dich“ ist. Eine Immer-Auswahl hier beendet also nur die Frage von %2$@. %2$@ speichert sie, nicht Infinitary.";
+"integrationsConfirmSendAsks" = "Solange deine Einstellung für „%1$@“ „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast. Eine Immer-Auswahl hier beendet die Frage von %2$@ bei jedem, sodass die schon erlaubten dann ohne Frage gehen. %2$@ speichert sie, nicht Infinitary.";
 "integrationsConfirmStepLine" = "Diese Frage betrifft %3$@, einen Lesezugriff, den „%1$@“ braucht. Dein Klick beantwortet sie, dann geht „%1$@“ weiter, und %2$@ fragt vor dem nächsten Schritt vielleicht noch einmal.";
 "integrationsConfirmStepTitle" = "%2$@ fragt vor %3$@ nach, einem Schritt von „%1$@“";
 "integrationsConfirmTitle" = "%2$@ fragt vor „%1$@“ nach";

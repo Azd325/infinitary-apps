@@ -1665,7 +1665,7 @@
 "integrationsConfirmKeeps" = "Una opción de «siempre» la guarda %1$@, no Infinitary.";
 "integrationsConfirmNotNow" = "Ahora no";
 "integrationsConfirmSendAllowed" = "«%1$@» está en «Siempre permitida» en tus ajustes, así que una opción de «siempre» aquí deja salir cada uno sin ninguna pregunta. La guarda %2$@, no Infinitary.";
-"integrationsConfirmSendAsks" = "Infinitary te pregunta antes de cada «%1$@» mientras tu ajuste sea «Te pregunta», así que una opción de «siempre» aquí solo quita la pregunta de %2$@. La guarda %2$@, no Infinitary.";
+"integrationsConfirmSendAsks" = "Mientras tu ajuste para «%1$@» sea «Te pregunta», Infinitary te sigue preguntando antes de cada uno que no hayas permitido ya de otra forma. Una opción de «siempre» aquí quita la pregunta de %2$@ en todos, así que los ya permitidos se envían sin pregunta. La guarda %2$@, no Infinitary.";
 "integrationsConfirmStepLine" = "Esta pregunta es sobre %3$@, una lectura que «%1$@» necesita. Tu clic la responde; después «%1$@» continúa, y %2$@ puede volver a preguntar antes de su siguiente paso.";
 "integrationsConfirmStepTitle" = "%2$@ pregunta antes de %3$@, un paso de «%1$@»";
 "integrationsConfirmTitle" = "%2$@ pregunta antes de «%1$@»";
