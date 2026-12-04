@@ -1,7 +1,7 @@
 import Foundation
 
-/// The calm first mate (calm.ts, docs/ios.md, "The calm first mate"), from the desktop's own numbers: the rings rest
-/// as on the app icon while listening, every other state turns no faster than the idle drift, and a light rises from
+/// The first mate's calm listening (calm.ts, docs/renderer.md, "The character"), from the desktop's own numbers: while it
+/// listens the rings stand still in the app icon's pose and only their light moves, in a slow breath that rises from
 /// off to full in no less than `riseS` and falls in no less than `fallS`, so nothing flashes.
 struct CharacterCalm: Sendable, Equatable {
     static var tuning: [String: Double] { CharacterCatalog.shared.calm }
@@ -9,13 +9,11 @@ struct CharacterCalm: Sendable, Equatable {
     static var fallS: Double { tuning["fallS"]! }
     static var breathS: Double { tuning["breathS"]! }
     static var breathMax: Double { tuning["breathMax"]! }
-    static var driftSa: Double { tuning["driftSa"]! }
-    static var driftSb: Double { tuning["driftSb"]! }
     /// The rings' rest angles (outer, inner): outer point up, inner flat side up.
     static var rest: [Double] { [tuning["restOuter"]!, tuning["restInner"]!] }
 
-    /// The rings' own light while listening, the reply's glow and the cinch's lift, each moved only at the fade rates.
-    var ring = 0.0, replyGlow = 0.0, lift = 0.0
+    /// The rings' own light, moved only at the fade rates.
+    var ring = 0.0
     /// When listening began, seconds on the scene's clock, for the slow breath's phase.
     var listenAt = 0.0
     var wasListening = false
@@ -30,14 +28,10 @@ struct CharacterCalm: Sendable, Equatable {
         breathMax * (0.5 - 0.5 * cos(since / breathS * 2 * .pi))
     }
 
-    static func drift(_ rate: Double, limit: Double) -> Double { max(-limit, min(limit, rate)) }
-
-    mutating func step(listening: Bool, replyGlow: Double, lift: Double, dt: Double, now: Double) {
+    mutating func step(listening: Bool, dt: Double, now: Double) {
         if listening && !wasListening { listenAt = now }
         wasListening = listening
         ring = Self.fade(ring, toward: listening ? Self.breath(now - listenAt) : 0, dt: dt)
-        self.replyGlow = Self.fade(self.replyGlow, toward: replyGlow, dt: dt)
-        self.lift = Self.fade(self.lift, toward: lift, dt: dt)
     }
 
     /// The light on ring `ring` (0 outer, 1 inner).

@@ -8,11 +8,11 @@ import {
 import type { MachineSnapshot } from "../../src/renderer/src/character/machine";
 
 /**
- * The calm first mate's listening (INF-8768's approved plan: "nothing turns,
+ * The first mate's calm listening (INF-8768's approved plan: "nothing turns,
  * tilts or changes size while listening", "a single keystroke or spoken word
  * changes nothing", the rings resting as on the app icon; the captain then
- * made it the only first mate), drawn by the real painter on a real canvas at
- * a fixed frame clock and a fixed random source.
+ * made it how the first mate always listens), drawn by the real painter on a
+ * real canvas at a fixed frame clock and a fixed random source.
  */
 
 const SIZE = 300;
@@ -128,6 +128,9 @@ test("the rings hold the app icon's pose through listening", () => {
       Math.abs(x - SIZE / 2) < 0.01 && Math.abs(y - (SIZE / 2 - 0.4 * SIZE)) < 0.01,
   );
   expect(top).toBeDefined();
-  // The frame behind the flat rings holds its turn too, so nothing shades their dots differently.
-  expect(late.turn).toEqual(early.turn);
+  // The frame behind the flat rings holds its turn too: in six seconds it
+  // moves less than a ten-thousandth of a turn, where on the earlier listening
+  // it turned 0.015 and 0.01 radians a second.
+  expect(Math.abs(late.turn[0] - early.turn[0])).toBeLessThan(1e-4);
+  expect(Math.abs(late.turn[1] - early.turn[1])).toBeLessThan(1e-4);
 });

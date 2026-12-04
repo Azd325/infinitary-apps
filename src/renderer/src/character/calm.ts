@@ -1,32 +1,26 @@
-// The calm first mate (docs/renderer.md, "The calm first mate"): how the
-// first mate always moves, for people who feel unwell watching it spin or
-// flash. The painter (./firstmatePainter) keeps the shapes and their morphs
-// between states, and routes every moving frame's turn and light through here:
+// The first mate's calm listening (docs/renderer.md, "The character"): some
+// people feel unwell watching it spin, so while it listens the rings stand
+// still in the app icon's pose and only their light moves, in a slow breath.
+// Every other state moves as it always has. The painter (./firstmatePainter)
+// draws the rings at CALM_REST and lights them from here:
 //
-// - While listening the rings hold the app icon's pose (CALM_REST): nothing
-//   turns, tilts or changes size, and a keystroke or a spoken word moves
-//   nothing.
-// - Every other state turns no faster than the idle drift.
-// - A light rises from off to full in no less than riseS and falls back in no
-//   less than fallS, so nothing flashes however fast a cue or a key arrives.
-// - Listening shows the slow breath: the rings' light rises to breathMax and
-//   back once every breathS seconds, counted from when listening began.
+// - The rings' light rises from off to full in no less than riseS and falls
+//   back in no less than fallS, so nothing flashes however fast a key arrives.
+// - The slow breath: the rings' light rises to breathMax and back once every
+//   breathS seconds, counted from when listening began.
 //
-// The phone draws the same rules (ios/Infinitary/PhoneCharacter.swift), from
-// the same numbers.
+// The phone draws the same rules (ios/Infinitary/InfinitaryApp/CharacterCalm.swift),
+// from the same numbers.
 
 export const CALM = {
-  /** Seconds a light takes, at least, from off to full. */
+  /** Seconds the rings' light takes, at least, from off to full. */
   riseS: 1.2,
-  /** Seconds a light takes, at least, from full to off. */
+  /** Seconds the rings' light takes, at least, from full to off. */
   fallS: 2.4,
   /** The slow breath: one breath every this many seconds... */
   breathS: 6,
   /** ...at most this much ring light. */
   breathMax: 0.35,
-  /** The fastest any state may turn, rad/s: the idle drift (./targets FM_STATES.idle). */
-  driftSa: 0.05,
-  driftSb: 0.03,
 } as const;
 
 /** The rings' rest angles while listening (outer, inner): outer point up, inner flat side up, as on the app icon. */
@@ -46,47 +40,24 @@ export function breathTarget(sinceS: number): number {
   return CALM.breathMax * (0.5 - 0.5 * Math.cos((sinceS / CALM.breathS) * 2 * Math.PI));
 }
 
-/** A turn rate held to the drift's own size, either way. */
-export function driftLimited(rate: number, limit: number): number {
-  return Math.max(-limit, Math.min(limit, rate));
-}
-
-/** The lights the calm first mate moves only at the fade rates. */
+/** The rings' light while listening. */
 export type CalmLights = {
-  /** The rings' own light while listening, 0..1. */
+  /** The rings' own light, 0..1. */
   ring: number;
-  /** The ambient glow behind the character. */
-  glow: number;
-  /** The notice ring's light, 0..1. */
-  notice: number;
-  /** The cinch's lift on the wires. */
-  lift: number;
   /** When listening began, ms on the stage clock, and whether it was listening last frame. */
   listenAt: number;
   wasListening: boolean;
 };
 
 export function createCalmLights(): CalmLights {
-  return { ring: 0, glow: 0, notice: 0, lift: 0, listenAt: 0, wasListening: false };
+  return { ring: 0, listenAt: 0, wasListening: false };
 }
 
-/** Where each light is going this frame; the step moves them toward it. */
-export type CalmTargets = {
-  listening: boolean;
-  glow: number;
-  notice: number;
-  lift: number;
-};
-
-/** Step the calm lights once a frame: `now` in ms on the stage clock, `dt` in seconds. */
-export function stepCalmLights(c: CalmLights, to: CalmTargets, dt: number, now: number): void {
-  if (to.listening && !c.wasListening) c.listenAt = now;
-  c.wasListening = to.listening;
-  const ring = to.listening ? breathTarget((now - c.listenAt) / 1000) : 0;
-  c.ring = fadeToward(c.ring, ring, dt);
-  c.glow = fadeToward(c.glow, to.glow, dt);
-  c.notice = fadeToward(c.notice, to.notice, dt);
-  c.lift = fadeToward(c.lift, to.lift, dt);
+/** Step the rings' light once a frame: `now` in ms on the stage clock, `dt` in seconds. */
+export function stepCalmLights(c: CalmLights, listening: boolean, dt: number, now: number): void {
+  if (listening && !c.wasListening) c.listenAt = now;
+  c.wasListening = listening;
+  c.ring = fadeToward(c.ring, listening ? breathTarget((now - c.listenAt) / 1000) : 0, dt);
 }
 
 /** The light on ring `ri` (0 outer, 1 inner). */

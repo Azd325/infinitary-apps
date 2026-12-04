@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { breathTarget, CALM, createCalmLights, fadeToward, stepCalmLights } from "./calm";
-import { FM_STATES } from "./targets";
+import { breathTarget, createCalmLights, fadeToward, stepCalmLights } from "./calm";
 
-// The calm first mate (INF-8768's approved plan, for people who feel unwell
-// watching the first mate spin or flash): its light changes only as fades,
-// off to full in no less than 1.2 s and back in no less than 2.4 s, and
-// listening shows the slow breath, 0.35 at its top, once every 6 s.
+// The calm listening (INF-8768: people feel unwell watching the first mate
+// spin while it listens, and the captain asked for the spin to become the
+// calm slow breath): the rings' light changes only as fades, off to full in
+// no less than 1.2 s and back in no less than 2.4 s, and listening shows the
+// slow breath, 0.35 at its top, once every 6 s.
 
 /** mulberry32: a fixed-seed generator, so every run tries the same cases. */
 function seeded(seed: number): () => number {
@@ -19,45 +19,35 @@ function seeded(seed: number): () => number {
   };
 }
 
-const LIGHTS = ["ring", "glow", "notice", "lift"] as const;
-
 describe("the calm first mate's light", () => {
-  it("never moves faster than the fade rates, whatever its targets do", () => {
+  it("never moves faster than the fade rates, however listening starts and stops", () => {
     // Each case is a run of frames at a display's frame times (8 ms to the
-    // painter's 50 ms cap) with listening, the glow, a notice and the cinch
-    // jumping between off and full at random frames, as cues and keys do.
+    // painter's 50 ms cap) with listening starting and stopping at random
+    // frames, as the microphone and the composer do.
     const random = seeded(8768);
     let fastestRise = 0;
     let fastestFall = 0;
     for (let run = 0; run < 200; run++) {
       const lights = createCalmLights();
       let now = 0;
-      let to = { listening: false, glow: 0, notice: 0, lift: 0 };
+      let listening = false;
       for (let frame = 0; frame < 600; frame++) {
         const dt = 0.008 + random() * 0.042;
         now += dt * 1000;
-        if (random() < 0.1) {
-          to = {
-            listening: random() < 0.5,
-            glow: random() < 0.5 ? 0 : 1.6 * random(),
-            notice: random() < 0.5 ? 0 : 1,
-            lift: random() < 0.5 ? 0 : random(),
-          };
-        }
-        const before = { ...lights };
-        stepCalmLights(lights, to, dt, now);
-        for (const k of LIGHTS) {
-          const moved = lights[k] - before[k];
-          fastestRise = Math.max(fastestRise, (moved / dt) * 1.2);
-          fastestFall = Math.max(fastestFall, (-moved / dt) * 2.4);
-        }
+        if (random() < 0.02) listening = random() < 0.5;
+        const before = lights.ring;
+        stepCalmLights(lights, listening, dt, now);
+        const moved = lights.ring - before;
+        fastestRise = Math.max(fastestRise, (moved / dt) * 1.2);
+        fastestFall = Math.max(fastestFall, (-moved / dt) * 2.4);
       }
     }
     // As a share of the fade rates: 1 is a light moving exactly at its rate.
     expect(fastestRise).toBeLessThanOrEqual(1 + 1e-9);
     expect(fastestFall).toBeLessThanOrEqual(1 + 1e-9);
-    // The cases reached the rates, so a faster step would have shown.
-    expect(fastestRise).toBeGreaterThan(0.99);
+    // The cases reached the fall rate, so a faster fall would have shown. The
+    // breath tops out at 0.35 and rises slower than the fade, so the rise is
+    // owned by the next test's fade from off to full.
     expect(fastestFall).toBeGreaterThan(0.99);
   });
 
@@ -79,17 +69,12 @@ describe("the calm first mate's light", () => {
     expect(breathTarget(6)).toBeCloseTo(0, 9);
     const lights = createCalmLights();
     let now = 1000;
-    stepCalmLights(lights, { listening: true, glow: 0, notice: 0, lift: 0 }, 0.016, now);
+    stepCalmLights(lights, true, 0.016, now);
     // The breath is slower than the rise, so the ring follows it exactly.
     for (let t = 0; t < 3000; t += 16) {
       now += 16;
-      stepCalmLights(lights, { listening: true, glow: 0, notice: 0, lift: 0 }, 0.016, now);
+      stepCalmLights(lights, true, 0.016, now);
     }
     expect(lights.ring).toBeCloseTo(0.35, 2);
-  });
-
-  it("turns no faster than the idle state's own drift", () => {
-    expect(CALM.driftSa).toBe(FM_STATES.idle.sa);
-    expect(CALM.driftSb).toBe(FM_STATES.idle.sb);
   });
 });

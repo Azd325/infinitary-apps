@@ -4,8 +4,8 @@
       "id": "calm-first-mate",
       "kind": "improvement",
       "area": "firstmate",
-      "title": "Your first mate no longer spins or flashes",
-      "body": "Some people felt unwell watching the first mate spin, so it now moves calmly for everyone. While it listens, its rings hold still in the app icon's pose and their light rises and falls in one slow breath every six seconds, and typing or speaking moves nothing. In every other state it turns no faster than its idle drift, its light changes only in slow fades, and it plays no fidgets of its own. Your iPhone and iPad do the same.",
+      "title": "Your first mate no longer spins while it listens",
+      "body": "Some people felt unwell watching the first mate spin while it listened. Now, while it listens, its rings hold still in the app icon's pose and only their light rises and falls, in one slow breath every six seconds, and typing or speaking moves nothing. Every other state moves as before. Your iPhone and iPad do the same.",
       "picture": {
         "dark": "calm-first-mate-dark.webp",
         "light": "calm-first-mate-light.webp",
