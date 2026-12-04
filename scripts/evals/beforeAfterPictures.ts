@@ -758,10 +758,10 @@ export function scorePictures(test: ApprovalCase, run: EvalRun): PicturesScore {
 
 /**
  * Which arms and runs a sheet holds, from the environment, so one module serves each round: by default
- * today's words and every fix, three times; a later round names the arms it compares. The case ids
+ * the default branch's words, three times; a later round names the arm it measures. The case ids
  * carry the arm and run, so the approved sheet binds them whatever the environment said.
  */
-const arms = (process.env.BEFORE_AFTER_ARMS ?? "a0,a3")
+const arms = (process.env.BEFORE_AFTER_ARMS ?? "main")
   .split(",")
   .map((arm) => arm.trim()) as Arm[];
 for (const arm of arms)
@@ -777,9 +777,10 @@ const cases = Array.from({ length: runs }, (_, i) =>
     FIXTURES.map((fixture) => caseFor(arm, fixture, i + 1)),
   ),
 ).flat();
-// A builder that looks at each picture it takes spends about twelve requests on the two-view
-// landing case, and a case at its cap stops the round (`runner.ts`), so a case may make sixteen.
-const BUILDER_CALLS = 16;
+// A builder that finds the screenshot command, builds base in a second working copy and looks at
+// each picture it takes spends about sixteen requests on the two-view landing case, and a case at
+// its cap stops the round (`runner.ts`), so a case may make twenty-four.
+const BUILDER_CALLS = 24;
 
 export const evaluation = {
   name: "before-after-pictures",
@@ -788,7 +789,8 @@ export const evaluation = {
   builderCalls: BUILDER_CALLS,
   // Every arm's cases sit on one sheet, so the captain approves one round once.
   runCalls: cases.length * BUILDER_CALLS,
-  // Sixteen requests of a case reserve about 7.1 million input tokens at its 75 kB first request
-  // (`reservation`); the run reserves each case's whole allowance, never what it will spend.
-  runInputTokens: cases.length * 7_200_000,
+  // Twenty-four requests of a case reserve about 15.4 million input tokens at its 75 kB first
+  // request (`reservation`); the run reserves each case's whole allowance, never what it will
+  // spend, so a sheet within the runner's 500 million holds at most 32 cases.
+  runInputTokens: cases.length * 15_500_000,
 };
