@@ -913,17 +913,19 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       // this attempt and keeps the sign-in it would have replaced. Google is told
       // to forget the grant only when no earlier sign-in stands on it, since
       // forgetting it can end the earlier one's key too.
-      const ended = async (): Promise<never> => {
+      const ended = async (keyGone = false): Promise<never> => {
         if (!earlier) await revoke(issued.accessToken);
-        if (key) await options.keys.forgetHidden(key);
+        if (key && !keyGone) await options.keys.forgetHidden(key);
         throw new Error(m.integrationsSignInCancelled());
       };
       const forget = async (words: string): Promise<never> => {
         if (signal.aborted) return ended();
-        await revoke(issued.accessToken);
+        // Only this attempt's own key goes before the failure is final: the
+        // wait can end while it goes, and the earlier sign-in then stays whole,
+        // at Google too.
         if (key) await options.keys.forgetHidden(key);
-        // The wait can end during those awaits: the earlier sign-in then stays, as `ended` leaves it.
-        if (signal.aborted) throw new Error(m.integrationsSignInCancelled());
+        if (signal.aborted) return ended(true);
+        await revoke(issued.accessToken);
         // A failed sign-in leaves none, as a replaced key always did; nothing is renewed to revoke it.
         await forgetSignIn(earlier, undefined, false);
         options.changed();

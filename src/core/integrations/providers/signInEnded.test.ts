@@ -281,10 +281,13 @@ describe("a Google sign-in whose wait ends while an earlier one stands", () => {
     expect(profiles()).toBe(before + 1);
   });
 
-  // A sign-in Google granted too little fails and would leave no sign-in,
-  // but its wait ends while it forgets its own key: the earlier one stays.
-  it("keeps the earlier sign-in when the wait ends as a failed sign-in is undone", async () => {
+  // The same account signs in again, so both sign-ins stand on one grant,
+  // which Google's revoke ends whole. Google granted too little, so the new
+  // sign-in fails and would leave none, but its wait ends while it forgets
+  // its own key: the earlier sign-in stays, and still works.
+  it("keeps the earlier sign-in working when the wait ends as a failed sign-in is undone", async () => {
     const { world, kept } = await signedIn();
+    world.google.knobs.account = STAND_IN_ACCOUNT;
     world.google.knobs.consent.grant = GOOGLE_SCOPES.filter((scope) => !scope.includes("gmail"));
     const forget = world.keys.keys.forgetHidden.bind(world.keys.keys);
     vi.spyOn(world.keys.keys, "forgetHidden").mockImplementationOnce(async (ref) => {
@@ -298,5 +301,10 @@ describe("a Google sign-in whose wait ends while an earlier one stands", () => {
       { id: "google", account: STAND_IN_ACCOUNT },
     ]);
     expect((await world.keys.entries()).map((entry) => entry.ref)).toEqual(kept);
+    expect(world.google.revoked).toEqual([]);
+    await world.integrations.check("google");
+    expect(world.integrations.view().integrations).toMatchObject([
+      { id: "google", account: STAND_IN_ACCOUNT, health: "ok" },
+    ]);
   });
 });
