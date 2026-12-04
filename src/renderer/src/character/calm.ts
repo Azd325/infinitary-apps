@@ -1,7 +1,7 @@
-// The calm first mate (docs/renderer.md, "The calm first mate"): the
-// Appearance switch for people who feel unwell watching the first mate spin
-// or flash. The painter (./firstmatePainter) keeps today's shapes and their
-// morphs between states, and routes every turn and every light through here:
+// The calm first mate (docs/renderer.md, "The calm first mate"): how the
+// first mate always moves, for people who feel unwell watching it spin or
+// flash. The painter (./firstmatePainter) keeps the shapes and their morphs
+// between states, and routes every moving frame's turn and light through here:
 //
 // - While listening the rings hold the app icon's pose (CALM_REST): nothing
 //   turns, tilts or changes size, and a keystroke or a spoken word moves

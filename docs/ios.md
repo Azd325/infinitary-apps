@@ -596,13 +596,11 @@ It also holds `SensoryFeedback.phone`, the one soft tap played when the computer
 Join, Leave and Forget ask in alerts, which keep the cancel choice in view; on iOS 26 a confirmation dialog becomes a popover that hides it, and the Join request has no button to anchor to.
 
 `PhoneCharacter` draws the Mac's character natively with the numbers of the Mac's own character code (`src/renderer/src/character`), so the two move alike.
-At rest the tesseract drifts slowly and the eyes blink every few seconds and wander; listening breathes as two counter-rotating hexagons; working speeds up with the Mac's ember, shimmer and halo, with white-hot cores.
-It plays the desktop repertoire natively: greet, celebrate, ponder, confused and the five reply reactions, with the roll, yawn, orbit, constellation, Saturn, galaxy, Algol and black-hole fidgets.
+At rest the tesseract drifts slowly and the eyes blink every few seconds and wander; listening holds two hexagons still in the app icon's pose while their light breathes slowly; working keeps the slow drift with the Mac's ember and halo.
+It plays the desktop repertoire natively: greet, celebrate, ponder, confused and the five reply reactions; the roll, yawn, orbit, constellation, Saturn, galaxy, Algol and black-hole fidgets play only when named, as on the desktop.
 The first character a person sees after opening or joining greets once (`CharacterCues.greetOnNextSight`).
 A turn that starts mid-greeting lets the greeting play on as the ember eases in, then the character works, as on the Mac.
 A character that leaves mid-greeting, such as the empty stage a join shows before its cards arrive, hands the greeting on to the next one shown.
-The last-card fidget matches the desktop's (`docs/renderer.md`): when this phone's own choice, Done, Got it, Put aside or Keep takes the last card off Home, `PhoneCards` asks `CharacterCues.fidgetOnNextSight`, and the crew scene shown next plays one fidget from the pool, after any greeting (`CharacterMachine.stageCleared`).
-A card that leaves within 15 s of this phone's press on it counts (`CharacterCues.pressed` and `clearedByPress`); a withdrawal, a close on another computer and a reply leave the scene still, and a request not taken within 3 s is dropped, so a card coming up first leaves the next scene still.
 A live `firstmate_emote` reaches the characters on screen; reply reactions wait for the turn to finish, with the first request winning as on the desktop.
 A reaction replayed while reconnecting is not played, even when a caught-up welcome already says In reach, and a character off screen does not keep one for later.
 The wire and halo boosts come from the design skill's tokens through `scripts/generate-phone-theme.ts`, like its colours.
@@ -651,10 +649,8 @@ The phone's Settings → Appearance shows the same switch while the home has two
 
 ### The calm first mate
 
-While the computer's Appearance turns on the calm first mate (`docs/renderer.md`, "The calm first mate"), the phone's first mate follows the same rules from the same numbers (`calm` in `PhoneSceneData.generated.json`, from `src/renderer/src/character/calm.ts`): while listening the rings hold the app icon's rest pose and nothing turns, tilts or changes size; every other state turns no faster than the idle drift; a light rises and falls only at the fade rates; idle fidgets, the dot pulse, shimmer, flicker, the size breath, jitter, shake and celebrate sparkles are off; and the eyes still blink.
-`CharacterCalm.swift` holds the fades and the slow breath, `CharacterCues.calm` carries the choice to the render thread, and `PhoneCrewScene` sets it from `ReadOnlySession.calmFirstmate`.
-The phone reads the choice on reach (`inf:settings:calm-firstmate:get`) from a home that lists `calm-firstmate` and follows the preferences push; an older home leaves it off.
-The phone's Settings → Appearance shows the same switch while the home lists it, and turns it with `inf:settings:calm-firstmate:set`, which saves through the home's own appearance write.
+The phone's first mate is always the calm first mate (`docs/renderer.md`, "The calm first mate"), from the desktop's own numbers (`calm` in `PhoneSceneData.generated.json`, from `src/renderer/src/character/calm.ts`): while listening the rings hold the app icon's rest pose and nothing turns, tilts or changes size; every other state turns no faster than the idle drift; a light rises and falls only at the fade rates; idle fidgets, the dot pulse, shimmer, token flicker, the size breath, jitter, shake and celebrate sparkles are off; and the eyes still blink.
+`CharacterCalm.swift` holds the fades and the slow breath, and `CharacterMachine` plays a fidget only when a caller names its variant.
 Under Reduce Motion the first mate's one still picture is unchanged.
 
 The phone draws the desktop's orbits at `PhoneSceneRoster.ringScale`, derived so that eight crewmates on the first orbit stay inside the narrowest portrait iPhone (375 points), the captain's ask.
@@ -1667,7 +1663,7 @@ Each welcome-page target is first dragged wholly below the navigation bar, whose
 It runs in the `tools` selection, beside the clock-only `PhoneWaitsTests`, and not in the rest part.
 A crewmate orbiting in the scene waits instead until every orbiting crewmate rides its own orbit no faster than that orbit's pace (`PhoneOrbitPace`, INF-2039), since the first mate's warp fidget speeds the crew up until a neighbour reaches the tapped point before the touch lands.
 It is then tapped at its own center, through a coordinate read as the touch is synthesized, since overlapping squares give a touch to the nearer center (`PhoneTouchCell`) while XCTest's element tap aims wherever accessibility's own hit test finds the element, which can be a corner nearer a neighbour (INF-4447).
-The wait for pace cannot see a warp that begins after it, because a warp moves nothing for its first 0.18 s, so the rest part runs the crew scene inside the character journey's real held turn: the first mate plays its idle fidgets only while idle, and the journey checks it still reads working before and after the orbiting taps.
+The wait for pace cannot see a warp that begins after it, because a warp moves nothing for its first 0.18 s, so the rest part runs the crew scene inside the character journey's real held turn, and the journey checks it still reads working before and after the orbiting taps.
 Through that turn the scene draws the first mate at work above the crew summary sheet, so the tap above the sheet that closes it waits for the sheet to hold still, not the whole window (`tapOnPhone`'s `steady`).
 The frame alone is not enough: UIKit gives a sheet or an alert its final frame as it starts to slide or fade in, and drops a touch until it has arrived.
 The app's own UIKit log names that drop: it evaluates the touch with `ignoreInteractionEvents: 1` and sends it to no view, while backboardd still reports the contact touching, so the touch outcome reads delivered and only the wait before the tap prevents it (INF-2485).

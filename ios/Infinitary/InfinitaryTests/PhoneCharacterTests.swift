@@ -63,54 +63,6 @@ import XCTest
         XCTAssertFalse(machine.request(.nod, now: 3.3), "No emote plays over listening")
     }
 
-    /// The captain's ask: closing the last card plays a random fidget, on the phone as on the Mac (machine.ts stageCleared).
-    func testStageClearedFidgetsNowOrRightAfterAnEmoteAndAttentionWins() {
-        var machine = CharacterMachine(now: 0, random: { 0.5 })
-        XCTAssertTrue(machine.stageCleared(now: 1))
-        XCTAssertEqual(machine.update(now: 1).mode, .fidget, "An idle first mate fidgets at once")
-        XCTAssertNotNil(machine.variant)
-
-        var greeting = CharacterMachine(now: 0)
-        greeting.request(.greet, now: 0)
-        greeting.stageCleared(now: 0.5)
-        XCTAssertEqual(greeting.update(now: 0.5).mode, .greet, "The greeting is not cut")
-        XCTAssertEqual(greeting.update(now: 2.1).mode, .fidget, "The fidget follows the greeting")
-
-        var typing = CharacterMachine(now: 0)
-        typing.setInputs(listening: true, busy: false, now: 0)
-        XCTAssertFalse(typing.stageCleared(now: 0.1), "Nothing plays while the captain types")
-        typing.setInputs(listening: false, busy: false, now: 0.2)
-        typing.request(.greet, now: 0.2)
-        typing.stageCleared(now: 0.3)
-        typing.setInputs(listening: true, busy: false, now: 0.4)
-        typing.setInputs(listening: false, busy: false, now: 0.5)
-        typing.request(.ponder, now: 0.5)
-        XCTAssertEqual(typing.update(now: 3.31).mode, .idle, "Attention dropped the waiting fidget")
-    }
-
-    func testThisPhonesPressOnTheLastCardFidgetsTheNextSceneAfterAnyGreeting() {
-        let now = Date()
-        CharacterCues.pressed("last", at: now)
-        XCTAssertTrue(CharacterCues.clearedByPress(["last"], at: now.addingTimeInterval(15)), "A card leaving within 15 s is the captain's")
-        XCTAssertFalse(CharacterCues.clearedByPress(["last"], at: now.addingTimeInterval(15.1)))
-        XCTAssertFalse(CharacterCues.clearedByPress(["withdrawn"], at: now), "A card withdrawn or closed elsewhere stays still")
-        XCTAssertFalse(CharacterCues.clearedByPress([], at: now), "A stage that held no card stays still")
-
-        CharacterCues.greetingPending = false
-        CharacterCues.fidgetOnNextSight()
-        XCTAssertEqual(CharacterMotion().advance(to: 0, state: .idle).mode, .fidget, "The scene shown next fidgets")
-        XCTAssertEqual(CharacterMotion().advance(to: 0, state: .idle).mode, .idle, "Only once")
-
-        CharacterCues.greetingPending = true
-        CharacterCues.fidgetOnNextSight()
-        let greeted = CharacterMotion()
-        XCTAssertEqual(greeted.advance(to: 0, state: .idle).mode, .greet)
-        XCTAssertEqual(greeted.advance(to: 2.15, state: .idle).mode, .fidget, "The greeting first, then the fidget")
-
-        CharacterCues.fidgetOnNextSight(at: Date().addingTimeInterval(-3.1))
-        XCTAssertEqual(CharacterMotion().advance(to: 0, state: .idle).mode, .idle, "A scene shown long after, past a card, stays still")
-    }
-
     func testEveryApprovedEmoteReachesOnlyCharactersOnScreen() {
         CharacterCues.greetingPending = false
         for emote in CharacterMachine.Emote.allCases where CharacterMachine.seconds(emote) != nil {
@@ -214,17 +166,14 @@ import XCTest
         XCTAssertNil(CharacterPose.still(.working, at: 0).cinch)
     }
 
-    func testFidgetsUseDesktopDurationsAndDoNotRepeatTheLastPick() {
+    func testNamedFidgetsUseDesktopDurations() {
         for variant in CharacterMachine.Fidget.allCases {
-            var machine = CharacterMachine(now: 0, random: { 0 })
+            var machine = CharacterMachine(now: 0)
             XCTAssertTrue(machine.request(.fidget, now: 0, variant: variant))
             XCTAssertEqual(machine.variant, variant)
             let duration = CharacterCatalog.shared.fidgets[variant.rawValue]! / 1000
             XCTAssertEqual(machine.update(now: duration / 2).progress, 0.5, accuracy: 0.000001)
             XCTAssertEqual(machine.update(now: duration).mode, .idle)
-            _ = machine.update(now: duration + 9)
-            XCTAssertEqual(machine.mode, .fidget)
-            XCTAssertNotEqual(machine.variant, variant)
         }
     }
 
@@ -241,45 +190,44 @@ import XCTest
         clock.setRunning(false)
     }
 
-    /// INF-8768's plan, the calm first mate: no fidget starts, idle, after the stage clears or asked for, and the
+    /// INF-8768's plan, the calm first mate, now the only first mate (the captain: "let's just make that the
+    /// default and remove the fast spinner behavior"): no fidget starts idle or asked for without a name, and the
     /// emotes that answer still play.
-    func testTheCalmFirstMateStartsNoFidget() {
-        var machine = CharacterMachine(now: 0, random: { 0.5 })
-        machine.setInputs(listening: false, busy: false, calm: true, now: 0)
-        XCTAssertEqual(machine.update(now: 20).mode, .idle, "No idle fidget after the Mac's 9 to 16 seconds")
-        XCTAssertFalse(machine.stageCleared(now: 21), "Clearing the stage starts no fidget")
-        XCTAssertFalse(machine.request(.fidget, now: 22))
+    func testTheFirstMateStartsNoFidgetOfItsOwn() {
+        var machine = CharacterMachine(now: 0)
+        machine.setInputs(listening: false, busy: false, now: 0)
+        XCTAssertEqual(machine.update(now: 20).mode, .idle, "No idle fidget after the old 9 to 16 seconds")
+        XCTAssertFalse(machine.request(.fidget, now: 22), "A fidget asked for without a name is refused")
         XCTAssertTrue(machine.request(.greet, now: 23))
         XCTAssertEqual(machine.update(now: 23).mode, .greet, "A greeting still plays")
     }
 
     /// INF-8768's plan, the calm first mate: while listening the rings hold the app icon's pose, so the drawing four
-    /// seconds in and nine seconds in differ only by the slow breath's light; the usual first mate's rings have turned.
-    func testTheCalmFirstMateListensInTheIconsPose() throws {
-        func listening(calm: Bool) throws -> (early: [UInt8], late: [UInt8]) {
-            CharacterCues.calm = calm
-            CharacterCues.greetingPending = false
-            defer { CharacterCues.calm = false }
-            let motion = CharacterMotion()
-            var early: CharacterPose?, late = CharacterPose()
-            for frame in 0...540 {
-                let pose = motion.advance(to: Double(frame) / 60, state: .listening)
-                if frame == 240 { early = pose }
-                late = pose
-            }
-            var first = try XCTUnwrap(early)
-            // Hold everything but the rings' place equal: the breath's light, the eyes and the clock.
-            first.calm?.ring = 0; late.calm?.ring = 0
-            first.calm?.replyGlow = 0; late.calm?.replyGlow = 0
-            (first.eyeX, first.eyeY, first.lid) = (0, 0, 0); (late.eyeX, late.eyeY, late.lid) = (0, 0, 0)
-            first.milliseconds = late.milliseconds
-            return (try pixels(first), try pixels(late))
+    /// seconds in and nine seconds in differ only by the slow breath's light.
+    func testTheFirstMateListensInTheIconsPose() throws {
+        CharacterCues.greetingPending = false
+        let motion = CharacterMotion()
+        var early: CharacterPose?, late = CharacterPose()
+        for frame in 0...540 {
+            let pose = motion.advance(to: Double(frame) / 60, state: .listening)
+            if frame == 240 { early = pose }
+            late = pose
         }
-        let calm = try listening(calm: true)
-        XCTAssertFalse(calm.early.isEmpty)
-        XCTAssertEqual(differing(calm.early, calm.late), 0, "The calm rings stand where they stood")
-        let usual = try listening(calm: false)
-        XCTAssertGreaterThan(differing(usual.early, usual.late), 100, "The usual rings turned, so the comparison sees a turn")
+        var first = try XCTUnwrap(early)
+        // Hold everything but the rings' place equal: the breath's light, the eyes and the clock.
+        first.calm?.ring = 0; late.calm?.ring = 0
+        first.calm?.replyGlow = 0; late.calm?.replyGlow = 0
+        (first.eyeX, first.eyeY, first.lid) = (0, 0, 0); (late.eyeX, late.eyeY, late.lid) = (0, 0, 0)
+        first.milliseconds = late.milliseconds
+        let held = try pixels(first)
+        XCTAssertFalse(held.isEmpty)
+        XCTAssertEqual(differing(held, try pixels(late)), 0, "The rings stand where they stood")
+        // Without the calm lights the painter places the rings where the old listening spin had turned them by now
+        // (`hs`), and that drawing differs widely, so the comparison sees a turn.
+        var turned = late
+        turned.calm = nil
+        XCTAssertGreaterThan(turned.hs, 1)
+        XCTAssertGreaterThan(differing(held, try pixels(turned)), 100)
     }
 
     private func pixels(_ pose: CharacterPose) throws -> [UInt8] {

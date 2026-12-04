@@ -11,6 +11,7 @@ import {
   CALM,
   CALM_REST,
   type CalmLights,
+  createCalmLights,
   drawRingLight,
   driftLimited,
   fadeToward,
@@ -57,7 +58,7 @@ import {
   pulse,
   TAU,
 } from "./face";
-import { FLICKER_TUNING, filamentWaver, flickerEnvelope } from "./flicker";
+import { FLICKER_TUNING, filamentWaver } from "./flicker";
 import { drawGalaxyUnder, GALAXY, placeGalaxyVertices } from "./galaxy";
 import {
   compositeNeonHalo,
@@ -423,9 +424,6 @@ export type Sim = {
   crystalAt: number;
   /** When the last crystal ended (the answer's descending band). */
   answerAt: number;
-  /** When the last token flicker began, and its strength (usage-mapped). */
-  flickerAt: number;
-  flickerBoost: number;
   /** The cinch's own clock (./cinch), and how far the working state lets it show. */
   cinch: CinchClock;
   cinchGate: number;
@@ -433,8 +431,8 @@ export type Sim = {
   stormHome: Float64Array;
   /** The fireball's turn of the frame last frame, so the turn is added as it changes (./meteors). */
   meteorFollow: number;
-  /** The calm first mate's lights while its switch is on, else null (./calm). */
-  calm: CalmLights | null;
+  /** The calm first mate's lights (./calm). */
+  calm: CalmLights;
 };
 
 /** Each vertex's winding rank, inner square first: the order the storm's points come home in (./meteors). */
@@ -488,13 +486,11 @@ export function createSim(
     crystalRaw: false,
     crystalAt: Number.NEGATIVE_INFINITY,
     answerAt: Number.NEGATIVE_INFINITY,
-    flickerAt: Number.NEGATIVE_INFINITY,
-    flickerBoost: 0,
     cinch: new CinchClock(foldStarts),
     cinchGate: 0,
     stormHome: new Float64Array(32),
     meteorFollow: 0,
-    calm: null,
+    calm: createCalmLights(),
   };
 }
 
@@ -727,8 +723,9 @@ export function drawFrame(
   }
   const ck = sim.crystal;
   const cur = sim.cur;
-  // The calm first mate (./calm) keeps the shapes and their morphs; a
-  // reduced-motion still is still already, so it draws the usual pose.
+  // Every moving frame is the calm first mate's (./calm): it keeps the shapes
+  // and their morphs. A reduced-motion still is still already, so it draws the
+  // state's own settled pose.
   const calm = reduced ? null : sim.calm;
   for (const k of Object.keys(cur) as (keyof StateTargets)[]) {
     let target = t[k] + ((CRYSTAL_TARGETS[k] ?? t[k]) - t[k]) * ck;
@@ -764,10 +761,8 @@ export function drawFrame(
   const cinchKz = clamp01(cinchK);
   const cinchLift = cinchF ? cinchF.lift * sim.cinchGate : 0;
   const cinchFlight = cinchF && !reduced ? cinchMotes(cinchF) : { motes: [], arrival: 0 };
-  // The token flicker (./flicker): a completed request's usage lands as a
-  // brightness wave on the wires - fast rise, damped waver, gone. It never
-  // changes the state, and a reduced-motion still never catches one.
-  const flick = reduced || calm ? 0 : sim.flickerBoost * flickerEnvelope(now - sim.flickerAt);
+  // The calm first mate takes no token flicker (./calm); the crew still do.
+  const flick = 0;
   // Everything the flicker may lift that ISN'T a wire runs through `spill`,
   // so the halo, ambient wash and eye light take only a whisper of it.
   const spill = flick * FLICKER_TUNING.glowSpill;

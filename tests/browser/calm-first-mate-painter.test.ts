@@ -1,5 +1,4 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createCalmLights } from "../../src/renderer/src/character/calm";
 import {
   createSim,
   drawFrame,
@@ -11,8 +10,9 @@ import type { MachineSnapshot } from "../../src/renderer/src/character/machine";
 /**
  * The calm first mate's listening (INF-8768's approved plan: "nothing turns,
  * tilts or changes size while listening", "a single keystroke or spoken word
- * changes nothing", the rings resting as on the app icon), drawn by the real
- * painter on a real canvas at a fixed frame clock and a fixed random source.
+ * changes nothing", the rings resting as on the app icon; the captain then
+ * made it the only first mate), drawn by the real painter on a real canvas at
+ * a fixed frame clock and a fixed random source.
  */
 
 const SIZE = 300;
@@ -52,7 +52,7 @@ type Drawn = { pixels: Uint8ClampedArray; points: number[][]; turn: [number, num
  * the frames `keysAt` names and the voice level `voice` gives, and returns the
  * last frame's pixels and path points, and the frame's turn behind the rings.
  */
-function drawListening(calm: boolean, frames: number, typing: Typing): Drawn {
+function drawListening(frames: number, typing: Typing): Drawn {
   vi.spyOn(Math, "random").mockImplementation(seeded(8768));
   const canvas = document.createElement("canvas");
   canvas.style.setProperty("--accent", "#7fdcff");
@@ -63,7 +63,6 @@ function drawListening(calm: boolean, frames: number, typing: Typing): Drawn {
   const sim: Sim = createSim(SIZE, canvas, 0, 0);
   sim.last = 0;
   sim.lastReal = 0;
-  if (calm) sim.calm = createCalmLights();
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No 2D canvas");
   const points: number[][] = [];
@@ -104,20 +103,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("a keystroke or a spoken word changes nothing the calm first mate draws while listening", () => {
-  const quiet = drawListening(true, 360, QUIET);
-  const typed = drawListening(true, 360, TYPED);
+test("a keystroke or a spoken word changes nothing the first mate draws while listening", () => {
+  const quiet = drawListening(360, QUIET);
+  const typed = drawListening(360, TYPED);
   expect(differs(quiet.pixels, typed.pixels)).toBe(false);
-  // The usual first mate draws the same typing differently, so the comparison can see it.
-  const usualQuiet = drawListening(false, 360, QUIET);
-  const usualTyped = drawListening(false, 360, TYPED);
-  expect(differs(usualQuiet.pixels, usualTyped.pixels)).toBe(true);
+  // A second later the slow breath has moved the rings' light, so the comparison sees a change.
+  expect(differs(quiet.pixels, drawListening(420, QUIET).pixels)).toBe(true);
 });
 
-test("the calm rings hold the app icon's pose through listening", () => {
+test("the rings hold the app icon's pose through listening", () => {
   // Two seconds in and eight seconds in, whatever was typed between.
-  const early = drawListening(true, 120, TYPED);
-  const late = drawListening(true, 480, TYPED);
+  const early = drawListening(120, TYPED);
+  const late = drawListening(480, TYPED);
   expect(early.points.length).toBeGreaterThan(0);
   expect(late.points).toHaveLength(early.points.length);
   late.points.forEach(([x = 0, y = 0], i) => {

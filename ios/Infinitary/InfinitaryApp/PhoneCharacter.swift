@@ -78,31 +78,6 @@ private struct CharacterDrawing: View {
 
     static func greetOnNextSight() { greetingPending = true }
 
-    /// The computer's calm first mate switch (CharacterCalm), read by every character's render thread at each frame.
-    private nonisolated static let calmSwitch = Mutex(false)
-    nonisolated static var calm: Bool {
-        get { calmSwitch.withLock { $0 } }
-        set { calmSwitch.withLock { $0 = newValue } }
-    }
-
-    /// This phone's own presses on cards, by card id; a card leaving within 15 s of one counts as the captain's.
-    private static var pressedAt: [String: Date] = [:]
-    static func pressed(_ cardID: String, at now: Date = Date()) {
-        pressedAt = pressedAt.filter { now.timeIntervalSince($0.value) <= 15 }
-        pressedAt[cardID] = now
-    }
-    /// Whether every card that left a stage now empty was this phone's own press within 15 s.
-    static func clearedByPress(_ left: [String], at now: Date = Date()) -> Bool {
-        !left.isEmpty && left.allSatisfy { pressedAt[$0].map { now.timeIntervalSince($0) <= 15 } ?? false }
-    }
-    /// The last-card fidget: the crew scene Home shows next plays one fidget, after any greeting. It waits a few
-    /// seconds at most, so a card coming up first leaves the next scene still.
-    private nonisolated static let clearFidget = Mutex<Date?>(nil)
-    static func fidgetOnNextSight(at now: Date = Date()) { clearFidget.withLock { $0 = now } }
-    nonisolated static func takeClearFidget(at now: Date = Date()) -> Bool {
-        clearFidget.withLock { at in defer { at = nil }; return at.map { now.timeIntervalSince($0) <= 3 } ?? false }
-    }
-
     /// A character that leaves mid-greeting, such as the empty stage a join shows before its cards arrive,
     /// hands the greeting on to the next one a person sees.
     static func left(_ motion: CharacterMotion) {
@@ -112,9 +87,9 @@ private struct CharacterDrawing: View {
 
     static let crews = NSHashTable<PhoneSceneMotion>.weakObjects()
     static func signal(_ signal: PhoneSceneSignal) {
-        if signal.kind == .usage && signal.taskID == CharacterCatalog.shared.firstmateID {
-            for motion in shown.allObjects { motion.flicker(tokens: signal.tokens) }
-        } else { for scene in crews.allObjects { scene.receive(signal) } }
+        // The calm first mate (CharacterCalm) takes no token flicker; the crew still do.
+        if signal.kind == .usage && signal.taskID == CharacterCatalog.shared.firstmateID { return }
+        for scene in crews.allObjects { scene.receive(signal) }
     }
 
     static func reacted(_ emote: String) {
@@ -156,7 +131,7 @@ struct CharacterPose: Sendable {
     var cinch: CharacterCinch.Frame?
     var cinchGate = 0.0
     var still = false
-    /// The calm first mate's lights while its switch is on, else nil (CharacterCalm).
+    /// The calm first mate's lights in a moving frame; nil in Reduce Motion's still, which draws the state's settled pose (CharacterCalm).
     var calm: CharacterCalm?
     /// The cinch's tightness as drawn.
     var cinchK: Double { (cinch?.k ?? 0) * cinchGate }
@@ -264,15 +239,7 @@ final class CharacterMotion: @unchecked Sendable {
     private var meteorFollow = 0.0
     private var requests: [(CharacterMachine.Emote, CharacterMachine.Fidget?)] = []
     func request(_ emote: CharacterMachine.Emote, variant: CharacterMachine.Fidget? = nil) { lock.withLock { requests.append((emote, variant)) } }
-    private var flickerAt = -Double.infinity, flickerBoost = 0.0
-    func flicker(tokens: Double) {
-        lock.withLock {
-            guard let last else { return }
-            flickerBoost = max(CharacterFlicker.intensity(tokens), flickerBoost * CharacterFlicker.envelope(last - flickerAt))
-            flickerAt = last
-        }
-    }
-    func discardReactions() { lock.withLock { requests.removeAll(keepingCapacity: true); flickerBoost = 0 } }
+    func discardReactions() { lock.withLock { requests.removeAll(keepingCapacity: true) } }
     var greeting: Bool { lock.withLock { machine?.mode == .greet } }
 
     /// `stormHome` is where the drawing last put the storm's points (CharacterPainter.Cache), which the eyes follow home.
@@ -283,7 +250,6 @@ final class CharacterMotion: @unchecked Sendable {
         if machine == nil {
             machine = CharacterMachine(now: time)
             if CharacterCues.takeGreeting() { machine?.request(.greet, now: time) }
-            if CharacterCues.takeClearFidget() { machine?.stageCleared(now: time) }
         }
         // The cinch keeps its own clock beside the machine, which never hears it: a starting count from before the
         // character was drawn plays nothing.
@@ -291,8 +257,7 @@ final class CharacterMotion: @unchecked Sendable {
         cinch?.update(time, fold)
         guard var machine else { return pose }
         // Inputs first, then the request: a nod asked for as a turn starts is held for that turn's end.
-        let calmOn = CharacterCues.calm
-        machine.setInputs(listening: state == .listening, busy: state == .working, calm: calmOn, now: time)
+        machine.setInputs(listening: state == .listening, busy: state == .working, now: time)
         for (emote, variant) in requests { machine.request(emote, now: time, variant: variant) }
         requests.removeAll(keepingCapacity: true)
         let (mode, et) = machine.update(now: time)
@@ -302,20 +267,14 @@ final class CharacterMotion: @unchecked Sendable {
         pose.mode = mode
         pose.progress = et
         pose.variant = machine.variant
-        pose.flicker = calmOn ? 0 : flickerBoost * CharacterFlicker.envelope(time - flickerAt)
-        let heatTarget: Double = state == .working ? 1 : 0
-        if calmOn {
-            // The shapes keep their morphs; size, pulse, shimmer, breath and shake rest, and light moves only at the fade rates.
-            var target = CharacterTargets.of(mode)
-            target.scale = 1; target.pulse = 0; target.shimmer = 0; target.breath = 0; target.jitter = 0
-            let glow = CharacterCalm.fade(pose.cur.glow, toward: target.glow, dt: dt)
-            pose.cur = pose.cur.eased(toward: target, by: min(dt * 4, 1))
-            pose.cur.glow = glow
-            pose.heat = CharacterCalm.fade(pose.heat, toward: heatTarget, dt: dt)
-        } else {
-            pose.cur = pose.cur.eased(toward: .of(mode), by: min(dt * 4, 1))
-            pose.heat += (heatTarget - pose.heat) * min(dt * 3, 1)
-        }
+        // Every moving frame is the calm first mate's (CharacterCalm): the shapes keep their morphs; size, pulse,
+        // shimmer, breath and shake rest, and light moves only at the fade rates.
+        var target = CharacterTargets.of(mode)
+        target.scale = 1; target.pulse = 0; target.shimmer = 0; target.breath = 0; target.jitter = 0
+        let glow = CharacterCalm.fade(pose.cur.glow, toward: target.glow, dt: dt)
+        pose.cur = pose.cur.eased(toward: target, by: min(dt * 4, 1))
+        pose.cur.glow = glow
+        pose.heat = CharacterCalm.fade(pose.heat, toward: state == .working ? 1 : 0, dt: dt)
         pose.still = false
         pose.cinch = cinch?.frame(time)
         pose.cinchGate += ((mode == .working ? 1 : 0) - pose.cinchGate) * min(dt * 3, 1)
@@ -329,22 +288,20 @@ final class CharacterMotion: @unchecked Sendable {
         let meteorSpin = meteor?.spin ?? 1
         let turnA = pose.cur.sa * body.spin * meteorSpin + (warp?.sa ?? 0) + (CharacterSupernova.body(of: pose)?.spin ?? 0)
         let turnB = pose.cur.sb * body.spin * meteorSpin + (warp?.sb ?? 0)
-        // Calm and listening, the frame holds its turn too: the flat rings stand in the icon's pose, and a turning
-        // frame behind them would still shade their dots.
-        let held: Double = calmOn && mode == .listening ? 0 : 1
-        pose.a += (calmOn ? CharacterCalm.drift(turnA, limit: CharacterCalm.driftSa) : turnA) * dt * held
-        pose.b += (calmOn ? CharacterCalm.drift(turnB, limit: CharacterCalm.driftSb) : turnB) * dt * held
+        // The frame turns no faster than the idle drift, and listening it holds its turn: the flat rings stand in the
+        // icon's pose, and a turning frame behind them would still shade their dots.
+        let held: Double = mode == .listening ? 0 : 1
+        pose.a += CharacterCalm.drift(turnA, limit: CharacterCalm.driftSa) * dt * held
+        pose.b += CharacterCalm.drift(turnB, limit: CharacterCalm.driftSb) * dt * held
         let follow = pose.variant == .fireball ? meteor?.follow ?? 0 : 0
         if meteor != nil, pose.variant == .fireball { pose.a += (follow - meteorFollow) * 0.55 }
         meteorFollow = follow
         pose.hs += dt * vel * pose.cur.flat
         pose.milliseconds += dt * 1000
         let reply = CharacterReply.frame(mode, et)
-        if calmOn {
-            var calm = pose.calm ?? CharacterCalm()
-            calm.step(listening: mode == .listening, replyGlow: reply.glow, lift: (pose.cinch?.lift ?? 0) * pose.cinchGate, dt: dt, now: time)
-            pose.calm = calm
-        } else { pose.calm = nil }
+        var calm = pose.calm ?? CharacterCalm()
+        calm.step(listening: mode == .listening, replyGlow: reply.glow, lift: (pose.cinch?.lift ?? 0) * pose.cinchGate, dt: dt, now: time)
+        pose.calm = calm
         var look: (x: Double, y: Double)? = reply.gaze.map { ($0.x, $0.y) }
         switch mode {
         case .listening: look = (0, 0)

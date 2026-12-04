@@ -10,11 +10,10 @@ import {
 // Behaviors here are the ones the captain verified live in the Lavish review
 // (firstmate/data/fm3000-character-animation-prototypes-s1/report.md):
 // attention always wins, busy is a parameter rather than a state, emotes are
-// one-shot / guarded / directly interruptible, and fidget draws from a pool
-// without repeating.
+// one-shot / guarded / directly interruptible.
 
-function machine(random: () => number = () => 0) {
-  return new FirstmateMachine(0, random);
+function machine() {
+  return new FirstmateMachine(0);
 }
 
 describe("FirstmateMachine base reconciliation", () => {
@@ -189,22 +188,6 @@ describe("FirstmateMachine folding parameter", () => {
 });
 
 describe("FirstmateMachine fidget pool", () => {
-  it("draws the variant, honors its duration, and never repeats", () => {
-    // random() = 0 always picks the first eligible variant, so consecutive
-    // draws must alternate between the first two pool entries.
-    const m = machine(() => 0);
-    const pool = Object.keys(FIDGET_DURATION_MS) as FidgetVariant[];
-    expect(m.requestEmote("fidget", 100)).toBe(true);
-    const first = m.update(100).variant;
-    expect(first).toBe(pool[0]);
-    const firstDur = FIDGET_DURATION_MS[first as FidgetVariant];
-    expect(m.update(100 + firstDur - 1).state).toBe("fidget");
-    expect(m.update(100 + firstDur + 1).state).toBe("idle");
-    const t = 100 + firstDur + 10;
-    expect(m.requestEmote("fidget", t)).toBe(true);
-    expect(m.update(t).variant).toBe(pool[1]); // the previous pick is excluded
-  });
-
   it("keeps the black hole last in the pool: the black hole e2e's deterministic draw picks it", () => {
     const pool = Object.keys(FIDGET_DURATION_MS) as FidgetVariant[];
     expect(pool[pool.length - 1]).toBe("blackhole");
@@ -235,18 +218,6 @@ describe("FirstmateMachine fidget pool", () => {
       expect(FIDGET_DURATION_MS[sky]).toBeGreaterThanOrEqual(5_000);
       expect(FIDGET_DURATION_MS[sky]).toBeLessThan(6_000);
     }
-  });
-
-  it("auto-fidgets after idling and fidgets on tap", () => {
-    const m = machine(() => 0.5);
-    // The idle fidget timer is 9-16s; well past it, update self-fires.
-    expect(m.update(20_000).state).toBe("fidget");
-    const m2 = machine(() => 0.5);
-    expect(m2.tap(100)).toBe("fidget");
-    expect(m2.update(100).state).toBe("fidget");
-    const busyMachine = machine();
-    busyMachine.setInputs({ listening: false, busy: true }, 0);
-    expect(busyMachine.tap(100)).toBe("kick");
   });
 });
 
@@ -355,79 +326,11 @@ describe("FirstmateMachine reply emotes (captain's board verdict, 2026-09-22)", 
   });
 });
 
-describe("FirstmateMachine last-card fidget (the captain's ask: close the last card, a random fidget)", () => {
-  const off = { listening: false, busy: false };
-  const covered = { listening: false, busy: false, hidden: true };
-
-  it("fidgets at once from idle, drawn from the pool", () => {
-    const m = machine(() => 0.5);
-    m.setInputs(off, 0);
-    expect(m.stageCleared(10)).toBe(true);
-    const snap = m.update(10);
-    expect(snap.state).toBe("fidget");
-    expect(Object.keys(FIDGET_DURATION_MS)).toContain(snap.variant);
-  });
-
-  it("fidgets in the working glow and returns to working", () => {
-    const m = machine();
-    m.setInputs({ listening: false, busy: true }, 0);
-    m.stageCleared(10);
-    expect(m.update(10)).toMatchObject({ state: "fidget", busy: true });
-    const end = 10 + FIDGET_DURATION_MS[m.update(10).variant as FidgetVariant];
-    expect(m.update(end).state).toBe("working");
-  });
-
-  it("plays right after another emote instead of cutting it", () => {
-    const m = machine();
-    m.setInputs(off, 0);
-    m.requestEmote("celebrate", 0);
-    m.stageCleared(500);
-    expect(m.update(500).state).toBe("celebrate");
-    expect(m.update(EMOTE_DURATION_MS.celebrate).state).toBe("fidget");
-  });
-
-  it("plays nothing while the captain types, and attention drops a waiting one", () => {
-    const m = machine();
-    m.setInputs({ listening: true, busy: false }, 0);
-    expect(m.stageCleared(10)).toBe(false);
-    m.setInputs(off, 20);
-    m.requestEmote("celebrate", 20);
-    m.stageCleared(30);
-    m.setInputs({ listening: true, busy: false }, 40);
-    m.setInputs(off, 50);
-    // The next emote ends with nothing after it: the dropped fidget is gone.
-    m.requestEmote("ponder", 60);
-    expect(m.update(60 + EMOTE_DURATION_MS.ponder).state).toBe("idle");
-  });
-
-  it("drops a waiting fidget when a card comes up first", () => {
-    const m = machine();
-    m.setInputs(off, 0);
-    m.requestEmote("celebrate", 0);
-    m.stageCleared(100);
-    m.setInputs(covered, 200);
-    expect(m.update(EMOTE_DURATION_MS.celebrate).state).toBe("idle");
-  });
-
-  it("starts no idle fidget behind cards; the next counts 9-16 s from when they leave", () => {
-    const m = machine(() => 0);
-    m.setInputs(covered, 0);
-    expect(m.update(60_000).state).toBe("idle");
-    m.setInputs(off, 60_000);
-    expect(m.update(60_000 + 8_999).state).toBe("idle");
-    expect(m.update(60_000 + 9_000).state).toBe("fidget");
-  });
-});
-
 describe("FirstmateMachine review aids", () => {
-  it("fires a named fidget variant on request and remembers it as the last pick", () => {
-    const m = machine(() => 0);
+  it("fires a named fidget variant on request", () => {
+    const m = machine();
     expect(m.requestEmote("fidget", 100, "blackhole")).toBe(true);
     expect(m.update(100)).toMatchObject({ state: "fidget", variant: "blackhole" });
-    m.update(100 + FIDGET_DURATION_MS.blackhole);
-    // The forced pick counts as the previous one: the next random draw skips it.
-    m.requestEmote("fidget", 10_000);
-    expect(m.update(10_000).variant).not.toBe("blackhole");
   });
 
   it("pins an emote's progress until released, then runs on from there", () => {
@@ -456,27 +359,18 @@ describe("FirstmateMachine review aids", () => {
   });
 });
 
-// The calm first mate (INF-8768's approved plan: "no idle fidgets" while the
-// switch is on): nothing starts one, and the emotes that answer still play.
-describe("FirstmateMachine with the calm first mate", () => {
-  it("starts no fidget when idle, tapped or after the stage clears", () => {
+// The calm first mate (INF-8768's approved plan: "no idle fidgets"), now the
+// only first mate (the captain: "let's just make that the default and remove
+// the fast spinner behavior"): nothing starts a fidget but a caller naming one,
+// and the emotes that answer still play.
+describe("FirstmateMachine starts no fidget of its own", () => {
+  it("stays idle well past the old 9-16 s fidget delay, and refuses a fidget asked for without a name", () => {
     const m = machine();
-    m.setInputs({ listening: false, busy: false, calm: true }, 0);
+    m.setInputs({ listening: false, busy: false }, 0);
     expect(m.update(20_000).state).toBe("idle");
-    expect(m.tap(20_100)).toBe("kick");
-    expect(m.stageCleared(20_200)).toBe(false);
     expect(m.requestEmote("fidget", 20_300)).toBe(false);
     expect(m.update(20_400).state).toBe("idle");
     expect(m.requestEmote("greet", 20_500)).toBe(true);
     expect(m.update(20_500).state).toBe("greet");
-  });
-
-  it("drops a stage-cleared fidget held behind an emote when the switch turns on", () => {
-    const m = machine();
-    m.setInputs({ listening: false, busy: false }, 0);
-    expect(m.requestEmote("celebrate", 10)).toBe(true);
-    expect(m.stageCleared(20)).toBe(true);
-    m.setInputs({ listening: false, busy: false, calm: true }, 30);
-    expect(m.update(10 + EMOTE_DURATION_MS.celebrate).state).toBe("idle");
   });
 });
