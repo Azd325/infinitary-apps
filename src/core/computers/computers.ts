@@ -1,6 +1,7 @@
 import type { ComputerReach } from "@shared/devices";
 import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
+import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import { type HomeComputerOptions, homeComputer } from "./homeComputer";
 
@@ -59,6 +60,8 @@ export type Computer = {
   /** Whether its contract lists a change; the home's own always does. */
   supports: (change: ContractChangeName) => boolean;
   readonly signIns: ComputerSignInsSide;
+  /** Its working copies, retired by one rule on every computer (`./copies.ts`). */
+  readonly copies: ComputerCopiesSide;
 };
 
 export class ComputerPort {

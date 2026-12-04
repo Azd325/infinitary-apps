@@ -2,6 +2,7 @@ import type { ComputerReach } from "@shared/devices";
 import { listsChange } from "../connection/contractChanges";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { AccountChange, Computer } from "./computers";
+import type { ComputerCopiesSide } from "./copies";
 
 export type DeviceComputerOptions = {
   signIns: DeviceSignIns;
@@ -9,6 +10,8 @@ export type DeviceComputerOptions = {
   reachOf: (deviceId: string) => ComputerReach;
   /** The contract changes its hello listed; undefined before it said hello. */
   changesOf: (deviceId: string) => readonly string[] | undefined;
+  /** Its working copies, each step an order there (`PlacedCopies.copiesOn`). */
+  copies: (deviceId: string) => ComputerCopiesSide;
 };
 
 /**
@@ -38,6 +41,7 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
         await setThere(signIns, deviceId, change);
       },
     },
+    copies: options.copies(deviceId),
   };
 }
 

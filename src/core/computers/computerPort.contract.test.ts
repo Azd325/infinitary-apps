@@ -8,11 +8,21 @@ import type { HeldForges } from "../helper/forges";
 import { SignInHost } from "../helper/signIns";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
+import type { ComputerCopiesSide } from "./copies";
 import { deviceComputer } from "./deviceComputer";
 import { homeComputer } from "./homeComputer";
 
 /** No sign-in where projects live, on either side: this suite is about accounts. */
 const NO_FORGES = { signIns: [], hosts: [] };
+
+/** No working copy on either side, for the same reason (copies.bounded.test.ts holds them). */
+const NO_COPIES: ComputerCopiesSide = {
+  list: async () => [],
+  status: async () => ({ present: false }),
+  keep: async () => null,
+  take: async () => {},
+  retire: async () => {},
+};
 
 /** The home's adapter over a store `ownStore` made, with what its upkeep was asked to do. */
 async function homeWorld(prefix: string) {
@@ -46,6 +56,7 @@ async function homeWorld(prefix: string) {
     },
     firstRun: () => ({ reconcile: () => {} }),
     now: Date.now,
+    copies: NO_COPIES,
   });
   const close = async () => {
     await vault.swept();
@@ -134,6 +145,7 @@ computerContract("a computer that runs work's", async () => {
       signIns: there,
       reachOf: () => (inReach ? "in-reach" : "out-of-reach"),
       changesOf: () => CONTRACT_CHANGES.names,
+      copies: () => NO_COPIES,
     },
     MINI.id,
   );
