@@ -110,6 +110,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneUpdate.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWords.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySessionCalm.swift",
     // INF-5445 piece 2: every card's draft, which the session reads at each welcome and every card on Home writes.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDrafts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDraftSync.swift",
@@ -215,6 +216,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   { parts: family("rest"), files: [
     "ios/Infinitary/InfinitaryApp/CharacterCatalog.swift",
+    "ios/Infinitary/InfinitaryApp/CharacterCalm.swift",
     "ios/Infinitary/InfinitaryApp/CharacterCinch.swift",
     "ios/Infinitary/InfinitaryApp/CharacterDisplayClock.swift",
     "ios/Infinitary/InfinitaryApp/CharacterFlicker.swift",
