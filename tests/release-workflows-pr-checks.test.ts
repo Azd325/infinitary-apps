@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { batchBase } from "../scripts/affected-phone.ts";
 import { laneOf } from "../scripts/journey-budget.ts";
 import { REACH_PARTS_AT_ONCE } from "../scripts/unit-repeats.ts";
 import vitestConfig from "../vitest.config";
@@ -47,6 +48,7 @@ const BRANCH_CHECK = ["code-checks", "reached-tests", "browser-tests", "build"];
 const PARTS = "reached-tests-parts";
 /** The branch check's own checkout of a pushed branch (ci.yml). */
 const BRANCH_CHECKOUT = "Check out the branch with main, the batches and the release tags";
+const PHONE_CHECKOUT = "Check out the request with main, the batches and the practice versions";
 
 /** The jobs a change starts on its own, in ci.yml's order: the branch check's and the parts that start at once. */
 const STARTED = ["code-checks", "reached-tests", "browser-tests", PARTS, "build"];
@@ -881,6 +883,9 @@ describe("the change's base (ci.yml)", () => {
     loadCi().jobs["code-checks"]?.steps.find((candidate) => candidate.name === BRANCH_CHECKOUT)
       ?.run ?? "false";
   const repository = "infinitary-labs/infinitary-apps";
+  // The sign-in git sends for the run's token, "token-of-this-run", as
+  // x-access-token:<token> in base64.
+  const signIn = "eC1hY2Nlc3MtdG9rZW46dG9rZW4tb2YtdGhpcy1ydW4=";
 
   /**
    * A batch-pull-request.yml run as GitHub lists it, with the fields the step
@@ -1029,12 +1034,13 @@ describe("the change's base (ci.yml)", () => {
       api: { url: string } = { url: "http://127.0.0.1:9" },
       event = "push",
       deadlineSeconds = "20",
-      { originAnswers = true } = {},
+      { origin, serverUrl }: { origin?: string; serverUrl?: string } = {},
     ) => {
       const cwd = checkout(event);
       const at = (...args: string[]) => execFileSync("git", args, { cwd, env });
-      // A remote that stops answering after the checkout fetched it.
-      if (!originAnswers) at("remote", "set-url", "origin", join(dir, "gone.git"));
+      // The remote the step lists after the checkout fetched it, such as a
+      // stand-in for GitHub's.
+      if (origin) at("remote", "set-url", "origin", origin);
       const files = {
         GITHUB_ENV: join(dir, "github-env"),
         GITHUB_OUTPUT: join(dir, "github-output"),
@@ -1055,6 +1061,9 @@ describe("the change's base (ci.yml)", () => {
             GITHUB_REPOSITORY: repository,
             GITHUB_ACTION_PATH: join(root, ".github/actions/change-base"),
             BATCH_RUNS_DEADLINE_SECONDS: deadlineSeconds,
+            PRACTICE_LIST_PAUSE_SECONDS: "0",
+            GIT_TERMINAL_PROMPT: "0",
+            ...(serverUrl ? { GITHUB_SERVER_URL: serverUrl } : {}),
             ...files,
           },
         },
@@ -1065,7 +1074,49 @@ describe("the change's base (ci.yml)", () => {
         log: stdout + stderr,
       };
     };
-    return { git, commit, changeBase, checkout, checkedGit };
+    /**
+     * GitHub's git address for the scratch origin: it lists the origin's refs
+     * as git's own upload-pack advertises them, only to a list carrying the
+     * run's token, and refuses the number of lists given first with a 502;
+     * it records each list's sign-in.
+     */
+    async function gitStandIn({ refuseFirst = 0 } = {}) {
+      const asked: (string | undefined)[] = [];
+      const server = createServer((request, response) => {
+        asked.push(request.headers.authorization);
+        if (!request.url?.startsWith("/origin.git/info/refs?service=git-upload-pack")) {
+          response.writeHead(404).end();
+          return;
+        }
+        if (asked.length <= refuseFirst) {
+          response.writeHead(502).end();
+          return;
+        }
+        if (request.headers.authorization !== `basic ${signIn}`) {
+          response.writeHead(403).end();
+          return;
+        }
+        const refs = execFileSync(
+          "git",
+          ["upload-pack", "--advertise-refs", "--stateless-rpc", join(dir, "origin.git")],
+          { env },
+        );
+        response.writeHead(200, { "content-type": "application/x-git-upload-pack-advertisement" });
+        response.end(Buffer.concat([Buffer.from("001e# service=git-upload-pack\n0000"), refs]));
+      });
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const { port } = server.address() as AddressInfo;
+      onTestFinished(
+        () =>
+          new Promise<void>((done) => {
+            server.closeAllConnections();
+            server.close(() => done());
+          }),
+      );
+      const url = `http://127.0.0.1:${port}`;
+      return { url, origin: `${url}/origin.git`, asked };
+    }
+    return { git, commit, changeBase, checkout, checkedGit, gitStandIn, dir, env };
   }
 
   // A daily velocity review's fix, the captain's pick "Fetch only main, batch
@@ -1367,18 +1418,101 @@ describe("the change's base (ci.yml)", () => {
     expect(await changeBase()).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
   });
 
-  // A failed listing must not end the step, which every job of the check
-  // waits on; the branch then runs every step, as with unread batch runs.
-  it("runs every step when the practice versions cannot be listed", async () => {
+  // Fix 7 of a daily velocity review, the captain's "Give the practice-version
+  // list the token and three tries": one refused unsigned list made a branch
+  // on a practice version test every change it carried, 11.7 minutes.
+  it("lists the practice versions with the run's token, trying again after a refused list", async () => {
     const repo = scratch();
-    const { git, commit, changeBase } = repo;
+    const { git, commit, changeBase, gitStandIn } = repo;
+    const left = commit("main.txt");
+    const practice = practiceOn(repo, left, ["change-ahead.txt"]);
+    git("checkout", "-q", "-b", "inf/listed-on-a-third-try", practice);
+    commit("own.txt");
+    const github = await gitStandIn({ refuseFirst: 2 });
+    const result = await changeBase(undefined, "push", "20", {
+      origin: github.origin,
+      serverUrl: github.url,
+    });
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${practice}`, output: `batch=${practice}` });
+    expect(github.asked).toEqual([`basic ${signIn}`, `basic ${signIn}`, `basic ${signIn}`]);
+  });
+
+  // The captain's trade for that fix: "a list still refused after three tries
+  // fails the job for a rerun instead of testing everything".
+  it("fails the step for a rerun when the practice versions cannot be listed after three tries", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase, gitStandIn } = repo;
     const left = commit("main.txt");
     const practice = practiceOn(repo, left, ["change-ahead.txt"]);
     git("checkout", "-q", "-b", "inf/unlisted", practice);
     commit("own.txt");
-    const result = await changeBase(undefined, "push", "20", { originAnswers: false });
-    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
-    expect(result.log).toContain("::warning title=Practice versions unread::");
+    const github = await gitStandIn({ refuseFirst: 3 });
+    const failed = await changeBase(undefined, "push", "20", {
+      origin: github.origin,
+      serverUrl: github.url,
+    }).catch((error: { code: number; stdout: string; stderr: string }) => error);
+    expect(failed).toMatchObject({ code: 1 });
+    expect((failed as { stdout: string }).stdout).toContain("::error title=Practice versions unread::");
+    expect(github.asked).toHaveLength(3);
+  });
+
+  // Fix 7 of a daily velocity review, the captain's "let phone requests read
+  // practice versions, and fetch only main, batches and practice versions
+  // there": phone.yml's request checkout fetched every branch and no practice
+  // ref, so a request on a practice version counted every change it carried.
+  it("checks out a phone request with main, the batches and the practice versions, and reads it from its practice version", () => {
+    const repo = scratch();
+    const { git, commit, checkedGit } = repo;
+    const left = commit("main.txt");
+    git("tag", "phone-v0.26.0", left);
+    git("checkout", "-q", "-b", "infinitary-batch/7");
+    const held = commit("change-1.txt");
+    git("checkout", "-q", "-b", "inf/someone-else", left);
+    const stacked = commit("other.txt");
+    const practice = practiceOn(repo, left, ["change-ahead.txt"]);
+    git("checkout", "-q", "main");
+    const later = commit("main-later.txt");
+    git("checkout", "-q", "-b", "inf/on-practice", practice);
+    const head = commit("own.txt");
+    git("push", "-q", "--force", "--all", "origin");
+    git("push", "-q", "--force", "--tags", "origin");
+    const phoneCheckout = (
+      loadYamlFile(".github/workflows/phone.yml") as {
+        jobs: { request: { steps: { name?: string; run?: string }[] } };
+      }
+    ).jobs.request.steps.find((candidate) => candidate.name === PHONE_CHECKOUT)?.run ?? "false";
+    const checked = join(repo.dir, "checked");
+    const requestCheckout = (base: string) => {
+      rmSync(checked, { recursive: true, force: true });
+      mkdirSync(checked);
+      execFileSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", phoneCheckout], {
+        cwd: checked,
+        env: {
+          ...repo.env,
+          TOKEN: "token-of-this-run",
+          BASE_REF: base,
+          GITHUB_SERVER_URL: repo.dir,
+          GITHUB_REPOSITORY: "origin.git",
+          GITHUB_SHA: head,
+          GITHUB_REF_NAME: "inf/on-practice",
+        },
+        stdio: "pipe",
+      });
+    };
+    requestCheckout("");
+    expect(checkedGit("for-each-ref", "--format=%(refname) %(objectname)").split("\n")).toEqual([
+      `refs/heads/inf/on-practice ${head}`,
+      `refs/infinitary/practice/725b77f7 ${practice}`,
+      `refs/remotes/origin/infinitary-batch/7 ${held}`,
+      `refs/remotes/origin/main ${later}`,
+    ]);
+    expect(checkedGit("status", "--porcelain")).toBe("");
+    expect(checkedGit("config", "--list", "--local")).not.toContain("extraheader");
+    const checkedRead = (args: string[]) => checkedGit(...args);
+    expect(batchBase("origin/main", head, checkedRead)).toEqual({ base: practice, batch: practice });
+    // A stacked branch's base, named by its branch, is fetched beside them.
+    requestCheckout("inf/someone-else");
+    expect(checkedGit("rev-parse", "origin/inf/someone-else")).toBe(stacked);
   });
 
   it("never asks a pull request for practice versions, whose commits a fork may carry", async () => {
