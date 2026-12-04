@@ -174,7 +174,7 @@ describe("a replay of INF-8795's recorded evening", () => {
     });
   });
 
-  it("keeps the hold after a failed try with its new reason and waits one more interval", async () => {
+  it("keeps the hold after a failed or unreadable try with its new reason and waits one more interval", async () => {
     const world = claudeQuotaWorld(["acct", "sibling"], pacific("16:47:00"));
     world.answer((account) =>
       account === "acct"
@@ -184,12 +184,14 @@ describe("a replay of INF-8795's recorded evening", () => {
             json: { five_hour: { utilization: 10, resets_at: "2099-01-01T00:00:00Z" } },
           },
     );
-    const outcomes = ["unchanged", "failed", "unchanged"] as const;
+    // An unreadable saved sign-in, such as a locked keychain, gets the same
+    // timer: the captain's answer to the review's question.
+    const outcomes = ["unchanged", "failed", "unreadable", "unchanged"] as const;
     world.account("acct").renew = () => outcomes[world.renewals.length - 1] ?? "unchanged";
     world.account("sibling").renew = () => "unchanged";
     const fetcher = world.open();
     const reasons: (string | undefined)[] = [];
-    for (let at = pacific("16:47:00"); at <= pacific("17:47:00"); at += 5 * MINUTE) {
+    for (let at = pacific("16:47:00"); at <= pacific("18:17:00"); at += 5 * MINUTE) {
       world.clock.now = at;
       reasons.push(rowOf((await fetcher("interval")).snapshot, "acct").reason);
     }
@@ -197,11 +199,13 @@ describe("a replay of INF-8795's recorded evening", () => {
       ["acct", pacific("16:47:00")],
       ["acct", pacific("17:17:00")],
       ["acct", pacific("17:47:00")],
+      ["acct", pacific("18:17:00")],
     ]);
     expect(reasons.slice(5, 7)).toEqual(["renewal_unchanged", "renewal_failed"]);
+    expect(reasons.slice(11, 13)).toEqual(["renewal_failed", "renewal_unreadable"]);
     expect(reasons.at(-1)).toBe("renewal_unchanged");
     expect(world.sent("acct")).toHaveLength(1);
-    expect(world.sent("sibling")).toHaveLength(13);
+    expect(world.sent("sibling")).toHaveLength(19);
   });
 
   it("gives no timer to a renewal that cannot renew this sign-in or one rejected after renewal", async () => {

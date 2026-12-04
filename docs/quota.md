@@ -109,9 +109,9 @@ The hold lives in the fetcher's memory with a SHA-256 of the rejected access tok
 
 While the hold stands, the renewal is tried again on a timer, never the request with the rejected sign-in:
 
-- after a renewal that ran and did not renew it (`renewal_unchanged`, `renewal_failed`), every 30 minutes counted from the last try (`CLAUDE_HOLD_RENEW_INTERVAL_MS`), the interval the captain chose: two client starts an hour per held account;
+- after a renewal that ran and did not renew it (`renewal_unchanged`, `renewal_failed`) or found the saved sign-in unreadable (`renewal_unreadable`, such as a locked keychain), every 30 minutes counted from the last try (`CLAUDE_HOLD_RENEW_INTERVAL_MS`), the interval the captain chose: two client starts an hour per held account;
 - after one stopped by a live session or a busy store (`renewal_deferred_session`, `renewal_deferred_busy`), on the next tick;
-- after any other outcome (`renewal_no_credential`, `renewal_unreadable`, `renewal_withheld`, a renewer that cannot renew) and after `rejected_after_renewal`, never.
+- after any other outcome (`renewal_no_credential`, `renewal_withheld`, a renewer that cannot renew) and after `rejected_after_renewal`, never.
 
 A try that renews the saved sign-in asks once with it and records `renewal_succeeded`; any other outcome keeps the hold with that try's `renewal_*` reason and its next try follows the list above.
 The timer lives in the hold, so it is memory only and ends with every release fact above and at an app start.

@@ -15,10 +15,12 @@ import type { QuotaResponse } from "./http";
 //    once its interval or Claude's wait is over; and a missing reading never shows as zero.
 // INF-8807 part 1, approved by the captain at a 30-minute interval, adds the renewal timer:
 // 5. While held, an account's renewal starts at most once per interval after one that ran and
-//    did not renew it (unchanged, failed), and again only on the next tick after one that could
+//    did not renew it (unchanged, failed) or found the saved sign-in unreadable (the captain's
+//    answer to the review's question), and again only on the next tick after one that could
 //    not run (deferred); every other outcome, and rejected_after_renewal, gets no timer. Rule 2
 //    covers the timer's tries: they never send the rejected sign-in.
-// 6. A hold whose renewal ran and did not renew it tries again on the first tick an interval on.
+// 6. A hold whose renewal ran and did not renew it, or found it unreadable, tries again on the
+//    first tick an interval on.
 // 7. One account's timer never moves another's: rule 1 compares renewals as well as requests.
 // Each case is a seeded sequence of ticks, Rechecks, restarts, Claude's answers and release
 // facts for two or three accounts, applied to the real fetcher; the rules are checked after
@@ -256,7 +258,10 @@ async function run(
       const last = mine.at(-1);
       // Rules 5 and 6: a tick that sent nothing for a held account may only be its timer's try.
       const standing = holding.get(id);
-      const timed = standing?.outcome === "unchanged" || standing?.outcome === "failed";
+      const timed =
+        standing?.outcome === "unchanged" ||
+        standing?.outcome === "failed" ||
+        standing?.outcome === "unreadable";
       const deferred =
         standing?.outcome === "deferred_session" || standing?.outcome === "deferred_busy";
       if (!forced && mine.length === 0) {

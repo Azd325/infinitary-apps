@@ -32,7 +32,8 @@ export const CLAUDE_RATE_LIMIT_BACKOFF_MS = 10 * 60 * 1000;
 export const CLAUDE_RATE_LIMIT_MAX_MS = 24 * 60 * 60 * 1000;
 /**
  * A sign-in held after a renewal that ran and did not renew it
- * (`renewal_unchanged`, `renewal_failed`) has its renewal tried again this
+ * (`renewal_unchanged`, `renewal_failed`) or found it unreadable
+ * (`renewal_unreadable`, such as a locked keychain) has its renewal tried again this
  * long after the last try: two client starts an hour per held account, the
  * interval the captain chose.
  */
@@ -74,6 +75,7 @@ function renewalDue(outcome: QuotaRenewal["outcome"], now: number): number | und
       return now;
     case "unchanged":
     case "failed":
+    case "unreadable":
       return now + CLAUDE_HOLD_RENEW_INTERVAL_MS;
     default:
       return undefined;
