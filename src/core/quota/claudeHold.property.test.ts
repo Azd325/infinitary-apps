@@ -140,8 +140,8 @@ type Renewal = { at: number; outcome: QuotaRenewal["outcome"] };
 const TICK_DRIFT_MS = 2_000;
 
 /**
- * Run one sequence on a fresh world, checking rules 2 to 4 after every step,
- * and answer each account's requests for rule 1.
+ * Run one sequence on a fresh world, checking rules 2 to 6 after every step,
+ * and answer each account's requests and renewals for rules 1 and 7.
  */
 async function run(
   accounts: string[],

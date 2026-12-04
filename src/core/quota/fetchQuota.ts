@@ -294,7 +294,7 @@ async function fetchOneAccount(
   const held = (
     result: QuotaProviderView,
     rejected: ManagedAuth,
-    renewAt: number | undefined,
+    renewAt?: number,
   ): QuotaProviderView => {
     if (throttled && result.status !== "skipped") {
       claude.holds.set(accountId, {
@@ -302,7 +302,7 @@ async function fetchOneAccount(
         ...(login !== undefined ? { login } : {}),
         accepted,
         view: result,
-        ...(renewAt !== undefined ? { renewAt } : {}),
+        renewAt,
       });
     }
     return result;
@@ -344,8 +344,7 @@ async function fetchOneAccount(
   ): QuotaProviderView => {
     // No renewer for this account (Pi after getAuth already refreshed):
     // the vendor 401 stands.
-    if (renewal.outcome === "unsupported")
-      return held(answered(rejection, rejected), rejected, undefined);
+    if (renewal.outcome === "unsupported") return held(answered(rejection, rejected), rejected);
     // A renewal that ran and could not change the store, or could not run,
     // is still "we could not find out this time", never "sign in again".
     return held(
@@ -367,11 +366,7 @@ async function fetchOneAccount(
     if (second.status !== "auth_required") return answered(second, renewed);
     // Rejected again, with a credential the account's own client just rewrote.
     // That is the one state that may ask for a sign-in.
-    return held(
-      answered({ ...second, reason: "rejected_after_renewal" }, renewed),
-      renewed,
-      undefined,
-    );
+    return held(answered({ ...second, reason: "rejected_after_renewal" }, renewed), renewed);
   };
 
   // Claude asked Infinitary to wait, and the wait is kept on the account's
@@ -424,9 +419,7 @@ async function fetchOneAccount(
         windows: [],
         reason: `renewal_${renewal.outcome}`,
       });
-      const renewAt = renewalDue(renewal.outcome, now);
-      if (renewAt === undefined) delete hold.renewAt;
-      else hold.renewAt = renewAt;
+      hold.renewAt = renewalDue(renewal.outcome, now);
       return hold.view;
     }
     if (!allowPrompt) {

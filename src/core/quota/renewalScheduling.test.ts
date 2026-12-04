@@ -16,7 +16,8 @@ import { openInMemoryDatabase } from "../storage/db";
 import { QuotaService } from "./quotaService";
 
 // INF-2320, accepted INF-2308 step 4: sessions renew, the reader follows the
-// store, and only an idle vendor rejection asks the client once.
+// store, and only an idle vendor rejection asks the client: once, then again
+// on the held rejection's timer (INF-8807 part 1).
 const databases: ReturnType<typeof openInMemoryDatabase>[] = [];
 
 function fixture(renewing = true) {
