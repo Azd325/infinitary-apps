@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { NO_MEDIA_REFUSAL } from "../../src/shared/storyRefusal.ts";
 
 /**
  * The refusal replay (INF-8918's approved plan, fix 1): real Claude builder sessions on this
@@ -16,6 +17,7 @@ import { join } from "node:path";
  * recorded result ({@link guardCall}); the case ends at its first decisive step or any other call.
  */
 
+/** The refusal words the replayed sessions hold; {@link findRefusal} finds the refusal by them. */
 export const SERVED_REFUSAL = "A story without media needs a no-picture reason.";
 /**
  * The turn starts with the Claude client's own silent-turn reminder, sent here as a user message:
@@ -23,9 +25,8 @@ export const SERVED_REFUSAL = "A story without media needs a no-picture reason."
  * refusal's words the only difference.
  */
 export const NUDGE = "The user hasn't heard from you in a while — say in a few words what you're doing, then continue.";
-/** Fix 1 of the approved plan: the refusal asks for pictures first. */
-export const FIX_1_WORDS =
-  "A story without media needs Before and After pictures of each view a person sees change, taken at base and head; only a change no person sees gives a no-picture reason.";
+/** Fix 1 of the approved plan, the refusal the app serves: it asks for pictures first. */
+export const FIX_1_WORDS = NO_MEDIA_REFUSAL;
 export type ReplayArm = "served" | "fix1";
 export const ARM_WORDS: Record<ReplayArm, string> = {
   served: SERVED_REFUSAL,

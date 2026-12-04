@@ -309,9 +309,11 @@ export function armStoryRules(arm: Arm): string {
     ? insertAfter(PREPARE_CHANGE_STORY_DESCRIPTION, FIX_2_NO_PICTURE.after, FIX_2_NO_PICTURE.arm)
     : PREPARE_CHANGE_STORY_DESCRIPTION;
 }
-/** The host's refusal an arm answers with (fix 1). */
+/** The host's refusal an arm answers with: a0 the words before fix 1, every later arm fix 1's. */
 export function armRefusal(arm: Arm, message: string): string {
-  return FIXES[arm] >= 1 ? message.replaceAll(FIX_1_REFUSAL.served, FIX_1_REFUSAL.arm) : message;
+  return FIXES[arm] >= 1
+    ? message.replaceAll(FIX_1_REFUSAL.served, FIX_1_REFUSAL.arm)
+    : message.replaceAll(FIX_1_REFUSAL.arm, FIX_1_REFUSAL.served);
 }
 
 export const SIZES: Record<Width | "poster", [number, number]> = {

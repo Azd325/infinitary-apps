@@ -370,7 +370,7 @@ Each of its eight builder cases is a finished change waiting for its merge card:
 Each case serves the production builder preset at Default rigor with three fixture tools, `read_file`, `capture` (a still of a named view at base or head, on a desktop or phone width) and `record_demo` (a recording with its poster), beside the production `prepare_change` and `show_merge_card` on the real story schema and staging, bound to fixture files.
 A capture answers with its picture and a recording with its poster, and `read_file` shows a saved picture again, so the builder can look at what it took before it goes on a card, as the served instructions ask.
 Each picture is a committed drawing of its view's words at that size in `tests/fixtures/before-after-pictures`; after changing a view's words, redraw them with `node scripts/evals/render-before-after-pictures.ts`.
-Arm `a0` serves today's words; `a1` adds a sentence to the story refusal asking for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
+Arm `a0` serves today's words with the story refusal's words before fix 1; `a1` serves the refusal the app serves now, which asks for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
 Each arm adds its sentence to the one before.
 `BEFORE_AFTER_ARMS` names a round's arms (default `a0,a3`, today's words beside every fix) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).
 The cases run one run at a time over every arm, so a round that stops early leaves the arms' measured runs at most one apart.
@@ -382,9 +382,9 @@ Use the same approval, account, isolation and foreground-Claude boundaries as ab
 
 ### The refusal replay
 
-`node scripts/evals/refusal-replay.ts` measures the story refusal's words where real builders met it: Claude builder sessions on this computer whose first story the host refused with "A story without media needs a no-picture reason.".
+`node scripts/evals/refusal-replay.ts` measures the story refusal's words where real builders met it: Claude builder sessions on this computer whose first story the host refused with its earlier words, "A story without media needs a no-picture reason.".
 Its `--cases` file lists each session's transcript and whether a person sees its change; it names real sessions, so it stays in the task's evidence, never in the repository.
-`scripts/evals/refusalReplay.ts` forks a session at that refusal: the fork keeps the conversation up to the results of the whole refused assistant message, with the refusal's words replaced by the arm's (`served`, today's words, or `fix1`, which asks for Before and After pictures first).
+`scripts/evals/refusalReplay.ts` forks a session at that refusal: the fork keeps the conversation up to the results of the whole refused assistant message, with the refusal's words replaced by the arm's (`served`, the words those sessions hold, or `fix1`, the refusal the app serves from `src/shared/storyRefusal.ts`, which asks for Before and After pictures first).
 The fork serves the session's own system prompt, effort and app tools as its last request before the refusal recorded them.
 `scripts/evals/refusalReplayLive.ts` resumes the fork on the named account's own Claude folder with the eval's model.
 The client resumes only on a new user message, so each case starts with the Claude client's own silent-turn reminder, sent as a user message, the same in both arms.

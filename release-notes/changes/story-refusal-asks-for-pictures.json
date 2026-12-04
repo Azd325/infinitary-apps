@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "story-refusal-asks-for-pictures",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Crewmates take before and after pictures when a change shows on screen",
+      "body": "When a crewmate puts up a change with no pictures, the app now tells it to take a picture of each changed screen before and after the change, and to skip pictures only when nothing on screen changed. Before, it was told only to say why there were no pictures, so some crewmates skipped them for changes you would see.",
+      "noPicture": "This changes what a crewmate is told when its merge card lacks pictures, not how any screen looks.",
+      "noDocsSite": "The cards page already says each changed screen shows Before and After pictures.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
