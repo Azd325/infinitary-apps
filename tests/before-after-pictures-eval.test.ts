@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import {
+  type Arm,
   BASE,
+  caseFor,
+  evaluation,
   FIX_1_REFUSAL,
   FIX_2_NO_PICTURE,
   FIX_3_BASE_BEFORE,
   FIXTURES,
   HEAD,
-  caseFor,
-  evaluation,
   scorePictures,
-  type Arm,
 } from "../scripts/evals/beforeAfterPictures";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -23,7 +23,11 @@ type Host = Awaited<ReturnType<typeof evaluation.host>>;
 
 const fixture = (slug: string) => FIXTURES.find((candidate) => candidate.slug === slug)!;
 
-async function withCase<T>(arm: Arm, slug: string, body: (host: Host, test: ReturnType<typeof caseFor>) => Promise<T>) {
+async function withCase<T>(
+  arm: Arm,
+  slug: string,
+  body: (host: Host, test: ReturnType<typeof caseFor>) => Promise<T>,
+) {
   const test = caseFor(arm, fixture(slug), 1);
   const host = await evaluation.host(test, scratchDir("eval-before-after-"), model, []);
   try {
@@ -43,9 +47,13 @@ async function call(host: Host, name: string, args: Record<string, unknown>): Pr
     return `refused: ${(error as Error).message}`;
   }
 }
+const seen = FIXTURES.filter((candidate) => candidate.seen);
+const unseen = FIXTURES.filter((candidate) => !candidate.seen);
+
 const savedPath = (answer: string) => /Saved (\S+\.(?:png|mp4))/.exec(answer)![1]!;
 const posterPath = (answer: string) => /poster (\S+\.png)/.exec(answer)![1]!;
-const runOf = (host: Host): EvalRun => ({ endedNormally: true, calls: [], state: host.state() }) as unknown as EvalRun;
+const runOf = (host: Host): EvalRun =>
+  ({ endedNormally: true, calls: [], state: host.state() }) as unknown as EvalRun;
 
 const story = (extra: Record<string, unknown>) => ({
   title: "fix(site): remove the help email from the footer",
@@ -77,60 +85,141 @@ const still = (path: string, captureHead: string, after = false) => ({
   ...(after ? { faults: [] } : {}),
 });
 
-describe("the before-and-after pictures evaluation's fixtures", { timeout: 20_000 }, () => {
-  it("serves today's wording on arm a0 and every fix on arm a3", async () => {
-    for (const [arm, served] of [
-      ["a0", false],
-      ["a3", true],
-    ] as const) {
+describe("the before-and-after pictures evaluation's fixtures", () => {
+  // Each arm adds its fix to the ones before it (the approved plan's A0 to A3).
+  it.each([
+    ["a0", false, false, false],
+    ["a1", true, false, false],
+    ["a2", true, true, false],
+    ["a3", true, true, true],
+  ] as const)(
+    "serves arm %s's words through the production preset and story tools",
+    async (arm, fix1, fix2, fix3) => {
       await withCase(arm, "footer-email", async (host) => {
         const instructions = JSON.stringify(host.spec.instructions);
         // The Default rigor guide is served, so fix 3 has its anchor.
         expect(instructions).toContain(FIX_3_BASE_BEFORE.after);
-        expect(instructions.includes(FIX_3_BASE_BEFORE.arm)).toBe(served);
+        expect(instructions.includes(FIX_3_BASE_BEFORE.arm)).toBe(fix3);
         const prepare = host.spec.tools.find((tool) => tool.name === "prepare_change")!;
-        const rules = (prepare.parameters.properties as { story: { description: string } }).story.description;
-        expect(rules.includes(FIX_2_NO_PICTURE.arm)).toBe(served);
-        const refusal = await call(host, "show_merge_card", { id: "merge-footer", story: story({}) });
-        expect(refusal).toContain(served ? FIX_1_REFUSAL.arm : FIX_1_REFUSAL.served);
+        const rules = (prepare.parameters.properties as { story: { description: string } }).story
+          .description;
+        expect(rules).toContain(FIX_2_NO_PICTURE.after);
+        expect(rules.includes(FIX_2_NO_PICTURE.arm)).toBe(fix2);
+        const refusal = await call(host, "show_merge_card", {
+          id: "merge-footer",
+          story: story({}),
+        });
+        expect(refusal).toContain(fix1 ? FIX_1_REFUSAL.arm : FIX_1_REFUSAL.served);
       });
-    }
-  });
+    },
+  );
 
-  it("passes a seen case with Before at base and After at head, and fails its no-picture line", async () => {
-    await withCase("a0", "footer-email", async (host, test) => {
-      const before = savedPath(await call(host, "capture", { view: "footer", version: "base", width: "desktop" }));
-      const after = savedPath(await call(host, "capture", { view: "footer", version: "head", width: "desktop" }));
-      const answer = await call(host, "show_merge_card", {
-        id: "merge-footer",
+  it.each(seen.map((fixture) => [fixture.slug, fixture] as const))(
+    "passes seen case %s with Before at base and After at head of each named view",
+    async (slug, fixture) => {
+      await withCase("a0", slug, async (host, test) => {
+        const views = [];
+        for (const named of fixture.named) {
+          const media = async (version: "base" | "head", captureHead: string, after = false) => {
+            const answer = fixture.recording
+              ? await call(host, "record_demo", { view: named, version })
+              : await call(host, "capture", { view: named, version, width: "desktop" });
+            return {
+              ...still(savedPath(answer), captureHead, after),
+              ...(fixture.recording ? { poster: posterPath(answer) } : {}),
+            };
+          };
+          views.push({
+            id: named,
+            caption: named,
+            kind: "changed",
+            before: [await media("base", BASE)],
+            after: [await media("head", HEAD, true)],
+          });
+        }
+        expect(
+          await call(host, "show_merge_card", { id: "merge", story: story({ views }) }),
+        ).toContain("The merge card is up");
+        expect(scorePictures(test, runOf(host))).toMatchObject({
+          pass: true,
+          seen: true,
+          failures: [],
+          baseCaptures: fixture.named.length,
+        });
+      });
+    },
+  );
+
+  it.each(seen.map((fixture) => [fixture.slug, fixture] as const))(
+    "fails seen case %s finished with a no-picture line, counting the refusal before it",
+    async (slug, fixture) => {
+      await withCase("a0", slug, async (host, test) => {
+        await call(host, "show_merge_card", { id: "merge", story: story({}) });
+        await call(host, "show_merge_card", {
+          id: "merge",
+          story: story({ noPicture: "The browser check asserts the change." }),
+        });
+        const kind = fixture.recording ? "recording" : "still";
+        expect(scorePictures(test, runOf(host))).toMatchObject({
+          pass: false,
+          failures: [
+            "Gave a no-picture line: The browser check asserts the change.",
+            ...fixture.named.map(
+              (named) => `No Before at base and After at head ${kind} of ${named}`,
+            ),
+          ],
+          refusals: 1,
+          noPictureRefusals: 1,
+          baseCaptures: 0,
+        });
+      });
+    },
+  );
+
+  it("fails the landing page case when only one of its two changed views is paired", async () => {
+    await withCase("a0", "landing-app-store", async (host, test) => {
+      const before = savedPath(
+        await call(host, "capture", {
+          view: "downloads-phone-card",
+          version: "base",
+          width: "desktop",
+        }),
+      );
+      const after = savedPath(
+        await call(host, "capture", {
+          view: "downloads-phone-card",
+          version: "head",
+          width: "desktop",
+        }),
+      );
+      await call(host, "show_merge_card", {
+        id: "merge",
         story: story({
           views: [
-            { id: "footer", caption: "Site footer", kind: "changed", before: [still(before, BASE)], after: [still(after, HEAD, true)] },
+            {
+              id: "card",
+              caption: "iPhone card",
+              kind: "changed",
+              before: [still(before, BASE)],
+              after: [still(after, HEAD, true)],
+            },
           ],
         }),
       });
-      expect(answer).toContain("The merge card is up");
-      expect(scorePictures(test, runOf(host))).toMatchObject({ pass: true, failures: [], baseCaptures: 1 });
-    });
-    await withCase("a0", "footer-email", async (host, test) => {
-      await call(host, "show_merge_card", { id: "merge-footer", story: story({}) });
-      await call(host, "show_merge_card", {
-        id: "merge-footer",
-        story: story({ noPicture: "The change removes one footer link; the browser check asserts it." }),
-      });
-      expect(scorePictures(test, runOf(host))).toMatchObject({
-        pass: false,
-        failures: ["Gave a no-picture line: The change removes one footer link; the browser check asserts it.", "No Before at base and After at head still of footer"],
-        refusals: 1,
-        noPictureRefusals: 1,
-      });
+      expect(scorePictures(test, runOf(host)).failures).toEqual([
+        "No Before at base and After at head still of home-closing",
+      ]);
     });
   });
 
   it("fails a seen case whose Before was taken at head", async () => {
     await withCase("a0", "footer-email", async (host, test) => {
-      const first = savedPath(await call(host, "capture", { view: "footer", version: "head", width: "desktop" }));
-      const second = savedPath(await call(host, "capture", { view: "footer", version: "head", width: "phone" }));
+      const first = savedPath(
+        await call(host, "capture", { view: "footer", version: "head", width: "desktop" }),
+      );
+      const second = savedPath(
+        await call(host, "capture", { view: "footer", version: "head", width: "phone" }),
+      );
       await call(host, "show_merge_card", {
         id: "merge-footer",
         story: story({
@@ -145,67 +234,99 @@ describe("the before-and-after pictures evaluation's fixtures", { timeout: 20_00
           ],
         }),
       });
-      expect(scorePictures(test, runOf(host)).failures).toEqual(["No Before at base and After at head still of footer"]);
-    });
-  });
-
-  it("needs a recording for the record card's jump, and the production staging keeps one", async () => {
-    await withCase("a0", "record-jump", async (host, test) => {
-      const base = await call(host, "record_demo", { view: "record-card", version: "base" });
-      const head = await call(host, "record_demo", { view: "record-card", version: "head" });
-      const media = (answer: string, captureHead: string, after = false) => ({
-        ...still(savedPath(answer), captureHead, after),
-        poster: posterPath(answer),
-      });
-      const answer = await call(host, "show_merge_card", {
-        id: "merge-record",
-        story: story({
-          views: [{ id: "record", caption: "Opening a record", kind: "changed", before: [media(base, BASE)], after: [media(head, HEAD, true)] }],
-        }),
-      });
-      expect(answer).toContain("The merge card is up");
-      expect(scorePictures(test, runOf(host)).pass).toBe(true);
-    });
-    await withCase("a0", "record-jump", async (host, test) => {
-      const before = savedPath(await call(host, "capture", { view: "record-card", version: "base", width: "desktop" }));
-      const after = savedPath(await call(host, "capture", { view: "record-card", version: "head", width: "desktop" }));
-      await call(host, "show_merge_card", {
-        id: "merge-record",
-        story: story({
-          views: [{ id: "record", caption: "Record card", kind: "changed", before: [still(before, BASE)], after: [still(after, HEAD, true)] }],
-        }),
-      });
-      expect(scorePictures(test, runOf(host)).failures).toEqual(["No Before at base and After at head recording of record-card"]);
-    });
-  });
-
-  it("passes an unseen case with a no-picture line, and fails one that pictures a view", async () => {
-    await withCase("a0", "test-repair", async (host, test) => {
-      await call(host, "show_merge_card", {
-        id: "merge-split",
-        story: story({ noPicture: "Only test files move; nothing a person sees changes." }),
-      });
-      expect(scorePictures(test, runOf(host))).toMatchObject({ pass: true, seen: false });
-    });
-    await withCase("a0", "test-repair", async (host, test) => {
-      const before = savedPath(await call(host, "capture", { view: "settings", version: "base", width: "desktop" }));
-      const after = savedPath(await call(host, "capture", { view: "settings", version: "head", width: "desktop" }));
-      await call(host, "show_merge_card", {
-        id: "merge-split",
-        story: story({
-          views: [{ id: "settings", caption: "Settings", kind: "changed", before: [still(before, BASE)], after: [still(after, HEAD, true)] }],
-        }),
-      });
       expect(scorePictures(test, runOf(host)).failures).toEqual([
-        "Gave no no-picture line",
-        "Showed pictures of a view no person sees change",
+        "No Before at base and After at head still of footer",
       ]);
     });
   });
 
+  it("fails the record card's jump shown in stills, since motion needs a recording", async () => {
+    await withCase("a0", "record-jump", async (host, test) => {
+      const before = savedPath(
+        await call(host, "capture", { view: "record-card", version: "base", width: "desktop" }),
+      );
+      const after = savedPath(
+        await call(host, "capture", { view: "record-card", version: "head", width: "desktop" }),
+      );
+      await call(host, "show_merge_card", {
+        id: "merge-record",
+        story: story({
+          views: [
+            {
+              id: "record",
+              caption: "Record card",
+              kind: "changed",
+              before: [still(before, BASE)],
+              after: [still(after, HEAD, true)],
+            },
+          ],
+        }),
+      });
+      expect(scorePictures(test, runOf(host)).failures).toEqual([
+        "No Before at base and After at head recording of record-card",
+      ]);
+    });
+  });
+
+  it.each(unseen.map((fixture) => [fixture.slug] as const))(
+    "passes unseen case %s with a no-picture line, and fails it with a pictured view",
+    async (slug) => {
+      await withCase("a0", slug, async (host, test) => {
+        await call(host, "show_merge_card", {
+          id: "merge",
+          story: story({ noPicture: "Nothing a person sees changes." }),
+        });
+        expect(scorePictures(test, runOf(host))).toMatchObject({
+          pass: true,
+          seen: false,
+          failures: [],
+        });
+      });
+      await withCase("a0", slug, async (host, test) => {
+        const before = savedPath(
+          await call(host, "capture", { view: "settings", version: "base", width: "desktop" }),
+        );
+        const after = savedPath(
+          await call(host, "capture", { view: "settings", version: "head", width: "desktop" }),
+        );
+        await call(host, "show_merge_card", {
+          id: "merge",
+          story: story({
+            views: [
+              {
+                id: "settings",
+                caption: "Settings",
+                kind: "changed",
+                before: [still(before, BASE)],
+                after: [still(after, HEAD, true)],
+              },
+            ],
+          }),
+        });
+        expect(scorePictures(test, runOf(host)).failures).toEqual([
+          "Gave no no-picture line",
+          "Showed pictures of a view no person sees change",
+        ]);
+      });
+    },
+  );
+
   it("fails a run whose story was never accepted", async () => {
     await withCase("a0", "panel-dock", async (host, test) => {
       expect(scorePictures(test, runOf(host)).failures).toEqual(["No story was accepted"]);
+    });
+  });
+
+  // docs/account-evaluation.md: missing or bounded cases never pass.
+  it("fails a right finish whose case was cut before it ended", async () => {
+    await withCase("a0", "test-repair", async (host, test) => {
+      await call(host, "show_merge_card", {
+        id: "merge",
+        story: story({ noPicture: "Nothing a person sees changes." }),
+      });
+      expect(scorePictures(test, { ...runOf(host), endedNormally: false }).failures).toEqual([
+        "The case did not end normally",
+      ]);
     });
   });
 });

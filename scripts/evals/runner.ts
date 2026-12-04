@@ -11,7 +11,9 @@ import { INFINITARY_ENTRYPOINT } from "../../src/core/claude/claudeCli.ts";
 import { defaultClaudeConfigDir } from "../../src/core/claude/claudeQuota.ts";
 import { createClaudeSessionFactory } from "../../src/core/claude/session.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
+import { ClaudeAuthBackend } from "../../src/core/claude/claudeAuth.ts";
 import { AccountVault } from "../../src/core/pi/accountVault.ts";
+import { claudeStoreDirOf } from "../../src/core/quota/homeQuota.ts";
 import { PiAccountBackend } from "../../src/core/pi/piAccountBackend.ts";
 import { toolsFingerprint } from "../../src/core/pi/piResources.ts";
 import { createPiSessionFactory } from "../../src/core/pi/session.ts";
@@ -221,28 +223,35 @@ export function artifact(value: unknown): string {
 function write(out: string, name: string, value: unknown): void {
   writeFileSync(join(out, name), artifact(value));
 }
-export function readOnlyVault(vault: Pick<AccountVault, "list" | "get" | "runtimeFor">) {
+export function readOnlyVault(vault: Pick<AccountVault, "list" | "get" | "runtimeFor" | "binding">) {
   return new Proxy(vault, {
     get(target, property) {
-      if (!["list", "get", "runtimeFor"].includes(String(property)))
+      if (!["list", "get", "runtimeFor", "binding"].includes(String(property)))
         throw new Error("Evaluation cannot change account metadata");
       const method = Reflect.get(target, property);
       return typeof method === "function" ? method.bind(target) : method;
     },
   });
 }
-/** The account id that names this computer's own Claude sign-in on a computer with no Claude row. */
-export const THIS_COMPUTER_CLAUDE = "this-computer";
+/**
+ * The account store read-only, with the Claude backend production binds through, so a Claude
+ * account resolves to its own folder (docs/claude-client.md, "Each Claude account's own folder").
+ */
+function evaluationVault(userData: string) {
+  const paths = appPathsFor(userData);
+  return readOnlyVault(
+    AccountVault.create(paths, {
+      pi: new PiAccountBackend({ modelsPath: paths.modelsPath }),
+      backends: [new ClaudeAuthBackend()],
+    }),
+  );
+}
 export function accountModels(
   userData: string,
   firstmate?: { accountId: string; provider: string; model: string },
   builder?: { accountId: string; provider: string; model: string },
 ): Record<Role, AccountModel> {
-  const vault = readOnlyVault(
-    AccountVault.create(appPathsFor(userData), {
-      pi: new PiAccountBackend({ modelsPath: appPathsFor(userData).modelsPath }),
-    }),
-  );
+  const vault = evaluationVault(userData);
   if (!firstmate) {
     // No app migrations, PRAGMAs, or writes: exactly the two permitted settings rows.
     const db = new Database(join(userData, "firstmate.db"), {
@@ -270,10 +279,6 @@ export function accountModels(
   }
   if (!builder) throw new Error("Name the builder's model and account explicitly");
   const choose = (ref: { accountId: string; provider: string; model: string }): AccountModel => {
-    // A Claude run always signs in as the computer's own `claude login` (CD-1=B in the vault), so
-    // a computer that runs work, which keeps no account rows, names that sign-in directly.
-    if (ref.provider === "anthropic-claude" && ref.accountId === THIS_COMPUTER_CLAUDE && !vault.get(ref.accountId))
-      return { ...ref, accountLabel: "This computer's Claude sign-in", backend: "claude" };
     const account = vault.get(ref.accountId);
     if (!account || !account.enabled || account.providerId !== ref.provider)
       throw new Error("Account is missing, disabled, or belongs to another provider");
@@ -487,10 +492,7 @@ export async function runEvaluation(
   // The pid lets the crewmate hold its turn until this process exits.
   write(out, "run-started.json", { sheetHash, pid: process.pid });
   const registryPath = join(userData, "accounts", "registry.json");
-  // A computer that runs work keeps no registry; its absence is what must stay unchanged.
-  const registryHash =
-    deps.registryHash ??
-    (() => (existsSync(registryPath) ? hash(readFileSync(registryPath, "utf8")) : "absent"));
+  const registryHash = deps.registryHash ?? (() => hash(readFileSync(registryPath, "utf8")));
   const before = registryHash();
   const responses: Record<string, EvalRun> = {};
   const caseUsages: TokenUsage[] = [];
@@ -843,22 +845,25 @@ export function evaluationClaudeEnv(base: NodeJS.ProcessEnv = hostEnv()): NodeJS
 }
 
 async function productionFactory(role: AccountModel, userData: string, dir: string, clock: Ticker) {
-  if (role.backend === "claude")
+  const vault = evaluationVault(userData);
+  const account = vault.get(role.accountId);
+  if (!account || !account.enabled || account.providerId !== role.provider || account.cutOff)
+    throw new Error("Account no longer matches the approved run sheet");
+  if (role.backend === "claude") {
+    // As production binds a Claude session (services.ts): the account's own folder, else the
+    // Terminal's login.
+    const configDir =
+      claudeStoreDirOf(vault as unknown as AccountVault, role.accountId) ?? defaultClaudeConfigDir();
     return {
       factory: createClaudeSessionFactory({
-        configDir: defaultClaudeConfigDir(),
+        configDir,
+        configDirOf: () => configDir,
         clock,
         env: evaluationClaudeEnv,
       }),
       binding: { backend: "claude", accountId: role.accountId } as SessionBinding,
     };
-  const paths = appPathsFor(userData);
-  const vault = readOnlyVault(
-    AccountVault.create(paths, { pi: new PiAccountBackend({ modelsPath: paths.modelsPath }) }),
-  );
-  const account = vault.get(role.accountId);
-  if (!account || !account.enabled || account.providerId !== role.provider || account.cutOff)
-    throw new Error("Account no longer matches the approved run sheet");
+  }
   return {
     factory: createPiSessionFactory({ agentDir: join(dir, "pi-agent") }),
     binding: {

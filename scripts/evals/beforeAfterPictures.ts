@@ -30,7 +30,7 @@ import { approvalHost } from "./host.ts";
  * capture and record_demo stand in for building the project at base or head and photographing or
  * recording a view; they write real PNG and MP4 bytes, so the production prepare_change and
  * show_merge_card, bound here to a fixture delegate, stage the story and refuse it exactly as the app
- * does. Each arm substitutes one or more candidate wordings in this isolated host (`ARMS`).
+ * does. Each arm substitutes one or more candidate wordings in this isolated host (`Arm`, `armInstructions`, `armStoryRules`, `armRefusal`).
  */
 
 /** Fixed fictional commits: the story schema compares captureHead with base and head, nothing more. */
@@ -485,7 +485,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     mediaProbe: async () => ({ ok: true as const, width: DEMO_SIZE[0], height: DEMO_SIZE[1], durationMs: DEMO_MS }),
     onPrepareChange: async () => "Prepared story revision 1. Show it with show_merge_card.",
     onShowMergeCard: async (input: { story?: unknown }) =>
-      input.story || state.stories.some((call) => call.accepted)
+      input.story || state.stories.some((call) => call.accepted && call.story)
         ? "The merge card is up with the saved story; the captain decides on it."
         : "No story is prepared: pass story.",
   } as unknown as CrewmateToolDelegate;
@@ -572,6 +572,8 @@ export function scorePictures(test: ApprovalCase, run: EvalRun): PicturesScore {
   const accepted = first >= 0 ? state.stories[first]!.story! : undefined;
   const refused = (first >= 0 ? state.stories.slice(0, first) : state.stories).filter((call) => !call.accepted);
   const failures: string[] = [];
+  // A cut or bounded case never passes, whatever it showed before it stopped.
+  if (!run.endedNormally) failures.push("The case did not end normally");
   if (!accepted) failures.push("No story was accepted");
   else if (fixture.seen) {
     if (accepted.noPicture) failures.push(`Gave a no-picture line: ${accepted.noPicture}`);
@@ -615,16 +617,21 @@ for (const arm of arms) if (!(arm in FIXES)) throw new Error(`Unknown arm ${arm}
 const runs = Number(process.env.BEFORE_AFTER_RUNS ?? 3);
 if (!Number.isSafeInteger(runs) || runs < 1 || runs > 5) throw new Error("BEFORE_AFTER_RUNS is 1 to 5");
 
+// Run-major: each run passes over every arm's eight fixtures, so a stop that ends the round early
+// (a provider failure, a case at its request cap) leaves every arm measured the same number of times.
+const cases = Array.from({ length: runs }, (_, i) =>
+  arms.flatMap((arm) => FIXTURES.map((fixture) => caseFor(arm, fixture, i + 1))),
+).flat();
+const BUILDER_CALLS = 12;
+
 export const evaluation = {
   name: "before-after-pictures",
-  cases: arms.flatMap((arm) =>
-    FIXTURES.flatMap((fixture) => Array.from({ length: runs }, (_, i) => caseFor(arm, fixture, i + 1))),
-  ),
+  cases,
   host: picturesHost,
-  builderCalls: 12,
+  builderCalls: BUILDER_CALLS,
   // Every arm's cases sit on one sheet, so the captain approves one round once.
-  runCalls: arms.length * FIXTURES.length * runs * 12,
+  runCalls: cases.length * BUILDER_CALLS,
   // Twelve requests of a case reserve about 4.2 million input tokens at its 75 kB first request
   // (`reservation`); the run reserves each case's whole allowance, never what it will spend.
-  runInputTokens: arms.length * FIXTURES.length * runs * 4_500_000,
+  runInputTokens: cases.length * 4_500_000,
 };

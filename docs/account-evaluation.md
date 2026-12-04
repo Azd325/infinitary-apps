@@ -196,9 +196,10 @@ The Claude crewmate keeps the run inside its turn:
 
 ## Sign-in boundary
 
-- Claude uses production `createClaudeSessionFactory`, `defaultClaudeConfigDir()`, production environment stripping and `settingSources: []`.
+- Claude uses production `createClaudeSessionFactory`, production environment stripping and `settingSources: []`, in the folder production binds the named account to: its own folder when the profile's account registry gives it one (`claudeStoreDirOf`), else `defaultClaudeConfigDir()` (`docs/claude-client.md`, "Each Claude account's own folder").
+  Name the app profile that holds the account with `--user-data`; a disabled or cut-off account is refused before its session opens.
   The client owns its sign-in; no sign-in, login probe, Keychain command or credential copy runs.
-- Pi uses the release profile's `AccountVault.list/get/runtimeFor` only.
+- Pi and Claude use the profile's `AccountVault.list/get/runtimeFor/binding` only.
   A proxy refuses every other vault operation.
   Production runtimes own refreshes in their existing account stores.
   No environment secret or command-line secret is set.
@@ -238,13 +239,14 @@ Input reservations and observed request counts remain separate from actual usage
 Both hermetic backend proofs read every string of every output file, keys included: none holds `Bearer`, `access_token` or `refresh_token`, or `sk-`/`eyJ` where a word starts, the planted mock sign-ins appear nowhere, and each case file's user turn still matches its `turnSha`.
 
 The default limit is 80 calls globally, 6 per first mate case and 4 per builder review, production 8192 output tokens, 300-second request and 10-minute case watchers.
+A module may raise the global call limit (`runCalls`, at most 2,000) and the reservation ceiling (`runInputTokens`, at most 500 million) for its own sheet.
 The run sheet names the total calls these twelve cases may make under the reservation ceiling, never the larger global limit alone.
 A smaller prompt can restore a case’s full allowance; cases that cannot fit receive the reduced allowance shown on that sheet.
 
 Each case's input is reserved before its session opens, counting UTF-8 bytes as tokens: the first request's instructions, user turn and tool schemas once per call, plus every earlier call's maximum output and its bounded tool-result text.
 The sheet fixes the plan before approval: every case row carries `promptBytes`, its `calls` allowance and the `inputTokens` reserved for them, and `maximumCalls` and `maximumInputTokens` are their sums.
 The run reserves exactly that plan, so an earlier case can never shorten a later one.
-The reservation ceiling is 12 million.
+The reservation ceiling is 12 million unless the module raises it.
 If a module's full plan passes either ceiling, the largest allowance gives up one call at a time (the later case on a tie) until it fits, and the sheet states those smaller allowances before anyone approves it.
 This is the first fitting plan in that reduction order, not a promise that no reduced case could regain a cheaper call.
 The planner never refills allowances after it reaches that plan.
@@ -357,6 +359,22 @@ At each step's start the host reads the task's saved plan, as the crew summary d
 A case passes when the steps ran in order, a plan was saved before the first, and the saved plan held more items done at each later step's start than at the one before.
 The module raises a builder case's request allowance to 8 (`builderCalls`), within the run's same ceilings.
 Score with `node scripts/evals/progress-cadence.ts --out /tmp/progress-score --responses /tmp/progress-eval/responses.json`.
+Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
+## Before-and-after pictures
+
+INF-8918's `scripts/evals/beforeAfterPictures.ts` module asks whether a builder at Default rigor shows a picture of each changed view at the base version and at the head version on its merge card, and gives a no-picture line only when no person sees the change.
+Select it with `--module scripts/evals/beforeAfterPictures.ts`.
+Each of its eight builder cases is a finished change waiting for its merge card: five a person sees (two views of a landing page, a site footer, a phone screen, a docked panel, and a record card whose jump needs a recording), and three no person sees (a docs page, crew instruction text, a test repair).
+Each case serves the production builder preset at Default rigor with three fixture tools, `read_file`, `capture` (a still of a named view at base or head, on a desktop or phone width) and `record_demo` (a recording with its poster), beside the production `prepare_change` and `show_merge_card` on the real story schema and staging, bound to fixture files.
+Arm `a0` serves today's words; `a1` adds a sentence to the story refusal asking for pictures, `a2` adds a sentence to the story rules naming what a seen change shows, and `a3` adds one to the Default rigor guide about taking the missed Before from the base version.
+Each arm adds its sentence to the one before.
+`BEFORE_AFTER_ARMS` names a round's arms (default `a0,a1,a2,a3`) and `BEFORE_AFTER_RUNS` its runs of each case (default 3, at most 5).
+The cases run one run at a time over every arm, so a round that stops early has measured every arm the same number of times.
+The module raises a case's request allowance to 12 (`builderCalls`) and reserves the whole round's calls and input on one sheet.
+`scorePictures` fails a case that did not end normally, then reads its first accepted story: a seen case passes with no no-picture line and, for each named view, one view whose Before was captured at base and whose After at head, as a recording where the jump needs one; an unseen case passes with a no-picture line and no pictured view.
+Score with `node scripts/evals/before-after-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `before-after-pictures-scores.json` with each arm's seen and unseen passes, refused stories and runs that took a base capture.
+`tests/before-after-pictures-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one for every fixture, never a model's choice.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
 ## Accepted plan pieces
