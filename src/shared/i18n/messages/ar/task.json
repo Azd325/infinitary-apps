@@ -59,6 +59,7 @@
     "other": "{count} شيء تركه فرد الطاقم، {size}"
   },
   "taskMoveWithFirstmate": "إنها مع نائب القبطان.",
+  "taskNoteChosenQuietly": "اختير «{label}» تلقائيًا في «{title}» وفق إعداد بطاقات القرار.",
   "taskNoteReworkHeld": "أبقيتُ بطاقة الدمج «{title}» عندي حتى تنتهي فحوصات نسختها الجديدة.",
   "taskNoteSameFiles": "{head} فيها الملفات نفسها التي في {reviewed}، لذا تشملها المراجعة والإثبات هناك.",
   "taskOverrideDirectionGone": "لم يعد توجيهك d:{direction} قائمًا، فتوقّف عن تجاوز {holds} في هذه المهمة.",

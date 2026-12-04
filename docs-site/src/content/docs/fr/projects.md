@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "55f015262c96ec01"
+    "edc614bcb2a15788"
   "#settings-from-a-projects-files":
-    "411b92cca3d5d56c"
+    "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -205,6 +205,12 @@ Désactivez-le, et le travail qui réussit les vérifications peut fusionner san
 **Les fusions demandent une revue** s’active d’elle-même quand les règles du projet, ou sa première demande de tirage, montrent qu’une fusion attend la revue d’une personne, et vous pouvez aussi l’activer ou la désactiver vous-même.
 Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et **Envoyer en revue** sur sa carte la marque comme prête pour la revue.
 Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.
+**Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
+**Me demander**, le réglage par défaut, vous attend sur chaque carte.
+**Choisir automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été choisi ; répondez dessous pour changer de cap.
+**Choisir discrètement** fait de même sans note, et garde chaque choix dans **Activité** et sur la tâche.
+La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.
+Pour le régler sur une seule tâche, demandez à votre second.
 
 **Soin** règle le degré de vérification du travail : **Rapide**, **Par défaut** ou **Minutieux**.
 La description d’une demande de tirage contient l’histoire du changement, sans lignes cachées.
@@ -234,7 +240,7 @@ Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger le
 - Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
 - Une modification que tu as fusionnée toi-même s’applique tout de suite.
   Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
-- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner** et la limite de coût restent dans les Réglages.
+- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
 
 ## Les comptes d’un projet {#the-accounts-a-project-uses}
 

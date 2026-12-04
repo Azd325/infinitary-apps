@@ -458,7 +458,7 @@ export class CardService {
     resolution: string,
     action: string,
     answers?: CardAnswer[],
-    by: "captain" | "firstmate" | "crewmate" = "captain",
+    by: "captain" | "firstmate" | "crewmate" | "host" = "captain",
     evidence?: CardInteractionEvidence,
     alongside?: () => void,
     ends?: { by: "crewmate" | "firstmate" },
@@ -1229,7 +1229,7 @@ export class CardService {
   private recordResolution(
     card: Card,
     action: string,
-    by: "captain" | "firstmate" | "crewmate" = "captain",
+    by: "captain" | "firstmate" | "crewmate" | "host" = "captain",
     answers?: CardAnswer[],
     observation?: string,
     carried?: ChoiceCarriedRecord,

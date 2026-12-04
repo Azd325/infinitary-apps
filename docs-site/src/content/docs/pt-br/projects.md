@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "55f015262c96ec01"
+    "edc614bcb2a15788"
   "#settings-from-a-projects-files":
-    "411b92cca3d5d56c"
+    "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -205,6 +205,12 @@ Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perg
 **Mesclagens precisam de revisão** liga sozinho quando as regras do projeto, ou a primeira solicitação de pull dele, mostram que uma mesclagem espera a revisão de uma pessoa, e você também pode ligar ou desligar.
 Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar para revisão** no cartão dela a marca como pronta para revisão.
 Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.
+**Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
+**Me perguntar**, o padrão, espera por você em cada cartão.
+**Escolher automaticamente** aceita na hora a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi escolhido; responda embaixo dela para mudar o rumo.
+**Escolher em silêncio** faz o mesmo sem nota, e guarda cada escolha em **Atividade** e na tarefa.
+Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.
+Para definir só em uma tarefa, peça ao seu imediato.
 
 **Cuidado** define o quanto o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.
@@ -234,7 +240,7 @@ Um repositório pode definir seu próprio **Escopo**, **Cuidado** e **Exigir ver
 - Num projeto de vários repositórios, cada arquivo define só o próprio repositório.
 - Uma alteração que você mesmo mesclou vale na hora.
   Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
-- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar** e o limite de custo ficam em Ajustes.
+- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar**, **Cartões de decisão** e o limite de custo ficam em Ajustes.
 
 ## As contas de um projeto {#the-accounts-a-project-uses}
 

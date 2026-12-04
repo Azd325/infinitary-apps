@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "55f015262c96ec01"
+    "edc614bcb2a15788"
   "#settings-from-a-projects-files":
-    "411b92cca3d5d56c"
+    "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -205,6 +205,12 @@ Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin pr
 **Las fusiones necesitan revisión** se activa sola cuando las reglas del proyecto, o su primera solicitud de incorporación de cambios, muestran que una fusión espera la revisión de una persona, y también puedes activarla o desactivarla tú.
 Mientras está activada, cada solicitud de incorporación de cambios se abre como borrador, y **Enviar a revisión** en su tarjeta la marca como lista para revisión.
 Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hasta que desactives esta opción.
+**Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
+**Preguntarme**, la opción predeterminada, te espera en cada tarjeta.
+**Elegir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo elegido; responde debajo para cambiar el rumbo.
+**Elegir en silencio** hace lo mismo sin nota, y guarda cada elección en **Actividad** y en la tarea.
+Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
+Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
 
 **Cuidado** define con qué minuciosidad se comprueba el trabajo: **Rápido**, **Predeterminado** o **Cuidadoso**.
 La descripción de una solicitud de incorporación de cambios contiene la historia del cambio sin líneas ocultas.
@@ -234,7 +240,7 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado** y **Exigir comprob
 - En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
 - Un cambio que fusionaste tú surte efecto enseguida.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
-- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar** y el límite de coste se quedan en Configuración.
+- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
 
 ## Las cuentas de un proyecto {#the-accounts-a-project-uses}
 

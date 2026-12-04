@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "Nothing answers at %1$@, and its crewmate is working now. The page shows here once it answers.";
 "cardBrowserWord" = "Browser";
 "cardCaptainStepsLead" = "Steps only you can do";
+"cardChosenAutomaticallyByProject" = "This project's Decision cards setting chose “%1$@”.";
+"cardChosenAutomaticallyByTask" = "This task's Decision cards setting chose “%1$@”.";
+"cardChosenAutomaticallyReply" = "Reply here to change course; work goes on with this choice meanwhile.";
+"cardChosenAutomaticallyTitle" = "Chosen automatically: %1$@";
 "cardClaudeAccountRemoved" = "The account was removed";
 "cardClaudeBypassBody" = "A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.";
 "cardClaudeBypassBodyThere" = "A Claude Code policy on %1$@, or from your Claude organization, turns off permission bypass for the Claude crewmates there.";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "This panel stopped responding.";
 "pastEndingAnOption" = "an option";
 "pastEndingAuthorWithdrawal" = "Withdrawn by its author";
+"pastEndingChosenAutomatically" = "Chosen automatically: %1$@";
 "pastEndingCrewmateChose" = "Its crewmate chose %1$@";
 "pastEndingDismissed" = "Closed without choosing";
 "pastEndingDuplicate" = "Closed as a duplicate";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "No limit";
 "settingsProjectsCostOwn" = "Own amount";
 "settingsProjectsCostTitle" = "Cost limit";
+"settingsProjectsDecisionCards" = "Decision cards";
+"settingsProjectsDecisionCardsAsk" = "Ask me";
+"settingsProjectsDecisionCardsAskDescription" = "Every decision a crewmate asks waits for your pick.";
+"settingsProjectsDecisionCardsChoose" = "Choose automatically";
+"settingsProjectsDecisionCardsChooseDescription" = "The app takes the crewmate's default and recommended answers at once, and a note shows each choice.";
+"settingsProjectsDecisionCardsConsents" = "Merging, secrets, spending, sign-ins and other consents always ask you.";
+"settingsProjectsDecisionCardsQuiet" = "Choose quietly";
+"settingsProjectsDecisionCardsQuietDescription" = "The app takes the crewmate's default and recommended answers at once, with no card; each choice is kept in Activity and on the task.";
 "settingsProjectsDelivery" = "Offered as a pull request where the project lives, merged together with your other approved changes as one batch pull request, or merged locally with no pull request.";
 "settingsProjectsDeliveryNoBatch" = "Offered as a pull request where the project lives, or merged locally with no pull request.";
 "settingsProjectsDeliveryTitle" = "Where changes go";
@@ -4594,6 +4607,8 @@
 "settingsProjectsReviewGateRules" = "On since %1$@, from the default branch's rules.";
 "settingsProjectsRigorDescription" = "How thoroughly work here is checked.";
 "settingsProjectsRowCare" = "%1$@ rigor";
+"settingsProjectsRowChooses" = "chooses automatically";
+"settingsProjectsRowChoosesQuietly" = "chooses quietly";
 "settingsProjectsRowCollapsed" = "%1$@, collapsed";
 "settingsProjectsRowExpanded" = "%1$@, expanded";
 "settingsProjectsRowLinked" = "linked";
@@ -5543,6 +5558,7 @@
 "taskKeptTempForever" = "temporary files kept apart until you remove them, %1$@";
 "taskLeftoversEvidence" = "the evidence folder, %1$@";
 "taskMoveWithFirstmate" = "It is with your first mate.";
+"taskNoteChosenQuietly" = "Chose “%1$@” automatically on “%2$@” under the Decision cards setting.";
 "taskNoteReworkHeld" = "Kept the merge card “%1$@” from you until its new version's checks end.";
 "taskNoteSameFiles" = "%1$@ has the same files as %2$@, so the review and proof there cover it.";
 "taskOverrideDirectionGone" = "Your direction d:%1$@ no longer stands, so it stops passing %2$@ on this task.";

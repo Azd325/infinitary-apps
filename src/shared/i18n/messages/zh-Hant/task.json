@@ -49,6 +49,7 @@
     "other": "船員留下的 {count} 項，{size}"
   },
   "taskMoveWithFirstmate": "它在你的大副手上。",
+  "taskNoteChosenQuietly": "已依決定卡片設定，在「{title}」上自動選擇了「{label}」。",
   "taskNoteReworkHeld": "在新版本的檢查結束前，暫不把合併卡片「{title}」交給你。",
   "taskNoteSameFiles": "{head} 與 {reviewed} 檔案相同，因此那裡的審查和證明也涵蓋它。",
   "taskOverrideDirectionGone": "你的指引 d:{direction} 已不再有效，它在這項任務上不再越過{holds}的暫緩。",

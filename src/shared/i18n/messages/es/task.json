@@ -53,6 +53,7 @@
     "other": "{count} cosas que dejó su tripulante, {size}"
   },
   "taskMoveWithFirstmate": "Está con tu primer oficial.",
+  "taskNoteChosenQuietly": "Se eligió «{label}» automáticamente en «{title}» según la opción Tarjetas de decisión.",
   "taskNoteReworkHeld": "Retuve la tarjeta de fusión «{title}» hasta que terminen las comprobaciones de su nueva versión.",
   "taskNoteSameFiles": "{head} tiene los mismos archivos que {reviewed}, así que la revisión y la prueba de esa versión lo cubren.",
   "taskOverrideDirectionGone": "Tu directriz d:{direction} ya no está vigente, así que deja de superar {holds} en esta tarea.",

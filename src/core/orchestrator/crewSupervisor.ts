@@ -419,6 +419,7 @@ export class CrewSupervisor {
         this.hooks.asksMoved?.();
       },
       cardPlaced: () => this.hooks.cardPlaced?.(),
+      chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       checkCardResponse: (_taskId, response, card) =>
         this.reportIntake.checkCardResponse(response, card),
       submitCardResponse: (taskId, response, text, line) => {
@@ -1190,6 +1191,10 @@ export class CrewSupervisor {
     const record = this.options.tasks.get(taskId);
     const policies = this.options.tasks.policiesOf(record);
     if (!record || !policies) return "";
+    // Decision cards alone is no merge policy: its crewmate hears it on the
+    // card the app chooses for it, and nothing here moves.
+    const { decisionCards: _cards, ...merging } = edits;
+    if (Object.values(merging).every((value) => value === undefined)) return "";
     const guidance = this.briefs.addedGuidance(taskId, before, policies);
     if (guidance.length > 0) this.briefs.noteAddedWakes(taskId, before, policies);
     const wake: TypedWake = {

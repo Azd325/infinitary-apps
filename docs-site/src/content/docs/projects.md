@@ -178,6 +178,12 @@ Turn it off, and work that passes the checks may merge without asking you.
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
+**Decision cards** decides who answers a crewmate's decision cards in this repository.
+**Ask me**, the default, waits for you on every card.
+**Choose automatically** takes each card's suggested choice and recommended answers at once, and a note shows what was chosen; reply under it to change course.
+**Choose quietly** does the same with no note, and keeps each choice in **Activity** and on the task.
+Merging, secrets, spending, sign-ins and other consents always ask you.
+To set it for one task alone, ask your first mate.
 
 **Rigor** sets how thoroughly work is checked: **Quick**, **Default** or **Careful**.
 A pull request's description holds the change's story with no hidden lines.
@@ -207,7 +213,7 @@ A repository can set its own **Scope**, **Rigor** and **Require pull request che
 - In a project of several repositories, each file sets only its own repository.
 - A change you merged yourself takes effect at once.
   Any other change waits on the repository's page with **Before**, **After** and **Apply**.
-- Tags, **Where changes go**, **Ask before merging** and the cost limit stay in Settings.
+- Tags, **Where changes go**, **Ask before merging**, **Decision cards** and the cost limit stay in Settings.
 
 ## The accounts a project uses
 

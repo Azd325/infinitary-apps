@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "Nada responde en %1$@ y el tripulante está trabajando ahora. La página aparecerá aquí en cuanto responda.";
 "cardBrowserWord" = "Navegador";
 "cardCaptainStepsLead" = "Pasos que solo tú puedes hacer";
+"cardChosenAutomaticallyByProject" = "La opción Tarjetas de decisión de este proyecto eligió «%1$@».";
+"cardChosenAutomaticallyByTask" = "La opción Tarjetas de decisión de esta tarea eligió «%1$@».";
+"cardChosenAutomaticallyReply" = "Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.";
+"cardChosenAutomaticallyTitle" = "Elegido automáticamente: %1$@";
 "cardClaudeAccountRemoved" = "Se quitó la cuenta";
 "cardClaudeBypassBody" = "Una política de Claude Code en esta computadora, o de tu organización de Claude, desactiva la omisión de permisos. Infinitary permite sus propias herramientas, así que tu primer oficial sigue trabajando, salvo que la política solo acepte sus propias reglas de permisos.";
 "cardClaudeBypassBodyThere" = "Una política de Claude Code en %1$@, o de tu organización de Claude, desactiva la omisión de permisos para los tripulantes de Claude de allí.";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "Este panel dejó de responder.";
 "pastEndingAnOption" = "una opción";
 "pastEndingAuthorWithdrawal" = "Retirada por su autor";
+"pastEndingChosenAutomatically" = "Elegido automáticamente: %1$@";
 "pastEndingCrewmateChose" = "Su tripulante eligió %1$@";
 "pastEndingDismissed" = "Cerrada sin elegir";
 "pastEndingDuplicate" = "Cerrada como duplicada";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "Sin límite";
 "settingsProjectsCostOwn" = "Importe propio";
 "settingsProjectsCostTitle" = "Límite de costo";
+"settingsProjectsDecisionCards" = "Tarjetas de decisión";
+"settingsProjectsDecisionCardsAsk" = "Preguntarme";
+"settingsProjectsDecisionCardsAskDescription" = "Cada decisión que pide un tripulante espera tu elección.";
+"settingsProjectsDecisionCardsChoose" = "Elegir automáticamente";
+"settingsProjectsDecisionCardsChooseDescription" = "La app toma al instante la opción por defecto y las respuestas recomendadas del tripulante, y una nota muestra cada elección.";
+"settingsProjectsDecisionCardsConsents" = "Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.";
+"settingsProjectsDecisionCardsQuiet" = "Elegir en silencio";
+"settingsProjectsDecisionCardsQuietDescription" = "La app toma al instante la opción por defecto y las respuestas recomendadas del tripulante, sin tarjeta; cada elección queda en Actividad y en la tarea.";
 "settingsProjectsDelivery" = "Se ofrece como solicitud de incorporación de cambios donde se aloja el proyecto, se fusiona junto con tus otros cambios aprobados como una sola solicitud de incorporación de cambios por lotes, o se fusiona localmente sin solicitud de incorporación de cambios.";
 "settingsProjectsDeliveryNoBatch" = "Se ofrece como solicitud de incorporación de cambios donde se aloja el proyecto, o se fusiona localmente sin solicitud de incorporación de cambios.";
 "settingsProjectsDeliveryTitle" = "Adónde van los cambios";
@@ -4594,6 +4607,8 @@
 "settingsProjectsReviewGateRules" = "Activado desde %1$@, según las reglas de la rama predeterminada.";
 "settingsProjectsRigorDescription" = "Qué tan a fondo se revisa el trabajo aquí.";
 "settingsProjectsRowCare" = "cuidado %1$@";
+"settingsProjectsRowChooses" = "elige automáticamente";
+"settingsProjectsRowChoosesQuietly" = "elige en silencio";
 "settingsProjectsRowCollapsed" = "%1$@, contraído";
 "settingsProjectsRowExpanded" = "%1$@, expandido";
 "settingsProjectsRowLinked" = "vinculado";
@@ -5543,6 +5558,7 @@
 "taskKeptTempForever" = "archivos temporales conservados aparte hasta que los elimines, %1$@";
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
+"taskNoteChosenQuietly" = "Se eligió «%1$@» automáticamente en «%2$@» según la opción Tarjetas de decisión.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";
 "taskOverrideDirectionGone" = "Tu directriz d:%1$@ ya no está vigente, así que deja de superar %2$@ en esta tarea.";

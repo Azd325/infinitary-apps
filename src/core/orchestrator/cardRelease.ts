@@ -203,6 +203,9 @@ export class CardRelease {
       ...(returned ? { returned } : {}),
       ...(before ? { heldFor: before } : {}),
     });
+    // Only a first arrival: a card back after the captain's reply is theirs
+    // to answer, whatever the setting (docs/fleet.md, "Decision cards").
+    if (!returned) this.host.chooseAutomatically?.(shown);
     return true;
   }
 
