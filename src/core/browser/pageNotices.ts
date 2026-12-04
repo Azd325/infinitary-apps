@@ -87,11 +87,15 @@ const BLOCKED_WORDS: readonly [Blocked["kind"], readonly [string, string]][] = [
 
 /**
  * What the crewmate's first look after the captain returned its browser
- * says when the page is on an address the browser refuses, so it shows the
- * browser engine's own refusal (docs/task-browser.md, "A page on a refused
- * address"). What the page asked for in the captain's time is his, but the
- * page it rests on is a fact of the page as it is now. It names the host and
- * port alone: the rest of the address may carry a sign-in's code.
+ * says when the page is on an address the browser refuses, so it usually
+ * shows the browser engine's own refusal (docs/task-browser.md, "A page on a
+ * refused address"). `heldHttp` is a page on a plain-http site the captain
+ * opened with Open over http, which the return just took back: it may still
+ * show what it loaded then, so the words say the captain opened it and the
+ * browser now refuses it ("Open over http"). What the page asked for in the
+ * captain's time is his, but the page it rests on is a fact of the page as it
+ * is now. It names the host and port alone: the rest of the address may carry
+ * a sign-in's code.
  */
 export function blockedPageWords(
   block: {
