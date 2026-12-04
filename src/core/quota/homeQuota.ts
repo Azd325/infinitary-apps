@@ -1,6 +1,7 @@
-import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import type { AllowanceReaderCheck, ReaderOffers } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
+import { CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
 import {
   BEDROCK_PROFILE_UNAVAILABLE,
@@ -125,8 +126,13 @@ export function startHomeQuota(options: {
   auth: PiAuthService;
   /** Each new snapshot, once read. */
   broadcast: (snapshot: QuotaSnapshotView) => void;
+  /** The first mate's reader offers, as the home keeps them (`SettingsStore.readerOffers`). */
+  readerOffers?: () => ReaderOffers;
 }): HomeQuota {
   const { db, own, auth } = options;
+  // When each account on Claude Code access was last refused for its limit
+  // here, for the first mate's allowance line: a fact of this run only.
+  const limitRefusedAt = new Map<string, number>();
   const { vault, served, allowance } = own;
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
@@ -356,11 +362,13 @@ export function startHomeQuota(options: {
           }),
         refresh: () => void quota.refresh("pushed"),
       }),
-    limitRefused: (accountId) =>
+    limitRefused: (accountId) => {
+      limitRefusedAt.set(accountId, Date.now());
       void allowance.limitRefused(accountId, () => quota.latest(), {
         refuse: () => {},
         refresh: () => void quota.refresh("pushed"),
-      }),
+      });
+    },
     setAllowanceReader: async (accountId, command) => {
       vault.setAllowanceReader(accountId, command ?? undefined);
       allowance.forget(accountId);
@@ -381,7 +389,11 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
-    contextLine: () => quotaContextLine(quota.latest()),
+    contextLine: () =>
+      quotaContextLine(quota.latest(), {
+        offers: options.readerOffers?.() ?? {},
+        limitRefusedAt: (accountId) => limitRefusedAt.get(accountId),
+      }),
     forgetLogin: (accountId) => {
       pushedQuota.forget(accountId);
       allowance.forget(accountId);
@@ -391,13 +403,25 @@ export function startHomeQuota(options: {
   };
 }
 
+/** What the allowance line adds for an account with no allowance reader. */
+export type ReaderFacts = {
+  offers: ReaderOffers;
+  limitRefusedAt: (accountId: string) => number | undefined;
+};
+
 /**
  * A compact one-line quota digest for the Firstmate context block: each
  * account's EFFECTIVE remaining (min across its bounding windows - never an
  * arbitrary window) plus its spend priority when measurable (higher =
- * paid allowance on track to expire unused).
+ * paid allowance on track to expire unused). An account on Claude Code
+ * access with no allowance reader follows, by its id, with its last limit
+ * refusal here and the first mate's reader offer (docs/quota.md, "Offering
+ * a reader"): typed facts, and when to offer is the first mate's judgment.
  */
-export function quotaContextLine(snapshot: QuotaSnapshotView | undefined): string {
+export function quotaContextLine(
+  snapshot: QuotaSnapshotView | undefined,
+  readers?: ReaderFacts,
+): string {
   if (!snapshot || snapshot.providers.length === 0) return "unknown";
   const now = Date.now();
   const parts = snapshot.providers
@@ -421,5 +445,28 @@ export function quotaContextLine(snapshot: QuotaSnapshotView | undefined): strin
         `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}`,
       ];
     });
-  return parts.length > 0 ? parts.join("; ") : "unknown";
+  const unread = snapshot.providers
+    .filter(
+      (provider) =>
+        provider.status === "not_measured" &&
+        provider.reason === CLAUDE_ACCESS_REASON &&
+        provider.accountId !== undefined,
+    )
+    .map((provider) => {
+      const id = provider.accountId as string;
+      const subject = provider.accountLabel
+        ? `${provider.provider}/${provider.accountLabel}`
+        : provider.provider;
+      const refused = readers?.limitRefusedAt(id);
+      const offer = readers?.offers[id];
+      // i18n-exempt: the first mate's context, read by its model, never shown as is.
+      return [
+        `${subject} not measured (account ${id}: Claude Code access with no allowance reader`,
+        // A time, never an age, so the line changes with the fact and not the clock.
+        refused !== undefined ? `, refused for its limit at ${new Date(refused).toISOString()}` : "",
+        `, reader offer ${offer ? offer.state : "none"})`,
+      ].join("");
+    });
+  const all = [...parts, ...unread];
+  return all.length > 0 ? all.join("; ") : "unknown";
 }

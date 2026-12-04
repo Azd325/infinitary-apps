@@ -64,3 +64,35 @@ export const allowanceReaderCheckSchema = z.union([
   z.object({ ok: z.literal(false), reason: z.enum(ALLOWANCE_READER_FAILURES) }),
 ]);
 export type AllowanceReaderCheck = z.infer<typeof allowanceReaderCheckSchema>;
+
+/**
+ * The first mate's offer to have a crewmate write an account's reader
+ * (docs/quota.md, "Offering a reader"), kept at the home by account id:
+ * `offered` while its card is up, `started` once the person chose Start,
+ * `declined` once they chose Not now. The first mate reads it on its
+ * allowance line and offers again only when asked.
+ */
+export const READER_OFFER_STATES = ["offered", "started", "declined"] as const;
+export const readerOfferStateSchema = z.enum(READER_OFFER_STATES);
+export type ReaderOfferState = z.infer<typeof readerOfferStateSchema>;
+export const readerOfferSchema = z.object({ state: readerOfferStateSchema, at: z.number() });
+export type ReaderOffer = z.infer<typeof readerOfferSchema>;
+export const readerOffersSchema = z.record(z.string(), readerOfferSchema);
+export type ReaderOffers = z.infer<typeof readerOffersSchema>;
+
+/**
+ * The Intelligence item that opens an account's reader sheet, as the first
+ * mate's show-settings and a card's open effect name it: `reader:<account id>`.
+ */
+export const READER_ITEM_PREFIX = "reader:";
+
+export function readerSheetItem(accountId: string): string {
+  return `${READER_ITEM_PREFIX}${accountId}`;
+}
+
+/** The account an Intelligence item opens the reader sheet of, or nothing. */
+export function readerSheetAccount(item: string | undefined): string | undefined {
+  if (!item?.startsWith(READER_ITEM_PREFIX)) return undefined;
+  const id = item.slice(READER_ITEM_PREFIX.length).trim();
+  return id || undefined;
+}

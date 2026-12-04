@@ -68,6 +68,7 @@ import {
   runsHereOnly,
   runsOnSaid,
 } from "./repos";
+import { readerOfferLines } from "./readerOfferActions";
 import { savedResetLines } from "./savedResetActions";
 import { settingsActs } from "./settingsActs";
 import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./settingValues";
@@ -1478,6 +1479,7 @@ const actionLines = {
     done: (v) => `account ${v.accountId} ${v.on ? "keeps going" : "stops"} on credits`,
   },
   ...savedResetLines,
+  ...readerOfferLines,
   "account-disconnect": {
     area: "intelligence",
     tier: "own-words",

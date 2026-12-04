@@ -41372,6 +41372,78 @@
         ]
       }
     },
+    "inf:accounts:reader-offers": {
+      "effect": "read",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "offered",
+                "started",
+                "declined"
+              ]
+            },
+            "at": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "state",
+            "at"
+          ]
+        }
+      }
+    },
+    "inf:accounts:reader-offer": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "string",
+            "enum": [
+              "offered",
+              "started",
+              "declined"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:accounts:use-saved-reset": {
       "effect": "change",
       "reach": "views",
