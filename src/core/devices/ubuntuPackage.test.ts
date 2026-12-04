@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
-import { LINGER_OFF_LINE, STAGE_KEPT_LINE } from "../update/rootInstall";
+import { LINGER_OFF_LINE, rootInstallScript, STAGE_KEPT_LINE } from "../update/rootInstall";
 import { shellWord } from "./shellWord";
 import {
   INSTALL_AS_ROOT,
@@ -52,8 +52,13 @@ function packageFile(at: string): string {
  * apt records its input, and loginctl records its call. The live Ubuntu proof checks
  * the root/account permission boundary; here the shell owns ordering and cleanup.
  */
+/**
+ * Root's install with stand-ins for its tools; with `home`, the home's own
+ * update's install (`rootInstallScript`), run as pkexec runs it, rather than a
+ * computer that runs work's (`INSTALL_AS_ROOT`).
+ */
 function installer(
-  options: { swapAfterCheck?: boolean; aptExit?: number; lingerExit?: number } = {},
+  options: { swapAfterCheck?: boolean; aptExit?: number; lingerExit?: number; home?: boolean } = {},
 ) {
   const at = scratchDir("infinitary-install-test-");
   const bin = join(at, "bin");
@@ -103,10 +108,23 @@ function installer(
     src,
     original,
     run: () =>
-      spawnSync("/bin/sh", ["-c", `umask 000\n${INSTALL_AS_ROOT}`, "firstmate", src, sum], {
-        env: { ...hostEnv(), PATH: `${bin}:/usr/bin:/bin`, SUDO_USER: "sam" },
-        encoding: "utf8",
-      }),
+      spawnSync(
+        "/bin/sh",
+        options.home
+          ? [
+              "-c",
+              `umask 000\n${rootInstallScript({ work: false })}`,
+              "infinitary-update",
+              src,
+              sum,
+              "deb",
+            ]
+          : ["-c", `umask 000\n${INSTALL_AS_ROOT}`, "firstmate", src, sum],
+        {
+          env: { ...hostEnv(), PATH: `${bin}:/usr/bin:/bin`, SUDO_USER: "sam" },
+          encoding: "utf8",
+        },
+      ),
     staged: () => readFileSync(join(at, "staged"), "utf8"),
   };
 }
@@ -145,6 +163,28 @@ describe("the Ubuntu address install's private copy", () => {
     // A source could point at a root-only file: unverified contents must never become readable.
     expect(existsSync(join(at.at, "exposed-modes"))).toBe(false);
     expect(existsSync(join(at.at, "apt-args"))).toBe(false);
+    expect(existsSync(join(at.at, "linger"))).toBe(false);
+    expect(existsSync(at.staged())).toBe(false);
+  });
+
+  // INF-8724: the home's own update kept its folder open before the check; it checks first now.
+  it("keeps the home's update package private until its checksum passes", () => {
+    const at = installer({ home: true });
+    writeFileSync(at.src, "replaced while pkexec asked\n");
+    expect(at.run().status).toBe(65);
+    expect(existsSync(join(at.at, "exposed-modes"))).toBe(false);
+    expect(existsSync(join(at.at, "apt-args"))).toBe(false);
+    expect(existsSync(at.staged())).toBe(false);
+  });
+
+  it("installs the home's checked update and leaves its download and linger alone", () => {
+    const at = installer({ home: true });
+    const ran = at.run();
+    expect(ran.status, ran.stderr).toBe(0);
+    expect(readFileSync(join(at.at, "installed.deb"))).toEqual(at.original);
+    const exposed = Number.parseInt(readFileSync(join(at.at, "exposed-modes"), "utf8"), 8);
+    expect(exposed & 0o022).toBe(0);
+    expect(existsSync(at.src)).toBe(true);
     expect(existsSync(join(at.at, "linger"))).toBe(false);
     expect(existsSync(at.staged())).toBe(false);
   });
