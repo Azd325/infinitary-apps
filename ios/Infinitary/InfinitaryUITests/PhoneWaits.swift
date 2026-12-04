@@ -319,9 +319,13 @@ func phoneTargetCrop(frame: CGRect, screen: CGRect, scale: CGFloat, orientation:
 /// INF-1524: a card counts in the Mac's words, "picked" (a preview says "answered"), with "· N changed" once a pick moved.
 let phoneAnsweredFormPattern = #"([1-9][0-9]*) of \1 (picked|answered)( · [1-9][0-9]* changed)?"#
 
-@MainActor func answeredPhoneForm(in app: XCUIApplication) -> XCUIElement {
+@MainActor func phoneFormCount(in app: XCUIApplication, matching pattern: String) -> XCUIElement {
     app.descendants(matching: .any).matching(identifier: "card-answers")
-        .matching(NSPredicate(format: "label MATCHES %@", phoneAnsweredFormPattern)).firstMatch
+        .matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch
+}
+
+@MainActor func answeredPhoneForm(in app: XCUIApplication) -> XCUIElement {
+    phoneFormCount(in: app, matching: phoneAnsweredFormPattern)
 }
 
 @MainActor func waitForAnsweredPhoneForm(in app: XCUIApplication) {
