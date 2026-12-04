@@ -30,3 +30,15 @@ export const ANTIGRAVITY_OFFERED: AccountModels = {
     },
   ],
 };
+
+/**
+ * The same sign-in with an older generation still offered beside them: model
+ * lists keep only a family's newest version listed, so this one is by-name.
+ */
+export const ANTIGRAVITY_WITH_OLDER: AccountModels = {
+  ...ANTIGRAVITY_OFFERED,
+  models: [
+    ...ANTIGRAVITY_OFFERED.models,
+    { provider: "google-antigravity", id: "gemini-3-neon", name: "Gemini 3 Neon" },
+  ],
+};
