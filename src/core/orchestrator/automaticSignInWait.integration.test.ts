@@ -4,9 +4,13 @@ import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
+import { deviceForgeGateRef, deviceForgeSignInCardId } from "@shared/deviceSetup";
+import type { DeviceView } from "@shared/devices";
 import { forgeSignInCardId } from "@shared/forges";
-import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import type { ResourceObservation } from "@shared/resources";
+import { PROTOCOL_VERSION } from "@shared/ipc";
+import { AUTOMATIC_COMPUTER, PLACEMENT_FACTS_ORDER } from "@shared/placement";
+import { RESOURCE_ORDER, type ResourceObservation } from "@shared/resources";
+import type { ComputerSignIns } from "@shared/signIns";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import {
@@ -18,6 +22,7 @@ import { captureLoginPath, configureGitSignIn } from "../hostEnv";
 import { AutomaticPlacement } from "../placed/automaticPlacement";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import type { CrewMachines } from "../placed/crewMachines";
 import type { WorkDevices } from "../placed/workDevices";
 import { thisDeviceSystem } from "../platform";
 import type { RoutePreview, Router } from "../routing/router";
@@ -138,80 +143,164 @@ function ledgerDir(origin: string): string {
   return dir;
 }
 
+/** The Mac mini, paired to run work. */
+const macMini: DeviceView = {
+  id: "mac-mini",
+  kind: "work",
+  name: "Mac mini",
+  pairedAt: Date.parse("2026-10-01T09:00:00Z"),
+};
+
+/** The Mac mini's own sign-ins, as it lists them for its home: Claude, serving Opus there. */
+const signedInThere: ComputerSignIns = {
+  providers: [],
+  accounts: [
+    {
+      id: "acct_claude_there",
+      providerId: "anthropic-claude",
+      kind: "subscription_oauth",
+      label: "Claude",
+      enabled: true,
+      connected: true,
+      pinned: false,
+      createdAt: Date.parse("2026-10-01T09:05:00Z"),
+    },
+  ],
+  quota: null,
+  served: [
+    {
+      accountId: "acct_claude_there",
+      models: [{ provider: "anthropic-claude", id: "claude-opus-5-5" }],
+    },
+  ],
+};
+
+/**
+ * Commissions a task for a project on Automatic whose origin is the local
+ * host asking for a sign-in, with no sign-in on file, and lets it settle.
+ * With `paired`, the Mac mini runs work too: it runs the system the project
+ * declares, which this computer does not, and answers that the host refused
+ * its own read for want of its own sign-in.
+ */
+async function commission(paired: boolean) {
+  const port = await signInHost();
+  const origin = `https://${HOST}:${port}/acme/ledger.git`;
+  const home = scratchDir("infinitary-signin-wait-home-");
+  // git reads none of this computer's own settings, and trusts the stand-in host's certificate.
+  vi.stubEnv("HOME", home);
+  vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+  vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+  vi.stubEnv("GIT_SSL_NO_VERIFY", "1");
+  // A fresh install: the app's helper, and no sign-in on file for the host.
+  configureGitSignIn({
+    askpass: ASKPASS,
+    signInDir: scratchDir("infinitary-signin-wait-forges-"),
+    hosts: () => [`${HOST}:${port}`],
+  });
+  const here = thisDeviceSystem().system;
+  const there = here === "linux" ? "macos" : "linux";
+  let placement: AutomaticPlacement | undefined;
+  const ctx = setup(fakeCrewmate(), {
+    realWorkspace: true,
+    automatic: {
+      choose: (...args: Parameters<AutomaticPlacement["choose"]>) =>
+        (placement as AutomaticPlacement).choose(...args),
+    },
+    ...(paired
+      ? {
+          machines: {
+            computers: () => [],
+            nameOf: () => macMini.name,
+            placeOf: () => ({ label: macMini.name, where: "on Mac mini", who: macMini.name }),
+          } as unknown as CrewMachines,
+        }
+      : {}),
+  });
+  let sequence = 0;
+  // The Mac mini's answer as its own read gives it: the host refused its
+  // ls-remote for want of the Mac mini's own sign-in there.
+  const answerThere = {
+    system: there,
+    chip: thisDeviceSystem().chip,
+    physicalComputerId: "b".repeat(64),
+    tools: { git: "available" },
+    projectAccess: "unavailable",
+    projectSignIn: HOST,
+    signIns: signedInThere,
+  };
+  const work = {
+    onWorkDevice: () => () => {},
+    inReach: (id: string) => paired && id === macMini.id,
+    version: () => (paired ? { contract: PROTOCOL_VERSION } : undefined),
+    ask: async (id: string, order: string) => {
+      if (!paired || id !== macMini.id) throw new Error(`${id} is not paired.`);
+      if (order === RESOURCE_ORDER) return reading(++sequence);
+      if (order === PLACEMENT_FACTS_ORDER) return answerThere;
+      throw new Error(`The Mac mini takes no ${order} here.`);
+    },
+  } as unknown as WorkDevices;
+  const resources = new ComputerResources({
+    local: { read: async () => reading(++sequence) },
+    work,
+  });
+  const feed = new ComputerResourceFeed({
+    resources,
+    computers: () => [
+      { computerId: null, label: HERE.This },
+      ...(paired ? [{ computerId: macMini.id, label: macMini.name }] : []),
+    ],
+    onComputers: () => () => {},
+    onContact: () => () => {},
+    emit: () => {},
+  });
+  placement = new AutomaticPlacement({
+    tasks: ctx.tasks,
+    resources: feed,
+    work,
+    devices: () => (paired ? [macMini] : []),
+    router: {
+      prepare: preparePolicyOnlyRoute,
+      inOrder: orderPolicyOnlyRoute,
+      preview: () => opus,
+      commit: (_taskId: string, preview: RoutePreview) => preview.result,
+    } as unknown as Router,
+    repo: (id) => ctx.repos.get(id),
+    catalog: () => [],
+    running: () => false,
+    home: () => thisDeviceSystem(),
+    forgeSignIns: () => [],
+    knownForgeHosts: () => [{ host: HOST, kind: "github" }],
+  });
+  try {
+    const { repo } = await ctx.repos.setup({
+      kind: "adopt",
+      path: ledgerDir(origin),
+      name: "ledger",
+    });
+    expect(ctx.repos.get(repo.id)?.runsOn).toBe(AUTOMATIC_COMPUTER);
+    if (paired) ctx.repos.configure(repo.id, { placementRequirements: { systems: [there] } });
+    const { taskId, started } = await ctx.supervisor.intake.commission({
+      title: "Fix the ledger footer",
+      intent: intentOf("fix the ledger footer"),
+      repoId: repo.id,
+    });
+    await started;
+    const dispose = () => {
+      placement.dispose();
+      feed.dispose();
+    };
+    return { ...ctx, taskId, dispose };
+  } catch (caught) {
+    placement.dispose();
+    feed.dispose();
+    throw caught;
+  }
+}
+
 describe("an Automatic task for a project whose host asks for a sign-in this computer lacks", () => {
   it("waits on that sign-in and raises its card at once", async () => {
-    const port = await signInHost();
-    const origin = `https://${HOST}:${port}/acme/ledger.git`;
-    const home = scratchDir("infinitary-signin-wait-home-");
-    // git reads none of this computer's own settings, and trusts the stand-in host's certificate.
-    vi.stubEnv("HOME", home);
-    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
-    vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
-    vi.stubEnv("GIT_SSL_NO_VERIFY", "1");
-    // A fresh install: the app's helper, and no sign-in on file for the host.
-    configureGitSignIn({
-      askpass: ASKPASS,
-      signInDir: scratchDir("infinitary-signin-wait-forges-"),
-      hosts: () => [`${HOST}:${port}`],
-    });
-    let placement: AutomaticPlacement | undefined;
-    const ctx = setup(fakeCrewmate(), {
-      realWorkspace: true,
-      automatic: {
-        choose: (...args: Parameters<AutomaticPlacement["choose"]>) =>
-          (placement as AutomaticPlacement).choose(...args),
-      },
-    });
-    const { supervisor, repos, tasks, cards } = ctx;
-    const work = {
-      onWorkDevice: () => () => {},
-      inReach: () => false,
-      version: () => undefined,
-      ask: () => Promise.reject(new Error("No other computer is paired.")),
-    } as unknown as WorkDevices;
-    let sequence = 0;
-    const resources = new ComputerResources({
-      local: { read: async () => reading(++sequence) },
-      work,
-    });
-    const feed = new ComputerResourceFeed({
-      resources,
-      computers: () => [{ computerId: null, label: HERE.This }],
-      onComputers: () => () => {},
-      onContact: () => () => {},
-      emit: () => {},
-    });
-    placement = new AutomaticPlacement({
-      tasks,
-      resources: feed,
-      work,
-      devices: () => [],
-      router: {
-        prepare: preparePolicyOnlyRoute,
-        inOrder: orderPolicyOnlyRoute,
-        preview: () => opus,
-        commit: (_taskId: string, preview: RoutePreview) => preview.result,
-      } as unknown as Router,
-      repo: (id) => repos.get(id),
-      catalog: () => [],
-      running: () => false,
-      home: () => thisDeviceSystem(),
-      forgeSignIns: () => [],
-      knownForgeHosts: () => [{ host: HOST, kind: "github" }],
-    });
+    const { tasks, cards, taskId, dispose } = await commission(false);
     try {
-      const { repo } = await repos.setup({
-        kind: "adopt",
-        path: ledgerDir(origin),
-        name: "ledger",
-      });
-      expect(repos.get(repo.id)?.runsOn).toBe(AUTOMATIC_COMPUTER);
-      const { taskId, started } = await supervisor.intake.commission({
-        title: "Fix the ledger footer",
-        intent: intentOf("fix the ledger footer"),
-        repoId: repo.id,
-      });
-      await started;
       await vi.waitFor(() =>
         expect(tasks.get(taskId)?.gate).toMatchObject({
           kind: "captain",
@@ -225,8 +314,27 @@ describe("an Automatic task for a project whose host asks for a sign-in this com
       // Held on the sign-in, the ready sweep no longer compares it again.
       expect(tasks.graph.listReady().map((ready) => ready.id)).not.toContain(taskId);
     } finally {
-      placement.dispose();
-      feed.dispose();
+      dispose();
+    }
+  });
+
+  it("waits on the paired computer's own sign-in when only that computer runs the project's system", async () => {
+    const { tasks, cards, taskId, dispose } = await commission(true);
+    try {
+      await vi.waitFor(() =>
+        expect(tasks.get(taskId)?.gate).toMatchObject({
+          kind: "captain",
+          ref: deviceForgeGateRef(HOST, macMini.id),
+        }),
+      );
+      expect(tasks.get(taskId)?.status).toBe("open");
+      await vi.waitFor(() =>
+        expect(cards().map((card) => card.id)).toContain(deviceForgeSignInCardId(HOST, macMini.id)),
+      );
+      // Never this computer's own card: the Mac mini signs in for itself.
+      expect(cards().map((card) => card.id)).not.toContain(forgeSignInCardId(HOST));
+    } finally {
+      dispose();
     }
   });
 });

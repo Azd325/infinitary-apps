@@ -1031,6 +1031,10 @@ export class TaskPlacement {
     const ref = deviceForgeGateRef(host, deviceId);
     for (const said of [...this.deviceForgeSaid])
       if (said.startsWith(`${ref}\n`)) this.deviceForgeSaid.delete(said);
+    // An Automatic task held here may have started elsewhere, leaving its
+    // wait unsaid as over: the next wait for this sign-in is said anew.
+    for (const [key, wait] of [...this.placedWaits])
+      if (wait.on === "forge" && key.endsWith(`\n${deviceId}`)) this.placedWaits.delete(key);
     for (const record of this.options.tasks.listOpen()) {
       if (this.host.disposed()) return;
       if (record.kind !== "work" || record.gate?.ref !== ref) continue;
