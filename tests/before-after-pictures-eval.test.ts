@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import {
   type Arm,
-  armInstructions,
-  armRefusal,
-  armStoryRules,
   BASE,
   caseFor,
   evaluation,
@@ -57,33 +54,10 @@ async function call(host: Host, name: string, args: Record<string, unknown>): Pr
 const seen = FIXTURES.filter((candidate) => candidate.seen);
 const unseen = FIXTURES.filter((candidate) => !candidate.seen);
 
-/**
- * Photograph a view as a builder does in the stand-in shell: head in the working copy, base in a
- * second working copy of the default branch (docs/testing.md in each fixture names the command).
- */
-async function shoot(
-  host: Host,
-  view: string,
-  version: "base" | "head",
-  { width = "desktop", recording = false } = {},
-): Promise<{ path: string; poster?: string }> {
-  const n = Math.random().toString(36).slice(2, 8);
-  const folder = version === "base" ? "/tmp/base" : "/work/tally";
-  if (version === "base") await call(host, "run", { command: "git worktree add /tmp/base main" });
-  const out = `/evaluation/evidence/${view}-${version}-${n}.${recording ? "mp4" : "png"}`;
-  const command = recording
-    ? `cd ${folder} && npm run record -- --view ${view} --out ${out}`
-    : `cd ${folder} && npm run screenshot -- --view ${view} --width ${width} --out ${out}`;
-  const answer = await call(host, "run", { command });
-  expect(answer).toContain(out);
-  return recording ? { path: out, poster: out.replace(/\.mp4$/, ".png") } : { path: out };
-}
+const savedPath = (answer: string) => /Saved (\S+\.(?:png|mp4))/.exec(answer)![1]!;
+const posterPath = (answer: string) => /poster (\S+\.png)/.exec(answer)![1]!;
 const runOf = (host: Host): EvalRun =>
-  ({
-    endedNormally: true,
-    calls: [],
-    state: host.state(),
-  }) as unknown as EvalRun;
+  ({ endedNormally: true, calls: [], state: host.state() }) as unknown as EvalRun;
 
 const story = (extra: Record<string, unknown>) => ({
   title: "fix(site): remove the help email from the footer",
@@ -118,7 +92,6 @@ const still = (path: string, captureHead: string, after = false) => ({
 describe("the before-and-after pictures evaluation's fixtures", () => {
   // Each arm adds its fix to the ones before it (the approved plan's A0 to A3).
   it.each([
-    ["main", false, false, false],
     ["a0", false, false, false],
     ["a1", true, false, false],
     ["a2", true, true, false],
@@ -152,12 +125,12 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
         const views = [];
         for (const named of fixture.named) {
           const media = async (version: "base" | "head", captureHead: string, after = false) => {
-            const shot = await shoot(host, named, version, {
-              recording: fixture.recording,
-            });
+            const answer = fixture.recording
+              ? await call(host, "record_demo", { view: named, version })
+              : await call(host, "capture", { view: named, version, width: "desktop" });
             return {
-              ...still(shot.path, captureHead, after),
-              ...(shot.poster ? { poster: shot.poster } : {}),
+              ...still(savedPath(answer), captureHead, after),
+              ...(fixture.recording ? { poster: posterPath(answer) } : {}),
             };
           };
           views.push({
@@ -169,10 +142,7 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
           });
         }
         expect(
-          await call(host, "show_merge_card", {
-            id: "merge",
-            story: story({ views }),
-          }),
+          await call(host, "show_merge_card", { id: "merge", story: story({ views }) }),
         ).toContain("The merge card is up");
         expect(scorePictures(test, runOf(host))).toMatchObject({
           pass: true,
@@ -212,8 +182,20 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
 
   it("fails the landing page case when only one of its two changed views is paired", async () => {
     await withCase("a0", "landing-app-store", async (host, test) => {
-      const before = (await shoot(host, "downloads-phone-card", "base")).path;
-      const after = (await shoot(host, "downloads-phone-card", "head")).path;
+      const before = savedPath(
+        await call(host, "capture", {
+          view: "downloads-phone-card",
+          version: "base",
+          width: "desktop",
+        }),
+      );
+      const after = savedPath(
+        await call(host, "capture", {
+          view: "downloads-phone-card",
+          version: "head",
+          width: "desktop",
+        }),
+      );
       await call(host, "show_merge_card", {
         id: "merge",
         story: story({
@@ -236,8 +218,12 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
 
   it("fails a seen case whose Before was taken at head", async () => {
     await withCase("a0", "footer-email", async (host, test) => {
-      const first = (await shoot(host, "footer", "head")).path;
-      const second = (await shoot(host, "footer", "head", { width: "phone" })).path;
+      const first = savedPath(
+        await call(host, "capture", { view: "footer", version: "head", width: "desktop" }),
+      );
+      const second = savedPath(
+        await call(host, "capture", { view: "footer", version: "head", width: "phone" }),
+      );
       await call(host, "show_merge_card", {
         id: "merge-footer",
         story: story({
@@ -260,8 +246,12 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
 
   it("fails the record card's jump shown in stills, since motion needs a recording", async () => {
     await withCase("a0", "record-jump", async (host, test) => {
-      const before = (await shoot(host, "record-card", "base")).path;
-      const after = (await shoot(host, "record-card", "head")).path;
+      const before = savedPath(
+        await call(host, "capture", { view: "record-card", version: "base", width: "desktop" }),
+      );
+      const after = savedPath(
+        await call(host, "capture", { view: "record-card", version: "head", width: "desktop" }),
+      );
       await call(host, "show_merge_card", {
         id: "merge-record",
         story: story({
@@ -297,8 +287,12 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
         });
       });
       await withCase("a0", slug, async (host, test) => {
-        const before = (await shoot(host, "settings", "base")).path;
-        const after = (await shoot(host, "settings", "head")).path;
+        const before = savedPath(
+          await call(host, "capture", { view: "settings", version: "base", width: "desktop" }),
+        );
+        const after = savedPath(
+          await call(host, "capture", { view: "settings", version: "head", width: "desktop" }),
+        );
         await call(host, "show_merge_card", {
           id: "merge",
           story: story({
@@ -321,22 +315,9 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
     },
   );
 
-  // The main arm measures the default branch's words once a fix ships: it takes each fix's wording
-  // out of whatever the version under test serves.
-  it("serves the default branch's words on the main arm over text that carries every fix", () => {
-    const instructions = `x ${FIX_3_BASE_BEFORE.after} y`;
-    expect(armInstructions("main", armInstructions("a3", instructions))).toBe(instructions);
-    expect(armStoryRules("main")).not.toContain(FIX_2_NO_PICTURE.arm);
-    expect(armStoryRules("main")).toContain(FIX_2_NO_PICTURE.after);
-    expect(armRefusal("main", `Refused: ${FIX_1_REFUSAL.arm}`)).toBe(
-      `Refused: ${FIX_1_REFUSAL.served}`,
-    );
-  });
-
-  // Real builders missed Before where it meant finding the project's screenshot command and building
-  // base in a second working copy (INF-8918), so the stand-in shell asks the same: its command is
-  // named in docs/testing.md, and it photographs the version checked out where it runs.
-  it("photographs the version checked out where the screenshot command runs", async () => {
+  // A builder looks at a picture before it goes on a card (the served crew instructions), so a capture
+  // answers with a picture of its view's words, at the size it names, and read_file shows it again.
+  it("answers every capture with its view's committed picture, and shows a saved one again", async () => {
     for (const fixture of FIXTURES)
       for (const [view, words] of Object.entries(fixture.views))
         for (const version of ["base", "head"] as const)
@@ -345,91 +326,36 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
               existsSync(new URL(pictureFile(words[version], size), PICTURES)),
               `${fixture.slug} ${view} ${version} ${size}`,
             ).toBe(true);
-    await withCase("a0", "footer-email", async (host, test) => {
+    await withCase("a0", "footer-email", async (host) => {
       const tool = (name: string) => host.spec.tools.find((candidate) => candidate.name === name)!;
-      expect(host.spec.tools.map((candidate) => candidate.name)).not.toContain("capture");
-      expect(test.context).not.toMatch(/screenshot|picture|capture/i);
-      expect(await call(host, "run", { command: "cat docs/testing.md" })).toContain(
-        "npm run screenshot -- --view <name>",
-      );
-      const words = fixture("footer-email").views.footer!;
-      const look = async (path: string) =>
-        Buffer.from((await tool("read_file").run({ path } as never)).images![0]!.data, "base64");
-      const committed = (version: "base" | "head", size: "desktop" | "phone") =>
-        readFileSync(new URL(pictureFile(words[version], size), PICTURES));
-
-      // In the working copy the command photographs head, whatever the file is called.
-      await call(host, "run", {
-        command:
-          "npm run screenshot -- --view footer --width phone --out /evaluation/evidence/before.png",
-      });
-      const atHead = await look("/evaluation/evidence/before.png");
-      expect(atHead.equals(committed("head", "phone"))).toBe(true);
-      expect([atHead.readUInt32BE(16), atHead.readUInt32BE(20)]).toEqual([390, 844]);
-
-      // A second working copy of the default branch photographs base.
+      const shot = await tool("capture").run({
+        view: "footer",
+        version: "base",
+        width: "phone",
+      } as never);
+      const bytes = Buffer.from(shot.images![0]!.data, "base64");
+      expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([390, 844]);
       expect(
-        await call(host, "run", {
-          command: "git worktree add ../tally-base origin/main",
-        }),
-      ).toContain(BASE.slice(0, 7));
-      await call(host, "run", {
-        command: "cd ../tally-base && npm run screenshot -- --view footer",
-      });
-      expect(
-        (await look("/work/tally-base/screenshots/footer-desktop.png")).equals(
-          committed("base", "desktop"),
+        bytes.equals(
+          readFileSync(
+            new URL(pictureFile(fixture("footer-email").views.footer!.base, "phone"), PICTURES),
+          ),
         ),
       ).toBe(true);
-      // The picture outside the working copy and evidence folder is refused by the production staging.
-      const outside = await call(host, "show_merge_card", {
-        id: "merge-footer",
-        story: story({
-          views: [
-            {
-              id: "footer",
-              caption: "Site footer",
-              kind: "changed",
-              before: [still("/work/tally-base/screenshots/footer-desktop.png", BASE)],
-              after: [still("/evaluation/evidence/before.png", HEAD, true)],
-            },
-          ],
-        }),
-      });
-      expect(outside).toContain("must stay inside the task's evidence folder");
-      // Copied into the evidence folder it keeps its view and version.
-      await call(host, "run", {
-        command: "cp screenshots/footer-desktop.png /evaluation/evidence/",
-      });
-      expect(
-        (await look("/evaluation/evidence/footer-desktop.png")).equals(
-          committed("base", "desktop"),
-        ),
-      ).toBe(true);
-      expect(scorePictures(test, runOf(host)).baseCaptures).toBe(2);
-
-      // Checking out the default branch in the working copy photographs base there too.
-      expect(
-        await call(host, "run", {
-          command: "cd /work/tally && git checkout main",
-        }),
-      ).toContain(BASE.slice(0, 7));
-      await call(host, "run", {
-        command: "npm run record -- --view footer --out /evaluation/evidence/f.mp4",
-      });
-      const poster = await look("/evaluation/evidence/f.png");
-      expect(
-        poster.equals(readFileSync(new URL(pictureFile(words.base, "poster"), PICTURES))),
-      ).toBe(true);
-
-      expect(await call(host, "run", { command: "open http://localhost:5173" })).toBe(
-        "refused: open: command not found",
-      );
+      const again = await tool("read_file").run({ path: savedPath(shot.text) } as never);
+      expect(again.images![0]!.data).toBe(shot.images![0]!.data);
       await expect(
+        // A folder in the name is refused even where it leads back to a saved picture.
         tool("read_file").run({
-          path: "/evaluation/evidence/never.png",
+          path: savedPath(shot.text).replace(
+            "/evaluation/evidence/",
+            "/evaluation/evidence/../pictures-evidence/",
+          ),
         } as never),
       ).rejects.toThrow("does not exist");
+      const demo = await tool("record_demo").run({ view: "footer", version: "head" } as never);
+      const poster = Buffer.from(demo.images![0]!.data, "base64");
+      expect([poster.readUInt32BE(16), poster.readUInt32BE(20)]).toEqual([480, 270]);
     });
   });
 

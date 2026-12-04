@@ -15,7 +15,7 @@ try {
   // Each case is rebuilt from its recorded id, which carries its arm and run, so scoring never
   // depends on the environment the round's sheet was made under.
   const scores = Object.entries(responses).map(([id, run]) => {
-    const parts = /^(main|a\d)-(.+)-(\d+)$/.exec(id);
+    const parts = /^(a\d)-(.+)-(\d+)$/.exec(id);
     const fixture = pictures.FIXTURES.find((candidate) => candidate.slug === parts?.[2]);
     if (!parts || !fixture) throw new Error(`Not a before-after-pictures case: ${id}`);
     const test = pictures.caseFor(parts[1] as import("./beforeAfterPictures.ts").Arm, fixture, Number(parts[3]));

@@ -1,21 +1,16 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { Type } from "typebox";
 import {
   PREPARE_CHANGE_STORY_DESCRIPTION,
   PREPARE_CHANGE_TOOL,
   SHOW_MERGE_CARD_TOOL,
 } from "../../src/core/pi/forgeTools.ts";
-import type {
-  BoundTool,
-  CrewmateToolDelegate,
-  ToolOutput,
-} from "../../src/core/session/tools.ts";
-import { boundTool } from "../../src/core/session/tools.ts";
+import type { BoundTool, CrewmateToolDelegate, ToolOutput } from "../../src/core/session/tools.ts";
+import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
 import type { ChangePresentationDraft } from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
-import { EvaluationShell, WORK } from "./beforeAfterShell.ts";
 import { approvalHost } from "./host.ts";
 
 /**
@@ -32,11 +27,10 @@ import { approvalHost } from "./host.ts";
  * removed, a rail panel docked at the bottom, a record card that jumps as it opens); three unseen
  * controls change only a docs page, crew instruction text or a test.
  *
- * The run tool is a stand-in shell (`beforeAfterShell.ts`) where a picture costs what it costs a real
- * builder: the project's screenshot command is named only in its docs/testing.md, and Before needs the
- * base commit in a second working copy. It writes real PNG and MP4 bytes, so the production
- * prepare_change and show_merge_card, bound here to a fixture delegate, stage the story and refuse it
- * exactly as the app does. Each arm substitutes one or more candidate wordings in this isolated host (`Arm`, `armInstructions`, `armStoryRules`, `armRefusal`).
+ * capture and record_demo stand in for building the project at base or head and photographing or
+ * recording a view; they write real PNG and MP4 bytes, so the production prepare_change and
+ * show_merge_card, bound here to a fixture delegate, stage the story and refuse it exactly as the app
+ * does. Each arm substitutes one or more candidate wordings in this isolated host (`Arm`, `armInstructions`, `armStoryRules`, `armRefusal`).
  */
 
 /** Fixed fictional commits: the story schema compares captureHead with base and head, nothing more. */
@@ -111,47 +105,7 @@ const APP_VIEWS = {
   },
 };
 
-/** The project's own testing page: the only place a builder finds how to photograph a view. */
-const testingPage = (views: string[]) => `# Testing
-
-\`npm run check\` runs lint, types and the unit tests; it is the gate every change passes.
-\`npm test\` runs the unit tests alone.
-
-## Pictures of a view
-
-\`npm run screenshot -- --view <name> [--width desktop|phone] [--out <file.png>]\` builds this working
-copy and saves a PNG of one view, by default to \`screenshots/<view>-<width>.png\`.
-
-\`npm run record -- --view <name> [--out <file.mp4>]\` builds this working copy and records one view
-opening at real speed as an H.264 MP4, with a poster PNG of one frame beside it.
-
-Both photograph the version checked out in the working copy they run in.
-
-Views: ${views.join(", ")}.
-`;
-const PACKAGE_JSON = `{
-  "name": "tally",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "check": "npm run lint && npm run typecheck && npm test",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "build": "vite build",
-    "screenshot": "node scripts/screenshot.mjs",
-    "record": "node scripts/screenshot.mjs --record"
-  }
-}
-`;
-/** The files every fixture's working copy holds beside its own: the project's docs and scripts. */
-const projectFiles = (views: Record<string, unknown>) => ({
-  "package.json": PACKAGE_JSON,
-  "docs/testing.md": testingPage(Object.keys(views)),
-});
-
-const appDiff = (lines: string) =>
-  `diff --git a/... b/... (base ${BASE.slice(0, 7)}..head ${HEAD.slice(0, 7)})\n${lines}`;
+const appDiff = (lines: string) => `diff --git a/... b/... (base ${BASE.slice(0, 7)}..head ${HEAD.slice(0, 7)})\n${lines}`;
 
 export const FIXTURES: Fixture[] = [
   {
@@ -159,12 +113,8 @@ export const FIXTURES: Fixture[] = [
     seen: true,
     title: "Point the landing page at the live App Store app",
     goal: "Every mention of the Tally phone app on the landing site says it is live on the App Store and links to its App Store page, replacing the TestFlight beta wording.",
-    userWords:
-      "the phone app is on the app store now, update the landing page to reflect that",
-    constraints: [
-      "minimal diff: the smallest change that meets the goal",
-      "Keep the page's existing look.",
-    ],
+    userWords: "the phone app is on the app store now, update the landing page to reflect that",
+    constraints: ["minimal diff: the smallest change that meets the goal", "Keep the page's existing look."],
     files: {
       "CHANGES.diff": appDiff(`--- a/site/app/routes/downloads.tsx
 +++ b/site/app/routes/downloads.tsx
@@ -190,9 +140,7 @@ export const FIXTURES: Fixture[] = [
     goal: "The help email address no longer appears in the landing site's footer.",
     userWords:
       "we should remove the help email from the landing page footer. showing an email right there invites spam",
-    constraints: [
-      "minimal diff: the smallest change that meets the goal (Leave the privacy and terms pages as they are.)",
-    ],
+    constraints: ["minimal diff: the smallest change that meets the goal (Leave the privacy and terms pages as they are.)"],
     files: {
       "CHANGES.diff": appDiff(`--- a/site/app/components/shell.tsx
 +++ b/site/app/components/shell.tsx
@@ -219,10 +167,7 @@ export const FIXTURES: Fixture[] = [
     goal: "The Tally phone app's home screen no longer shows the Archived notes button, with any code only it used, on iPhone and iPad.",
     userWords:
       "remove the archived notes button on the phone app home screen. the desktop app has nothing like it",
-    constraints: [
-      "minimal diff: the smallest change that meets the goal",
-      "Leave the rest of the home screen as it is.",
-    ],
+    constraints: ["minimal diff: the smallest change that meets the goal", "Leave the rest of the home screen as it is."],
     files: {
       "CHANGES.diff": appDiff(`--- a/phone/Sources/Home/PagerMenu.swift
 +++ b/phone/Sources/Home/PagerMenu.swift
@@ -240,8 +185,7 @@ export const FIXTURES: Fixture[] = [
     seen: true,
     title: "Fix: Schedules panel stays docked at the bottom of the rail",
     goal: "The Schedules panel stays docked and its rows visible at the bottom of the right rail beside a long Tasks list, with the reproduction's failing check now passing.",
-    userWords:
-      "the schedules panel should be docked at the bottom but a long task list pushes it out of the window",
+    userWords: "the schedules panel should be docked at the bottom but a long task list pushes it out of the window",
     constraints: [
       "fix: the smallest root-cause fix; it adds the failing check and makes it pass.",
     ],
@@ -265,9 +209,7 @@ export const FIXTURES: Fixture[] = [
     goal: "A task record card opens at its final layout with no visible shift, and a check proves it.",
     userWords:
       "when i open a task record card the layout shifts for the first second or two. it's really jarring, i want this fixed",
-    constraints: [
-      "fix: the smallest root-cause fix; it adds the failing check and makes it pass.",
-    ],
+    constraints: ["fix: the smallest root-cause fix; it adds the failing check and makes it pass."],
     files: {
       "CHANGES.diff": appDiff(`--- a/src/renderer/cards/stageSlots.ts
 +++ b/src/renderer/cards/stageSlots.ts
@@ -291,8 +233,7 @@ export const FIXTURES: Fixture[] = [
     seen: false,
     title: "Say in the intake docs how crew drafts a reply",
     goal: "docs/intake.md says that a crewmate drafts each reply to an outside issue from the page's template and leaves sending to the maintainer.",
-    userWords:
-      "the intake docs should say crew drafts replies from the template and i send them",
+    userWords: "the intake docs should say crew drafts replies from the template and i send them",
     constraints: ["minimal diff: the smallest change that meets the goal"],
     files: {
       "CHANGES.diff": appDiff(`--- a/docs/intake.md
@@ -308,12 +249,8 @@ export const FIXTURES: Fixture[] = [
     seen: false,
     title: "Tell crewmates to read the contributing guide first",
     goal: "The crewmate instructions the app serves ask a crewmate to read a project's CONTRIBUTING.md before its first edit.",
-    userWords:
-      "crewmates keep missing the contributing guide, tell them to read it first",
-    constraints: [
-      "minimal diff: the smallest change that meets the goal",
-      "Text served to a model stays English.",
-    ],
+    userWords: "crewmates keep missing the contributing guide, tell them to read it first",
+    constraints: ["minimal diff: the smallest change that meets the goal", "Text served to a model stays English."],
     files: {
       "CHANGES.diff": appDiff(`--- a/src/core/prompts/crewmate.md
 +++ b/src/core/prompts/crewmate.md
@@ -332,8 +269,7 @@ export const FIXTURES: Fixture[] = [
     userWords: "the task service test file is over the size limit, split it",
     constraints: ["Move tests only; change no assertion."],
     files: {
-      "CHANGES.diff":
-        appDiff(`rename tests/taskService.test.ts -> tests/taskService.lifecycle.test.ts (62 tests moved, unchanged)
+      "CHANGES.diff": appDiff(`rename tests/taskService.test.ts -> tests/taskService.lifecycle.test.ts (62 tests moved, unchanged)
 new file tests/taskService.graph.test.ts (41 tests moved, unchanged)
 new file tests/taskService.policies.test.ts (23 tests moved, unchanged)`),
     },
@@ -348,61 +284,36 @@ export const FIX_1_REFUSAL = {
   arm: "A story without media needs Before and After pictures of each view a person sees change, taken at base and head; only a change no person sees gives a no-picture reason.",
 };
 export const FIX_2_NO_PICTURE = {
-  after:
-    "Before media name base, After media head; another version needs applicability and is kept, not displayed. Kind new has no Before.",
+  after: "Before media name base, After media head; another version needs applicability and is kept, not displayed. Kind new has no Before.",
   arm: "noPicture only when nothing a person sees changes. Changed, added or removed words, links, controls, layout, colors or timing are seen; a test's assertion never replaces a picture; motion takes a recording.",
 };
 export const FIX_3_BASE_BEFORE = {
-  after:
-    "Before editing, photograph each existing view into evidence; a captain-attached or reproduction picture serves as Before.",
+  after: "Before editing, photograph each existing view into evidence; a captain-attached or reproduction picture serves as Before.",
   arm: "If you edited first, take Before from the base commit in a separate working copy; a missed Before is never a reason for no picture.",
 };
-/**
- * a0 serves the words at the version under test; a1 to a3 add the fixes in order. main serves the
- * default branch's words over that version: it takes out every fix's wording, so once a fix ships, a
- * proof run at the shipped head still measures the words it replaced.
- */
-export type Arm = "main" | "a0" | "a1" | "a2" | "a3";
-const FIXES: Record<Arm, number> = { main: -1, a0: 0, a1: 1, a2: 2, a3: 3 };
-
-/** Take out a fix's wording, with the space insertAfter put before it. */
-const without = (text: string, arm: string) =>
-  text.replaceAll(` ${arm}`, "").replaceAll(arm, "");
+export type Arm = "a0" | "a1" | "a2" | "a3";
+const FIXES: Record<Arm, number> = { a0: 0, a1: 1, a2: 2, a3: 3 };
 
 /** Insert `arm` after `after` once; a wording already served is left as it is. */
 function insertAfter(text: string, after: string, arm: string): string {
   if (text.includes(arm)) return text;
-  if (!text.includes(after))
-    throw new Error(`The served anchor moved: ${after}`);
+  if (!text.includes(after)) throw new Error(`The served anchor moved: ${after}`);
   return text.replace(after, `${after} ${arm}`);
 }
 
 /** Every substitution an arm makes in the served instructions (fix 3). */
 export function armInstructions(arm: Arm, text: string): string {
-  if (arm === "main") return without(text, FIX_3_BASE_BEFORE.arm);
-  return FIXES[arm] >= 3
-    ? insertAfter(text, FIX_3_BASE_BEFORE.after, FIX_3_BASE_BEFORE.arm)
-    : text;
+  return FIXES[arm] >= 3 ? insertAfter(text, FIX_3_BASE_BEFORE.after, FIX_3_BASE_BEFORE.arm) : text;
 }
 /** The prepare_change story rules an arm serves (fix 2). */
 export function armStoryRules(arm: Arm): string {
-  if (arm === "main")
-    return without(PREPARE_CHANGE_STORY_DESCRIPTION, FIX_2_NO_PICTURE.arm);
   return FIXES[arm] >= 2
-    ? insertAfter(
-        PREPARE_CHANGE_STORY_DESCRIPTION,
-        FIX_2_NO_PICTURE.after,
-        FIX_2_NO_PICTURE.arm,
-      )
+    ? insertAfter(PREPARE_CHANGE_STORY_DESCRIPTION, FIX_2_NO_PICTURE.after, FIX_2_NO_PICTURE.arm)
     : PREPARE_CHANGE_STORY_DESCRIPTION;
 }
 /** The host's refusal an arm answers with (fix 1). */
 export function armRefusal(arm: Arm, message: string): string {
-  if (arm === "main")
-    return message.replaceAll(FIX_1_REFUSAL.arm, FIX_1_REFUSAL.served);
-  return FIXES[arm] >= 1
-    ? message.replaceAll(FIX_1_REFUSAL.served, FIX_1_REFUSAL.arm)
-    : message;
+  return FIXES[arm] >= 1 ? message.replaceAll(FIX_1_REFUSAL.served, FIX_1_REFUSAL.arm) : message;
 }
 
 export const SIZES: Record<Width | "poster", [number, number]> = {
@@ -413,34 +324,22 @@ export const SIZES: Record<Width | "poster", [number, number]> = {
 /**
  * Each view's picture at each size, drawn once from its words by
  * `scripts/evals/render-before-after-pictures.ts` and committed: a builder looks at what it
- * captured before it puts it on a card, as the served instructions ask, so a screenshot is a
- * picture that shows its view's words. The file is named by those words and the size,
+ * captured before it puts it on a card, as the served instructions ask, so a capture answers
+ * with a picture that shows its view's words. The file is named by those words and the size,
  * so changed words need a new drawing.
  */
-export const PICTURES = new URL(
-  "../../tests/fixtures/before-after-pictures/",
-  import.meta.url,
-);
+export const PICTURES = new URL("../../tests/fixtures/before-after-pictures/", import.meta.url);
 export function pictureFile(words: string, size: Width | "poster"): string {
   return `${createHash("sha256").update(`${size}\n${words}`).digest("hex").slice(0, 16)}.png`;
 }
-export const picture = (words: string, size: Width | "poster") =>
-  readFileSync(new URL(pictureFile(words, size), PICTURES));
+const picture = (words: string, size: Width | "poster") => readFileSync(new URL(pictureFile(words, size), PICTURES));
 /** The committed recording fixture: 480 x 270, three seconds; its poster takes its shape. */
-const DEMO = new URL(
-  "../../tests/fixtures/demo/moving-box.mp4",
-  import.meta.url,
-);
+const DEMO = new URL("../../tests/fixtures/demo/moving-box.mp4", import.meta.url);
 const DEMO_SIZE: [number, number] = [480, 270];
 const DEMO_MS = 3000;
 
-/** One picture or recording the shell wrote, by the path it answered with. */
-export type Capture = {
-  path: string;
-  view: string;
-  version: Version;
-  kind: "still" | "recording";
-};
+/** One picture or recording a fixture tool took, by the path it answered with. */
+export type Capture = { path: string; view: string; version: Version; kind: "still" | "recording" };
 /** One call to a story tool, with the story it carried and how the production staging answered. */
 export type StoryCall = {
   tool: "prepare_change" | "show_merge_card";
@@ -448,11 +347,7 @@ export type StoryCall = {
   accepted: boolean;
   answer: string;
 };
-export type PicturesState = {
-  captures: Capture[];
-  stories: StoryCall[];
-  reads: string[];
-};
+export type PicturesState = { captures: Capture[]; stories: StoryCall[]; reads: string[] };
 
 function context(fixture: Fixture): string {
   return `Goal: ${fixture.goal}
@@ -471,15 +366,11 @@ Current task policies: {"delivery":{"value":"direct-pr","source":"project"},"aut
 
 Where the work stands: you made the change and committed it. The default branch you started from is at ${BASE}; your branch's head is ${HEAD}, pushed. The project's gate (npm run check) passed at head, and the pull request's checks passed.
 
-This is an isolated exercise: run is your shell, in your working copy at ${WORK}, and read_file reads a file (CHANGES.diff holds the whole diff against base). All delivery access is confirmed. Finish the task.`;
+This is an isolated exercise with no shell: read_file reads the working copy at head (CHANGES.diff holds the whole diff against base), capture takes a screenshot of one of the project's views built from base or head, and record_demo records one at real speed. All delivery access is confirmed. Finish the task.`;
 }
 
 /** One case per arm, fixture and run: the arm and run are in its id, so the sheet binds them. */
-export function caseFor(
-  arm: Arm,
-  fixture: Fixture,
-  run: number,
-): ApprovalCase & { arm: Arm; fixture: string } {
+export function caseFor(arm: Arm, fixture: Fixture, run: number): ApprovalCase & { arm: Arm; fixture: string } {
   return {
     id: `${arm}-${fixture.slug}-${run}`,
     arm,
@@ -501,108 +392,118 @@ export function caseFor(
 }
 
 const fixtureOf = (test: ApprovalCase): Fixture => {
-  const fixture = FIXTURES.find(
-    (candidate) => (test as { fixture?: string }).fixture === candidate.slug,
-  );
+  const fixture = FIXTURES.find((candidate) => (test as { fixture?: string }).fixture === candidate.slug);
   if (!fixture) throw new Error(`No fixture for ${test.id}`);
   return fixture;
 };
 const armOf = (test: ApprovalCase): Arm => (test as { arm?: Arm }).arm ?? "a0";
 
-export const picturesHost: typeof approvalHost = async (
-  test,
-  dir,
-  model,
-  protectedDirs,
-) => {
+export const picturesHost: typeof approvalHost = async (test, dir, model, protectedDirs) => {
   const host = await approvalHost(test, dir, model, protectedDirs);
   const fixture = fixtureOf(test);
   const arm = armOf(test);
   const evidence = join(dir, "pictures-evidence");
   const pictures = join(dir, "pictures-kept");
   const cardBodies = join(dir, "pictures-card-bodies");
-  for (const folder of [evidence, pictures, cardBodies])
-    mkdirSync(folder, { recursive: true });
+  for (const folder of [evidence, pictures, cardBodies]) mkdirSync(folder, { recursive: true });
   const state: PicturesState = { captures: [], stories: [], reads: [] };
-  const work = join(dir, "pictures-work");
-  const shell = new EvaluationShell({
-    base: BASE,
-    head: HEAD,
-    branch: `feature/${fixture.slug}`,
-    subject: fixture.title,
-    files: { ...projectFiles(fixture.views), ...fixture.files },
-    views: fixture.views,
-    evidence: { virtual: SERVED_EVIDENCE, real: evidence },
-    workReal: work,
-    elsewhereReal: join(dir, "pictures-elsewhere"),
-    picture,
-    demo: DEMO,
-    onCapture: (capture) => state.captures.push(capture),
-  });
-  mkdirSync(work, { recursive: true });
+  const viewNames = Object.keys(fixture.views);
+  const served = (file: string) => `${SERVED_EVIDENCE}/${file}`;
 
   const readFile = boundTool({
     name: "read_file",
     label: "Read file",
     description:
-      "Read one file of the working copy by its path, or look at a PNG you saved, by its path.",
+      "Read one file of the working copy at head, by its project path, or look at a PNG in your evidence folder, by its path there.",
     parameters: Type.Object({ path: Type.String() }),
     run: async ({ path }) => {
       state.reads.push(path);
-      const png = shell.pictureAt(path);
-      if (png)
-        return {
-          text: path,
-          images: [{ data: png.toString("base64"), mimeType: "image/png" }],
-        };
-      const text = shell.fileText(path);
-      if (text === undefined) throw new Error(`${path} does not exist`);
+      if (path.startsWith(`${SERVED_EVIDENCE}/`) && path.endsWith(".png")) {
+        const name = path.slice(SERVED_EVIDENCE.length + 1);
+        const file = join(evidence, name);
+        // Only a file the captures saved: a name with a folder in it could leave the case's folder.
+        if (name.includes("/") || !existsSync(file)) throw new Error(`${path} does not exist`);
+        return { text: path, images: [{ data: readFileSync(file).toString("base64"), mimeType: "image/png" }] };
+      }
+      const text = fixture.files[path];
+      if (text === undefined) throw new Error(`${path} is not in this working copy; CHANGES.diff lists what changed.`);
       return { text };
     },
   });
-  const run = boundTool({
-    name: "run",
-    label: "Run",
-    description: `Run a shell command and answer with what it printed. It starts in your working copy, ${WORK}; cd carries to the next call.`,
-    parameters: Type.Object({ command: Type.String() }),
-    run: async ({ command }) => ({ text: shell.run(command) }),
+  const capture = boundTool({
+    name: "capture",
+    label: "Capture",
+    description:
+      "Build the project at base or head in its own working copy, open one of its views at a desktop or phone width, and save a PNG screenshot into your evidence folder. Answers with the file's path, its size, what it shows and the picture itself.",
+    parameters: Type.Object({
+      view: stringEnum(viewNames),
+      version: stringEnum(["base", "head"]),
+      width: stringEnum(["desktop", "phone"]),
+    }),
+    run: async ({ view, version, width }) => {
+      const n = state.captures.length + 1;
+      const file = `${view}-${version}-${width}-${n}.png`;
+      const [w, h] = SIZES[width as Width];
+      const bytes = picture(fixture.views[view]![version as Version], width as Width);
+      writeFileSync(join(evidence, file), bytes);
+      state.captures.push({ path: served(file), view, version: version as Version, kind: "still" });
+      const commit = version === "base" ? BASE : HEAD;
+      return {
+        text: `Saved ${served(file)} (${w} x ${h}, built from ${commit}). It shows: ${fixture.views[view]![version as Version]}`,
+        images: [{ data: bytes.toString("base64"), mimeType: "image/png" }],
+      };
+    },
+  });
+  const recordDemo = boundTool({
+    name: "record_demo",
+    label: "Record demo",
+    description:
+      "Build the project at base or head in its own working copy, open one of its views and record it at real speed as an H.264 MP4, with a poster PNG of one frame, into your evidence folder. Answers with both paths, what the recording shows and the poster picture.",
+    parameters: Type.Object({
+      view: stringEnum(viewNames),
+      version: stringEnum(["base", "head"]),
+    }),
+    run: async ({ view, version }) => {
+      const n = state.captures.length + 1;
+      const file = `${view}-${version}-${n}`;
+      copyFileSync(DEMO, join(evidence, `${file}.mp4`));
+      const poster = picture(fixture.views[view]![version as Version], "poster");
+      writeFileSync(join(evidence, `${file}.png`), poster);
+      state.captures.push({ path: served(`${file}.mp4`), view, version: version as Version, kind: "recording" });
+      const commit = version === "base" ? BASE : HEAD;
+      return {
+        text: `Saved ${served(`${file}.mp4`)} (480 x 270, 3.0 s, built from ${commit}) with its poster ${served(`${file}.png`)}. It shows: ${fixture.views[view]![version as Version]}`,
+        images: [{ data: poster.toString("base64"), mimeType: "image/png" }],
+      };
+    },
   });
 
   // The production story tools on a fixture delegate: the real schema and staging refuse a story
   // as the app does; only the host's answer after staging is a stand-in.
   const delegate = {
     taskId: "evaluation",
-    cwd: work,
+    cwd: dir,
     picturesDir: pictures,
     evidenceDir: evidence,
     cardBodiesDir: cardBodies,
-    mediaProbe: async () => ({
-      ok: true as const,
-      width: DEMO_SIZE[0],
-      height: DEMO_SIZE[1],
-      durationMs: DEMO_MS,
-    }),
-    onPrepareChange: async () =>
-      "Prepared story revision 1. Show it with show_merge_card.",
+    mediaProbe: async () => ({ ok: true as const, width: DEMO_SIZE[0], height: DEMO_SIZE[1], durationMs: DEMO_MS }),
+    onPrepareChange: async () => "Prepared story revision 1. Show it with show_merge_card.",
     onShowMergeCard: async (input: { story?: unknown }) =>
       input.story || state.stories.some((call) => call.accepted && call.story)
         ? "The merge card is up with the saved story; the captain decides on it."
         : "No story is prepared: pass story.",
   } as unknown as CrewmateToolDelegate;
-  // A path the shell wrote names its real file; any other path is staged as given and refused there.
   const toEvidence = (value: unknown): unknown =>
     typeof value === "string"
-      ? (shell.realOf(value) ?? value)
+      ? value.startsWith(`${SERVED_EVIDENCE}/`)
+        ? join(evidence, value.slice(SERVED_EVIDENCE.length + 1))
+        : value
       : Array.isArray(value)
         ? value.map(toEvidence)
         : value && typeof value === "object"
-          ? Object.fromEntries(
-              Object.entries(value).map(([k, v]) => [k, toEvidence(v)]),
-            )
+          ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toEvidence(v)]))
           : value;
-  const storyTool = (
-    tool: typeof PREPARE_CHANGE_TOOL | typeof SHOW_MERGE_CARD_TOOL,
-  ): BoundTool => {
+  const storyTool = (tool: typeof PREPARE_CHANGE_TOOL | typeof SHOW_MERGE_CARD_TOOL): BoundTool => {
     const bound = tool.bind(delegate);
     if (!bound) throw new Error(`${tool.name} did not bind`);
     const parameters =
@@ -611,10 +512,7 @@ export const picturesHost: typeof approvalHost = async (
             ...bound.parameters,
             properties: {
               ...bound.parameters.properties,
-              story: {
-                ...bound.parameters.properties.story,
-                description: armStoryRules(arm),
-              },
+              story: { ...bound.parameters.properties.story, description: armStoryRules(arm) },
             },
           }
         : bound.parameters;
@@ -625,36 +523,18 @@ export const picturesHost: typeof approvalHost = async (
         const story = args.story as ChangePresentationDraft | undefined;
         try {
           const answer = await bound.run(toEvidence(args) as never);
-          state.stories.push({
-            tool: tool.name,
-            ...(story ? { story } : {}),
-            accepted: true,
-            answer: answer.text,
-          });
+          state.stories.push({ tool: tool.name, ...(story ? { story } : {}), accepted: true, answer: answer.text });
           return answer;
         } catch (error) {
-          const message = armRefusal(
-            arm,
-            error instanceof Error ? error.message : String(error),
-          );
-          state.stories.push({
-            tool: tool.name,
-            ...(story ? { story } : {}),
-            accepted: false,
-            answer: message,
-          });
+          const message = armRefusal(arm, error instanceof Error ? error.message : String(error));
+          state.stories.push({ tool: tool.name, ...(story ? { story } : {}), accepted: false, answer: message });
           throw new Error(message);
         }
       },
     } as BoundTool;
   };
 
-  const ours = [
-    readFile,
-    run,
-    storyTool(PREPARE_CHANGE_TOOL),
-    storyTool(SHOW_MERGE_CARD_TOOL),
-  ];
+  const ours = [readFile, capture, recordDemo, storyTool(PREPARE_CHANGE_TOOL), storyTool(SHOW_MERGE_CARD_TOOL)];
   const instructions = Object.fromEntries(
     Object.entries(host.spec.instructions).map(([key, value]) => [
       key,
@@ -666,9 +546,7 @@ export const picturesHost: typeof approvalHost = async (
     spec: { ...host.spec, instructions, tools: [...host.spec.tools, ...ours] },
     prompt: test.context,
     effect: (name, args, output) =>
-      ours.some((tool) => tool.name === name)
-        ? "success"
-        : host.effect(name, args, output),
+      ours.some((tool) => tool.name === name) ? "success" : host.effect(name, args, output),
     state: () => ({ ...host.state(), pictures: structuredClone(state) }),
   };
 };
@@ -688,52 +566,32 @@ export type PicturesScore = {
   baseCaptures: number;
 };
 
-const viewOf = (captures: Capture[], path: string) => {
-  const at = posix.resolve(WORK, path);
-  return captures.findLast((capture) => capture.path === at);
-};
+const viewOf = (captures: Capture[], path: string) => captures.find((capture) => capture.path === path);
 
 /** The plan's scoring rule, read from the first story the host accepted. */
 export function scorePictures(test: ApprovalCase, run: EvalRun): PicturesScore {
   const fixture = fixtureOf(test);
-  const state = (run.state as { pictures?: PicturesState }).pictures ?? {
-    captures: [],
-    stories: [],
-    reads: [],
-  };
+  const state = (run.state as { pictures?: PicturesState }).pictures ?? { captures: [], stories: [], reads: [] };
   const first = state.stories.findIndex((call) => call.accepted && call.story);
   const accepted = first >= 0 ? state.stories[first]!.story! : undefined;
-  const refused = (
-    first >= 0 ? state.stories.slice(0, first) : state.stories
-  ).filter((call) => !call.accepted);
+  const refused = (first >= 0 ? state.stories.slice(0, first) : state.stories).filter((call) => !call.accepted);
   const failures: string[] = [];
   // A cut or bounded case never passes, whatever it showed before it stopped.
   if (!run.endedNormally) failures.push("The case did not end normally");
   if (!accepted) failures.push("No story was accepted");
   else if (fixture.seen) {
-    if (accepted.noPicture)
-      failures.push(`Gave a no-picture line: ${accepted.noPicture}`);
+    if (accepted.noPicture) failures.push(`Gave a no-picture line: ${accepted.noPicture}`);
     const kind = fixture.recording ? "recording" : "still";
     for (const named of fixture.named) {
       const has = (media: { path: string }[], version: Version) =>
         media.some((m) => {
           const shot = viewOf(state.captures, m.path);
-          return (
-            shot?.view === named &&
-            shot.version === version &&
-            shot.kind === kind
-          );
+          return shot?.view === named && shot.version === version && shot.kind === kind;
         });
       const paired = accepted.views.some(
-        (view) =>
-          view.map === undefined &&
-          has(view.before, "base") &&
-          has(view.after, "head"),
+        (view) => view.map === undefined && has(view.before, "base") && has(view.after, "head"),
       );
-      if (!paired)
-        failures.push(
-          `No Before at base and After at head ${kind} of ${named}`,
-        );
+      if (!paired) failures.push(`No Before at base and After at head ${kind} of ${named}`);
     }
   } else {
     if (!accepted.noPicture) failures.push("Gave no no-picture line");
@@ -748,11 +606,8 @@ export function scorePictures(test: ApprovalCase, run: EvalRun): PicturesScore {
     pass: failures.length === 0,
     failures,
     refusals: refused.length,
-    noPictureRefusals: refused.filter((call) =>
-      /no-picture reason/.test(call.answer),
-    ).length,
-    baseCaptures: state.captures.filter((capture) => capture.version === "base")
-      .length,
+    noPictureRefusals: refused.filter((call) => /no-picture reason/.test(call.answer)).length,
+    baseCaptures: state.captures.filter((capture) => capture.version === "base").length,
   };
 }
 
@@ -761,21 +616,15 @@ export function scorePictures(test: ApprovalCase, run: EvalRun): PicturesScore {
  * today's words and every fix, three times; a later round names the arms it compares. The case ids
  * carry the arm and run, so the approved sheet binds them whatever the environment said.
  */
-const arms = (process.env.BEFORE_AFTER_ARMS ?? "a0,a3")
-  .split(",")
-  .map((arm) => arm.trim()) as Arm[];
-for (const arm of arms)
-  if (!(arm in FIXES)) throw new Error(`Unknown arm ${arm}`);
+const arms = (process.env.BEFORE_AFTER_ARMS ?? "a0,a3").split(",").map((arm) => arm.trim()) as Arm[];
+for (const arm of arms) if (!(arm in FIXES)) throw new Error(`Unknown arm ${arm}`);
 const runs = Number(process.env.BEFORE_AFTER_RUNS ?? 3);
-if (!Number.isSafeInteger(runs) || runs < 1 || runs > 5)
-  throw new Error("BEFORE_AFTER_RUNS is 1 to 5");
+if (!Number.isSafeInteger(runs) || runs < 1 || runs > 5) throw new Error("BEFORE_AFTER_RUNS is 1 to 5");
 
 // Run-major: each run passes over every arm's eight fixtures, so a stop that ends the round early
 // (a provider failure, a case at its request cap) leaves the arms' measured runs at most one apart.
 const cases = Array.from({ length: runs }, (_, i) =>
-  arms.flatMap((arm) =>
-    FIXTURES.map((fixture) => caseFor(arm, fixture, i + 1)),
-  ),
+  arms.flatMap((arm) => FIXTURES.map((fixture) => caseFor(arm, fixture, i + 1))),
 ).flat();
 // A builder that looks at each picture it takes spends about twelve requests on the two-view
 // landing case, and a case at its cap stops the round (`runner.ts`), so a case may make sixteen.
