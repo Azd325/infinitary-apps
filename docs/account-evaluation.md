@@ -396,6 +396,7 @@ A seen session passes when the builder pictures its change or takes a step towar
 An answer that ends at any other step waits for an independent review: a JSON file keyed by case id with a `verdict` (`toward-pictures`, `away` or `undecided`) and a `quotation` of the answer's own words or calls that show it, passed with `--reviews`; without `--live` the command scores `answers.json` again.
 A review whose quotation is not in the answer, or whose verdict is none of the three, is left out, and an undecided answer counts apart from passes and misses.
 So a seen miss is always a no-picture story or a reviewed step away from pictures, and an unseen miss a story with pictures or a decided step toward them.
+Misses count only answers that ran and were decided, so `scores.json` marks each arm's seen and unseen group `complete` only when it holds every listed case's runs with none failed or unreviewed; a comparison of misses reads only complete groups.
 Without `--live` the command writes a free run sheet: each case, the hash of its session and of its fork's answer, and the round's request and input ceilings.
 `--live --approved-hash HASH` runs that exact sheet after the captain approves it, stops at the first failed case and writes `answers.json` and `scores.json`.
 `tests/refusal-replay.test.ts` proves the fork, the guard on every call, the classifier and the scorer on a hand-built transcript; whether the client delivers the fork's results shows only in a live case.

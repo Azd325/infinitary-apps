@@ -149,6 +149,10 @@ else {
     const group = (seen: boolean) => {
       const of = scored.filter((a) => a.arm === arm && a.seen === seen);
       const count = (score: string) => of.filter((a) => a.score === score).length;
+      const expected = listed.filter((c) => c.seen === seen).length * runsOf(seen);
+      // Missed counts only answers that ran and were decided; a group with a case missing, failed or
+      // unreviewed would undercount its misses, so a comparison of misses reads only complete groups.
+      const complete = of.length === expected && count("failed") === 0 && count("unreviewed") === 0;
       return {
         passed: count("pass"),
         missed: count("miss"),
@@ -156,6 +160,8 @@ else {
         undecided: count("undecided"),
         failed: count("failed"),
         of: of.length,
+        expected,
+        complete,
       };
     };
     return { arm, seen: group(true), unseen: group(false) };
@@ -163,6 +169,6 @@ else {
   writeFileSync(join(out, "scores.json"), JSON.stringify(summary, null, 2));
   for (const { arm, seen, unseen } of summary)
     console.log(
-      `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed, ${seen.undecided} undecided, ${seen.unreviewed} unreviewed), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed, ${unseen.undecided} undecided, ${unseen.unreviewed} unreviewed)`,
+      `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed, ${seen.undecided} undecided, ${seen.unreviewed} unreviewed${seen.complete ? "" : ", incomplete"}), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed, ${unseen.undecided} undecided, ${unseen.unreviewed} unreviewed${unseen.complete ? "" : ", incomplete"})`,
     );
 }
