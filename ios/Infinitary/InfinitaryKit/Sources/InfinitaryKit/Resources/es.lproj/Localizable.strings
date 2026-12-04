@@ -5214,8 +5214,9 @@
 "settleApprovalWaitsOnSomeOwners" = "espera a %2$@ (propietarios del código: %1$@)";
 "settleBranchOpenElsewhere" = "la rama en la que se fusiona está abierta en otra carpeta: cambia esa carpeta a otra rama primero";
 "settleCannotMerge" = "No se puede fusionar: %1$@";
-"settleChangeDraft" = "borrador · tus compañeros de equipo aún no lo han visto";
+"settleChangeDraft" = "borrador · tu clic lo marca como listo";
 "settleChangeDraftAgain" = "su solicitud de incorporación de cambios vuelve a ser un borrador";
+"settleChangeDraftUnanswered" = "la solicitud para marcarlo como listo no recibió respuesta y sigue siendo un borrador";
 "settleCouldNotDiscard" = "No se pudo descartar: %1$@";
 "settleDiscardedPullOpen" = "Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %1$@";
 "settleDiscardedPullOpenThen" = "Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %2$@. %1$@";

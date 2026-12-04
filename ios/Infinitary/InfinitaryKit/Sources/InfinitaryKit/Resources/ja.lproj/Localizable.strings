@@ -5214,8 +5214,9 @@
 "settleApprovalWaitsOnSomeOwners" = "%2$@ 待ち（コードオーナー: %1$@）";
 "settleBranchOpenElsewhere" = "マージ先のブランチが別のフォルダで開かれています - 先にそのフォルダを別のブランチに切り替えてください";
 "settleCannotMerge" = "マージできません：%1$@";
-"settleChangeDraft" = "ドラフト · チームメイトはまだ見ていません";
+"settleChangeDraft" = "ドラフト · クリックで準備完了にします";
 "settleChangeDraftAgain" = "プルリクエストが再びドラフトになっています";
+"settleChangeDraftUnanswered" = "準備完了にする要求に応答がなく、まだドラフトのままです";
 "settleCouldNotDiscard" = "破棄できませんでした：%1$@";
 "settleDiscardedPullOpen" = "破棄しました。プルリクエストはプロジェクトの保管先でまだ開いています：%1$@";
 "settleDiscardedPullOpenThen" = "破棄しました。プルリクエストはプロジェクトの保管先でまだ開いています：%2$@。%1$@";

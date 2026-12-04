@@ -425,7 +425,8 @@ describe("a merge card's Approval state (INF-8759)", () => {
 });
 
 // INF-8759 piece 2: before the click, the strip's Pull request line reads
-// "#42 · draft · your teammates have not seen it", and the Approval line
+// "#42 · draft · your click marks it ready" (the captain's answer on the
+// review of INF-8763: no claim that it is unseen), and the Approval line
 // "names who the click asks, or says no one would be asked automatically".
 describe("a merge card's review draft (INF-8759 piece 2)", () => {
   const now = Date.parse("2026-11-30T18:00:00Z");
@@ -460,7 +461,7 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
   };
   const draft = { number: 412, draft: true };
 
-  it("says the draft is unseen and names who the click asks, code owners marked", () => {
+  it("says the click marks the draft ready and names who it asks, code owners marked", () => {
     expect(
       line({
         reviewDraft: draft,
@@ -471,7 +472,7 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
         },
       }),
     ).toEqual({
-      change: "#412 · draft · your teammates have not seen it",
+      change: "#412 · draft · your click marks it ready",
       approval:
         "Approval your click asks @alice and @acme/web-owners (code owners: @acme/web-owners), then merges once they approve",
     });

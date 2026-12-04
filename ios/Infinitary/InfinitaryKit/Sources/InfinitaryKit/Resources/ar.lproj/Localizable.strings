@@ -5214,8 +5214,9 @@
 "settleApprovalWaitsOnSomeOwners" = "بانتظار %2$@ (مالكو الشيفرة: %1$@)";
 "settleBranchOpenElsewhere" = "الفرع الذي يُدمج فيه مفتوح في مجلد آخر - بدّل ذلك المجلد إلى فرع آخر أولًا";
 "settleCannotMerge" = "تعذّر الدمج: %1$@";
-"settleChangeDraft" = "مسودة · لم يرها زملاؤك في الفريق بعد";
+"settleChangeDraft" = "مسودة · نقرتك تجعلها جاهزة";
 "settleChangeDraftAgain" = "عاد طلب السحب الخاص بها مسودة";
+"settleChangeDraftUnanswered" = "لم يصل رد على طلب جعلها جاهزة، وما زالت تظهر كمسودة";
 "settleCouldNotDiscard" = "تعذّر التجاهل: %1$@";
 "settleDiscardedPullOpen" = "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %1$@";
 "settleDiscardedPullOpenThen" = "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %2$@. %1$@";

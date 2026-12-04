@@ -55,7 +55,7 @@ export async function sendForReview(
       text: sentHere.unanswered
         ? `Cannot merge yet: the ready request for ${label} under this approval got no answer, and it still reads as a draft. The app never sends it again under the same approval, since the host may have taken it and a person returned it to a draft; a new merge click does.`
         : `Cannot merge yet: ${label} is a draft again after the captain's click sent it for review. Someone returned it to a draft where the project lives, and the app does not mark it ready again under the same approval; a new merge click does.`,
-      plain: m.settleChangeDraftAgain(),
+      plain: sentHere.unanswered ? m.settleChangeDraftUnanswered() : m.settleChangeDraftAgain(),
       stop: "draft",
     };
   const attempt = { head: change.headSha, at: context.now(), approval, unanswered: true as const };

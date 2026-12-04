@@ -5214,8 +5214,9 @@
 "settleApprovalWaitsOnSomeOwners" = "等待 %2$@（代码所有者：%1$@）";
 "settleBranchOpenElsewhere" = "要合并进的分支在另一个文件夹中打开着——请先把那个文件夹切换到其他分支";
 "settleCannotMerge" = "无法合并：%1$@";
-"settleChangeDraft" = "草稿 · 你的队友还没看到";
+"settleChangeDraft" = "草稿 · 你点击后会标为就绪";
 "settleChangeDraftAgain" = "它的拉取请求又变回了草稿";
+"settleChangeDraftUnanswered" = "标为就绪的请求没有得到回应，它仍显示为草稿";
 "settleCouldNotDiscard" = "无法丢弃：%1$@";
 "settleDiscardedPullOpen" = "已丢弃。它的拉取请求在项目托管处仍处于打开状态：%1$@";
 "settleDiscardedPullOpenThen" = "已丢弃。它的拉取请求在项目托管处仍处于打开状态：%2$@。%1$@";

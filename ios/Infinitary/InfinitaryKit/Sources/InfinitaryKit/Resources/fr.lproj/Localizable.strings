@@ -5214,8 +5214,9 @@
 "settleApprovalWaitsOnSomeOwners" = "attend %2$@ (propriétaires du code : %1$@)";
 "settleBranchOpenElsewhere" = "la branche dans laquelle il fusionne est ouverte dans un autre dossier – passez d'abord ce dossier sur une autre branche";
 "settleCannotMerge" = "Fusion impossible : %1$@";
-"settleChangeDraft" = "brouillon · vos coéquipiers ne l’ont pas encore vue";
+"settleChangeDraft" = "brouillon · votre clic la marque comme prête";
 "settleChangeDraftAgain" = "sa demande de tirage est de nouveau un brouillon";
+"settleChangeDraftUnanswered" = "la demande pour la marquer comme prête est restée sans réponse, et elle est toujours en brouillon";
 "settleCouldNotDiscard" = "Abandon impossible : %1$@";
 "settleDiscardedPullOpen" = "Abandonnée. Sa demande de tirage est toujours ouverte là où le projet est hébergé : %1$@";
 "settleDiscardedPullOpenThen" = "Abandonnée. Sa demande de tirage est toujours ouverte là où le projet est hébergé : %2$@. %1$@";

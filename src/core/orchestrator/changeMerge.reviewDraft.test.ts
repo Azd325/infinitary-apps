@@ -208,11 +208,17 @@ describe("the orders the spec check found", () => {
 
   it("sends nothing when the approval ends between the pull request's read and the send", async () => {
     const { service, forge } = await drafted();
-    // The captain's newer words land while the app reads the pull request:
-    // only the last look before the ready request sees them.
+    // The captain's newer words land while the forge reads the pull request
+    // inside its ready step, after every earlier look: only the last look,
+    // right before the ready request goes out, sees them.
+    let ended = false;
     const ending: MergeGuard = {
       ...guard("approval-1", APPROVED),
-      beforeDispatch: (_head, mark) => (mark ? "the captain wrote after approving" : undefined),
+      beforeDispatch: () => (ended ? "the captain wrote after approving" : undefined),
+    };
+    forge.markReady = async function (this: DraftForge, change, beforeSend) {
+      ended = true;
+      return DraftForge.prototype.markReady.call(this, change, beforeSend);
     };
     const answer = await service.merges.merge("ab12cd34", ending);
     expect(answer).toMatchObject({ ok: false, stop: "guidance" });
@@ -242,7 +248,11 @@ describe("the orders the spec check found", () => {
       proofDir: () => "",
     });
     const again = await restarted.merges.merge("ab12cd34", forge.current);
-    expect(again).toMatchObject({ ok: false, stop: "draft" });
+    expect(again).toMatchObject({
+      ok: false,
+      stop: "draft",
+      plain: "the ready request got no answer, and it still reads as a draft",
+    });
     expect(forge.readied).toHaveLength(1);
     expect(sent()).toEqual([]);
 

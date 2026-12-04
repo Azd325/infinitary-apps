@@ -130040,29 +130040,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settleChangeDraft() {
     switch (currentLanguage()) {
       case "ar":
-        return `مسودة · لم يرها زملاؤك في الفريق بعد`;
+        return `مسودة · نقرتك تجعلها جاهزة`;
       case "de":
-        return `Entwurf · deine Teammitglieder haben ihn noch nicht gesehen`;
+        return `Entwurf · dein Klick markiert ihn als bereit`;
       case "es":
-        return `borrador · tus compañeros de equipo aún no lo han visto`;
+        return `borrador · tu clic lo marca como listo`;
       case "fr":
-        return `brouillon · vos coéquipiers ne l’ont pas encore vue`;
+        return `brouillon · votre clic la marque comme prête`;
       case "ja":
-        return `ドラフト · チームメイトはまだ見ていません`;
+        return `ドラフト · クリックで準備完了にします`;
       case "ko":
-        return `초안 · 팀원들이 아직 보지 못했어요`;
+        return `초안 · 클릭하면 준비 완료로 표시돼요`;
       case "pt-BR":
-        return `rascunho · seus colegas de equipe ainda não viram`;
+        return `rascunho · seu clique o marca como pronto`;
       case "zh-Hans":
-        return `草稿 · 你的队友还没看到`;
+        return `草稿 · 你点击后会标为就绪`;
       case "zh-Hant":
-        return `草稿 · 你的隊友還沒看到`;
+        return `草稿 · 你點擊後會標為就緒`;
       case "en-XA":
-        return `[ðŕáƒţ · ýöûŕ ţéáɱɱáţéš ĥáṽé ñöţ šééñ îţ ~~~~~~~~~~~~~]`;
+        return `[ðŕáƒţ · ýöûŕ çļîçķ ɱáŕķš îţ ŕéáðý ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮draft · your teammates have not seen it‬`;
+        return `‮draft · your click marks it ready‬`;
     }
-    return `draft · your teammates have not seen it`;
+    return `draft · your click marks it ready`;
   }
   function settleChangeDraftAgain() {
     switch (currentLanguage()) {
@@ -130090,6 +130090,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮its pull request is a draft again‬`;
     }
     return `its pull request is a draft again`;
+  }
+  function settleChangeDraftUnanswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يصل رد على طلب جعلها جاهزة، وما زالت تظهر كمسودة`;
+      case "de":
+        return `die Anfrage, ihn als bereit zu markieren, blieb ohne Antwort, und er ist weiter ein Entwurf`;
+      case "es":
+        return `la solicitud para marcarlo como listo no recibió respuesta y sigue siendo un borrador`;
+      case "fr":
+        return `la demande pour la marquer comme prête est restée sans réponse, et elle est toujours en brouillon`;
+      case "ja":
+        return `準備完了にする要求に応答がなく、まだドラフトのままです`;
+      case "ko":
+        return `준비 완료 요청에 응답이 없었고, 아직 초안으로 보여요`;
+      case "pt-BR":
+        return `o pedido para marcá-lo como pronto ficou sem resposta, e ele ainda aparece como rascunho`;
+      case "zh-Hans":
+        return `标为就绪的请求没有得到回应，它仍显示为草稿`;
+      case "zh-Hant":
+        return `標為就緒的請求沒有得到回應，它仍顯示為草稿`;
+      case "en-XA":
+        return `[ţĥé ŕéáðý ŕéǫûéšţ ĝöţ ñö áñšŵéŕ, áñð îţ šţîļļ ŕéáðš áš á ðŕáƒţ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the ready request got no answer, and it still reads as a draft‬`;
+    }
+    return `the ready request got no answer, and it still reads as a draft`;
   }
   function settleCouldNotDiscard(input2) {
     const problem = input2.problem;
@@ -147989,6 +148016,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleCannotMerge,
     settleChangeDraft,
     settleChangeDraftAgain,
+    settleChangeDraftUnanswered,
     settleCouldNotDiscard,
     settleDiscardedPullOpen,
     settleDiscardedPullOpenThen,
@@ -152649,6 +152677,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleCannotMerge": ["problem"],
     "settleChangeDraft": [],
     "settleChangeDraftAgain": [],
+    "settleChangeDraftUnanswered": [],
     "settleCouldNotDiscard": ["problem"],
     "settleDiscardedPullOpen": ["problem"],
     "settleDiscardedPullOpenThen": ["followup", "problem"],
