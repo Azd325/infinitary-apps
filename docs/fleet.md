@@ -148,7 +148,7 @@ All of these must hold:
 - exactly one action is the default, and it carries no Not until and does not decline;
 - every required question has an answer a skip would send (`recommendedAnswers` in `src/core/pi/cardLint.ts`, read as the frame bridge reads a skip: a marked option first, then a picked one, a select's opening option or a text field's prefill).
 
-A card that fails any of these waits for the captain as before, and so does a card that comes back after the captain's reply.
+A card that fails any of these waits for the captain as before, and so does a card that comes back after the captain's reply or one held from before a restart that reaches the stage as the app starts.
 The choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Chosen automatically: …") and the crewmate's wake all say the app chose it, never the captain.
 The crewmate hears the choice and every answer taken, and that the captain may still reply to change course; a review's finding card reaches its reviewer the same way, and an answer task's close carries `automatic` to the first mate.
 Choose automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate.

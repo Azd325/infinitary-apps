@@ -203,9 +203,12 @@ export class CardRelease {
       ...(returned ? { returned } : {}),
       ...(before ? { heldFor: before } : {}),
     });
-    // Only a first arrival: a card back after the captain's reply is theirs
-    // to answer, whatever the setting (docs/fleet.md, "Decision cards").
-    if (!returned) this.host.chooseAutomatically?.(shown);
+    // Only a first arrival in a running app: a card back after the
+    // captain's reply is theirs to answer, whatever the setting, and a card
+    // released at boot reaches the stage before the supervisor that would
+    // resolve it exists and its crewmate's process is gone (docs/fleet.md,
+    // "Decision cards").
+    if (!returned && reason !== "restart") this.host.chooseAutomatically?.(shown);
     return true;
   }
 
