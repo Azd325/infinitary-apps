@@ -56,6 +56,7 @@ import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry } from "./providers";
 import { type RoutingSettings, restoredPins } from "./quota";
+import { readerOfferLines } from "./readerOfferActions";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
 import { remoteLoginAddressSchema, remoteLoginWords } from "./remoteLogin";
@@ -68,7 +69,6 @@ import {
   runsHereOnly,
   runsOnSaid,
 } from "./repos";
-import { readerOfferLines } from "./readerOfferActions";
 import { savedResetLines } from "./savedResetActions";
 import { settingsActs } from "./settingsActs";
 import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./settingValues";

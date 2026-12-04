@@ -1,4 +1,8 @@
-import { type ReaderOffers, type ReaderOfferState, readerOffersSchema } from "@shared/allowanceReader";
+import {
+  type ReaderOfferState,
+  type ReaderOffers,
+  readerOffersSchema,
+} from "@shared/allowanceReader";
 import { ownStylesSchema } from "@shared/ambientOwn";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";

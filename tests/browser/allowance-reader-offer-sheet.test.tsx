@@ -155,7 +155,9 @@ test("a crewmate's card opens the account's reader sheet filled in, and only Run
   // Section: Save shows the whole command, and Run it and save sets exactly it.
   await pressCard();
   button("save")?.click();
-  await expect.poll(() => sheet()?.querySelector("[data-reader-approve]")?.textContent).toBe(COMMAND);
+  await expect
+    .poll(() => sheet()?.querySelector("[data-reader-approve]")?.textContent)
+    .toBe(COMMAND);
   expect(bridge.requests("inf:accounts:allowance-reader")).toEqual([]);
   button("approve")?.click();
   await expect.poll(sheet).toBeNull();

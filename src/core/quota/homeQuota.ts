@@ -463,7 +463,9 @@ export function quotaContextLine(
       return [
         `${subject} not measured (account ${id}: Claude Code access with no allowance reader`,
         // A time, never an age, so the line changes with the fact and not the clock.
-        refused !== undefined ? `, refused for its limit at ${new Date(refused).toISOString()}` : "",
+        refused !== undefined
+          ? `, refused for its limit at ${new Date(refused).toISOString()}`
+          : "",
         `, reader offer ${offer ? offer.state : "none"})`,
       ].join("");
     });

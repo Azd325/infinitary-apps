@@ -22,9 +22,10 @@ import { SettingError } from "./settingRows";
  * Which row's sheet is open lives in a store, so the row's menu item and
  * the command search entry, which runs from anywhere, open the same sheet.
  */
-export const useReaderSheet = create<{ open: string | null; draft?: string; fill: number }>(
-  () => ({ open: null, fill: 0 }),
-);
+export const useReaderSheet = create<{ open: string | null; draft?: string; fill: number }>(() => ({
+  open: null,
+  fill: 0,
+}));
 
 /**
  * Opens an account's sheet. `draft` fills its command field for review - a
