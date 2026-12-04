@@ -41,7 +41,9 @@ A line too long to hold whole is dropped rather than kept in parts, so a token s
 Never a token, the store’s contents or an email.
 The plan windows are noted as present or not and never become an allowance reading; renewal is still judged only by whether the saved sign-in changed.
 
-For the renewal run alone, the step reads the client’s error output and starts it with `--debug-to-stderr`, so its debug lines arrive on stderr instead of in a debug file in the account’s folder (`output` in `claudeIdleQuery.ts`). The step then starts the client itself, since the SDK reads no stderr from a client it did not start, and pipes stderr to the record only then. Once the session closes, the step waits for that stderr to end, up to `CLIENT_STDERR_DRAIN_MS`, because the client's last lines can arrive after its answer.
+For the renewal run alone, the step reads the client’s error output and starts it with `--debug-to-stderr`, so its debug lines arrive on stderr instead of in a debug file in the account’s folder (`output` in `claudeIdleQuery.ts`).
+The step then starts the client itself, since the SDK reads no stderr from a client it did not start, and pipes stderr to the record only then.
+Once the session closes, the step waits for that stderr to end, up to `CLIENT_STDERR_DRAIN_MS`, because the client's last lines can arrive after its answer.
 Other idle reads, such as the model list read, read no client output.
 
 ## The probe
