@@ -458,30 +458,47 @@ export class GithubGatewayService {
         ? `${API_RESPONSE_MAX_BYTES / 1024} KiB read limit`
         : `${most} characters an unsafe data reader's answer carries whole`;
     for (;;) {
-      let held: OversizedAnswer;
+      const asked = new URLSearchParams(route.path.split("?")[1]).get(pageParam);
+      const paged =
+        served === undefined
+          ? []
+          : [
+              `The answer ${asked === null ? "at the default page size" : `at ${pageParam}=${asked}`} exceeds the ${limit}, so this is ${api.place}'s page at ${pageParam}=${served}; nextPath continues at that size.`,
+            ];
+      // The served answer, or what held it past its bound. The fields a read
+      // names are kept before it is measured, so the bound holds what reaches
+      // the task, not the words it left out.
+      const serve = (response: ForgeApiResponse, pastCap = false) => {
+        const answer = rendered(response, api, paged, fields);
+        if (!pastCap && most === undefined) return answer.text;
+        // The JSON cap counts bytes; a reader's bound counts characters.
+        const size = most === undefined ? Buffer.byteLength(answer.text) : answer.text.length;
+        if (size <= bound) return answer.text;
+        return new OversizedAnswer(
+          size,
+          fields ? JSON.stringify(answer.body) : response.body || null,
+        );
+      };
+      let outcome: string | OversizedAnswer;
       try {
-        const response = await this.send(caller, api, route.method, path);
-        const asked = new URLSearchParams(route.path.split("?")[1]).get(pageParam);
-        const paged =
-          served === undefined
-            ? []
-            : [
-                `The answer ${asked === null ? "at the default page size" : `at ${pageParam}=${asked}`} exceeds the ${limit}, so this is ${api.place}'s page at ${pageParam}=${served}; nextPath continues at that size.`,
-              ];
-        const answer = render(response, api, paged, fields);
-        if (most === undefined || answer.length <= most) return answer;
-        held = new OversizedAnswer(answer.length, response.body || null);
+        outcome = serve(await this.send(caller, api, route.method, path));
       } catch (caught) {
         if (!(caught instanceof OversizedAnswer)) throw caught;
-        held = caught;
+        outcome =
+          fields && caught.answer && caught.answer.status < 300
+            ? serve(caught.answer, true)
+            : caught;
       }
+      if (typeof outcome === "string") return outcome;
+      const held = outcome;
       // i18n-exempt: served to the crewmate as a tool answer
       const over = most === undefined ? held.message : `The answer exceeds the ${limit}.`;
       if (route.method !== "GET")
         throw new ForgeError("refused", `${over}${most === undefined ? "" : READER_NARROW}`);
       const smaller = smallerPage(path, held, api.defaultPerPage, pageParam, bound);
-      // A reader's answer is measured as rendered, so a page can still miss
-      // by its estimate; each try must ask for fewer items, so the tries end.
+      // A reader's answer, or one that keeps fields, is measured as rendered,
+      // so a page can still miss by its estimate; each try must ask for fewer
+      // items, so the tries end.
       if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
         throw new ForgeError(
           "refused",
@@ -1575,6 +1592,16 @@ function render(
   said: string[] = [],
   fields?: readonly string[],
 ): string {
+  return rendered(response, api, said, fields).text;
+}
+
+/** `render`'s text, and the body it serves, for a read to measure what it keeps. */
+function rendered(
+  response: ForgeApiResponse,
+  api: ForgeApi,
+  said: string[] = [],
+  fields?: readonly string[],
+): { text: string; body: unknown } {
   let body: unknown = response.body;
   if (response.body) {
     try {
@@ -1605,7 +1632,7 @@ function render(
     // i18n-exempt: a note in the gateway answer served to the crewmate
     unmatched.length > 0 ? `Nothing in the answer matched ${unmatched.join(", ")}.` : undefined,
   ].filter((note) => note !== undefined);
-  return JSON.stringify(
+  const text = JSON.stringify(
     {
       status: response.status,
       ok: response.status < 300,
@@ -1619,6 +1646,7 @@ function render(
     null,
     2,
   );
+  return { text, body: cleaned };
 }
 
 /**
