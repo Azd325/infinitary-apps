@@ -13,7 +13,10 @@ import {
  * removal): a panel is removed only after Remove is pressed in its
  * question. Bounded: every sequence of up to six inputs a person and the
  * core can give - asking about one of two panels, Remove, Cancel or Escape,
- * the core's answers - run through the one step every door takes.
+ * the core's answers - run through the one step every door takes. The
+ * person's own inputs through the window's doors are
+ * `tests/browser/panel-remove-inputs.test.tsx` and
+ * `tests/browser/panel-remove-row-inputs.test.tsx`.
  */
 
 const CLOCK: RemovablePanel = { id: "tokyo-clock", title: "Tokyo clock", maker: null };
