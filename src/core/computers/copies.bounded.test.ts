@@ -199,7 +199,7 @@ async function inLanes(run: (lane: Case[], index: number) => Promise<void>): Pro
 
 const LANES = 4;
 
-describe("no removal of a working copy deletes work that neither merged nor is kept at the home", () => {
+describe("removing a working copy at a close or in a leftover pass deletes no work that neither merged nor is kept at the home", () => {
   it.concurrent("holds at the home, for every combination of edits, commits, checkout, merge and home repository", async () => {
     await inLanes(async (lane, index) => {
       const { home } = await project();
