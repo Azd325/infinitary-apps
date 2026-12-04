@@ -2,6 +2,8 @@ import type { AccountView } from "@shared/accounts";
 import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { providerScopes } from "@shared/quotaSignals";
 import { describe, expect, it, vi } from "vitest";
+import { Flagship } from "../orchestrator/flagship";
+import type { ModelRuntime } from "../pi/types";
 import { effectiveFromProvider } from "../quota/catalog";
 import { quotaContextLine } from "../quota/homeQuota";
 import { parseClaudeUsage } from "../quota/providers/claude";
@@ -16,11 +18,11 @@ import { PlacedWorkScores } from "./placedWork";
 // INF-8807 part 2, the captain's approved plan: routing reads a held Claude row (stale after a
 // renewal that did not renew) through each window of its last reading whose known reset is still
 // ahead, as if measured; after its weekly reset it is quota unknown again; every other stale row
-// stays unknown. The shapes are INF-8795's: kun-4 held with 20% weekly left as of its last
+// stays unknown. The shapes are INF-8795's: one account held with 20% weekly left as of its last
 // reading, four other accounts fresh at 3-6% weekly left.
 
 const MINUTE = 60_000;
-/** kun-4's last fresh reading, 4:42 PM Pacific. */
+/** The held account's last fresh reading, 4:42 PM Pacific. */
 const LAST_READ = Date.parse("2026-12-03T00:42:00Z");
 /** Its renewal came back unchanged at 4:47 PM; routing reads at 5:17 PM, 35 minutes after. */
 const HELD_AT = Date.parse("2026-12-03T00:47:00Z");
@@ -30,7 +32,7 @@ const SESSION_RESET = "2026-12-03T01:00:00Z";
 const WEEKLY_RESET = "2026-12-04T19:00:00Z";
 const AFTER_WEEKLY_RESET = Date.parse(WEEKLY_RESET) + MINUTE;
 
-const HELD = "acct_kun4";
+const HELD = "acct_held";
 const FRESH = [
   ["acct_a", 6],
   ["acct_b", 5],
@@ -74,7 +76,7 @@ function reading(accountId: string, weeklyLeft: number, at: number): QuotaProvid
   };
 }
 
-/** The home's snapshot after kun-4's renewal came back with `reason`, carried by the real merge. */
+/** The home's snapshot after the held account's renewal came back with `reason`, carried by the real merge. */
 function snapshot(
   reason: string | undefined,
   status: QuotaProviderView["status"] = "unavailable",
@@ -173,7 +175,7 @@ describe("a held Claude account's last reading in routing", () => {
     try {
       const { picked, reasons, facts } = await homePick(latest);
       expect(picked).toBe(HELD);
-      expect(reasons).toContain(`${HELD}: ranked on its held reading, measured 35m ago`);
+      expect(reasons).toContain(`${HELD}: held reading, measured 35m ago`);
       expect(facts.candidates.find((row) => row.accountId === HELD)?.heldReadingAt).toBe(LAST_READ);
       expect(
         facts.candidates.filter((row) => row.heldReadingAt !== undefined).map((r) => r.accountId),
@@ -208,8 +210,58 @@ describe("a held Claude account's last reading in routing", () => {
     vi.setSystemTime(NOW);
     try {
       expect(quotaContextLine(snapshot("renewal_unchanged"))).toMatch(
-        /claude\/acct_kun4 20%[^;]* \(held reading, measured 35m ago\)/,
+        /claude\/acct_held 20%[^;]* \(held reading, measured 35m ago\)/,
       );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("seats the first mate on it by headroom, and the seat's record names the held reading", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    try {
+      const latest = snapshot("renewal_unchanged");
+      const db = openInMemoryDatabase();
+      let pinned: string | null = null;
+      const accounts = ids.map((id) => ({
+        id,
+        providerId: "anthropic-claude",
+        label: id,
+        enabled: true,
+        connected: true,
+      }));
+      const flagship = new Flagship({
+        vault: {
+          list: () => accounts,
+          get: (accountId) => accounts.find((account) => account.id === accountId),
+          connectedSync: () => true,
+          servesSync: () => true,
+          withheldReason: () => undefined,
+          withheldDetail: () => undefined,
+          keepsGoingOnCredits: () => false,
+          cutOff: () => undefined,
+          tryAgain: () => false,
+          runtimeFor: async () => ({}) as unknown as ModelRuntime,
+          binding: () => ({ via: "own-folder" }),
+        },
+        settings: {
+          getFirstmateAccount: () => pinned,
+          setFirstmateAccount: (accountId) => {
+            pinned = accountId;
+          },
+        },
+        quota: { latest: () => latest },
+        baseRuntime: {} as unknown as ModelRuntime,
+        decisions: new DecisionStore(db),
+      });
+      expect(flagship.resolveAccountId("anthropic-claude")).toBe(HELD);
+      const row = db
+        .prepare(
+          "SELECT reasons_json FROM decisions WHERE kind = 'account' AND task_id = 'firstmate'",
+        )
+        .get() as { reasons_json: string };
+      expect(JSON.parse(row.reasons_json)).toContain(`${HELD}: held reading, measured 35m ago`);
     } finally {
       vi.useRealTimers();
     }
@@ -266,10 +318,10 @@ describe("a held Claude account's last reading in routing", () => {
     expect(computerPick(latest, NOW)).not.toBe(HELD);
   });
 
-  it("stays unknown when the renewed sign-in was refused again", () => {
+  it("leaves a sign-in refused again after renewal unread, with no windows to count", () => {
     const latest = snapshot("rejected_after_renewal", "auth_required");
     const held = latest.providers.find((row) => row.accountId === HELD);
-    expect(held).toMatchObject({ status: "auth_required", stale: false });
+    expect(held).toMatchObject({ status: "auth_required", stale: false, windows: [] });
     expect(effectiveFromProvider(held, NOW)).toEqual({});
   });
 

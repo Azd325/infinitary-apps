@@ -14,7 +14,10 @@ import { computerPool } from "./computerPool";
 //    reset time never counts, and every other stale row (a 429 wait, a network failure, a carried
 //    renewal_succeeded marker) is quota unknown.
 // 2. The same facts give the same pick on both sides: the home's account selector and a computer
-//    that runs work, read from the same rows at the same time, bind the same Claude account.
+//    that runs work, read from the same rows at the same time, bind the same Claude account,
+//    wherever the band and spend priority of the two best accounts do not tie. Ties are counted
+//    and left out: there the two sides already broke ties differently before this change, which
+//    INF-8732 makes one rule.
 // Each case is a seeded set of two to four Claude accounts, each fresh, held or stale for another
 // reason, with session, weekly and Fable weekly windows whose resets fall before or after the read
 // time or are missing, read at a time up to two days after the readings.

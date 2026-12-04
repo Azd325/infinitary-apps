@@ -1,7 +1,7 @@
 import type { QuotaSnapshotView } from "@shared/quota";
 import { compareRunOutRoom } from "@shared/quotaSignals";
 import { quotaEntryForPiProvider } from "../quota/auth";
-import { effectiveFromProvider, spentScopes } from "../quota/catalog";
+import { effectiveFromProvider, heldReadingNote, spentScopes } from "../quota/catalog";
 import type { DecisionStore } from "../storage/decisionStore";
 import { type AccountCandidate, isExhausted, type PlanSide, selectAccount } from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
@@ -487,7 +487,7 @@ export class AccountSelector {
 }
 
 /**
- * One record line per account ranked on a held Claude row's last reading
+ * One record line per account read from a held Claude row's last reading
  * (`routingRow`), naming its age, so the record never passes it off as a
  * fresh reading.
  */
@@ -495,12 +495,6 @@ function heldReadings(candidates: readonly AccountCandidate[], now: number): str
   return candidates.flatMap((candidate) =>
     candidate.heldReadingAt === undefined
       ? []
-      : [
-          // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
-          `${candidate.label}: ranked on its held reading, measured ${Math.max(
-            0,
-            Math.round((now - candidate.heldReadingAt) / 60_000),
-          )}m ago`,
-        ],
+      : [`${candidate.label}: ${heldReadingNote(candidate.heldReadingAt, now)}`],
   );
 }

@@ -31,7 +31,7 @@ import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
-import { buildModelsCatalog, effectiveFromProvider } from "./catalog";
+import { buildModelsCatalog, effectiveFromProvider, heldReadingNote } from "./catalog";
 import { managedFromClaudeStore } from "./claudeAuthResolve";
 import { CreditsWatch, stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createQuotaFetcher } from "./fetchQuota";
@@ -534,12 +534,10 @@ export function quotaContextLine(snapshot: QuotaSnapshotView | undefined): strin
           ? ` (spend priority ${effective.spendPriority.toFixed(2)})`
           : "";
       const credits = effective.onCredits ? " (keeps going on credits)" : "";
-      const age =
+      const held =
         effective.heldReadingAt !== undefined
-          ? Math.max(0, Math.round((now - effective.heldReadingAt) / 60_000))
-          : undefined;
-      // i18n-exempt: the first mate's context, served to its model in English.
-      const held = age !== undefined ? ` (held reading, measured ${age}m ago)` : "";
+          ? ` (${heldReadingNote(effective.heldReadingAt, now)})`
+          : "";
       return [
         `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}`,
       ];

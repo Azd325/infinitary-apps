@@ -65,6 +65,16 @@ export function routingRow(
 }
 
 /**
+ * How a routing record or the first mate's allowance line names a held
+ * reading, so none passes it off as fresh: when it was measured, as an age
+ * in whole minutes.
+ */
+export function heldReadingNote(heldReadingAt: number, nowMs: number): string {
+  // i18n-exempt: a routing record's words, read by the first mate's model, never shown as is.
+  return `held reading, measured ${Math.max(0, Math.round((nowMs - heldReadingAt) / 60_000))}m ago`;
+}
+
+/**
  * Does a model-scoped quota window (a "model:<slug>" scope) apply to this
  * catalog model? Conservative on purpose: the slug's normalized tokens must
  * appear contiguously inside the model id's ("fable" in claude-fable-5;
