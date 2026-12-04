@@ -561,8 +561,9 @@ export class GitLabForge implements Forge {
             this.read(`${this.mergeRequestPath(number)}/${part}`),
           )
         : undefined;
-    // A draft's eligible approvers are who marking it ready would ask
-    // (docs/forge.md, "A project whose merges need a review").
+    // A draft's eligible approvers: who its rules let approve once it is
+    // ready, which GitLab requests from no one (docs/forge.md, "A project
+    // whose merges need a review").
     const asks =
       read && readiness === "draft"
         ? await gitlabDraftAsks(
@@ -570,7 +571,7 @@ export class GitLabForge implements Forge {
             request.author?.username,
           )
         : undefined;
-    const review = read && asks ? { ...read, asks } : read;
+    const review = read && asks ? { ...read, asks, asksEligible: true as const } : read;
     return {
       number: request.iid,
       url: request.web_url,

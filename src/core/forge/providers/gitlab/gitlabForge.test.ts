@@ -228,6 +228,9 @@ describe("GitLabForge", () => {
         const pull = await forge.pull(4);
         expect(pull.readiness).toBe("draft");
         expect(pull.review?.asks).toEqual([{ name: "alice", codeOwner: true }, { name: "bob" }]);
+        // Review finding eligibility-is-not-notification: GitLab requests none
+        // of them on ready, so they read as who may approve.
+        expect(pull.review?.asksEligible).toBe(true);
       });
 
       it("asks no one without a rule that wants an approval, and is unknown when the rules cannot be read", async () => {

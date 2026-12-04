@@ -77,11 +77,12 @@ type ApprovalRuleJson = {
 } | null;
 
 /**
- * Who marking a draft merge request ready would ask (docs/forge.md, "A
- * project whose merges need a review"): the eligible approvers of each of its
- * approval rules that asks for an approval, a code owner rule's marked as
- * code owners, each once, leaving out its author. No such rule asks no one;
- * a list GitLab does not give is unknown.
+ * Who a draft merge request's rules let approve it once it is ready
+ * (docs/forge.md, "A project whose merges need a review"): the eligible
+ * approvers of each of its approval rules that asks for an approval, a code
+ * owner rule's marked as code owners, each once, leaving out its author.
+ * GitLab requests a review from none of them when it is marked ready. No
+ * such rule names no one; a list GitLab does not give is unknown.
  */
 export async function gitlabDraftAsks(
   read: () => Promise<unknown>,
