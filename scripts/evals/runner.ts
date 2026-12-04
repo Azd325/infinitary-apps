@@ -873,6 +873,15 @@ export async function runEvaluation(
   return { sheet, sheetHash, responses };
 }
 
+/** The account's own Claude folder, for a run that drives the client directly (the refusal replay). */
+export function claudeAccountFolder(userData: string, accountId: string): string {
+  const vault = evaluationVault(userData);
+  const account = vault.get(accountId);
+  if (!account || !account.enabled || account.providerId !== "anthropic-claude" || account.cutOff)
+    throw new Error("Account is missing, disabled, cut off, or not a Claude account");
+  return claudeStoreDirOf(vault as unknown as AccountVault, accountId) ?? defaultClaudeConfigDir();
+}
+
 export function evaluationClaudeEnv(base: NodeJS.ProcessEnv = hostEnv()): NodeJS.ProcessEnv {
   return { ...base, CLAUDE_CODE_MAX_RETRIES: String(LIMITS.retries) };
 }

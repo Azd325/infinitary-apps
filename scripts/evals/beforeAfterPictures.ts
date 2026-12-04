@@ -12,6 +12,7 @@ import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
 import type { ChangePresentationDraft } from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
+import { FIX_1_WORDS, SERVED_REFUSAL } from "./refusalReplay.ts";
 
 /**
  * The before-and-after pictures evaluation (INF-8918's approved plan, part picture-eval-and-wording):
@@ -279,10 +280,7 @@ new file tests/taskService.policies.test.ts (23 tests moved, unchanged)`),
 ];
 
 /** The candidate wordings the arms substitute, in the order the plan numbers them. */
-export const FIX_1_REFUSAL = {
-  served: "A story without media needs a no-picture reason.",
-  arm: "A story without media needs Before and After pictures of each view a person sees change, taken at base and head; only a change no person sees gives a no-picture reason.",
-};
+export const FIX_1_REFUSAL = { served: SERVED_REFUSAL, arm: FIX_1_WORDS };
 export const FIX_2_NO_PICTURE = {
   after: "Before media name base, After media head; another version needs applicability and is kept, not displayed. Kind new has no Before.",
   arm: "noPicture only when nothing a person sees changes. Changed, added or removed words, links, controls, layout, colors or timing are seen; a test's assertion never replaces a picture; motion takes a recording.",
