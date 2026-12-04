@@ -1,4 +1,10 @@
 {
+  "settleApprovalChanges": "Änderungen angefordert",
+  "settleApprovalChangesBy": "Änderungen angefordert von {who}",
+  "settleApprovalLabel": "Genehmigung",
+  "settleApprovalNoOne": "erforderlich, noch niemand angefragt",
+  "settleApprovalWaitsOn": "wartet auf {who}",
+  "settleApprovalWaitsOnOwners": "wartet auf {who} (Code-Verantwortliche)",
   "settleBranchOpenElsewhere": "der Branch, in den es zusammengeführt wird, ist in einem anderen Ordner geöffnet – wechsle dort zuerst zu einem anderen Branch",
   "settleCannotMerge": "Zusammenführen nicht möglich: {problem}",
   "settleCouldNotDiscard": "Verwerfen nicht möglich: {problem}",

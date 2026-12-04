@@ -15,6 +15,7 @@ import type { CardActionUndone } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { approvableOffer, matchesOfferDestination, taskPull } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
+import { heldPullReview } from "./pullReviews";
 import { readerWroteCard } from "./readerData";
 import type { MergeBehind } from "./settleCardFacts";
 import { mergesInOwnBatch } from "./workShape";
@@ -172,7 +173,9 @@ export class MergeCardActions {
    * failed checks read Merge after fixing errors (captain INF-1555 F20);
    * otherwise Merge the pull request. Raw check results remain separate. The captain's override on the checks
    * at the card's version passes either, so a click merges now and it reads
-   * Merge the pull request (INF-756). Undefined - the
+   * Merge the pull request (INF-756). At green, a review the host still
+   * requires of the task's pull request reads Merge once approved, while
+   * check words keep their place on pending or failed checks. Undefined - the
    * label as it stands - on a card whose click approves nothing
    * (`approvableOffer`), where a click on such checks is only refused.
    */
@@ -193,12 +196,20 @@ export class MergeCardActions {
     const reviewed = merge?.review
       ? record.delivery?.mergeReviews?.find((item) => item.id === merge.review)
       : record.delivery?.checkTarget;
+    const head = offer.baseline.headSha;
+    // A review the host still requires holds a merge the checks would let
+    // through: the click keeps the approval until it clears (docs/forge.md,
+    // "A review the host requires").
+    const held =
+      !merge?.review &&
+      heldPullReview(record.delivery?.pullReview, record.delivery?.prNumber, head);
     const passed = reviewed?.batch
       ? MERGE_WORDS.batch
-      : merge?.review
-        ? MERGE_WORDS["merge-pr"]
-        : mergeWordsFor(delivery, mergesInOwnBatch(record, repo));
-    const head = offer.baseline.headSha;
+      : held
+        ? MERGE_WORDS.onceApproved
+        : merge?.review
+          ? MERGE_WORDS["merge-pr"]
+          : mergeWordsFor(delivery, mergesInOwnBatch(record, repo));
     if (
       record.delivery?.headSha === head &&
       overridePasses(

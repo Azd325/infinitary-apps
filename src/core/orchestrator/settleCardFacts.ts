@@ -40,6 +40,7 @@ import {
   projectFileReach,
   projectSettingSaid,
 } from "@shared/projectFiles";
+import { codeOwnersOnly, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import {
   BATCH_CHECK_WORDS,
@@ -65,6 +66,7 @@ import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { heldPullReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
 
 /**
@@ -527,6 +529,34 @@ export class SettleFacts {
       } else if (this.host.reviewOpen(record.id)) {
         state("review", "running", "Review", "open");
       }
+    }
+    // A review the host requires of the pull request on offer (docs/forge.md,
+    // "A review the host requires"): who it waits on or who asked for
+    // changes. Its own fact, beside the crew's Review above.
+    const approval = heldPullReview(
+      record.delivery?.pullReview,
+      record.delivery?.prNumber,
+      offered,
+    );
+    if (approval) {
+      const who = reviewWho(approval);
+      const owners = codeOwnersOnly(approval);
+      state(
+        "approval",
+        approval.state === "changes-requested" ? "warn" : "idle",
+        saidMark(said("settleApprovalLabel")),
+        saidMark(
+          approval.state === "changes-requested"
+            ? who
+              ? said("settleApprovalChangesBy", { who })
+              : said("settleApprovalChanges")
+            : who
+              ? owners
+                ? said("settleApprovalWaitsOnOwners", { who })
+                : said("settleApprovalWaitsOn", { who })
+              : said("settleApprovalNoOne"),
+        ),
+      );
     }
     // The captain's standing override (docs/delivery-rigor.md, "The
     // holds"): what his words passed, with his words and how long on rest.

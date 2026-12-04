@@ -106,6 +106,82 @@ describe("GitLabForge", () => {
     expect((await forge.pull(4)).readiness).toBe(readiness);
   });
 
+  // INF-8759: a merge request held for a review says who it waits on, from
+  // GitLab's own status, its reviewers and its approvals; unknown never
+  // reads as none.
+  describe("the review a merge request waits for", () => {
+    const answering = (
+      fields: Record<string, unknown>,
+      parts: { reviewers?: unknown; approvals?: unknown | "fails" } = {},
+    ) =>
+      forgeAnswering((_method, path) => {
+        if (path.endsWith("/merge_requests/4/reviewers"))
+          return Response.json(parts.reviewers ?? []);
+        if (path.endsWith("/merge_requests/4/approvals"))
+          return parts.approvals === "fails"
+            ? Response.json({ message: "500 Internal Server Error" }, { status: 500 })
+            : Response.json(parts.approvals ?? { approved_by: [] });
+        return Response.json(request(fields));
+      });
+
+    it("waits on the reviewers who have not approved while GitLab reads it not approved", async () => {
+      const { forge } = answering(
+        {
+          detailed_merge_status: "not_approved",
+          reviewers: [
+            { id: 1, username: "alice" },
+            { id: 2, username: "bob" },
+          ],
+        },
+        { approvals: { approved: false, approved_by: [{ user: { id: 2, username: "bob" } }] } },
+      );
+      expect((await forge.pull(4)).review).toEqual({
+        state: "required",
+        waitsOn: [{ name: "alice" }],
+      });
+    });
+
+    it("names who asked for changes from the reviewers' own states", async () => {
+      const { forge } = answering(
+        { detailed_merge_status: "requested_changes" },
+        {
+          reviewers: [
+            { user: { id: 2, username: "bob" }, state: "requested_changes" },
+            { user: { id: 1, username: "alice" }, state: "unreviewed" },
+          ],
+        },
+      );
+      expect((await forge.pull(4)).review).toEqual({
+        state: "changes-requested",
+        changesBy: [{ name: "bob" }],
+      });
+    });
+
+    it("names no one when the approvals cannot be read, and still says a review is required", async () => {
+      const { forge } = answering(
+        { detailed_merge_status: "not_approved", reviewers: [{ id: 2, username: "bob" }] },
+        { approvals: "fails" },
+      );
+      expect((await forge.pull(4)).review).toEqual({ state: "required" });
+    });
+
+    it.each([
+      ["ci_must_pass", { state: "none" }],
+      ["discussions_not_resolved", { state: "none" }],
+      ["checking", { state: "unknown" }],
+      ["a status from a newer GitLab", { state: "unknown" }],
+    ])("reads %s as %j", async (status, review) => {
+      const { forge } = answering({ detailed_merge_status: status });
+      expect((await forge.pull(4)).review).toEqual(review);
+    });
+
+    it("reads no review of a merge request GitLab reads mergeable, and asks nothing more", async () => {
+      const { forge, fetcher } = answering({ detailed_merge_status: "mergeable" });
+      expect(await forge.pull(4)).not.toHaveProperty("review");
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("takes a merge GitLab finished after it answered, waits on one it is still making, and refuses one it never finished", async () => {
     let after: "merged" | "locked" | "failed" = "merged";
     const { forge } = forgeAnswering((method) =>

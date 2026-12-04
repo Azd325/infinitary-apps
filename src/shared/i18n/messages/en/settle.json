@@ -1,4 +1,10 @@
 {
+  "settleApprovalChanges": "changes requested",
+  "settleApprovalChangesBy": "changes requested by {who}",
+  "settleApprovalLabel": "Approval",
+  "settleApprovalNoOne": "required, no one is asked yet",
+  "settleApprovalWaitsOn": "waits on {who}",
+  "settleApprovalWaitsOnOwners": "waits on {who} (code owners)",
   "settleBranchOpenElsewhere": "the branch it merges into is open in another folder - switch that folder to another branch first",
   "settleCannotMerge": "Cannot merge: {problem}",
   "settleCouldNotDiscard": "Could not discard: {problem}",
