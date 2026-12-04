@@ -42,7 +42,7 @@ Never a token, the store’s contents or an email.
 The plan windows are noted as present or not and never become an allowance reading; renewal is still judged only by whether the saved sign-in changed.
 
 For the renewal run alone, the step reads the client’s error output and starts it with `--debug-to-stderr`, so its debug lines arrive on stderr instead of in a debug file in the account’s folder (`output` in `claudeIdleQuery.ts`).
-The step then starts the client itself, since the SDK reads no stderr from a client it did not start, and pipes stderr to the record only then.
+The step then starts the client itself and pipes its stderr to the record, so it owns the child and can wait for that stderr to end; the SDK's own `stderr` option gives no such end, and reading through it lost lines that arrived after the answer.
 Once the session closes, the step waits for that stderr to end, up to `CLIENT_STDERR_DRAIN_MS`, because the client's last lines can arrive after its answer.
 Other idle reads, such as the model list read, read no client output.
 

@@ -29,7 +29,8 @@ export type ClaudeUsageQuery = Pick<Query, typeof CLAUDE_USAGE_READ | "close">;
 /**
  * Long enough for a cold start of a 300MB single-file client and its one
  * sign-in refresh. Renewal holds the account's store slot for this long at
- * most.
+ * most, plus up to `CLIENT_STDERR_DRAIN_MS` while a closed session's output
+ * ends (`claudeIdleQuery.ts`).
  */
 export const USAGE_READ_TIMEOUT_MS = 90_000;
 
