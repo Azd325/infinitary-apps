@@ -24,6 +24,9 @@ export const DEFAULT_USAGE_WRAPPED_QUERY: UsageWrappedQuery = { period: "year" }
  */
 export const CREW_GAP_MS = 5 * 60_000;
 
+/** How often an open Wrapped reads its numbers again. */
+export const WRAPPED_POLL_MS = 10 * 60_000;
+
 /** The window Peak crew counts the tasks with a model response in. */
 export const PEAK_CREW_WINDOW_MS = 5 * 60_000;
 
@@ -44,6 +47,13 @@ export const usageWrappedSchema = z.object({
   since: z.number().nullable(),
   /** When it was read: today is partial until it ends. */
   at: z.number(),
+  /**
+   * The first and last local day (YYYY-MM-DD) in the period with a ledger
+   * record or a finished task, so a short record can draw its own days;
+   * absent when the period has neither.
+   */
+  firstDay: z.string().optional(),
+  lastDay: z.string().optional(),
   /** Tasks finished in the period, by Usage's own rule (`UsageSummary.finished`). */
   finished: z.number().int().positive().optional(),
   /** Changes whose receipt says they merged in the period. */
@@ -107,13 +117,16 @@ export function wholeShares(values: readonly number[]): number[] {
  * when the choice is not a decision for this count - not one of the card's
  * own actions, or a card that recommended none. An answer counts as changed
  * when the captain wrote words of their own, or picked away from an option
- * the card proposed; a staged preview's settings, a question left to its
- * default and a typed field, which proposes no option, never do.
+ * a question proposed (`proposed`, the body's questions that marked an
+ * option recommended or arrived with one picked: `proposedQuestions`); a
+ * staged preview's settings, a question left to its default, a typed field
+ * and a pick on a question that proposed nothing never do.
  */
 export function keptRecommendation(choice: {
   action: string;
   actions: readonly { id: string; default?: boolean }[];
   answers?: readonly CardAnswer[];
+  proposed: ReadonlySet<string>;
 }): boolean | null {
   if (!choice.actions.some((action) => action.id === choice.action)) return null;
   const recommended = choice.actions.find((action) => action.default === true);
@@ -125,6 +138,7 @@ export function keptRecommendation(choice: {
       (answer.changed &&
         answer.json !== true &&
         answer.skipped !== true &&
+        choice.proposed.has(answer.name) &&
         (answer.labels ?? []).some((label) => label !== "")),
   );
 }

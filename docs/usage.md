@@ -261,14 +261,16 @@ A number nothing in the record feeds is absent, never 0, a count of none include
   The summary's rule (`FINISHED_TASK`), the same count the summary gives the period; all time is `finishedEver`.
 - **Days.**
   Every local day of the period with how many tasks finished on it, so they add up to tasks finished; all time starts on the first day anything was recorded or a task finished.
+  `firstDay` and `lastDay` are the period's first and last local days with a ledger record or a finished task, absent when it has neither, so a short record can draw its own days instead of an empty year.
   Best day is the weekday with the most finished tasks, the earlier weekday on a tie, and the longest run the most days in a row with a finished task.
 - **Changes merged.**
   Changes whose receipt says they merged in the period, dated by the receipt, else by the change's last write.
 - **Decisions.**
   Cards the captain answered with one of the choices they offered, read as the closing offer showed them (`CardStore.resolutionHeadsSince`), on a card that recommended one (`default`).
   A choice the first mate or a crewmate made is recorded as `script:<id>`, and a card read, put away or withdrawn closes on no action, so neither counts.
-  Each is kept or changed (`keptRecommendation`): changed when the captain chose another action, wrote words of their own, or picked away from an option a question proposed; a staged preview's settings, a skipped question and a typed field never change it.
-  A question with no recommended option still reads as changed once picked, since its answer does not say whether it proposed one.
+  A card the host authored reads as an attention, never a decision (`cardPresentation`), so a stalled task's Nudge, the inbox's Got it or an approval never counts.
+  Each is kept or changed (`keptRecommendation`): changed when the captain chose another action, wrote words of their own, or picked away from an option a question proposed; a staged preview's settings, a skipped question, a typed field and a pick on a question that proposed nothing never change it.
+  Which questions proposed an option is read from the body the closing offer showed, else the card's own (`resolutionHeadsSince`), by the card check's own question reader (`proposedQuestions`, `src/shared/cardQuestions.ts`): a question proposed one when it marked an option recommended or arrived with one picked, so past answers read the same as new ones.
 - **Tokens and estimated cost.**
   The ledger's total over all work in the period, added as the summary adds it, so the estimate is the one the tab shows, never repriced.
 - **Crew time.**
@@ -276,7 +278,7 @@ A number nothing in the record feeds is absent, never 0, a count of none include
   Each model's share is its whole percent of crew time, the largest remainders rounded up so the shares add up to 100 (`wholeShares`).
 - **Peak crew.**
   The most tasks, the first mate aside, with a model response in one five-minute window (`PEAK_CREW_WINDOW_MS`).
-  Crew time and peak crew read each ledger record of the period once, since no daily total keeps response times; over 250,000 records that took about half a second in the record process.
+  Crew time and peak crew read each ledger record of the period once, since no daily total keeps response times, so the catalog reads Wrapped when it opens, when its period changes and every `WRAPPED_POLL_MS` (10 minutes), never after each response.
 
 ## The tab
 

@@ -271,28 +271,32 @@ describe("the read catalog", () => {
 });
 
 it("Usage refreshes after separately accounted model-powered tool work", () => {
-  const compaction = {
-    type: "tool_end",
-    taskId: "a",
-    callId: "a:compaction",
-    toolName: "compact_context",
-    isError: false,
-    usage: { input: 100 },
-  } as const;
-  const read = {
-    type: "tool_end",
-    taskId: "a",
-    callId: "read",
-    toolName: "read",
-    isError: false,
-  } as const;
   for (const name of ["usage.summary", "usage.tasks", "usage.taskCosts"] as const) {
     const invalidate = readCatalog[name].invalidate.events;
-    const args = { ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE };
-    expect(invalidate?.(compaction, args)).toBe(true);
-    expect(invalidate?.(read, args)).toBe(false);
+    expect(
+      invalidate?.(
+        {
+          type: "tool_end",
+          taskId: "a",
+          callId: "a:compaction",
+          toolName: "compact_context",
+          isError: false,
+          usage: { input: 100 },
+        },
+        { ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE },
+      ),
+    ).toBe(true);
+    expect(
+      invalidate?.(
+        {
+          type: "tool_end",
+          taskId: "a",
+          callId: "read",
+          toolName: "read",
+          isError: false,
+        },
+        { ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE },
+      ),
+    ).toBe(false);
   }
-  const wrapped = readCatalog["usage.wrapped"].invalidate.events;
-  expect(wrapped?.(compaction, DEFAULT_USAGE_WRAPPED_QUERY)).toBe(true);
-  expect(wrapped?.(read, DEFAULT_USAGE_WRAPPED_QUERY)).toBe(false);
 });

@@ -1,4 +1,5 @@
-import { type CardAnswer, cardAnswersSchema } from "@shared/cards";
+import { proposedQuestions } from "@shared/cardQuestions";
+import { type Card, type CardAnswer, cardAnswersSchema, cardPresentation } from "@shared/cards";
 import { usageTokens } from "@shared/usage";
 import {
   CREW_GAP_MS,
@@ -18,6 +19,7 @@ import {
   localDate,
   localDates,
   localDayStart,
+  type UsageNames,
   type UsageStore,
 } from "./usageStore";
 
@@ -28,12 +30,6 @@ import {
  * nothing here returns a project name, a task title or a card's words.
  */
 
-/** How a model is named: the names Settings gives, or the recorded ids in the record process. */
-export type WrappedNames = {
-  model: (ref: { provider: string; id: string }) => string;
-  provider: (provider: string) => string;
-};
-
 /**
  * One period's Wrapped numbers. The ledger total and the finished tasks come
  * from the usage store (`wrappedBasis`), by the summary's own rules, so the
@@ -42,21 +38,29 @@ export type WrappedNames = {
 export function usageWrapped(
   usage: UsageStore,
   query: UsageWrappedQuery,
-  options: { now: number; names: WrappedNames },
+  options: { now: number; names: UsageNames },
 ): UsageWrapped {
   const { now } = options;
   const db = usage.database;
-  const input = { ...usage.wrappedBasis(query, now), names: options.names };
-  const { closes } = input;
-  const from = input.since;
-  // All time starts on the first day anything was recorded, or the first finish.
+  const { closes, ledgerDays, total, since: from } = usage.wrappedBasis(query, now);
   const firstClose = closes[0];
-  const starts = [
-    ...(input.firstLedgerDay ? [new Date(`${input.firstLedgerDay}T00:00:00`).getTime()] : []),
-    ...(firstClose === undefined ? [] : [localDayStart(firstClose)]),
-  ];
-  const since = from ?? (starts.length ? Math.min(...starts) : null);
   const lastClose = closes[closes.length - 1];
+  // The period's recorded days: a ledger day or a finished task's local day.
+  // Dates as YYYY-MM-DD compare in calendar order.
+  const recorded = [
+    ledgerDays.first,
+    ledgerDays.last,
+    ...(firstClose === undefined ? [] : [localDate(firstClose)]),
+    ...(lastClose === undefined ? [] : [localDate(lastClose)]),
+  ]
+    .filter((day): day is string => day !== null)
+    .sort();
+  const firstDay = recorded[0];
+  const lastDay = recorded[recorded.length - 1];
+  // All time starts on the first recorded day.
+  const since =
+    from ??
+    (firstDay === undefined ? null : localDayStart(new Date(`${firstDay}T00:00:00`).getTime()));
   const byDay = new Map<string, number>();
   for (const at of closes) byDay.set(localDate(at), (byDay.get(localDate(at)) ?? 0) + 1);
   const days =
@@ -83,41 +87,43 @@ export function usageWrapped(
     .filter((row): row is CrewRow & { model: string } => row.model !== null && row.ms > 0)
     .sort((a, b) => b.ms - a.ms || keyOf(a).localeCompare(keyOf(b)));
   const shares = wholeShares(named.map((row) => row.ms));
+  // Named once, by nameUsageWrapped below.
   const models = named.map(
     (row, index): UsageWrappedModel => ({
       provider: row.provider,
-      providerName: row.provider === null ? null : input.names.provider(row.provider),
+      providerName: null,
       model: row.model,
-      name:
-        row.provider === null
-          ? row.model
-          : input.names.model({ provider: row.provider, id: row.model }),
+      name: row.model,
       share: shares[index] ?? 0,
     }),
   );
   const peak = peakCrew(db, from, FIRSTMATE_USAGE_TASK_ID);
-  const { total } = input;
 
-  return {
-    query,
-    since,
-    at: now,
-    ...(closes.length > 0 ? { finished: closes.length } : {}),
-    ...(merged > 0 ? { merged } : {}),
-    ...(decisions.made > 0 ? { decisions } : {}),
-    ...(closes.length > 0 ? { bestDay: weekdays.indexOf(most) } : {}),
-    models,
-    ...(total.counted > 0 ? { tokens: usageTokens(total) } : {}),
-    ...(total.cost === null ? {} : { cost: total.cost }),
-    ...(crewMs > 0 ? { crewMs } : {}),
-    ...(peak > 0 ? { peakCrew: peak } : {}),
-    ...(run > 0 ? { longestRunDays: run } : {}),
-    days,
-  };
+  return nameUsageWrapped(
+    {
+      query,
+      since,
+      at: now,
+      ...(firstDay === undefined ? {} : { firstDay }),
+      ...(lastDay === undefined ? {} : { lastDay }),
+      ...(closes.length > 0 ? { finished: closes.length } : {}),
+      ...(merged > 0 ? { merged } : {}),
+      ...(decisions.made > 0 ? { decisions } : {}),
+      ...(closes.length > 0 ? { bestDay: weekdays.indexOf(most) } : {}),
+      models,
+      ...(total.counted > 0 ? { tokens: usageTokens(total) } : {}),
+      ...(total.cost === null ? {} : { cost: total.cost }),
+      ...(crewMs > 0 ? { crewMs } : {}),
+      ...(peak > 0 ? { peakCrew: peak } : {}),
+      ...(run > 0 ? { longestRunDays: run } : {}),
+      days,
+    },
+    options.names,
+  );
 }
 
 /** A Wrapped answer with its models named as Settings names them. */
-export function nameUsageWrapped(wrapped: UsageWrapped, names: WrappedNames): UsageWrapped {
+export function nameUsageWrapped(wrapped: UsageWrapped, names: UsageNames): UsageWrapped {
   return {
     ...wrapped,
     models: wrapped.models.map((model) => ({
@@ -137,34 +143,43 @@ export function nameUsageWrapped(wrapped: UsageWrapped, names: WrappedNames): Us
  * each kept or changed (`keptRecommendation`). A choice the first mate or a
  * crewmate made is recorded as `script:<id>` and so matches no offered
  * action; a card put away, read or withdrawn closes on no action at all.
+ * Only a card that reads as a decision counts (`cardPresentation`): one the
+ * host authored, such as a stalled task's Nudge or an approval, is an
+ * attention the crew recommended nothing on.
  */
 function decisionsSince(
   db: AppDatabase,
   from: number | null,
 ): { made: number; kept: number; changed: number } {
-  const answersOf = (cardId: string): CardAnswer[] | undefined => {
+  const cardOf = (cardId: string): { author: Card["author"]; answers?: CardAnswer[] } | null => {
     // i18n-exempt: SQL, never shown to a person
-    const row = prepared(db, "SELECT answers_json FROM cards WHERE id = ?").get(cardId) as
-      | { answers_json: string | null }
+    const row = prepared(db, "SELECT author, answers_json FROM cards WHERE id = ?").get(cardId) as
+      | { author: Card["author"]; answers_json: string | null }
       | undefined;
-    if (!row?.answers_json) return undefined;
+    if (!row) return null;
+    if (!row.answers_json) return { author: row.author };
     try {
       const parsed = cardAnswersSchema.safeParse(JSON.parse(row.answers_json));
-      return parsed.success ? parsed.data : undefined;
+      return parsed.success ? { author: row.author, answers: parsed.data } : { author: row.author };
     } catch {
       // An unreadable answer row reads as no answers, as every other card reader takes it.
-      return undefined;
+      return { author: row.author };
     }
   };
   let kept = 0;
   let changed = 0;
   for (const head of new CardStore(db).resolutionHeadsSince(from ?? 0)) {
     if (!head.actions.some((action) => action.id === head.action)) continue;
-    const answers = answersOf(head.cardId);
+    const card = cardOf(head.cardId);
+    if (!card || cardPresentation({ author: card.author, actions: head.actions }) !== "decision")
+      continue;
     const verdict = keptRecommendation({
       action: head.action,
       actions: head.actions,
-      ...(answers ? { answers } : {}),
+      ...(card.answers ? { answers: card.answers } : {}),
+      proposed: card.answers?.some((answer) => answer.changed)
+        ? proposedQuestions(head.body)
+        : new Set(),
     });
     if (verdict === true) kept++;
     else if (verdict === false) changed++;

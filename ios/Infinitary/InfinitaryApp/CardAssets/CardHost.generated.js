@@ -172690,6 +172690,7 @@ ${startersHtml()}`;
   const usageWrappedQuerySchema = strictObject({
     period: _enum(USAGE_WRAPPED_PERIODS)
   });
+  const WRAPPED_POLL_MS = 10 * 6e4;
   const usageWrappedModelSchema = object({
     provider: string().nullable(),
     providerName: string().nullable(),
@@ -172705,6 +172706,13 @@ ${startersHtml()}`;
     since: number().nullable(),
     /** When it was read: today is partial until it ends. */
     at: number(),
+    /**
+     * The first and last local day (YYYY-MM-DD) in the period with a ledger
+     * record or a finished task, so a short record can draw its own days;
+     * absent when the period has neither.
+     */
+    firstDay: string().optional(),
+    lastDay: string().optional(),
     /** Tasks finished in the period, by Usage's own rule (`UsageSummary.finished`). */
     finished: number().int().positive().optional(),
     /** Changes whose receipt says they merged in the period. */
@@ -172946,10 +172954,11 @@ ${startersHtml()}`;
       channel: "inf:usage:wrapped",
       args: usageWrappedQuerySchema,
       toRequest: (args) => [args],
-      invalidate: {
-        events: (event) => event.type === "turn_end" || event.type === "tool_end" && event.usage !== void 0,
-        pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"]
-      },
+      // Read on open and on a period change, then slowly: it scans the period's
+      // ledger records and resolved cards (tests/helpers/statementWalks.ts), too
+      // much to repeat after every response, and a picture to post needs no
+      // up-to-the-minute count.
+      invalidate: { pollMs: WRAPPED_POLL_MS },
       // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
       description: "What the crew did over a period (this year, the last 30 days or all time), counts and measures only: tasks finished, changes merged, decisions the captain made and how many kept or changed the recommended choice, the weekday with most tasks finished, each model's whole-percent share of crew time, tokens, the estimated dollars Usage shows, estimated crew time, the most tasks working at once, the longest run of days with a finished task, and tasks finished each day. A number with nothing recorded is absent."
     }),

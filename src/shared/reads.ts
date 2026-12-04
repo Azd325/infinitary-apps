@@ -19,7 +19,7 @@ import { RESOURCE_DEMAND_RENEW_MS } from "./resources";
 import { sameSqlAnswer, sqlQuerySchema } from "./sql";
 import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "./tasks";
 import { usageQuerySchema, usageTaskCostsQuerySchema, usageTasksQuerySchema } from "./usage";
-import { usageWrappedQuerySchema } from "./usageWrapped";
+import { usageWrappedQuerySchema, WRAPPED_POLL_MS } from "./usageWrapped";
 
 /**
  * The read catalog (v0 in phase 1 of the UI plugin system, docs/ui-plugins.md;
@@ -379,11 +379,11 @@ export const readCatalog = {
     channel: "inf:usage:wrapped",
     args: usageWrappedQuerySchema,
     toRequest: (args) => [args],
-    invalidate: {
-      events: (event) =>
-        event.type === "turn_end" || (event.type === "tool_end" && event.usage !== undefined),
-      pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
-    },
+    // Read on open and on a period change, then slowly: it scans the period's
+    // ledger records and resolved cards (tests/helpers/statementWalks.ts), too
+    // much to repeat after every response, and a picture to post needs no
+    // up-to-the-minute count.
+    invalidate: { pollMs: WRAPPED_POLL_MS },
     // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
     description:
       "What the crew did over a period (this year, the last 30 days or all time), counts and measures only: tasks finished, changes merged, decisions the captain made and how many kept or changed the recommended choice, the weekday with most tasks finished, each model's whole-percent share of crew time, tokens, the estimated dollars Usage shows, estimated crew time, the most tasks working at once, the longest run of days with a finished task, and tasks finished each day. A number with nothing recorded is absent.",

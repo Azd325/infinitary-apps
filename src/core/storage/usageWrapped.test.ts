@@ -43,15 +43,33 @@ function read(db: AppDatabase, query: UsageWrappedQuery, now: number): UsageWrap
   return usageWrappedSchema.parse(usageWrapped(new UsageStore(db), query, { now, names: NAMES }));
 }
 
-function decisionCard(id: string, actions: Card["actions"], createdAt: number): Card {
+/**
+ * Two questions as a card writes them: Look recommends Tiles, Font proposes
+ * nothing, so picking away on Look changes the recommendation and any pick
+ * on Font does not.
+ */
+const QUESTIONS = [
+  "<p>Two options.</p>",
+  '<fieldset><legend>Look</legend><label><input type="radio" name="look" value="tiles" data-inf-recommended> Tiles</label>',
+  '<label><input type="radio" name="look" value="ring"> Year ring</label></fieldset>',
+  '<fieldset><legend>Font</legend><label><input type="radio" name="font" value="serif"> Serif</label>',
+  '<label><input type="radio" name="font" value="sans"> Sans</label></fieldset>',
+].join("");
+
+function decisionCard(
+  id: string,
+  actions: Card["actions"],
+  createdAt: number,
+  author: Card["author"] = "crewmate",
+): Card {
   return {
     id,
     taskId: null,
-    author: "crewmate",
+    author,
     priority: 30,
     title: `Pick one ${id}`,
     meta: "crewmate",
-    body: "Two options.",
+    body: QUESTIONS,
     actions,
     status: "ready",
     createdAt,
@@ -73,7 +91,9 @@ function periodStart(period: UsageWrappedQuery["period"], now: number): number {
  * ledger records on several models, some priced, some on no model, some
  * for the first mate or a task the record no longer has; and cards the
  * captain answered with the recommended choice, another choice, written
- * words or a changed question, beside cards a crewmate or the host closed.
+ * words, a changed question or a pick on a question that proposed nothing,
+ * beside cards a crewmate or the host closed and the host's own attention
+ * cards, such as a stalled task's Nudge.
  * It keeps what it did, so each expectation comes from the generator.
  */
 function generatedHome(seed: number) {
@@ -160,8 +180,6 @@ function generatedHome(seed: number) {
     ] as Card["actions"];
     const id = `card-${index}`;
     const at = moment();
-    cards.upsert(decisionCard(id, actions, at - HOUR));
-    vi.useFakeTimers({ now: at, toFake: ["Date"] });
     const how = pick([
       "recommended",
       "other",
@@ -172,7 +190,11 @@ function generatedHome(seed: number) {
       "staged",
       "typed",
       "skipped",
+      "host",
+      "unproposed",
     ] as const);
+    cards.upsert(decisionCard(id, actions, at - HOUR, how === "host" ? "host" : "crewmate"));
+    vi.useFakeTimers({ now: at, toFake: ["Date"] });
     const answers: CardAnswer[] =
       how === "words"
         ? [{ name: "anything_else", values: [], changed: true, written: "Use the other font" }]
@@ -182,17 +204,19 @@ function generatedHome(seed: number) {
             ? [{ name: "plan", values: ['{"a":1}'], changed: true, json: true }]
             : how === "typed"
               ? [{ name: "line", values: ["@me"], labels: [""], changed: true }]
-              : how === "skipped"
-                ? [
-                    {
-                      name: "look",
-                      values: ["tiles"],
-                      labels: ["Tiles"],
-                      changed: false,
-                      skipped: true,
-                    },
-                  ]
-                : [{ name: "look", values: ["tiles"], labels: ["Tiles"], changed: false }];
+              : how === "unproposed"
+                ? [{ name: "font", values: ["sans"], labels: ["Sans"], changed: true }]
+                : how === "skipped"
+                  ? [
+                      {
+                        name: "look",
+                        values: ["tiles"],
+                        labels: ["Tiles"],
+                        changed: false,
+                        skipped: true,
+                      },
+                    ]
+                  : [{ name: "look", values: ["tiles"], labels: ["Tiles"], changed: false }];
     const chosen =
       how === "other"
         ? pick(["later", "drop"])
@@ -204,7 +228,7 @@ function generatedHome(seed: number) {
     cards.resolve(id, chosen, answers);
     vi.useRealTimers();
     // What the captain did to the recommendation, as the generator made it.
-    if (how === "crewmate" || how === "read" || !recommends) continue;
+    if (how === "crewmate" || how === "read" || how === "host" || !recommends) continue;
     answered.push({ at, changed: how === "other" || how === "words" || how === "question" });
   }
   return { db, now, finishedAt, records, answered, usage };
@@ -255,6 +279,18 @@ describe("Usage's Wrapped numbers across generated homes", () => {
         const daily = wrapped.days.reduce((sum, day) => sum + day.finished, 0);
         expect(daily, at).toBe(wrapped.finished ?? 0);
 
+        // The recorded days are the period's first and last day with a record or a finish.
+        const recorded = [
+          ...home.records.filter((record) => dayOf(record.at) >= from).map((r) => r.at),
+          ...home.finishedAt.filter((t) => t >= from),
+        ]
+          .map(dateOf)
+          .sort();
+        expect(wrapped.firstDay, at).toBe(recorded[0]);
+        expect(wrapped.lastDay, at).toBe(recorded[recorded.length - 1]);
+        if (period === "all" && recorded[0] !== undefined)
+          expect(wrapped.days[0]?.date, at).toBe(recorded[0]);
+
         // The models' shares add up to 100 whenever any model has crew time.
         if (wrapped.models.length > 0)
           expect(
@@ -272,6 +308,13 @@ describe("Usage's Wrapped numbers across generated homes", () => {
     }
   });
 });
+
+/** A moment's local calendar date, as YYYY-MM-DD. */
+function dateOf(at: number): string {
+  const day = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+}
 
 /** The start of a moment's local day: the ledger's daily totals count whole days. */
 function dayOf(at: number): number {
@@ -363,6 +406,9 @@ describe("Usage's Wrapped numbers on a known record", () => {
     expect(wrapped.tokens).toBe(4 * 1_100);
     expect(wrapped.cost).toBe(2);
     expect(wrapped.decisions).toBeUndefined();
+    // The first response and finish on the 17th, the last finish on the 19th.
+    expect(wrapped.firstDay).toBe("2026-11-17");
+    expect(wrapped.lastDay).toBe("2026-11-19");
     db.close();
   });
 

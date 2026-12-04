@@ -555,13 +555,26 @@ export class UsageStore {
   wrappedBasis(
     query: UsageWrappedQuery,
     now: number,
-  ): { since: number | null; total: UsageAmount; firstLedgerDay: string | null; closes: number[] } {
+  ): {
+    since: number | null;
+    total: UsageAmount;
+    ledgerDays: { first: string | null; last: string | null };
+    closes: number[];
+  } {
     this.fold();
     const since = wrappedStart(query.period, now);
     const total = addUsageAmounts(this.ledgerGroups(since, "all").map(amountOf));
-    // i18n-exempt: SQL, never shown to a person
-    const { first } = this.db.prepare("SELECT MIN(day) AS first FROM usage_days").get() as {
+    // One subquery per end, so each reads an end of the day index instead of
+    // walking it; all time reads from the empty day, before every date.
+    const ledgerDays = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT (SELECT MIN(day) FROM usage_days WHERE day >= @from) AS first,
+                (SELECT MAX(day) FROM usage_days WHERE day >= @from) AS last`,
+      )
+      .get({ from: since === null ? "" : localDate(since) }) as {
       first: string | null;
+      last: string | null;
     };
     const closes = (
       this.db
@@ -573,7 +586,7 @@ export class UsageStore {
         )
         .all({ from: since }) as { closed_at: number }[]
     ).map((row) => row.closed_at);
-    return { since, total, firstLedgerDay: first, closes };
+    return { since, total, ledgerDays, closes };
   }
 
   private taskFactsOf(groups: readonly LedgerGroup[]): Map<string, TaskFacts> {
