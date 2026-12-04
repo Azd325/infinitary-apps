@@ -624,4 +624,7 @@ export const evaluation = {
   builderCalls: 12,
   // Every arm's cases sit on one sheet, so the captain approves one round once.
   runCalls: arms.length * FIXTURES.length * runs * 12,
+  // Twelve requests of a case reserve about 4.2 million input tokens at its 75 kB first request
+  // (`reservation`); the run reserves each case's whole allowance, never what it will spend.
+  runInputTokens: arms.length * FIXTURES.length * runs * 4_500_000,
 };
