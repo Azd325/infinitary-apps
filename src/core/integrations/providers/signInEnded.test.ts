@@ -8,7 +8,7 @@ import { serveSignInNotes } from "../../../../tests/helpers/mcpSignInStandIn";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../../hostEnv";
 import { atUtilityQos } from "../../utilityQos";
-import { IntegrationSettingsStore, IntegrationsService } from "../index";
+import { GOOGLE_SCOPES, IntegrationSettingsStore, IntegrationsService } from "../index";
 import { mcpIntegration } from "./mcp/mcpIntegration";
 import { McpSignInStore } from "./mcp/store";
 
@@ -167,7 +167,8 @@ describe("a sign-in whose wait ends as its browser comes back", () => {
     vi.spyOn(world.secrets.keys, "keepHidden")
       .mockImplementationOnce(async (input) => {
         const ref = await keep(input);
-        world.standIn.hold = (_bearer, reply) => {
+        world.standIn.hold = (bearer, reply) => {
+          if (!bearer) return false;
           world.standIn.hold = undefined;
           held = reply;
           later = world.integrations.signInAgain("mcp-notes");
@@ -184,6 +185,32 @@ describe("a sign-in whose wait ends as its browser comes back", () => {
       /^The sign-in was cancelled\.$/,
     );
     await later;
+    await expectOneSignInKept(world);
+  });
+
+  // The first press's look at what the server asks, made before any key is
+  // sent, answers only once the second press has signed in.
+  it("keeps the later press's key when the earlier one's first look answers late", async () => {
+    const world = await mcpWorld();
+    await world.add();
+    let later: Promise<unknown> | undefined;
+    let held: ServerResponse | undefined;
+    world.standIn.hold = (bearer, reply) => {
+      if (bearer) return false;
+      world.standIn.hold = undefined;
+      held = reply;
+      later = world.integrations.signInAgain("mcp-notes");
+      return true;
+    };
+    const earlier = world.integrations.signInAgain("mcp-notes");
+    await expect.poll(() => later).toBeDefined();
+    await later;
+    const issued = world.standIn.access.size;
+    held?.writeHead(503).end();
+    await expect(earlier).rejects.toThrow(/^The sign-in was cancelled\.$/);
+    // The later sign-in's access key still serves: nothing is renewed.
+    await world.integrations.check("mcp-notes");
+    expect(world.standIn.access.size).toBe(issued);
     await expectOneSignInKept(world);
   });
 
@@ -252,5 +279,24 @@ describe("a Google sign-in whose wait ends while an earlier one stands", () => {
     const before = profiles();
     await expectEarlierStands(world, kept);
     expect(profiles()).toBe(before + 1);
+  });
+
+  // A sign-in Google granted too little fails and would leave no sign-in,
+  // but its wait ends while it forgets its own key: the earlier one stays.
+  it("keeps the earlier sign-in when the wait ends as a failed sign-in is undone", async () => {
+    const { world, kept } = await signedIn();
+    world.google.knobs.consent.grant = GOOGLE_SCOPES.filter((scope) => !scope.includes("gmail"));
+    const forget = world.keys.keys.forgetHidden.bind(world.keys.keys);
+    vi.spyOn(world.keys.keys, "forgetHidden").mockImplementationOnce(async (ref) => {
+      await forget(ref);
+      world.integrations.cancelSignIn();
+    });
+    await expect(world.integrations.signIn("google", NOTICE_ACCEPTED)).rejects.toThrow(
+      /^The sign-in was cancelled\.$/,
+    );
+    expect(world.integrations.view().integrations).toMatchObject([
+      { id: "google", account: STAND_IN_ACCOUNT },
+    ]);
+    expect((await world.keys.entries()).map((entry) => entry.ref)).toEqual(kept);
   });
 });

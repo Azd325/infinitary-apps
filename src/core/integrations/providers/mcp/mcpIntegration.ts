@@ -1203,6 +1203,8 @@ export function mcpIntegration(
         challenge = heard;
       }).catch(() => undefined);
       await probe?.client.close().catch(() => undefined);
+      // A later Sign in again may have signed in while the server answered.
+      handle.signal.throwIfAborted();
       access.delete(id);
       let mine: PendingSignIn | undefined;
       try {

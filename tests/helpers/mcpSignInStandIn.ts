@@ -64,11 +64,11 @@ export type SignInStandIn = {
   /** The lasting keys the sign-in still renews. */
   lasting: Set<string>;
   /**
-   * Sees each request to the server that carries an access key; true keeps
-   * it unanswered for the test to answer later, as a server slow to answer
-   * one connection.
+   * Sees each request to the server, with the access key it carries if any;
+   * true keeps it unanswered for the test to answer later, as a server slow
+   * to answer one connection.
    */
-  hold?: (bearer: string, reply: ServerResponse) => boolean;
+  hold?: (bearer: string | undefined, reply: ServerResponse) => boolean;
   /** The person's browser: open the page, answer it as the person would, and follow the way back. */
   browse: (page: string, answer?: "approve" | "decline") => Promise<string>;
   /** Every access key ends, as when they run out early. */
@@ -280,7 +280,7 @@ export async function serveSignInNotes(
       return true;
     }
     const bearer = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
-    if (bearer && standIn.hold?.(bearer, reply)) return true;
+    if (standIn.hold?.(bearer, reply)) return true;
     if (bearer && access.has(bearer) && !options.refuseKeys) return false;
     reply.writeHead(401, {
       "www-authenticate": `Bearer resource_metadata="${notesOrigin}/.well-known/oauth-protected-resource/mcp", scope="${SCOPE}"`,

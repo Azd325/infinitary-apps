@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
+import { SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
@@ -76,8 +77,6 @@ import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTak
 const HOME_RESET = contractChange("home-reset");
 /** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
 const PICTURE_SETS = contractChange("message-picture-sets");
-/** A browser sign-in's attempt named from here (`integration-sign-in-attempts.md`). */
-const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
 /** Settings -> Secrets from a view (`secrets-from-a-view.md`). */

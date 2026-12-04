@@ -922,6 +922,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         if (signal.aborted) return ended();
         await revoke(issued.accessToken);
         if (key) await options.keys.forgetHidden(key);
+        // The wait can end during those awaits: the earlier sign-in then stays, as `ended` leaves it.
+        if (signal.aborted) throw new Error(m.integrationsSignInCancelled());
         // A failed sign-in leaves none, as a replaced key always did; nothing is renewed to revoke it.
         await forgetSignIn(earlier, undefined, false);
         options.changed();
