@@ -58,7 +58,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewSupervisor.ts": [merges("restart-rules", 2)],
     "src/core/orchestrator/crewToolHooks.ts": [merges("tool-table", 11)],
     "src/core/orchestrator/crewTurns.ts": [merges("restart-rules", 3), merges("account-choice", 3)],
-    "src/core/orchestrator/crewUpdates.ts": [merges("start-and-update", 3)],
+    "src/core/orchestrator/crewUpdates.ts": [
+      stands("owns", "each computer saves the turns that run on it; the home's crew picks its own turns from the tasks it holds", 3),
+    ],
     "src/core/orchestrator/crewWatch.ts": [merges("restart-rules", 1)],
     "src/core/orchestrator/doneClose.ts": [merges("working-copies", 1)],
     "src/core/orchestrator/homeCrew.ts": [
@@ -428,29 +430,6 @@ export const LEDGER: Ledger = {
         { path: "src/core/helper/run.ts", name: "!fileEventsFixture) return \"failed\"" },
       ],
     },
-    "agent-lifecycle": {
-      merges: "start-and-update",
-      sides: [
-        { path: "src/core/helper/background.ts", name: "launchd" },
-        { path: "src/core/helper/runAgent.ts", name: "startRunAgent" },
-        { path: "src/main/startAtBoot.ts", name: "runStartAtBoot" },
-      ],
-    },
-    "units-folder": {
-      merges: "start-and-update",
-      sides: [
-        { path: "src/core/helper/runAgent.ts", name: "userUnitsDir" },
-        { path: "src/main/workContext.ts", name: "env.XDG_CONFIG_HOME?.trim()" },
-        { path: "src/core/helper/background.ts", name: "systemdUnits" },
-      ],
-    },
-    "systemd-states": {
-      merges: "start-and-update",
-      sides: [
-        { path: "src/core/helper/runAgent.ts", name: "SYSTEMD_STOPPED" },
-        { path: "src/core/helper/background.ts", name: "SYSTEMD_RUNNING" },
-      ],
-    },
     "root-package-install": {
       merges: "start-and-update",
       sides: [
@@ -459,7 +438,8 @@ export const LEDGER: Ledger = {
       ],
     },
     "checked-download": {
-      merges: "start-and-update",
+      stands: "platform",
+      why: "a Mac's download runs by shell over SSH before any copy of the app is on it, an older Mac's and a join command's included; the home's runs in its own app",
       sides: [
         { path: "src/core/update/updateDownload.ts", name: "downloadChecked" },
         { path: "src/core/devices/remoteDownload.ts", name: "MAC_DOWNLOAD" },

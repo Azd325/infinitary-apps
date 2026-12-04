@@ -32,7 +32,6 @@ import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
 import {
   agentProbe,
   type BackgroundContext,
-  type Launcher,
   linuxReadiness,
   pauseInBackground,
   pauseNewerWork,
@@ -50,7 +49,8 @@ import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
 import type { HelperPlace } from "./place";
 import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
-import { startRunAgent, userUnitsDir } from "./runAgent";
+import { startRunAgent } from "./runAgent";
+import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
 import { helperWords } from "./words";
 
