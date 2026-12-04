@@ -4,6 +4,7 @@ import type React from "react";
 import { useCallback, useEffect, useRef } from "react";
 import { useThemeColorsDrawn } from "../app/colorTheme";
 import { readLiveVoiceLevel } from "../voice/liveVoiceLevel";
+import { createCalmLights } from "./calm";
 import { crewMeteors } from "./crew/meteors";
 import { crewRush } from "./crew/rush";
 import { crewSupernova } from "./crew/supernova";
@@ -71,6 +72,8 @@ export type FirstmateProps = {
   submitSignal?: number;
   /** The eyes follow the pointer anywhere in the window (default on); an object tunes it. */
   followPointer?: boolean | PointerGazeConfig;
+  /** The calm first mate (./calm): no spin, no fidgets, light only in slow fades. */
+  calm?: boolean;
   /** The shell's theme: a switch repaints the character in its colors, a reduced-motion still included. */
   theme?: Theme;
   style?: React.CSSProperties;
@@ -97,6 +100,7 @@ export function Firstmate({
   kick = 0,
   submitSignal = 0,
   followPointer = true,
+  calm = false,
   theme,
   style,
 }: FirstmateProps) {
@@ -113,6 +117,8 @@ export function Firstmate({
   foldingRef.current = folding;
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
+  const calmRef = useRef(calm);
+  calmRef.current = calm;
   const foldStartsRef = useRef(foldStarts);
   foldStartsRef.current = foldStarts;
   const levelRef = useRef(level);
@@ -224,9 +230,13 @@ export function Firstmate({
         crystalActive: crystalActiveRef.current,
         folding: foldingRef.current,
         hidden: hiddenRef.current,
+        calm: calmRef.current,
       },
       now,
     );
+    const sim = simRef.current;
+    if (!calmRef.current) sim.calm = null;
+    else if (!sim.calm) sim.calm = createCalmLights();
     simRef.current.cinch.update(now, foldingRef.current, foldStartsRef.current);
     for (let e = takeCharacterEmote(); e; e = takeCharacterEmote()) {
       machine.requestEmote(e, now);

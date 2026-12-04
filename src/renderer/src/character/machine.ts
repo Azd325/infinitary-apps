@@ -163,6 +163,8 @@ export type MachineInputs = {
   folding?: boolean;
   /** Cards cover the first mate: idle fidgets wait, and a card coming up drops a held stage-cleared fidget. */
   hidden?: boolean;
+  /** The calm first mate (./calm): no fidget starts, idle, tapped or after the stage clears. */
+  calm?: boolean;
 };
 
 export class FirstmateMachine {
@@ -180,6 +182,7 @@ export class FirstmateMachine {
   /** When the idle fidget delay counts from: entering idle, or the cards leaving. */
   private fidgetFrom: number;
   private hidden = false;
+  private calm = false;
   /** The captain's press cleared the stage while another emote played: the fidget it plays next. */
   private pendingClearFidget = false;
   private submitGraceUntil = 0;
@@ -248,7 +251,8 @@ export class FirstmateMachine {
     if (hidden && !this.hidden) this.pendingClearFidget = false;
     if (!hidden && this.hidden) this.fidgetFrom = now;
     this.hidden = hidden;
-    if (inputs.listening) this.pendingClearFidget = false;
+    this.calm = inputs.calm ?? false;
+    if (inputs.listening || this.calm) this.pendingClearFidget = false;
 
     if (inputs.listening) {
       if (this.state !== "listening") this.go("listening", "attend", now);
@@ -311,6 +315,7 @@ export class FirstmateMachine {
       return true;
     }
     if (this.state !== "idle" && this.state !== "working") return false;
+    if (name === "fidget" && this.calm) return false;
     if (name === "fidget") {
       if (variant) {
         this.variant = variant;
@@ -350,7 +355,7 @@ export class FirstmateMachine {
    * or a card coming up drops it meanwhile.
    */
   stageCleared(now: number): boolean {
-    if (this.listening) return false;
+    if (this.listening || this.calm) return false;
     if (this.requestEmote("fidget", now)) return true;
     this.pendingClearFidget = true;
     return true;

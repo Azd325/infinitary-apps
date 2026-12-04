@@ -455,3 +455,28 @@ describe("FirstmateMachine review aids", () => {
     expect(m.update(300 + FIDGET_DURATION_MS.roll).state).toBe("idle");
   });
 });
+
+// The calm first mate (INF-8768's approved plan: "no idle fidgets" while the
+// switch is on): nothing starts one, and the emotes that answer still play.
+describe("FirstmateMachine with the calm first mate", () => {
+  it("starts no fidget when idle, tapped or after the stage clears", () => {
+    const m = machine();
+    m.setInputs({ listening: false, busy: false, calm: true }, 0);
+    expect(m.update(20_000).state).toBe("idle");
+    expect(m.tap(20_100)).toBe("kick");
+    expect(m.stageCleared(20_200)).toBe(false);
+    expect(m.requestEmote("fidget", 20_300)).toBe(false);
+    expect(m.update(20_400).state).toBe("idle");
+    expect(m.requestEmote("greet", 20_500)).toBe(true);
+    expect(m.update(20_500).state).toBe("greet");
+  });
+
+  it("drops a stage-cleared fidget held behind an emote when the switch turns on", () => {
+    const m = machine();
+    m.setInputs({ listening: false, busy: false }, 0);
+    expect(m.requestEmote("celebrate", 10)).toBe(true);
+    expect(m.stageCleared(20)).toBe(true);
+    m.setInputs({ listening: false, busy: false, calm: true }, 30);
+    expect(m.update(10 + EMOTE_DURATION_MS.celebrate).state).toBe("idle");
+  });
+});

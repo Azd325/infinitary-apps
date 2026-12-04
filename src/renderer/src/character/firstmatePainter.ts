@@ -8,6 +8,16 @@ import {
   placeBlackholeVertices,
 } from "./blackhole";
 import {
+  CALM,
+  CALM_REST,
+  type CalmLights,
+  drawRingLight,
+  driftLimited,
+  fadeToward,
+  ringLight,
+  stepCalmLights,
+} from "./calm";
+import {
   CinchClock,
   cinchBody,
   cinchMotes,
@@ -423,6 +433,8 @@ export type Sim = {
   stormHome: Float64Array;
   /** The fireball's turn of the frame last frame, so the turn is added as it changes (./meteors). */
   meteorFollow: number;
+  /** The calm first mate's lights while its switch is on, else null (./calm). */
+  calm: CalmLights | null;
 };
 
 /** Each vertex's winding rank, inner square first: the order the storm's points come home in (./meteors). */
@@ -482,6 +494,7 @@ export function createSim(
     cinchGate: 0,
     stormHome: new Float64Array(32),
     meteorFollow: 0,
+    calm: null,
   };
 }
 
@@ -714,14 +727,30 @@ export function drawFrame(
   }
   const ck = sim.crystal;
   const cur = sim.cur;
+  // The calm first mate (./calm) keeps the shapes and their morphs; a
+  // reduced-motion still is still already, so it draws the usual pose.
+  const calm = reduced ? null : sim.calm;
   for (const k of Object.keys(cur) as (keyof StateTargets)[]) {
-    const target = t[k] + ((CRYSTAL_TARGETS[k] ?? t[k]) - t[k]) * ck;
+    let target = t[k] + ((CRYSTAL_TARGETS[k] ?? t[k]) - t[k]) * ck;
+    if (calm) {
+      // No size change, dot pulse, shimmer, breath or shake; the state's
+      // light moves only at the fade rates.
+      if (k === "scale") target = 1;
+      else if (k === "pulse" || k === "shimmer" || k === "breath" || k === "jitter") target = 0;
+      else if (k === "glow") {
+        cur.glow = fadeToward(cur.glow, target, dt);
+        continue;
+      }
+    }
     // Ease between states - the shapeshift is this same continuous blend.
     cur[k] += (target - cur[k]) * Math.min(dt * 4, 1);
   }
   // The ember rides the machine's busy parameter, easing so a turn ending
   // mid-listening cools the character in place without a state change.
-  sim.heat += ((snap.busy ? 1 : 0) - sim.heat) * Math.min(dt * 3, 1);
+  const heatTarget = snap.busy ? 1 : 0;
+  sim.heat = calm
+    ? fadeToward(sim.heat, heatTarget, dt)
+    : sim.heat + (heatTarget - sim.heat) * Math.min(dt * 3, 1);
   // The cinch (./cinch) is a parameter over working like the crystal:
   // attention and emotes ease it out, and it comes back while the
   // shortening still runs. A reduced-motion still stands in the tight pose.
@@ -738,7 +767,7 @@ export function drawFrame(
   // The token flicker (./flicker): a completed request's usage lands as a
   // brightness wave on the wires - fast rise, damped waver, gone. It never
   // changes the state, and a reduced-motion still never catches one.
-  const flick = reduced ? 0 : sim.flickerBoost * flickerEnvelope(now - sim.flickerAt);
+  const flick = reduced || calm ? 0 : sim.flickerBoost * flickerEnvelope(now - sim.flickerAt);
   // Everything the flicker may lift that ISN'T a wire runs through `spill`,
   // so the halo, ambient wash and eye light take only a whisper of it.
   const spill = flick * FLICKER_TUNING.glowSpill;
@@ -751,8 +780,10 @@ export function drawFrame(
   }
   sim.vel += (0.5 + (level || 0) * 6 - sim.vel) * Math.min(dt * 1.5, 1);
   const mtSpin = mtB?.spin ?? 1;
-  sim.a += (cur.sa * cinchB.spin * mtSpin + (wp?.sa ?? 0) + (snB?.spin ?? 0)) * dt;
-  sim.b += (cur.sb * cinchB.spin * mtSpin + (wp?.sb ?? 0)) * dt;
+  const turnA = cur.sa * cinchB.spin * mtSpin + (wp?.sa ?? 0) + (snB?.spin ?? 0);
+  const turnB = cur.sb * cinchB.spin * mtSpin + (wp?.sb ?? 0);
+  sim.a += (calm ? driftLimited(turnA, CALM.driftSa) : turnA) * dt;
+  sim.b += (calm ? driftLimited(turnB, CALM.driftSb) : turnB) * dt;
   // The fireball turns the frame to follow its crossing, and back.
   if (mtB && mv === "fireball") sim.a += (mtB.follow - sim.meteorFollow) * 0.55;
   sim.meteorFollow = mv === "fireball" ? (mtB?.follow ?? 0) : 0;
@@ -830,6 +861,8 @@ export function drawFrame(
 
   const c = size / 2;
   const { accRgb, dimRgb, hotRgb, bgRgb, boost } = sim;
+  // On a light background a white core would vanish, so the calm rings take the accent there.
+  const lightBg = (bgRgb[0] + bgRgb[1] + bgRgb[2]) / 3 > 128;
   const heat = sim.heat;
   // A crystal banks the ember: the wires give it up for the cool light, the
   // eyes and cores keep half (./crystal bankedHeat).
@@ -847,9 +880,10 @@ export function drawFrame(
   const glowRgb: Rgb = fmMixRgb(fmMixRgb(accRgb, hotRgb, heatWire), coolRgb, ck);
   // Listening: slow deep breath + live voice level; other states stay steady.
   // A send-off adds one small exhale at the moment of emission.
-  const breathe =
-    (1 + cur.breath * Math.sin(now / 650) + (level || 0) * cur.breath * 1.6) *
-    (1 + 0.035 * sendoff.exhale);
+  const breathe = calm
+    ? 1
+    : (1 + cur.breath * Math.sin(now / 650) + (level || 0) * cur.breath * 1.6) *
+      (1 + 0.035 * sendoff.exhale);
   const R0 = size * 0.27 * breathe * cur.scale * (wp?.scale ?? 1);
   // The cinch draws the body tight, and it springs back past its size.
   const R = R0 * cinchB.scale;
@@ -869,7 +903,7 @@ export function drawFrame(
     poseTy = bow * size * 0.12;
   } else if (state === "ponder") {
     poseRot = -0.1 * Math.sin(Math.min(1, et * 1.4) * Math.PI);
-  } else if (state === "confused") {
+  } else if (state === "confused" && !calm) {
     poseRot = Math.sin(et * Math.PI * 3) * 0.08 * Math.sin(et * Math.PI);
   } else if (fv === "yawn") {
     const y = pulse(et, 0.12, 0.62);
@@ -887,8 +921,9 @@ export function drawFrame(
     poseRot = reply.rot;
     poseTx = reply.tx * size;
     poseTy = reply.ty * size;
-    poseSx = reply.sx;
-    poseSy = reply.sy;
+    // The calm first mate's reply keeps its size.
+    poseSx = calm ? 1 : reply.sx;
+    poseSy = calm ? 1 : reply.sy;
   }
   const poseCos = Math.cos(poseRot);
   const poseSin = Math.sin(poseRot);
@@ -906,7 +941,7 @@ export function drawFrame(
   // A report or a crewmate coming home: one quick lift, no ring.
   const receive = receiveFrame(now - sim.receiveAt);
   // Ambient glow - pulses gently while listening.
-  const glowA =
+  const glowRaw =
     dim *
     (snB?.glow ?? 1) *
     // The hush sinks the glow; a meteor's light on the frame lifts it.
@@ -922,7 +957,24 @@ export function drawFrame(
       (reply?.glow ?? 0) * 0.18 +
       cinchKz * 0.08 * (0.4 + 0.6 * cinchFlight.arrival) +
       cinchLift * 0.3 +
-      spill * 0.5);
+      spill * 0.5 +
+      (calm ? ringLight(calm, 0) * 0.25 * cur.flat : 0));
+  if (calm) {
+    stepCalmLights(
+      calm,
+      {
+        listening: state === "listening",
+        glow: glowRaw,
+        notice: notice.strength,
+        lift: cinchLift,
+      },
+      dt,
+      now,
+    );
+  }
+  const glowA = calm ? calm.glow : glowRaw;
+  // The cinch's lift on the wires, faded like every calm light.
+  const liftK = calm ? calm.lift : cinchLift;
   const g = ctx.createRadialGradient(c, c, 0, c, c, size / 2);
   g.addColorStop(0, fmRgba(glowCol, glowA));
   g.addColorStop(1, fmRgba(glowCol, 0));
@@ -933,13 +985,14 @@ export function drawFrame(
   // xw spin and a positional jitter; the roll fidget adds one full inversion.
   const confSpin =
     state === "confused" ? Math.sin(et * Math.PI * 5) * 0.9 * Math.sin(et * Math.PI) * 0.2 : 0;
-  const spin = rollExtra + confSpin + (reply?.spin ?? 0);
+  // The calm first mate's emotes play without a spin.
+  const spin = calm ? 0 : rollExtra + confSpin + (reply?.spin ?? 0);
   const ca = Math.cos(sim.a + spin);
   const sa2 = Math.sin(sim.a + spin);
   // A reply's nod (and the tuck's look up) pitches the yz rotation.
   const cb = Math.cos(sim.b + (reply?.pitch ?? 0));
   const sb2 = Math.sin(sim.b + (reply?.pitch ?? 0));
-  const jit = cur.jitter * Math.sin(et * Math.PI) * 0.09;
+  const jit = calm ? 0 : cur.jitter * Math.sin(et * Math.PI) * 0.09;
   const pts = FM_V.map(([x = 0, y = 0, z = 0, w = 0], i) => {
     const x1 = x * ca - w * sa2;
     const w1 = x * sa2 + w * ca;
@@ -977,8 +1030,11 @@ export function drawFrame(
         p[1] += (c - p[1]) * f;
         continue;
       }
-      const ang =
-        (FM_RING_DIR[slot.ri] as number) * sim.hs + (slot.k / slot.n) * Math.PI * 2 - Math.PI / 2;
+      // The calm rings hold the app icon's pose; otherwise they turn with the spin.
+      const turn = calm
+        ? (CALM_REST[slot.ri] as number)
+        : (FM_RING_DIR[slot.ri] as number) * sim.hs;
+      const ang = turn + (slot.k / slot.n) * Math.PI * 2 - Math.PI / 2;
       p[0] += (c + Math.cos(ang) * (FM_RING_R[slot.ri] as number) * rf - p[0]) * f;
       p[1] += (c + Math.sin(ang) * (FM_RING_R[slot.ri] as number) * rf - p[1]) * f;
     }
@@ -1054,7 +1110,7 @@ export function drawFrame(
     // settle on a sky figure; Algol's eclipse dims what is left.
     const bhDim = (1 - Math.min(windProgress[p] ?? 0, windProgress[q] ?? 0) * 0.97) * dim;
     let alpha = Math.max(0.3, Math.min(0.9, 0.35 + depth * 0.5)) * boost;
-    if (cur.shimmer > 0) {
+    if (cur.shimmer > 0 && !calm) {
       // Gentle, low-frequency shimmer - fast alpha strobing flickers badly
       // under acrylic blur.
       alpha *= 1 - cur.shimmer * 0.3 * (0.5 + 0.5 * Math.sin(now / 240 + i * 2.7));
@@ -1073,7 +1129,7 @@ export function drawFrame(
     alpha *= wireFade;
     // The cinch dims the outer cell and lifts every wire at its end.
     if (P[3] > 0 && Q[3] > 0) alpha *= cinchB.outer;
-    alpha *= (1 + 0.5 * cinchLift) * (1 + 0.5 * squeeze);
+    alpha *= (1 + 0.5 * liftK) * (1 + 0.5 * squeeze);
     if (mv) alpha *= mtWire * (1 - Math.max(stormProgress[p] ?? 0, stormProgress[q] ?? 0) * 0.97);
     if (alpha < 0.02) {
       edgeSkip[i] = 1;
@@ -1096,6 +1152,18 @@ export function drawFrame(
       edgeCore[i] = 1;
       edgeCoreAlpha[i] = Math.max(edgeCoreAlpha[i] as number, Math.min(1, alpha) * 0.7 * squeeze);
     }
+    if (calm && FM_RINGEDGE[i] && f > 0.01) {
+      // The slow breath lifts the rings' own wires.
+      const L = ringLight(calm, (FM_FLAT[p] as FlatSlot).ri) * f;
+      if (L > 0.01) {
+        edgeMix[i] = Math.min(1, (edgeMix[i] as number) + L);
+        edgeAlpha[i] = Math.min(1, (edgeAlpha[i] as number) * (1 + 0.6 * L));
+        if (!lightBg) {
+          edgeCore[i] = 1;
+          edgeCoreAlpha[i] = Math.max(edgeCoreAlpha[i] as number, Math.min(1, 0.75 * L));
+        }
+      }
+    }
     edgeCool[i] = ck;
     // The flicker is filament, not floodlight: the halo mask's shares divide
     // the waver back out, so the blurred under-glow stays at the rig's own
@@ -1113,7 +1181,7 @@ export function drawFrame(
     const apex = i === CR_LAYOUT.apexes[0] || i === CR_LAYOUT.apexes[1];
     const sink = !apex && slot.ri === 2;
     const fade = (slot.ri === 2 ? 1 - f : 1) * (sink ? 1 - ck : 1);
-    const pulseK = 1 + cur.pulse * 0.6 * Math.max(0, Math.sin(now / 300 + i * 0.8));
+    const pulseK = calm ? 1 : 1 + cur.pulse * 0.6 * Math.max(0, Math.sin(now / 300 + i * 0.8));
     const m = Math.max(Math.max(0, Math.min(1, 0.5 + P[3] * 0.6)), f);
     dotMix[i] = m;
     dotR[i] = (2.1 + 0.7 * m) * pulseK * (size / 280) * (skyDots.scale[i] as number);
@@ -1122,7 +1190,7 @@ export function drawFrame(
       fade *
       (skyDots.fade[i] as number) *
       dim *
-      (1 + 0.4 * cinchLift);
+      (1 + 0.4 * liftK);
     // A token flicker lights the dot cores too, weaker than the wires.
     const cored = (heatCore > 0.02 || flick > 0.2) && m > 0.4 && fade > 0.5;
     const apexCore = apex ? ck : 0;
@@ -1142,6 +1210,13 @@ export function drawFrame(
     if (white > 0.02) {
       dotCore[i] = 1;
       dotCoreAlpha[i] = Math.max(dotCoreAlpha[i] as number, white * fade * dim);
+    }
+    if (calm && slot.ri < 2 && f > 0.01 && !lightBg) {
+      const L = ringLight(calm, slot.ri) * f;
+      if (L > 0.01) {
+        dotCore[i] = 1;
+        dotCoreAlpha[i] = Math.max(dotCoreAlpha[i] as number, Math.min(1, 0.85 * L));
+      }
     }
     dotCool[i] = ck;
     dotHalo[i] = apex ? 1 - ck + ck * CR.apexGlow : 1 - ck;
@@ -1239,6 +1314,18 @@ export function drawFrame(
     1,
   );
   ctx.globalAlpha = 1;
+  if (calm && f > 0.01) {
+    drawRingLight(
+      ctx,
+      calm,
+      [FM_RINGS[0] as number[], FM_RINGS[1] as number[]],
+      pts,
+      f,
+      lightBg ? accRgb : coolRgb,
+      lightBg ? accRgb : coolCoreRgb,
+      size / 280,
+    );
+  }
   if (stormGlints.length > 0) {
     drawMeteorStormGlints(ctx, stormGlints, { wire: briRgb, bg: bgRgb, boost });
   }
@@ -1265,7 +1352,8 @@ export function drawFrame(
       ctx.fill();
     }
   }
-  if (state === "celebrate")
+  // The calm first mate's celebration lights no sparkles.
+  if (state === "celebrate" && !calm)
     drawSparkles(ctx, c, c, band(et, 0.12, 0.1, 0.7, 0.3), R * 1.5, glowRgb);
   if (fv === "orbit") {
     // Orbit fidget: one loose dot laps the structure with a short trail.
@@ -1288,12 +1376,15 @@ export function drawFrame(
     }
   }
 
-  if (notice.strength > 0.005) {
+  // The calm notice ring fades in and out where it stands instead of spreading.
+  const noticeLight = calm ? calm.notice : notice.strength;
+  if (noticeLight > 0.005) {
     // The notice ring: line-art like every garnish, kept inside the canvas.
-    ctx.strokeStyle = fmRgbaOf(glowRgb, 0.6 * notice.strength);
+    ctx.strokeStyle = fmRgbaOf(glowRgb, 0.6 * noticeLight);
     ctx.lineWidth = 1.4 * (size / 280);
     ctx.beginPath();
-    ctx.arc(c, c, Math.min(size * 0.48, R * (1.1 + 0.65 * notice.spread)), 0, TAU);
+    const spread = calm ? 0 : notice.spread;
+    ctx.arc(c, c, Math.min(size * 0.48, R * (1.1 + 0.65 * spread)), 0, TAU);
     ctx.stroke();
   }
 
