@@ -1014,6 +1014,8 @@ public enum PhoneMessages {
     public static func `commandMessageScrollCardUpWords`() -> String { PhoneWords.format("commandMessageScrollCardUpWords", []) }
     public static func `commandMessageTakeBack`() -> String { PhoneWords.format("commandMessageTakeBack", []) }
     public static func `commandMessageTakeBackWords`() -> String { PhoneWords.format("commandMessageTakeBackWords", []) }
+    public static func `commandModelsCheck`() -> String { PhoneWords.format("commandModelsCheck", []) }
+    public static func `commandModelsCheckWords`() -> String { PhoneWords.format("commandModelsCheckWords", []) }
     public static func `commandMoveDown`() -> String { PhoneWords.format("commandMoveDown", []) }
     public static func `commandMoveDownWords`() -> String { PhoneWords.format("commandMoveDownWords", []) }
     public static func `commandMoveFirst`() -> String { PhoneWords.format("commandMoveFirst", []) }
@@ -5074,6 +5076,8 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsFirstmateAccountTagTitle`() -> String { PhoneWords.format("settingsSubscriptionsFirstmateAccountTagTitle", []) }
     public static func `settingsSubscriptionsHeading`() -> String { PhoneWords.format("settingsSubscriptionsHeading", []) }
     public static func `settingsSubscriptionsKindSubscription`() -> String { PhoneWords.format("settingsSubscriptionsKindSubscription", []) }
+    public static func `settingsSubscriptionsMenuCheckModels`() -> String { PhoneWords.format("settingsSubscriptionsMenuCheckModels", []) }
+    public static func `settingsSubscriptionsMenuCheckModelsDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuCheckModelsDetail", []) }
     public static func `settingsSubscriptionsMenuDisconnect`() -> String { PhoneWords.format("settingsSubscriptionsMenuDisconnect", []) }
     public static func `settingsSubscriptionsMenuKeepGoing`() -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoing", []) }
     public static func `settingsSubscriptionsMenuKeepGoingDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoingDetail", []) }
@@ -5090,6 +5094,14 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsMenuUseResetDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuUseResetDetail", []) }
     public static func `settingsSubscriptionsMenuUseResets`() -> String { PhoneWords.format("settingsSubscriptionsMenuUseResets", []) }
     public static func `settingsSubscriptionsMenuUseResetsDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuUseResetsDetail", []) }
+    public static func `settingsSubscriptionsModelCheckBusy`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckBusy", []) }
+    public static func `settingsSubscriptionsModelCheckDone`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckDone", []) }
+    public static func `settingsSubscriptionsModelCheckFailed`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckFailed", []) }
+    public static func `settingsSubscriptionsModelCheckMissing`(`provider`: String) -> String { PhoneWords.format("settingsSubscriptionsModelCheckMissing", [`provider`]) }
+    public static func `settingsSubscriptionsModelCheckNone`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckNone", []) }
+    public static func `settingsSubscriptionsModelCheckRunning`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckRunning", []) }
+    public static func `settingsSubscriptionsModelCheckSignedOut`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckSignedOut", []) }
+    public static func `settingsSubscriptionsModelCheckTimedOut`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckTimedOut", []) }
     public static func `settingsSubscriptionsNoReader`() -> String { PhoneWords.format("settingsSubscriptionsNoReader", []) }
     public static func `settingsSubscriptionsNoReaderKey`(`apiKey`: String) -> String { PhoneWords.format("settingsSubscriptionsNoReaderKey", [`apiKey`]) }
     public static func `settingsSubscriptionsNotChosenYet`() -> String { PhoneWords.format("settingsSubscriptionsNotChosenYet", []) }
@@ -5819,6 +5831,7 @@ public enum PhoneMessages {
     public static func `viewHomeUpdateStarting`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateStarting", [`name`]) }
     public static func `viewHomeUpdateTryAgain`() -> String { PhoneWords.format("viewHomeUpdateTryAgain", []) }
     public static func `viewHomeUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("viewHomeUpdateWaitingFor", [`tasks`]) }
+    public static func `viewModelCheckUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewModelCheckUpdateThere", [`mac`]) }
     public static func `viewPillNewer`(`name`: String) -> String { PhoneWords.format("viewPillNewer", [`name`]) }
     public static func `viewPillNewerHears`(`name`: String) -> String { PhoneWords.format("viewPillNewerHears", [`name`]) }
     public static func `viewPillOlderHears`(`name`: String) -> String { PhoneWords.format("viewPillOlderHears", [`name`]) }
@@ -6878,6 +6891,8 @@ extension PhoneWords {
         "commandMessageScrollCardUpWords": [],
         "commandMessageTakeBack": [],
         "commandMessageTakeBackWords": [],
+        "commandModelsCheck": [],
+        "commandModelsCheckWords": [],
         "commandMoveDown": [],
         "commandMoveDownWords": [],
         "commandMoveFirst": [],
@@ -10938,6 +10953,8 @@ extension PhoneWords {
         "settingsSubscriptionsFirstmateAccountTagTitle": [],
         "settingsSubscriptionsHeading": [],
         "settingsSubscriptionsKindSubscription": [],
+        "settingsSubscriptionsMenuCheckModels": [],
+        "settingsSubscriptionsMenuCheckModelsDetail": [],
         "settingsSubscriptionsMenuDisconnect": [],
         "settingsSubscriptionsMenuKeepGoing": [],
         "settingsSubscriptionsMenuKeepGoingDetail": [],
@@ -10954,6 +10971,14 @@ extension PhoneWords {
         "settingsSubscriptionsMenuUseResetDetail": [],
         "settingsSubscriptionsMenuUseResets": [],
         "settingsSubscriptionsMenuUseResetsDetail": [],
+        "settingsSubscriptionsModelCheckBusy": [],
+        "settingsSubscriptionsModelCheckDone": [],
+        "settingsSubscriptionsModelCheckFailed": [],
+        "settingsSubscriptionsModelCheckMissing": ["provider"],
+        "settingsSubscriptionsModelCheckNone": [],
+        "settingsSubscriptionsModelCheckRunning": [],
+        "settingsSubscriptionsModelCheckSignedOut": [],
+        "settingsSubscriptionsModelCheckTimedOut": [],
         "settingsSubscriptionsNoReader": [],
         "settingsSubscriptionsNoReaderKey": ["apiKey"],
         "settingsSubscriptionsNotChosenYet": [],
@@ -11683,6 +11708,7 @@ extension PhoneWords {
         "viewHomeUpdateStarting": ["name"],
         "viewHomeUpdateTryAgain": [],
         "viewHomeUpdateWaitingFor": ["tasks"],
+        "viewModelCheckUpdateThere": ["mac"],
         "viewPillNewer": ["name"],
         "viewPillNewerHears": ["name"],
         "viewPillOlderHears": ["name"],

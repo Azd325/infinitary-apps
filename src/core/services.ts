@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { emptyTranscript } from "@shared/crewTranscript";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
@@ -214,19 +215,20 @@ export async function createServices(
   // every computer that runs work builds its own. The rail protects the
   // slot record's starter and kept ids, read once a read lands, long after
   // the record exists below.
-  const { vault, served, refreshCatalogs, readAccount, readStale } = createAccountStore(paths, {
-    pi: piBackend,
-    backends: [claudeBackend, antigravity.backend],
-    antigravityOffers: antigravity.offers,
-    holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
-    signOutCodex: (home) => signOutCodexHome(home, host.app.version),
-    packaged: host.app.packaged,
-    claudeConfigDir: () => defaultClaudeConfigDir(),
-    rail: { protectedIds: (providerId) => slots.protectedIds(providerId) },
-    onSettled: () => onCatalogSettled(),
-    log: (line) => console.warn(`[models] ${line}`),
-    info: (line) => console.info(`[models] ${line}`),
-  });
+  const { vault, served, refreshCatalogs, readAccount, checkAccount, readStale } =
+    createAccountStore(paths, {
+      pi: piBackend,
+      backends: [claudeBackend, antigravity.backend],
+      antigravityOffers: antigravity.offers,
+      holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
+      signOutCodex: (home) => signOutCodexHome(home, host.app.version),
+      packaged: host.app.packaged,
+      claudeConfigDir: () => defaultClaudeConfigDir(),
+      rail: { protectedIds: (providerId) => slots.protectedIds(providerId) },
+      onSettled: () => onCatalogSettled(),
+      log: (line) => console.warn(`[models] ${line}`),
+      info: (line) => console.info(`[models] ${line}`),
+    });
   await vault.warm();
   await loginPath;
   const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
@@ -1781,6 +1783,11 @@ export async function createServices(
       void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
       return antigravity.opened();
     },
+    // Antigravity's list is what its program offers, so its check is the offer check.
+    checkModels: (accountId) =>
+      vault.get(accountId)?.providerId === ANTIGRAVITY_PROVIDER_ID
+        ? antigravity.checkAccount(accountId)
+        : checkAccount(accountId),
     settings,
     notificationsSwitched: () => notifier.switched(),
     runbooks,

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -140,7 +141,12 @@ const SONNET_5_6: ClaudeModelRow = {
 async function countedClaudeStore() {
   const dir = scratchDir("infinitary-account-store-");
   const configDir = join(dir, "claude-config");
-  const client = { rows: CLIENT_ROWS, reads: [] as number[] };
+  const client = {
+    rows: CLIENT_ROWS,
+    reads: [] as number[],
+    /** The words the client fails with, if it does. */
+    fails: undefined as string | undefined,
+  };
   let clock = Date.parse("2026-12-03T09:00:00Z");
   const store = createAccountStore(
     { accountsDir: join(dir, "accounts") },
@@ -151,6 +157,7 @@ async function countedClaudeStore() {
       claudeList: {
         read: async () => {
           client.reads.push(clock);
+          if (client.fails) throw new Error(client.fails);
           return client.rows;
         },
         clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
@@ -265,5 +272,45 @@ describe("when a Claude account's list is read again", () => {
       }
       release?.();
     }
+  });
+});
+
+/**
+ * INF-8664's approved plan, part 3: Check for new models reads one
+ * account's list now and the row says "Checked just now" or why it failed.
+ */
+describe("Check for new models on one account", () => {
+  it("lists a model the client gained since the last read and answers checked", async () => {
+    const store = await countedClaudeStore();
+    await store.served.refresh(store.accountId);
+    store.client.rows = [SONNET_5_6, ...CLIENT_ROWS];
+
+    expect(await store.checkAccount(store.accountId)).toBe("checked");
+    expect(store.client.reads).toHaveLength(2);
+    expect(store.servedIds()).toContain("claude-sonnet-5-6");
+  });
+
+  it("answers busy while a session holds the account's store, and reads nothing", async () => {
+    const store = await countedClaudeStore();
+    const release = await acquireSessionLease(store.configDir);
+    expect(await store.checkAccount(store.accountId)).toBe("busy");
+    expect(store.client.reads).toHaveLength(0);
+    release();
+  });
+
+  it("names a missing client, and any other failure as failed", async () => {
+    const store = await countedClaudeStore();
+    store.client.fails = CLAUDE_CLIENT_MISSING_TEXT;
+    expect(await store.checkAccount(store.accountId)).toBe("missing");
+    store.client.fails = "the client exited with code 1";
+    expect(await store.checkAccount(store.accountId)).toBe("failed");
+  });
+
+  it("has nothing to check for a paused account or one that is gone", async () => {
+    const store = await countedClaudeStore();
+    expect(await store.checkAccount("acct_gone")).toBe("none");
+    await store.vault.setEnabled(store.accountId, false);
+    expect(await store.checkAccount(store.accountId)).toBe("none");
+    expect(store.client.reads).toHaveLength(0);
   });
 });
