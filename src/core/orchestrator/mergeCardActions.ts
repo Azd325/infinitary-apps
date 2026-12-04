@@ -15,7 +15,7 @@ import type { CardActionUndone } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { approvableOffer, matchesOfferDestination, taskPull } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
-import { heldPullReview } from "./pullReviews";
+import { offeredPullReview } from "./pullReviews";
 import { readerWroteCard } from "./readerData";
 import type { MergeBehind } from "./settleCardFacts";
 import { mergesInOwnBatch } from "./workShape";
@@ -199,11 +199,13 @@ export class MergeCardActions {
     const head = offer.baseline.headSha;
     // A review the host still requires holds a merge the checks would let
     // through: the click keeps the approval until it clears (docs/forge.md,
-    // "A review the host requires"). A named pull request is held at its own
-    // number and reviewed version.
-    const held = merge?.review
-      ? reviewed && heldPullReview(record.delivery?.pullReview, reviewed.number, reviewed.headSha)
-      : heldPullReview(record.delivery?.pullReview, record.delivery?.prNumber, head);
+    // "A review the host requires"). It is the fact the strip's Approval
+    // state shows, and holds only the pull request and version this card offers.
+    const kept = offeredPullReview(record.delivery);
+    const held =
+      kept &&
+      kept.head === (merge?.review ? reviewed?.headSha : head) &&
+      (!merge?.review || reviewed?.number === kept.number);
     const passed = reviewed?.batch
       ? MERGE_WORDS.batch
       : held

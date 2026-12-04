@@ -5178,6 +5178,7 @@
 "settleApprovalNoOne" = "erforderlich, noch niemand angefragt";
 "settleApprovalWaitsOn" = "wartet auf %1$@";
 "settleApprovalWaitsOnOwners" = "wartet auf %1$@ (Code-Verantwortliche)";
+"settleApprovalWaitsOnSomeOwners" = "wartet auf %2$@ (Code-Verantwortliche: %1$@)";
 "settleBranchOpenElsewhere" = "der Branch, in den es zusammengeführt wird, ist in einem anderen Ordner geöffnet – wechsle dort zuerst zu einem anderen Branch";
 "settleCannotMerge" = "Zusammenführen nicht möglich: %1$@";
 "settleCouldNotDiscard" = "Verwerfen nicht möglich: %1$@";

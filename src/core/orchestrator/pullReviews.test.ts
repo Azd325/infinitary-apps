@@ -105,6 +105,20 @@ describe("the review a task's pull request reading keeps", () => {
     expect(kept(tasks)).toMatchObject({ state: "changes-requested" });
     expect(runbookLines(tasks)).toEqual([]);
   });
+
+  // INF-8780 review, f15: the fact is the task's own pull request's; a
+  // reading of another one the task reviews keeps nothing and tells nothing.
+  it("keeps nothing from another pull request the task reads", () => {
+    const tasks = fixture();
+    observePullReview(tasks, "invite", pull(), 5_000, false);
+    const other = pull({
+      number: 31,
+      review: { state: "changes-requested", changesBy: [{ name: "carol" }] },
+    });
+    observePullReview(tasks, "invite", other, 6_000, false);
+    expect(kept(tasks)).toMatchObject({ number: 12, state: "required", at: 5_000 });
+    expect(runbookLines(tasks)).toEqual([]);
+  });
 });
 
 describe("the review that holds the version on offer", () => {

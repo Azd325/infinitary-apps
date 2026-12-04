@@ -76,12 +76,16 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
     // Read again every 5 minutes, never sooner.
     expect(retryAt - Date.now()).toBeGreaterThan(4 * 60_000);
     expect(retryAt - Date.now()).toBeLessThanOrEqual(5 * 60_000);
+    // A read GitHub cannot answer says nothing new: the wait stays the
+    // review's, never another hold and back (INF-8780 review, f3).
+    h.forge.review = { state: "unknown" };
     vi.setSystemTime(retryAt + 1);
     ticker.tick();
     await tick();
     // Still owed: nothing merges, and the wait stands.
     expect(h.forge.merges).toEqual([]);
     await vi.waitFor(() => expect(h.authorization()?.retryAt).toBeGreaterThan(retryAt));
+    expect(h.authorization()?.waiting).toMatchObject({ on: "review", head: APPROVED });
 
     h.forge.readiness = "clean";
     h.forge.review = undefined;

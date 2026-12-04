@@ -5376,6 +5376,7 @@ public enum PhoneMessages {
     public static func `settleApprovalNoOne`() -> String { PhoneWords.format("settleApprovalNoOne", []) }
     public static func `settleApprovalWaitsOn`(`who`: String) -> String { PhoneWords.format("settleApprovalWaitsOn", [`who`]) }
     public static func `settleApprovalWaitsOnOwners`(`who`: String) -> String { PhoneWords.format("settleApprovalWaitsOnOwners", [`who`]) }
+    public static func `settleApprovalWaitsOnSomeOwners`(`owners`: String, `who`: String) -> String { PhoneWords.format("settleApprovalWaitsOnSomeOwners", [`owners`, `who`]) }
     public static func `settleBranchOpenElsewhere`() -> String { PhoneWords.format("settleBranchOpenElsewhere", []) }
     public static func `settleCannotMerge`(`problem`: String) -> String { PhoneWords.format("settleCannotMerge", [`problem`]) }
     public static func `settleCouldNotDiscard`(`problem`: String) -> String { PhoneWords.format("settleCouldNotDiscard", [`problem`]) }
@@ -11221,6 +11222,7 @@ extension PhoneWords {
         "settleApprovalNoOne": [],
         "settleApprovalWaitsOn": ["who"],
         "settleApprovalWaitsOnOwners": ["who"],
+        "settleApprovalWaitsOnSomeOwners": ["owners", "who"],
         "settleBranchOpenElsewhere": [],
         "settleCannotMerge": ["problem"],
         "settleCouldNotDiscard": ["problem"],

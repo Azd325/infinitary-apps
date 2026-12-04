@@ -5,6 +5,7 @@
   "settleApprovalNoOne": "obligatoria, aún no se pidió a nadie",
   "settleApprovalWaitsOn": "espera a {who}",
   "settleApprovalWaitsOnOwners": "espera a {who} (propietarios del código)",
+  "settleApprovalWaitsOnSomeOwners": "espera a {who} (propietarios del código: {owners})",
   "settleBranchOpenElsewhere": "la rama en la que se fusiona está abierta en otra carpeta: cambia esa carpeta a otra rama primero",
   "settleCannotMerge": "No se puede fusionar: {problem}",
   "settleCouldNotDiscard": "No se pudo descartar: {problem}",

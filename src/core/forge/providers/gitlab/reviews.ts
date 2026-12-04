@@ -14,42 +14,14 @@ function named(user: UserJson): PullReviewer[] {
 }
 
 /**
- * The statuses GitLab documents for a hold that is not a person's review;
- * any status not named here, such as one GitLab is still working out or
- * one from a newer GitLab, says nothing about a review.
- */
-const NOT_A_REVIEW = new Set([
-  "mergeable",
-  "conflict",
-  "need_rebase",
-  "draft_status",
-  "ci_must_pass",
-  "ci_still_running",
-  "discussions_not_resolved",
-  "blocked_status",
-  "broken_status",
-  "external_status_checks",
-  "jira_association_missing",
-  "locked_paths",
-  "locked_lfs_files",
-  "merge_request_blocked",
-  "merge_time",
-  "not_open",
-  "policies_denied",
-  "security_policy_pipeline_check",
-  "security_policy_violations",
-  "status_checks_must_pass",
-  "title_regex",
-  "commits_status",
-]);
-
-/**
  * A merge request's review fact from GitLab's own merge status
  * (`detailed_merge_status`): `requested_changes` is a reviewer asking for
  * changes, named by the reviewers list; `not_approved` waits on an approval,
- * from the reviewers not yet among those who approved. A documented hold
- * of another kind is no review; any other status is unknown. `read` reads a path of the merge
- * request; a list it cannot read names no one, and the state still stands.
+ * from the reviewers not yet among those who approved. Any other status is
+ * unknown, never none: GitLab reports one hold at a time, so a hold such as
+ * `ci_must_pass` can stand in front of a `not_approved` it does not show.
+ * `read` reads a path of the merge request; a list it cannot read names no
+ * one, and the state still stands.
  */
 export async function gitlabReview(
   status: string | undefined,
@@ -63,8 +35,7 @@ export async function gitlabReview(
     );
     return { state: "changes-requested", ...(changesBy.length ? { changesBy } : {}) };
   }
-  if (status !== "not_approved")
-    return { state: status && NOT_A_REVIEW.has(status) ? "none" : "unknown" };
+  if (status !== "not_approved") return { state: "unknown" };
   let approved: Set<string> | undefined;
   try {
     const answer = (await read("approvals")) as ApprovalsJson;

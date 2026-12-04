@@ -994,7 +994,7 @@ Each host is read in its own terms, and only for an open pull request the host d
 | Host | Read from |
 | --- | --- |
 | GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner) and `latestOpinionatedReviews`; a failed read is unknown |
-| GitLab | `detailed_merge_status` (`not_approved` is required, `requested_changes` a changes request), with `.../approvals` for who has approved and `.../reviewers` for who asked for changes |
+| GitLab | `detailed_merge_status` (`not_approved` is required, `requested_changes` a changes request, any other hold unknown, since GitLab shows one hold at a time and another can stand in front of an approval), with `.../approvals` for who has approved and `.../reviewers` for who asked for changes |
 | Bitbucket Cloud | the blocking mergeability checks (`minimum_approvals`, `minimum_default_reviewer_approvals`, `no_changes_requested`) and the pull request's participants |
 | Bitbucket Data Center | a vetoed merge's reviewers by their typed status (`NEEDS_WORK`, `UNAPPROVED`); no reviewer to name is unknown, since the veto's words are never parsed |
 

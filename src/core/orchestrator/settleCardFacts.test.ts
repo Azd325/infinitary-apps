@@ -376,6 +376,20 @@ describe("a merge card's Approval state (INF-8759)", () => {
     ).toEqual({ level: "waiting", words: "Approval waits on @octo/web-owners (code owners)" });
   });
 
+  // INF-8780 review, f4: a code owner is marked whoever else the review waits on.
+  it("marks the code owners among other reviewers", () => {
+    expect(
+      strip({
+        state: "required",
+        waitsOn: [{ name: "alice" }, { name: "octo/web-owners", team: true, codeOwner: true }],
+        ...at,
+      }),
+    ).toEqual({
+      level: "waiting",
+      words: "Approval waits on @alice, @octo/web-owners (code owners: @octo/web-owners)",
+    });
+  });
+
   it("names who asked for changes", () => {
     expect(strip({ state: "changes-requested", changesBy: [{ name: "bob" }], ...at })).toEqual({
       level: "warn",

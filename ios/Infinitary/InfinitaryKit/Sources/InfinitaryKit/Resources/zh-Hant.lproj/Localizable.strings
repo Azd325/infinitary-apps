@@ -5178,6 +5178,7 @@
 "settleApprovalNoOne" = "必要，尚未請人審查";
 "settleApprovalWaitsOn" = "等待 %1$@";
 "settleApprovalWaitsOnOwners" = "等待 %1$@（程式碼擁有者）";
+"settleApprovalWaitsOnSomeOwners" = "等待 %2$@（程式碼擁有者：%1$@）";
 "settleBranchOpenElsewhere" = "要合併進的分支在另一個資料夾中開啟著，請先把那個資料夾切換到其他分支";
 "settleCannotMerge" = "無法合併：%1$@";
 "settleCouldNotDiscard" = "無法捨棄：%1$@";

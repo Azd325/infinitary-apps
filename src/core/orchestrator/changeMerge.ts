@@ -15,7 +15,7 @@ import {
   hostedPresentation,
   samePresentationDestination,
 } from "@shared/presentationDestination";
-import { reviewHolds, reviewWho } from "@shared/pullReview";
+import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import {
   BATCH_WAITING_WORDS,
@@ -61,6 +61,7 @@ import {
   requestAtRepo,
   savedRequestAtRepo,
 } from "./publicationRepo";
+import { heldPullReview } from "./pullReviews";
 import { carryPassedReview } from "./reviewCarry";
 import { taskContributesUpstream } from "./workShape";
 
@@ -413,7 +414,8 @@ export class ChangeMerge {
         // made since the checks were read is the merge, never a closed pull request.
         if (pull.merged) return alreadyMerged(forge, pull, head);
         this.checks.observeReview(taskId, pull);
-        const held = readinessStop(forge, pull, { head });
+        const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
+        const held = readinessStop(forge, pull, { head }, kept);
         if (held) return held;
       }
       // The change's saved story, the same way a continuing merge reads it.
@@ -1408,7 +1410,9 @@ export class ChangeMerge {
       if (guard.prNumber !== undefined) {
         const pull = await this.context.pullOf(forge, guard.prNumber);
         if (taskId !== undefined) this.checks.observeReview(taskId, pull);
-        const held = readinessStop(forge, pull, guard);
+        const kept =
+          taskId === undefined ? undefined : this.options.tasks.get(taskId)?.delivery?.pullReview;
+        const held = readinessStop(forge, pull, guard, kept);
         if (held?.stop && held.stop !== "computing") return held.stop;
       }
     } catch {
@@ -1648,6 +1652,8 @@ export function readinessStop(
   forge: Forge,
   pull: ForgePull,
   guard: Pick<MergeGuard, "head">,
+  /** The review the task keeps for its pull request (`delivery.pullReview`). */
+  kept?: KeptPullReview,
 ): PrOutcome | undefined {
   const label = numberLabel(forge, pull.number);
   const place = forge.place ?? "the project's host";
@@ -1671,11 +1677,17 @@ export function readinessStop(
   const { stop, plain } = readinessStops(place)[pull.readiness];
   // A blocked pull request whose review still holds it waits for the
   // reviewers (docs/forge.md, "A review the host requires"); the captain
-  // reads who in the kept merge's catalog words, the first mate here.
-  if (pull.readiness === "blocked" && pull.review && reviewHolds(pull.review)) {
-    const who = reviewWho(pull.review);
+  // reads who in the kept merge's catalog words, the first mate here. A read
+  // that cannot say keeps the review kept for this version, so one
+  // unanswered read never turns the wait into another and back.
+  const review =
+    !pull.review || pull.review.state === "unknown"
+      ? (heldPullReview(kept, pull.number, pull.headSha) ?? pull.review)
+      : pull.review;
+  if (pull.readiness === "blocked" && review && reviewHolds(review)) {
+    const who = reviewWho(review);
     // i18n-exempt: tool text the first mate reads, never shown to a person
-    const waits = `Cannot merge yet: ${place} holds ${label} for a review (${pull.review.state}${who ? `: ${who}` : ""}).`;
+    const waits = `Cannot merge yet: ${place} holds ${label} for a review (${review.state}${who ? `: ${who}` : ""}).`;
     return { ok: false, text: `${waits} ${fixedHoldWords("host-rules")}`, plain, stop: "review" };
   }
   return {

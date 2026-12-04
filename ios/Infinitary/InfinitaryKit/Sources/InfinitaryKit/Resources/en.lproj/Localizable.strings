@@ -5178,6 +5178,7 @@
 "settleApprovalNoOne" = "required, no one is asked yet";
 "settleApprovalWaitsOn" = "waits on %1$@";
 "settleApprovalWaitsOnOwners" = "waits on %1$@ (code owners)";
+"settleApprovalWaitsOnSomeOwners" = "waits on %2$@ (code owners: %1$@)";
 "settleBranchOpenElsewhere" = "the branch it merges into is open in another folder - switch that folder to another branch first";
 "settleCannotMerge" = "Cannot merge: %1$@";
 "settleCouldNotDiscard" = "Could not discard: %1$@";

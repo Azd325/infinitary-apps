@@ -165,9 +165,11 @@ describe("GitLabForge", () => {
       expect((await forge.pull(4)).review).toEqual({ state: "required" });
     });
 
+    // GitLab reports one hold at a time, so a hold of another kind can stand
+    // in front of a not_approved it does not show (INF-8780 review, f2).
     it.each([
-      ["ci_must_pass", { state: "none" }],
-      ["discussions_not_resolved", { state: "none" }],
+      ["ci_must_pass", { state: "unknown" }],
+      ["discussions_not_resolved", { state: "unknown" }],
       ["checking", { state: "unknown" }],
       ["a status from a newer GitLab", { state: "unknown" }],
     ])("reads %s as %j", async (status, review) => {

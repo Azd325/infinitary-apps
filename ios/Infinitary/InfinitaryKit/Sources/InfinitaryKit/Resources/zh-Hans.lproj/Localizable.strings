@@ -5178,6 +5178,7 @@
 "settleApprovalNoOne" = "必需，尚未请人审查";
 "settleApprovalWaitsOn" = "等待 %1$@";
 "settleApprovalWaitsOnOwners" = "等待 %1$@（代码所有者）";
+"settleApprovalWaitsOnSomeOwners" = "等待 %2$@（代码所有者：%1$@）";
 "settleBranchOpenElsewhere" = "要合并进的分支在另一个文件夹中打开着——请先把那个文件夹切换到其他分支";
 "settleCannotMerge" = "无法合并：%1$@";
 "settleCouldNotDiscard" = "无法丢弃：%1$@";

@@ -5,6 +5,7 @@
   "settleApprovalNoOne": "obrigatória, ninguém foi chamado ainda",
   "settleApprovalWaitsOn": "aguarda {who}",
   "settleApprovalWaitsOnOwners": "aguarda {who} (donos do código)",
+  "settleApprovalWaitsOnSomeOwners": "aguarda {who} (donos do código: {owners})",
   "settleBranchOpenElsewhere": "o branch em que ele é mesclado está aberto em outra pasta - mude essa pasta para outro branch primeiro",
   "settleCannotMerge": "Não é possível mesclar: {problem}",
   "settleCouldNotDiscard": "Não foi possível descartar: {problem}",

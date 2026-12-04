@@ -5180,6 +5180,7 @@
 "settleApprovalNoOne" = "필수, 아직 요청받은 사람 없음";
 "settleApprovalWaitsOn" = "%1$@ 기다리는 중";
 "settleApprovalWaitsOnOwners" = "%1$@ 기다리는 중(코드 소유자)";
+"settleApprovalWaitsOnSomeOwners" = "%2$@ 기다리는 중(코드 소유자: %1$@)";
 "settleBranchOpenElsewhere" = "병합할 분기가 다른 폴더에서 열려 있어요. 먼저 그 폴더를 다른 분기로 바꾸세요";
 "settleCannotMerge" = "병합할 수 없어요: %1$@";
 "settleCouldNotDiscard" = "폐기하지 못했어요: %1$@";

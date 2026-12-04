@@ -5178,6 +5178,7 @@
 "settleApprovalNoOne" = "必須、まだ誰にも依頼されていません";
 "settleApprovalWaitsOn" = "%1$@ 待ち";
 "settleApprovalWaitsOnOwners" = "%1$@ 待ち（コードオーナー）";
+"settleApprovalWaitsOnSomeOwners" = "%2$@ 待ち（コードオーナー: %1$@）";
 "settleBranchOpenElsewhere" = "マージ先のブランチが別のフォルダで開かれています - 先にそのフォルダを別のブランチに切り替えてください";
 "settleCannotMerge" = "マージできません：%1$@";
 "settleCouldNotDiscard" = "破棄できませんでした：%1$@";

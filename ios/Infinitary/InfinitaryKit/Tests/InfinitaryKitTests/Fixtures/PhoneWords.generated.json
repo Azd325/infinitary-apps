@@ -4537,6 +4537,7 @@
   {"said":{"m":"settleApprovalNoOne"},"words":"required, no one is asked yet"},
   {"said":{"m":"settleApprovalWaitsOn","a":{"who":"‹who›"}},"words":"waits on ‹who›"},
   {"said":{"m":"settleApprovalWaitsOnOwners","a":{"who":"‹who›"}},"words":"waits on ‹who› (code owners)"},
+  {"said":{"m":"settleApprovalWaitsOnSomeOwners","a":{"owners":"‹owners›","who":"‹who›"}},"words":"waits on ‹who› (code owners: ‹owners›)"},
   {"said":{"m":"settleBranchOpenElsewhere"},"words":"the branch it merges into is open in another folder - switch that folder to another branch first"},
   {"said":{"m":"settleCannotMerge","a":{"problem":"‹problem›"}},"words":"Cannot merge: ‹problem›"},
   {"said":{"m":"settleCouldNotDiscard","a":{"problem":"‹problem›"}},"words":"Could not discard: ‹problem›"},

@@ -75,8 +75,7 @@ export function reviewWho(review: PullReview): string {
   );
 }
 
-/** Whether every reviewer the review waits on was asked as a code owner. */
-export function codeOwnersOnly(review: PullReview): boolean {
-  const asked = review.waitsOn ?? [];
-  return asked.length > 0 && asked.every((reviewer) => reviewer.codeOwner === true);
+/** The handles of the reviewers the review waits on who were asked as code owners, each once. */
+export function codeOwnerHandles(review: PullReview): string {
+  return reviewerHandles((review.waitsOn ?? []).filter((reviewer) => reviewer.codeOwner));
 }

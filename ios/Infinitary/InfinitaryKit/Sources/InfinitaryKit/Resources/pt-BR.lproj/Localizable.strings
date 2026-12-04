@@ -5178,6 +5178,7 @@
 "settleApprovalNoOne" = "obrigatória, ninguém foi chamado ainda";
 "settleApprovalWaitsOn" = "aguarda %1$@";
 "settleApprovalWaitsOnOwners" = "aguarda %1$@ (donos do código)";
+"settleApprovalWaitsOnSomeOwners" = "aguarda %2$@ (donos do código: %1$@)";
 "settleBranchOpenElsewhere" = "o branch em que ele é mesclado está aberto em outra pasta - mude essa pasta para outro branch primeiro";
 "settleCannotMerge" = "Não é possível mesclar: %1$@";
 "settleCouldNotDiscard" = "Não foi possível descartar: %1$@";

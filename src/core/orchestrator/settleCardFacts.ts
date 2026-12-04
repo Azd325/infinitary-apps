@@ -40,7 +40,7 @@ import {
   projectFileReach,
   projectSettingSaid,
 } from "@shared/projectFiles";
-import { codeOwnersOnly, reviewWho } from "@shared/pullReview";
+import { codeOwnerHandles, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import {
   BATCH_CHECK_WORDS,
@@ -66,7 +66,7 @@ import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
-import { heldPullReview } from "./pullReviews";
+import { offeredPullReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
 
 /**
@@ -533,14 +533,11 @@ export class SettleFacts {
     // A review the host requires of the pull request on offer (docs/forge.md,
     // "A review the host requires"): who it waits on or who asked for
     // changes. Its own fact, beside the crew's Review above.
-    const approval = heldPullReview(
-      record.delivery?.pullReview,
-      record.delivery?.prNumber,
-      offered,
-    );
+    const approval = offeredPullReview(record.delivery);
     if (approval) {
       const who = reviewWho(approval);
-      const owners = codeOwnersOnly(approval);
+      // Each reviewer asked as a code owner is marked; all of them in one word.
+      const owners = codeOwnerHandles(approval);
       state(
         "approval",
         approval.state === "changes-requested" ? "warn" : "idle",
@@ -551,9 +548,11 @@ export class SettleFacts {
               ? said("settleApprovalChangesBy", { who })
               : said("settleApprovalChanges")
             : who
-              ? owners
-                ? said("settleApprovalWaitsOnOwners", { who })
-                : said("settleApprovalWaitsOn", { who })
+              ? !owners
+                ? said("settleApprovalWaitsOn", { who })
+                : owners === who
+                  ? said("settleApprovalWaitsOnOwners", { who })
+                  : said("settleApprovalWaitsOnSomeOwners", { who, owners })
               : said("settleApprovalNoOne"),
         ),
       );
