@@ -25,7 +25,7 @@ export type SceneFrameInput = {
   /** Px each rail holding an expanded panel takes from the window's side. */
   rails: { left: number; right: number };
   reach: SceneReach;
-  /** Today's fit to the window's height, already at or over its floor where it has one. */
+  /** The fit to the window's height, already at or over its floor where it has one. */
   heightFit: number;
   firstMate?: FirstMatePlace;
 };
@@ -72,7 +72,7 @@ export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew">): SceneRea
 
 /**
  * The scene's scale and the first mate's place in the room. The scale is the
- * smallest of today's height fit and the room's width over the scene's,
+ * smallest of the height fit and the room's width over the scene's,
  * never under the floor from the width; then `slide` moves the first mate
  * from the window's center only as far as keeps the whole scene inside the
  * room, and centers the scene in the room when even the floor cannot fit it.

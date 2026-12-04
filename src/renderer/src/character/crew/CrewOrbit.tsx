@@ -959,9 +959,10 @@ export function CrewOrbit({
       // holds the same rule over them, so the scale here is read from the
       // glide as it stands. A warp draws the orbits in for a few seconds;
       // the reach keeps its last value meanwhile, so the scene does not zoom.
+      // A scene that mounts mid-warp still takes a first reach to open at.
       const wrapNow = wrapRef.current;
       if (wrapNow) {
-        if (!warp) {
+        if (!warp || !wrapNow.hasAttribute("data-crew-reach-glides")) {
           const reach = sceneReach(frame);
           writeStyle(wrapNow, "--crew-reach-left", `${reach.left}px`);
           writeStyle(wrapNow, "--crew-reach-right", `${reach.right}px`);

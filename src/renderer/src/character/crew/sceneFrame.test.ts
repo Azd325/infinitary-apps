@@ -13,7 +13,7 @@ import { frameScene, sceneReach } from "./sceneFrame";
 describe("framing the crew scene to the open panels", () => {
   // Measured at 960 by 640 on the unchanged app (INF-8767): 12 crew here and
   // 8 on a second computer, the first mate at 480 px, the scene from 325 to
-  // 812 px at today's 74% height fit; a rail holding a panel is 300 px.
+  // 812 px at the 74% height fit; a rail holding a panel is 300 px.
   const height = (640 - 224) / 560;
   const reach = { left: (480 - 325) / height, right: (812 - 480) / height };
   const at960 = (rails: { left: number; right: number }, firstMate: "slide" | "keep") =>
