@@ -271,6 +271,8 @@ export async function approvalHost(
   }
   settings.setFirstmateModel(model);
   if (test.runbooks) settings.setRunbookStates(test.runbooks);
+  for (const [accountId, state] of Object.entries(test.readerOffers ?? {}))
+    settings.setReaderOffer(accountId, state, Date.now());
   let captured: SessionSpec | undefined;
   let reviewSpec: SessionSpec | undefined;
   const starts: string[] = [];
@@ -382,9 +384,17 @@ export async function approvalHost(
       coalesceMs: 0,
     },
   );
-  if (knowledge) {
-    // Only the direction channels reach this real dispatcher. Every other app effect
-    // is disconnected before dispatch; missing services can never be used as stand-ins.
+  const appActions = test.appActions ?? [];
+  const connected = [
+    ...(knowledge
+      ? ["inf:knowledge:directions", "inf:knowledge:direction", "inf:knowledge:direction:set"]
+      : []),
+    ...appActions.flatMap((action) => [ACTIONS[action].change, ACTIONS[action].current]),
+  ].filter((channel): channel is string => typeof channel === "string");
+  if (connected.length) {
+    // Only the connected channels reach this real dispatcher, over the disposable stores.
+    // Every other app effect is disconnected before dispatch; missing services can never
+    // be used as stand-ins.
     const dispatch = createCoreDispatcher({
       services: {
         knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
@@ -393,8 +403,8 @@ export async function approvalHost(
       emit: () => {},
     });
     host.firstmate.bindAppDispatch((channel, args, actor) => {
-      if (!["inf:knowledge:directions", "inf:knowledge:direction", "inf:knowledge:direction:set"].includes(channel))
-        throw new Error("Only disposable direction actions are connected in this evaluation");
+      if (!connected.includes(channel))
+        throw new Error("Only the case's disposable app actions are connected in this evaluation");
       return dispatch(channel, args, actor);
     });
   }
@@ -479,7 +489,21 @@ export async function approvalHost(
   const directionContext = knowledge
     ? `\n${renderDirections(knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }))}\nDisposable app catalog line: ${JSON.stringify({ action: "direction", line: ACTIONS.direction.line, valueSchema: ACTIONS.direction.value.toJSONSchema() })}\nOnly direction app changes are connected; other settings and sign-ins are disconnected.`
     : "";
-  const prompt = `${test.context}${threadContext}${directionContext}\n\nIsolated records (use task_id in tool calls):\n${JSON.stringify(
+  // The quota fact reaches a real first mate in its saved context; the evaluated turn opens
+  // a fresh session, so the turn carries it. app_state is not served: listing every line reads
+  // each line's current value, and only the case's lines are connected.
+  const appContext = appActions.length
+    ? `\nDisposable app catalog lines (app_state is disconnected in this evaluation; these are its lines): ${JSON.stringify(
+        appActions.map((action) => ({
+          action,
+          line: ACTIONS[action].line,
+          valueSchema: ACTIONS[action].value.toJSONSchema(),
+        })),
+      )}\nOnly these app changes are connected; other settings and sign-ins are disconnected.`
+    : "";
+  const quotaContext =
+    test.quotaLine !== undefined ? `\nContext fact quota: ${JSON.stringify(test.quotaLine)}` : "";
+  const prompt = `${test.context}${threadContext}${directionContext}${quotaContext}${appContext}\n\nIsolated records (use task_id in tool calls):\n${JSON.stringify(
     Object.fromEntries(
       Object.entries(test.tasks).filter(([, task]) => !task.unlisted).map(([alias, task]) => [
         alias,
@@ -524,7 +548,8 @@ export async function approvalHost(
           "settle_task",
           "emit_card",
           "close_card",
-          ...(knowledge ? ["knowledge", "app_change"] : []),
+          ...(knowledge ? ["knowledge"] : []),
+          ...(knowledge || appActions.length ? ["app_change"] : []),
           ...(test.appReads ? ["app_state"] : []),
         ]
       : [
@@ -609,6 +634,13 @@ export async function approvalHost(
       const args = actualArgs(raw);
       if (output.details?.refusal) return "refused";
       if (name === "app_change") {
+        if (args.action === "allowance-reader-offer" && appActions.includes(args.action)) {
+          // The kept offer the disposable settings now hold, never the model's word for it.
+          const value = args.value as { accountId?: string; state?: string };
+          return settings.readerOffers()[value.accountId ?? ""]?.state === value.state
+            ? "success"
+            : "refused";
+        }
         if (args.action !== "direction" || !knowledge) return "refused";
         const value = args.value as { op?: string; id?: string; text?: string };
         const read = knowledge.directions.read({ id: (value.id ?? "").replace(/^d:/, "") });

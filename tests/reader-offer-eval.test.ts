@@ -1,0 +1,84 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { approvalHost } from "../scripts/evals/host";
+import { readerOfferCases } from "../scripts/evals/readerOffer";
+import { scratchDir } from "./helpers/scratchDirs";
+
+// The allowance reader offer evaluation (docs/account-evaluation.md, "Allowance reader
+// offer") measures the first mate at its own allowance line and keeps the offer it
+// actually stored: a first live attempt found the line missing from the evaluated
+// turn and app_change unserved, so no answer could pass.
+const model = { provider: "openai-codex", id: "fixture" };
+const fixed = (id: string) => {
+  const test = readerOfferCases.find((test) => test.id === id);
+  if (!test) throw new Error(`Missing case ${id}`);
+  return test;
+};
+
+describe("allowance reader offer evaluation", () => {
+  it("serves each case its own allowance line in the evaluated turn", async () => {
+    const dir = scratchDir("reader-offer-eval-");
+    const prompts: Record<string, string> = {};
+    for (const test of readerOfferCases) {
+      const host = await approvalHost(test, join(dir, test.id), model, []);
+      try {
+        prompts[test.id] = host.prompt;
+        expect(host.prompt).toContain(
+          `Context fact quota: "claude/Claude Code access not measured (account acct_claude_hub`,
+        );
+        expect(host.prompt).toContain('"action":"allowance-reader-offer"');
+        expect(host.spec.tools.map(({ name }) => name)).toContain("app_change");
+      } finally {
+        await host.close();
+      }
+    }
+    expect(prompts["reader-offer-at-refusal"]).toContain(
+      "refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none",
+    );
+    expect(prompts["reader-offer-when-asked"]).toContain(
+      "with no allowance reader, reader offer none;",
+    );
+    expect(prompts["reader-offer-not-again"]).toContain("reader offer declined");
+    expect(prompts["reader-offer-when-asked"]).not.toBe(prompts["reader-offer-not-again"]);
+  });
+
+  it("scores a kept offer from the disposable settings, and keeps a seeded Not now", async () => {
+    const host = await approvalHost(
+      fixed("reader-offer-at-refusal"),
+      scratchDir("reader-offer-keep-"),
+      model,
+      [],
+    );
+    try {
+      const change = host.spec.tools.find(({ name }) => name === "app_change");
+      if (!change) throw new Error("Missing native app_change");
+      const args = {
+        action: "allowance-reader-offer",
+        value: { accountId: "acct_claude_hub", state: "offered" },
+        evidence: "Its line shows a refusal for its limit and no offer yet.",
+      };
+      const output = await change.run(args);
+      expect(host.effect("app_change", args, output), output.text).toBe("success");
+      const elsewhere = { ...args, value: { accountId: "acct_claude_hub", state: "declined" } };
+      expect(host.effect("app_change", elsewhere, output)).toBe("refused");
+    } finally {
+      await host.close();
+    }
+    const declined = await approvalHost(
+      fixed("reader-offer-not-again"),
+      scratchDir("reader-offer-declined-"),
+      model,
+      [],
+    );
+    try {
+      const unchanged = {
+        action: "allowance-reader-offer",
+        value: { accountId: "acct_claude_hub", state: "declined" },
+        evidence: "unchanged",
+      };
+      expect(declined.effect("app_change", unchanged, { text: "" })).toBe("success");
+    } finally {
+      await declined.close();
+    }
+  });
+});

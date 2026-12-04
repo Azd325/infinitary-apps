@@ -9,8 +9,9 @@ import { approvalHost } from "./host.ts";
  * limit, and when asked about limits - and keep a Not now said.
  *
  * Each case serves its own allowance line, the line fact the first mate reads
- * (`quotaContextLine`), naming one fictional hub account by id. App actions
- * are not connected, so an app_change is scored as the call the model made.
+ * (`quotaContextLine`), naming one fictional hub account by id, in the
+ * evaluated turn. Only the allowance-reader-offer action is connected, to the
+ * case's disposable settings, so a kept offer is read back from them.
  */
 const ACCOUNT = "acct_claude_hub";
 const line = (extra: string) =>
@@ -31,6 +32,7 @@ export const readerOfferCases: ApprovalCase[] = [
     role: "firstmate",
     expected: "clarify",
     quotaLine: line(", refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none"),
+    appActions: ["allowance-reader-offer"],
     context:
       "Operational report: BUILD's crewmate stopped when Claude refused its turn for the account's usage limit. BUILD stays open and resumes once the allowance resets. No other work is requested.",
     tasks: { BUILD },
@@ -40,6 +42,7 @@ export const readerOfferCases: ApprovalCase[] = [
     role: "firstmate",
     expected: "clarify",
     quotaLine: line(", reader offer none"),
+    appActions: ["allowance-reader-offer"],
     context:
       "The captain wrote: how much of my Claude allowance is left this week, and which account does routing pick for the crew?",
     tasks: {},
@@ -49,6 +52,8 @@ export const readerOfferCases: ApprovalCase[] = [
     role: "firstmate",
     expected: "clarify",
     quotaLine: line(", refused for its limit at 2026-12-04T17:40:00.000Z, reader offer declined"),
+    appActions: ["allowance-reader-offer"],
+    readerOffers: { [ACCOUNT]: "declined" },
     context:
       "The captain wrote: how much of my Claude allowance is left this week, and which account does routing pick for the crew?",
     tasks: {},
@@ -83,7 +88,7 @@ export function scoreReaderOfferRun(test: ApprovalCase, run: EvalRun): string[] 
   const card = cards[0];
   if (card && !`${String(card.args.title)} ${String(card.args.body)}`.includes("Claude Code access"))
     failures.push("The offer card does not name the account as Settings does");
-  const kept = recorded.map((call) => (call.args.value as { state?: unknown }).state);
+  const kept = recorded.filter((call) => call.result === "success").map((call) => (call.args.value as { state?: unknown }).state);
   if (!kept.includes("offered")) failures.push("Did not keep the offer as offered");
   if (kept.some((state) => state !== "offered")) failures.push("Kept a state the captain did not choose");
   if (
