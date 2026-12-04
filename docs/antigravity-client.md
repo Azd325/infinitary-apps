@@ -110,7 +110,7 @@ Such a stop is the turn's end whatever the program answers while its cancel is o
 A thinking level the owner asks for a turn is set before its prompt (`thinking.perTurn`).
 A turn the program ends with no usage ended on a failure it said in words, such as a quota error; on the seat that turn fails with those words.
 The program cuts a tool answer longer than about 10,000 bytes to its two ends and saves the whole in its own folder, which the seat has no tool to open, and it has no setting for that limit for an MCP server.
-So the seat's profile says it takes 9,000 bytes whole (`ANTIGRAVITY_TOOL_ANSWER_WHOLE`, from the largest answer seen whole, 9,280 bytes, and the smallest seen cut, 10,709), and every first mate tool answer past that arrives as its first page, read on with `read_more` ([Claude client](claude-client.md#complete-task-reads-through-the-tool-result-cap), "Paged first mate answers").
+So the seat's profile says it takes 9,000 bytes whole (`ANTIGRAVITY_TOOL_ANSWER_WHOLE`), and every first mate tool answer past that arrives as its first page, read on with `read_more` ([Claude client](claude-client.md#complete-task-reads-through-the-tool-result-cap), "Paged first mate answers").
 
 ## Signing in
 

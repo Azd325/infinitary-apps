@@ -4,8 +4,8 @@
       "id": "first-mate-reads-long-answers-whole",
       "kind": "fix",
       "area": "firstmate",
-      "title": "Your first mate on Antigravity reads long answers in full",
-      "body": "With Antigravity running your first mate, an answer longer than about 10,000 bytes, such as a long task list or your settings, used to reach it with its middle cut out, and it never said so. It now reads such an answer page by page, so it answers you from all of it.",
+      "title": "Your first mate on Antigravity gets long lookups page by page",
+      "body": "With Antigravity running your first mate, its own long lookups, such as a long task list or your settings, used to reach it with the middle cut out, and nothing told it so. It now gets each long lookup page by page, with a note to read the rest before acting.",
       "noPicture": "The change is in what your first mate reads; nothing on screen looks different.",
       "provenance": { "origin": "change" }
     }

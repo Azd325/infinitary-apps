@@ -44,7 +44,7 @@ export const CLAUDE_CONTROL_PROFILE: ControlProfile = {
   // Every failed turn is classified from the SDK's typed fields
   // (`classifyClaudeSignal`), never from the words it reports.
   failureSignals: "typed",
-  // The seat's own raised band; a longer result becomes the client's preview.
+  // The seat's own raised band; the seat pages a longer result inside it.
   toolAnswerWhole: CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
 };
 
