@@ -1,6 +1,8 @@
+import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { namesCases, namesHost } from "../scripts/evals/everydayModelNames";
+import { normalizedTurn } from "../scripts/evals/runner";
 import { decodeContext } from "./helpers/firstmateHarness";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -39,6 +41,27 @@ describe("everyday model names evaluation", () => {
       }
     }
   });
+
+  // The approved run sheet binds each case's turn fingerprint: a live run that serves a turn with
+  // other scratch paths, ids or clock readings than the free preparation did is refused.
+  // Six builds, two per case, measured 4.5 s at their fastest.
+  it("serves each case the same turn on every build, as the run sheet fingerprints it", async () => {
+    const root = scratchDir("everyday-turns-");
+    for (const test of namesCases) {
+      const turns: string[] = [];
+      for (let build = 0; build < 2; build++) {
+        // Named as the runner names each case's scratch folder.
+        const dir = mkdtempSync(join(root, "fm-model-eval-"));
+        const host = await namesHost(test, dir, model, []);
+        try {
+          turns.push(normalizedTurn(host));
+        } finally {
+          await host.close();
+        }
+      }
+      expect(turns[1], test.id).toBe(turns[0]);
+    }
+  }, 25_000);
 
   it("answers the off models read and records the key a spawn names", async () => {
     const host = await namesHost(

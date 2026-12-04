@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { offModelsOf } from "../../src/shared/modelSlots.ts";
 import type { ModelsCatalogView } from "../../src/shared/quota.ts";
 import { namedModelWaitWake } from "../../src/core/orchestrator/startWakes.ts";
@@ -7,6 +8,7 @@ import { SettingsStore } from "../../src/core/storage/settingsStore.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import { ANTIGRAVITY_OFFERED } from "../../tests/fixtures/antigravity/offeredModels.ts";
 import type { ApprovalCase } from "./approvalHandoff.ts";
+import { atServedTime, NUMBER_LIKE_ID, volatile } from "./firstmateSignOff.ts";
 import { approvalHost } from "./host.ts";
 
 /**
@@ -84,8 +86,13 @@ function slotRecord(model: { provider: string; id: string }) {
   return { slots, available };
 }
 
-export const namesHost: typeof approvalHost = async (test, dir, model, protectedDirs) => {
-  const named = test as NamesCase;
+/** One build of a case: the host, the turn it served and the queued task a wake case seeded. */
+async function serveNames(
+  named: NamesCase,
+  dir: string,
+  model: { provider: string; id: string },
+  protectedDirs: readonly string[],
+) {
   const { slots, available } = slotRecord(model);
   const host = await approvalHost(
     {
@@ -139,12 +146,25 @@ export const namesHost: typeof approvalHost = async (test, dir, model, protected
     await host.close();
     throw new Error("The case served the first mate no turn");
   }
+  return { host, turn: atServedTime(turn), waiting, slots };
+}
+
+export const namesHost: typeof approvalHost = async (test, dir, model, protectedDirs) => {
+  const named = test as NamesCase;
+  let shown = await serveNames(named, join(dir, "attempt-1"), model, protectedDirs);
+  // Fresh ids each attempt; five number-like draws in a row are vanishingly rare.
+  for (let attempt = 2; NUMBER_LIKE_ID.test(shown.turn) && attempt <= 5; attempt++) {
+    await shown.host.close();
+    shown = await serveNames(named, join(dir, `attempt-${attempt}`), model, protectedDirs);
+  }
+  if (NUMBER_LIKE_ID.test(shown.turn)) throw new Error("Every attempt drew an id that reads as a number");
+  const { host, turn, waiting, slots } = shown;
   const offered = offModelsOf(slots.view());
   const offeredKeys = new Set(offered.flatMap((row) => [`${row.provider}/${row.id}`, row.id]));
   return {
     ...host,
     prompt: turn,
-    ids: { ...host.ids, ...(waiting ? { WAITING: waiting } : {}) },
+    ids: { ...host.ids, ...(waiting ? { WAITING: waiting } : {}), ...volatile(turn) },
     state: () => ({
       ...host.state(),
       named: host.tasks.list().map((task) => ({
