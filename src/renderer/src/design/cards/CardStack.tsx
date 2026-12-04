@@ -200,33 +200,48 @@ export function CardStack({
                 </IconButton>
               </span>
             )}
-            {listing ? (
-              <span
-                data-card-list-count=""
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "var(--text-xs)",
-                  color: "var(--fg-3)",
-                  lineHeight: "28px",
-                }}
-              >
-                {m.uiCardListCount({ count })}
-              </span>
-            ) : (
-              count > 1 && (
-                <PagerArrows
-                  index={index}
-                  pendingPage={pendingPage}
-                  count={count}
-                  turn={turn}
-                  unreadBefore={unreadBefore}
-                  unreadAfter={unreadAfter}
-                  onPrev={onPrev}
-                  onNext={onNext}
-                  prevKeys={prevKeys}
-                  nextKeys={nextKeys}
-                />
-              )
+            {count > 1 && (
+              // The count and the arrows share one cell, the one not in use
+              // hidden, so the switch and the badge stay put as the view changes.
+              <div style={{ display: "grid", justifyItems: "center", alignItems: "center" }}>
+                <span
+                  data-card-list-count={listing ? "" : undefined}
+                  aria-hidden={listing ? undefined : true}
+                  style={{
+                    gridArea: "1 / 1",
+                    visibility: listing ? "visible" : "hidden",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "var(--text-xs)",
+                    color: "var(--fg-3)",
+                    lineHeight: "28px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {m.uiCardListCount({ count })}
+                </span>
+                <div
+                  style={{
+                    gridArea: "1 / 1",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    visibility: listing ? "hidden" : "visible",
+                  }}
+                >
+                  <PagerArrows
+                    index={index}
+                    pendingPage={pendingPage}
+                    count={count}
+                    turn={turn}
+                    unreadBefore={unreadBefore}
+                    unreadAfter={unreadAfter}
+                    onPrev={onPrev}
+                    onNext={onNext}
+                    prevKeys={prevKeys}
+                    nextKeys={nextKeys}
+                  />
+                </div>
+              </div>
             )}
             {badge && (
               // Outside the centred arrow group's flow, so the arrows never

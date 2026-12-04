@@ -402,6 +402,9 @@ export type StackState = {
   cardView?: CardView;
 };
 
+/** The fewest entries the list draws: with one waiting, both views show that one, open. */
+export const LIST_LEAST = 2;
+
 /**
  * Whether the list rests on the stage: in the list view with no entry open
  * in front of it. Its lit row is not shown, so lighting one marks nothing seen.
@@ -515,18 +518,22 @@ function openerOf(shown: readonly StackEntry[], cardId: string): number {
  * rests on the stage, and an entry open in front of it stays open until it
  * leaves the stack, when the list shows again with the entry the stack would
  * bring up (`departureIndex`) as its lit row. A live card the conversation
- * opened returns to the conversation instead, which stays open. Cards
- * arriving or leaving elsewhere move nothing: an open entry stays open, and
- * the list stays at rest.
+ * opened returns to the conversation instead, which stays open. A lit row
+ * leaving the resting list opens nothing, and cards arriving or leaving
+ * elsewhere move nothing: an open entry stays open, and the list stays at rest.
+ * A lone entry shows open, as the stack shows it, and stays open when a
+ * second one arrives (`LIST_LEAST`).
  */
 export function listOpenAfter(
   prev: Pick<StackState, "listOpen" | "cardsSeeded">,
   stays: boolean,
   toOpener: boolean,
+  count: number,
 ): boolean {
+  if (count < LIST_LEAST) return true;
   if (!prev.cardsSeeded) return false;
   if (stays) return prev.listOpen ?? false;
-  return toOpener;
+  return (prev.listOpen ?? false) && toOpener;
 }
 
 /** The lines of the list view: the stack's entries in its order, then the cards put aside. */
@@ -657,10 +664,10 @@ export function reconcileStack(
   if (forward >= 0 && !(typing && stays >= 0)) cardIndex = forward;
   const activeCard = shown[cardIndex];
   const activeId = activeCard?.id;
-  // A docked arrival is in view: news only once the owner says it was not seen.
-  const listOpen = listOpenAfter(prev, stays >= 0, opener >= 0);
+  const listOpen = listOpenAfter(prev, stays >= 0, opener >= 0, shown.length);
   // A lit row of the resting list is not shown: it stays new (`listRests`).
   const resting = listRests({ cardView: prev.cardView, listOpen });
+  // A docked arrival is in view: news only once the owner says it was not seen.
   const unread = unseen.filter(
     (id) =>
       shared.has(id) ||

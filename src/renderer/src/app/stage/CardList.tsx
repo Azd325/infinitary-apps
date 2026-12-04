@@ -1,14 +1,11 @@
-import {
-  type Card,
-  type CardPresentation,
-  cardPresentation,
-  firstmateOwnCard,
-} from "@shared/cards";
+import { CARD_LEAVE } from "@shared/cardLeave";
+import { type Card, cardPresentation, firstmateOwnCard } from "@shared/cards";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useCardTask } from "../../cards/cardTask";
 import { taskKeyIndex } from "../../cards/taskLinks";
+import { cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
 import { isHeldEntry, type StackEntry } from "../stack";
@@ -26,7 +23,7 @@ export type CardListProps = {
   lit: number;
   unreadIds: readonly string[];
   width: number;
-  /** In front of the list (Depth): the stage's scale and fade, never a wait. */
+  /** The list itself is in front, no entry open over it: it takes the keyboard and the pointer. */
   resting: boolean;
   onLight: (index: number) => void;
   onOpen: (index: number) => void;
@@ -38,12 +35,6 @@ export type CardListProps = {
 const ROW_HEIGHT = 44;
 /** Two 28 px buttons and their gap: the time and the quick actions share it, so nothing moves. */
 const QUICK_WIDTH = 28 * 2 + 4;
-
-const kindChip: Record<CardPresentation, { label: () => string; tone: BadgeTone }> = {
-  decision: { label: () => m.uiCardKindDecision(), tone: "accent" },
-  note: { label: () => m.uiCardKindNote(), tone: "neutral" },
-  attention: { label: () => m.uiCardKindAttention(), tone: "danger" },
-};
 
 /** The note's own acknowledgement, when it is the only thing the card asks. */
 const doneOf = (card: Card) => (card.actions.length === 0 ? card.noteDone : undefined);
@@ -57,18 +48,20 @@ function arrived(at: number, now = Date.now()): string {
     : formatDate(at, { month: "short", day: "numeric" });
 }
 
-/** A held view's heading and the word its chip carries. */
-function heldHeading(entry: StackEntry): { chip: string; title: string } {
+/** A held view's row: its own heading as the title, and the task it shows, if any. */
+function heldHeading(entry: StackEntry): { key: string; title: string; task: string } {
   const task = (id: string | undefined) => (id ? taskKeyIndex.byId(id) : undefined);
-  if (entry.recordTaskId)
-    return { chip: m.uiCardTaskRecord(), title: task(entry.recordTaskId)?.title ?? "" };
-  if (entry.browserTaskId)
-    return { chip: m.cardBrowserWord(), title: task(entry.browserTaskId)?.title ?? "" };
-  if (entry.crewmateTaskId)
-    return { chip: m.taskTabCrewmate(), title: task(entry.crewmateTaskId)?.title ?? "" };
-  if (entry.conversation) return { chip: m.shellConversationHeading(), title: "" };
-  if (entry.panelCard) return { chip: entry.panelCard.title, title: "" };
-  return { chip: m.cardPastMeta(), title: "" };
+  const of = (heading: string, id: string | undefined) => ({
+    key: task(id)?.key ?? "",
+    title: heading,
+    task: task(id)?.title ?? "",
+  });
+  if (entry.recordTaskId) return of(m.uiCardTaskRecord(), entry.recordTaskId);
+  if (entry.browserTaskId) return of(m.cardBrowserWord(), entry.browserTaskId);
+  if (entry.crewmateTaskId) return of(m.taskTabCrewmate(), entry.crewmateTaskId);
+  if (entry.conversation) return of(m.shellConversationHeading(), undefined);
+  if (entry.panelCard) return of(entry.panelCard.title, undefined);
+  return of(entry.title || m.cardPastMeta(), undefined);
 }
 
 const minusIcon = <path d="M5 12h14" />;
@@ -159,18 +152,9 @@ export function CardList({
       data-card-list-resting={resting ? "" : undefined}
       inert={!resting}
       aria-hidden={resting ? undefined : true}
-      style={{
-        width,
-        maxWidth: "100%",
-        transformOrigin: "50% 50%",
-        // Depth (design skill CardStack, "The list view"): the list steps back
-        // as a card comes forward, with the stack's own scale and fade.
-        opacity: resting ? 1 : 0,
-        transform: resting ? "none" : "scale(var(--scale-stack))",
-        transition:
-          "opacity var(--dur-page) var(--ease-out), transform var(--dur-page) var(--ease-out)",
-        pointerEvents: resting ? undefined : "none",
-      }}
+      // The stage's depth wrapper moves the list (`CardLayer`); this only
+      // keeps the keyboard and readers off it while an entry is open.
+      style={{ width, maxWidth: "100%" }}
     >
       <div
         style={{
@@ -188,6 +172,8 @@ export function CardList({
           aria-label={m.uiCardListLabel()}
           aria-activedescendant={entries.length > 0 ? optionId(litIndex) : undefined}
           onKeyDown={onKeyDown}
+          // The resting list is the window's card part: F6 lands on it, at its lit row.
+          data-window-region={resting ? "card" : undefined}
           data-card-list-rows=""
           style={{
             maxHeight: "min(60vh, 528px)",
@@ -268,9 +254,8 @@ type RowFacts = {
 /** What a card's row says: its kind, its task's key or the first mate, its title and its task's. */
 function useCardRow(card: Card): RowFacts {
   const task = useCardTask(card);
-  const kind = kindChip[cardPresentation(card)];
   return {
-    chip: { label: kind.label(), tone: kind.tone },
+    chip: cardKindChip(card.ended ? "ended" : cardPresentation(card)),
     key: firstmateOwnCard(card) ? m.crewmateFirstmate() : (task?.key ?? ""),
     title: card.title,
     task: task?.title ?? "",
@@ -326,9 +311,10 @@ function ListRow({
   const card = useCardRow(entry);
   const heading = held ? heldHeading(entry) : null;
   const done = held ? undefined : doneOf(entry);
-  const chip = heading ? { label: heading.chip, tone: "neutral" as const } : card.chip;
-  const title = heading ? heading.title : card.title;
+  const facts = heading ?? card;
   const newCard = fresh && !held;
+  // A held view's minus is its own Hide; a card's puts it aside (`CARD_LEAVE`).
+  const leave = held ? CARD_LEAVE.record.label : CARD_LEAVE[cardPresentation(entry)].label;
   return (
     // The listbox holds the keyboard (`aria-activedescendant`); the pointer
     // presses a row, and its quick actions are the pointer's alone - the
@@ -358,9 +344,11 @@ function ListRow({
         }}
       />
       <span style={{ display: "inline-flex" }}>
-        <Badge tone={chip.tone} dot>
-          {chip.label}
-        </Badge>
+        {!held && (
+          <Badge tone={card.chip.tone} dot>
+            {card.chip.label}
+          </Badge>
+        )}
       </span>
       <span
         style={{
@@ -370,7 +358,7 @@ function ListRow({
           color: "var(--fg-3)",
         }}
       >
-        {held ? "" : card.key}
+        {facts.key}
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)" }}>
         <span
@@ -380,12 +368,12 @@ function ListRow({
             fontWeight: newCard ? 500 : 400,
           }}
         >
-          {title}
+          {facts.title}
         </span>
-        {!held && card.task && (
+        {facts.task && (
           <span style={{ color: "var(--fg-3)" }}>
             {"  "}
-            {card.task}
+            {facts.task}
           </span>
         )}
       </span>
@@ -440,7 +428,7 @@ function ListRow({
             </IconButton>
           )}
           <IconButton
-            label={m.cardLeaveAside()}
+            label={leave}
             size={28}
             tabIndex={-1}
             data-list-put-aside=""

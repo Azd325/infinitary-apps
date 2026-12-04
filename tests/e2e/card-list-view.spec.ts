@@ -5,7 +5,9 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
+import { promptInput } from "./prompt";
 import { expectNoCard, shownCard } from "./stack";
+import { regionAfter } from "./windowKeys";
 
 // The card list view (the captain's ask: "switch between the stack view and
 // the list view ... jump straight to a card i want to handle - once i dealt
@@ -102,6 +104,13 @@ test("the card list opens a card, goes back, and returns once the card is handle
   const second = await launchApp({ userDataDir, withMockProvider: true });
   try {
     await expect(rows(second.page)).toHaveCount(2);
+    // The resting list is the window's card part: F6 from the message box reaches it.
+    await promptInput(second.page).click();
+    let at: string | null = "main-message";
+    for (let i = 0; i < 6 && at !== "card"; i++)
+      at = await regionAfter(second.app, second.page, at, "F6");
+    expect(at).toBe("card");
+    await expect(list(second.page).getByRole("listbox")).toBeFocused();
     await viewSwitch(second.page, "stack").click();
     await expect(list(second.page)).toHaveCount(0);
   } finally {

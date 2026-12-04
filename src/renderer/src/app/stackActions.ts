@@ -31,6 +31,7 @@ import {
   isHeldEntry,
   isPanelCard,
   isTaskTab,
+  LIST_LEAST,
   listRests,
   type NewPass,
   NO_NEW_PASS,
@@ -171,6 +172,8 @@ export type StackSlice = {
   closePanelCards: (panel: string) => void;
   /** Hide or Esc: closes the shown record, past card, conversation, browser view, Crewmate tab or panel card, if one is shown. */
   closeRecord: () => void;
+  /** Closes one held view wherever it sits, as its own Hide does; the shown entry stays shown unless it was that view. */
+  closeHeldEntry: (entryId: string) => void;
   /** Closes one task's record wherever it sits; the shown entry stays shown. */
   closeTaskRecord: (taskId: string) => void;
   /** Closes one past card wherever it sits; the shown entry stays shown. */
@@ -299,9 +302,15 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
   let cardDrags = s.cardDrags;
   for (const id of closingIds) cardDrags = withoutKey(cardDrags, id);
   // The list view's return rule: a shown view put away shows the list,
-  // unless it returns to the card it came from.
+  // unless it returns to the card it came from; a lit row of the resting
+  // list put away opens nothing.
   const shownClosing = entry !== undefined && closingIds.has(entry.id);
-  const listOpen = shownClosing ? opener >= 0 : s.listOpen;
+  const listOpen =
+    shown.length < LIST_LEAST
+      ? true
+      : shownClosing
+        ? (s.listOpen ?? false) && opener >= 0
+        : s.listOpen;
   const unreadCardIds = s.unreadCardIds.filter((id) => !closingIds.has(id));
   return {
     records,
@@ -399,7 +408,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     cardsSeeded: false,
     cardDrags: {},
     listOpen: false,
-    showList: () => set({ listOpen: false }),
+    showList: () => set((s) => ({ listOpen: stackOf(s).length < LIST_LEAST })),
     lightListRow: (index) =>
       set((s) => {
         const count = stackOf(s).length;
@@ -593,8 +602,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     closePanelCards: (panel) => set((s) => closeHeld(s, (held) => isPanelCard(held, panel))),
     keepPanelCard: (panel, id, kept) => set((s) => patchPanelCard(s, panel, id, { kept })),
     aimPanelCard: (panel, id, aim) => set((s) => patchPanelCard(s, panel, id, { aim })),
-    closeRecord: () => {
-      const entry = shownEntry(get());
+    closeRecord: () => get().closeHeldEntry(shownEntry(get())?.id ?? ""),
+    closeHeldEntry: (entryId) => {
+      const entry = stackOf(get()).find((held) => held.id === entryId);
       // A record, a past card and the conversation each let go of their reading place as they close.
       if (entry?.recordTaskId) get().closeTaskRecord(entry.recordTaskId);
       else if (entry?.pastCardId) get().closePastCard(entry.pastCardId);

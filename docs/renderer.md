@@ -311,10 +311,15 @@ Its lit row is the stack's shown entry (`cardIndex`), so the window's card comma
 `listOpen` (window memory in the stack slice) says whether an entry is open in front of the list; the list rests on the stage while `listRests` holds, that is in the list view with nothing open.
 A row's press, Enter or Space opens it (`openListRow`); Esc, the switch's Back to list or `showList` shows the list again with that row lit.
 The return rule: an open entry stays open while it is on the stack, so arrivals, other cards leaving and replies move nothing; once it leaves, the list rests, lit where the stack view would show a card (`departureIndex`), unless the conversation opened it (`ConversationEntry.opened`), which then comes up open (`listOpenAfter`, `reconcileStack`); a held view put away (`closeHeld`) shows the list unless it returns to the card it came from.
+A lit row that leaves the resting list - through its quick action, `cards.minimize`, `cards.done` or another device - opens nothing: the list stays at rest, lit on the next row.
+With fewer than `LIST_LEAST` entries the list view shows the lone entry open, as the stack does, with no switch; it stays open when a second one arrives.
+Esc on the resting list closes nothing, a lit held view included.
+The resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands land on its lit row.
 Choosing Stack lets `listOpen` go and today's rules apply.
 The stage stays mounted under the resting list, inert and hidden, preparing and drawing as it does in the stack view; the seen report and "N new"'s drawn mark wait until an entry opens, and a lit row that was new stays new.
 The resting list is never maximized and folds no rail, and a card opened from it draws no peeks.
 Both moves are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
+When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
 
 ## Maximized cards (FI3-1133)
 

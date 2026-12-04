@@ -15,6 +15,7 @@ import {
 } from "@shared/preferences";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
 import { SettingSave } from "../settings/settingSave";
+import { LIST_LEAST, stackOf } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 
 /** One appearance choice, named as the control that writes it. */
@@ -291,7 +292,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     },
     // A switch to the list shows it, whatever was open in front of it.
     setCardView: (cardView) => {
-      set({ cardView, listOpen: false });
+      // A lone entry stays open in front of the list (`LIST_LEAST`).
+      set((s) => ({ cardView, listOpen: stackOf(s).length < LIST_LEAST }));
       saveAppearance("cardView", { cardView });
     },
     setAmbientMusic: (ambientMusic) => {

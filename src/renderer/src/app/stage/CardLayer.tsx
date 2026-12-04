@@ -81,6 +81,7 @@ import {
   cardFindable,
   dismissalSuccessor,
   isHeldEntry,
+  LIST_LEAST,
   listLines,
   listRests,
   newCardIndex,
@@ -107,10 +108,10 @@ import {
 import { entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
 
-/** Same symmetric clearance as the script, applied in the resize's layout. */
 /** Depth's one move: the stack's page duration, for its scale and its fade alike. */
 const DEPTH_EASE = "opacity var(--dur-page) var(--ease-out), scale var(--dur-page) var(--ease-out)";
 
+/** Same symmetric clearance as the script, applied in the resize's layout. */
 const STAGE_CEILING = `calc(100vw - 2 * max(var(--occupied-rail-left, 0px), var(--occupied-rail-right, 0px)) - ${THREAD_STAGE_MARGIN}px)`;
 
 /**
@@ -253,6 +254,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
   const records = useShellStore((s) => s.records);
   const closeRecord = useShellStore((s) => s.closeRecord);
+  const closeHeldEntry = useShellStore((s) => s.closeHeldEntry);
   const shown = stackOf({ cards, heldBackCardIds, records });
   const index = Math.min(cardIndex, shown.length - 1);
   const card = shown[index];
@@ -283,6 +285,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // successor's (below): its history decides the width it is drawn at.
   const replyable = card !== undefined && !isHeldEntry(card) && cardTakesReplies(card);
   const cardId = card?.id;
+  // The entry last open in front of the list. When the list returns because
+  // that entry left, the stage already holds the next one: it leaves at once
+  // rather than fading a card the person never opened over the list.
+  const frontId = useRef(cardId);
+  useEffect(() => {
+    if (!listing) frontId.current = cardId;
+  }, [listing, cardId]);
   useEffect(() => {
     if (replyable && cardId) loadThread(cardId);
   }, [replyable, cardId, loadThread]);
@@ -1134,34 +1143,36 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     : null;
   // The switch beside the pager, named for where a press goes. It shows
   // wherever the pager does, and on an entry open in front of the list.
-  const viewSwitch: CardViewSwitch | undefined = !card
-    ? undefined
-    : listing
-      ? { to: "stack", onPress: () => setCardView("stack"), keys: viewKeys }
-      : listView
-        ? { to: "back", onPress: showList, keys: fixedKeys("Escape") }
-        : shown.length > 1
-          ? { to: "list", onPress: () => setCardView("list"), keys: viewKeys }
-          : undefined;
+  // With one entry waiting both views show it open, and the switch hides with the pager.
+  const viewSwitch: CardViewSwitch | undefined =
+    !card || shown.length < LIST_LEAST
+      ? undefined
+      : listing
+        ? { to: "stack", onPress: () => setCardView("stack"), keys: viewKeys }
+        : listView
+          ? { to: "back", onPress: showList, keys: fixedKeys("Escape") }
+          : { to: "list", onPress: () => setCardView("list"), keys: viewKeys };
   // Depth (design skill CardStack, "The list view"): the stage steps back
   // behind the resting list with the stack's own scale and fade, held where
   // it was so the card comes forward from the same place. Durations at zero
   // make each move a cut; nothing waits for one.
-  const depth = (back: boolean, width: CSSProperties["width"]): CSSProperties =>
-    back
-      ? {
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          width,
-          maxWidth: STAGE_CEILING,
-          translate: "-50% -50%",
-          scale: "var(--scale-stack)",
-          opacity: 0,
-          pointerEvents: "none",
-          transition: DEPTH_EASE,
-        }
-      : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
+  const depth = (back: boolean, width: CSSProperties["width"], cut = false): CSSProperties =>
+    back && cut
+      ? { ...depth(true, width), transition: "none" }
+      : back
+        ? {
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            width,
+            maxWidth: STAGE_CEILING,
+            translate: "-50% -50%",
+            scale: "var(--scale-stack)",
+            opacity: 0,
+            pointerEvents: "none",
+            transition: DEPTH_EASE,
+          }
+        : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
   // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`).
   const focusRound = (to: "first" | "last") => {
     const layer = shellRef.current?.closest<HTMLElement>("[data-card-layer]");
@@ -1206,9 +1217,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             // Replacement bodies mount at their destination width; geometry
             // belongs only to the measured shell's height.
             transition: maximized || sizeChanged ? "none" : STAGE_LIFT_EASE,
-            ...(maximized
-              ? { "--card-max-height": maximizedHeight(shown.length > 1 || listView) }
-              : {}),
+            ...(maximized ? { "--card-max-height": maximizedHeight(shown.length > 1) } : {}),
           } as CSSProperties
         }
       >
@@ -1245,10 +1254,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 onLight={lightListRow}
                 onOpen={openListRow}
                 onPutAside={(entry) => {
-                  if (isHeldEntry(entry)) {
-                    lightListRow(shown.indexOf(entry));
-                    closeRecord();
-                  } else closeCard(entry.id, entry);
+                  if (isHeldEntry(entry)) closeHeldEntry(entry.id);
+                  else closeCard(entry.id, entry);
                 }}
                 onDone={(row) => void pressNote(row.id, row)}
                 onBringBack={(row) => void focusCard(row.id)}
@@ -1263,7 +1270,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             aria-hidden={listing ? true : undefined}
             onPointerDownCapture={presentation.pressGeometry}
             onFocusCapture={presentation.cancelGeometry}
-            style={lines ? depth(listing, layerView.width) : undefined}
+            style={lines ? depth(listing, layerView.width, cardId !== frontId.current) : undefined}
           >
             {slotRoles(stage).map(({ id, key, role }) => {
               const held =

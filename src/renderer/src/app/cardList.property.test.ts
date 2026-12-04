@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   CONVERSATION_ENTRY_ID,
+  LIST_LEAST,
   listLines,
   type OpenRecord,
   reconcileStack,
@@ -143,12 +144,16 @@ describe("the return rule", () => {
 
       // Whatever happens, the list lights the entry the stack view would show.
       expect(list.cardIndex).toBe(stack.cardIndex);
-      if (stays) {
+      if (lit.length < LIST_LEAST) {
+        // A lone entry shows open, as the stack shows it.
+        expect(list.listOpen).toBe(true);
+      } else if (stays) {
         // Arrivals, departures elsewhere and replies move nothing.
         expect(list.listOpen).toBe(prev.listOpen);
       } else if (opened === active?.id && records.length > 0) {
-        // A card the conversation opened returns to the conversation, open.
-        expect(list.listOpen).toBe(true);
+        // A card the conversation opened returns to the conversation: open
+        // when the card was open, a lit row when it left the resting list.
+        expect(list.listOpen).toBe(prev.listOpen);
         expect(lit[list.cardIndex]?.id).toBe(CONVERSATION_ENTRY_ID);
       } else {
         expect(list.listOpen).toBe(false);
@@ -160,7 +165,7 @@ describe("the return rule", () => {
     }
   });
 
-  it("shows the list once a held view open in front of it is put away, unless it returns to its card", () => {
+  it("shows the list once a held view open in front of it is put away, unless it returns to its card; a lit held row put away opens nothing", () => {
     const next = seededRandom(4460);
     for (let run = 0; run < CASES; run++) {
       resetShell();
@@ -180,14 +185,16 @@ describe("the return rule", () => {
       const stack = useShellStore.getState();
 
       resetShell();
-      useShellStore.setState({ ...base, cardView: "list", listOpen: true });
+      const open = next() < 0.5;
+      useShellStore.setState({ ...base, cardView: "list", listOpen: open });
       useShellStore.getState().closeRecord();
       const list = useShellStore.getState();
 
       expect(list.cardIndex).toBe(stack.cardIndex);
-      expect(list.listOpen).toBe(from !== undefined);
+      const lone = stackOf(list).length < LIST_LEAST;
+      expect(list.listOpen).toBe(lone || (open && from !== undefined));
       const litId = shownEntry(list)?.id;
-      if (!from && litId && unreadCardIds.includes(litId))
+      if (!list.listOpen && litId && unreadCardIds.includes(litId))
         expect(list.unreadCardIds).toContain(litId);
     }
   });
