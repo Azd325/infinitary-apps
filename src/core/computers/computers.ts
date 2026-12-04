@@ -167,7 +167,7 @@ export type ComputerSignInsSide = {
   add: (
     providerId: string,
     type: "oauth" | "api_key",
-    options: { enterpriseHost?: string },
+    options: { enterpriseHost?: string; connectedAtHome?: boolean },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
   /** Signs an existing account in again (`AccountView` at home, `{ signInId }` on a work computer). */

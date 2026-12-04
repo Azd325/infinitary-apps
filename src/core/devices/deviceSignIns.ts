@@ -267,6 +267,7 @@ export class DeviceSignIns {
     type: "oauth" | "api_key",
     accountId?: string,
     enterpriseHost?: string,
+    connectedAtHome = false,
   ): Promise<{ signInId: string }> {
     const device = this.computer(deviceId);
     const words = signInPlace({ ...device, onThisMac: device.onThisMac === true });
@@ -274,7 +275,8 @@ export class DeviceSignIns {
     if (
       !accountId &&
       this.takesUseOn(deviceId) &&
-      this.said.get(deviceId)?.signIns?.accounts.some((account) => account.connected)
+      (connectedAtHome ||
+        this.view().some((device) => device.signIns?.accounts.some((account) => account.connected)))
     ) {
       this.askUseOn.add(signInId);
     }

@@ -18877,12 +18877,7 @@ ${events}` : prompt;
     "inf:sign-ins:allowance-reader-check": {
       request: tuple([object({ command: allowanceReaderCommandSchema })])
     },
-    /**
-     * Renames, pauses or resumes, and prefers one of that computer's own
-     * accounts, saved only there, from the contract change
-     * `computer-account-settings`. Its rows reach the home as that computer's
-     * sign-ins, whole, so its routing there reads the same switch and pin.
-     */
+    /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
     "inf:sign-ins:allow-new-project": {
       request: tuple([
         strictObject({
@@ -18891,6 +18886,12 @@ ${events}` : prompt;
         })
       ])
     },
+    /**
+     * Renames, pauses or resumes, and prefers one of that computer's own
+     * accounts, saved only there, from the contract change
+     * `computer-account-settings`. Its rows reach the home as that computer's
+     * sign-ins, whole, so its routing there reads the same switch and pin.
+     */
     "inf:sign-ins:rename": {
       request: tuple([
         object({
