@@ -2,10 +2,12 @@ import type { AccountView } from "@shared/accounts";
 import type { CustomApiConnectInput, CustomApiView } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { DeviceSignIns } from "@shared/signIns";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CustomApiForm } from "../../src/renderer/src/accounts/CustomApiForm";
+import { DeviceSignInGroups } from "../../src/renderer/src/settings/DeviceSignIns";
 import { fakeBridge } from "./bridge";
 import { button, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
@@ -132,6 +134,43 @@ const READ: QuotaSnapshotView = {
     },
   ],
 };
+
+test("a work computer's reader connection shows that computer's reading with a Reader tag at the home", async () => {
+  // Saved on the work computer, which reads it there and sends its rows home (docs/custom-api.md).
+  const work: DeviceSignIns = {
+    deviceId: "work",
+    name: "Work computer",
+    onThisMac: false,
+    reach: "in-reach",
+    customApi: true,
+    signIns: {
+      providers: [],
+      accounts: [ACCOUNT],
+      quota: READ,
+      custom: [SAVED],
+      forges: { signIns: [], hosts: [] },
+    },
+  };
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:sign-ins": [work],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  root.render(<DeviceSignInGroups providerName={() => "Team hub"} renderRow={() => null} />);
+  try {
+    const block = await shown('[data-device-sign-ins="work"] [data-custom-account="team-hub"]');
+    expect(block.querySelector("[data-reader-tag]")?.textContent).toBe(
+      m.settingsSubscriptionsReaderTag(),
+    );
+    expect(block.querySelector("[data-custom-allowance]")?.textContent).toContain("62%");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
 
 test("Settings shows a reader connection's reading with a Reader tag, and none without a reader", async () => {
   let saved: CustomApiView = SAVED;
