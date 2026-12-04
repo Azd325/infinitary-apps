@@ -1,7 +1,9 @@
 import { englishOf, said } from "@shared/i18n/said";
 import {
   type KeptPullReview,
+  offersReviewDraft,
   type PullReview,
+  type ReviewDraft,
   reviewerHandles,
   reviewHolds,
   reviewWho,
@@ -18,8 +20,15 @@ function sameReview(a: KeptPullReview | undefined, b: KeptPullReview | undefined
     reviewerHandles(a.waitsOn) === reviewerHandles(b.waitsOn) &&
     reviewerHandles(a.changesBy) === reviewerHandles(b.changesBy) &&
     codeOwners(a) === codeOwners(b) &&
-    a.signInMaySkip === b.signInMaySkip
+    a.signInMaySkip === b.signInMaySkip &&
+    (a.asks === undefined) === (b.asks === undefined) &&
+    reviewerHandles(a.asks) === reviewerHandles(b.asks) &&
+    codeOwnerHandles(a.asks) === codeOwnerHandles(b.asks)
   );
+}
+
+function codeOwnerHandles(reviewers: PullReview["asks"]): string {
+  return reviewerHandles((reviewers ?? []).filter((reviewer) => reviewer.codeOwner));
 }
 
 function codeOwners(review: PullReview): string {
@@ -76,6 +85,7 @@ export function observePullReview(
       : open && pull.readiness === "clean"
         ? undefined
         : before;
+  observeReviewDraft(tasks, taskId, pull);
   if (sameReview(before, next)) return;
   tasks.delivery.recordChangeEvidence(taskId, { pullReview: next });
   if (next?.state !== "changes-requested" || commentsWatched) return;
@@ -94,6 +104,19 @@ export function observePullReview(
     actor: "host",
     data: { feedLine: true, said: fact },
   });
+}
+
+/**
+ * Keep whether the crew's review draft is still a draft, as its host read it
+ * just now (docs/forge.md, "A project whose merges need a review"): a person
+ * may mark it ready, or return it to a draft, where the project lives.
+ */
+function observeReviewDraft(tasks: TaskService, taskId: string, pull: ForgePull): void {
+  const kept = tasks.get(taskId)?.delivery?.reviewDraft;
+  if (!kept || kept.number !== pull.number) return;
+  const draft = pull.state === "open" && !pull.merged && pull.readiness === "draft";
+  if (kept.draft === draft) return;
+  tasks.delivery.recordChangeEvidence(taskId, { reviewDraft: { ...kept, draft } });
 }
 
 /** The kept review of the task's pull request `number` at `head` while it holds the merge. */
@@ -116,4 +139,29 @@ export function offeredPullReview(
   delivery: { pullReview?: KeptPullReview; prNumber?: number; headSha?: string } | null | undefined,
 ): KeptPullReview | undefined {
   return heldPullReview(delivery?.pullReview, delivery?.prNumber, delivery?.headSha);
+}
+
+/**
+ * The kept review of the crew's review draft at the version on offer
+ * (docs/forge.md, "A project whose merges need a review"), whether or not a
+ * review holds it yet: who marking it ready would ask, and whether the
+ * sign-in may merge past the review.
+ */
+export function offeredDraftReview(
+  delivery:
+    | {
+        pullReview?: KeptPullReview;
+        reviewDraft?: ReviewDraft;
+        prNumber?: number;
+        headSha?: string;
+      }
+    | null
+    | undefined,
+): KeptPullReview | undefined {
+  const kept = delivery?.pullReview;
+  return offersReviewDraft(delivery) &&
+    kept?.number === delivery?.prNumber &&
+    kept?.head === delivery?.headSha
+    ? kept
+    : undefined;
 }
