@@ -25381,6 +25381,11 @@
                             "minLength": 1,
                             "maxLength": 256
                           },
+                          "readerCommand": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
                           "section": {
                             "type": "string",
                             "minLength": 1,
@@ -26343,6 +26348,9 @@
                 "minLength": 1,
                 "maxLength": 256
               },
+              "readerCommand": {
+                "type": "string"
+              },
               "section": {
                 "type": "string",
                 "minLength": 1,
@@ -26918,6 +26926,11 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 256
+                            },
+                            "readerCommand": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
                             },
                             "section": {
                               "type": "string",
@@ -106506,6 +106519,11 @@
                                   "minLength": 1,
                                   "maxLength": 256
                                 },
+                                "readerCommand": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4096
+                                },
                                 "section": {
                                   "type": "string",
                                   "minLength": 1,
@@ -124881,6 +124899,11 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 256
+                          },
+                          "readerCommand": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
                           },
                           "section": {
                             "type": "string",
