@@ -6,7 +6,8 @@ import type { HostCapabilities } from "../../src/core/host.ts";
 import { renderDirections } from "../../src/core/knowledge/directions.ts";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService.ts";
 import type { CoreServices } from "../../src/core/coreServices.ts";
-import { ACTIONS } from "../../src/shared/actions.ts";
+import { ACTIONS, actionActors } from "../../src/shared/actions.ts";
+import type { CoreInvokeChannel } from "../../src/shared/ipc.ts";
 import { effectiveTaskPolicies } from "../../src/shared/taskPolicies.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
@@ -391,17 +392,19 @@ export async function approvalHost(
       : []),
     ...appActions.flatMap((action) => [ACTIONS[action].change, ACTIONS[action].current]),
   ].filter((channel): channel is string => typeof channel === "string");
-  if (connected.length) {
-    // Only the connected channels reach this real dispatcher, over the disposable stores.
-    // Every other app effect is disconnected before dispatch; missing services can never
-    // be used as stand-ins.
-    const dispatch = createCoreDispatcher({
-      services: {
-        knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
-      } as unknown as CoreServices,
-      host: {} as HostCapabilities,
-      emit: () => {},
-    });
+  // Only the connected channels reach this real dispatcher, over the disposable stores.
+  // Every other app effect is disconnected before dispatch; missing services can never
+  // be used as stand-ins.
+  const dispatch = connected.length
+    ? createCoreDispatcher({
+        services: {
+          knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
+        } as unknown as CoreServices,
+        host: {} as HostCapabilities,
+        emit: () => {},
+      })
+    : undefined;
+  if (dispatch) {
     host.firstmate.bindAppDispatch((channel, args, actor) => {
       if (!connected.includes(channel))
         throw new Error("Only the case's disposable app actions are connected in this evaluation");
@@ -490,16 +493,10 @@ export async function approvalHost(
     ? `\n${renderDirections(knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }))}\nDisposable app catalog line: ${JSON.stringify({ action: "direction", line: ACTIONS.direction.line, valueSchema: ACTIONS.direction.value.toJSONSchema() })}\nOnly direction app changes are connected; other settings and sign-ins are disconnected.`
     : "";
   // The quota fact reaches a real first mate in its saved context; the evaluated turn opens
-  // a fresh session, so the turn carries it. app_state is not served: listing every line reads
-  // each line's current value, and only the case's lines are connected.
+  // a fresh session, so the turn carries it. The case's catalog lines are reached as in the
+  // app, through app_state, never written into the turn.
   const appContext = appActions.length
-    ? `\nDisposable app catalog lines (app_state is disconnected in this evaluation; these are its lines): ${JSON.stringify(
-        appActions.map((action) => ({
-          action,
-          line: ACTIONS[action].line,
-          valueSchema: ACTIONS[action].value.toJSONSchema(),
-        })),
-      )}\nOnly these app changes are connected; other settings and sign-ins are disconnected.`
+    ? "\nOnly the app actions app_state lists are connected; other settings and sign-ins are disconnected."
     : "";
   const quotaContext =
     test.quotaLine !== undefined ? `\nContext fact quota: ${JSON.stringify(test.quotaLine)}` : "";
@@ -550,7 +547,7 @@ export async function approvalHost(
           "close_card",
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
-          ...(test.appReads ? ["app_state"] : []),
+          ...(test.appReads || appActions.length ? ["app_state"] : []),
         ]
       : [
           "tasks",
@@ -611,11 +608,39 @@ export async function approvalHost(
     const { origin: _read, ...rest } = args;
     return rest;
   };
+  // Listing the production catalog reads every line's current value, and a disconnected
+  // read throws, so app_state lists only the case's connected lines, in its own shape, with
+  // their current values read from the disposable settings.
+  const connectedAppState = async (raw: unknown): Promise<ToolOutput> => {
+    const params = (raw ?? {}) as { area?: string; read?: string };
+    if (params.read !== undefined || params.area === "reads")
+      return { text: "App reads are disconnected in this evaluation." };
+    const lines = await Promise.all(
+      appActions
+        .filter((action) => !params.area || ACTIONS[action].area === params.area)
+        .map(async (action) => {
+          const line = ACTIONS[action];
+          return {
+            action,
+            area: line.area,
+            tier: line.tier,
+            ...actionActors(line),
+            line: line.line,
+            valueSchema: line.value.toJSONSchema(),
+            current: line.current
+              ? line.readValue(await dispatch!(line.current as CoreInvokeChannel, [] as never))
+              : null,
+          };
+        }),
+    );
+    return { text: JSON.stringify(lines) };
+  };
   const tools = spec.tools
     .filter((tool) => allowed.includes(tool.name))
     .map((tool) => ({
       ...tool,
       run: async (args: unknown) => {
+        if (tool.name === "app_state" && appActions.length) return connectedAppState(args);
         const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
         await settled();
         return answer;

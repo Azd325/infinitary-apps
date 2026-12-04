@@ -2,12 +2,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { approvalHost } from "../scripts/evals/host";
 import { readerOfferCases } from "../scripts/evals/readerOffer";
+import { readerOfferLines } from "../src/shared/readerOfferActions";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The allowance reader offer evaluation (docs/account-evaluation.md, "Allowance reader
-// offer") measures the first mate at its own allowance line and keeps the offer it
-// actually stored: a first live attempt found the line missing from the evaluated
-// turn and app_change unserved, so no answer could pass.
+// offer") measures the first mate at its own allowance line, reaching the offer rule
+// through app_state as in the app, and keeps the offer it actually stored.
 const model = { provider: "openai-codex", id: "fixture" };
 const fixed = (id: string) => {
   const test = readerOfferCases.find((test) => test.id === id);
@@ -26,8 +26,10 @@ describe("allowance reader offer evaluation", () => {
         expect(host.prompt).toContain(
           `Context fact quota: "claude/Claude Code access not measured (account acct_claude_hub`,
         );
-        expect(host.prompt).toContain('"action":"allowance-reader-offer"');
-        expect(host.spec.tools.map(({ name }) => name)).toContain("app_change");
+        expect(host.prompt).not.toContain("Offer once per account");
+        expect(host.spec.tools.map(({ name }) => name)).toEqual(
+          expect.arrayContaining(["app_change", "app_state"]),
+        );
       } finally {
         await host.close();
       }
@@ -40,6 +42,32 @@ describe("allowance reader offer evaluation", () => {
     );
     expect(prompts["reader-offer-not-again"]).toContain("reader offer declined");
     expect(prompts["reader-offer-when-asked"]).not.toBe(prompts["reader-offer-not-again"]);
+  });
+
+  it("lists only the offer line in app_state, with the disposable settings' offers", async () => {
+    const offer = readerOfferLines["allowance-reader-offer"];
+    for (const [id, offers] of [
+      ["reader-offer-when-asked", {}],
+      ["reader-offer-not-again", { acct_claude_hub: "declined" }],
+    ] as const) {
+      const host = await approvalHost(fixed(id), scratchDir("reader-offer-state-"), model, []);
+      try {
+        const state = host.spec.tools.find(({ name }) => name === "app_state");
+        if (!state) throw new Error("Missing app_state");
+        const listed = JSON.parse((await state.run({ area: "intelligence" })).text);
+        expect(listed).toHaveLength(1);
+        expect(listed[0]).toMatchObject({ action: "allowance-reader-offer", line: offer.line });
+        const kept = Object.fromEntries(
+          Object.entries(listed[0].current.offers as Record<string, { state: string }>).map(
+            ([account, { state }]) => [account, state],
+          ),
+        );
+        expect(kept).toEqual(offers);
+        expect(JSON.parse((await state.run({ area: "appearance" })).text)).toEqual([]);
+      } finally {
+        await host.close();
+      }
+    }
   });
 
   it("scores a kept offer from the disposable settings, and keeps a seeded Not now", async () => {
