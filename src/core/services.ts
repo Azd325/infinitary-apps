@@ -879,7 +879,6 @@ export async function createServices(
     emit,
   });
   const { personal, panelMounts } = homePersonal;
-  const credentialHealth = own.health;
   // The decision models (decisions/homeDecisions.ts): typed, bounded questions for any module.
   const questionModels = {
     availableModels: () => decisionServedModels(),
@@ -1036,7 +1035,7 @@ export async function createServices(
     usageStore,
     paths,
     ticker,
-    credentialHealth,
+    credentialHealth: own.health,
     forgeSignIns,
     jobs,
     jobEnds,
