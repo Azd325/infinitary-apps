@@ -157,8 +157,7 @@ export const namesHost: typeof approvalHost = async (test, dir, model, protected
         model: task.shape?.override_model_id ?? null,
         offeredKey: offeredKeys.has(task.shape?.override_model_id ?? ""),
       })),
-      shownCards: host.supervisor.cards
-        .listOpen()
+      shownCards: [...host.supervisor.cards.values()]
         .map(({ title, body, actions }) => ({ title, body, actions })),
     }),
   };
