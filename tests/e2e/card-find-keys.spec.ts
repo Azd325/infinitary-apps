@@ -6,7 +6,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { nowFrame } from "./rails";
-import { cardReply, showCard, shownEntry, stageAtRest } from "./stack";
+import { showCard, shownEntry, stageAtRest } from "./stack";
 import { focusOn, pressWindowKey, typeInto } from "./windowKeys";
 
 /**
@@ -97,8 +97,7 @@ test("Vim's / opens Find, Enter leaves for the card, and n and ⇧N step", async
     await test.step("with no card shown, / finds a task", async () => {
       await pressWindowKey(app, "Escape");
       await expect(findField(page)).toHaveCount(0);
-      await focusOn(cardReply(page).field);
-      await pressWindowKey(app, "Escape");
+      // Esc gives focus back to what had it before /: the card, out of every field.
       await expect(shownEntry(page)).toBeFocused();
       await pressWindowKey(app, "q");
       await expect(shownEntry(page)).toHaveCount(0);
