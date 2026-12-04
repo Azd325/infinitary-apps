@@ -67,6 +67,7 @@ import {
 import {
   commandSearch,
   focusOn,
+  frameHoldsWindowFocus,
   pickKeyPreset,
   pressKey,
   pressWindowKey,
@@ -1118,10 +1119,13 @@ for (const { shape, decoration, folded } of [
         await untilFocused(frame.locator('input[value="claude-code"]'));
         await pressKey(zoom, "=");
         await expect(frame.locator("#preview-size")).toHaveText("125%");
+        await frameHoldsWindowFocus(zoom);
         await pressWindowKey(app, "{", ["shift"]);
+        await pressKey(zoom, "{");
         await untilFocused(recommended);
         await focusOn(zoom);
         await pressWindowKey(app, "}", ["shift"]);
+        await pressKey(zoom, "}");
         await untilFocused(frame.locator('input[value="claude-code"]'));
         await pressWindowKey(app, "J", ["meta", "shift"]);
         await untilFocused(recommended);
