@@ -1225,12 +1225,11 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
       ...(told ? [{ on: told.on, members: told.members }, ...(told.earlier ?? [])] : [])
         .filter((version) => others(version.members))
         .map((version) => version.on),
-      ...entries.flatMap((entry) =>
-        entry.onBatch && others(entry.onBatch.members) ? [entry.onBatch.head] : [],
-      ),
-      ...(open
-        ? [open.head, ...entries.flatMap((entry) => (entry.heldBase ? [entry.heldBase] : []))]
-        : []),
+      // builtOnBatch already leaves the change itself out of an onBatch's members.
+      ...entries.flatMap((entry) => (entry.onBatch ? [entry.onBatch.head] : [])),
+      // A fix's held version is the batch it repairs, before the fix joined it.
+      ...entries.flatMap((entry) => (entry.heldBase ? [entry.heldBase] : [])),
+      ...(open ? [open.head] : []),
     ]),
   ];
 }

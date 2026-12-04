@@ -227,7 +227,7 @@ describe("following the part under it", () => {
   });
 
   // The captain's answer on the review's question: the repair's independent assessment
-  // starts from the version the part was approved on, worked out when it is commissioned.
+  // starts from the version the part was approved on.
   it("briefs a repair's assessment with the approved change read from the version the part was built on", async () => {
     const facts = chain();
     const { tasks, later } = setup(facts);

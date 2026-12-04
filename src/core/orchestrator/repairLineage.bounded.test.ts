@@ -32,8 +32,8 @@ import { declareMergeRepair } from "./mergeAuthorization";
  */
 
 // Integration budget (docs/test-cohorts.md): real git, one lineage read per
-// case and sixty cases in one test, so the budget is the whole sweep's.
-vi.setConfig({ testTimeout: 60_000 });
+// case and seventy-five cases in one test, so the budget is the whole sweep's.
+vi.setConfig({ testTimeout: 200_000 });
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -66,9 +66,14 @@ const PATHS = ["own.ts", "own2.ts", "extra.md", "other.ts", "batch.ts", "part.ts
  *   version it never sat on and the open batch carrying the change's own
  *   first commit, which an approved head built on it holds.
  * - part: on another task's approved version it was built on.
+ * - fix: a held batch's fix, built on the held version, sitting in the open
+ *   batch beside the changes it repairs.
  */
-const BASES = ["main", "batch", "stale", "part"] as const;
-/** Where the repaired change sits: the newer default branch, a newer batch, a newer part. */
+const BASES = ["main", "batch", "stale", "part", "fix"] as const;
+/**
+ * Where the repaired change sits: the newer default branch, a batch formed
+ * again on it carrying the same other change and one more, a newer part.
+ */
 const NEW_BASES = ["main", "batch", "part"] as const;
 /** What the repair did on the new base, and the files that leaves the repaired change touching. */
 const REPAIRS = {
@@ -99,7 +104,7 @@ function project() {
   const newMain = at(start, "license.md");
   const newBases = {
     main: newMain,
-    batch: at(newMain, "batch2.ts"),
+    batch: at(newMain, "batch.ts", "batch2.ts"),
     part: at(newMain, "part.ts"),
   };
   const ownOn = (base: string) => {
@@ -111,6 +116,7 @@ function project() {
     batch: ownOn(batch),
     stale: ownOn(batch),
     part: ownOn(part),
+    fix: ownOn(batch),
   };
   return { repo, start, batch, part, stray, newBases, own };
 }
@@ -183,6 +189,30 @@ function batchRecord(facts: Project, base: (typeof BASES)[number]): BatchRecord 
           head: member.head,
           commit: member.head,
         })),
+      },
+    };
+  }
+  if (base === "fix") {
+    const member = (taskId: string, head: string) => ({
+      taskId,
+      title: taskId,
+      body: "",
+      at: 2,
+      branch: `inf/${taskId}`,
+      head,
+      commit: head,
+    });
+    return {
+      ...EMPTY_BATCH_RECORD,
+      open: {
+        head: facts.batch,
+        base: facts.start,
+        branch: "infinitary/batch",
+        since: 2,
+        members: [
+          member("other", facts.batch),
+          { ...member("own", facts.own.fix.head), fix: true, heldBase: facts.batch },
+        ],
       },
     };
   }

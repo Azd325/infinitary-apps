@@ -1161,7 +1161,7 @@ export function keptNote(
     case "repair":
       return `${kept} The pull request is past the version the approval covers (${head}), or the task's branch holds commits past it that were never pushed. Steer the crewmate to push any such commits and declare what changed. ${declare}`;
     case "evidence":
-      return `${kept} The crewmate declared its repair from ${head} unknown, so the host has an independent crewmate assess it once its turn ends: none keeps the approval and the host merges; any other answer ends it, and the host tells the crewmate to put up a new merge card. Nothing is needed from you.`;
+      return `${kept} The crewmate declared its repair from ${head} unknown, so an independent read decides it once its turn ends: on Careful work whose repaired version no passed review covers, that version's review answers it with its first line - start the review if none is open - and the host has a separate crewmate assess it only if the review leaves it unanswered within an hour; otherwise the host has that crewmate assess it at once. none keeps the approval and the host merges; any other answer ends it, and the host tells the crewmate to put up a new merge card.`;
     case "checks":
       return checks === "red"
         ? `${kept} For ${head}, the checks failed and the merge waits for a fix. The crewmate reads failed logs and fixes the cause; a changed version is declared as a repair.${batchNote ? ` ${batchNote}` : ""} ${declare}`

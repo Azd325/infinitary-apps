@@ -147,6 +147,34 @@ describe("a Careful repair declared unknown, settled by its review (INF-8988 par
     await h.supervisor.disposeAll();
   });
 
+  // The ordering rule's ends (repairSettling.bounded.test.ts) through the real
+  // supervisor: a claimed review that stops answering hands the repair on.
+  it("starts the separate assessment once the claimed review closes without reporting", async () => {
+    const h = await undecided();
+    const reviewId = await reviewed(h);
+    h.tasks.close(reviewId, { status: "dropped", reason: "superseded", actor: "host" });
+    await h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    await vi.waitFor(() => expect(assessments(h)).toHaveLength(1));
+    expect(h.authorization()?.undecided?.assessment).toEqual({
+      taskId: assessments(h)[0]?.id,
+      at: expect.any(Number),
+    });
+    expect(h.forge.merges).toEqual([]);
+    await h.supervisor.disposeAll();
+  });
+
+  it("starts the separate assessment once the claimed review runs past its bound", async () => {
+    const h = await undecided();
+    const reviewId = await reviewed(h);
+    vi.setSystemTime(Date.now() + ASSESSMENT_BOUND_MS + 1);
+    await h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    await vi.waitFor(() => expect(assessments(h)).toHaveLength(1));
+    expect(h.authorization()?.undecided?.assessment?.taskId).not.toBe(reviewId);
+    expect(h.authorization()?.undecided?.assessment?.review).toBeUndefined();
+    expect(h.forge.merges).toEqual([]);
+    await h.supervisor.disposeAll();
+  });
+
   it("starts the separate assessment once no review answered within the bound", async () => {
     const h = await undecided();
     await h.supervisor.settling.kept.runMergeAuthorization(h.taskId);

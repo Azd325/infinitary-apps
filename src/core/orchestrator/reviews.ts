@@ -557,12 +557,7 @@ export class Reviews {
    * opens with decides the repair as an assessment's would. A report with
    * no such line leaves it to the separate assessment, which starts now.
    */
-  private settleRepairByReview(
-    builderId: string,
-    reviewId: string,
-    head: string,
-    report: string,
-  ): void {
+  settleRepairByReview(builderId: string, reviewId: string, head: string, report: string): void {
     const authorization = standingAuthorization(this.options.tasks.get(builderId)?.delivery);
     const undecided = authorization?.undecided;
     const open = undecided?.assessment;
