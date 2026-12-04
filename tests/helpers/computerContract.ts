@@ -27,6 +27,9 @@ export type ComputerWorld = {
   close: () => Promise<void> | void;
 };
 
+/** The list each world's source names for every account it holds. */
+export const LISTED = (): readonly string[] => ["claude-listed"];
+
 /** The two accounts each world's store holds, as `ownStore` makes them. */
 export type OwnAccounts = { claude: string; second: string };
 
@@ -133,6 +136,15 @@ export function computerContract(
       // Saved where the account lives, not only in what was said.
       expect(w.vault.get(accounts.second)).toBeUndefined();
       expect(w.vault.get(accounts.claude)?.keepGoingOnCredits).toBe(true);
+    });
+
+    it("names an account's own list only for a Codex or Grok account", async () => {
+      // Each world's source names a list for every account (`LISTED`); the
+      // report keeps it only where the home's rail narrows by it (signInsReport.ts).
+      const { world: w } = await world();
+      const served = (await w.computer.signIns.fresh())?.signIns.served ?? [];
+      expect(served.length).toBeGreaterThan(0);
+      expect(served.filter((row) => row.accountList)).toEqual([]);
     });
 
     it("refuses a change to an account it does not hold, and says nothing new", async () => {

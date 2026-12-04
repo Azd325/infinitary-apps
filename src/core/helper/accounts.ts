@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { CrewSpeed } from "@shared/crewSpeed";
-import { backendForProvider, CLAUDE_PROVIDER_ID, type ProviderView } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, type ProviderView } from "@shared/providers";
 import { KEYCHAIN_VALUE_FAILURE_THERE, type QuotaSnapshotView } from "@shared/quota";
 import type { AccountBackend } from "../accounts/accountBackend";
 import { CredentialHealthService } from "../accounts/credentialHealthService";
@@ -82,9 +82,10 @@ export type ComputerAccounts = {
    */
   readModels?: (accountId: string) => Promise<void>;
   /**
-   * The ids a Codex or Grok account's own list named at its last successful
-   * read here, which the home narrows this computer's list by behind its own
-   * rail (`narrowServedThere`); undefined for any other account, or with none.
+   * The ids an account's own list named at its last successful read here,
+   * which the home narrows this computer's list by behind its own rail
+   * (`narrowServedThere`); the report keeps it only for a Codex or Grok
+   * account (`signInsReport`).
    */
   accountList?: (accountId: string) => readonly string[] | undefined;
   /** Stops the clock that reads the allowance and renews what is expiring. */
@@ -337,11 +338,7 @@ export async function startComputerAccounts(
   return {
     vault,
     readModels,
-    accountList: (accountId) => {
-      const account = vault.get(accountId);
-      if (!account || backendForProvider(account.providerId) !== "pi") return undefined;
-      return served.read(accountId)?.models.map((model) => model.id);
-    },
+    accountList: (accountId) => served.read(accountId)?.models.map((model) => model.id),
     speedCapabilities: (accountId, id) => served.speeds(accountId, id),
     speedExpiresAt: (accountId, id) => served.speedExpiresAt(accountId, id),
     providers,

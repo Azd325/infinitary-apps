@@ -1,7 +1,5 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import type { ForgesView } from "@shared/forges";
 import type { RoutingSettings } from "@shared/quota";
-import type { ComputerForges } from "@shared/signIns";
 import type { AccountVault } from "../pi/accountVault";
 import type { AccountChange, Computer } from "./computers";
 import { type SignInsSource, signInsReport } from "./signInsReport";
@@ -111,17 +109,4 @@ async function removeHere(options: HomeComputerOptions, accountId: string): Prom
   if (!custom && upkeep.settings.getFirstmateAccount() === accountId)
     upkeep.settings.setFirstmateAccount(null);
   upkeep.reconcile();
-}
-
-/**
- * The home's sign-ins where projects live in the shape a computer reports
- * them: no project counts or flow, which only the home's own window draws.
- */
-export function computerForgesOf(view: ForgesView): ComputerForges {
-  return {
-    signIns: view.signIns.map(({ projects: _here, ...row }) => row),
-    hosts: view.hosts,
-    ...(view.servers?.length ? { servers: view.servers } : {}),
-    ...(view.githubCli ? { githubCli: true } : {}),
-  };
 }

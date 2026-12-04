@@ -1,5 +1,6 @@
 import type { DeviceView } from "@shared/devices";
-import { computerContract, ownStore } from "../../../tests/helpers/computerContract";
+import { describe, expect, it } from "vitest";
+import { computerContract, LISTED, ownStore } from "../../../tests/helpers/computerContract";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { DeviceSignIns } from "../devices/deviceSignIns";
@@ -13,12 +14,19 @@ import { homeComputer } from "./homeComputer";
 /** No sign-in where projects live, on either side: this suite is about accounts. */
 const NO_FORGES = { signIns: [], hosts: [] };
 
-computerContract("the home's own", async () => {
-  const { vault, accounts } = await ownStore("infinitary-computer-port-home-");
+/** The home's adapter over a store `ownStore` made, with what its upkeep was asked to do. */
+async function homeWorld(prefix: string) {
+  const { vault, accounts } = await ownStore(prefix);
   const db = openInMemoryDatabase();
   const settings = new SettingsStore(db);
+  const told = { modelsChanged: 0 };
   const computer = homeComputer({
-    report: { providers: () => [], allowance: () => null, forges: () => NO_FORGES },
+    report: {
+      providers: () => [],
+      allowance: () => null,
+      forges: () => NO_FORGES,
+      accountList: LISTED,
+    },
     vault,
     keepGoing: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
     upkeep: {
@@ -27,21 +35,48 @@ computerContract("the home's own", async () => {
       forgetProvider: () => {},
       settings,
       reconcile: () => {},
-      modelsChanged: () => {},
+      modelsChanged: () => {
+        told.modelsChanged += 1;
+      },
     },
     now: Date.now,
   });
-  return {
-    world: {
-      computer,
-      vault,
-      close: async () => {
-        await vault.swept();
-        db.close();
-      },
-    },
-    accounts,
+  const close = async () => {
+    await vault.swept();
+    db.close();
   };
+  return { computer, vault, settings, told, accounts, close };
+}
+
+computerContract("the home's own", async () => {
+  const { computer, vault, accounts, close } = await homeWorld("infinitary-computer-port-home-");
+  return { world: { computer, vault, close }, accounts };
+});
+
+describe("the home's own computer, signing out", () => {
+  // A removed flagship un-pins, so the first mate re-derives its account (homeComputer.ts, removeHere).
+  it("clears the first mate's account when that account is removed, and says the models changed", async () => {
+    const home = await homeWorld("infinitary-computer-port-home-out-");
+    try {
+      home.settings.setFirstmateAccount(home.accounts.claude);
+      await home.computer.signIns.set({ kind: "remove", accountId: home.accounts.claude });
+      expect(home.settings.getFirstmateAccount()).toBeNull();
+      expect(home.told.modelsChanged).toBe(1);
+    } finally {
+      await home.close();
+    }
+  });
+
+  it("keeps the first mate's account when another account is removed", async () => {
+    const home = await homeWorld("infinitary-computer-port-home-other-");
+    try {
+      home.settings.setFirstmateAccount(home.accounts.claude);
+      await home.computer.signIns.set({ kind: "remove", accountId: home.accounts.second });
+      expect(home.settings.getFirstmateAccount()).toBe(home.accounts.claude);
+    } finally {
+      await home.close();
+    }
+  });
 });
 
 const MINI: DeviceView = { id: "mini", kind: "work", name: "Mac mini", pairedAt: 1 };
@@ -57,6 +92,7 @@ computerContract("a computer that runs work's", async () => {
       providers: () => [],
       allowance: () => null,
       readAllowance: async () => null,
+      accountList: LISTED,
       close: () => {},
     },
     forges: { view: () => NO_FORGES, cancel: () => {} } as unknown as HeldForges,
