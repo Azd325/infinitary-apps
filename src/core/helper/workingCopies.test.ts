@@ -638,8 +638,8 @@ describe("the working copies a computer that runs work keeps", () => {
     await copies.retire("t-absent", null);
   });
 
-  // The plan's disagreement 24: an empty folder a task left goes on every
-  // computer, as the home's own leftover rule removes one.
+  // An empty folder a task left goes on every computer, as the home's own
+  // leftover rule removes one (docs/helper.md, "One rule on every computer").
   it("removes an empty folder a task left, and reads it as no working copy", async () => {
     const { copies } = computer();
     mkdirSync(copies.dir("t-empty"), { recursive: true });
@@ -651,8 +651,8 @@ describe("the working copies a computer that runs work keeps", () => {
     expect(existsSync(copies.dir("t-empty"))).toBe(false);
   });
 
-  // The plan's disagreement 23: an empty remote gets one stated answer, which
-  // on a computer that runs work is a refusal in words.
+  // An empty remote gets one stated answer, which on a computer that runs
+  // work is a refusal in words (docs/helper.md, "One rule on every computer").
   it("refuses a working copy of a project whose origin holds no commits yet, and keeps no clone", async () => {
     const root = scratchDir("infinitary-copies-empty-");
     const origin = join(root, "origin.git");

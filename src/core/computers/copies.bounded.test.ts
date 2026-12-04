@@ -12,13 +12,15 @@ import { type ComputerCopiesSide, retireCopy } from "./copies";
 import { homeCopies } from "./homeCopies";
 
 /**
- * The rule INF-8661's working-copies part states (docs/helper.md, "Its
- * working copies"): no removal of a task's working copy, at the home or on
- * a computer that runs work, deletes an uncommitted edit or a commit that
+ * The rule (docs/helper.md, "One rule on every computer"): removing a
+ * task's working copy at its close or in a leftover pass, at the home or on
+ * a computer that runs work, deletes no uncommitted edit and no commit that
  * has not merged and is not kept at the home. A bounded check: every
- * combination below runs the one removal (`retireCopy`) on each side's real
- * code over real git, and the expected answer is worked out from what the
- * case made, never from the code's own reading.
+ * combination below runs that removal (`retireCopy`) on each side's real
+ * copy keeper over real git, and the expected answer is worked out from
+ * what the case made, never from the code's own reading. A discard, a
+ * failed start, a purge and a move remove copies by their own owners and
+ * are outside it.
  */
 
 // Integration budget (docs/test-cohorts.md): real git on every case, about
@@ -238,9 +240,10 @@ describe("no removal of a working copy deletes work that neither merged nor is k
 });
 
 /**
- * The side `PlacedCopies.copiesOn` answers over the link, called directly on
- * that computer's real working copies: the link is not what this rule is
- * about, and each order it sends is one of these calls there.
+ * A stand-in for `PlacedCopies.copiesOn`: the same steps called directly on
+ * that computer's real working copies, where `copiesOn` sends each as an
+ * order over the link. Neither the link nor `copiesOn`'s own code is
+ * checked here.
  */
 function thereSide(copies: WorkingCopies, dataDir: string): ComputerCopiesSide {
   return {

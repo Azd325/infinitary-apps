@@ -31,8 +31,7 @@ import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { computerPortOf } from "./computers/computers";
-import { homeCopies, homeCopyKeeper, recordedCopy } from "./computers/homeCopies";
+import { computerPortOf, homeCopiesOf } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeDecisions } from "./decisions/homeDecisions";
@@ -153,6 +152,7 @@ import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { sayingLetGo } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
+import { homeCopyKeeper } from "./workspace/copyKeeper";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
 
@@ -1522,7 +1522,7 @@ export async function createServices(
       upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
       firstRun: () => firstLaunch.firstRun,
       now: ticker.now,
-      copies: homeCopies(workspace, recordedCopy(tasks, workspace)),
+      copies: homeCopiesOf(tasks, workspace),
     },
     { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
   );

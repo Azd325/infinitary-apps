@@ -6,9 +6,9 @@ import { cloneProject } from "./clone";
 import { APP_GIT_IDENTITY, git } from "./git";
 
 /**
- * The one clone both computers make of a project (docs/helper.md, "Its
- * working copies"; the plan's disagreement 23): what each kind of clone
- * holds, and the one answer an empty remote gets. Real git against a bare
+ * The one clone both computers make of a project (docs/helper.md, "One
+ * rule on every computer"): what each kind of clone holds, and the one
+ * answer an empty remote gets. Real git against a bare
  * repository on disk; nothing reaches the network.
  */
 
@@ -82,6 +82,17 @@ describe("the one clone of a project", () => {
       expect(await git(dir, ["remote", "get-url", "origin"])).toBe(empty);
     },
   );
+
+  it("names the home's unborn branch as the empty remote does, tracking origin", async () => {
+    const root = scratchDir("infinitary-clone-empty-");
+    const empty = join(root, "empty.git");
+    await git(root, ["init", "--quiet", "--bare", "--initial-branch=trunk", empty]);
+    const dir = join(root, "home");
+    await cloneProject(empty, dir, { bare: false, timeoutMs: TIMEOUT_MS });
+    expect(await git(dir, ["symbolic-ref", "--short", "HEAD"])).toBe("trunk");
+    expect(await git(dir, ["config", "branch.trunk.remote"])).toBe("origin");
+    expect(await git(dir, ["config", "branch.trunk.merge"])).toBe("refs/heads/trunk");
+  });
 
   it("refuses a remote with branches but no default branch, and leaves no folder behind", async () => {
     const { root, bare } = await origin();

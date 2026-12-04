@@ -374,9 +374,8 @@ describe("CrewSupervisor", () => {
     );
   });
 
-  // The plan that put every computer's working copies under one rule
-  // settled its disagreement 21 this way: an answer task's working copy is
-  // saved before it goes, as every task's is, never discarded unsaved.
+  // An answer task's working copy is saved before it goes, as every task's
+  // is, never discarded unsaved (docs/helper.md, "One rule on every computer").
   it("saves an answer task's work before its working copy goes, as every close does", async () => {
     const { supervisor, tasks, workspace } = setup(fakeCrewmate());
     seedTask(tasks, {

@@ -34,7 +34,6 @@ export async function retireClosedCopy(
   } = {},
 ): Promise<ClosedCopy> {
   const retired = await retire();
-  if (retired.outcome === "none") return { outcome: "none" };
   if (retired.outcome !== "removed") {
     const reason =
       retired.outcome === "kept"

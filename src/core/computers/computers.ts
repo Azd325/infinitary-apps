@@ -1,9 +1,12 @@
 import type { ComputerReach } from "@shared/devices";
 import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
+import type { TaskRecord } from "../storage/taskRecords";
+import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import { type HomeComputerOptions, homeComputer } from "./homeComputer";
+import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "./homeCopies";
 
 /**
  * The computer port (docs/helper.md, "A new feature"; docs/architecture.md
@@ -74,6 +77,14 @@ export class ComputerPort {
   at(deviceId: string | null): Computer {
     return deviceId === null ? this.home : this.there(deviceId);
   }
+}
+
+/** The home's own working copies on the port: a running task's by its record, a leftover by its folder. */
+export function homeCopiesOf(
+  tasks: { get: (taskId: string) => TaskRecord | undefined },
+  workspace: HomeCopiesWorkspace & Pick<WorkspaceService, "workspaceAt">,
+): ComputerCopiesSide {
+  return homeCopies(workspace, recordedCopy(tasks, workspace));
 }
 
 /** The port over the home's own adapter and one for each computer that runs work. */

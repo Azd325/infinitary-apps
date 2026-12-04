@@ -32,7 +32,8 @@ export async function cloneProject(
 ): Promise<Cloned> {
   const remote = { timeoutMs: options.timeoutMs, env: NO_PROMPT };
   try {
-    await git(dirname(dir), ["init", "--quiet", ...(options.bare ? ["--bare"] : []), "--", dir]);
+    if (!options.bare) return await cloneWhole(origin, dir, remote);
+    await git(dirname(dir), ["init", "--quiet", "--bare", "--", dir]);
     // "--" so an origin starting with "-" can never be read as a git option.
     await git(dir, ["remote", "add", "--", "origin", origin]);
     const head = await git(dir, ["ls-remote", "--symref", "origin", "HEAD"], remote);
@@ -40,30 +41,57 @@ export async function cloneProject(
     if (!name) {
       if ((await git(dir, ["ls-remote", "--heads", "origin"], remote)) === "")
         return { empty: true };
-      throw new Error("The project's origin declares no default branch.");
+      throw noDefaultBranch();
     }
-    if (options.bare) {
-      await git(
-        dir,
-        [
-          "fetch",
-          "--quiet",
-          "--no-tags",
-          "origin",
-          `+refs/heads/${name}:refs/remotes/origin/${name}`,
-        ],
-        remote,
-      );
-      await git(dir, ["symbolic-ref", "HEAD", `refs/heads/${name}`]);
-      await git(dir, ["update-ref", `refs/heads/${name}`, `refs/remotes/origin/${name}`]);
-    } else {
-      await git(dir, ["fetch", "--quiet", "--tags", "origin"], remote);
-      await git(dir, ["checkout", "--quiet", "-b", name, "--track", `origin/${name}`]);
-    }
+    await git(
+      dir,
+      [
+        "fetch",
+        "--quiet",
+        "--no-tags",
+        "origin",
+        `+refs/heads/${name}:refs/remotes/origin/${name}`,
+      ],
+      remote,
+    );
+    await git(dir, ["symbolic-ref", "HEAD", `refs/heads/${name}`]);
+    await git(dir, ["update-ref", `refs/heads/${name}`, `refs/remotes/origin/${name}`]);
     await git(dir, ["symbolic-ref", "refs/remotes/origin/HEAD", `refs/remotes/origin/${name}`]);
     return { empty: false };
   } catch (caught) {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
     throw caught;
+  }
+}
+
+function noDefaultBranch(): Error {
+  return new Error("The project's origin declares no default branch.");
+}
+
+/**
+ * The home's whole clone is git's own: only `git clone` reads an empty
+ * origin's unborn default branch, so the first commit seeded there lands
+ * on the branch origin names, already tracking it (`ls-remote` prints
+ * nothing for an unborn HEAD).
+ */
+async function cloneWhole(
+  origin: string,
+  dir: string,
+  remote: { timeoutMs: number; env: typeof NO_PROMPT },
+): Promise<Cloned> {
+  // "--" so an origin starting with "-" can never be read as a git option.
+  await git(dirname(dir), ["clone", "--quiet", "--", origin, dir], remote);
+  if (await hasCommit(dir)) return { empty: false };
+  // No checkout: either nothing at all, or branches with no default to check out.
+  if ((await git(dir, ["for-each-ref", "refs/remotes/origin"])) !== "") throw noDefaultBranch();
+  return { empty: true };
+}
+
+async function hasCommit(dir: string): Promise<boolean> {
+  try {
+    await git(dir, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]);
+    return true;
+  } catch {
+    return false;
   }
 }

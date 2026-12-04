@@ -70,9 +70,7 @@ export type CopyRetirement =
   /** It stays exactly as it was: its save failed, or it holds work the save did not. */
   | { outcome: "kept"; reason: string }
   /** It stays: its work has nowhere at the home to be kept (`retireCopy`'s `home`). */
-  | { outcome: "nowhere"; kept: KeptWork }
-  /** There was none to remove. */
-  | { outcome: "none" };
+  | { outcome: "nowhere"; kept: KeptWork };
 
 /**
  * The one rule that removes a task's working copy on any computer
@@ -92,11 +90,8 @@ export async function retireCopy(
     keepAlways?: boolean;
     /** The home's repository for the kept work, read once a save is made; undefined has none. */
     home: (kept: KeptWork) => Promise<string | undefined>;
-    /** The copy is read first, and with none there nothing is saved or removed. */
-    present?: boolean;
   },
 ): Promise<CopyRetirement> {
-  if (options.present && !(await side.status(taskId)).present) return { outcome: "none" };
   let kept: KeptWork | null;
   try {
     kept = await side.keep(taskId, options.keepAlways ? { keepAlways: true } : {});
