@@ -3552,6 +3552,52 @@
                       "after": {
                         "type": "string"
                       },
+                      "admission": {
+                        "type": "object",
+                        "properties": {
+                          "approval": {
+                            "type": "string"
+                          },
+                          "base": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "object",
+                            "properties": {
+                              "child": {
+                                "type": "string"
+                              },
+                              "task": {
+                                "type": "string"
+                              },
+                              "branch": {
+                                "type": "string"
+                              },
+                              "permission": {
+                                "type": "string"
+                              },
+                              "head": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "child",
+                              "task",
+                              "branch",
+                              "permission",
+                              "head",
+                              "base"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "approval",
+                          "base"
+                        ]
+                      },
                       "fix": {
                         "type": "boolean",
                         "const": true
@@ -3677,6 +3723,52 @@
                           "after": {
                             "type": "string"
                           },
+                          "admission": {
+                            "type": "object",
+                            "properties": {
+                              "approval": {
+                                "type": "string"
+                              },
+                              "base": {
+                                "type": "string"
+                              },
+                              "parent": {
+                                "type": "object",
+                                "properties": {
+                                  "child": {
+                                    "type": "string"
+                                  },
+                                  "task": {
+                                    "type": "string"
+                                  },
+                                  "branch": {
+                                    "type": "string"
+                                  },
+                                  "permission": {
+                                    "type": "string"
+                                  },
+                                  "head": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "child",
+                                  "task",
+                                  "branch",
+                                  "permission",
+                                  "head",
+                                  "base"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "approval",
+                              "base"
+                            ]
+                          },
                           "fix": {
                             "type": "boolean",
                             "const": true
@@ -3713,6 +3805,9 @@
                               "head",
                               "members"
                             ]
+                          },
+                          "appliedParent": {
+                            "type": "string"
                           },
                           "commit": {
                             "type": "string"
@@ -3925,6 +4020,52 @@
                               "after": {
                                 "type": "string"
                               },
+                              "admission": {
+                                "type": "object",
+                                "properties": {
+                                  "approval": {
+                                    "type": "string"
+                                  },
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "parent": {
+                                    "type": "object",
+                                    "properties": {
+                                      "child": {
+                                        "type": "string"
+                                      },
+                                      "task": {
+                                        "type": "string"
+                                      },
+                                      "branch": {
+                                        "type": "string"
+                                      },
+                                      "permission": {
+                                        "type": "string"
+                                      },
+                                      "head": {
+                                        "type": "string"
+                                      },
+                                      "base": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "child",
+                                      "task",
+                                      "branch",
+                                      "permission",
+                                      "head",
+                                      "base"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "approval",
+                                  "base"
+                                ]
+                              },
                               "fix": {
                                 "type": "boolean",
                                 "const": true
@@ -3961,6 +4102,9 @@
                                   "head",
                                   "members"
                                 ]
+                              },
+                              "appliedParent": {
+                                "type": "string"
                               },
                               "commit": {
                                 "type": "string"
@@ -5172,6 +5316,52 @@
                         "after": {
                           "type": "string"
                         },
+                        "admission": {
+                          "type": "object",
+                          "properties": {
+                            "approval": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            },
+                            "parent": {
+                              "type": "object",
+                              "properties": {
+                                "child": {
+                                  "type": "string"
+                                },
+                                "task": {
+                                  "type": "string"
+                                },
+                                "branch": {
+                                  "type": "string"
+                                },
+                                "permission": {
+                                  "type": "string"
+                                },
+                                "head": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "child",
+                                "task",
+                                "branch",
+                                "permission",
+                                "head",
+                                "base"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "approval",
+                            "base"
+                          ]
+                        },
                         "fix": {
                           "type": "boolean",
                           "const": true
@@ -5297,6 +5487,52 @@
                             "after": {
                               "type": "string"
                             },
+                            "admission": {
+                              "type": "object",
+                              "properties": {
+                                "approval": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                },
+                                "parent": {
+                                  "type": "object",
+                                  "properties": {
+                                    "child": {
+                                      "type": "string"
+                                    },
+                                    "task": {
+                                      "type": "string"
+                                    },
+                                    "branch": {
+                                      "type": "string"
+                                    },
+                                    "permission": {
+                                      "type": "string"
+                                    },
+                                    "head": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "child",
+                                    "task",
+                                    "branch",
+                                    "permission",
+                                    "head",
+                                    "base"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "approval",
+                                "base"
+                              ]
+                            },
                             "fix": {
                               "type": "boolean",
                               "const": true
@@ -5333,6 +5569,9 @@
                                 "head",
                                 "members"
                               ]
+                            },
+                            "appliedParent": {
+                              "type": "string"
                             },
                             "commit": {
                               "type": "string"
@@ -5545,6 +5784,52 @@
                                 "after": {
                                   "type": "string"
                                 },
+                                "admission": {
+                                  "type": "object",
+                                  "properties": {
+                                    "approval": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "parent": {
+                                      "type": "object",
+                                      "properties": {
+                                        "child": {
+                                          "type": "string"
+                                        },
+                                        "task": {
+                                          "type": "string"
+                                        },
+                                        "branch": {
+                                          "type": "string"
+                                        },
+                                        "permission": {
+                                          "type": "string"
+                                        },
+                                        "head": {
+                                          "type": "string"
+                                        },
+                                        "base": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "child",
+                                        "task",
+                                        "branch",
+                                        "permission",
+                                        "head",
+                                        "base"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "approval",
+                                    "base"
+                                  ]
+                                },
                                 "fix": {
                                   "type": "boolean",
                                   "const": true
@@ -5581,6 +5866,9 @@
                                     "head",
                                     "members"
                                   ]
+                                },
+                                "appliedParent": {
+                                  "type": "string"
                                 },
                                 "commit": {
                                   "type": "string"
@@ -7143,6 +7431,52 @@
                     "after": {
                       "type": "string"
                     },
+                    "admission": {
+                      "type": "object",
+                      "properties": {
+                        "approval": {
+                          "type": "string"
+                        },
+                        "base": {
+                          "type": "string"
+                        },
+                        "parent": {
+                          "type": "object",
+                          "properties": {
+                            "child": {
+                              "type": "string"
+                            },
+                            "task": {
+                              "type": "string"
+                            },
+                            "branch": {
+                              "type": "string"
+                            },
+                            "permission": {
+                              "type": "string"
+                            },
+                            "head": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "child",
+                            "task",
+                            "branch",
+                            "permission",
+                            "head",
+                            "base"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "approval",
+                        "base"
+                      ]
+                    },
                     "fix": {
                       "type": "boolean",
                       "const": true
@@ -7268,6 +7602,52 @@
                         "after": {
                           "type": "string"
                         },
+                        "admission": {
+                          "type": "object",
+                          "properties": {
+                            "approval": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            },
+                            "parent": {
+                              "type": "object",
+                              "properties": {
+                                "child": {
+                                  "type": "string"
+                                },
+                                "task": {
+                                  "type": "string"
+                                },
+                                "branch": {
+                                  "type": "string"
+                                },
+                                "permission": {
+                                  "type": "string"
+                                },
+                                "head": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "child",
+                                "task",
+                                "branch",
+                                "permission",
+                                "head",
+                                "base"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "approval",
+                            "base"
+                          ]
+                        },
                         "fix": {
                           "type": "boolean",
                           "const": true
@@ -7304,6 +7684,9 @@
                             "head",
                             "members"
                           ]
+                        },
+                        "appliedParent": {
+                          "type": "string"
                         },
                         "commit": {
                           "type": "string"
@@ -7516,6 +7899,52 @@
                             "after": {
                               "type": "string"
                             },
+                            "admission": {
+                              "type": "object",
+                              "properties": {
+                                "approval": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                },
+                                "parent": {
+                                  "type": "object",
+                                  "properties": {
+                                    "child": {
+                                      "type": "string"
+                                    },
+                                    "task": {
+                                      "type": "string"
+                                    },
+                                    "branch": {
+                                      "type": "string"
+                                    },
+                                    "permission": {
+                                      "type": "string"
+                                    },
+                                    "head": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "child",
+                                    "task",
+                                    "branch",
+                                    "permission",
+                                    "head",
+                                    "base"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "approval",
+                                "base"
+                              ]
+                            },
                             "fix": {
                               "type": "boolean",
                               "const": true
@@ -7552,6 +7981,9 @@
                                 "head",
                                 "members"
                               ]
+                            },
+                            "appliedParent": {
+                              "type": "string"
                             },
                             "commit": {
                               "type": "string"
@@ -8673,6 +9105,52 @@
                     "after": {
                       "type": "string"
                     },
+                    "admission": {
+                      "type": "object",
+                      "properties": {
+                        "approval": {
+                          "type": "string"
+                        },
+                        "base": {
+                          "type": "string"
+                        },
+                        "parent": {
+                          "type": "object",
+                          "properties": {
+                            "child": {
+                              "type": "string"
+                            },
+                            "task": {
+                              "type": "string"
+                            },
+                            "branch": {
+                              "type": "string"
+                            },
+                            "permission": {
+                              "type": "string"
+                            },
+                            "head": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "child",
+                            "task",
+                            "branch",
+                            "permission",
+                            "head",
+                            "base"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "approval",
+                        "base"
+                      ]
+                    },
                     "fix": {
                       "type": "boolean",
                       "const": true
@@ -8798,6 +9276,52 @@
                         "after": {
                           "type": "string"
                         },
+                        "admission": {
+                          "type": "object",
+                          "properties": {
+                            "approval": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            },
+                            "parent": {
+                              "type": "object",
+                              "properties": {
+                                "child": {
+                                  "type": "string"
+                                },
+                                "task": {
+                                  "type": "string"
+                                },
+                                "branch": {
+                                  "type": "string"
+                                },
+                                "permission": {
+                                  "type": "string"
+                                },
+                                "head": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "child",
+                                "task",
+                                "branch",
+                                "permission",
+                                "head",
+                                "base"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "approval",
+                            "base"
+                          ]
+                        },
                         "fix": {
                           "type": "boolean",
                           "const": true
@@ -8834,6 +9358,9 @@
                             "head",
                             "members"
                           ]
+                        },
+                        "appliedParent": {
+                          "type": "string"
                         },
                         "commit": {
                           "type": "string"
@@ -9046,6 +9573,52 @@
                             "after": {
                               "type": "string"
                             },
+                            "admission": {
+                              "type": "object",
+                              "properties": {
+                                "approval": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                },
+                                "parent": {
+                                  "type": "object",
+                                  "properties": {
+                                    "child": {
+                                      "type": "string"
+                                    },
+                                    "task": {
+                                      "type": "string"
+                                    },
+                                    "branch": {
+                                      "type": "string"
+                                    },
+                                    "permission": {
+                                      "type": "string"
+                                    },
+                                    "head": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "child",
+                                    "task",
+                                    "branch",
+                                    "permission",
+                                    "head",
+                                    "base"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "approval",
+                                "base"
+                              ]
+                            },
                             "fix": {
                               "type": "boolean",
                               "const": true
@@ -9082,6 +9655,9 @@
                                 "head",
                                 "members"
                               ]
+                            },
+                            "appliedParent": {
+                              "type": "string"
                             },
                             "commit": {
                               "type": "string"
@@ -17565,6 +18141,52 @@
                     "after": {
                       "type": "string"
                     },
+                    "admission": {
+                      "type": "object",
+                      "properties": {
+                        "approval": {
+                          "type": "string"
+                        },
+                        "base": {
+                          "type": "string"
+                        },
+                        "parent": {
+                          "type": "object",
+                          "properties": {
+                            "child": {
+                              "type": "string"
+                            },
+                            "task": {
+                              "type": "string"
+                            },
+                            "branch": {
+                              "type": "string"
+                            },
+                            "permission": {
+                              "type": "string"
+                            },
+                            "head": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "child",
+                            "task",
+                            "branch",
+                            "permission",
+                            "head",
+                            "base"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "approval",
+                        "base"
+                      ]
+                    },
                     "fix": {
                       "type": "boolean",
                       "const": true
@@ -17690,6 +18312,52 @@
                         "after": {
                           "type": "string"
                         },
+                        "admission": {
+                          "type": "object",
+                          "properties": {
+                            "approval": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            },
+                            "parent": {
+                              "type": "object",
+                              "properties": {
+                                "child": {
+                                  "type": "string"
+                                },
+                                "task": {
+                                  "type": "string"
+                                },
+                                "branch": {
+                                  "type": "string"
+                                },
+                                "permission": {
+                                  "type": "string"
+                                },
+                                "head": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "child",
+                                "task",
+                                "branch",
+                                "permission",
+                                "head",
+                                "base"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "approval",
+                            "base"
+                          ]
+                        },
                         "fix": {
                           "type": "boolean",
                           "const": true
@@ -17726,6 +18394,9 @@
                             "head",
                             "members"
                           ]
+                        },
+                        "appliedParent": {
+                          "type": "string"
                         },
                         "commit": {
                           "type": "string"
@@ -17938,6 +18609,52 @@
                             "after": {
                               "type": "string"
                             },
+                            "admission": {
+                              "type": "object",
+                              "properties": {
+                                "approval": {
+                                  "type": "string"
+                                },
+                                "base": {
+                                  "type": "string"
+                                },
+                                "parent": {
+                                  "type": "object",
+                                  "properties": {
+                                    "child": {
+                                      "type": "string"
+                                    },
+                                    "task": {
+                                      "type": "string"
+                                    },
+                                    "branch": {
+                                      "type": "string"
+                                    },
+                                    "permission": {
+                                      "type": "string"
+                                    },
+                                    "head": {
+                                      "type": "string"
+                                    },
+                                    "base": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "child",
+                                    "task",
+                                    "branch",
+                                    "permission",
+                                    "head",
+                                    "base"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "approval",
+                                "base"
+                              ]
+                            },
                             "fix": {
                               "type": "boolean",
                               "const": true
@@ -17974,6 +18691,9 @@
                                 "head",
                                 "members"
                               ]
+                            },
+                            "appliedParent": {
+                              "type": "string"
                             },
                             "commit": {
                               "type": "string"
