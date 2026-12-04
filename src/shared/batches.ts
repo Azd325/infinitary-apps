@@ -18,6 +18,8 @@ export const batchChangeSchema = z.object({
   branch: z.string(),
   /** The approved version of the branch. */
   head: z.string(),
+  /** The kept approval that put this version in line, not a later approval at the same head. */
+  approval: z.string().optional(),
   /** The change's checked title: its commit's subject in a batch. */
   title: z.string(),
   /** The commit's body: the story's What changed and any breaking footer. */
@@ -304,6 +306,10 @@ export const batchLeftOutSchema = z.object({
    * since the rebuilt version goes in line behind it.
    */
   rebuild: z.object({ head: z.string(), branch: z.string() }).optional(),
+  /** The exact queued candidate, including any carrier, for an ordinary clash. */
+  candidate: batchChangeSchema.optional(),
+  /** The old instruction cannot be used; the kept merge must report recovery instead of waiting. */
+  recovery: z.literal(true).optional(),
   /**
    * An outside pull request left out because the project stopped allowing
    * merge commits: no batch carries it, so it has no batch check, and its
@@ -387,6 +393,8 @@ export const batchRebuildSchema = z.object({
    * told to bring the change up to date with the default branch at `on`.
    */
   practice: z.literal(true).optional(),
+  /** Only a historical base for a repair already in flight; no outstanding instruction. */
+  retired: z.literal(true).optional(),
   /**
    * Each version the crewmate was told before `on` for this task, with the
    * changes it carried, oldest first: a version the crewmate rebuilt on one

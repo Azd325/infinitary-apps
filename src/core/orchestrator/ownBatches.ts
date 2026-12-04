@@ -18,6 +18,7 @@ import {
   candidateHead,
   coveredNextStep,
   standInFront,
+  standingApprovals,
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
@@ -138,6 +139,32 @@ export function createOwnBatches(owners: {
     approved: (taskId, head, repo) => {
       const kept = approval(taskId, head);
       return kept ? approvedWhere(kept, repo) : false;
+    },
+    rebuildApproval: (change, repo) => {
+      const record = tasks.get(change.taskId);
+      if (
+        !record ||
+        TaskService.isClosed(record) ||
+        record.branch !== change.branch ||
+        change.fork !== undefined
+      )
+        return undefined;
+      const exact = standingApprovals(record.delivery).find(
+        (entry) =>
+          entry.target.branch === change.branch &&
+          entry.target.prNumber === change.number &&
+          approvedWhere(entry, repo) === true &&
+          candidateHead(entry) === change.head &&
+          reviewOf(record, entry)?.batch !== true &&
+          (!change.approval || entry.id === change.approval),
+      );
+      if (
+        !exact ||
+        exact.undecided ||
+        (exact.guidance && exact.guidance.latest > exact.guidance.declared)
+      )
+        return undefined;
+      return { id: exact.id, generation: exact.generation };
     },
     runsNoChecks: (taskId, head) => owners.late().checks.declaredAbsent(taskId, head),
     comments: async (input) => owners.late().comments?.readBatch(input),

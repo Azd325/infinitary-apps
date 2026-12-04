@@ -3526,6 +3526,9 @@
                       "head": {
                         "type": "string"
                       },
+                      "approval": {
+                        "type": "string"
+                      },
                       "title": {
                         "type": "string"
                       },
@@ -3646,6 +3649,9 @@
                             "type": "string"
                           },
                           "head": {
+                            "type": "string"
+                          },
+                          "approval": {
                             "type": "string"
                           },
                           "title": {
@@ -3893,6 +3899,9 @@
                               "head": {
                                 "type": "string"
                               },
+                              "approval": {
+                                "type": "string"
+                              },
                               "title": {
                                 "type": "string"
                               },
@@ -4134,6 +4143,95 @@
                           "head",
                           "branch"
                         ]
+                      },
+                      "candidate": {
+                        "type": "object",
+                        "properties": {
+                          "taskId": {
+                            "type": "string"
+                          },
+                          "branch": {
+                            "type": "string"
+                          },
+                          "head": {
+                            "type": "string"
+                          },
+                          "approval": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "number": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "fork": {
+                            "type": "string"
+                          },
+                          "base": {
+                            "type": "string"
+                          },
+                          "after": {
+                            "type": "string"
+                          },
+                          "fix": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "heldBase": {
+                            "type": "string"
+                          },
+                          "onBatch": {
+                            "type": "object",
+                            "properties": {
+                              "head": {
+                                "type": "string"
+                              },
+                              "members": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "taskId": {
+                                      "type": "string"
+                                    },
+                                    "head": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "taskId",
+                                    "head"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "head",
+                              "members"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "taskId",
+                          "branch",
+                          "head",
+                          "title",
+                          "body",
+                          "at"
+                        ]
+                      },
+                      "recovery": {
+                        "type": "boolean",
+                        "const": true
                       },
                       "alone": {
                         "type": "boolean",
@@ -4383,6 +4481,10 @@
                         "type": "number"
                       },
                       "practice": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "retired": {
                         "type": "boolean",
                         "const": true
                       },
@@ -5002,6 +5104,9 @@
                         "head": {
                           "type": "string"
                         },
+                        "approval": {
+                          "type": "string"
+                        },
                         "title": {
                           "type": "string"
                         },
@@ -5122,6 +5227,9 @@
                               "type": "string"
                             },
                             "head": {
+                              "type": "string"
+                            },
+                            "approval": {
                               "type": "string"
                             },
                             "title": {
@@ -5369,6 +5477,9 @@
                                 "head": {
                                   "type": "string"
                                 },
+                                "approval": {
+                                  "type": "string"
+                                },
                                 "title": {
                                   "type": "string"
                                 },
@@ -5610,6 +5721,95 @@
                             "head",
                             "branch"
                           ]
+                        },
+                        "candidate": {
+                          "type": "object",
+                          "properties": {
+                            "taskId": {
+                              "type": "string"
+                            },
+                            "branch": {
+                              "type": "string"
+                            },
+                            "head": {
+                              "type": "string"
+                            },
+                            "approval": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            },
+                            "at": {
+                              "type": "number"
+                            },
+                            "number": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "fork": {
+                              "type": "string"
+                            },
+                            "base": {
+                              "type": "string"
+                            },
+                            "after": {
+                              "type": "string"
+                            },
+                            "fix": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "heldBase": {
+                              "type": "string"
+                            },
+                            "onBatch": {
+                              "type": "object",
+                              "properties": {
+                                "head": {
+                                  "type": "string"
+                                },
+                                "members": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "taskId": {
+                                        "type": "string"
+                                      },
+                                      "head": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "taskId",
+                                      "head"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "head",
+                                "members"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "taskId",
+                            "branch",
+                            "head",
+                            "title",
+                            "body",
+                            "at"
+                          ]
+                        },
+                        "recovery": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "alone": {
                           "type": "boolean",
@@ -5859,6 +6059,10 @@
                           "type": "number"
                         },
                         "practice": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "retired": {
                           "type": "boolean",
                           "const": true
                         },
@@ -6826,6 +7030,9 @@
                     "head": {
                       "type": "string"
                     },
+                    "approval": {
+                      "type": "string"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -6946,6 +7153,9 @@
                           "type": "string"
                         },
                         "head": {
+                          "type": "string"
+                        },
+                        "approval": {
                           "type": "string"
                         },
                         "title": {
@@ -7193,6 +7403,9 @@
                             "head": {
                               "type": "string"
                             },
+                            "approval": {
+                              "type": "string"
+                            },
                             "title": {
                               "type": "string"
                             },
@@ -7434,6 +7647,95 @@
                         "head",
                         "branch"
                       ]
+                    },
+                    "candidate": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "branch": {
+                          "type": "string"
+                        },
+                        "head": {
+                          "type": "string"
+                        },
+                        "approval": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "number": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "fork": {
+                          "type": "string"
+                        },
+                        "base": {
+                          "type": "string"
+                        },
+                        "after": {
+                          "type": "string"
+                        },
+                        "fix": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "heldBase": {
+                          "type": "string"
+                        },
+                        "onBatch": {
+                          "type": "object",
+                          "properties": {
+                            "head": {
+                              "type": "string"
+                            },
+                            "members": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "taskId": {
+                                    "type": "string"
+                                  },
+                                  "head": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "taskId",
+                                  "head"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "head",
+                            "members"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "branch",
+                        "head",
+                        "title",
+                        "body",
+                        "at"
+                      ]
+                    },
+                    "recovery": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "alone": {
                       "type": "boolean",
@@ -7683,6 +7985,10 @@
                       "type": "number"
                     },
                     "practice": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "retired": {
                       "type": "boolean",
                       "const": true
                     },
@@ -8212,6 +8518,9 @@
                     "head": {
                       "type": "string"
                     },
+                    "approval": {
+                      "type": "string"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -8332,6 +8641,9 @@
                           "type": "string"
                         },
                         "head": {
+                          "type": "string"
+                        },
+                        "approval": {
                           "type": "string"
                         },
                         "title": {
@@ -8579,6 +8891,9 @@
                             "head": {
                               "type": "string"
                             },
+                            "approval": {
+                              "type": "string"
+                            },
                             "title": {
                               "type": "string"
                             },
@@ -8820,6 +9135,95 @@
                         "head",
                         "branch"
                       ]
+                    },
+                    "candidate": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "branch": {
+                          "type": "string"
+                        },
+                        "head": {
+                          "type": "string"
+                        },
+                        "approval": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "number": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "fork": {
+                          "type": "string"
+                        },
+                        "base": {
+                          "type": "string"
+                        },
+                        "after": {
+                          "type": "string"
+                        },
+                        "fix": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "heldBase": {
+                          "type": "string"
+                        },
+                        "onBatch": {
+                          "type": "object",
+                          "properties": {
+                            "head": {
+                              "type": "string"
+                            },
+                            "members": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "taskId": {
+                                    "type": "string"
+                                  },
+                                  "head": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "taskId",
+                                  "head"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "head",
+                            "members"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "branch",
+                        "head",
+                        "title",
+                        "body",
+                        "at"
+                      ]
+                    },
+                    "recovery": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "alone": {
                       "type": "boolean",
@@ -9069,6 +9473,10 @@
                       "type": "number"
                     },
                     "practice": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "retired": {
                       "type": "boolean",
                       "const": true
                     },
@@ -16960,6 +17368,9 @@
                     "head": {
                       "type": "string"
                     },
+                    "approval": {
+                      "type": "string"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -17080,6 +17491,9 @@
                           "type": "string"
                         },
                         "head": {
+                          "type": "string"
+                        },
+                        "approval": {
                           "type": "string"
                         },
                         "title": {
@@ -17327,6 +17741,9 @@
                             "head": {
                               "type": "string"
                             },
+                            "approval": {
+                              "type": "string"
+                            },
                             "title": {
                               "type": "string"
                             },
@@ -17568,6 +17985,95 @@
                         "head",
                         "branch"
                       ]
+                    },
+                    "candidate": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "branch": {
+                          "type": "string"
+                        },
+                        "head": {
+                          "type": "string"
+                        },
+                        "approval": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "number": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "fork": {
+                          "type": "string"
+                        },
+                        "base": {
+                          "type": "string"
+                        },
+                        "after": {
+                          "type": "string"
+                        },
+                        "fix": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "heldBase": {
+                          "type": "string"
+                        },
+                        "onBatch": {
+                          "type": "object",
+                          "properties": {
+                            "head": {
+                              "type": "string"
+                            },
+                            "members": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "taskId": {
+                                    "type": "string"
+                                  },
+                                  "head": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "taskId",
+                                  "head"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "head",
+                            "members"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "branch",
+                        "head",
+                        "title",
+                        "body",
+                        "at"
+                      ]
+                    },
+                    "recovery": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "alone": {
                       "type": "boolean",
@@ -17817,6 +18323,10 @@
                       "type": "number"
                     },
                     "practice": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "retired": {
                       "type": "boolean",
                       "const": true
                     },

@@ -1378,10 +1378,19 @@ Two moments find the clash: the combine leaves a change out for a clash (`clash`
 A fix, a later part built on another part's version that has not merged, a stacked change and a change already rebuilt keep their own place and are not tried; a later part whose part under it merged is tried on its own difference from the version that merged.
 A later part built on another part's version that its crewmate rebuilt on the open batch is still marked as built on that batch below, so it stays in line right behind it.
 The app keeps what it told on the project's batch record (`BatchRebuild`, `toldRebuild`, `src/core/batches/line.ts`): the change's version, the batch's branch and version, and the changes that version carries, in order.
-Its crewmate hears it once for each version of its change and set of changes in the batch: a batch combined again with the same changes tells nothing new, and one that lost or gained a change tells once more, with its new version.
+Its crewmate hears it once for each approved version, batch branch and ordered set of member versions.
+When a rewrite keeps those members, a target still fetchable through the batch branch stays in use; a target that branch no longer contains is replaced once.
 The `batch-rebuild` wake names the batch's pull request, branch and version, the changes it carries with their tasks, and asks the crewmate to bring only its own commits onto that version, run its validation again and declare the push with `conflictRepair`, giving the batch's version as `newBase` (`deliveryWakes.ts`).
 It is sent only while the captain's merge approval is kept; otherwise the task's line and its merge card say what follows.
-A left-out change that was told reads `rebuild` in its place while that batch is open, so its merge waits quietly on `queue` and names the version to build on.
+A left-out change that was told reads `rebuild` in its place while its instruction stands, so its merge waits quietly on `queue` and names the version to build on.
+When the members of that open batch change and it is neither held nor stale, the app tries the exact approved change against the new tip, applying the same base and carrier rules as a combine.
+The exclusion keeps the candidate and its original approval in optional saved fields; an older exclusion without that information cannot be admitted by guessing it from the branch or the exclusion time.
+After Git returns, the app checks the published refs, the approval and the current batch before acting.
+An unavailable read is tried again; a moved branch or older record with no safe boundary gets a recovery reason instead of an obsolete target.
+A change that fits returns to the line in approval order under its existing approval.
+An actual clash or invalidated carrier gets one new target through the same rebuild instruction.
+The app keeps previous bases for repairs already in flight without keeping their instructions active.
+The recheck never adds a member to the open batch or changes what a held batch carries.
 
 A version in line, other than a fix or a stacked change, whose branch builds on the version its crewmate was told to rebuild on, or on the open batch's version, is marked as built on it on the next pass (`onBatch`, `builtOnBatch`, `BatchRebuilds.markRebuilt`), read from git's history whatever repair was declared, so one whose repair came back to the captain on a new merge card goes the same way (`batchVersionIn`).
 A held batch's version is not offered: a version built on it is that batch's fix, carried from the held version, and declaring a fix drops any such mark (`markFix`).
