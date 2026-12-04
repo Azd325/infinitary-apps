@@ -270,7 +270,8 @@ A number nothing in the record feeds is absent, never 0, a count of none include
   A choice the first mate or a crewmate made is recorded as `script:<id>`, and a card read, put away or withdrawn closes on no action, so neither counts.
   A card the host authored reads as an attention, never a decision (`cardPresentation`), so a stalled task's Nudge, the inbox's Got it or an approval never counts.
   Each is kept or changed (`keptRecommendation`): changed when the captain chose another action, wrote words of their own, or picked away from an option a question proposed; a staged preview's settings, a skipped question, a typed field and a pick on a question that proposed nothing never change it.
-  Which questions proposed an option is read from the body the closing offer showed, else the card's own (`resolutionHeadsSince`), by the card check's own question reader (`proposedQuestions`, `src/shared/cardQuestions.ts`): a question proposed one when it marked an option recommended or arrived with one picked, so past answers read the same as new ones.
+  Which questions proposed an option is read, only for a card with a changed answer, from the body the closing offer showed (the offer `resolutionHeadsSince` names by `offerId`), else the card's own, by the card check's own question reader (`proposedQuestions`, `src/shared/cardQuestions.ts`): a question proposed one when it marked an option recommended or arrived with one picked, so past answers read the same as new ones.
+  A question a card's own script builds while it runs is not in the saved body, so a pick away from its recommended option reads as kept.
 - **Tokens and estimated cost.**
   The ledger's total over all work in the period, added as the summary adds it, so the estimate is the one the tab shows, never repriced.
 - **Crew time.**

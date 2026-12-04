@@ -187,9 +187,9 @@ function closingAction(
 }
 
 /**
- * A resolution without its thread: its effective actions and body are the
- * closing offer's when one was captured, else the card's own
- * (`CardStore.resolutionHeadsSince`).
+ * A resolution without the card's words: its effective actions are the
+ * closing offer's when one was captured, named by `offerId` for a reader
+ * that needs its shown words, else the card's own (`resolutionHeadsSince`).
  */
 export type ResolutionHead = {
   cardId: string;
@@ -197,7 +197,7 @@ export type ResolutionHead = {
   action: string;
   resolvedAt: number;
   actions: Card["actions"];
-  body: string;
+  offerId?: string;
 };
 
 type ResolvedRow = Row & {
@@ -696,35 +696,35 @@ export class CardStore {
   resolutionHeadsSince(since: number): ResolutionHead[] {
     const rows = this.db
       .prepare(
-        `SELECT id, task_id, actions_json, body, chosen_action, resolved_at FROM cards
+        `SELECT id, task_id, actions_json, chosen_action, resolved_at FROM cards
          WHERE resolved_at IS NOT NULL AND resolved_at >= ? AND chosen_action IS NOT NULL
          ORDER BY resolved_at DESC, id`,
       )
-      .all(since) as Pick<
-      ResolvedRow,
-      "id" | "task_id" | "actions_json" | "body" | "chosen_action" | "resolved_at"
-    >[];
+      .all(since) as {
+      id: string;
+      task_id: string | null;
+      actions_json: string;
+      chosen_action: string;
+      resolved_at: number;
+    }[];
     const actionsOf = prepared(this.db, ACTION_OBSERVATIONS);
     const offerActionsOf = prepared(
       this.db,
-      `SELECT json_extract(payload_json, '$.actions') AS actions, json_extract(payload_json, '$.body') AS body FROM card_observations
+      `SELECT json_extract(payload_json, '$.actions') AS actions FROM card_observations
        WHERE id = ? AND card_id = ? AND kind = 'offer' AND json_valid(payload_json)`,
     );
     return rows.flatMap((row) => {
       let actions: Card["actions"];
-      let body = row.body;
+      let offerId: string | undefined;
       try {
-        const offerId = closingAction(
+        offerId = closingAction(
           actionsOf.all(row.id) as ObservationRow[],
           row.chosen_action,
           row.resolved_at,
         )?.offerId;
         const offered = offerId
-          ? (offerActionsOf.get(offerId, row.id) as
-              | Record<"actions" | "body", string | null>
-              | undefined)
+          ? (offerActionsOf.get(offerId, row.id) as { actions: string | null } | undefined)
           : undefined;
-        body = offered?.body ?? body;
         const parsed = offered?.actions
           ? cardOfferPayloadSchema.shape.actions.safeParse(JSON.parse(offered.actions))
           : undefined;
@@ -739,7 +739,7 @@ export class CardStore {
           action: row.chosen_action,
           resolvedAt: row.resolved_at,
           actions,
-          body,
+          ...(offerId ? { offerId } : {}),
         },
       ];
     });

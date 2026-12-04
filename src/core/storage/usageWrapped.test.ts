@@ -44,14 +44,16 @@ function read(db: AppDatabase, query: UsageWrappedQuery, now: number): UsageWrap
 }
 
 /**
- * Two questions as a card writes them: Look recommends Tiles, Font proposes
- * nothing, so picking away on Look changes the recommendation and any pick
- * on Font does not.
+ * Three questions as a card writes them: Look recommends Tiles, Size arrives
+ * with Square picked and no mark, and Font proposes nothing, so picking away
+ * on Look or Size changes the recommendation and any pick on Font does not.
  */
 const QUESTIONS = [
   "<p>Two options.</p>",
   '<fieldset><legend>Look</legend><label><input type="radio" name="look" value="tiles" data-inf-recommended> Tiles</label>',
   '<label><input type="radio" name="look" value="ring"> Year ring</label></fieldset>',
+  '<fieldset><legend>Size</legend><label><input type="radio" name="size" value="square" checked> Square</label>',
+  '<label><input type="radio" name="size" value="tall"> Tall</label></fieldset>',
   '<fieldset><legend>Font</legend><label><input type="radio" name="font" value="serif"> Serif</label>',
   '<label><input type="radio" name="font" value="sans"> Sans</label></fieldset>',
 ].join("");
@@ -192,6 +194,7 @@ function generatedHome(seed: number) {
       "skipped",
       "host",
       "unproposed",
+      "picked",
     ] as const);
     cards.upsert(decisionCard(id, actions, at - HOUR, how === "host" ? "host" : "crewmate"));
     vi.useFakeTimers({ now: at, toFake: ["Date"] });
@@ -204,19 +207,21 @@ function generatedHome(seed: number) {
             ? [{ name: "plan", values: ['{"a":1}'], changed: true, json: true }]
             : how === "typed"
               ? [{ name: "line", values: ["@me"], labels: [""], changed: true }]
-              : how === "unproposed"
-                ? [{ name: "font", values: ["sans"], labels: ["Sans"], changed: true }]
-                : how === "skipped"
-                  ? [
-                      {
-                        name: "look",
-                        values: ["tiles"],
-                        labels: ["Tiles"],
-                        changed: false,
-                        skipped: true,
-                      },
-                    ]
-                  : [{ name: "look", values: ["tiles"], labels: ["Tiles"], changed: false }];
+              : how === "picked"
+                ? [{ name: "size", values: ["tall"], labels: ["Tall"], changed: true }]
+                : how === "unproposed"
+                  ? [{ name: "font", values: ["sans"], labels: ["Sans"], changed: true }]
+                  : how === "skipped"
+                    ? [
+                        {
+                          name: "look",
+                          values: ["tiles"],
+                          labels: ["Tiles"],
+                          changed: false,
+                          skipped: true,
+                        },
+                      ]
+                    : [{ name: "look", values: ["tiles"], labels: ["Tiles"], changed: false }];
     const chosen =
       how === "other"
         ? pick(["later", "drop"])
@@ -229,7 +234,10 @@ function generatedHome(seed: number) {
     vi.useRealTimers();
     // What the captain did to the recommendation, as the generator made it.
     if (how === "crewmate" || how === "read" || how === "host" || !recommends) continue;
-    answered.push({ at, changed: how === "other" || how === "words" || how === "question" });
+    answered.push({
+      at,
+      changed: how === "other" || how === "words" || how === "question" || how === "picked",
+    });
   }
   return { db, now, finishedAt, records, answered, usage };
 }

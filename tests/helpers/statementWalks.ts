@@ -62,7 +62,7 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     {
       walks: ["SCAN usage_events USING INDEX usage_events_task", "USE TEMP B-TREE FOR GROUP BY"],
       reason:
-        "Usage's Wrapped crew time, read in the record process when Wrapped opens and every ten minutes while it is open: the time between a task's responses is in no daily total, so it reads each ledger record of the period once, in the task index's order (about half a second over 250,000 records)",
+        "Usage's Wrapped crew time, read in the record process when Wrapped opens and every ten minutes while it is open: the time between a task's responses is in no daily total, so it reads each ledger record of the period once, in the task index's order",
     },
   "SELECT MAX(n) AS peak FROM ( SELECT COUNT(DISTINCT e.task_id) AS n FROM usage_events e JOIN tasks t ON t.id = e.task_id WHERE e.task_id <> @firstmate AND (@from IS NULL OR e.at >= @from) GROUP BY e.at / CAST(@window AS INTEGER) )":
     {

@@ -11,7 +11,7 @@ import {
   type UsageWrappedQuery,
   wholeShares,
 } from "@shared/usageWrapped";
-import { CardStore } from "./cardStore";
+import { CardStore, type ResolutionHead } from "./cardStore";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 import {
@@ -166,6 +166,25 @@ function decisionsSince(
       return { author: row.author };
     }
   };
+  // The body the captain answered: the closing offer's as shown, else the
+  // card's own. Read only for a card with a changed answer, so the heads
+  // stay without words.
+  const shownBody = (head: ResolutionHead): string => {
+    const offered = head.offerId
+      ? (prepared(
+          db,
+          // i18n-exempt: SQL, never shown to a person
+          `SELECT json_extract(payload_json, '$.body') AS body FROM card_observations
+           WHERE id = ? AND card_id = ? AND kind = 'offer' AND json_valid(payload_json)`,
+        ).get(head.offerId, head.cardId) as { body: unknown } | undefined)
+      : undefined;
+    if (typeof offered?.body === "string") return offered.body;
+    // i18n-exempt: SQL, never shown to a person
+    const own = prepared(db, "SELECT body FROM cards WHERE id = ?").get(head.cardId) as
+      | { body: string }
+      | undefined;
+    return own?.body ?? "";
+  };
   let kept = 0;
   let changed = 0;
   for (const head of new CardStore(db).resolutionHeadsSince(from ?? 0)) {
@@ -178,7 +197,7 @@ function decisionsSince(
       actions: head.actions,
       ...(card.answers ? { answers: card.answers } : {}),
       proposed: card.answers?.some((answer) => answer.changed)
-        ? proposedQuestions(head.body)
+        ? proposedQuestions(shownBody(head))
         : new Set(),
     });
     if (verdict === true) kept++;
