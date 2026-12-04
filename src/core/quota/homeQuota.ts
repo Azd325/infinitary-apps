@@ -466,7 +466,7 @@ export function quotaContextLine(
         refused !== undefined
           ? `, refused for its limit at ${new Date(refused).toISOString()}`
           : "",
-        `, reader offer ${offer ? offer.state : "none"})`,
+        `, reader offer ${offer ? offer.state : "none"}; app_state's allowance-reader-offer line says when to offer)`,
       ].join("");
     });
   const all = [...parts, ...unread];

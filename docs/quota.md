@@ -189,7 +189,7 @@ The first mate offers, once per account, to have a crewmate write an account's a
 - **The fact.**
   The first mate's allowance line (`quotaContextLine` in `src/core/quota/homeQuota.ts`) lists each account whose row is `not_measured` with the reason `claude_access`, which is Claude Code access with no reader, by its account id.
   Beside it are the time of the last refusal for the limit on the home, while this run lasts (`limitRefused`), and the first mate's reader offer for that account.
-  A refusal on a computer that runs work is not on the line.
+  The line lists only the home's own accounts, so an account kept on a computer that runs work is never listed or offered a reader.
 - **The offer.**
   The offer is the first mate's own record, kept at the home by account id as `offered`, `started` or `declined` (`SettingsStore.readerOffers`, through `inf:accounts:reader-offer` and the catalog line `allowance-reader-offer` in `src/shared/readerOfferActions.ts`).
   When to offer, what the card says and what the crewmate is asked are that line's words and the first mate's judgment; the host checks none of it and names no hub.
@@ -197,11 +197,11 @@ The first mate offers, once per account, to have a crewmate write an account's a
 - **The crewmate.**
   On Start, a crewmate finds how the hub reports what is left and writes the reader.
   A script longer than one command line goes in the kept folder `infinitary-stops-axi keep` answers, with the command as its check (`docs/leftover-programs.md`, "A job the captain asked to keep"), so it outlives the task and Settings, Automation lists it under Kept running.
-  A hub key stays in Secrets, or wherever the person's token command keeps its own, never in the command.
+  A hub key stays where the account's token command keeps its own, never in the command: a reader runs with no task, so it reaches no Secrets.
   The crewmate runs the command in its own shell; no crewmate tool reaches the sheet's Check now runner, which the person presses in the sheet.
   When the hub reports no allowance, the crewmate says so and sets nothing.
 - **The sheet, filled in.**
-  The crewmate's card shows the reading, and its button is an open effect with `reader_account` and `reader_command` (`readerFill` in `src/core/pi/cardTool.ts`), which become the Intelligence item `reader:<account id>` and `readerCommand`.
+  The crewmate's card shows the reading and the whole command, which the closed card keeps after a Cancel, and its button is an open effect with `reader_account` and `reader_command` (`readerFill` in `src/core/pi/cardTool.ts`), which become the Intelligence item `reader:<account id>` and `readerCommand`.
   The click opens that account's sheet with the command in its field (`openReaderSheet` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`); it saves nothing, and only Run it and save sets the reader, as for a command the person typed.
   The first mate's `show-settings` opens the same sheet with the item alone.
 

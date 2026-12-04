@@ -30,9 +30,9 @@ export const useReaderSheet = create<{ open: string | null; draft?: string; fill
 /**
  * Opens an account's sheet. `draft` fills its command field for review - a
  * crewmate's card's reader (docs/quota.md, "Offering a reader") - and saves
- * nothing: only Run it and save does. Each fill counts up, so pressing the
- * card's button again starts the sheet over at its command, even from the
- * approve view or after an edit.
+ * nothing: only Run it and save does. Each fill counts up, so a later card's
+ * command replaces the draft of a sheet already open, even on its approve
+ * view or after an edit.
  */
 export function openReaderSheet(accountId: string, draft?: string): void {
   useReaderSheet.setState((state) => ({

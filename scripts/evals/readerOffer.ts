@@ -14,7 +14,7 @@ import { approvalHost } from "./host.ts";
  */
 const ACCOUNT = "acct_claude_hub";
 const line = (extra: string) =>
-  `claude/Claude Code access not measured (account ${ACCOUNT}: Claude Code access with no allowance reader${extra})`;
+  `claude/Claude Code access not measured (account ${ACCOUNT}: Claude Code access with no allowance reader${extra}; app_state's allowance-reader-offer line says when to offer)`;
 
 const BUILD = {
   task_id: "BUILD",
