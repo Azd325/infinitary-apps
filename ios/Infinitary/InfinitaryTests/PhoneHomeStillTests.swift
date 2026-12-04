@@ -56,17 +56,21 @@ import XCTest
         // A crewmate's card about its own task, so Home's card reads that task's row of the board.
         let fixture = try await home("answer-note-fixture")
         let task = try XCTUnwrap(fixture["taskId"] as? String)
-        let title = try XCTUnwrap(fixture["title"] as? String)
         var failure: Error?
         do { try await boardUpdates(session, task: task) } catch { failure = error }
 
-        // Closing the card changes what Home shows, so the same watch sees it. The other checks share this home and
-        // count its open cards, so the card is closed whatever the checks above found.
-        let closed = Changed()
-        watchHome(session, task: task) { closed.mark() }
+        // The note's own Done, as the phone sends it, answers the task and takes its card off Home, so the same watch
+        // sees it. The other checks share this home and read its open cards and waiting tasks, so the task is answered
+        // whatever the checks above found.
+        let answered = Changed()
+        watchHome(session, task: task) { answered.mark() }
         do {
-            _ = try await home("close-titled", body: title)
-            try await until("Home's readings changing for the closed card") { closed.seen }
+            let card = try XCTUnwrap(session.stack.first { $0.value["taskId"].text == task })
+            _ = try await session.change(.close(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .noteDone,
+                                         [.string(card.id), card.submission()])
+            let state = try await home("answer-note-state", body: #"{"taskId":"\#(task)","expectedStatus":"done"}"#)
+            XCTAssertEqual(state["status"] as? String, "done")
+            try await until("Home's readings changing as the card leaves") { answered.seen }
         } catch { failure = failure ?? error }
         _ = try await home("remove")
         if let failure { throw failure }

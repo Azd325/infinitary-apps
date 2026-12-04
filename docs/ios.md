@@ -204,7 +204,7 @@ While the crew works, the computer pushes the task board at each task write, and
 The session keeps what Home reads of the board as values of its own (`PhoneHomeReadings`): the Filter's pills, the project focus that holds, the cards the focus holds back and, for each card on the phone about a task, that task's key and what its crewmate is doing (`PhoneCardTask`).
 It works them out again when the board, the cards or the saved focus change, and Observation tells a view only when a value it reads differs, so a push that changes none of them leaves Home, its card row and the shown card's head as they were.
 Activity's lines read the feed and the board in a view of their own, so a push draws those lines again and not the screen around them.
-`PhoneHomeStillTests` adds tasks to the test home's board under a crewmate's card about a task and checks that none of Home's readings changes, then that closing the card changes them.
+`PhoneHomeStillTests` adds tasks to the test home's board under a crewmate's card about a task and checks that none of Home's readings changes, then that the note's Done, which answers the task and takes its card off Home, changes them.
 
 ## Cards on the phone
 
