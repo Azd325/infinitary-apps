@@ -1688,14 +1688,15 @@ export class CardService {
 
   /**
    * Persisted closing offer and submitted answers for a single task read;
-   * with `cardId`, only that card's: the captain's or the app's (`by: "host"`).
+   * with `cardId`, only that card's; `app` takes the app's choice too, never a consent's reader.
    */
-  newestResolutionForTask(taskId: string, cardId?: string): CardResolution | undefined {
+  newestResolutionForTask(taskId: string, cardId?: string, app = false) {
     return this.host.cardStore.resolvedSince(
       0,
       1,
-      ({ card, offer, action }) =>
+      ({ card, offer, action, by }) =>
         (cardId === undefined || card.id === cardId) &&
+        (app || by !== "host") &&
         byCaptain(action, offer?.actions ?? card.actions),
       taskId,
     )[0];
@@ -1767,10 +1768,7 @@ export class CardService {
   }
 }
 
-/**
- * Whether the captain resolved a card: a dismissal (`close`) or one of the
- * actions the card offered, never an app or agent close.
- */
+/** A row of `close` or an offered action: never an agent's `script:` or the app's raw `host:`. */
 function byCaptain(action: string, actions: Card["actions"]): boolean {
   return action === "close" || actions.some((entry) => entry.id === action);
 }

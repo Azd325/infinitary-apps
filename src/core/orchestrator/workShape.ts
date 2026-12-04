@@ -506,7 +506,7 @@ export function sourceFacts(
     : [];
   // The choice, the answers and the body all come off that one card, so a
   // later card on the task never lends the builder its choice instead.
-  const resolution = card ? cards.newestResolutionForTask(basis.id, card.id) : undefined;
+  const resolution = card ? cards.newestResolutionForTask(basis.id, card.id, true) : undefined;
   const offer = resolution?.offer ?? resolution?.card;
   const choice = offer?.actions.find((entry) => entry.id === resolution?.action)?.label;
   // Current submissions on that card (actions or replies) supersede
