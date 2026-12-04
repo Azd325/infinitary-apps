@@ -57,8 +57,9 @@ export type HomeQuota = {
   /** A typed cut-off a session observed, recorded on its account (`recordCutOff`). */
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
   /**
-   * A Claude Code access turn failed with a 429 and no typed cut-off: the
-   * account's allowance reader, if it has one, is asked at once
+   * A Claude Code access turn failed with a 429 and no typed cut-off, or a
+   * custom connection's gateway answered one with a 429 its transport
+   * translated: the account's allowance reader, if it has one, is asked at once
    * (`OwnAllowance.limitRefused`).
    */
   limitRefused: (accountId: string) => void;

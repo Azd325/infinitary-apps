@@ -18,7 +18,10 @@ export function customApiStream(
     release: () => void;
     generation: Omit<CustomGeneration, "context">;
   }>,
-  /** A turn the server refused, as translated; never one the caller cancelled. */
+  /**
+   * Every failed turn the caller did not cancel, with its translated error;
+   * local failures arrive too, so the owner picks the classes it acts on.
+   */
   refused?: (error: CustomApiError) => void,
 ): StreamFunction<string, SimpleStreamOptions> {
   return (model, context, options) => {

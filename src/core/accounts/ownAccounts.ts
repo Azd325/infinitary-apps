@@ -147,7 +147,9 @@ export type OwnAllowance = {
   checkReader: (command: string) => Promise<AllowanceReaderCheck>;
   /**
    * A turn on Claude Code access failed with a 429 and no typed cut-off
-   * (`ClaudeTurnFailure.limitRefused`): with an allowance reader set, it is
+   * (`ClaudeTurnFailure.limitRefused`), or a custom connection's gateway
+   * answered a turn with a 429 its transport translated (docs/custom-api.md,
+   * "An allowance reader"): with an allowance reader set, it is
    * asked at once, and a reading taken after the refusal that shows a
    * window spent with its reset ahead holds the account until that reset
    * (`readerHold`). Otherwise the turn stays an ordinary failure.
