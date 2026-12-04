@@ -23,7 +23,10 @@ describe("the calm first mate's light", () => {
   it("never moves faster than the fade rates, however listening starts and stops", () => {
     // Each case is a run of frames at a display's frame times (8 ms to the
     // painter's 50 ms cap) with listening starting and stopping at random
-    // frames, as the microphone and the composer do.
+    // frames, as the microphone and the composer do. On some frames the stage
+    // clock jumps up to four seconds while the step stays at the cap, as when
+    // the window is shown again or painting resumes from behind the cards, so
+    // the breath's target leaps and only the fade limit holds the light back.
     const random = seeded(8768);
     let fastestRise = 0;
     let fastestFall = 0;
@@ -33,7 +36,7 @@ describe("the calm first mate's light", () => {
       let listening = false;
       for (let frame = 0; frame < 600; frame++) {
         const dt = 0.008 + random() * 0.042;
-        now += dt * 1000;
+        now += dt * 1000 + (random() < 0.05 ? random() * 4000 : 0);
         if (random() < 0.02) listening = random() < 0.5;
         const before = lights.ring;
         stepCalmLights(lights, listening, dt, now);
@@ -45,9 +48,8 @@ describe("the calm first mate's light", () => {
     // As a share of the fade rates: 1 is a light moving exactly at its rate.
     expect(fastestRise).toBeLessThanOrEqual(1 + 1e-9);
     expect(fastestFall).toBeLessThanOrEqual(1 + 1e-9);
-    // The cases reached the fall rate, so a faster fall would have shown. The
-    // breath tops out at 0.35 and rises slower than the fade, so the rise is
-    // owned by the next test's fade from off to full.
+    // The cases reached both rates, so a faster rise or fall would have shown.
+    expect(fastestRise).toBeGreaterThan(0.99);
     expect(fastestFall).toBeGreaterThan(0.99);
   });
 
