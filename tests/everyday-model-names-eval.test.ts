@@ -9,8 +9,12 @@ import { scratchDir } from "./helpers/scratchDirs";
 // the evaluated calls reach the disposable host; only a live run shows a model following them.
 const model = { provider: "anthropic-claude", id: "claude-opus-5-5" };
 
-// Each case registers a disposable project through real git; the slowest test measured 2.4 s at its fastest.
+// Each case registers a disposable project through real git at the run's own priority (docs/test-cohorts.md,
+// "Budgets"); the slowest test measured 2.5 s at its fastest.
 vi.setConfig({ testTimeout: 15_000 });
+vi.mock("../src/core/utilityQos", async (importOriginal) =>
+  (await import("./helpers/unclampedQos")).unclampedQos(importOriginal),
+);
 
 function caseOf(id: string) {
   const test = namesCases.find((entry) => entry.id === id);
