@@ -265,7 +265,7 @@ function tesseract(): { v: number[][]; e: [number, number][] } {
 
 const { v: FM_V, e: FM_E } = tesseract();
 // Listening form (TARS-style shapeshift): the vertices reassemble into two
-// concentric counter-rotating hexagons - true cycles of the tesseract graph,
+// concentric hexagons standing in the app icon's pose (CALM_REST) - true cycles of the tesseract graph,
 // so the wires glide into rings. The third cycle (an inner square in the
 // original design) no longer forms: its four vertices sink to the center and
 // fade, leaving the plane behind the eyes clear (captain's call).

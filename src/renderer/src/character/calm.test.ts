@@ -35,8 +35,9 @@ describe("the calm first mate's light", () => {
       let now = 0;
       let listening = false;
       for (let frame = 0; frame < 600; frame++) {
-        const dt = 0.008 + random() * 0.042;
-        now += dt * 1000 + (random() < 0.05 ? random() * 4000 : 0);
+        const jump = random() < 0.05;
+        const dt = jump ? 0.05 : 0.008 + random() * 0.042;
+        now += dt * 1000 + (jump ? random() * 4000 : 0);
         if (random() < 0.02) listening = random() < 0.5;
         const before = lights.ring;
         stepCalmLights(lights, listening, dt, now);
