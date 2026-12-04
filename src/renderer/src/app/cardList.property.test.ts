@@ -109,6 +109,35 @@ describe("the list's order", () => {
   });
 });
 
+describe("a lone entry", () => {
+  it("shows open whenever the list is asked for, from the switch or going back, and the list rests with two or more", () => {
+    const next = seededRandom(8743);
+    for (let run = 0; run < CASES; run++) {
+      resetShell();
+      const cards = stackCards(next, 1 + Math.floor(next() * 3)).map((item) => ({
+        ...item,
+        minimized: undefined,
+      }));
+      const records = heldViews(next, cards);
+      useShellStore.setState({
+        cards,
+        records,
+        cardsSeeded: true,
+        cardView: next() < 0.5 ? "list" : "stack",
+        listOpen: next() < 0.5,
+      });
+      const lone = records.length + cards.length < LIST_LEAST;
+      // The switch, as ⇧⌘U or the List button sends it.
+      useShellStore.getState().setCardView("list");
+      expect(useShellStore.getState().listOpen).toBe(lone);
+      // Back to the list, as Esc or Back to list sends it.
+      useShellStore.setState({ listOpen: true });
+      useShellStore.getState().showList();
+      expect(useShellStore.getState().listOpen).toBe(lone);
+    }
+  });
+});
+
 describe("the return rule", () => {
   it("shows the list, lit where the stack would show a card, once the open entry leaves; the conversation that opened it first", () => {
     const next = seededRandom(1460);

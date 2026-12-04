@@ -313,8 +313,11 @@ function ListRow({
   const done = held ? undefined : doneOf(entry);
   const facts = heading ?? card;
   const newCard = fresh && !held;
-  // A held view's minus is its own Hide; a card's puts it aside (`CARD_LEAVE`).
-  const leave = held ? CARD_LEAVE.record.label : CARD_LEAVE[cardPresentation(entry)].label;
+  // The row's minus is the entry's own corner: a held view's Hide, a card's
+  // corner words as its head draws them (an ended card's minus closes it).
+  const leave = held
+    ? CARD_LEAVE.record.label
+    : (entry.corner?.label ?? CARD_LEAVE[cardPresentation(entry)].label);
   return (
     // The listbox holds the keyboard (`aria-activedescendant`); the pointer
     // presses a row, and its quick actions are the pointer's alone - the
