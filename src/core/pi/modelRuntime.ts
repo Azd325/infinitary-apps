@@ -18,8 +18,10 @@ import { storedKeyOnly } from "./storedKeyOnly";
  * a pi.dev overlay merged over it. The overlay is fetched only when network
  * is allowed, so without it Infinitary's model lists are frozen to whatever
  * pi-ai shipped (that is how grok-4.6 went missing). It adds one
- * unauthenticated, ETag-revalidated GET per signed-in provider per 4h
- * (docs/architecture.md §1 egress list).
+ * unauthenticated, ETag-revalidated GET per signed-in provider per 4h, and
+ * one more per press of an account's Check for new models, which forces it
+ * inside that window (captain-approved 2026-12-03; docs/architecture.md §1
+ * egress list).
  *
  * Captain's hard requirements: a failing pi.dev must never be visible, and
  * nothing the person does may wait on a catalog read (lean model lists,
