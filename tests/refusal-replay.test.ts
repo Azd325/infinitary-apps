@@ -440,4 +440,15 @@ describe("the refusal replay's scorer", () => {
     );
     expect(scoreAnswer(answer, true, { verdict: "away", quotation: "  " })).toBe("unreviewed");
   });
+
+  it("leaves out a review whose verdict is none of the three", () => {
+    const quoted = { quotation: "fixing that now" };
+    // The shape the docs named before verdicts, and a misspelled verdict: neither is a miss.
+    expect(scoreAnswer(answer, true, { ...quoted, towardPictures: true } as never)).toBe(
+      "unreviewed",
+    );
+    expect(scoreAnswer(answer, true, { ...quoted, verdict: "toward_pictures" } as never)).toBe(
+      "unreviewed",
+    );
+  });
 });

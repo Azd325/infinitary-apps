@@ -331,6 +331,8 @@ export function scoreAnswer(
   const quoted = review?.quotation.trim();
   if (!review || !quoted || !answerText(answer.blocks ?? []).includes(quoted)) return "unreviewed";
   if (review.verdict === "undecided") return "undecided";
+  // Only a named verdict scores: a review in any other shape stays unreviewed, never a miss.
+  if (review.verdict !== "toward-pictures" && review.verdict !== "away") return "unreviewed";
   return passes(review.verdict === "toward-pictures" ? "toward-pictures" : "other", seen) ? "pass" : "miss";
 }
 
