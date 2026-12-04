@@ -116,10 +116,12 @@ export default function BatchesPanel({
   const [answerOpen, setAnswerOpen] = useState<string | null>(null);
   const focusStop = useRef<string | null>(null);
   // After a control worked or was refused, the stops that take the keyboard in turn, once the list
-  // redraws past `before` (a refusal's is null, so its next draw); `held` is where it waits meanwhile.
+  // redraws past `before` (a refusal's is null, so its next draw) and `shows` what the control
+  // asked for; `held` is where it waits meanwhile.
   const focusNext = useRef<{
     stops: string[];
     before: PanelBatchRepo[] | null;
+    shows: (list: PanelBatchRepo[]) => boolean;
     held?: Element | null;
   } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -235,10 +237,20 @@ export default function BatchesPanel({
     // draw, or where that control's success would have gone once a pass took it away.
     if (pressedHere)
       focusNext.current = answer.ok
-        ? { stops: focusAfter(which).map((stop) => `${stop}:${repo.repoId}`), before }
+        ? {
+            stops: focusAfter(which).map((stop) => `${stop}:${repo.repoId}`),
+            before,
+            shows: (list) =>
+              showsResult(
+                which,
+                repo,
+                list.find((each) => each.repoId === repo.repoId),
+              ),
+          }
         : {
             stops: [which, ...focusAfter(which)].map((stop) => `${stop}:${repo.repoId}`),
             before: null,
+            shows: () => true,
           };
   };
   const askStop = (repo: PanelBatchRepo) => {
@@ -294,25 +306,28 @@ export default function BatchesPanel({
   useEffect(() => {
     const next = focusNext.current;
     if (!next || repos === next.before) return;
-    for (const id of next.stops) {
-      const target = rootRef.current?.querySelector<HTMLElement>(
-        `[data-batches-stop="${CSS.escape(id)}"]`,
-      );
-      if (!target) continue;
-      focusNext.current = null;
-      setStop(id);
-      focusWithRing(buttonOf(target));
-      return;
-    }
-    // A result can draw in steps: Start now's line leaves before its batch's row arrives. Until a
-    // named stop is drawn the keyboard waits on the roving stop, or on the frame's body when the
-    // stop it waited on went, and stays put once the person moved it.
+    // Once the keyboard waited, it stays where a person moved it, even when the result then draws.
     const here = document.activeElement;
     const waiting = here === next.held || (here === document.body && document.hasFocus());
     if (next.held !== undefined && !waiting) {
       focusNext.current = null;
       return;
     }
+    if (next.shows(repos ?? []))
+      for (const id of next.stops) {
+        const target = rootRef.current?.querySelector<HTMLElement>(
+          `[data-batches-stop="${CSS.escape(id)}"]`,
+        );
+        if (!target) continue;
+        focusNext.current = null;
+        setStop(id);
+        focusWithRing(buttonOf(target));
+        return;
+      }
+    // A result can draw late or in steps: a list read before the control took can still arrive
+    // after its answer, since any event pushes one with a new checks reading, and Start now's line
+    // leaves before its batch's row arrives. Until the result and a named stop are drawn the
+    // keyboard waits on the roving stop, or on the frame's body when the stop it waited on went.
     const roving = rootRef.current?.querySelector<HTMLElement>('[data-batches-stop][tabindex="0"]');
     if (roving) focusWithRing(buttonOf(roving));
     focusNext.current = { ...next, before: repos, held: document.activeElement };
@@ -884,6 +899,32 @@ function focusAfter(which: Control): string[] {
         : which === "start-now"
           ? ["open"]
           : ["open", "line"];
+}
+
+/**
+ * Whether a project as drawn now shows what a control that worked asked for, so the keyboard skips
+ * a list read before the control took: Pause and Resume by the pause, Stop by its batch gone, Start
+ * now by a batch open. Try again's first stop, the open batch, is drawn before and after it, and a
+ * project no longer drawn has nothing left to wait for.
+ */
+function showsResult(
+  which: Control,
+  pressed: PanelBatchRepo,
+  now: PanelBatchRepo | undefined,
+): boolean {
+  if (!now) return true;
+  switch (which) {
+    case "pause":
+      return now.paused != null;
+    case "resume":
+      return now.paused == null;
+    case "stop":
+      return now.open?.head !== pressed.open?.head;
+    case "start-now":
+      return now.open != null;
+    case "try-again":
+      return true;
+  }
 }
 
 /**
