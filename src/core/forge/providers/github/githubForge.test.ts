@@ -1148,7 +1148,9 @@ describe("GitHubForge", () => {
           reviewDecision: "REVIEW_REQUIRED",
           viewerCanMergeAsAdmin: true,
           reviewRequests: {
-            nodes: [{ asCodeOwner: false, requestedReviewer: { __typename: "User", login: "alice" } }],
+            nodes: [
+              { asCodeOwner: false, requestedReviewer: { __typename: "User", login: "alice" } },
+            ],
           },
           latestOpinionatedReviews: { nodes: [] },
         }),

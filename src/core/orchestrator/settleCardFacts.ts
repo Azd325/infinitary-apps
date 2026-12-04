@@ -32,7 +32,7 @@ import {
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
-import { said, saidMark, saidWords } from "@shared/i18n/said";
+import { said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
   type ProjectFileChange,
@@ -541,15 +541,15 @@ export class SettleFacts {
       const held =
         approval.state === "changes-requested"
           ? who
-            ? said("settleApprovalChangesBy", { who })
-            : said("settleApprovalChanges")
+            ? saidPart("settleApprovalChangesBy", { who })
+            : saidPart("settleApprovalChanges")
           : who
             ? !owners
-              ? said("settleApprovalWaitsOn", { who })
+              ? saidPart("settleApprovalWaitsOn", { who })
               : owners === who
-                ? said("settleApprovalWaitsOnOwners", { who })
-                : said("settleApprovalWaitsOnSomeOwners", { who, owners })
-            : said("settleApprovalNoOne");
+                ? saidPart("settleApprovalWaitsOnOwners", { who })
+                : saidPart("settleApprovalWaitsOnSomeOwners", { who, owners })
+            : saidPart("settleApprovalNoOne");
       state(
         "approval",
         approval.state === "changes-requested" ? "warn" : "idle",
