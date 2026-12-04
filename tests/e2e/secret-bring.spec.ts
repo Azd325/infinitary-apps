@@ -115,10 +115,8 @@ test("a bring from another tool keeps only the ticked secret, by keys alone", as
     await expect(addFiles).toBeFocused();
     await pressKey(addFiles, "Shift+Tab");
     await expect(replyField).toBeFocused();
-    const pointAt = reply.getByRole("button", { name: "Point at", exact: true });
+    // Point at sits in the card's head (INF-9039): the field steps back to the rows.
     await pressKey(replyField, "Shift+Tab");
-    await expect(pointAt).toBeFocused();
-    await pressKey(pointAt, "Shift+Tab");
     await expect(second).toBeFocused();
     await pressKey(second, "Space");
     await expect(second).toBeChecked();

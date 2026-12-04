@@ -15,7 +15,7 @@ While a file, picture or queued note waits, the choices and a note's own Done, G
 The empty field shows Go to the card's reply (⇧⌘L) at its far end on the placeholder's line, as quiet mono text in the placeholder's color, not a keycap; it goes once the field has focus or words, it is hidden from assistive technology, and the field names that key in `aria-keyshortcuts`.
 A picture pasted into the field rides with the send the same way the main input does; a chip above the pill previews it.
 A refused picture shows the composer's shared notice under the reply field.
-The row takes files like the main input (`components/voice/VoiceInput.prompt.md`, "Files"): an "Add files to this reply" icon button beside the field, the whole row (chips included, in the foot-of-card and thread-column layouts) as the drop target with an `--accent` inset border, named chips for supported files and an unsupported format as its path typed into the reply field.
+The row takes files like the main input (`components/voice/VoiceInput.prompt.md`, "Files"): an "Add files to this reply" icon button beside the field, the row's only control besides the field (Point at sits in the card's head, `ResponseCard.prompt.md`, "Point at"), the whole row (chips included, in the foot-of-card and thread-column layouts) as the drop target with an `--accent` inset border, named chips for supported files and an unsupported format as its path typed into the reply field.
 Every card has the field and Chat except the welcome (FI3-1164), whose words send a new person to the message box under it, where a second box on the card was too much.
 A card shown while the first mate is down has both too: a reply there waits until the first mate is back, and the card stays until it answers in the thread.
 
@@ -32,9 +32,10 @@ When not-typing keys are installed, an unused Escape follows the window's Escape
 Without such keys, Escape stays isolated in the reply as before.
 The dictation key records into the reply while it has focus, the only key that passes the reply's isolation: the dictation mark and any voice line hang under the field (`../voice/VoiceInput.prompt.md`, "Dictating into another field"), and Esc while it records abandons the recording and keeps the draft.
 
-**The first sent message opens the thread beside the card**, and the field moves to the thread's foot with its own Chat beside the clip.
-The card's choices move with it, under the field at the thread's foot, in the same order and grouping, so a click on one plainly carries the field's words (the captain: "move that action buttons to the safe place below the reply input box so it's clear that the reply text will be taken by any of the action buttons").
-The column is narrower than the card, so there a group of choices wraps rather than squeezing its labels: the default stays last at the trailing edge, and a label never breaks inside a word.
+**The first sent message opens the thread beside the card**, and the field moves to the thread's foot, the clip still beside it and nothing else on its row.
+The card's choices move with it, under the field at the thread's foot, in the same order, with Chat after the default at the row's right edge as on a card alone, so a click on one plainly carries the field's words (the captain: "move that action buttons to the safe place below the reply input box so it's clear that the reply text will be taken by any of the action buttons", and later "i wonder why the chat button is not on the right side of the close button?").
+The column is narrower than the card, so there the buttons wrap as one row rather than squeezing their labels: the default and Chat never part, sharing the last line at the trailing edge, and a label never breaks inside a word.
+Where no choices come under the field - a card with a secret's masked fields, or a request docked beside a task's browser page - Chat sits alone at the right edge of a row under it.
 A settle card's fact strip stays at the card's foot, where its row was, and its line on what the merge does to the task moves with the choices it describes.
 A card with a secret's masked fields keeps its choices under them while its thread is open, so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
 When the thread collapses, the choices go back under the field at the card's foot.
