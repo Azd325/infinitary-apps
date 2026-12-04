@@ -4,6 +4,10 @@
     {
       "id": "personalize-ledger-shared-panel-data",
       "reason": "A test of the words the first mate is served now expects the panel removal tool's new description, which says saved data another panel shares stays; only the test changes."
+    },
+    {
+      "id": "decision-models-journey-pi-order",
+      "reason": "A journey now expects OpenCode Go's three decision models in the order Pi's own provider lists them since the Pi update; only the test changes."
     }
   ]
 }
