@@ -143,7 +143,7 @@ export function PanelsTab() {
   const knowledgeKept = useKnowledgeKept();
   const [focused, setFocused] = useState<string | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
-  // The list's own remove question, asked in its row (./PanelRowRemove.tsx).
+  // The list's own remove question, drawn in its row (../plugins/RemoveQuestion.tsx).
   const removeFlow = useMemo(
     () => createRemoveFlow((id) => window.infinitary.plugins.personal.remove(id)),
     [],

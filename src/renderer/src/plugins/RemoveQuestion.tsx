@@ -9,7 +9,7 @@ import type { RemoveFlow } from "./panelRemoveQuestion";
  * `components/panel/Panel.prompt.md`, "Removing a panel"): its sentence,
  * Cancel focused beside Remove, or the refusal with OK. The main window
  * draws it in the remove zone's place (`PanelRemoveBar`), a Settings →
- * Panels row in its own (`settings/PanelRowRemove.tsx`).
+ * Panels row in its own place (`settings/PanelsTab.tsx`).
  */
 
 /** Lucide trash-2's paths, for the React icon and the drag's own drawing (`panelDrag.ts`). */
