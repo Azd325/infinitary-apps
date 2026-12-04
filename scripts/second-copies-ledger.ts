@@ -453,7 +453,8 @@ export const LEDGER: Ledger = {
       ],
     },
     "save-before-update": {
-      merges: "start-and-update",
+      stands: "owns",
+      why: "both saves stop their turns through the one UpdateStops; what stays on each side is that computer's own record of a stopped turn, the home's lane rows and a work computer's saved state",
       sides: [
         { path: "src/core/orchestrator/crewUpdates.ts", name: "saveForUpdate" },
         { path: "src/core/helper/updateSaves.ts", name: "saveForUpdate" },
