@@ -1,5 +1,5 @@
 ---
-source: edb0f95fc8a30dcd
+source: aa8baa5db4faf530
 title: الإعدادات
 description: ما يحويه كل قسم من الإعدادات، مع شرح «عام» و«المظهر» هنا ورابط لبقية الأقسام.
 ---

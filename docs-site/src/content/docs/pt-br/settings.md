@@ -1,5 +1,5 @@
 ---
-source: edb0f95fc8a30dcd
+source: aa8baa5db4faf530
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---

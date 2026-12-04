@@ -1,5 +1,5 @@
 ---
-source: 6f29448fa6eb6dcb
+source: 8e95502cd527c294
 title: Panneaux
 description: Les panneaux se trouvent sur les côtés gauche et droit de la fenêtre et affichent vos tâches, l’activité de votre équipage et tout ce que vous demandez à votre second de construire.
 ---

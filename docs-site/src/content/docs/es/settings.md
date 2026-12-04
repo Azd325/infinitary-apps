@@ -1,5 +1,5 @@
 ---
-source: edb0f95fc8a30dcd
+source: aa8baa5db4faf530
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---

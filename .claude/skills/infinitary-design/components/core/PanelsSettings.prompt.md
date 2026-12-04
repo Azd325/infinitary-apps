@@ -24,14 +24,17 @@ Under the rails, one line at `--text-xs` / `--fg-3` in `KeyCap`s: "⌥↑ ⌥↓
 
 **Removing a row.**
 A row of a panel the captain's crew built, or one added from elsewhere, ends with a Remove button after its switch: a 24 px `IconButton`, a 14 px Lucide trash-2 at `--fg-3`, named "Remove {title}" and saying it on rest; like the switch it takes the pointer and is no Tab stop of its own.
-The app's own rows and a runbook's rows have none; the row tells which kind a panel is from the core's panel list, never from its title.
-⌫ or Delete on a focused row does what its button does.
-On one of the app's own rows it removes nothing and says in the row's state place, at `--text-sm` / `--fg-3`, "The app's own panels can only be hidden"; on a runbook's row, "Comes with a runbook: turn the runbook off to remove it", with a ghost `sm` Button "Runbooks" that opens Settings → Runbooks. Leaving the row puts its state back.
+The app's own rows and a runbook's rows have none; the row tells which kind a panel is from the core's panel list, never from its title. ⌫ or Delete on a focused row does what its button does.
+On one of the app's own rows it removes nothing and says in the row's state place, at `--text-sm` / `--fg-3`, "The app's own panels can only be hidden"; on a runbook's row, "Comes with a runbook: turn the runbook off to remove it", with a ghost `sm` Button "Runbooks" that opens Settings → Runbooks.
+Leaving the row puts its state back.
 The button or key turns the row into one question in place, as Remove project does: the row keeps its 40 px and its padding, the grip and title give way to the sentence at `--text-sm` / `--fg-1`, ellipsized, with the whole sentence on rest, and its end holds a `secondary` `sm` Cancel, focused so Enter never removes, beside a `danger` `sm` Remove.
-The sentence is the zone's ("Remove {title}? Its saved data goes too.", or for an added panel "Remove {title} by {maker}? Its saved data goes, and adding it again asks you again."); `components/panel/Panel.prompt.md`, "Removing a panel".
+The sentence is the zone's ("Remove {title}?
+Its saved data goes too.", or for an added panel "Remove {title} by {maker}?
+Its saved data goes, and adding it again asks you again."); `components/panel/Panel.prompt.md`, "Removing a panel".
 Esc or Cancel puts the row back with focus on it.
 Remove reads "Removing..." while it runs; the row then leaves the list, the feed says what was removed, and focus goes to the row now in its place, else the list's stop.
-A panel a crewmate is building right now is not removed: the row says "{title} is being built by {task}. Remove it once that task's turn ends." in `--fg-2`, the task's key a link to it, with an OK in place of the two buttons.
+A panel a crewmate is building right now is not removed: the row says "{title} is being built by {task}.
+Remove it once that task's turn ends." in `--fg-2`, the task's key a link to it, with an OK in place of the two buttons.
 While a row asks, it does not drag.
 
 **Reset.**

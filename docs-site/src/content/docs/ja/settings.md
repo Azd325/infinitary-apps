@@ -1,5 +1,5 @@
 ---
-source: edb0f95fc8a30dcd
+source: aa8baa5db4faf530
 title: 設定
 description: 設定の各セクションに何があるかを説明します。一般と外観はこのページで、そのほかはリンク先で説明します。
 ---

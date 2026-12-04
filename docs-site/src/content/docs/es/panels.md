@@ -1,5 +1,5 @@
 ---
-source: 6f29448fa6eb6dcb
+source: 8e95502cd527c294
 title: Paneles
 description: Los paneles están a los lados izquierdo y derecho de la ventana y muestran tus tareas, la actividad de tu tripulación y cualquier otra cosa que pidas a tu primer oficial que construya.
 ---

@@ -1,5 +1,5 @@
 ---
-source: 6f29448fa6eb6dcb
+source: 8e95502cd527c294
 title: 面板
 description: 面板位于窗口的左右两侧，显示你的任务、船员的动态，以及任何你让大副制作的内容。
 ---

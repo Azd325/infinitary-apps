@@ -105,10 +105,13 @@ While such a panel is held on the rails, a remove zone shows above the message b
 It shows only while a panel is held, as an empty rail's outlines do, and draws over what is beneath it for that time; its box is read from the message box, so it follows the window's size, and with no message box drawn there is no zone.
 The zone is a landing of its own kind, chosen whenever the pointer is inside its box: its outline turns solid `--danger` on `--danger-dim`, its icon and words turn `--danger` and read "Remove {title}", the ghost is not drawn, so it never covers those words, and no rail line shows, so one lit color shows at a time.
 Letting go on the zone puts the panel back in its place, and the zone's place shows the question as a quiet bar of the same width: `--bg-2`, a 1 px `--line-1` border, `--radius-l`, `--shadow-2`, its sentence at `--text-sm` / `--fg-1` and, at its end, a `secondary` `sm` Cancel and a `danger` `sm` Remove.
-The sentence is "Remove {title}? Its saved data goes too."; for a panel added from elsewhere, "Remove {title} by {maker}? Its saved data goes, and adding it again asks you again."
+The sentence is "Remove {title}?
+Its saved data goes too."; for a panel added from elsewhere, "Remove {title} by {maker}?
+Its saved data goes, and adding it again asks you again."
 Cancel has focus, so Enter never removes; Cancel, Escape or a press outside the bar closes it with focus back on the panel's chevron.
 Remove reads "Removing..." while it runs; the panel then leaves its rail, the feed says what was removed, and focus goes to the next panel's chevron on that rail, else the message box.
-A panel a crewmate is building right now is not removed: the bar says "{title} is being built by {task}. Remove it once that task's turn ends.", the task's key a link to it, with one `secondary` `sm` OK.
+A panel a crewmate is building right now is not removed: the bar says "{title} is being built by {task}.
+Remove it once that task's turn ends.", the task's key a link to it, with one `secondary` `sm` OK.
 Letting go anywhere else, Escape while it is held, or the window losing focus puts the panel back and asks nothing, as a move does.
 From the keyboard, ⌫ or Delete on the chevron of a panel that can be removed asks the same question in the zone's place; on one of the app's own or a runbook's panels it does nothing.
 The chevron names the key to assistive technology beside ⌥ and the arrows.
