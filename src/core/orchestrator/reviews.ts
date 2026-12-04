@@ -137,6 +137,7 @@ export class Reviews {
         await checkedOutHead(this.options, builder),
         builtOn?.head,
         readingBases,
+        true,
       );
       ({ headSha, changedFiles, changeReading, filesTree } = read);
       // Named only where that computer read from it: an older one reads from the default branch.

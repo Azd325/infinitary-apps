@@ -29,7 +29,7 @@ vi.setConfig({ testTimeout: 10_000 });
 // no review (INF-8076, INF-7882 and INF-3797 started one anyway); a version
 // whose neighbor lines moved still gets one.
 describe("a review asked for on a version a pass covers", () => {
-  async function passedBuilder(options: { proofUnread?: boolean } = {}) {
+  async function passedBuilder(options: { proof?: "unread" | "accepted" } = {}) {
     const repo = gitRepo();
     const builder = fakeCrewmate();
     const reviewer = fakeCrewmate();
@@ -81,10 +81,13 @@ describe("a review asked for on a version a pass covers", () => {
       reviewSha: passed,
       reviewChange: reading,
       reviewedAt: Date.now() - 60_000,
-      // A proof run at the passed version that no reviewer has read yet.
-      ...(options.proofUnread
+      // A proof run at the passed version, which no reviewer has read yet
+      // or which the review accepted there.
+      ...(options.proof === "unread"
         ? { liveValidation: { ...noSurfaceProof(passed), reviews: [] } }
-        : {}),
+        : options.proof === "accepted"
+          ? { liveValidation: noSurfaceProof(passed) }
+          : {}),
     });
     /** main moves, and the builder rebuilds its change on it, writing `rebuilt` where git cannot. */
     const mainMoves = (file: string, text: string, rebuilt?: string) => {
@@ -156,7 +159,22 @@ describe("a review asked for on a version a pass covers", () => {
   });
 
   it("starts a review when the pass covers the version but its proof waits for a reader", async () => {
-    const built = await passedBuilder({ proofUnread: true });
+    const built = await passedBuilder({ proof: "unread" });
+    try {
+      built.mainMoves("README.md", "Meter lab.\n");
+
+      const { taskId: reviewId } = await built.askReview();
+      expect(built.reviews().map((record) => record.id)).toEqual([reviewId]);
+    } finally {
+      built.repo.dispose();
+    }
+  });
+
+  // INF-9076's review (F1): a Careful task's proof accepted at the passed
+  // version is accepted at a rebuild only by a review there that judges the
+  // earlier run still reaches it.
+  it("starts a review when the proof was accepted at the passed version only", async () => {
+    const built = await passedBuilder({ proof: "accepted" });
     try {
       built.mainMoves("README.md", "Meter lab.\n");
 

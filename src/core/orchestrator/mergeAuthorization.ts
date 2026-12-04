@@ -712,10 +712,10 @@ export type LineageQuestion = {
    */
   builtOn?: string[];
   /**
-   * The recorded batch and practice versions the task's versions may be
-   * built on (`readingBatchBases`), which both change readings measure from.
+   * Reads both versions' change readings as every carry gate does
+   * (`taskChangeReader`); absent, they are read in the folder as last fetched.
    */
-  readingBases?: readonly string[];
+  read?: (dir: string, sha: string) => Promise<string | null>;
 };
 
 const filled = (value: unknown): value is string =>

@@ -29,7 +29,7 @@ import {
 } from "./mergeAuthorization";
 import type { MergeReviews } from "./mergeReviews";
 import { publicationRepo, savedRequestAtRepo } from "./publicationRepo";
-import { readingBasesOf } from "./reviewCarry";
+import { taskChangeReader } from "./reviewCarry";
 
 /** What check_change answers a declaration about the project's held batch. */
 export const BATCH_DECLARATION_WORDS = {
@@ -258,7 +258,7 @@ export class CheckChangeTool {
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
               ...(builtOn.length ? { builtOn } : {}),
-              readingBases: readingBasesOf(this.options.repos, record),
+              read: taskChangeReader(this.options, record),
             }).catch(
               (caught: unknown): LineageFacts => ({
                 known: false,
@@ -548,11 +548,10 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
   const approvedBase = await approvedChangeBase(dir, approvedHead, newBase, question.builtOn);
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.
+  const read = question.read ?? readChangeReading;
   const [approvedReading, repairedReading] = await Promise.all([
-    readChangeReading(dir, approvedHead, { batchBases: question.readingBases ?? [] }).catch(
-      () => null,
-    ),
-    readChangeReading(dir, toHead, { batchBases: question.readingBases ?? [] }).catch(() => null),
+    read(dir, approvedHead).catch(() => null),
+    read(dir, toHead).catch(() => null),
   ]);
   return {
     known: true,

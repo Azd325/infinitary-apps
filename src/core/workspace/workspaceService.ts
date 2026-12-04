@@ -459,11 +459,16 @@ export class WorkspaceService {
     defaultBranch?: string,
     /** As `ChangeReadingBase.batchBases`. */
     batchBases: readonly string[] = [],
+    /**
+     * Bring the default branch up to date first when it may be stale, for a
+     * reading compared with another; a read that only shows it skips the fetch.
+     */
+    fresh = true,
   ): Promise<string | null> {
     return readChangeReading(repoDir, headSha, {
       ...(defaultBranch ? { defaultBranch } : {}),
       batchBases,
-      ...(defaultBranch
+      ...(defaultBranch || !fresh
         ? {}
         : {
             refresh: async () => this.fetchDefaultBranch(repoDir, await defaultBranchName(repoDir)),

@@ -1204,6 +1204,11 @@ export const workOrders = {
         builtOn: commitSchema.optional(),
         /** Recorded batch commits to consider as the starting point for the line count and the change reading. */
         batchBases: z.array(commitSchema).optional(),
+        /**
+         * The reading is compared with another: bring the default branch up
+         * to date first when it may be stale. Absent, read as last fetched.
+         */
+        freshReading: z.boolean().optional(),
       }),
     ]),
     response: z.object({

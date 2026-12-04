@@ -481,10 +481,17 @@ describe("the bases a task's readings measure from", () => {
           at: 2,
         },
       ],
+      open: {
+        branch: "infinitary/batch",
+        head: "ob",
+        base: "m0",
+        members: [{ taskId: "other", head: "o1" }],
+        since: 4,
+      },
     } as unknown as BatchRecord;
 
-    expect(readingBatchBases(record, TASK).sort()).toEqual(["b1", "b2", "b3"]);
-    expect(readingBatchBases(record, "other")).toEqual(["x9"]);
+    expect(readingBatchBases(record, TASK).sort()).toEqual(["b1", "b2", "b3", "ob"]);
+    expect(readingBatchBases(record, "other").sort()).toEqual(["ob", "x9"]);
   });
 
   it("names the held version a declared fix is carried from", () => {

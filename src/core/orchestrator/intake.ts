@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AttachmentRef } from "@shared/attachments";
 import { formatDateTime } from "@shared/i18n/format";
-import { validationAssignment } from "@shared/liveValidation";
+import { latestValidationRun, validationAssignment } from "@shared/liveValidation";
 import type { InterruptEventData } from "@shared/provenance";
 import { deliveryFor, type RepoDelivery, type RepoView } from "@shared/repos";
 import {
@@ -46,8 +46,8 @@ import {
   type SpawnIntent,
 } from "./intentBrief";
 import {
+  acceptedValidationOf,
   carryPassedReview,
-  proofAwaitingReaderOf,
   storeFilesTree,
   taskChangeReader,
 } from "./reviewCarry";
@@ -478,8 +478,9 @@ export class TaskIntake {
    * The answer to a review ask on a version a passed review already covers
    * (INF-8988): the same version, the same files, or the same change reading
    * measured from its own base (`carryPassedReview`), which is recorded.
-   * Undefined when no pass covers it, or when its live proof still waits
-   * for a reader, which only a review gives.
+   * Undefined when no pass covers it, or when a live proof run is recorded
+   * and not accepted at this version: only a review at this version can
+   * judge that the earlier run still reaches it.
    */
   private async passCovering(
     builder: TaskRecord,
@@ -499,8 +500,11 @@ export class TaskIntake {
       // The version was just read where it lives, from its own base.
       read: (dir, sha) => (sha === head && reading ? Promise.resolve(reading) : read(dir, sha)),
     });
-    if (!covered || proofAwaitingReaderOf(this.options.tasks.get(builder.id)?.delivery))
-      return undefined;
+    const delivery = this.options.tasks.get(builder.id)?.delivery;
+    const proofOwed =
+      latestValidationRun(delivery?.liveValidation) !== undefined &&
+      !acceptedValidationOf(delivery, head).ready;
+    if (!covered || proofOwed) return undefined;
     const handle = builder.key || builder.id;
     return `The passed review at ${reviewed.slice(0, 7)} already covers ${handle}'s version ${head.slice(0, 7)}: the same change, measured from the version it was built on. No review started; carry on with its delivery as a reviewed change.`;
   }
