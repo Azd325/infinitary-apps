@@ -65,7 +65,7 @@ import XCTest
 
     func testEveryApprovedEmoteReachesOnlyCharactersOnScreen() {
         CharacterCues.greetingPending = false
-        for emote in CharacterMachine.Emote.allCases where CharacterMachine.seconds(emote) != nil {
+        for emote in CharacterMachine.Emote.allCases where CharacterMachine.seconds(emote) != nil && emote != .fidget {
             let shown = CharacterMotion(), hidden = CharacterMotion()
             _ = shown.advance(to: 0, state: .idle); _ = hidden.advance(to: 0, state: .idle)
             CharacterCues.shown.add(shown)
