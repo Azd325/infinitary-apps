@@ -19,7 +19,7 @@ También puedes pedirle a tu primer oficial que cambie una opción por ti, como 
 | --- | --- | --- |
 | **General** | Abrir al iniciar sesión, notificaciones, dictado, tus paneles, cuánto tiempo se conservan los archivos de trabajo de una tarea cerrada, Compartir y la versión que usas | [Abajo](#general) |
 | **Apariencia** | Tamaño, tarjetas, tema, fuentes, idioma y música ambiental | [Abajo](#appearance) |
-| **Paneles** | Dónde va cada panel en los costados de la ventana, y cuáles se muestran | [Paneles](/es/panels/#arrange-your-panels) |
+| **Paneles** | Dónde va cada panel en los costados de la ventana, cuáles se muestran, y quitar los tuyos | [Paneles](/es/panels/#arrange-your-panels) |
 | **Teclado** | Tu conjunto de teclas, y las teclas de cada comando y **Mostrar la tecla cuando el campo de entrada no tiene el foco** | [Teclado](/es/keyboard/) |
 | **Proyectos** | Tus proyectos, y para cada uno su cuidado, cómo se fusiona y dónde se ejecuta | [Proyectos](/es/projects/) |
 | **Inteligencia** | Tus suscripciones de IA, el modelo de tu primer oficial, los modelos que usa tu tripulación y un límite de gasto | [Suscripciones y asignación](/es/subscriptions-and-quota/) |
