@@ -79,6 +79,13 @@ export type Browser = {
    * in an engine that sends loopback to the guard, which passes from any page.
    */
   reached: Set<string>;
+  /**
+   * Public websites' http origins the captain allowed over plain http with
+   * Open over http while holding it (docs/task-browser.md, "Open over http"):
+   * a page's move there and that page's own parts go through, until Return
+   * control or a stop. Recorded nowhere.
+   */
+  insecure: Set<string>;
   /** What it keeps to tell its crewmate at the head of the next answer. */
   notices: PageNotices;
   /** What the crewmate did last, as the captain reads it. */

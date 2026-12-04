@@ -393,6 +393,14 @@ export const taskBrowserInputSchema = z.discriminatedUnion("kind", [
    * page's computer reads it. Like a paste, it fits one connection frame.
    */
   z.object({ kind: z.literal("open"), url: z.string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
+  /**
+   * The captain's Open over http on the line under the row
+   * (docs/task-browser.md, "Open over http"): what they typed whose https did
+   * not answer, or the plain-http address the page rests on. The page's
+   * computer reads it again and allows its origin over http until Return
+   * control or a stop.
+   */
+  z.object({ kind: z.literal("http"), url: z.string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
 ]);
 export type TaskBrowserInput = z.infer<typeof taskBrowserInputSchema>;
 
@@ -423,7 +431,11 @@ export const taskBrowserInputResultSchema = z.union([
     copied: z.string().max(TASK_BROWSER_PASTE_MAX).optional(),
     menu: z.literal(true).optional(),
   }),
-  z.object({ ok: z.literal(false), text: z.string() }),
+  /**
+   * `http`: a typed address whose https did not answer, so the line may offer
+   * Open over http for it (docs/task-browser.md, "Open over http").
+   */
+  z.object({ ok: z.literal(false), text: z.string(), http: z.literal(true).optional() }),
 ]);
 export type TaskBrowserInputResult = z.infer<typeof taskBrowserInputResultSchema>;
 
@@ -738,8 +750,29 @@ export function blockedWords(
     case "private":
       return m.cardBrowserBlockedPrivate({ site });
     case "insecure":
-      return m.cardBrowserBlockedInsecure({ site });
+      return driver === "captain"
+        ? m.cardBrowserBlockedInsecureHeld({ site })
+        : m.cardBrowserBlockedInsecure({ site });
   }
+}
+
+/**
+ * Whether a page's own address is a website over plain http, which the
+ * view's address field marks Not secure (docs/task-browser.md, "Open over
+ * http"): any http address but one on the page's own computer's loopback,
+ * which a browser treats as secure.
+ */
+export function notSecureAddress(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "http:") return false;
+  const host = parsed.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host === "[::1]") return false;
+  return !/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
 }
 
 /**
