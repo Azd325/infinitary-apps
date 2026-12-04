@@ -47,6 +47,9 @@
 "accountsClaudeLoginUnreadable" = "Infinitary は %1$@ の Claude のログインを読み取れなかったため、その上に新しいサインインを始めませんでした。もう一度お試しください。繰り返し起きる場合は、Infinitary を終了して Dock から開いてください。";
 "accountsClaudeLoginUnreadableReopen" = "Infinitary は %1$@ の Claude のログインを読み取れなかったため、その上に新しいサインインを始めませんでした。もう一度お試しください。繰り返し起きる場合は、Infinitary を終了してもう一度開いてください。";
 "accountsClaudeNotThisAccount" = "このサブスクリプションのものとは別の Claude アカウントです。同じアカウントにサインインするか、このサブスクリプションの接続を解除してもう一方のアカウントを追加してください。";
+"accountsCodeStepCopyAndOpen" = "コードをコピーして %1$@ を開く";
+"accountsCodeStepEnter" = "%1$@ でこのコードを入力してください：";
+"accountsCodeStepWaiting" = "%1$@ を待っています...";
 "accountsConnectAddAnother" = "%1$@ アカウントをもう1つ追加";
 "accountsConnectAntigravityLoginOn" = "Antigravity は %1$@ のログインを使います";
 "accountsConnectAntigravityLoginThere" = "Antigravity はそちらのログインを使います";

@@ -7816,6 +7816,90 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `That is a different Claude account from the one this subscription had. Sign in to the same account, or disconnect this subscription and add the other account.`;
   }
+  function accountsCodeStepCopyAndOpen(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ الرمز وفتح ${site}`;
+      case "de":
+        return `Code kopieren und ${site} öffnen`;
+      case "es":
+        return `Copiar código y abrir ${site}`;
+      case "fr":
+        return `Copier le code et ouvrir ${site}`;
+      case "ja":
+        return `コードをコピーして ${site} を開く`;
+      case "ko":
+        return `코드 복사하고 ${site} 열기`;
+      case "pt-BR":
+        return `Copiar código e abrir ${site}`;
+      case "zh-Hans":
+        return `复制代码并打开 ${site}`;
+      case "zh-Hant":
+        return `複製代碼並開啟 ${site}`;
+      case "en-XA":
+        return `[Çöþý çöðé áñð öþéñ ${site} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy code and open ‬${site}`;
+    }
+    return `Copy code and open ${site}`;
+  }
+  function accountsCodeStepEnter(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل هذا الرمز على ${site}:`;
+      case "de":
+        return `Gib diesen Code auf ${site} ein:`;
+      case "es":
+        return `Escribe este código en ${site}:`;
+      case "fr":
+        return `Saisissez ce code sur ${site} :`;
+      case "ja":
+        return `${site} でこのコードを入力してください：`;
+      case "ko":
+        return `${site}에서 이 코드를 입력하세요:`;
+      case "pt-BR":
+        return `Digite este código no ${site}:`;
+      case "zh-Hans":
+        return `在 ${site} 上输入此代码：`;
+      case "zh-Hant":
+        return `在 ${site} 上輸入這組代碼：`;
+      case "en-XA":
+        return `[Éñţéŕ ţĥîš çöðé öñ ${site}: ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter this code on ‬${site}‮:‬`;
+    }
+    return `Enter this code on ${site}:`;
+  }
+  function accountsCodeStepWaiting(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار ${site}...`;
+      case "de":
+        return `Warten auf ${site} ...`;
+      case "es":
+        return `Esperando a ${site}...`;
+      case "fr":
+        return `En attente de ${site}...`;
+      case "ja":
+        return `${site} を待っています...`;
+      case "ko":
+        return `${site}을(를) 기다리는 중...`;
+      case "pt-BR":
+        return `Esperando ${site}...`;
+      case "zh-Hans":
+        return `正在等待 ${site}...`;
+      case "zh-Hant":
+        return `正在等待 ${site}...`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${site}... ~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${site}‮...‬`;
+    }
+    return `Waiting for ${site}...`;
+  }
   function accountsConnectAddAnother(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -145802,6 +145886,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsClaudeLoginUnreadable,
     accountsClaudeLoginUnreadableReopen,
     accountsClaudeNotThisAccount,
+    accountsCodeStepCopyAndOpen,
+    accountsCodeStepEnter,
+    accountsCodeStepWaiting,
     accountsConnectAddAnother,
     accountsConnectAntigravityLoginOn,
     accountsConnectAntigravityLoginThere,
@@ -150536,6 +150623,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsClaudeLoginUnreadable": ["here"],
     "accountsClaudeLoginUnreadableReopen": ["here"],
     "accountsClaudeNotThisAccount": [],
+    "accountsCodeStepCopyAndOpen": ["site"],
+    "accountsCodeStepEnter": ["site"],
+    "accountsCodeStepWaiting": ["site"],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectAntigravityLoginOn": ["here"],
     "accountsConnectAntigravityLoginThere": [],

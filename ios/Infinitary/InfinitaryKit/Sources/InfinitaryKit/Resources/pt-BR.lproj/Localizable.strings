@@ -47,6 +47,9 @@
 "accountsClaudeLoginUnreadable" = "O Infinitary não conseguiu ler o login do Claude em %1$@, então não iniciou um novo login por cima dele. Tente de novo; se continuar acontecendo, encerre o Infinitary e abra-o pelo Dock.";
 "accountsClaudeLoginUnreadableReopen" = "O Infinitary não conseguiu ler o login do Claude em %1$@, então não iniciou um novo login por cima dele. Tente de novo; se continuar acontecendo, encerre o Infinitary e abra-o novamente.";
 "accountsClaudeNotThisAccount" = "Essa não é a conta do Claude que esta assinatura tinha. Entre na mesma conta, ou desconecte esta assinatura e adicione a outra conta.";
+"accountsCodeStepCopyAndOpen" = "Copiar código e abrir %1$@";
+"accountsCodeStepEnter" = "Digite este código no %1$@:";
+"accountsCodeStepWaiting" = "Esperando %1$@...";
 "accountsConnectAddAnother" = "Adicionar outra conta do %1$@";
 "accountsConnectAntigravityLoginOn" = "O Antigravity usa o login de %1$@";
 "accountsConnectAntigravityLoginThere" = "O Antigravity usa o login de lá";
