@@ -230,7 +230,12 @@ test("a merge card that continues the task merges its own pull request and the t
  * watch reads the pull request again as the app starts, and GitHub's review
  * with it.
  */
-async function seedReviewedOffer(dir: string, review: StubReview) {
+async function seedReviewedOffer(
+  dir: string,
+  review: StubReview,
+  /** The crew's review draft instead: `review` is what GitHub holds it for once it is ready. */
+  draft?: { files: string[]; codeOwners: string },
+) {
   const userDataDir = scratchDir(`infinitary-request-${dir}-`);
   const taskId = "reviewtask";
   const repo = seedRepo(userDataDir, taskId);
@@ -240,8 +245,14 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     title: "feat: the crewmate's work",
     body: "The crewmate's work, waiting on a review.",
   };
-  github.serveNumbered({ ...change, branch: repo.branch, headSha: repo.headSha });
-  github.setReview(change.number, review);
+  github.serveNumbered({
+    ...change,
+    branch: repo.branch,
+    headSha: repo.headSha,
+    ...(draft ? { draft: true, files: draft.files, readyReview: review } : {}),
+  });
+  if (draft) github.setCheckFiles({ ".github/CODEOWNERS": draft.codeOwners });
+  else github.setReview(change.number, review);
   seedGitHubSignIn(userDataDir);
   const db = openDatabase(userDataDir);
   seedProject(db, {
@@ -276,6 +287,7 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     ci: "green",
     ciAt: Date.now(),
     ciWatch: { head: repo.headSha, since: 0, nextAt: 0, tries: 0 },
+    ...(draft ? { reviewDraft: { number: change.number, draft: true } } : {}),
     completionOffers: [
       {
         cardId,
@@ -397,6 +409,217 @@ test("a review the host requires names its reviewers, the click waits for it, an
   } finally {
     await launched.close();
     await github.close();
+  }
+});
+
+// INF-8759's approved plan, piece 2: in a project whose merges need a
+// review the crew's pull request is a draft. Before the click the strip reads
+// "#42 · draft · your teammates have not seen it" and names who the click
+// asks; the button reads Send for review; one click marks the draft ready and
+// keeps the approval, and Activity reads "Sent #42 for review; GitHub asked
+// @alice and @acme/web-owners."
+test("the crew's draft in a project whose merges need a review goes for review on the click, which keeps the approval (INF-8759)", async () => {
+  const { userDataDir, taskId, github, change, title } = await seedReviewedOffer(
+    "review-draft",
+    {
+      decision: "REVIEW_REQUIRED",
+      requested: [{ login: "alice" }, { team: "web-owners", codeOwner: true }],
+    },
+    {
+      files: ["src/billing/meter.ts", "README.md"],
+      codeOwners: "* @octo/web-owners\n/src/billing/ @alice\n",
+    },
+  );
+  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  try {
+    const { page } = launched;
+    const card = shownCard(page, title);
+    await expect(card).toBeVisible();
+    const button = page.getByRole("button", { name: MERGE_WORDS.sendForReview, exact: true });
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    const strip = factsStrip(cardBody(page, title));
+    await expect(strip.cell("change")).toContainText(
+      `#${change.number} · ${m.settleChangeDraft()}`,
+    );
+    await expect(strip.approval).toContainText(
+      m.settleApprovalDraftAsksOwners({ who: "@alice and @octo/web-owners" }),
+    );
+    await regionShot(card, test.info().outputPath("evidence", "review-draft-card.png"));
+    await heroShot(launched.app, page, {
+      region: card,
+      anchors: [button],
+      name: "merge-sends-draft-for-review",
+      dir: test.info().outputPath("hero"),
+    });
+    const key = await taskKey(page, "Ship the reviewed pull request");
+    await pressKey(button, "Enter");
+    await expectNoCard(page, title);
+    // GitHub refused the merge for the review it now asks for: the approval waits on it.
+    await expect
+      .poll(() => readSavedData(userDataDir, (db) => new TaskStore(db).get(taskId)?.delivery), {
+        timeout: 20_000,
+      })
+      .toMatchObject({
+        mergeAuthorization: { status: "standing", waiting: { on: "review" } },
+        reviewDraft: { number: change.number, draft: false },
+      });
+    expect(github.merges()).toEqual([]);
+    expect(
+      github.requests().filter((request) => request === "POST /graphql").length,
+    ).toBeGreaterThan(0);
+    await expandDock(page, "activity");
+    await expect(
+      noteLines(page, key).filter({
+        hasText: m.mergeSentForReview({
+          change: `#${change.number}`,
+          place: "GitHub",
+          who: "@alice and @octo/web-owners",
+        }),
+      }),
+    ).toHaveCount(1, { timeout: 20_000 });
+    await page.screenshot({ path: test.info().outputPath("evidence", "review-draft-sent.png") });
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// The same piece on GitLab: the crew's merge request is a "Draft:" one, the
+// click takes the prefix off, GitLab then holds it for the approval its rules
+// want, and Activity names who those rules ask.
+test("gitlab: the crew's draft in a project whose merges need a review goes for review on the click (INF-8759)", async () => {
+  const userDataDir = scratchDir("infinitary-request-review-draft-gitlab-");
+  const taskId = "reviewtask";
+  const repo = seedRepo(userDataDir, taskId);
+  const host = "gitlab.com";
+  const origin = `https://${host}/${GITLAB_STUB_PROJECT}.git`;
+  const gitlab = await startGitLabStub(host);
+  gitlab.headOf(() => repo.headSha);
+  gitlab.setPipelines([{ status: "success", jobs: [{ name: "test", status: "success" }] }]);
+  const change = { title: "feat: the crewmate's work", description: "The crewmate's work." };
+  const number = gitlab.openMergeRequest({
+    branch: repo.branch,
+    ...change,
+    draft: true,
+    // GitLab's rule asks Alice; the crew's own account is never asked for its own work.
+    approvalRules: [
+      {
+        id: 1,
+        name: "Maintainers",
+        rule_type: "regular",
+        approvals_required: 1,
+        eligible_approvers: [{ id: 3, username: "alice" }],
+      },
+    ],
+    needsApproval: true,
+  });
+  seedGitLabSignIn(userDataDir, host);
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: "repo-pr",
+    path: repo.repoDir,
+    name: "field-notes",
+    setupKind: "clone",
+    origin,
+    runsOn: null,
+    delivery: "direct-pr",
+  });
+  seedHostedOrigins(db, userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  seedTask(tasks, {
+    id: taskId,
+    title: "Ship the reviewed merge request",
+    status: "idle",
+    repoId: "repo-pr",
+    repoDir: repo.repoDir,
+    worktreeDir: repo.worktreeDir,
+    branch: repo.branch,
+  });
+  const title = "The crewmate's work is ready";
+  const cardId = `card-${taskId}-ready`;
+  const offerId = "offer-review";
+  seedDelivery(tasks, taskId, {
+    mode: "direct-pr",
+    prNumber: number,
+    prUrl: `https://${host}/${GITLAB_STUB_PROJECT}/-/merge_requests/${number}`,
+    changeLabel: `!${number}`,
+    headSha: repo.headSha,
+    ci: "green",
+    ciAt: Date.now(),
+    ciWatch: { head: repo.headSha, since: 0, nextAt: 0, tries: 0 },
+    reviewDraft: { number, draft: true },
+    completionOffers: [
+      {
+        cardId,
+        offerId,
+        headSha: repo.headSha,
+        prNumber: number,
+        at: Date.now(),
+        destination: { repoId: "repo-pr", origin, branch: repo.branch },
+      },
+    ],
+  });
+  new CardStore(db).upsert({
+    id: cardId,
+    lifecycleId: `lifecycle-${taskId}`,
+    offerId,
+    taskId,
+    author: "crewmate",
+    priority: 30,
+    title,
+    meta: "crewmate 1",
+    body: `<p>The pipeline passed. The merge request is a draft.</p>${SETTLE_FACTS_OPEN}</div>`,
+    status: "ready",
+    createdAt: Date.now(),
+    actions: [
+      {
+        id: "merge",
+        label: MERGE,
+        variant: "primary",
+        default: true,
+        effect: { kind: "merge", after: "close" },
+      },
+    ],
+  });
+  db.close();
+  const launched = await launchApp({ userDataDir, env: { ...gitlab.env, ...SHORT_TICK } });
+  try {
+    const { page } = launched;
+    const card = shownCard(page, title);
+    await expect(card).toBeVisible();
+    const button = page.getByRole("button", { name: MERGE_WORDS.sendForReview, exact: true });
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    const strip = factsStrip(cardBody(page, title));
+    await expect(strip.cell("change")).toContainText(`!${number} · ${m.settleChangeDraft()}`);
+    await expect(strip.approval).toContainText(m.settleApprovalDraftAsks({ who: "@alice" }));
+    await regionShot(card, test.info().outputPath("evidence", "review-draft-gitlab-card.png"));
+    const key = await taskKey(page, "Ship the reviewed merge request");
+    await pressKey(button, "Enter");
+    await expectNoCard(page, title);
+    await expect
+      .poll(() => readSavedData(userDataDir, (db) => new TaskStore(db).get(taskId)?.delivery), {
+        timeout: 20_000,
+      })
+      .toMatchObject({
+        mergeAuthorization: { status: "standing", waiting: { on: "review" } },
+        reviewDraft: { number, draft: false },
+      });
+    expect(gitlab.merges()).toEqual([]);
+    expect(gitlab.mergeRequests().find((request) => request.iid === number)?.title).toBe(
+      change.title,
+    );
+    await expandDock(page, "activity");
+    await expect(
+      noteLines(page, key).filter({
+        hasText: m.mergeSentForReview({ change: `!${number}`, place: "GitLab", who: "@alice" }),
+      }),
+    ).toHaveCount(1, { timeout: 20_000 });
+    await page.screenshot({
+      path: test.info().outputPath("evidence", "review-draft-gitlab-sent.png"),
+    });
+  } finally {
+    await launched.close();
+    await gitlab.close();
   }
 });
 

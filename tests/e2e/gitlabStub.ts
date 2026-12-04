@@ -153,6 +153,10 @@ type StubMergeRequest = {
   mergedCommit?: string;
   squashed?: boolean;
   draft?: boolean;
+  /** Its approval rules, as GitLab lists them for the merge request. */
+  approvalRules?: unknown[];
+  /** GitLab holds it `not_approved` once it is not a draft: its rules want an approval no one gave. */
+  needsApproval?: boolean;
 };
 
 /** A merged result's commit for a head, as GitLab names one: distinct per head. */
@@ -308,7 +312,9 @@ export async function startGitLabStub(host: string) {
             ? "draft_status"
             : conflict
               ? "conflict"
-              : "mergeable",
+              : request.needsApproval
+                ? "not_approved"
+                : "mergeable",
       merge_commit_sha: request.mergedCommit
         ? request.squashed
           ? null
@@ -691,6 +697,11 @@ export async function startGitLabStub(host: string) {
           return;
         }
       }
+      const rules = /^\/merge_requests\/(\d+)\/approval_rules$/.exec(rest);
+      if (method === "GET" && rules) {
+        send(200, mergeRequests.get(Number(rules[1]))?.approvalRules ?? []);
+        return;
+      }
       const numbered = /^\/merge_requests\/(\d+)(\/merge|\/pipelines)?$/.exec(rest);
       const request = numbered ? mergeRequests.get(Number(numbered[1])) : undefined;
       if (numbered && !request) {
@@ -709,7 +720,11 @@ export async function startGitLabStub(host: string) {
       }
       if (request && method === "PUT" && numbered?.[2] === undefined) {
         if (body.state_event === "close" && request.state === "opened") request.state = "closed";
-        if (typeof body.title === "string") request.title = body.title;
+        if (typeof body.title === "string") {
+          request.title = body.title;
+          // GitLab reads a "Draft:" title as a draft, and one without it as ready.
+          request.draft = body.title.startsWith("Draft: ");
+        }
         if (typeof body.description === "string")
           request.description = runQuickActions(body.description, quickActions);
         send(200, requestJson(request));
@@ -737,6 +752,10 @@ export async function startGitLabStub(host: string) {
         }
         if (conflicted(head)) {
           send(422, { message: "Branch cannot be merged" });
+          return;
+        }
+        if (request.needsApproval) {
+          send(405, { message: "405 Method Not Allowed" });
           return;
         }
         const squash = body.squash === true;
@@ -930,11 +949,18 @@ export async function startGitLabStub(host: string) {
       title: string;
       description?: string;
       sourceProjectId?: number;
+      /** A draft, its title starting "Draft: " as GitLab writes one. */
+      draft?: boolean;
+      approvalRules?: unknown[];
+      needsApproval?: boolean;
     }) => {
       const request: StubMergeRequest = {
         iid: nextIid++,
         branch: input.branch,
-        title: input.title,
+        title: input.draft ? `Draft: ${input.title}` : input.title,
+        ...(input.draft ? { draft: true } : {}),
+        ...(input.approvalRules ? { approvalRules: input.approvalRules } : {}),
+        ...(input.needsApproval ? { needsApproval: true } : {}),
         ...(input.sourceProjectId !== undefined ? { sourceProjectId: input.sourceProjectId } : {}),
         description: input.description ?? "",
         state: "opened",
