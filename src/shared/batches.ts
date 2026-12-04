@@ -395,6 +395,8 @@ export const batchRebuildSchema = z.object({
   practice: z.literal(true).optional(),
   /** Only a historical base for a repair already in flight; no outstanding instruction. */
   retired: z.literal(true).optional(),
+  /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
+  restoredApproval: z.string().optional(),
   /**
    * Each version the crewmate was told before `on` for this task, with the
    * changes it carried, oldest first: a version the crewmate rebuilt on one
@@ -405,6 +407,7 @@ export const batchRebuildSchema = z.object({
     .array(
       z.object({
         on: z.string(),
+        restoredApproval: z.string().optional(),
         members: z.array(z.object({ taskId: z.string(), head: z.string() })),
       }),
     )

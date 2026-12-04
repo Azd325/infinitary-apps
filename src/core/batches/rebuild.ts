@@ -14,7 +14,6 @@ import {
 import {
   builtOnBatch,
   declarationsOf,
-  enqueue,
   practiceStands,
   rebuildStands,
   rebuildTold,
@@ -168,27 +167,8 @@ export class BatchRebuilds {
   }
 
   awaitingReconciliation(repo: RepoView, record: BatchRecord, left: BatchLeftOut): boolean {
-    const open = record.open;
-    const told = record.rebuilds?.find((entry) => entry.taskId === left.taskId);
-    return !!(
-      this.host.options.rebuildApproval &&
-      this.host.options.approved?.(left.taskId, left.head, repo) === true &&
-      open &&
-      !open.hold &&
-      !open.stale &&
-      left.rebuild &&
-      left.fork === undefined &&
-      !left.alone &&
-      told &&
-      !told.practice &&
-      !told.merged &&
-      !told.retired &&
-      told.head === left.head &&
-      told.on === left.rebuild.head &&
-      told.branch === left.rebuild.branch &&
-      told.branch === open.branch &&
-      !sameBatch(told, open)
-    );
+    const eligible = this.excludedCandidate(repo, record, left);
+    return !!eligible && !sameBatch(eligible.told, eligible.open);
   }
 
   async reconcileExcluded(repo: RepoView): Promise<void> {
@@ -198,12 +178,14 @@ export class BatchRebuilds {
     }
   }
 
-  private async reconcileOne(repo: RepoView, left: BatchLeftOut): Promise<void> {
-    const record = this.host.record(repo.id);
+  private excludedCandidate(repo: RepoView, record: BatchRecord, left: BatchLeftOut) {
+    const options = this.host.options;
     const open = record.open;
     const told = record.rebuilds?.find((entry) => entry.taskId === left.taskId);
     const candidate = left.candidate;
     if (
+      !options.rebuild ||
+      !options.rebuildApproval ||
       !open ||
       open.hold ||
       open.stale ||
@@ -219,57 +201,55 @@ export class BatchRebuilds {
       told.branch !== open.branch ||
       told.on !== left.rebuild.head ||
       told.branch !== left.rebuild.branch ||
-      this.host.options.live?.(left.taskId) !== true ||
-      (sameBatch(told, open) && told.on === open.head)
+      options.live?.(left.taskId) !== true ||
+      (sameBatch(told, open) && told.on === open.head) ||
+      declarationsOf(record, left).length ||
+      (candidate &&
+        (candidate.taskId !== left.taskId ||
+          candidate.head !== left.head ||
+          candidate.number !== left.number ||
+          candidate.fork !== undefined ||
+          candidate.fix ||
+          candidate.heldBase)) ||
+      !open.members.every((member) => options.approved?.(member.taskId, member.head, repo) === true)
     )
-      return;
+      return undefined;
+    const approval = candidate?.approval ? options.rebuildApproval(candidate, repo) : undefined;
+    const replacement =
+      !approval && candidate?.approval
+        ? options.rebuildApproval({ ...candidate, approval: undefined }, repo)
+        : undefined;
     if (
-      candidate &&
-      (candidate.taskId !== left.taskId ||
-        candidate.head !== left.head ||
-        candidate.number !== left.number ||
-        candidate.fork !== undefined ||
-        candidate.fix ||
-        candidate.heldBase ||
-        declarationsOf(record, candidate).length)
+      !approval &&
+      !replacement &&
+      (candidate?.approval || options.approved?.(left.taskId, left.head, repo) !== true)
     )
-      return;
+      return undefined;
+    return { open, told, candidate, approval, replacement };
+  }
 
+  private async reconcileOne(repo: RepoView, left: BatchLeftOut): Promise<void> {
+    const record = this.host.record(repo.id);
+    const eligible = this.excludedCandidate(repo, record, left);
+    if (!eligible) return;
+    const { open, told, candidate, approval } = eligible;
     const options = this.host.options;
     const mergedWith = (current: BatchRecord, taskId: string) =>
       current.receipts.find((entry) => entry.taskId === taskId)?.head ?? options.merged?.(taskId);
     const facts = (current: BatchRecord) => ({
-      approval: candidate?.approval ? options.rebuildApproval?.(candidate, repo) : undefined,
-      replacement: candidate?.approval
-        ? options.rebuildApproval?.({ ...candidate, approval: undefined }, repo)
-        : undefined,
-      legacy: !candidate?.approval && options.approved?.(left.taskId, left.head, repo) === true,
-      members: current.open?.members.map((member) =>
-        member.approval
-          ? options.rebuildApproval?.(member, repo)
-          : options.approved?.(member.taskId, member.head, repo),
-      ),
       merged: candidate?.after ? options.merged?.(candidate.after) : undefined,
       mergedBase: candidate ? options.mergedBase?.(candidate) : undefined,
       unmergedBase: candidate ? options.unmergedBase?.(candidate) : undefined,
       carriers: candidate?.onBatch?.members.map(({ taskId }) => mergedWith(current, taskId)),
     });
     const before = facts(record);
-    if (
-      (!before.approval && !before.replacement && !before.legacy) ||
-      before.members?.some((approval) => !approval || approval === "former-address")
-    )
-      return;
     const current = () => {
       const latest = this.host.record(repo.id);
       return this.host.stillAt(repo) &&
-        options.live?.(left.taskId) === true &&
-        JSON.stringify(latest.open) === JSON.stringify(open) &&
+        JSON.stringify(this.excludedCandidate(repo, latest, left)) === JSON.stringify(eligible) &&
         latest.leftOut.some((entry) => JSON.stringify(entry) === JSON.stringify(left)) &&
-        latest.rebuilds?.some((entry) => JSON.stringify(entry) === JSON.stringify(told)) &&
         !latest.line.some((entry) => entry.taskId === left.taskId) &&
         !latest.open?.members.some((entry) => entry.taskId === left.taskId) &&
-        !(candidate && declarationsOf(latest, candidate).length) &&
         JSON.stringify(facts(latest)) === JSON.stringify(before)
         ? latest
         : undefined;
@@ -294,7 +274,7 @@ export class BatchRebuilds {
 
     // The live combiner owns the boundaries, including closed parents and previously verified carriers.
     const result =
-      candidate && before.approval && !same
+      candidate && approval && !same
         ? await combine({
             ...git,
             defaultBranch: "",
@@ -317,17 +297,31 @@ export class BatchRebuilds {
     const atHead = candidate && heads.get(candidate.branch) === candidate.head;
     if (candidate && !atHead) {
       this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.moved);
-    } else if (!candidate || !before.approval || before.approval.id !== candidate.approval) {
+    } else if (!candidate || !approval || approval.id !== candidate.approval) {
       this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
     } else if (same) {
       this.tellRebuild(repo.id, candidate, left.reason, true);
     } else if (result?.members.length === open.members.length + 1) {
-      this.host.save(repo.id, enqueue(this.retire(latest, left), candidate));
+      this.host.save(repo.id, {
+        ...this.retire(latest, left, approval.id),
+        leftOut: latest.leftOut.filter(
+          (entry) => entry.taskId !== left.taskId || entry.head !== left.head,
+        ),
+      });
+      options.rebuild?.({
+        change: candidate,
+        reason: left.reason,
+        told,
+        open,
+        carries: [],
+        cancelled: true,
+      });
+      // Only the kept merge has the last-look guards and the current story for enqueue.
       options.settle([candidate.taskId]);
     } else if (!result || result.leftOut[0]?.reason === LEFT_OUT_WORDS.moved) {
       // Exact refs are readable: try a failed object read again before asking for recovery.
       const retried = this.triedAt(repo.id, open.head);
-      const key = `excluded:${candidate.taskId}:${candidate.head}:${before.approval.generation}`;
+      const key = `excluded:${candidate.taskId}:${candidate.head}:${approval.generation}`;
       if (retried.has(key)) this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
       else retried.add(key);
     } else {
@@ -362,12 +356,19 @@ export class BatchRebuilds {
     };
   }
 
-  private retire(record: BatchRecord, left: BatchLeftOut): BatchRecord {
+  private retire(record: BatchRecord, left: BatchLeftOut, restoredApproval?: string): BatchRecord {
     return {
       ...record,
-      rebuilds: record.rebuilds?.map((told) =>
-        told.taskId === left.taskId && told.head === left.head ? { ...told, retired: true } : told,
-      ),
+      rebuilds: record.rebuilds?.map((told) => {
+        if (told.taskId !== left.taskId || told.head !== left.head) return told;
+        if (!restoredApproval) return { ...told, retired: true };
+        return {
+          ...told,
+          retired: true,
+          restoredApproval,
+          earlier: told.earlier?.map((base) => ({ ...base, restoredApproval })),
+        };
+      }),
     };
   }
 

@@ -4488,12 +4488,18 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "restoredApproval": {
+                        "type": "string"
+                      },
                       "earlier": {
                         "type": "array",
                         "items": {
                           "type": "object",
                           "properties": {
                             "on": {
+                              "type": "string"
+                            },
+                            "restoredApproval": {
                               "type": "string"
                             },
                             "members": {
@@ -6066,12 +6072,18 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "restoredApproval": {
+                          "type": "string"
+                        },
                         "earlier": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
                               "on": {
+                                "type": "string"
+                              },
+                              "restoredApproval": {
                                 "type": "string"
                               },
                               "members": {
@@ -7992,12 +8004,18 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "restoredApproval": {
+                      "type": "string"
+                    },
                     "earlier": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
                           "on": {
+                            "type": "string"
+                          },
+                          "restoredApproval": {
                             "type": "string"
                           },
                           "members": {
@@ -9480,12 +9498,18 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "restoredApproval": {
+                      "type": "string"
+                    },
                     "earlier": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
                           "on": {
+                            "type": "string"
+                          },
+                          "restoredApproval": {
                             "type": "string"
                           },
                           "members": {
@@ -18330,12 +18354,18 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "restoredApproval": {
+                      "type": "string"
+                    },
                     "earlier": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
                           "on": {
+                            "type": "string"
+                          },
+                          "restoredApproval": {
                             "type": "string"
                           },
                           "members": {

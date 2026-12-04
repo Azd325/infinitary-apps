@@ -240,6 +240,7 @@ export type BatchesOptions = {
      * with no approval covering that version, and then needs a new merge card.
      */
     merged?: true;
+    cancelled?: true;
   }) => void;
   /**
    * Whether passes practice the next batch's combine while changes wait in
@@ -459,15 +460,19 @@ export class Batches {
   ): Promise<void> {
     let member = false;
     const changed = await this.write(repoId, (record) => {
-      const restored = record.line.find(
+      const restored = [...record.line, ...(record.open?.members ?? [])].find(
         (entry) =>
           entry.taskId === change.taskId &&
           entry.branch === change.branch &&
           entry.head !== change.head &&
           !entry.fix &&
           !entry.heldBase &&
+          !!entry.approval &&
           record.rebuilds?.some(
-            (told) => told.taskId === entry.taskId && told.head === entry.head && told.retired,
+            (told) =>
+              told.taskId === entry.taskId &&
+              told.head === entry.head &&
+              told.restoredApproval === entry.approval,
           ),
       );
       const repo = this.options.repos.get(repoId);

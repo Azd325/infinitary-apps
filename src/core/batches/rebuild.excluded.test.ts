@@ -1,13 +1,23 @@
 import { type BatchChange, EMPTY_BATCH_RECORD } from "@shared/batches";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BatchHostForge } from "../../../tests/helpers/batchHost";
 import { AT, change, host, PARSER, run } from "../../../tests/helpers/combineHost";
+import { STORY } from "../../../tests/helpers/ownBatchChangeHome";
+import { insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { standingApproval } from "../../../tests/helpers/settleHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { createForgeResolver } from "../forge";
+import { batchPlaceAttempt } from "../orchestrator/batchPlaceAttempt";
+import { createChangeDelivery } from "../orchestrator/changeDelivery";
+import { candidateHead } from "../orchestrator/mergeAuthorization";
 import { openInMemoryDatabase } from "../storage/db";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { Batches } from "./batches";
 import * as git from "./combine";
-import { combined, standing, toldRebuild } from "./line";
+import { clashesEnded, combined, standing, toldRebuild } from "./line";
 import { BatchRebuilds } from "./rebuild";
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -81,16 +91,21 @@ async function excluded() {
   await git.pushBatch({ repoDir: at.home, branch, head: first.head, expected: null });
   const approvals = new Map([parent, blocked, report].map((item) => [item.taskId, item.head]));
   const wakes: { taskId: string; on: string }[] = [];
+  const stopped: string[] = [];
+  const exactUnavailable = new Set<string>();
   const settled: string[][] = [];
   const options = {
     now: () => AT + 2_000,
     approved: (task, head) => approvals.get(task) === head,
     rebuildApproval: (item) =>
-      approvals.get(item.taskId) === item.head ? { id: item.taskId, generation: 1 } : undefined,
+      !exactUnavailable.has(item.taskId) && approvals.get(item.taskId) === item.head
+        ? { id: item.taskId, generation: 1 }
+        : undefined,
     live: () => true,
     merged: changedOn,
     taskNote: () => {},
-    rebuild: ({ told }) => wakes.push({ taskId: told.taskId, on: told.on }),
+    rebuild: ({ told, cancelled }) =>
+      cancelled ? stopped.push(told.taskId) : wakes.push({ taskId: told.taskId, on: told.on }),
     settle: (tasks) => settled.push(tasks),
   } satisfies ConstructorParameters<typeof BatchRebuilds>[0]["options"];
   const reload = () =>
@@ -129,6 +144,10 @@ async function excluded() {
   const place = () => standing(record(), blocked.taskId, blocked.head);
   return {
     approvals,
+    db,
+    repos,
+    stopped,
+    exactUnavailable,
     merged,
     at,
     branch,
@@ -153,7 +172,54 @@ describe("reconciling an already-directed exclusion", () => {
     const home = await excluded();
     await home.move([home.report]);
     home.save(home.repo.id, { ...home.record(), line: [{ ...home.parent, at: 1_000 }] });
+    const { taskId, head, branch, at: approvedAt } = home.blocked;
+    const forge = new BatchHostForge(head);
+    const delivery = setup({ forge, batches: () => home.scheduler });
+    seedProject(delivery.db, {
+      id: home.repo.id,
+      name: "meter",
+      path: home.at.home,
+      origin: "https://github.com/acme/meter.git",
+      delivery: "queue-pr",
+    });
+    insertTask(delivery.tasks, { id: taskId, repoId: home.repo.id, branch });
+    delivery.readHead.mockResolvedValue(head);
+    const body = "Reject invalid date values in reports.";
+    const title = "fix(report): reject invalid date values";
+    const story = { ...STORY, taskId, base: home.first.base, head, title, whatChanged: [body] };
+    delivery.tasks.delivery.updateChangePresentation(taskId, () => ({
+      revisions: [story],
+      receipts: [],
+    }));
+    await delivery.presentations.confirmBranch(taskId, 1, forge, branch, title);
+    home.exactUnavailable.add(home.report.taskId);
+    expect(
+      home
+        .reload()
+        .awaitingReconciliation(home.repo, home.record(), required(home.record().leftOut[0])),
+    ).toBe(true);
     await home.reload().reconcileExcluded(home.repo);
+    expect(home.record().line.map(({ taskId }) => taskId)).toEqual([home.parent.taskId]);
+    expect(home.place()).toBeUndefined();
+    expect(home.stopped).toEqual([home.blocked.taskId]);
+    const guard = { head, approvedAt, unattended: true, beforeDispatch: () => undefined };
+    expect(
+      await delivery.service.merges.merge(taskId, { ...guard, held: () => "guidance is waiting" }),
+    ).toMatchObject({ stop: "guidance" });
+    expect(
+      await delivery.service.merges.merge(taskId, {
+        ...guard,
+        beforeDispatch: () => "the crewmate is still working",
+      }),
+    ).toMatchObject({ stop: "withdrawn" });
+    expect(home.place()).toBeUndefined();
+    expect(await delivery.service.merges.merge(taskId, guard)).toMatchObject({ stop: "queue" });
+    await home.scheduler.pass(home.repo.id);
+    expect(home.record().line.find((entry) => entry.taskId === taskId)).toMatchObject({
+      title,
+      body,
+      at: approvedAt,
+    });
     expect(home.record().line.map(({ taskId }) => taskId)).toEqual([
       home.parent.taskId,
       home.blocked.taskId,
@@ -189,10 +255,8 @@ describe("reconciling an already-directed exclusion", () => {
       await git.versionsClash(home.at.home, replacement.head, child.head, home.parent.head),
     ).toBe(false);
     await home.reload().reconcileExcluded(home.repo);
-    expect(standing(home.record(), child.taskId, child.head)).toEqual({
-      state: "waiting",
-      place: "line",
-    });
+    expect(standing(home.record(), child.taskId, child.head)).toBeUndefined();
+    expect(home.settled).toContainEqual([child.taskId]);
     expect(home.wakes).toEqual([]);
   });
 
@@ -298,31 +362,139 @@ describe("reconciling an already-directed exclusion", () => {
     expect(home.record().open?.members.map(({ taskId }) => taskId)).toEqual([home.report.taskId]);
   });
 
-  it("does not queue a late push based on an old target over the approved version", async () => {
-    const home = await excluded();
-    run(home.at.work, "fetch", "origin", home.branch);
-    await home.move([home.report]);
-    const open = required(home.record().open);
-    home.save(home.repo.id, { ...home.record(), open: { ...open, number: 31 } });
-    await home.scheduler.pass(home.repo.id);
-    expect(home.place()).toEqual({ state: "waiting", place: "line" });
-    const late = change(home.at, {
-      taskId: home.blocked.taskId,
-      title: home.blocked.title,
-      approvedAt: home.blocked.at,
-      from: home.first.head,
-      files: {
-        "src/parser.ts": "export const parse = (text: string) => Date.parse(text.trim());\n",
-      },
-    });
-    await home.scheduler.revise(home.repo.id, late);
-    await home.scheduler.enqueue(home.repo.id, late);
-    await home.scheduler.pass(home.repo.id);
-    expect(home.record().line.find(({ taskId }) => taskId === home.blocked.taskId)?.head).toBe(
-      home.blocked.head,
-    );
-    expect(standing(home.record(), late.taskId, late.head)).toBeUndefined();
-  });
+  it.each(["line", "batch"] as const)(
+    "does not let a late repair on a retired target replace the approval in the %s",
+    async (place) => {
+      const home = await excluded();
+      run(home.at.work, "fetch", "origin", home.branch);
+      await home.move([home.report]);
+      const open = required(home.record().open);
+      home.save(home.repo.id, { ...home.record(), open: { ...open, number: 31 } });
+      await home.scheduler.pass(home.repo.id);
+      expect(home.place()).toBeUndefined();
+      expect(home.stopped).toEqual([home.blocked.taskId]);
+      await home.scheduler.enqueue(home.repo.id, home.blocked);
+      await home.scheduler.pass(home.repo.id);
+      if (place === "batch") await home.move([home.report, home.blocked]);
+      const tasks = new TaskService({ db: home.db, strict: true });
+      const { taskId, title, branch, head, approval, at } = home.blocked;
+      seedTask(tasks, {
+        id: taskId,
+        title,
+        branch,
+        repoId: home.repo.id,
+        repoDir: home.at.home,
+        worktreeDir: home.at.work,
+        status: "idle",
+      });
+      const kept = standingApproval({
+        id: approval,
+        approvedHead: head,
+        at,
+        target: {
+          repoId: home.repo.id,
+          host: "",
+          owner: "",
+          name: "meter",
+          branch,
+          delivery: "direct-pr",
+          method: "squash",
+        },
+      });
+      seedDelivery(tasks, taskId, { mergeAuthorization: kept });
+      const service = createChangeDelivery({
+        tasks,
+        repos: home.repos,
+        forgeFor: createForgeResolver({}),
+        batches: () => home.scheduler,
+      });
+      const late = change(home.at, {
+        taskId: home.blocked.taskId,
+        title: home.blocked.title,
+        approvedAt: home.blocked.at,
+        from: home.first.head,
+        files: {
+          "src/parser.ts": "export const parse = (text: string) => Date.parse(text.trim());\n",
+        },
+      });
+      run(home.at.home, "fetch", "origin", late.branch);
+      const conflictRepair = {
+        fromHead: head,
+        toHead: late.head,
+        newBase: home.first.head,
+        impact: "none" as const,
+        changedPaths: ["src/parser.ts"],
+        evidence: "Only the date parser changed from the original batch tip.",
+        validation: "Compared the two parser trees.",
+      };
+      const saved = () => required(tasks.get(taskId)?.delivery?.mergeAuthorization);
+      const answer = await service.checkTool.checkForCrew(taskId, { conflictRepair });
+      expect(answer).toContain(`rebuild on ${home.first.head} is no longer needed`);
+      expect(candidateHead(saved())).toBe(head);
+      await home.scheduler.revise(home.repo.id, late);
+      await home.scheduler.enqueue(home.repo.id, late);
+      await home.scheduler.pass(home.repo.id);
+      expect(home.place()).toMatchObject({ state: "waiting", place });
+      expect(standing(home.record(), late.taskId, late.head)).toBeUndefined();
+      if (place === "line") {
+        home.save(home.repo.id, toldRebuild(home.record(), home.blocked, AT).record);
+        expect(await service.checkTool.checkForCrew(taskId, { conflictRepair })).toContain(
+          `rebuild on ${home.first.head} is no longer needed`,
+        );
+        expect(candidateHead(saved())).toBe(head);
+      }
+      // A fresh click at the same head does not inherit the old click's retired-target restriction.
+      seedDelivery(tasks, taskId, { mergeAuthorization: { ...kept, id: "fresh-click" } });
+      await service.checkTool.checkForCrew(taskId, { conflictRepair });
+      expect(candidateHead(saved())).toBe(late.head);
+    },
+  );
+
+  it.each(["older record", "moved branch", "unreadable probe"] as const)(
+    "keeps actionable recovery after the blocker leaves: %s",
+    async (cause) => {
+      const home = await excluded();
+      await home.move([home.report]);
+      const record = home.record();
+      if (cause === "older record") {
+        const { candidate: _candidate, ...older } = required(record.leftOut[0]);
+        home.save(home.repo.id, { ...record, leftOut: [older] });
+      } else if (cause === "moved branch") {
+        run(
+          home.at.work,
+          "push",
+          "--force",
+          "origin",
+          `${home.parent.head}:refs/heads/${home.blocked.branch}`,
+        );
+      } else {
+        vi.spyOn(git, "combine").mockRejectedValue(new Error("Git object temporarily unreadable"));
+      }
+      const owner = home.reload();
+      await owner.reconcileExcluded(home.repo);
+      if (cause === "unreadable probe") {
+        expect(home.place()).toMatchObject({
+          state: "left-out",
+          rebuild: { head: home.first.head },
+        });
+        await owner.reconcileExcluded(home.repo);
+      }
+      await home.reload().reconcileExcluded(home.repo);
+      const reason =
+        cause === "moved branch" ? git.LEFT_OUT_WORDS.moved : git.LEFT_OUT_WORDS.rebuildUnverified;
+      expect(home.place()).toEqual({ state: "left-out", reason });
+      expect(home.settled).toEqual([[home.blocked.taskId]]);
+      const swept = clashesEnded(home.record(), git.LEFT_OUT_WORDS.conflict);
+      expect(swept.record.leftOut[0]).toMatchObject({
+        taskId: home.blocked.taskId,
+        ahead: home.parent.taskId,
+        recovery: true,
+      });
+      expect(
+        batchPlaceAttempt(createForgeResolver({})(home.repo), home.place(), home.blocked),
+      ).toMatchObject({ stop: "conflict", plain: reason });
+    },
+  );
 
   it.each(["revocation", "generation move", "temporarily unreadable"] as const)(
     "does not admit after %s during the Git read",
@@ -352,7 +524,8 @@ describe("reconciling an already-directed exclusion", () => {
         return;
       }
       await home.reload().reconcileExcluded(home.repo);
-      expect(home.place()).toEqual({ state: "waiting", place: "line" });
+      expect(home.place()).toBeUndefined();
+      expect(home.settled).toEqual([[home.blocked.taskId]]);
       expect(home.record().open?.head).toBe(current.head);
     },
   );

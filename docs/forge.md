@@ -1241,7 +1241,9 @@ A move noticed after a combine's reads or during its push leaves its result unsa
 A change that no longer combines is told whether it clashes with the default branch as it is now, which bringing it up to date answers, or only with an approved change ahead of it in the batch, which the combine names (`ahead` on its left-out entry).
 Either way, while the batch stays open its crewmate is told to rebuild the change on that batch's version now ("A change rebuilt on an open batch").
 With no batch left open, the second case says nothing can be done yet, since the default branch does not hold that change: its task hears so (`BATCH_WORDS.leftOutAhead`), its kept approval waits quietly on `queue`, and no one is woken to bring it up to date.
-The clash ends once (`clashesEnded`): when the change ahead merges with its batch, the entry turns into a clash with the default branch and the change's merge runs again, so its crewmate is steered to bring it up to date at once, unless the rebuild it was told on that batch stands; when the change ahead leaves the batch and the line, the entry goes and the change's merge runs again, which puts the same approved version back in line.
+When the change ahead merges with its batch, `clashesEnded` records a clash with the default branch and runs the kept merge again.
+Its crewmate hears to bring it up to date unless its rebuild on that batch still stands.
+When the change ahead leaves the batch and the line without merging, the exclusion is cleared and the kept merge runs again, except while a changed open batch must recheck the rebuild or the exclusion names a recovery.
 Each fetch and the push wait at most `REMOTE_TIMEOUT_MS` on the place the project lives, because every writer of the project's batch waits behind them.
 A call that limit ends fails the pass, so the next one reads again, and a change is never left out for a branch that could not be read in time.
 The combined version is pushed with a lease to a branch the app owns, `infinitary-batch/<id>` (`BATCH_BRANCH_PREFIX`), and opened as one pull request with the captain's sign-in.
@@ -1379,7 +1381,7 @@ A fix, a later part built on another part's version that has not merged, a stack
 A later part built on another part's version that its crewmate rebuilt on the open batch is still marked as built on that batch below, so it stays in line right behind it.
 The app keeps what it told on the project's batch record (`BatchRebuild`, `toldRebuild`, `src/core/batches/line.ts`): the change's version, the batch's branch and version, and the changes that version carries, in order.
 Its crewmate hears it once for each approved version, batch branch and ordered set of member versions.
-When a rewrite keeps those members, a target still fetchable through the batch branch stays in use; a target that branch no longer contains is replaced once.
+For an excluded candidate with an exact approval, a rewrite that keeps those members preserves a target still fetchable through the batch branch and replaces a target that branch no longer contains once.
 The `batch-rebuild` wake names the batch's pull request, branch and version, the changes it carries with their tasks, and asks the crewmate to bring only its own commits onto that version, run its validation again and declare the push with `conflictRepair`, giving the batch's version as `newBase` (`deliveryWakes.ts`).
 It is sent only while the captain's merge approval is kept; otherwise the task's line and its merge card say what follows.
 A left-out change that was told reads `rebuild` in its place while its instruction stands, so its merge waits quietly on `queue` and names the version to build on.
@@ -1387,7 +1389,9 @@ When the members of that open batch change and it is neither held nor stale, the
 The exclusion keeps the candidate and its original approval in optional saved fields; an older exclusion without that information cannot be admitted by guessing it from the branch or the exclusion time.
 After Git returns, the app checks the published refs, the approval and the current batch before acting.
 An unavailable read is tried again; a moved branch or older record with no safe boundary gets a recovery reason instead of an obsolete target.
-A change that fits returns to the line in approval order under its existing approval.
+When a change fits, the app retires its rebuild, tells the crewmate not to push or declare it, and clears the exclusion.
+The ordinary kept merge applies its holds and last-look checks, reads the current story, and puts the published candidate back in line at its original approval time.
+A late declaration on a retired base cannot move that approval to a rebuilt version.
 An actual clash or invalidated carrier gets one new target through the same rebuild instruction.
 The app keeps previous bases for repairs already in flight without keeping their instructions active.
 The recheck never adds a member to the open batch or changes what a held batch carries.

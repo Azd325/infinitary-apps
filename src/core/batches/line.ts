@@ -1147,14 +1147,20 @@ export function toldPractice(
  * read as built on that version.
  */
 function retold(previous: BatchRebuild | undefined, told: BatchRebuild): BatchRebuild {
+  if (!previous) return told;
+  const { on, members, restoredApproval } = previous;
   const kept = [
-    ...(previous?.earlier ?? []),
-    ...(previous ? [{ on: previous.on, members: previous.members }] : []),
+    ...(previous.earlier ?? []),
+    { on, members, ...(restoredApproval ? { restoredApproval } : {}) },
   ].filter(
     (entry, index, all) =>
       entry.on !== told.on && all.findLastIndex((other) => other.on === entry.on) === index,
   );
-  return kept.length ? { ...told, earlier: kept } : told;
+  if (!kept.length) return told;
+  // The same click can cover a new candidate after a legitimate repair: its bases survive, not the old candidate's refusals.
+  const earlier =
+    previous.head === told.head ? kept : kept.map(({ on, members }) => ({ on, members }));
+  return { ...told, earlier };
 }
 
 /** Whether `change` was already told, at this version, on a practice version that still stands ahead. */

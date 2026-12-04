@@ -235,8 +235,8 @@ export function createOwnBatches(owners: {
       });
     },
     practice: true,
-    rebuild: ({ change, reason, told, open, carries, merged }) => {
-      // The approval stays kept: the rebuilt version is declared as its repair.
+    rebuild: ({ change, reason, told, open, carries, merged, cancelled }) => {
+      // The approval stays kept when the instruction is issued, replaced or cancelled.
       const kept = approval(change.taskId, change.head);
       const front = kept ? standingAuthorization(tasks.get(change.taskId)?.delivery) : undefined;
       // No approval covers the version any more: its line and merge card say what follows,
@@ -258,6 +258,7 @@ export function createOwnBatches(owners: {
       owners.inbox.enqueue(change.taskId, {
         facts: {
           kind: "batch-rebuild",
+          ...(cancelled ? { cancelled: true as const } : {}),
           head: change.head,
           reason,
           ...(label ? { change: label } : {}),
