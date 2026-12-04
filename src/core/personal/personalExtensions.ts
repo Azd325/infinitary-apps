@@ -253,6 +253,12 @@ export type PanelUpdateAsk = {
 /** The panel APIs a `server.ts` may be written for; an older one is refused before it runs. */
 export const SERVED_PANEL_APIS: readonly number[] = [2];
 
+/**
+ * What `remove` did: removed, or not, with the task whose live turn is
+ * building the panel when that is why (`building`).
+ */
+export type PersonalRemoval = { removed: boolean; committed: boolean; building?: string };
+
 /** What a live turn's commit did, for the task's timeline. */
 export type LiveTurnCommit = {
   committed: boolean;
@@ -564,11 +570,33 @@ export class PersonalExtensions {
   /** The live task a panel with uncommitted changes belongs to (`panelHolder`). */
   private async holder(id: string, ending: string | null): Promise<string | null> {
     const stamped = await readStamp(this.options.workspaceDir, id);
-    return panelHolder(stamped, [...this.liveTasks], ending, (taskId) => {
-      if (this.committing.includes(taskId)) return true;
-      const activity = this.options.tasks.get(taskId)?.activity;
-      return activity === "running" || activity === "starting";
-    });
+    return panelHolder(stamped, [...this.liveTasks], ending, (taskId) => this.underway(taskId));
+  }
+
+  /** A live task whose turn is running now, or whose turn's commit is. */
+  private underway(taskId: string): boolean {
+    if (this.committing.includes(taskId)) return true;
+    const activity = this.options.tasks.get(taskId)?.activity;
+    return activity === "running" || activity === "starting";
+  }
+
+  /**
+   * The task building a panel right now, which refuses its removal
+   * (outside issue #318): a panel with uncommitted changes while a live
+   * task's turn is underway, since that turn's commit would take them. It
+   * names the task holding the changes (`panelHolder`), else the live task
+   * whose turn is underway. A task idle between turns, waiting on the
+   * captain, or done, dropped or not started builds nothing, since every
+   * turn ends in a commit. Stamps first, as a reconcile does, so a save
+   * that landed since the last pass already names its task.
+   */
+  async buildingTask(id: string): Promise<string | null> {
+    const touched =
+      this.liveTasks.size === 0 ? await this.touched() : await this.serialWrite(() => this.stamp());
+    if (!touched.includes(id)) return null;
+    const holder = await this.holder(id, null);
+    if (holder && this.underway(holder)) return holder;
+    return [...this.liveTasks].find((taskId) => this.underway(taskId)) ?? null;
   }
 
   /** Stamps each uncommitted panel with its holder, if it has one; answers the panels. */
@@ -908,18 +936,16 @@ export class PersonalExtensions {
    * unregisters the panel from the rail. Only an extension the service has
    * loaded can be removed: a bare id never reaches the filesystem.
    */
-  async remove(id: string): Promise<{ removed: boolean; committed: boolean }> {
-    const entry = this.loaded.get(id);
+  async remove(id: string): Promise<PersonalRemoval> {
     // A panel the captain added leaves through the installer, never the workspace.
+    if (this.loaded.get(id)?.source !== "yours") return { removed: false, committed: false };
+    // A live turn is building it (Step 4): the crewmate would be writing
+    // into a hole. Nothing is removed; the answer names that task.
+    const building = await this.buildingTask(id);
+    if (building) return { removed: false, committed: false, building };
+    // Read again past the wait: a reconcile may have loaded it anew, or let it go.
+    const entry = this.loaded.get(id);
     if (entry?.source !== "yours") return { removed: false, committed: false };
-    // A live task is building it (Step 4): the crewmate would be writing
-    // into a hole. Interrupt that task or wait for its report first.
-    const building = this.lastSnapshot.extensions.find((extension) => extension.id === id);
-    if (building?.running) {
-      throw new Error(
-        `"${building.title}" is still being built by a crewmate; interrupt that task or wait for its report, then remove it.`,
-      );
-    }
     const dir = join(this.options.workspaceDir, id);
     entry.server?.dispose();
     for (const runtime of ["live", "draft"] as const) {
@@ -936,8 +962,17 @@ export class PersonalExtensions {
       }
       try {
         // Tracked files leave the index and the tree together; what was
-        // never committed goes with the directory below.
-        await git(this.options.workspaceDir, ["rm", "-r", "-q", "--ignore-unmatch", "--", id]);
+        // never committed goes with the directory below. Forced: an edit no
+        // turn committed goes with its panel, where git would keep the file.
+        await git(this.options.workspaceDir, [
+          "rm",
+          "-r",
+          "-q",
+          "-f",
+          "--ignore-unmatch",
+          "--",
+          id,
+        ]);
         await rm(dir, { recursive: true, force: true });
         await git(this.options.workspaceDir, [
           ...APP_GIT_IDENTITY,
