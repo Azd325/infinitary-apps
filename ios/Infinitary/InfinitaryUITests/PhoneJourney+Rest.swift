@@ -338,6 +338,17 @@ extension PhoneJourney {
         scene.pinch(withScale: 0.5, velocity: -1)
         XCTAssertEqual(character.frame.width, fitted.width, accuracy: 1, "A further inward pinch stops at the fitted scale")
         picture("native-scene-pinch-lower-stop")
+
+        let homeName = scene.buttons["crew-computer-home"]
+        let computerPreview = app.otherElements["crew-computer-preview"]
+        XCTAssertTrue(homeName.isHittable, "The fitted stage shows the home computer name")
+        let computerName = homeName.label
+        tapOnPhone(homeName, repeatDiscarded: false)
+        XCTAssertTrue(computerPreview.waitForPresence(timeout: 10), "A deliberate name tap still opens the computer preview after pinch")
+        XCTAssertTrue(computerPreview.staticTexts[computerName].exists)
+        picture("native-scene-computer-preview-after-pinch")
+        tapOnPhone(computerPreview.buttons["Close computer preview"])
+        XCTAssertTrue(computerPreview.waitForAbsence(timeout: 10))
         restoreNativeCameraSize(scene, character: character, full: full)
 
         if phoneTurnedLayout(app) == .wide {
