@@ -1347,6 +1347,7 @@ For five-job candidate estimates, the chooser additionally reads compact observa
 Missing or expired reports retain the prior placement, and an artifact-list error that outlasts the same retries still fails the chooser rather than hiding an access problem.
 An archive the runner cannot download is left out: its download step stays failed on the run, and the chooser goes on with that report missing, since execution never reads these observations and the selection and executed placement stay the same (INF-3622).
 The timing reader checks schema, Linux X64, run/attempt/checkout identity, successful final job conclusion, complete selection, lane ownership and compatible configured/actual workers.
+A journey that changes lanes needs a reading from its new lane; other journeys in its old group keep their readings.
 It rejects ambiguous reusable-job identities rather than guessing between overlapping jobs.
 Each selected file needs a compatible reading; partial coverage retains the entire prior placement rather than mixing Mac test-work sums with Linux elapsed intervals.
 An observed skip-only file has zero executed work but stays selected, unlike a missing file.
