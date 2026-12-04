@@ -243,7 +243,6 @@ export default function BatchesPanel({
             shows: (list) =>
               showsResult(
                 which,
-                repo,
                 list.find((each) => each.repoId === repo.repoId),
               ),
           }
@@ -902,29 +901,16 @@ function focusAfter(which: Control): string[] {
 }
 
 /**
- * Whether a project as drawn now shows what a control that worked asked for, so the keyboard skips
- * a list read before the control took: Pause and Resume by the pause, Stop by its batch gone, Start
- * now by a batch open. Try again's first stop, the open batch, is drawn before and after it, and a
- * project no longer drawn has nothing left to wait for.
+ * Whether a project as drawn now shows what Pause or Resume asked for, so the keyboard skips a list
+ * read before it took: their stops swap, and such a list draws neither. The other controls need no
+ * wait: such a list draws Stop's waiting row and Try again's open batch, if at all, where they end,
+ * and Start now's batch not at all. A project no longer drawn has nothing left to wait for.
  */
-function showsResult(
-  which: Control,
-  pressed: PanelBatchRepo,
-  now: PanelBatchRepo | undefined,
-): boolean {
+function showsResult(which: Control, now: PanelBatchRepo | undefined): boolean {
   if (!now) return true;
-  switch (which) {
-    case "pause":
-      return now.paused != null;
-    case "resume":
-      return now.paused == null;
-    case "stop":
-      return now.open?.head !== pressed.open?.head;
-    case "start-now":
-      return now.open != null;
-    case "try-again":
-      return true;
-  }
+  if (which === "pause") return now.paused != null;
+  if (which === "resume") return now.paused == null;
+  return true;
 }
 
 /**
