@@ -25,7 +25,13 @@ try {
     const of = scores.filter((score) => score.arm === arm);
     const count = (seen: boolean) => {
       const group = of.filter((score) => score.seen === seen);
-      return { passed: group.filter((score) => score.pass).length, of: group.length };
+      // A cut case fails a target, but it shows no miss either: it never reached the choice.
+      return {
+        passed: group.filter((score) => score.pass).length,
+        missed: group.filter((score) => !score.pass && score.endedNormally).length,
+        endedAbnormally: group.filter((score) => !score.endedNormally).length,
+        of: group.length,
+      };
     };
     return {
       arm,
@@ -41,7 +47,7 @@ try {
   writeFileSync(join(values.out, "before-after-pictures-scores.json"), JSON.stringify({ arms, scores }, null, 2));
   for (const { arm, seen, unseen, refusals, endedAbnormally } of arms)
     console.log(
-      `${arm}: seen ${seen.passed} of ${seen.of}, unseen ${unseen.passed} of ${unseen.of}, ${refusals} refused stories, ${endedAbnormally} ended abnormally`,
+      `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed), ${refusals} refused stories, ${endedAbnormally} ended abnormally`,
     );
   for (const { id, failures } of scores) if (failures.length) console.log(`fail ${id}: ${failures.join("; ")}`);
 } finally {
