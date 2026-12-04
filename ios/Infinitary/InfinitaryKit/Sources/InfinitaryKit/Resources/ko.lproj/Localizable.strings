@@ -4905,7 +4905,7 @@
 "settingsSubscriptionsMenuUseResetDetail" = "Codex가 로그인해 가장 먼저 만료되는 재설정을 사용해요";
 "settingsSubscriptionsMenuUseResets" = "저장된 재설정 자동 사용";
 "settingsSubscriptionsMenuUseResetsDetail" = "작업이 기다리고 남은 사용 한도가 있는 계정이 없을 때만";
-"settingsSubscriptionsModelCheckBusy" = "확인하지 못함: 이 계정이 사용 중입니다. 1분 후에 다시 시도하세요.";
+"settingsSubscriptionsModelCheckBusy" = "확인하지 못함: 이 계정이 사용 중입니다. 나중에 자동으로 다시 확인합니다.";
 "settingsSubscriptionsModelCheckDone" = "방금 확인함";
 "settingsSubscriptionsModelCheckFailed" = "확인에 실패했습니다. 나중에 자동으로 다시 확인합니다.";
 "settingsSubscriptionsModelCheckMissing" = "확인하지 못함: 이 컴퓨터에 %1$@이(가) 설치되어 있지 않습니다.";

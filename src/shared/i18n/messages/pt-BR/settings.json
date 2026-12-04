@@ -1620,7 +1620,7 @@
   "settingsSubscriptionsMenuUseResetDetail": "O Codex faz login e usa a que vence primeiro",
   "settingsSubscriptionsMenuUseResets": "Usar redefinições salvas por conta própria",
   "settingsSubscriptionsMenuUseResetsDetail": "Só quando há trabalho esperando e nenhuma conta tem franquia",
-  "settingsSubscriptionsModelCheckBusy": "Não verificado: esta conta está ocupada. Tente de novo em um minuto.",
+  "settingsSubscriptionsModelCheckBusy": "Não verificado: esta conta está ocupada. A verificação será repetida sozinha mais tarde.",
   "settingsSubscriptionsModelCheckDone": "Verificado agora mesmo",
   "settingsSubscriptionsModelCheckFailed": "A verificação falhou. Ela será repetida sozinha mais tarde.",
   "settingsSubscriptionsModelCheckMissing": "Não verificado: {provider} não está instalado neste computador.",

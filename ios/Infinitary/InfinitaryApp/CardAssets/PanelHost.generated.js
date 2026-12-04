@@ -6541,6 +6541,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
     "update-channel": true,
     "update-check": true,
+    "models-check": true,
     "inbox-link": true,
     "panel-retry": [
       "consent",
@@ -120869,29 +120870,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSubscriptionsModelCheckBusy() {
     switch (currentLanguage()) {
       case "ar":
-        return `لم يتم التحقق: هذا الحساب مشغول. حاول مرة أخرى بعد دقيقة.`;
+        return `لم يتم التحقق: هذا الحساب مشغول. سيُعاد التحقق تلقائيًا لاحقًا.`;
       case "de":
-        return `Nicht geprüft: Dieses Konto ist gerade beschäftigt. Versuche es in einer Minute erneut.`;
+        return `Nicht geprüft: Dieses Konto ist gerade beschäftigt. Die Prüfung wird später automatisch wiederholt.`;
       case "es":
-        return `No comprobado: esta cuenta está ocupada. Vuelve a intentarlo en un minuto.`;
+        return `No comprobado: esta cuenta está ocupada. La comprobación se repetirá sola más tarde.`;
       case "fr":
-        return `Non vérifié : ce compte est occupé. Réessayez dans une minute.`;
+        return `Non vérifié : ce compte est occupé. La vérification sera relancée automatiquement plus tard.`;
       case "ja":
-        return `確認できませんでした: このアカウントは使用中です。1 分後にもう一度お試しください。`;
+        return `確認できませんでした: このアカウントは使用中です。後で自動的にもう一度確認します。`;
       case "ko":
-        return `확인하지 못함: 이 계정이 사용 중입니다. 1분 후에 다시 시도하세요.`;
+        return `확인하지 못함: 이 계정이 사용 중입니다. 나중에 자동으로 다시 확인합니다.`;
       case "pt-BR":
-        return `Não verificado: esta conta está ocupada. Tente de novo em um minuto.`;
+        return `Não verificado: esta conta está ocupada. A verificação será repetida sozinha mais tarde.`;
       case "zh-Hans":
-        return `未检查：此账户正忙。请一分钟后重试。`;
+        return `未检查：此账户正忙。稍后会自动重新检查。`;
       case "zh-Hant":
-        return `未檢查：此帳號正忙。請一分鐘後再試。`;
+        return `未檢查：此帳號正忙。稍後會自動重新檢查。`;
       case "en-XA":
-        return `[Ñöţ çĥéçķéð: ţĥîš áççöûñţ îš ƀûšý. Ţŕý áĝáîñ îñ á ɱîñûţé. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ñöţ çĥéçķéð: ţĥîš áççöûñţ îš ƀûšý. Îţ çĥéçķš áĝáîñ öñ îţš öŵñ ļáţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Not checked: this account is busy. Try again in a minute.‬`;
+        return `‮Not checked: this account is busy. It checks again on its own later.‬`;
     }
-    return `Not checked: this account is busy. Try again in a minute.`;
+    return `Not checked: this account is busy. It checks again on its own later.`;
   }
   function settingsSubscriptionsModelCheckDone() {
     switch (currentLanguage()) {
