@@ -15,6 +15,7 @@ import type { PersonalizeDelegate } from "../pi/personalizeTool";
 import type { SecretAskReach } from "../pi/secretTools";
 import type { ModelRuntime } from "../pi/types";
 import type { PluginInstallRequest } from "../plugins/pluginInstaller";
+import type { RoutingRung } from "../routing/modelSlots";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SessionFactories } from "../session/session";
@@ -114,10 +115,10 @@ export type FirstmateAgentOptions = {
   offeredModels?: () => Pick<ModelSlotsView, "models" | "byName">;
   /**
    * Whether routing stands on the person's own placements
-   * (`ModelSlots.routable().placed`) or a fallback rung when nothing placed is
+   * (`ModelSlots.routable().rung`) or a fallback rung when nothing placed is
    * available; omitted reads as placed (tests).
    */
-  routingRung?: () => "placed" | "starter" | "listed" | "signed-in";
+  routingRung?: () => RoutingRung;
   /**
    * Whether a model reads pictures, from its loaded description; undefined
    * when no description is loaded, which counts as reading them, the rule

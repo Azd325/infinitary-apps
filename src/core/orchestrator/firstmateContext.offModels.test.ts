@@ -1,6 +1,6 @@
 import type { ModelsCatalogView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
-import { ANTIGRAVITY_OFFERED } from "../../../tests/fixtures/antigravity/offeredModels";
+import { ANTIGRAVITY_WITH_OLDER } from "../../../tests/fixtures/antigravity/offeredModels";
 import {
   decodeContext,
   fakeClockEachTest,
@@ -48,10 +48,7 @@ function firstmateOver(accounts: AccountModels[], { seed }: { seed: boolean }) {
     slotsOf: (ref) => slots.slotsOf(ref),
     listedModels: () => slots.listedOf(available()),
     offeredModels: () => slots.view(),
-    routingRung: () => {
-      const routable = slots.routable(available());
-      return routable.placed ? "placed" : (routable.rung ?? "signed-in");
-    },
+    routingRung: () => slots.routable(available()).rung,
   });
 }
 
@@ -67,20 +64,20 @@ async function modelList(accounts: AccountModels[], seed: boolean): Promise<stri
 describe("the model list's off models", () => {
   fakeClockEachTest();
 
-  it("counts the off models per provider under the placed ones, with no rows of theirs", async () => {
-    const list = await modelList([codex, ANTIGRAVITY_OFFERED], true);
+  it("counts the off models per provider, listed and by-name, under the placed ones, with no rows of theirs", async () => {
+    const list = await modelList([codex, ANTIGRAVITY_WITH_OLDER], true);
     expect(list).toContain('openai-codex/gpt-6.1-sol "GPT 6.1 Sol" (Codex)');
     expect(list).toContain(
-      "off, run only when named: 6 on Antigravity - app_state read models.offered lists their keys and names",
+      "off, run only when named: 7 on Antigravity - app_state read models.offered lists their keys and names",
     );
     expect(list).not.toContain("gemini");
   });
 
   it("says routing uses every listed model at medium when nothing is placed", async () => {
-    const list = await modelList([ANTIGRAVITY_OFFERED], false);
+    const list = await modelList([ANTIGRAVITY_WITH_OLDER], false);
     expect(list).toContain("none placed");
     expect(list).toContain(
-      "nothing placed, so automatic routing uses every listed model at medium (Normal); all offered also run when named: 6 on Antigravity - app_state read models.offered lists their keys and names",
+      "nothing placed, so automatic routing uses every listed model at medium (Normal); all offered also run when named: 7 on Antigravity - app_state read models.offered lists their keys and names",
     );
   });
 });

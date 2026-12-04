@@ -133,6 +133,8 @@ function rowLabel(
   return catalogLabel ?? model.name ?? model.id;
 }
 
+export type RoutingRung = "placed" | "starter" | "listed" | "signed-in";
+
 export class ModelSlots {
   private readonly now: () => number;
 
@@ -197,14 +199,15 @@ export class ModelSlots {
     models: SlottedRef[];
     note: string;
     placed?: true;
-    /** The fallback rung routing stands on when nothing placed is available. */
-    rung?: "starter" | "listed" | "signed-in";
+    /** What routing stands on: the person's placed models, or the fallback rung when none is available. */
+    rung: RoutingRung;
   } {
     const assigned = this.slottedOf(available);
     if (assigned.length > 0) {
       return {
         models: assigned,
         placed: true,
+        rung: "placed",
         note: `${assigned.length} of ${available.length} available models have a slot`,
       };
     }

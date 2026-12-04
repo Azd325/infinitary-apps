@@ -96,10 +96,7 @@ export const namesHost: typeof approvalHost = async (test, dir, model, protected
         slotsOf: (ref) => slots.slotsOf(ref),
         listedModels: () => slots.listedOf(available()),
         offeredModels: () => slots.view(),
-        routingRung: () => {
-          const routable = slots.routable(available());
-          return routable.placed ? "placed" : (routable.rung ?? "signed-in");
-        },
+        routingRung: () => slots.routable(available()).rung,
       },
       appReads: async (channel) => {
         if (channel !== "inf:models:slots")

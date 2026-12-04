@@ -244,10 +244,7 @@ export function startHomeFirstmate({
     listedModels: () => slots.listedOf(routing.availableModels()),
     slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),
-    routingRung: () => {
-      const routable = slots.routable(routing.availableModels());
-      return routable.placed ? "placed" : (routable.rung ?? "signed-in");
-    },
+    routingRung: () => slots.routable(routing.availableModels()).rung,
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),
