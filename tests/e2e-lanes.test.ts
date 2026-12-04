@@ -36,7 +36,10 @@ it("collects every spec once, isolates app boundaries and serializes voice, pain
       for (const test of spec.tests) {
         // The mixed Mac batch leaves these two projects to Linux; Mac-required cases must stay in a Mac lane.
         if (["styles", "renderer"].includes(test.projectName))
-          expect(spec.tags.map((tag) => `@${tag}`), spec.file).not.toContain(MAC_ONLY_TAG);
+          expect(
+            spec.tags.map((tag) => `@${tag}`),
+            spec.file,
+          ).not.toContain(MAC_ONLY_TAG);
         collected.push({
           key: `${path.join("/")}:${spec.file}:${spec.line}:${spec.title}`,
           file: spec.file,
