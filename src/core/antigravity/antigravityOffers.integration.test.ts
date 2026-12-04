@@ -380,4 +380,23 @@ describe("Check for new models on an Antigravity account", () => {
     expect(await paused.home.checkAccount(ACCOUNT_ID)).toBe("none");
     expect(starts(paused.agy.log())).toEqual([]);
   });
+
+  it("runs the offer check for its own account, and hands any other account to the model-list read", async () => {
+    const app = await setUp({ models: [A], turns: [] });
+    await app.home.checkOffers();
+    app.agy.play({ models: [A, B], turns: [] });
+    const read: string[] = [];
+    const modelListRead = async (accountId: string) => {
+      read.push(accountId);
+      return "checked" as const;
+    };
+
+    expect(await app.home.checkModels(ACCOUNT_ID, modelListRead)).toBe("checked");
+    expect(app.listed()).toEqual([A.id, B.id]);
+    expect(read).toEqual([]);
+
+    expect(await app.home.checkModels("a-claude-account", modelListRead)).toBe("checked");
+    expect(read).toEqual(["a-claude-account"]);
+    expect(starts(app.agy.log())).toHaveLength(2);
+  });
 });

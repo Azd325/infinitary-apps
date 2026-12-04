@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { emptyTranscript } from "@shared/crewTranscript";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
@@ -1786,11 +1785,7 @@ export async function createServices(
       void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
       return antigravity.opened();
     },
-    // Antigravity's list is what its program offers, so its check is the offer check.
-    checkModels: (accountId) =>
-      vault.get(accountId)?.providerId === ANTIGRAVITY_PROVIDER_ID
-        ? antigravity.checkAccount(accountId)
-        : checkAccount(accountId),
+    checkModels: (accountId) => antigravity.checkModels(accountId, checkAccount),
     settings,
     notificationsSwitched: () => notifier.switched(),
     runbooks,

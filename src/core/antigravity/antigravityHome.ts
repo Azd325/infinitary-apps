@@ -200,6 +200,20 @@ export class AntigravityHome {
     return outcome;
   }
 
+  /**
+   * Check for new models on any account's row: an Antigravity account's list
+   * is what its program offers, so its check is the offer check above; every
+   * other account goes to `otherwise`, the account store's model-list read.
+   */
+  checkModels(
+    accountId: string,
+    otherwise: (accountId: string) => Promise<ModelCheckOutcome>,
+  ): Promise<ModelCheckOutcome> {
+    return this.vault?.get(accountId)?.providerId === ANTIGRAVITY_PROVIDER_ID
+      ? this.checkAccount(accountId)
+      : otherwise(accountId);
+  }
+
   private async runChecks(staleOnly: boolean): Promise<void> {
     for (const { id } of this.vault?.list(ANTIGRAVITY_PROVIDER_ID) ?? []) {
       if (staleOnly && this.fresh(id)) continue;
