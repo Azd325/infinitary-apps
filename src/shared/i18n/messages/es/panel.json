@@ -13,6 +13,7 @@
   "panelChangeAutomationEdit": "Escribir o cambiar una automatización",
   "panelChangeAutomationPauseAll": "Pausar todas las automatizaciones",
   "panelChangeAutomationState": "Pausar o reanudar una automatización",
+  "panelChangeCalmFirstmate": "Activar o desactivar el primer oficial tranquilo",
   "panelChangeCardSize": "Tamaño de las tarjetas",
   "panelChangeCopyStop": "Dejar de guardar una copia en otra computadora",
   "panelChangeCostLimit": "Cuándo una tarea pregunta antes de gastar más",

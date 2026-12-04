@@ -868,6 +868,8 @@
 "commandBrowserControlWords" = "交还, 接管, 归还, 浏览器";
 "commandBrowserPage" = "前往浏览器页面";
 "commandBrowserPageWords" = "页面, 浏览器, 返回, 焦点";
+"commandCalmFirstmateToggle" = "开启或关闭平静的大副";
+"commandCalmFirstmateToggleWords" = "平静, 大副, 动态, 旋转, 闪烁, 静止, 动画";
 "commandCancel" = "取消";
 "commandCancelWords" = "退出, 关闭, 返回";
 "commandCardsChoice1" = "点击推荐的选项";
@@ -2200,6 +2202,7 @@
 "panelChangeAutomationEdit" = "编写或修改自动化";
 "panelChangeAutomationPauseAll" = "暂停所有自动化";
 "panelChangeAutomationState" = "暂停或恢复自动化";
+"panelChangeCalmFirstmate" = "开启或关闭平静的大副";
 "panelChangeCardSize" = "卡片大小";
 "panelChangeCopyStop" = "停止在另一台电脑上保留副本";
 "panelChangeCostLimit" = "任务何时在多花之前询问";
@@ -2828,6 +2831,8 @@
 "phoneSettingsApprovesSecretUses" = "批准机密使用";
 "phoneSettingsBack" = "返回设置";
 "phoneSettingsBackTo" = "返回 %1$@";
+"phoneSettingsCalmFirstmate" = "平静的大副";
+"phoneSettingsCalmFirstmateScope" = "倾听时圆环保持静止，动作缓慢，光线只以缓慢渐变的方式变化。此设置保存在 %1$@ 上，因此它的窗口也会跟随。";
 "phoneSettingsCapabilityFull" = "在你的电脑上回答卡片、发送消息并控制任务。";
 "phoneSettingsCapabilityRead" = "读取卡片、动态和任务。%1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3510,6 +3515,11 @@
 "settingsAddRepositoryNew" = "新建仓库";
 "settingsAddRepositoryNext" = "在这里添加的仓库会加入 %2$@，它的任务使用任务编号前缀 %1$@。";
 "settingsAddRepositoryTitle" = "添加仓库";
+"settingsAppearanceCalmFirstmate" = "平静的大副";
+"settingsAppearanceCalmFirstmateDescription" = "你的大副不再旋转和闪烁：倾听时圆环保持静止，动作缓慢，光线只以缓慢渐变的方式变化。";
+"settingsAppearanceCalmFirstmateOff" = "已关闭平静的大副";
+"settingsAppearanceCalmFirstmateOn" = "已开启平静的大副";
+"settingsAppearanceCalmFirstmateReduced" = "你的电脑设置为减弱动态效果，所以你的大副已经保持静止。关闭减弱动态效果后，此设置才会生效。";
 "settingsAppearanceCardFull" = "全宽";
 "settingsAppearanceCardMaximized" = "最大化";
 "settingsAppearanceCardSize" = "默认卡片大小";

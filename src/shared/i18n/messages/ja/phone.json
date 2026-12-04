@@ -570,6 +570,8 @@
   "phoneSettingsApprovesSecretUses": "シークレットの使用を承認",
   "phoneSettingsBack": "設定に戻る",
   "phoneSettingsBackTo": "{place} に戻る",
+  "phoneSettingsCalmFirstmate": "穏やかな一等航海士",
+  "phoneSettingsCalmFirstmateScope": "聞いている間はリングが止まり、動きはゆっくりで、光はゆっくりとしたフェードでのみ変わります。{computer} で設定されるため、そのウインドウも同じになります。",
   "phoneSettingsCapabilityFull": "コンピューター上のカードに答え、メッセージを送信し、タスクを操作します。",
   "phoneSettingsCapabilityRead": "カード、アクティビティ、タスクを読み込みます。{update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

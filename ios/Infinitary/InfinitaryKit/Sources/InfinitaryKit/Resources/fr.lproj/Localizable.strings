@@ -868,6 +868,8 @@
 "commandBrowserControlWords" = "rendre, prendre, contrôle, navigateur";
 "commandBrowserPage" = "Aller à la page du navigateur";
 "commandBrowserPageWords" = "page, navigateur, retour, focus";
+"commandCalmFirstmateToggle" = "Activer ou désactiver le second apaisé";
+"commandCalmFirstmateToggleWords" = "apaisé, calme, second, mouvement, rotation, clignotement, immobile, animation";
 "commandCancel" = "Annuler";
 "commandCancelWords" = "échap, fermer, retour";
 "commandCardsChoice1" = "Appuyer sur le choix recommandé";
@@ -2200,6 +2202,7 @@
 "panelChangeAutomationEdit" = "Écrire ou modifier une automatisation";
 "panelChangeAutomationPauseAll" = "Mettre en pause toutes les automatisations";
 "panelChangeAutomationState" = "Mettre en pause ou reprendre une automatisation";
+"panelChangeCalmFirstmate" = "Activer ou désactiver le second apaisé";
 "panelChangeCardSize" = "Taille des cartes";
 "panelChangeCopyStop" = "Arrêter de garder une copie sur un autre ordinateur";
 "panelChangeCostLimit" = "Quand une tâche demande avant de dépenser plus";
@@ -2828,6 +2831,8 @@
 "phoneSettingsApprovesSecretUses" = "Approuve l’utilisation des secrets";
 "phoneSettingsBack" = "Retour aux Réglages";
 "phoneSettingsBackTo" = "Retour à %1$@";
+"phoneSettingsCalmFirstmate" = "Second apaisé";
+"phoneSettingsCalmFirstmateScope" = "Ses anneaux restent immobiles pendant qu’il écoute, il bouge lentement et sa lumière ne change que par fondus lents. Réglé sur %1$@, donc ses fenêtres le suivent aussi.";
 "phoneSettingsCapabilityFull" = "Répond aux cartes, envoie des messages et pilote les tâches sur votre ordinateur.";
 "phoneSettingsCapabilityRead" = "Lit les cartes, l’Activité et les tâches. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3510,6 +3515,11 @@
 "settingsAddRepositoryNew" = "Nouveau dépôt";
 "settingsAddRepositoryNext" = "Un dépôt ajouté ici rejoint %2$@, et ses tâches prennent la clé des tâches %1$@.";
 "settingsAddRepositoryTitle" = "Ajouter un dépôt";
+"settingsAppearanceCalmFirstmate" = "Second apaisé";
+"settingsAppearanceCalmFirstmateDescription" = "Votre second ne tourne plus et ne clignote plus : ses anneaux restent immobiles pendant qu’il écoute, il bouge lentement et sa lumière ne change que par fondus lents.";
+"settingsAppearanceCalmFirstmateOff" = "Second apaisé désactivé";
+"settingsAppearanceCalmFirstmateOn" = "Second apaisé activé";
+"settingsAppearanceCalmFirstmateReduced" = "Votre ordinateur est réglé pour réduire les animations, alors votre second reste déjà immobile. Ce réglage s’applique dès que la réduction des animations est désactivée.";
 "settingsAppearanceCardFull" = "Pleine";
 "settingsAppearanceCardMaximized" = "Agrandie";
 "settingsAppearanceCardSize" = "Taille des cartes par défaut";

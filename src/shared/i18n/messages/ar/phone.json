@@ -670,6 +670,8 @@
   "phoneSettingsApprovesSecretUses": "يوافق على استخدام الأسرار",
   "phoneSettingsBack": "العودة إلى الإعدادات",
   "phoneSettingsBackTo": "العودة إلى {place}",
+  "phoneSettingsCalmFirstmate": "نائب قبطان هادئ",
+  "phoneSettingsCalmFirstmateScope": "تبقى حلقاته ساكنة وهو يستمع، ويتحرك ببطء، ولا يتغير ضوؤه إلا بتلاشٍ بطيء. يُضبط على {computer}، فتتبعه نوافذه أيضًا.",
   "phoneSettingsCapabilityFull": "يجيب عن البطاقات ويرسل الرسائل ويتحكم في المهام على حاسوبك.",
   "phoneSettingsCapabilityRead": "يقرأ البطاقات والنشاط والمهام. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

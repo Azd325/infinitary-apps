@@ -13,6 +13,7 @@
   "panelChangeAutomationEdit": "Write or change an automation",
   "panelChangeAutomationPauseAll": "Pause every automation",
   "panelChangeAutomationState": "Pause or resume an automation",
+  "panelChangeCalmFirstmate": "Turn the calm first mate on or off",
   "panelChangeCardSize": "Card size",
   "panelChangeCopyStop": "Stop keeping a copy on another computer",
   "panelChangeCostLimit": "When a task asks before it spends more",

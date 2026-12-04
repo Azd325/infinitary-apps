@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "calm-first-mate",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Calm first mate keeps the first mate from spinning and flashing",
+      "body": "If watching the first mate spin makes you feel unwell, turn on Calm first mate in Settings › Appearance, in command search, or by asking your first mate. While it listens, its rings hold still in the app icon's pose and their light rises and falls in one slow breath every six seconds. In every other state it turns no faster than its idle drift, and its light changes only in slow fades, so a keystroke or a quick change never flashes. Your iPhone and iPad follow the same choice.",
+      "picture": {
+        "dark": "calm-first-mate-dark.webp",
+        "light": "calm-first-mate-light.webp",
+        "alt": "Settings › Appearance with the Calm first mate switch turned on, below Crew model names"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

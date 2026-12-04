@@ -1,5 +1,5 @@
 ---
-source: aa8baa5db4faf530
+source: 7fa94f298e8d6193
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -72,6 +72,9 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
+- **Ruhiger erster Offizier** hält deinen ersten Offizier davon ab, sich zu drehen und zu blinken: Seine Ringe stehen still, während er zuhört, er bewegt sich langsam, und sein Licht ändert sich nur in langsamen Übergängen.
+  Schalte es ein, wenn dir bei der Bewegung des ersten Offiziers unwohl wird.
+  Standardmäßig ist es aus, und die Befehlssuche und dein erster Offizier können es ebenfalls umschalten.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
   Auch die Befehlssuche und dein erster Offizier können es umschalten.

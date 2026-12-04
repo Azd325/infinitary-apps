@@ -1445,6 +1445,7 @@ declare module "@infinitary/contracts" {
     | "automation-edit"
     | "automation-pause-all"
     | "automation-state"
+    | "calm-firstmate"
     | "card-size"
     | "copy-stop"
     | "cost-limit"

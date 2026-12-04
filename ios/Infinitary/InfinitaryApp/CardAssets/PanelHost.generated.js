@@ -6503,6 +6503,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "window-size": true,
     "crew-model-names": true,
     "crew-grouping": true,
+    "calm-firstmate": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
@@ -31297,6 +31298,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮page, browser, back, focus‬`;
     }
     return `page, browser, back, focus`;
+  }
+  function commandCalmFirstmateToggle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل نائب القبطان الهادئ أو إيقافه`;
+      case "de":
+        return `Ruhigen ersten Offizier ein- oder ausschalten`;
+      case "es":
+        return `Activar o desactivar el primer oficial tranquilo`;
+      case "fr":
+        return `Activer ou désactiver le second apaisé`;
+      case "ja":
+        return `穏やかな一等航海士をオンまたはオフにする`;
+      case "ko":
+        return `차분한 일등항해사 켜기 또는 끄기`;
+      case "pt-BR":
+        return `Ativar ou desativar o imediato tranquilo`;
+      case "zh-Hans":
+        return `开启或关闭平静的大副`;
+      case "zh-Hant":
+        return `開啟或關閉平靜的大副`;
+      case "en-XA":
+        return `[Ţûŕñ ţĥé çáļɱ ƒîŕšţ ɱáţé öñ öŕ öƒƒ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn the calm first mate on or off‬`;
+    }
+    return `Turn the calm first mate on or off`;
+  }
+  function commandCalmFirstmateToggleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هادئ, نائب القبطان, حركة, دوران, وميض, ساكن, رسوم متحركة`;
+      case "de":
+        return `ruhig, erster Offizier, Bewegung, drehen, blitzen, still, Animation`;
+      case "es":
+        return `tranquilo, primer oficial, movimiento, girar, destello, quieto, animación`;
+      case "fr":
+        return `apaisé, calme, second, mouvement, rotation, clignotement, immobile, animation`;
+      case "ja":
+        return `穏やか, 一等航海士, 動き, 回転, 点滅, 静止, アニメーション`;
+      case "ko":
+        return `차분한, 일등항해사, 동작, 회전, 깜박임, 정지, 애니메이션`;
+      case "pt-BR":
+        return `tranquilo, imediato, movimento, girar, piscar, parado, animação`;
+      case "zh-Hans":
+        return `平静, 大副, 动态, 旋转, 闪烁, 静止, 动画`;
+      case "zh-Hant":
+        return `平靜, 大副, 動態, 旋轉, 閃爍, 靜止, 動畫`;
+      case "en-XA":
+        return `[çáļɱ, ƒîŕšţ ɱáţé, ɱöţîöñ, šþîñ, ƒļášĥ, šţîļļ, áñîɱáţîöñ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮calm, first mate, motion, spin, flash, still, animation‬`;
+    }
+    return `calm, first mate, motion, spin, flash, still, animation`;
   }
   function commandCancel() {
     switch (currentLanguage()) {
@@ -59841,6 +59896,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Pause or resume an automation`;
   }
+  function panelChangeCalmFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل نائب القبطان الهادئ أو إيقافه`;
+      case "de":
+        return `Ruhigen ersten Offizier ein- oder ausschalten`;
+      case "es":
+        return `Activar o desactivar el primer oficial tranquilo`;
+      case "fr":
+        return `Activer ou désactiver le second apaisé`;
+      case "ja":
+        return `穏やかな一等航海士をオンまたはオフにする`;
+      case "ko":
+        return `차분한 일등항해사 켜기 또는 끄기`;
+      case "pt-BR":
+        return `Ativar ou desativar o imediato tranquilo`;
+      case "zh-Hans":
+        return `开启或关闭平静的大副`;
+      case "zh-Hant":
+        return `開啟或關閉平靜的大副`;
+      case "en-XA":
+        return `[Ţûŕñ ţĥé çáļɱ ƒîŕšţ ɱáţé öñ öŕ öƒƒ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn the calm first mate on or off‬`;
+    }
+    return `Turn the calm first mate on or off`;
+  }
   function panelChangeCardSize() {
     switch (currentLanguage()) {
       case "ar":
@@ -79974,6 +80056,141 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Add a repository‬`;
     }
     return `Add a repository`;
+  }
+  function settingsAppearanceCalmFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب قبطان هادئ`;
+      case "de":
+        return `Ruhiger erster Offizier`;
+      case "es":
+        return `Primer oficial tranquilo`;
+      case "fr":
+        return `Second apaisé`;
+      case "ja":
+        return `穏やかな一等航海士`;
+      case "ko":
+        return `차분한 일등항해사`;
+      case "pt-BR":
+        return `Imediato tranquilo`;
+      case "zh-Hans":
+        return `平静的大副`;
+      case "zh-Hant":
+        return `平靜的大副`;
+      case "en-XA":
+        return `[Çáļɱ ƒîŕšţ ɱáţé ~~~~~]`;
+      case "ar-XB":
+        return `‮Calm first mate‬`;
+    }
+    return `Calm first mate`;
+  }
+  function settingsAppearanceCalmFirstmateDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتوقف نائب القبطان عن الدوران والوميض: تبقى حلقاته ساكنة وهو يستمع، ويتحرك ببطء، ولا يتغير ضوؤه إلا بتلاشٍ بطيء.`;
+      case "de":
+        return `Dein erster Offizier dreht sich nicht mehr und blitzt nicht: Seine Ringe stehen still, während er zuhört, er bewegt sich langsam, und sein Licht ändert sich nur in langsamen Überblendungen.`;
+      case "es":
+        return `Tu primer oficial deja de girar y destellar: sus anillos se quedan quietos mientras escucha, se mueve despacio y su luz solo cambia con fundidos lentos.`;
+      case "fr":
+        return `Votre second ne tourne plus et ne clignote plus : ses anneaux restent immobiles pendant qu’il écoute, il bouge lentement et sa lumière ne change que par fondus lents.`;
+      case "ja":
+        return `一等航海士が回転や点滅をしなくなります。聞いている間はリングが止まり、動きはゆっくりで、光はゆっくりとしたフェードでのみ変わります。`;
+      case "ko":
+        return `일등항해사가 더 이상 돌거나 깜박이지 않아요. 듣는 동안 고리가 멈춰 있고, 천천히 움직이며, 빛은 느린 페이드로만 바뀌어요.`;
+      case "pt-BR":
+        return `Seu imediato para de girar e piscar: os anéis ficam parados enquanto ele escuta, ele se move devagar e a luz só muda em transições lentas.`;
+      case "zh-Hans":
+        return `你的大副不再旋转和闪烁：倾听时圆环保持静止，动作缓慢，光线只以缓慢渐变的方式变化。`;
+      case "zh-Hant":
+        return `你的大副不再旋轉和閃爍：傾聽時圓環保持靜止，動作緩慢，光線只以緩慢漸變的方式變化。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţöþš šþîññîñĝ áñð ƒļášĥîñĝ: îţš ŕîñĝš ĥöļð šţîļļ ŵĥîļé îţ ļîšţéñš, îţ ɱöṽéš šļöŵļý, áñð îţš ļîĝĥţ çĥáñĝéš öñļý îñ šļöŵ ƒáðéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stops spinning and flashing: its rings hold still while it listens, it moves slowly, and its light changes only in slow fades.‬`;
+    }
+    return `Your first mate stops spinning and flashing: its rings hold still while it listens, it moves slowly, and its light changes only in slow fades.`;
+  }
+  function settingsAppearanceCalmFirstmateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف نائب القبطان الهادئ`;
+      case "de":
+        return `Ruhiger erster Offizier ausgeschaltet`;
+      case "es":
+        return `Primer oficial tranquilo desactivado`;
+      case "fr":
+        return `Second apaisé désactivé`;
+      case "ja":
+        return `穏やかな一等航海士をオフにしました`;
+      case "ko":
+        return `차분한 일등항해사를 껐어요`;
+      case "pt-BR":
+        return `Imediato tranquilo desativado`;
+      case "zh-Hans":
+        return `已关闭平静的大副`;
+      case "zh-Hant":
+        return `已關閉平靜的大副`;
+      case "en-XA":
+        return `[Çáļɱ ƒîŕšţ ɱáţé ţûŕñéð öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Calm first mate turned off‬`;
+    }
+    return `Calm first mate turned off`;
+  }
+  function settingsAppearanceCalmFirstmateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شُغّل نائب القبطان الهادئ`;
+      case "de":
+        return `Ruhiger erster Offizier eingeschaltet`;
+      case "es":
+        return `Primer oficial tranquilo activado`;
+      case "fr":
+        return `Second apaisé activé`;
+      case "ja":
+        return `穏やかな一等航海士をオンにしました`;
+      case "ko":
+        return `차분한 일등항해사를 켰어요`;
+      case "pt-BR":
+        return `Imediato tranquilo ativado`;
+      case "zh-Hans":
+        return `已开启平静的大副`;
+      case "zh-Hant":
+        return `已開啟平靜的大副`;
+      case "en-XA":
+        return `[Çáļɱ ƒîŕšţ ɱáţé ţûŕñéð öñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Calm first mate turned on‬`;
+    }
+    return `Calm first mate turned on`;
+  }
+  function settingsAppearanceCalmFirstmateReduced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حاسوبك مضبوط على تقليل الحركة، لذا يبقى نائب القبطان ساكنًا بالفعل. يُطبَّق هذا الإعداد عند إيقاف تقليل الحركة.`;
+      case "de":
+        return `Dein Computer ist auf reduzierte Bewegung eingestellt, deshalb hält dein erster Offizier bereits still. Diese Einstellung gilt, sobald reduzierte Bewegung aus ist.`;
+      case "es":
+        return `Tu computadora está configurada para reducir el movimiento, así que tu primer oficial ya se queda quieto. Este ajuste se aplica cuando se desactiva la reducción de movimiento.`;
+      case "fr":
+        return `Votre ordinateur est réglé pour réduire les animations, alors votre second reste déjà immobile. Ce réglage s’applique dès que la réduction des animations est désactivée.`;
+      case "ja":
+        return `コンピューターが動きを減らす設定になっているため、一等航海士はすでに静止しています。この設定は、動きの軽減をオフにすると適用されます。`;
+      case "ko":
+        return `컴퓨터가 동작 줄이기로 설정되어 있어서 일등항해사가 이미 움직이지 않아요. 이 설정은 동작 줄이기를 끄면 적용돼요.`;
+      case "pt-BR":
+        return `Seu computador está configurado para reduzir o movimento, então seu imediato já fica parado. Este ajuste vale quando a redução de movimento estiver desligada.`;
+      case "zh-Hans":
+        return `你的电脑设置为减弱动态效果，所以你的大副已经保持静止。关闭减弱动态效果后，此设置才会生效。`;
+      case "zh-Hant":
+        return `你的電腦設定為減少動態效果，所以你的大副已經保持靜止。關閉減少動態效果後，此設定才會生效。`;
+      case "en-XA":
+        return `[Ýöûŕ çöɱþûţéŕ îš šéţ ţö ŕéðûçé ɱöţîöñ, šö ýöûŕ ƒîŕšţ ɱáţé áļŕéáðý ĥöļðš šţîļļ. Ţĥîš šéţţîñĝ áþþļîéš öñçé ŕéðûçé ɱöţîöñ îš öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your computer is set to reduce motion, so your first mate already holds still. This setting applies once reduce motion is off.‬`;
+    }
+    return `Your computer is set to reduce motion, so your first mate already holds still. This setting applies once reduce motion is off.`;
   }
   function settingsAppearanceCardFull() {
     switch (currentLanguage()) {
@@ -144127,6 +144344,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandBrowserControlWords,
     commandBrowserPage,
     commandBrowserPageWords,
+    commandCalmFirstmateToggle,
+    commandCalmFirstmateToggleWords,
     commandCancel,
     commandCancelWords,
     commandCardsChoice1,
@@ -145121,6 +145340,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeAutomationEdit,
     panelChangeAutomationPauseAll,
     panelChangeAutomationState,
+    panelChangeCalmFirstmate,
     panelChangeCardSize,
     panelChangeCopyStop,
     panelChangeCostLimit,
@@ -145774,6 +145994,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddRepositoryNew,
     settingsAddRepositoryNext,
     settingsAddRepositoryTitle,
+    settingsAppearanceCalmFirstmate,
+    settingsAppearanceCalmFirstmateDescription,
+    settingsAppearanceCalmFirstmateOff,
+    settingsAppearanceCalmFirstmateOn,
+    settingsAppearanceCalmFirstmateReduced,
     settingsAppearanceCardFull,
     settingsAppearanceCardMaximized,
     settingsAppearanceCardSize,
@@ -148770,6 +148995,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandBrowserControlWords": [],
     "commandBrowserPage": [],
     "commandBrowserPageWords": [],
+    "commandCalmFirstmateToggle": [],
+    "commandCalmFirstmateToggleWords": [],
     "commandCancel": [],
     "commandCancelWords": [],
     "commandCardsChoice1": [],
@@ -149764,6 +149991,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeAutomationEdit": [],
     "panelChangeAutomationPauseAll": [],
     "panelChangeAutomationState": [],
+    "panelChangeCalmFirstmate": [],
     "panelChangeCardSize": [],
     "panelChangeCopyStop": [],
     "panelChangeCostLimit": [],
@@ -150417,6 +150645,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddRepositoryNew": [],
     "settingsAddRepositoryNext": ["key", "project"],
     "settingsAddRepositoryTitle": [],
+    "settingsAppearanceCalmFirstmate": [],
+    "settingsAppearanceCalmFirstmateDescription": [],
+    "settingsAppearanceCalmFirstmateOff": [],
+    "settingsAppearanceCalmFirstmateOn": [],
+    "settingsAppearanceCalmFirstmateReduced": [],
     "settingsAppearanceCardFull": [],
     "settingsAppearanceCardMaximized": [],
     "settingsAppearanceCardSize": [],
@@ -153808,6 +154041,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCrewGroupingToggleWords());
+      }
+    },
+    // Settings → Appearance's Calm first mate switch (docs/renderer.md, "The
+    // calm first mate"), flipped. No default key.
+    "calm-firstmate.toggle": {
+      get label() {
+        return commandCalmFirstmateToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCalmFirstmateToggleWords());
       }
     },
     // Tokens or estimated dollars, everywhere in Usage at once; it opens

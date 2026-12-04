@@ -535,6 +535,7 @@ const REFUSALS: Readonly<
   "ambient.toggle": () => null,
   "ambient.style": () => null,
   "crew-grouping.toggle": () => null,
+  "calm-firstmate.toggle": () => null,
   "usage.unit": refusedUntilUpdate,
   // The allowance is read where the first mate lives, from any Mac.
   "allowance.recheck": refusedUntilUpdate,

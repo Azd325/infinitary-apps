@@ -703,6 +703,8 @@ describe("ipc contract", () => {
       "inf:retention:scope",
       ...pairedSecretsChannels,
       "inf:settings:appearance:get",
+      "inf:settings:calm-firstmate:get",
+      "inf:settings:calm-firstmate:set",
       "inf:settings:cost-limit:get",
       "inf:settings:cost-limit:set",
       "inf:settings:crew-grouping:get",

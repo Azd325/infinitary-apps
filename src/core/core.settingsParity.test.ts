@@ -156,6 +156,26 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     ).toEqual(["Crew animation grouped by computer"]);
   });
 
+  // INF-8768's plan: the first mate, a window and the phone turn the calm
+  // first mate on and off on the look, and each turn leaves one Activity line.
+  it("turns the calm first mate on and off, from the first mate and from the phone", async () => {
+    const was = await appearance();
+    const on = await asked("calm-firstmate", { on: true });
+    expect(await appearance()).toEqual({ ...was, calmFirstmate: true });
+    expect(on.lines).toEqual(["Calm first mate turned on"]);
+    const before = new Set(operations().map((task) => task.id));
+    expect(await core.dispatch("inf:settings:calm-firstmate:set", [{ on: false }])).toEqual({
+      on: false,
+    });
+    expect((await appearance()).calmFirstmate).toBeUndefined();
+    expect(await core.dispatch("inf:settings:calm-firstmate:get", [])).toEqual({ on: false });
+    expect(
+      operations()
+        .filter((task) => !before.has(task.id))
+        .map((task) => task.title),
+    ).toEqual(["Calm first mate turned off"]);
+  });
+
   // INF-6289, the captain's pick on INF-6278: own ambient styles reach the
   // first mate by name, so how many are saved costs it no context and the
   // cap of 12 goes. Fixture: the sample styles a first mate wrote

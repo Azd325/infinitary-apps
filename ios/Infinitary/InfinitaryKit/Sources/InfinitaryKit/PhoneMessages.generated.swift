@@ -924,6 +924,8 @@ public enum PhoneMessages {
     public static func `commandBrowserControlWords`() -> String { PhoneWords.format("commandBrowserControlWords", []) }
     public static func `commandBrowserPage`() -> String { PhoneWords.format("commandBrowserPage", []) }
     public static func `commandBrowserPageWords`() -> String { PhoneWords.format("commandBrowserPageWords", []) }
+    public static func `commandCalmFirstmateToggle`() -> String { PhoneWords.format("commandCalmFirstmateToggle", []) }
+    public static func `commandCalmFirstmateToggleWords`() -> String { PhoneWords.format("commandCalmFirstmateToggleWords", []) }
     public static func `commandCancel`() -> String { PhoneWords.format("commandCancel", []) }
     public static func `commandCancelWords`() -> String { PhoneWords.format("commandCancelWords", []) }
     public static func `commandCardsChoice1`() -> String { PhoneWords.format("commandCardsChoice1", []) }
@@ -2300,6 +2302,7 @@ public enum PhoneMessages {
     public static func `panelChangeAutomationEdit`() -> String { PhoneWords.format("panelChangeAutomationEdit", []) }
     public static func `panelChangeAutomationPauseAll`() -> String { PhoneWords.format("panelChangeAutomationPauseAll", []) }
     public static func `panelChangeAutomationState`() -> String { PhoneWords.format("panelChangeAutomationState", []) }
+    public static func `panelChangeCalmFirstmate`() -> String { PhoneWords.format("panelChangeCalmFirstmate", []) }
     public static func `panelChangeCardSize`() -> String { PhoneWords.format("panelChangeCardSize", []) }
     public static func `panelChangeCopyStop`() -> String { PhoneWords.format("panelChangeCopyStop", []) }
     public static func `panelChangeCostLimit`() -> String { PhoneWords.format("panelChangeCostLimit", []) }
@@ -2950,6 +2953,8 @@ public enum PhoneMessages {
     public static func `phoneSettingsApprovesSecretUses`() -> String { PhoneWords.format("phoneSettingsApprovesSecretUses", []) }
     public static func `phoneSettingsBack`() -> String { PhoneWords.format("phoneSettingsBack", []) }
     public static func `phoneSettingsBackTo`(`place`: String) -> String { PhoneWords.format("phoneSettingsBackTo", [`place`]) }
+    public static func `phoneSettingsCalmFirstmate`() -> String { PhoneWords.format("phoneSettingsCalmFirstmate", []) }
+    public static func `phoneSettingsCalmFirstmateScope`(`computer`: String) -> String { PhoneWords.format("phoneSettingsCalmFirstmateScope", [`computer`]) }
     public static func `phoneSettingsCapabilityFull`() -> String { PhoneWords.format("phoneSettingsCapabilityFull", []) }
     public static func `phoneSettingsCapabilityRead`(`update`: String) -> String { PhoneWords.format("phoneSettingsCapabilityRead", [`update`]) }
     public static func `phoneSettingsComputerSummary`(`computer`: String, `reach`: String) -> String { PhoneWords.format("phoneSettingsComputerSummary", [`computer`, `reach`]) }
@@ -3671,6 +3676,11 @@ public enum PhoneMessages {
     public static func `settingsAddRepositoryNew`() -> String { PhoneWords.format("settingsAddRepositoryNew", []) }
     public static func `settingsAddRepositoryNext`(`key`: String, `project`: String) -> String { PhoneWords.format("settingsAddRepositoryNext", [`key`, `project`]) }
     public static func `settingsAddRepositoryTitle`() -> String { PhoneWords.format("settingsAddRepositoryTitle", []) }
+    public static func `settingsAppearanceCalmFirstmate`() -> String { PhoneWords.format("settingsAppearanceCalmFirstmate", []) }
+    public static func `settingsAppearanceCalmFirstmateDescription`() -> String { PhoneWords.format("settingsAppearanceCalmFirstmateDescription", []) }
+    public static func `settingsAppearanceCalmFirstmateOff`() -> String { PhoneWords.format("settingsAppearanceCalmFirstmateOff", []) }
+    public static func `settingsAppearanceCalmFirstmateOn`() -> String { PhoneWords.format("settingsAppearanceCalmFirstmateOn", []) }
+    public static func `settingsAppearanceCalmFirstmateReduced`() -> String { PhoneWords.format("settingsAppearanceCalmFirstmateReduced", []) }
     public static func `settingsAppearanceCardFull`() -> String { PhoneWords.format("settingsAppearanceCardFull", []) }
     public static func `settingsAppearanceCardMaximized`() -> String { PhoneWords.format("settingsAppearanceCardMaximized", []) }
     public static func `settingsAppearanceCardSize`() -> String { PhoneWords.format("settingsAppearanceCardSize", []) }
@@ -6788,6 +6798,8 @@ extension PhoneWords {
         "commandBrowserControlWords": [],
         "commandBrowserPage": [],
         "commandBrowserPageWords": [],
+        "commandCalmFirstmateToggle": [],
+        "commandCalmFirstmateToggleWords": [],
         "commandCancel": [],
         "commandCancelWords": [],
         "commandCardsChoice1": [],
@@ -8164,6 +8176,7 @@ extension PhoneWords {
         "panelChangeAutomationEdit": [],
         "panelChangeAutomationPauseAll": [],
         "panelChangeAutomationState": [],
+        "panelChangeCalmFirstmate": [],
         "panelChangeCardSize": [],
         "panelChangeCopyStop": [],
         "panelChangeCostLimit": [],
@@ -8814,6 +8827,8 @@ extension PhoneWords {
         "phoneSettingsApprovesSecretUses": [],
         "phoneSettingsBack": [],
         "phoneSettingsBackTo": ["place"],
+        "phoneSettingsCalmFirstmate": [],
+        "phoneSettingsCalmFirstmateScope": ["computer"],
         "phoneSettingsCapabilityFull": [],
         "phoneSettingsCapabilityRead": ["update"],
         "phoneSettingsComputerSummary": ["computer", "reach"],
@@ -9535,6 +9550,11 @@ extension PhoneWords {
         "settingsAddRepositoryNew": [],
         "settingsAddRepositoryNext": ["key", "project"],
         "settingsAddRepositoryTitle": [],
+        "settingsAppearanceCalmFirstmate": [],
+        "settingsAppearanceCalmFirstmateDescription": [],
+        "settingsAppearanceCalmFirstmateOff": [],
+        "settingsAppearanceCalmFirstmateOn": [],
+        "settingsAppearanceCalmFirstmateReduced": [],
         "settingsAppearanceCardFull": [],
         "settingsAppearanceCardMaximized": [],
         "settingsAppearanceCardSize": [],

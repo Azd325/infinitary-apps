@@ -649,6 +649,14 @@ The middle project is the one project of the person's own with crew, else the ph
 The phone reads the choice on reach (`inf:settings:crew-grouping:get`) from a home that lists `crew-grouping` and follows the preferences push; an older home groups by computer.
 The phone's Settings → Appearance shows the same switch while the home has two projects of the person's own or the switch is on, and turns it with `inf:settings:crew-grouping:set`, which saves through the home's own appearance write, so every window follows and Activity gets one line.
 
+### The calm first mate
+
+While the computer's Appearance turns on the calm first mate (`docs/renderer.md`, "The calm first mate"), the phone's first mate follows the same rules from the same numbers (`calm` in `PhoneSceneData.generated.json`, from `src/renderer/src/character/calm.ts`): while listening the rings hold the app icon's rest pose and nothing turns, tilts or changes size; every other state turns no faster than the idle drift; a light rises and falls only at the fade rates; idle fidgets, the dot pulse, shimmer, flicker, the size breath, jitter, shake and celebrate sparkles are off; and the eyes still blink.
+`CharacterCalm.swift` holds the fades and the slow breath, `CharacterCues.calm` carries the choice to the render thread, and `PhoneCrewScene` sets it from `ReadOnlySession.calmFirstmate`.
+The phone reads the choice on reach (`inf:settings:calm-firstmate:get`) from a home that lists `calm-firstmate` and follows the preferences push; an older home leaves it off.
+The phone's Settings → Appearance shows the same switch while the home lists it, and turns it with `inf:settings:calm-firstmate:set`, which saves through the home's own appearance write.
+Under Reduce Motion the first mate's one still picture is unchanged.
+
 The phone draws the desktop's orbits at `PhoneSceneRoster.ringScale`, derived so that eight crewmates on the first orbit stay inside the narrowest portrait iPhone (375 points), the captain's ask.
 Crew glyphs keep the desktop's size: home's crowded glyph (`PLANES_GLYPH_PX`), and in another computer's cluster the smaller glyph `CLUSTER_LAYOUT` names, smaller again once that cluster holds more than its `crowdedCrew` (INF-1854).
 Crew sit on the desktop's growing two-orbit ring (`docs/crew-orbits.md`): the first orbit widens with each crewmate up to its seats, the next arrival opens the second orbit inside it, and no third orbit opens.

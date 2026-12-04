@@ -868,6 +868,8 @@
 "commandBrowserControlWords" = "넘겨주기, 가져오기, 돌려주기, 브라우저";
 "commandBrowserPage" = "브라우저 페이지로 이동";
 "commandBrowserPageWords" = "페이지, 브라우저, 돌아가기, 포커스";
+"commandCalmFirstmateToggle" = "차분한 일등항해사 켜기 또는 끄기";
+"commandCalmFirstmateToggleWords" = "차분한, 일등항해사, 동작, 회전, 깜박임, 정지, 애니메이션";
 "commandCancel" = "취소";
 "commandCancelWords" = "나가기, 닫기, 뒤로";
 "commandCardsChoice1" = "추천 선택지 누르기";
@@ -2200,6 +2202,7 @@
 "panelChangeAutomationEdit" = "자동화 작성 또는 변경";
 "panelChangeAutomationPauseAll" = "모든 자동화 일시 중지";
 "panelChangeAutomationState" = "자동화 일시 중지 또는 재개";
+"panelChangeCalmFirstmate" = "차분한 일등항해사 켜기 또는 끄기";
 "panelChangeCardSize" = "카드 크기";
 "panelChangeCopyStop" = "다른 컴퓨터의 사본 보관 중지";
 "panelChangeCostLimit" = "작업이 더 쓰기 전에 묻는 시점";
@@ -2828,6 +2831,8 @@
 "phoneSettingsApprovesSecretUses" = "비밀 정보 사용 승인";
 "phoneSettingsBack" = "설정으로 돌아가기";
 "phoneSettingsBackTo" = "%1$@(으)로 돌아가기";
+"phoneSettingsCalmFirstmate" = "차분한 일등항해사";
+"phoneSettingsCalmFirstmateScope" = "듣는 동안 고리가 멈춰 있고, 천천히 움직이며, 빛은 느린 페이드로만 바뀌어요. %1$@에서 설정되므로 그 창들도 똑같이 따라요.";
 "phoneSettingsCapabilityFull" = "컴퓨터에서 카드에 답하고, 메시지를 보내고, 작업을 제어해요.";
 "phoneSettingsCapabilityRead" = "카드, 활동, 작업을 읽어요. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3510,6 +3515,11 @@
 "settingsAddRepositoryNew" = "새 저장소";
 "settingsAddRepositoryNext" = "여기서 추가한 저장소는 %2$@에 들어가고, 그 작업은 작업 키 %1$@를 써요.";
 "settingsAddRepositoryTitle" = "저장소 추가";
+"settingsAppearanceCalmFirstmate" = "차분한 일등항해사";
+"settingsAppearanceCalmFirstmateDescription" = "일등항해사가 더 이상 돌거나 깜박이지 않아요. 듣는 동안 고리가 멈춰 있고, 천천히 움직이며, 빛은 느린 페이드로만 바뀌어요.";
+"settingsAppearanceCalmFirstmateOff" = "차분한 일등항해사를 껐어요";
+"settingsAppearanceCalmFirstmateOn" = "차분한 일등항해사를 켰어요";
+"settingsAppearanceCalmFirstmateReduced" = "컴퓨터가 동작 줄이기로 설정되어 있어서 일등항해사가 이미 움직이지 않아요. 이 설정은 동작 줄이기를 끄면 적용돼요.";
 "settingsAppearanceCardFull" = "전체";
 "settingsAppearanceCardMaximized" = "최대화";
 "settingsAppearanceCardSize" = "기본 카드 크기";

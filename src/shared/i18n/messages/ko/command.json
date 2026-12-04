@@ -15,6 +15,8 @@
   "commandBrowserControlWords": "넘겨주기, 가져오기, 돌려주기, 브라우저",
   "commandBrowserPage": "브라우저 페이지로 이동",
   "commandBrowserPageWords": "페이지, 브라우저, 돌아가기, 포커스",
+  "commandCalmFirstmateToggle": "차분한 일등항해사 켜기 또는 끄기",
+  "commandCalmFirstmateToggleWords": "차분한, 일등항해사, 동작, 회전, 깜박임, 정지, 애니메이션",
   "commandCancel": "취소",
   "commandCancelWords": "나가기, 닫기, 뒤로",
   "commandCardsChoice1": "추천 선택지 누르기",

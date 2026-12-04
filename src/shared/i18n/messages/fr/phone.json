@@ -610,6 +610,8 @@
   "phoneSettingsApprovesSecretUses": "Approuve l’utilisation des secrets",
   "phoneSettingsBack": "Retour aux Réglages",
   "phoneSettingsBackTo": "Retour à {place}",
+  "phoneSettingsCalmFirstmate": "Second apaisé",
+  "phoneSettingsCalmFirstmateScope": "Ses anneaux restent immobiles pendant qu’il écoute, il bouge lentement et sa lumière ne change que par fondus lents. Réglé sur {computer}, donc ses fenêtres le suivent aussi.",
   "phoneSettingsCapabilityFull": "Répond aux cartes, envoie des messages et pilote les tâches sur votre ordinateur.",
   "phoneSettingsCapabilityRead": "Lit les cartes, l’Activité et les tâches. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

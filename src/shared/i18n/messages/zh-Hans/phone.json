@@ -570,6 +570,8 @@
   "phoneSettingsApprovesSecretUses": "批准机密使用",
   "phoneSettingsBack": "返回设置",
   "phoneSettingsBackTo": "返回 {place}",
+  "phoneSettingsCalmFirstmate": "平静的大副",
+  "phoneSettingsCalmFirstmateScope": "倾听时圆环保持静止，动作缓慢，光线只以缓慢渐变的方式变化。此设置保存在 {computer} 上，因此它的窗口也会跟随。",
   "phoneSettingsCapabilityFull": "在你的电脑上回答卡片、发送消息并控制任务。",
   "phoneSettingsCapabilityRead": "读取卡片、动态和任务。{update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
