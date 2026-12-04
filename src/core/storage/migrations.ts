@@ -1678,7 +1678,6 @@ export const MIGRATIONS: readonly Migration[] = [
   addProjectFileSettingsColumn,
   addNotesCarried,
   addReviewGateColumn,
-  // A job row's stop time and kept end; its own comment says what and how to undo it.
   addJobEnds,
 ];
 
