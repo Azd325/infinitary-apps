@@ -82,7 +82,7 @@ import { initOverflowDir } from "./overflow";
 import { appPathsFor, crewmateCardPicturesDir, crewmateSessionsDir } from "./paths";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
-import { removePanel } from "./personal/panelRemoval";
+import { panelRemovalDeps, removePanel } from "./personal/panelRemoval";
 import { PersonalStore } from "./personal/personalStore";
 import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
@@ -1159,19 +1159,7 @@ export async function createServices(
   // Every door that removes one of the captain's panels (personal/panelRemoval.ts).
   const panelRemoval: CoreServices["removePanel"] = (id) =>
     removePanel(
-      {
-        personal: () => personal.snapshot(),
-        removePersonal: (panelId) => personal.remove(panelId),
-        uninstallPlugin: (panelId) => pluginInstaller.uninstall(panelId),
-        clearPanel: (panelId) => {
-          preferences.clearPanel(panelId);
-        },
-        broadcastEvent,
-        task: (taskId) => {
-          const task = tasks.get(taskId);
-          return task ? { key: task.key, title: task.title } : undefined;
-        },
-      },
+      panelRemovalDeps({ personal, pluginInstaller, preferences, broadcastEvent, tasks }),
       id,
     );
   const { projectContributions, projectSetups, projectChanges, teamQueueLeft } = startHomeProjects({

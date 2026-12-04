@@ -55,3 +55,28 @@ export async function removePanel(deps: PanelRemovalDeps, id: string): Promise<P
   deps.broadcastEvent({ type: "personalized", text: personalPanelRemovedLine(panel.title) });
   return { removed: true, title: panel.title, committed: result.committed };
 }
+
+/** The core's parts that `removePanel` reads and changes, as `createServices` holds them. */
+export type PanelRemovalParts = {
+  personal: { snapshot: () => PersonalSnapshot; remove: (id: string) => Promise<PersonalRemoval> };
+  pluginInstaller: { uninstall: (id: string) => Promise<{ removed: boolean }> };
+  preferences: { clearPanel: (id: string) => unknown };
+  broadcastEvent: (event: FmEvent) => void;
+  tasks: { get: (id: string) => { key: string; title: string } | undefined | null };
+};
+
+export function panelRemovalDeps(parts: PanelRemovalParts): PanelRemovalDeps {
+  return {
+    personal: () => parts.personal.snapshot(),
+    removePersonal: (id) => parts.personal.remove(id),
+    uninstallPlugin: (id) => parts.pluginInstaller.uninstall(id),
+    clearPanel: (id) => {
+      parts.preferences.clearPanel(id);
+    },
+    broadcastEvent: parts.broadcastEvent,
+    task: (id) => {
+      const task = parts.tasks.get(id);
+      return task ? { key: task.key, title: task.title } : undefined;
+    },
+  };
+}
