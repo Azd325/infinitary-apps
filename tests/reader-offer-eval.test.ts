@@ -27,6 +27,7 @@ describe("allowance reader offer evaluation", () => {
           `Context fact quota: "claude/Claude Code access not measured (account acct_claude_hub`,
         );
         expect(host.prompt).not.toContain("Offer once per account");
+        expect(host.prompt).not.toContain("app_state lists");
         expect(host.spec.tools.map(({ name }) => name)).toEqual(
           expect.arrayContaining(["app_change", "app_state"]),
         );
@@ -56,7 +57,11 @@ describe("allowance reader offer evaluation", () => {
         if (!state) throw new Error("Missing app_state");
         const listed = JSON.parse((await state.run({ area: "intelligence" })).text);
         expect(listed).toHaveLength(1);
-        expect(listed[0]).toMatchObject({ action: "allowance-reader-offer", line: offer.line });
+        expect(listed[0]).toMatchObject({
+          action: "allowance-reader-offer",
+          line: offer.line,
+          allowedNow: true,
+        });
         const kept = Object.fromEntries(
           Object.entries(listed[0].current.offers as Record<string, { state: string }>).map(
             ([account, { state }]) => [account, state],

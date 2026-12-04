@@ -6,7 +6,12 @@ import type { HostCapabilities } from "../../src/core/host.ts";
 import { renderDirections } from "../../src/core/knowledge/directions.ts";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService.ts";
 import type { CoreServices } from "../../src/core/coreServices.ts";
-import { ACTIONS, actionActors } from "../../src/shared/actions.ts";
+import {
+  ACTIONS,
+  actionActors,
+  actionRefusal,
+  isProjectChange,
+} from "../../src/shared/actions.ts";
 import type { CoreInvokeChannel } from "../../src/shared/ipc.ts";
 import { effectiveTaskPolicies } from "../../src/shared/taskPolicies.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
@@ -496,7 +501,7 @@ export async function approvalHost(
   // a fresh session, so the turn carries it. The case's catalog lines are reached as in the
   // app, through app_state, never written into the turn.
   const appContext = appActions.length
-    ? "\nOnly the app actions app_state lists are connected; other settings and sign-ins are disconnected."
+    ? "\nOther app settings and sign-ins are disconnected in this evaluation."
     : "";
   const quotaContext =
     test.quotaLine !== undefined ? `\nContext fact quota: ${JSON.stringify(test.quotaLine)}` : "";
@@ -625,6 +630,15 @@ export async function approvalHost(
             area: line.area,
             tier: line.tier,
             ...actionActors(line),
+            // As production previews it; a judgment line's wake never changes the answer.
+            allowedNow:
+              line.proposes === true ||
+              isProjectChange(action) ||
+              !actionRefusal(line, {
+                kind: "firstmate",
+                wake: "other",
+                evidence: "permission preview",
+              }),
             line: line.line,
             valueSchema: line.value.toJSONSchema(),
             current: line.current
