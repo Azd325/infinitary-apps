@@ -39,6 +39,8 @@
   "accountsAntigravityWarningSignIn": "由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。",
   "accountsAntigravityWarningSuspend": "如果 Google 认定某种使用违反其条款，可能会暂停你的 Antigravity 访问权限，你可以申诉。你的 Google 账号不受影响。",
   "accountsAntigravityWarningTitle": "使用你的 Google AI 套餐",
+  "accountsArrivalAway": "{computer} 无法联系。它恢复后会开始登录。",
+  "accountsArrivalReconnecting": "{computer} 正在重新连接。它恢复后会开始登录。",
   "accountsClaudeAlreadyConnected": "此 Claude 账户已连接。要添加另一个，请登录其他 Claude 账户。",
   "accountsClaudeInstallFirst": "请先安装 Claude Code",
   "accountsClaudeLoginUnfinished": "Claude 登录失败。请检查 {here} 的网络连接，然后再试一次。",

@@ -39,6 +39,8 @@
   "accountsAntigravityWarningSignIn": "El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.",
   "accountsAntigravityWarningSuspend": "Si Google decide que un uso incumple sus condiciones, puede suspender tu acceso a Antigravity, y puedes apelar. Tu cuenta de Google no se ve afectada.",
   "accountsAntigravityWarningTitle": "Usa tu plan de Google AI",
+  "accountsArrivalAway": "{computer} está fuera de alcance. El inicio de sesión empezará cuando vuelva.",
+  "accountsArrivalReconnecting": "{computer} se está reconectando. El inicio de sesión empezará cuando vuelva.",
   "accountsClaudeAlreadyConnected": "Esta cuenta de Claude ya está conectada. Para añadir otra, inicia sesión en una cuenta de Claude distinta.",
   "accountsClaudeInstallFirst": "instala Claude Code primero",
   "accountsClaudeLoginUnfinished": "Claude no pudo iniciar sesión. Comprueba la conexión a internet en {here} y vuelve a intentarlo.",
