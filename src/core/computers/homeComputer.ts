@@ -132,6 +132,11 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
       return;
     case "allowance-reader":
       return options.homeQuota.setAllowanceReader(change.accountId, change.command);
+    // Waiting work reads the new Use on at its next ready pass.
+    case "use-on":
+      vault.setUseOn(change.accountId, change.projects);
+      modelsChanged(upkeep);
+      return;
     case "remove":
       return removeHere(options, change.accountId);
   }

@@ -84,6 +84,8 @@ function setThere(signIns: DeviceSignIns, deviceId: string, change: AccountChang
       return signIns.setAllowanceReader(deviceId, change.accountId, change.command);
     case "remove":
       return signIns.signOut(deviceId, change.accountId);
+    case "use-on":
+      return signIns.setUseOn(deviceId, change.accountId, change.projects);
     default:
       return signIns.setAccount(deviceId, change);
   }

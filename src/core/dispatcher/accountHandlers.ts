@@ -63,7 +63,7 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
     },
     "inf:accounts:allowance-reader-check": (command, deviceId) => at(deviceId).checkReader(command),
     "inf:accounts:use-on": async (accountId, projects, deviceId) => {
-      await services.setUseOn(accountId, projects, deviceId);
+      await at(deviceId).set({ kind: "use-on", accountId, projects });
       return { ok: true as const };
     },
     "inf:accounts:pin": async (providerId, accountId, deviceId) => {
