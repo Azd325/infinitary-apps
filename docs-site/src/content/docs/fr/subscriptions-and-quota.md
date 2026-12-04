@@ -1,5 +1,5 @@
 ---
-source: 51850c808f265b20
+source: f70a38a190654dd7
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---

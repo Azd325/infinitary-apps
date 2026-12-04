@@ -1,5 +1,5 @@
 ---
-source: 51850c808f265b20
+source: f70a38a190654dd7
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
