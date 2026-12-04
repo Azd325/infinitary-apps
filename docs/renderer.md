@@ -51,7 +51,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - Live mic RMS is a module ref (`src/renderer/src/voice/liveVoiceLevel.ts`), not Zustand.
   Streaming card bodies are subscribed only by `CardLayer` in `src/renderer/src/app/stage/CardLayer.tsx`, so they do not re-render `Firstmate` or `VoiceInput`.
   The composer's growth reaches the stage as the CSS variable `--prompt-rise`, never through the store, and the stage subscribes only to whether there is a draft, so typing never re-renders it (`docs/composer.md`).
-  Each key's spin kick is read from the store by the character's own drawing frame (`Firstmate`'s `kick` as a reader), not passed down as a prop (INF-1073).
+  Each key's count is read from the store by the character's own drawing frame (`Firstmate`'s `kick` as a reader), not passed down as a prop (INF-1073); the listening rings stand still, so it draws nothing today.
   `tests/browser/typing-stage.test.tsx` holds this by count, never by time: the browser's call counters say how often `HomeMate` and `Firstmate` ran while a sentence was typed, so a busy machine cannot fail it.
   Stack visibility is `reconcileStack` in `src/renderer/src/app/stack.ts`: arrivals keep local selection, project focus holds other projects back, and every snapshot applies the card owner's exact released-update seen marks, with this window's own reported sightings drawn over them as read until the owner's mark comes back (the intent table's `seen`, `src/shared/intents.ts`).
   Reading, elapsed time and paging never hide notes; only ordinary lifecycle actions remove them.

@@ -844,7 +844,7 @@ export function drawFrame(
   );
   const glowCol = fmMix(fmMixRgb(accRgb, hotRgb, heatWire), coolRgb, ck);
   const glowRgb: Rgb = fmMixRgb(fmMixRgb(accRgb, hotRgb, heatWire), coolRgb, ck);
-  // Listening: slow deep breath + live voice level; other states stay steady.
+  // The size breath and voice level ride `cur.breath`, which every state's target now holds at 0.
   // A send-off adds one small exhale at the moment of emission.
   const breathe =
     (1 + cur.breath * Math.sin(now / 650) + (level || 0) * cur.breath * 1.6) *

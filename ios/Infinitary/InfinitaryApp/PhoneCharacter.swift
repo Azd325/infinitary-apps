@@ -373,7 +373,7 @@ enum CharacterPainter {
     private static let edges: [(Int, Int)] = (0..<16).flatMap { i in
         (i + 1..<16).filter { j in (i ^ j).nonzeroBitCount == 1 }.map { (i, $0) }
     }
-    /// The listening form: two counter-rotating hexagons, and the inner square's vertices sinking to the centre.
+    /// The listening form: two hexagons standing in the app icon's pose, and the inner square's vertices sinking to the centre.
     private static let rings = [[0, 1, 5, 4, 12, 8], [9, 11, 10, 14, 15, 13], [2, 3, 7, 6]]
     private static let slots: [(ring: Int, k: Int, n: Int)] = (0..<16).map { vertex in
         let ring = rings.firstIndex { $0.contains(vertex) }!
