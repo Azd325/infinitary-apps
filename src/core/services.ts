@@ -88,6 +88,7 @@ import { PersonalStore } from "./personal/personalStore";
 import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { CREWMATE_TOOLS } from "./pi/crewmateTaskTools";
+import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
 import { createPiSessionFactory } from "./pi/sessionFactory";
 import { readKeptValidationEvidence } from "./pi/validationEvidence";
@@ -186,6 +187,8 @@ export async function createServices(
   // Every development and end-to-end stand-in this run names, read once; a
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
+  // Before the first Pi runtime below, so none of them asks the real pi.dev.
+  if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   // The person's shell's search path, asked once (a run asked as its code
   // loaded, main/runCommand.ts): every child the core starts runs on it
   // (hostEnv.ts). Awaited below, before anything that can dispatch work.

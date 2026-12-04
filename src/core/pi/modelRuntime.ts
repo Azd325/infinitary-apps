@@ -113,7 +113,25 @@ export function withHonestReasoning<
   return usable ? model : { ...model, reasoning: false };
 }
 
+/**
+ * The stand-in pi.dev every runtime's catalog asks when its own options name
+ * none: an unpackaged run's `INFINITARY_PI_CATALOG_URL` (`standIns.ts`), so a check of
+ * a live catalog request reaches a local server from every runtime the app
+ * makes, never the real pi.dev. Unset, Pi asks pi.dev itself.
+ */
+let catalogStandIn: string | undefined;
+
+/** Points every runtime made from now on at `url`; the answer puts back the one before. */
+export function standInCatalog(url: string | undefined): () => void {
+  const before = catalogStandIn;
+  catalogStandIn = url;
+  return () => {
+    catalogStandIn = before;
+  };
+}
+
 export async function createModelRuntime(options: ModelRuntimeOptions): Promise<ModelRuntime> {
+  const catalogBaseUrl = options.catalogBaseUrl ?? catalogStandIn;
   const base = {
     authPath: options.authPath,
     modelsPath: options.connectionProvider || options.bedrockAccount ? null : options.modelsPath,
@@ -121,7 +139,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       ? { credentials: new InMemoryCredentialStore(), refreshOnCreate: false }
       : {}),
     ...(options.modelsStorePath ? { modelsStorePath: options.modelsStorePath } : {}),
-    ...(options.catalogBaseUrl ? { catalogBaseUrl: options.catalogBaseUrl } : {}),
+    ...(catalogBaseUrl ? { catalogBaseUrl } : {}),
   };
   // Offline: the bundled catalog and this store's last overlay, no network.
   const runtime = await ModelRuntime.create({ ...base, allowModelNetwork: false });
@@ -255,13 +273,14 @@ export async function createCatalogRuntime(options: {
   fetch: (providers: readonly string[], stop?: AbortSignal) => Promise<void>;
 }> {
   const credentials = new InMemoryCredentialStore();
+  const catalogBaseUrl = options.catalogBaseUrl ?? catalogStandIn;
   const runtime = await ModelRuntime.create({
     // No models.json: the catalog stays Pi's own, never a person's config.
     modelsPath: options.modelsStorePath
       ? join(dirname(options.modelsStorePath), "catalog-only-models.json")
       : null,
     ...(options.modelsStorePath ? { modelsStorePath: options.modelsStorePath } : {}),
-    ...(options.catalogBaseUrl ? { catalogBaseUrl: options.catalogBaseUrl } : {}),
+    ...(catalogBaseUrl ? { catalogBaseUrl } : {}),
     credentials,
     refreshOnCreate: true,
     allowModelNetwork: false,
