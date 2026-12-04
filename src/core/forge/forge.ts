@@ -470,11 +470,6 @@ export interface Forge {
     title: string;
     body: string;
     draft?: boolean;
-    /**
-     * With `draft`: a host that refuses drafts in this repository, as GitHub
-     * does on some plans, opens it ready instead of refusing the change.
-     */
-    readyWithoutDraft?: boolean;
     base?: string;
     source?: string;
   }): Promise<ForgeChange>;

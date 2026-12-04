@@ -114,41 +114,37 @@ describe("GitHubForge in a project whose merges need a review", () => {
     expect(await noReview.forge.reviewRequired("main")).toBe(false);
   });
 
-  it("opens a review draft ready where the repository's plan has no drafts, and only when asked to", async () => {
-    const refusing = () =>
-      stub({
-        "GET /repos/octo/meter": () => ({ json: { default_branch: "main" } }),
-        "POST /repos/octo/meter/pulls": (seen) =>
-          (seen.body as { draft?: boolean }).draft
-            ? {
-                status: 422,
-                json: {
-                  message: "Validation Failed",
-                  errors: [
-                    {
-                      resource: "PullRequest",
-                      code: "custom",
-                      message: "Draft pull requests are not supported in this repository.",
-                    },
-                  ],
-                },
-              }
-            : { status: 201, json: PULL },
-      });
-    const input = { branch: "fm/task-1", title: "fix: correct meter", body: "Why", draft: true };
-    const ready = await refusing();
-    await expect(
-      ready.forge.openChange({ ...input, readyWithoutDraft: true }),
-    ).resolves.toMatchObject({
-      number: 23,
+  // The captain's answer on the review of INF-8763: a refused draft stops
+  // "without opening ready or asking reviewers".
+  it("opens nothing when the repository's plan refuses a review draft", async () => {
+    const { forge, seen } = await stub({
+      "GET /repos/octo/meter": () => ({ json: { default_branch: "main" } }),
+      "POST /repos/octo/meter/pulls": () => ({
+        status: 422,
+        json: {
+          message: "Validation Failed",
+          errors: [
+            {
+              resource: "PullRequest",
+              code: "custom",
+              message: "Draft pull requests are not supported in this repository.",
+            },
+          ],
+        },
+      }),
     });
+    await expect(
+      forge.openChange({
+        branch: "fm/task-1",
+        title: "fix: correct meter",
+        body: "Why",
+        draft: true,
+      }),
+    ).rejects.toThrow(/422.*Nothing was written.*Draft pull requests are not supported/);
     expect(
-      ready.seen
+      seen
         .filter((call) => call.method === "POST")
         .map((call) => (call.body as { draft?: boolean }).draft),
-    ).toEqual([true, undefined]);
-    const kept = await refusing();
-    await expect(kept.forge.openChange(input)).rejects.toThrow();
-    expect(kept.seen.filter((call) => call.method === "POST")).toHaveLength(1);
+    ).toEqual([true]);
   });
 });

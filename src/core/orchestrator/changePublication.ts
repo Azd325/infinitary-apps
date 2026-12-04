@@ -765,7 +765,7 @@ export class ChangePublication {
                   ...(prerequisite && !existing ? { draft: hasChangeRequests(forge.kind) } : {}),
                 }
               : {}),
-            ...(reviewDraft ? { draft: true, readyWithoutDraft: true } : {}),
+            ...(reviewDraft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(input.base ? { base: input.base } : {}),
             ...(input.record ? { record: true } : {}),
@@ -796,11 +796,9 @@ export class ChangePublication {
           body: input.body ?? "",
           ...(input.base ? { base: input.base } : {}),
           ...(read === branch ? {} : { source: read }),
-          ...(prerequisite && hasChangeRequests(forge.kind)
+          ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
             ? { draft: true }
-            : reviewDraft
-              ? { draft: true, readyWithoutDraft: true }
-              : {}),
+            : {}),
         });
         if (!hasChangeRequests(forge.kind)) described = keepsNoDescription(forge);
       }

@@ -387,7 +387,6 @@ export class GitHubForge implements Forge {
     title: string;
     body: string;
     draft?: boolean;
-    readyWithoutDraft?: boolean;
     base?: string;
   }): Promise<ForgeChange> {
     const base =
@@ -399,33 +398,22 @@ export class GitHubForge implements Forge {
           "Could not read the base branch; no pull request was sent.",
         );
       }));
-    const send = (draft: boolean) =>
-      this.apiCall(
-        "POST",
-        `${this.repoPath()}/pulls`,
-        JSON.stringify({
-          title: input.title,
-          head: this.location.source
-            ? `${this.location.source.fullName.split("/")[0]}:${input.branch}`
-            : input.branch,
-          ...(this.location.source
-            ? { head_repo: this.location.source.fullName.split("/").at(-1) }
-            : {}),
-          base,
-          body: input.body,
-          ...(draft ? { draft: true } : {}),
-        }),
-      );
-    let answer = await send(input.draft === true);
-    // GitHub refuses a draft where the repository's plan has none, with a 422
-    // that opened nothing, so sending it again ready opens it once.
-    if (
-      answer.status === 422 &&
-      input.draft &&
-      input.readyWithoutDraft &&
-      /draft/i.test(answer.body)
-    )
-      answer = await send(false);
+    const answer = await this.apiCall(
+      "POST",
+      `${this.repoPath()}/pulls`,
+      JSON.stringify({
+        title: input.title,
+        head: this.location.source
+          ? `${this.location.source.fullName.split("/")[0]}:${input.branch}`
+          : input.branch,
+        ...(this.location.source
+          ? { head_repo: this.location.source.fullName.split("/").at(-1) }
+          : {}),
+        base,
+        body: input.body,
+        ...(input.draft ? { draft: true } : {}),
+      }),
+    );
     if (answer.status !== 201)
       throw changeWriteError(answer.status, "opening the pull request", answer.body);
     return changeOf(JSON.parse(answer.body) as PullJson, input.branch);

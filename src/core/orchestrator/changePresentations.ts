@@ -703,7 +703,6 @@ export class ChangePresentations {
           title,
           body,
           ...(opening?.draft !== undefined ? { draft: opening.draft } : {}),
-          ...(opening?.readyWithoutDraft ? { readyWithoutDraft: true } : {}),
           ...(opening?.base ? { base: opening.base } : {}),
         });
         if (opened.number) publication.number = opened.number;

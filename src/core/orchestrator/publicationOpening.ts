@@ -1,8 +1,6 @@
 /** How `ChangePresentations` opens or updates a change's publication, as its caller asks. */
 export type PublicationOpening = {
   draft?: boolean;
-  /** With `draft`, opens it ready where the host refuses drafts (`Forge.openChange`). */
-  readyWithoutDraft?: boolean;
   /** A merge-card walk for a selected request may update it, never open a replacement. */
   selectedRequest?: number;
   /** The branch the change targets when it opens (INF-1873); an open change keeps its own. */
