@@ -12,3 +12,12 @@ What the first mate is now told:
 - **The `named-model-wait` wake:** when the waiting name is no model's key but an everyday name for exactly one offered model, set that key with `update_task override_model_id` and `start_now` without asking; otherwise ask as before.
 
 The fixed context grows by about 52 tokens, all in the `override_model_id` description (24,413 to 24,465 by `tests/helpers/promptBudget.ts`'s count). The count line is served once per conversation and again only when it changes; the read costs nothing until called.
+
+Served sentences removed or altered (`node scripts/served-sentences.ts`):
+
+1. tool spawn_crewmate · shape
+   - Before: override_model_id: The user-named model: exact id or provider-qualified key if the provider matters.
+   - After: override_model_id: The user-named model, as a key from models_by_intelligence_bucket or app_state read models.offered, provider-qualified if the provider matters.
+   - Mark: kept. It still asks for an exact key, provider-qualified when the provider matters, and now says where the key comes from.
+
+The `named-model-wait` wake, which the script does not read, keeps its sentence asking the captain on a card, now opened by "Otherwise" after the new sentence.
