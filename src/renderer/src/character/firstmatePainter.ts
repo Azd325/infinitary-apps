@@ -782,8 +782,11 @@ export function drawFrame(
   const mtSpin = mtB?.spin ?? 1;
   const turnA = cur.sa * cinchB.spin * mtSpin + (wp?.sa ?? 0) + (snB?.spin ?? 0);
   const turnB = cur.sb * cinchB.spin * mtSpin + (wp?.sb ?? 0);
-  sim.a += (calm ? driftLimited(turnA, CALM.driftSa) : turnA) * dt;
-  sim.b += (calm ? driftLimited(turnB, CALM.driftSb) : turnB) * dt;
+  // Calm and listening, the frame holds its turn too: the flat rings stand in
+  // the icon's pose, and a turning frame behind them would still shade their dots.
+  const held = calm && state === "listening" ? 0 : 1;
+  sim.a += (calm ? driftLimited(turnA, CALM.driftSa) : turnA) * dt * held;
+  sim.b += (calm ? driftLimited(turnB, CALM.driftSb) : turnB) * dt * held;
   // The fireball turns the frame to follow its crossing, and back.
   if (mtB && mv === "fireball") sim.a += (mtB.follow - sim.meteorFollow) * 0.55;
   sim.meteorFollow = mv === "fireball" ? (mtB?.follow ?? 0) : 0;

@@ -45,12 +45,12 @@ function seeded(seed: number): () => number {
 type Typing = { keysAt: readonly number[]; voice: (frame: number) => number };
 
 /** Every vertex the painter's paths went through on the last frame, in order. */
-type Drawn = { pixels: Uint8ClampedArray; points: number[][] };
+type Drawn = { pixels: Uint8ClampedArray; points: number[][]; turn: [number, number] };
 
 /**
  * Draws `frames` listening frames from a fresh character, with keystrokes at
  * the frames `keysAt` names and the voice level `voice` gives, and returns the
- * last frame's pixels and path points.
+ * last frame's pixels and path points, and the frame's turn behind the rings.
  */
 function drawListening(calm: boolean, frames: number, typing: Typing): Drawn {
   vi.spyOn(Math, "random").mockImplementation(seeded(8768));
@@ -88,7 +88,7 @@ function drawListening(calm: boolean, frames: number, typing: Typing): Drawn {
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   canvas.remove();
   vi.restoreAllMocks();
-  return { pixels, points: points.map(([x = 0, y = 0]) => [x, y]) };
+  return { pixels, points: points.map(([x = 0, y = 0]) => [x, y]), turn: [sim.a, sim.b] };
 }
 
 const QUIET: Typing = { keysAt: [], voice: () => 0 };
@@ -131,4 +131,6 @@ test("the calm rings hold the app icon's pose through listening", () => {
       Math.abs(x - SIZE / 2) < 0.01 && Math.abs(y - (SIZE / 2 - 0.4 * SIZE)) < 0.01,
   );
   expect(top).toBeDefined();
+  // The frame behind the flat rings holds its turn too, so nothing shades their dots differently.
+  expect(late.turn).toEqual(early.turn);
 });

@@ -329,8 +329,11 @@ final class CharacterMotion: @unchecked Sendable {
         let meteorSpin = meteor?.spin ?? 1
         let turnA = pose.cur.sa * body.spin * meteorSpin + (warp?.sa ?? 0) + (CharacterSupernova.body(of: pose)?.spin ?? 0)
         let turnB = pose.cur.sb * body.spin * meteorSpin + (warp?.sb ?? 0)
-        pose.a += (calmOn ? CharacterCalm.drift(turnA, limit: CharacterCalm.driftSa) : turnA) * dt
-        pose.b += (calmOn ? CharacterCalm.drift(turnB, limit: CharacterCalm.driftSb) : turnB) * dt
+        // Calm and listening, the frame holds its turn too: the flat rings stand in the icon's pose, and a turning
+        // frame behind them would still shade their dots.
+        let held: Double = calmOn && mode == .listening ? 0 : 1
+        pose.a += (calmOn ? CharacterCalm.drift(turnA, limit: CharacterCalm.driftSa) : turnA) * dt * held
+        pose.b += (calmOn ? CharacterCalm.drift(turnB, limit: CharacterCalm.driftSb) : turnB) * dt * held
         let follow = pose.variant == .fireball ? meteor?.follow ?? 0 : 0
         if meteor != nil, pose.variant == .fireball { pose.a += (follow - meteorFollow) * 0.55 }
         meteorFollow = follow
