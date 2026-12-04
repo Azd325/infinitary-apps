@@ -32,6 +32,7 @@ import { addNotesCarried } from "./notesCarriedMigration";
 import { stampPlanChainTicks } from "./planChainTicks";
 import { addProjectFileRuleColumns } from "./projectFileMigration";
 import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
+import { guardReaderOffers } from "./readerOffersMigration";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
 import { addReviewGateColumn } from "./reviewGateMigration";
@@ -1673,6 +1674,7 @@ export const MIGRATIONS: readonly Migration[] = [
   addNotesCarried,
   addReviewGateColumn,
   addJobEnds,
+  guardReaderOffers,
 ];
 
 /**
