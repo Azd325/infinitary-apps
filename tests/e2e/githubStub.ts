@@ -201,6 +201,7 @@ export async function startGitHubStub(
   const deletedBranches: string[] = [];
   let openedChecks: StubCheckRun[] | undefined;
   let openedReview: StubReview | undefined;
+  let openedFiles: string[] | undefined;
   const readied: number[] = [];
   const reviewRequests: { number: number; reviewers: string[] }[] = [];
   let mergeButtons = { squash: true, merge: true, rebase: true };
@@ -905,6 +906,7 @@ export async function startGitHubStub(
           const pull: StubPull = { number: nextNumber++, branch, title: body.title ?? "" };
           if (body.body !== undefined) pull.body = body.body;
           if (openedChecks) pull.checks = openedChecks;
+          if (openedFiles) pull.files = [...openedFiles];
           if (body.draft === true) pull.draft = true;
           if (openedReview) {
             if (pull.draft) pull.readyReview = openedReview;
@@ -1511,6 +1513,9 @@ export async function startGitHubStub(
     },
     setOpenedReview: (review) => {
       openedReview = review;
+    },
+    setOpenedFiles: (files) => {
+      openedFiles = files;
     },
     readied: () => [...readied],
     reviewRequests: () => reviewRequests.map((ask) => ({ ...ask })),

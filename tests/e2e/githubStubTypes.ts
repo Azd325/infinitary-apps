@@ -286,6 +286,8 @@ export type GitHubStub = {
   setOpenedChecks: (runs: StubCheckRun[]) => void;
   /** The review GitHub holds each pull request the app opens from now on for, once it is ready. */
   setOpenedReview: (review: StubReview | undefined) => void;
+  /** The changed files each pull request the app opens from now on lists. */
+  setOpenedFiles: (files: string[] | undefined) => void;
   /** Each pull request marked ready for review (`markPullRequestReadyForReview`), by number, in order. */
   readied: () => number[];
   /** Each review request a caller sent (`POST .../pulls/N/requested_reviewers`), in order. */

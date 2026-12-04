@@ -43,7 +43,7 @@ import { pressKey } from "./windowKeys";
 const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString().trim();
 
 /** A direct-pr project whose origin, through git's `insteadOf`, is a bare repository here. */
-function seedPushedProject(userDataDir: string, name: string, origin: string) {
+function seedPushedProject(userDataDir: string, name: string, origin: string, autonomy = false) {
   const bare = join(userDataDir, `${name}.git`);
   git("init", "--bare", "--initial-branch=main", bare);
   const dir = join(userDataDir, name);
@@ -65,6 +65,7 @@ function seedPushedProject(userDataDir: string, name: string, origin: string) {
     runsOn: null,
     delivery: "direct-pr",
     rigor: "quick",
+    autonomy,
     addedAt: 1,
   });
   seedHostedOrigins(db, userDataDir);
@@ -119,6 +120,10 @@ test("github: the crew's draft goes for review on the click, a named reviewer is
   ]);
   // Once ready, GitHub holds it for that review and asks Alice.
   github.setOpenedReview({ decision: "REVIEW_REQUIRED", requested: [{ login: "alice" }] });
+  // Its code owners file names Alice for the file the change touches, so the
+  // card names who the click asks.
+  github.setOpenedFiles(["src/meter.ts"]);
+  github.setCheckFiles({ ".github/CODEOWNERS": "/src/ @alice\n" });
   const scenarios = [reviewerReply, githubChange];
   let launched = await launchApp({
     withMockProvider: true,
@@ -143,6 +148,7 @@ test("github: the crew's draft goes for review on the click, a named reviewer is
     await expect(button).toBeVisible({ timeout: 30_000 });
     const strip = factsStrip(cardBody(page, MOCK_GITHUB_CHANGE.title));
     await expect(strip.cell("change")).toContainText(`#100 · ${m.settleChangeDraft()}`);
+    await expect(strip.approval).toContainText(m.settleApprovalDraftAsksOwners({ who: "@alice" }));
     await regionShot(card, test.info().outputPath("evidence", "github-draft-card.png"));
     await heroShot(launched.app, page, {
       region: card,
@@ -204,6 +210,80 @@ test("github: the crew's draft goes for review on the click, a named reviewer is
       .toEqual([{ number: 100, sha: head }]);
     expect(github.readied()).toEqual([100]);
     expect(github.reviewRequests()).toHaveLength(1);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// The captain's answer on the review of INF-8763: "Send automatically with
+// autonomy on, without waiting for you". With autonomy on, the app takes the
+// merge card at green itself: it sends the draft for review once, with no
+// click, and merges only after the approval.
+test("github, autonomy on: the app sends the crew's draft for review once with no click, and merges only once approved (INF-8759)", async () => {
+  const userDataDir = scratchDir("infinitary-review-draft-autonomy-");
+  const project = seedPushedProject(
+    userDataDir,
+    "meterlab",
+    "https://github.com/octo/meterlab.git",
+    true,
+  );
+  seedGitHubSignIn(userDataDir);
+  const github = await startGitHubStub();
+  github.headOf(project.head);
+  github.onPutIn((sha) => git("-C", project.bare, "update-ref", "refs/heads/main", sha));
+  github.setRulesets([
+    {
+      id: 7,
+      name: "main",
+      bypass: "never",
+      rules: [{ type: "pull_request", parameters: { required_approving_review_count: 1 } }],
+    },
+  ]);
+  github.setOpenedReview({ decision: "REVIEW_REQUIRED", requested: [{ login: "alice" }] });
+  github.setOpenedFiles(["src/meter.ts"]);
+  github.setCheckFiles({ ".github/CODEOWNERS": "/src/ @alice\n" });
+  const scenarios = [githubChange];
+  let launched = await launchApp({
+    withMockProvider: true,
+    scenarios,
+    userDataDir,
+    env: { ...github.env, ...SHORT_TICK },
+  });
+  try {
+    const { page } = launched;
+    const title = `meterlab ${GITHUB_CHANGE_PROMPT_MARKER}`;
+    await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
+    await expect.poll(() => github.readied(), { timeout: 45_000 }).toEqual([100]);
+    const task = await taskOf(page, title);
+    const head = project.head(task.repo?.branch ?? "");
+    expect(github.pulls()).toMatchObject([{ number: 100 }]);
+    await expect
+      .poll(() => readSavedData(userDataDir, (db) => new TaskStore(db).get(task.id)?.delivery), {
+        timeout: 20_000,
+      })
+      .toMatchObject({
+        mergeAuthorization: { status: "standing", waiting: { on: "review" } },
+        reviewDraft: { number: 100, draft: false, sent: { head } },
+      });
+    expect(github.merges()).toEqual([]);
+    expect(github.reviewRequests()).toEqual([]);
+
+    // Alice approves; the start stands in for the kept merge's timed read.
+    github.setReview(100, undefined);
+    await launched.close();
+    launched = await launchApp({
+      withMockProvider: true,
+      scenarios,
+      userDataDir,
+      env: { ...github.env, ...SHORT_TICK },
+    });
+    await expect
+      .poll(() => github.merges().map((merge) => ({ number: merge.number, sha: merge.sha })), {
+        timeout: 60_000,
+      })
+      .toEqual([{ number: 100, sha: head }]);
+    expect(github.readied()).toEqual([100]);
   } finally {
     await launched.close();
     await github.close();
