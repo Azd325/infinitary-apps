@@ -8,6 +8,10 @@
     {
       "id": "decision-models-journey-pi-order",
       "reason": "A journey now expects OpenCode Go's three decision models in the order Pi's own provider lists them since the Pi update; only the test changes."
+    },
+    {
+      "id": "kept-files-journey-kept-after-remove",
+      "reason": "A journey's seeded kept files now say when they were kept, as the app records it, so the files it seeds after a Remove stay until the purge it checks; only the test changes."
     }
   ]
 }
