@@ -715,7 +715,7 @@ export class CardStore {
     );
     return rows.flatMap((row) => {
       let actions: Card["actions"];
-      let offerId: string | undefined;
+      let offerId: string | null | undefined;
       try {
         offerId = closingAction(
           actionsOf.all(row.id) as ObservationRow[],
