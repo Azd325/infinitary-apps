@@ -489,15 +489,21 @@ export class PersonalExtensions {
 
   /**
    * The task building a panel right now, which refuses its removal
-   * (outside issue #318): a panel with uncommitted changes while a live
-   * task's turn is underway, since that turn's commit would take them. It
-   * names the task holding the changes (`panelHolder`), else the live task
-   * whose turn is underway. A task idle between turns, waiting on the
-   * captain, or done, dropped or not started builds nothing, since every
-   * turn ends in a commit. Stamps first, as a reconcile does, so a save
-   * that landed since the last pass already names its task.
+   * (outside issue #318): the panel's own task (its builder, else the task
+   * its manifest names) while that task is live and its turn underway,
+   * saved yet or not, since the crewmate would write into a deleted folder;
+   * or, for a panel with uncommitted changes, the live task whose underway
+   * turn's commit would take them - the one holding them (`panelHolder`),
+   * else any. A task idle between turns, waiting on the captain, or done,
+   * dropped or not started builds nothing, since every turn ends in a
+   * commit. Stamps first, as a reconcile does, so a save that landed since
+   * the last pass already names its task.
    */
   async buildingTask(id: string): Promise<string | null> {
+    const entry = this.loaded.get(id);
+    const own =
+      entry?.source === "yours" ? (entry.builder ?? entry.manifest.origin?.taskId) : undefined;
+    if (own && this.liveTasks.has(own) && this.underway(own)) return own;
     const touched =
       this.liveTasks.size === 0 ? await this.touched() : await this.serialWrite(() => this.stamp());
     if (!touched.includes(id)) return null;

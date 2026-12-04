@@ -922,9 +922,9 @@ describe("PersonalExtensions live build loop (Step 4)", () => {
   // Formal verification, rule 1 (the captain's report that a panel could
   // not be removed, and outside issue #318): a removal is refused exactly
   // while a live crewmate session is building that panel, and otherwise
-  // removes. Bounded over the building task's states, whether its session
-  // is live, another task's session, and whether the panel has changes no
-  // turn has committed yet.
+  // removes. Bounded over the panel's own task's states, whether its
+  // session is live, another task's session, and whether the panel has
+  // changes no turn has committed yet.
   describe("refuses a removal exactly while a live turn is building the panel", () => {
     const builder = ["queued", "running", "idle", "interrupted", "completed", "cancelled"] as const;
     const other = ["none", "live-idle", "live-running"] as const;
@@ -958,8 +958,10 @@ describe("PersonalExtensions live build loop (Step 4)", () => {
           if (elsewhere !== "none") service.beginLiveTask("t-b");
           if (changed) h.write("clock/panel.tsx", `${PANEL}\n// a revision no turn committed`);
           await service.refresh();
-          // Typed from the rule: a live session's turn is underway only for a running task.
-          const aBuilds = changed && live && status === "running";
+          // Typed from the rule: a live session's turn is underway only for a
+          // running task. The panel's own task builds it, saved yet or not;
+          // another builds it only through changes its turn's commit would take.
+          const aBuilds = live && status === "running";
           const bBuilds = changed && elsewhere === "live-running";
           const answer = await service.remove("clock");
           if (aBuilds || bBuilds) {
