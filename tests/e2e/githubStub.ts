@@ -1497,7 +1497,9 @@ export async function startGitHubStub(
             send(405, { message: "Pull Request has merge conflicts" });
             return;
           }
-          if (reviewHolds(number)) {
+          // An administrator's merge goes past the review, as GitHub lets it
+          // under branch protection that allows bypassing.
+          if (reviewHolds(number) && !reviewsHeld.get(number)?.adminMayMerge) {
             send(405, { message: STUB_REVIEW_REFUSAL });
             return;
           }

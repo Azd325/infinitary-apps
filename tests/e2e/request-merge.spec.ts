@@ -23,7 +23,7 @@ import {
 } from "./apiWriteCases";
 import { startDemo } from "./demo";
 import { cardBody } from "./frames";
-import { seedGitHubSignIn, startGitHubStub } from "./githubStub";
+import { type StubReview, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { GITLAB_STUB_PROJECT, seedGitLabSignIn, startGitLabStub } from "./gitlabStub";
 import { launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
@@ -223,13 +223,14 @@ test("a merge card that continues the task merges its own pull request and the t
   }
 });
 
-// INF-8759's approved plan, piece 1: a pull request GitHub still holds for a
-// review its rules require reads Merge once approved and names who it waits
-// on, code owners marked; the click keeps the approval, the task waits on
-// that review, and once GitHub reads the approved version clean the app
-// merges it on its own.
-test("a review the host requires names its reviewers, the click waits for it, and an approval merges (INF-8759)", async () => {
-  const userDataDir = scratchDir("infinitary-request-review-");
+/**
+ * A crewmate's pull request GitHub holds for `review`, with the merge card
+ * and the offer the host published for it once the checks passed. The check
+ * watch reads the pull request again as the app starts, and GitHub's review
+ * with it.
+ */
+async function seedReviewedOffer(dir: string, review: StubReview) {
+  const userDataDir = scratchDir(`infinitary-request-${dir}-`);
   const taskId = "reviewtask";
   const repo = seedRepo(userDataDir, taskId);
   const github = await startGitHubStub();
@@ -239,12 +240,7 @@ test("a review the host requires names its reviewers, the click waits for it, an
     body: "The crewmate's work, waiting on a review.",
   };
   github.serveNumbered({ ...change, branch: repo.branch, headSha: repo.headSha });
-  // GitHub asks Alice, and the web owners team as code owners.
-  const REVIEWERS = "@alice, @octo/web-owners";
-  github.setReview(change.number, {
-    decision: "REVIEW_REQUIRED",
-    requested: [{ login: "alice" }, { team: "web-owners", codeOwner: true }],
-  });
+  github.setReview(change.number, review);
   seedGitHubSignIn(userDataDir);
   const db = openDatabase(userDataDir);
   seedProject(db, {
@@ -267,9 +263,6 @@ test("a review the host requires names its reviewers, the click waits for it, an
     worktreeDir: repo.worktreeDir,
     branch: repo.branch,
   });
-  // The crewmate's merge card and the offer the host published for it once
-  // the checks passed at this version. The check watch reads the pull
-  // request again as the app starts, and GitHub's review with it.
   const title = "The crewmate's work is ready";
   const cardId = `card-${taskId}-ready`;
   const offerId = "offer-review";
@@ -320,6 +313,21 @@ test("a review the host requires names its reviewers, the click waits for it, an
     ],
   });
   db.close();
+  return { userDataDir, taskId, repo, github, change, title };
+}
+
+// INF-8759's approved plan, piece 1: a pull request GitHub still holds for a
+// review its rules require reads Merge once approved and names who it waits
+// on, code owners marked; the click keeps the approval, the task waits on
+// that review, and once GitHub reads the approved version clean the app
+// merges it on its own.
+test("a review the host requires names its reviewers, the click waits for it, and an approval merges (INF-8759)", async () => {
+  // GitHub asks Alice, and the web owners team as code owners.
+  const REVIEWERS = "@alice, @octo/web-owners";
+  const { userDataDir, taskId, repo, github, change, title } = await seedReviewedOffer("review", {
+    decision: "REVIEW_REQUIRED",
+    requested: [{ login: "alice" }, { team: "web-owners", codeOwner: true }],
+  });
 
   let launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
   try {
@@ -385,6 +393,58 @@ test("a review the host requires names its reviewers, the click waits for it, an
           message: change.body,
         },
       ]);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// INF-8780 f1, the captain's answer: "Show Merge the pull request for such
+// sign-ins; still merges at once". A sign-in GitHub lets merge past the
+// review is offered the plain merge, told it may merge without the review,
+// and its click merges at once; Activity says the review was skipped.
+test("a sign-in GitHub lets skip the review sees Merge the pull request, and its click merges at once (INF-8780)", async () => {
+  const { userDataDir, repo, github, change, title } = await seedReviewedOffer("review-admin", {
+    decision: "REVIEW_REQUIRED",
+    requested: [{ login: "alice" }],
+    adminMayMerge: true,
+  });
+  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  try {
+    const { page } = launched;
+    const card = shownCard(page, title);
+    await expect(card).toBeVisible();
+    await expect(factsStrip(cardBody(page, title)).approval).toContainText(
+      m.settleApprovalSignInMaySkip({ state: m.settleApprovalWaitsOn({ who: "@alice" }) }),
+      { timeout: 30_000 },
+    );
+    const button = page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true });
+    await expect(button).toBeVisible();
+    await expect(page.getByRole("button", { name: MERGE_WORDS.onceApproved })).toHaveCount(0);
+    await regionShot(card, test.info().outputPath("admin-review-card.png"));
+    await pressKey(button, "Enter");
+    await expect
+      .poll(() => github.merges(), { timeout: 30_000 })
+      .toEqual([
+        {
+          number: change.number,
+          sha: repo.headSha,
+          method: "squash",
+          title: change.title,
+          message: change.body,
+        },
+      ]);
+    await expandDock(page, "activity");
+    await expect(
+      page.getByText(
+        m.mergedChangeSkippedReview({
+          change: `#${change.number}`,
+          place: "GitHub",
+          who: "@alice",
+        }),
+      ),
+    ).toBeVisible({ timeout: 20_000 });
+    await page.screenshot({ path: test.info().outputPath("admin-merged.png") });
   } finally {
     await launched.close();
     await github.close();
