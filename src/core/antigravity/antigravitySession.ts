@@ -90,12 +90,23 @@ import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
  * the `refusal` stop, so every other failure is prose.
  */
 
+/**
+ * The longest tool answer the program hands its model whole, in bytes. The
+ * program cuts a longer one to its two ends, about 9,800 bytes in all, and
+ * saves the whole in its own folder, which the seat has no tool to open.
+ * Measured on the seat's sessions with program 1.5.23: the largest answer
+ * served whole was 9,280 bytes and the smallest cut one 10,709. The
+ * program's documented settings name no such limit for an MCP server.
+ */
+export const ANTIGRAVITY_TOOL_ANSWER_WHOLE = 9_000;
+
 export const ANTIGRAVITY_CONTROL_PROFILE: ControlProfile = {
   steer: "native",
   interruptGranularity: "turn",
   quotaEvents: false,
   backgroundWork: "client",
   failureSignals: "text",
+  toolAnswerWhole: ANTIGRAVITY_TOOL_ANSWER_WHOLE,
 };
 
 /**
