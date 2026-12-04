@@ -1286,6 +1286,30 @@ describe("a card body's form (inline decisions, contract 4.22)", () => {
     expect(onAnswers).not.toHaveBeenCalled();
   });
 
+  it("INF-8777: accepts a step count only within the frame's answer total", () => {
+    const { controller, onAnswers } = formHarness();
+    controller.receive({ fm: 2, type: "ready" });
+    for (let of = 0; of <= reading.answers.length; of++) {
+      const report = {
+        ...reading,
+        answered: of,
+        changed: 0,
+        picked: 0,
+        of,
+        answers: reading.answers.slice(0, of),
+      };
+      for (const steps of [undefined, 0, 1, 2, 3]) {
+        onAnswers.mockClear();
+        const withSteps = steps === undefined ? report : { ...report, steps };
+        controller.receive({ fm: 2, type: "answers", ...withSteps });
+        if (steps === undefined || steps <= of)
+          expect(onAnswers).toHaveBeenCalledExactlyOnceWith(withSteps);
+        else expect(onAnswers).not.toHaveBeenCalled();
+      }
+    }
+    controller.dispose();
+  });
+
   it("collects a fresh reading for a footer click, and gives up on a frame that does not answer", async () => {
     vi.useFakeTimers();
     try {

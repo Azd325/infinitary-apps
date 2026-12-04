@@ -308,11 +308,9 @@ export function StackedCard({
   // answer (the captain's Q2 A); a non-closing one sends what there is.
   const unanswered = asking && answers.answered < answers.of;
   const closeRef = useRef<HTMLButtonElement>(null);
-  // Moving between the body's questions (docs/keyboard.md, "Moving between
-  // a card's questions"): a playable preview's settings are its own
-  // controls', so only a decision's questions are stepped through. A body
-  // that only brings a style sheet is a decision (INF-5452).
-  const stepping = !isPlayableBody(card.body);
+  const playable = isPlayableBody(card.body);
+  const steps = answers?.steps ?? 0;
+  const stepping = steps > 0;
   const questionRef = useRef<StepQuestions | null>(null);
   const bodyElement = useRef<HTMLDivElement | null>(null);
   const placeRef = useCardReadingPlace(card.id, active);
@@ -416,8 +414,8 @@ export function StackedCard({
             }}
           >
             <QuestionStepper
-              words={footerAnswers(answers, false)}
-              questions={answers.of}
+              words={footerAnswers(answers, playable)}
+              questions={steps}
               onStep={(step, unpicked) =>
                 void stepQuestions({ step, unpicked, wrap: true, restart: false, keyboard: false })
               }
@@ -438,7 +436,7 @@ export function StackedCard({
               whiteSpace: "nowrap",
             }}
           >
-            {footerAnswers(answers, !stepping)}
+            {footerAnswers(answers, playable)}
           </span>
         )}
         {filesFirst && (card.actions.length > 0 || noteDone) && (
@@ -779,7 +777,7 @@ export function StackedCard({
                 if (admitted.current) setCardAnswers(card.id, reading);
                 else heldAnswers.current = reading;
               },
-              ...(stepping ? {} : { preview: true as const }),
+              ...(playable ? { preview: true as const } : {}),
             }}
             collectRef={collectRef}
             questionRef={questionRef}

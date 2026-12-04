@@ -154506,6 +154506,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     picked: answerCount,
     /** The questions the captain may skip and has left untouched, each sending its Default (INF-4425). */
     defaults: answerCount.optional(),
+    /** Named questions with a control the frame can step to. */
+    steps: answerCount.optional(),
     answers: array(frameAnswerSchema).max(CARD_MAX_ANSWERS)
   });
   const FRAME_TASK_GESTURES = ["rest", "leave", "open"];
@@ -155592,7 +155594,7 @@ ${FRAME_QUESTION_SCRIPT}
       // authored default is not one.
       if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
     });
-    var message = { type: "answers", answered: answered, of: answers.length, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    var message = { type: "answers", answered: answered, of: answers.length, steps: askable().length, changed: changed, picked: picked, defaults: defaults, answers: answers };
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;
@@ -157600,7 +157602,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-18F1uAjuk8ASK2C0hWyy7X8+w+9FIFTYbqKAilRD140=";
+  const FRAME_BRIDGE_SHA256 = "sha256-kC8Sg6oNEmBaSBZ6ygDra9rlOt71FphdH4dsBHKiUmE=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -174279,6 +174281,7 @@ svg { ${pinned} }
     if (!documentID || "document" in message && message.document && message.document !== documentID) return;
     switch (message.type) {
       case "answers": {
+        if (message.steps !== void 0 && message.steps > message.of) return;
         const { questions: raw, ...reading } = message;
         const questions = cardQuestionsSchema.safeParse(raw);
         const answers = { ...reading, ...questions.success ? { questions: questions.data } : { questionsGap: "invalid" } };

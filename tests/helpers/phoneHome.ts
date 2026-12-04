@@ -2115,9 +2115,11 @@ export async function startPhoneHome(
           break;
         // The card question stepper on the phone: a decision asking three questions, each after a section of reading, so
         // the last one starts below the room the card shows.
+        case "POST preview-question-card":
         case "POST question-card": {
           await clearPhoneCards(core);
-          const title = "Plan the harbour survey";
+          const preview = command === "preview-question-card";
+          const title = preview ? "Preview and plan the harbour survey" : "Plan the harbour survey";
           const questions = [
             "Which day should the survey run?",
             "Which boat goes out?",
@@ -2127,7 +2129,7 @@ export async function startPhoneHome(
           core.services.supervisor.addFirstmateCard({
             id: "phone-question-card",
             title,
-            body: `<p>The harbour survey needs three answers before the crew books the boat.</p>
+            body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour survey needs three answers before the crew books the boat.</p>
               ${reading("Tuesday has the calmest forecast. Thursday has the lowest tide, which shows more of the north wall.")}
               <fieldset data-inf-options-only><legend>${questions[0]}</legend>
               <label><input type="radio" name="day" required value="tuesday" data-inf-recommended> Tuesday</label>
@@ -2149,6 +2151,20 @@ export async function startPhoneHome(
           core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
           core.services.supervisor.cards.flushBroadcast();
           result = { title, questions };
+          break;
+        }
+        case "POST preview-settings-card": {
+          await clearPhoneCards(core);
+          const title = "Try a harbour chart scale";
+          core.services.supervisor.addFirstmateCard({
+            id: "phone-preview-settings-card",
+            title,
+            body: '<label>Chart scale <input type="range" min="1" max="3" value="2"></label><input type="hidden" name="scale" value="2"><script>inf.stage("chart", { scale: 2 });</script>',
+            actions: [{ id: "keep", label: "Keep this scale", default: true }, { id: "wait", label: "Not now" }],
+          });
+          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+          core.services.supervisor.cards.flushBroadcast();
+          result = { title };
           break;
         }
         case "POST google-question-card": {

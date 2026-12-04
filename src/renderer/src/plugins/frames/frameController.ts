@@ -852,8 +852,9 @@ export class FrameController {
       }
       case "answers": {
         if (!this.spec.form) return;
-        const { answered, of, changed, picked, defaults, answers, seq } = message;
+        const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
         if (answered > of || changed > of || picked > of || answers.length !== of) return;
+        if (steps !== undefined && steps > of) return;
         if (defaults !== undefined && defaults > of) return;
         const reading = {
           answered,
@@ -861,6 +862,7 @@ export class FrameController {
           changed,
           picked,
           ...(defaults ? { defaults } : {}),
+          ...(steps !== undefined ? { steps } : {}),
           answers,
         };
         this.spec.form.onAnswers(reading);

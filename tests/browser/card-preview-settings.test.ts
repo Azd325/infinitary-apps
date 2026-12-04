@@ -59,7 +59,7 @@ const look = (tiltDeg: number, label = ""): FrameAnswer => ({
 const inFrame = <A = null>(run: (argument: A) => unknown, argument: A | null = null) =>
   commands.evaluateInFrame(FRAME, run.toString(), argument);
 
-type Heard = { type: string; seq?: number; answers?: FrameAnswer[] };
+type Heard = { type: string; seq?: number; of?: number; steps?: number; answers?: FrameAnswer[] };
 
 async function scriptHash(script: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
@@ -74,7 +74,7 @@ const shown = () =>
   ) as Promise<string | null>;
 
 /** The preview's dial, born with `fill` as the host's draft for it. */
-async function preview(script: string, fill: FrameAnswer[] | null) {
+async function preview(script: string, fill: FrameAnswer[] | null, body = BODY) {
   const heard: Heard[] = [];
   const frame = document.createElement("iframe");
   frame.name = FRAME;
@@ -95,7 +95,7 @@ async function preview(script: string, fill: FrameAnswer[] | null) {
     csp: frameCsp([await scriptHash(script)]),
     theme: "dark",
     style: cardStylesheet(),
-    html: BODY,
+    html: body,
     script,
   });
   document.body.replaceChildren(frame);
@@ -123,7 +123,12 @@ async function preview(script: string, fill: FrameAnswer[] | null) {
       )
       .toBe(true);
   };
-  return { press, handled, fill: (answers: FrameAnswer[]) => post({ type: "fill", answers }) };
+  return {
+    press,
+    handled,
+    reading: () => heard.findLast((message) => message.type === "answers"),
+    fill: (answers: FrameAnswer[]) => post({ type: "fill", answers }),
+  };
 }
 
 test("another window's preview setting moves the preview's own controls, and a press sends what it shows", async () => {
@@ -188,4 +193,24 @@ test("a preview setting that waited shows once the captain leaves the preview's 
   await inFrame(() => (document.getElementById("tilt") as HTMLInputElement).focus());
   await expect.poll(shown).toBe("42°");
   expect(await body.press()).toEqual({ tiltDeg: 42, label: "North" });
+});
+
+// INF-8777: a playable card can ask a question without turning its preview settings into steps.
+test("the frame reports only the dial preview's reachable named questions as steps", async () => {
+  const body = await preview(
+    dial("sets"),
+    null,
+    `${BODY}
+    <input type="hidden" name="units" value="degrees">
+    <label>Dial face <select name="face"><option value="white">White</option></select></label>
+    <label>Mount <select name="mount" disabled><option value="wall">Wall</option></select></label>
+    <label hidden>Installed height <input name="height" value="140 cm"></label>`,
+  );
+  await expect.poll(body.reading).toMatchObject({ of: 4, steps: 1 });
+  expect(body.reading()?.answers?.map(({ name }) => name)).toEqual([
+    "units",
+    "face",
+    "height",
+    "look",
+  ]);
 });

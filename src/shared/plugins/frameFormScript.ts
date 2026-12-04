@@ -10,7 +10,8 @@
  * every named control (radios, checkboxes, a `<select>`, a `<textarea>`, a
  * text or hidden field) on each `input` and `change` and on each change to
  * the document, and posts the one-way `answers` message: how many named
- * questions there are (`of`), how many are answered (non-empty, or not
+ * questions there are (`of`), how many are reachable (`steps`), how many
+ * are answered (non-empty, or not
  * `required`), how many differ from the state the author wrote (`changed`:
  * `defaultChecked`, `defaultValue`, the `selected` option, a hidden field's
  * first value), and the answers themselves, which are only the shell's
@@ -339,7 +340,7 @@ ${FRAME_QUESTION_SCRIPT}
       // authored default is not one.
       if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
     });
-    var message = { type: "answers", answered: answered, of: answers.length, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    var message = { type: "answers", answered: answered, of: answers.length, steps: askable().length, changed: changed, picked: picked, defaults: defaults, answers: answers };
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;

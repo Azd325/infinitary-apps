@@ -156634,6 +156634,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     picked: answerCount,
     /** The questions the captain may skip and has left untouched, each sending its Default (INF-4425). */
     defaults: answerCount.optional(),
+    /** Named questions with a control the frame can step to. */
+    steps: answerCount.optional(),
     answers: array(frameAnswerSchema).max(CARD_MAX_ANSWERS)
   });
   const FRAME_TASK_GESTURES = ["rest", "leave", "open"];
@@ -157720,7 +157722,7 @@ ${FRAME_QUESTION_SCRIPT}
       // authored default is not one.
       if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
     });
-    var message = { type: "answers", answered: answered, of: answers.length, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    var message = { type: "answers", answered: answered, of: answers.length, steps: askable().length, changed: changed, picked: picked, defaults: defaults, answers: answers };
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;
@@ -159728,7 +159730,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-18F1uAjuk8ASK2C0hWyy7X8+w+9FIFTYbqKAilRD140=";
+  const FRAME_BRIDGE_SHA256 = "sha256-kC8Sg6oNEmBaSBZ6ygDra9rlOt71FphdH4dsBHKiUmE=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";
@@ -169673,8 +169675,9 @@ ${FRAME_KEYBOARD_SCRIPT}
         }
         case "answers": {
           if (!this.spec.form) return;
-          const { answered: answered2, of, changed, picked, defaults, answers, seq } = message;
+          const { answered: answered2, of, changed, picked, defaults, steps, answers, seq } = message;
           if (answered2 > of || changed > of || picked > of || answers.length !== of) return;
+          if (steps !== void 0 && steps > of) return;
           if (defaults !== void 0 && defaults > of) return;
           const reading = {
             answered: answered2,
@@ -169682,6 +169685,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             changed,
             picked,
             ...defaults ? { defaults } : {},
+            ...steps !== void 0 ? { steps } : {},
             answers
           };
           this.spec.form.onAnswers(reading);
