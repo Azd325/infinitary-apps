@@ -754,7 +754,6 @@ describe("saved change publication", () => {
 
   it("permits a no-picture story only with its explicit reason", async () => {
     const at = await arrange();
-    // Fix 1 of the plan for Sonnet's missing pictures: the refusal asks for Before and After first.
     await expect(
       stageChangePresentation(
         { ...at.draft, views: [] },
