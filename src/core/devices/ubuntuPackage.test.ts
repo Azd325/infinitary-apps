@@ -88,6 +88,8 @@ function installer(
   ]);
   tool("sha256sum", [
     `cat > ${file("check")}`,
+    // The folder's mode as the check starts, which no other account may enter yet.
+    `${statMode} "$(dirname "$(sed 's/^[^ ]*  //' ${file("check")})")" > ${file("folder-at-check")}`,
     process.platform === "darwin"
       ? `shasum -a 256 -c -s < ${file("check")}`
       : `/usr/bin/sha256sum -c --status < ${file("check")}`,
@@ -167,14 +169,21 @@ describe("the Ubuntu address install's private copy", () => {
     expect(existsSync(at.staged())).toBe(false);
   });
 
-  // INF-8724: the home's own update kept its folder open before the check; it checks first now.
-  it("keeps the home's update package private until its checksum passes", () => {
-    const at = installer({ home: true });
-    writeFileSync(at.src, "replaced while pkexec asked\n");
-    expect(at.run().status).toBe(65);
-    expect(existsSync(join(at.at, "exposed-modes"))).toBe(false);
-    expect(existsSync(join(at.at, "apt-args"))).toBe(false);
-    expect(existsSync(at.staged())).toBe(false);
+  // INF-8724: the home's own update opened its folder before the check. Bounded check, every
+  // case: the home's install and a work computer's, each with a package that matches and one
+  // that does not; no other account may enter root's folder before the check, nor after a failed one.
+  it("keeps root's copy private until its checksum passes, on every install and outcome", () => {
+    for (const home of [true, false])
+      for (const matches of [true, false]) {
+        const at = installer({ home });
+        if (!matches) writeFileSync(at.src, "replaced while the password was asked\n");
+        const ran = at.run();
+        const atCheck = Number.parseInt(readFileSync(join(at.at, "folder-at-check"), "utf8"), 8);
+        expect(atCheck & 0o077, `home ${home}, matches ${matches}`).toBe(0);
+        expect(ran.status, `home ${home}, matches ${matches}`).toBe(matches ? 0 : 65);
+        expect(existsSync(join(at.at, "exposed-modes")), `home ${home}`).toBe(matches);
+        expect(existsSync(join(at.at, "apt-args")), `home ${home}`).toBe(matches);
+      }
   });
 
   it("installs the home's checked update and leaves its download and linger alone", () => {

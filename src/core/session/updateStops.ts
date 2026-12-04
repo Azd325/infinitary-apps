@@ -53,7 +53,7 @@ export class UpdateStops {
 
   /**
    * Waits for every stop, one asked meanwhile included, and after each
-   * round for `then`: `saved` once nothing more was asked. `current` says
+   * round for `afterRound`: `saved` once nothing more was asked. `current` says
    * whether the save still holds; one let go meanwhile answers `withdrawn`.
    * Aborting `signal` answers `withdrawn`, and a save still waiting
    * `limitMs` after it began answers `atLimit`.
@@ -63,7 +63,7 @@ export class UpdateStops {
     signal?: AbortSignal;
     limitMs?: number;
     atLimit?: "let-go" | "saved";
-    then?: () => Promise<void>;
+    afterRound?: () => Promise<void>;
   }): Promise<UpdateStopsOutcome> {
     let letGo = (_outcome: UpdateStopsOutcome) => {};
     const lettingGo = new Promise<UpdateStopsOutcome>((resolve) => {
@@ -83,7 +83,7 @@ export class UpdateStops {
         const outcome = await Promise.race([this.all().then(() => "saved" as const), lettingGo]);
         if (!options.current()) return "withdrawn";
         if (outcome !== "saved") return outcome;
-        await options.then?.();
+        await options.afterRound?.();
       }
       return "saved";
     } finally {

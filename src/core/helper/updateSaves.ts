@@ -144,7 +144,7 @@ export class UpdateSaves<H extends SavedConversation> {
   private async saveTurns(save: UpdateSave): Promise<void> {
     await save.stops.settle({
       current: () => this.updateSave === save,
-      then: async () => {
+      afterRound: async () => {
         const kept = [...this.host.held.values()].filter((held) => !held.removed);
         await Promise.all(kept.map((held) => this.host.flushed(held)));
       },

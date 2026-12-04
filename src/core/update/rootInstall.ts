@@ -32,6 +32,7 @@ const UNKNOWN_KIND = 64;
  * own outcome stands. No password is in it.
  */
 export function rootInstallScript(options: { work: boolean }): string {
+  // i18n-exempt: a shell script root runs, never shown to a person.
   return [
     "set -eu",
     'src="$1"',

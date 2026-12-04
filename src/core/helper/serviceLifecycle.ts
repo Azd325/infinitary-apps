@@ -108,6 +108,7 @@ export function agentPlist(options: {
   const words = [options.launcher.executable, ...options.launcher.args, ...options.command];
   const env = Object.entries(options.env);
   const keep = options.keepAlive;
+  // i18n-exempt: a property list launchd reads, never shown to a person.
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
@@ -206,6 +207,7 @@ export function agentUnit(options: {
     "UnsetEnvironment=WAYLAND_DISPLAY",
     ...("whilePresent" in keep
       ? [
+          // i18n-exempt: a command systemd runs, never shown to a person.
           `ExecCondition=/bin/sh -c ${unitWord(keep.whilePresent.map((_, at) => `test -e "$${at + 1}"`).join(" || "))} sh ${keep.whilePresent.map(unitWord).join(" ")}`,
         ]
       : []),
