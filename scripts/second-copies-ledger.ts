@@ -431,8 +431,8 @@ export const LEDGER: Ledger = {
       ],
     },
     "checked-download": {
-      stands: "platform",
-      why: "a Mac's download runs by shell over SSH before any copy of the app is on it, an older Mac's and a join command's included; the home's runs in its own app",
+      stands: "captain",
+      why: "the shell steps serve every Mac download, a Mac added by its address or a pasted join command with no copy of the app yet and a Mac that runs work updating itself; the in-app one serves the home's Linux and Windows updates. The captain chose to keep both rather than build one declared step both render",
       sides: [
         { path: "src/core/update/updateDownload.ts", name: "downloadChecked" },
         { path: "src/core/devices/remoteDownload.ts", name: "MAC_DOWNLOAD" },
