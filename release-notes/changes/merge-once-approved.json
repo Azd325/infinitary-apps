@@ -11,12 +11,8 @@
         "light": "merge-once-approved-light.webp",
         "alt": "A merge card whose button reads Merge once approved, with an Approval line that waits on @alice"
       },
-      "docsSite": [
-        "cards-and-decisions"
-      ],
-      "provenance": {
-        "origin": "change"
-      }
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
     }
   ],
   "exclusions": []
