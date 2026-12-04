@@ -18,6 +18,7 @@ import {
   RETURN_CONTROL_NOTICE,
   SHOW_CHROME_WINDOW_LABEL,
   STALE_ATTACHMENT_WORDS,
+  sameSite,
   signInCaption,
   signInPlace,
   signInRuleLegend,
@@ -824,7 +825,11 @@ export function TaskBrowserView({
   const factUrl = fact?.state === "open" ? fact.url : undefined;
   useEffect(() => {
     if (factUrl !== undefined) setRefusal(null);
-    setAddressRefusal(null);
+    // A typed address's failed https load often moves the page there after the answer that
+    // offered Open over http: the offer stays while the page is on that site.
+    setAddressRefusal((now) =>
+      now?.http !== undefined && factUrl !== undefined && sameSite(now.http, factUrl) ? now : null,
+    );
   }, [factUrl]);
   // An address refusal is the captain's own while they hold the page.
   useEffect(() => {

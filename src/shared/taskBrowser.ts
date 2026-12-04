@@ -775,6 +775,16 @@ export function notSecureAddress(url: string): boolean {
   return !/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
 }
 
+/** Whether a typed address and a page's address name the same host, whatever their schemes. */
+export function sameSite(typed: string, url: string): boolean {
+  try {
+    const written = /^[a-z][a-z\d+.-]*:\/\//i.test(typed) ? typed : `http://${typed}`;
+    return new URL(written).hostname === new URL(url).hostname;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The line under the view's row when an address the captain typed did not
  * open (docs/task-browser.md, "Typing an address"): words that are not a web
