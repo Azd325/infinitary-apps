@@ -100,6 +100,7 @@ struct PhoneCards<Content: View>: View {
         }
         .onChange(of: card?.value["width"].text, initial: true) { _, width in messageContext.cardWidth = width }
         .onChange(of: stack.map(\.id), initial: true) { _, ids in
+            if ids.isEmpty && CharacterCues.clearedByPress(previousIDs) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.
             // A card closed on another computer mid-swipe: the swipe lets go and the stack's own rule picks the card.
             if swipedFrom != nil && !ids.contains(swipedFrom!) { swipedFrom = nil; withAnimation(PhoneCardRowMotion.fade) { row.settle() } completion: { [moves] in stopped(moves) } }
             // A card a glide moves from or to closed on another computer: the glide stops where the stack's rule picks.

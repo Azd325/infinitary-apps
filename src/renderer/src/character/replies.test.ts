@@ -26,7 +26,7 @@ describe("reply emotes", () => {
 
   it("play at once outside a turn, for their own duration, and return home", () => {
     for (const emote of REPLY_EMOTES) {
-      const m = new FirstmateMachine(0);
+      const m = new FirstmateMachine(0, () => 0.5);
       expect(m.requestEmote(emote, 100)).toBe(true);
       expect(m.update(100).state).toBe(emote);
       const end = 100 + REPLY_DURATION_MS[emote];
@@ -36,7 +36,7 @@ describe("reply emotes", () => {
   });
 
   it("wait for the voice: listening refuses them and cuts one short", () => {
-    const m = new FirstmateMachine(0);
+    const m = new FirstmateMachine(0, () => 0.5);
     m.setInputs({ listening: true, busy: false }, 0);
     expect(m.requestEmote("nod", 10)).toBe(false);
     m.setInputs({ listening: false, busy: false }, 20);

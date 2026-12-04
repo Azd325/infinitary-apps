@@ -1,7 +1,6 @@
 import Foundation
 
-/// Native counterpart of character/machine.ts. Real inputs win; emotes never invent activity. Like the desktop's, it
-/// starts no fidget of its own (the calm first mate, CharacterCalm): a fidget plays only when a caller names its variant.
+/// Native counterpart of character/machine.ts. Real inputs win; emotes never invent activity.
 struct CharacterMachine {
     enum Mode: String, CaseIterable, Sendable {
         case idle, listening, working, greet, celebrate, ponder, confused, fidget, nod, salute, tick, tuck, aww
@@ -12,13 +11,22 @@ struct CharacterMachine {
     static func seconds(_ mode: Mode) -> Double? { CharacterCatalog.shared.durations[mode.rawValue].map { $0 / 1000 } }
     private(set) var mode = Mode.idle
     private(set) var variant: Fidget?
+    private var lastFidget: Fidget?
     private var busy = false
     private var enteredAt: Double
+    private var fidgetAfter: Double
     private var heldReply: Emote?
+    private var listening = false
+    /// The captain's press cleared the stage while another emote played: the fidget it plays next.
+    private var heldClearFidget = false
+    private let random: () -> Double
 
-    init(now: Double) { enteredAt = now }
+    init(now: Double, random: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+        enteredAt = now; self.random = random; fidgetAfter = 9 + random() * 7
+    }
     private mutating func go(_ to: Mode, _ now: Double) {
         mode = to; enteredAt = now
+        if to == .idle { fidgetAfter = 9 + random() * 7 }
         if to != .fidget { variant = nil }
     }
     mutating func setInputs(listening: Bool, busy: Bool, now: Double) {
@@ -26,6 +34,8 @@ struct CharacterMachine {
         self.busy = busy
         let reply = fell ? heldReply : nil
         if fell { heldReply = nil }
+        self.listening = listening
+        if listening { heldClearFidget = false }
         if listening { if mode != .listening { go(.listening, now) }; return }
         if mode == .listening { go(busy ? .working : .idle, now); return }
         if Self.seconds(mode) != nil { return }
@@ -41,10 +51,17 @@ struct CharacterMachine {
         }
         guard mode == .idle || mode == .working else { return false }
         if emote == .fidget {
-            guard let variant else { return false }
-            self.variant = variant
+            let pool = Fidget.allCases.filter { $0 != lastFidget }
+            self.variant = variant ?? pool[min(pool.count - 1, Int(random() * Double(pool.count)))]
+            lastFidget = self.variant
         }
         go(emote, now); return true
+    }
+    /// The captain's own press took the last card off the stage: one fidget, after any emote playing; attention wins.
+    @discardableResult mutating func stageCleared(now: Double) -> Bool {
+        if listening { return false }
+        if request(.fidget, now: now) { return true }
+        heldClearFidget = true; return true
     }
     private var duration: Double? {
         if mode == .fidget { return (CharacterCatalog.shared.fidgets[(variant ?? .roll).rawValue] ?? 2300) / 1000 }
@@ -53,7 +70,9 @@ struct CharacterMachine {
     mutating func update(now: Double) -> (mode: Mode, progress: Double) {
         if let duration, now - enteredAt >= duration {
             go(busy ? .working : .idle, now)
+            if heldClearFidget { heldClearFidget = false; request(.fidget, now: now) }
         }
+        if mode == .idle && now - enteredAt >= fidgetAfter { request(.fidget, now: now) }
         return (mode, duration.map { min(1, max(0, now - enteredAt) / $0) } ?? 0)
     }
 }

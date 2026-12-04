@@ -63,7 +63,7 @@ extension PhoneCardPane {
     func choose(_ action: PhoneJSON) {
         if onMac(action) { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
         if PhoneSecretAsk.isKeep(action) {
-            if let ask = PhoneSecretAsk.of(card) { keepSecrets(ask) }
+            if let ask = PhoneSecretAsk.of(card) { CharacterCues.pressed(card.id); keepSecrets(ask) }
             return
         }
         if PhoneSecretBring.isBring(action) {
@@ -182,7 +182,7 @@ extension PhoneCardPane {
     /// so the pane itself says nothing more; true once the computer accepted it.
     func send(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
                       restore: (@MainActor () -> Void)? = nil) async -> Bool {
-        do { try await session.change(kind, channel, args, restore: restore); return true } catch { return false }
+        do { if channel != .reply { CharacterCues.pressed(card.id) }; try await session.change(kind, channel, args, restore: restore); return true } catch { return false }
     }
 
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {

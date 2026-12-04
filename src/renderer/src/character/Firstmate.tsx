@@ -13,6 +13,7 @@ import {
   takeCharacterNotice,
   takeCharacterReceive,
   takeCharacterSendoff,
+  takeStageClearedFidget,
 } from "./emoteSignal";
 import {
   createSim,
@@ -23,6 +24,7 @@ import {
   resolvePointerSetup,
   type Sim,
 } from "./firstmatePainter";
+import { flickerMerge, takeFirstmateFlicker } from "./flicker";
 import {
   FIDGET_DURATION_MS,
   FirstmateMachine,
@@ -34,7 +36,7 @@ import { useAnimationLoop } from "./motion";
 import { skipHiddenPaint } from "./paintHidden";
 import { onPixelRatioChange } from "./pixelRatio";
 import { prefersReducedMotion } from "./reducedMotion";
-import { stageClock } from "./stageClock";
+import { stageClock, stageNow } from "./stageClock";
 import { isWarp } from "./warp";
 
 // The Firstmate on the home stage: the painter (./firstmatePainter) draws it,
@@ -53,6 +55,8 @@ export type FirstmateProps = {
   folding?: boolean;
   /** Monotonic count of shortenings begun; each increment plays a cinch, even one heard only ending. */
   foldStarts?: number;
+  /** Cards cover the character: its idle fidgets wait until they leave. */
+  hidden?: boolean;
   /** Canvas size in px. Null state is 280-320; docked is 56-72. */
   size?: number;
   /** 0-1 live voice level; scales the structure and spin while listening. */
@@ -87,6 +91,7 @@ export function Firstmate({
   crystalActive = false,
   folding = false,
   foldStarts = 0,
+  hidden = false,
   size = 280,
   level = 0,
   kick = 0,
@@ -106,6 +111,8 @@ export function Firstmate({
   crystalActiveRef.current = crystalActive;
   const foldingRef = useRef(folding);
   foldingRef.current = folding;
+  const hiddenRef = useRef(hidden);
+  hiddenRef.current = hidden;
   const foldStartsRef = useRef(foldStarts);
   foldStartsRef.current = foldStarts;
   const levelRef = useRef(level);
@@ -127,6 +134,21 @@ export function Firstmate({
   const colorsDrawn = useThemeColorsDrawn();
   const shownColors = `${theme ?? ""}:${colorsDrawn}`;
   const lastTheme = useRef(shownColors);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    // A tap on the character: fidget when idle, a spin kick otherwise.
+    const onPointerDown = () => {
+      const machine = machineRef.current;
+      if (!machine) return;
+      if (machine.tap(stageNow()) === "kick" && simRef.current) {
+        simRef.current.vel = Math.min(simRef.current.vel + 1.4, 30);
+      }
+    };
+    canvas.addEventListener("pointerdown", onPointerDown);
+    return () => canvas.removeEventListener("pointerdown", onPointerDown);
+  }, []);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -201,6 +223,7 @@ export function Firstmate({
         busy: busyRef.current,
         crystalActive: crystalActiveRef.current,
         folding: foldingRef.current,
+        hidden: hiddenRef.current,
       },
       now,
     );
@@ -208,6 +231,8 @@ export function Firstmate({
     for (let e = takeCharacterEmote(); e; e = takeCharacterEmote()) {
       machine.requestEmote(e, now);
     }
+    // A still frame plays nothing, so a stage-cleared fidget is let go.
+    if (takeStageClearedFidget() && !prefersReducedMotion()) machine.stageCleared(now);
     if (takeCharacterNotice()) simRef.current.noticeAt = now;
     const sendoff = takeCharacterSendoff();
     if (sendoff) {
@@ -216,6 +241,11 @@ export function Firstmate({
       simRef.current.sendoffStrength = sendoff.strength;
     }
     if (takeCharacterReceive()) simRef.current.receiveAt = now;
+    for (let fl = takeFirstmateFlicker(); fl !== undefined; fl = takeFirstmateFlicker()) {
+      const sim = simRef.current;
+      sim.flickerBoost = flickerMerge(sim.flickerAt, sim.flickerBoost, fl, now);
+      sim.flickerAt = now;
+    }
     const snap = machine.update(now);
     // The black hole sends the crew racing (./crew/rush.ts) on this fidget's
     // own clock; ended or cut short, they settle back. A still frame plays

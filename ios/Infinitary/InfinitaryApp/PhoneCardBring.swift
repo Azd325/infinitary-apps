@@ -117,6 +117,7 @@ extension PhoneCardPane {
     func bringSecrets(_ bring: PhoneSecretBring) {
         let picked = bringTicks(bring)
         guard !picked.isEmpty else { return }
+        CharacterCues.pressed(card.id)
         perform {
             pending = bring.pass
             defer { pending = nil }
