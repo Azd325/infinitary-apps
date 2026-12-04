@@ -4,7 +4,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { seedGitHubSignIn, startGitHubStub } from "./githubStub";
@@ -144,7 +143,7 @@ test("github: the crew's draft goes for review on the click, a named reviewer is
     expect(github.requests()).toContain("GET /repos/octo/meterlab/rules/branches/main");
     expect(reviewGate(userDataDir, "repo-meterlab")).toMatchObject({ state: "on", from: "rules" });
     expect(github.pulls()).toMatchObject([{ number: 100, draft: true }]);
-    const button = page.getByRole("button", { name: MERGE_WORDS.sendForReview, exact: true });
+    const button = page.getByRole("button", { name: m.mergeButtonSendForReview(), exact: true });
     await expect(button).toBeVisible({ timeout: 30_000 });
     const strip = factsStrip(cardBody(page, MOCK_GITHUB_CHANGE.title));
     await expect(strip.cell("change")).toContainText(`#100 · ${m.settleChangeDraft()}`);
@@ -334,7 +333,7 @@ test("gitlab: the crew's draft goes for review on the click, names who may appro
     expect(gitlab.mergeRequests()).toMatchObject([
       { iid: 1, title: `Draft: ${MOCK_GITHUB_CHANGE.title}`, draft: true },
     ]);
-    const button = page.getByRole("button", { name: MERGE_WORDS.sendForReview, exact: true });
+    const button = page.getByRole("button", { name: m.mergeButtonSendForReview(), exact: true });
     await expect(button).toBeVisible({ timeout: 30_000 });
     const strip = factsStrip(cardBody(page, MOCK_GITHUB_CHANGE.title));
     await expect(strip.cell("change")).toContainText(`!1 · ${m.settleChangeDraft()}`);
