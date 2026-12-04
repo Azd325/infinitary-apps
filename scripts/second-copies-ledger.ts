@@ -59,7 +59,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewToolHooks.ts": [merges("tool-table", 11)],
     "src/core/orchestrator/crewTurns.ts": [merges("restart-rules", 3), merges("account-choice", 3)],
     "src/core/orchestrator/crewUpdates.ts": [
-      stands("owns", "each computer saves the turns that run on it; the home's crew picks its own turns from the tasks it holds", 3),
+      stands("one record", "each computer saves the turns that run on it; the home's crew picks its own turns from the task record it holds", 3),
     ],
     "src/core/orchestrator/crewWatch.ts": [merges("restart-rules", 1)],
     "src/core/orchestrator/doneClose.ts": [merges("working-copies", 1)],
@@ -439,15 +439,14 @@ export const LEDGER: Ledger = {
       ],
     },
     "capability-bag": {
-      stands: "owns",
-      why: "the command's context takes the capabilities it shares with the window from HostCapabilities by name, and adds what only the command reads",
+      merges: "start-and-update",
       sides: [
         { path: "src/core/host.ts", name: "HostCapabilities" },
         { path: "src/core/helper/cli.ts", name: "CliContext" },
       ],
     },
     "save-before-update": {
-      stands: "owns",
+      stands: "one record",
       why: "both saves stop their turns through the one UpdateStops; what stays on each side is that computer's own record of a stopped turn, the home's lane rows and a work computer's saved state",
       sides: [
         { path: "src/core/orchestrator/crewUpdates.ts", name: "saveForUpdate" },

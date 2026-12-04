@@ -489,13 +489,6 @@ export function launchctlOf(context: ServiceManager): Launchctl {
   return context.launchctl;
 }
 
-/** systemd's own, always about this user's services. */
-export function systemctlOf(context: ServiceManager): Systemctl {
-  if (!("systemctl" in context)) throw new Error("systemd is not this computer's service manager.");
-  const { systemctl } = context;
-  return (args) => systemctl(["--user", ...args]);
-}
-
 /**
  * The files a removal takes away for the agent, in order: a Linux service's
  * link from the login first, so it never starts at another login, then its
