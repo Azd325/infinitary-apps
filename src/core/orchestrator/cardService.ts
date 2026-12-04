@@ -447,11 +447,10 @@ export class CardService {
   /**
    * A card was answered: a Chrome choice (`action` is its id, the row's
    * resolution too), a script action (`script:<id>` on the row, not a captain
-   * resolution), or the Chrome close (resolution `close`, action `dismissed`).
-   * The card leaves the stack before any work its choice starts; returns
-   * whether its answer task closed on it (Task B). The
-   * answers to the body's own questions, when the click carried any, go on
-   * the row and the task's `card_resolved` event with the choice.
+   * resolution), the app's automatic choice (`host:<id>`), or the Chrome
+   * close (`close`). The card leaves the stack before any work its choice
+   * starts; returns whether its answer task closed on it. Answers to the
+   * body's questions go on the row and the task's `card_resolved` event.
    */
   resolve(
     card: Card,
@@ -479,7 +478,7 @@ export class CardService {
       // resolution in the next context block or a replayed human click.
       this.host.cardStore.resolve(
         card.id,
-        by === "captain" ? resolution : `script:${resolution}`,
+        by === "captain" ? resolution : `${by === "host" ? "host" : "script"}:${resolution}`,
         answers,
       );
       observation = this.evidence.noteAction(card, action, { closes: true, answers, by, evidence });
@@ -1632,9 +1631,10 @@ export class CardService {
       const asks = reviewedTaskOf(card, this.host.tasks);
       if (card.taskId !== taskId && asks !== taskId) continue;
       if (card.taskId === taskId && asks && options.keepNotes) continue;
-      if (options.keepNotes && card.author !== "host" && card.actions.length === 0) {
-        // The crewmate is gone: a note still waiting on it reaches the stage
-        // once the close wrote its outcome on it (`releaseNotes`).
+      const crewNote = card.author !== "host" || card.answeredBy === "crewmate";
+      if (options.keepNotes && crewNote && card.actions.length === 0) {
+        // A crewmate's note, or the app's note of its automatic choice, outlives
+        // the close; one waiting on the gone crewmate shows (`releaseNotes`).
         this.stage.release(card, "shown", "aside");
         continue;
       }
@@ -1688,7 +1688,7 @@ export class CardService {
 
   /**
    * Persisted closing offer and submitted answers for a single task read;
-   * with `cardId`, only the captain's resolution of that one card.
+   * with `cardId`, only that card's: the captain's or the app's (`by: "host"`).
    */
   newestResolutionForTask(taskId: string, cardId?: string): CardResolution | undefined {
     return this.host.cardStore.resolvedSince(

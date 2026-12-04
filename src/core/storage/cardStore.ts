@@ -156,6 +156,7 @@ export type CardResolution = {
   offer?: CardObservationPayload<"offer">;
   /** The choice came from the captain's own command, `infinitary-axi`, not the window. */
   through?: Through;
+  by?: "host"; // The app's Decision cards choice: `host:<id>` on the row, `action` its id.
 };
 
 const ACTION_OBSERVATIONS =
@@ -760,9 +761,10 @@ export class CardStore {
     const answers = row.answers_json
       ? cardAnswersSchema.safeParse(JSON.parse(row.answers_json))
       : undefined;
+    const action = row.chosen_action.replace(/^host:/, "");
     const closing = closingAction(
       prepared(this.db, ACTION_OBSERVATIONS).all(card.id) as ObservationRow[],
-      row.chosen_action,
+      action,
       row.resolved_at,
     );
     const offerId = closing?.offerId;
@@ -773,8 +775,9 @@ export class CardStore {
     const offer = offerRow ? observationOf(offerRow) : undefined;
     return {
       card,
-      action: row.chosen_action,
+      action,
       resolvedAt: row.resolved_at,
+      ...(action !== row.chosen_action ? { by: "host" as const } : {}),
       ...(carried ? { carried } : {}),
       ...(offer?.kind === "offer" ? { offer: offer.payload } : {}),
       ...(answers?.success && answers.data.length > 0 ? { answers: answers.data } : {}),

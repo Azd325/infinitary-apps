@@ -53,6 +53,8 @@ export type CardInteractionEvidence = {
   contextGap?: "no-task" | "task-missing";
   /** What else the card's field sent with the choice (`choice-attachments.md`). */
   carried?: ChoiceCarriedRecord;
+  /** The setting and repository behind an automatic choice (`source` `host`). */
+  automatic?: CardObservationPayload<"action">["automatic"];
 };
 
 /** Why an offer came to exist, as its observation says. */
@@ -327,6 +329,7 @@ export class CardEvidence {
         interactionSource: submission ? "shell" : "host",
         ...(submission?.input ? { input: submission.input } : {}),
         ...(evidence?.carried ? { carried: evidence.carried } : {}),
+        ...(evidence?.automatic ? { automatic: evidence.automatic } : {}),
       },
     });
     return kept ? id : undefined;

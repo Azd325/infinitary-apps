@@ -554,6 +554,7 @@ export function sourceFacts(
     ...(keptRef ? { keptRef } : {}),
     ...(thread.length > 0 ? { thread } : {}),
     ...(choice ? { choice: mark(choice) } : {}),
+    ...(choice && resolution?.by === "host" ? { automatic: true as const } : {}),
     ...(answers ? { answers } : {}),
     ...(carried.length > 0 ? { carried } : {}),
   };

@@ -16513,6 +16513,11 @@ ${events}` : prompt;
   }
   const DECISION_CARDS = ["ask", "choose", "quiet"];
   const decisionCardsSchema = _enum(DECISION_CARDS);
+  strictObject({
+    setting: _enum(["choose", "quiet"]),
+    source: _enum(["task", "project"]),
+    repoId: string()
+  });
   function decisionCardsOf(value) {
     const parsed = decisionCardsSchema.safeParse(value);
     return parsed.success ? parsed.data : "ask";

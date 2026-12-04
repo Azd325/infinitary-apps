@@ -150,8 +150,10 @@ All of these must hold:
 
 A card that fails any of these waits for the captain as before, and so does a card that comes back after the captain's reply or one held from before a restart that reaches the stage as the app starts.
 The choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Chosen automatically: …") and the crewmate's wake all say the app chose it, never the captain.
-The crewmate hears the choice and every answer taken, and that the captain may still reply to change course; a review's finding card reaches its reviewer the same way, and an answer task's close carries `automatic` to the first mate.
-Choose automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate.
+The row's resolution reads `host:<action>`: a task's own read of its card (`newestResolutionForTask`) takes it as the card's answer, so an approved plan's parts start from its answers and a successor's brief says the app chose, while the first mate's list of the captain's choices leaves it out.
+Its `action` observation carries `automatic`, the value, whether it was the task's or the project's, and the repository (`docs/card-evidence.md`).
+The crewmate hears the choice and every answer taken, and that the captain may still reply to change course; a review's finding card is chosen under the reviewed task's setting and reaches its builder as the captain's choice would (`reviewChoice`), and an answer task's close carries `automatic` to the first mate.
+Choose automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate, and the note outlives its task's delivered close, as a crewmate's note does.
 Choose quietly puts up no card and writes the choice as a news note on the task, which Activity shows.
 The check runs before any broadcast, so a quiet card never reaches a window or a phone.
 

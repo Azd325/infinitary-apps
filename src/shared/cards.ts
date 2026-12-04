@@ -15,6 +15,7 @@ import { cardCornerSchema, noteDoneSchema } from "./cardLeave.ts";
 import { cardNotesSchema, pointedAtLines } from "./cardNotes.ts";
 import { cardLiveReadsShape } from "./cardReads.ts";
 import { cardWidthSchema } from "./cardWidth.ts";
+import { automaticChoiceRecordSchema } from "./decisionCards.ts";
 import { deviceMakeSchema } from "./deviceArrival.ts";
 import { cardEndedSchema } from "./endedCard.ts";
 import { servedNumber } from "./i18n/format.ts";
@@ -1703,6 +1704,8 @@ export const cardActionPayloadSchema = z.strictObject({
   input: cardPressInputSchema.optional(),
   /** What else the card's field sent with the choice (`choice-attachments.md`): its notes, files and pictures. */
   carried: choiceCarriedRecordSchema.optional(),
+  /** The app's automatic choice: the Decision cards value, whose it was and the repository (docs/fleet.md). */
+  automatic: automaticChoiceRecordSchema.optional(),
 });
 
 /**

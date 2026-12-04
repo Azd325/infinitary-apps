@@ -21,8 +21,11 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { bindTool } from "../session/tools";
 import { seedProject } from "../workspace/seedProject";
 import { automaticChoiceNoteId } from "./automaticChoice";
+import type { CrewmateSpec } from "./crewSession";
 
 fakeCrewTimersEachTest();
 
@@ -159,5 +162,82 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
       body: PLAN_BODY.replace(" data-inf-recommended", ""),
     });
     expect(h.card?.title).toBe("Pick the readings store");
+  });
+
+  // The captain's answer on the plan: "Yes: Approve and build is taken too". A planner is an
+  // answer task, so the choice closes it; its parts still start from the answers the app took.
+  it("approves a planner's plan with its recommended answers, closes the planner, keeps the note and files the parts those answers pick", async () => {
+    const crewmate = fakeCrewmate();
+    const h = setup(crewmate, {
+      classifier: {
+        classify: async () =>
+          ({ kind: "research", source: "classifier:test", version: "kc1" }) as const,
+      },
+    });
+    seedProject(h.db, {
+      id: "meter",
+      name: "meter",
+      path: scratchDir("infinitary-meter-"),
+      origin: "https://github.com/meter-co/meter.git",
+      delivery: "direct-pr",
+    });
+    h.repos.configure("meter", { decisionCards: "choose" });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Plan the readings export",
+      intent: { ...intentOf("plan the readings export"), constraints: [{ kind: "read-only" }] },
+      repoId: "meter",
+    });
+    await tick();
+    const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
+    await emitCard.run({
+      id: "export-plan",
+      title: "Export the readings in two parts",
+      body: `<p>Part 1 adds the export. Part 2 shows it.</p>
+<fieldset><legend>Where the export shows</legend>
+<label><input type="radio" name="show" value="chart" required> As a chart</label>
+<label><input type="radio" name="show" value="table" required data-inf-recommended> As a table</label>
+<label><input type="radio" name="show" value="other" data-inf-write-in> Something else</label>
+</fieldset>`,
+      actions: [
+        { id: "abandon", label: "Abandon", declines: true },
+        { id: "build", label: "Approve and build", default: true },
+      ],
+      parts: [
+        { id: "export", title: "Add the readings export", goal: "Export the readings.", needs: [] },
+        {
+          id: "chart",
+          title: "Chart the export",
+          goal: "Draw the export as a chart.",
+          when: { question: "show", values: ["chart"] },
+          needs: [{ on: "export" }],
+        },
+        {
+          id: "table",
+          title: "Tabulate the export",
+          goal: "Show the export as a table.",
+          when: { question: "show", values: ["table"] },
+          review: "It changes what every reading page shows.",
+          needs: [{ on: "export" }],
+        },
+      ],
+    } as never);
+    await endTurn(crewmate, taskId, "The plan is up.");
+    await tick();
+
+    expect(h.tasks.get(taskId)?.status).toBe("done");
+    const shown = h.supervisor.cards.snapshot().filter((card) => card.taskId === taskId);
+    expect(shown.map((card) => card.title)).toEqual([
+      m.cardChosenAutomaticallyTitle({ title: "Export the readings in two parts" }),
+    ]);
+    expect(shown[0]?.body).toContain("As a table");
+
+    const started = h.supervisor.startPlan(taskId);
+    if ("refused" in started) throw new Error(started.refused);
+    expect(started.filed.map((entry) => entry.id)).toEqual(["export", "table"]);
+    const filed = (title: string) => h.tasks.list().find((row) => row.title === title);
+    expect(filed("Chart the export")).toBeUndefined();
+    expect(
+      h.tasks.policiesOf(h.tasks.get(filed("Tabulate the export")?.id ?? ""))?.rigor.value,
+    ).toBe("reviewed");
   });
 });

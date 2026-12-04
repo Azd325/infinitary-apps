@@ -161479,6 +161479,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   };
   const CARD_WIDTHS = ["regular", "wide", "full"];
   const cardWidthSchema = _enum(CARD_WIDTHS);
+  const DECISION_CARDS = ["ask", "choose", "quiet"];
+  const decisionCardsSchema = _enum(DECISION_CARDS);
+  const automaticChoiceRecordSchema = strictObject({
+    setting: _enum(["choose", "quiet"]),
+    source: _enum(["task", "project"]),
+    repoId: string()
+  });
   const cardEndedSchema = object({
     by: _enum(["crewmate", "firstmate"]),
     /** The author's reason, written for the captain; absent when it gave none. */
@@ -162381,7 +162388,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** What pressed the button, as the shell said; absent when it did not say or could not tell. */
     input: cardPressInputSchema.optional(),
     /** What else the card's field sent with the choice (`choice-attachments.md`): its notes, files and pictures. */
-    carried: choiceCarriedRecordSchema.optional()
+    carried: choiceCarriedRecordSchema.optional(),
+    /** The app's automatic choice: the Decision cards value, whose it was and the repository (docs/fleet.md). */
+    automatic: automaticChoiceRecordSchema.optional()
   });
   strictObject({
     messageId: number().int(),
@@ -168916,8 +168925,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
-  const DECISION_CARDS = ["ask", "choose", "quiet"];
-  const decisionCardsSchema = _enum(DECISION_CARDS);
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();
   const taskId = string().min(1).max(128);

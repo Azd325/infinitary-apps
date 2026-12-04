@@ -11,6 +11,13 @@ import * as m from "./i18n/messages.generated.ts";
  */
 export const DECISION_CARDS = ["ask", "choose", "quiet"] as const;
 export const decisionCardsSchema = z.enum(DECISION_CARDS);
+
+/** What an automatic choice's `action` observation records: the value, whose it was and the repository. */
+export const automaticChoiceRecordSchema = z.strictObject({
+  setting: z.enum(["choose", "quiet"]),
+  source: z.enum(["task", "project"]),
+  repoId: z.string(),
+});
 export type DecisionCards = z.infer<typeof decisionCardsSchema>;
 
 /**
