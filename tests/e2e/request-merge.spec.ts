@@ -423,6 +423,8 @@ test("a sign-in GitHub lets skip the review sees Merge the pull request, and its
     await expect(button).toBeVisible();
     await expect(page.getByRole("button", { name: MERGE_WORDS.onceApproved })).toHaveCount(0);
     await regionShot(card, test.info().outputPath("admin-review-card.png"));
+    // Read before the click: the merge closes the task.
+    const key = await taskKey(page, "Ship the reviewed pull request");
     await pressKey(button, "Enter");
     await expect
       .poll(() => github.merges(), { timeout: 30_000 })
@@ -437,13 +439,13 @@ test("a sign-in GitHub lets skip the review sees Merge the pull request, and its
       ]);
     await expandDock(page, "activity");
     await expect(
-      page.getByText(
-        m.mergedChangeSkippedReview({
+      noteLines(page, key).filter({
+        hasText: m.mergedChangeSkippedReview({
           change: `#${change.number}`,
           place: "GitHub",
           who: "@alice",
         }),
-      ),
+      }),
     ).toBeVisible({ timeout: 20_000 });
     await page.screenshot({ path: test.info().outputPath("admin-merged.png") });
   } finally {
