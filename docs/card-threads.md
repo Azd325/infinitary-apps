@@ -51,7 +51,7 @@ Every choice still closes the card immediately; nothing keeps its page running w
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
-Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field and Add files (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
+Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field, with Add files inside it at its left end (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
 The slot is narrower than the card, so its buttons wrap as one row, the default and Chat together on the last line at the trailing edge.
 A card with a secret's masked fields keeps its buttons under them instead (`EntryView.chatFirst`), so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
 With no buttons under the thread's field, Chat sits alone at the right edge of a row under it, as on a card with no buttons, and so it does in a request docked beside a task's browser page.

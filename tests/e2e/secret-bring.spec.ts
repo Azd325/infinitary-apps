@@ -112,11 +112,12 @@ test("a bring from another tool keeps only the ticked secret, by keys alone", as
     const dontBring = card.getByRole("button", { name: SECRET_BRING_CARD_WORDS.dontBring });
     await focusOn(dontBring);
     await pressKey(dontBring, "Shift+Tab");
+    await expect(replyField).toBeFocused();
+    // Add files sits inside the field at its left end, and Point at in the card's
+    // head (INF-9039): after Add files, Shift+Tab steps back to the rows.
+    await pressKey(replyField, "Shift+Tab");
     await expect(addFiles).toBeFocused();
     await pressKey(addFiles, "Shift+Tab");
-    await expect(replyField).toBeFocused();
-    // Point at sits in the card's head (INF-9039): the field steps back to the rows.
-    await pressKey(replyField, "Shift+Tab");
     await expect(second).toBeFocused();
     await pressKey(second, "Space");
     await expect(second).toBeChecked();

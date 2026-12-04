@@ -442,25 +442,14 @@ export function ReplyRow({
         sending={sending}
         onRemove={(id) => removeReplyImage(cardId, id)}
       />
-      <div
-        style={
-          {
-            display: "flex",
-            gap: "var(--space-2)",
-            alignItems: "flex-end",
-            // The field's last line, where the clip at its end centres:
-            // `--reply-height` plus the field's own 2px above and below it.
-            "--reply-line": "calc(var(--reply-height) + 4px)",
-          } as CSSProperties
-        }
-      >
+      <div style={{ display: "flex" }}>
         <div
           className="inf-reply-pill"
           style={{
             position: "relative",
             display: "flex",
             alignItems: "center",
-            gap: showMark ? "var(--space-2)" : undefined,
+            gap: "var(--space-2)",
             flex: 1,
             minWidth: 0,
             boxSizing: "border-box",
@@ -499,6 +488,19 @@ export function ReplyRow({
               >
                 {replyKeys.keys}
               </span>
+            </span>
+          )}
+          {files && (
+            // Inside the field at its left end, as the main message box holds it;
+            // held to the line's height, so the one-line pill never grows.
+            <span
+              style={{
+                display: "flex",
+                margin: "calc(-1 * var(--space-1)) 0",
+                marginInlineStart: "calc(-1 * var(--space-2))",
+              }}
+            >
+              <AddFilesButton intake={files} size={28} label={m.cardThreadAddFiles()} />
             </span>
           )}
           <ComposerField
@@ -552,17 +554,6 @@ export function ReplyRow({
           />
           {showMark && <TypingMark id={markId} keys={typingMark ?? null} />}
         </div>
-        {/* Centred on the field's last line, at every height. */}
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "var(--space-1)",
-            height: "var(--reply-line)",
-          }}
-        >
-          {files && <AddFilesButton intake={files} size={28} label={m.cardThreadAddFiles()} />}
-        </span>
       </div>
       <DictationMark
         recording={dictation.recording}
