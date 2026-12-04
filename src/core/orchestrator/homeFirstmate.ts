@@ -144,7 +144,7 @@ export function startHomeFirstmate({
   sessionFactories: SessionFactories;
   localSeat: FirstmateAgentOptions["localOrchestrator"];
   routing: Pick<HomeRouting, "availableModels" | "capabilityFor">;
-  slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf">;
+  slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf" | "view" | "routable">;
   homeQuota: Pick<HomeQuota, "contextLine">;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
@@ -243,6 +243,11 @@ export function startHomeFirstmate({
     availableModels: routing.availableModels,
     listedModels: () => slots.listedOf(routing.availableModels()),
     slotsOf: (ref) => slots.slotsOf(ref),
+    offeredModels: () => slots.view(),
+    routingRung: () => {
+      const routable = slots.routable(routing.availableModels());
+      return routable.placed ? "placed" : (routable.rung ?? "signed-in");
+    },
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),
