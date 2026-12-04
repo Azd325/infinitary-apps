@@ -340,7 +340,7 @@ test("a review the host requires names its reviewers, the click waits for it, an
     await expect(factsStrip(cardBody(page, title)).approval).toContainText(
       m.settleApprovalWaitsOnSomeOwners({ who: REVIEWERS, owners: "@octo/web-owners" }),
     );
-    await regionShot(card, test.info().outputPath("review-card.png"));
+    await regionShot(card, test.info().outputPath("evidence", "review-card.png"));
     await heroShot(launched.app, page, {
       region: card,
       anchors: [button],
@@ -376,7 +376,7 @@ test("a review the host requires names its reviewers, the click waits for it, an
         hasText: m.keptReview({ who: REVIEWERS }),
       }),
     ).toBeVisible({ timeout: 20_000 });
-    await page.screenshot({ path: test.info().outputPath("review-waits.png") });
+    await page.screenshot({ path: test.info().outputPath("evidence", "review-waits.png") });
     // The reviewers approve on GitHub. The kept merge reads the review again
     // every 5 minutes, which a journey cannot wait out, and on every start
     // (unit tests own the 5-minute read); the start stands in for it.
@@ -394,6 +394,43 @@ test("a review the host requires names its reviewers, the click waits for it, an
           message: change.body,
         },
       ]);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// INF-8759's approved plan, the captain's answer to its question 2: "a, but
+// we should find a way to tell the user about the PR comments runbook". A
+// reviewer's changes request, read while that runbook is off as a new home
+// has it, names the reviewer on the card and tells the captain once that the
+// runbook lets the crew answer review comments (pullReviews.test.ts owns
+// that a second reading of the same request tells nothing more).
+test("a changes request names its reviewer and tells the captain once about the Pull request comments runbook (INF-8759)", async () => {
+  const { userDataDir, github, title } = await seedReviewedOffer("review-changes", {
+    decision: "CHANGES_REQUESTED",
+    changesBy: ["bob"],
+  });
+  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  try {
+    const { page } = launched;
+    const card = shownCard(page, title);
+    await expect(card).toBeVisible();
+    await expect(factsStrip(cardBody(page, title)).approval).toContainText(
+      m.settleApprovalChangesBy({ who: "@bob" }),
+      { timeout: 30_000 },
+    );
+    await expect(
+      page.getByRole("button", { name: MERGE_WORDS.onceApproved, exact: true }),
+    ).toBeVisible();
+    const key = await taskKey(page, "Ship the reviewed pull request");
+    await expandDock(page, "activity");
+    await expect(
+      noteLines(page, key).filter({ hasText: m.mergeReviewChangesRunbook({ who: "@bob" }) }),
+    ).toHaveCount(1, { timeout: 20_000 });
+    await regionShot(card, test.info().outputPath("evidence", "changes-requested-card.png"));
+    await page.screenshot({ path: test.info().outputPath("evidence", "changes-runbook-told.png") });
+    expect(github.merges()).toEqual([]);
   } finally {
     await launched.close();
     await github.close();
@@ -422,7 +459,7 @@ test("a sign-in GitHub lets skip the review sees Merge the pull request, and its
     const button = page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true });
     await expect(button).toBeVisible();
     await expect(page.getByRole("button", { name: MERGE_WORDS.onceApproved })).toHaveCount(0);
-    await regionShot(card, test.info().outputPath("admin-review-card.png"));
+    await regionShot(card, test.info().outputPath("evidence", "admin-review-card.png"));
     // Read before the click: the merge closes the task.
     const key = await taskKey(page, "Ship the reviewed pull request");
     await pressKey(button, "Enter");
@@ -447,7 +484,7 @@ test("a sign-in GitHub lets skip the review sees Merge the pull request, and its
         }),
       }),
     ).toBeVisible({ timeout: 20_000 });
-    await page.screenshot({ path: test.info().outputPath("admin-merged.png") });
+    await page.screenshot({ path: test.info().outputPath("evidence", "admin-merged.png") });
   } finally {
     await launched.close();
     await github.close();
