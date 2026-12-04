@@ -102,7 +102,7 @@ describe("the first mate's offer of an MCP server that signs in", () => {
     await end();
   });
 
-  it("offers it once the captain's message steers into a report's turn", async () => {
+  it("offers it once the model reads the captain's message steered into a report's turn", async () => {
     const { agent, db, session, add, titles, end } = world();
     notifyProse(
       db,
@@ -114,10 +114,71 @@ describe("the first mate's offer of an MCP server that signs in", () => {
     await tick();
     expect(session.prompts).toHaveLength(1);
     expect(await add(EU)).toMatch(REFUSED);
+    // The session queues the message while the model still works from the report alone.
+    session.holdSteers();
     await agent.converse("give me the filled-in form for Acme EU");
     expect(session.steers).toHaveLength(1);
+    expect(await add(EU)).toMatch(REFUSED);
+    session.readSteers();
     await add(EU);
     expect(titles()).toEqual(["Add Acme EU"]);
     await end();
   });
+
+  /**
+   * Formal verification, a bounded check of the rule: an offer goes up only
+   * once the turn holds the captain's own words the model has read - its
+   * wake was theirs, or a report passing on words the host read, or a
+   * message of theirs steered in and read. Every order of steering the
+   * message in, the model reading it and the offer, up to four steps, on
+   * each of the three wakes, runs on the real agent.
+   */
+  type Step = "steer" | "read" | "offer";
+  const orders: Step[][] = [];
+  const grow = (order: Step[]) => {
+    if (order.at(-1) === "offer") orders.push(order);
+    if (order.length === 4) return;
+    for (const step of ["steer", "read", "offer"] as const) {
+      // One message is steered in, and the model reads it only after it was.
+      if (step === "steer" && order.includes("steer")) continue;
+      if (step === "read" && (!order.includes("steer") || order.includes("read"))) continue;
+      grow([...order, step]);
+    }
+  };
+  grow([]);
+  const wakes = ["captain", "report with words", "report without words"] as const;
+  it.each(wakes.flatMap((wake) => orders.map((order) => [wake, order.join(", ")] as const)))(
+    "on a %s wake, in the order %s, offers only after the captain's words were read",
+    async (wake, order) => {
+      const { agent, db, session, add, end } = world();
+      if (wake === "captain") await agent.converse("set up Acme for the EU team");
+      else {
+        const words = { text: "give me the filled-in form for Acme EU", at: Date.now() };
+        new InboxStore(db).enqueueWake(
+          FIRSTMATE_RECIPIENT,
+          wake === "report with words" ? report(words) : report(),
+          "crewmate-report",
+          "t1",
+        );
+        agent.pokeInbox();
+        await tick();
+      }
+      expect(session.prompts).toHaveLength(1);
+      session.holdSteers();
+      let read = false;
+      for (const step of order.split(", ")) {
+        if (step === "steer") await agent.converse("give me the filled-in form for Acme EU");
+        if (step === "read") {
+          session.readSteers();
+          read = true;
+        }
+        if (step === "offer") {
+          const answer = await add(EU);
+          if (wake !== "report without words" || read) expect(answer).not.toMatch(REFUSED);
+          else expect(answer).toMatch(REFUSED);
+        }
+      }
+      await end();
+    },
+  );
 });

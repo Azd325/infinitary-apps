@@ -291,11 +291,12 @@ export class FirstmateAgent {
    */
   private wokenBy: string | undefined;
 
-  private expectRead(text: string, asks: string[], inboxIds: number[] = []): void {
+  private expectRead(text: string, asks: string[], inboxIds: number[] = [], steered = false): void {
     this.turn.pendingReads.push({
       sha: createHash("sha256").update(text).digest("hex"),
       asks,
       inboxIds,
+      ...(steered ? { steered } : {}),
     });
     this.context.delivery.expect(text);
   }
@@ -752,7 +753,7 @@ export class FirstmateAgent {
   ): Promise<void> {
     const { words, askId } = steer;
     const id = this.park(steer);
-    this.expectRead(input.framed.text, askId ? [askId] : []);
+    this.expectRead(input.framed.text, askId ? [askId] : [], [], true);
     if (askId) this.takeBacks.handing(askId, true);
     try {
       await session.steer(input.framed.text, images);
@@ -762,8 +763,6 @@ export class FirstmateAgent {
       this.steerTexts.set(steer, input.framed.text);
       this.turn.asked.push(words);
       this.turn.typed = true;
-      // The captain's own words now ride this turn: a hands card may go up (INF-8837).
-      if (this.turn.appWake === "other") this.turn.appWake = "captain";
     } catch {
       // The row stays pending; the next drain delivers it as a turn, and that
       // turn reads the message, so this one does not judge it.
@@ -1690,6 +1689,7 @@ export class FirstmateAgent {
         if (origin) this.turn.originsRead.push(origin);
       }
       for (const id of input.asks) this.turn.read.add(id);
+      if (input.steered && this.turn.appWake === "other") this.turn.appWake = "captain";
       this.asks.select([...this.turn.read].at(-1));
       if (input.asks.includes(this.options.tasks.capture.latestAskId() ?? ""))
         this.turn.replyFacts = {};

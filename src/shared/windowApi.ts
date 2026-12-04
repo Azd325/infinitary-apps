@@ -1263,8 +1263,8 @@ export type FirstmateApi = {
       kind: IntegrationKind,
       consent?: IntegrationSignInConsent,
     ) => Promise<{ id: string; view: IntegrationsView }>;
-    /** End the sign-in waiting for the browser. */
-    cancelSignIn: () => Promise<IntegrationsView>;
+    /** End the sign-in waiting for the browser; with `name`, only a sign-in for that name. */
+    cancelSignIn: (only?: { name: string }) => Promise<IntegrationsView>;
     /**
      * On a computer that controls a first mate: the address the browser ended
      * on, pasted, for the sign-in there whose return this computer could not

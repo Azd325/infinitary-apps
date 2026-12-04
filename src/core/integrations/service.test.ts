@@ -11,7 +11,6 @@ import { githubIntegration, IntegrationSettingsStore, IntegrationsService, Panel
 import { APP_EVENTS, TASK_CLOSED_EVENT, TASK_EVENTS_ID, TASK_TAGGED_EVENT } from "./appEvents";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationOutcomeUnknown } from "./binding";
-import { SIGN_IN_WAIT_MS } from "./service";
 import { OLDER_BUILD_OFF_MAX } from "./store";
 
 /**
@@ -446,7 +445,8 @@ describe("One owner for integration names (INF-946)", () => {
       );
       let settled = false;
       void refusal.then(() => (settled = true));
-      await vi.advanceTimersByTimeAsync(SIGN_IN_WAIT_MS - 1_000);
+      // The 15 minutes `integrationsSignInTimedOut` promises in every language.
+      await vi.advanceTimersByTimeAsync(15 * 60_000 - 1_000);
       expect(settled).toBe(false);
       await vi.advanceTimersByTimeAsync(1_000);
       expect(settled).toBe(true);
@@ -456,6 +456,23 @@ describe("One owner for integration names (INF-946)", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // INF-8837 problem 1's review: a refilled MCP form ends its own server's
+  // sign-in, never one another window started since.
+  it("ends a sign-in by its name only when it is that name's", async () => {
+    const browser = browserKind();
+    const { service } = open([browser.binding]);
+    const integrations = service();
+    const signingIn = integrations.signIn("stand-in");
+    let settled = false;
+    void signingIn.catch(() => {}).finally(() => (settled = true));
+    integrations.cancelSignIn("Acme EU");
+    // A cancelled sign-in has settled by the next turn of the event loop.
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).toBe(false);
+    integrations.cancelSignIn("Stand-in");
+    await expect(signingIn).rejects.toThrow("The sign-in was cancelled.");
   });
 
   it("holds the name a sign-in will take until it comes back or is cancelled", async () => {

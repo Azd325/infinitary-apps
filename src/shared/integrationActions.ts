@@ -21,16 +21,18 @@ import {
 /**
  * Each server's offer goes up under its own card, so two offered in one
  * turn never revise one card into the other (INF-8837): the id names the
- * server by a short FNV-1a hash of its name and address, the same on every
- * ask for that server so asking again still revises its card.
+ * server by a 64-bit FNV-1a digest of its name and address, encoded as one
+ * JSON pair so no two servers spell the same input. It is the same on every
+ * ask for that server, so asking again still revises its card. This runs
+ * where node:crypto does not, and the card id caps its length.
  */
 function mcpOfferCardId(server: { name: string; runs: string }): string {
-  let hash = 0x811c9dc5;
-  for (const char of `${server.name}\n${server.runs}`) {
-    hash ^= char.codePointAt(0) ?? 0;
-    hash = Math.imul(hash, 0x01000193) >>> 0;
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of new TextEncoder().encode(JSON.stringify([server.name, server.runs]))) {
+    hash ^= BigInt(byte);
+    hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn;
   }
-  return `app-integration-add-mcp-${hash.toString(16).padStart(8, "0")}`;
+  return `app-integration-add-mcp-${hash.toString(16).padStart(16, "0")}`;
 }
 
 /**

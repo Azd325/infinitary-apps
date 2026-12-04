@@ -138,9 +138,10 @@ export function IntegrationsTab() {
   const mcpForm = useRef(0);
   /**
    * Where an MCP server's sign-in waits for the browser: the form that
-   * connected, by its key, or the row signing in again, by its id.
+   * connected, by its key and the server's name, or the row signing in
+   * again, by its id.
    */
-  const [mcpWait, setMcpWait] = useState<{ form: number } | string | null>(null);
+  const [mcpWait, setMcpWait] = useState<{ form: number; name: string } | string | null>(null);
   const mcpWaitNow = useRef(mcpWait);
   mcpWaitNow.current = mcpWait;
   const [error, setError] = useState<string | null>(null);
@@ -349,10 +350,12 @@ export function IntegrationsTab() {
     setError(null);
     // The form it replaces may still wait on its own sign-in, whose page
     // names another server: that sign-in ends, so the new form offers
-    // Connect rather than the old server's wait (INF-8837).
-    if (mcpWaitNow.current !== null && typeof mcpWaitNow.current === "object") {
+    // Connect rather than the old server's wait (INF-8837). Only that
+    // server's sign-in ends, never one another window started since.
+    const replaced = mcpWaitNow.current;
+    if (replaced !== null && typeof replaced === "object") {
       setMcpWait(null);
-      void window.infinitary.integrations.cancelSignIn().then(setView);
+      void window.infinitary.integrations.cancelSignIn({ name: replaced.name }).then(setView);
     }
     mcpForm.current++;
     setMcpPreset(preset);
@@ -764,16 +767,18 @@ export function IntegrationsTab() {
                 waiting={
                   typeof mcpWait === "object" && mcpWait?.form === mcpFormKey ? mcpSignInWait : null
                 }
-                onSigningIn={(waiting) =>
+                onSigningIn={(name) =>
                   setMcpWait((current) =>
-                    waiting
-                      ? { form: mcpFormKey }
+                    name !== null
+                      ? { form: mcpFormKey, name }
                       : typeof current === "object" && current?.form === mcpFormKey
                         ? null
                         : current,
                   )
                 }
                 onAdded={(id) => {
+                  // A replaced form's late addition leaves the form that replaced it open.
+                  if (mcpForm.current !== mcpFormKey) return;
                   setAdding(false);
                   setEditing(null);
                   setOpen(id);
@@ -1586,8 +1591,8 @@ function McpAddForm({
   preset: { server: IntegrationMcpAdd; go: boolean } | null;
   /** The sign-in its connect waits on, which takes the place of Connect and Cancel. */
   waiting: ReactNode;
-  /** Its connect may wait for the browser's sign-in, from start to answer. */
-  onSigningIn: (waiting: boolean) => void;
+  /** Its connect may wait for the browser's sign-in, from start (the server's name) to answer (null). */
+  onSigningIn: (name: string | null) => void;
   onAdded: (id: string) => void;
   onCancel: () => void;
 }) {
@@ -1605,14 +1610,14 @@ function McpAddForm({
     if (!ready || connecting) return;
     setConnecting(true);
     setProblem("");
-    onSigningIn(true);
+    onSigningIn(name.trim());
     try {
       const { id } = await window.infinitary.integrations.addMcp({ name, runs }, { signIn: true });
       onAdded(id);
     } catch (caught) {
       setProblem(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      onSigningIn(false);
+      onSigningIn(null);
       setConnecting(false);
     }
   };

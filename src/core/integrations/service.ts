@@ -114,6 +114,8 @@ export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 export class IntegrationsService {
   /** The sign-in waiting for the person's browser, at most one at a time. */
   private signingIn: AbortController | undefined;
+  /** The name that sign-in is for, which `cancelSignIn` may be scoped to. */
+  private signingInName: string | undefined;
   /** The page that sign-in opened, when its kind says (an MCP server's), and how to open it again. */
   private signInPage: { name: string; page: string; again: () => Promise<void> } | undefined;
   /** `withholdFromFirstmateWhile`; until named, the first mate's conversation is one deletion reaches. */
@@ -1194,6 +1196,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.signInPage = undefined;
     const controller = new AbortController();
     this.signingIn = controller;
+    this.signingInName = name;
     // A page that shows an error and never comes back would otherwise hold
     // the wait, and the form's Connect, until the person cancels.
     let timedOut = false;
@@ -1224,6 +1227,7 @@ Do not repeat this call; read ${name} to check what happened first.`
         clearTimeout(limit);
         if (this.signingIn !== controller) return;
         this.signingIn = undefined;
+        this.signingInName = undefined;
         if (this.signInPage) {
           this.signInPage = undefined;
           this.changed();
@@ -1310,9 +1314,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
-  cancelSignIn(): void {
+  /**
+   * End the waiting sign-in. With `name`, only a sign-in for that name ends:
+   * a form replacing its own server's attempt never ends a sign-in another
+   * window started since.
+   */
+  cancelSignIn(name?: string): void {
+    if (name !== undefined && this.signingInName !== name) return;
     this.signingIn?.abort();
     this.signingIn = undefined;
+    this.signingInName = undefined;
     if (this.signInPage) {
       this.signInPage = undefined;
       this.changed();

@@ -1071,6 +1071,9 @@ export function mcpIntegration(
         }
         try {
           const lists = savedLists(await listed(link.client));
+          // A sign-in its wait ended (cancelled, replaced or past its time
+          // limit) while the server answered is never saved.
+          if (pendingSignIns.has(id)) signIn?.signal.throwIfAborted();
           // The sign-in first: one left without its server is forgotten at the next start.
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
@@ -1187,6 +1190,7 @@ export function mcpIntegration(
         await signInFor(id, server.name, url, network, challenge, handle);
         const link = await connectSignedIn(server);
         try {
+          handle.signal.throwIfAborted();
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
           pendingSignIns.delete(id);

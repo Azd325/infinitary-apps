@@ -31,6 +31,7 @@ import {
   integrationIdSchema,
   integrationKindSchema,
   integrationMcpAddSchema,
+  integrationNameSchema,
   integrationPlaceScopeSchema,
   integrationPlacesViewSchema,
   integrationSecretNameSchema,
@@ -495,11 +496,13 @@ export const signInChannels = {
       .object({ status: z.number().int().min(100).max(599), page: z.string().max(16_384) })
       .strict(),
   },
+  // With a name, only a sign-in for that name ends: a refilled MCP form ends
+  // its own server's attempt, never one another window started since.
   "inf:integrations:sign-in-cancel": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([z.strictObject({ name: integrationNameSchema }).optional()]),
     response: integrationsViewSchema,
   },
   // The inbox's one-click link of its command into /usr/local/bin

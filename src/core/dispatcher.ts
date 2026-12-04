@@ -1348,8 +1348,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       if (!options.signInReturns) throw new Error(SIGN_IN_RETURN_WORDS.gone);
       return options.signInReturns.deliver(id, address);
     },
-    "inf:integrations:sign-in-cancel": () => {
-      services.integrations.cancelSignIn();
+    "inf:integrations:sign-in-cancel": (only) => {
+      services.integrations.cancelSignIn(only?.name);
       return services.integrations.view();
     },
     "inf:integrations:inbox-link": () => {
