@@ -920,8 +920,8 @@ export function claudeSwitchCardId(fromAccountId: string): string {
 }
 
 /** The switch op's argument: the account work leaves and the one it moves to. */
-export function claudeSwitchArg(from: string, to: string): string {
-  return `${from}:${to}`;
+export function claudeSwitchArg(from: string, to: string, tasks: readonly string[]): string {
+  return `${from}:${to}:${tasks.join(",")}`;
 }
 
 /**
@@ -933,7 +933,8 @@ export function claudeSwitchArg(from: string, to: string): string {
 export function claudeSwitchCard(input: {
   from: { id: string; label: string };
   to: { id: string; label: string };
-  tasks: string[];
+  /** The work the card names, and the only work its click moves. */
+  tasks: readonly { id: string; title: string }[];
   /** Where a computer that runs work holds both accounts ("on Mac mini"); absent for this Mac's own. */
   where?: string;
 }): HostCard {
@@ -945,7 +946,7 @@ export function claudeSwitchCard(input: {
     meta: FIRSTMATE_CARD_META,
     body: [
       `<p>${escapeHtml(m.cardClaudeSwitchBody({ from }))}</p>`,
-      `<ul>${input.tasks.map((title) => `<li>${escapeHtml(title)}</li>`).join("")}</ul>`,
+      `<ul>${input.tasks.map((task) => `<li>${escapeHtml(task.title)}</li>`).join("")}</ul>`,
       ...(input.where !== undefined
         ? [`<p>${escapeHtml(m.cardClaudeSwitchThere({ where: input.where, to }))}</p>`]
         : []),
@@ -960,7 +961,11 @@ export function claudeSwitchCard(input: {
         effect: {
           kind: "host",
           op: "switch-claude-account",
-          arg: claudeSwitchArg(input.from.id, input.to.id),
+          arg: claudeSwitchArg(
+            input.from.id,
+            input.to.id,
+            input.tasks.map((task) => task.id),
+          ),
         },
       },
       {
