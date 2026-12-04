@@ -2,7 +2,7 @@ import { appendFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { usedOn } from "@shared/accountUseOn";
+import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -106,7 +106,7 @@ export async function bindHere(
     // The login with no account is one of these accounts' own sign-in, so it
     // never stands in for an account Use on left out.
     if (!own && vault?.list(CLAUDE_PROVIDER_ID).some((account) => claude(account.id)))
-      throw new Error(m.placeUseOnNoneHere());
+      throw new UseOnLeftOut();
     return { backend: "claude", accountId: own ?? CLAUDE_LOGIN_HERE };
   }
   const vault = accounts?.vault;
@@ -118,7 +118,7 @@ export async function bindHere(
       vault.cutOff(id)?.class !== "signed_out";
     const here = vault?.list(ANTIGRAVITY_PROVIDER_ID).filter(signedIn) ?? [];
     const account = here.find(({ id }) => allowed(id));
-    if (!account && here.length > 0) throw new Error(m.placeUseOnNoneHere());
+    if (!account && here.length > 0) throw new UseOnLeftOut();
     if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
     return { backend: "antigravity", accountId: account.id };
   }
@@ -140,7 +140,7 @@ export async function bindHere(
     (provider ? vault?.list(provider).find((account) => serving(account.id))?.id : undefined);
   if (!vault || !own) {
     const leftOut = provider ? vault?.list(provider).some((account) => serves(account.id)) : false;
-    throw new Error(leftOut ? m.placeUseOnNoneHere() : noSignInHere(binding.provider));
+    throw leftOut ? new UseOnLeftOut() : new Error(noSignInHere(binding.provider));
   }
   return { backend: "pi", accountId: own, runtime: await vault.runtimeFor(own) };
 }
