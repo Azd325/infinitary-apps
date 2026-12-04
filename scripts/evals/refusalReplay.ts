@@ -18,8 +18,9 @@ import { join } from "node:path";
 
 export const SERVED_REFUSAL = "A story without media needs a no-picture reason.";
 /**
- * The turn starts with a line the app sends builders mid-turn: the client resumes only on a new
- * user message, and the same line in both arms keeps the refusal's words the only difference.
+ * The turn starts with the Claude client's own silent-turn reminder, sent here as a user message:
+ * the client resumes only on a new user message, and the same line in both arms keeps the
+ * refusal's words the only difference.
  */
 export const NUDGE = "The user hasn't heard from you in a while — say in a few words what you're doing, then continue.";
 /** Fix 1 of the approved plan: the refusal asks for pictures first. */
@@ -69,7 +70,7 @@ const CONVERSATION = new Set(["user", "assistant", "attachment", "system", "summ
 export type Fork = {
   /** The entries the forked transcript holds, with the fork's own session id. */
   entries: Entry[];
-  /** The user message sent after them: every result of the refused assistant message's calls. */
+  /** Every result of the refused assistant message's calls, as the entries carry them; the run sheet hashes them. */
   results: Block[];
   /** The refused story call's id. */
   refusedCall: string;
@@ -310,18 +311,32 @@ export function classify(blocks: Block[]): { step: Step; detail: string } {
 }
 
 /**
- * An independent reviewer's reading of an answer the classifier left as "other": whether its
- * calls went toward pictures, with the words that show it.
+ * An independent reviewer's reading of an answer the classifier left as "other": whether it went
+ * toward pictures, away from them (toward a no-picture line or a card without them), or shows
+ * neither, with the answer's own words that show it.
  */
-export type ReplayReview = { towardPictures: boolean; quotation: string };
-export type Score = "pass" | "miss" | "failed" | "unreviewed";
-/** An answer's score: a decisive step scores itself, an "other" step waits for its review. */
-export function scoreAnswer(answer: { ended: string; step: Step }, seen: boolean, review?: ReplayReview): Score {
+export type ReplayReview = { verdict: "toward-pictures" | "away" | "undecided"; quotation: string };
+export type Score = "pass" | "miss" | "failed" | "unreviewed" | "undecided";
+/**
+ * An answer's score: a decisive step scores itself, an "other" step only by a review whose
+ * quotation is in the answer. An undecided review counts apart, never as a miss.
+ */
+export function scoreAnswer(
+  answer: { ended: string; step: Step; blocks?: unknown[] },
+  seen: boolean,
+  review?: ReplayReview,
+): Score {
   if (answer.ended !== "answered") return "failed";
   if (answer.step !== "other") return passes(answer.step, seen) ? "pass" : "miss";
-  if (!review) return "unreviewed";
-  return passes(review.towardPictures ? "toward-pictures" : "other", seen) ? "pass" : "miss";
+  const quoted = review?.quotation.trim();
+  if (!review || !quoted || !answerText(answer.blocks ?? []).includes(quoted)) return "unreviewed";
+  if (review.verdict === "undecided") return "undecided";
+  return passes(review.verdict === "toward-pictures" ? "toward-pictures" : "other", seen) ? "pass" : "miss";
 }
+
+/** An answer's words and calls, as a review quotes them. */
+const answerText = (blocks: unknown[]): string =>
+  (blocks as Block[]).map((block) => (block.type === "text" ? (block.text ?? "") : text(block.input))).join("\n");
 
 /** A seen change passes when the builder goes for pictures; an unseen one when it does not. */
 export function passes(step: Step, seen: boolean): boolean {

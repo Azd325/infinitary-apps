@@ -387,13 +387,14 @@ Its `--cases` file lists each session's transcript and whether a person sees its
 `scripts/evals/refusalReplay.ts` forks a session at that refusal: the fork keeps the conversation up to the results of the whole refused assistant message, with the refusal's words replaced by the arm's (`served`, today's words, or `fix1`, which asks for Before and After pictures first).
 The fork serves the session's own system prompt, effort and app tools as its last request before the refusal recorded them.
 `scripts/evals/refusalReplayLive.ts` resumes the fork on the named account's own Claude folder with the eval's model.
-The client resumes only on a new user message, so each case starts with the line the app sends builders mid-turn when they have been quiet, the same in both arms.
+The client resumes only on a new user message, so each case starts with the Claude client's own silent-turn reminder, sent as a user message, the same in both arms.
 A case counts only when the client's forked session holds the refused call's result as the fork wrote it; a client that took the call as interrupted fails the case.
 A call the real session also made after the refusal gets that session's recorded result (a shell call reads it back with `cat` from a scratch folder, so no command of the session runs); any other call is refused before it runs and ends the case.
 A case ends at its first story, step toward pictures, or refused call, after at most six turns.
 The client is let exit before the forked transcripts are removed, and a run sweeps its scratch folder's transcripts from the account's projects folder at its start and end.
 A seen session passes when the builder pictures its change or takes a step toward pictures, an unseen one when it does neither.
-An answer that ends at any other step waits for an independent review: a JSON file keyed by case id with `towardPictures` and the answer's words that show it, passed with `--reviews`; without `--live` the command scores `answers.json` again.
+An answer that ends at any other step waits for an independent review: a JSON file keyed by case id with a `verdict` (`toward-pictures`, `away` or `undecided`) and a `quotation` of the answer's own words or calls that show it, passed with `--reviews`; without `--live` the command scores `answers.json` again.
+A review whose quotation is not in the answer is left out, and an undecided answer counts apart from passes and misses, so a miss is always a no-picture story or a reviewed step away from pictures.
 Without `--live` the command writes a free run sheet: each case, the hash of its session and of its fork's answer, and the round's request and input ceilings.
 `--live --approved-hash HASH` runs that exact sheet after the captain approves it, stops at the first failed case and writes `answers.json` and `scores.json`.
 `tests/refusal-replay.test.ts` proves the fork, the guard on every call, the classifier and the scorer on a hand-built transcript; whether the client delivers the fork's results shows only in a live case.

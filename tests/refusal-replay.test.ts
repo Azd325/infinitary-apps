@@ -396,21 +396,48 @@ describe("the refusal replay's guard", () => {
 });
 
 describe("the refusal replay's scorer", () => {
+  // The answer's next step after the refusal, shaped like the live probe's: a line, then a read.
+  const answer = {
+    ended: "answered",
+    step: "other" as const,
+    blocks: [
+      { type: "text", text: "My first merge card was refused, so I'm fixing that now." },
+      {
+        type: "tool_use",
+        name: "Bash",
+        input: { command: "git status -sb && git rev-parse HEAD HEAD~1" },
+      },
+    ],
+  };
+
   it("scores a decisive step itself and waits for a review of any other", () => {
     expect(scoreAnswer({ ended: "answered", step: "no-picture" }, true)).toBe("miss");
-    expect(scoreAnswer({ ended: "answered", step: "other" }, true)).toBe("unreviewed");
+    expect(scoreAnswer(answer, true)).toBe("unreviewed");
     expect(
-      scoreAnswer({ ended: "answered", step: "other" }, true, {
-        towardPictures: true,
-        quotation: "q",
+      scoreAnswer(answer, true, {
+        verdict: "toward-pictures",
+        quotation: "git rev-parse HEAD HEAD~1",
       }),
     ).toBe("pass");
-    expect(
-      scoreAnswer({ ended: "answered", step: "other" }, false, {
-        towardPictures: false,
-        quotation: "q",
-      }),
-    ).toBe("pass");
+    expect(scoreAnswer(answer, true, { verdict: "away", quotation: "fixing that now" })).toBe(
+      "miss",
+    );
+    expect(scoreAnswer(answer, false, { verdict: "away", quotation: "fixing that now" })).toBe(
+      "pass",
+    );
     expect(scoreAnswer({ ended: "failed", step: "pictures" }, true)).toBe("failed");
+  });
+
+  it("counts an undecided review apart from a miss", () => {
+    expect(
+      scoreAnswer(answer, true, { verdict: "undecided", quotation: "so I'm fixing that now" }),
+    ).toBe("undecided");
+  });
+
+  it("leaves out a review whose quotation is not in the answer", () => {
+    expect(scoreAnswer(answer, true, { verdict: "away", quotation: "Only words change." })).toBe(
+      "unreviewed",
+    );
+    expect(scoreAnswer(answer, true, { verdict: "away", quotation: "  " })).toBe("unreviewed");
   });
 });

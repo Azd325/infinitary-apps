@@ -39,11 +39,12 @@ free run sheet and calls no model.
   --arms served,fix1 --seen-runs 5 --unseen-runs 1
   --live --approved-hash HASH   only after the captain approves that exact sheet
   --reviews FILE  an independent review of each answer left as "other", keyed by case id:
-                  { "towardPictures": boolean, "quotation": the answer's words that show it };
+                  { "verdict": "toward-pictures" | "away" | "undecided", "quotation": the answer's
+                  words that show it }; a review whose quotation is not in the answer is left out;
                   without --live it scores DIR/answers.json again`;
 
 type Case = { label: string; session: string; seen: boolean };
-type Answer = { ended: string; step: Step; seen: boolean; arm: string };
+type Answer = { ended: string; step: Step; blocks: unknown[]; seen: boolean; arm: string };
 
 if (values.help || !values.cases || !values.out || !values.account || !values.model) console.log(usage);
 else {
@@ -152,6 +153,7 @@ else {
         passed: count("pass"),
         missed: count("miss"),
         unreviewed: count("unreviewed"),
+        undecided: count("undecided"),
         failed: count("failed"),
         of: of.length,
       };
@@ -161,6 +163,6 @@ else {
   writeFileSync(join(out, "scores.json"), JSON.stringify(summary, null, 2));
   for (const { arm, seen, unseen } of summary)
     console.log(
-      `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed, ${seen.unreviewed} unreviewed), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed, ${unseen.unreviewed} unreviewed)`,
+      `${arm}: seen ${seen.passed} of ${seen.of} (${seen.missed} missed, ${seen.undecided} undecided, ${seen.unreviewed} unreviewed), unseen ${unseen.passed} of ${unseen.of} (${unseen.missed} missed, ${unseen.undecided} undecided, ${unseen.unreviewed} unreviewed)`,
     );
 }
