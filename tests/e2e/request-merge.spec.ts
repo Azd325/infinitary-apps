@@ -8,6 +8,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { SETTLE_FACTS_OPEN } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { type MergeReview, mergeRuleWords } from "../../src/shared/mergeReview";
 import { MERGE_WORDS, SKIP_RULES_MERGE_WORDS } from "../../src/shared/vocabulary";
@@ -299,7 +300,7 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     priority: 30,
     title,
     meta: "crewmate 1",
-    body: "<p>The checks passed. GitHub still asks for a review.</p>",
+    body: `<p>The checks passed. GitHub still asks for a review.</p>${SETTLE_FACTS_OPEN}</div>`,
     status: "ready",
     createdAt: Date.now(),
     actions: [
