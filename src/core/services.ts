@@ -464,7 +464,7 @@ export async function createServices(
       reconcileFirstRun();
       emit("inf:quota", snapshot);
     },
-    readerOffers: () => settings.readerOffers(),
+    allowanceReaderOffers: () => settings.allowanceReaderOffers(),
   });
   const quota = homeQuota.quota;
   antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {

@@ -2,6 +2,7 @@ import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import type { AccountView } from "./accounts";
 import { useOnSchema } from "./accountUseOn";
+import { allowanceReaderOfferLines } from "./allowanceReaderOfferActions";
 import { ambientLines } from "./ambientActions";
 import { appearanceLines } from "./appearanceActions";
 import { automationLines } from "./automationActions";
@@ -56,7 +57,6 @@ import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry } from "./providers";
 import { type RoutingSettings, restoredPins } from "./quota";
-import { readerOfferLines } from "./readerOfferActions";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
 import { remoteLoginAddressSchema, remoteLoginWords } from "./remoteLogin";
@@ -1479,7 +1479,7 @@ const actionLines = {
     done: (v) => `account ${v.accountId} ${v.on ? "keeps going" : "stops"} on credits`,
   },
   ...savedResetLines,
-  ...readerOfferLines,
+  ...allowanceReaderOfferLines,
   "account-disconnect": {
     area: "intelligence",
     tier: "own-words",

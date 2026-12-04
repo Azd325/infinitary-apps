@@ -1,4 +1,4 @@
-import type { AllowanceReaderCheck, ReaderOffers } from "@shared/allowanceReader";
+import type { AllowanceReaderCheck, AllowanceReaderOffers } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import { CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
@@ -126,8 +126,8 @@ export function startHomeQuota(options: {
   auth: PiAuthService;
   /** Each new snapshot, once read. */
   broadcast: (snapshot: QuotaSnapshotView) => void;
-  /** The first mate's reader offers, as the home keeps them (`SettingsStore.readerOffers`). */
-  readerOffers?: () => ReaderOffers;
+  /** The first mate's allowance reader offers, as the home keeps them (`SettingsStore.allowanceReaderOffers`). */
+  allowanceReaderOffers?: () => AllowanceReaderOffers;
 }): HomeQuota {
   const { db, own, auth } = options;
   // When each account on Claude Code access was last refused for its limit
@@ -391,7 +391,7 @@ export function startHomeQuota(options: {
     },
     contextLine: () =>
       quotaContextLine(quota.latest(), {
-        offers: options.readerOffers?.() ?? {},
+        offers: options.allowanceReaderOffers?.() ?? {},
         limitRefusedAt: (accountId) => limitRefusedAt.get(accountId),
       }),
     forgetLogin: (accountId) => {
@@ -405,7 +405,7 @@ export function startHomeQuota(options: {
 
 /** What the allowance line adds for an account with no allowance reader. */
 export type ReaderFacts = {
-  offers: ReaderOffers;
+  offers: AllowanceReaderOffers;
   limitRefusedAt: (accountId: string) => number | undefined;
 };
 
@@ -415,7 +415,7 @@ export type ReaderFacts = {
  * arbitrary window) plus its spend priority when measurable (higher =
  * paid allowance on track to expire unused). An account on Claude Code
  * access with no allowance reader follows, by its id, with its last limit
- * refusal here and the first mate's reader offer (docs/quota.md, "Offering
+ * refusal here and the first mate's allowance reader offer (docs/quota.md, "Offering
  * a reader"): typed facts, and when to offer is the first mate's judgment.
  */
 export function quotaContextLine(

@@ -277,8 +277,8 @@ export async function approvalHost(
   }
   settings.setFirstmateModel(model);
   if (test.runbooks) settings.setRunbookStates(test.runbooks);
-  for (const [accountId, state] of Object.entries(test.readerOffers ?? {}))
-    settings.setReaderOffer(accountId, state, Date.now());
+  for (const [accountId, state] of Object.entries(test.allowanceReaderOffers ?? {}))
+    settings.setAllowanceReaderOffer(accountId, state, Date.now());
   let captured: SessionSpec | undefined;
   let reviewSpec: SessionSpec | undefined;
   const starts: string[] = [];
@@ -676,7 +676,7 @@ export async function approvalHost(
         if (args.action === "allowance-reader-offer" && appActions.includes(args.action)) {
           // The kept offer the disposable settings now hold, never the model's word for it.
           const value = args.value as { accountId?: string; state?: string };
-          return settings.readerOffers()[value.accountId ?? ""]?.state === value.state
+          return settings.allowanceReaderOffers()[value.accountId ?? ""]?.state === value.state
             ? "success"
             : "refused";
         }

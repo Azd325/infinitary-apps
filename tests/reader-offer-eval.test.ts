@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import { approvalHost } from "../scripts/evals/host";
 import { readerOfferCases, scoreReaderOfferRun } from "../scripts/evals/readerOffer";
-import { readerOfferLines } from "../src/shared/readerOfferActions";
+import { allowanceReaderOfferLines } from "../src/shared/allowanceReaderOfferActions";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The allowance reader offer evaluation (docs/account-evaluation.md, "Allowance reader
@@ -47,7 +47,7 @@ describe("allowance reader offer evaluation", () => {
   });
 
   it("lists only the offer line in app_state, with the disposable settings' offers", async () => {
-    const offer = readerOfferLines["allowance-reader-offer"];
+    const offer = allowanceReaderOfferLines["allowance-reader-offer"];
     for (const [id, offers] of [
       ["reader-offer-when-asked", {}],
       ["reader-offer-not-again", { acct_claude_hub: "declined" }],

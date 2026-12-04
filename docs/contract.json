@@ -41385,7 +41385,7 @@
         ]
       }
     },
-    "inf:accounts:reader-offers": {
+    "inf:accounts:allowance-reader-offers": {
       "effect": "read",
       "reach": "home",
       "request": {
@@ -41420,7 +41420,7 @@
         }
       }
     },
-    "inf:accounts:reader-offer": {
+    "inf:accounts:allowance-reader-offer": {
       "effect": "change",
       "reach": "home",
       "request": {

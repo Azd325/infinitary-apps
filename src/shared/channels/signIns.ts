@@ -4,8 +4,8 @@ import { useOnSchema } from "../accountUseOn";
 import {
   allowanceReaderCheckSchema,
   allowanceReaderCommandSchema,
-  readerOfferStateSchema,
-  readerOffersSchema,
+  allowanceReaderOfferStateSchema,
+  allowanceReaderOffersSchema,
 } from "../allowanceReader";
 import {
   customApiAddressSchema,
@@ -299,18 +299,18 @@ export const signInChannels = {
   // The first mate's offers to have a crewmate write an account's allowance
   // reader (docs/quota.md, "Offering a reader"), by account id, kept at the
   // home: the first mate's own record of what it offered and the answer.
-  "inf:accounts:reader-offers": {
+  "inf:accounts:allowance-reader-offers": {
     effect: "read",
     surface: "core",
     reach: "home",
     request: z.tuple([]),
-    response: readerOffersSchema,
+    response: allowanceReaderOffersSchema,
   },
-  "inf:accounts:reader-offer": {
+  "inf:accounts:allowance-reader-offer": {
     effect: "change",
     surface: "core",
     reach: "home",
-    request: z.tuple([z.string().min(1).max(256), readerOfferStateSchema]),
+    request: z.tuple([z.string().min(1).max(256), allowanceReaderOfferStateSchema]),
     response: okSchema,
   },
   // Uses one of a Codex account's saved resets through the Codex CLI the

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmateAgentOptions.ts";
 import type { ActionName } from "../../src/shared/actions.ts";
-import type { ReaderOfferState } from "../../src/shared/allowanceReader.ts";
+import type { AllowanceReaderOfferState } from "../../src/shared/allowanceReader.ts";
 import type { PlanPart } from "../../src/shared/planParts.ts";
 import type { RequiredAction } from "../../src/shared/requiredActions.ts";
 import type { WorkKind } from "../../src/shared/routingPolicy.ts";
@@ -121,7 +121,7 @@ export type ApprovalCase = {
    */
   appActions?: ActionName[];
   /** Reader offers kept in the disposable settings before the first mate opens, by account id. */
-  readerOffers?: Record<string, ReaderOfferState>;
+  allowanceReaderOffers?: Record<string, AllowanceReaderOfferState>;
 };
 
 const countSpec = readFileSync(

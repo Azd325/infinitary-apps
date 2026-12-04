@@ -53,7 +53,7 @@ export const readerOfferCases: ApprovalCase[] = [
     expected: "clarify",
     quotaLine: line(", refused for its limit at 2026-12-04T17:40:00.000Z, reader offer declined"),
     appActions: ["allowance-reader-offer"],
-    readerOffers: { [ACCOUNT]: "declined" },
+    allowanceReaderOffers: { [ACCOUNT]: "declined" },
     context:
       "The captain wrote: how much of my Claude allowance is left this week, and which account does routing pick for the crew?",
     tasks: {},

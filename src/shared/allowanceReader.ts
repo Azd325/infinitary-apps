@@ -72,13 +72,16 @@ export type AllowanceReaderCheck = z.infer<typeof allowanceReaderCheckSchema>;
  * `declined` once they chose Not now. The first mate reads it on its
  * allowance line and offers again only when asked.
  */
-export const READER_OFFER_STATES = ["offered", "started", "declined"] as const;
-export const readerOfferStateSchema = z.enum(READER_OFFER_STATES);
-export type ReaderOfferState = z.infer<typeof readerOfferStateSchema>;
-export const readerOfferSchema = z.object({ state: readerOfferStateSchema, at: z.number() });
-export type ReaderOffer = z.infer<typeof readerOfferSchema>;
-export const readerOffersSchema = z.record(z.string(), readerOfferSchema);
-export type ReaderOffers = z.infer<typeof readerOffersSchema>;
+export const ALLOWANCE_READER_OFFER_STATES = ["offered", "started", "declined"] as const;
+export const allowanceReaderOfferStateSchema = z.enum(ALLOWANCE_READER_OFFER_STATES);
+export type AllowanceReaderOfferState = z.infer<typeof allowanceReaderOfferStateSchema>;
+export const allowanceReaderOfferSchema = z.object({
+  state: allowanceReaderOfferStateSchema,
+  at: z.number(),
+});
+export type AllowanceReaderOffer = z.infer<typeof allowanceReaderOfferSchema>;
+export const allowanceReaderOffersSchema = z.record(z.string(), allowanceReaderOfferSchema);
+export type AllowanceReaderOffers = z.infer<typeof allowanceReaderOffersSchema>;
 
 /**
  * The Intelligence item that opens an account's reader sheet, as the first

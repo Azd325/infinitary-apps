@@ -69,9 +69,13 @@ describe("the allowance line's fact for a reader offer", () => {
 
   it("keeps the first mate's Not now at the home, so a later line still says it", () => {
     const db = openInMemoryDatabase();
-    new SettingsStore(db).setReaderOffer("acct_claude_hub", "offered", REFUSED_AT);
-    new SettingsStore(db).setReaderOffer("acct_claude_hub", "declined", REFUSED_AT + 60_000);
-    const offers = new SettingsStore(db).readerOffers();
+    new SettingsStore(db).setAllowanceReaderOffer("acct_claude_hub", "offered", REFUSED_AT);
+    new SettingsStore(db).setAllowanceReaderOffer(
+      "acct_claude_hub",
+      "declined",
+      REFUSED_AT + 60_000,
+    );
+    const offers = new SettingsStore(db).allowanceReaderOffers();
     expect(offers).toEqual({ acct_claude_hub: { state: "declined", at: REFUSED_AT + 60_000 } });
     expect(quotaContextLine(SNAPSHOT, { offers, limitRefusedAt: () => undefined })).toBe(
       "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, reader offer declined; app_state's allowance-reader-offer line says when to offer)",
