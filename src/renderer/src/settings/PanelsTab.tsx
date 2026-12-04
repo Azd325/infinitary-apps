@@ -23,9 +23,10 @@ import {
 } from "../plugins/panelMoveKeys";
 import { panelRail } from "../plugins/panelRail";
 import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/panelRemoveQuestion";
+import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
-import { RowKeptLine, RowQuestion, RowRemoveButton } from "./PanelRowRemove";
+import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
 import {
   GROUP_WORDS,
   groupLabel,
@@ -382,7 +383,7 @@ export function PanelsTab() {
                           }}
                         >
                           {asked === id && question.kind !== "idle" ? (
-                            <RowQuestion state={question} flow={removeFlow} />
+                            <RemoveQuestion state={question} flow={removeFlow} />
                           ) : (
                             <>
                               <svg

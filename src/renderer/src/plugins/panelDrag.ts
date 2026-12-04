@@ -1,5 +1,6 @@
 import type { PanelMove } from "@shared/panelArrangement";
 import type { RailSide, RailY, SidePanelPlacement } from "@shared/plugins/manifest";
+import { TRASH_PATHS } from "./RemoveQuestion";
 import { RAIL_CONTENTS_SELECTOR } from "./railRoom";
 
 /**
@@ -120,7 +121,7 @@ export type PanelRemoveZone = {
   ask: () => void;
 };
 
-/** The remove zone's height and its gap above the message box, as the design skill gives them. */
+/** The remove zone's height in pixels, as the design skill gives it. */
 const REMOVE_ZONE_HEIGHT = 40;
 
 /** The remove zone's place: as wide as the message box, a `--space-3` gap above it. */
@@ -129,7 +130,7 @@ export function removeZoneAbove(prompt: Box, gap: number): Box {
   return { left: prompt.left, right: prompt.right, top: bottom - REMOVE_ZONE_HEIGHT, bottom };
 }
 
-/** The message box's shell on the main window, which the remove zone sits above. */
+/** The remove zone's box on the main window, above the message box's shell; null when no message box shows. */
 export function promptRemoveZone(): Box | null {
   const shell = document
     .querySelector<HTMLElement>('[name="task-prompt"]')
@@ -320,13 +321,7 @@ function trashIcon(): SVGSVGElement {
   for (const [name, value] of attributes) {
     svg.setAttribute(name, value);
   }
-  for (const d of [
-    "M3 6h18",
-    "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6",
-    "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2",
-    "M10 11v6",
-    "M14 11v6",
-  ]) {
+  for (const d of TRASH_PATHS) {
     const path = document.createElementNS(SVG, "path");
     path.setAttribute("d", d);
     svg.append(path);

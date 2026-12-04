@@ -1,11 +1,9 @@
-import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { KeyedText } from "../cards/TaskKey";
-import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
 import { type Box, promptRemoveZone } from "./panelDrag";
-import type { RemovablePanel, RemoveState } from "./panelRemoveFlow";
+import type { RemovablePanel } from "./panelRemoveFlow";
 import { mainRemoveFlow, useRemoveFlow } from "./panelRemoveQuestion";
+import { RemoveQuestion, removeQuestionWords, removeRefusalWords } from "./RemoveQuestion";
 
 /**
  * The main window's remove question (design skill
@@ -64,20 +62,6 @@ function focusAfter(removed: boolean): void {
   document.querySelector<HTMLTextAreaElement>('[name="task-prompt"]')?.focus();
 }
 
-export function removeQuestionWords(panel: RemovablePanel): string {
-  return panel.maker
-    ? m.panelRemoveQuestionAdded({ title: panel.title, maker: panel.maker })
-    : m.panelRemoveQuestion({ title: panel.title });
-}
-
-export function removeRefusalWords(state: Extract<RemoveState, { kind: "refused" }>): string {
-  const { panel, refusal } = state;
-  if (refusal.kind === "failed") return m.panelRemoveFailed({ title: panel.title });
-  return refusal.taskKey
-    ? m.panelRemoveBuilding({ title: panel.title, task: refusal.taskKey })
-    : m.panelRemoveBuildingCrew({ title: panel.title });
-}
-
 function useZoneBox(open: boolean): Box | null {
   const [box, setBox] = useState<Box | null>(null);
   useLayoutEffect(() => {
@@ -122,9 +106,8 @@ export function PanelRemoveBar() {
     };
   }, [open]);
   if (state.kind === "idle" || !box) return null;
-  const close = () => mainRemoveFlow.dispatch({ kind: "close" });
-  const refused = state.kind === "refused";
-  const words = refused ? removeRefusalWords(state) : removeQuestionWords(state.panel);
+  const words =
+    state.kind === "refused" ? removeRefusalWords(state) : removeQuestionWords(state.panel);
   return (
     <section
       ref={bar}
@@ -134,7 +117,7 @@ export function PanelRemoveBar() {
         if (event.key !== "Escape") return;
         event.preventDefault();
         event.stopPropagation();
-        close();
+        mainRemoveFlow.dispatch({ kind: "close" });
       }}
       style={{
         position: "fixed",
@@ -154,48 +137,7 @@ export function PanelRemoveBar() {
         boxShadow: "var(--shadow-2)",
       }}
     >
-      <span
-        title={words}
-        style={{
-          flex: 1,
-          minWidth: 0,
-          fontSize: "var(--text-sm)",
-          color: refused ? "var(--fg-2)" : "var(--fg-1)",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        }}
-      >
-        {refused ? <KeyedText text={words} /> : words}
-      </span>
-      <span style={{ display: "flex", gap: "var(--space-2)", flexShrink: 0 }}>
-        {refused ? (
-          <Button variant="secondary" size="sm" autoFocus onClick={close}>
-            {m.panelRemoveOk()}
-          </Button>
-        ) : (
-          <>
-            <Button
-              variant="secondary"
-              size="sm"
-              autoFocus
-              disabled={state.kind === "removing"}
-              onClick={close}
-            >
-              {m.panelRemoveCancel()}
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              pending={state.kind === "removing"}
-              pendingLabel={m.panelRemoving()}
-              onClick={() => mainRemoveFlow.dispatch({ kind: "remove" })}
-            >
-              {m.panelRemoveConfirm()}
-            </Button>
-          </>
-        )}
-      </span>
+      <RemoveQuestion state={state} flow={mainRemoveFlow} />
     </section>
   );
 }
