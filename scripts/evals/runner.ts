@@ -106,6 +106,12 @@ export type EvaluationModule = {
   firstmateCalls?: number;
   /** Longer working turns retain the same global call/input ceilings. */
   builderCalls?: number;
+  /**
+   * A module whose round runs many cases on one sheet raises the run's call and input-token
+   * ceilings; the sheet states both before the captain approves it.
+   */
+  runCalls?: number;
+  runInputTokens?: number;
 };
 export const approvalEvaluation: EvaluationModule = {
   name: "approval-handoff",
@@ -225,6 +231,8 @@ export function readOnlyVault(vault: Pick<AccountVault, "list" | "get" | "runtim
     },
   });
 }
+/** The account id that names this computer's own Claude sign-in on a computer with no Claude row. */
+export const THIS_COMPUTER_CLAUDE = "this-computer";
 export function accountModels(
   userData: string,
   firstmate?: { accountId: string; provider: string; model: string },
@@ -262,6 +270,10 @@ export function accountModels(
   }
   if (!builder) throw new Error("Name the builder's model and account explicitly");
   const choose = (ref: { accountId: string; provider: string; model: string }): AccountModel => {
+    // A Claude run always signs in as the computer's own `claude login` (CD-1=B in the vault), so
+    // a computer that runs work, which keeps no account rows, names that sign-in directly.
+    if (ref.provider === "anthropic-claude" && ref.accountId === THIS_COMPUTER_CLAUDE && !vault.get(ref.accountId))
+      return { ...ref, accountLabel: "This computer's Claude sign-in", backend: "claude" };
     const account = vault.get(ref.accountId);
     if (!account || !account.enabled || account.providerId !== ref.provider)
       throw new Error("Account is missing, disabled, or belongs to another provider");
@@ -341,6 +353,8 @@ export function planAllowances(
 export function evaluationLimits(evaluation: EvaluationModule): Limits {
   return {
     ...LIMITS,
+    calls: evaluation.runCalls ?? LIMITS.calls,
+    inputTokens: evaluation.runInputTokens ?? LIMITS.inputTokens,
     toolResultBytes: evaluation.toolResultBytes ?? LIMITS.toolResultBytes,
     firstmateCalls: evaluation.firstmateCalls ?? LIMITS.firstmateCalls,
     builderCalls: evaluation.builderCalls ?? LIMITS.builderCalls,
@@ -371,6 +385,14 @@ export async function runEvaluation(
     limits.builderCalls > 12
   )
     throw new Error("Invalid builder call allowance");
+  if (!Number.isSafeInteger(limits.calls) || limits.calls < 1 || limits.calls > 2_000)
+    throw new Error("Invalid run call ceiling");
+  if (
+    !Number.isSafeInteger(limits.inputTokens) ||
+    limits.inputTokens < 1 ||
+    limits.inputTokens > 500_000_000
+  )
+    throw new Error("Invalid run input-token ceiling");
   const ids = evaluation.cases.map((test) => test.id);
   if (
     !ids.length ||
@@ -465,7 +487,10 @@ export async function runEvaluation(
   // The pid lets the crewmate hold its turn until this process exits.
   write(out, "run-started.json", { sheetHash, pid: process.pid });
   const registryPath = join(userData, "accounts", "registry.json");
-  const registryHash = deps.registryHash ?? (() => hash(readFileSync(registryPath, "utf8")));
+  // A computer that runs work keeps no registry; its absence is what must stay unchanged.
+  const registryHash =
+    deps.registryHash ??
+    (() => (existsSync(registryPath) ? hash(readFileSync(registryPath, "utf8")) : "absent"));
   const before = registryHash();
   const responses: Record<string, EvalRun> = {};
   const caseUsages: TokenUsage[] = [];
@@ -623,7 +648,7 @@ export async function runEvaluation(
             if (event.type === "turn_end") turnUsages.push(turnUsage(event.usage));
             if (event.type === "request_started") {
               requestsBegun++;
-              if (callsUsed >= LIMITS.calls || requestCount >= maxTurns) {
+              if (callsUsed >= limits.calls || requestCount >= maxTurns) {
                 bounded = "model call limit";
                 stop = bounded;
                 void session?.abort("Evaluation model call limit reached").catch(() => {});
