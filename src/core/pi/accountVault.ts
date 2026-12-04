@@ -11,6 +11,7 @@ import {
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView } from "@shared/accounts";
+import { savedUseOn } from "@shared/accountUseOn";
 import {
   CUT_OFF_CLASSES,
   type CutOff,
@@ -290,13 +291,13 @@ export class AccountVault {
           ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
           ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
           ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
+          ...(account.useOn ? { useOn: [...account.useOn] } : {}),
           createdAt: account.createdAt,
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
           ...(status.identity?.label ? { identity: status.identity.label } : {}),
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
           ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
           ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
-          ...(status.identity?.side ? { planSide: status.identity.side } : {}),
           ...(status.access ? { access: status.access } : {}),
           ...(status.gateway ? { gateway: status.gateway } : {}),
           ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
@@ -850,11 +851,6 @@ export class AccountVault {
   /** Where an account's access comes from when not a subscription (`CredentialHealth.access`). */
   accessSync(accountId: string): ClaudeAccessSource | undefined {
     return this.lastStatus.get(accountId)?.access;
-  }
-
-  /** A work seat or a personal plan, as the account's own client last said (`identity.side`). */
-  planSideSync(accountId: string): "work" | "personal" | undefined {
-    return this.lastStatus.get(accountId)?.identity?.side;
   }
 
   /** Who the account's own client last said is signed in (an email), when it says. */
@@ -1436,6 +1432,23 @@ export class AccountVault {
     if (on) account.useSavedResets = true;
     else delete account.useSavedResets;
     this.saveRegistry();
+  }
+
+  /**
+   * Use on (`src/shared/accountUseOn.ts`): null puts the account on All
+   * projects, a list limits it to those projects.
+   */
+  setUseOn(accountId: string, projects: readonly string[] | null): void {
+    const account = this.requireRegistryAccount(accountId);
+    const useOn = savedUseOn(projects);
+    if (useOn) account.useOn = useOn;
+    else delete account.useOn;
+    this.saveRegistry();
+  }
+
+  /** The account's Use on list; undefined is All projects. */
+  limitedToSync(accountId: string): readonly string[] | undefined {
+    return this.get(accountId)?.useOn;
   }
 
   /** Whether the account's Use saved resets on their own switch is on. */
