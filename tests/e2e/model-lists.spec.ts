@@ -421,9 +421,10 @@ test("Check for new models reads an account's list now, from its row's menu or c
 
     // From command search, wherever the person is: every such row checks.
     await app.page.getByRole("tab", { name: "General", exact: true }).click();
+    // The menu press's line still shows for its minute, so only the read
+    // count tells that the command ran.
     await runFromSearch(app.app, app.page, "models.check");
-    await expect(line).toHaveText(m.settingsSubscriptionsModelCheckDone(), { timeout: 25_000 });
-    await expect.poll(readCount).toBeGreaterThanOrEqual(before + 2);
+    await expect.poll(readCount, { timeout: 25_000 }).toBeGreaterThanOrEqual(before + 2);
 
     expect(answered().filter((line) => line === "message user")).toEqual([]);
   } finally {
