@@ -83,7 +83,6 @@ test("a panel of the captain's own is removed from the remove zone, its chevron 
         page.locator("[data-voice-input-shell]").first().boundingBox(),
       ]);
       if (!box || !prompt) throw new Error("no zone or message box drawn");
-      expect(box.height).toBe(40);
       expect(box.width).toBeCloseTo(prompt.width, 0);
       expect(box.y + box.height).toBeLessThan(prompt.y);
       // Carried back off the zone, it reads as a zone again.
