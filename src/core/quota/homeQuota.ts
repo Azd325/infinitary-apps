@@ -534,8 +534,14 @@ export function quotaContextLine(snapshot: QuotaSnapshotView | undefined): strin
           ? ` (spend priority ${effective.spendPriority.toFixed(2)})`
           : "";
       const credits = effective.onCredits ? " (keeps going on credits)" : "";
+      const age =
+        effective.heldReadingAt !== undefined
+          ? Math.max(0, Math.round((now - effective.heldReadingAt) / 60_000))
+          : undefined;
+      // i18n-exempt: the first mate's context, served to its model in English.
+      const held = age !== undefined ? ` (held reading, measured ${age}m ago)` : "";
       return [
-        `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}`,
+        `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}`,
       ];
     });
   return parts.length > 0 ? parts.join("; ") : "unknown";

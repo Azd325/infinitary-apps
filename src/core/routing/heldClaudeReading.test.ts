@@ -3,6 +3,7 @@ import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { providerScopes } from "@shared/quotaSignals";
 import { describe, expect, it, vi } from "vitest";
 import { effectiveFromProvider } from "../quota/catalog";
+import { quotaContextLine } from "../quota/homeQuota";
 import { parseClaudeUsage } from "../quota/providers/claude";
 import { mergeStaleProviders } from "../quota/quotaService";
 import { openInMemoryDatabase } from "../storage/db";
@@ -200,6 +201,18 @@ describe("a held Claude account's last reading in routing", () => {
       heldReadingAt: LAST_READ,
       resetsAtMs: Date.parse(WEEKLY_RESET),
     });
+  });
+
+  it("tells the first mate its percent is a held reading, with its age", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    try {
+      expect(quotaContextLine(snapshot("renewal_unchanged"))).toMatch(
+        /claude\/acct_kun4 20%[^;]* \(held reading, measured 35m ago\)/,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("is picked on a computer that runs work from the same readings", () => {

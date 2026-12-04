@@ -121,7 +121,7 @@ A held row keeps its last windows with their age and never shows zero; only `rej
 Routing still counts a held account's last reading, so it can get the turn that renews it: each window of that reading whose known reset is still ahead counts as if measured, in practice its weekly windows once the five-hour one resets.
 A window with no reset time does not count, and once the last such window resets the account is quota unknown again.
 Only a held row counts this way (a stale Claude row with a `renewal_*` reason other than `renewal_succeeded`); a 429 wait, a network failure and `rejected_after_renewal` stay unknown.
-The routing record names such a reading as held with when it was measured (`heldReadingAt` on the candidate, and an account pick's reason line with its age), and a served turn releases the hold as above.
+The routing record names such a reading as held with when it was measured (`heldReadingAt` on the candidate, and an account pick's reason line with its age), the first mate's allowance line says the same (`quotaContextLine`), and a served turn releases the hold as above.
 `src/core/routing/heldClaudeReading.test.ts` replays INF-8795's readings, and `heldClaudeReading.property.test.ts` checks the rule and that the home and a computer that runs work pick alike.
 The hold is not saved, since saving it would mean saving a fingerprint of the access token: after an app start the first tick sends the sign-in once more.
 Each account keeps its own hold and wait, the home and every computer that runs work alike, and a 403 stays an ordinary failure asked again after five minutes.
