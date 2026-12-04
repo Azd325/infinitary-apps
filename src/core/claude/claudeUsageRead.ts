@@ -1,12 +1,24 @@
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
-import { type IdleClaudeQueryFactory, withIdleClaudeQuery } from "./claudeIdleQuery";
+import {
+  ClaudeClientMissing,
+  type IdleClaudeQueryFactory,
+  IdleClaudeQueryTimeout,
+  withIdleClaudeQuery,
+} from "./claudeIdleQuery";
+import {
+  type ClaudeRenewalStep,
+  cleanRenewalText,
+  type RenewalStepEnd,
+  refreshLineCollector,
+} from "./claudeRenewalRecord";
 
 /**
  * The step that renews an idle Claude sign-in: the installed client's own
  * plan-usage read, asked once in an idle session in the account's folder.
  * The client refreshes its saved sign-in before it sends that read, and again
  * once after a 401, through its own sign-in code; no model turn runs, so it
- * spends no allowance. Infinitary never reads the answer: the caller judges
+ * spends no allowance. Infinitary takes no reading from the answer, only
+ * whether it carried plan windows, for the renewal record; the caller judges
  * renewal only by whether the saved sign-in changed (`ClaudeAuthBackend.renew`,
  * docs/claude-renew-probe.md).
  *
@@ -34,8 +46,9 @@ export async function askClaudeUsage(options: {
   factory?: IdleClaudeQueryFactory<ClaudeUsageQuery>;
   utilityQos?: boolean;
   env?: NodeJS.ProcessEnv;
-}): Promise<void> {
-  await withIdleClaudeQuery(
+  output?: (text: string) => void;
+}): Promise<{ planWindows: boolean }> {
+  return withIdleClaudeQuery(
     {
       ...options,
       timeoutMs: options.timeoutMs ?? USAGE_READ_TIMEOUT_MS,
@@ -43,7 +56,36 @@ export async function askClaudeUsage(options: {
       timeoutText: "Claude did not answer its usage read in time.",
     },
     async (query) => {
-      await query[CLAUDE_USAGE_READ]();
+      const answer = await query[CLAUDE_USAGE_READ]();
+      return { planWindows: answer?.rate_limits != null };
     },
   );
+}
+
+/**
+ * The renewal step as the renewal record sees it: the usage read with the
+ * client's error and debug output read for this run alone, its refresh lines
+ * kept, and how the step ended. It never throws.
+ */
+export async function claudeRenewalStep(
+  options: Omit<Parameters<typeof askClaudeUsage>[0], "output">,
+): Promise<ClaudeRenewalStep> {
+  const output = refreshLineCollector();
+  try {
+    const { planWindows } = await askClaudeUsage({ ...options, output: output.write });
+    return { ended: "answered", planWindows, lines: output.lines() };
+  } catch (caught) {
+    return {
+      ended: renewalStepEnd(caught),
+      lines: output.lines(),
+      error: cleanRenewalText(caught instanceof Error ? caught.message : String(caught)),
+    };
+  }
+}
+
+/** How a step that threw ended. */
+export function renewalStepEnd(caught: unknown): Exclude<RenewalStepEnd, "answered"> {
+  if (caught instanceof IdleClaudeQueryTimeout) return "timed_out";
+  if (caught instanceof ClaudeClientMissing) return "no_client";
+  return "failed";
 }

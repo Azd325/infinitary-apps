@@ -48,7 +48,24 @@ export type IdleClaudeQueryOptions<Q extends Pick<Query, "close">> = {
    * folders.
    */
   env?: NodeJS.ProcessEnv;
+  /**
+   * Hands this run's error and debug output to the caller as it arrives.
+   * The client then writes its debug lines to stderr (`--debug-to-stderr`)
+   * rather than to a debug file in the account's folder. Without it the
+   * client's stderr is not read.
+   */
+  output?: (text: string) => void;
 };
+
+/** The time limit ended the session before `ask` settled. */
+export class IdleClaudeQueryTimeout extends Error {}
+
+/** No Claude client is installed here; its message is `CLAUDE_CLIENT_MISSING_TEXT`. */
+export class ClaudeClientMissing extends Error {
+  constructor() {
+    super(CLAUDE_CLIENT_MISSING_TEXT);
+  }
+}
 
 export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
   options: IdleClaudeQueryOptions<Q>,
@@ -56,7 +73,7 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
 ): Promise<T> {
   const executable = resolveClaudeExecutable();
   if (!options.factory && !executable) {
-    throw new Error(CLAUDE_CLIENT_MISSING_TEXT);
+    throw new ClaudeClientMissing();
   }
   // Loaded when first asked for: loading the library sets a process-wide
   // environment variable, which a module that only imports the Claude
@@ -85,7 +102,10 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
       // connectors, plugins and project `.mcp.json` never mount.
       strictMcpConfig: true,
       ...(executable ? { pathToClaudeCodeExecutable: executable } : {}),
-      ...(options.utilityQos ? { spawnClaudeCodeProcess: spawnAtUtilityQos } : {}),
+      ...(options.output ? { stderr: options.output, extraArgs: { "debug-to-stderr": null } } : {}),
+      ...(options.utilityQos
+        ? { spawnClaudeCodeProcess: (spawned) => spawnAtUtilityQos(spawned, options.output) }
+        : {}),
     },
   });
   let timer: NodeJS.Timeout | undefined;
@@ -93,7 +113,10 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
     return await Promise.race([
       ask(query),
       new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => reject(new Error(options.timeoutText)), options.timeoutMs);
+        timer = setTimeout(
+          () => reject(new IdleClaudeQueryTimeout(options.timeoutText)),
+          options.timeoutMs,
+        );
       }),
     ]);
   } finally {
@@ -125,14 +148,27 @@ function idleInput(): AsyncIterable<SDKUserMessage> & { end: () => void } {
 /**
  * The SDK's spawn, at utility QoS (`atUtilityQos`, the same treatment git
  * and pnpm get): a background read must never compete with the
- * character's frame. stderr is not read, so it is not piped.
+ * character's frame. The SDK reads no stderr from a spawn of its own
+ * making, so stderr is piped only when `output` takes it.
  */
-function spawnAtUtilityQos(options: SpawnOptions): SpawnedProcess {
+function spawnAtUtilityQos(options: SpawnOptions, output?: (text: string) => void): SpawnedProcess {
   const command = atUtilityQos(options.command, options.args);
-  return spawn(command.file, command.args, {
+  const spawnOptions = {
     ...(options.cwd ? { cwd: options.cwd } : {}),
     env: options.env,
     signal: options.signal,
-    stdio: ["pipe", "pipe", "ignore"],
+  };
+  if (!output) {
+    return spawn(command.file, command.args, {
+      ...spawnOptions,
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+  }
+  const child = spawn(command.file, command.args, {
+    ...spawnOptions,
+    stdio: ["pipe", "pipe", "pipe"],
   });
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (text: string) => output(text));
+  return child;
 }
