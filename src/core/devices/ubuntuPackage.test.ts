@@ -15,6 +15,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { LINGER_OFF_LINE, rootInstallScript, STAGE_KEPT_LINE } from "../update/rootInstall";
+import { UBUNTU_INSTALL } from "./joinCommand";
 import { shellWord } from "./shellWord";
 import {
   INSTALL_AS_ROOT,
@@ -54,11 +55,18 @@ function packageFile(at: string): string {
  */
 /**
  * Root's install with stand-ins for its tools; with `home`, the home's own
- * update's install (`rootInstallScript`), run as pkexec runs it, rather than a
- * computer that runs work's (`INSTALL_AS_ROOT`).
+ * update's install (`rootInstallScript`), run as pkexec runs it, and with
+ * `join`, the one a Linux computer's join command runs under sudo
+ * (`UBUNTU_INSTALL`), rather than a computer that runs work's (`INSTALL_AS_ROOT`).
  */
 function installer(
-  options: { swapAfterCheck?: boolean; aptExit?: number; lingerExit?: number; home?: boolean } = {},
+  options: {
+    swapAfterCheck?: boolean;
+    aptExit?: number;
+    lingerExit?: number;
+    home?: boolean;
+    join?: boolean;
+  } = {},
 ) {
   const at = scratchDir("infinitary-install-test-");
   const bin = join(at, "bin");
@@ -121,7 +129,9 @@ function installer(
               sum,
               "deb",
             ]
-          : ["-c", `umask 000\n${INSTALL_AS_ROOT}`, "firstmate", src, sum],
+          : options.join
+            ? ["-c", `umask 000\n${UBUNTU_INSTALL}`, "firstmate", src, "sam", sum]
+            : ["-c", `umask 000\n${INSTALL_AS_ROOT}`, "firstmate", src, sum],
         {
           env: { ...hostEnv(), PATH: `${bin}:/usr/bin:/bin`, SUDO_USER: "sam" },
           encoding: "utf8",
@@ -169,20 +179,24 @@ describe("the Ubuntu address install's private copy", () => {
     expect(existsSync(at.staged())).toBe(false);
   });
 
-  // INF-8724: the home's own update opened its folder before the check. Bounded check, every
-  // case: the home's install and a work computer's, each with a package that matches and one
-  // that does not; no other account may enter root's folder before the check, nor after a failed one.
+  // INF-8724: the home's own update and the join command opened their folders before the
+  // check. Bounded check, every case: the home's install, a work computer's and the join
+  // command's, each with a package that matches and one that does not; no other account may
+  // enter root's folder before the check, nor after a failed one.
   it("keeps root's copy private until its checksum passes, on every install and outcome", () => {
-    for (const home of [true, false])
+    for (const via of ["home", "work", "join"] as const)
       for (const matches of [true, false]) {
-        const at = installer({ home });
+        const at = installer({ home: via === "home", join: via === "join" });
         if (!matches) writeFileSync(at.src, "replaced while the password was asked\n");
         const ran = at.run();
         const atCheck = Number.parseInt(readFileSync(join(at.at, "folder-at-check"), "utf8"), 8);
-        expect(atCheck & 0o077, `home ${home}, matches ${matches}`).toBe(0);
-        expect(ran.status, `home ${home}, matches ${matches}`).toBe(matches ? 0 : 65);
-        expect(existsSync(join(at.at, "exposed-modes")), `home ${home}`).toBe(matches);
-        expect(existsSync(join(at.at, "apt-args")), `home ${home}`).toBe(matches);
+        const named = `${via}, matches ${matches}`;
+        expect(atCheck & 0o077, named).toBe(0);
+        // The join command says only that the install failed, so any failing exit does.
+        if (via === "join") expect(ran.status === 0, named).toBe(matches);
+        else expect(ran.status, named).toBe(matches ? 0 : 65);
+        expect(existsSync(join(at.at, "exposed-modes")), named).toBe(matches);
+        expect(existsSync(join(at.at, "apt-args")), named).toBe(matches);
       }
   });
 
