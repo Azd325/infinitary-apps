@@ -1,8 +1,12 @@
 import type { ComputerReach } from "@shared/devices";
+import type { KnownForgeHost } from "@shared/forge";
+import type { NamingRule } from "@shared/runbooks";
 import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { TaskRecord } from "../storage/taskRecords";
-import type { WorkspaceService } from "../workspace/workspaceService";
+import { copyKeeper } from "../workspace/copyKeeper";
+import { REMOTE_TIMEOUT_MS } from "../workspace/git";
+import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import { type HomeComputerOptions, homeComputer } from "./homeComputer";
@@ -77,6 +81,18 @@ export class ComputerPort {
   at(deviceId: string | null): Computer {
     return deviceId === null ? this.home : this.there(deviceId);
   }
+}
+
+/**
+ * The home's copy keeper: the naming runbook's rule, the hosts the person
+ * signs in to, the pool's own limits and the dispatch fetch's bound.
+ */
+export function homeCopyKeeper(
+  paths: WorkspacePaths,
+  namingRule: () => NamingRule | null,
+  knownHosts: () => readonly KnownForgeHost[],
+): WorkspaceService {
+  return copyKeeper(paths, { namingRule, knownHosts, pool: {}, fetchTimeoutMs: REMOTE_TIMEOUT_MS });
 }
 
 /** The home's own working copies on the port: a running task's by its record, a leftover by its folder. */

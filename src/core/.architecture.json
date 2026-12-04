@@ -471,7 +471,7 @@
     {
       "from": "computers",
       "to": "workspace",
-      "why": "reads unmerged work and keeps, takes and removes the home's copies"
+      "why": "builds the home's copy keeper, reads unmerged work and keeps, takes and removes the home's copies"
     },
     {
       "from": "workspace",
