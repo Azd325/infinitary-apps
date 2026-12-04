@@ -1995,6 +1995,7 @@
   {"said":{"m":"panelChangeKeptJobCheck"},"words":"Check a kept job"},
   {"said":{"m":"panelChangeLanguage"},"words":"Language"},
   {"said":{"m":"panelChangeModelPins"},"words":"Which model each kind of task uses"},
+  {"said":{"m":"panelChangeModelsCheck"},"words":"Check for new models"},
   {"said":{"m":"panelChangeNoDelete"},"words":"A panel never deletes anything of yours. Nothing was changed."},
   {"said":{"m":"panelChangeNotAsked"},"words":"Only your own click or key press in this panel changes a setting. Nothing was changed."},
   {"said":{"m":"panelChangeNotGranted","a":{"setting":"‹setting›"}},"words":"This panel may not change ‹setting›. Nothing was changed."},

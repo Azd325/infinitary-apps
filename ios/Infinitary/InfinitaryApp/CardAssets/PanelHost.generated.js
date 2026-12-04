@@ -60625,6 +60625,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Which model each kind of task uses`;
   }
+  function panelChangeModelsCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق من نماذج جديدة`;
+      case "de":
+        return `Nach neuen Modellen suchen`;
+      case "es":
+        return `Buscar modelos nuevos`;
+      case "fr":
+        return `Rechercher de nouveaux modèles`;
+      case "ja":
+        return `新しいモデルを確認`;
+      case "ko":
+        return `새 모델 확인`;
+      case "pt-BR":
+        return `Verificar novos modelos`;
+      case "zh-Hans":
+        return `检查新模型`;
+      case "zh-Hant":
+        return `檢查新模型`;
+      case "en-XA":
+        return `[Çĥéçķ ƒöŕ ñéŵ ɱöðéļš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check for new models‬`;
+    }
+    return `Check for new models`;
+  }
   function panelChangeNoDelete() {
     switch (currentLanguage()) {
       case "ar":
@@ -145504,6 +145531,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeKeptJobCheck,
     panelChangeLanguage,
     panelChangeModelPins,
+    panelChangeModelsCheck,
     panelChangeNoDelete,
     panelChangeNotAsked,
     panelChangeNotGranted,
@@ -150160,6 +150188,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeKeptJobCheck": [],
     "panelChangeLanguage": [],
     "panelChangeModelPins": [],
+    "panelChangeModelsCheck": [],
     "panelChangeNoDelete": [],
     "panelChangeNotAsked": [],
     "panelChangeNotGranted": ["setting"],
