@@ -248,7 +248,11 @@ describe("ChangeMerge", () => {
   // when the merge's own read of the pull request still finds it holding (f18).
   describe("a merge past the review the host lets this sign-in skip", () => {
     const kept = { state: "required", number: 23, head: "feedbeef", at: 0 } as const;
-    const alice = { state: "required", waitsOn: [{ name: "alice" }], signInMaySkip: true } as const;
+    const alice: PullReview = {
+      state: "required",
+      waitsOn: [{ name: "alice" }],
+      signInMaySkip: true,
+    };
     const offered = async (review: PullReview) => {
       const forge = new NumberedForge();
       const harness = setup({ forge });
