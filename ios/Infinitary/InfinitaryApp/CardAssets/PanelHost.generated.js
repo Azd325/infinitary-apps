@@ -13834,6 +13834,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not read this connection.`;
   }
+  function accountsCustomApiReader() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قارئ الرصيد`;
+      case "de":
+        return `Kontingent-Leser`;
+      case "es":
+        return `Lector de asignación`;
+      case "fr":
+        return `Lecteur d’allocation`;
+      case "ja":
+        return `利用枠リーダー`;
+      case "ko":
+        return `한도 리더`;
+      case "pt-BR":
+        return `Leitor de franquia`;
+      case "zh-Hans":
+        return `额度读取器`;
+      case "zh-Hant":
+        return `額度讀取器`;
+      case "en-XA":
+        return `[Åļļöŵáñçé ŕéáðéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowance reader‬`;
+    }
+    return `Allowance reader`;
+  }
+  function accountsCustomApiReaderApproval() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوافق «حفظ» على هذا الأمر أيضًا. يشغّله Infinitary كل خمس دقائق لقراءة الرصيد المتبقي. تغييره يطلب الموافقة من جديد ولا يفحص أي نموذج.`;
+      case "de":
+        return `Speichern genehmigt auch diesen Befehl. Infinitary führt ihn alle fünf Minuten aus, um das übrige Kontingent zu lesen. Eine Änderung fragt erneut und prüft kein Modell.`;
+      case "es":
+        return `Guardar también aprueba este comando. Infinitary lo ejecuta cada cinco minutos para leer la asignación restante. Cambiarlo vuelve a pedir aprobación y no comprueba ningún modelo.`;
+      case "fr":
+        return `Enregistrer approuve aussi cette commande. Infinitary l’exécute toutes les cinq minutes pour lire l’allocation restante. La modifier redemande l’approbation et ne vérifie aucun modèle.`;
+      case "ja":
+        return `「保存」でこのコマンドも承認されます。Infinitary は残りの利用枠を読むため5分ごとに実行します。変更すると再度確認しますが、モデルは確認しません。`;
+      case "ko":
+        return `저장하면 이 명령도 승인돼요. Infinitary는 남은 한도를 읽으려고 5분마다 실행해요. 바꾸면 다시 확인을 받지만 모델은 확인하지 않아요.`;
+      case "pt-BR":
+        return `Salvar também aprova este comando. O Infinitary o executa a cada cinco minutos para ler a franquia restante. Alterá-lo pede aprovação de novo e não verifica nenhum modelo.`;
+      case "zh-Hans":
+        return `保存也会批准此命令。Infinitary 每五分钟运行一次，读取剩余额度。更改它会再次请求批准，但不检查任何模型。`;
+      case "zh-Hant":
+        return `儲存也會核准這個指令。Infinitary 每五分鐘執行一次，讀取剩餘額度。變更它會再次請求核准，但不檢查任何模型。`;
+      case "en-XA":
+        return `[Šáṽé áļšö áþþŕöṽéš ţĥîš çöɱɱáñð. Îñƒîñîţáŕý ŕûñš îţ éṽéŕý ƒîṽé ɱîñûţéš ţö ŕéáð ţĥé áļļöŵáñçé ļéƒţ. Çĥáñĝîñĝ îţ ášķš áĝáîñ áñð çĥéçķš ñö ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save also approves this command. Infinitary runs it every five minutes to read the allowance left. Changing it asks again and checks no model.‬`;
+    }
+    return `Save also approves this command. Infinitary runs it every five minutes to read the allowance left. Changing it asks again and checks no model.`;
+  }
+  function accountsCustomApiReaderHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمر يطبع بصيغة JSON مقدار الرصيد المتبقي لهذا الاتصال. من دونه يبقى رصيده غير معروف.`;
+      case "de":
+        return `Ein Befehl, der als JSON ausgibt, wie viel Kontingent diese Verbindung noch hat. Ohne ihn bleibt ihr Kontingent unbekannt.`;
+      case "es":
+        return `Un comando que muestra como JSON cuánta asignación le queda a esta conexión. Sin él, su asignación sigue siendo desconocida.`;
+      case "fr":
+        return `Une commande qui affiche en JSON combien d’allocation il reste à cette connexion. Sans elle, son allocation reste inconnue.`;
+      case "ja":
+        return `この接続の残りの利用枠を JSON で出力するコマンドです。設定しない場合、利用枠は不明のままです。`;
+      case "ko":
+        return `이 연결에 남은 한도를 JSON으로 출력하는 명령이에요. 없으면 한도는 알 수 없는 상태로 남아요.`;
+      case "pt-BR":
+        return `Um comando que mostra em JSON quanto resta da franquia desta conexão. Sem ele, a franquia continua desconhecida.`;
+      case "zh-Hans":
+        return `一条命令，以 JSON 输出此连接剩余多少额度。不设置时，其额度仍为未知。`;
+      case "zh-Hant":
+        return `一個指令，以 JSON 輸出這個連線剩餘多少額度。不設定時，其額度仍為未知。`;
+      case "en-XA":
+        return `[Å çöɱɱáñð ţĥáţ þŕîñţš ĥöŵ ɱûçĥ áļļöŵáñçé ţĥîš çöññéçţîöñ ĥáš ļéƒţ, áš ĴŠÖÑ. Ŵîţĥöûţ öñé, îţš áļļöŵáñçé šţáýš ûñķñöŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A command that prints how much allowance this connection has left, as JSON. Without one, its allowance stays unknown.‬`;
+    }
+    return `A command that prints how much allowance this connection has left, as JSON. Without one, its allowance stays unknown.`;
+  }
   function accountsCustomApiReady(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -21565,33 +21646,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing waits on it now‬`;
     }
     return `Nothing waits on it now`;
-  }
-  function cardClaudeSwitchOutdated() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `عرض النقل هذا قديم، لذلك لم يُنقل شيء. بطاقة جديدة تعرض النقل مرة أخرى.`;
-      case "de":
-        return `Dieses Umzugsangebot ist veraltet, daher wurde nichts verschoben. Eine neue Karte bietet den Umzug erneut an.`;
-      case "es":
-        return `Esta oferta de traslado está desactualizada, así que no se movió nada. Una tarjeta nueva vuelve a ofrecer el traslado.`;
-      case "fr":
-        return `Cette offre de déplacement est périmée, donc rien n’a été déplacé. Une nouvelle carte propose à nouveau le déplacement.`;
-      case "ja":
-        return `この移動の提案は古くなっているため、何も移動していません。新しいカードで移動をもう一度提案します。`;
-      case "ko":
-        return `이 이동 제안은 오래되어 아무것도 옮기지 않았습니다. 새 카드가 이동을 다시 제안합니다.`;
-      case "pt-BR":
-        return `Esta oferta de mudança está desatualizada, então nada foi movido. Um novo cartão oferece a mudança outra vez.`;
-      case "zh-Hans":
-        return `这个移动提议已过时，因此没有移动任何内容。新的卡片会再次提出移动。`;
-      case "zh-Hant":
-        return `這個移動提議已過時，因此沒有移動任何內容。新的卡片會再次提出移動。`;
-      case "en-XA":
-        return `[Ţĥîš ɱöṽé öƒƒéŕ îš öûţðáţéð, šö ñöţĥîñĝ ɱöṽéð. Å ñéŵ çáŕð öƒƒéŕš ţĥé ɱöṽé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This move offer is outdated, so nothing moved. A new card offers the move again.‬`;
-    }
-    return `This move offer is outdated, so nothing moved. A new card offers the move again.`;
   }
   function cardClaudeSwitchRoom(input2) {
     const to = input2.to;
@@ -30512,6 +30566,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${key} released`;
   }
+  function commandAllowanceReader() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين قارئ الرصيد`;
+      case "de":
+        return `Kontingent-Leser festlegen`;
+      case "es":
+        return `Configurar un lector de asignación`;
+      case "fr":
+        return `Définir un lecteur d’allocation`;
+      case "ja":
+        return `利用枠リーダーを設定`;
+      case "ko":
+        return `한도 리더 설정`;
+      case "pt-BR":
+        return `Definir um leitor de franquia`;
+      case "zh-Hans":
+        return `设置额度读取器`;
+      case "zh-Hant":
+        return `設定額度讀取器`;
+      case "en-XA":
+        return `[Šéţ áñ áļļöŵáñçé ŕéáðéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set an allowance reader‬`;
+    }
+    return `Set an allowance reader`;
+  }
+  function commandAllowanceReaderWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حصة, مركز, بوابة, استخدام, حد, أمر, قياس`;
+      case "de":
+        return `Kontingent, Hub, Gateway, Nutzung, Limit, Befehl, messen`;
+      case "es":
+        return `cuota, hub, gateway, uso, límite, comando, medir`;
+      case "fr":
+        return `quota, hub, passerelle, utilisation, limite, commande, mesurer`;
+      case "ja":
+        return `利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定`;
+      case "ko":
+        return `한도, 허브, 게이트웨이, 사용량, 제한, 명령, 측정`;
+      case "pt-BR":
+        return `cota, hub, gateway, uso, limite, comando, medir`;
+      case "zh-Hans":
+        return `额度, 中心, 网关, 用量, 限制, 命令, 测量`;
+      case "zh-Hant":
+        return `額度, 中心, 閘道, 用量, 限制, 指令, 測量`;
+      case "en-XA":
+        return `[ǫûöţá, ĥûƀ, ĝáţéŵáý, ûšáĝé, ļîɱîţ, çöɱɱáñð, ɱéášûŕé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quota, hub, gateway, usage, limit, command, measure‬`;
+    }
+    return `quota, hub, gateway, usage, limit, command, measure`;
+  }
   function commandAllowanceRecheck() {
     switch (currentLanguage()) {
       case "ar":
@@ -32644,6 +32752,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Previous work computers‬`;
     }
     return `Previous work computers`;
+  }
+  function commandCrewBrowse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفح الطاقم`;
+      case "de":
+        return `Crew durchblättern`;
+      case "es":
+        return `Explorar la tripulación`;
+      case "fr":
+        return `Parcourir l’équipage`;
+      case "ja":
+        return `乗組員を閲覧`;
+      case "ko":
+        return `선원 둘러보기`;
+      case "pt-BR":
+        return `Navegar pela tripulação`;
+      case "zh-Hans":
+        return `浏览船员`;
+      case "zh-Hant":
+        return `瀏覽船員`;
+      case "en-XA":
+        return `[Ɓŕöŵšé çŕéŵ ~~~~]`;
+      case "ar-XB":
+        return `‮Browse crew‬`;
+    }
+    return `Browse crew`;
   }
   function commandCrewGroupingToggle() {
     switch (currentLanguage()) {
@@ -54483,6 +54618,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not now`;
   }
+  function integrationsConfirmSendAllowed(input2) {
+    const action = input2.action;
+    const asker = input2.asker;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${action}» مسموح دائمًا في إعداداتك، لذا فإن خيار «دائمًا» هنا يترك كل واحدة تمضي دون أي سؤال. يحتفظ ${asker} بهذا الخيار، لا Infinitary.`;
+      case "de":
+        return `„${action}“ ist in deinen Einstellungen „Immer erlaubt“. Eine Immer-Auswahl hier lässt also jedes ohne Frage los. ${asker} speichert sie, nicht Infinitary.`;
+      case "es":
+        return `«${action}» está en «Siempre permitida» en tus ajustes, así que una opción de «siempre» aquí deja salir cada uno sin ninguna pregunta. La guarda ${asker}, no Infinitary.`;
+      case "fr":
+        return `« ${action} » est « Toujours autorisée » dans vos réglages : un choix « toujours » ici laisse partir chacun sans aucune question. ${asker} le garde, pas Infinitary.`;
+      case "ja":
+        return `設定で「${action}」は「常に許可」です。ここで「常に」を選ぶと、以後は確認なしで実行されます。その選択は Infinitary ではなく ${asker} が保持します。`;
+      case "ko":
+        return `설정에서 “${action}”은 “항상 허용”이에요. 그래서 여기서 ‘항상’을 고르면 이후에는 아무 질문 없이 진행돼요. 그 선택은 Infinitary가 아니라 ${asker}에서 보관해요.`;
+      case "pt-BR":
+        return `“${action}” está como “Sempre permitida” nas suas configurações, então uma escolha “sempre” aqui deixa cada um seguir sem nenhuma pergunta. Quem a guarda é o ${asker}, não o Infinitary.`;
+      case "zh-Hans":
+        return `在你的设置中，“${action}”是“始终允许”，所以在这里选择“始终”后，每次都会不经询问直接进行。这个选择由 ${asker} 保存，而不是 Infinitary。`;
+      case "zh-Hant":
+        return `在你的設定中，「${action}」是「一律允許」，所以在這裡選擇「一律」後，每次都會不經詢問直接進行。這個選擇由 ${asker} 保存，而不是 Infinitary。`;
+      case "en-XA":
+        return `[“${action}” îš Åļŵáýš áļļöŵéð îñ ýöûŕ šéţţîñĝš, šö áñ Åļŵáýš çĥöîçé ĥéŕé ļéţš éáçĥ öñé ĝö ŵîţĥ ñö ǫûéšţîöñ. ${asker} ķééþš îţ, ñöţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮“‬${action}‮” is Always allowed in your settings, so an Always choice here lets each one go with no question. ‬${asker}‮ keeps it, not Infinitary.‬`;
+    }
+    return `“${action}” is Always allowed in your settings, so an Always choice here lets each one go with no question. ${asker} keeps it, not Infinitary.`;
+  }
+  function integrationsConfirmSendAsks(input2) {
+    const action = input2.action;
+    const asker = input2.asker;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما دام إعدادك لـ«${action}» هو «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها بطريقة أخرى. خيار «دائمًا» هنا يوقف سؤال ${asker} عن كل واحدة، فتمضي التي سمحت بها من قبل بلا أي سؤال. يحتفظ ${asker} بهذا الخيار، لا Infinitary.`;
+      case "de":
+        return `Solange deine Einstellung für „${action}“ „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast. Eine Immer-Auswahl hier beendet die Frage von ${asker} bei jedem, sodass die schon erlaubten dann ohne Frage gehen. ${asker} speichert sie, nicht Infinitary.`;
+      case "es":
+        return `Mientras tu ajuste para «${action}» sea «Te pregunta», Infinitary te sigue preguntando antes de cada uno que no hayas permitido ya de otra forma. Una opción de «siempre» aquí quita la pregunta de ${asker} en todos, así que los ya permitidos se envían sin pregunta. La guarda ${asker}, no Infinitary.`;
+      case "fr":
+        return `Tant que votre réglage pour « ${action} » est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement. Un choix « toujours » ici arrête la question de ${asker} pour chacun : ceux déjà autorisés partent alors sans question. ${asker} le garde, pas Infinitary.`;
+      case "ja":
+        return `「${action}」の設定が「確認する」のあいだ、ほかの方法でまだ許可していないものは Infinitary が毎回確認します。ここで「常に」を選ぶと ${asker} の確認はすべて止まるため、すでに許可したものは確認なしで実行されます。その選択は Infinitary ではなく ${asker} が保持します。`;
+      case "ko":
+        return `“${action}” 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요. 여기서 ‘항상’을 고르면 ${asker}의 질문이 모두 멈춰서, 이미 허용한 것은 질문 없이 진행돼요. 그 선택은 Infinitary가 아니라 ${asker}에서 보관해요.`;
+      case "pt-BR":
+        return `Enquanto sua configuração para “${action}” for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você não permitiu de outra forma. Uma escolha “sempre” aqui encerra a pergunta do ${asker} em todos, então os já permitidos passam sem pergunta. Quem a guarda é o ${asker}, não o Infinitary.`;
+      case "zh-Hans":
+        return `只要你对“${action}”的设置是“询问你”，凡是你尚未以其他方式允许的，Infinitary 仍会每次询问你。在这里选择“始终”会停止 ${asker} 对每一次的询问，因此你已允许的那些将不再有任何询问。这个选择由 ${asker} 保存，而不是 Infinitary。`;
+      case "zh-Hant":
+        return `只要你對「${action}」的設定是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。在這裡選擇「一律」會停止 ${asker} 對每一次的詢問，因此你已允許的那些將不再有任何詢問。這個選擇由 ${asker} 保存，而不是 Infinitary。`;
+      case "en-XA":
+        return `[Ŵĥîļé ýöûŕ šéţţîñĝ ƒöŕ “${action}” îš Åšķš ýöû, Îñƒîñîţáŕý šţîļļ ášķš ýöû ƀéƒöŕé éáçĥ öñé ýöû ĥáṽé ñöţ áļļöŵéð áñöţĥéŕ ŵáý. Åñ Åļŵáýš çĥöîçé ĥéŕé šţöþš ${asker}’š ǫûéšţîöñ öñ éṽéŕý öñé, šö ţĥöšé ýöû áļŕéáðý áļļöŵéð ţĥéñ ĝö ŵîţĥ ñö ǫûéšţîöñ. ${asker} ķééþš îţ, ñöţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮While your setting for “‬${action}‮” is Asks you, Infinitary still asks you before each one you have not allowed another way. An Always choice here stops ‬${asker}‮’s question on every one, so those you already allowed then go with no question. ‬${asker}‮ keeps it, not Infinitary.‬`;
+    }
+    return `While your setting for “${action}” is Asks you, Infinitary still asks you before each one you have not allowed another way. An Always choice here stops ${asker}’s question on every one, so those you already allowed then go with no question. ${asker} keeps it, not Infinitary.`;
+  }
   function integrationsConfirmStepLine(input2) {
     const action = input2.action;
     const asker = input2.asker;
@@ -59576,33 +59769,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `An account's name`;
   }
-  function panelChangeAccountUseOn() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المشاريع التي يُستخدم فيها الحساب`;
-      case "de":
-        return `Für welche Projekte ein Konto genutzt wird`;
-      case "es":
-        return `En qué proyectos se usa una cuenta`;
-      case "fr":
-        return `Les projets sur lesquels un compte est utilisé`;
-      case "ja":
-        return `アカウントを使うプロジェクト`;
-      case "ko":
-        return `계정을 사용할 프로젝트`;
-      case "pt-BR":
-        return `Em quais projetos uma conta é usada`;
-      case "zh-Hans":
-        return `账号用于哪些项目`;
-      case "zh-Hant":
-        return `帳號用於哪些專案`;
-      case "en-XA":
-        return `[Ŵĥîçĥ þŕöĵéçţš áñ áççöûñţ îš ûšéð öñ ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Which projects an account is used on‬`;
-    }
-    return `Which projects an account is used on`;
-  }
   function panelChangeAmbientAway() {
     switch (currentLanguage()) {
       case "ar":
@@ -64020,33 +64186,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮this computer‬`;
     }
     return `this computer`;
-  }
-  function placeUseOnNoneHere() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يوجد حساب على هذا الكمبيوتر مسموح له بتشغيل عمل هذا المشروع. أضف المشروع إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.`;
-      case "de":
-        return `Kein Konto auf diesem Computer darf die Arbeit dieses Projekts ausführen. Füge das Projekt unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.`;
-      case "es":
-        return `Ninguna cuenta de este ordenador tiene permitido ejecutar el trabajo de este proyecto. Añade el proyecto al «Usar en» de una cuenta en Configuración → Inteligencia.`;
-      case "fr":
-        return `Aucun compte de cet ordinateur ne peut faire tourner le travail de ce projet. Ajoutez le projet au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.`;
-      case "ja":
-        return `このコンピュータには、このプロジェクトの作業を実行できるアカウントがありません。設定 → インテリジェンス で、どれかのアカウントの使用先にこのプロジェクトを加えてください。`;
-      case "ko":
-        return `이 컴퓨터에는 이 프로젝트의 작업을 실행할 수 있는 계정이 없습니다. 설정 → 지능에서 계정의 사용 범위에 이 프로젝트를 추가하세요.`;
-      case "pt-BR":
-        return `Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.`;
-      case "zh-Hans":
-        return `这台电脑上没有账户可以运行这个项目的工作。在 设置 → 智能 中把这个项目加入某个账户的“用于”。`;
-      case "zh-Hant":
-        return `這台電腦上沒有帳號可以執行這個專案的工作。在 設定 → 智慧等級 中把這個專案加入某個帳號的「用於」。`;
-      case "en-XA":
-        return `[Ñö áççöûñţ öñ ţĥîš çöɱþûţéŕ ɱáý ŕûñ ţĥîš þŕöĵéçţ'š ŵöŕķ. Åðð ţĥé þŕöĵéçţ ţö áñ áççöûñţ'š Ûšé öñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No account on this computer may run this project's work. Add the project to an account's Use on in Settings → Intelligence.‬`;
-    }
-    return `No account on this computer may run this project's work. Add the project to an account's Use on in Settings → Intelligence.`;
   }
   function placeUseOnWait(input2) {
     const project = input2.project;
@@ -100625,6 +100764,124 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Always allowed here`;
   }
+  function settingsIntegrationsPlaceKept(input2) {
+    const asker = input2.asker;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ به ${asker}`;
+      case "de":
+        return `Gespeichert von ${asker}`;
+      case "es":
+        return `Guardado por ${asker}`;
+      case "fr":
+        return `Gardé par ${asker}`;
+      case "ja":
+        return `${asker} が保持`;
+      case "ko":
+        return `${asker}에서 보관`;
+      case "pt-BR":
+        return `Guardado pelo ${asker}`;
+      case "zh-Hans":
+        return `由 ${asker} 保存`;
+      case "zh-Hant":
+        return `由 ${asker} 保存`;
+      case "en-XA":
+        return `[Ķéþţ ƀý ${asker} ~~~]`;
+      case "ar-XB":
+        return `‮Kept by ‬${asker}`;
+    }
+    return `Kept by ${asker}`;
+  }
+  function settingsIntegrationsPlaceKeptAllowed(input2) {
+    const asker = input2.asker;
+    const choice = input2.choice;
+    const date2 = input2.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}. ما دام هذا «مسموح دائمًا»، تمضي كل واحدة دون أي سؤال.`;
+      case "de":
+        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt. Solange dies „Immer erlaubt“ ist, geht jedes ohne Frage los.`;
+      case "es":
+        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}. Mientras esto sea «Siempre permitida», cada uno sale sin ninguna pregunta.`;
+      case "fr":
+        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}. Tant que ce réglage est « Toujours autorisée », chacun part sans aucune question.`;
+      case "ja":
+        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。これが「常に許可」のあいだは、確認なしで実行されます。`;
+      case "ko":
+        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요. 이 설정이 “항상 허용”인 동안에는 아무 질문 없이 진행돼요.`;
+      case "pt-BR":
+        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. Enquanto isto for “Sempre permitida”, cada um segue sem nenhuma pergunta.`;
+      case "zh-Hans":
+        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。只要这里是“始终允许”，每次都会不经询问直接进行。`;
+      case "zh-Hant":
+        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。只要這裡是「一律允許」，每次都會不經詢問直接進行。`;
+      case "en-XA":
+        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. Ŵĥîļé ţĥîš îš Åļŵáýš áļļöŵéð, éáçĥ öñé ĝöéš ŵîţĥ ñö ǫûéšţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮. While this is Always allowed, each one goes with no question.‬`;
+    }
+    return `${asker} stopped asking: you chose “${choice}” on ${date2}. While this is Always allowed, each one goes with no question.`;
+  }
+  function settingsIntegrationsPlaceKeptAsks(input2) {
+    const asker = input2.asker;
+    const choice = input2.choice;
+    const date2 = input2.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}. ما دام هذا «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها من قبل بطريقة أخرى.`;
+      case "de":
+        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt. Solange dies „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast.`;
+      case "es":
+        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}. Mientras esto sea «Te pregunta», Infinitary te sigue preguntando antes de cada uno que no hayas permitido ya de otra forma.`;
+      case "fr":
+        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}. Tant que ce réglage est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement.`;
+      case "ja":
+        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。これが「確認する」のあいだ、ほかの方法でまだ許可していないものは、Infinitary が毎回確認します。`;
+      case "ko":
+        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요. 이 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요.`;
+      case "pt-BR":
+        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. Enquanto isto for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você ainda não permitiu de outra forma.`;
+      case "zh-Hans":
+        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。只要这里是“询问你”，凡是你尚未以其他方式允许的，Infinitary 仍会每次询问你。`;
+      case "zh-Hant":
+        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。只要這裡是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。`;
+      case "en-XA":
+        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. Ŵĥîļé ţĥîš îš Åšķš ýöû, Îñƒîñîţáŕý šţîļļ ášķš ýöû ƀéƒöŕé éáçĥ öñé ýöû ĥáṽé ñöţ áļŕéáðý áļļöŵéð áñöţĥéŕ ŵáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.‬`;
+    }
+    return `${asker} stopped asking: you chose “${choice}” on ${date2}. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.`;
+  }
+  function settingsIntegrationsPlaceKeptOff(input2) {
+    const asker = input2.asker;
+    const choice = input2.choice;
+    const date2 = input2.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}.`;
+      case "de":
+        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt.`;
+      case "es":
+        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}.`;
+      case "fr":
+        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}.`;
+      case "ja":
+        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。`;
+      case "ko":
+        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요.`;
+      case "pt-BR":
+        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}.`;
+      case "zh-Hans":
+        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。`;
+      case "zh-Hant":
+        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。`;
+      case "en-XA":
+        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮.‬`;
+    }
+    return `${asker} stopped asking: you chose “${choice}” on ${date2}.`;
+  }
   function settingsIntegrationsPlaceRemove() {
     switch (currentLanguage()) {
       case "ar":
@@ -113006,6 +113263,386 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Builds in place: no working copy and no pull request.`;
   }
+  function settingsReaderApprove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيشغّل Infinitary هذا الأمر كل خمس دقائق:`;
+      case "de":
+        return `Infinitary führt diesen Befehl alle fünf Minuten aus:`;
+      case "es":
+        return `Infinitary ejecutará este comando cada cinco minutos:`;
+      case "fr":
+        return `Infinitary exécutera cette commande toutes les cinq minutes :`;
+      case "ja":
+        return `Infinitary はこのコマンドを5分ごとに実行します:`;
+      case "ko":
+        return `Infinitary가 이 명령을 5분마다 실행합니다:`;
+      case "pt-BR":
+        return `O Infinitary vai executar este comando a cada cinco minutos:`;
+      case "zh-Hans":
+        return `Infinitary 将每五分钟运行一次此命令：`;
+      case "zh-Hant":
+        return `Infinitary 將每五分鐘執行一次這個指令：`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŵîļļ ŕûñ ţĥîš çöɱɱáñð éṽéŕý ƒîṽé ɱîñûţéš: ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary will run this command every five minutes:‬`;
+    }
+    return `Infinitary will run this command every five minutes:`;
+  }
+  function settingsReaderApproveSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّله واحفظ`;
+      case "de":
+        return `Ausführen und sichern`;
+      case "es":
+        return `Ejecutarlo y guardar`;
+      case "fr":
+        return `L’exécuter et enregistrer`;
+      case "ja":
+        return `実行して保存`;
+      case "ko":
+        return `실행하고 저장`;
+      case "pt-BR":
+        return `Executar e salvar`;
+      case "zh-Hans":
+        return `运行并保存`;
+      case "zh-Hant":
+        return `執行並儲存`;
+      case "en-XA":
+        return `[Ŕûñ îţ áñð šáṽé ~~~~~]`;
+      case "ar-XB":
+        return `‮Run it and save‬`;
+    }
+    return `Run it and save`;
+  }
+  function settingsReaderBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رجوع`;
+      case "de":
+        return `Zurück`;
+      case "es":
+        return `Atrás`;
+      case "fr":
+        return `Retour`;
+      case "ja":
+        return `戻る`;
+      case "ko":
+        return `뒤로`;
+      case "pt-BR":
+        return `Voltar`;
+      case "zh-Hans":
+        return `返回`;
+      case "zh-Hant":
+        return `返回`;
+      case "en-XA":
+        return `[Ɓáçķ ~~]`;
+      case "ar-XB":
+        return `‮Back‬`;
+    }
+    return `Back`;
+  }
+  function settingsReaderCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsReaderCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقق الآن`;
+      case "de":
+        return `Jetzt prüfen`;
+      case "es":
+        return `Comprobar ahora`;
+      case "fr":
+        return `Vérifier maintenant`;
+      case "ja":
+        return `今すぐ確認`;
+      case "ko":
+        return `지금 확인`;
+      case "pt-BR":
+        return `Verificar agora`;
+      case "zh-Hans":
+        return `立即检查`;
+      case "zh-Hant":
+        return `立即檢查`;
+      case "en-XA":
+        return `[Çĥéçķ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Check now‬`;
+    }
+    return `Check now`;
+  }
+  function settingsReaderChecking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحقق`;
+      case "de":
+        return `Wird geprüft`;
+      case "es":
+        return `Comprobando`;
+      case "fr":
+        return `Vérification`;
+      case "ja":
+        return `確認中`;
+      case "ko":
+        return `확인 중`;
+      case "pt-BR":
+        return `Verificando`;
+      case "zh-Hans":
+        return `正在检查`;
+      case "zh-Hant":
+        return `正在檢查`;
+      case "en-XA":
+        return `[Çĥéçķîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Checking‬`;
+    }
+    return `Checking`;
+  }
+  function settingsReaderCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأمر`;
+      case "de":
+        return `Befehl`;
+      case "es":
+        return `Comando`;
+      case "fr":
+        return `Commande`;
+      case "ja":
+        return `コマンド`;
+      case "ko":
+        return `명령`;
+      case "pt-BR":
+        return `Comando`;
+      case "zh-Hans":
+        return `命令`;
+      case "zh-Hant":
+        return `指令`;
+      case "en-XA":
+        return `[Çöɱɱáñð ~~~]`;
+      case "ar-XB":
+        return `‮Command‬`;
+    }
+    return `Command`;
+  }
+  function settingsReaderFormat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض صيغة JSON`;
+      case "de":
+        return `JSON-Format ansehen`;
+      case "es":
+        return `Ver el formato JSON`;
+      case "fr":
+        return `Voir le format JSON`;
+      case "ja":
+        return `JSON の形式を見る`;
+      case "ko":
+        return `JSON 형식 보기`;
+      case "pt-BR":
+        return `Ver o formato JSON`;
+      case "zh-Hans":
+        return `查看 JSON 格式`;
+      case "zh-Hant":
+        return `查看 JSON 格式`;
+      case "en-XA":
+        return `[Šéé ţĥé ĴŠÖÑ ƒöŕɱáţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮See the JSON format‬`;
+    }
+    return `See the JSON format`;
+  }
+  function settingsReaderIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمر يسأل المركز الخاص بك عن الرصيد المتبقي ويطبعه بصيغة JSON. يشغّله Infinitary كل خمس دقائق من المجلد الرئيسي للكمبيوتر الذي يحتفظ بهذا الحساب.`;
+      case "de":
+        return `Ein Befehl, der deinen Hub fragt, wie viel Kontingent übrig ist, und es als JSON ausgibt. Infinitary führt ihn alle fünf Minuten im Benutzerordner des Computers aus, der dieses Konto hat.`;
+      case "es":
+        return `Un comando que pregunta a tu hub cuánta asignación queda y la muestra como JSON. Infinitary lo ejecuta cada cinco minutos desde la carpeta de inicio del ordenador que guarda esta cuenta.`;
+      case "fr":
+        return `Une commande qui demande à votre hub combien d’allocation il reste et l’affiche en JSON. Infinitary l’exécute toutes les cinq minutes depuis le dossier personnel de l’ordinateur qui garde ce compte.`;
+      case "ja":
+        return `ハブに残りの利用枠を問い合わせ、JSON で出力するコマンドです。Infinitary はこのアカウントを持つコンピュータのホームフォルダから5分ごとに実行します。`;
+      case "ko":
+        return `허브에 남은 한도를 물어 JSON으로 출력하는 명령입니다. Infinitary는 이 계정이 있는 컴퓨터의 홈 폴더에서 5분마다 실행합니다.`;
+      case "pt-BR":
+        return `Um comando que pergunta ao seu hub quanto resta da franquia e mostra isso em JSON. O Infinitary o executa a cada cinco minutos a partir da pasta pessoal do computador que guarda esta conta.`;
+      case "zh-Hans":
+        return `一条命令，向你的中心服务询问剩余多少额度，并以 JSON 输出。Infinitary 每五分钟在保存此账户的电脑的个人文件夹中运行它一次。`;
+      case "zh-Hant":
+        return `一個指令，向你的中心服務詢問剩餘多少額度，並以 JSON 輸出。Infinitary 每五分鐘在保存這個帳號的電腦的個人資料夾中執行一次。`;
+      case "en-XA":
+        return `[Å çöɱɱáñð ţĥáţ ášķš ýöûŕ ĥûƀ ĥöŵ ɱûçĥ áļļöŵáñçé îš ļéƒţ áñð þŕîñţš îţ áš ĴŠÖÑ. Îñƒîñîţáŕý ŕûñš îţ éṽéŕý ƒîṽé ɱîñûţéš ƒŕöɱ ţĥé ĥöɱé ƒöļðéŕ öƒ ţĥé çöɱþûţéŕ ţĥáţ ķééþš ţĥîš áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A command that asks your hub how much allowance is left and prints it as JSON. Infinitary runs it every five minutes from the home folder of the computer that keeps this account.‬`;
+    }
+    return `A command that asks your hub how much allowance is left and prints it as JSON. Infinitary runs it every five minutes from the home folder of the computer that keeps this account.`;
+  }
+  function settingsReaderNoWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقرأ رصيدًا لعرضه.`;
+      case "de":
+        return `Er hat kein Kontingent zum Anzeigen gelesen.`;
+      case "es":
+        return `No leyó ninguna asignación que mostrar.`;
+      case "fr":
+        return `Il n’a lu aucune allocation à afficher.`;
+      case "ja":
+        return `表示できる利用枠は読み取れませんでした。`;
+      case "ko":
+        return `보여 줄 한도를 읽지 못했습니다.`;
+      case "pt-BR":
+        return `Ele não leu nenhuma franquia para mostrar.`;
+      case "zh-Hans":
+        return `没有读取到可显示的额度。`;
+      case "zh-Hant":
+        return `沒有讀取到可顯示的額度。`;
+      case "en-XA":
+        return `[Îţ ŕéáð ñö áļļöŵáñçé ţö šĥöŵ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It read no allowance to show.‬`;
+    }
+    return `It read no allowance to show.`;
+  }
+  function settingsReaderRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Supprimer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pt-BR":
+        return `Remover`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function settingsReaderSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ`;
+      case "de":
+        return `Sichern`;
+      case "es":
+        return `Guardar`;
+      case "fr":
+        return `Enregistrer`;
+      case "ja":
+        return `保存`;
+      case "ko":
+        return `저장`;
+      case "pt-BR":
+        return `Salvar`;
+      case "zh-Hans":
+        return `保存`;
+      case "zh-Hant":
+        return `儲存`;
+      case "en-XA":
+        return `[Šáṽé ~~]`;
+      case "ar-XB":
+        return `‮Save‬`;
+    }
+    return `Save`;
+  }
+  function settingsReaderTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قارئ الرصيد`;
+      case "de":
+        return `Kontingent-Leser`;
+      case "es":
+        return `Lector de asignación`;
+      case "fr":
+        return `Lecteur d’allocation`;
+      case "ja":
+        return `利用枠リーダー`;
+      case "ko":
+        return `한도 리더`;
+      case "pt-BR":
+        return `Leitor de franquia`;
+      case "zh-Hans":
+        return `额度读取器`;
+      case "zh-Hant":
+        return `額度讀取器`;
+      case "en-XA":
+        return `[Åļļöŵáñçé ŕéáðéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowance reader‬`;
+    }
+    return `Allowance reader`;
+  }
+  function settingsReaderWindow(input2) {
+    const label = input2.label;
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${label}: متبقٍ ${percent}%`;
+      case "de":
+        return `${label}: ${percent} % übrig`;
+      case "es":
+        return `${label}: queda un ${percent} %`;
+      case "fr":
+        return `${label} : ${percent} % restant`;
+      case "ja":
+        return `${label}: 残り ${percent}%`;
+      case "ko":
+        return `${label}: ${percent}% 남음`;
+      case "pt-BR":
+        return `${label}: restam ${percent}%`;
+      case "zh-Hans":
+        return `${label}：剩余 ${percent}%`;
+      case "zh-Hant":
+        return `${label}：剩餘 ${percent}%`;
+      case "en-XA":
+        return `[${label}: ${percent}% ļéƒţ ~~~]`;
+      case "ar-XB":
+        return `${label}‮: ‬${percent}‮% left‬`;
+    }
+    return `${label}: ${percent}% left`;
+  }
   function settingsReasoningAuto() {
     switch (currentLanguage()) {
       case "ar":
@@ -121283,6 +121920,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Prefer for crew work`;
   }
+  function settingsSubscriptionsMenuReader() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قارئ الرصيد`;
+      case "de":
+        return `Kontingent-Leser`;
+      case "es":
+        return `Lector de asignación`;
+      case "fr":
+        return `Lecteur d’allocation`;
+      case "ja":
+        return `利用枠リーダー`;
+      case "ko":
+        return `한도 리더`;
+      case "pt-BR":
+        return `Leitor de franquia`;
+      case "zh-Hans":
+        return `额度读取器`;
+      case "zh-Hant":
+        return `額度讀取器`;
+      case "en-XA":
+        return `[Åļļöŵáñçé ŕéáðéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowance reader‬`;
+    }
+    return `Allowance reader`;
+  }
+  function settingsSubscriptionsMenuReaderDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمر يقرأ هذا الرصيد من المركز الخاص بك`;
+      case "de":
+        return `Ein Befehl, der dieses Kontingent bei deinem Hub abfragt`;
+      case "es":
+        return `Un comando que lee esta asignación desde tu hub`;
+      case "fr":
+        return `Une commande qui lit cette allocation auprès de votre hub`;
+      case "ja":
+        return `ハブからこの利用枠を読み取るコマンド`;
+      case "ko":
+        return `허브에서 이 한도를 읽는 명령`;
+      case "pt-BR":
+        return `Um comando que lê esta franquia no seu hub`;
+      case "zh-Hans":
+        return `从你的中心服务读取此额度的命令`;
+      case "zh-Hant":
+        return `從你的中心服務讀取這個額度的指令`;
+      case "en-XA":
+        return `[Å çöɱɱáñð ţĥáţ ŕéáðš ţĥîš áļļöŵáñçé ƒŕöɱ ýöûŕ ĥûƀ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A command that reads this allowance from your hub‬`;
+    }
+    return `A command that reads this allowance from your hub`;
+  }
   function settingsSubscriptionsMenuRename() {
     switch (currentLanguage()) {
       case "ar":
@@ -122013,6 +122704,195 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Global instructions and skills‬`;
     }
     return `Global instructions and skills`;
+  }
+  function settingsSubscriptionsReaderEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Infinitary.`;
+      case "de":
+        return `Dein Kontingent-Leser hat kein Kontingent zum Anzeigen gefunden, daher misst Infinitary es nicht.`;
+      case "es":
+        return `Tu lector de asignación no encontró ninguna asignación que mostrar, así que Infinitary no la mide.`;
+      case "fr":
+        return `Votre lecteur d’allocation n’a trouvé aucune allocation à afficher, donc Infinitary ne la mesure pas.`;
+      case "ja":
+        return `利用枠リーダーが表示できる利用枠を見つけなかったため、Infinitary はこの利用枠を測りません。`;
+      case "ko":
+        return `한도 리더가 보여 줄 한도를 찾지 못해 Infinitary가 이 한도를 측정하지 않습니다.`;
+      case "pt-BR":
+        return `Seu leitor de franquia não encontrou franquia para mostrar, então o Infinitary não a mede.`;
+      case "zh-Hans":
+        return `你的额度读取器没有找到可显示的额度，因此 Infinitary 不测量它。`;
+      case "zh-Hant":
+        return `你的額度讀取器沒有找到可顯示的額度，因此 Infinitary 不測量它。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé ŕéáðéŕ ƒöûñð ñö áļļöŵáñçé ţö šĥöŵ, šö Îñƒîñîţáŕý ðöéšñ'ţ ɱéášûŕé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance reader found no allowance to show, so Infinitary doesn't measure it.‬`;
+    }
+    return `Your allowance reader found no allowance to show, so Infinitary doesn't measure it.`;
+  }
+  function settingsSubscriptionsReaderFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.`;
+      case "de":
+        return `Dein Kontingent-Leser wurde mit einem Fehler beendet, daher wurde das Kontingent diesmal nicht gelesen.`;
+      case "es":
+        return `Tu lector de asignación terminó con un error, así que esta vez no se leyó la asignación.`;
+      case "fr":
+        return `Votre lecteur d’allocation s’est arrêté sur une erreur, donc l’allocation n’a pas été lue cette fois.`;
+      case "ja":
+        return `利用枠リーダーがエラーで終了したため、今回は利用枠を読み取れませんでした。`;
+      case "ko":
+        return `한도 리더가 오류로 멈춰 이번에는 한도를 읽지 못했습니다.`;
+      case "pt-BR":
+        return `Seu leitor de franquia parou com um erro, então a franquia não foi lida desta vez.`;
+      case "zh-Hans":
+        return `你的额度读取器因出错而停止，因此这次没有读取额度。`;
+      case "zh-Hant":
+        return `你的額度讀取器因發生錯誤而停止，因此這次沒有讀取額度。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé ŕéáðéŕ šţöþþéð ŵîţĥ áñ éŕŕöŕ, šö ţĥé áļļöŵáñçé ŵášñ'ţ ŕéáð ţĥîš ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance reader stopped with an error, so the allowance wasn't read this time.‬`;
+    }
+    return `Your allowance reader stopped with an error, so the allowance wasn't read this time.`;
+  }
+  function settingsSubscriptionsReaderLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لقارئ الرصيد قياسه: اختر قارئ الرصيد من قائمة هذا الصف.`;
+      case "de":
+        return `Ein Kontingent-Leser kann es messen: Wähle „Kontingent-Leser“ im Menü dieser Zeile.`;
+      case "es":
+        return `Un lector de asignación puede medirla: elige Lector de asignación en el menú de esta fila.`;
+      case "fr":
+        return `Un lecteur d’allocation peut la mesurer : choisissez Lecteur d’allocation dans le menu de cette ligne.`;
+      case "ja":
+        return `利用枠リーダーで測れます。この行のメニューから「利用枠リーダー」を選んでください。`;
+      case "ko":
+        return `한도 리더로 측정할 수 있습니다. 이 행의 메뉴에서 한도 리더를 선택하세요.`;
+      case "pt-BR":
+        return `Um leitor de franquia pode medi-la: escolha Leitor de franquia no menu desta linha.`;
+      case "zh-Hans":
+        return `额度读取器可以测量它：在此行的菜单中选择“额度读取器”。`;
+      case "zh-Hant":
+        return `額度讀取器可以測量它：在這一列的選單中選擇「額度讀取器」。`;
+      case "en-XA":
+        return `[Åñ áļļöŵáñçé ŕéáðéŕ çáñ ɱéášûŕé îţ: çĥööšé Åļļöŵáñçé ŕéáðéŕ îñ ţĥîš ŕöŵ'š ɱéñû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An allowance reader can measure it: choose Allowance reader in this row's menu.‬`;
+    }
+    return `An allowance reader can measure it: choose Allowance reader in this row's menu.`;
+  }
+  function settingsSubscriptionsReaderTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قارئ`;
+      case "de":
+        return `Leser`;
+      case "es":
+        return `Lector`;
+      case "fr":
+        return `Lecteur`;
+      case "ja":
+        return `リーダー`;
+      case "ko":
+        return `리더`;
+      case "pt-BR":
+        return `Leitor`;
+      case "zh-Hans":
+        return `读取器`;
+      case "zh-Hant":
+        return `讀取器`;
+      case "en-XA":
+        return `[Ŕéáðéŕ ~~]`;
+      case "ar-XB":
+        return `‮Reader‬`;
+    }
+    return `Reader`;
+  }
+  function settingsSubscriptionsReaderTagTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقيس قارئ الرصيد هذا الرصيد`;
+      case "de":
+        return `Dein Kontingent-Leser misst dieses Kontingent`;
+      case "es":
+        return `Tu lector de asignación mide esta asignación`;
+      case "fr":
+        return `Votre lecteur d’allocation mesure cette allocation`;
+      case "ja":
+        return `利用枠リーダーがこの利用枠を測っています`;
+      case "ko":
+        return `한도 리더가 이 한도를 측정합니다`;
+      case "pt-BR":
+        return `Seu leitor de franquia mede esta franquia`;
+      case "zh-Hans":
+        return `你的额度读取器在测量此额度`;
+      case "zh-Hant":
+        return `你的額度讀取器正在測量這個額度`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé ŕéáðéŕ ɱéášûŕéš ţĥîš áļļöŵáñçé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance reader measures this allowance‬`;
+    }
+    return `Your allowance reader measures this allowance`;
+  }
+  function settingsSubscriptionsReaderTimeout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استغرق قارئ الرصيد أكثر من دقيقة، لذا لم يُقرأ الرصيد هذه المرة.`;
+      case "de":
+        return `Dein Kontingent-Leser lief länger als eine Minute, daher wurde das Kontingent diesmal nicht gelesen.`;
+      case "es":
+        return `Tu lector de asignación tardó más de un minuto, así que esta vez no se leyó la asignación.`;
+      case "fr":
+        return `Votre lecteur d’allocation a tourné plus d’une minute, donc l’allocation n’a pas été lue cette fois.`;
+      case "ja":
+        return `利用枠リーダーの実行が1分を超えたため、今回は利用枠を読み取れませんでした。`;
+      case "ko":
+        return `한도 리더가 1분 넘게 실행되어 이번에는 한도를 읽지 못했습니다.`;
+      case "pt-BR":
+        return `Seu leitor de franquia rodou por mais de um minuto, então a franquia não foi lida desta vez.`;
+      case "zh-Hans":
+        return `你的额度读取器运行超过一分钟，因此这次没有读取额度。`;
+      case "zh-Hant":
+        return `你的額度讀取器執行超過一分鐘，因此這次沒有讀取額度。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé ŕéáðéŕ ŕáñ ļöñĝéŕ ţĥáñ á ɱîñûţé, šö ţĥé áļļöŵáñçé ŵášñ'ţ ŕéáð ţĥîš ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance reader ran longer than a minute, so the allowance wasn't read this time.‬`;
+    }
+    return `Your allowance reader ran longer than a minute, so the allowance wasn't read this time.`;
+  }
+  function settingsSubscriptionsReaderUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طبع قارئ الرصيد شيئًا غير القراءة، لذا لم يُقرأ الرصيد هذه المرة.`;
+      case "de":
+        return `Dein Kontingent-Leser hat etwas anderes als einen Stand ausgegeben, daher wurde das Kontingent diesmal nicht gelesen.`;
+      case "es":
+        return `Tu lector de asignación mostró algo que no es una lectura, así que esta vez no se leyó la asignación.`;
+      case "fr":
+        return `Votre lecteur d’allocation a affiché autre chose qu’une lecture, donc l’allocation n’a pas été lue cette fois.`;
+      case "ja":
+        return `利用枠リーダーが読み取り結果ではないものを出力したため、今回は利用枠を読み取れませんでした。`;
+      case "ko":
+        return `한도 리더가 읽은 값이 아닌 내용을 출력해 이번에는 한도를 읽지 못했습니다.`;
+      case "pt-BR":
+        return `Seu leitor de franquia mostrou algo que não é uma leitura, então a franquia não foi lida desta vez.`;
+      case "zh-Hans":
+        return `你的额度读取器输出的不是读数，因此这次没有读取额度。`;
+      case "zh-Hant":
+        return `你的額度讀取器輸出的不是讀數，因此這次沒有讀取額度。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé ŕéáðéŕ þŕîñţéð šöɱéţĥîñĝ öţĥéŕ ţĥáñ á ŕéáðîñĝ, šö ţĥé áļļöŵáñçé ŵášñ'ţ ŕéáð ţĥîš ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance reader printed something other than a reading, so the allowance wasn't read this time.‬`;
+    }
+    return `Your allowance reader printed something other than a reading, so the allowance wasn't read this time.`;
   }
   function settingsSubscriptionsReading() {
     switch (currentLanguage()) {
@@ -138047,6 +138927,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting on ${on} · which waits on ${end}`;
   }
+  function taskWaitNotStarted(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${task} (لم تبدأ)`;
+      case "de":
+        return `${task} (nicht gestartet)`;
+      case "es":
+        return `${task} (sin iniciar)`;
+      case "fr":
+        return `${task} (non démarrée)`;
+      case "ja":
+        return `${task}(未開始)`;
+      case "ko":
+        return `${task} (시작 안 함)`;
+      case "pt-BR":
+        return `${task} (não iniciada)`;
+      case "zh-Hans":
+        return `${task}（未开始）`;
+      case "zh-Hant":
+        return `${task}（尚未開始）`;
+      case "en-XA":
+        return `[${task} (ñöţ šţáŕţéð) ~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ (not started)‬`;
+    }
+    return `${task} (not started)`;
+  }
   function taskWaitOn(input2) {
     const on = input2.on;
     switch (currentLanguage()) {
@@ -145233,6 +146141,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiRateLimit,
     accountsCustomApiReaching,
     accountsCustomApiReadFailed,
+    accountsCustomApiReader,
+    accountsCustomApiReaderApproval,
+    accountsCustomApiReaderHint,
     accountsCustomApiReady,
     accountsCustomApiReasoning,
     accountsCustomApiReasoningDetail,
@@ -145480,7 +146391,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardClaudeSwitchKeepWaiting,
     cardClaudeSwitchMove,
     cardClaudeSwitchNothingWaits,
-    cardClaudeSwitchOutdated,
     cardClaudeSwitchRoom,
     cardClaudeSwitchThere,
     cardClaudeSwitchTitle,
@@ -145753,6 +146663,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     closedFinished,
     closedMerged,
     closedReleased,
+    commandAllowanceReader,
+    commandAllowanceReaderWords,
     commandAllowanceRecheck,
     commandAllowanceRecheckWords,
     commandAmbientStyle,
@@ -145832,6 +146744,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCommandsSearch,
     commandComputersNext,
     commandComputersPrevious,
+    commandCrewBrowse,
     commandCrewGroupingToggle,
     commandCrewGroupingToggleWords,
     commandDevicesTryAgain,
@@ -146590,6 +147503,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsClientFileNotTaken,
     integrationsConfirmKeeps,
     integrationsConfirmNotNow,
+    integrationsConfirmSendAllowed,
+    integrationsConfirmSendAsks,
     integrationsConfirmStepLine,
     integrationsConfirmStepTitle,
     integrationsConfirmTitle,
@@ -146766,7 +147681,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeAccountPause,
     panelChangeAccountPrefer,
     panelChangeAccountRename,
-    panelChangeAccountUseOn,
     panelChangeAmbientAway,
     panelChangeAmbientMusic,
     panelChangeAmbientOwnStyle,
@@ -146924,7 +147838,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeRunningAs,
     placeTaskWait,
     placeThisComputer,
-    placeUseOnNoneHere,
     placeUseOnWait,
     planNeedEvent,
     planNeedPartApproved,
@@ -148139,6 +149052,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsPauseDetail,
     settingsIntegrationsPaused,
     settingsIntegrationsPlace,
+    settingsIntegrationsPlaceKept,
+    settingsIntegrationsPlaceKeptAllowed,
+    settingsIntegrationsPlaceKeptAsks,
+    settingsIntegrationsPlaceKeptOff,
     settingsIntegrationsPlaceRemove,
     settingsIntegrationsPlaceRemoveLabel,
     settingsIntegrationsQuiet,
@@ -148560,6 +149477,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsTasksLabel,
     settingsProjectsWorkspace,
     settingsProjectsWorkspaceDescription,
+    settingsReaderApprove,
+    settingsReaderApproveSave,
+    settingsReaderBack,
+    settingsReaderCancel,
+    settingsReaderCheck,
+    settingsReaderChecking,
+    settingsReaderCommand,
+    settingsReaderFormat,
+    settingsReaderIntro,
+    settingsReaderNoWindows,
+    settingsReaderRemove,
+    settingsReaderSave,
+    settingsReaderTitle,
+    settingsReaderWindow,
     settingsReasoningAuto,
     settingsReasoningExtraHigh,
     settingsReasoningHigh,
@@ -148864,6 +149795,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsMenuKeepGoingOffCodex,
     settingsSubscriptionsMenuModelSlots,
     settingsSubscriptionsMenuPrefer,
+    settingsSubscriptionsMenuReader,
+    settingsSubscriptionsMenuReaderDetail,
     settingsSubscriptionsMenuRename,
     settingsSubscriptionsMenuResetSlots,
     settingsSubscriptionsMenuSignInAnother,
@@ -148891,6 +149824,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsPaused,
     settingsSubscriptionsPersonalResourcesDescription,
     settingsSubscriptionsPersonalResourcesTitle,
+    settingsSubscriptionsReaderEmpty,
+    settingsSubscriptionsReaderFailed,
+    settingsSubscriptionsReaderLine,
+    settingsSubscriptionsReaderTag,
+    settingsSubscriptionsReaderTagTitle,
+    settingsSubscriptionsReaderTimeout,
+    settingsSubscriptionsReaderUnreadable,
     settingsSubscriptionsReading,
     settingsSubscriptionsRefresh,
     settingsSubscriptionsRefreshing,
@@ -149448,6 +150388,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskWaitChainUntil,
     taskWaitChainUpdate,
     taskWaitChainVia,
+    taskWaitNotStarted,
     taskWaitOn,
     taskWaitOnUntil,
     taskWaitOnUpdate,
@@ -149931,6 +150872,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiRateLimit": [],
     "accountsCustomApiReaching": [],
     "accountsCustomApiReadFailed": [],
+    "accountsCustomApiReader": [],
+    "accountsCustomApiReaderApproval": [],
+    "accountsCustomApiReaderHint": [],
     "accountsCustomApiReady": ["name"],
     "accountsCustomApiReasoning": [],
     "accountsCustomApiReasoningDetail": [],
@@ -150178,7 +151122,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardClaudeSwitchKeepWaiting": [],
     "cardClaudeSwitchMove": ["to"],
     "cardClaudeSwitchNothingWaits": [],
-    "cardClaudeSwitchOutdated": [],
     "cardClaudeSwitchRoom": ["to"],
     "cardClaudeSwitchThere": ["to", "where"],
     "cardClaudeSwitchTitle": ["to"],
@@ -150451,6 +151394,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "closedFinished": ["key"],
     "closedMerged": ["key"],
     "closedReleased": ["key"],
+    "commandAllowanceReader": [],
+    "commandAllowanceReaderWords": [],
     "commandAllowanceRecheck": [],
     "commandAllowanceRecheckWords": [],
     "commandAmbientStyle": [],
@@ -150530,6 +151475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCommandsSearch": [],
     "commandComputersNext": [],
     "commandComputersPrevious": [],
+    "commandCrewBrowse": [],
     "commandCrewGroupingToggle": [],
     "commandCrewGroupingToggleWords": [],
     "commandDevicesTryAgain": [],
@@ -151288,6 +152234,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsClientFileNotTaken": ["name"],
     "integrationsConfirmKeeps": ["asker"],
     "integrationsConfirmNotNow": [],
+    "integrationsConfirmSendAllowed": ["action", "asker"],
+    "integrationsConfirmSendAsks": ["action", "asker"],
     "integrationsConfirmStepLine": ["action", "asker", "step"],
     "integrationsConfirmStepTitle": ["action", "asker", "step"],
     "integrationsConfirmTitle": ["action", "asker"],
@@ -151464,7 +152412,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeAccountPause": [],
     "panelChangeAccountPrefer": [],
     "panelChangeAccountRename": [],
-    "panelChangeAccountUseOn": [],
     "panelChangeAmbientAway": [],
     "panelChangeAmbientMusic": [],
     "panelChangeAmbientOwnStyle": [],
@@ -151622,7 +152569,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeRunningAs": ["user"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
-    "placeUseOnNoneHere": [],
     "placeUseOnWait": ["project"],
     "planNeedEvent": ["event"],
     "planNeedPartApproved": ["part"],
@@ -152837,6 +153783,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsPauseDetail": [],
     "settingsIntegrationsPaused": [],
     "settingsIntegrationsPlace": [],
+    "settingsIntegrationsPlaceKept": ["asker"],
+    "settingsIntegrationsPlaceKeptAllowed": ["asker", "choice", "date"],
+    "settingsIntegrationsPlaceKeptAsks": ["asker", "choice", "date"],
+    "settingsIntegrationsPlaceKeptOff": ["asker", "choice", "date"],
     "settingsIntegrationsPlaceRemove": [],
     "settingsIntegrationsPlaceRemoveLabel": ["place"],
     "settingsIntegrationsQuiet": [],
@@ -153258,6 +154208,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsTasksLabel": [],
     "settingsProjectsWorkspace": [],
     "settingsProjectsWorkspaceDescription": [],
+    "settingsReaderApprove": [],
+    "settingsReaderApproveSave": [],
+    "settingsReaderBack": [],
+    "settingsReaderCancel": [],
+    "settingsReaderCheck": [],
+    "settingsReaderChecking": [],
+    "settingsReaderCommand": [],
+    "settingsReaderFormat": [],
+    "settingsReaderIntro": [],
+    "settingsReaderNoWindows": [],
+    "settingsReaderRemove": [],
+    "settingsReaderSave": [],
+    "settingsReaderTitle": [],
+    "settingsReaderWindow": ["label", "percent"],
     "settingsReasoningAuto": [],
     "settingsReasoningExtraHigh": [],
     "settingsReasoningHigh": [],
@@ -153562,6 +154526,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsMenuKeepGoingOffCodex": ["site"],
     "settingsSubscriptionsMenuModelSlots": [],
     "settingsSubscriptionsMenuPrefer": [],
+    "settingsSubscriptionsMenuReader": [],
+    "settingsSubscriptionsMenuReaderDetail": [],
     "settingsSubscriptionsMenuRename": [],
     "settingsSubscriptionsMenuResetSlots": [],
     "settingsSubscriptionsMenuSignInAnother": [],
@@ -153589,6 +154555,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsPaused": [],
     "settingsSubscriptionsPersonalResourcesDescription": [],
     "settingsSubscriptionsPersonalResourcesTitle": [],
+    "settingsSubscriptionsReaderEmpty": [],
+    "settingsSubscriptionsReaderFailed": [],
+    "settingsSubscriptionsReaderLine": [],
+    "settingsSubscriptionsReaderTag": [],
+    "settingsSubscriptionsReaderTagTitle": [],
+    "settingsSubscriptionsReaderTimeout": [],
+    "settingsSubscriptionsReaderUnreadable": [],
     "settingsSubscriptionsReading": [],
     "settingsSubscriptionsRefresh": [],
     "settingsSubscriptionsRefreshing": [],
@@ -154146,6 +155119,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskWaitChainUntil": ["end", "on", "time"],
     "taskWaitChainUpdate": ["end", "on"],
     "taskWaitChainVia": ["end", "on"],
+    "taskWaitNotStarted": ["task"],
     "taskWaitOn": ["on"],
     "taskWaitOnUntil": ["on", "time"],
     "taskWaitOnUpdate": ["on"],
@@ -154699,7 +155673,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     },
     "crew.browse": {
       get label() {
-        return (void 0)();
+        return commandCrewBrowse();
       },
       scope: "window",
       runs: "shell",
@@ -155637,7 +156611,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // No default key.
     "allowance.reader": {
       get label() {
-        return (void 0)();
+        return commandAllowanceReader();
       },
       scope: "window",
       runs: "shell",
@@ -155645,7 +156619,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       risk: "navigate",
       keys: [],
       get searchWords() {
-        return searchWords((void 0)());
+        return searchWords(commandAllowanceReaderWords());
       }
     },
     // Check for new models on every account of this Mac's that has a free read,
