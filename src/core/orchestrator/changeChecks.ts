@@ -555,7 +555,12 @@ export class ChangeChecks {
         this.observeReview(taskId, mergeability);
       }
       this.observeChecks(taskId, change.headSha, checks, audience === "crewmate");
-      const checked: CheckedChange = { change, forge, ...project };
+      const checked: CheckedChange = {
+        change,
+        forge,
+        ...project,
+        ...(mergeability?.review ? { review: mergeability.review } : {}),
+      };
       const stillRunning = this.checksPending(record, checked, checks);
       this.record(
         record.id,

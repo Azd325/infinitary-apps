@@ -15,7 +15,7 @@ import {
   hostedPresentation,
   samePresentationDestination,
 } from "@shared/presentationDestination";
-import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
+import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import {
   BATCH_WAITING_WORDS,
@@ -418,6 +418,12 @@ export class ChangeMerge {
         const held = readinessStop(forge, pull, { head }, kept);
         if (held) return held;
       }
+      // The review this merge's own checks read just now, not the one the card
+      // showed: Activity names it as skipped only while that read still holds
+      // it, so an approval since, or a read the host could not answer, gives
+      // the plain line (INF-8780 f18).
+      const skippedReview =
+        reviewHolds(checked.review) && checked.review?.signInMaySkip ? checked.review : undefined;
       // The change's saved story, the same way a continuing merge reads it.
       // A saved-story card names no review: its ordinary merge still reads
       // the selected fork by number and uses the crew's title, not the
@@ -483,7 +489,7 @@ export class ChangeMerge {
       const newer = otherMerged(change.headSha, receipt?.mergedHead);
       return {
         ok: true,
-        ...this.putInText(taskId, forge, change, newer),
+        ...this.putInText(taskId, forge, change, newer, skippedReview),
         ...(guard
           ? {
               receipt: {
@@ -1435,20 +1441,16 @@ export class ChangeMerge {
     change: ForgeChange,
     /** The newer version the host merged instead of the approved one, when it said so. */
     newer?: string,
+    /** The review the host let this sign-in merge past, as read right before the merge. */
+    skippedReview?: PullReview,
   ): { text: string; line: string; lineSaid: Said } {
     const url = forge.url(change);
     const where = forge.place ? `on ${forge.place}` : "where the project lives";
     const place = forge.place;
     if (change.number !== undefined) {
       const label = forge.label(change);
-      // A review still held this version and the host lets this sign-in skip
-      // it: the merge went past the review, which the line says (INF-8780 f1).
-      const skipped = heldPullReview(
-        this.options.tasks.get(taskId)?.delivery?.pullReview,
-        change.number,
-        change.headSha,
-      );
-      const skippedWho = skipped?.signInMaySkip ? reviewWho(skipped) : undefined;
+      // The merge went past a review the host let this sign-in skip (INF-8780 f1).
+      const skippedWho = skippedReview ? reviewWho(skippedReview) : undefined;
       const lineSaid =
         place && newer
           ? said("mergedChangeNewerOn", { change: label, place })
