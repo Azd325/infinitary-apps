@@ -67,16 +67,16 @@ export async function waitingOnEu(thisMac?: ThisMac) {
   // The attempt the form named on its add, which a home that knows attempts
   // names back; an older home names none.
   await expect.poll(() => bridge.requests("inf:integrations:add").length).toBe(1);
-  const [[, how]] = bridge.requests("inf:integrations:add") as [[unknown, { attempt?: string }]];
+  const how = bridge.requests("inf:integrations:add")[0]?.[1];
   view = {
     ...EMPTY,
-    signingIn: { name: EU.name, page: EU_PAGE, ...(how.attempt ? { attempt: how.attempt } : {}) },
+    signingIn: { name: EU.name, page: EU_PAGE, ...(how?.attempt ? { attempt: how.attempt } : {}) },
   };
   bridge.push("inf:integrations", view);
   await expect.element(page.getByRole("button", { name: "Open the page again" })).toBeVisible();
   return {
     bridge,
-    attempt: how.attempt,
+    attempt: how?.attempt,
     form,
     settle,
     clear: () => {
