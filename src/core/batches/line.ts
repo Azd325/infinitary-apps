@@ -1203,6 +1203,38 @@ export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
   ];
 }
 
+/**
+ * Every batch or practice version the record says `taskId`'s change may
+ * have been rebuilt on, whatever its version now: each version its
+ * crewmate was told to rebuild on, the open batch's version, a version in
+ * line or in the open batch marked rebuilt on one (`onBatch`), and the held
+ * version a fix was built on. Only versions that carry other changes and
+ * none of its own: a version carrying an earlier version of the change
+ * would hide that change's own files when its difference is read from it.
+ */
+export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
+  const others = (members: readonly { taskId: string }[]) =>
+    members.length > 0 && members.every((member) => member.taskId !== taskId);
+  const told = record.rebuilds?.find((entry) => entry.taskId === taskId);
+  const entries = [...record.line, ...(record.open?.members ?? [])].filter(
+    (entry) => entry.taskId === taskId,
+  );
+  const open = record.open && others(record.open.members) ? record.open : undefined;
+  return [
+    ...new Set([
+      ...(told ? [{ on: told.on, members: told.members }, ...(told.earlier ?? [])] : [])
+        .filter((version) => others(version.members))
+        .map((version) => version.on),
+      ...entries.flatMap((entry) =>
+        entry.onBatch && others(entry.onBatch.members) ? [entry.onBatch.head] : [],
+      ),
+      ...(open
+        ? [open.head, ...entries.flatMap((entry) => (entry.heldBase ? [entry.heldBase] : []))]
+        : []),
+    ]),
+  ];
+}
+
 /** The pending or already verified batch boundaries for the count at an offered version. */
 export function changeLineBatchBases(
   record: BatchRecord,
