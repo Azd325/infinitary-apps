@@ -16,7 +16,7 @@ import {
   fmEventsFromClaudeMessage,
 } from "./claudeEvents";
 import type { ClaudeCompanyReporting } from "./claudeReporting";
-import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeSessionOptions";
+import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeToolResults";
 
 /**
  * The core both Claude sessions stand on - the rolling session
