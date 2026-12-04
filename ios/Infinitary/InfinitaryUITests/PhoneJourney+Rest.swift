@@ -307,6 +307,8 @@ extension PhoneJourney {
         scene.pinch(withScale: 0.5, velocity: -1)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in character.frame.width < full - 10 }, object: nil, timeout: 10),
                        .completed, "The corner tap runs at a reduced scale")
+        XCTAssertFalse(app.otherElements["crew-computer-preview"].exists,
+                       "Pinching the stage must not open a computer preview and block the next pan")
         revealCrew(mark, in: scene)
         XCTAssertGreaterThanOrEqual(mark.frame.width + 0.001, 44)
         XCTAssertGreaterThanOrEqual(mark.frame.height + 0.001, 44)

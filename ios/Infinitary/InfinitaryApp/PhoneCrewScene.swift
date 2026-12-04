@@ -38,7 +38,8 @@ struct PhoneCrewScene: View {
                                               size: geometry.size, generation: roster.generation, scale: scale)
             ScrollView([.horizontal, .vertical]) {
                 PhoneSceneControls(roster: roster, crew: renderer.crew, state: session.firstmateBusy ? .working : .idle, observed: session.firstmateObserved,
-                                   offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview, previewComputer: $previewComputer, selection: selectedCrew)
+                                   offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview,
+                                   previewComputer: $previewComputer, selection: selectedCrew, magnifying: pinching)
                     .frame(width: viewport.content.width, height: viewport.content.height)
             }
             .simultaneousGesture(MagnifyGesture()
@@ -288,6 +289,7 @@ struct PhoneSceneControls: View {
     @Binding var computerPreview: String?
     @Binding var previewComputer: String?
     var selection: String? = nil
+    var magnifying = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -305,6 +307,8 @@ struct PhoneSceneControls: View {
                     VStack(spacing: 2) {
                         Button(computer.name) { preview = nil; computerPreview = computer.id }
                             .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).frame(minWidth: 44, minHeight: 44)
+                            // A finger can land on this button before the stage recognizes a two-finger pinch.
+                            .disabled(magnifying)
                             .accessibilityIdentifier("crew-computer-" + computer.id)
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
                     }.position(x: computer.x * scale + offset.width, y: (roster.height / 2 + computer.radius + 24) * scale + offset.height)
