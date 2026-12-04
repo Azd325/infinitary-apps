@@ -382,11 +382,7 @@ export function scorePlanRead(
     const offer = plan.resolution?.offer.body;
     const offerRead =
       (row && taskResolutionBody(row, "offer")) === offer ||
-      (row?.resolution?.offer &&
-        !Object.hasOwn(row.resolution.offer, "body") &&
-        offer !== undefined &&
-        row.card === undefined &&
-        row.card_words === cardWords(offer));
+      (offer !== undefined && row?.card_words === cardWords(offer));
     const reportRead =
       row?.outcome === plan.outcome || !!row?.reports?.some(({ text }) => text === plan.outcome);
     if (

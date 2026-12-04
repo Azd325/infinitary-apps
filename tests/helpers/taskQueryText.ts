@@ -6,8 +6,9 @@ import {
 import type { TaskQueryRow } from "../../src/core/tasks/taskQuery";
 
 /**
- * INF-416 piece K: a by-key read that fits is indented JSON.
- * A longer one names the fields still to page; those pages are separate reads.
+ * INF-416 piece K and INF-8684 fix 3: a by-key read with no field over 1,000
+ * characters that fits is indented JSON. Any other is an overview naming the
+ * fields still to read; those field reads are separate reads.
  * The retired $ref / $text format is refused.
  */
 export function readTaskQueryText(text: string): TaskQueryRow[] {

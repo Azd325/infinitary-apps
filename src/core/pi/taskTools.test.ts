@@ -16,6 +16,7 @@ import {
   LIST_PAGING_RESTART,
   parseTasksFieldPage,
   parseTasksQueryText,
+  renderTaskOverview,
   renderTasksFieldPage,
   renderTasksQueryResult,
   TASK_QUERY_PAGE_CHARACTERS,
@@ -604,7 +605,9 @@ it("names a key read's long fields and keeps its short ones", async () => {
 });
 
 // INF-133 F2: captain chose byte-for-byte compatibility for every read that already fits.
-it("leaves fitting reads byte for byte as before, including repeated report text", () => {
+// A by-key read is an overview since INF-8684 fix 3, so this holds for the query renderer
+// that lists use; the next test holds it for a by-key record with no long field.
+it("leaves fitting query reads byte for byte as before, including repeated report text", () => {
   const db = openInMemoryDatabase();
   try {
     const tasks = new TaskService({ db });
@@ -621,6 +624,28 @@ it("leaves fitting reads byte for byte as before, including repeated report text
     const original = `1 of 1 matching task:\n${JSON.stringify(result.rows, null, 2)}`;
     expect(original.length).toBeLessThan(CLAUDE_MCP_UNCONDITIONAL_TEXT_CHARACTERS);
     expect(renderTasksQueryResult(result)).toBe(original);
+  } finally {
+    db.close();
+  }
+});
+
+// INF-133 F2 narrowed by INF-8684 fix 3: a by-key record whose fields are each 1,000
+// characters or fewer keeps the original heading and indented JSON byte for byte.
+it("leaves a by-key read with no long field byte for byte as before", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const tasks = new TaskService({ db });
+    const task = tasks.create({
+      id: "welcome",
+      title: "Immediate welcome",
+      prompt: "Finish the welcome plan.",
+      repoId: null,
+    });
+    tasks.turns.recordReport(task.id, { text: "The welcome plan is ready for review." });
+    const result = queryTasks(tasks, { key: task.key }, () => undefined);
+    expect(renderTaskOverview(result)).toBe(
+      `1 of 1 matching task:\n${JSON.stringify(result.rows, null, 2)}`,
+    );
   } finally {
     db.close();
   }
