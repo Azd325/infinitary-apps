@@ -14,8 +14,9 @@ import type {
   HostLoadOutcome,
 } from "../host";
 import { hideKeys } from "../keyFormats";
-import type { ConnectionGuardHandle } from "./connectionGuard";
+import type { ConnectionGuardHandle, GuardRefusal } from "./connectionGuard";
 import type { CrewmateCommands } from "./crewmateCommands";
+import { originKey } from "./destinations";
 import type { PageDiagnostics } from "./diagnostics";
 import type { OutlineOptions, RefBook } from "./outline";
 import type { PageNotices } from "./pageNotices";
@@ -86,6 +87,12 @@ export type Browser = {
    * control or a stop. Recorded nowhere.
    */
   insecure: Set<string>;
+  /**
+   * Hosts the guard refused as private while the captain held the browser,
+   * so the captain's own load there says why instead of a blank page.
+   * Recorded nowhere; it empties at Return control and a stop.
+   */
+  heldPrivate: Set<string>;
   /** What it keeps to tell its crewmate at the head of the next answer. */
   notices: PageNotices;
   /** What the crewmate did last, as the captain reads it. */
@@ -372,4 +379,27 @@ export async function loadOwn(
   } finally {
     entry.loading = false;
   }
+}
+
+/** Whether the captain allowed this public host and port over plain http in a browser (Open over http). */
+export function allowsHttp(browser: Browser, host: string, port: number): boolean {
+  const url = URL.parse(`http://${host}:${port}`);
+  return url !== null && browser.insecure.has(originKey(url));
+}
+
+/** Whether a page's address is a plain-http origin the captain allowed with Open over http. */
+export function onAllowedHttp(browser: Browser, address: string): boolean {
+  const url = URL.parse(address);
+  return url?.protocol === "http:" && browser.insecure.has(originKey(url));
+}
+
+/**
+ * Whether the captain holds the browser a guard refusal came from, which
+ * makes it his and told to nobody; a private one is kept for his own load's
+ * words (`heldPrivate`).
+ */
+export function heldRefusal(browser: Browser, refusal: GuardRefusal): boolean {
+  if (browser.control !== "captain") return false;
+  if (refusal.kind === "private") browser.heldPrivate.add(refusal.host);
+  return true;
 }

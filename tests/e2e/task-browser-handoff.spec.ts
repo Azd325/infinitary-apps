@@ -1059,7 +1059,8 @@ test("the captain types an address by keys while holding a task's browser, and i
 // or a typed address whose https does not answer, offers Open over http, and the
 // click allows that site over http until Return control - but the guard still
 // reaches a public answer alone. Here the name leads only to this computer, so the
-// stand-in server at that address must hear nothing.
+// stand-in server at that address must hear nothing, and the line says the name
+// leads to a private network. Every press is by keys (docs/keyboard.md, "A new feature").
 test("Open over http lets a held page move to a plain-http site, never to a private answer, until Return control", async () => {
   test.setTimeout(180_000);
   const { page, app } = launched;
@@ -1128,22 +1129,32 @@ test("Open over http lets a held page move to a plain-http site, never to a priv
       await expect(notSecure).toHaveCount(0);
     });
 
-    await test.step("the click lets the page through, and the guard never dials the name's private answer", async () => {
-      await offer.click();
-      await expect(notice).toHaveCount(0, { timeout: 30_000 });
+    await test.step("Open over http, pressed by keys, lets the page through, and the guard never dials the name's private answer", async () => {
+      await pressWindowKey(app, "l", ["alt", "meta"]);
+      await expect(field).toBeFocused();
+      for (
+        let tabs = 0;
+        tabs < 6 && !(await offer.evaluate((node) => node === document.activeElement));
+        tabs++
+      )
+        await page.keyboard.press("Tab");
+      await expect(offer).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(notice).toHaveAttribute("data-browser-notice", "address", { timeout: 30_000 });
+      await expect(notice).toHaveText(m.cardBrowserAddressPrivate({ site: plain }));
+      await expect(offer).toHaveCount(0);
       await expect(notSecure).toHaveText(m.cardBrowserNotSecure());
-      await expect.poll(async () => (await detail()).browser).toMatchObject({ state: "open" });
       expect((await detail()).browser).not.toHaveProperty("blocked");
       expect(heard).toBe(0);
     });
 
-    await test.step("a typed address whose https does not answer offers Open over http for it", async () => {
+    await test.step("a typed name that leads only to a private network says so, with no http offer", async () => {
       await pressWindowKey(app, "l", ["alt", "meta"]);
       await typeInto(field, `${plain}/again`);
       await page.keyboard.press("Enter");
       await expect(notice).toHaveAttribute("data-browser-notice", "address", { timeout: 30_000 });
-      await expect(notice).toContainText(m.cardBrowserAddressNoHttps({ site: plain }));
-      await expect(offer).toBeVisible();
+      await expect(notice).toHaveText(m.cardBrowserAddressPrivate({ site: plain }));
+      await expect(offer).toHaveCount(0);
       expect(heard).toBe(0);
     });
 
@@ -1152,7 +1163,7 @@ test("Open over http lets a held page move to a plain-http site, never to a priv
       await typeInto(field, mailUrl);
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue(mailUrl, { timeout: 30_000 });
-      await chrome.getByRole("button", { name: RETURN_CONTROL_LABEL }).click();
+      await chrome.getByRole("button", { name: RETURN_CONTROL_LABEL }).press("Enter");
       await expect(view(page, task.id)).not.toHaveAttribute("data-browser-state", "captain", {
         timeout: 30_000,
       });

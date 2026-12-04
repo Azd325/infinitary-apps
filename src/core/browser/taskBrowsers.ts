@@ -32,12 +32,15 @@ import type {
 import { hideKeys } from "../keyFormats";
 import {
   addressOf,
+  allowsHttp,
   type Browser,
   type BrowsersCore,
   bareAddress,
   type HandBack,
+  heldRefusal,
   loadOwn,
   NUMBER_WORDS,
+  onAllowedHttp,
   type PageEntry,
   pageAddress,
   Queues,
@@ -181,12 +184,6 @@ function sameSize(a: HostBrowserViewport, b: HostBrowserViewport): boolean {
  * port, or a page's own move reached it: the guard asks this for any page's
  * socket, since it never knows which page asked.
  */
-/** Whether the captain allowed this public host and port over plain http in a browser (Open over http). */
-function allowsHttp(browser: Browser, host: string, port: number): boolean {
-  const url = URL.parse(`http://${host}:${port}`);
-  return url !== null && browser.insecure.has(originKey(url));
-}
-
 function reachesOrigin(browser: Browser, host: string, port: number): boolean {
   // A name the address parser refuses is no origin anyone opened.
   return ["http:", "https:"].some((scheme) => {
@@ -731,6 +728,7 @@ export class TaskBrowsers {
         : undefined;
       // Whatever a site was let use while the captain held it goes back at the return.
       await this.asks.endAsks(browser);
+      const heldHttp = onAllowedHttp(browser, addressOf(browser, browser.current));
       this.endHttp(browser);
       if (this.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before control went back." };
@@ -743,7 +741,7 @@ export class TaskBrowsers {
       browser.request = undefined;
       browser.returns += 1;
       this.handBack(taskId, browser, {
-        notice: `${RETURNED_NOTICE}${block ? `\n${blockedPageWords(block)}` : ""}`,
+        notice: `${RETURNED_NOTICE}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}`,
         note: "you returned control of its browser",
         returned: {
           site: siteOf(addressOf(browser, browser.current)),
@@ -946,19 +944,20 @@ export class TaskBrowsers {
     );
   }
 
-  /** Nothing the page said, or where it moved, while the captain held it reaches the crewmate. */
   /**
    * The captain's Open over http allowances go (docs/task-browser.md, "Open
    * over http"), at Return control or a stop, and every connection its guard
    * carried for one ends.
    */
   private endHttp(browser: Browser): void {
+    browser.heldPrivate.clear();
     if (browser.insecure.size === 0) return;
     browser.insecure.clear();
     browser.guard?.recheck?.();
     if (browser.kept) void this.keptGuard?.then((guard) => guard?.recheck?.());
   }
 
+  /** Nothing the page said, or where it moved, while the captain held it reaches the crewmate. */
   private forget(browser: Browser): void {
     browser.notices.forget();
     for (const entry of browser.pages) {
@@ -1121,6 +1120,7 @@ export class TaskBrowsers {
       origins: new Set(),
       reached: new Set(),
       insecure: new Set(),
+      heldPrivate: new Set(),
       // While the captain holds the page, what it says is his and is kept for nobody.
       notices: new PageNotices(() => browser.control === "captain"),
       // His own from the start, before anything hears it opened.
@@ -1133,7 +1133,7 @@ export class TaskBrowsers {
     try {
       browser.guard = await (this.options.guard ?? startConnectionGuard)({
         onRefused: (refusal) => {
-          if (browser.control === "captain") return;
+          if (heldRefusal(browser, refusal)) return;
           notices.tunnels.set(refusal.host, refusal);
           notices.block(refusal.host, refusal.noRoute ? "no-route" : refusal.kind);
         },
@@ -1196,7 +1196,7 @@ export class TaskBrowsers {
     this.keptGuard ??= (this.options.guard ?? startConnectionGuard)({
       onRefused: (refusal) => {
         for (const browser of kept()) {
-          if (browser.control === "captain") continue;
+          if (heldRefusal(browser, refusal)) continue;
           browser.notices.tunnels.set(refusal.host, refusal);
           browser.notices.block(refusal.host, refusal.noRoute ? "no-route" : refusal.kind);
         }

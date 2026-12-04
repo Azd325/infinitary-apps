@@ -93,11 +93,14 @@ const BLOCKED_WORDS: readonly [Blocked["kind"], readonly [string, string]][] = [
  * page it rests on is a fact of the page as it is now. It names the host and
  * port alone: the rest of the address may carry a sign-in's code.
  */
-export function blockedPageWords(block: {
-  kind: TaskBrowserBlock;
-  host: string;
-  origin: string;
-}): string {
+export function blockedPageWords(
+  block: {
+    kind: TaskBrowserBlock;
+    host: string;
+    origin: string;
+  },
+  heldHttp = false,
+): string {
   // i18n-exempt: served only to the crewmate's model
   const lead = `This page is the browser's own refusal of ${block.host}`;
   // i18n-exempt: served only to the crewmate's model
@@ -107,6 +110,11 @@ export function blockedPageWords(block: {
     case "private":
       return `${lead}, an address on ${HERE.this}'s network or another private one, so nothing from it loaded. ${ALLOW_WORDS}`;
     case "insecure":
+      // The captain's Open over http loaded it; the return took that back, not the page.
+      if (heldHttp) {
+        // i18n-exempt: served only to the crewmate's model
+        return `The captain opened ${block.host} over plain http while holding this page, which may still show what it loaded then. The browser now refuses that site's requests and any move to it, since it reaches public websites only over https.`;
+      }
       return `${lead}, a website over plain http, so nothing from it loaded. This browser reaches public websites only over https.`;
   }
 }

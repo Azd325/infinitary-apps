@@ -578,7 +578,9 @@ For a page another computer runs, the home sends it on only to a computer with t
 A public website's host and port then join the browser's `insecure` set, and the page loads over http.
 The allowance lets that origin through `decidePageRequest` over http for a top-level move and for requests from a page at that same origin; every other page's background requests, popups and the crew's opens keep their rules, and nothing joins the origins a crewmate opened.
 The connection guard carries plain http for that host and port to the name's public answers alone, so a name that leads to this computer or a private network is refused before anything is dialed.
-Return control and the browser's stop empty the set and end the guard's connections it carried (`TaskBrowsers.endHttp`), so the crewmate never drives a page over http the captain allowed, and nothing keeps the allowance anywhere.
+The guard's private refusal of a host during the captain's own load is kept in memory alone (`heldPrivate`), so a name whose only answers are on a private network, such as an intranet name not on the list, answers the typed open and the click with the private-address words that point to Settings, never a blank page or an http offer.
+Return control and the browser's stop empty the set and end the guard's connections it carried (`TaskBrowsers.endHttp`), and nothing keeps the allowance anywhere.
+A page the captain opened over http may still show what it loaded then, but from the return the browser refuses that site's requests and any move to it, and the crewmate's first look says the captain opened it over plain http and the browser now refuses it (`blockedPageWords`, `src/core/browser/pageNotices.ts`).
 While the page is on a website over plain http that is off this computer, the address field reads `Not secure` before the host (`notSecureAddress`, `src/shared/taskBrowser.ts`).
 
 ### Paste

@@ -308,6 +308,49 @@ describe('taking control and handing it back (docs/task-browser.md, "Taking cont
     expect(await browser.navigate({ url: "http://neverssl.com/online" })).toMatchObject({
       refused: "refused",
     });
+    // Its first look says the captain opened the site over http, not that nothing loaded from it.
+    const look = (await browser.inspect({})).text;
+    expect(look).toContain(
+      "The captain opened neverssl.com over plain http while holding this page",
+    );
+    expect(look).not.toContain("so nothing from it loaded");
+  });
+
+  // Review of Open over http: a name whose only answers are on a private network says so, with
+  // the private-address words that point to Settings, instead of a blank page or an http offer.
+  it("answers the captain's load of a name the guard refused as private with the private-address words", async () => {
+    const { browsers, page, handle, guards } = await opened();
+    expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
+    const PRIVATE_WORDS =
+      "Infinitary did not open intranet.example, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.";
+    const refusedWhileLoading = async (input: { kind: "open" | "http"; url: string }) => {
+      const load = deferred<{ ok: false; code: string }>();
+      page.pendingLoad = load.promise;
+      const answer = browsers.captainInput("t1", input);
+      await Promise.resolve();
+      guards[0]?.onRefused({
+        host: "intranet.example",
+        kind: "private",
+        answers: [{ address: "10.1.2.3", kind: "private" }],
+      });
+      load.resolve({ ok: false, code: "ERR_TUNNEL_CONNECTION_FAILED" });
+      const answered = await answer;
+      page.pendingLoad = undefined;
+      return answered;
+    };
+    expect(await refusedWhileLoading({ kind: "open", url: "intranet.example" })).toEqual({
+      ok: false,
+      text: PRIVATE_WORDS,
+    });
+    expect(await refusedWhileLoading({ kind: "http", url: "http://intranet.example/" })).toEqual({
+      ok: false,
+      text: PRIVATE_WORDS,
+    });
+    // A refusal from an earlier load is not this one's: a load the guard let through opens.
+    page.loadOutcome = { ok: true };
+    expect(await browsers.captainInput("t1", { kind: "open", url: "intranet.example" })).toEqual({
+      ok: true,
+    });
   });
 
   it("returns once a load he started finishes, forgets every ref and wakes the crewmate once", async () => {
