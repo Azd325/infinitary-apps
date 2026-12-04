@@ -112,7 +112,8 @@ async function offeredModels(dispatch: CoreDispatch, args: unknown): Promise<unk
       ...(row.place ? { computer: row.place } : {}),
     })),
     ...(rows.length > OFFERED_ROWS
-      ? { more: `${rows.length - OFFERED_ROWS} more; narrow them with text` }
+      ? // i18n-exempt: served to the first mate, a model, never shown
+        { more: `${rows.length - OFFERED_ROWS} more; narrow them with text` }
       : {}),
   };
 }

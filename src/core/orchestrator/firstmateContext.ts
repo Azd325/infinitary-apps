@@ -508,13 +508,17 @@ export class FirstmateContext {
     const counts = [...perProvider]
       .map(([provider, count]) => `${count} on ${provider}`)
       .join(", ");
+    // i18n-exempt: the model list's line, served only to the first mate's model
     const read = "app_state read models.offered lists their keys and names";
     const rung = this.options.routingRung?.() ?? "placed";
+    // i18n-exempt: the model list's line, served only to the first mate's model
     if (rung === "placed") return `off, run only when named: ${counts} - ${read}`;
+    // i18n-exempt: the model list's line, served only to the first mate's model
     const fallback =
       rung === "starter"
         ? "the starter levels new sign-ins get"
         : `every ${rung === "listed" ? "listed" : "signed-in"} model at ${levelForFirstmate("medium")}`;
+    // i18n-exempt: the model list's line, served only to the first mate's model
     return `nothing placed, so automatic routing uses ${fallback}; all offered also run when named: ${counts} - ${read}`;
   }
 
