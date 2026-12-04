@@ -3486,7 +3486,7 @@
   {"said":{"m":"settingsIntegrationsPlace"},"words":"Always allowed here"},
   {"said":{"m":"settingsIntegrationsPlaceKept","a":{"asker":"‹asker›"}},"words":"Kept by ‹asker›"},
   {"said":{"m":"settingsIntegrationsPlaceKeptAllowed","a":{"asker":"‹asker›","choice":"‹choice›","date":"‹date›"}},"words":"‹asker› stopped asking: you chose “‹choice›” on ‹date›. While this is Always allowed, each one goes with no question."},
-  {"said":{"m":"settingsIntegrationsPlaceKeptAsks","a":{"asker":"‹asker›","choice":"‹choice›","date":"‹date›"}},"words":"‹asker› stopped asking: you chose “‹choice›” on ‹date›. Infinitary still asks you before each one while this is Asks you."},
+  {"said":{"m":"settingsIntegrationsPlaceKeptAsks","a":{"asker":"‹asker›","choice":"‹choice›","date":"‹date›"}},"words":"‹asker› stopped asking: you chose “‹choice›” on ‹date›. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way."},
   {"said":{"m":"settingsIntegrationsPlaceKeptOff","a":{"asker":"‹asker›","choice":"‹choice›","date":"‹date›"}},"words":"‹asker› stopped asking: you chose “‹choice›” on ‹date›."},
   {"said":{"m":"settingsIntegrationsPlaceRemove"},"words":"Remove"},
   {"said":{"m":"settingsIntegrationsPlaceRemoveLabel","a":{"place":"‹place›"}},"words":"Remove Always allow here for ‹place›"},

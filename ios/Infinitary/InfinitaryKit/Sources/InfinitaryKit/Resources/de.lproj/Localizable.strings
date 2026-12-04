@@ -4203,7 +4203,7 @@
 "settingsIntegrationsPlace" = "Hier immer erlaubt";
 "settingsIntegrationsPlaceKept" = "Gespeichert von %1$@";
 "settingsIntegrationsPlaceKeptAllowed" = "%1$@ fragt nicht mehr nach: Du hast am %3$@ „%2$@“ gewählt. Solange dies „Immer erlaubt“ ist, geht jedes ohne Frage los.";
-"settingsIntegrationsPlaceKeptAsks" = "%1$@ fragt nicht mehr nach: Du hast am %3$@ „%2$@“ gewählt. Infinitary fragt dich weiterhin vor jedem, solange dies „Fragt dich“ ist.";
+"settingsIntegrationsPlaceKeptAsks" = "%1$@ fragt nicht mehr nach: Du hast am %3$@ „%2$@“ gewählt. Solange dies „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ fragt nicht mehr nach: Du hast am %3$@ „%2$@“ gewählt.";
 "settingsIntegrationsPlaceRemove" = "Entfernen";
 "settingsIntegrationsPlaceRemoveLabel" = "„Hier immer erlauben“ für %1$@ entfernen";

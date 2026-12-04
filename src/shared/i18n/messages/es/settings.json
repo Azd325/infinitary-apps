@@ -849,7 +849,7 @@
   "settingsIntegrationsPlace": "Siempre permitida aquí",
   "settingsIntegrationsPlaceKept": "Guardado por {asker}",
   "settingsIntegrationsPlaceKeptAllowed": "{asker} dejó de preguntar: elegiste «{choice}» el {date}. Mientras esto sea «Siempre permitida», cada uno sale sin ninguna pregunta.",
-  "settingsIntegrationsPlaceKeptAsks": "{asker} dejó de preguntar: elegiste «{choice}» el {date}. Infinitary te sigue preguntando antes de cada uno mientras esto sea «Te pregunta».",
+  "settingsIntegrationsPlaceKeptAsks": "{asker} dejó de preguntar: elegiste «{choice}» el {date}. Mientras esto sea «Te pregunta», Infinitary te sigue preguntando antes de cada uno que no hayas permitido ya de otra forma.",
   "settingsIntegrationsPlaceKeptOff": "{asker} dejó de preguntar: elegiste «{choice}» el {date}.",
   "settingsIntegrationsPlaceRemove": "Quitar",
   "settingsIntegrationsPlaceRemoveLabel": "Quitar «Permitir siempre aquí» para {place}",

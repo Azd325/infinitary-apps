@@ -909,7 +909,7 @@
   "settingsIntegrationsPlace": "مسموح دائمًا هنا",
   "settingsIntegrationsPlaceKept": "يحتفظ به {asker}",
   "settingsIntegrationsPlaceKeptAllowed": "توقف {asker} عن السؤال: اخترت «{choice}» في {date}. ما دام هذا «مسموح دائمًا»، تمضي كل واحدة دون أي سؤال.",
-  "settingsIntegrationsPlaceKeptAsks": "توقف {asker} عن السؤال: اخترت «{choice}» في {date}. يظل Infinitary يسألك قبل كل واحدة ما دام هذا «يسألك».",
+  "settingsIntegrationsPlaceKeptAsks": "توقف {asker} عن السؤال: اخترت «{choice}» في {date}. ما دام هذا «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها من قبل بطريقة أخرى.",
   "settingsIntegrationsPlaceKeptOff": "توقف {asker} عن السؤال: اخترت «{choice}» في {date}.",
   "settingsIntegrationsPlaceRemove": "إزالة",
   "settingsIntegrationsPlaceRemoveLabel": "إزالة «السماح دائمًا هنا» لـ {place}",

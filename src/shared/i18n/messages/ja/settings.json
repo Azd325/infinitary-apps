@@ -809,7 +809,7 @@
   "settingsIntegrationsPlace": "ここでは常に許可",
   "settingsIntegrationsPlaceKept": "{asker} が保持",
   "settingsIntegrationsPlaceKeptAllowed": "{asker} は確認しなくなりました（{date} に「{choice}」を選択）。これが「常に許可」のあいだは、確認なしで実行されます。",
-  "settingsIntegrationsPlaceKeptAsks": "{asker} は確認しなくなりました（{date} に「{choice}」を選択）。これが「確認する」のあいだ、Infinitary は毎回確認します。",
+  "settingsIntegrationsPlaceKeptAsks": "{asker} は確認しなくなりました（{date} に「{choice}」を選択）。これが「確認する」のあいだ、ほかの方法でまだ許可していないものは、Infinitary が毎回確認します。",
   "settingsIntegrationsPlaceKeptOff": "{asker} は確認しなくなりました（{date} に「{choice}」を選択）。",
   "settingsIntegrationsPlaceRemove": "削除",
   "settingsIntegrationsPlaceRemoveLabel": "{place} の「ここでは常に許可」を削除",

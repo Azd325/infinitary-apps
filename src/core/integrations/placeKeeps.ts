@@ -25,12 +25,14 @@ export class IntegrationPlaceKeeps {
    */
   keep(ref: string, ask: IntegrationAsk, picked: string): boolean {
     const confirm = ask.confirm;
-    if (!confirm || !isPlaceAlwaysChoice(picked)) return false;
+    // A question kept before it named its call says nothing of which call
+    // the choice stops, so it is not kept, as the card takes it for no send.
+    const tool = confirm?.tool ?? confirm?.step;
+    if (!confirm || tool === undefined || !isPlaceAlwaysChoice(picked)) return false;
     const label = confirm.options.find((option) => option.value === picked)?.label ?? picked;
     const keep: IntegrationPlaceKeep = {
       action: ask.action,
-      // A question kept before it named its call was about the action's own.
-      tool: confirm.step ?? confirm.tool ?? ask.action,
+      tool,
       choice: picked,
       label,
       asker: confirm.asker ?? ask.place,

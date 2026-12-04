@@ -4203,7 +4203,7 @@
 "settingsIntegrationsPlace" = "ここでは常に許可";
 "settingsIntegrationsPlaceKept" = "%1$@ が保持";
 "settingsIntegrationsPlaceKeptAllowed" = "%1$@ は確認しなくなりました（%3$@ に「%2$@」を選択）。これが「常に許可」のあいだは、確認なしで実行されます。";
-"settingsIntegrationsPlaceKeptAsks" = "%1$@ は確認しなくなりました（%3$@ に「%2$@」を選択）。これが「確認する」のあいだ、Infinitary は毎回確認します。";
+"settingsIntegrationsPlaceKeptAsks" = "%1$@ は確認しなくなりました（%3$@ に「%2$@」を選択）。これが「確認する」のあいだ、ほかの方法でまだ許可していないものは、Infinitary が毎回確認します。";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ は確認しなくなりました（%3$@ に「%2$@」を選択）。";
 "settingsIntegrationsPlaceRemove" = "削除";
 "settingsIntegrationsPlaceRemoveLabel" = "%1$@ の「ここでは常に許可」を削除";

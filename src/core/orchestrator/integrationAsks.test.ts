@@ -1234,8 +1234,9 @@ describe("a place's own question on its confirmation card", () => {
   });
 
   // INF-9048: "Reads and step questions keep Allow once", and so does a question kept before
-  // the app named the call it asks about, whatever the action's rule.
-  it("keeps Allow once the default on a read step's question, a read's and one kept before it named its call", async () => {
+  // the app named the call it asks about, whatever the action's rule. The captain's answer on
+  // its review: "Keep Allow once when Infinitary did not ask about that send".
+  it("keeps Allow once the default on a read step's question, a read's, one kept before it named its call, and a send the app ran with no card of its own", async () => {
     const h = setup(fakeCrewmate(), {
       integrations: {
         forTask: () => {
@@ -1261,7 +1262,11 @@ describe("a place's own question on its confirmation card", () => {
       confirm: { ...question, tool: "get_thread" },
     };
     const older = { ...ask("ia-older", 4), confirm: question };
-    for (const kept of [step, read, older]) {
+    const unasked = {
+      ...ask("ia-unasked", 5),
+      confirm: { ...question, tool: "send_message", unasked: true as const },
+    };
+    for (const kept of [step, read, older, unasked]) {
       h.tasks.delivery.keepWriteAsk(taskId, kept);
       h.supervisor.integrationAsks.askIntegration(taskId, kept);
       const card = h.supervisor.cards.get(`integration-ask-${kept.id}`);

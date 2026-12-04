@@ -100448,29 +100448,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const date2 = input2.date;
     switch (currentLanguage()) {
       case "ar":
-        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}. يظل Infinitary يسألك قبل كل واحدة ما دام هذا «يسألك».`;
+        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}. ما دام هذا «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها من قبل بطريقة أخرى.`;
       case "de":
-        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt. Infinitary fragt dich weiterhin vor jedem, solange dies „Fragt dich“ ist.`;
+        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt. Solange dies „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast.`;
       case "es":
-        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}. Infinitary te sigue preguntando antes de cada uno mientras esto sea «Te pregunta».`;
+        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}. Mientras esto sea «Te pregunta», Infinitary te sigue preguntando antes de cada uno que no hayas permitido ya de otra forma.`;
       case "fr":
-        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}. Infinitary vous demande toujours avant chacun tant que ce réglage est « Vous demande ».`;
+        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}. Tant que ce réglage est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement.`;
       case "ja":
-        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。これが「確認する」のあいだ、Infinitary は毎回確認します。`;
+        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。これが「確認する」のあいだ、ほかの方法でまだ許可していないものは、Infinitary が毎回確認します。`;
       case "ko":
-        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요. 이 설정이 “매번 물어봄”인 동안 Infinitary는 매번 물어봐요.`;
+        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요. 이 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요.`;
       case "pt-BR":
-        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. O Infinitary ainda pergunta a você antes de cada um enquanto isto for “Pergunta a você”.`;
+        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. Enquanto isto for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você ainda não permitiu de outra forma.`;
       case "zh-Hans":
-        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。只要这里是“询问你”，Infinitary 仍会每次询问你。`;
+        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。只要这里是“询问你”，凡是你尚未以其他方式允许的，Infinitary 仍会每次询问你。`;
       case "zh-Hant":
-        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。只要這裡是「詢問你」，Infinitary 仍會每次詢問你。`;
+        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。只要這裡是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。`;
       case "en-XA":
-        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. Îñƒîñîţáŕý šţîļļ ášķš ýöû ƀéƒöŕé éáçĥ öñé ŵĥîļé ţĥîš îš Åšķš ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. Ŵĥîļé ţĥîš îš Åšķš ýöû, Îñƒîñîţáŕý šţîļļ ášķš ýöû ƀéƒöŕé éáçĥ öñé ýöû ĥáṽé ñöţ áļŕéáðý áļļöŵéð áñöţĥéŕ ŵáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮. Infinitary still asks you before each one while this is Asks you.‬`;
+        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.‬`;
     }
-    return `${asker} stopped asking: you chose “${choice}” on ${date2}. Infinitary still asks you before each one while this is Asks you.`;
+    return `${asker} stopped asking: you chose “${choice}” on ${date2}. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.`;
   }
   function settingsIntegrationsPlaceKeptOff(input2) {
     const asker = input2.asker;

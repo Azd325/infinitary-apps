@@ -4203,7 +4203,7 @@
 "settingsIntegrationsPlace" = "여기서 항상 허용";
 "settingsIntegrationsPlaceKept" = "%1$@에서 보관";
 "settingsIntegrationsPlaceKeptAllowed" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요. 이 설정이 “항상 허용”인 동안에는 아무 질문 없이 진행돼요.";
-"settingsIntegrationsPlaceKeptAsks" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요. 이 설정이 “매번 물어봄”인 동안 Infinitary는 매번 물어봐요.";
+"settingsIntegrationsPlaceKeptAsks" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요. 이 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요.";
 "settingsIntegrationsPlaceRemove" = "제거";
 "settingsIntegrationsPlaceRemoveLabel" = "%1$@에 대한 ‘여기서 항상 허용’ 제거";

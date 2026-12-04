@@ -46,7 +46,9 @@ function placeMarkdown(message: string): string {
  * send, so Google's Always allow this tool is the default and its line says
  * Infinitary still asks; while it is Always allowed, Allow once stays the
  * default and its line says an Always choice lets sends go with no
- * question. A read, a step and a rule not given keep Allow once.
+ * question. A read, a step, a rule not given, and a send that ran under
+ * Asks you with no card of Infinitary's own before it (`unasked`) keep
+ * Allow once.
  */
 export function integrationConfirmCard(
   ask: IntegrationAsk & { confirm: NonNullable<IntegrationAsk["confirm"]> },
@@ -63,8 +65,12 @@ export function integrationConfirmCard(
   const declines = choices.some((choice) => choice.value === DENY_ONCE);
   const always = choices.some((choice) => isPlaceAlwaysChoice(choice.value));
   // A question kept before it named its call (`tool`) is never taken for the send itself.
+  const ownSend =
+    ask.effect === "sends" && step === undefined && ask.confirm.tool === ask.action && always;
+  // A send a standing yes or job let run with no card of the app's own would
+  // go with no question at all after an Always choice.
   const send =
-    ask.effect === "sends" && step === undefined && ask.confirm.tool === ask.action && always
+    ownSend && !(ask.confirm.unasked && options.actionRule === "ask")
       ? options.actionRule
       : undefined;
   const recommended =
@@ -84,10 +90,9 @@ export function integrationConfirmCard(
   const button = (choice: { value: string; label: string }, index: number): CardAction => ({
     id: `choice-${index}`,
     label: choice.label,
-    // Google's Always choices are quiet, so they keep their own row when
-    // Google's long labels leave no room for one: Don't allow and Allow
-    // once stay together at the right, as Google draws them.
-    // Allow once, when not the default, stays beside Don't allow as Google draws it.
+    // An Always choice that is not the default is quiet, so it keeps its own
+    // row when Google's long labels leave no room for one; Don't allow and
+    // Allow once stay together at the right, as Google draws them.
     variant:
       choice.value === recommended
         ? "primary"

@@ -220,7 +220,9 @@ export type IntegrationAnswer = {
  * it only reads, as a step of an action that changes or sends something,
  * such as Gmail's get_message before a reply's send. `tool` names the call
  * asked about by the place's own name, step or not; absent on a question
- * kept before it was named. `ran` is words for the
+ * kept before it was named. `unasked` marks a question about a call that
+ * ran with no card of the app's own, under a standing yes or inside an
+ * allowed job, so the app did not ask before it. `ran` is words for the
  * crew naming what the action already changed before the place asked,
  * which the crew hears with every outcome of the question.
  */
@@ -232,6 +234,7 @@ export type IntegrationConfirm = {
   asker?: string;
   step?: string;
   tool?: string;
+  unasked?: true;
   ran?: string;
 };
 

@@ -4203,7 +4203,7 @@
 "settingsIntegrationsPlace" = "Always allowed here";
 "settingsIntegrationsPlaceKept" = "Kept by %1$@";
 "settingsIntegrationsPlaceKeptAllowed" = "%1$@ stopped asking: you chose “%2$@” on %3$@. While this is Always allowed, each one goes with no question.";
-"settingsIntegrationsPlaceKeptAsks" = "%1$@ stopped asking: you chose “%2$@” on %3$@. Infinitary still asks you before each one while this is Asks you.";
+"settingsIntegrationsPlaceKeptAsks" = "%1$@ stopped asking: you chose “%2$@” on %3$@. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ stopped asking: you chose “%2$@” on %3$@.";
 "settingsIntegrationsPlaceRemove" = "Remove";
 "settingsIntegrationsPlaceRemoveLabel" = "Remove Always allow here for %1$@";

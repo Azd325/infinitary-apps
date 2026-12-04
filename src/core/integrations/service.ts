@@ -356,7 +356,8 @@ export class IntegrationsService {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
           reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
         },
-        answer.confirm,
+        // No card of the app's own came before this call (INF-9048).
+        { ...answer.confirm, unasked: true },
         this.options.asks,
       );
     this.panelRead(caller, row, view.name, action, answer.refused ? answer.text : null);
@@ -675,7 +676,10 @@ export class IntegrationsService {
       if (!this.yeses.keepPlace(row.ref, spec, scope, ask.card ?? `integration-ask-${ask.id}`))
         return done({ kind: "refused", why: PLACE_TOO_LONG });
       this.changed();
-    } else if (choice === "always") this.grant(row, spec, true);
+    } else if (choice === "always") {
+      this.grant(row, spec, true);
+      this.options.ruleChanged?.();
+    }
     // Allow for the rest of this task is kept before the call runs, as Always allow is.
     const allowance =
       choice === "task" && caller.kind === "task"
@@ -1032,7 +1036,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     marks[row.ref] = { ...(marks[row.ref] ?? {}), [spec.name]: randomUUID() };
     this.options.store.writeRuleMarks(marks);
     this.changed();
-    this.options.ruleChanged?.();
   }
 
   /**
@@ -1053,6 +1056,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
     this.grant(row, spec, allowed);
+    this.options.ruleChanged?.();
     return this.view();
   }
 
@@ -1209,7 +1213,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     for (const spec of after.connection.actions)
       if (this.allowed(after, spec)) this.grant(after, spec, false);
     this.yeses.forgetConnection(after.ref);
-    return this.changed();
+    const view = this.changed();
+    this.options.ruleChanged?.();
+    return view;
   }
 
   /**
@@ -1557,7 +1563,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (Object.keys(next).length > 0) all[id] = next;
     else delete all[id];
     this.options.store.write(all);
-    return this.changed();
+    const view = this.changed();
+    // Only once the switch is saved, since a redrawn question reads it (`actionRule`).
+    if (patch.actions) this.options.ruleChanged?.();
+    return view;
   }
 
   /**

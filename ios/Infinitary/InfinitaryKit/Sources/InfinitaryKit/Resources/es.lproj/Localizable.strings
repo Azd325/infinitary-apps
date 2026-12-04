@@ -4203,7 +4203,7 @@
 "settingsIntegrationsPlace" = "Siempre permitida aquí";
 "settingsIntegrationsPlaceKept" = "Guardado por %1$@";
 "settingsIntegrationsPlaceKeptAllowed" = "%1$@ dejó de preguntar: elegiste «%2$@» el %3$@. Mientras esto sea «Siempre permitida», cada uno sale sin ninguna pregunta.";
-"settingsIntegrationsPlaceKeptAsks" = "%1$@ dejó de preguntar: elegiste «%2$@» el %3$@. Infinitary te sigue preguntando antes de cada uno mientras esto sea «Te pregunta».";
+"settingsIntegrationsPlaceKeptAsks" = "%1$@ dejó de preguntar: elegiste «%2$@» el %3$@. Mientras esto sea «Te pregunta», Infinitary te sigue preguntando antes de cada uno que no hayas permitido ya de otra forma.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ dejó de preguntar: elegiste «%2$@» el %3$@.";
 "settingsIntegrationsPlaceRemove" = "Quitar";
 "settingsIntegrationsPlaceRemoveLabel" = "Quitar «Permitir siempre aquí» para %1$@";
