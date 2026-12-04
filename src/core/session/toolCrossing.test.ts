@@ -43,8 +43,8 @@ function crossing(home: Partial<CrewmateToolDelegate>, homeChanges: readonly str
 }
 
 describe("a crewmate tool on a computer that runs work", () => {
-  // INF-8661's plan, part 8: file_followup's issue and startAs were dropped
-  // on the way home, so an unsafe data reader's Build row filed an ordinary follow-up.
+  // INF-8661's plan, part 8: file_followup carries issue and startAs, so the
+  // home, not the wire, decides whether a task may give them.
   it("brings a follow-up's issue and how it starts to the home's file_followup", async () => {
     const heard: unknown[] = [];
     const { computer } = crossing(
@@ -112,6 +112,63 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([{ key: "INF-8730", tag: "^desktop-v" }]);
   });
 
+  // docs/helper.md, "A crewmate tool there": a binding's members cross by
+  // their dotted slot, and the home calls each on its own binding.
+  it("brings a knowledge read and record to the home's knowledge binding, each on that binding", async () => {
+    class HomeKnowledge {
+      readonly heard: [string, unknown][] = [];
+      read(input: unknown) {
+        this.heard.push(["read", input]);
+        return "c-17 Release cadence: an alpha every weekday.";
+      }
+      record(input: unknown) {
+        this.heard.push(["record", input]);
+        return "Published f-204.";
+      }
+    }
+    const knowledge = new HomeKnowledge();
+    const { computer, asked } = crossing({ knowledge }, EVERY_CHANGE);
+    const search = { action: "search" as const, query: "release cadence", scope: "captain" };
+    const finding = {
+      action: "publish" as const,
+      requestId: "rk-5d1c",
+      kind: "finding" as const,
+      statement: "Alphas ship every weekday from main.",
+      basis: "observation" as const,
+      about: ["c-17"],
+    };
+
+    expect(await computer.knowledge?.read(search)).toBe(
+      "c-17 Release cadence: an alpha every weekday.",
+    );
+    expect(await computer.knowledge?.record(finding)).toBe("Published f-204.");
+    expect(asked).toEqual(["inf:work:knowledge", "inf:work:record-knowledge"]);
+    expect(knowledge.heard).toEqual([
+      ["read", search],
+      ["record", finding],
+    ]);
+  });
+
+  // A request whose callback takes its own fields as one object: the home
+  // hears those fields, never the request's task or call id.
+  it("brings close_card's own fields to the home, without the request's task or call id", async () => {
+    const heard: unknown[] = [];
+    const { computer } = crossing(
+      {
+        onCloseCard: (input) => {
+          heard.push(input);
+          return "Closed card-3f2a.";
+        },
+      },
+      EVERY_CHANGE,
+    );
+
+    expect(
+      await computer.onCloseCard?.({ cardId: "card-3f2a", reason: "The release shipped." }),
+    ).toBe("Closed card-3f2a.");
+    expect(heard).toEqual([{ cardId: "card-3f2a", reason: "The release shipped." }]);
+  });
+
   // followup-build-rows.md, report-waits-on.md, tasks-tag.md: a home without
   // the change would drop the field and act as if it were never given.
   it("refuses each newly carried field to an older home without asking it", async () => {
@@ -127,7 +184,7 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(
       await computer.onFollowup?.({ title: "Reproduce", goal: "Done", why: "Issue", issue: 412 }),
     ).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a Build row for an issue. Nothing was filed.",
+      "Refused: the computer where your first mate lives runs an older Infinitary that does not take a follow-up's issue or start_as. Nothing was filed.",
     );
     expect(await computer.onReport?.("Blocked.", undefined, { waitsOn: ["INF-8802"] })).toBe(
       "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a report's waits_on. Nothing was reported; report again without waits_on and name the tasks in your text.",

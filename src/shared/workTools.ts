@@ -24,7 +24,7 @@ import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnow
  * computer's forwarders (src/core/helper/toolCallbacks.ts), the home's
  * answers (src/core/placed/placedCallbacks.ts), the tools a conversation
  * there serves and the home's limit on each request are derived, and
- * `ToolFieldCoverage` (src/core/session/toolCrossing.ts) fails the build
+ * `PlacedToolFieldCoverage` (src/core/session/toolCrossing.ts) fails the build
  * when a callback's field has no place in its request.
  */
 

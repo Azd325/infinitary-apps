@@ -68,7 +68,7 @@ export type ToolCallbackOptions = {
   homeChanges?: () => readonly string[] | null;
 };
 
-/** A follow-up kept as a reader's Build row (`followup-build-rows.md`). */
+/** A follow-up's issue and start, which only the home's own unsafe data reader may give (`followup-build-rows.md`). */
 const FOLLOWUP_BUILD_ROWS = contractChange("followup-build-rows");
 /** A report's waits on other tasks reach a home only once it keeps them. */
 const REPORT_WAITS_ON = contractChange("report-waits-on");
@@ -254,14 +254,15 @@ export function toolCallbacks(
       );
     },
     onFollowup: (input, signal) => {
-      // An older home drops a Build row's fields and would file an ordinary follow-up.
+      // An older home drops these fields and would file an ordinary follow-up; a newer
+      // one judges them itself, refusing them from any task but an unsafe data reader.
       if (
         (input.issue !== undefined || input.startAs !== undefined) &&
         !listsChange(options.homeChanges?.() ?? null, FOLLOWUP_BUILD_ROWS)
       )
         return Promise.resolve(
           // i18n-exempt: served to the crewmate as a tool answer
-          `Refused: ${HOME.the} runs an older Infinitary that cannot keep a Build row for an issue. Nothing was filed.`,
+          `Refused: ${HOME.the} runs an older Infinitary that does not take a follow-up's issue or start_as. Nothing was filed.`,
         );
       return words("inf:work:followup", [input], signal);
     },

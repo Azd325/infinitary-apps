@@ -209,8 +209,34 @@ type NotCarried = {
   "inf:work:github-write": "file";
 };
 
+/**
+ * The arguments a request carries, then the tool's cancellation: a callback
+ * taking any other count would leave an argument unsent, or hand it to the
+ * forwarder as the cancellation (`forwardedCallbacks`).
+ */
+type Takes<C extends WorkToolChannel> = Entry<C>["carries"] extends readonly unknown[]
+  ? [...Entry<C>["carries"], AbortSignal]
+  : [object, AbortSignal];
+
+/** A callback that takes other arguments than its request carries and the cancellation. */
+type Misshapen<C extends WorkToolChannel> = Required<Args<C>>["length"] extends Takes<C>["length"]
+  ? Required<Args<C>> extends readonly [...unknown[], infer Last]
+    ? AbortSignal extends Last
+      ? never
+      : "its last argument is not the cancellation"
+    : never
+  : "takes another count of arguments than it carries";
+
+/** A name in `carries` its request has no field for. */
+type Unplaced<C extends WorkToolChannel> = Entry<C>["carries"] extends readonly string[]
+  ? Exclude<Entry<C>["carries"][number], keyof Wire<C>>
+  : never;
+
 type Missing = {
-  [C in WorkToolChannel]: `${C} ${Exclude<Uncarried<C>, NotCarried[C & keyof NotCarried]> & string}`;
+  [C in WorkToolChannel]:
+    | `${C} ${Exclude<Uncarried<C>, NotCarried[C & keyof NotCarried]> & string}`
+    | `${C} ${Misshapen<C>}`
+    | `${C} carries ${Unplaced<C> & string}`;
 }[WorkToolChannel];
 
 /** A slot that names no callback: a typo would leave its tool unanswered on both sides. */
@@ -222,8 +248,9 @@ type None<T extends never> = T;
 /**
  * Fails the build when a crewmate tool's callback has a field its work
  * request has no place for, or a request names no callback (INF-8661's
- * plan, part 8): a field the computer cannot send never reaches the home,
- * as file_followup's issue and startAs once did not. A card's actions, its
+ * plan, part 8): a field the computer cannot send never reaches the home.
+ * A callback must take exactly the arguments its request carries and then
+ * its cancellation, and each name it carries must be a request field. A card's actions, its
  * browser handoff and the card tool's refusal record are checked one level
  * further, since their fields are read by name at the home.
  */
