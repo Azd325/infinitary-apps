@@ -179,6 +179,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a renewal keeps the client's newest refresh lines; the earlier ones of that run drop",
     ),
   },
+  "src/core/claude/claudeIdleQuery.ts": {
+    CLIENT_STDERR_DRAIN_MS: physical(
+      "a closed renewal session's stderr still open after this is left unread; its last lines drop",
+    ),
+  },
   "src/core/claude/claudeSessionOptions.ts": {
     CLAUDE_THINKING_FLOOR_TOKENS: outside("thinking turns off when the output cap is at or under it"),
     // The captain chose 3 days (2026-11-04), a policy value, not a measured need.

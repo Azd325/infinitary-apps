@@ -163,10 +163,11 @@ function throwawayAccountDir(input: string): string {
  * What the recording client does when the usage read arrives: answer it
  * (`none`), renew the saved sign-in first as the real client does (`write`),
  * lose it (`delete`), refuse the request as a client that does not know it
- * (`refuse`), never answer (`silent`), or answer after printing a refresh
- * failure to its debug output in the real client's shape, "OAuth refresh
- * failed (expected): <error message>", only when told `--debug-to-stderr`
- * (`refresh-fails`).
+ * (`refuse`), never answer (`silent`), or answer and, only when told
+ * `--debug-to-stderr`, print a refresh failure to its debug output in the
+ * real client's shape, "OAuth refresh failed (expected): <error message>",
+ * as its session is closed (`refresh-fails`): the line arrives after the
+ * answer settled, as a slow pipe on a loaded computer delivers it.
  */
 type UsageEffect = "none" | "write" | "delete" | "refuse" | "silent" | "refresh-fails";
 
@@ -230,12 +231,23 @@ lines.on('line', (line) => {
   if (effect === 'delete') fs.rmSync(credentials, { force: true });
   if (effect === 'refresh-fails' && args.includes('--debug-to-stderr')) {
     process.stderr.write('[DEBUG] Loaded settings from flagSettings\\n');
-    process.stderr.write('[DEBUG] OAuth refresh failed (expected): Request failed with status code 400 ' +
-      ${JSON.stringify(PRINTED_TOKEN)} + ' for ' + ${JSON.stringify(PRINTED_EMAIL)} + '\\n');
+    printsOnClose = true;
   }
   answer(message.request_id, { subtype: 'success', response: { session: {}, rate_limits_available: false, rate_limits: null } });
 });
-lines.on('close', () => process.exit(0));
+let printsOnClose = false;
+let closing = false;
+const close = () => {
+  if (closing) return;
+  closing = true;
+  if (!printsOnClose) process.exit(0);
+  setTimeout(() => {
+    process.stderr.write('[DEBUG] OAuth refresh failed (expected): Request failed with status code 400 ' +
+      ${JSON.stringify(PRINTED_TOKEN)} + ' for ' + ${JSON.stringify(PRINTED_EMAIL)} + '\\n', () => process.exit(0));
+  }, 200);
+};
+lines.on('close', close);
+process.on('SIGTERM', close);
 `,
     { mode: 0o755 },
   );
