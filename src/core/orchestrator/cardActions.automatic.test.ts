@@ -22,7 +22,6 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
@@ -264,71 +263,66 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
   // "make sure this can be overriden at task level": a reviewer's finding card asks about the
   // builder's work, so the builder's own Ask me keeps it for the captain in a choosing project.
   it("leaves a reviewer's finding card for the captain when the reviewed task is set to Ask me in a choosing project", async () => {
-    const repo = gitRepo();
-    try {
-      const builder = fakeCrewmate();
-      const reviewer = fakeCrewmate();
-      const h = setup(builder, { crewmates: [reviewer] });
-      const { repo: view } = await h.repos.setup({
-        kind: "adopt",
-        path: repo.dir,
-        name: repo.name,
-      });
-      h.repos.configure(view.id, { delivery: "direct-pr", decisionCards: "choose" });
-      const { taskId: builderId } = await h.supervisor.intake.commission({
-        title: "Fix the meter test",
-        intent: intentOf("make the meter test stop flaking"),
-        repoId: view.id,
-        shape: { rigor_ask: "reviewed" },
-      });
-      await tick();
-      h.tasks.updateFields(builderId, { policies: { decisionCards: "ask" } }, "firstmate");
-      await reportTurn(
-        builder,
-        builderId,
-        "Intent: the meter test passes. What changed: it awaits the flush. Verified: pnpm test. Risk: low. Not done: nothing.",
-      );
-      vi.mocked(h.workspace.branchHead).mockResolvedValue(
-        "0123456789abcdef0123456789abcdef01234567",
-      );
-      const { taskId: reviewId } = await h.supervisor.intake.commission({
-        title: "Review the meter fix",
-        intent: intentOf("make the meter test stop flaking"),
-        repoId: view.id,
-        shape: { review_of: builderId },
-      });
-      await tick();
-      await reviewTurn(h, reviewer, 1, reviewId, "One finding.", {
-        code: "findings",
-        findings: [
-          {
-            id: "F1",
-            severity: "warning",
-            file: "src/meter.ts",
-            line: 40,
-            text: "the copy says Later",
-            action: "ask-user",
-          },
-        ],
-        risk: { level: "low", why: "one line of copy." },
-      });
-      (h.specs[1] as CrewmateSpec).onCard?.({
-        id: "review-meter",
-        title: "Review of the meter fix",
-        body: "<p>Keep the Later copy?</p>",
-        actions: [
-          { id: "keep", label: "Keep the copy", default: true },
-          { id: "change", label: "Change it" },
-        ],
-      });
-      await reportTurn(reviewer, reviewId, "The card is up.");
-      const titles = h.supervisor.cards.snapshot().map((card) => card.title);
-      expect(titles).toContain("Review of the meter fix");
-      expect(titles).not.toContain(
-        m.cardChosenAutomaticallyTitle({ title: "Review of the meter fix" }),
-      );
-    } finally {
-      repo.dispose();
-    }
+    const builder = fakeCrewmate();
+    const reviewer = fakeCrewmate();
+    const h = setup(builder, { crewmates: [reviewer] });
+    seedProject(h.db, {
+      id: "meter",
+      name: "meter",
+      path: scratchDir("infinitary-meter-"),
+      origin: "https://github.com/meter-co/meter.git",
+      delivery: "direct-pr",
+    });
+    h.repos.configure("meter", { decisionCards: "choose" });
+    const { taskId: builderId } = await h.supervisor.intake.commission({
+      title: "Fix the meter test",
+      intent: intentOf("make the meter test stop flaking"),
+      repoId: "meter",
+      shape: { rigor_ask: "reviewed" },
+    });
+    await tick();
+    h.tasks.updateFields(builderId, { policies: { decisionCards: "ask" } }, "firstmate");
+    await reportTurn(
+      builder,
+      builderId,
+      "Intent: the meter test passes. What changed: it awaits the flush. Verified: pnpm test. Risk: low. Not done: nothing.",
+    );
+    vi.mocked(h.workspace.branchHead).mockResolvedValue("0123456789abcdef0123456789abcdef01234567");
+    const { taskId: reviewId } = await h.supervisor.intake.commission({
+      title: "Review the meter fix",
+      intent: intentOf("make the meter test stop flaking"),
+      repoId: "meter",
+      shape: { review_of: builderId },
+    });
+    await tick();
+    await reviewTurn(h, reviewer, 1, reviewId, "One finding.", {
+      code: "findings",
+      findings: [
+        {
+          id: "F1",
+          severity: "warning",
+          file: "src/meter.ts",
+          line: 40,
+          text: "the copy says Later",
+          action: "ask-user",
+        },
+      ],
+      risk: { level: "low", why: "one line of copy." },
+    });
+    (h.specs[1] as CrewmateSpec).onCard?.({
+      id: "review-meter",
+      title: "Review of the meter fix",
+      body: "<p>Keep the Later copy?</p>",
+      actions: [
+        { id: "keep", label: "Keep the copy", default: true },
+        { id: "change", label: "Change it" },
+      ],
+    });
+    await reportTurn(reviewer, reviewId, "The card is up.");
+    const titles = h.supervisor.cards.snapshot().map((card) => card.title);
+    expect(titles).toContain("Review of the meter fix");
+    expect(titles).not.toContain(
+      m.cardChosenAutomaticallyTitle({ title: "Review of the meter fix" }),
+    );
   });
 });
