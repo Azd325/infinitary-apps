@@ -10,13 +10,7 @@ import {
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
-import {
-  calmFirstmateValue,
-  crewGroupingValue,
-  crewModelNamesValue,
-  sizeValue,
-  washValue,
-} from "./settingValues";
+import { crewGroupingValue, crewModelNamesValue, sizeValue, washValue } from "./settingValues";
 import { DEFAULT_USAGE_UNIT, usageUnitSchema } from "./usage";
 
 /**
@@ -83,22 +77,6 @@ export const appearanceLines = {
       v.grouping === "project"
         ? m.settingsAppearanceCrewGroupedByProject()
         : m.settingsAppearanceCrewGroupedByComputer(),
-  },
-  "calm-firstmate": {
-    fields: ["calmFirstmate"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    // The phone's switch saves through this action's own write.
-    channels: ["inf:settings:calm-firstmate:set"],
-    value: z.strictObject({ on: z.boolean() }),
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "The calm first mate, when asked, for someone who feels unwell watching the first mate move, spin or flash: on keeps the rings still while it listens, slows every other state to its idle drift, starts no idle fidgets, and changes its light only as slow fades. Off (the default) is the usual first mate. The system's Reduce Motion already shows one still picture, whatever this says.",
-    toRequest: (v, current) => [{ ...(current as Appearance), calmFirstmate: v.on }],
-    readValue: calmFirstmateValue,
-    done: (v) =>
-      v.on ? m.settingsAppearanceCalmFirstmateOn() : m.settingsAppearanceCalmFirstmateOff(),
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

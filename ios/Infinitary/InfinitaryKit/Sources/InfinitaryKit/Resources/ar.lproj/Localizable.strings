@@ -868,8 +868,6 @@
 "commandBrowserControlWords" = "تسليم, تولّي, إعادة, متصفح";
 "commandBrowserPage" = "الانتقال إلى صفحة المتصفح";
 "commandBrowserPageWords" = "صفحة, متصفح, رجوع, تركيز";
-"commandCalmFirstmateToggle" = "تشغيل نائب القبطان الهادئ أو إيقافه";
-"commandCalmFirstmateToggleWords" = "هادئ, نائب القبطان, حركة, دوران, وميض, ساكن, رسوم متحركة";
 "commandCancel" = "إلغاء";
 "commandCancelWords" = "هروب, إغلاق, رجوع";
 "commandCardsChoice1" = "ضغط الخيار الموصى به";
@@ -2202,7 +2200,6 @@
 "panelChangeAutomationEdit" = "كتابة أتمتة أو تغييرها";
 "panelChangeAutomationPauseAll" = "إيقاف كل الأتمتة مؤقتًا";
 "panelChangeAutomationState" = "إيقاف أتمتة مؤقتًا أو استئنافها";
-"panelChangeCalmFirstmate" = "تشغيل نائب القبطان الهادئ أو إيقافه";
 "panelChangeCardSize" = "حجم البطاقات";
 "panelChangeCopyStop" = "إيقاف الاحتفاظ بنسخة على حاسوب آخر";
 "panelChangeCostLimit" = "متى تسأل المهمة قبل أن تنفق أكثر";
@@ -2831,8 +2828,6 @@
 "phoneSettingsApprovesSecretUses" = "يوافق على استخدام الأسرار";
 "phoneSettingsBack" = "العودة إلى الإعدادات";
 "phoneSettingsBackTo" = "العودة إلى %1$@";
-"phoneSettingsCalmFirstmate" = "نائب قبطان هادئ";
-"phoneSettingsCalmFirstmateScope" = "تبقى حلقاته ساكنة وهو يستمع، ويتحرك ببطء، ولا يتغير ضوؤه إلا بتلاشٍ بطيء. يُضبط على %1$@، فتتبعه نوافذه أيضًا.";
 "phoneSettingsCapabilityFull" = "يجيب عن البطاقات ويرسل الرسائل ويتحكم في المهام على حاسوبك.";
 "phoneSettingsCapabilityRead" = "يقرأ البطاقات والنشاط والمهام. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3515,11 +3510,6 @@
 "settingsAddRepositoryNew" = "مستودع جديد";
 "settingsAddRepositoryNext" = "ينضم المستودع الذي تضيفه هنا إلى %2$@، وتأخذ مهامه رمز المهام %1$@.";
 "settingsAddRepositoryTitle" = "إضافة مستودع";
-"settingsAppearanceCalmFirstmate" = "نائب قبطان هادئ";
-"settingsAppearanceCalmFirstmateDescription" = "يتوقف نائب القبطان عن الدوران والوميض: تبقى حلقاته ساكنة وهو يستمع، ويتحرك ببطء، ولا يتغير ضوؤه إلا بتلاشٍ بطيء.";
-"settingsAppearanceCalmFirstmateOff" = "أُوقف نائب القبطان الهادئ";
-"settingsAppearanceCalmFirstmateOn" = "شُغّل نائب القبطان الهادئ";
-"settingsAppearanceCalmFirstmateReduced" = "حاسوبك مضبوط على تقليل الحركة، لذا يبقى نائب القبطان ساكنًا بالفعل. يُطبَّق هذا الإعداد عند إيقاف تقليل الحركة.";
 "settingsAppearanceCardFull" = "كامل";
 "settingsAppearanceCardMaximized" = "مكبّر";
 "settingsAppearanceCardSize" = "حجم البطاقة الافتراضي";

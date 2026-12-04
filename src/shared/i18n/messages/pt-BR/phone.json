@@ -610,8 +610,6 @@
   "phoneSettingsApprovesSecretUses": "Aprova usos de segredos",
   "phoneSettingsBack": "Voltar para Ajustes",
   "phoneSettingsBackTo": "Voltar para {place}",
-  "phoneSettingsCalmFirstmate": "Imediato tranquilo",
-  "phoneSettingsCalmFirstmateScope": "Os anéis ficam parados enquanto ele escuta, ele se move devagar e a luz só muda em transições lentas. Definido em {computer}, então as janelas dele também seguem.",
   "phoneSettingsCapabilityFull": "Responde a cartões, envia mensagens e controla tarefas no seu computador.",
   "phoneSettingsCapabilityRead": "Lê cartões, Atividade e tarefas. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

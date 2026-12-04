@@ -868,8 +868,6 @@
 "commandBrowserControlWords" = "devolver, assumir, retornar, navegador";
 "commandBrowserPage" = "Ir para a página do navegador";
 "commandBrowserPageWords" = "página, navegador, voltar, foco";
-"commandCalmFirstmateToggle" = "Ativar ou desativar o imediato tranquilo";
-"commandCalmFirstmateToggleWords" = "tranquilo, imediato, movimento, girar, piscar, parado, animação";
 "commandCancel" = "Cancelar";
 "commandCancelWords" = "sair, fechar, voltar";
 "commandCardsChoice1" = "Pressionar a escolha recomendada";
@@ -2202,7 +2200,6 @@
 "panelChangeAutomationEdit" = "Escrever ou alterar uma automação";
 "panelChangeAutomationPauseAll" = "Pausar todas as automações";
 "panelChangeAutomationState" = "Pausar ou retomar uma automação";
-"panelChangeCalmFirstmate" = "Ativar ou desativar o imediato tranquilo";
 "panelChangeCardSize" = "Tamanho dos cartões";
 "panelChangeCopyStop" = "Parar de manter uma cópia em outro computador";
 "panelChangeCostLimit" = "Quando uma tarefa pergunta antes de gastar mais";
@@ -2831,8 +2828,6 @@
 "phoneSettingsApprovesSecretUses" = "Aprova usos de segredos";
 "phoneSettingsBack" = "Voltar para Ajustes";
 "phoneSettingsBackTo" = "Voltar para %1$@";
-"phoneSettingsCalmFirstmate" = "Imediato tranquilo";
-"phoneSettingsCalmFirstmateScope" = "Os anéis ficam parados enquanto ele escuta, ele se move devagar e a luz só muda em transições lentas. Definido em %1$@, então as janelas dele também seguem.";
 "phoneSettingsCapabilityFull" = "Responde a cartões, envia mensagens e controla tarefas no seu computador.";
 "phoneSettingsCapabilityRead" = "Lê cartões, Atividade e tarefas. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3515,11 +3510,6 @@
 "settingsAddRepositoryNew" = "Novo repositório";
 "settingsAddRepositoryNext" = "Um repositório adicionado aqui entra em %2$@, e as tarefas dele usam a chave das tarefas %1$@.";
 "settingsAddRepositoryTitle" = "Adicionar um repositório";
-"settingsAppearanceCalmFirstmate" = "Imediato tranquilo";
-"settingsAppearanceCalmFirstmateDescription" = "Seu imediato para de girar e piscar: os anéis ficam parados enquanto ele escuta, ele se move devagar e a luz só muda em transições lentas.";
-"settingsAppearanceCalmFirstmateOff" = "Imediato tranquilo desativado";
-"settingsAppearanceCalmFirstmateOn" = "Imediato tranquilo ativado";
-"settingsAppearanceCalmFirstmateReduced" = "Seu computador está configurado para reduzir o movimento, então seu imediato já fica parado. Este ajuste vale quando a redução de movimento estiver desligada.";
 "settingsAppearanceCardFull" = "Completo";
 "settingsAppearanceCardMaximized" = "Maximizado";
 "settingsAppearanceCardSize" = "Tamanho padrão dos cartões";

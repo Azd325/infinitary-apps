@@ -868,8 +868,6 @@
 "commandBrowserControlWords" = "übergeben, übernehmen, zurückgeben, Browser";
 "commandBrowserPage" = "Zur Browserseite wechseln";
 "commandBrowserPageWords" = "Seite, Browser, zurück, Fokus";
-"commandCalmFirstmateToggle" = "Ruhigen ersten Offizier ein- oder ausschalten";
-"commandCalmFirstmateToggleWords" = "ruhig, erster Offizier, Bewegung, drehen, blitzen, still, Animation";
 "commandCancel" = "Abbrechen";
 "commandCancelWords" = "Esc, schließen, zurück, abbrechen";
 "commandCardsChoice1" = "Die empfohlene Wahl drücken";
@@ -2202,7 +2200,6 @@
 "panelChangeAutomationEdit" = "Automatisierung schreiben oder ändern";
 "panelChangeAutomationPauseAll" = "Alle Automatisierungen pausieren";
 "panelChangeAutomationState" = "Automatisierung pausieren oder fortsetzen";
-"panelChangeCalmFirstmate" = "Ruhigen ersten Offizier ein- oder ausschalten";
 "panelChangeCardSize" = "Kartengröße";
 "panelChangeCopyStop" = "Kopie auf einem anderen Computer nicht mehr führen";
 "panelChangeCostLimit" = "Wann eine Aufgabe fragt, bevor sie mehr ausgibt";
@@ -2831,8 +2828,6 @@
 "phoneSettingsApprovesSecretUses" = "Gibt Geheimnisse frei";
 "phoneSettingsBack" = "Zurück zu den Einstellungen";
 "phoneSettingsBackTo" = "Zurück zu %1$@";
-"phoneSettingsCalmFirstmate" = "Ruhiger erster Offizier";
-"phoneSettingsCalmFirstmateScope" = "Seine Ringe stehen still, während er zuhört, er bewegt sich langsam, und sein Licht ändert sich nur in langsamen Überblendungen. Auf %1$@ eingestellt, daher folgen auch seine Fenster.";
 "phoneSettingsCapabilityFull" = "Beantwortet Karten, sendet Nachrichten und steuert Aufgaben auf deinem Computer.";
 "phoneSettingsCapabilityRead" = "Liest Karten, Aktivität und Aufgaben. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3515,11 +3510,6 @@
 "settingsAddRepositoryNew" = "Neues Repository";
 "settingsAddRepositoryNext" = "Ein hier hinzugefügtes Repository gehört zu %2$@, und seine Aufgaben tragen das Aufgabenkürzel %1$@.";
 "settingsAddRepositoryTitle" = "Ein Repository hinzufügen";
-"settingsAppearanceCalmFirstmate" = "Ruhiger erster Offizier";
-"settingsAppearanceCalmFirstmateDescription" = "Dein erster Offizier dreht sich nicht mehr und blitzt nicht: Seine Ringe stehen still, während er zuhört, er bewegt sich langsam, und sein Licht ändert sich nur in langsamen Überblendungen.";
-"settingsAppearanceCalmFirstmateOff" = "Ruhiger erster Offizier ausgeschaltet";
-"settingsAppearanceCalmFirstmateOn" = "Ruhiger erster Offizier eingeschaltet";
-"settingsAppearanceCalmFirstmateReduced" = "Dein Computer ist auf reduzierte Bewegung eingestellt, deshalb hält dein erster Offizier bereits still. Diese Einstellung gilt, sobald reduzierte Bewegung aus ist.";
 "settingsAppearanceCardFull" = "Voll";
 "settingsAppearanceCardMaximized" = "Maximiert";
 "settingsAppearanceCardSize" = "Standardgröße der Karten";

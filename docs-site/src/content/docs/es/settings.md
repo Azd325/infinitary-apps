@@ -1,5 +1,5 @@
 ---
-source: 7fa94f298e8d6193
+source: aa8baa5db4faf530
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -72,9 +72,6 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Nombres de los modelos de la tripulación** muestra los nombres de los modelos mientras tus tripulantes usan una sola órbita.
-- **Primer oficial tranquilo** evita que tu primer oficial gire y destelle: sus anillos se quedan quietos mientras escucha, se mueve despacio y su luz cambia solo con fundidos lentos.
-  Actívalo si el movimiento del primer oficial te hace sentir mal.
-  Está desactivado de forma predeterminada, y la búsqueda de comandos y tu primer oficial también pueden cambiarlo.
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.

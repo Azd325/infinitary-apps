@@ -160,12 +160,6 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var crewGrouping = "computer"
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
-    /// The calm first mate (`calm-firstmate`, docs/ios.md, "The calm first mate"): on, the first mate drawn here keeps
-    /// its rings still while listening, turns slowly and changes its light only in slow fades, as the computer's own
-    /// Appearance chose.
-    public internal(set) var calmFirstmate = false
-    /// Whether the computer reads and sets the calm first mate, so the phone's Appearance offers its switch.
-    public private(set) var homeCalmsFirstmate = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -1304,7 +1298,7 @@ public struct PhoneNotice: Equatable, Sendable {
                         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
-                        PhoneContract.crewGrouping, PhoneContract.calmFirstmate, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+                        PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
@@ -1464,8 +1458,6 @@ public struct PhoneNotice: Equatable, Sendable {
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = "computer" }
-            homeCalmsFirstmate = homeChanges.contains(PhoneContract.calmFirstmate)
-            if !homeCalmsFirstmate { calmFirstmate = false }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
@@ -1594,10 +1586,6 @@ public struct PhoneNotice: Equatable, Sendable {
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
             }
-            // The same push names the calm first mate only while it is on.
-            if homeCalmsFirstmate, frame["channel"] as? String == "inf:shell:preferences" {
-                calmFirstmate = ((frame["payload"] as? [String: Any])?["appearance"] as? [String: Any])?["calmFirstmate"] as? Bool ?? false
-            }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
                 Task { [weak self] in try? await self?.readOwnThemes() }
@@ -1711,7 +1699,7 @@ public struct PhoneNotice: Equatable, Sendable {
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping(); readCalmFirstmate()
+        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping()
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }
         }

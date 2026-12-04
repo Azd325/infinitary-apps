@@ -1,5 +1,5 @@
 ---
-source: 7fa94f298e8d6193
+source: aa8baa5db4faf530
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -72,9 +72,6 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
-- **Second apaisé** empêche votre second de tourner et de clignoter : ses anneaux restent immobiles pendant qu’il écoute, il bouge lentement, et sa lumière ne change que par fondus lents.
-  Activez-le si le mouvement du second vous met mal à l’aise.
-  Il est désactivé par défaut, et la recherche de commandes et votre second peuvent aussi le basculer.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.

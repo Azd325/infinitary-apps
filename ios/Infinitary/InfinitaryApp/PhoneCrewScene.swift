@@ -95,8 +95,6 @@ struct PhoneCrewScene: View {
         .onDisappear { visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }
         .onChange(of: phase) { _, _ in if phase != .active { stopBrowsing() }; syncClock() }
         .onChange(of: reduceMotion) { _, _ in syncClock() }
-        // The computer's calm first mate reaches the render thread's character (CharacterCalm).
-        .onChange(of: session.calmFirstmate, initial: true) { _, on in CharacterCues.calm = on }
         .onChange(of: messageContext.cardsVisible) { _, _ in if !messageContext.cardsVisible { stopBrowsing() }; syncClock() }
         .onChange(of: record?.id) { _, _ in if record != nil { stopBrowsing() }; syncClock() }
         .onChange(of: preview?.id) { _, _ in if preview != nil { stopBrowsing() }; syncClock() }

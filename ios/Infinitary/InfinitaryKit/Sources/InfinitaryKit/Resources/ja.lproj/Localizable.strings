@@ -868,8 +868,6 @@
 "commandBrowserControlWords" = "引き渡し, 引き継ぐ, 戻す, ブラウザ";
 "commandBrowserPage" = "ブラウザのページへ移動";
 "commandBrowserPageWords" = "ページ, ブラウザ, 戻る, フォーカス";
-"commandCalmFirstmateToggle" = "穏やかな一等航海士をオンまたはオフにする";
-"commandCalmFirstmateToggleWords" = "穏やか, 一等航海士, 動き, 回転, 点滅, 静止, アニメーション";
 "commandCancel" = "キャンセル";
 "commandCancelWords" = "エスケープ, 閉じる, 戻る";
 "commandCardsChoice1" = "推奨の選択肢を押す";
@@ -2202,7 +2200,6 @@
 "panelChangeAutomationEdit" = "自動化を作成・変更";
 "panelChangeAutomationPauseAll" = "すべての自動化を一時停止";
 "panelChangeAutomationState" = "自動化の一時停止と再開";
-"panelChangeCalmFirstmate" = "穏やかな一等航海士をオンまたはオフにする";
 "panelChangeCardSize" = "カードのサイズ";
 "panelChangeCopyStop" = "別のコンピュータでのコピー保持をやめる";
 "panelChangeCostLimit" = "タスクが追加の支出前に確認するタイミング";
@@ -2831,8 +2828,6 @@
 "phoneSettingsApprovesSecretUses" = "シークレットの使用を承認";
 "phoneSettingsBack" = "設定に戻る";
 "phoneSettingsBackTo" = "%1$@ に戻る";
-"phoneSettingsCalmFirstmate" = "穏やかな一等航海士";
-"phoneSettingsCalmFirstmateScope" = "聞いている間はリングが止まり、動きはゆっくりで、光はゆっくりとしたフェードでのみ変わります。%1$@ で設定されるため、そのウインドウも同じになります。";
 "phoneSettingsCapabilityFull" = "コンピューター上のカードに答え、メッセージを送信し、タスクを操作します。";
 "phoneSettingsCapabilityRead" = "カード、アクティビティ、タスクを読み込みます。%1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3515,11 +3510,6 @@
 "settingsAddRepositoryNew" = "新しいリポジトリ";
 "settingsAddRepositoryNext" = "ここで追加したリポジトリは %2$@ に加わり、そのタスクはタスクキー %1$@ を使います。";
 "settingsAddRepositoryTitle" = "リポジトリを追加";
-"settingsAppearanceCalmFirstmate" = "穏やかな一等航海士";
-"settingsAppearanceCalmFirstmateDescription" = "一等航海士が回転や点滅をしなくなります。聞いている間はリングが止まり、動きはゆっくりで、光はゆっくりとしたフェードでのみ変わります。";
-"settingsAppearanceCalmFirstmateOff" = "穏やかな一等航海士をオフにしました";
-"settingsAppearanceCalmFirstmateOn" = "穏やかな一等航海士をオンにしました";
-"settingsAppearanceCalmFirstmateReduced" = "コンピューターが動きを減らす設定になっているため、一等航海士はすでに静止しています。この設定は、動きの軽減をオフにすると適用されます。";
 "settingsAppearanceCardFull" = "フル";
 "settingsAppearanceCardMaximized" = "最大化";
 "settingsAppearanceCardSize" = "カードの標準サイズ";

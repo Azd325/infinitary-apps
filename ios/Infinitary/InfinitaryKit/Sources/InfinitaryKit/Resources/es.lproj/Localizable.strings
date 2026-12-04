@@ -868,8 +868,6 @@
 "commandBrowserControlWords" = "devolver, tomar, control, navegador";
 "commandBrowserPage" = "Ir a la página del navegador";
 "commandBrowserPageWords" = "página, navegador, volver, foco";
-"commandCalmFirstmateToggle" = "Activar o desactivar el primer oficial tranquilo";
-"commandCalmFirstmateToggleWords" = "tranquilo, primer oficial, movimiento, girar, destello, quieto, animación";
 "commandCancel" = "Cancelar";
 "commandCancelWords" = "escape, cerrar, volver, atrás";
 "commandCardsChoice1" = "Presionar la opción recomendada";
@@ -2202,7 +2200,6 @@
 "panelChangeAutomationEdit" = "Escribir o cambiar una automatización";
 "panelChangeAutomationPauseAll" = "Pausar todas las automatizaciones";
 "panelChangeAutomationState" = "Pausar o reanudar una automatización";
-"panelChangeCalmFirstmate" = "Activar o desactivar el primer oficial tranquilo";
 "panelChangeCardSize" = "Tamaño de las tarjetas";
 "panelChangeCopyStop" = "Dejar de guardar una copia en otra computadora";
 "panelChangeCostLimit" = "Cuándo una tarea pregunta antes de gastar más";
@@ -2831,8 +2828,6 @@
 "phoneSettingsApprovesSecretUses" = "Aprueba usos de secretos";
 "phoneSettingsBack" = "Volver a Configuración";
 "phoneSettingsBackTo" = "Volver a %1$@";
-"phoneSettingsCalmFirstmate" = "Primer oficial tranquilo";
-"phoneSettingsCalmFirstmateScope" = "Sus anillos se quedan quietos mientras escucha, se mueve despacio y su luz solo cambia con fundidos lentos. Se ajusta en %1$@, así que sus ventanas también lo siguen.";
 "phoneSettingsCapabilityFull" = "Responde tarjetas, envía mensajes y controla tareas en tu computadora.";
 "phoneSettingsCapabilityRead" = "Lee tarjetas, Actividad y tareas. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3515,11 +3510,6 @@
 "settingsAddRepositoryNew" = "Nuevo repositorio";
 "settingsAddRepositoryNext" = "Un repositorio agregado aquí se une a %2$@, y sus tareas llevan la clave de tareas %1$@.";
 "settingsAddRepositoryTitle" = "Agregar un repositorio";
-"settingsAppearanceCalmFirstmate" = "Primer oficial tranquilo";
-"settingsAppearanceCalmFirstmateDescription" = "Tu primer oficial deja de girar y destellar: sus anillos se quedan quietos mientras escucha, se mueve despacio y su luz solo cambia con fundidos lentos.";
-"settingsAppearanceCalmFirstmateOff" = "Primer oficial tranquilo desactivado";
-"settingsAppearanceCalmFirstmateOn" = "Primer oficial tranquilo activado";
-"settingsAppearanceCalmFirstmateReduced" = "Tu computadora está configurada para reducir el movimiento, así que tu primer oficial ya se queda quieto. Este ajuste se aplica cuando se desactiva la reducción de movimiento.";
 "settingsAppearanceCardFull" = "Completa";
 "settingsAppearanceCardMaximized" = "Maximizada";
 "settingsAppearanceCardSize" = "Tamaño predeterminado de las tarjetas";

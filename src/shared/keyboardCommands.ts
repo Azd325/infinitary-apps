@@ -1301,21 +1301,6 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCrewGroupingToggleWords());
     },
   },
-  // Settings → Appearance's Calm first mate switch (docs/renderer.md, "The
-  // calm first mate"), flipped. No default key.
-  "calm-firstmate.toggle": {
-    get label() {
-      return m.commandCalmFirstmateToggle();
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "view",
-    keys: [],
-    get searchWords() {
-      return searchWords(m.commandCalmFirstmateToggleWords());
-    },
-  },
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {

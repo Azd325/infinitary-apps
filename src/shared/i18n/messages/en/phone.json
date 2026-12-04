@@ -590,8 +590,6 @@
   "phoneSettingsApprovesSecretUses": "Approves secret uses",
   "phoneSettingsBack": "Back to Settings",
   "phoneSettingsBackTo": "Back to {place}",
-  "phoneSettingsCalmFirstmate": "Calm first mate",
-  "phoneSettingsCalmFirstmateScope": "Its rings hold still while it listens, it moves slowly, and its light changes only in slow fades. Set on {computer}, so its windows follow it too.",
   "phoneSettingsCapabilityFull": "Answers cards, sends messages and controls tasks on your computer.",
   "phoneSettingsCapabilityRead": "Reads cards, Activity and tasks. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

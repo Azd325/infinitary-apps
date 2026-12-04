@@ -570,8 +570,6 @@
   "phoneSettingsApprovesSecretUses": "비밀 정보 사용 승인",
   "phoneSettingsBack": "설정으로 돌아가기",
   "phoneSettingsBackTo": "{place}(으)로 돌아가기",
-  "phoneSettingsCalmFirstmate": "차분한 일등항해사",
-  "phoneSettingsCalmFirstmateScope": "듣는 동안 고리가 멈춰 있고, 천천히 움직이며, 빛은 느린 페이드로만 바뀌어요. {computer}에서 설정되므로 그 창들도 똑같이 따라요.",
   "phoneSettingsCapabilityFull": "컴퓨터에서 카드에 답하고, 메시지를 보내고, 작업을 제어해요.",
   "phoneSettingsCapabilityRead": "카드, 활동, 작업을 읽어요. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

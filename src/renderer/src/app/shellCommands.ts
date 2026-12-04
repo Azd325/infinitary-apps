@@ -569,10 +569,6 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setAmbientMusic(!s.ambientMusic);
   },
   "ambient.style": () => openStyleList(),
-  "calm-firstmate.toggle": () => {
-    const s = useShellStore.getState();
-    s.setCalmFirstmate(!s.calmFirstmate);
-  },
   "crew-grouping.toggle": () => {
     const s = useShellStore.getState();
     s.setCrewGrouping(s.crewGrouping === "project" ? "computer" : "project");

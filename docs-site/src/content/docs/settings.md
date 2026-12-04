@@ -71,9 +71,6 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Crew model names** shows model names while your crewmates use only one orbit.
-- **Calm first mate** keeps your first mate from spinning and flashing: its rings hold still while it listens, it moves slowly, and its light changes only in slow fades.
-  Turn it on if the first mate's motion makes you feel unwell.
-  It is off by default, and command search and your first mate can switch it too.
 - **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.
   It is off by default, and shows while you have two projects or more.
   Command search and your first mate can switch it too.

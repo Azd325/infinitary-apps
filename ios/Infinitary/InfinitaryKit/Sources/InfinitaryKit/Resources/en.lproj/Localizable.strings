@@ -868,8 +868,6 @@
 "commandBrowserControlWords" = "handback, take, return, browser";
 "commandBrowserPage" = "Go to the browser page";
 "commandBrowserPageWords" = "page, browser, back, focus";
-"commandCalmFirstmateToggle" = "Turn the calm first mate on or off";
-"commandCalmFirstmateToggleWords" = "calm, first mate, motion, spin, flash, still, animation";
 "commandCancel" = "Cancel";
 "commandCancelWords" = "escape, esc, close, back";
 "commandCardsChoice1" = "Press the recommended choice";
@@ -2202,7 +2200,6 @@
 "panelChangeAutomationEdit" = "Write or change an automation";
 "panelChangeAutomationPauseAll" = "Pause every automation";
 "panelChangeAutomationState" = "Pause or resume an automation";
-"panelChangeCalmFirstmate" = "Turn the calm first mate on or off";
 "panelChangeCardSize" = "Card size";
 "panelChangeCopyStop" = "Stop keeping a copy on another computer";
 "panelChangeCostLimit" = "When a task asks before it spends more";
@@ -2831,8 +2828,6 @@
 "phoneSettingsApprovesSecretUses" = "Approves secret uses";
 "phoneSettingsBack" = "Back to Settings";
 "phoneSettingsBackTo" = "Back to %1$@";
-"phoneSettingsCalmFirstmate" = "Calm first mate";
-"phoneSettingsCalmFirstmateScope" = "Its rings hold still while it listens, it moves slowly, and its light changes only in slow fades. Set on %1$@, so its windows follow it too.";
 "phoneSettingsCapabilityFull" = "Answers cards, sends messages and controls tasks on your computer.";
 "phoneSettingsCapabilityRead" = "Reads cards, Activity and tasks. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
@@ -3515,11 +3510,6 @@
 "settingsAddRepositoryNew" = "New repository";
 "settingsAddRepositoryNext" = "A repository added here joins %2$@, and its tasks take the task key %1$@.";
 "settingsAddRepositoryTitle" = "Add a repository";
-"settingsAppearanceCalmFirstmate" = "Calm first mate";
-"settingsAppearanceCalmFirstmateDescription" = "Your first mate stops spinning and flashing: its rings hold still while it listens, it moves slowly, and its light changes only in slow fades.";
-"settingsAppearanceCalmFirstmateOff" = "Calm first mate turned off";
-"settingsAppearanceCalmFirstmateOn" = "Calm first mate turned on";
-"settingsAppearanceCalmFirstmateReduced" = "Your computer is set to reduce motion, so your first mate already holds still. This setting applies once reduce motion is off.";
 "settingsAppearanceCardFull" = "Full";
 "settingsAppearanceCardMaximized" = "Maximized";
 "settingsAppearanceCardSize" = "Default card size";

@@ -590,8 +590,6 @@
   "phoneSettingsApprovesSecretUses": "Gibt Geheimnisse frei",
   "phoneSettingsBack": "Zurück zu den Einstellungen",
   "phoneSettingsBackTo": "Zurück zu {place}",
-  "phoneSettingsCalmFirstmate": "Ruhiger erster Offizier",
-  "phoneSettingsCalmFirstmateScope": "Seine Ringe stehen still, während er zuhört, er bewegt sich langsam, und sein Licht ändert sich nur in langsamen Überblendungen. Auf {computer} eingestellt, daher folgen auch seine Fenster.",
   "phoneSettingsCapabilityFull": "Beantwortet Karten, sendet Nachrichten und steuert Aufgaben auf deinem Computer.",
   "phoneSettingsCapabilityRead": "Liest Karten, Aktivität und Aufgaben. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",

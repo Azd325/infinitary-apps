@@ -1126,7 +1126,6 @@ export type PanelChangeSetting =
   | "automation-edit"
   | "automation-pause-all"
   | "automation-state"
-  | "calm-firstmate"
   | "card-size"
   | "copy-stop"
   | "cost-limit"

@@ -136,22 +136,6 @@ export const settingsChannels = {
     request: z.tuple([]),
     response: z.strictObject({ grouping: crewGroupingSchema }),
   },
-  // The calm first mate alone (`calm-firstmate`), which the phone's
-  // Appearance reads and sets as it does the crew grouping.
-  "inf:settings:calm-firstmate:get": {
-    effect: "read",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([]),
-    response: z.strictObject({ on: z.boolean() }),
-  },
-  "inf:settings:calm-firstmate:set": {
-    effect: "change",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([z.strictObject({ on: z.boolean() })]),
-    response: z.strictObject({ on: z.boolean() }),
-  },
   "inf:settings:crew-grouping:set": {
     effect: "change",
     surface: "core",

@@ -4,7 +4,7 @@ import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { choosableLanguages, FOLLOWS_COMPUTER } from "@shared/i18n/start";
 import { ambientStyleIn, UI_SIZES, type UiSize } from "@shared/preferences";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
 import { describeOwnStyle, STYLE_GROUPS, STYLE_WORDS, styleWords } from "../ambient/styleList";
 import type { AppearanceChoice } from "../app/appearance";
@@ -12,7 +12,6 @@ import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
-import { onReducedMotionChange, prefersReducedMotion } from "../character/reducedMotion";
 import { Button, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
@@ -154,11 +153,6 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
   const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
-  const calmFirstmate = useShellStore((s) => s.calmFirstmate);
-  const setCalmFirstmate = useShellStore((s) => s.setCalmFirstmate);
-  // Under the system's Reduce Motion the first mate is already one still
-  // picture, which the switch leaves as it is; its words say so.
-  const reducedMotion = useSyncExternalStore(onReducedMotionChange, prefersReducedMotion);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
   // Grouping by project matters to someone with two projects or more, so the
@@ -247,23 +241,6 @@ export function AppearanceTab() {
               checked={showCrewModelNames}
               aria-label={m.settingsAppearanceCrewModelNames()}
               onChange={setShowCrewModelNames}
-            />
-          }
-        />
-        <SettingRow
-          id="calm-firstmate"
-          error={errorFor("calmFirstmate")}
-          title={m.settingsAppearanceCalmFirstmate()}
-          description={
-            reducedMotion
-              ? m.settingsAppearanceCalmFirstmateReduced()
-              : m.settingsAppearanceCalmFirstmateDescription()
-          }
-          control={
-            <Switch
-              checked={calmFirstmate}
-              aria-label={m.settingsAppearanceCalmFirstmate()}
-              onChange={setCalmFirstmate}
             />
           }
         />

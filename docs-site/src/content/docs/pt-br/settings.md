@@ -1,5 +1,5 @@
 ---
-source: 7fa94f298e8d6193
+source: aa8baa5db4faf530
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -72,9 +72,6 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
-- **Imediato tranquilo** impede que seu imediato gire e pisque: os anéis ficam parados enquanto ele escuta, ele se move devagar e a luz muda só em transições lentas.
-  Ative se o movimento do imediato faz você se sentir mal.
-  Fica desativado por padrão, e a busca de comandos e seu imediato também podem alterá-lo.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.
   A busca de comandos e o seu imediato também podem alterá-lo.

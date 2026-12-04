@@ -122,7 +122,6 @@ describe("the command catalog", () => {
       "automation.pause-all",
       "ambient.style", // INF-5610's plan: Choose ambient music is chosen by name.
       "crew-grouping.toggle", // INF-6955's plan: a command search entry with no default key.
-      "calm-firstmate.toggle", // INF-8768's plan: a command search entry with no default key.
       "usage.unit",
       "allowance.recheck",
       "devices.update-now", // INF-7992: Update now on Devices is chosen by name.
@@ -240,7 +239,6 @@ describe("the command catalog", () => {
       "ambient.toggle",
       "ambient.style",
       "crew-grouping.toggle",
-      "calm-firstmate.toggle",
       "usage.unit",
       "allowance.recheck",
       "devices.update-now",
