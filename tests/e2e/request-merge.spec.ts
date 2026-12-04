@@ -3,12 +3,12 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { presentationCommitMessage, presentationMarkdownText } from "../../src/core/forge";
-import { keptFeedLine } from "../../src/core/orchestrator/mergeAuthorization";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { type MergeReview, mergeRuleWords } from "../../src/shared/mergeReview";
 import { MERGE_WORDS, SKIP_RULES_MERGE_WORDS } from "../../src/shared/vocabulary";
 import { NEVER_SENT_AGAIN } from "../../src/shared/writeAsk";
@@ -225,9 +225,10 @@ test("a merge card that continues the task merges its own pull request and the t
 
 // INF-8759's approved plan, piece 1: a pull request GitHub still holds for a
 // review its rules require reads Merge once approved and names who it waits
-// on; the click keeps the approval, the task waits on that review, and once
-// GitHub reads the approved version clean the app merges it on its own.
-test("a review the host requires names its reviewer, the click waits for it, and an approval merges (INF-8759)", async () => {
+// on, code owners marked; the click keeps the approval, the task waits on
+// that review, and once GitHub reads the approved version clean the app
+// merges it on its own.
+test("a review the host requires names its reviewers, the click waits for it, and an approval merges (INF-8759)", async () => {
   const userDataDir = scratchDir("infinitary-request-review-");
   const taskId = "reviewtask";
   const repo = seedRepo(userDataDir, taskId);
@@ -238,9 +239,11 @@ test("a review the host requires names its reviewer, the click waits for it, and
     body: "The crewmate's work, waiting on a review.",
   };
   github.serveNumbered({ ...change, branch: repo.branch, headSha: repo.headSha });
+  // GitHub asks Alice, and the web owners team as code owners.
+  const REVIEWERS = "@alice, @octo/web-owners";
   github.setReview(change.number, {
     decision: "REVIEW_REQUIRED",
-    requested: [{ login: "alice" }],
+    requested: [{ login: "alice" }, { team: "web-owners", codeOwner: true }],
   });
   seedGitHubSignIn(userDataDir);
   const db = openDatabase(userDataDir);
@@ -264,49 +267,70 @@ test("a review the host requires names its reviewer, the click waits for it, and
     worktreeDir: repo.worktreeDir,
     branch: repo.branch,
   });
-  const review: MergeReview = {
-    id: "mrreview00001",
-    kind: "github",
-    host: "github.com",
-    owner: "o",
-    name: "r",
-    number: change.number,
-    headSha: repo.headSha,
-    base: "main",
-    branch: repo.branch,
-    method: "squash",
-    title: change.title,
-    at: Date.now(),
-  };
-  const title = "Merge the change Alice reviews";
-  seedReviewCard(
-    db,
-    taskId,
-    review,
-    title,
-    "<p>The task opened this pull request. GitHub still asks for a review.</p>",
-    true,
-  );
-  // What the last reading of the pull request kept: GitHub's review, at this version.
+  // The crewmate's merge card and the offer the host published for it once
+  // the checks passed at this version. The check watch reads the pull
+  // request again as the app starts, and GitHub's review with it.
+  const title = "The crewmate's work is ready";
+  const cardId = `card-${taskId}-ready`;
+  const offerId = "offer-review";
   seedDelivery(tasks, taskId, {
-    pullReview: {
-      state: "required",
-      waitsOn: [{ name: "alice" }],
-      number: change.number,
-      head: repo.headSha,
-      at: Date.now(),
-    },
+    mode: "direct-pr",
+    prNumber: change.number,
+    prUrl: `https://github.com/o/r/pull/${change.number}`,
+    changeLabel: `#${change.number}`,
+    headSha: repo.headSha,
+    ci: "green",
+    ciAt: Date.now(),
+    ciWatch: { head: repo.headSha, since: 0, nextAt: 0, tries: 0 },
+    completionOffers: [
+      {
+        cardId,
+        offerId,
+        headSha: repo.headSha,
+        prNumber: change.number,
+        at: Date.now(),
+        destination: {
+          repoId: "repo-pr",
+          origin: "https://github.com/o/r.git",
+          branch: repo.branch,
+        },
+      },
+    ],
+  });
+  new CardStore(db).upsert({
+    id: cardId,
+    lifecycleId: `lifecycle-${taskId}`,
+    offerId,
+    taskId,
+    author: "crewmate",
+    priority: 30,
+    title,
+    meta: "crewmate 1",
+    body: "<p>The checks passed. GitHub still asks for a review.</p>",
+    status: "ready",
+    createdAt: Date.now(),
+    actions: [
+      {
+        id: "merge",
+        label: MERGE,
+        variant: "primary",
+        default: true,
+        effect: { kind: "merge", after: "close" },
+      },
+    ],
   });
   db.close();
 
-  let launched = await launchApp({ userDataDir, env: github.env });
+  let launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
   try {
     const { page } = launched;
     const card = shownCard(page, title);
     await expect(card).toBeVisible();
     const button = page.getByRole("button", { name: MERGE_WORDS.onceApproved, exact: true });
-    await expect(button).toBeVisible();
-    await expect(factsStrip(cardBody(page, title)).approval).toContainText("@alice");
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    await expect(factsStrip(cardBody(page, title)).approval).toContainText(
+      m.settleApprovalWaitsOnSomeOwners({ who: REVIEWERS, owners: "@octo/web-owners" }),
+    );
     await regionShot(card, test.info().outputPath("review-card.png"));
     await heroShot(launched.app, page, {
       region: card,
@@ -328,33 +352,28 @@ test("a review the host requires names its reviewer, the click waits for it, and
       )
       .toBe("review");
     expect(github.merges()).toEqual([]);
-    // The task rests on the reviewer it waits for, and Activity says why.
+    // The task rests on the reviewers it waits for, and Activity says why.
     await expandDock(page, "now");
     const key = await taskKey(page, "Ship the reviewed pull request");
     await expect(nowRow(page, key).locator("[data-now-word]")).toContainText("@alice");
     const board = await page.evaluate(() => window.infinitary.tasks.board());
     expect(board.tasks.find((row) => row.id === taskId)?.workPosture).toMatchObject({
       state: "idle",
-      outside: "@alice",
+      review: { state: "required", who: REVIEWERS },
     });
     await expandDock(page, "activity");
     await expect(
       noteLines(page, key).filter({
-        hasText: keptFeedLine("review", "GitHub", undefined, {
-          state: "required",
-          waitsOn: [{ name: "alice" }],
-          number: change.number,
-          head: repo.headSha,
-          at: 0,
-        }),
+        hasText: m.keptReview({ who: REVIEWERS }),
       }),
     ).toBeVisible({ timeout: 20_000 });
     await page.screenshot({ path: test.info().outputPath("review-waits.png") });
-    // The reviewer approves on GitHub. The app reads the review again every
-    // 5 minutes and on every start; the start stands in for the wait.
+    // The reviewers approve on GitHub. The kept merge reads the review again
+    // every 5 minutes, which a journey cannot wait out, and on every start
+    // (unit tests own the 5-minute read); the start stands in for it.
     github.setReview(change.number, undefined);
     await launched.close();
-    launched = await launchApp({ userDataDir, env: github.env });
+    launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
     await expect
       .poll(() => github.merges(), { timeout: 60_000 })
       .toEqual([
