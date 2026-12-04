@@ -19,6 +19,21 @@ import {
 } from "./integrations";
 
 /**
+ * Each server's offer goes up under its own card, so two offered in one
+ * turn never revise one card into the other (INF-8837): the id names the
+ * server by a short FNV-1a hash of its name and address, the same on every
+ * ask for that server so asking again still revises its card.
+ */
+function mcpOfferCardId(server: { name: string; runs: string }): string {
+  let hash = 0x811c9dc5;
+  for (const char of `${server.name}\n${server.runs}`) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `app-integration-add-mcp-${hash.toString(16).padStart(8, "0")}`;
+}
+
+/**
  * The first mate's offer of an MCP server that asks for a sign-in: the
  * captain's click opens the MCP form filled in, and their Connect opens the
  * sign-in page, so the browser never opens from the first mate's turn.
@@ -36,7 +51,7 @@ function mcpSignInOffer(v: Record<string, unknown>, view: IntegrationsView) {
     throw new Error("MCP servers cannot be added in this version of the app.");
   const item = `mcp?${new URLSearchParams({ name: server.name, runs: server.runs })}`;
   return {
-    cardId: "app-integration-add-mcp",
+    cardId: mcpOfferCardId(server),
     title: m.integrationsMcpAdd({ name: server.name }),
     paragraphs: [m.integrationsMcpOfferBody({ name: server.name }), m.integrationsMcpOfferOpen()],
     label: m.integrationsMcpOfferButton(),

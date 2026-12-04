@@ -136,8 +136,13 @@ export function IntegrationsTab() {
     null,
   );
   const mcpForm = useRef(0);
-  /** Where an MCP server's sign-in waits for the browser: the form, or the row signing in again. */
-  const [mcpWait, setMcpWait] = useState<"form" | string | null>(null);
+  /**
+   * Where an MCP server's sign-in waits for the browser: the form that
+   * connected, by its key, or the row signing in again, by its id.
+   */
+  const [mcpWait, setMcpWait] = useState<{ form: number } | string | null>(null);
+  const mcpWaitNow = useRef(mcpWait);
+  mcpWaitNow.current = mcpWait;
   const [error, setError] = useState<string | null>(null);
   /** The kind whose sign-in waits for the person's browser. */
   const [browser, setBrowser] = useState<IntegrationKind | null>(null);
@@ -342,6 +347,13 @@ export function IntegrationsTab() {
   };
   const openMcpForm = useCallback((preset: { server: IntegrationMcpAdd; go: boolean } | null) => {
     setError(null);
+    // The form it replaces may still wait on its own sign-in, whose page
+    // names another server: that sign-in ends, so the new form offers
+    // Connect rather than the old server's wait (INF-8837).
+    if (mcpWaitNow.current !== null && typeof mcpWaitNow.current === "object") {
+      setMcpWait(null);
+      void window.infinitary.integrations.cancelSignIn().then(setView);
+    }
     mcpForm.current++;
     setMcpPreset(preset);
     setAdding(true);
@@ -358,6 +370,8 @@ export function IntegrationsTab() {
       )
       .finally(() => setMcpWait((current) => (current === id ? null : current)));
   };
+  // Read at render, so a form's own callbacks keep its key after it is replaced.
+  const mcpFormKey = mcpForm.current;
   const mcpSignInWait = mcpWait !== null && view.signingIn && (
     <McpSignInWait
       signingIn={view.signingIn}
@@ -747,9 +761,17 @@ export function IntegrationsTab() {
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}
-                waiting={mcpWait === "form" ? mcpSignInWait : null}
+                waiting={
+                  typeof mcpWait === "object" && mcpWait?.form === mcpFormKey ? mcpSignInWait : null
+                }
                 onSigningIn={(waiting) =>
-                  setMcpWait((current) => (waiting ? "form" : current === "form" ? null : current))
+                  setMcpWait((current) =>
+                    waiting
+                      ? { form: mcpFormKey }
+                      : typeof current === "object" && current?.form === mcpFormKey
+                        ? null
+                        : current,
+                  )
                 }
                 onAdded={(id) => {
                   setAdding(false);

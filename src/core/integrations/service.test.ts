@@ -11,6 +11,7 @@ import { githubIntegration, IntegrationSettingsStore, IntegrationsService, Panel
 import { APP_EVENTS, TASK_CLOSED_EVENT, TASK_EVENTS_ID, TASK_TAGGED_EVENT } from "./appEvents";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationOutcomeUnknown } from "./binding";
+import { SIGN_IN_WAIT_MS } from "./service";
 import { OLDER_BUILD_OFF_MAX } from "./store";
 
 /**
@@ -430,6 +431,31 @@ describe("One owner for integration names (INF-946)", () => {
     expect(() =>
       integrations.configure("mcp-studio-notes", { name: "MCP-studio-notes-2" }),
     ).toThrow("An integration is already named Studio-notes. Choose another name.");
+  });
+
+  // INF-8837 problem 2: a page that shows an error and never comes back held
+  // the wait, and the MCP form's Connect, until the person pressed Cancel.
+  it("ends a sign-in whose page never comes back, and says it timed out", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { service } = open([browserKind().binding]);
+      const integrations = service();
+      const refusal = integrations.signIn("stand-in").then(
+        () => "signed in",
+        (error: Error) => error.message,
+      );
+      let settled = false;
+      void refusal.then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(SIGN_IN_WAIT_MS - 1_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(settled).toBe(true);
+      expect(await refusal).toBe(
+        "The sign-in to Stand-in timed out: nothing came back from its page in 15 minutes. Try again.",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("holds the name a sign-in will take until it comes back or is cancelled", async () => {

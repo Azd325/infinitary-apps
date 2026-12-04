@@ -762,6 +762,8 @@ export class FirstmateAgent {
       this.steerTexts.set(steer, input.framed.text);
       this.turn.asked.push(words);
       this.turn.typed = true;
+      // The captain's own words now ride this turn: a hands card may go up (INF-8837).
+      if (this.turn.appWake === "other") this.turn.appWake = "captain";
     } catch {
       // The row stays pending; the next drain delivers it as a turn, and that
       // turn reads the message, so this one does not judge it.
@@ -1525,8 +1527,11 @@ export class FirstmateAgent {
     const batchImages = choice ? this.pictures.serve([choice]).images : served.images;
     const classified = classifyInboxBatch(batch);
     this.beginOriginTurn(classified.origin, classified.canCreate);
+    // A report passing on captain's words the host read lets a hands card go up
+    // (INF-8837); only `captain-choice` limits more than `captain`.
+    const relayed = batch.some((row) => row.facts?.kind === "report" && row.facts.captainWords);
     this.turn.appWake =
-      classified.kind === "captain"
+      classified.kind === "captain" || relayed
         ? choice
           ? "captain-choice"
           : "captain"

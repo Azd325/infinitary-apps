@@ -97,6 +97,13 @@ type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationA
 /** A connection's reference as `reconcileRows` gives it. */
 const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/**
+ * How long a sign-in waits for the person's browser to come back before it
+ * ends on its own. `integrationsSignInTimedOut` names the 15 minutes in
+ * every language, so the two change together.
+ */
+export const SIGN_IN_WAIT_MS = 15 * 60_000;
+
 /** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
 const FENCE_VALUE_BYTES = 8;
 
@@ -1134,8 +1141,8 @@ Do not repeat this call; read ${name} to check what happened first.`
         waiting?.handle,
       );
     } catch (error) {
-      if (waiting?.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting?.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       this.names.release(by);
@@ -1157,8 +1164,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
-      if (waiting.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       waiting.done();
@@ -1187,7 +1194,24 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.signInPage = undefined;
     const controller = new AbortController();
     this.signingIn = controller;
+    // A page that shows an error and never comes back would otherwise hold
+    // the wait, and the form's Connect, until the person cancels.
+    let timedOut = false;
+    const limit = setTimeout(() => {
+      if (this.signingIn !== controller) return;
+      timedOut = true;
+      this.cancelSignIn();
+    }, SIGN_IN_WAIT_MS);
+    limit.unref?.();
+    controller.signal.addEventListener("abort", () => clearTimeout(limit), { once: true });
     return {
+      /** The words an ended wait refuses with, or undefined while it was not ended. */
+      ended: () =>
+        controller.signal.aborted
+          ? timedOut
+            ? m.integrationsSignInTimedOut({ name })
+            : m.integrationsSignInCancelled()
+          : undefined,
       handle: {
         signal: controller.signal,
         opened: (page: { page: string; again: () => Promise<void> }) => {
@@ -1197,6 +1221,7 @@ Do not repeat this call; read ${name} to check what happened first.`
         },
       },
       done: () => {
+        clearTimeout(limit);
         if (this.signingIn !== controller) return;
         this.signingIn = undefined;
         if (this.signInPage) {
@@ -1256,8 +1281,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       const id = await binding.signIn(waiting.handle.signal);
       return { id, view: this.changed() };
     } catch (error) {
-      if (waiting.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       this.names.release(by);
