@@ -361,10 +361,11 @@ export function IntegrationsTab() {
     // names another server: the new form offers Connect rather than the old
     // server's wait (INF-8837), and that attempt alone ends, never one
     // another window or a retry started since. An older home names no
-    // attempt, so its sign-in goes on until the person ends it.
+    // attempt, so its sign-in goes on until the person ends it. A blank form
+    // names no server yet, so the wait goes on until the person picks one.
     if (typeof mcpWaitNow.current === "object") setMcpWait(null);
-    const attempt = mcpFormAttempt;
-    mcpFormAttempt = undefined;
+    const attempt = preset ? mcpFormAttempt : undefined;
+    if (attempt) mcpFormAttempt = undefined;
     if (attempt)
       void window.infinitary.integrations.cancelSignIn({ attempt }).then(setView, () => undefined);
     mcpForm.current++;
