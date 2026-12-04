@@ -200,6 +200,9 @@ export async function startGitHubStub(
   let onBranchDelete: (branch: string) => void = () => {};
   const deletedBranches: string[] = [];
   let openedChecks: StubCheckRun[] | undefined;
+  let openedReview: StubReview | undefined;
+  const readied: number[] = [];
+  const reviewRequests: { number: number; reviewers: string[] }[] = [];
   let mergeButtons = { squash: true, merge: true, rebase: true };
   const reviews: Array<{ number: number; body: unknown }> = [];
   let priorPullRequestWorkflows = false;
@@ -411,6 +414,7 @@ export async function startGitHubStub(
             const id = (asked.variables as { id?: string } | undefined)?.id;
             const pull = [...opened.values()].find((open) => `PR_${open.number}` === id);
             if (pull) {
+              readied.push(pull.number);
               pull.draft = false;
               if (pull.readyReview) reviewsHeld.set(pull.number, pull.readyReview);
             }
@@ -885,7 +889,12 @@ export async function startGitHubStub(
           return;
         }
         if (method === "POST" && rest === "/pulls") {
-          const body = JSON.parse(raw || "{}") as { head?: string; title?: string; body?: string };
+          const body = JSON.parse(raw || "{}") as {
+            head?: string;
+            title?: string;
+            body?: string;
+            draft?: boolean;
+          };
           if (tooLong(body.body, presentationBodyLimit("github.com"))) return;
           const branch = body.head ?? "";
           if (!headOf) {
@@ -896,6 +905,11 @@ export async function startGitHubStub(
           const pull: StubPull = { number: nextNumber++, branch, title: body.title ?? "" };
           if (body.body !== undefined) pull.body = body.body;
           if (openedChecks) pull.checks = openedChecks;
+          if (body.draft === true) pull.draft = true;
+          if (openedReview) {
+            if (pull.draft) pull.readyReview = openedReview;
+            else reviewsHeld.set(pull.number, openedReview);
+          }
           appOpened.push(pull);
           opened.set(branch, pull);
           send(201, pullJson(pull, owner, name));
@@ -940,6 +954,19 @@ export async function startGitHubStub(
                     ? "blocked"
                     : (pull.mergeableState ?? "clean"),
           });
+          return;
+        }
+        const asking = /^\/pulls\/(\d+)\/requested_reviewers$/.exec(rest);
+        if (method === "POST" && asking) {
+          const number = Number(asking[1]);
+          const reviewers = (JSON.parse(raw || "{}") as { reviewers?: string[] }).reviewers ?? [];
+          reviewRequests.push({ number, reviewers });
+          const pull = [...opened.values()].find((open) => open.number === number);
+          if (!pull) {
+            send(404, { message: "Not Found" });
+            return;
+          }
+          send(201, pullJson(pull, owner, name));
           return;
         }
         const listedFiles = /^\/pulls\/(\d+)\/files$/.exec(rest);
@@ -1477,10 +1504,16 @@ export async function startGitHubStub(
         body: pull.body ?? "",
         merged: pull.merged === true,
         closed: pull.closed === true,
+        draft: pull.draft === true,
       })),
     setOpenedChecks: (runs) => {
       openedChecks = runs;
     },
+    setOpenedReview: (review) => {
+      openedReview = review;
+    },
+    readied: () => [...readied],
+    reviewRequests: () => reviewRequests.map((ask) => ({ ...ask })),
     setPullChecks: (number, runs) => {
       const pull = appOpened.find((open) => open.number === number);
       if (!pull) throw new Error(`the app opened no pull request #${number}`);

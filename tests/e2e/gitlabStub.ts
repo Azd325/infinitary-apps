@@ -225,6 +225,10 @@ export async function startGitLabStub(host: string) {
   const merges: GitLabStubMerge[] = [];
   const mergeRequests = new Map<number, StubMergeRequest>();
   let nextIid = 1;
+  /** The project's approval rules (`/approval_rules`), which every merge request it opens takes. */
+  let projectApprovalRules: unknown[] = [];
+  /** Each merge request whose title lost its "Draft: " prefix through the API, by number, in order. */
+  const readied: number[] = [];
   let headOf: ((branch: string) => string) | null = null;
   let conflicted: (head: string) => boolean = () => false;
   let onMergeRequest: () => void = () => {};
@@ -629,12 +633,17 @@ export async function startGitLabStub(host: string) {
           });
           return;
         }
+        const title = String(body.title ?? "");
         const request: StubMergeRequest = {
           iid: nextIid++,
           branch,
-          title: String(body.title ?? ""),
+          title,
           description: runQuickActions(String(body.description ?? ""), quickActions),
           state: "opened",
+          ...(title.startsWith("Draft: ") ? { draft: true } : {}),
+          ...(projectApprovalRules.length
+            ? { approvalRules: projectApprovalRules, needsApproval: true }
+            : {}),
         };
         mergeRequests.set(request.iid, request);
         send(201, requestJson(request));
@@ -697,6 +706,10 @@ export async function startGitLabStub(host: string) {
           return;
         }
       }
+      if (method === "GET" && rest === "/approval_rules") {
+        send(200, projectApprovalRules);
+        return;
+      }
       const rules = /^\/merge_requests\/(\d+)\/approval_rules$/.exec(rest);
       if (method === "GET" && rules) {
         send(200, mergeRequests.get(Number(rules[1]))?.approvalRules ?? []);
@@ -723,7 +736,9 @@ export async function startGitLabStub(host: string) {
         if (typeof body.title === "string") {
           request.title = body.title;
           // GitLab reads a "Draft:" title as a draft, and one without it as ready.
-          request.draft = body.title.startsWith("Draft: ");
+          const draft = body.title.startsWith("Draft: ");
+          if (request.draft && !draft) readied.push(request.iid);
+          request.draft = draft;
         }
         if (typeof body.description === "string")
           request.description = runQuickActions(body.description, quickActions);
@@ -928,6 +943,7 @@ export async function startGitLabStub(host: string) {
         title: request.title,
         description: request.description,
         state: request.state,
+        draft: request.draft === true,
       })),
     /** The project's squash setting: "Do not allow", "Require", or allowed and on or off by default. */
     setSquashOption: (option: "never" | "always" | "default_on" | "default_off") => {
@@ -942,6 +958,18 @@ export async function startGitLabStub(host: string) {
     /** Runs when a branch is deleted, so a journey's repository drops it as GitLab does. */
     onBranchDelete: (apply: (branch: string) => void) => {
       onBranchDelete = apply;
+    },
+    /** The project's approval rules; a merge request the app opens then waits for an approval. */
+    setProjectApprovalRules: (rules: unknown[]) => {
+      projectApprovalRules = rules;
+    },
+    /** Each merge request marked ready through the API (its "Draft: " prefix taken off), in order. */
+    readied: () => [...readied],
+    /** A reviewer approves merge request N where its rules want one. */
+    approve: (iid: number) => {
+      const request = mergeRequests.get(iid);
+      if (!request) throw new Error(`GitLab holds no merge request !${iid}`);
+      request.needsApproval = false;
     },
     /** Open a merge request as a person would on GitLab's own page, for a change the app finds. */
     openMergeRequest: (input: {

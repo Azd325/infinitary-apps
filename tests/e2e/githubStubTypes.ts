@@ -41,6 +41,8 @@ export type StubOpenedPull = {
   body: string;
   merged: boolean;
   closed: boolean;
+  /** GitHub reads it a draft now. */
+  draft: boolean;
 };
 
 export type StubDispatch = {
@@ -282,6 +284,12 @@ export type GitHubStub = {
    * checks have yet to finish, while each change's own branch already passed.
    */
   setOpenedChecks: (runs: StubCheckRun[]) => void;
+  /** The review GitHub holds each pull request the app opens from now on for, once it is ready. */
+  setOpenedReview: (review: StubReview | undefined) => void;
+  /** Each pull request marked ready for review (`markPullRequestReadyForReview`), by number, in order. */
+  readied: () => number[];
+  /** Each review request a caller sent (`POST .../pulls/N/requested_reviewers`), in order. */
+  reviewRequests: () => { number: number; reviewers: string[] }[];
   /**
    * The check runs on the head pull request N is at now, as its workflows
    * finish or fail; a head pushed later starts again from `setOpenedChecks`.
