@@ -180,7 +180,7 @@ An allowance reader is a command the person gives the account that asks their hu
   A reading with room, no reading, or no reader leaves the turn an ordinary failure.
   A later reading with more left ends the hold, as any reading does (`AccountVault.noteReading`).
 - **Tests.**
-  `allowanceReader.integration.test.ts` runs real commands and the home's allowance over a stand-in hub; `allowanceReader.property.test.ts` checks that a printed output is read as the windows it names or as no reading, and that a refusal holds exactly when a reading taken after it shows a spent window, over seeded outputs and sequences.
+  `allowanceReader.integration.test.ts` runs real commands and the home's allowance over a stand-in hub; `allowanceReader.property.test.ts` checks that a printed output is read as the windows it names or as no reading, and that a refusal on Claude Code access or a custom connection holds exactly when a reading taken after it shows a spent window, over seeded outputs and sequences.
 
 ## Typed cut-offs
 

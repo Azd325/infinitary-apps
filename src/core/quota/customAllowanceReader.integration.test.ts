@@ -232,4 +232,27 @@ describe("an allowance reader on a custom connection", () => {
     );
     expect(run.vault.cutOff(account.id)).toBeUndefined();
   });
+  it("holds nothing after a 429 when the reader reads nothing after it, though the kept reading said spent", async () => {
+    const run = await home();
+    const resetsAt = Date.now() + 6 * 3600_000;
+    run.hub(hubReading(0, resetsAt));
+    const account = await run.save(run.reader());
+    await vi.waitFor(() => expect(run.row(account.id)?.status).toBe("ok"));
+    // The hub now answers with something other than a reading.
+    run.hub("hub is down");
+    run.api.refuse(429);
+    const runs = run.runs();
+    const runtime = await run.vault.runtimeFor(account.id);
+    const model = runtime.getModel(account.providerId, MODEL);
+    if (!model) throw new Error("Checked model is missing");
+    const reply = await runtime.completeSimple(model, {
+      messages: [{ role: "user", content: "Synthetic request", timestamp: Date.now() }],
+    });
+    expect(reply.stopReason).toBe("error");
+    await vi.waitFor(() => expect(run.runs()).toBe(runs + 1));
+    await vi.waitFor(() =>
+      expect(run.row(account.id)).toMatchObject({ stale: true, reason: "reader_unreadable" }),
+    );
+    expect(run.vault.cutOff(account.id)).toBeUndefined();
+  });
 });
