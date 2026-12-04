@@ -224,7 +224,7 @@ async function raiseSurveyQuestions(core: Core, preview: boolean) {
   ];
   const reading = (text: string) => `<p>${text}</p>`.repeat(6);
   core.services.supervisor.addFirstmateCard({
-    id: "phone-question-card",
+    id: preview ? "phone-preview-question-card" : "phone-question-card",
     title,
     body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour survey needs three answers before the crew books the boat.</p>
       ${reading("Tuesday has the calmest forecast. Thursday has the lowest tide, which shows more of the north wall.")}
