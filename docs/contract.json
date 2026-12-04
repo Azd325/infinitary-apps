@@ -113064,6 +113064,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "cut": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "paused": {
                                   "type": "boolean"
                                 },
@@ -115209,6 +115213,10 @@
                                       }
                                     },
                                     "bypassWithheld": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "cut": {
                                       "type": "boolean",
                                       "const": true
                                     },
@@ -118884,6 +118892,10 @@
                 }
               },
               "bypassWithheld": {
+                "type": "boolean",
+                "const": true
+              },
+              "cut": {
                 "type": "boolean",
                 "const": true
               },
