@@ -99693,6 +99693,10 @@
                   "minLength": 1,
                   "maxLength": 40
                 },
+                "sharedData": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "placement": {
                   "type": "object",
                   "properties": {
@@ -100373,6 +100377,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 40
+                },
+                "sharedData": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "placement": {
                   "type": "object",
@@ -102086,6 +102094,10 @@
               "maxLength": 48,
               "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
             },
+            "identity": {
+              "type": "string",
+              "maxLength": 128
+            },
             "title": {
               "type": "string"
             },
@@ -102113,6 +102125,7 @@
           },
           "required": [
             "id",
+            "identity",
             "title",
             "by",
             "source"
@@ -102133,10 +102146,49 @@
             "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
           },
           {
-            "type": "string",
-            "enum": [
-              "yours",
-              "installed"
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 48,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "identity": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string"
+              },
+              "by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "yours",
+                  "installed"
+                ]
+              },
+              "sharedData": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "id",
+              "identity",
+              "title",
+              "by",
+              "source"
             ]
           }
         ],
@@ -102158,6 +102210,10 @@
               },
               "committed": {
                 "type": "boolean"
+              },
+              "keptSharedState": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -128194,6 +128250,10 @@
                   "minLength": 1,
                   "maxLength": 40
                 },
+                "sharedData": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "placement": {
                   "type": "object",
                   "properties": {
@@ -128874,6 +128934,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 40
+                },
+                "sharedData": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "placement": {
                   "type": "object",
