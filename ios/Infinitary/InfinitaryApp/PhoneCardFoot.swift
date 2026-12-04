@@ -141,6 +141,7 @@ extension PhoneCardPane {
         let steps = Int(host.reading["steps"].numeric ?? 0)
         if steps == 0 {
             Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                .accessibilityIdentifier("card-answers")
         } else {
             HStack(spacing: 0) {
                 if steps > 1 {
