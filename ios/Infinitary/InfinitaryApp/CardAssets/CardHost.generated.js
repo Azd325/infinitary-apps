@@ -166487,6 +166487,8 @@ ${startersHtml()}`;
     practice: literal(true).optional(),
     /** Only a historical base for a repair already in flight; no outstanding instruction. */
     retired: literal(true).optional(),
+    /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
+    restoredApproval: string().optional(),
     /**
      * Each version the crewmate was told before `on` for this task, with the
      * changes it carried, oldest first: a version the crewmate rebuilt on one
@@ -166496,6 +166498,7 @@ ${startersHtml()}`;
     earlier: array(
       object({
         on: string(),
+        restoredApproval: string().optional(),
         members: array(object({ taskId: string(), head: string() }))
       })
     ).optional(),
