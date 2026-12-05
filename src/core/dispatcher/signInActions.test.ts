@@ -206,7 +206,12 @@ function makeServices(deviceSignIns: DeviceSignIns) {
         providers: () => [],
         forges,
         vault: vault as never,
-        homeQuota: { quota: { latest: () => undefined }, setKeepGoingOnCredits: () => {} },
+        homeQuota: {
+          quota: { latest: () => undefined },
+          setKeepGoingOnCredits: () => {},
+          setAllowanceReader: async () => {},
+          checkReader: async () => ({ ok: true, windows: [] }),
+        },
         upkeep: {
           served: {
             forget: () => {},
