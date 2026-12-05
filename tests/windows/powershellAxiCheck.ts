@@ -261,16 +261,27 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      // 2. infinitary-axi has no Windows launcher in PowerShell, and running it
-      // directly via Git Bash with INFINITARY_AXI_KEY cleared is refused by the door.
+      // 2. infinitary-axi has no Windows launcher in PowerShell (Get-Command still
+      // lists the extensionless POSIX script in PATH as Application, so check that
+      // no PATHEXT launcher resolves and no .cmd file ships), and running the POSIX
+      // script directly via Git Bash with INFINITARY_AXI_KEY cleared is refused by
+      // the local door.
+      if (
+        existsSync(join(axiBinDir, "infinitary-axi.cmd")) ||
+        existsSync(join(axiBinDir, "infinitary-inbox-axi.cmd"))
+      ) {
+        throw new Error(`${ps.name} unexpected captain .cmd launcher present in ${axiBinDir}`);
+      }
       const capCmd = await runPs(
         ps.exe,
-        "Get-Command infinitary-axi -ErrorAction SilentlyContinue",
+        "Get-Command infinitary-axi -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.cmd','.bat','.exe','.ps1','.com' }",
         env,
         dir,
       );
       if (capCmd.stdout.trim() !== "") {
-        throw new Error(`${ps.name} unexpectedly resolved infinitary-axi: ${capCmd.stdout}`);
+        throw new Error(
+          `${ps.name} unexpectedly resolved a Windows launcher for infinitary-axi: ${capCmd.stdout}`,
+        );
       }
       const posixCaptain = join(axiBinDir, "infinitary-axi").replace(/\\/g, "/");
       const doorAttempt = await runPsNative(
@@ -417,8 +428,18 @@ export async function verifyPowerShellTaskCommands(options: {
           )
           .map(([jobLeader]) => jobLeader);
         if (crewShellJobs.length === 0) {
+          const byPid = new Map(rows.map((r) => [r.pid, r]));
+          const chain: string[] = [];
+          let cur: number | undefined = pid;
+          const seen = new Set<number>();
+          while (cur && !seen.has(cur)) {
+            seen.add(cur);
+            const r = byPid.get(cur);
+            chain.push(r ? `${r.pid}(parent=${r.parent},group=${r.group})` : `${cur}(missing)`);
+            cur = r?.parent || undefined;
+          }
           throw new Error(
-            `${ps.name} payload ${pid} is not inside any claimed crew-shell job (members=${JSON.stringify([...(members?.entries() ?? [])])})`,
+            `${ps.name} payload ${pid} is not inside any claimed crew-shell job (self=${process.pid}, chain=${chain.join("->")}, members=${JSON.stringify([...(members?.entries() ?? [])])})`,
           );
         }
         child.stdin?.end("finish\n");
