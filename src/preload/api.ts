@@ -28,6 +28,10 @@ import { readableRequest } from "./readableRequest";
  * shared fake bridge (tests/browser/bridge.ts), so both build the very same
  * API, validating every answer and push against the contract.
  */
+function optionalTail<T>(value: T | undefined): [T] | [] {
+  return value === undefined ? [] : [value];
+}
+
 export type BridgeIpc = {
   invoke(channel: string, ...args: unknown[]): Promise<unknown>;
   on(channel: string, handler: (event: unknown, raw: unknown) => void): void;
@@ -380,50 +384,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       updateApp: (deviceId) => invoke("inf:devices:update-app", deviceId),
       signIns: () => invoke("inf:devices:sign-ins"),
       onSignIns: (listener) => subscribe("inf:devices:sign-ins", listener),
-      signIn: (deviceId, providerId, type, accountId) =>
-        invoke("inf:devices:sign-in", deviceId, providerId, type, accountId),
-      answerSignIn: (signInId, promptId, value) =>
-        invoke("inf:devices:sign-in:answer", signInId, promptId, value),
-      cancelSignIn: (signInId) => invoke("inf:devices:sign-in:cancel", signInId),
       onSignIn: (listener) => subscribe("inf:devices:sign-in", listener),
-      signOut: (deviceId, accountId) => invoke("inf:devices:sign-out", deviceId, accountId),
-      forgeSignIn: (deviceId, host) => invoke("inf:devices:forge-sign-in", deviceId, host),
-      forgeSignInWithCli: (deviceId, host) =>
-        invoke("inf:devices:forge-sign-in-cli", deviceId, host),
-      forgeSignInWithKey: (deviceId, input) =>
-        invoke("inf:devices:forge-sign-in-key", deviceId, input),
-      forgeSignInWithBrowser: (deviceId, input) =>
-        invoke("inf:devices:forge-sign-in-browser", deviceId, input),
-      forgeSignOut: (deviceId, host) => invoke("inf:devices:forge-sign-out", deviceId, host),
-      custom: {
-        profiles: (deviceId) => invoke("inf:devices:custom:profiles", deviceId),
-        address: (deviceId, baseUrl) => invoke("inf:devices:custom:address", deviceId, baseUrl),
-        review: (deviceId, baseUrl, mode, pem) =>
-          readableRequest("inf:devices:custom:review", () =>
-            invoke("inf:devices:custom:review", deviceId, baseUrl, mode, pem),
-          ),
-        connect: (deviceId, input) =>
-          readableRequest("inf:devices:custom:connect", () =>
-            invoke("inf:devices:custom:connect", deviceId, input),
-          ),
-        check: (deviceId, draftId, modelId) =>
-          readableRequest("inf:devices:custom:check", () =>
-            invoke("inf:devices:custom:check", deviceId, draftId, modelId),
-          ),
-        discover: (deviceId, draftId) =>
-          readableRequest("inf:devices:custom:discover", () =>
-            invoke("inf:devices:custom:discover", deviceId, draftId),
-          ),
-        cancel: (deviceId, draftId) => invoke("inf:devices:custom:cancel", deviceId, draftId),
-        save: (deviceId, draftId, paused) =>
-          readableRequest("inf:devices:custom:save", () =>
-            invoke("inf:devices:custom:save", deviceId, draftId, paused),
-          ),
-        recheck: (deviceId, accountId) =>
-          readableRequest("inf:devices:custom:recheck", () =>
-            invoke("inf:devices:custom:recheck", deviceId, accountId),
-          ),
-      },
     },
     cards: {
       list: () => invoke("inf:cards:list"),
@@ -916,8 +877,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         deviceId
           ? invoke("inf:forges:sign-in-cli", address, deviceId)
           : invoke("inf:forges:sign-in-cli", address),
-      cancel: (computer) =>
-        computer ? invoke("inf:forges:cancel", computer) : invoke("inf:forges:cancel"),
+      cancel: (deviceId) => invoke("inf:forges:cancel", ...optionalTail(deviceId)),
       signOut: (host, deviceId) =>
         deviceId
           ? invoke("inf:forges:sign-out", host, deviceId)

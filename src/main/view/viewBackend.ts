@@ -841,7 +841,15 @@ export class ViewBackend {
         }
       }
       if (answer === undefined) {
-        const sent = signInRequestForHome(channel, args, homeChanges);
+        const sent = await signInRequestForHome(
+          channel,
+          args,
+          homeChanges,
+          () =>
+            this.link.invoke("inf:devices:sign-ins", []) as Promise<
+              InvokeResponse<"inf:devices:sign-ins">
+            >,
+        );
         answer = await this.link.invoke(sent.channel, sent.args);
       }
       if (

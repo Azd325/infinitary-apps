@@ -1,6 +1,7 @@
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { HOME } from "@shared/deviceNames";
 import type { CoreInvokeChannel } from "@shared/ipc";
+import type { DeviceSignIns } from "@shared/signIns";
 
 /** A home that accepts the optional computer on every sign-in, forge and custom API action. */
 const COMPUTER_SIGN_IN_CHANNELS = contractChange("computer-sign-in-channels");
@@ -10,11 +11,12 @@ const COMPUTER_SIGN_IN_CHANNELS = contractChange("computer-sign-in-channels");
  * computer back to its `inf:devices:*` alias when a paired view talks to an
  * older home that does not list `computer-sign-in-channels`.
  */
-export function signInRequestForHome(
+export async function signInRequestForHome(
   channel: CoreInvokeChannel,
   args: readonly unknown[],
   homeChanges: readonly string[] | null,
-): { channel: CoreInvokeChannel; args: readonly unknown[] } {
+  readSignIns?: () => Promise<readonly DeviceSignIns[]>,
+): Promise<{ channel: CoreInvokeChannel; args: readonly unknown[] }> {
   if (listsChange(homeChanges, COMPUTER_SIGN_IN_CHANNELS)) return { channel, args };
 
   const asTarget = (value: unknown): string | undefined =>
@@ -90,8 +92,25 @@ export function signInRequestForHome(
     }
     case "inf:accounts:sign-in": {
       const opts = args[1] as { deviceId?: string } | undefined;
-      if (asTarget(opts?.deviceId)) throw new Error(`Update Infinitary on ${HOME.the} first.`);
-      return { channel, args };
+      const target = asTarget(opts?.deviceId);
+      if (!target) return { channel, args };
+      const accountId = asTarget(args[0]);
+      const computers = readSignIns ? await readSignIns() : [];
+      const computer = computers.find((entry) => entry.deviceId === target);
+      const account = computer?.signIns?.accounts.find((entry) => entry.id === accountId);
+      if (!account || !accountId)
+        throw new Error(
+          `${computer?.name ?? "That computer"} has no account with that id. Look in Settings → Intelligence.`,
+        );
+      return {
+        channel: "inf:devices:sign-in",
+        args: [
+          target,
+          account.providerId,
+          account.kind === "api_key" ? "api_key" : "oauth",
+          accountId,
+        ],
+      };
     }
     case "inf:auth:prompt-reply": {
       const signInId = asTarget(args[2]);

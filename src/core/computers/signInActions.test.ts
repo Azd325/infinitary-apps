@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import type { AccountView } from "@shared/accounts";
 import type { CustomApiView } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
@@ -13,14 +11,6 @@ import { createCoreDispatcher } from "../dispatcher";
 import { SignInHost } from "../helper/signIns";
 import { computerPortOf } from "./computers";
 import { signInActionHandlers } from "./signInActions";
-
-/**
- * Part 6 of INF-8661 (sign-in-channels): every inf:accounts:*, inf:forges:* and
- * inf:auth:* action accepts the optional computer, the 18 inf:devices:* copies
- * stay as aliases routing to the same handlers, deviceCustomHandlers.ts is
- * deleted, and inf:sign-ins:start carries Copilot Enterprise's enterpriseHost
- * when the computer advertises `computer-sign-in-enterprise-host`.
- */
 
 const MINI: DeviceView = { id: "mini", kind: "work", name: "Mac mini", pairedAt: 1 };
 
@@ -81,7 +71,7 @@ const HOME_FORGES: ForgesView = {
   githubCli: false,
 };
 
-function makeDeviceSignIns(changes: string[]) {
+function makeDeviceSignIns(changes: string[], inReach = true) {
   const asked: Array<{ deviceId: string; channel: string; args: unknown[] }> = [];
   const signIns = new DeviceSignIns({
     devices: () => [MINI],
@@ -105,7 +95,7 @@ function makeDeviceSignIns(changes: string[]) {
         return { ok: true };
       },
       onWorkDevice: () => () => {},
-      inReach: () => true,
+      inReach: () => inReach,
       version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes }),
     },
     emit: () => {},
@@ -222,13 +212,7 @@ function makeServices(deviceSignIns: DeviceSignIns) {
   return { services, homeCalls };
 }
 
-describe("part 6: unified sign-in channels (INF-8661)", () => {
-  it("removes src/core/dispatcher/deviceCustomHandlers.ts", () => {
-    expect(existsSync(resolve(process.cwd(), "src/core/dispatcher/deviceCustomHandlers.ts"))).toBe(
-      false,
-    );
-  });
-
+describe("unified sign-in channels", () => {
   it("routes inf:accounts:*, inf:forges:* and custom actions to the home or target computer", async () => {
     const { signIns, asked } = makeDeviceSignIns([
       "computer-forge-servers",
@@ -266,6 +250,7 @@ describe("part 6: unified sign-in channels (INF-8661)", () => {
         "home:forges:sign-in",
         "home:forges:cancel",
       ]);
+      homeCalls.length = 0;
 
       // Work computer path (deviceId supplied)
       await handlers["inf:accounts:custom:profiles"]("mini");
@@ -323,6 +308,39 @@ describe("part 6: unified sign-in channels (INF-8661)", () => {
       expect(channels).toContain("inf:sign-ins:forge-cli");
       expect(channels).toContain("inf:sign-ins:cancel");
       expect(channels).toContain("inf:sign-ins:forge-out");
+      expect(homeCalls).toEqual([]);
+
+      await expect(
+        handlers["inf:accounts:sign-in"]("unknown-account", { deviceId: "mini" }),
+      ).rejects.toThrow("Mac mini has no account with that id");
+      expect(homeCalls).toEqual([]);
+    } finally {
+      signIns.dispose();
+    }
+  });
+
+  it("refuses actions for an out-of-reach computer without mutating home state", async () => {
+    const { signIns } = makeDeviceSignIns([], false);
+    const { services, homeCalls } = makeServices(signIns);
+    const handlers = signInActionHandlers(services, {
+      stoppable: (run) =>
+        run({
+          prompt: async () => "",
+          notify: () => {},
+          openExternal: async () => {},
+          signal: new AbortController().signal,
+        }),
+      reapplyCustomFile: () => {},
+      emitModelsChanged: () => {},
+    });
+    try {
+      await expect(
+        handlers["inf:accounts:add"]("openai-codex", "oauth", { deviceId: "mini" }),
+      ).rejects.toThrow("Mac mini is out of reach");
+      await expect(handlers["inf:accounts:custom:profiles"]("mini")).rejects.toThrow(
+        "Mac mini is out of reach",
+      );
+      expect(homeCalls).toEqual([]);
     } finally {
       signIns.dispose();
     }

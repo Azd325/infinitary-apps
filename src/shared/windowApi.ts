@@ -45,7 +45,6 @@ import type {
   CustomApiView,
   CustomCapabilityProfile,
   CustomListedModel,
-  CustomNetworkMode,
 } from "./customApi";
 import type { CustomApiFileView } from "./customApiFile";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
@@ -704,56 +703,7 @@ export type FirstmateApi = {
     /** Each computer that runs work, with what it last said of its own sign-ins. */
     signIns: () => Promise<DeviceSignIns[]>;
     onSignIns: (listener: (devices: DeviceSignIns[]) => void) => () => void;
-    /** Starts a sign-in on that computer, or signs one of its accounts in again; its steps arrive on `onSignIn`. */
-    signIn: (
-      deviceId: string,
-      providerId: string,
-      type: "oauth" | "api_key",
-      accountId?: string,
-    ) => Promise<{ signInId: string }>;
-    /** What the captain typed or chose, sent to that computer once and kept nowhere here; null stops it. */
-    answerSignIn: (
-      signInId: string,
-      promptId: string,
-      value: string | null,
-    ) => Promise<{ ok: true }>;
-    cancelSignIn: (signInId: string) => Promise<{ ok: true }>;
     onSignIn: (listener: (event: DeviceSignInEvent) => void) => () => void;
-    /** Signs that computer out of one of its own accounts. */
-    signOut: (deviceId: string, accountId: string) => Promise<{ ok: true }>;
-    /** Starts that computer's own sign-in where projects live; its code to read arrives on `onSignIn`. */
-    forgeSignIn: (deviceId: string, host: string) => Promise<{ signInId: string }>;
-    /** Signs that computer in through its own GitHub CLI's sign-in; the answer carries no token. */
-    forgeSignInWithCli: (deviceId: string, host: string) => Promise<ForgeCliSignInResult>;
-    /** Signs that computer in to GitLab or GitHub Enterprise with a key, kept only there; the answer carries no key. */
-    forgeSignInWithKey: (deviceId: string, input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
-    /** Starts GitLab's browser code sign-in on that computer; its code rides `onSignIn`. */
-    forgeSignInWithBrowser: (
-      deviceId: string,
-      input: ForgeBrowserSignIn,
-    ) => Promise<{ signInId: string }>;
-    /** Signs that computer out where projects live. */
-    forgeSignOut: (deviceId: string, host: string) => Promise<{ ok: true }>;
-    /**
-     * A custom API connection on that computer. The key rides connect once
-     * and is kept nowhere here.
-     */
-    custom: {
-      profiles: (deviceId: string) => Promise<CustomCapabilityProfile[]>;
-      address: (deviceId: string, baseUrl: string) => Promise<CustomApiAddress>;
-      review: (
-        deviceId: string,
-        baseUrl: string,
-        mode: CustomNetworkMode,
-        pem?: string,
-      ) => Promise<CustomApiReview>;
-      connect: (deviceId: string, input: CustomApiConnectInput) => Promise<CustomApiConnectResult>;
-      check: (deviceId: string, draftId: string, modelId: string) => Promise<CustomApiView>;
-      discover: (deviceId: string, draftId: string) => Promise<CustomListedModel[]>;
-      cancel: (deviceId: string, draftId: string) => Promise<{ ok: true }>;
-      save: (deviceId: string, draftId: string, paused: boolean) => Promise<CustomApiView>;
-      recheck: (deviceId: string, accountId: string) => Promise<CustomApiView>;
-    };
   };
   cards: {
     list: () => Promise<Card[]>;
