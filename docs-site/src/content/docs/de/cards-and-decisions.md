@@ -13,7 +13,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "789156e8fca476ac"
+    "e8a0fea915178768"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -125,9 +125,9 @@ Eine Webseite im Browser-Tab einer Aufgabe, ein geöffnetes Bild und der Wissens
 
 Du kannst auch einen Cursor durch die Worte einer Karte bewegen und mit der Tastatur markieren oder antworten, wie im Normal- und visuellen Modus von Vim.
 Mit den Vim- oder Tmux-Tasten zeigt eine Bewegungstaste auf einer Karte (`h`, `j`, `k`, `l`, `w`, `b`, `e`, `0`, `$`, `G`, ←, →, Pos1 oder Ende) den Cursor dort, wo du geklickt hast, oder bei den ersten sichtbaren Worten, während ↑, ↓ und Leertaste weiter scrollen und den Cursor mitnehmen.
-Mit anderen Tasten suchst du in den Befehlen nach **Cursor in der Karte bewegen** (oder drückst `v` / **Wörter in der Karte auswählen**, um sofort zu markieren).
-Auf einer Entscheidungskarte springen `{` und `}` zwischen Fragen (und nach der letzten auf die unteren Schaltflächen), Leertaste wählt eine Option, Eingabetaste wählt eine Einzeloption und geht zur nächsten Frage, `1` bis `9` wählen nach Nummer, und `i` oder Eingabetaste öffnen ein Textfeld, aus dem Escape zurück zum Cursor führt.
-Vom Cursor aus startet `v` (oder Umschalt mit einem Pfeil) die Wortauswahl, Bewegungstasten erweitern sie (`o` tauscht die Enden), und Eingabetaste schreibt eine Notiz, `y` kopiert und `V` (Umschalt+V) zeigt auf den ganzen Teil.
+Mit anderen Tasten suchst du in den Befehlen nach **Cursor in der Karte bewegen** (oder **Wörter in der Karte auswählen**, um sofort zu markieren).
+Auf einer Entscheidungskarte springst du mit `{` und `}` unter Vim oder Tmux (oder **Nächste Frage** und **Vorherige Frage** mit anderen Tasten) zwischen Fragen und nach der letzten auf die unteren Schaltflächen; Leertaste wählt eine Option, Eingabetaste wählt eine Einzeloption und geht zur nächsten Frage, `1` bis `9` wählen nach Nummer, und `i` oder Eingabetaste öffnen ein Textfeld, aus dem Escape zurück zum Cursor führt.
+Vom Cursor aus startet Umschalt mit einem Pfeil (oder `v` unter Vim oder Tmux) die Wortauswahl, Bewegungstasten erweitern sie (`o` tauscht die Enden unter Vim oder Tmux), und Eingabetaste schreibt eine Notiz, `y` kopiert und `V` (Umschalt+V) unter Vim oder Tmux zeigt auf den ganzen Teil.
 Escape kehrt aus der Auswahl zum Cursor zurück und ein zweites Escape blendet den Cursor aus; nachdem du eine Notiz eingereiht hast, kehrt der Cursor an das Ende dieser Worte zurück.
 Ein Streifen unten im Fenster nennt die aktiven Tasten jedes Modus.
 

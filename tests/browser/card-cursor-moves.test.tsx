@@ -132,4 +132,15 @@ test("vim-default waits unseen, scrolls with arrows/Space, moves with goal colum
   await expect.poll(() => cursorDrawn(CURSOR_MOVES_TITLE)).toBe(true);
   await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe("c");
   expect(document.activeElement).toBe(entry);
+
+  // Click in the body followed by a main-routed move (j -> ArrowDown via inf:keyboard:move)
+  // also starts the cursor via handleFrameCursorMove and returns focus to the card.
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => cursorDrawn(CURSOR_MOVES_TITLE)).toBe(false);
+  await userEvent.click(frame, { position: clickAt });
+  await new Promise((r) => setTimeout(r, 30));
+  bridge.push("inf:keyboard:move", { key: "ArrowDown", frame: frame.name });
+  await expect.poll(() => cursorDrawn(CURSOR_MOVES_TITLE)).toBe(true);
+  await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe(".");
+  expect(document.activeElement).toBe(entry);
 });

@@ -112,6 +112,8 @@ test("cursor answers decisions with {/}, Space, Enter, 1-9, Something else typin
   await userEvent.keyboard("j");
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => openedLinks).toContain("https://example.com/export");
+  await expect.poll(() => document.activeElement === entry).toBe(true);
+  await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
 
   // Move to "Ping once" button: Enter + held repeat Enter fires the action only once.
   const actionsFired: string[] = [];

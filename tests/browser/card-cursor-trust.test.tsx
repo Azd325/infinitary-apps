@@ -126,6 +126,38 @@ test("bounded check: only the window starts or moves the cursor, forged focus is
     });
     expect(afterForgedOn).toEqual({ drawn: true, ch: "A" });
 
+    // 3b. Unanswered-request credit-leak check: ArrowDown (cursor already in view -> cursorScroll
+    //     sends no reply), Enter on plain text (no reply), and digit 1 with no option (no reply)
+    //     must NEVER leave credit that a forged visual-moved can use to move focus to buttons or frame.
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("1");
+    await inCardBody(ANNOTATION_TITLE, () => {
+      const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
+      window.parent.postMessage(
+        { ...heard, type: "visual-moved", top: 0, height: 0, focus: "buttons" },
+        "*",
+      );
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.activeElement).toBe(entry);
+    // After the single pending slot expires (250ms), even forged focus: "frame" is ignored.
+    await new Promise((r) => setTimeout(r, 270));
+    await inCardBody(ANNOTATION_TITLE, () => {
+      const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
+      window.parent.postMessage(
+        { ...heard, type: "visual-moved", top: 10, height: 16, mode: "cursor", focus: "frame" },
+        "*",
+      );
+      window.parent.postMessage(
+        { ...heard, type: "visual-moved", top: 0, height: 0, focus: "buttons" },
+        "*",
+      );
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.activeElement).toBe(entry);
+    expect(await cursorDrawn()).toBe(true);
+
     // 4. Visual mode ON (where frameVisualScript's keydown listener is active):
     //    untrusted synthetic KeyboardEvents must never move, copy, or exit visual mode.
     command(bridge, "cards.select-words");

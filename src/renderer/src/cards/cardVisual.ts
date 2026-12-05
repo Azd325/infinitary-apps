@@ -90,15 +90,39 @@ function defaultCardButton(entry: HTMLElement): HTMLElement | null {
   );
 }
 
+type FocusGrant = "frame" | "buttons" | "card";
+
+/** How long a single window cursor request may wait for its bridge answer before expiring. */
+const PENDING_CURSOR_MS = 250;
+
 /** Whether focus is on the card's footer action buttons after stepping past the last question. */
 let buttonsFromCursor: HTMLIFrameElement | null = null;
 /** The frame holding a text field entered from the cursor via `i` or `Enter`, until focus leaves it. */
 let typingFromCursor: HTMLIFrameElement | null = null;
-/** Outstanding window-sent cursor requests per frame; focus/mode answers only match these. */
-const pendingRequests = new WeakMap<HTMLIFrameElement, number>();
+/** Single slot for the window's latest cursor request: replaced on each send, consumed once, never a count. */
+let pendingRequest: {
+  frame: HTMLIFrameElement;
+  allowFocus: ReadonlySet<FocusGrant>;
+  allowMode: boolean;
+  timer: ReturnType<typeof setTimeout>;
+} | null = null;
 
-function requestCursor(frame: HTMLIFrameElement): void {
-  pendingRequests.set(frame, (pendingRequests.get(frame) ?? 0) + 1);
+function clearPendingRequest(): void {
+  if (!pendingRequest) return;
+  globalThis.clearTimeout(pendingRequest.timer);
+  pendingRequest = null;
+}
+
+function requestCursor(
+  frame: HTMLIFrameElement,
+  allowFocus: readonly FocusGrant[] = [],
+  allowMode = true,
+): void {
+  clearPendingRequest();
+  const timer = globalThis.setTimeout(() => {
+    pendingRequest = null;
+  }, PENDING_CURSOR_MS);
+  pendingRequest = { frame, allowFocus: new Set(allowFocus), allowMode, timer };
 }
 
 function vimModeEnabled(): boolean {
@@ -118,7 +142,7 @@ function attachVisualHandlers(
   if (!controller) return;
   controller.update({
     onVisualExit: () => {
-      pendingRequests.delete(frame);
+      if (pendingRequest?.frame === frame) clearPendingRequest();
       if (useCardVisual.getState().frame === frame) {
         useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
       }
@@ -135,23 +159,19 @@ function attachVisualHandlers(
       // Never pull focus or activate cursor/visual mode when focus rests outside this card.
       if (!onCardOrBody && !onFrame && !onButtons) return;
 
-      const pending = pendingRequests.get(frame) ?? 0;
-      const answeredHost = pending > 0;
-      if (answeredHost) {
-        if (pending === 1) pendingRequests.delete(frame);
-        else pendingRequests.set(frame, pending - 1);
-      }
-      const frameActiveInCursor =
-        onFrame && (useCardVisual.getState().frame === frame || typingFromCursor === frame);
+      const answered = pendingRequest?.frame === frame ? pendingRequest : null;
+      if (answered) clearPendingRequest();
+      const frameInVisual = onFrame && useCardVisual.getState().frame === frame;
+      const frameInTyping = onFrame && typingFromCursor === frame;
 
       if (box.focus === "buttons") {
         if (
-          !((answeredHost && (onCardOrBody || onFrame)) || (onFrame && typingFromCursor === frame))
+          !((answered?.allowFocus.has("buttons") && (onCardOrBody || onFrame)) || frameInTyping)
         ) {
           return;
         }
         typingFromCursor = null;
-        pendingRequests.delete(frame);
+        clearPendingRequest();
         useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
         buttonsFromCursor = frame;
         const button = defaultCardButton(entry);
@@ -159,11 +179,17 @@ function attachVisualHandlers(
         return;
       }
       if (box.focus === "frame") {
-        if (!(answeredHost && (onCardOrBody || onFrame))) return;
+        if (!(answered?.allowFocus.has("frame") && (onCardOrBody || onFrame))) return;
         if (box.mode !== "visual") typingFromCursor = frame;
         if (document.activeElement !== frame) frame.focus({ preventScroll: true });
       } else if (box.focus === "card") {
-        if (!((answeredHost && (onButtons || onFrame || onCardOrBody)) || frameActiveInCursor)) {
+        if (
+          !(
+            (answered?.allowFocus.has("card") && (onButtons || onFrame || onCardOrBody)) ||
+            frameInVisual ||
+            frameInTyping
+          )
+        ) {
           return;
         }
         buttonsFromCursor = null;
@@ -171,7 +197,7 @@ function attachVisualHandlers(
         if (!onCardOrBody) focusWithRing(entry, { preventScroll: true });
       }
       if (box.mode === "cursor" || box.mode === "visual") {
-        if (answeredHost || frameActiveInCursor) {
+        if (answered?.allowMode || frameInVisual || frameInTyping) {
           useCardVisual.setState({
             frame,
             mode: box.mode,
@@ -186,7 +212,7 @@ function attachVisualHandlers(
       if (
         !box.carry &&
         (box.height > 0 || box.top > 0) &&
-        (answeredHost || frameActiveInCursor || useCardVisual.getState().frame === frame)
+        (answered !== null || frameInVisual || frameInTyping)
       ) {
         const rect = frame.getBoundingClientRect();
         const scale = frame.offsetWidth ? rect.width / frame.offsetWidth : 1;
@@ -199,7 +225,7 @@ function attachVisualHandlers(
   frame.addEventListener(
     "load",
     () => {
-      pendingRequests.delete(frame);
+      if (pendingRequest?.frame === frame) clearPendingRequest();
       if (typingFromCursor === frame) typingFromCursor = null;
       if (useCardVisual.getState().frame === frame) {
         useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
@@ -295,9 +321,10 @@ export function selectCardWords(): void {
   const state = useCardVisual.getState();
   if (state.frame && state.mode === "visual") {
     if (state.frame.isConnected) {
-      requestCursor(state.frame);
+      requestCursor(state.frame, ["card"], true);
       controllerOf(state.frame)?.visual({ leaveToCursor: true });
     } else {
+      clearPendingRequest();
       useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
     }
     return;
@@ -331,8 +358,8 @@ export function endCardVisual(): void {
   const { frame } = useCardVisual.getState();
   buttonsFromCursor = null;
   typingFromCursor = null;
+  clearPendingRequest();
   if (!frame) return;
-  pendingRequests.delete(frame);
   useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
   if (frame.isConnected) controllerOf(frame)?.visual(null);
 }
@@ -366,7 +393,7 @@ export function stepCardCursorQuestion(step: 1 | -1): boolean {
   const vim = vimModeEnabled();
   const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
   attachVisualHandlers(frame, vim, defaultCursor, annotate);
-  requestCursor(frame);
+  requestCursor(frame, onButtons ? ["card"] : ["buttons"], true);
   controller.cursorQuestion({ step, fromButtons: !!onButtons, ...sightIn(frame) });
   return true;
 }
@@ -526,7 +553,7 @@ export function handleCardCursorKey(
 
   // Shift+Arrow from cursor starts visual selection under every preset.
   if (inCursor && bare && event.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(key)) {
-    requestCursor(frame);
+    requestCursor(frame, ["frame"], true);
     controller.cursorKey({ key, shift: true, repeat: event.repeat, ...sightIn(frame) });
     return true;
   }
@@ -534,7 +561,7 @@ export function handleCardCursorKey(
   // Space: on an option in cursor mode, picks/toggles; otherwise scrolls and carries cursor.
   if (key === " " && bare) {
     if (inCursor && !event.shiftKey && state.options > 0) {
-      requestCursor(frame);
+      requestCursor(frame, ["frame"], true);
       controller.cursorKey({ key: " ", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
@@ -567,13 +594,18 @@ export function handleCardCursorKey(
 
   // Answering and interactive keys while cursor is visible.
   if (inCursor && bare && !event.shiftKey) {
-    if ((key.length === 1 && key >= "1" && key <= "9") || key === "Enter") {
-      requestCursor(frame);
+    if (key.length === 1 && key >= "1" && key <= "9") {
+      requestCursor(frame, ["frame"], true);
       controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
+    if (key === "Enter") {
+      requestCursor(frame, ["frame", "buttons"], true);
+      controller.cursorKey({ key: "Enter", repeat: event.repeat, ...sightIn(frame) });
+      return true;
+    }
     if (key === "i" && state.onField) {
-      requestCursor(frame);
+      requestCursor(frame, ["frame"], false);
       controller.cursorKey({ key: "i", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
@@ -625,6 +657,9 @@ export function useCardVisualStage(entryKey: string | undefined): void {
       }
       if (typingFromCursor && target !== typingFromCursor) {
         typingFromCursor = null;
+      }
+      if (pendingRequest && (!entry || !(target instanceof Node) || !entry.contains(target))) {
+        clearPendingRequest();
       }
       const { frame, mode } = useCardVisual.getState();
       if (!frame || mode !== "cursor") return;

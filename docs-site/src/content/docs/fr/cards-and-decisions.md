@@ -13,7 +13,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "789156e8fca476ac"
+    "e8a0fea915178768"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -125,9 +125,9 @@ Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le 
 
 Vous pouvez aussi déplacer un curseur dans les mots d’une carte et sélectionner ou répondre au clavier, comme dans les modes normal et visuel de Vim.
 Avec les touches Vim ou Tmux, appuyer sur une touche de déplacement sur une carte (`h`, `j`, `k`, `l`, `w`, `b`, `e`, `0`, `$`, `G`, ←, →, Début ou Fin) affiche le curseur là où vous avez cliqué ou sur les premiers mots visibles, tandis que ↑, ↓ et Espace font toujours défiler et entraînent le curseur.
-Avec d’autres touches, cherchez **Déplacer un curseur dans la carte** dans les commandes (ou appuyez sur `v` / **Sélectionner des mots dans la carte** pour sélectionner tout de suite).
-Sur une carte de décision, `{` et `}` passent d’une question à l’autre (et aux boutons du bas après la dernière), Espace choisit une option, Entrée choisit une option unique et passe à la question suivante, `1` à `9` choisissent par numéro, et `i` ou Entrée ouvrent un champ texte où Échap ramène au curseur.
-Depuis le curseur, appuyez sur `v` (ou Maj avec une flèche) pour sélectionner des mots, étendez la sélection avec les touches de déplacement (`o` échange ses bouts), puis appuyez sur Entrée pour écrire une note, `y` pour copier ou `V` (Maj+V) pour désigner la partie entière.
+Avec d’autres touches, cherchez **Déplacer un curseur dans la carte** dans les commandes (ou **Sélectionner des mots dans la carte** pour sélectionner tout de suite).
+Sur une carte de décision, utilisez `{` et `}` avec Vim ou Tmux (ou **Question suivante** et **Question précédente** avec d’autres touches) pour passer d’une question à l’autre et aux boutons du bas après la dernière ; Espace choisit une option, Entrée choisit une option unique et passe à la question suivante, `1` à `9` choisissent par numéro, et `i` ou Entrée ouvrent un champ texte où Échap ramène au curseur.
+Depuis le curseur, appuyez sur Maj avec une flèche (ou `v` avec Vim ou Tmux) pour sélectionner des mots, étendez la sélection avec les touches de déplacement (`o` échange ses bouts avec Vim ou Tmux), puis appuyez sur Entrée pour écrire une note, `y` pour copier ou `V` (Maj+V) avec Vim ou Tmux pour désigner la partie entière.
 Échap quitte la sélection pour revenir au curseur et un second Échap masque le curseur ; après avoir mis une note en attente, le curseur revient à la fin de ces mots.
 Une bande en bas de la fenêtre liste les touches actives de chaque mode.
 

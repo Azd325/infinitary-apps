@@ -96,9 +96,9 @@ A web page on a task's Browser tab, an opened picture and the knowledge graph ke
 
 You can also move a cursor through a card's words and select or answer from the keyboard, like Vim's normal and visual modes.
 With the Vim or Tmux keys, pressing a move key on a card (`h`, `j`, `k`, `l`, `w`, `b`, `e`, `0`, `$`, `G`, ←, →, Home or End) shows the cursor where you clicked or at the first words in view, while ↑, ↓ and Space still scroll and carry the cursor along.
-With other keys, search commands for **Move a cursor in the card** (or press `v` / **Select words in the card** to select straight away).
-On a decision card, `{` and `}` step between questions (and onto the footer buttons past the last one), Space picks an option, Enter picks a radio choice and moves to the next question, `1` to `9` pick an option by number, and `i` or Enter opens a text field to type with Escape returning to the cursor.
-From the cursor, press `v` (or Shift with an arrow) to select words, grow the selection with the move keys (`o` swaps its ends), and press Enter to write a note, `y` to copy, or `V` (Shift+V) to point at the whole part.
+With other keys, search commands for **Move a cursor in the card** (or **Select words in the card** to select straight away).
+On a decision card, use `{` and `}` with Vim or Tmux (or **Next question** and **Previous question** with other keys) to step between questions and onto the footer buttons past the last one; Space picks an option, Enter picks a radio choice and moves to the next question, `1` to `9` pick an option by number, and `i` or Enter opens a text field to type with Escape returning to the cursor.
+From the cursor, press Shift with an arrow (or `v` with Vim or Tmux) to select words, grow the selection with the move keys (`o` swaps its ends under Vim or Tmux), and press Enter to write a note, `y` to copy, or `V` (Shift+V) under Vim or Tmux to point at the whole part.
 Escape leaves selection back to the cursor and a second Escape hides the cursor; after you queue a note, the cursor returns to the end of those words.
 A strip at the bottom of the window lists the active keys for each mode.
 
