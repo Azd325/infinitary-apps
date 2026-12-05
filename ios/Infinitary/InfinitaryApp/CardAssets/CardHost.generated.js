@@ -64057,29 +64057,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const label = input2.label;
     switch (currentLanguage()) {
       case "ar":
-        return `اختير تلقائيًا: ${label}`;
+        return `تقرر تلقائيًا: ${label}`;
       case "de":
-        return `Automatisch gewählt: ${label}`;
+        return `Automatisch entschieden: ${label}`;
       case "es":
-        return `Elegido automáticamente: ${label}`;
+        return `Decidido automáticamente: ${label}`;
       case "fr":
-        return `Choisi automatiquement : ${label}`;
+        return `Décidé automatiquement : ${label}`;
       case "ja":
-        return `自動で「${label}」を選びました`;
+        return `自動で「${label}」に決定`;
       case "ko":
-        return `자동으로 “${label}” 선택함`;
+        return `자동으로 “${label}”(으)로 결정함`;
       case "pt-BR":
-        return `Escolhido automaticamente: ${label}`;
+        return `Decidido automaticamente: ${label}`;
       case "zh-Hans":
-        return `已自动选择“${label}”`;
+        return `已自动决定“${label}”`;
       case "zh-Hant":
-        return `已自動選擇「${label}」`;
+        return `已自動決定「${label}」`;
       case "en-XA":
-        return `[Çĥöšéñ áûţöɱáţîçáļļý: ${label} ~~~~~~~~]`;
+        return `[Ðéçîðéð áûţöɱáţîçáļļý: ${label} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Chosen automatically: ‬${label}`;
+        return `‮Decided automatically: ‬${label}`;
     }
-    return `Chosen automatically: ${label}`;
+    return `Decided automatically: ${label}`;
   }
   function pastEndingCrewmateChose(input2) {
     const label = input2.label;

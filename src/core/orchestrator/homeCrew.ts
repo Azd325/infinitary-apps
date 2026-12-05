@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import type { CardDraft } from "@shared/cardDrafts";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
@@ -247,8 +246,6 @@ export function startHomeCrew({
     home: () => vault.list(),
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
   });
-  // Recommend defaults' picks wait for the cards broadcast that carries their card.
-  const prefilled: CardDraft[] = [];
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     fileRules: (repoId) => later.fileRules(repoId),
@@ -470,13 +467,9 @@ export function startHomeCrew({
       scheduleWorkPresentation();
       notifier.observe(cards);
       emit("inf:cards", cards);
-      for (const draft of prefilled.splice(0)) emit("inf:cards:draft", draft);
       onCardsChanged();
     },
-    prefillCard: (cardId, lifecycle, answers) => {
-      const draft = cardDrafts.prefill(cardId, lifecycle, answers);
-      if (draft) prefilled.push(draft);
-    },
+    prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:
     // the captain is looking at the card he typed under.

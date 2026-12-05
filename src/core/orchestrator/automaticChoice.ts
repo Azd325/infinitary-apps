@@ -89,7 +89,7 @@ export function automaticChoice(
 
 /**
  * The answers Recommend defaults picks in a card that still waits for the
- * captain, or undefined when it picks nothing: the same cards Choose
+ * captain, or undefined when it picks nothing: the same cards Decide
  * automatically would answer, so a card carrying a consent or an effect
  * arrives unpicked in every setting.
  */

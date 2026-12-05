@@ -185,32 +185,30 @@ describe("the Decision cards safety rule, over every combination", () => {
     expect(chosen).toBeGreaterThan(0);
   });
 
-  it("picks answers under Recommend defaults only on a card Decide automatically would answer", () => {
+  it("picks the recommended answer under Recommend defaults on exactly the ordinary cards", () => {
+    // The SQLite file the card recommends, as the card's proposal and never a pick of anyone's.
+    const recommendation = [
+      { name: "store", values: ["sqlite"], labels: ["SQLite file"], changed: false },
+    ];
     let picked = 0;
     const wrong: Case[] = [];
     for (const c of cases()) {
       const picks = recommendedPicks(cardOf(c), factsOf(c));
-      const chosenUnderChoose = automaticChoice(cardOf(c), {
-        ...factsOf(c),
-        setting: { ...factsOf(c).setting, value: "choose" },
-      });
-      if (carriesConsentOrEffect(c) || effective(c) !== "recommend") {
+      // An ordinary card: no consent or effect, one plain default and a recommended answer.
+      const ordinary =
+        !carriesConsentOrEffect(c) &&
+        effective(c) === "recommend" &&
+        !c.until &&
+        !c.declines &&
+        c.recommended;
+      if (!ordinary) {
         if (picks !== undefined) wrong.push(c);
-      } else if (picks) {
+      } else {
         picked++;
-        if (!chosenUnderChoose) wrong.push(c);
-        // The recommended SQLite file, as the card's proposal and never a pick of anyone's.
-        else if (
-          JSON.stringify(picks) !==
-          JSON.stringify([
-            { name: "store", values: ["sqlite"], labels: ["SQLite file"], changed: false },
-          ])
-        )
-          wrong.push(c);
+        if (JSON.stringify(picks) !== JSON.stringify(recommendation)) wrong.push(c);
       }
     }
     expect(wrong.slice(0, 3)).toEqual([]);
-    // The check is not vacuous: an ordinary card under Recommend defaults gets its pick.
     expect(picked).toBeGreaterThan(0);
   });
 });

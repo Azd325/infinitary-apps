@@ -91,21 +91,11 @@ export class CardDrafts {
    * The app's own picks in a card that just reached the stage (Recommend
    * defaults, docs/fleet.md "Decision cards"), kept like a window's change
    * at revision 0, so a question a window already picked keeps its pick.
-   * Returns the draft to push, which the caller sends after the cards
-   * broadcast that carries the card: a window takes a live draft only for a
-   * card its stack holds. Undefined when nothing moved.
+   * Nothing is pushed: the card is not on any stack yet, and each window and
+   * the phone read every draft when their stack gains a card.
    */
-  prefill(
-    cardId: string,
-    lifecycle: string | undefined,
-    answers: FrameAnswer[],
-  ): CardDraft | undefined {
-    const changed = this.write(
-      cardId,
-      { since: 0, ...(lifecycle ? { lifecycle } : {}), answers },
-      false,
-    );
-    return "draft" in changed && changed.moved ? changed.draft : undefined;
+  prefill(cardId: string, lifecycle: string | undefined, answers: FrameAnswer[]): void {
+    this.write(cardId, { since: 0, ...(lifecycle ? { lifecycle } : {}), answers }, false);
   }
 
   private write(

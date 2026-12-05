@@ -151,7 +151,7 @@ All of these must hold:
 A card that fails any of these waits for the captain as before, unpicked, and so does a card that comes back after the captain's reply or one held from before a restart that reaches the stage as the app starts.
 
 Recommend defaults leaves the card waiting for the captain and writes every answer a skip would send into the card's draft (`CardDrafts.prefill`), as a window's pick would, so each window and the phone show the recommended options picked and one press of the default sends them as the captain's own choice.
-The draft goes to the windows after the cards broadcast that carries the card, since a window takes a live draft only for a card its stack holds; a question a window already picked keeps its pick.
+The draft is written before the card reaches any stack, and each window and the phone read it when their stack gains the card; a question a window already picked keeps its pick.
 Nothing is chosen, no note goes up and the crewmate hears nothing until the captain presses.
 Under Decide automatically, the choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Decided automatically: …") and the crewmate's wake all say the app chose it, never the captain.
 The row's resolution reads `host:<action>`.

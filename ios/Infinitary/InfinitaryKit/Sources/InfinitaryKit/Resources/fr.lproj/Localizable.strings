@@ -2364,7 +2364,7 @@
 "panelUnresponsiveLine" = "Ce panneau ne répond plus.";
 "pastEndingAnOption" = "une option";
 "pastEndingAuthorWithdrawal" = "Retirée par son auteur";
-"pastEndingChosenAutomatically" = "Choisi automatiquement : %1$@";
+"pastEndingChosenAutomatically" = "Décidé automatiquement : %1$@";
 "pastEndingCrewmateChose" = "Son équipier a choisi %1$@";
 "pastEndingDismissed" = "Fermée sans choix";
 "pastEndingDuplicate" = "Fermée comme doublon";

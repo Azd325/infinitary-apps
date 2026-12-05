@@ -2129,7 +2129,7 @@
   {"said":{"m":"panelUnresponsiveLine"},"words":"This panel stopped responding."},
   {"said":{"m":"pastEndingAnOption"},"words":"an option"},
   {"said":{"m":"pastEndingAuthorWithdrawal"},"words":"Withdrawn by its author"},
-  {"said":{"m":"pastEndingChosenAutomatically","a":{"label":"‹label›"}},"words":"Chosen automatically: ‹label›"},
+  {"said":{"m":"pastEndingChosenAutomatically","a":{"label":"‹label›"}},"words":"Decided automatically: ‹label›"},
   {"said":{"m":"pastEndingCrewmateChose","a":{"label":"‹label›"}},"words":"Its crewmate chose ‹label›"},
   {"said":{"m":"pastEndingDismissed"},"words":"Closed without choosing"},
   {"said":{"m":"pastEndingDuplicate"},"words":"Closed as a duplicate"},

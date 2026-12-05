@@ -2364,7 +2364,7 @@
 "panelUnresponsiveLine" = "This panel stopped responding.";
 "pastEndingAnOption" = "an option";
 "pastEndingAuthorWithdrawal" = "Withdrawn by its author";
-"pastEndingChosenAutomatically" = "Chosen automatically: %1$@";
+"pastEndingChosenAutomatically" = "Decided automatically: %1$@";
 "pastEndingCrewmateChose" = "Its crewmate chose %1$@";
 "pastEndingDismissed" = "Closed without choosing";
 "pastEndingDuplicate" = "Closed as a duplicate";

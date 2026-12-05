@@ -2364,7 +2364,7 @@
 "panelUnresponsiveLine" = "Este painel parou de responder.";
 "pastEndingAnOption" = "uma opção";
 "pastEndingAuthorWithdrawal" = "Retirado pelo autor";
-"pastEndingChosenAutomatically" = "Escolhido automaticamente: %1$@";
+"pastEndingChosenAutomatically" = "Decidido automaticamente: %1$@";
 "pastEndingCrewmateChose" = "O tripulante dela escolheu %1$@";
 "pastEndingDismissed" = "Fechado sem escolha";
 "pastEndingDuplicate" = "Fechado como duplicado";
