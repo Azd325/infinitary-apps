@@ -161,7 +161,12 @@ function attachVisualHandlers(
 
       const answered = pendingRequest?.frame === frame ? pendingRequest : null;
       if (answered) clearPendingRequest();
-      const frameInVisual = onFrame && useCardVisual.getState().frame === frame;
+      const current = useCardVisual.getState();
+      const sameActiveMode =
+        box.focus === undefined &&
+        current.frame === frame &&
+        (box.mode === undefined || box.mode === current.mode);
+      const frameInVisual = onFrame && current.frame === frame;
       const frameInTyping = onFrame && typingFromCursor === frame;
 
       if (box.focus === "buttons") {
@@ -197,7 +202,7 @@ function attachVisualHandlers(
         if (!onCardOrBody) focusWithRing(entry, { preventScroll: true });
       }
       if (box.mode === "cursor" || box.mode === "visual") {
-        if (answered?.allowMode || frameInVisual || frameInTyping) {
+        if (answered?.allowMode || sameActiveMode || frameInVisual || frameInTyping) {
           useCardVisual.setState({
             frame,
             mode: box.mode,
@@ -212,7 +217,7 @@ function attachVisualHandlers(
       if (
         !box.carry &&
         (box.height > 0 || box.top > 0) &&
-        (answered !== null || frameInVisual || frameInTyping)
+        (answered !== null || sameActiveMode || frameInVisual || frameInTyping)
       ) {
         const rect = frame.getBoundingClientRect();
         const scale = frame.offsetWidth ? rect.width / frame.offsetWidth : 1;
@@ -349,7 +354,7 @@ export function selectCardWords(): void {
     onField: false,
   });
   if (document.activeElement !== frame) frame.focus({ preventScroll: true });
-  requestCursor(frame);
+  requestCursor(frame, ["frame"], true);
   controller.visual({ mode: "visual", vim, ...sightIn(frame) });
 }
 

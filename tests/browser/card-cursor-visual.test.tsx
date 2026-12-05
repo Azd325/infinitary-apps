@@ -59,9 +59,13 @@ test("cursor transitions to visual via v and Shift+Arrow, returns on Esc/v/y, an
   entry.focus();
   command(bridge, "cards.cursor");
   await expect.poll(() => cursorDrawn()).toBe(true);
-  // Step find from title's "check" to body's "check"; cursor jumps to 'c'.
+  // Step find to the checkbox option's "check"; cursor lands on the option and refreshes the strip's Pick key.
   command(bridge, "cards.find-next");
   await expect.poll(() => cursorChar()).toBe("c");
+  command(bridge, "cards.find-next");
+  command(bridge, "cards.find-next");
+  command(bridge, "cards.find-next");
+  await expect.poll(() => strip()?.textContent).toContain("Pick");
   // First Esc hides cursor, Find stays open; second Esc closes Find.
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => cursorDrawn()).toBe(false);

@@ -141,16 +141,14 @@ test("bounded check: only the window starts or moves the cursor, forged focus is
     });
     await new Promise((r) => setTimeout(r, 30));
     expect(document.activeElement).toBe(entry);
-    // After the single pending slot expires (250ms), even forged focus: "frame" is ignored.
+    // Start from a fresh unanswered request (digit 1 with no option grants ["frame"]) with NO
+    // message in between, wait past the 250ms slot expiry, then forge focus: "frame" — must be ignored.
+    await userEvent.keyboard("1");
     await new Promise((r) => setTimeout(r, 270));
     await inCardBody(ANNOTATION_TITLE, () => {
       const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
       window.parent.postMessage(
         { ...heard, type: "visual-moved", top: 10, height: 16, mode: "cursor", focus: "frame" },
-        "*",
-      );
-      window.parent.postMessage(
-        { ...heard, type: "visual-moved", top: 0, height: 0, focus: "buttons" },
         "*",
       );
     });
