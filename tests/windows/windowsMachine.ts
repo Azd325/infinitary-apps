@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { readWindowsTable } from "../../src/core/placed/windowsProcesses";
 import { type ProcessRow, topApps } from "./windowsProcesses";
 
 /**
@@ -127,6 +128,47 @@ export function workRunProcesses(): { readonly pid: number; readonly parent: str
   return topApps(appRows())
     .filter((app) => /\s"?work"?\s+"?run"?(\s|$)/i.test(app.commandLine))
     .map(({ pid, parent }) => ({ pid, parent }));
+}
+
+/** One program's share of the PC's processors over a window: its processor time over that time, in cores. */
+export type ProcessorUse = { readonly name: string; readonly pid: number; readonly cores: number };
+
+/**
+ * The PC's busiest programs over `windowMs`, from Windows' own process
+ * table read at each end (`readWindowsTable`), which holds every program's
+ * processor time, the system's services such as Windows Search and Defender
+ * included; with every program's cores added up. Null when Windows would
+ * not give the table.
+ */
+export async function processorUse(
+  windowMs = 5_000,
+  count = 15,
+): Promise<{ readonly busyCores: number; readonly top: readonly ProcessorUse[] } | null> {
+  const before = readWindowsTable();
+  const from = Date.now();
+  await new Promise((resolve) => setTimeout(resolve, windowMs));
+  const after = readWindowsTable();
+  const elapsed = Date.now() - from;
+  if (!before || !after) return null;
+  // A number Windows gave a later program counts that program from its birth.
+  const earlier = new Map(before.map((row) => [`${row.pid} ${row.started}`, row.cpuMs ?? 0]));
+  const used = after.map((row) => ({
+    pid: row.pid,
+    ms: Math.max(0, (row.cpuMs ?? 0) - (earlier.get(`${row.pid} ${row.started}`) ?? 0)),
+  }));
+  const names = new Map(
+    psList<{ pid: number; name: string }>(
+      "Get-Process | ForEach-Object { [pscustomobject]@{ pid = [int]$_.Id; name = [string]$_.ProcessName } }",
+    ).map(({ pid, name }) => [pid, name]),
+  );
+  const cores = (ms: number) => Math.round((ms / elapsed) * 100) / 100;
+  return {
+    busyCores: cores(used.reduce((sum, row) => sum + row.ms, 0)),
+    top: used
+      .sort((a, b) => b.ms - a.ms)
+      .slice(0, count)
+      .map((row) => ({ name: names.get(row.pid) ?? "", pid: row.pid, cores: cores(row.ms) })),
+  };
 }
 
 /** The run's task in this person's Task Scheduler, as Task Scheduler reads it; null for none. */
