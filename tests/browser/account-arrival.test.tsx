@@ -213,7 +213,7 @@ test("focus the landing fell back to while Sign in is pending moves to the step 
     useShellStore.setState({ accountArrival: { group: HOME_GROUP, accountId: "codex" } });
     const row = await shown('[data-account-row="codex"]');
     await expect.poll(() => signIns).toEqual(["codex"]);
-    // The core marks the account busy first: Sign in turns pending and focus falls back inside the row.
+    // Pressing Sign in marks the account busy at once: the button turns pending and focus falls back inside the row.
     draw([], "codex");
     await expect.poll(() => row.querySelector('[aria-busy="true"]')).not.toBeNull();
     await new Promise(requestAnimationFrame);
