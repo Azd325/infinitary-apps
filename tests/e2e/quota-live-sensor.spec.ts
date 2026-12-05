@@ -670,7 +670,11 @@ test.describe("the real quota sensor, end to end", () => {
       .toMatchObject({ status: "ok", stale: true, reason: "credential_unavailable" });
     await expect(row).toContainText("70%");
     await expect(row).toContainText("alex.two@example.com");
-    await expect(row.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
+    // The incomplete rewrite signs nothing out: the row never says to sign in
+    // again. Its one Sign in is the move into a folder of its own that a row on
+    // the Terminal's login always keeps (`asksOwnFolderSignIn`).
+    await expect(row).not.toContainText(m.settingsSubscriptionsSignInAgainState());
+    await expect(row.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(1);
     await regionShot(row, test.info().outputPath("claude-unreadable-stale.png"));
   });
 
