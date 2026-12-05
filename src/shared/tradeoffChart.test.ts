@@ -310,13 +310,13 @@ describe("a tradeoff row names its own option", () => {
     const unknown = tradeoffProblem(
       question(THREE.replace('data-inf-option="site-only"', 'data-inf-option="other"')),
     );
-    expect(unknown).toContain('"site-only", "redirects-only", "as-built"');
+    expect(unknown).toContain('"as-built", "redirects-only", "site-only"');
     expect(unknown).not.toContain('"something-else"');
 
     const writeIn = tradeoffProblem(
       question(THREE.replace('data-inf-option="site-only"', 'data-inf-option="something-else"')),
     );
-    expect(writeIn).toContain('"site-only", "redirects-only", "as-built"');
+    expect(writeIn).toContain('"as-built", "redirects-only", "site-only"');
   });
 
   it.each([

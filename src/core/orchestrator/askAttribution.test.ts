@@ -541,7 +541,7 @@ describe("an unread mid-turn steer beside another source", () => {
       );
 
       // With no sources read, the refusal says none were read.
-      await expect(tool.run({ origin: "wrong-id" })).rejects.toThrow(
+      expect(() => tool.run({ origin: "wrong-id" })).toThrow(
         /origin "wrong-id".*this turn read none/,
       );
 
