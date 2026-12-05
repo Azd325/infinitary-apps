@@ -623,6 +623,7 @@ export class ReportIntake {
   ): void {
     const parsed = parseWithZodRefusal(crewResponseSchema, response, {
       prefix: "response",
+      rename: { requestId: "request_id", responseId: "response_id" },
       // i18n-exempt: refusal served only to the crewmate
       lead: "Response refused",
     });
@@ -742,6 +743,7 @@ export class ReportIntake {
     const responses = declared?.responses?.map((response, index) =>
       parseWithZodRefusal(crewResponseSchema, response, {
         prefix: ["responses", index],
+        rename: { requestId: "request_id", responseId: "response_id" },
         // i18n-exempt: refusal served only to the crewmate
         lead: "Report refused",
       }),

@@ -148,13 +148,30 @@ function argumentsOf(channel: CoreInvokeChannel): {
   };
 }
 
-function refusalOf(error: z.ZodError, channel: string, args: readonly unknown[]): string {
-  const translated = zodRefusal(error, {
-    input: args,
-    prefix: "args",
-    root: "the arguments",
-  });
-  return `${channel}: ${translated}`;
+export function refusalOf(error: z.ZodError, channel: string, args: readonly unknown[]): string {
+  const byArg = new Map<number, z.core.$ZodIssue[]>();
+  const other: z.core.$ZodIssue[] = [];
+  for (const issue of error.issues) {
+    const [first, ...rest] = issue.path;
+    if (typeof first === "number") {
+      const list = byArg.get(first) ?? [];
+      list.push({ ...issue, path: rest });
+      byArg.set(first, list);
+    } else {
+      other.push(issue);
+    }
+  }
+  const parts: string[] = [];
+  for (const [index, issues] of byArg) {
+    parts.push(
+      zodRefusal(issues, {
+        input: args[index],
+        prefix: `argument ${index + 1}`,
+      }),
+    );
+  }
+  if (other.length > 0) parts.push(zodRefusal(other, { input: args }));
+  return `${channel}: ${parts.join(" ")}`;
 }
 
 export type CommandDoorOptions = {

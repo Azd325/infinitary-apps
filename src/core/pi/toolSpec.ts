@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
+import { validateToolArgs } from "../session/toolArgs";
 import { type BoundTool, toolContent } from "../session/tools";
 
 /**
@@ -17,6 +18,13 @@ export function piToolOf(tool: BoundTool): ToolDefinition {
     label: tool.label,
     description: tool.description,
     parameters: tool.parameters,
+    prepareArguments: (args) => {
+      // Leave non-object arguments untouched so Pi's own unreadable-JSON check handles them.
+      if (args === null || typeof args !== "object" || Array.isArray(args)) return args;
+      const checked = validateToolArgs(tool, args);
+      if (!checked.ok) throw new Error(checked.message);
+      return checked.data;
+    },
     execute: async (_toolCallId, params) => {
       const output = await tool.run(params);
       return { content: toolContent(output), details: output.details ?? {} };

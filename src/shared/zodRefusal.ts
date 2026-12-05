@@ -18,27 +18,31 @@ export type ZodRefusalOptions = {
   prefix?: string | readonly PropertyKey[];
   /** Label used when an issue's full path is empty. Defaults to "the input". */
   root?: string;
+  /** Map internal schema field names back to tool parameter names (e.g. requestId -> request_id). */
+  rename?: Readonly<Record<string, string>>;
 };
 
 type RawIssue = z.core.$ZodIssue & {
   origin?: string;
-  maximum?: number | bigint;
-  minimum?: number | bigint;
+  maximum?: number;
+  minimum?: number;
   inclusive?: boolean;
   expected?: string;
   format?: string;
   pattern?: string;
   values?: readonly unknown[];
+  options?: readonly unknown[];
   keys?: readonly string[];
   errors?: readonly (readonly RawIssue[])[];
 };
 
 type FlatIssue = {
   issue: RawIssue;
-  /** Path relative to `options.input`, used to read what came. */
-  inputPath: readonly PropertyKey[];
-  /** Full parameter path including `options.prefix`. */
   fullPath: readonly PropertyKey[];
+  found: boolean;
+  value: unknown;
+  missing: boolean;
+  sig: string;
 };
 
 const KNOWN_PATTERNS: readonly { test: (source: string) => boolean; words: string }[] = [
@@ -111,46 +115,26 @@ const KNOWN_PATTERNS: readonly { test: (source: string) => boolean; words: strin
 
 const MAX_ENUM_LISTED = 12;
 const ENUM_HEAD = 8;
+const zodDefaultMessage = z.locales.en().localeError;
 
-function formatCount(n: number | bigint): string {
-  if (typeof n === "bigint") {
-    return n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER)
-      ? servedNumber(Number(n))
-      : String(n);
-  }
-  return servedNumber(n);
-}
-
-function plural(n: number | bigint, one: string, many: string): string {
-  return n === 1 || n === 1n ? one : many;
+function plural(n: number, one: string, many: string): string {
+  return n === 1 ? one : many;
 }
 
 /** Format a zod path in the tool's parameter names: `["parts", 0, "goal"]` -> `parts[0].goal`. */
-export function formatZodPath(path: readonly PropertyKey[], root = "the input"): string {
+export function formatZodPath(
+  path: readonly PropertyKey[],
+  root = "the input",
+  wildcard = false,
+): string {
   if (path.length === 0) return root;
   let out = "";
   for (const segment of path) {
     if (typeof segment === "number") {
-      out += `[${segment}]`;
+      out += wildcard ? "[*]" : `[${segment}]`;
     } else {
       const key = String(segment);
-      if (out.length === 0) out = key;
-      else out += `.${key}`;
-    }
-  }
-  return out;
-}
-
-function templatePathOf(path: readonly PropertyKey[], root: string): string {
-  if (path.length === 0) return root;
-  let out = "";
-  for (const segment of path) {
-    if (typeof segment === "number") {
-      out += "[*]";
-    } else {
-      const key = String(segment);
-      if (out.length === 0) out = key;
-      else out += `.${key}`;
+      out = out.length === 0 ? key : `${out}.${key}`;
     }
   }
   return out;
@@ -163,7 +147,8 @@ function lookupInput(
 ): { found: true; value: unknown } | { found: false } {
   if (!hasInput) return { found: false };
   let cur: unknown = input;
-  for (const segment of path) {
+  for (let i = 0; i < path.length; i++) {
+    const segment = path[i];
     if (cur === null || cur === undefined || typeof cur !== "object") return { found: false };
     if (Array.isArray(cur)) {
       if (typeof segment !== "number" || segment < 0 || segment >= cur.length)
@@ -171,7 +156,11 @@ function lookupInput(
       cur = cur[segment];
     } else {
       const key = String(segment);
-      if (!Object.hasOwn(cur, key)) return { found: true, value: undefined };
+      if (!Object.hasOwn(cur, key)) {
+        // Missing leaf property on an existing parent object means the field was omitted;
+        // a missing non-leaf key means `input` does not hold this sub-path at all.
+        return i === path.length - 1 ? { found: true, value: undefined } : { found: false };
+      }
       cur = (cur as Record<string, unknown>)[key];
     }
   }
@@ -186,8 +175,6 @@ function typeWord(expected: string | undefined): string {
       return "a number";
     case "int":
       return "a whole number";
-    case "bigint":
-      return "an integer";
     case "boolean":
       return "true or false";
     case "array":
@@ -197,8 +184,6 @@ function typeWord(expected: string | undefined): string {
       return "an object";
     case "null":
       return "null";
-    case "date":
-      return "a date";
     default:
       return expected ? `a ${expected}` : "a valid value";
   }
@@ -208,12 +193,12 @@ function actualTypeWord(value: unknown): string {
   if (value === null) return "null";
   if (value === undefined) return "missing";
   if (Array.isArray(value))
-    return `a list of ${formatCount(value.length)} ${plural(value.length, "item", "items")}`;
+    return `a list of ${servedNumber(value.length)} ${plural(value.length, "item", "items")}`;
   switch (typeof value) {
     case "string":
       return value.length === 0
         ? "empty text"
-        : `text (${formatCount(value.length)} ${plural(value.length, "character", "characters")})`;
+        : `text (${servedNumber(value.length)} ${plural(value.length, "character", "characters")})`;
     case "number":
       return Number.isFinite(value) ? `a number (${value})` : "a non-finite number";
     case "boolean":
@@ -230,16 +215,46 @@ function formatScalar(value: unknown): string {
     const clean = value.replace(/[\r\n\t]+/g, " ").trim();
     if (clean.length === 0) return '""';
     if (clean.startsWith("{") || clean.startsWith("[")) {
-      return `text (${formatCount(value.length)} ${plural(value.length, "character", "characters")})`;
+      return `text (${servedNumber(value.length)} ${plural(value.length, "character", "characters")})`;
     }
     const clipped = clean.length > 60 ? `${clean.slice(0, 57)}…` : clean;
     return `"${clipped}"`;
   }
-  if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
-    return String(value);
-  }
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
   if (value === null) return "null";
   return actualTypeWord(value);
+}
+
+function looksLikeJson(text: string): boolean {
+  const trimmed = text.trim();
+  return (
+    (trimmed.startsWith("[{") && trimmed.endsWith("}]")) ||
+    (trimmed.startsWith('{"code":') && trimmed.endsWith("}"))
+  );
+}
+
+/**
+ * Returns the explicit message a schema attached to an issue, or undefined
+ * when the message is zod's own English default.
+ */
+function customMessageOf(issue: RawIssue, found: boolean, value: unknown): string | undefined {
+  const msg = (issue.message ?? "").trim();
+  if (!msg || looksLikeJson(msg)) return undefined;
+  const probe = found ? { ...issue, input: value } : issue;
+  const fallback = zodDefaultMessage(probe as never);
+  const defaultText = typeof fallback === "string" ? fallback : fallback?.message;
+  if (defaultText !== undefined && msg === defaultText) return undefined;
+  // When `input` was not supplied (e.g. boundTool fallback), `invalid_type`
+  // default messages still start with `Invalid input: expected <expected>, received `.
+  if (
+    !found &&
+    issue.code === "invalid_type" &&
+    issue.expected &&
+    msg.startsWith(`Invalid input: expected ${issue.expected}, received `)
+  ) {
+    return undefined;
+  }
+  return msg;
 }
 
 function stripRegexSlashes(pattern: string): string {
@@ -249,30 +264,18 @@ function stripRegexSlashes(pattern: string): string {
   return pattern;
 }
 
-function patternInWords(
-  pattern: string | undefined,
-  format: string | undefined,
-  message: string,
-): string {
-  // Preserve explicit domain descriptions attached to `.regex(..., "...")`.
-  if (
-    message &&
-    !message.startsWith("Invalid string:") &&
-    !message.startsWith("Invalid input") &&
-    !message.startsWith("Invalid ") &&
-    !looksLikeJson(message)
-  ) {
-    return message.replace(/\.+$/, "");
-  }
-  if (pattern) {
-    const source = stripRegexSlashes(pattern);
+function patternInWords(issue: RawIssue, found: boolean, value: unknown): string {
+  const custom = customMessageOf(issue, found, value);
+  if (custom) return custom.replace(/\.+$/, "");
+  if (issue.pattern) {
+    const source = stripRegexSlashes(issue.pattern);
     for (const known of KNOWN_PATTERNS) {
       if (known.test(source)) return known.words;
     }
     return `a string matching ${source}`;
   }
-  if (format && format !== "regex") {
-    switch (format) {
+  if (issue.format && issue.format !== "regex") {
+    switch (issue.format) {
       case "email":
         return 'an email address, such as "name@example.com"';
       case "url":
@@ -284,18 +287,10 @@ function patternInWords(
       case "date":
         return 'an ISO date, such as "2026-12-05"';
       default:
-        return `a valid ${format}`;
+        return `a valid ${issue.format}`;
     }
   }
   return "a valid format";
-}
-
-function looksLikeJson(text: string): boolean {
-  const trimmed = text.trim();
-  return (
-    (trimmed.startsWith("[{") && trimmed.endsWith("}]")) ||
-    (trimmed.startsWith('{"code":') && trimmed.endsWith("}"))
-  );
 }
 
 function endSentence(text: string): string {
@@ -304,36 +299,103 @@ function endSentence(text: string): string {
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
-function capitalize(text: string): string {
-  return text.length > 0 ? text.slice(0, 1).toUpperCase() + text.slice(1) : text;
-}
-
 function pathKey(path: readonly PropertyKey[]): string {
   return path.map((p) => (typeof p === "number" ? `#${p}` : `.${String(p)}`)).join("");
 }
 
+function isMissingField(issue: RawIssue, found: boolean, value: unknown): boolean {
+  if (issue.code !== "invalid_type") return false;
+  if (found) return value === undefined;
+  return /received undefined\b/.test(issue.message ?? "");
+}
+
+function faultSignature(issue: RawIssue, missing: boolean): string {
+  switch (issue.code) {
+    case "too_big":
+      return `too_big:${issue.origin ?? ""}:${String(issue.maximum ?? "")}:${Boolean(issue.inclusive)}`;
+    case "too_small":
+      return `too_small:${issue.origin ?? ""}:${String(issue.minimum ?? "")}:${Boolean(issue.inclusive)}`;
+    case "invalid_type":
+      return `invalid_type:${issue.expected ?? ""}:${missing ? "missing" : "wrong"}`;
+    case "invalid_value":
+      return `invalid_value:${(issue.values ?? []).map(String).join("|")}`;
+    case "invalid_format":
+      return `invalid_format:${issue.format ?? ""}:${issue.pattern ?? ""}:${issue.message ?? ""}`;
+    case "unrecognized_keys":
+      return `unrecognized_keys:${(issue.keys ?? []).join(",")}`;
+    case "custom":
+      return `custom:${issue.message ?? ""}`;
+    default:
+      return `${issue.code}:${issue.message ?? ""}`;
+  }
+}
+
+function renamePath(
+  path: readonly PropertyKey[],
+  rename?: Readonly<Record<string, string>>,
+): readonly PropertyKey[] {
+  if (!rename) return path;
+  return path.map((segment) =>
+    typeof segment === "string" && Object.hasOwn(rename, segment)
+      ? (rename[segment] ?? segment)
+      : segment,
+  );
+}
+
 /**
  * Expand `invalid_union` issues into the closest branch's issues, or combine
- * discriminant literal mismatches into one `invalid_value` issue.
+ * discriminant literal mismatches (including `z.discriminatedUnion`'s
+ * `options` array) into one `invalid_value` issue.
  */
 function expandIssues(
   issues: readonly RawIssue[],
   inputPrefix: readonly PropertyKey[],
   fullPrefix: readonly PropertyKey[],
+  input: unknown,
+  hasInput: boolean,
+  rename?: Readonly<Record<string, string>>,
 ): FlatIssue[] {
+  const push = (
+    issue: RawIssue,
+    inputPath: readonly PropertyKey[],
+    fullPath: readonly PropertyKey[],
+  ) => {
+    const looked = lookupInput(input, hasInput, inputPath);
+    const value = looked.found ? looked.value : undefined;
+    const missing = isMissingField(issue, looked.found, value);
+    return {
+      issue,
+      fullPath: renamePath(fullPath, rename),
+      found: looked.found,
+      value,
+      missing,
+      sig: faultSignature(issue, missing),
+    };
+  };
+
   const out: FlatIssue[] = [];
   for (const issue of issues) {
     const localPath = issue.path ?? [];
     const inputPath = [...inputPrefix, ...localPath];
     const fullPath = [...fullPrefix, ...localPath];
-    if (issue.code === "invalid_union" && Array.isArray(issue.errors) && issue.errors.length > 0) {
-      const nonEmpty = issue.errors.filter((branch) => branch.length > 0);
-      if (nonEmpty.length === 0) {
-        out.push({ issue, inputPath, fullPath });
+    if (issue.code === "invalid_union") {
+      // `z.discriminatedUnion` with an unknown or missing discriminator emits
+      // `errors: []` and lists valid discriminators in `options`.
+      if (Array.isArray(issue.options) && issue.options.length > 0) {
+        const synthetic: RawIssue = {
+          code: "invalid_value",
+          values: issue.options,
+          path: localPath,
+          message: "",
+        } as RawIssue;
+        out.push(push(synthetic, inputPath, fullPath));
         continue;
       }
-      // If every branch has a literal/enum mismatch at the same path (e.g. a
-      // bad discriminant like `kind: "bogus"`), list all valid values at once.
+      const nonEmpty = (issue.errors ?? []).filter((branch) => branch.length > 0);
+      if (nonEmpty.length === 0) {
+        out.push(push(issue, inputPath, fullPath));
+        continue;
+      }
       const firstLiteralPath = nonEmpty[0]?.find(
         (item) =>
           item.code === "invalid_value" && Array.isArray(item.values) && item.values.length > 0,
@@ -366,18 +428,18 @@ function expandIssues(
             code: "invalid_value",
             values: [...combined],
             path: firstLiteralPath,
-            message: "Invalid option",
+            message: "",
           } as RawIssue;
-          out.push({
-            issue: synthetic,
-            inputPath: [...inputPath, ...firstLiteralPath],
-            fullPath: [...fullPath, ...firstLiteralPath],
-          });
+          out.push(
+            push(
+              synthetic,
+              [...inputPath, ...firstLiteralPath],
+              [...fullPath, ...firstLiteralPath],
+            ),
+          );
           continue;
         }
       }
-      // Otherwise choose the branch that matched its literal discriminant(s),
-      // breaking ties by fewest issues, and report every issue in that branch.
       const best = nonEmpty.reduce((winner, candidate) => {
         const wDisc = winner.filter(
           (i) => i.code === "invalid_value" && i.values?.length === 1,
@@ -388,39 +450,12 @@ function expandIssues(
         if (cDisc !== wDisc) return cDisc < wDisc ? candidate : winner;
         return candidate.length < winner.length ? candidate : winner;
       });
-      out.push(...expandIssues(best, inputPath, fullPath));
+      out.push(...expandIssues(best, inputPath, fullPath, input, hasInput, rename));
       continue;
     }
-    out.push({ issue, inputPath, fullPath });
+    out.push(push(issue, inputPath, fullPath));
   }
   return out;
-}
-
-function faultSignature(issue: RawIssue, isMissing: boolean): string {
-  switch (issue.code) {
-    case "too_big":
-      return `too_big:${issue.origin ?? ""}:${String(issue.maximum ?? "")}:${Boolean(issue.inclusive)}`;
-    case "too_small":
-      return `too_small:${issue.origin ?? ""}:${String(issue.minimum ?? "")}:${Boolean(issue.inclusive)}`;
-    case "invalid_type":
-      return `invalid_type:${issue.expected ?? ""}:${isMissing ? "missing" : "wrong"}`;
-    case "invalid_value":
-      return `invalid_value:${(issue.values ?? []).map(String).join("|")}`;
-    case "invalid_format":
-      return `invalid_format:${issue.format ?? ""}:${issue.pattern ?? ""}:${issue.message ?? ""}`;
-    case "unrecognized_keys":
-      return `unrecognized_keys:${(issue.keys ?? []).join(",")}`;
-    case "custom":
-      return `custom:${issue.message ?? ""}`;
-    default:
-      return `${issue.code}:${issue.message ?? ""}`;
-  }
-}
-
-function isMissingField(issue: RawIssue, found: boolean, value: unknown): boolean {
-  if (issue.code !== "invalid_type") return false;
-  if (found) return value === undefined;
-  return /received undefined\b/.test(issue.message ?? "");
 }
 
 function formatEnumPass(values: readonly unknown[]): string {
@@ -429,19 +464,17 @@ function formatEnumPass(values: readonly unknown[]): string {
     return `use one of: ${values.map(formatScalar).join(", ")}`;
   }
   const head = values.slice(0, ENUM_HEAD).map(formatScalar).join(", ");
-  return `use one of ${formatCount(values.length)} values, starting with ${head}`;
+  return `use one of ${servedNumber(values.length)} values, starting with ${head}`;
 }
 
-function boundWord(
-  issue: RawIssue,
-  kind: "big" | "small",
-): { limit: string; verb: string; unit: string } {
+function boundWord(issue: RawIssue, kind: "big" | "small"): string {
   const n = kind === "big" ? issue.maximum : issue.minimum;
-  const bound = n !== undefined ? formatCount(n) : "the limit";
+  const bound = n !== undefined ? servedNumber(n) : "the limit";
   const inclusive = issue.inclusive !== false;
   const origin = issue.origin;
-  if (origin === "string") {
-    const unit = n !== undefined ? plural(n, "character", "characters") : "characters";
+  if (origin === "string" || origin === "array") {
+    const [one, many] = origin === "string" ? ["character", "characters"] : ["item", "items"];
+    const unit = n !== undefined ? plural(n, one, many) : many;
     const cmp =
       kind === "big"
         ? inclusive
@@ -450,95 +483,42 @@ function boundWord(
         : inclusive
           ? "at least"
           : "more than";
-    return { limit: `${cmp} ${bound} ${unit}`, verb: "holds", unit };
-  }
-  if (origin === "array" || origin === "set") {
-    const unit = n !== undefined ? plural(n, "item", "items") : "items";
-    const cmp =
-      kind === "big"
-        ? inclusive
-          ? "at most"
-          : "fewer than"
-        : inclusive
-          ? "at least"
-          : "more than";
-    return { limit: `${cmp} ${bound} ${unit}`, verb: "holds", unit };
+    return `${cmp} ${bound} ${unit}`;
   }
   const cmp =
     kind === "big" ? (inclusive ? "at most" : "less than") : inclusive ? "at least" : "more than";
-  return { limit: `${cmp} ${bound}`, verb: "must be", unit: "" };
+  return `${cmp} ${bound}`;
 }
 
-function measureOf(origin: string | undefined, found: boolean, value: unknown): string | undefined {
-  if (!found) return undefined;
-  if (origin === "string" && typeof value === "string") {
-    if (value.length === 0) return "is empty";
-    return `is ${formatCount(value.length)} ${plural(value.length, "character", "characters")}`;
-  }
-  if (origin === "array" && Array.isArray(value)) {
-    return `has ${formatCount(value.length)} ${plural(value.length, "item", "items")}`;
-  }
-  if (origin === "set" && value instanceof Set) {
-    return `has ${formatCount(value.size)} ${plural(value.size, "item", "items")}`;
-  }
-  if (
-    (origin === "number" || origin === "int" || origin === "bigint") &&
-    (typeof value === "number" || typeof value === "bigint")
-  ) {
-    return `is ${formatCount(value)}`;
-  }
-  return undefined;
-}
-
-function shortMeasureOf(
+function measureOf(
   origin: string | undefined,
   found: boolean,
   value: unknown,
+  compact = false,
 ): string | undefined {
   if (!found) return undefined;
   if (origin === "string" && typeof value === "string") {
-    return value.length === 0 ? "empty" : `${formatCount(value.length)} chars`;
+    if (value.length === 0) return compact ? "empty" : "is empty";
+    return compact
+      ? `${servedNumber(value.length)} chars`
+      : `is ${servedNumber(value.length)} ${plural(value.length, "character", "characters")}`;
   }
   if (origin === "array" && Array.isArray(value)) {
-    return `${formatCount(value.length)} ${plural(value.length, "item", "items")}`;
+    const count = `${servedNumber(value.length)} ${plural(value.length, "item", "items")}`;
+    return compact ? count : `has ${count}`;
   }
-  if (origin === "set" && value instanceof Set) {
-    return `${formatCount(value.size)} ${plural(value.size, "item", "items")}`;
-  }
-  if (
-    (origin === "number" || origin === "int" || origin === "bigint") &&
-    (typeof value === "number" || typeof value === "bigint")
-  ) {
-    return formatCount(value);
+  if ((origin === "number" || origin === "int") && typeof value === "number") {
+    return compact ? servedNumber(value) : `is ${servedNumber(value)}`;
   }
   return undefined;
 }
 
-function customMessageOf(issue: RawIssue): string | undefined {
-  const msg = (issue.message ?? "").trim();
-  if (!msg || looksLikeJson(msg)) return undefined;
-  if (
-    msg.startsWith("Invalid input") ||
-    msg.startsWith("Invalid option") ||
-    msg.startsWith("Invalid string:") ||
-    msg.startsWith("Too big:") ||
-    msg.startsWith("Too small:") ||
-    msg.startsWith("Unrecognized key")
-  ) {
-    return undefined;
-  }
-  return msg;
-}
-
-function formatSingle(entry: FlatIssue, input: unknown, hasInput: boolean, root: string): string {
-  const { issue, inputPath, fullPath } = entry;
+function formatSingle(entry: FlatIssue, root: string): string {
+  const { issue, fullPath, found, value, missing } = entry;
   const where = formatZodPath(fullPath, root);
-  const looked = lookupInput(input, hasInput, inputPath);
-  const found = looked.found;
-  const value = looked.found ? looked.value : undefined;
 
   if (issue.code !== "custom" && issue.code !== "invalid_format") {
-    const custom = customMessageOf(issue);
+    const custom = customMessageOf(issue, found, value);
     if (custom) {
       if (fullPath.length === 0 || custom.startsWith(where) || custom.startsWith(`"${where}"`)) {
         return endSentence(custom);
@@ -549,14 +529,14 @@ function formatSingle(entry: FlatIssue, input: unknown, hasInput: boolean, root:
 
   switch (issue.code) {
     case "too_big": {
-      const { limit } = boundWord(issue, "big");
+      const limit = boundWord(issue, "big");
       const came = measureOf(issue.origin, found, value);
-      if (came) return endSentence(`${where} ${came}, and ${limit} pass`);
-      return endSentence(`${where} is too large; ${limit} pass`);
+      return endSentence(
+        came ? `${where} ${came}, and ${limit} pass` : `${where} is too large; ${limit} pass`,
+      );
     }
     case "too_small": {
-      const { limit } = boundWord(issue, "small");
-      const came = measureOf(issue.origin, found, value);
+      const limit = boundWord(issue, "small");
       if (
         issue.origin === "string" &&
         issue.minimum === 1 &&
@@ -569,13 +549,13 @@ function formatSingle(entry: FlatIssue, input: unknown, hasInput: boolean, root:
         if (value.trim().length === 0)
           return endSentence(`${where} is blank, and it needs non-empty text`);
       }
-      if (came) return endSentence(`${where} ${came}, and ${limit} pass`);
-      return endSentence(`${where} is too small; ${limit} pass`);
+      const came = measureOf(issue.origin, found, value);
+      return endSentence(
+        came ? `${where} ${came}, and ${limit} pass` : `${where} is too small; ${limit} pass`,
+      );
     }
     case "invalid_type": {
-      if (isMissingField(issue, found, value)) {
-        return endSentence(`${where} is required (${typeWord(issue.expected)})`);
-      }
+      if (missing) return endSentence(`${where} is required (${typeWord(issue.expected)})`);
       if (issue.expected === "int" && found && typeof value === "number") {
         return endSentence(`${where} is ${value}, and a whole number passes`);
       }
@@ -589,16 +569,13 @@ function formatSingle(entry: FlatIssue, input: unknown, hasInput: boolean, root:
     case "invalid_value": {
       const values = issue.values ?? [];
       const pass = values.length > 0 ? formatEnumPass(values) : "provide a valid value";
-      if (found && value !== undefined) {
+      if (found && value !== undefined)
         return endSentence(`${where} is ${formatScalar(value)}; ${pass}`);
-      }
-      if (found && value === undefined) {
-        return endSentence(`${where} is required; ${pass}`);
-      }
+      if (found && value === undefined) return endSentence(`${where} is required; ${pass}`);
       return endSentence(`${where} is not valid; ${pass}`);
     }
     case "invalid_format": {
-      const expected = patternInWords(issue.pattern, issue.format, issue.message ?? "");
+      const expected = patternInWords(issue, found, value);
       if (found && value !== undefined) {
         return endSentence(`${where} is ${formatScalar(value)}, and it must be ${expected}`);
       }
@@ -606,7 +583,7 @@ function formatSingle(entry: FlatIssue, input: unknown, hasInput: boolean, root:
     }
     case "unrecognized_keys": {
       const keys = issue.keys ?? [];
-      const label = fullPath.length === 0 ? capitalize(root) : where;
+      const label = fullPath.length === 0 && root === "the input" ? "The input" : where;
       const word = keys.length === 1 ? "unrecognized field" : "unrecognized fields";
       return endSentence(
         `${label} has ${word} ${keys.join(", ")}; remove ${keys.length === 1 ? "it" : "them"}`,
@@ -615,8 +592,7 @@ function formatSingle(entry: FlatIssue, input: unknown, hasInput: boolean, root:
     case "custom": {
       const raw = (issue.message ?? "").trim();
       const msg = !raw || looksLikeJson(raw) ? "failed validation" : raw;
-      if (fullPath.length === 0) return endSentence(msg);
-      if (msg.startsWith(where)) return endSentence(msg);
+      if (fullPath.length === 0 || msg.startsWith(where)) return endSentence(msg);
       return endSentence(`${where}: ${msg}`);
     }
     default: {
@@ -633,69 +609,54 @@ function joinList(items: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-function formatFoldedGroup(
-  group: readonly FlatIssue[],
-  input: unknown,
-  hasInput: boolean,
-  root: string,
-): string {
+function formatFoldedGroup(group: readonly FlatIssue[], root: string): string {
   const first = group[0];
   if (!first) return "";
-  if (group.length === 1) return formatSingle(first, input, hasInput, root);
-  const issue = first.issue;
-  const tpl = templatePathOf(first.fullPath, root);
+  if (group.length === 1) return formatSingle(first, root);
+  const { issue, missing } = first;
+  const tpl = formatZodPath(first.fullPath, root, true);
 
-  const labelItems = (): string => {
-    if (group.length <= 3) {
-      return joinList(
-        group.map((entry) => {
-          const p = formatZodPath(entry.fullPath, root);
-          const looked = lookupInput(input, hasInput, entry.inputPath);
-          const m =
-            issue.code === "too_big" || issue.code === "too_small"
-              ? shortMeasureOf(issue.origin, looked.found, looked.found ? looked.value : undefined)
-              : undefined;
-          return m ? `${p} (${m})` : p;
-        }),
-      );
-    }
-    const sample = group.slice(0, 2).map((entry) => formatZodPath(entry.fullPath, root));
-    return `${formatCount(group.length)} items at ${tpl} (${sample.join(", ")} and ${formatCount(group.length - 2)} more)`;
-  };
-
-  const subject = labelItems();
-  const lookedFirst = lookupInput(input, hasInput, first.inputPath);
-  const missing = isMissingField(
-    issue,
-    lookedFirst.found,
-    lookedFirst.found ? lookedFirst.value : undefined,
-  );
+  const subject =
+    group.length <= 3
+      ? joinList(
+          group.map((entry) => {
+            const p = formatZodPath(entry.fullPath, root);
+            const m =
+              issue.code === "too_big" || issue.code === "too_small"
+                ? measureOf(issue.origin, entry.found, entry.value, true)
+                : undefined;
+            return m ? `${p} (${m})` : p;
+          }),
+        )
+      : `${servedNumber(group.length)} items at ${tpl} (${group
+          .slice(0, 2)
+          .map((entry) => formatZodPath(entry.fullPath, root))
+          .join(", ")} and ${servedNumber(group.length - 2)} more)`;
 
   switch (issue.code) {
-    case "too_big": {
-      const { limit } = boundWord(issue, "big");
-      return endSentence(`${subject} exceed the limit; ${limit} pass`);
-    }
+    case "too_big":
+      return endSentence(`${subject} exceed the limit; ${boundWord(issue, "big")} pass`);
     case "too_small": {
-      const { limit } = boundWord(issue, "small");
       if (issue.origin === "string" && issue.minimum === 1 && issue.inclusive !== false) {
         return endSentence(`${subject} are empty, and each needs non-empty text`);
       }
-      return endSentence(`${subject} are below the limit; ${limit} pass`);
+      return endSentence(`${subject} are below the limit; ${boundWord(issue, "small")} pass`);
     }
-    case "invalid_type": {
-      if (missing) return endSentence(`${subject} are required (${typeWord(issue.expected)})`);
-      return endSentence(`${subject} have the wrong type; ${typeWord(issue.expected)} passes`);
-    }
+    case "invalid_type":
+      return endSentence(
+        missing
+          ? `${subject} are required (${typeWord(issue.expected)})`
+          : `${subject} have the wrong type; ${typeWord(issue.expected)} passes`,
+      );
     case "invalid_value": {
       const values = issue.values ?? [];
       const pass = values.length > 0 ? formatEnumPass(values) : "provide a valid value";
       return endSentence(`${subject} are not valid; ${pass}`);
     }
-    case "invalid_format": {
-      const expected = patternInWords(issue.pattern, issue.format, issue.message ?? "");
-      return endSentence(`${subject} do not match the expected format; each must be ${expected}`);
-    }
+    case "invalid_format":
+      return endSentence(
+        `${subject} do not match the expected format; each must be ${patternInWords(issue, first.found, first.value)}`,
+      );
     case "unrecognized_keys": {
       const keys = issue.keys ?? [];
       const word = keys.length === 1 ? "unrecognized field" : "unrecognized fields";
@@ -729,7 +690,10 @@ export function zodRefusal(
       ? (error.issues as readonly RawIssue[])
       : (error as readonly RawIssue[]);
   const root = options.root ?? "the input";
-  if (issues.length === 0) return endSentence(`${capitalize(root)} did not pass validation`);
+  if (issues.length === 0) {
+    const label = root === "the input" ? "The input" : root;
+    return endSentence(`${label} did not pass validation`);
+  }
 
   const hasInput = Object.hasOwn(options, "input");
   const fullPrefix: readonly PropertyKey[] =
@@ -739,18 +703,11 @@ export function zodRefusal(
         ? [options.prefix]
         : options.prefix;
 
-  const flat = expandIssues(issues, [], fullPrefix);
+  const flat = expandIssues(issues, [], fullPrefix, options.input, hasInput, options.rename);
   const seen = new Set<string>();
   const unique: FlatIssue[] = [];
   for (const entry of flat) {
-    const looked = lookupInput(options.input, hasInput, entry.inputPath);
-    const missing = isMissingField(
-      entry.issue,
-      looked.found,
-      looked.found ? looked.value : undefined,
-    );
-    const sig = faultSignature(entry.issue, missing);
-    const dedupeKey = `${pathKey(entry.fullPath)}::${sig}`;
+    const dedupeKey = `${pathKey(entry.fullPath)}::${entry.sig}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
     unique.push(entry);
@@ -765,13 +722,7 @@ export function zodRefusal(
       groups.push([entry]);
       continue;
     }
-    const looked = lookupInput(options.input, hasInput, entry.inputPath);
-    const missing = isMissingField(
-      entry.issue,
-      looked.found,
-      looked.found ? looked.value : undefined,
-    );
-    const key = `${templatePathOf(entry.fullPath, root)}::${faultSignature(entry.issue, missing)}`;
+    const key = `${formatZodPath(entry.fullPath, root, true)}::${entry.sig}`;
     const existing = groupIndex.get(key);
     const bucket = existing !== undefined ? groups[existing] : undefined;
     if (bucket) {
@@ -783,7 +734,7 @@ export function zodRefusal(
   }
 
   return groups
-    .map((group) => formatFoldedGroup(group, options.input, hasInput, root))
+    .map((group) => formatFoldedGroup(group, root))
     .filter(Boolean)
     .join(" ");
 }

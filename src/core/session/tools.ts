@@ -19,12 +19,7 @@ import type {
   PlacedSecretUseAnswer,
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
-import {
-  formatZodPath,
-  parseWithZodRefusal,
-  type ZodRefusalOptions,
-  zodRefusal,
-} from "@shared/zodRefusal";
+import { parseWithZodRefusal, zodRefusal } from "@shared/zodRefusal";
 import { type Static, type TObject, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
@@ -658,7 +653,9 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
           : spec.run(params as Static<T>, signal));
       } catch (error) {
         if (error instanceof z.ZodError) {
-          throw new Error(zodRefusal(error, { input: params }));
+          // Do not pass `params` as `input`: an uncaught ZodError inside `run`
+          // carries paths relative to an inner schema, not the outer tool params.
+          throw new Error(zodRefusal(error));
         }
         throw error;
       }
@@ -735,7 +732,7 @@ export function zodParameter<T>(
   });
 }
 
-export { formatZodPath, parseWithZodRefusal, type ZodRefusalOptions, zodRefusal };
+export { parseWithZodRefusal, zodRefusal };
 
 export type CrewmateTool<N extends string = string, T extends TObject = TObject> = {
   name: N;

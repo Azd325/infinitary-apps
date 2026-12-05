@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { formatZodPath, parseWithZodRefusal, zodRefusal } from "./zodRefusal";
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
  * INF-9094 part p2-schema-translator: one translator words every schema
  * refusal an agent meets, naming parameter paths, what came, and what passes,
@@ -52,6 +56,16 @@ describe("zodRefusal", () => {
     expect(text).toContain("id is required (text).");
     expect(text).toContain("seed is a number (42), and text passes.");
     expect(text).toContain("cases is 1.5, and a whole number passes.");
+  });
+
+  it("does not report a missing nested key as required when input does not hold its parent", () => {
+    const inner = z.object({ nested: z.object({ observations: z.array(z.string()) }) });
+    const parsed = inner.safeParse({ nested: { observations: "x" } });
+    if (parsed.success) throw new Error("expected parse failure");
+    // Passing an unrelated root object must not turn `observations` into `is required`.
+    const text = zodRefusal(parsed.error, { input: { other: 1 } });
+    expect(text).toBe("nested.observations must be a list.");
+    expect(text).not.toContain("is required");
   });
 
   it("lists enum values and truncates long enum lists with count and first names", () => {
@@ -118,33 +132,48 @@ describe("zodRefusal", () => {
     );
   });
 
-  it("expands discriminated unions to the matching branch and lists all its faults", () => {
-    const schema = z.union([
+  it("translates z.union and z.discriminatedUnion including unknown or missing discriminators", () => {
+    const unionSchema = z.union([
       z.object({ method: z.literal("property"), cases: z.number().int().min(1), seed: z.string() }),
       z.object({ method: z.literal("bounded"), bound: z.string().min(1) }),
     ]);
     const input = { method: "property", cases: 0, seed: 123 };
-    const r = schema.safeParse(input);
+    const r = unionSchema.safeParse(input);
     if (r.success) throw new Error("expected parse failure");
     const text = zodRefusal(r.error, { input });
     expect(text).toContain("cases is 0, and at least 1 pass.");
     expect(text).toContain("seed is a number (123), and text passes.");
 
-    const badKind = { method: "magic" };
-    const rBad = schema.safeParse(badKind);
-    if (rBad.success) throw new Error("expected parse failure");
-    expect(zodRefusal(rBad.error, { input: badKind })).toBe(
-      'method is "magic"; use one of: "property", "bounded".',
+    const discSchema = z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("plan"), reason: z.string().min(1) }),
+      z.object({ kind: z.literal("run"), id: z.string().min(1) }),
+    ]);
+    const rUnknown = discSchema.safeParse({ kind: "bogus" });
+    if (rUnknown.success) throw new Error("expected parse failure");
+    expect(zodRefusal(rUnknown.error, { input: { kind: "bogus" }, prefix: "validation" })).toBe(
+      'validation.kind is "bogus"; use one of: "plan", "run".',
+    );
+
+    const rMissing = discSchema.safeParse({});
+    if (rMissing.success) throw new Error("expected parse failure");
+    expect(zodRefusal(rMissing.error, { input: {}, prefix: "validation" })).toBe(
+      'validation.kind is required; use one of: "plan", "run".',
     );
   });
 
-  it("reports unrecognized keys and respects parameter prefixes", () => {
-    const schema = z.strictObject({ id: z.string() });
-    const input = { id: "ok", extra: 1 };
+  it("reports unrecognized keys, respects parameter prefixes, and renames fields", () => {
+    const schema = z.strictObject({ requestId: z.string().min(1) });
+    const input = { requestId: "", extra: 1 };
     const r = schema.safeParse(input);
     if (r.success) throw new Error("expected parse failure");
-    expect(zodRefusal(r.error, { input, prefix: "validation" })).toBe(
-      "validation has unrecognized field extra; remove it.",
+    expect(
+      zodRefusal(r.error, {
+        input,
+        prefix: "response",
+        rename: { requestId: "request_id" },
+      }),
+    ).toBe(
+      "response.request_id is empty, and it needs non-empty text. response has unrecognized field extra; remove it.",
     );
   });
 
@@ -166,8 +195,10 @@ describe("zodRefusal", () => {
     );
   });
 
-  it("never prints raw JSON and accounts for every fault across 500 seeded cases", () => {
-    // Formal verification property test: deterministic PRNG over varied schemas and invalid inputs.
+  it("never prints raw JSON and accounts for every fault at a sentence boundary across 500 seeded cases", () => {
+    // Formal verification property test: deterministic PRNG over varied schemas
+    // (including a real z.discriminatedUnion) and invalid inputs. Expected path
+    // strings are computed independently here, never through formatZodPath.
     let state = 0x5a0d_9094;
     const next = () => {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -181,6 +212,10 @@ describe("zodRefusal", () => {
     const int = (lo: number, hi: number) => lo + Math.floor(next() * (hi - lo + 1));
 
     const enumChoices = ["alpha", "beta", "gamma", "delta"] as const;
+    const detailSchema = z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("note"), summary: z.string().min(1).max(16) }),
+      z.object({ kind: z.literal("score"), value: z.number().int().min(1).max(10) }),
+    ]);
     const schema = z.strictObject({
       id: z
         .string()
@@ -189,6 +224,7 @@ describe("zodRefusal", () => {
         .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
       mode: z.enum(enumChoices),
       count: z.number().int().min(1).max(100),
+      detail: detailSchema,
       items: z
         .array(
           z.object({
@@ -203,8 +239,21 @@ describe("zodRefusal", () => {
     const badIds = ["", "UPPER_CASE", "a".repeat(25), 123, null, undefined, '{"code":"x"}'];
     const badModes = ["other", 42, undefined, '[{"code":"y"}]'];
     const badCounts = [0, 150, 2.5, "ten", undefined];
+    const badDetails = [
+      { kind: "unknown" },
+      {},
+      { kind: "note", summary: "" },
+      { kind: "score", value: 99 },
+    ];
     const badGoals = ["", "g".repeat(28), 99, undefined];
     const badTags = ["three", 7, undefined];
+
+    const expectedPathOf = (path: readonly PropertyKey[]): string =>
+      path.reduce<string>(
+        (acc, seg) =>
+          typeof seg === "number" ? `${acc}[${seg}]` : acc ? `${acc}.${String(seg)}` : String(seg),
+        "",
+      );
 
     for (let i = 0; i < 500; i++) {
       const itemCount = int(0, 7);
@@ -216,6 +265,7 @@ describe("zodRefusal", () => {
         id: next() < 0.6 ? pick(badIds) : "good-id",
         mode: next() < 0.5 ? pick(badModes) : "alpha",
         count: next() < 0.5 ? pick(badCounts) : 10,
+        detail: next() < 0.6 ? pick(badDetails) : { kind: "note", summary: "ok" },
         items,
       };
       if (next() < 0.3) input.bogus = "extra";
@@ -225,23 +275,29 @@ describe("zodRefusal", () => {
 
       const text = zodRefusal(parsed.error, { input });
       expect(text.length).toBeGreaterThan(0);
-      // Never raw JSON validator output
       expect(text).not.toContain('[{"code"');
       expect(text).not.toContain('"path":');
       expect(text).not.toContain('"message":');
+      expect(text).not.toContain("Invalid discriminator value");
 
-      // Every top-level issue path must appear in the refusal, and every
-      // array-item issue must appear either by its exact path or its sibling template.
+      // Match each fault at a sentence or list-item boundary (never bare substring).
       for (const issue of parsed.error.issues) {
         if (issue.code === "unrecognized_keys") {
           for (const key of (issue as { keys?: string[] }).keys ?? []) {
-            expect(text).toContain(key);
+            expect(text).toMatch(
+              new RegExp(`unrecognized fields? [^.]*\\b${escapeRegExp(key)}\\b`),
+            );
           }
           continue;
         }
-        const exact = formatZodPath(issue.path);
-        const templated = exact.replace(/\[\d+\]/g, "[*]");
-        expect(text.includes(exact) || text.includes(templated)).toBe(true);
+        const exact = expectedPathOf(issue.path);
+        const wildcard = exact.replace(/\[\d+\]/g, "[*]");
+        const atBoundary = new RegExp(`(?:^|\\. |, |and )${escapeRegExp(exact)}(?=[ .,(:])`);
+        const foldedBoundary = new RegExp(`items at ${escapeRegExp(wildcard)} \\(`);
+        expect(
+          atBoundary.test(text) || (wildcard !== exact && foldedBoundary.test(text)),
+          `missing ${exact} in "${text}"`,
+        ).toBe(true);
       }
     }
   });

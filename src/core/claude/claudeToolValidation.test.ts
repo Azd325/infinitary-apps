@@ -3,39 +3,61 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { AcpToolServer } from "../antigravity/acpToolServer";
 import { piToolOf } from "../pi/toolSpec";
 import { boundTool, stringEnum, zodParameter } from "../session/tools";
 import { claudeToolServer } from "./claudeTaskTools";
 
 /**
- * INF-9094 part p2-schema-translator: schema refusals on the Claude seat's
- * MCP tool server and uncaught ZodErrors inside any bound tool's run go
- * through `zodRefusal` rather than the SDK's "Input validation error" or raw JSON.
+ * INF-9094 part p2-schema-translator: schema refusals on all three runtime
+ * boundaries (Claude MCP server, Pi prepareArguments, Antigravity
+ * AcpToolServer) and uncaught ZodErrors inside any bound tool's run go
+ * through `zodRefusal` rather than raw SDK/validator output.
  */
-describe("claudeToolServer and boundTool schema refusals", () => {
-  it("translates MCP input validation failures into plain sentences without Input validation error or JSON", async () => {
-    const innerSchema = z.object({
-      id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-      mode: z.enum(["plan", "run"]),
-      parts: z.array(z.object({ goal: z.string().min(1).max(20) })),
-    });
-    const demoTool = boundTool({
-      name: "demo_tool",
-      label: "Demo",
-      description: "Demo tool",
-      parameters: Type.Object({
-        id: Type.String({ pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }),
-        mode: stringEnum(["plan", "run"]),
-        parts: Type.Array(
-          Type.Object({
-            goal: Type.String({ minLength: 1, maxLength: 20 }),
-          }),
-        ),
-        payload: Type.Optional(zodParameter(innerSchema)),
-      }),
-      run: () => ({ text: "ok" }),
-    });
+describe("runtime tool validation boundaries (Claude, Pi, Antigravity)", () => {
+  const actionUnion = Type.Union([
+    Type.Object({ kind: Type.Literal("open"), target: Type.String({ minLength: 1 }) }),
+    Type.Object({ kind: Type.Literal("close"), reason: Type.String({ minLength: 1 }) }),
+  ]);
+  const demoTool = boundTool({
+    name: "demo_tool",
+    label: "Demo",
+    description: "Demo tool",
+    parameters: Type.Object({
+      id: Type.String({ pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }),
+      mode: stringEnum(["plan", "run"]),
+      action: actionUnion,
+      parts: Type.Array(
+        Type.Object({
+          goal: Type.String({ minLength: 1, maxLength: 20 }),
+        }),
+      ),
+      payload: Type.Optional(zodParameter(z.object({ label: z.string().min(1) }))),
+    }),
+    run: () => ({ text: "ok" }),
+  });
 
+  const badArgs = {
+    id: "Bad_ID",
+    mode: "bogus",
+    action: { kind: "other" },
+    parts: [{ goal: "x".repeat(25) }, { goal: "y".repeat(30) }],
+  };
+
+  function expectTranslatedRefusal(text: string) {
+    expect(text).not.toContain("Input validation error");
+    expect(text).not.toContain("Invalid discriminator value");
+    expect(text).not.toContain("Received arguments:");
+    expect(text).not.toContain('[{"code"');
+    expect(text).toContain("demo_tool refused:");
+    expect(text).toContain('id is "Bad_ID"');
+    expect(text).toContain('mode is "bogus"; use one of: "plan", "run".');
+    expect(text).toContain('action.kind is "other"; use one of: "open", "close".');
+    expect(text).toContain("parts[0].goal (25 chars) and parts[1].goal (30 chars)");
+    expect(text).toContain("at most 20 characters pass.");
+  }
+
+  it("translates MCP input validation failures on the Claude seat", async () => {
     const server = claudeToolServer([demoTool]);
     const client = new Client({ name: "test-client", version: "1.0.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -43,55 +65,69 @@ describe("claudeToolServer and boundTool schema refusals", () => {
     await client.connect(clientTransport);
 
     try {
-      const result = await client.callTool({
-        name: "demo_tool",
-        arguments: {
-          id: "Bad_ID",
-          mode: "bogus",
-          parts: [{ goal: "x".repeat(25) }, { goal: "y".repeat(30) }],
-        },
-      });
+      const result = await client.callTool({ name: "demo_tool", arguments: badArgs });
       expect(result.isError).toBe(true);
       const text = (result.content as { type: string; text: string }[])[0]?.text ?? "";
-      expect(text).not.toContain("Input validation error");
-      expect(text).not.toContain('[{"code"');
-      expect(text).toContain("demo_tool refused:");
-      expect(text).toContain('id is "Bad_ID"');
-      expect(text).toContain('mode is "bogus"; use one of: "plan", "run".');
-      expect(text).toContain("parts[0].goal (25 chars) and parts[1].goal (30 chars)");
-      expect(text).toContain("at most 20 characters pass.");
+      expectTranslatedRefusal(text);
     } finally {
       await client.close();
       await server.instance.close();
     }
   });
 
-  it("translates uncaught ZodErrors thrown inside a bound tool's run on both Pi and Claude", async () => {
-    const strictSchema = z.object({
+  it("translates argument failures in Pi's prepareArguments before Pi's own validator", () => {
+    const pi = piToolOf(demoTool);
+    expect(pi.prepareArguments).toBeTypeOf("function");
+    let thrown = "";
+    try {
+      pi.prepareArguments?.(badArgs);
+    } catch (error) {
+      thrown = error instanceof Error ? error.message : String(error);
+    }
+    expectTranslatedRefusal(thrown);
+    // Non-object arguments pass through untouched so Pi's own unreadable-JSON error runs.
+    expect(pi.prepareArguments?.(undefined)).toBeUndefined();
+    expect(pi.prepareArguments?.("not-an-object")).toBe("not-an-object");
+  });
+
+  it("translates argument failures on the Antigravity AcpToolServer without JSON pointers or truncation", async () => {
+    const server = new AcpToolServer([demoTool]);
+    const result = await server.call("demo_tool", badArgs);
+    expect(result.isError).toBe(true);
+    const text = (result.content as { type: string; text: string }[])[0]?.text ?? "";
+    expectTranslatedRefusal(text);
+    expect(text).not.toContain("/parts/");
+  });
+
+  it("translates uncaught ZodErrors inside boundTool without reading the wrong root object", async () => {
+    const innerSchema = z.object({
+      observations: z.array(z.string()),
       count: z.number().int().min(1).max(5),
-      tag: z.enum(["a", "b"]),
     });
     const throwingTool = boundTool({
       name: "inner_parse",
       label: "Inner parse",
-      description: "Parses inside run",
+      description: "Parses an inner sub-object without calling parseWithZodRefusal",
       parameters: Type.Object({
-        count: Type.Number(),
-        tag: Type.String(),
+        nested: Type.Unsafe<Record<string, unknown>>({ type: "object" }),
       }),
       run: (params) => {
-        strictSchema.parse(params);
+        innerSchema.parse(params.nested);
         return { text: "ok" };
       },
     });
 
-    // Pi boundary
     const pi = piToolOf(throwingTool);
     await expect(
-      pi.execute("call-1", { count: 9, tag: "z" }, undefined, undefined, undefined as never),
-    ).rejects.toThrow('count is 9, and at most 5 pass. tag is "z"; use one of: "a", "b".');
+      pi.execute(
+        "call-1",
+        { nested: { observations: "x", count: 9 } },
+        undefined,
+        undefined,
+        undefined as never,
+      ),
+    ).rejects.toThrow("observations must be a list. count is too large; at most 5 pass.");
 
-    // Claude MCP boundary
     const server = claudeToolServer([throwingTool]);
     const client = new Client({ name: "test-client", version: "1.0.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -100,11 +136,12 @@ describe("claudeToolServer and boundTool schema refusals", () => {
     try {
       const result = await client.callTool({
         name: "inner_parse",
-        arguments: { count: 9, tag: "z" },
+        arguments: { nested: { observations: "x", count: 9 } },
       });
       expect(result.isError).toBe(true);
       const text = (result.content as { type: string; text: string }[])[0]?.text ?? "";
-      expect(text).toBe('count is 9, and at most 5 pass. tag is "z"; use one of: "a", "b".');
+      expect(text).toBe("observations must be a list. count is too large; at most 5 pass.");
+      expect(text).not.toContain("is required");
       expect(text).not.toContain('[{"code"');
     } finally {
       await client.close();
