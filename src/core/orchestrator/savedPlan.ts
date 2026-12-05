@@ -3,8 +3,11 @@ import { planCounts, type TaskPlan } from "@shared/taskPlan";
 /** How long ago, in the words the first mate's context and a crewmate's answers both use. */
 export function ageText(ms: number): string {
   const minutes = Math.floor(Math.max(0, ms) / 60_000);
+  // i18n-exempt: served to a model, never shown to a person
   if (minutes < 1) return "just now";
+  // i18n-exempt: served to a model, never shown to a person
   if (minutes < 60) return `${minutes}m ago`;
+  // i18n-exempt: served to a model, never shown to a person
   return `${Math.floor(minutes / 60)}h ago`;
 }
 
@@ -18,8 +21,10 @@ export function ageText(ms: number): string {
  */
 export function savedPlanText(plan: TaskPlan, now: number): string {
   const { done, total, current } = planCounts(plan.items);
+  // i18n-exempt: served to a crewmate's model, never shown to a person
   const where = current ? current.label : done === total ? "all done" : "between items";
   const items = plan.items.map(({ label, short, state }) => ({ label, short, state }));
+  // i18n-exempt: served to a crewmate's model, never shown to a person
   return `saved plan, sent ${ageText(now - plan.at)}, reads ${done} of ${total} · ${where}: ${JSON.stringify(items)}`;
 }
 

@@ -56,13 +56,13 @@ import {
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
-import { ageText } from "./savedPlan";
 import {
   answersWithAuthorWordsMarked,
   readerDataLine,
   servedTaskTitle,
   withReaderDataReminder,
 } from "./readerData";
+import { ageText } from "./savedPlan";
 import { scheduleText } from "./scheduler";
 
 /** The open messages the context block lists, newest first; open_work reads them all. */

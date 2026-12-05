@@ -592,6 +592,7 @@ export class ReportIntake {
     // while an item is still to be done its answer hands the saved list back.
     const plan = planOf(this.options.tasks.timeline(task.id));
     if (plan && planOpen(plan))
+      // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
       receipt.push(
         `Your ${savedPlanText(plan, this.options.now?.() ?? Date.now())}. If your work has moved past it, send the whole list with note_progress.`,
       );
@@ -963,6 +964,7 @@ export class ReportIntake {
     );
     this.host.noteTaskActivity(task);
     if (items) return "Noted on your task's timeline, with your plan.";
+    // i18n-exempt: an answer served to the crewmate's model, never shown to a person
     return saved
       ? `Noted on your task's timeline; your ${savedPlanText(saved, this.options.now?.() ?? Date.now())}. If an item has moved, send the whole list with your next note.`
       : "Noted on your task's timeline.";

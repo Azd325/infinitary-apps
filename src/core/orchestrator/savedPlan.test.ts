@@ -4,8 +4,9 @@
  * it saved, and a note without a list, a report while an item is still to
  * be done, and the fold line hand it back.
  */
-import { describe, expect, it, vi } from "vitest";
+
 import { type PlanItem, planOf, type TaskPlan } from "@shared/taskPlan";
+import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -110,7 +111,18 @@ describe("a report's answer while the saved plan has an item to do", () => {
  */
 describe("the list handed back round-trips unchanged", () => {
   const STATES = ["done", "current", "next", "skipped"] as const;
-  const PIECES = ['"quoted"', "back\\slash", "naïve café", "東京", "  two  spaces ", "Rebase", "\ttab", "emoji ✓", "}]{", "plain"];
+  const PIECES = [
+    '"quoted"',
+    "back\\slash",
+    "naïve café",
+    "東京",
+    "  two  spaces ",
+    "Rebase",
+    "\ttab",
+    "emoji ✓",
+    "}]{",
+    "plain",
+  ];
   const SEED = 9143;
   const CASES = 200;
 
@@ -133,22 +145,28 @@ describe("the list handed back round-trips unchanged", () => {
 
   it(`holds for ${CASES} generated lists, seed ${SEED}`, async () => {
     const next = random(SEED);
-    const pick = <T>(from: readonly T[]) => from[Math.floor(next() * from.length)]!;
+    const pick = <T>(from: readonly T[]): T => from[Math.floor(next() * from.length)] as T;
     const { h, taskId, progress, report } = await plannedTask();
     const compacted = () => h.tasks.timeline(taskId).some((event) => event.kind === "compacted");
     const saved = () =>
-      planOf(h.tasks.timeline(taskId))?.items.map(({ label, short, state }) => ({ label, short, state }));
+      planOf(h.tasks.timeline(taskId))?.items.map(({ label, short, state }) => ({
+        label,
+        short,
+        state,
+      }));
     for (let n = 0; n < CASES; n++) {
       const size = 1 + (n % 12);
       const sent = Array.from({ length: size }, (_, i) => ({
         label: `${pick(PIECES)} ${pick(PIECES)} ${i}`,
         short: pick(PIECES),
         // Every state shows up in every list of four or more.
-        state: i < 4 ? STATES[(i + n) % 4]! : pick(STATES),
+        state: i < 4 ? (STATES[(i + n) % 4] as PlanItem["state"]) : pick(STATES),
       }));
       // A second apart, as notes are: compaction folds whole milliseconds.
       vi.setSystemTime(Date.now() + 1_000);
-      expect(progress(`List ${n}.`, sent)).toBe("Noted on your task's timeline, with your plan.");
+      expect(await progress(`List ${n}.`, sent)).toBe(
+        "Noted on your task's timeline, with your plan.",
+      );
       const before = saved();
       // What the host saved is the list as readPlanItems tidies its spaces.
       expect(before).toEqual(
@@ -159,12 +177,14 @@ describe("the list handed back round-trips unchanged", () => {
         })),
       );
       vi.setSystemTime(Date.now() + 1_000);
-      const fromNote = handedBack(progress(`Still going ${n}.`));
+      const fromNote = handedBack(await progress(`Still going ${n}.`));
       expect(fromNote).toEqual(before);
       vi.setSystemTime(Date.now() + 1_000);
-      expect(progress(`Sent back ${n}.`, fromNote)).toBe("Noted on your task's timeline, with your plan.");
+      expect(await progress(`Sent back ${n}.`, fromNote)).toBe(
+        "Noted on your task's timeline, with your plan.",
+      );
       expect(saved()).toEqual(before);
-      if (before!.some((item) => item.state === "current" || item.state === "next")) {
+      if (before?.some((item) => item.state === "current" || item.state === "next")) {
         const fromReport = handedBack(await report(`Report ${n}.`));
         expect(fromReport).toEqual(before);
         vi.setSystemTime(Date.now() + 1_000);

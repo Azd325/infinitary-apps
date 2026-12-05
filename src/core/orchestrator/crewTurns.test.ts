@@ -292,7 +292,7 @@ describe("a crewmate's turn after its conversation folded into a summary", () =>
     return {
       crewmate,
       saved,
-      progress: h.specs[0]!.onProgress!,
+      progress: (text: string, plan?: unknown) => h.specs[0]?.onProgress?.(text, plan),
       key: h.tasks.get(taskId)?.key ?? "",
       read: async () => {
         crewmate.emit({ type: "request_started" });
