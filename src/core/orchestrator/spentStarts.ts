@@ -170,6 +170,12 @@ type Group = {
   at: number;
   facts: SpentStartFacts;
   tasks: string[];
+  /**
+   * The models each task's own stop found with room, by Pi key: the card
+   * offers the latest stop's, and a project's Use on can leave one of them
+   * out for another listed task (docs/subscriptions-tab.md, "Use on").
+   */
+  rooms: Map<string, Set<string>>;
   /** The captain's model for this group's work until the reset, by its Pi key; model selection reads it (`held`). */
   model?: string;
   /** The captain chose Leave them: each later start is told on its own, naming that choice. */
@@ -233,7 +239,13 @@ export class SpentStarts {
     if (group?.model) return false;
     if (!group) {
       const at = this.core.now();
-      const fresh: Group = { id: `${at}.${++this.opened}`, at, facts, tasks: [] };
+      const fresh: Group = {
+        id: `${at}.${++this.opened}`,
+        at,
+        facts,
+        tasks: [],
+        rooms: new Map(),
+      };
       group = fresh;
       this.groups.set(key, fresh);
       this.atReset(key, fresh);
@@ -250,6 +262,7 @@ export class SpentStarts {
     }
     group.facts = facts;
     if (!group.tasks.includes(taskId)) group.tasks.push(taskId);
+    group.rooms.set(taskId, new Set(facts.spent.room.map((room) => room.model)));
     if (!this.core.options.tasks.get(taskId)) group.unlisted = true;
     const card = spentStartCard(
       group.facts,
@@ -264,8 +277,9 @@ export class SpentStarts {
 
   /**
    * The captain's answer on the card: run the group's work on `model` until
-   * the reset, starting each listed task on it now, or, with no model, leave
-   * them as they are.
+   * the reset, starting on it now each listed task whose own stop found room
+   * there, or, with no model, leave them as they are. A listed task whose
+   * stop did not stays on its usual route, and the first mate hears which.
    */
   answer(deviceId: string, bucket: Slot, model: string): void {
     const key = `${deviceId}|${bucket}`;
@@ -273,8 +287,10 @@ export class SpentStarts {
     if (!group) return;
     if (model) {
       group.model = model;
-      for (const taskId of group.tasks) void this.startOn(taskId, model);
-      group.tasks = [];
+      const fits = (taskId: string) => group.rooms.get(taskId)?.has(model) === true;
+      for (const taskId of group.tasks.filter(fits)) void this.startOn(taskId, model);
+      group.tasks = group.tasks.filter((taskId) => !fits(taskId));
+      this.tellNotOn(group, model);
     } else group.left = true;
     // With no reading of when it resets, the answer covers only the tasks the card listed.
     if (group.facts.spent.resetsAt === undefined) this.forget(key, group);
@@ -337,7 +353,8 @@ export class SpentStarts {
       spentStartCardId(group.facts.deviceId, group.facts.bucket),
       m.cardSpentStartReset(),
     );
-    if (!group.model && !group.left) this.tell(group, true);
+    // After Run on, only the listed tasks the captain's model did not fit are still the group's.
+    if (!group.left) this.tell(group, true);
   }
 
   /** The group's tasks still open with nothing running. */
@@ -396,6 +413,21 @@ export class SpentStarts {
       "agent",
       record.id,
     );
+  }
+
+  /** Listed tasks the captain's model did not fit, which stay on their usual route. */
+  private tellNotOn(group: Group, model: string): void {
+    const tasks = this.waiting(group);
+    const first = tasks[0];
+    if (!first) return;
+    const label = group.facts.spent.room.find((room) => room.model === model)?.label ?? model;
+    this.core
+      .hooks()
+      .notifyOp(
+        { facts: { ...wakeFacts(group.facts), at: this.core.now(), tasks, notOn: label } },
+        "agent",
+        first.id,
+      );
   }
 
   /** One task on the captain's model: named on its record as the captain's, then started as the captain's own Start. */

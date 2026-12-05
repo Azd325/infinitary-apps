@@ -182,6 +182,25 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       words:
         "[fm-op] Mac mini's Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so this task could not start and is open with nothing running: INF-2606 \"Restructure the wakes file\". The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.",
     },
+    {
+      // INF-9362 F34, the captain's pick b: Run on starts only the listed tasks that may use the model.
+      name: "listed tasks the captain's Run on model did not fit",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2607" }],
+          notOn: "Claude Haiku 5.5",
+        },
+      },
+      words:
+        "[fm-op] The captain chose Run on Claude Haiku 5.5 on the app's card for Mac mini's Claude allowance for hard tasks, which is spent until 2026-11-05T20:32:08.000Z, but these tasks it stopped found no room on Claude Haiku 5.5 where they run, such as when their project does not use that model's account, so the app left them on their usual route, open with nothing running: INF-2607 \"Restructure the wakes file\". The app tells you once the allowance resets; raise no card of your own about them, and start none of them again before then unless the captain asks you to.",
+    },
   ],
   "queued-started": [
     {

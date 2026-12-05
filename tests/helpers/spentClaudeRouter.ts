@@ -14,6 +14,8 @@ export type SpentReading = {
   resetsAtMs: number | undefined;
   haikuLeft?: number;
   opusLeft?: number;
+  /** Whether Use on leaves the task an account serving the model; every account is on All projects when unset. */
+  servesProject?: (taskId: string | undefined, modelId: string | undefined) => boolean;
 };
 
 /**
@@ -59,6 +61,7 @@ export function spentClaudeRouter(db: AppDatabase, reading: SpentReading) {
       latest: () => undefined,
     } as unknown as QuotaService,
     availableModels: () => [opus, haiku],
+    servesProject: (_provider, taskId, modelId) => reading.servesProject?.(taskId, modelId) ?? true,
     slots: {
       routable: (available: { provider: string; id: string }[]) => ({
         models: available.flatMap((model) => slotsOf(model).map((slot) => ({ ...model, slot }))),

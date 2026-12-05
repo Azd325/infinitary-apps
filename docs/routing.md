@@ -149,7 +149,8 @@ A card that lists no task asks about the next starts there and says to start the
 A card that lists tasks beside such a start, in either order, adds that line when it reads a reset, since its choice cannot start what it does not list.
 A card with nothing to choose sits at a note's priority, below every decision.
 The first mate hears once per group (`spent-start`, docs/inbox.md), a few seconds after its first failure so starts the queue makes one after another are listed together, and no failure in the group sends its own `queued-start-failed`.
-The captain's model is kept as the group's typed answer: every listed task still open with nothing running is named that model on its record, as the captain's, and started as the captain's Start.
+The captain's model is kept as the group's typed answer: every listed task still open with nothing running whose own stop found room on that model is named it on its record, as the captain's, and started as the captain's Start.
+A listed task whose own stop did not, such as one whose project's Use on leaves out the account serving that model (`docs/subscriptions-tab.md`, "Use on"), stays on its usual route, unnamed, and the same wake with `notOn` tells the Firstmate which tasks those are and that it hears again at the reset.
 Until the reset, model selection holds that answer for every later start the allowance would stop there (`decideHeld`): a queued start, a spawn, a Review carefully press and a repair's assessment route to the captain's model, as a one-off pin, without a card.
 A premium ask or an escalation keeps its own route and waits for its level's reset, as above.
 Work that names a model keeps its own route too and waits for that model, as a named model does (below), since a pin to the captain's model would read as the named one served.

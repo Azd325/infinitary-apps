@@ -112,6 +112,36 @@ describe("a start a spent allowance stops", () => {
     expect(spentWakes()).toEqual([]);
   });
 
+  // INF-9362 F34, the captain's pick b: Run on starts only the listed tasks that may use the model.
+  it("starts only the listed tasks that may use the captain's model and tells the first mate the rest", async () => {
+    const { commission, supervisor, sessionSpecs, tasks, reading, spentWakes, resetsAt } = world();
+    // Use on leaves the settings screen's project no account that serves Haiku.
+    reading.servesProject = (taskId, modelId) =>
+      !(modelId === haiku.id && tasks.get(taskId ?? "")?.title === "Port the settings screen");
+    const kept = await commission("Port the settings screen");
+    const first = await commission("Rework the sync engine");
+    await kept.started;
+    await first.started;
+    await tick();
+    supervisor.cardActions.act(CARD, "run-0");
+    await vi.waitFor(() => expect(sessionSpecs).toHaveLength(1));
+    await tick();
+    expect(sessionSpecs).toHaveLength(1);
+    expect(tasks.get(first.taskId)?.shape?.override_model_id).toBe(`${haiku.provider}/${haiku.id}`);
+    expect(tasks.get(kept.taskId)?.shape?.override_model_id).toBeUndefined();
+    expect(tasks.get(kept.taskId)?.status).toBe("open");
+    const told = spentWakes();
+    expect(told).toHaveLength(1);
+    expect(told[0]).toContain("The captain chose Run on Claude Haiku 5.5");
+    expect(told[0]).toContain('"Port the settings screen"');
+    expect(told[0]).not.toContain('"Rework the sync engine"');
+    await vi.advanceTimersByTimeAsync(resetsAt - Date.now() + 60_000);
+    const reset = spentWakes().filter((line) => line.includes("reset. These tasks"));
+    expect(reset).toHaveLength(1);
+    expect(reset[0]).toContain('"Port the settings screen"');
+    expect(reset[0]).not.toContain('"Rework the sync engine"');
+  });
+
   // INF-9185 F4: told one by one, so none waits silently, naming the captain's Leave them.
   it("tells later starts one by one after the captain chose to leave them, naming that choice", async () => {
     const { commission, supervisor, sessionSpecs, card, spentWakes } = world();

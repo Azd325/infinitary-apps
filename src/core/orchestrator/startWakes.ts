@@ -101,6 +101,12 @@ export type StartFacts =
       reset?: true;
       /** The captain chose Leave them on the app's card: one later start it stopped, told on its own. */
       left?: true;
+      /**
+       * The captain chose Run on this model, by label, and these listed
+       * tasks' own stops found no room on it, such as when their project's
+       * Use on leaves its account out: they stay on their usual route.
+       */
+      notOn?: string;
     }
   | {
       /**
@@ -440,6 +446,9 @@ export const START_WORDS: KindWords<StartFacts> = {
     // i18n-exempt: a wake served to the first mate's model
     if (facts.left)
       return `[fm-op] ${allowance} is spent${resets}, so this task could not start and is open with nothing running: ${tasks}. The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.`;
+    // i18n-exempt: a wake served to the first mate's model
+    if (facts.notOn)
+      return `[fm-op] The captain chose Run on ${facts.notOn} on the app's card for ${allowance}, which is spent${resets}, but these tasks it stopped found no room on ${facts.notOn} where they run, such as when their project does not use that model's account, so the app left them on their usual route, open with nothing running: ${tasks}. ${facts.resetsAt !== undefined ? "The app tells you once the allowance resets; raise no card of your own about them, and start none of them again before then unless the captain asks you to." : "No reading says when it resets; raise no card of your own about them, and start one again with update_task start_now only if the captain asks you to."}`;
     // i18n-exempt: a wake served to the first mate's model
     const room =
       facts.room.length > 0
