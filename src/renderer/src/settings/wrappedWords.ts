@@ -1,7 +1,12 @@
 import { formatLanguageDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
-import type { WrappedColors, WrappedLook, WrappedNumber } from "@shared/wrappedPicture";
+import {
+  presentNumbers,
+  type WrappedColors,
+  type WrappedLook,
+  type WrappedNumber,
+} from "@shared/wrappedPicture";
 import { dollars } from "./usageWords";
 
 /**
@@ -139,11 +144,15 @@ function shortDollars(usd: number): string {
   });
 }
 
-/** The figure for `number`, or undefined when the read has nothing for it. */
+/**
+ * The figure for `number`, or undefined when the read has nothing for it.
+ * presentNumbers alone decides presence, so the view's places and the drawn figures line up.
+ */
 export function wrappedFigure(
   number: WrappedNumber,
   read: UsageWrapped,
 ): WrappedFigure | undefined {
+  if (!presentNumbers(read).has(number)) return undefined;
   const value = figureValue(number, read);
   if (value === undefined) return undefined;
   return { number, label: numberLabel(number), note: numberNote(number), ...value };
@@ -159,9 +168,7 @@ function figureValue(
     case "day":
       return read.bestDay === undefined ? undefined : { value: weekdayName(read.bestDay) };
     case "cost":
-      return read.cost === undefined || read.cost <= 0
-        ? undefined
-        : { value: shortDollars(read.cost) };
+      return read.cost === undefined ? undefined : { value: shortDollars(read.cost) };
     case "course":
       return read.decisions
         ? {
@@ -184,11 +191,11 @@ function figureValue(
             unit: m.wrappedRunUnit({ count: read.longestRunDays }),
           };
     case "models":
-      return read.models.length === 0 ? undefined : { value: formatNumber(read.models.length) };
+      return { value: formatNumber(read.models.length) };
     case "calls":
       return read.decisions ? { value: formatNumber(read.decisions.made) } : undefined;
     case "tokens":
-      return read.tokens === undefined || read.tokens <= 0
+      return read.tokens === undefined
         ? undefined
         : { value: formatNumber(read.tokens, { notation: "compact", maximumFractionDigits: 1 }) };
   }

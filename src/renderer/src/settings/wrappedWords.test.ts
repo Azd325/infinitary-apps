@@ -28,6 +28,15 @@ describe("the longest run on a Wrapped picture", () => {
   });
 });
 
+// The approved Wrapped plan: a number with nothing recorded is absent, never zero.
+describe("a number with nothing recorded", () => {
+  it("has no figure, as it has no place on the picture", () => {
+    expect(wrappedFigure("cost", { ...read, cost: 0 })).toBeUndefined();
+    expect(wrappedFigure("tokens", { ...read, tokens: 0 })).toBeUndefined();
+    expect(wrappedFigure("models", read)).toBeUndefined();
+  });
+});
+
 // The careful review of the Wrapped view: an all-time record over two years
 // read like part of one year, so its corner names each day's year.
 describe("the corner stamp of a Wrapped picture", () => {
