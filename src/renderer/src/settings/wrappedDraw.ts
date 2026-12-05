@@ -650,6 +650,7 @@ export function drawWrapped(canvas: HTMLCanvasElement, scene: WrappedScene): Wra
   canvas.height = PICTURE_HEIGHT;
   const context = canvas.getContext("2d");
   if (!context) return [];
+  context.direction = textDirection(scene.lang);
   const paint = new Painter(context, scene);
   paint.ground();
   LOOKS[scene.look](paint);

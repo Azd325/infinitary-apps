@@ -70,6 +70,7 @@ async function drawOnce(input: WrappedPictureInput): Promise<UsageWrappedPicture
     deadlineMs: DRAW_DEADLINE_MS,
   });
   if (!answer.ok) {
+    console.warn(`[wrapped picture] draw failed: ${answer.reason}`);
     throw new Error(m.settingsUsageWrappedPhoneUnavailable());
   }
   return usageWrappedPictureSchema.parse(answer.picture);

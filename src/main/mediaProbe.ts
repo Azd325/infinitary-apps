@@ -35,8 +35,14 @@ import {
  * way in a page that holds only a muted player: it must load, read a length
  * and seek to its start, middle and end with sound ready at each.
  *
- * Probes run one at a time, recordings and fonts alike, each in a window of
- * its own that is destroyed when it ends, however it ends.
+ * Usage's Wrapped picture for a paired phone (`./wrappedPicture.ts`,
+ * docs/usage.md "Wrapped") draws in the same hardened window through
+ * `runInHiddenWindow`, serving its bundled drawing script and font files
+ * as named assets under the run's one-time token.
+ *
+ * Runs happen one at a time — recordings, sound clips, fonts and Wrapped
+ * draws alike — each in a window of its own that is destroyed when it ends,
+ * however it ends.
  *
  * The process must have registered the frame scheme's privileges before
  * `app.ready` (`./frames/frameScheme.ts`): the window does that with the
@@ -101,7 +107,7 @@ function probeSession(): Session {
   ses.setPermissionCheckHandler(() => false);
   ses.setDevicePermissionHandler(() => false);
   ses.on("will-download", (event) => event.preventDefault());
-  // No request leaves the window: only the one file and its page answer.
+  // No request leaves the window: only the run's page, its files and any named assets (such as Wrapped's script and fonts) answer.
   ses.webRequest.onBeforeRequest({ urls: ["<all_urls>"] }, (details, callback) => {
     callback({ cancel: !details.url.startsWith(`${APP_FRAME_SCHEME}://${HOST}/`) });
   });

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { deflateSync } from "node:zlib";
 import type { WrappedPictureDrawer, WrappedPictureInput } from "@core/host";
 import type { Core } from "@core/index";
 import { openDatabase } from "@core/storage/db";
@@ -51,12 +52,89 @@ export function resetPhoneWrappedPictureInput(): void {
   lastPhoneWrappedPictureInput = undefined;
 }
 
-/** Stand-in PNG drawer for the phone test home (no Electron window): records input and returns a minimal valid PNG. */
+const STAND_IN_PNG_WIDTH = 1080;
+const STAND_IN_PNG_HEIGHT = 1350;
+
+function pngCrc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc ^= bytes[i] ?? 0;
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type: string, data: Uint8Array): Buffer {
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32BE(data.length, 0);
+  out.write(type, 4, 4, "ascii");
+  out.set(data, 8);
+  out.writeUInt32BE(pngCrc32(out.subarray(4, 8 + data.length)), 8 + data.length);
+  return out;
+}
+
+let cachedStandInWrappedPng: string | undefined;
+
+/**
+ * Encodes a valid 1080 x 1350 portrait PNG with Wrapped's dark space ground
+ * and colored tiles so Quick Look in phone tests displays a real-size picture
+ * rather than a blank 1x1 stand-in.
+ */
+function standInWrappedPngBase64(): string {
+  if (cachedStandInWrappedPng) return cachedStandInWrappedPng;
+  const w = STAND_IN_PNG_WIDTH;
+  const h = STAND_IN_PNG_HEIGHT;
+  const stride = 1 + w * 3;
+  const raw = Buffer.alloc(stride * h);
+  const paintRect = (
+    x0: number,
+    y0: number,
+    rw: number,
+    rh: number,
+    r: number,
+    g: number,
+    b: number,
+  ) => {
+    for (let y = y0; y < y0 + rh; y++) {
+      const row = y * stride + 1;
+      for (let x = x0; x < x0 + rw; x++) {
+        const idx = row + x * 3;
+        raw[idx] = r;
+        raw[idx + 1] = g;
+        raw[idx + 2] = b;
+      }
+    }
+  };
+  paintRect(0, 0, w, h, 0x0b, 0x10, 0x20); // space navy ground
+  paintRect(60, 270, 596, 320, 0x7d, 0xd3, 0xfc); // cyan lead tile
+  paintRect(680, 270, 340, 320, 0xf1, 0xf5, 0xf9); // light accent tile
+  paintRect(60, 614, 304, 240, 0xc4, 0xb5, 0xfd); // violet tile
+  paintRect(388, 614, 304, 240, 0xfb, 0x92, 0x3c); // amber tile
+  paintRect(716, 614, 304, 240, 0x1e, 0x29, 0x3b); // slate tile
+  paintRect(60, 940, 960, 34, 0x7d, 0xd3, 0xfc); // model share bar
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8; // 8-bit depth
+  ihdr[9] = 2; // RGB
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("IDAT", deflateSync(raw)),
+    pngChunk("IEND", new Uint8Array(0)),
+  ]);
+  cachedStandInWrappedPng = png.toString("base64");
+  return cachedStandInWrappedPng;
+}
+
+/** Stand-in PNG drawer for the phone test home (no Electron window): records input and returns a 1080 x 1350 PNG. */
 export const phoneWrappedPicture: WrappedPictureDrawer = async (input) => {
   lastPhoneWrappedPictureInput = input;
   return {
     name: `Infinitary Wrapped ${new Date(input.read.at).getFullYear()}.png`,
-    data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGCQAAAABQAB/4k6eQAAAABJRU5ErkJggg==",
+    data: standInWrappedPngBase64(),
   };
 };
 

@@ -567,7 +567,7 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
         if (!handler) throw new Error("inf:usage:wrapped-picture handler missing");
         return handler({ senderFrame: win.webContents.mainFrame, sender: win.webContents });
       });
-      expect(drawn.name).toMatch(/^Infinitary Wrapped.*\.png$/);
+      expect(drawn.name).toBe(`${m.wrappedFile()}.png`);
       const png = Buffer.from(drawn.data, "base64");
       expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);

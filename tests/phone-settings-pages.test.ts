@@ -243,9 +243,11 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     });
     expect(lastPhoneWrappedPictureInput?.read.days.length).toBeGreaterThan(0);
     expect(wrappedPicture.name).toMatch(/^Infinitary Wrapped \d{4}\.png$/);
-    expect(Buffer.from(wrappedPicture.data, "base64").subarray(0, 8)).toEqual(
+    const png = Buffer.from(wrappedPicture.data, "base64");
+    expect(png.subarray(0, 8)).toEqual(
       Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     );
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
     expect(tokens.empty).toBeUndefined();
     expect(tokens.daily.bars).toHaveLength(30);
     expect(tokens.where.rows.filter((row) => row.depth === 0).map((row) => row.name)).toEqual([
