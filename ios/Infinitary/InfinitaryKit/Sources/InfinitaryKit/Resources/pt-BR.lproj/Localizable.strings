@@ -813,14 +813,17 @@
 "cardSoundUnplayable" = "Não foi possível tocar este som.";
 "cardSoundWord" = "Som";
 "cardSpentStartBody" = "%2$@ esgotou a franquia para tarefas de nível %1$@ em %3$@, então estas tarefas não puderam começar:";
+"cardSpentStartBodyNone" = "%2$@ esgotou a franquia para tarefas de nível %1$@ em %3$@, então o trabalho não pôde começar lá.";
 "cardSpentStartHere" = "este computador";
 "cardSpentStartLeave" = "Deixar assim";
 "cardSpentStartMeta" = "Trabalho da tripulação";
 "cardSpentStartNoRoom" = "Nenhum outro modelo conectado lá tem franquia. Seu imediato fica sabendo quando ela renovar.";
+"cardSpentStartNoRoomUnread" = "Nenhum outro modelo conectado lá tem franquia, e nenhuma leitura diz quando ela renova.";
 "cardSpentStartReset" = "A franquia renovou";
 "cardSpentStartResets" = "Ela renova às %1$@.";
 "cardSpentStartRestarted" = "O app reiniciou; o próximo início interrompido pergunta de novo";
 "cardSpentStartRoom" = "Conectados lá e com franquia: %1$@. Sua escolha também vale para trabalho que ela parar lá depois, até a renovação.";
+"cardSpentStartRoomUnread" = "Conectados lá e com franquia: %1$@. Nenhuma leitura diz quando ela renova, então sua escolha vale só para as tarefas listadas aqui.";
 "cardSpentStartRun" = "Executar em %1$@";
 "cardSpentStartTitle" = "Iniciar o trabalho parado em %1$@ com outro modelo?";
 "cardSpentStartTitleNoRoom" = "%1$@ em %2$@ não tem mais franquia para este trabalho";

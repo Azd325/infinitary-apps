@@ -437,11 +437,11 @@ export const START_WORDS: KindWords<StartFacts> = {
       facts.resetsAt !== undefined ? ` until ${new Date(facts.resetsAt).toISOString()}` : "";
     // i18n-exempt: a wake served to the first mate's model
     if (facts.left)
-      return `[fm-op] ${allowance} is spent${resets}, so this task could not start and is open with nothing running: ${tasks}. The captain chose Leave them on the app's card for the work it stops there ${facts.resetsAt !== undefined ? "until the reset" : "and no reading says when it resets"}, so raise no card of your own about it and start it again only if the captain asks you to.`;
+      return `[fm-op] ${allowance} is spent${resets}, so this task could not start and is open with nothing running: ${tasks}. The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.`;
     // i18n-exempt: a wake served to the first mate's model
     const room =
       facts.room.length > 0
-        ? `The app put up its own card asking the captain whether to run them on ${facts.room.join(" or ")} until the reset; the captain's choice there also starts later work it stops, so raise no card of your own about it, and start none of them again unless the captain asks you to.`
+        ? `The app put up its own card asking the captain whether to run them on ${facts.room.join(" or ")}${facts.resetsAt !== undefined ? " until the reset; the captain's choice there also starts later work it stops" : "; no reading says when it resets, so the captain's choice there covers only these tasks"}, so raise no card of your own about it, and start none of them again unless the captain asks you to.`
         : `No other model signed in there has room, and the app's own note says so; raise no card of your own about it. ${facts.resetsAt !== undefined ? "The app tells you once the allowance resets." : "No reading says when it resets; update_task start_now tries one again."}`;
     return `[fm-op] ${allowance} is spent${resets}, so these tasks could not start and are open with nothing running: ${tasks}. ${room}`;
   },

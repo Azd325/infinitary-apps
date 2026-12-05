@@ -29057,6 +29057,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${provider} has used up its allowance for ${level} tasks on ${where}, so these tasks could not start:`;
   }
+  function cardSpentStartBodyNone(input2) {
+    const level = input2.level;
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصة ${provider} لمهام المستوى ${level} على ${where}، لذا لم يتمكن العمل من البدء هناك.`;
+      case "de":
+        return `${provider} hat sein Kontingent für Aufgaben der Stufe ${level} auf ${where} aufgebraucht, daher konnte dort keine Arbeit starten.`;
+      case "es":
+        return `${provider} agotó su asignación para tareas de nivel ${level} en ${where}, así que el trabajo no pudo empezar allí.`;
+      case "fr":
+        return `${provider} a épuisé son allocation pour les tâches de niveau ${level} sur ${where}, le travail n’a donc pas pu démarrer là-bas.`;
+      case "ja":
+        return `${where} の ${provider} が ${level} のタスク向けの利用枠を使い切ったため、そこで作業を始められませんでした。`;
+      case "ko":
+        return `${where}의 ${provider}가 ${level} 작업용 사용 한도를 다 써서 그곳에서 작업을 시작하지 못했어요.`;
+      case "pt-BR":
+        return `${provider} esgotou a franquia para tarefas de nível ${level} em ${where}, então o trabalho não pôde começar lá.`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已用完 ${level} 任务的额度，所以那里的工作没能开始。`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已用完 ${level} 任務的額度，所以那裡的工作沒能開始。`;
+      case "en-XA":
+        return `[${provider} ĥáš ûšéð ûþ îţš áļļöŵáñçé ƒöŕ ${level} ţášķš öñ ${where}, šö ŵöŕķ çöûļð ñöţ šţáŕţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ has used up its allowance for ‬${level}‮ tasks on ‬${where}‮, so work could not start there.‬`;
+    }
+    return `${provider} has used up its allowance for ${level} tasks on ${where}, so work could not start there.`;
+  }
   function cardSpentStartHere() {
     switch (currentLanguage()) {
       case "ar":
@@ -29165,6 +29195,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No other model signed in there has room. Your first mate hears when it resets.`;
   }
+  function cardSpentStartNoRoomUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك أي نموذج آخر مسجّل الدخول هناك حصة، ولا توجد قراءة تحدد موعد إعادة تعيينها.`;
+      case "de":
+        return `Kein anderes dort angemeldetes Modell hat Kontingent, und keine Messung sagt, wann es zurückgesetzt wird.`;
+      case "es":
+        return `Ningún otro modelo con sesión iniciada allí tiene asignación, y ninguna lectura indica cuándo se restablece.`;
+      case "fr":
+        return `Aucun autre modèle connecté là-bas n’a d’allocation, et aucune mesure n’indique quand elle se réinitialise.`;
+      case "ja":
+        return `そこでサインイン済みのほかのモデルにも利用枠がなく、リセットの時刻もわかりません。`;
+      case "ko":
+        return `그곳에 로그인된 다른 모델에도 한도가 남아 있지 않고, 언제 재설정되는지도 알 수 없어요.`;
+      case "pt-BR":
+        return `Nenhum outro modelo conectado lá tem franquia, e nenhuma leitura diz quando ela renova.`;
+      case "zh-Hans":
+        return `在那里已登录的其他模型也没有额度，也没有读数说明额度何时重置。`;
+      case "zh-Hant":
+        return `在那裡已登入的其他模型也沒有額度，也沒有讀數說明額度何時重設。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ ɱöðéļ šîĝñéð îñ ţĥéŕé ĥáš ŕööɱ, áñð ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other model signed in there has room, and no reading says when it resets.‬`;
+    }
+    return `No other model signed in there has room, and no reading says when it resets.`;
+  }
   function cardSpentStartReset() {
     switch (currentLanguage()) {
       case "ar":
@@ -29220,6 +29277,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It resets at ${time2}.`;
   }
+  function cardSpentStartRestarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعيد تشغيل التطبيق؛ سيُسأل مجددًا عند توقف البدء التالي`;
+      case "de":
+        return `Die App wurde neu gestartet; der nächste angehaltene Start fragt erneut`;
+      case "es":
+        return `La app se reinició; el próximo inicio detenido volverá a preguntar`;
+      case "fr":
+        return `L’app a redémarré ; le prochain démarrage bloqué redemandera`;
+      case "ja":
+        return `アプリが再起動しました。次に止まった開始で改めて確認します`;
+      case "ko":
+        return `앱이 다시 시작되었어요. 다음에 멈춘 시작에서 다시 물어봐요`;
+      case "pt-BR":
+        return `O app reiniciou; o próximo início interrompido pergunta de novo`;
+      case "zh-Hans":
+        return `应用已重启；下次启动受阻时会再次询问`;
+      case "zh-Hant":
+        return `App 已重新啟動；下次啟動受阻時會再次詢問`;
+      case "en-XA":
+        return `[Ţĥé áþþ ŕéšţáŕţéð; ţĥé ñéẋţ šţöþþéð šţáŕţ ášķš áĝáîñ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app restarted; the next stopped start asks again‬`;
+    }
+    return `The app restarted; the next stopped start asks again`;
+  }
   function cardSpentStartRoom(input2) {
     const models = input2.models;
     switch (currentLanguage()) {
@@ -29247,6 +29331,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Signed in there with room: ‬${models}‮. Your choice also covers later work it stops there, until the reset.‬`;
     }
     return `Signed in there with room: ${models}. Your choice also covers later work it stops there, until the reset.`;
+  }
+  function cardSpentStartRoomUnread(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا يشمل اختيارك المهام المدرجة هنا فقط.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, daher gilt deine Wahl nur für die hier aufgeführten Aufgaben.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, votre choix couvre donc seulement les tâches listées ici.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、あなたの選択はここに挙げたタスクだけに適用されます。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없어서, 선택한 내용은 여기 나열된 작업에만 적용돼요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então sua escolha vale só para as tarefas listadas aqui.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以你的选择只适用于这里列出的任务。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以你的選擇只適用於這裡列出的任務。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ýöûŕ çĥöîçé çöṽéŕš öñļý ţĥé ţášķš ļîšţéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so your choice covers only the tasks listed here.‬`;
+    }
+    return `Signed in there with room: ${models}. No reading says when it resets, so your choice covers only the tasks listed here.`;
   }
   function cardSpentStartRun(input2) {
     const model = input2.model;
@@ -149643,13 +149755,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSoundUnplayable,
     cardSoundWord,
     cardSpentStartBody,
+    cardSpentStartBodyNone,
     cardSpentStartHere,
     cardSpentStartLeave,
     cardSpentStartMeta,
     cardSpentStartNoRoom,
+    cardSpentStartNoRoomUnread,
     cardSpentStartReset,
     cardSpentStartResets,
+    cardSpentStartRestarted,
     cardSpentStartRoom,
+    cardSpentStartRoomUnread,
     cardSpentStartRun,
     cardSpentStartTitle,
     cardSpentStartTitleNoRoom,
@@ -154485,13 +154601,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
     "cardSpentStartBody": ["level", "provider", "where"],
+    "cardSpentStartBodyNone": ["level", "provider", "where"],
     "cardSpentStartHere": [],
     "cardSpentStartLeave": [],
     "cardSpentStartMeta": [],
     "cardSpentStartNoRoom": [],
+    "cardSpentStartNoRoomUnread": [],
     "cardSpentStartReset": [],
     "cardSpentStartResets": ["time"],
+    "cardSpentStartRestarted": [],
     "cardSpentStartRoom": ["models"],
+    "cardSpentStartRoomUnread": ["models"],
     "cardSpentStartRun": ["model"],
     "cardSpentStartTitle": ["where"],
     "cardSpentStartTitleNoRoom": ["provider", "where"],

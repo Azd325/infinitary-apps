@@ -813,14 +813,17 @@
 "cardSoundUnplayable" = "このサウンドを再生できませんでした。";
 "cardSoundWord" = "サウンド";
 "cardSpentStartBody" = "%3$@ の %2$@ が %1$@ のタスク向けの利用枠を使い切ったため、これらのタスクは始められませんでした：";
+"cardSpentStartBodyNone" = "%3$@ の %2$@ が %1$@ のタスク向けの利用枠を使い切ったため、そこで作業を始められませんでした。";
 "cardSpentStartHere" = "このコンピュータ";
 "cardSpentStartLeave" = "そのままにする";
 "cardSpentStartMeta" = "乗組員の作業";
 "cardSpentStartNoRoom" = "そこでサインイン済みのほかのモデルにも利用枠がありません。リセットされると航海士に伝わります。";
+"cardSpentStartNoRoomUnread" = "そこでサインイン済みのほかのモデルにも利用枠がなく、リセットの時刻もわかりません。";
 "cardSpentStartReset" = "利用枠がリセットされました";
 "cardSpentStartResets" = "%1$@ にリセットされます。";
 "cardSpentStartRestarted" = "アプリが再起動しました。次に止まった開始で改めて確認します";
 "cardSpentStartRoom" = "そこでサインイン済みで利用枠があるモデル：%1$@。あなたの選択は、リセットまでそこで止まる後の作業にも適用されます。";
+"cardSpentStartRoomUnread" = "そこでサインイン済みで利用枠があるモデル：%1$@。リセットの時刻がわからないため、あなたの選択はここに挙げたタスクだけに適用されます。";
 "cardSpentStartRun" = "%1$@ で実行";
 "cardSpentStartTitle" = "%1$@ で止まった作業を別のモデルで始めますか？";
 "cardSpentStartTitleNoRoom" = "%2$@ の %1$@ にはこの作業に使える利用枠が残っていません";

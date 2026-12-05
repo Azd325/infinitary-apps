@@ -813,14 +813,17 @@
 "cardSoundUnplayable" = "تعذّر تشغيل هذا الصوت.";
 "cardSoundWord" = "الصوت";
 "cardSpentStartBody" = "نفدت حصة %2$@ لمهام المستوى %1$@ على %3$@، لذا لم تتمكن هذه المهام من البدء:";
+"cardSpentStartBodyNone" = "نفدت حصة %2$@ لمهام المستوى %1$@ على %3$@، لذا لم يتمكن العمل من البدء هناك.";
 "cardSpentStartHere" = "هذا الكمبيوتر";
 "cardSpentStartLeave" = "تركها كما هي";
 "cardSpentStartMeta" = "عمل الطاقم";
 "cardSpentStartNoRoom" = "لا يملك أي نموذج آخر مسجّل الدخول هناك حصة. يعلم نائب القبطان عند إعادة تعيينها.";
+"cardSpentStartNoRoomUnread" = "لا يملك أي نموذج آخر مسجّل الدخول هناك حصة، ولا توجد قراءة تحدد موعد إعادة تعيينها.";
 "cardSpentStartReset" = "أُعيد تعيين حصتها";
 "cardSpentStartResets" = "يُعاد تعيينها في %1$@.";
 "cardSpentStartRestarted" = "أُعيد تشغيل التطبيق؛ سيُسأل مجددًا عند توقف البدء التالي";
 "cardSpentStartRoom" = "مسجّل الدخول هناك ولديه حصة: %1$@. يشمل اختيارك أيضًا العمل اللاحق الذي توقفه هناك، حتى إعادة التعيين.";
+"cardSpentStartRoomUnread" = "مسجّل الدخول هناك ولديه حصة: %1$@. لا توجد قراءة تحدد موعد إعادة التعيين، لذا يشمل اختيارك المهام المدرجة هنا فقط.";
 "cardSpentStartRun" = "التشغيل على %1$@";
 "cardSpentStartTitle" = "هل تبدأ العمل المتوقف على %1$@ بنموذج آخر؟";
 "cardSpentStartTitleNoRoom" = "لم تعد لدى %1$@ على %2$@ حصة لهذا العمل";

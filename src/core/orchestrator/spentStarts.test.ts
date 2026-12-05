@@ -29,6 +29,7 @@ const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
 const haiku = { provider: "anthropic-claude", id: "claude-haiku-5-5" };
 const HOUR = 60 * 60 * 1000;
 const CARD = spentStartCardId("local", "high");
+const HEAD = "0123456789abcdef0123456789abcdef01234567";
 
 /**
  * This Mac's sign-in to Claude: Opus at high and medium with its allowance
@@ -37,7 +38,7 @@ const CARD = spentStartCardId("local", "high");
  */
 function spentClaudeRouter(
   db: ReturnType<typeof openInMemoryDatabase>,
-  reading: { resetsAtMs: number },
+  reading: { resetsAtMs: number | undefined; haikuLeft?: number },
 ) {
   const slots: Record<string, string[]> = {
     [`${opus.provider}/${opus.id}`]: ["high", "medium"],
@@ -56,7 +57,14 @@ function spentClaudeRouter(
         return reading.resetsAtMs;
       },
     },
-    { provider: "claude", id: haiku.id, label: "Claude Haiku 5.5", effectivePercentRemaining: 64 },
+    {
+      provider: "claude",
+      id: haiku.id,
+      label: "Claude Haiku 5.5",
+      get effectivePercentRemaining() {
+        return reading.haikuLeft ?? 64;
+      },
+    },
   ] as CatalogModelView[];
   return new Router({
     settings: new SettingsStore(db),
@@ -81,7 +89,7 @@ function spentClaudeRouter(
 
 function world(resetIn = 3 * HOUR, extras: Parameters<typeof setup>[1] = {}) {
   const resetsAt = Date.now() + resetIn;
-  const reading = { resetsAtMs: resetsAt };
+  const reading: { resetsAtMs: number | undefined; haikuLeft?: number } = { resetsAtMs: resetsAt };
   const harness = setup(fakeCrewmate(), {
     ...extras,
     realRouter: (db) => spentClaudeRouter(db, reading),
@@ -167,6 +175,60 @@ describe("a start a spent allowance stops", () => {
     expect(told[0]).toContain("The captain chose Leave them on the app's card");
   });
 
+  // INF-9185 F1, the captain's pick c: a Review carefully press that finds no model asks on the card too.
+  it("asks on the card when a Review carefully press finds no model, listing nothing it kept", async () => {
+    const { supervisor, sessionSpecs, card, workspace, tasks } = world();
+    const builder = await supervisor.intake.commission({
+      title: "Fix the meter test",
+      intent: intentOf("fix it"),
+      shape: { intelligence: "low" },
+    });
+    await builder.started;
+    await tick();
+    vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+    // The press's own call (`reviewFromCard`): nobody waits behind it, so its record goes.
+    await expect(
+      supervisor.intake.commissionReview(
+        { title: "Review: Fix the meter test", intent: intentOf("fix it") },
+        builder.taskId,
+      ),
+    ).rejects.toThrow(/allowance for hard tasks is spent/);
+    await tick();
+    expect(tasks.list().filter((task) => task.title.startsWith("Review"))).toEqual([]);
+    expect(sessionSpecs).toHaveLength(1);
+    expect(card()?.body).toContain(
+      "Claude has used up its allowance for hard tasks on this computer, so work could not start there.",
+    );
+    expect(card()?.actions?.[0]?.label).toBe(m.cardSpentStartRun({ model: "Claude Haiku 5.5" }));
+  });
+
+  // INF-9185 F1, the captain's pick c: model selection holds the answer for every start, a review press included.
+  it("starts a review pressed after the captain's answer on the captain's model", async () => {
+    const { supervisor, sessionSpecs, card, workspace, spentWakes } = world();
+    const builder = await supervisor.intake.commission({
+      title: "Fix the meter test",
+      intent: intentOf("fix it"),
+      shape: { intelligence: "high" },
+    });
+    await builder.started;
+    await tick();
+    supervisor.cardActions.act(CARD, "run-0");
+    await vi.waitFor(() => expect(sessionSpecs).toHaveLength(1));
+    vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+    // A review routes at high, the level whose allowance is spent.
+    const review = await supervisor.intake.commission({
+      title: "Review",
+      intent: intentOf("review it"),
+      shape: { review_of: builder.taskId },
+    });
+    await review.started;
+    await vi.waitFor(() => expect(sessionSpecs).toHaveLength(2));
+    expect(sessionSpecs[1]?.model).toEqual(haiku);
+    expect(card()).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(spentWakes()).toEqual([]);
+  });
+
   // INF-9185 F13: the captain's Run on ends at the reset.
   it("starts nothing on the captain's model after the reset and asks again", async () => {
     const { commission, supervisor, sessionSpecs, card, resetsAt, reading } = world();
@@ -183,6 +245,45 @@ describe("a start a spent allowance stops", () => {
     await tick();
     expect(sessionSpecs).toHaveLength(1);
     expect(card()?.body).toContain("Port the settings screen");
+  });
+
+  // INF-9185 F2, the captain's pick b: with no reset time, the choice covers only the listed tasks.
+  it("with no reading of the reset, runs only the listed tasks on the captain's model and asks again for a later one", async () => {
+    const { commission, supervisor, sessionSpecs, card, reading } = world();
+    reading.resetsAtMs = undefined;
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    expect(card()?.body).toContain(m.cardSpentStartRoomUnread({ models: "Claude Haiku 5.5" }));
+    supervisor.cardActions.act(CARD, "run-0");
+    await vi.waitFor(() => expect(sessionSpecs).toHaveLength(1));
+    expect(sessionSpecs[0]?.model).toEqual(haiku);
+    const later = await commission("Port the settings screen");
+    await later.started;
+    await tick();
+    expect(sessionSpecs).toHaveLength(1);
+    expect(card()?.body).toContain("Port the settings screen");
+    expect(card()?.body).not.toContain("Rework the sync engine");
+  });
+
+  // INF-9185 F2: a note with no room and no reset reading ends its wait, so a later stop is told too.
+  it("with no room and no reading of the reset, tells the first mate again about a later stop", async () => {
+    const { commission, card, reading, spentWakes } = world();
+    reading.resetsAtMs = undefined;
+    reading.haikuLeft = 0;
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    expect(card()?.body).toContain(m.cardSpentStartNoRoomUnread());
+    expect(card()?.actions?.map((action) => action.label)).toEqual([]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(spentWakes()).toHaveLength(1);
+    const later = await commission("Port the settings screen");
+    await later.started;
+    await tick();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(spentWakes()).toHaveLength(2);
+    expect(spentWakes()[1]).toContain("Port the settings screen");
   });
 
   // INF-9185 F5: a monthly allowance resets past setTimeout's longest delay.

@@ -818,7 +818,7 @@ export class CrewStarts {
           record.placement.snapshot.orderId,
           "ended",
         );
-      if (!current) throw new StartFailure(message);
+      if (!current) throw new StartFailure(message, { cause: caught });
       const forge = caught instanceof ForgeAuthRequiredError;
       // Its answer named the task, or the captain started it from the
       // backlog: the working copy stays for the start that tries again.
@@ -826,7 +826,8 @@ export class CrewStarts {
       const keep = !forge && !held && (spec.asked || spec.backlog);
       if (spec.fresh && !forge && !keep && !backInLine && !held) {
         await this.core.sessions.cleanupFailedSpawn(task);
-        throw new StartFailure(message);
+        this.spent.failed(taskId, caught); // Asks the captain, as a queued start does; nothing is listed.
+        throw new StartFailure(message, { cause: caught });
       }
       await task.unsubscribe?.();
       task.session?.dispose();
@@ -869,6 +870,7 @@ export class CrewStarts {
       );
       // A review held for its sign-in is queued: nobody waits on it to fail.
       if (forge && spec.fresh) return { taskId, crewmate: "queued" };
+      if (spec.fresh) this.spent.failed(taskId, caught);
       throw new StartFailure(reason ?? message, { cause: caught });
     }
     this.lostAt.delete(taskId);

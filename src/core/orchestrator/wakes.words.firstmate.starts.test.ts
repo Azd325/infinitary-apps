@@ -112,6 +112,22 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file", INF-2605 "Port the settings screen". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5 or GPT-5.5 until the reset; the captain\'s choice there also starts later work it stops, so raise no card of your own about it, and start none of them again unless the captain asks you to.',
     },
     {
+      // INF-9185 F2, the captain's pick b: with no reset reading, the choice covers only the listed tasks.
+      name: "a model has room and no reading says when it resets",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5; no reading says when it resets, so the captain's choice there covers only these tasks, so raise no card of your own about it, and start none of them again unless the captain asks you to.",
+    },
+    {
       name: "nothing signed in there has room",
       wake: {
         facts: {

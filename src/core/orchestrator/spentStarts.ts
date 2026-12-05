@@ -7,7 +7,8 @@ import { levelName, levelWord } from "@shared/levelWords";
 import type { Slot } from "@shared/modelSlots";
 import { catalogEntry } from "@shared/providers";
 import { formatResetText } from "@shared/quota";
-import type { RouteResult } from "../routing/router";
+import type { WorkShape } from "@shared/routingPolicy";
+import type { PreparedRouteOptions, RouteResult, Router } from "../routing/router";
 import type { SpentAllowance } from "../routing/spentAllowance";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { CrewCore } from "./crewCore";
@@ -104,6 +105,35 @@ export function spentStartOf(caught: unknown): SpentStartFacts | undefined {
   return cause instanceof SpentStart ? cause.facts : undefined;
 }
 
+/**
+ * The routing decision for a start, holding the captain's answer on the
+ * spent-start card (docs/routing.md, "A start a spent allowance stops"):
+ * when the level found nothing because an allowance there is spent and the
+ * captain chose a model for that computer and level, the start takes that
+ * model if it is served with room, so no start fails first. One decision
+ * is recorded, the one the start runs on.
+ */
+export function decideHeld(
+  router: Router,
+  taskId: string,
+  prompt: string,
+  shape: WorkShape,
+  options: PreparedRouteOptions,
+  held: (bucket: Slot) => string | undefined,
+): RouteResult {
+  const usual = router.preview(prompt, shape, { ...options, taskId });
+  const model = usual.result.choice || !usual.result.spent ? undefined : held(usual.result.bucket);
+  if (model && shape.override_model_id !== model) {
+    const pinned = router.preview(
+      prompt,
+      { ...shape, override_model_id: model },
+      { ...options, taskId },
+    );
+    if (pinned.result.choice) return router.commit(taskId, pinned);
+  }
+  return router.commit(taskId, usual);
+}
+
 const SPENT_START_CARD_PREFIX = "card-spent-start-";
 
 export function spentStartCardId(deviceId: string, bucket: Slot): string {
@@ -114,7 +144,7 @@ export function spentStartCardId(deviceId: string, bucket: Slot): string {
 type Group = {
   facts: SpentStartFacts;
   tasks: string[];
-  /** The captain's model for this group's work until the reset, by its Pi key. */
+  /** The captain's model for this group's work until the reset, by its Pi key; model selection reads it (`held`). */
   model?: string;
   /** The captain chose Leave them: each later start is told on its own, naming that choice. */
   left?: true;
@@ -165,13 +195,8 @@ export class SpentStarts {
       this.tellLeft(group, taskId);
       return true;
     }
-    if (group?.model) {
-      // A start already on the captain's model that still found nothing is told as before.
-      if (this.core.options.tasks.get(taskId)?.shape?.override_model_id === group.model)
-        return false;
-      void this.startOn(taskId, group.model);
-      return true;
-    }
+    // Routing already tried the captain's model (`decideHeld`): it found nothing either, so the start is told as before.
+    if (group?.model) return false;
     if (!group) {
       const fresh: Group = { facts, tasks: [] };
       group = fresh;
@@ -179,8 +204,12 @@ export class SpentStarts {
       this.atReset(key, fresh);
       fresh.gather = setTimeout(() => {
         fresh.gather = undefined;
-        if (this.groups.get(key) === fresh && !this.core.disposed() && !fresh.model && !fresh.left)
-          this.tell(fresh, false);
+        if (this.groups.get(key) !== fresh || this.core.disposed() || fresh.model || fresh.left)
+          return;
+        this.tell(fresh, false);
+        // A note with no reset to wait for asks nothing more: the next stop starts a group of its own, and its wake.
+        if (fresh.facts.spent.resetsAt === undefined && fresh.facts.spent.room.length === 0)
+          this.forget(key, fresh);
       }, GATHER_MS);
       fresh.gather.unref?.();
     }
@@ -201,15 +230,28 @@ export class SpentStarts {
    * them as they are.
    */
   answer(deviceId: string, bucket: Slot, model: string): void {
-    const group = this.groups.get(`${deviceId}|${bucket}`);
+    const key = `${deviceId}|${bucket}`;
+    const group = this.groups.get(key);
     if (!group) return;
-    if (!model) {
-      group.left = true;
-      return;
-    }
-    group.model = model;
-    for (const taskId of group.tasks) void this.startOn(taskId, model);
-    group.tasks = [];
+    if (model) {
+      group.model = model;
+      for (const taskId of group.tasks) void this.startOn(taskId, model);
+      group.tasks = [];
+    } else group.left = true;
+    // With no reading of when it resets, the answer covers only the tasks the card listed.
+    if (group.facts.spent.resetsAt === undefined) this.forget(key, group);
+  }
+
+  /**
+   * The captain's model for starts a spent allowance stops on this computer
+   * and level, while their answer holds: after the click, before the reset,
+   * and only where a reading names that reset.
+   */
+  held(deviceId: string, bucket: Slot): string | undefined {
+    const group = this.groups.get(`${deviceId}|${bucket}`);
+    if (!group?.model || group.facts.spent.resetsAt === undefined || this.ended(group))
+      return undefined;
+    return group.model;
   }
 
   /**
@@ -243,11 +285,16 @@ export class SpentStarts {
     group.timer.unref?.();
   }
 
-  /** The allowance reset: the card goes, and tasks still waiting on an answer are told once. */
-  private end(key: string, group: Group): void {
+  /** The group no longer holds anything; its card stays as it is. */
+  private forget(key: string, group: Group): void {
     if (group.timer) clearTimeout(group.timer);
     if (group.gather) clearTimeout(group.gather);
-    this.groups.delete(key);
+    if (this.groups.get(key) === group) this.groups.delete(key);
+  }
+
+  /** The allowance reset: the card goes, and tasks still waiting on an answer are told once. */
+  private end(key: string, group: Group): void {
+    this.forget(key, group);
     this.core.cards.hostCards.withdrawHostCard(
       spentStartCardId(group.facts.deviceId, group.facts.bucket),
       m.cardSpentStartReset(),
@@ -366,13 +413,22 @@ export function spentStartCard(
         : m.cardSpentStartTitleNoRoom({ provider, where }),
     meta: m.cardSpentStartMeta(),
     body: [
-      `<p>${escapeHtml(m.cardSpentStartBody({ provider, level, where }))}</p>`,
-      `<ul>${tasks.map((task) => `<li>${escapeHtml(task)}</li>`).join("")}</ul>`,
+      // A start whose record its failure discarded, such as a review press, lists nothing.
+      ...(tasks.length > 0
+        ? [
+            `<p>${escapeHtml(m.cardSpentStartBody({ provider, level, where }))}</p>`,
+            `<ul>${tasks.map((task) => `<li>${escapeHtml(task)}</li>`).join("")}</ul>`,
+          ]
+        : [`<p>${escapeHtml(m.cardSpentStartBodyNone({ provider, level, where }))}</p>`]),
       ...(resets ? [`<p>${escapeHtml(m.cardSpentStartResets({ time: resets }))}</p>`] : []),
       `<p>${escapeHtml(
         spent.room.length > 0
-          ? m.cardSpentStartRoom({ models: spent.room.map((model) => model.label).join(", ") })
-          : m.cardSpentStartNoRoom(),
+          ? (resets ? m.cardSpentStartRoom : m.cardSpentStartRoomUnread)({
+              models: spent.room.map((model) => model.label).join(", "),
+            })
+          : resets
+            ? m.cardSpentStartNoRoom()
+            : m.cardSpentStartNoRoomUnread(),
       )}</p>`,
     ].join(""),
     actions,
