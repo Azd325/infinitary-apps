@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, readFileSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   ANTIGRAVITY_PROVIDER_ID,
@@ -26,6 +26,7 @@ import { resolveAgyExecutable } from "./agyExecutable";
 import {
   ANTIGRAVITY_FOLDER_FILE,
   antigravityAccountHome,
+  antigravityTokenFile,
   buildAgyFolderLaunch,
   ensureAntigravityFolder,
   hasAntigravityTokenFile,
@@ -360,17 +361,41 @@ export class AntigravityAuthBackend implements AccountBackend {
   }
 
   /**
-   * For a folder account, sends ACP `logout` on its folder (best-effort) and
-   * removes its folder. For a legacy terminal account, unbinds only so the
-   * person's Terminal Keychain sign-in stays untouched.
+   * For a folder account, sends ACP `logout` on its folder (best-effort),
+   * empties the token inode across any Windows hard links in task or seat
+   * folders, and removes the account folder. For a legacy terminal account,
+   * unbinds only so the person's Terminal Keychain sign-in stays untouched.
    */
   async logout(account: AccountRef): Promise<LogoutOutcome> {
     const geminiDir = readAntigravityFolder(account.dir);
     if (!geminiDir) return { login: "kept" };
     const env = this.env();
     const program = this.program(env);
-    if (program && hasAntigravityTokenFile(geminiDir)) {
-      await acpLogoutFolder(program, env, geminiDir, this.options.clientVersion ?? "0.0.0");
+    const tokenPath = antigravityTokenFile(geminiDir);
+    // Hold one more hard link across ACP logout so truncating it empties any
+    // Windows hard links left in seat or task folders even if logout fails or
+    // unlinks the account's own token path.
+    const wipePath = join(account.dir, ".antigravity-token-wipe");
+    let linkedForWipe = false;
+    try {
+      linkSync(tokenPath, wipePath);
+      linkedForWipe = true;
+    } catch {
+      // Token file absent or hard link unsupported; folder deletion still proceeds.
+    }
+    try {
+      if (program && hasAntigravityTokenFile(geminiDir)) {
+        await acpLogoutFolder(program, env, geminiDir, this.options.clientVersion ?? "0.0.0");
+      }
+    } finally {
+      if (linkedForWipe) {
+        try {
+          truncateSync(wipePath, 0);
+        } catch {
+          // Best-effort wipe before unlinking.
+        }
+        rmSync(wipePath, { force: true });
+      }
     }
     rmSync(antigravityAccountHome(account.dir), { recursive: true, force: true });
     rmSync(join(account.dir, ANTIGRAVITY_FOLDER_FILE), { force: true });

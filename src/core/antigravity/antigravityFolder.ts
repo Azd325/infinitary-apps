@@ -152,11 +152,11 @@ export function applyAntigravityLink(
   if (platform !== "win32") chmodSync(fromDir, 0o700);
 
   try {
-    const existing = lstatSync(link.from);
+    const existing = lstatSync(link.from, { bigint: true });
     if (platform !== "win32") {
       if (existing.isSymbolicLink() && readlinkSync(link.from) === link.to) return;
     } else if (existing.isFile()) {
-      const target = statSync(link.to);
+      const target = statSync(link.to, { bigint: true });
       if (existing.dev === target.dev && existing.ino === target.ino) return;
     }
     rmSync(link.from, { recursive: true, force: true });
