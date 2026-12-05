@@ -467,7 +467,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
   return { base, head, members, leftOut, ...(waiting.length ? { waiting } : {}) };
 }
 
-/** Read both published refs in one remote advertisement after a candidate probe. */
+/** A single advertisement keeps a probe from mixing branch versions from different reads. */
 export async function readBatchBranches(input: {
   repoDir: string;
   remote?: string;

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
+import { gitFailure } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import {
   combine as combineChanges,
@@ -13,7 +14,8 @@ import {
   readable,
   versionsClash,
 } from "./combine";
-import { carried, mainTold, practiceTold, rebuildStands, rebuildTold, toldPractice } from "./line";
+import { carried, practiceTold, rebuildStands, rebuildTold, toldPractice } from "./line";
+import { tellStackMain } from "./rebuild";
 import { type StackDisposition, stackPracticeKey, stackStands } from "./stackPractice";
 import { stackRefsStand } from "./stackReplay";
 import { BATCH_WORDS } from "./words";
@@ -69,7 +71,7 @@ export class BatchPractice {
     { key: string; outcomes: Map<string, StackDisposition> }
   >();
 
-  key(repo: RepoView, record: BatchRecord): string {
+  private key(repo: RepoView, record: BatchRecord): string {
     return JSON.stringify([
       repo.path,
       repo.origin,
@@ -82,12 +84,72 @@ export class BatchPractice {
     ]);
   }
 
-  stack(repo: RepoView, key: string, child: string) {
+  private stack(repo: RepoView, key: string, child: string) {
     const prior = this.stacks.get(repo.id);
     return prior?.key === key ? prior.outcomes.get(child) : undefined;
   }
 
   constructor(private readonly host: PracticeOwner) {}
+
+  private readonly stackProbes = new Map<string, string>();
+
+  /** The idle sweep reads a decision, never Git. Only a new input schedules an unresolved practice. */
+  stackDisposition(
+    repo: RepoView,
+    taskId: string,
+    childHead: string,
+    parentId: string,
+    parentHead: string,
+    serialize: (job: () => Promise<void>) => Promise<void>,
+  ): StackDisposition {
+    if (!this.host.options.stackReplay || !this.host.approved) return "recover";
+    const record = this.host.record(repo.id);
+    const entries = [...(record.open?.members ?? []), ...record.line];
+    const child = entries.find((c) => c.taskId === taskId && c.head === childHead);
+    if (
+      !child?.admission?.parent ||
+      child.after !== parentId ||
+      child.fix ||
+      child.onBatch ||
+      child.fork ||
+      child.heldBase
+    )
+      return "recover";
+    const parent = entries.find((c) => c.taskId === parentId && c.head === parentHead);
+    if (!parent) return "wait";
+    if (!this.host.options.stackReplay(repo, child, parent)) return "recover";
+    if (
+      !record.open?.stale &&
+      record.open?.members.some(
+        (c) => c.taskId === taskId && c.head === childHead && c.appliedParent === parentHead,
+      ) &&
+      stackStands(
+        { approved: this.host.approved, stackReplay: this.host.options.stackReplay },
+        repo,
+        record.open.members,
+      )
+    )
+      return "carry";
+    if (record.open?.hold || record.open?.stale) return "wait";
+    const key = this.key(repo, record);
+    const outcome = this.stack(repo, key, taskId);
+    if (outcome) return outcome;
+    if (this.stackProbes.get(repo.id) === `checked:${key}`) return "recover";
+    if (this.stackProbes.get(repo.id) !== key) {
+      this.stackProbes.set(repo.id, key);
+      void serialize(async () => {
+        if (this.key(repo, this.host.record(repo.id)) === key) await this.run(repo);
+      })
+        .then(() => {
+          if (this.stackProbes.get(repo.id) === key)
+            this.stackProbes.set(repo.id, `checked:${key}`);
+        })
+        .catch((caught: unknown) =>
+          console.warn("[batches] checking a stack:", gitFailure(caught)),
+        );
+    }
+    return "wait";
+  }
 
   /** The parent landed separately: practice and assembly share the durable one-tell for this child version. */
   tellStackMain(
@@ -96,23 +158,8 @@ export class BatchPractice {
     reason: string,
     target: { branch: string; head: string },
   ): void {
-    const current = this.host.record(repo.id);
-    if (
-      !this.host.options.rebuild ||
-      !this.host.stillAt(repo) ||
-      this.host.approved?.(change.taskId, change.head, repo) !== true ||
-      mainTold(current, change)
-    )
-      return;
-    const told = toldPractice(
-      current,
-      change,
-      { on: target.head, branch: target.branch, members: [] },
-      this.host.options.now(),
-    );
-    this.host.save(repo.id, told.record);
-    this.host.options.taskNote(change.taskId, BATCH_WORDS.rebuildMain(reason, target.head));
-    this.host.options.rebuild({ change, reason, told: told.told, carries: [] });
+    if (this.host.stillAt(repo) && this.host.approved?.(change.taskId, change.head, repo) === true)
+      tellStackMain(this.host, repo.id, this.host.record(repo.id), change, reason, target);
   }
 
   async run(repo: RepoView): Promise<void> {

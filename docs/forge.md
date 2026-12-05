@@ -1441,7 +1441,8 @@ It is sent only while the captain's merge approval is kept; otherwise the task's
 A left-out change that was told reads `rebuild` in its place while its instruction stands, so its merge waits quietly on `queue` and names the version to build on.
 When the members of that open batch change and it is neither held nor stale, the app tries the exact approved change against the new tip, applying the same base and carrier rules as a combine.
 The exclusion keeps the candidate and its original approval in optional saved fields; an older exclusion without that information cannot be admitted by guessing it from the branch or the exclusion time.
-After Git returns, the app checks the published refs, the approval and the current batch before acting.
+After Git returns, the app checks the published refs, the approval, the current batch and the parent replay evidence before acting.
+If the parent merged separately, its landing receipt and the fetched default branch determine the child's rebuild target, replacing the obsolete batch instruction once.
 An unavailable read is tried again; a moved branch or older record with no safe boundary gets a recovery reason instead of an obsolete target.
 When a change fits, the app retires its rebuild, tells the crewmate not to push or declare it, and clears the exclusion.
 The ordinary kept merge applies its holds and last-look checks, reads the current story, and puts the published candidate back in line at its original approval time.

@@ -98,7 +98,7 @@ import {
 } from "./line";
 import { BatchPractice } from "./practice";
 import { BatchRebuilds, stacked } from "./rebuild";
-import { type StackDisposition, stackReady, stackStands } from "./stackPractice";
+import { type StackDisposition, stackReady } from "./stackPractice";
 import { BatchStories, batchTitle, trialMark } from "./stories";
 import {
   approvedFixInLine,
@@ -337,9 +337,6 @@ export class Batches {
     this.stories = new BatchStories({ options, label: (repo, open) => this.label(repo, open) });
   }
 
-  private readonly stackProbes = new Map<string, string>();
-
-  /** The idle sweep reads a decision, never Git. Only a new input schedules an unresolved practice. */
   stackDisposition(
     repoId: string,
     taskId: string,
@@ -348,48 +345,9 @@ export class Batches {
     parentHead: string,
   ): StackDisposition {
     const repo = this.options.repos.get(repoId);
-    if (!repo || !this.options.practice || !this.options.stackReplay) return "recover";
-    const record = this.record(repoId);
-    const entries = [...(record.open?.members ?? []), ...record.line];
-    const child = entries.find((c) => c.taskId === taskId && c.head === childHead);
-    if (
-      !child?.admission?.parent ||
-      child.after !== parentId ||
-      child.fix ||
-      child.onBatch ||
-      child.fork ||
-      child.heldBase
-    )
-      return "recover";
-    const parent = entries.find((c) => c.taskId === parentId && c.head === parentHead);
-    if (!parent) return "wait";
-    if (!this.options.stackReplay(repo, child, parent)) return "recover";
-    if (
-      !record.open?.stale &&
-      record.open?.members.some(
-        (c) => c.taskId === taskId && c.head === childHead && c.appliedParent === parentHead,
-      ) &&
-      stackStands(this.options, repo, record.open.members)
-    )
-      return "carry";
-    if (record.open?.hold || record.open?.stale) return "wait";
-    const key = this.practice.key(repo, record);
-    const outcome = this.practice.stack(repo, key, taskId);
-    if (outcome) return outcome;
-    if (this.stackProbes.get(repoId) === `checked:${key}`) return "recover";
-    if (this.stackProbes.get(repoId) !== key) {
-      this.stackProbes.set(repoId, key);
-      void this.serial(repoId, async () => {
-        if (this.practice.key(repo, this.record(repoId)) === key) await this.practice.run(repo);
-      })
-        .then(() => {
-          if (this.stackProbes.get(repoId) === key) this.stackProbes.set(repoId, `checked:${key}`);
-        })
-        .catch((caught: unknown) =>
-          console.warn("[batches] checking a stack:", gitFailure(caught)),
-        );
-    }
-    return "wait";
+    if (!repo || !this.options.practice) return "recover";
+    const serialize = (job: () => Promise<void>) => this.serial(repoId, job);
+    return this.practice.stackDisposition(repo, taskId, childHead, parentId, parentHead, serialize);
   }
 
   /** The open batch's checks as last read at its version; undefined before the first reading. */
