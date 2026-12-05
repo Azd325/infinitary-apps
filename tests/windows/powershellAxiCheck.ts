@@ -5,13 +5,13 @@ import { createServer as createHttpsServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
-import { AxiChannel, type TaskTools } from "../../src/core/axi/channel";
-import { CREW_REFUSED } from "../../src/core/axi/commandDoor";
+import { AxiChannel } from "../../src/core/axi/channel";
+import { CREW_REFUSED, openCommandDoor } from "../../src/core/axi/commandDoor";
 import { openLocalDoor } from "../../src/core/connection/localDoor";
 import { createKeyIdentity } from "../../src/core/devices/identity";
+import type { CoreDispatch } from "../../src/core/dispatcher";
 import { hostEnv, withTaskShell } from "../../src/core/hostEnv";
 import { LoadLine } from "../../src/core/placed/loadLine";
-import { loopbackCaller } from "../../src/core/placed/loopbackCaller";
 import { readProcesses } from "../../src/core/placed/processResources";
 import { ShellGroups } from "../../src/core/placed/shellGroups";
 import { windowsJobs } from "../../src/core/placed/windowsProcesses";
@@ -30,8 +30,8 @@ export type PowerShellAxiReport = {
     captainGetCommand: string;
     captainDoorStatus: number;
     captainDoorStdout: string;
-    jsonCall: { name: string; action: string; input: unknown };
-    askAheadRows: number;
+    jsonCall: { name: string; action: string; input: unknown; reason?: string };
+    askAheadRows: unknown;
     malformedJsonStatus: number;
     heavyRun: { pid: number; exitCode: number | null; loadGroup: number; crewShellJobs: number[] };
   }>;
@@ -119,8 +119,26 @@ export async function verifyPowerShellTaskCommands(options: {
     windowsBash: () => bashPath,
   });
 
-  // Real pinned-TLS local door answering `/command` through `loopbackCaller`
-  // and `AxiChannel.person`, matching `CommandDoor`'s crew refusal check.
+  // Serve the real CommandDoor over pinned TLS on the local door so any
+  // regression in CommandDoor's crew-refusal check fails this test.
+  const commandDoor = openCommandDoor({
+    dispatch: (async () => ({})) as CoreDispatch,
+    events: { subscribe: () => () => {} },
+    services: {
+      taskCommands: channel,
+      integrationInbox: {
+        on: true,
+        kept: false,
+        door: {
+          note: () => ({ event: "n1", recorded: true, listening: 0 }),
+          receipts: () => ({ receipts: [], cursor: 0, more: false }),
+          oldNameRan: () => {},
+        },
+      },
+      shellGroups,
+    },
+  });
+  if (!commandDoor) throw new Error("Expected openCommandDoor to return a CommandDoor.");
   const identity = createKeyIdentity("infinitary-windows-ps-door");
   let doorServer: ReturnType<typeof createHttpsServer> | undefined;
   let door: ReturnType<typeof openLocalDoor> | undefined;
@@ -131,24 +149,15 @@ export async function verifyPowerShellTaskCommands(options: {
         response.writeHead(403).end();
         return;
       }
-      void (async () => {
-        const clientPort = request.socket.remotePort ?? 0;
-        const serverPort = request.socket.localPort ?? 0;
-        const caller = await loopbackCaller(
-          { clientPort, serverPort },
-          { shells: (group) => shellGroups.of(group) },
-        );
-        const tools: TaskTools | { refused: string } =
-          caller.status === "checked" && !caller.crew ? {} : { refused: CREW_REFUSED };
-        await channel.person(request, response, tools);
-      })();
+      commandDoor.serve(request, response);
     },
   );
   await new Promise<void>((resolve) => doorServer?.listen(0, "127.0.0.1", resolve));
   const doorPort = (doorServer.address() as AddressInfo).port;
   door = openLocalDoor(join(dataDir, "local-door"), `127.0.0.1:${doorPort}`, identity.cert);
 
-  const receivedCalls: Array<{ name: string; action: string; input: unknown }> = [];
+  const receivedCalls: Array<{ name: string; action: string; input: unknown; reason?: string }> =
+    [];
   const receivedAskAhead: unknown[] = [];
   const grant = channel.grant("ps-task", {
     load: line.forTask("ps-task"),
@@ -161,9 +170,9 @@ export async function verifyPowerShellTaskCommands(options: {
     integrations: {
       list: async () => [],
       show: async () => ({ text: "none", refused: "refused" }),
-      call: async (name, action, input) => {
-        receivedCalls.push({ name, action, input });
-        return { text: JSON.stringify({ name, action, input }) };
+      call: async (name, action, input, _signal, reason) => {
+        receivedCalls.push({ name, action, input, reason });
+        return { text: JSON.stringify({ name, action, input, reason }) };
       },
       ahead: async (rows) => {
         receivedAskAhead.push(rows);
@@ -240,11 +249,13 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      // 3. Arguments with quotes, spaces, and JSON arrive verbatim.
+      // 3. Arguments with quotes, spaces, and JSON arrive verbatim, including
+      // single quotes in --reason and the full ask-ahead JSON array.
       receivedCalls.length = 0;
+      const expectedReason = "read Alice's latest inbox items";
       const callRes = runPs(
         ps.exe,
-        `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read latest inbox items'`,
+        `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read Alice''s latest inbox items'`,
         env,
         dir,
       );
@@ -258,21 +269,29 @@ export async function verifyPowerShellTaskCommands(options: {
       if (
         jsonCall.name !== "gmail" ||
         jsonCall.action !== "list" ||
+        jsonCall.reason !== expectedReason ||
         JSON.stringify(jsonCall.input) !== JSON.stringify(expectedInput)
       ) {
         throw new Error(`${ps.name} received mismatched JSON call: ${JSON.stringify(jsonCall)}`);
       }
 
       receivedAskAhead.length = 0;
+      const expectedAskAhead = [
+        { name: "gmail", action: "list", input: { max: 5 }, reason: "check mail" },
+      ];
       const askRes = runPs(
         ps.exe,
         `infinitary-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
         env,
         dir,
       );
-      if (askRes.status !== 0 || receivedAskAhead.length !== 1) {
+      if (
+        askRes.status !== 0 ||
+        receivedAskAhead.length !== 1 ||
+        JSON.stringify(receivedAskAhead[0]) !== JSON.stringify(expectedAskAhead)
+      ) {
         throw new Error(
-          `${ps.name} ask-ahead failed (status=${askRes.status}): stdout=${askRes.stdout} stderr=${askRes.stderr}`,
+          `${ps.name} ask-ahead mismatch (status=${askRes.status}): received=${JSON.stringify(receivedAskAhead)} stdout=${askRes.stdout} stderr=${askRes.stderr}`,
         );
       }
 
@@ -365,7 +384,7 @@ export async function verifyPowerShellTaskCommands(options: {
           captainDoorStatus: doorAttempt.status,
           captainDoorStdout: doorAttempt.stdout.trim(),
           jsonCall,
-          askAheadRows: Array.isArray(receivedAskAhead[0]) ? receivedAskAhead[0].length : 0,
+          askAheadRows: receivedAskAhead[0],
           malformedJsonStatus: badJson.status,
           heavyRun: { pid, exitCode, loadGroup, crewShellJobs },
         });
@@ -378,6 +397,7 @@ export async function verifyPowerShellTaskCommands(options: {
   } finally {
     clearInterval(fresh);
     for (const child of children) child.kill();
+    commandDoor.close();
     door?.close();
     doorServer?.close();
     channel.close();
