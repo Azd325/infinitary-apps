@@ -160,7 +160,7 @@ type ReadStartingCommit = (taskId: string, base: string, head: string) => Promis
 
 /** Serialization, retained receipts and the all-files-first barrier; never merge authority. */
 // i18n-exempt: refusal served only to the crewmate
-const parseStory = (input: unknown): ChangePresentation =>
+export const parseStory = (input: unknown): ChangePresentation =>
   parseWithZodRefusal(changePresentationSchema, input, { prefix: "story", lead: "Story refused" });
 
 export class ChangePresentations {

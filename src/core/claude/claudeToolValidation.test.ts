@@ -75,19 +75,45 @@ describe("runtime tool validation boundaries (Claude, Pi, Antigravity)", () => {
     }
   });
 
-  it("translates argument failures in Pi's prepareArguments before Pi's own validator", () => {
+  it("translates argument failures in Pi's prepareArguments after Pi's coercing check", () => {
     const pi = piToolOf(demoTool);
     expect(pi.prepareArguments).toBeTypeOf("function");
     let thrown = "";
     try {
-      pi.prepareArguments?.(badArgs);
+      // Optional `payload: null` is dropped by Pi coercion and must not appear as a fault.
+      pi.prepareArguments?.({ ...badArgs, payload: null });
     } catch (error) {
       thrown = error instanceof Error ? error.message : String(error);
     }
     expectTranslatedRefusal(thrown);
-    // Non-object arguments pass through untouched so Pi's own unreadable-JSON error runs.
-    expect(pi.prepareArguments?.(undefined)).toBeUndefined();
-    expect(pi.prepareArguments?.("not-an-object")).toBe("not-an-object");
+    expect(thrown).not.toContain("payload");
+
+    // Empty `{}` passes through untouched so Pi's own unreadable-JSON error runs.
+    expect(pi.prepareArguments?.({})).toEqual({});
+
+    // Calls Pi's coercing check accepts (optional null, numeric string, single item) still pass.
+    const coercible = piToolOf(
+      boundTool({
+        name: "coercible",
+        label: "Coercible",
+        description: "Test Pi coercion",
+        parameters: Type.Object({
+          text: Type.String(),
+          count: Type.Optional(Type.Number()),
+          tags: Type.Optional(Type.Array(Type.String())),
+          plan: Type.Optional(Type.Array(Type.Object({ label: Type.String() }))),
+        }),
+        run: () => ({ text: "ok" }),
+      }),
+    );
+    expect(
+      coercible.prepareArguments?.({
+        text: "working",
+        count: "42",
+        tags: "solo",
+        plan: null,
+      }),
+    ).toEqual({ text: "working", count: 42, tags: ["solo"] });
   });
 
   it("translates argument failures on the Antigravity AcpToolServer without JSON pointers or truncation", async () => {

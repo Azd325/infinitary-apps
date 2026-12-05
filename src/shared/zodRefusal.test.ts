@@ -280,7 +280,27 @@ describe("zodRefusal", () => {
       expect(text).not.toContain('"message":');
       expect(text).not.toContain("Invalid discriminator value");
 
-      // Match each fault at a sentence or list-item boundary (never bare substring).
+      // Match each fault by both its path at a sentence/list boundary AND a
+      // code-specific phrase so two distinct faults on the same path (e.g.
+      // id "" failing both minLength and regex) cannot share one sentence.
+      const codePatternOf = (code: string): RegExp => {
+        switch (code) {
+          case "too_small":
+            return /(?:is empty|is blank|are empty|at least|more than|below the limit)/;
+          case "too_big":
+            return /(?:at most|fewer than|less than|exceed the limit)/;
+          case "invalid_format":
+            return /(?:must be |do not match the expected format)/;
+          case "invalid_type":
+            return /(?:is required|are required|passes|wrong type)/;
+          case "invalid_value":
+          case "invalid_union":
+            return /(?:use one of:|only )/;
+          default:
+            return /./;
+        }
+      };
+      const sentences = text.split(/(?<=\.)\s+/);
       for (const issue of parsed.error.issues) {
         if (issue.code === "unrecognized_keys") {
           for (const key of (issue as { keys?: string[] }).keys ?? []) {
@@ -292,12 +312,15 @@ describe("zodRefusal", () => {
         }
         const exact = expectedPathOf(issue.path);
         const wildcard = exact.replace(/\[\d+\]/g, "[*]");
-        const atBoundary = new RegExp(`(?:^|\\. |, |and )${escapeRegExp(exact)}(?=[ .,(:])`);
+        const atBoundary = new RegExp(`(?:^|, |and )${escapeRegExp(exact)}(?=[ .,(:])`);
         const foldedBoundary = new RegExp(`items at ${escapeRegExp(wildcard)} \\(`);
-        expect(
-          atBoundary.test(text) || (wildcard !== exact && foldedBoundary.test(text)),
-          `missing ${exact} in "${text}"`,
-        ).toBe(true);
+        const codePat = codePatternOf(issue.code);
+        const matched = sentences.some(
+          (sentence) =>
+            (atBoundary.test(sentence) || (wildcard !== exact && foldedBoundary.test(sentence))) &&
+            codePat.test(sentence),
+        );
+        expect(matched, `missing ${issue.code} for ${exact} in "${text}"`).toBe(true);
       }
     }
   });
