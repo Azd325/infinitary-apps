@@ -144,7 +144,7 @@ describe("the counts split by each row's mark (INF-9261)", () => {
     let ember = 0;
     let banked = 0;
     for (const board of boards()) {
-      const model = new CrewOrbit(0, () => 0.5);
+      const model = new CrewOrbit(0);
       seedCrew(model, board, 0);
       const frame = model.update(0, true);
       for (const task of board) {
