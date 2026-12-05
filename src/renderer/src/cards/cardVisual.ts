@@ -97,7 +97,7 @@ const PENDING_CURSOR_MS = 250;
 
 /** Whether focus is on the card's footer action buttons after stepping past the last question. */
 let buttonsFromCursor: HTMLIFrameElement | null = null;
-/** The frame holding a text field entered from the cursor via `i` or `Enter`, until focus leaves it. */
+/** The frame holding a text field entered from the cursor via `i`, `Enter`, `Space`, or a digit on Something else, until focus leaves it. */
 let typingFromCursor: HTMLIFrameElement | null = null;
 /** Single slot for the window's latest cursor request: replaced on each send, consumed once, never a count. */
 let pendingRequest: {
