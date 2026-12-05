@@ -302,6 +302,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       ahead &&
       change.admission &&
       !change.fix &&
+      !change.onBatch &&
       !change.heldBase &&
       change.admission.base !== ahead.head
     ) {
@@ -310,8 +311,6 @@ export async function combine(input: CombineInput): Promise<Combined> {
         replay &&
         replay.original.head === change.admission?.base &&
         replay.steps.at(-1)?.head === ahead.head &&
-        (!change.onBatch ||
-          (await contains(input.repoDir, replay.original.head, change.onBatch.head))) &&
         (await verifiedStackReplay(input.repoDir, change.head, replay, input.defaultTip ?? base)) &&
         (await stackRefsStand(input.repoDir, origin, [...preceding(), change], input.timeoutMs)) &&
         JSON.stringify(input.stackReplay?.(change, ahead)) === JSON.stringify(replay)
@@ -347,7 +346,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       // Mixed-base child: when the branch descends from an older batch and then its verified
       // approved parent (onBatch.head -> parent -> change.head), apply only the child's own
       // difference from that parent while keeping onBatch.members as carrier constraints above.
-      const candidateParent = stackFrom ?? (based === "own" ? builtOn : undefined);
+      const candidateParent = based === "own" ? builtOn : undefined;
       const authoredFrom =
         candidateParent &&
         candidateParent !== onBatch.head &&
@@ -397,7 +396,6 @@ export async function combine(input: CombineInput): Promise<Combined> {
       members.push({
         ...change,
         commit: head,
-        ...(stackFrom ? { appliedParent: builtOn } : {}),
         ...(credit ? { credit } : {}),
       });
       continue;
