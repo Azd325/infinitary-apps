@@ -90,9 +90,11 @@ export function UsageTab() {
     if (wrapped || !leftWrapped.current) return;
     leftWrapped.current = false;
     // The Wrapped button, or the tab's first control when there is none yet.
-    root.current
-      ?.querySelector<HTMLElement>("[data-usage-wrapped-open], [data-usage-unit] input:checked")
-      ?.focus();
+    // Asked in turn: one selector list answers in page order, where the unit pills come first.
+    const back =
+      root.current?.querySelector<HTMLElement>("[data-usage-wrapped-open]") ??
+      root.current?.querySelector<HTMLElement>("[data-usage-unit] input:checked");
+    back?.focus();
   }, [wrapped]);
 
   // Opening reads the saved unit again, so reopening shows what is saved.
