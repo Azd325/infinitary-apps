@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-own-folder",
+      "kind": "improvement",
+      "title": "Keep each Antigravity sign-in in its own folder",
+      "body": "Antigravity accounts now keep their sign-in in their own folder inside Infinitary, separate from your terminal's Antigravity sign-in. Signing in with another Google account updates only that row, removing an account signs that folder out, and an existing account connected earlier keeps working until you sign in once more on the card your first mate shows.",
+      "area": "subscriptions",
+      "noPicture": "The change is primarily how Antigravity sign-ins are stored on disk, with a one-line detail update in the account row menu.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

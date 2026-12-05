@@ -60,7 +60,7 @@ import {
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
   claude: ["own-folder", "default-login"],
-  antigravity: ["antigravity-login"],
+  antigravity: ["antigravity-folder", "antigravity-login"],
 };
 
 export type FlagshipVaultView = {

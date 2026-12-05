@@ -20038,6 +20038,13 @@
                               "terminal"
                             ]
                           },
+                          "antigravityLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "planSide": {
                             "type": "string",
                             "enum": [
@@ -40540,6 +40547,13 @@
                 "terminal"
               ]
             },
+            "antigravityLogin": {
+              "type": "string",
+              "enum": [
+                "own-folder",
+                "terminal"
+              ]
+            },
             "planSide": {
               "type": "string",
               "enum": [
@@ -40735,6 +40749,13 @@
                 "type": "string"
               },
               "claudeLogin": {
+                "type": "string",
+                "enum": [
+                  "own-folder",
+                  "terminal"
+                ]
+              },
+              "antigravityLogin": {
                 "type": "string",
                 "enum": [
                   "own-folder",
@@ -40941,6 +40962,13 @@
                 "type": "string"
               },
               "claudeLogin": {
+                "type": "string",
+                "enum": [
+                  "own-folder",
+                  "terminal"
+                ]
+              },
+              "antigravityLogin": {
                 "type": "string",
                 "enum": [
                   "own-folder",
@@ -131244,6 +131272,13 @@
                         "terminal"
                       ]
                     },
+                    "antigravityLogin": {
+                      "type": "string",
+                      "enum": [
+                        "own-folder",
+                        "terminal"
+                      ]
+                    },
                     "planSide": {
                       "type": "string",
                       "enum": [
@@ -148805,6 +148840,13 @@
                               "terminal"
                             ]
                           },
+                          "antigravityLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "planSide": {
                             "type": "string",
                             "enum": [
@@ -150747,6 +150789,13 @@
                             "type": "string"
                           },
                           "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
+                          "antigravityLogin": {
                             "type": "string",
                             "enum": [
                               "own-folder",
@@ -155456,6 +155505,13 @@
                     "type": "string"
                   },
                   "claudeLogin": {
+                    "type": "string",
+                    "enum": [
+                      "own-folder",
+                      "terminal"
+                    ]
+                  },
+                  "antigravityLogin": {
                     "type": "string",
                     "enum": [
                       "own-folder",

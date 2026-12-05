@@ -16,19 +16,38 @@ import { ANTIGRAVITY_ON_COMPUTERS } from "./placedContract";
 it("admits a new Antigravity session only with a compatible home and serving own sign-in; reattaches and defers replay across downgrade (approved work-computer plan)", async () => {
   const root = scratchDir("infinitary-placed-agy-admission-");
   const scenario = join(root, "scenario.json");
+  const cmdScenario = join(root, "cmd-scenario.json");
   const log = join(root, "acp.jsonl");
+  const cmdLog = join(root, "cmd.jsonl");
   const [model] = antigravityAvailableModels();
   if (!model) throw new Error("The shipped Antigravity catalog is empty.");
+  const acpScenario: AgyScenario = {
+    models: [model],
+    currentModel: model.id,
+    resume: true,
+    turns: [[{ wait: "cancel" }]],
+  };
+  writeFileSync(scenario, JSON.stringify(acpScenario));
   writeFileSync(
-    scenario,
+    cmdScenario,
     JSON.stringify({
-      models: [model],
-      currentModel: model.id,
-      resume: true,
-      turns: [[{ wait: "cancel" }]],
-    } satisfies AgyScenario),
+      login: {
+        stdout: "https://accounts.google.com/o/oauth2/auth?client_id=agy \n",
+        readCode: true,
+        exit: 0,
+      },
+      acp: acpScenario,
+    }),
   );
   const program = () => ({
+    command: process.execPath,
+    args: [
+      join(import.meta.dirname, "../../../tests/helpers/agyCommandStandIn.ts"),
+      cmdScenario,
+      cmdLog,
+    ],
+  });
+  const launch = () => ({
     command: process.execPath,
     args: [join(import.meta.dirname, "../../../tests/helpers/agyStandIn.ts"), scenario, log],
   });
@@ -36,7 +55,7 @@ it("admits a new Antigravity session only with a compatible home and serving own
     dataDir: root,
     clock: false,
     onAllowance: () => {},
-    antigravity: { program, launch: program, readUsage: async () => ({ status: "missing" }) },
+    antigravity: { program, launch, readUsage: async () => ({ status: "missing" }) },
   });
   let compatible = false;
   const events: PlacedEventRecord[] = [];
@@ -83,12 +102,8 @@ it("admits a new Antigravity session only with a compatible home and serving own
     compatible = true;
     await expect(open("missing")).rejects.toThrow(/not signed in/i);
     const account = await accounts.vault.add(ANTIGRAVITY_PROVIDER_ID, "oauth", {
-      prompt: async () => {
-        throw new Error("The existing sign-in must not ask for a code.");
-      },
-      openExternal: async () => {
-        throw new Error("The existing sign-in must not open Google.");
-      },
+      prompt: async () => "4/0Abc-helper-code",
+      openExternal: async () => {},
       notify: () => {},
       signal: new AbortController().signal,
     });

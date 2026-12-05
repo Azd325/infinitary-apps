@@ -51,6 +51,12 @@ import {
 } from "./acpReading";
 import { AcpToolServer } from "./acpToolServer";
 import { resolveAgyExecutable } from "./agyExecutable";
+import {
+  buildAgyFolderLaunch,
+  hasAntigravityTokenFile,
+  linkAntigravityAppData,
+  unlinkAntigravityAppData,
+} from "./antigravityFolder";
 import { AntigravityRecord } from "./antigravityRecord";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
@@ -268,6 +274,11 @@ export type AntigravitySessionDeps = {
    * `--gemini-dir`); without it the seat is refused.
    */
   seatHome?: string;
+  /**
+   * Returns the `.gemini` folder for a folder-isolated Antigravity account, or
+   * undefined for a legacy terminal account.
+   */
+  accountFolder?: (accountId: string) => string | undefined;
   /** The models the program offered when a conversation opened, for the account's own list. */
   onOffered?: (accountId: string, models: readonly OfferedModel[]) => void;
   /**
@@ -654,9 +665,40 @@ export class AntigravitySession implements ModelSession {
     const env = withTaskShell(hostEnv(), this.spec.shell);
     const found = (this.deps.launch ?? defaultAgyLaunch)(env);
     if (!found) throw new Error(ANTIGRAVITY_WORDS.missing);
+    const accountGeminiDir =
+      this.spec.binding.backend === "antigravity"
+        ? this.deps.accountFolder?.(this.spec.binding.accountId)
+        : undefined;
     let launch = found;
-    if (this.seat) {
+    let launchEnv = env;
+    if (accountGeminiDir) {
+      if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
+      if (this.seat) {
+        const seatHome = await this.writeSeatHome();
+        linkAntigravityAppData(seatHome, accountGeminiDir);
+        const built = buildAgyFolderLaunch({
+          kind: "seat",
+          baseArgs: found.args,
+          geminiDir: accountGeminiDir,
+          seatHome,
+          seatAgent: ANTIGRAVITY_SEAT_AGENT,
+          env,
+        });
+        launch = { command: found.command, args: built.args };
+        launchEnv = built.env;
+      } else {
+        const built = buildAgyFolderLaunch({
+          kind: "crewmate",
+          baseArgs: found.args,
+          geminiDir: accountGeminiDir,
+          env,
+        });
+        launch = { command: found.command, args: built.args };
+        launchEnv = built.env;
+      }
+    } else if (this.seat) {
       const seatHome = await this.writeSeatHome();
+      unlinkAntigravityAppData(seatHome);
       launch = {
         ...found,
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
@@ -664,8 +706,9 @@ export class AntigravitySession implements ModelSession {
     } else {
       launch = { ...found, args: [...found.args, "--gemini-dir", await this.crewHome()] };
     }
-    const acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env }, (method, params) =>
-      this.answerRequest(method, params),
+    const acp = new AcpConnection(
+      { ...launch, cwd: this.spec.cwd, env: launchEnv },
+      (method, params) => this.answerRequest(method, params),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));

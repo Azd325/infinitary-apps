@@ -3,6 +3,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { hostEnv } from "../hostEnv";
 import type { PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
+import { buildAgyFolderLaunch, hasAntigravityTokenFile } from "./antigravityFolder";
 import { parseUsageReport } from "./usageReport";
 
 /**
@@ -68,15 +69,30 @@ export type UsageRead =
 export async function readUsageReport(options: {
   launch?: AgyUsageLaunch;
   env?: NodeJS.ProcessEnv;
+  /** The folder account's `.gemini` directory (`<account>/home/.gemini`); sets HOME/USERPROFILE and file-token storage. */
+  geminiDir?: string;
+  platform?: NodeJS.Platform;
   waitMs?: number;
   now?: () => number;
 }): Promise<UsageRead> {
-  const env = usageEnv(options.env ?? hostEnv());
+  const baseEnv = options.env ?? hostEnv();
+  const folderLaunch = options.geminiDir
+    ? buildAgyFolderLaunch({
+        kind: "usage",
+        baseArgs: [],
+        geminiDir: options.geminiDir,
+        printTimeout: PRINT_TIMEOUT,
+        env: baseEnv,
+        platform: options.platform,
+      })
+    : undefined;
+  const env = folderLaunch ? folderLaunch.env : usageEnv(baseEnv);
   const launch = (options.launch ?? defaultAgyUsageLaunch)(env);
   if (!launch) return { status: "missing" };
+  const args = options.launch || !folderLaunch ? launch.args : folderLaunch.args;
   const now = options.now ?? Date.now;
   const output = await new Promise<{ code: number | null; stdout: string } | Error>((resolve) => {
-    const child = spawn(launch.command, launch.args, {
+    const child = spawn(launch.command, args, {
       env,
       stdio: ["ignore", "pipe", "ignore"],
       windowsHide: true,
@@ -129,13 +145,15 @@ export async function readUsageReport(options: {
 export const WORKING_READ_MS = 5 * 60_000;
 
 export type AntigravityAllowanceDeps = {
-  /** The connected Antigravity accounts, each with whether a session found it signed out. */
-  accounts: () => { id: string; enabled: boolean; signedOut: boolean }[];
+  /** The connected Antigravity accounts, each with whether a session found it signed out and its folder when own-folder. */
+  accounts: () => { id: string; enabled: boolean; signedOut: boolean; geminiDir?: string }[];
   /** Keeps one window's reading for the account (`PushedQuotaStore.record`). */
   record: (accountId: string, window: PushedWindow) => void;
   /** A read while work runs kept a new reading, so the shown allowance can move. */
   onWorkingRead?: () => void;
-  read?: () => Promise<UsageRead>;
+  /** Called when a folder account's token file is missing before a usage read starts. */
+  onSignedOut?: (accountId: string) => void;
+  read?: (account?: { id: string; geminiDir?: string }) => Promise<UsageRead>;
   now?: () => number;
   /** Starts a repeating timer and answers how to stop it; a stand-in replaces it in tests. */
   every?: (run: () => void, ms: number) => () => void;
@@ -204,8 +222,14 @@ export class AntigravityAllowance {
       .accounts()
       .find((candidate) => candidate.enabled && !candidate.signedOut);
     if (!account) return Promise.resolve(false);
+    if (account.geminiDir && !hasAntigravityTokenFile(account.geminiDir)) {
+      this.deps.onSignedOut?.(account.id);
+      return Promise.resolve(false);
+    }
     this.inFlight = (async () => {
-      const read = await (this.deps.read ?? (() => readUsageReport({})))().catch(
+      const read = await (
+        this.deps.read ?? (() => readUsageReport({ geminiDir: account.geminiDir }))
+      )(account).catch(
         // i18n-exempt: a log detail for developers
         (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
       );
@@ -224,13 +248,18 @@ export class AntigravityAllowance {
 export function antigravityAccounts(
   list: () => { id: string; providerId: string; enabled: boolean }[],
   signedOut: (accountId: string) => boolean,
-): () => { id: string; enabled: boolean; signedOut: boolean }[] {
+  geminiDir?: (accountId: string) => string | undefined,
+): () => { id: string; enabled: boolean; signedOut: boolean; geminiDir?: string }[] {
   return () =>
     list()
       .filter((account) => account.providerId === ANTIGRAVITY_PROVIDER_ID)
-      .map((account) => ({
-        id: account.id,
-        enabled: account.enabled,
-        signedOut: signedOut(account.id),
-      }));
+      .map((account) => {
+        const dir = geminiDir?.(account.id);
+        return {
+          id: account.id,
+          enabled: account.enabled,
+          signedOut: signedOut(account.id),
+          ...(dir ? { geminiDir: dir } : {}),
+        };
+      });
 }

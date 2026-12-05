@@ -261,6 +261,7 @@ export class AccountVault {
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
           ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
           ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
+          ...(status.antigravityLogin ? { antigravityLogin: status.antigravityLogin } : {}),
           ...(status.access ? { access: status.access } : {}),
           ...(status.gateway ? { gateway: status.gateway } : {}),
           ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
