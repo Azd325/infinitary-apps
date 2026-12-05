@@ -258,7 +258,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     run();
   });
   if (through === DATABASE_VERSION) {
-    if (deferQueryIndexes) markDeferredQueryIndexes(db);
+    if (deferQueryIndexes && !fresh) markDeferredQueryIndexes(db);
     else createQueryIndexes(db);
   }
   // An edit to views.ts reaches an existing database without a migration of
