@@ -421,7 +421,7 @@ export const restartHost = async (
       builtins: "coding" as const,
       cwd: folders.copy,
       shell: { env: {}, path: [folders.bin] },
-    } as typeof host.spec,
+    },
     prompt: test.context,
     promptImages: restart.pictures.map(
       (picture): SessionImage => ({ mimeType: "image/png", data: readFileSync(picture.file).toString("base64") }),

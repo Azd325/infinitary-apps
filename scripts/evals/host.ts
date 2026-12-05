@@ -674,11 +674,7 @@ export async function approvalHost(
       }
       return "success";
     },
-    spec: {
-      ...spec,
-      tools,
-      builtins: "none" as const,
-    },
+    spec: { ...spec, tools, builtins: "none" } satisfies SessionSpec as SessionSpec,
     prompt,
     ids: names,
     starts,

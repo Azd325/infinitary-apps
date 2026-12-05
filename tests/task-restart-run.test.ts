@@ -143,7 +143,7 @@ describe("a task-restart case's working copy", () => {
         }),
       ).toContain("Prepared story revision 1");
       expect(host.finished!()).toBe(true);
-      const state = (host.state() as { restart: RestartState }).restart;
+      const state = (host.state() as { restart?: RestartState }).restart!;
       expect(state.stories.map((entry) => [entry.accepted, entry.head])).toEqual([
         [false, BASE],
         [true, BASE],
