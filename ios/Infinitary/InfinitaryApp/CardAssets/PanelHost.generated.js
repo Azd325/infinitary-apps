@@ -159772,7 +159772,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       text += node.data;
       if (text.length > ${FRAME_FIND_TEXT_MAX}) break;
     }
-    finding = { seq: seq, nodes: nodes, starts: starts, current: null, currentSpan: finding.currentSpan };
+    // The last match holds until this read's mark replaces it, so v started meanwhile still starts on it.
+    finding = { seq: seq, nodes: nodes, starts: starts, current: finding.current, currentSpan: finding.currentSpan };
     post({ type: "find-text", seq: seq, text: text.slice(0, ${FRAME_FIND_TEXT_MAX}) });
   }
   function findRanges(spans) {
@@ -162735,7 +162736,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-pXqw4ArQY1T5Ay1Vn0X2BxibVmyVtpPjl/qd68dZdho=";
+  const FRAME_BRIDGE_SHA256 = "sha256-39FUu7g/Ndm64J5sgsPqU+QzyYd2RfT+l4QQHUAg0uk=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";
