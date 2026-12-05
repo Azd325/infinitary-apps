@@ -13,6 +13,7 @@ import {
   WRAPPED_NUMBERS,
   type WrappedLook,
   type WrappedNumber,
+  wrappedChoices,
 } from "./wrappedPicture";
 
 // The approved Wrapped plan's rules for numbers on the picture: pressing a
@@ -148,5 +149,44 @@ describe("a Wrapped read", () => {
     // November 10 through December 4 is 25 days.
     expect(drawnDays(read)).toHaveLength(25);
     expect(drawnDays({ ...read, firstDay: "2026-01-01" })).toHaveLength(338);
+  });
+});
+
+// The approved Wrapped plan (INF-8916): "The app remembers" the options. A
+// saved look, colors or number this build does not know falls back to the
+// plan's own, and the order always holds every number once.
+describe("Wrapped's saved options", () => {
+  it("open on the plan's defaults before anything is saved", () => {
+    expect(wrappedChoices(undefined)).toEqual({
+      look: "tiles",
+      colors: "space",
+      period: "year",
+      name: "",
+      order: WRAPPED_DEFAULTS.order,
+    });
+  });
+
+  it("keep the saved order and add every number it lacks after it, once", () => {
+    const choices = wrappedChoices({
+      look: "orbit",
+      colors: "postcard",
+      period: "all",
+      name: "@ada",
+      order: ["peak", "streak-days", "tasks", "peak"],
+    });
+    expect(choices).toMatchObject({ look: "orbit", colors: "space", period: "all", name: "@ada" });
+    expect(choices.order).toEqual([
+      "peak",
+      "tasks",
+      "day",
+      "cost",
+      "course",
+      "hours",
+      "merged",
+      "run",
+      "models",
+      "calls",
+      "tokens",
+    ]);
   });
 });

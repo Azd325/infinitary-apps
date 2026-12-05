@@ -5246,6 +5246,7 @@
 "settingsUsageWrappedName" = "Nombre en la imagen";
 "settingsUsageWrappedNameHint" = "Opcional, como @tunombre";
 "settingsUsageWrappedNumbers" = "Números";
+"settingsUsageWrappedNumbersList" = "Todos los números de este periodo";
 "settingsUsageWrappedOpen" = "Wrapped";
 "settingsUsageWrappedPeriod" = "Período";
 "settingsUsageWrappedPeriod30d" = "Últimos 30 días";
@@ -5255,9 +5256,9 @@
 "settingsUsageWrappedReadFailed" = "No se pudieron leer tus números. Vuelve a abrir Wrapped.";
 "settingsUsageWrappedReading" = "Leyendo tus números…";
 "settingsUsageWrappedReset" = "Restablecer números";
-"settingsUsageWrappedSave" = "Guardar imagen";
-"settingsUsageWrappedSaveFailed" = "No se pudo guardar la imagen: %1$@";
-"settingsUsageWrappedSaved" = "Guardada en Descargas como %1$@.";
+"settingsUsageWrappedSave" = "Guardar imagen…";
+"settingsUsageWrappedSaveFailed" = "No se pudo guardar la imagen. Inténtalo de nuevo.";
+"settingsUsageWrappedSaved" = "Guardada como %1$@.";
 "settingsUsageWrappedShowHere" = "Mostrar aquí";
 "settingsVersionNoNewChanges" = "· sin cambios nuevos";
 "settingsVersionNoNotes" = "%1$@. Aún no hay notas de la versión.";

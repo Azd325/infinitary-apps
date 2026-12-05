@@ -5246,6 +5246,7 @@
 "settingsUsageWrappedName" = "الاسم على الصورة";
 "settingsUsageWrappedNameHint" = "اختياري، مثل ‎@اسمك";
 "settingsUsageWrappedNumbers" = "الأرقام";
+"settingsUsageWrappedNumbersList" = "كل الأرقام لهذه الفترة";
 "settingsUsageWrappedOpen" = "Wrapped";
 "settingsUsageWrappedPeriod" = "الفترة";
 "settingsUsageWrappedPeriod30d" = "آخر 30 يومًا";
@@ -5255,9 +5256,9 @@
 "settingsUsageWrappedReadFailed" = "تعذّرت قراءة أرقامك. أعد فتح Wrapped.";
 "settingsUsageWrappedReading" = "جارٍ قراءة أرقامك…";
 "settingsUsageWrappedReset" = "إعادة ضبط الأرقام";
-"settingsUsageWrappedSave" = "حفظ الصورة";
-"settingsUsageWrappedSaveFailed" = "تعذّر حفظ الصورة: %1$@";
-"settingsUsageWrappedSaved" = "حُفظت في التنزيلات باسم %1$@.";
+"settingsUsageWrappedSave" = "حفظ الصورة…";
+"settingsUsageWrappedSaveFailed" = "تعذّر حفظ الصورة. حاول مرة أخرى.";
+"settingsUsageWrappedSaved" = "حُفظت باسم %1$@.";
 "settingsUsageWrappedShowHere" = "اعرض هنا";
 "settingsVersionNoNewChanges" = "· لا تغييرات جديدة";
 "settingsVersionNoNotes" = "%1$@. لا توجد ملاحظات إصدار بعد.";

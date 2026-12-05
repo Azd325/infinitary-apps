@@ -1,5 +1,5 @@
 Usage → Wrapped (INF-8916's approved plan: the captain chose Tiles, Year ring and Crew orbit, Deep space first, Overruled as the changed-recommendation number, and the longest run on the picture only, in days): a picture of what the crew did over a period, drawn by this computer for the person to post, with its options beside it.
-It replaces the tab's contents while open; the milestone strip's secondary small "Wrapped" button, on the strip's right, and Open Wrapped in command search open it.
+It replaces the tab's contents while open; the milestone strip's secondary small "Wrapped" button, on the strip's right from the first finished task, and Open Wrapped in command search open it.
 `docs/usage.md` ("Wrapped") holds its rules.
 
 **The view.**
@@ -11,14 +11,16 @@ Try opening Wrapped again." in `--warn`; a period with nothing finished reads "N
 Your picture fills in once your crew finishes a task in this period."
 
 **The options**, `--space-5` apart, each a `--text-sm` weight-600 `--fg-1` label over its control: Look (grouped pills Tiles · Year ring · Crew orbit), Colors (Deep space · Ember · Daylight), Period (This year · Last 30 days · All time), Name on the picture (a text field like Usage's selects, placeholder "Optional, such as @yourname", 40 characters at most), Numbers (`--fg-3` "Tiles shows 5 numbers.
-Press one on the picture to change it."; on Crew orbit "…and peak crew always leads.") with a secondary small "Reset numbers", then a primary small "Save picture" beside a secondary small "Copy picture", and a polite live line for "Copied the picture.
-Paste it into your post.", "Saved to Downloads as Infinitary Wrapped 2026.png." or a failure.
-Nothing about the picture is remembered: each opening starts on Tiles, Deep space, This year and the plan's order.
+Press one on the picture to change it."; on Crew orbit "…and peak crew always leads.") with a secondary small "Reset numbers", then a primary small "Save picture…", which opens the system's save sheet in Downloads, beside a secondary small "Copy picture", and a polite live line for "Copied the picture.
+Paste it into your post.", "Saved as Infinitary Wrapped 2026.png." or "Couldn't save the picture.
+Try again." in `--warn`; a cancelled sheet says nothing.
+The options are remembered: the view opens on the last look, colors, period, name and order, or on Tiles, Deep space, This year and the plan's order before any.
+Beside the canvas a visually hidden list, "Every number for this period", gives screen readers each number with its value.
 
 **Numbers on the picture.**
 Each number drawn on the picture is a see-through button over its place; hover, an open menu and focus draw a 1.5 px dashed `--accent` outline at `--radius-m`, focus adding `--focus-ring`.
 Enter, Space or a click opens a menu under the place (above it for a place in the picture's lower half): opaque `--settings-solid-bg-2` on `--line-2` with `--shadow-2`, a mono `--fg-3` "Show here" head, then the number shown there checked by a 6 px `--accent` dot, then each number that fits that place, by label.
-Picking one swaps the two; the menu offers only numbers that land in that very place, so the lead offers only counts and measures and a look offers only what it has room to draw.
+Picking one swaps the two; the menu offers only numbers that land in that very place, so the lead never offers the best day, the longest run, decisions or models, and a look offers only what it has room to draw.
 
 **The picture**, 1080 x 1350, drawn on a canvas in Space Grotesk and JetBrains Mono, every line shrinking to fit its place:
 - Deep space: `#05070d` ground with a `#101c36` radial glow and 70 seeded stars, `#0f1630` tiles, `#e9eef8` words, `#98a4bd` muted, `#7fdcff` accent, `#ffa257` hot, `#b99aff` cool.

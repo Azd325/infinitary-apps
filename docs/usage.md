@@ -283,15 +283,18 @@ A number nothing in the record feeds is absent, never 0, a count of none include
 
 ### The picture
 
-The milestone strip's Wrapped button and Open Wrapped (`usage.wrapped`) in command search open the Wrapped view in place of the tab (`UsageWrapped.tsx`; the design skill's `components/usage/Wrapped.prompt.md`).
+The milestone strip's Wrapped button, there from the first finished task, and Open Wrapped (`usage.wrapped`) in command search open the Wrapped view in place of the tab (`UsageWrapped.tsx`; the design skill's `components/usage/Wrapped.prompt.md`).
+The command asks for the view before the tab draws (`wrappedAsk.ts`), so it never waits on the usage summary.
 The computer draws a 1080 x 1350 PNG on a canvas from the read (`wrappedDraw.ts`), the same pixels it shows, copies and saves; nothing is uploaded or posted for the person.
-Its options are Look (Tiles, Year ring, Crew orbit), Colors (Deep space, Ember, Daylight), Period, Name on the picture, Reset numbers, Save picture, which keeps the PNG in Downloads, and Copy picture.
-It opens on the approved plan's settings every time (`WRAPPED_DEFAULTS`): Tiles, Deep space, this year and the plan's order of numbers; nothing about the picture is remembered.
+Its options are Look (Tiles, Year ring, Crew orbit), Colors (Deep space, Ember, Daylight), Period, Name on the picture, Reset numbers, Save picture…, which opens the system's save sheet in Downloads with the picture's name (`inf:app:save-picture`), and Copy picture.
+The app remembers the options: the core keeps the last look, colors, period, name and order in a row of their own (`appearance.usageWrapped`, the `usage-wrapped` row), and the view opens on them, or on the approved plan's settings before any are saved (`WRAPPED_DEFAULTS`: Tiles, Deep space, this year and the plan's order of numbers).
+A saved value this build does not know falls back to the plan's, and the order always holds every number once (`wrappedChoices`).
+Beside the picture a list only screen readers read names every number the period has, drawn or not.
 
 The rules for which number goes where are pure and shared (`src/shared/wrappedPicture.ts`):
 
 - The numbers are Tasks finished, Best day, Est. cost, Overruled (the share of decisions where the captain changed the recommendation), Crew hours, Peak crew, Merged, Longest run, Models, Decisions and Tokens; one the read leaves out never shows, and cost and tokens show only above zero (`presentNumbers`).
-- A look shows the first numbers of the order up to its room (`LOOK_ROOM`: Tiles 5, Year ring 4, Crew orbit 4); its largest place goes to the first number that can lead (`LEAD_NUMBERS`), never a weekday, a run or a count of models, and Crew orbit's to Peak crew while the read has it (`shownNumbers`).
+- A look shows the first numbers of the order up to its room (`LOOK_ROOM`: Tiles 5, Year ring 4, Crew orbit 4); its largest place goes to the first number that can lead (`LEAD_NUMBERS`), never the best weekday, the longest run, the decisions made or the models used, and Crew orbit's to Peak crew while the read has it (`shownNumbers`).
 - Each number on the picture is a button; it opens a menu of the numbers that, swapped with it, land in that very place (`placeChoices`), so every choice changes the picture and a look offers only what it has room to draw.
   Picking one swaps the two in the order (`swapNumbers`), which the other looks keep, and Reset numbers restores the plan's order.
 - Longest run shows on the picture only, never in the tab, and always with its unit in days.
@@ -366,7 +369,7 @@ Each recent task's key is a link to that task, a Tab stop of its own (FI3-1271; 
 Under the daily bars Tab reaches Cost per task's Projects and Kinds; Enter or Space opens one, Tab moves through All and each choice and Space ticks one, Tab past the last choice closes it, and Escape closes it and leaves focus on its row with Settings open.
 Its Values table, also a Tab stop, gives every day's median, middle half and task count, so nothing the line shows needs a pointer.
 Open Wrapped (`usage.wrapped`), with no default key, opens Usage's Wrapped view with focus on its Look; from the tab the milestone strip's Wrapped button, a Tab stop, does the same.
-In the view Tab reaches Back to Usage, each number on the picture, then Look, Colors and Period, which take the arrows, Name on the picture, Reset numbers, Save picture and Copy picture.
+In the view Tab reaches Back to Usage, each number on the picture, then Look, Colors and Period, which take the arrows, Name on the picture, Reset numbers, Save picture… and Copy picture.
 Enter or Space on a number opens its menu with focus on the number shown there; the arrows, Home and End move through it, Enter or Space picks one and puts focus back on the number, Escape closes it onto the number, and Tab past it closes it.
 Escape anywhere else in the view leaves for Usage with focus on the Wrapped button.
 Tab reaches See more under the recent tasks, past their keys; Enter or Space adds the next ten and puts focus on the first of them, and the count under the list is announced.

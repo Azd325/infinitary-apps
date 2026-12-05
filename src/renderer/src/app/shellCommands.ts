@@ -31,6 +31,7 @@ import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
+import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
@@ -613,13 +614,14 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setUsageUnit(s.usageUnit === "tokens" ? "usd" : "tokens");
     openUsage();
   },
-  // The Wrapped button on the milestone row, pressed once Usage draws it; an
-  // open view only takes focus.
-  "usage.wrapped": () =>
-    openSettingsAt("usage", "[data-usage-wrapped-open], [data-wrapped-view]", (found) => {
-      if (found.matches("[data-usage-wrapped-open]")) found.click();
-      else found.querySelector<HTMLElement>("input:checked")?.focus();
-    }),
+  // Usage's Wrapped view, asked before the tab draws so it never waits on
+  // the usage summary; focus lands on its first option.
+  "usage.wrapped": () => {
+    askWrapped();
+    openSettingsAt("usage", "[data-wrapped-view]", (found) =>
+      found.querySelector<HTMLElement>("input:checked")?.focus(),
+    );
+  },
 };
 
 /**

@@ -5246,6 +5246,7 @@
 "settingsUsageWrappedName" = "Name on the picture";
 "settingsUsageWrappedNameHint" = "Optional, such as @yourname";
 "settingsUsageWrappedNumbers" = "Numbers";
+"settingsUsageWrappedNumbersList" = "Every number for this period";
 "settingsUsageWrappedOpen" = "Wrapped";
 "settingsUsageWrappedPeriod" = "Period";
 "settingsUsageWrappedPeriod30d" = "Last 30 days";
@@ -5255,9 +5256,9 @@
 "settingsUsageWrappedReadFailed" = "Couldn't read your numbers. Try opening Wrapped again.";
 "settingsUsageWrappedReading" = "Reading your numbers…";
 "settingsUsageWrappedReset" = "Reset numbers";
-"settingsUsageWrappedSave" = "Save picture";
-"settingsUsageWrappedSaveFailed" = "Couldn't save the picture: %1$@";
-"settingsUsageWrappedSaved" = "Saved to Downloads as %1$@.";
+"settingsUsageWrappedSave" = "Save picture…";
+"settingsUsageWrappedSaveFailed" = "Couldn't save the picture. Try again.";
+"settingsUsageWrappedSaved" = "Saved as %1$@.";
 "settingsUsageWrappedShowHere" = "Show here";
 "settingsVersionNoNewChanges" = "· no new changes";
 "settingsVersionNoNotes" = "%1$@. No release notes yet.";

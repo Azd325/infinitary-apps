@@ -27,6 +27,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { SectionLabel, SettingError } from "./settingRows";
 import { CostPerTask } from "./UsageCostPerTask";
 import { UsageWrapped } from "./UsageWrapped";
+import { onWrappedAsk, takeWrappedAsk } from "./wrappedAsk";
 import "./usage.css";
 import {
   createdWords,
@@ -82,12 +83,16 @@ export function UsageTab() {
   const close = useRef<HTMLButtonElement>(null);
   const opening = useRef(false);
   // Wrapped's view, in place of the tab's body while open (docs/usage.md, "Wrapped").
-  const [wrapped, setWrapped] = useState(false);
+  const [wrapped, setWrapped] = useState(takeWrappedAsk);
+  useEffect(() => onWrappedAsk(() => setWrapped(true)), []);
   const leftWrapped = useRef(false);
   useEffect(() => {
     if (wrapped || !leftWrapped.current) return;
     leftWrapped.current = false;
-    root.current?.querySelector<HTMLElement>("[data-usage-wrapped-open]")?.focus();
+    // The Wrapped button, or the tab's first control when there is none yet.
+    root.current
+      ?.querySelector<HTMLElement>("[data-usage-wrapped-open], [data-usage-unit] input:checked")
+      ?.focus();
   }, [wrapped]);
 
   // Opening reads the saved unit again, so reopening shows what is saved.
@@ -676,15 +681,18 @@ function Milestone({ finishedEver, onWrapped }: { finishedEver: number; onWrappe
         <p style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>{words.title}</p>
         <p className="fm-usage-muted">{words.note}</p>
       </div>
-      <Button
-        variant="secondary"
-        size="sm"
-        data-usage-wrapped-open=""
-        style={{ marginInlineStart: "auto" }}
-        onClick={onWrapped}
-      >
-        {m.settingsUsageWrappedOpen()}
-      </Button>
+      {/* From the first finished task, as the plan has it: before that there is nothing to draw. */}
+      {finishedEver > 0 && (
+        <Button
+          variant="secondary"
+          size="sm"
+          data-usage-wrapped-open=""
+          style={{ marginInlineStart: "auto" }}
+          onClick={onWrapped}
+        >
+          {m.settingsUsageWrappedOpen()}
+        </Button>
+      )}
     </div>
   );
 }

@@ -5246,6 +5246,7 @@
 "settingsUsageWrappedName" = "圖片上的名字";
 "settingsUsageWrappedNameHint" = "選填，例如 @你的名字";
 "settingsUsageWrappedNumbers" = "數字";
+"settingsUsageWrappedNumbersList" = "此期間的所有數字";
 "settingsUsageWrappedOpen" = "Wrapped";
 "settingsUsageWrappedPeriod" = "期間";
 "settingsUsageWrappedPeriod30d" = "最近 30 天";
@@ -5255,9 +5256,9 @@
 "settingsUsageWrappedReadFailed" = "無法讀取你的數字。請重新開啟 Wrapped。";
 "settingsUsageWrappedReading" = "正在讀取你的數字…";
 "settingsUsageWrappedReset" = "重設數字";
-"settingsUsageWrappedSave" = "儲存圖片";
-"settingsUsageWrappedSaveFailed" = "無法儲存圖片：%1$@";
-"settingsUsageWrappedSaved" = "已儲存到「下載項目」，檔名為 %1$@。";
+"settingsUsageWrappedSave" = "儲存圖片…";
+"settingsUsageWrappedSaveFailed" = "無法儲存圖片，請再試一次。";
+"settingsUsageWrappedSaved" = "已儲存，檔名為 %1$@。";
 "settingsUsageWrappedShowHere" = "在此顯示";
 "settingsVersionNoNewChanges" = "· 沒有新的變更";
 "settingsVersionNoNotes" = "%1$@。還沒有版本說明。";

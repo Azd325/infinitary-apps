@@ -1,6 +1,6 @@
 import type { UsageWrapped } from "@shared/usageWrapped";
 import { describe, expect, it } from "vitest";
-import { figurePhrase, wrappedFigure } from "./wrappedWords";
+import { figurePhrase, wrappedFigure, wrappedStamp } from "./wrappedWords";
 
 // The approved Wrapped plan: the longest run shows on the picture only, in
 // days, and always with its unit, since a bare "23" read as unclear.
@@ -25,5 +25,31 @@ describe("the longest run on a Wrapped picture", () => {
 
   it("says one day in the singular", () => {
     expect(wrappedFigure("run", { ...read, longestRunDays: 1 })?.unit).toBe("day");
+  });
+});
+
+// The careful review of the Wrapped view: an all-time record over two years
+// read like part of one year, so its corner names each day's year.
+describe("the corner stamp of a Wrapped picture", () => {
+  it("names the years of a record that spans two", () => {
+    expect(
+      wrappedStamp({
+        ...read,
+        query: { period: "all" },
+        firstDay: "2025-03-03",
+        lastDay: "2026-12-04",
+      }),
+    ).toBe("Mar 3, 2025 – Dec 4, 2026");
+  });
+
+  it("leaves the year out within one year", () => {
+    expect(
+      wrappedStamp({
+        ...read,
+        query: { period: "all" },
+        firstDay: "2026-03-03",
+        lastDay: "2026-12-04",
+      }),
+    ).toBe("Mar 3 – Dec 4");
   });
 });

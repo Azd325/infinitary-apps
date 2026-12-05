@@ -1,4 +1,5 @@
 import { formatNumber } from "@shared/i18n/format";
+import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import type { UsageWrapped } from "@shared/usageWrapped";
 import {
@@ -166,6 +167,8 @@ class Painter {
   /**
    * A figure's value with its unit drawn smaller after it, the two fitting
    * `fit` together, starting at `x` or centered on it; answers the width.
+   * In a right-to-left language the unit sits on the value's left, so the
+   * pair reads value first, as "35 days" does.
    */
   value(
     figure: WrappedFigure,
@@ -198,9 +201,11 @@ class Painter {
       sized = measure(size);
     }
     const left = center ? x - sized.total / 2 : x;
-    this.text(figure.value, left, y, { ...style, size });
+    const unitWidth = sized.total - sized.value - sized.gap;
+    const rtl = unit !== "" && textDirection(this.scene.lang) === "rtl";
+    this.text(figure.value, rtl ? left + unitWidth + sized.gap : left, y, { ...style, size });
     if (unit)
-      this.text(unit, left + sized.value + sized.gap, y, {
+      this.text(unit, rtl ? left : left + sized.value + sized.gap, y, {
         size: sized.unitSize,
         weight: 500,
         color,

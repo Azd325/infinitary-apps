@@ -1,6 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
 import {
-  DEFAULT_USAGE_WRAPPED_QUERY,
   USAGE_WRAPPED_PERIODS,
   type UsageWrappedQuery,
   type UsageWrapped as UsageWrappedRead,
@@ -12,14 +11,18 @@ import {
   presentNumbers,
   shownNumbers,
   swapNumbers,
+  type UsageWrappedSaved,
   WRAPPED_COLORS,
   WRAPPED_DEFAULTS,
   WRAPPED_LOOKS,
+  WRAPPED_NUMBERS,
   type WrappedColors,
   type WrappedLook,
   type WrappedNumber,
+  wrappedChoices,
 } from "@shared/wrappedPicture";
 import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useShellStore } from "../app/store";
 import { base64Of } from "../cards/markedPictures";
 import { Button, GroupedPills } from "../design";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -38,6 +41,9 @@ import {
 
 /** The longest name the picture takes; past it the words would shrink too small to read in a feed. */
 const NAME_MAX = 40;
+
+/** How long the options wait after the last change before they are saved, so typing a name saves once. */
+const SAVE_AFTER_MS = 400;
 
 /** The faces the picture draws in, loaded before the first drawing so it never falls back mid-way. */
 // i18n-exempt: font names, not words
@@ -72,17 +78,21 @@ async function pictureBlob(canvas: HTMLCanvasElement): Promise<Blob> {
  * `components/usage/Wrapped.prompt.md`): the picture on the left, drawn by
  * this computer from the `usage.wrapped` read, and its options on the right.
  * Each number on the picture is a button that opens a menu of the numbers
- * that can take its place. It opens on the approved plan's look, colors and
- * order every time; nothing is uploaded or posted for the person.
+ * that can take its place. It opens on the options last saved with the
+ * look, or the approved plan's look, colors and order before any; nothing is
+ * uploaded or posted for the person.
  */
 export function UsageWrapped({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = useState<UsageWrappedQuery>(DEFAULT_USAGE_WRAPPED_QUERY);
+  // Read once on opening: the view owns its options while open and saves them as they change.
+  const [saved] = useState(() => wrappedChoices(useShellStore.getState().usageWrapped));
+  const saveChoices = useShellStore((s) => s.setUsageWrapped);
+  const [query, setQuery] = useState<UsageWrappedQuery>({ period: saved.period });
   const [read, setRead] = useState<UsageWrappedRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const [look, setLook] = useState<WrappedLook>(WRAPPED_DEFAULTS.look);
-  const [colors, setColors] = useState<WrappedColors>(WRAPPED_DEFAULTS.colors);
-  const [order, setOrder] = useState<readonly WrappedNumber[]>(WRAPPED_DEFAULTS.order);
-  const [name, setName] = useState("");
+  const [look, setLook] = useState<WrappedLook>(saved.look);
+  const [colors, setColors] = useState<WrappedColors>(saved.colors);
+  const [order, setOrder] = useState<readonly WrappedNumber[]>(saved.order);
+  const [name, setName] = useState(saved.name);
   const [open, setOpen] = useState<number | null>(null);
   const [status, setStatus] = useState<{ words: string; tone?: "warn" } | null>(null);
   const [places, setPlaces] = useState<WrappedPlace[]>([]);
@@ -106,6 +116,29 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
       live = false;
     };
   }, []);
+
+  // The options not yet saved: a change waits SAVE_AFTER_MS, and leaving the view saves at once.
+  const pending = useRef<UsageWrappedSaved | null>(null);
+  const opened = useRef(true);
+  useEffect(() => {
+    if (opened.current) {
+      opened.current = false;
+      return;
+    }
+    const choices = { look, colors, period: query.period, name, order: [...order] };
+    pending.current = choices;
+    const timer = setTimeout(() => {
+      pending.current = null;
+      saveChoices(choices);
+    }, SAVE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [look, colors, query.period, name, order, saveChoices]);
+  useEffect(
+    () => () => {
+      if (pending.current) saveChoices(pending.current);
+    },
+    [saveChoices],
+  );
 
   useEffect(() => {
     setFailed(false);
@@ -133,6 +166,16 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
     [shownRead, look, order, present],
   );
   const ready = shownRead !== null && faces && figures.length > 0;
+  // Every number the period has, drawn or not, for the list screen readers read beside the picture.
+  const everyFigure = useMemo(
+    () =>
+      shownRead
+        ? WRAPPED_NUMBERS.filter((number) => present.has(number)).flatMap(
+            (number) => wrappedFigure(number, shownRead) ?? [],
+          )
+        : [],
+    [shownRead, present],
+  );
 
   useLayoutEffect(() => {
     if (!ready || !canvas.current || !shownRead) return;
@@ -185,15 +228,10 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
     if (!drawn || !shownRead) return;
     try {
       const png = await base64Of(await pictureBlob(drawn));
-      const saved = await window.infinitary.cards.savePicture(wrappedFileName(shownRead), { png });
-      setStatus({ words: m.settingsUsageWrappedSaved({ name: saved.savedAs }) });
-    } catch (error) {
-      setStatus({
-        words: m.settingsUsageWrappedSaveFailed({
-          why: error instanceof Error ? error.message : String(error),
-        }),
-        tone: "warn",
-      });
+      const saved = await window.infinitary.app.savePicture(wrappedFileName(shownRead), png);
+      setStatus(saved ? { words: m.settingsUsageWrappedSaved({ name: saved.savedAs }) } : null);
+    } catch {
+      setStatus({ words: m.settingsUsageWrappedSaveFailed(), tone: "warn" });
     }
   };
 
@@ -253,6 +291,15 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
               data-wrapped-shown={figures.map((figure) => figure.number).join(",")}
               data-wrapped-days={shownRead ? drawnDays(shownRead).length : 0}
             />
+            <ul
+              className="fm-wrapped-visually-hidden"
+              aria-label={m.settingsUsageWrappedNumbersList()}
+              data-wrapped-list=""
+            >
+              {everyFigure.map((figure) => (
+                <li key={figure.number}>{figurePhrase(figure)}</li>
+              ))}
+            </ul>
             {ready &&
               places.map((place) => (
                 <Place

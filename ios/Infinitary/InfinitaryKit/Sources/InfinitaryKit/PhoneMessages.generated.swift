@@ -5445,6 +5445,7 @@ public enum PhoneMessages {
     public static func `settingsUsageWrappedName`() -> String { PhoneWords.format("settingsUsageWrappedName", []) }
     public static func `settingsUsageWrappedNameHint`() -> String { PhoneWords.format("settingsUsageWrappedNameHint", []) }
     public static func `settingsUsageWrappedNumbers`() -> String { PhoneWords.format("settingsUsageWrappedNumbers", []) }
+    public static func `settingsUsageWrappedNumbersList`() -> String { PhoneWords.format("settingsUsageWrappedNumbersList", []) }
     public static func `settingsUsageWrappedOpen`() -> String { PhoneWords.format("settingsUsageWrappedOpen", []) }
     public static func `settingsUsageWrappedPeriod`() -> String { PhoneWords.format("settingsUsageWrappedPeriod", []) }
     public static func `settingsUsageWrappedPeriod30d`() -> String { PhoneWords.format("settingsUsageWrappedPeriod30d", []) }
@@ -5457,7 +5458,7 @@ public enum PhoneMessages {
     public static func `settingsUsageWrappedRoom`(`count`: Int, `look`: String) -> String { PhoneWords.format("settingsUsageWrappedRoom", [`count`, `look`]) }
     public static func `settingsUsageWrappedRoomOrbit`(`count`: Int, `look`: String) -> String { PhoneWords.format("settingsUsageWrappedRoomOrbit", [`count`, `look`]) }
     public static func `settingsUsageWrappedSave`() -> String { PhoneWords.format("settingsUsageWrappedSave", []) }
-    public static func `settingsUsageWrappedSaveFailed`(`why`: String) -> String { PhoneWords.format("settingsUsageWrappedSaveFailed", [`why`]) }
+    public static func `settingsUsageWrappedSaveFailed`() -> String { PhoneWords.format("settingsUsageWrappedSaveFailed", []) }
     public static func `settingsUsageWrappedSaved`(`name`: String) -> String { PhoneWords.format("settingsUsageWrappedSaved", [`name`]) }
     public static func `settingsUsageWrappedShowHere`() -> String { PhoneWords.format("settingsUsageWrappedShowHere", []) }
     public static func `settingsVersionNoNewChanges`() -> String { PhoneWords.format("settingsVersionNoNewChanges", []) }
@@ -11457,6 +11458,7 @@ extension PhoneWords {
         "settingsUsageWrappedName": [],
         "settingsUsageWrappedNameHint": [],
         "settingsUsageWrappedNumbers": [],
+        "settingsUsageWrappedNumbersList": [],
         "settingsUsageWrappedOpen": [],
         "settingsUsageWrappedPeriod": [],
         "settingsUsageWrappedPeriod30d": [],
@@ -11469,7 +11471,7 @@ extension PhoneWords {
         "settingsUsageWrappedRoom": ["count", "look"],
         "settingsUsageWrappedRoomOrbit": ["count", "look"],
         "settingsUsageWrappedSave": [],
-        "settingsUsageWrappedSaveFailed": ["why"],
+        "settingsUsageWrappedSaveFailed": [],
         "settingsUsageWrappedSaved": ["name"],
         "settingsUsageWrappedShowHere": [],
         "settingsVersionNoNewChanges": [],

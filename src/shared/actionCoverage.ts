@@ -718,6 +718,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The system's folder picker on the computer the person is at",
   ],
+  "inf:app:save-picture": [
+    "window",
+    "Wrapped's save sheet on the computer the person is at, and the picture written where they chose",
+  ],
   "inf:app:choose-file": [
     "window",
     "The system's picker for one file on the computer the person is at",

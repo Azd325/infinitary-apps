@@ -130787,6 +130787,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Numbers`;
   }
+  function settingsUsageWrappedNumbersList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل الأرقام لهذه الفترة`;
+      case "de":
+        return `Alle Zahlen für diesen Zeitraum`;
+      case "es":
+        return `Todos los números de este periodo`;
+      case "fr":
+        return `Tous les chiffres de cette période`;
+      case "ja":
+        return `この期間のすべての数字`;
+      case "ko":
+        return `이 기간의 모든 숫자`;
+      case "pt-BR":
+        return `Todos os números deste período`;
+      case "zh-Hans":
+        return `此期间的所有数字`;
+      case "zh-Hant":
+        return `此期間的所有數字`;
+      case "en-XA":
+        return `[Éṽéŕý ñûɱƀéŕ ƒöŕ ţĥîš þéŕîöð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every number for this period‬`;
+    }
+    return `Every number for this period`;
+  }
   function settingsUsageWrappedOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -131225,85 +131252,84 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUsageWrappedSave() {
     switch (currentLanguage()) {
       case "ar":
-        return `حفظ الصورة`;
+        return `حفظ الصورة…`;
       case "de":
-        return `Bild speichern`;
+        return `Bild speichern…`;
       case "es":
-        return `Guardar imagen`;
+        return `Guardar imagen…`;
       case "fr":
-        return `Enregistrer l’image`;
+        return `Enregistrer l’image…`;
       case "ja":
-        return `画像を保存`;
+        return `画像を保存…`;
       case "ko":
-        return `이미지 저장`;
+        return `이미지 저장…`;
       case "pt-BR":
-        return `Salvar imagem`;
+        return `Salvar imagem…`;
       case "zh-Hans":
-        return `保存图片`;
+        return `保存图片…`;
       case "zh-Hant":
-        return `儲存圖片`;
+        return `儲存圖片…`;
       case "en-XA":
-        return `[Šáṽé þîçţûŕé ~~~~]`;
+        return `[Šáṽé þîçţûŕé… ~~~~~]`;
       case "ar-XB":
-        return `‮Save picture‬`;
+        return `‮Save picture…‬`;
     }
-    return `Save picture`;
+    return `Save picture…`;
   }
-  function settingsUsageWrappedSaveFailed(input2) {
-    const why = input2.why;
+  function settingsUsageWrappedSaveFailed() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر حفظ الصورة: ${why}`;
+        return `تعذّر حفظ الصورة. حاول مرة أخرى.`;
       case "de":
-        return `Das Bild konnte nicht gespeichert werden: ${why}`;
+        return `Das Bild konnte nicht gespeichert werden. Versuch es noch einmal.`;
       case "es":
-        return `No se pudo guardar la imagen: ${why}`;
+        return `No se pudo guardar la imagen. Inténtalo de nuevo.`;
       case "fr":
-        return `Impossible d’enregistrer l’image : ${why}`;
+        return `Impossible d’enregistrer l’image. Réessayez.`;
       case "ja":
-        return `画像を保存できませんでした: ${why}`;
+        return `画像を保存できませんでした。もう一度お試しください。`;
       case "ko":
-        return `이미지를 저장할 수 없어요: ${why}`;
+        return `이미지를 저장할 수 없어요. 다시 시도하세요.`;
       case "pt-BR":
-        return `Não foi possível salvar a imagem: ${why}`;
+        return `Não foi possível salvar a imagem. Tente de novo.`;
       case "zh-Hans":
-        return `无法保存图片：${why}`;
+        return `无法保存图片，请重试。`;
       case "zh-Hant":
-        return `無法儲存圖片：${why}`;
+        return `無法儲存圖片，請再試一次。`;
       case "en-XA":
-        return `[Çöûļðñ'ţ šáṽé ţĥé þîçţûŕé: ${why} ~~~~~~~~~]`;
+        return `[Çöûļðñ'ţ šáṽé ţĥé þîçţûŕé. Ţŕý áĝáîñ. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Couldn't save the picture: ‬${why}`;
+        return `‮Couldn't save the picture. Try again.‬`;
     }
-    return `Couldn't save the picture: ${why}`;
+    return `Couldn't save the picture. Try again.`;
   }
   function settingsUsageWrappedSaved(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `حُفظت في التنزيلات باسم ${name}.`;
+        return `حُفظت باسم ${name}.`;
       case "de":
-        return `Unter ${name} in Downloads gespeichert.`;
+        return `Als ${name} gespeichert.`;
       case "es":
-        return `Guardada en Descargas como ${name}.`;
+        return `Guardada como ${name}.`;
       case "fr":
-        return `Enregistrée dans Téléchargements sous le nom ${name}.`;
+        return `Enregistrée sous le nom ${name}.`;
       case "ja":
-        return `ダウンロードに${name}として保存しました。`;
+        return `${name}として保存しました。`;
       case "ko":
-        return `다운로드에 ${name}(으)로 저장했어요.`;
+        return `${name}(으)로 저장했어요.`;
       case "pt-BR":
-        return `Salva em Downloads como ${name}.`;
+        return `Salva como ${name}.`;
       case "zh-Hans":
-        return `已保存到“下载”，文件名为 ${name}。`;
+        return `已保存，文件名为 ${name}。`;
       case "zh-Hant":
-        return `已儲存到「下載項目」，檔名為 ${name}。`;
+        return `已儲存，檔名為 ${name}。`;
       case "en-XA":
-        return `[Šáṽéð ţö Ðöŵñļöáðš áš ${name}. ~~~~~~~~]`;
+        return `[Šáṽéð áš ${name}. ~~~~]`;
       case "ar-XB":
-        return `‮Saved to Downloads as ‬${name}‮.‬`;
+        return `‮Saved as ‬${name}‮.‬`;
     }
-    return `Saved to Downloads as ${name}.`;
+    return `Saved as ${name}.`;
   }
   function settingsUsageWrappedShowHere() {
     switch (currentLanguage()) {
@@ -151661,6 +151687,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageWrappedName,
     settingsUsageWrappedNameHint,
     settingsUsageWrappedNumbers,
+    settingsUsageWrappedNumbersList,
     settingsUsageWrappedOpen,
     settingsUsageWrappedPeriod,
     settingsUsageWrappedPeriod30d,
@@ -156452,6 +156479,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageWrappedName": [],
     "settingsUsageWrappedNameHint": [],
     "settingsUsageWrappedNumbers": [],
+    "settingsUsageWrappedNumbersList": [],
     "settingsUsageWrappedOpen": [],
     "settingsUsageWrappedPeriod": [],
     "settingsUsageWrappedPeriod30d": [],
@@ -156464,7 +156492,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageWrappedRoom": ["count", "look"],
     "settingsUsageWrappedRoomOrbit": ["count", "look"],
     "settingsUsageWrappedSave": [],
-    "settingsUsageWrappedSaveFailed": ["why"],
+    "settingsUsageWrappedSaveFailed": [],
     "settingsUsageWrappedSaved": ["name"],
     "settingsUsageWrappedShowHere": [],
     "settingsVersionNoNewChanges": [],

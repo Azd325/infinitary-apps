@@ -5248,6 +5248,7 @@
 "settingsUsageWrappedName" = "이미지에 넣을 이름";
 "settingsUsageWrappedNameHint" = "선택 사항, 예: @내이름";
 "settingsUsageWrappedNumbers" = "숫자";
+"settingsUsageWrappedNumbersList" = "이 기간의 모든 숫자";
 "settingsUsageWrappedOpen" = "Wrapped";
 "settingsUsageWrappedPeriod" = "기간";
 "settingsUsageWrappedPeriod30d" = "최근 30일";
@@ -5257,9 +5258,9 @@
 "settingsUsageWrappedReadFailed" = "숫자를 읽을 수 없어요. Wrapped를 다시 열어 보세요.";
 "settingsUsageWrappedReading" = "숫자를 읽는 중…";
 "settingsUsageWrappedReset" = "숫자 초기화";
-"settingsUsageWrappedSave" = "이미지 저장";
-"settingsUsageWrappedSaveFailed" = "이미지를 저장할 수 없어요: %1$@";
-"settingsUsageWrappedSaved" = "다운로드에 %1$@(으)로 저장했어요.";
+"settingsUsageWrappedSave" = "이미지 저장…";
+"settingsUsageWrappedSaveFailed" = "이미지를 저장할 수 없어요. 다시 시도하세요.";
+"settingsUsageWrappedSaved" = "%1$@(으)로 저장했어요.";
 "settingsUsageWrappedShowHere" = "여기에 표시";
 "settingsVersionNoNewChanges" = "· 새로운 변경 없음";
 "settingsVersionNoNotes" = "%1$@. 아직 릴리스 노트가 없어요.";

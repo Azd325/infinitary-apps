@@ -5246,6 +5246,7 @@
 "settingsUsageWrappedName" = "画像に入れる名前";
 "settingsUsageWrappedNameHint" = "任意（例: @あなたの名前）";
 "settingsUsageWrappedNumbers" = "数値";
+"settingsUsageWrappedNumbersList" = "この期間のすべての数字";
 "settingsUsageWrappedOpen" = "Wrapped";
 "settingsUsageWrappedPeriod" = "期間";
 "settingsUsageWrappedPeriod30d" = "過去30日";
@@ -5255,9 +5256,9 @@
 "settingsUsageWrappedReadFailed" = "数値を読み込めませんでした。Wrappedを開き直してください。";
 "settingsUsageWrappedReading" = "数値を読み込んでいます…";
 "settingsUsageWrappedReset" = "数値をリセット";
-"settingsUsageWrappedSave" = "画像を保存";
-"settingsUsageWrappedSaveFailed" = "画像を保存できませんでした: %1$@";
-"settingsUsageWrappedSaved" = "ダウンロードに%1$@として保存しました。";
+"settingsUsageWrappedSave" = "画像を保存…";
+"settingsUsageWrappedSaveFailed" = "画像を保存できませんでした。もう一度お試しください。";
+"settingsUsageWrappedSaved" = "%1$@として保存しました。";
 "settingsUsageWrappedShowHere" = "ここに表示";
 "settingsVersionNoNewChanges" = "· 新しい変更はありません";
 "settingsVersionNoNotes" = "%1$@。リリースノートはまだありません。";

@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "4aba167c7693a08e"
+    "cef88c2f7f423bb5"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -305,7 +305,8 @@ Uma linha que sobe indica que as tarefas estão exigindo mais trabalho do que an
 **Wrapped**, ao lado dos marcos, desenha uma imagem do que sua tripulação fez, para você publicar.
 Escolha um **Estilo**, as **Cores** e um **Período**, e adicione seu nome se quiser.
 Pressione um número na imagem para colocar outro no lugar dele; **Redefinir números** os traz de volta.
-**Salvar imagem** a guarda em Downloads, e **Copiar imagem** a coloca na área de transferência.
+**Salvar imagem…** pergunta onde guardá-la, começando em Downloads, e **Copiar imagem** a coloca na área de transferência.
+O Wrapped lembra suas escolhas para a próxima vez.
 Ela é desenhada no seu computador, e nada é enviado.
 
 Em **Inteligência**, **Perguntar antes que uma tarefa gaste mais de** define um valor.

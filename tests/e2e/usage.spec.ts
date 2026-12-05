@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import {
   type CostSelection,
   costDayEnds,
@@ -400,8 +401,10 @@ test("Cost per task draws the median finished task and filters by project and ki
  * drawn in the plan's order; a number on the picture opens a menu of the
  * numbers that fit its place and picking one swaps the two; each look shows
  * only what it has room for; Reset numbers brings the order back; Save
- * keeps a 1080 x 1350 PNG in Downloads; and Escape leaves for Usage with
- * focus on the Wrapped button, which opens the view again.
+ * picture opens the save sheet in Downloads and keeps a 1080 x 1350 PNG
+ * where the person chose; Escape leaves for Usage with focus on the Wrapped
+ * button, which opens the view again on the options left there (the
+ * approved plan: "The app remembers them").
  */
 test("Wrapped draws the crew's numbers, swaps them on the picture and saves the PNG, all from the keyboard", async () => {
   const userDataDir = scratchDir("infinitary-usage-wrapped-");
@@ -500,25 +503,50 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
       );
     });
 
-    await test.step("Save keeps a 1080 x 1350 PNG in Downloads", async () => {
+    await test.step("Save picture opens the save sheet in Downloads and keeps a 1080 x 1350 PNG there", async () => {
       const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+      const chosen = join(scratchDir("infinitary-usage-wrapped-saved-"), "My Wrapped.png");
+      // The system sheet cannot be driven by keys here: it answers the path a person would choose.
+      await app.evaluate(({ dialog }, filePath) => {
+        const asked: unknown[] = [];
+        (globalThis as { wrappedSheet?: unknown[] }).wrappedSheet = asked;
+        dialog.showSaveDialog = (async (...args: unknown[]) => {
+          asked.push(args.at(-1));
+          return { canceled: false, filePath };
+        }) as never;
+      }, chosen);
       await pressKey(wrapped.save, "Enter");
-      await expect(wrapped.status).not.toBeEmpty();
-      const saved = readdirSync(downloads).filter((file) => file.endsWith(".png"));
-      expect(saved).toHaveLength(1);
-      const png = readFileSync(join(downloads, saved[0] as string));
+      await expect(wrapped.status).toHaveText(
+        m.settingsUsageWrappedSaved({ name: "My Wrapped.png" }),
+      );
+      const sheet = await app.evaluate(
+        () => (globalThis as { wrappedSheet?: { defaultPath?: string }[] }).wrappedSheet ?? [],
+      );
+      expect(sheet).toHaveLength(1);
+      expect(dirname(sheet[0]?.defaultPath ?? "")).toBe(downloads);
+      expect(sheet[0]?.defaultPath).toMatch(/\.png$/);
+      expect(readdirSync(downloads).filter((file) => file.endsWith(".png"))).toEqual([]);
+      const png = readFileSync(chosen);
       // A PNG's header: the signature, then the IHDR chunk's width and height as big-endian words.
       expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
     });
 
-    await test.step("Escape leaves for Usage on the Wrapped button, which opens the view again", async () => {
+    await test.step("Escape leaves for Usage on the Wrapped button, which opens the view again on the options left there", async () => {
       await pressKey(wrapped.name, "Escape");
       await expect(wrapped.view).toHaveCount(0);
       await expect(wrapped.open).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(wrapped.picture).toBeVisible();
-      await shownAs("tiles", WRAPPED_DEFAULTS.order);
+      await expect(wrapped.option("look", "orbit")).toBeChecked();
+      await expect(wrapped.option("colors", "ember")).toBeChecked();
+      await expect(wrapped.option("period", "30d")).toBeChecked();
+      await expect(wrapped.name).toHaveValue("@crew");
+      const recent = presentNumbers(await usageWrapped(page, { period: "30d" }));
+      await expect(wrapped.picture).toHaveAttribute(
+        "data-wrapped-shown",
+        shownNumbers("orbit", WRAPPED_DEFAULTS.order, recent).join(","),
+      );
     });
   } finally {
     await launched.close();

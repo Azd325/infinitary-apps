@@ -1,4 +1,5 @@
-import type { UsageWrapped } from "./usageWrapped";
+import { z } from "zod";
+import { USAGE_WRAPPED_PERIODS, type UsageWrapped, type UsageWrappedQuery } from "./usageWrapped";
 
 /**
  * The Wrapped picture's rules (docs/usage.md, "Wrapped"; INF-8916's
@@ -45,7 +46,54 @@ export const WRAPPED_DEFAULTS: {
   order: WRAPPED_NUMBERS,
 };
 
-/** The numbers that can take a look's largest place: a count or measure, never a weekday or a run. */
+/**
+ * The Wrapped options as saved with the look (`Appearance.usageWrapped`).
+ * Every value is an open string, so a look, colors or number a later build
+ * adds never makes an older build's or view's read of the whole look fail;
+ * `wrappedChoices` drops what this build does not know.
+ */
+export const usageWrappedSavedSchema = z.strictObject({
+  look: z.string().max(32),
+  colors: z.string().max(32),
+  period: z.string().max(32),
+  name: z.string().max(256),
+  order: z.array(z.string().max(32)).max(64),
+});
+export type UsageWrappedSaved = z.infer<typeof usageWrappedSavedSchema>;
+
+/** The options the view opens on: the saved ones this build knows, the plan's defaults for the rest. */
+export type WrappedChoices = {
+  look: WrappedLook;
+  colors: WrappedColors;
+  period: UsageWrappedQuery["period"];
+  name: string;
+  order: readonly WrappedNumber[];
+};
+
+function oneOf<T extends string>(list: readonly T[], value: string | undefined, fallback: T): T {
+  return list.find((item) => item === value) ?? fallback;
+}
+
+/**
+ * The saved options as this build reads them. The order keeps each known
+ * number once, in its saved place, and puts every number it lacks after
+ * them in the default order, so a swap always has its whole list.
+ */
+export function wrappedChoices(saved: UsageWrappedSaved | undefined | null): WrappedChoices {
+  const known = (saved?.order ?? []).filter((number): number is WrappedNumber =>
+    (WRAPPED_NUMBERS as readonly string[]).includes(number),
+  );
+  const kept = [...new Set(known)];
+  return {
+    look: oneOf(WRAPPED_LOOKS, saved?.look, WRAPPED_DEFAULTS.look),
+    colors: oneOf(WRAPPED_COLORS, saved?.colors, WRAPPED_DEFAULTS.colors),
+    period: oneOf(USAGE_WRAPPED_PERIODS, saved?.period, "year"),
+    name: saved?.name ?? "",
+    order: [...kept, ...WRAPPED_DEFAULTS.order.filter((number) => !kept.includes(number))],
+  };
+}
+
+/** The numbers that can take a look's largest place: counts and measures, never the best weekday, the longest run, the decisions made or the models used. */
 export const LEAD_NUMBERS: ReadonlySet<WrappedNumber> = new Set([
   "tasks",
   "hours",

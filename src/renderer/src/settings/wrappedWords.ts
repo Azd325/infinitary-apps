@@ -225,17 +225,22 @@ export function wrappedWhen(read: UsageWrapped): string {
   return WRAPPED_PERIOD_WORDS[read.query.period];
 }
 
-/** The corner under the picture: "Wrapped 2026", or the dates its record covers. */
+/**
+ * The corner under the picture: "Wrapped 2026", or the dates its record
+ * covers, each with its year when the two fall in different years.
+ */
 export function wrappedStamp(read: UsageWrapped): string {
   if (read.query.period === "year") return m.wrappedStampYear({ year: yearOf(read) });
   const from = read.firstDay ?? read.days[0]?.date;
   const to = read.lastDay ?? read.days.at(-1)?.date;
   if (!from || !to) return m.wrappedBrand();
+  const years = from.slice(0, 4) !== to.slice(0, 4);
   const day = (date: string) => {
     const [year, month, dayOfMonth] = date.split("-").map(Number);
     return formatLanguageDate(new Date(year ?? 2000, (month ?? 1) - 1, dayOfMonth ?? 1), {
       month: "short",
       day: "numeric",
+      ...(years ? { year: "numeric" as const } : {}),
     });
   };
   return m.wrappedStampRange({ from: day(from), to: day(to) });
