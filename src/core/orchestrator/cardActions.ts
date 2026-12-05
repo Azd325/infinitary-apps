@@ -949,25 +949,31 @@ export class CardActions {
       ...(kept ? { carried: kept.record } : {}),
     };
     // Where no author hears the choice - the app carried it out, or nobody
-    // reads it - the first mate is told once, with what went with it. An
+    // reads it - the first mate is told once, with what went with it, the
+    // words typed in the field alone included: on Dec 5 words typed beside
+    // a crewmate's Merge reached no turn, so the first mate could not name
+    // that card as the source of the work they asked for (INF-9547). An
     // answer task's own close carries it on the first mate's closing notice.
     // On the app's own card for a crewmate's ask, what the captain wrote
     // with a button goes to that crewmate instead, beside the outcome its
-    // ask hears on its own (`Card.answeredBy`). Words left in the field of a
-    // host card the first mate answers go to the first mate, so a press
-    // beside them never drops them.
+    // ask hears on its own (`Card.answeredBy`). The browser-gone button's
+    // crewmate already hears the answers and words with its outcome
+    // (`withoutCarried`), so the first mate hears only what else went with it.
     const asker =
       card.author === "host" && card.taskId && cardAnswerer(card) === "crewmate"
         ? card.taskId
         : undefined;
-    const wordsForFirstmate =
-      ((card.author === "host" && card.answeredBy === "firstmate") || stepCard) &&
-      anythingElseOf(answers) !== undefined;
+    const written = anythingElseOf(answers) !== undefined;
+    const crewmateHearsWords = effect?.kind === "open" && effect.target === "browser";
     const tellFirstmate = () => {
       if (closedAnswer) return;
-      if (asker && source === "chrome" && (kept || anythingElseOf(answers)))
+      if (asker && source === "chrome" && (kept || written))
         this.steerChoice(asker, card, source, choice, undefined, kept, true);
-      else if (kept || wordsForFirstmate) this.carriedOut(card, choice, decisionTaskId);
+      else if (crewmateHearsWords) {
+        if (!kept) return;
+        const { answers: _heard, ...carried } = choice;
+        this.carriedOut(card, carried, decisionTaskId);
+      } else if (kept || written) this.carriedOut(card, choice, decisionTaskId);
     };
     // Review carefully (INF-562): the captain's care lands on the record
     // first, so its notice waits on the crewmate's lane ahead of the choice
@@ -1185,7 +1191,8 @@ export class CardActions {
    * A choice whose author hears nothing of what the card's field sent with
    * it (`choice-attachments.md`): a merge, a discard or an app card's own
    * button the app carried out, or a card nobody reads. The first mate is
-   * told once, on a turn of its own, with the pictures in it.
+   * told once, on a turn of its own, with the words and pictures in it, so
+   * work it files from them can name this card as its source.
    */
   private carriedOut(card: Card, choice: WakeChoice, taskId: string | undefined): void {
     const wake: TypedWake = {
