@@ -218,11 +218,13 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in all.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
         settingsShows(total, "$29.54")
 
-        // Pressing Wrapped asks the computer for the picture and opens it in Quick Look, where Share posts it.
-        reveal(wrapped)
+        // Pressing Down seven times walks from period through unit, readouts, daily, models, where and milestone onto
+        // Wrapped and scrolls it into view; Return asks the computer for the picture and opens it in Quick Look.
+        for _ in 0..<7 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        XCTAssertTrue(settingsPart("phone-settings-ring-wrapped").waitForPresence(timeout: 10), app.debugDescription)
         waitForSteadyTarget(wrapped)
         picture("settings-usage-wrapped-row")
-        tapOnPhone(wrapped, repeatDiscarded: false)
+        app.typeKey("\n", modifierFlags: [])
         let viewerClose = app.buttons.matching(NSPredicate(format: "identifier == 'close' OR label == 'close'")).firstMatch
         XCTAssertTrue(viewerClose.waitForPresence(timeout: 30), app.debugDescription)
         XCTAssertTrue(app.buttons["Share"].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
