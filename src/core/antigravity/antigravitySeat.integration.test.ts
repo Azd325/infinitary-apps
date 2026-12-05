@@ -17,7 +17,12 @@ import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds
 import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
 import { type BoundTool, boundTool } from "../session/tools";
 import { AntigravityHome } from "./antigravityHome";
-import { type AgyLaunch, ANTIGRAVITY_SEAT_AGENT, ANTIGRAVITY_WORDS } from "./antigravitySession";
+import {
+  type AgyLaunch,
+  ANTIGRAVITY_SEAT_AGENT,
+  ANTIGRAVITY_WINDOWS_SHELL,
+  ANTIGRAVITY_WORDS,
+} from "./antigravitySession";
 import { createAntigravitySessionFactory } from "./session";
 
 /**
@@ -213,6 +218,7 @@ describe("the first mate's seat on Antigravity", () => {
     // The agent was established before that: one opening prompt, cancelled unread.
     expect(run.sent()).toHaveLength(2);
     expect(run.openings()).toHaveLength(1);
+    expect(first?.join("\n")).not.toContain(ANTIGRAVITY_WINDOWS_SHELL);
     expect(run.events).toContainEqual({
       type: "turn_end",
       taskId: "firstmate",

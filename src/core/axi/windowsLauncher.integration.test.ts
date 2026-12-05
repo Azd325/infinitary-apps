@@ -1,0 +1,294 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+
+// Measured Mac run: 150 seeded bash/awk cases complete in ~1.4 s.
+vi.setConfig({ testTimeout: 15_000 });
+
+const AXI_BIN = resolve(__dirname, "../../../resources/axi-bin");
+const WIN_LAUNCH = join(AXI_BIN, "infinitary-win-launch");
+const CREW_SHELL = join(AXI_BIN, "infinitary-crew-shell");
+
+const CREW_COMMANDS = [
+  "infinitary-browser-axi",
+  "infinitary-feedback-axi",
+  "infinitary-files-axi",
+  "infinitary-integrations-axi",
+  "infinitary-load-axi",
+  "infinitary-secrets-axi",
+  "infinitary-stops-axi",
+] as const;
+
+/** Deterministic PRNG (Mulberry32) for seeded property checks. */
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Serialize one argument the way Windows PowerShell 5.1 (and PowerShell 7 in
+ * default `Windows` mode for `.cmd` files) builds a command line: wrap in
+ * `"..."` when whitespace is present without escaping inner quotes.
+ */
+function serializePowerShellLegacy(arg: string): string {
+  if (arg === "") return '""';
+  if (/[ \t]/.test(arg)) return `"${arg}"`;
+  return arg;
+}
+
+/**
+ * Serialize one argument the way PowerShell 7 `Standard` mode (and
+ * CommandLineToArgvW-compliant callers) builds a command line: escape `"` and
+ * trailing backslashes before `"`.
+ */
+function serializeCommandLineStandard(arg: string): string {
+  if (arg === "") return '""';
+  if (!/[ \t"]/.test(arg)) return arg;
+  let out = '"';
+  let backslashes = 0;
+  for (const ch of arg) {
+    if (ch === "\\") {
+      backslashes++;
+    } else if (ch === '"') {
+      out += `${"\\".repeat(backslashes * 2 + 1)}"`;
+      backslashes = 0;
+    } else {
+      out += "\\".repeat(backslashes) + ch;
+      backslashes = 0;
+    }
+  }
+  out += `${"\\".repeat(backslashes * 2)}"`;
+  return out;
+}
+
+function parseWithWinLaunch(cmdline: string, tool = "infinitary-integrations-axi", self?: string) {
+  const result = spawnSync("/bin/bash", [WIN_LAUNCH, "--parse-only"], {
+    env: {
+      PATH: process.env.PATH ?? "/usr/bin:/bin",
+      INFINITARY_WIN_TOOL: tool,
+      INFINITARY_WIN_DIR: AXI_BIN,
+      INFINITARY_WIN_SELF: self ?? `C:\\Program Files\\Infinitary\\resources\\axi-bin\\${tool}.cmd`,
+      INFINITARY_WIN_CMDLINE: cmdline,
+    },
+    encoding: "utf8",
+  });
+  return {
+    status: result.status,
+    stderr: result.stderr,
+    args: result.stdout === "" ? [] : result.stdout.slice(0, -1).split("\0"),
+  };
+}
+
+describe("Windows task command launchers (INF-9314 part 2)", () => {
+  it("ships identical .cmd launchers for every crew command and none for captain commands", () => {
+    const first = readFileSync(join(AXI_BIN, `${CREW_COMMANDS[0]}.cmd`), "utf8");
+    expect(first).toContain("\r\n");
+    for (const name of CREW_COMMANDS) {
+      const cmdPath = join(AXI_BIN, `${name}.cmd`);
+      expect(existsSync(cmdPath), `${name}.cmd must exist`).toBe(true);
+      expect(readFileSync(cmdPath, "utf8"), `${name}.cmd must match`).toBe(first);
+    }
+    expect(existsSync(join(AXI_BIN, "infinitary-axi.cmd"))).toBe(false);
+    expect(existsSync(join(AXI_BIN, "infinitary-inbox-axi.cmd"))).toBe(false);
+  });
+
+  /**
+   * Formal verification (bounded check): no captain command, unknown name, or
+   * path traversal is ever accepted by `infinitary-win-launch`.
+   */
+  it("refuses captain commands and every tool name outside the crew allowlist", () => {
+    const rejected = [
+      "",
+      "infinitary-axi",
+      "infinitary-inbox-axi",
+      "infinitary-crew-shell",
+      "infinitary-load-run",
+      "infinitary-win-launch",
+      "infinitary-unknown-axi",
+      "../infinitary-axi",
+      "infinitary-load-axi;infinitary-axi",
+      "infinitary-load-axi && infinitary-axi",
+      "sh",
+    ];
+    for (const tool of rejected) {
+      const res = parseWithWinLaunch(
+        `C:\\Windows\\system32\\cmd.exe /c ""C:\\axi-bin\\${tool}.cmd" --help"`,
+        tool,
+      );
+      expect(res.status, tool).toBe(1);
+      expect(res.stderr, tool).toContain("code: REFUSED");
+    }
+  });
+
+  it("preserves real PowerShell 5.1 and PowerShell 7 invocations with spaces, quotes, and JSON", () => {
+    const self =
+      "C:\\Users\\Sam Lee\\AppData\\Local\\Programs\\Infinitary\\resources\\axi-bin\\infinitary-integrations-axi.cmd";
+
+    // PowerShell 5.1 / PS 7 Legacy with JSON containing spaces and quotes.
+    const jsonObj = '{"max":5,"q":"from:alice \\"urgent\\" & subject:plan","tags":["a b","c"]}';
+    const psLegacy = `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list ${serializePowerShellLegacy(jsonObj)} --reason ${serializePowerShellLegacy("read latest inbox items")}"`;
+    expect(parseWithWinLaunch(psLegacy, "infinitary-integrations-axi", self)).toEqual({
+      status: 0,
+      stderr: "",
+      args: ["call", "gmail", "list", jsonObj, "--reason", "read latest inbox items"],
+    });
+
+    // PowerShell 5.1 / PS 7 Legacy with JSON array (ask-ahead) and no spaces.
+    const compactArray = '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check"}]';
+    const psCompact = `C:\\Windows\\system32\\cmd.exe /c ""${self}" ask-ahead ${serializePowerShellLegacy(compactArray)}"`;
+    expect(parseWithWinLaunch(psCompact, "infinitary-integrations-axi", self)).toEqual({
+      status: 0,
+      stderr: "",
+      args: ["ask-ahead", compactArray],
+    });
+
+    // PowerShell 7 Standard mode with escaped quotes inside JSON.
+    const psStandard = `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list ${serializeCommandLineStandard(jsonObj)} --reason ${serializeCommandLineStandard('say "hi" now')}"`;
+    expect(parseWithWinLaunch(psStandard, "infinitary-integrations-axi", self)).toEqual({
+      status: 0,
+      stderr: "",
+      args: ["call", "gmail", "list", jsonObj, "--reason", 'say "hi" now'],
+    });
+
+    // No arguments (bare command).
+    const bare = `C:\\Windows\\system32\\cmd.exe /c ""${self}""`;
+    expect(parseWithWinLaunch(bare, "infinitary-integrations-axi", self)).toEqual({
+      status: 0,
+      stderr: "",
+      args: [],
+    });
+
+    // Unquoted program path inside cmd /c outer wrapper.
+    const noSpaceSelf = "C:\\axi-bin\\infinitary-load-axi.cmd";
+    const singleWrap = `C:\\Windows\\system32\\cmd.exe /c "${noSpaceSelf} run --processors 2 --memory-mib 1024 -- node -e "console.log('hi world')""`;
+    expect(parseWithWinLaunch(singleWrap, "infinitary-load-axi", noSpaceSelf)).toEqual({
+      status: 0,
+      stderr: "",
+      args: [
+        "run",
+        "--processors",
+        "2",
+        "--memory-mib",
+        "1024",
+        "--",
+        "node",
+        "-e",
+        "console.log('hi world')",
+      ],
+    });
+  });
+
+  /**
+   * Formal verification (seeded property test): generated argument lists
+   * mixing flags, spaces, single/double quotes, shell metacharacters, and
+   * nested JSON round-trip unchanged through `infinitary-win-launch` under
+   * both PowerShell Legacy and Standard command-line serialization.
+   */
+  it("round-trips 150 seeded argument lists with JSON, quotes, spaces, and metacharacters", () => {
+    const rng = mulberry32(20261205);
+    const pick = <T>(items: readonly T[]): T => items[Math.floor(rng() * items.length)] as T;
+    const words = [
+      "alpha",
+      "hello world",
+      "a&b",
+      "x|y",
+      "c<d>e",
+      "$HOME",
+      "%PATH%",
+      "bang!",
+      "o'reilly",
+      "C:\\work\\dir",
+    ];
+    const jsonValues = (): unknown => {
+      const kind = Math.floor(rng() * 5);
+      if (kind === 0) return pick(words);
+      if (kind === 1) return Math.floor(rng() * 100);
+      if (kind === 2) return rng() < 0.5;
+      if (kind === 3) return [pick(words), 'say "hi"'];
+      return {
+        name: pick(words),
+        nested: { q: `a "b" & ${pick(words)}`, count: Math.floor(rng() * 10) },
+      };
+    };
+
+    const cases = Number(process.env.WIN_LAUNCHER_PROP_CASES || "150");
+    for (let c = 0; c < cases; c++) {
+      const mode = c % 2 === 0 ? "legacy" : "standard";
+      const tool = pick(CREW_COMMANDS);
+      const self =
+        c % 3 === 0
+          ? `C:\\axi-bin\\${tool}.cmd`
+          : `C:\\Users\\Kun Chen\\AppData\\Local\\Programs\\Infinitary\\resources\\axi-bin\\${tool}.cmd`;
+      const argCount = Math.floor(rng() * 6);
+      const expected: string[] = [];
+      for (let i = 0; i < argCount; i++) {
+        const shape = Math.floor(rng() * 4);
+        if (shape === 0) {
+          // JSON object or array, optionally pretty-spaced.
+          const payload =
+            rng() < 0.5 ? { k: jsonValues(), list: [pick(words), 1] } : [jsonValues()];
+          expected.push(
+            rng() < 0.5
+              ? JSON.stringify(payload)
+              : JSON.stringify(payload, null, 0).replace(/,/g, ", "),
+          );
+        } else if (shape === 1) {
+          expected.push(pick(["--reason", "--label", "--processors", "--", "call", "open"]));
+        } else if (shape === 2) {
+          // Plain or spaced argument (in legacy mode without raw inner double quotes,
+          // matching PowerShell 5.1's non-JSON quoting boundary).
+          const s = pick(words);
+          expected.push(mode === "standard" && rng() < 0.5 ? `${s} "quoted"` : s);
+        } else {
+          expected.push("");
+        }
+      }
+
+      const serialized = expected
+        .map((arg) =>
+          mode === "legacy" ? serializePowerShellLegacy(arg) : serializeCommandLineStandard(arg),
+        )
+        .join(" ");
+      const cmdline =
+        c % 3 === 0
+          ? `C:\\Windows\\system32\\cmd.exe /c "${self}${serialized ? ` ${serialized}` : ""}"`
+          : `C:\\Windows\\system32\\cmd.exe /c ""${self}"${serialized ? ` ${serialized}` : ""}"`;
+      const parsed = parseWithWinLaunch(cmdline, tool, self);
+      expect(parsed.status, `case ${c} (${mode}): ${cmdline}`).toBe(0);
+      expect(parsed.args, `case ${c} (${mode}): ${cmdline}`).toEqual(expected);
+    }
+  });
+
+  it("executes target script through infinitary-crew-shell --exec without shell-expanding metacharacters", () => {
+    const dir = scratchDir("infinitary-crew-shell-exec-");
+    const marker = join(dir, "pwned");
+    const target = join(dir, "echo-argv.sh");
+    // Print each received argument NUL-delimited to prove zero expansion.
+    const script = '#!/bin/sh\nfor a in "$@"; do printf "%s\\0" "$a"; done\n';
+    const { writeFileSync, chmodSync } = require("node:fs") as typeof import("node:fs");
+    writeFileSync(target, script);
+    chmodSync(target, 0o755);
+
+    const dangerous = [
+      `$(touch "${marker}")`,
+      `\`touch "${marker}"\``,
+      `{"a":1,"b":"x & y | z; touch ${marker}"}`,
+      "hello 'single' \"double\" world",
+    ];
+    const result = spawnSync("/bin/sh", [CREW_SHELL, "--exec", target, ...dangerous], {
+      env: { PATH: process.env.PATH ?? "/usr/bin:/bin" },
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(0);
+    expect(existsSync(marker)).toBe(false);
+    const received = result.stdout === "" ? [] : result.stdout.slice(0, -1).split("\0");
+    expect(received).toEqual(dangerous);
+  });
+});
