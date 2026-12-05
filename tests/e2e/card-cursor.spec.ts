@@ -8,7 +8,7 @@ import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { showCard, shownEntry } from "./stack";
-import { focusOn, pressWindowKey } from "./windowKeys";
+import { focusOn, frameHoldsWindowFocus, pressWindowKey } from "./windowKeys";
 
 /**
  * Card cursor (Vim-style normal mode, INF-9440 part card-cursor):
@@ -68,8 +68,9 @@ test("card cursor moves, selects and annotates words, then answers two questions
       await expect(page.locator('[data-visual-keys="cursor"]')).toBeVisible();
       await pressWindowKey(app, "v");
       await expect(frame.locator("[data-inf-visual-caret]")).toBeVisible();
-      await pressWindowKey(app, "e");
-      await pressWindowKey(app, "Enter");
+      await frameHoldsWindowFocus(frame.locator("body"));
+      await page.keyboard.press("e");
+      await page.keyboard.press("Enter");
       const comment = page.getByRole("textbox", { name: NOTE_COMMENT_LABEL });
       await expect(comment).toBeFocused();
       await comment.fill(COMMENT);
@@ -89,12 +90,12 @@ test("card cursor moves, selects and annotates words, then answers two questions
       await expect(page.locator('[data-visual-keys="cursor"]')).toContainText(
         m.shellCursorPickNext(),
       );
-      await pressWindowKey(app, " ");
+      await page.keyboard.press("Space");
       await expect(frame.getByRole("radio", { name: "Every week" })).toBeChecked();
-      await pressWindowKey(app, "Enter");
-      await pressWindowKey(app, " ");
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Space");
       await expect(frame.getByRole("checkbox", { name: "Task titles" })).toBeChecked();
-      await pressWindowKey(app, "Enter");
+      await page.keyboard.press("Enter");
       await expect(shownEntry(page).getByRole("button", { name: /Approve/ })).toBeFocused();
     });
   } finally {
