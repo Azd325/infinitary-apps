@@ -5,7 +5,7 @@ It shows only while there are two projects or more; Scratch and the app's own wo
 A 26px pill with `--radius-pill`, a `--line-1` border and no fill; its name at `--text-sm` weight 500 in `--fg-2`, All projects or the focused project's name.
 After the name its counts in mono `--text-xs` `--fg-3`: the waiting ring in `--accent`, then the working dot in `--warn` for crew working now, then the idle dot in `--ok` for the rest of Working, each with its number, and nothing for a zero; the marks are the Tasks panel's.
 Last, a chevron pointing right in `--fg-3`, because the projects open to the right of All projects.
-Its rest label reads the name and both counts in words, with the key of Focus on a project.
+Its rest label reads the name and its three counts in words, waiting on you, working and idle, with the key of Focus on a project.
 Focused on a project, the pill has an `--accent-dim` fill and an `--accent` border, the one accent in the bar, with a 22px icon button × beside it, Show all projects.
 After that, a quiet mono `--text-xs` `--fg-3` tail, "2 waiting elsewhere", counts what waits on the captain in other projects; it shows only above zero, and a press opens the row.
 
