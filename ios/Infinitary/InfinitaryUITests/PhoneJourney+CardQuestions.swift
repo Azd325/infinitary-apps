@@ -213,6 +213,7 @@ extension PhoneJourney {
         tapOnPhone(betaLabel)
         let addProjects = app.buttons["card-action-add"]
         waitUntilEnabled(addProjects)
+        reveal(addProjects)
         tapOnPhone(addProjects)
         var batchResult: [String: Any] = [:]
         let deadline = Date().addingTimeInterval(20)
