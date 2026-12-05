@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { createServer as createHttpsServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -33,6 +33,7 @@ export type PowerShellAxiReport = {
     jsonCall: { name: string; action: string; input: unknown; reason?: string };
     askAheadRows: unknown;
     malformedJsonStatus: number;
+    chainedMetaStatus: number;
     heavyRun: { pid: number; exitCode: number | null; loadGroup: number; crewShellJobs: number[] };
   }>;
 };
@@ -80,7 +81,7 @@ function runPs(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string
 function runPsNative(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string) {
   return runPs(
     exe,
-    `${command}; if ($null -eq $LASTEXITCODE) { if ($?) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
+    `${command}; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
     env,
     cwd,
   );
@@ -320,6 +321,21 @@ export async function verifyPowerShellTaskCommands(options: {
         throw new Error(`${ps.name} malformed JSON expected exit 2, got ${badJson.status}`);
       }
 
+      // Chained cmd.exe metacharacter left outside cmd's quote pairing is refused
+      // with exit 2 and never runs the chained command (F2 option b).
+      const chainMarker = join(dir, `chained-${ps.name.replace(/\W+/g, "")}.txt`);
+      const chained = runPsNative(
+        ps.exe,
+        `infinitary-integrations-axi call gmail list '{"q":"a \\" & echo x > \\"${chainMarker.replace(/\\/g, "\\\\")}\\" & \\"b"}' --reason 'test'`,
+        env,
+        dir,
+      );
+      if (chained.status !== 2 || existsSync(chainMarker)) {
+        throw new Error(
+          `${ps.name} chained metacharacter expected exit 2 and no side effect (status=${chained.status}, marker=${existsSync(chainMarker)}): stdout=${chained.stdout} stderr=${chained.stderr}`,
+        );
+      }
+
       // 4. Heavy run via infinitary-load-axi lands in its claimed crew-shell
       // Windows job and its nested load job, then releases cleanly on exit.
       const payload = join(dir, `payload-${ps.name.replace(/\W+/g, "")}.js`);
@@ -333,7 +349,7 @@ export async function verifyPowerShellTaskCommands(options: {
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; if ($null -eq $LASTEXITCODE) { if ($?) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
+          `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
         ],
         { cwd: dir, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
       );
@@ -401,6 +417,7 @@ export async function verifyPowerShellTaskCommands(options: {
           jsonCall,
           askAheadRows: receivedAskAhead[0],
           malformedJsonStatus: badJson.status,
+          chainedMetaStatus: chained.status,
           heavyRun: { pid, exitCode, loadGroup, crewShellJobs },
         });
       } finally {

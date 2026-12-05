@@ -102,6 +102,8 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
   it("ships identical .cmd launchers for every crew command and none for captain commands", () => {
     const first = readFileSync(join(AXI_BIN, `${CREW_COMMANDS[0]}.cmd`), "utf8");
     expect(first).toContain("\r\n");
+    expect(first).toContain(":from_cmdline\r\n");
+    expect(first).toMatch(/:from_cmdline\r\n[^\r\n]+\r\nexit %ERRORLEVEL%\r\n$/);
     for (const name of CREW_COMMANDS) {
       const cmdPath = join(AXI_BIN, `${name}.cmd`);
       expect(existsSync(cmdPath), `${name}.cmd must exist`).toBe(true);
@@ -161,12 +163,14 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
       args: ["ask-ahead", compactArray],
     });
 
-    // PowerShell 7 Standard mode with escaped quotes inside JSON.
-    const psStandard = `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list ${serializeCommandLineStandard(jsonObj)} --reason ${serializeCommandLineStandard('say "hi" now')}"`;
+    // PowerShell 7 Standard mode with escaped quotes inside JSON (no unquoted cmd.exe &).
+    const standardJson =
+      '{"max":5,"q":"from:alice \\"urgent\\" and subject:plan","tags":["a b","c"]}';
+    const psStandard = `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list ${serializeCommandLineStandard(standardJson)} --reason ${serializeCommandLineStandard('say "hi" now')}"`;
     expect(parseWithWinLaunch(psStandard, "infinitary-integrations-axi", self)).toEqual({
       status: 0,
       stderr: "",
-      args: ["call", "gmail", "list", jsonObj, "--reason", 'say "hi" now'],
+      args: ["call", "gmail", "list", standardJson, "--reason", 'say "hi" now'],
     });
 
     // No arguments (bare command).
@@ -211,16 +215,45 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     }
   });
 
+  it("refuses lines whose cmd.exe quote pairing leaves & | < > outside quotes", () => {
+    const self = "C:\\axi-bin\\infinitary-integrations-axi.cmd";
+    const unsafe = [
+      `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list "a b" & calc & "c""`,
+      `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list {"q":"a \\" & calc & \\"b"}"`,
+      `C:\\Windows\\system32\\cmd.exe /c ""${self}" open https://example.com/?a=1&b=2"`,
+      `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list {} | findstr ok"`,
+      `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list {} > out.txt"`,
+    ];
+    for (const cmdline of unsafe) {
+      const res = parseWithWinLaunch(cmdline, "infinitary-integrations-axi", self);
+      expect(res.status, cmdline).toBe(2);
+      expect(res.stderr, cmdline).toContain("code: VALIDATION_ERROR");
+    }
+  });
+
   /**
-   * Formal verification (seeded property test): arguments serialized by
-   * PowerShell Legacy mode (plain tokens, whitespace-quoted tokens without
-   * unescaped inner double quotes, and JSON objects/arrays with or without
-   * spaces/quotes) or Standard `CommandLineToArgvW` mode round-trip unchanged
-   * through `infinitary-win-launch` when the `/c` line's first token names
-   * this tool. Unescaped non-JSON Legacy inner quotes and cmd.exe's pre-launch
-   * `/c` metacharacter parse lie outside what this check covers.
+   * Formal verification (seeded property test): for lines whose first `/c`
+   * token names this tool, arguments serialized by PowerShell Legacy NeedQuotes
+   * (plain/whitespace-quoted tokens without unescaped inner double quotes, and
+   * JSON objects/arrays) or Standard `CommandLineToArgvW` mode either (a) are
+   * refused with exit 2 when `cmd.exe` quote pairing leaves `&`, `|`, `<` or `>`
+   * outside quotes, or (b) round-trip unchanged through `infinitary-win-launch`.
+   * Redirections/pipes that `cmd.exe` executes before the batch runs and
+   * unescaped non-JSON Legacy inner quotes lie outside this check.
    */
   it("round-trips 150 seeded argument lists across Legacy JSON/tokens and Standard CommandLineToArgvW shapes", () => {
+    const hasUnquotedCmdMeta = (s: string): boolean => {
+      let inQ = false;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '"') inQ = !inQ;
+        else if (!inQ) {
+          if (ch === "^") i++;
+          else if (ch === "&" || ch === "|" || ch === "<" || ch === ">") return true;
+        }
+      }
+      return false;
+    };
     const rng = mulberry32(20261205);
     const pick = <T>(items: readonly T[]): T => items[Math.floor(rng() * items.length)] as T;
     const words = [
@@ -290,8 +323,15 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
           ? `C:\\Windows\\system32\\cmd.exe /c "${self}${serialized ? ` ${serialized}` : ""}"`
           : `C:\\Windows\\system32\\cmd.exe /c ""${self}"${serialized ? ` ${serialized}` : ""}"`;
       const parsed = parseWithWinLaunch(cmdline, tool, self);
-      expect(parsed.status, `case ${c} (${mode}): ${cmdline}`).toBe(0);
-      expect(parsed.args, `case ${c} (${mode}): ${cmdline}`).toEqual(expected);
+      if (hasUnquotedCmdMeta(serialized)) {
+        expect(parsed.status, `case ${c} (${mode}, unsafe): ${cmdline}`).toBe(2);
+        expect(parsed.stderr, `case ${c} (${mode}, unsafe): ${cmdline}`).toContain(
+          "code: VALIDATION_ERROR",
+        );
+      } else {
+        expect(parsed.status, `case ${c} (${mode}): ${cmdline}`).toBe(0);
+        expect(parsed.args, `case ${c} (${mode}): ${cmdline}`).toEqual(expected);
+      }
     }
   });
 

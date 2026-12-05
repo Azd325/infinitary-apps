@@ -16,4 +16,4 @@ endlocal
 exit /b %ERRORLEVEL%
 :from_cmdline
 "!INFINITARY_AXI_BASH!" "!INFINITARY_WIN_DIR!infinitary-win-launch"
-exit /b %ERRORLEVEL%
+exit %ERRORLEVEL%

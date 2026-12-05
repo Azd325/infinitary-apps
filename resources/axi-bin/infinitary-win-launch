@@ -166,9 +166,31 @@ function extract_argstr(line, self_path, tool_name,    s, low, idx, n, i, q2, in
   return ltrim(substr(s, i))
 }
 
+# Check whether cmd.exe quote pairing leaves any metacharacter (& | < >)
+# outside double quotes. In cmd.exe every `"` toggles quote state (`\"` is
+# not an escape), and `^` outside quotes escapes only the next character.
+function has_unquoted_cmd_meta(s,    n, i, ch, in_q) {
+  n = length(s)
+  in_q = 0
+  for (i = 1; i <= n; i++) {
+    ch = substr(s, i, 1)
+    if (ch == "\"") {
+      in_q = !in_q
+    } else if (!in_q) {
+      if (ch == "^") {
+        i++
+      } else if (ch == "&" || ch == "|" || ch == "<" || ch == ">") {
+        return 1
+      }
+    }
+  }
+  return 0
+}
+
 BEGIN {
   argstr = extract_argstr(ENVIRON["WIN_CMDLINE"], ENVIRON["WIN_SELF"], ENVIRON["WIN_TOOL"])
   if (!extract_ok) exit 3
+  if (has_unquoted_cmd_meta(argstr)) exit 4
   n = length(argstr)
   i = 1
   while (i <= n) {
@@ -250,6 +272,10 @@ BEGIN {
   if [ "$awk_err" -eq 3 ]; then
     rm -f "$parsed_file"
     printf 'error: %s.cmd cannot read arguments from an outer cmd.exe line; invoke it directly\ncode: VALIDATION_ERROR\n' "$tool" >&2
+    exit 2
+  elif [ "$awk_err" -eq 4 ]; then
+    rm -f "$parsed_file"
+    printf 'error: %s.cmd refused arguments with unquoted cmd.exe metacharacters (& | < >); escape inner quotes or pass untrusted text through a file\ncode: VALIDATION_ERROR\n' "$tool" >&2
     exit 2
   elif [ "$awk_err" -ne 0 ]; then
     rm -f "$parsed_file"
