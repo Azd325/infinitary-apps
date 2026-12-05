@@ -822,7 +822,7 @@ describe("reservations that nothing uses", () => {
 
   // INF-6381 and INF-9271, the captain's answers: a run too big for its computer is
   // refused, a run that fits may pass the first in line during its first 5 minutes of
-  // waiting (shortened from 10 minutes on INF-9271), the pressure stop stays, and
+  // waiting (INF-9271, the captain's 5 minutes), the pressure stop stays, and
   // "ahead" counts only runs waiting before it.
   describe("the line's order", () => {
     const minute = 60_000;

@@ -94,7 +94,7 @@ Runs take that credit newest first, each only from growth since its own start th
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
 This is admission accounting, not a prediction or a promise of physical isolation.
-Runs start in arrival order, with one bounded exception (INF-9271, shortened from INF-6381's 10 minutes to 5 minutes).
+Runs start in arrival order, with one bounded exception (INF-9271, the captain's 5 minutes).
 While the run first in line does not fit, a later run that fits the measured room beside the running runs may start ahead of it, during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line.
 After the window nothing passes until the first in line starts, so it waits at most the window plus the passing runs' lengths.
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.

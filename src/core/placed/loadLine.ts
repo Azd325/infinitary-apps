@@ -62,10 +62,9 @@ const MOVING_WHY = "its task is moving to another computer";
 const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
- * counted from when that run became first (INF-9271, shortened from
- * INF-6381's 10 minutes to 5 minutes). After it nothing passes, so the
- * bigger run waits at most this plus the passing runs' lengths. In memory
- * only: a restart never restarts a window.
+ * counted from when that run became first (INF-9271, the captain's 5 minutes).
+ * After it nothing passes, so the bigger run waits at most this plus the
+ * passing runs' lengths. In memory only: a restart never restarts a window.
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;
 /**
