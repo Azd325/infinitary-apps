@@ -7,9 +7,11 @@ import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
-import { boundTool } from "../session/tools";
+import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { AntigravityOffers } from "./antigravityModels";
 import {
@@ -59,6 +61,7 @@ function setUp(
     personal?: boolean;
     offers?: AntigravityOffers;
     openWaitMs?: number;
+    tools?: BoundTool[];
   } = {},
 ) {
   const home = scratchDir("infinitary-antigravity-");
@@ -92,7 +95,7 @@ function setUp(
     binding: { backend: "antigravity", accountId: "antigravity" },
     cwd,
     instructions: "You are a crewmate on the print shop project.",
-    tools: [noteTool],
+    tools: options.tools ?? [noteTool],
     recordDir,
     ...(options.resume ? { resume: options.resume } : {}),
     ...(options.model ? { model: { provider: "google-antigravity", id: options.model } } : {}),
@@ -674,6 +677,66 @@ describe("an Antigravity crewmate", () => {
     await session.abort();
     await turn;
     expect(run.prompts()).toHaveLength(1);
+  });
+
+  // Intent: the captain's words on INF-9197, "we should make it so that we
+  // can NEVER silently drop a tool when we're exceeding budget... this needs
+  // to fail loud", for issue #324's cut emit_card.
+  it("stops the turn naming a tool the program cut for its budget, never going on without it", async () => {
+    const delegate = crewmateToolDelegate();
+    // The person's own skills fill most of the budget, as issue #324's second case.
+    const skills = Array.from({ length: 50 }, (_, at) => ({ name: `skill-${at}`, tokens: 300 }));
+    const run = setUp(
+      {
+        skills,
+        turns: [
+          [
+            { tool: { name: "emit_card", args: { title: "Which plan?" } } },
+            { say: "I will go on without a card." },
+            { usage: {} },
+          ],
+        ],
+      },
+      { tools: bindTools(CREWMATE_TOOLS, delegate) },
+    );
+    const session = await run.start();
+    await session.prompt("Ask the captain which plan to build.");
+    expect(
+      run.log().some((entry) => (entry.cutTools as string[] | undefined)?.includes("emit_card")),
+    ).toBe(true);
+    expect(run.events.filter((event) => event.type === "turn_failed")).toEqual([
+      {
+        type: "turn_failed",
+        taskId: run.spec.owner,
+        error: ANTIGRAVITY_WORDS.toolCut("emit_card"),
+      },
+    ]);
+    expect(delegate.calls.filter((call) => call.callback === "onCard")).toEqual([]);
+  });
+
+  it("serves each field's description in the instructions, where the program's budget does not count it", async () => {
+    const tools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate());
+    const run = setUp({ turns: [[{ say: "Read." }, { usage: {} }]] }, { tools });
+    const session = await run.start();
+    await session.prompt("Begin.");
+    const emitCard = CREWMATE_TOOLS.find((tool) => tool.name === "emit_card");
+    const fields = emitCard?.parameters.properties as
+      | Record<string, { description?: string }>
+      | undefined;
+    const body = fields?.body;
+    expect(body?.description).toBeTruthy();
+    expect(run.prompts()[0]?.[0]).toContain(`- body: ${body?.description}`);
+  });
+
+  it("never starts the program with a tool list past its budget, and names the tools it would cut", async () => {
+    // The field notes put back into each tool's own description, as before issue #324's fix.
+    const tools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate()).map((tool) => ({
+      ...tool,
+      description: `${tool.description}\n${JSON.stringify(tool.parameters)}`,
+    }));
+    const run = setUp({ turns: [] }, { tools });
+    await expect(run.start()).rejects.toThrow(/emit_card/);
+    expect(run.launches).toEqual([]);
   });
 
   it("refuses the one-shot roles, and a session of another backend", async () => {

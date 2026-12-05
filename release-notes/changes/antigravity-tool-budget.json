@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-tool-budget",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates on Antigravity can show cards again",
+      "body": "Antigravity leaves out tools once the tools and skills it loads pass its size limit, and Infinitary's crewmate tools were over that limit on their own, so crewmates on Gemini through Antigravity had no way to show you a card. Infinitary's tools now take a little over half of that limit. If Antigravity still leaves one out, for example because your own Antigravity skills fill the rest, the turn stops and names the missing tool instead of carrying on without it.",
+      "noPicture": "This changes which tools reach a crewmate's model and how a turn fails, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

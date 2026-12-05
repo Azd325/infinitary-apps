@@ -50,17 +50,36 @@ A stop is `session/cancel`; a program that does not end the turn within ten seco
 
 ## The app's tools
 
-The app's tools reach the program as an MCP server on this computer's loopback (`acpToolServer.ts`), named `infinitary`, with the same names, descriptions and schemas Pi and Claude serve.
+The app's tools reach the program as an MCP server on this computer's loopback (`acpToolServer.ts`), named `infinitary`, with the same names and descriptions Pi and Claude serve, and their schemas without field descriptions ("The tool budget").
 Each session's server has its own 256-bit key, handed to a crewmate's program only inside `session/new`, `session/resume` or `session/load`, and to the seat's in its own folder's config ("The first mate's seat"), never on a command line.
 A request without the key, one naming another host, or one carrying an origin is refused before it is read, the task channel's rules (`docs/axi-commands.md`).
-Each call is checked against its tool's schema before it runs.
+Each call is checked against its tool's whole schema before it runs.
+
+## The tool budget
+
+The program gives the app's tools, and the person's own skills, workflows, subagents and plugins, one customization budget (`customization_token_budget`), 20,000 of its tokens when unset (`AGY_CUSTOMIZATION_BUDGET`, `toolBudget.ts`).
+It estimates a loaded tool as the UTF-8 bytes of its name, description and input schema divided by 3, rounded up; the prompt is not counted.
+Every turn it sorts those items largest first, ties by name, and cuts them until the rest fits; a cut tool is missing from that turn, and calling it answers "tool X is not enabled for server Y".
+Nothing in the protocol names the budget or the cut: this was read from the 1.5.23 program and its own records (issue #324).
+So the server lists each schema bare, and the instructions carry every field description it leaves out, tool by tool (`agyFieldGuide`), since most of a schema's weight is its field descriptions.
+`tests/antigravity-tool-budget.test.ts` holds each list, as the server serves it, to 17,000 or less, so the person's own skills keep room; a tool that grows past it fails there before it ships.
+Two checks fail loud rather than run without a tool:
+
+- A session whose served list is over the budget on its own refuses to open, before the program starts, naming the tools the program would cut (`ANTIGRAVITY_WORDS.overBudget`).
+- A call of one of the app's tools that the program answers "tool X is not enabled for server infinitary" stops the turn with words naming that tool and pointing at the person's own skills (`ANTIGRAVITY_WORDS.toolCut`); a shell, file or web call that merely prints those words stops nothing.
+
+The second check sees a cut only when the model calls the tool: the program tells the client nothing when it cuts one.
+The stand-in (`tests/helpers/agyStandIn.ts`) keeps the same budget over the tools it lists and the skills its scenario names, so a test sees a cut as the program makes it.
+Stand-ins cannot show the real program's count, so a live check of Antigravity serves the app's real tool list, never a one-tool stand-in.
+`antigravityTools.live.test.ts` (opt-in, `INFINITARY_ANTIGRAVITY_TOOLS_LIVE=1`, never in CI) runs the installed program on this computer's own sign-in in a scratch folder of its own, and has the model call the largest of the app's crewmate tools and `emit_card`; since the program cuts the largest first, the largest one running shows none was cut.
+It spends one turn of the person's plan, so a change to the app's tools or to how they reach the program asks the person before it runs.
 
 ## Instructions
 
 The protocol has no field for a system prompt, so the crewmate's instructions arrive at the head of its conversation's first prompt, and again at the head of the next prompt after they change.
 The same session's conversation, reopened after the program stops, holds what it was sent already.
 A new session that reopens a recorded conversation, as after an app restart, serves them again, since the earlier session's instructions and staged skill folders may be gone.
-The instructions carry the working copy's own instruction file (`AGENTS.md`, else `CLAUDE.md`) and its project skills, read through `src/core/session/projectResources.ts` as Pi and Claude read them.
+The instructions carry the tools' field guide ("The tool budget"), the working copy's own instruction file (`AGENTS.md`, else `CLAUDE.md`) and its project skills, read through `src/core/session/projectResources.ts` as Pi and Claude read them.
 With the personal opt-in on, the instructions also carry the person's own instructions and skills, read through `src/core/session/personalResources.ts` as Pi and Claude read them.
 Even then, the crewmate is told not to use the tools of MCP servers the program loads from the person's own Antigravity folder (`ANTIGRAVITY_PERSONAL_MCP`), since Pi and Claude never offer personal MCP servers either.
 With it off, nothing the program documents for `agy acp` stops it loading the rules, skills, hooks and MCP servers in the person's own Antigravity folder (`~/.gemini`): its custom agent settings that leave them out (`inheritCustomizations`) apply only to an agent file in a folder it scans, and hooks load regardless.
@@ -105,7 +124,7 @@ The seat's tool server lists its tools from launch but runs none until the seat 
 The seat also needs the program to have listed the app's tool server by then.
 Inside a turn, a tool that is neither the app's (`mcp_infinitary_<name>`) nor one of those three is refused when the program asks about it and stops the turn; one the program reports without asking also stops the turn, though what the program already ran stays done.
 The seat reads no Google content, nor any other kind kept for a while: Antigravity keeps the first mate's conversation in its own history, which deleting words from outside cannot reach, so those reads are refused for the first mate while its seat runs here, and such words read before a switch are replaced with a note in whatever the seat sends the program; a crewmate still reads them ([Task retention](task-retention.md#words-from-outside)).
-The prompt carries only the captain's served text, at the head of the first prompt and again after it changes.
+The prompt carries only the captain's served text and the tools' field guide ("The tool budget"), at the head of the first prompt and again after the served text changes.
 The seat keeps two stores: the app's own record of its conversation in the Pi dialect (`firstmate/sessions`, as for a crewmate, "The record"), and the program's own conversation, in the seat's folder, which it resumes by the program's id (`firstmate-antigravity-session`).
 Forget clears that id and removes the folder with the seat's other transcripts.
 The program has no setting for a model request's output or the number of requests in a turn, so the session counts them: a turn stops at `maxModelTurns` model requests, counted from the first words, thinking or context report after each round of tool answers, and at `maxOutputTokens` times four characters of words and thinking in one request.

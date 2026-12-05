@@ -51,6 +51,7 @@ import { AcpToolServer } from "./acpToolServer";
 import { resolveAgyExecutable } from "./agyExecutable";
 import { AntigravityRecord } from "./antigravityRecord";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
+import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
 /**
  * One Antigravity crewmate's conversation, run by the Antigravity program
@@ -222,7 +223,29 @@ export const ANTIGRAVITY_WORDS = {
   get noReader() {
     return m.accountsAntigravityNoReader();
   },
+  overBudget(tools: readonly string[]) {
+    return m.accountsAntigravityToolsOverBudget({ tools: tools.join(", ") });
+  },
+  toolCut(tool: string) {
+    return m.accountsAntigravityToolCut({ here: HERE.this, tool });
+  },
 };
+
+/**
+ * The names a call of the program's own tools reads as (`toolNameOf`): a
+ * shell, file or web call can print the program's cut sentence without any
+ * tool of the app's being cut.
+ */
+const PROGRAM_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "bash",
+  "read",
+  "edit",
+  "delete",
+  "move",
+  "search",
+  "fetch",
+  "think",
+]);
 
 /** How a session finds and starts the program; a stand-in replaces it in tests. */
 export type AgyLaunch = (env: NodeJS.ProcessEnv) => { command: string; args: string[] } | undefined;
@@ -399,6 +422,8 @@ export class AntigravitySession implements ModelSession {
   private afterSettle: (() => void)[] = [];
   private readonly toolServer: AcpToolServer;
   private readonly own: ReadonlySet<string>;
+  /** The field descriptions the served schemas leave out, carried by the instructions. */
+  private readonly fieldGuide: string;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
 
   private constructor(
@@ -413,6 +438,7 @@ export class AntigravitySession implements ModelSession {
         : spec.tools,
     );
     this.own = new Set(spec.tools.map((tool) => tool.name));
+    this.fieldGuide = agyFieldGuide(spec.tools);
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
     const promise = new Promise<void>((done) => {
@@ -432,6 +458,13 @@ export class AntigravitySession implements ModelSession {
     const record = spec.shape.record;
     const resumeId = record.resume?.backend === "antigravity" ? record.resume.sessionId : undefined;
     const session = new AntigravitySession(spec, record.dir, resumeId, deps);
+    // A list past the program's budget would lose its largest tools without
+    // a word, so it never reaches the program (issue #324).
+    const cut = agyCut(session.toolServer.served);
+    if (cut.length > 0) {
+      session.dispose();
+      throw new Error(ANTIGRAVITY_WORDS.overBudget(cut));
+    }
     try {
       await session.stageSkills();
       await session.attach();
@@ -1109,8 +1142,19 @@ export class AntigravitySession implements ModelSession {
           turn.ended.add(callId);
           const isError = update.status === "failed";
           const toolName = this.record.toolNameOf(callId);
-          this.record.toolResult(callId, toolResultText(update), isError);
+          const result = toolResultText(update);
+          this.record.toolResult(callId, result, isError);
           this.emit({ type: "tool_end", taskId, callId, toolName, isError });
+          // The program cut one of the app's tools to fit its budget: the turn
+          // stops naming it, never goes on without it (issue #324).
+          const cut =
+            toolName && PROGRAM_TOOL_NAMES.has(toolName)
+              ? undefined
+              : agyNotEnabled(result, this.own, CLAUDE_SEAT_TOOL_SERVER);
+          if (cut) {
+            void this.abort(ANTIGRAVITY_WORDS.toolCut(cut));
+            return;
+          }
           // The model's next request follows the tool's answer.
           this.emit({ type: "request_started" });
           turn.afterTool = true;
@@ -1421,12 +1465,15 @@ export class AntigravitySession implements ModelSession {
   private instructionsText(): string | undefined {
     if (this.seat) {
       // The seat's base prompt is its agent's system prompt (`writeSeatHome`).
-      const served = this.instructions?.text;
+      const parts = [this.instructions?.text, this.fieldGuide].filter(Boolean);
       // i18n-exempt: served to the first mate's model, never shown
-      return served ? `<instructions>\n${served}\n</instructions>` : undefined;
+      return parts.length > 0
+        ? `<instructions>\n${parts.join("\n\n")}\n</instructions>`
+        : undefined;
     }
     const parts = [this.spec.instructions.base];
     if (this.instructions?.text) parts.push(this.instructions.text);
+    if (this.fieldGuide) parts.push(this.fieldGuide);
     const project = projectInstructions(this.spec.cwd);
     if (project) {
       parts.push(
