@@ -456,6 +456,12 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const paths = appPathsFor(scratchDir("infinitary-crew-"));
   const events: FmEvent[] = [];
   const ops: string[] = [];
+  /**
+   * Each wake in `ops`, in the same order, by the task it rides and the
+   * once-name it carries; the inbox delivers a once-named wake only the first
+   * time that task and name meet (`InboxStore.enqueueWake`).
+   */
+  const opOnces: { ref?: string; once?: string }[] = [];
   const sorts: { taskId: string; verdict: "routine" | "captain"; rule: string }[] = [];
   /** The text each ledger row records, in order (what the replay scorer matches). */
   const ledger: string[] = [];
@@ -728,7 +734,13 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     broadcastThread: (thread) => threads.push(thread),
   });
   const hooks: FirstmateHooks = {
-    notifyOp: (wake) => ops.push(served(wake)),
+    notifyOp: (wake, _origin, ref) => {
+      opOnces.push({
+        ...(ref ? { ref } : {}),
+        ...(wake.once ? { once: wake.once } : {}),
+      });
+      return ops.push(served(wake));
+    },
     notifyCaptainChoice: (wake) => ops.push(served(wake)),
     retryConverse: vi.fn(),
   };
@@ -737,6 +749,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     supervisor,
     events,
     ops,
+    opOnces,
     sorts,
     ledger,
     ledgerFacts,

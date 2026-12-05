@@ -29550,6 +29550,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Signed in there with room: ${models}. Your choice also covers later work it stops there, until the reset.`;
   }
+  function cardSpentStartRoomAsk(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا اطلب من نائب القبطان أن يبدأ العمل المتوقف على أحدها.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, also bitte deinen Ersten Offizier, die angehaltene Arbeit auf einem davon zu starten.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que pide a tu primer oficial que inicie el trabajo detenido en uno de ellos.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, alors demandez à votre second de lancer le travail arrêté sur l’un d’eux.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、止まった作業をそのいずれかで始めるよう航海士に頼んでください。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없으니, 멈춘 작업을 그중 하나로 시작해 달라고 일등항해사에게 요청하세요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então peça ao seu imediato para iniciar o trabalho parado em um deles.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以请让你的大副在其中一个模型上开始停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以請讓你的大副在其中一個模型上開始停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ášķ ýöûŕ ƒîŕšţ ɱáţé ţö šţáŕţ ţĥé šţöþþéð ŵöŕķ öñ öñé öƒ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so ask your first mate to start the stopped work on one of them.‬`;
+    }
+    return `Signed in there with room: ${models}. No reading says when it resets, so ask your first mate to start the stopped work on one of them.`;
+  }
+  function cardSpentStartRoomNext(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. يشمل اختيارك العمل الذي توقفه هناك من الآن حتى إعادة التعيين، لذا ابدأ العمل المتوقف من جديد بعد أن تختار.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Deine Wahl gilt von jetzt bis zum Zurücksetzen für Arbeit, die es dort anhält, also starte die angehaltene Arbeit nach deiner Wahl erneut.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Tu elección cubre el trabajo que se detenga allí desde ahora hasta el restablecimiento, así que inicia de nuevo el trabajo detenido después de elegir.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Votre choix couvre le travail qu’elle arrête là-bas d’ici la réinitialisation, alors relancez le travail arrêté après avoir choisi.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。あなたの選択は、今からリセットまでそこで止まる作業に適用されます。選んだあとで、止まった作業をもう一度始めてください。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 선택한 내용은 지금부터 재설정될 때까지 그곳에서 멈추는 작업에 적용되니, 선택한 뒤 멈춘 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Sua escolha vale para o trabalho que ela parar lá de agora até a renovação, então inicie de novo o trabalho parado depois de escolher.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。你的选择适用于从现在到重置之前在那里因此停下的工作，所以选择之后请重新开始停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。你的選擇適用於從現在到重設之前在那裡因此停下的工作，所以選擇之後請重新開始停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ýöûŕ çĥöîçé çöṽéŕš ŵöŕķ îţ šţöþš ţĥéŕé ƒŕöɱ ñöŵ ûñţîļ ţĥé ŕéšéţ, šö šţáŕţ ţĥé šţöþþéð ŵöŕķ áĝáîñ áƒţéŕ ýöû çĥööšé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.‬`;
+    }
+    return `Signed in there with room: ${models}. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.`;
+  }
   function cardSpentStartRoomUnread(input2) {
     const models = input2.models;
     switch (currentLanguage()) {
@@ -29633,6 +29689,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Start the stopped work on ‬${where}‮ on another model?‬`;
     }
     return `Start the stopped work on ${where} on another model?`;
+  }
+  function cardSpentStartTitleNext(input2) {
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تشغّل العمل التالي على ${where} بنموذج آخر؟`;
+      case "de":
+        return `Die nächste Arbeit auf ${where} mit einem anderen Modell ausführen?`;
+      case "es":
+        return `¿Ejecutar el siguiente trabajo en ${where} con otro modelo?`;
+      case "fr":
+        return `Exécuter le prochain travail sur ${where} avec un autre modèle ?`;
+      case "ja":
+        return `${where} の次の作業を別のモデルで実行しますか？`;
+      case "ko":
+        return `${where}의 다음 작업을 다른 모델로 실행할까요?`;
+      case "pt-BR":
+        return `Executar o próximo trabalho em ${where} com outro modelo?`;
+      case "zh-Hans":
+        return `用另一个模型运行 ${where} 上接下来的工作？`;
+      case "zh-Hant":
+        return `用另一個模型執行 ${where} 上接下來的工作？`;
+      case "en-XA":
+        return `[Ŕûñ ţĥé ñéẋţ ŵöŕķ öñ ${where} öñ áñöţĥéŕ ɱöðéļ? ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run the next work on ‬${where}‮ on another model?‬`;
+    }
+    return `Run the next work on ${where} on another model?`;
   }
   function cardSpentStartTitleNoRoom(input2) {
     const provider = input2.provider;
@@ -149983,9 +150067,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartResets,
     cardSpentStartRestarted,
     cardSpentStartRoom,
+    cardSpentStartRoomAsk,
+    cardSpentStartRoomNext,
     cardSpentStartRoomUnread,
     cardSpentStartRun,
     cardSpentStartTitle,
+    cardSpentStartTitleNext,
     cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
     cardStandingStripLead,
@@ -154829,9 +154916,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartResets": ["time"],
     "cardSpentStartRestarted": [],
     "cardSpentStartRoom": ["models"],
+    "cardSpentStartRoomAsk": ["models"],
+    "cardSpentStartRoomNext": ["models"],
     "cardSpentStartRoomUnread": ["models"],
     "cardSpentStartRun": ["model"],
     "cardSpentStartTitle": ["where"],
+    "cardSpentStartTitleNext": ["where"],
     "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
     "cardStandingStripLead": ["button"],

@@ -823,9 +823,12 @@
 "cardSpentStartResets" = "額度將在 %1$@ 重設。";
 "cardSpentStartRestarted" = "App 已重新啟動；下次啟動受阻時會再次詢問";
 "cardSpentStartRoom" = "在那裡已登入且有額度的模型：%1$@。在重設之前，你的選擇也適用於之後在那裡因此停下的工作。";
+"cardSpentStartRoomAsk" = "在那裡已登入且有額度的模型：%1$@。沒有讀數說明額度何時重設，所以請讓你的大副在其中一個模型上開始停下的工作。";
+"cardSpentStartRoomNext" = "在那裡已登入且有額度的模型：%1$@。你的選擇適用於從現在到重設之前在那裡因此停下的工作，所以選擇之後請重新開始停下的工作。";
 "cardSpentStartRoomUnread" = "在那裡已登入且有額度的模型：%1$@。沒有讀數說明額度何時重設，所以你的選擇只適用於這裡列出的任務。";
 "cardSpentStartRun" = "改用 %1$@ 執行";
 "cardSpentStartTitle" = "用另一個模型開始 %1$@ 上停下的工作？";
+"cardSpentStartTitleNext" = "用另一個模型執行 %1$@ 上接下來的工作？";
 "cardSpentStartTitleNoRoom" = "%2$@ 上的 %1$@ 已沒有可用於這些工作的額度";
 "cardSpentTryOnce" = "如果你的大副透過另一個登入（例如你自己的設定傳入的權杖）連到 %1$@，再試一次會把你的訊息送出一次；如果額度仍已用完，它會再次暫停。";
 "cardStandingStripLead" = "%1$@還會請你的大副把這句話保存為此專案的長期指引";

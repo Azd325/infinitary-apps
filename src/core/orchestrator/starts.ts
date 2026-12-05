@@ -870,7 +870,6 @@ export class CrewStarts {
       );
       // A review held for its sign-in is queued: nobody waits on it to fail.
       if (forge && spec.fresh) return { taskId, crewmate: "queued" };
-      if (spec.fresh) this.spent.failed(taskId, caught);
       throw new StartFailure(reason ?? message, { cause: caught });
     }
     this.lostAt.delete(taskId);

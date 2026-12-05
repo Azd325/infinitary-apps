@@ -823,9 +823,12 @@
 "cardSpentStartResets" = "Se restablece a las %1$@.";
 "cardSpentStartRestarted" = "La app se reinició; el próximo inicio detenido volverá a preguntar";
 "cardSpentStartRoom" = "Con sesión iniciada allí y con asignación: %1$@. Tu elección también cubre el trabajo posterior que se detenga allí, hasta el restablecimiento.";
+"cardSpentStartRoomAsk" = "Con sesión iniciada allí y con asignación: %1$@. Ninguna lectura indica cuándo se restablece, así que pide a tu primer oficial que inicie el trabajo detenido en uno de ellos.";
+"cardSpentStartRoomNext" = "Con sesión iniciada allí y con asignación: %1$@. Tu elección cubre el trabajo que se detenga allí desde ahora hasta el restablecimiento, así que inicia de nuevo el trabajo detenido después de elegir.";
 "cardSpentStartRoomUnread" = "Con sesión iniciada allí y con asignación: %1$@. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.";
 "cardSpentStartRun" = "Ejecutar en %1$@";
 "cardSpentStartTitle" = "¿Iniciar el trabajo detenido en %1$@ con otro modelo?";
+"cardSpentStartTitleNext" = "¿Ejecutar el siguiente trabajo en %1$@ con otro modelo?";
 "cardSpentStartTitleNoRoom" = "%1$@ en %2$@ ya no tiene asignación para este trabajo";
 "cardSpentTryOnce" = "Si tu primer oficial llega a %1$@ con otro inicio de sesión, como un token que pasa tu propia configuración, volver a intentarlo envía tus mensajes una vez; si la asignación sigue agotada, vuelve a pausarse.";
 "cardStandingStripLead" = "%1$@ también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto";

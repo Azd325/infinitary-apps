@@ -823,9 +823,12 @@
 "cardSpentStartResets" = "Es wird um %1$@ zurückgesetzt.";
 "cardSpentStartRestarted" = "Die App wurde neu gestartet; der nächste angehaltene Start fragt erneut";
 "cardSpentStartRoom" = "Dort angemeldet und mit Kontingent: %1$@. Deine Wahl gilt bis zum Zurücksetzen auch für spätere Arbeit, die es dort anhält.";
+"cardSpentStartRoomAsk" = "Dort angemeldet und mit Kontingent: %1$@. Keine Messung sagt, wann es zurückgesetzt wird, also bitte deinen Ersten Offizier, die angehaltene Arbeit auf einem davon zu starten.";
+"cardSpentStartRoomNext" = "Dort angemeldet und mit Kontingent: %1$@. Deine Wahl gilt von jetzt bis zum Zurücksetzen für Arbeit, die es dort anhält, also starte die angehaltene Arbeit nach deiner Wahl erneut.";
 "cardSpentStartRoomUnread" = "Dort angemeldet und mit Kontingent: %1$@. Keine Messung sagt, wann es zurückgesetzt wird, daher gilt deine Wahl nur für die hier aufgeführten Aufgaben.";
 "cardSpentStartRun" = "Auf %1$@ ausführen";
 "cardSpentStartTitle" = "Die angehaltene Arbeit auf %1$@ mit einem anderen Modell starten?";
+"cardSpentStartTitleNext" = "Die nächste Arbeit auf %1$@ mit einem anderen Modell ausführen?";
 "cardSpentStartTitleNoRoom" = "%1$@ auf %2$@ hat kein Kontingent mehr für diese Arbeit";
 "cardSpentTryOnce" = "Wenn dein erster Offizier %1$@ über eine andere Anmeldung erreicht, etwa einen Token, den deine eigene Einrichtung übergibt, sendet ein neuer Versuch deine Nachrichten einmal; ist das Kontingent noch aufgebraucht, pausiert er wieder.";
 "cardStandingStripLead" = "%1$@ bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten";

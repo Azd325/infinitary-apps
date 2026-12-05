@@ -5,15 +5,17 @@
  *
  *   A task starts on the captain's held model only when that computer and
  *   level's spent allowance stopped it, after the captain chose that model on
- *   the card there and before the allowance resets; and the card is gone once
- *   the allowance resets or the app restarts.
+ *   the card there and before the allowance resets; model selection is
+ *   offered that model for a computer and level (`SpentStarts.held`) exactly
+ *   then; and the card is gone once the allowance resets or the app restarts.
  *
  * A bounded check: every order of up to four events - two stops at one level,
  * a stop at another, Run on or Leave them at either, the clock up to just
  * before or past the reset, a restart - runs on the real `SpentStarts` with a
  * reset three hours away and one forty days away, past setTimeout's longest
  * delay. The expected answer is the rule's own bookkeeping below, never the
- * code's.
+ * code's. Every reading here names a reset; a reading with none, where the
+ * choice covers only the listed tasks, rests on spentStarts.test.ts.
  */
 import type { Slot } from "@shared/modelSlots";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -136,6 +138,8 @@ function run(events: readonly Event[], resetIn: number): void {
       expect(start.at, `${start.taskId} started at or past the reset`).toBeLessThan(resetsAt);
     }
     for (const key of Object.keys(KEYS) as Key[]) {
+      const holds = chose[key] !== undefined && at < resetsAt;
+      expect(spent.held("local", KEYS[key]), `${key} held model`).toBe(holds ? HAIKU : undefined);
       if (at >= resetsAt || stopped[key].size === 0)
         expect(cards.has(cardOf(key)), `${key} card up past its reset or restart`).toBe(false);
     }
