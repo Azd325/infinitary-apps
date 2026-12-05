@@ -18354,7 +18354,14 @@ ${events}` : prompt;
     modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
   });
   function asksOwnFolderSignIn(account) {
-    return account.enabled && account.claudeLogin === "terminal" && account.access === void 0;
+    return asksOwnFolderSignInOn({
+      enabled: account.enabled,
+      onTerminalLogin: account.claudeLogin === "terminal",
+      onAccess: account.access !== void 0
+    });
+  }
+  function asksOwnFolderSignInOn(facts) {
+    return facts.enabled && facts.onTerminalLogin && !facts.onAccess;
   }
   function standingCutOff(account, now) {
     const cutOff = account.cutOff;

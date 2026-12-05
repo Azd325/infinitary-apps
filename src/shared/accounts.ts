@@ -154,7 +154,20 @@ export type AccountView = z.infer<typeof accountViewSchema>;
 export function asksOwnFolderSignIn(
   account: Pick<AccountView, "enabled" | "claudeLogin" | "access">,
 ): boolean {
-  return account.enabled && account.claudeLogin === "terminal" && account.access === undefined;
+  return asksOwnFolderSignInOn({
+    enabled: account.enabled,
+    onTerminalLogin: account.claudeLogin === "terminal",
+    onAccess: account.access !== undefined,
+  });
+}
+
+/** `asksOwnFolderSignIn` over the three facts, as the account cards read them through the computer port. */
+export function asksOwnFolderSignInOn(facts: {
+  enabled: boolean;
+  onTerminalLogin: boolean;
+  onAccess: boolean;
+}): boolean {
+  return facts.enabled && facts.onTerminalLogin && !facts.onAccess;
 }
 
 /**
