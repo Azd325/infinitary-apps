@@ -6,7 +6,10 @@ import { type AccountModels, ModelSlots } from "../../src/core/routing/modelSlot
 import { openInMemoryDatabase } from "../../src/core/storage/db.ts";
 import { SettingsStore } from "../../src/core/storage/settingsStore.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
-import { ANTIGRAVITY_OFFERED } from "../../tests/fixtures/antigravity/offeredModels.ts";
+import {
+  ANTIGRAVITY_OFFERED,
+  takeAntigravityStartersOut,
+} from "../../tests/fixtures/antigravity/offeredModels.ts";
 import type { ApprovalCase } from "./approvalHandoff.ts";
 import { atServedTime, NUMBER_LIKE_ID, volatile } from "./firstmateSignOff.ts";
 import { approvalHost } from "./host.ts";
@@ -15,7 +18,7 @@ import { approvalHost } from "./host.ts";
  * The first mate turns a model the captain names in everyday words into an offered model's key,
  * off models included, so the task starts instead of waiting. Each case serves the production
  * first mate a fresh conversation over a real slot record: Claude's starters placed, and the six
- * Gemini models an Antigravity sign-in offered left in no level, so the model list only counts
+ * Gemini models an Antigravity sign-in offered left in no level (Antigravity's starters taken back out), so the model list only counts
  * them and the `models.offered` read lists them. The model's calls run against the isolated host;
  * the state says which model each task was asked to run on and whether that is an offered key.
  */
@@ -70,7 +73,7 @@ export const namesCases: NamesCase[] = [
   ),
 ];
 
-/** A real slot record over the two accounts, Claude's starters placed by seeding. */
+/** A real slot record over the two accounts: Claude's starters placed by seeding, Antigravity's taken back out. */
 function slotRecord(model: { provider: string; id: string }) {
   const own = claude.models.some((row) => row.provider === model.provider && row.id === model.id);
   const accounts = own
@@ -82,6 +85,7 @@ function slotRecord(model: { provider: string; id: string }) {
     quotaModels: () => catalog,
   });
   slots.reconcile();
+  takeAntigravityStartersOut(slots);
   const available = () => accounts.flatMap((account) => account.models);
   return { slots, available };
 }

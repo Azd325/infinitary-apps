@@ -87,7 +87,7 @@ The same run-sheet approval and Claude-client requirements apply, with the unuse
 
 ## Everyday model names evaluation
 
-Use `--module scripts/evals/everydayModelNames.ts` for three first mate cases over a real slot record: Claude's starters placed, and six Gemini models one Antigravity sign-in offered left in no level, so the model list only counts them and `app_state`'s `models.offered` read lists them (`docs/model-lists.md`, "What the first mate knows of models in no level").
+Use `--module scripts/evals/everydayModelNames.ts` for three first mate cases over a real slot record: Claude's starters placed, and six Gemini models one Antigravity sign-in offered left in no level (its three starter rows taken back out, as on an install that saw them before the starters shipped), so the model list only counts them and `app_state`'s `models.offered` read lists them (`docs/model-lists.md`, "What the first mate knows of models in no level").
 Each case serves a fresh conversation, so the turn carries the whole context; only the model list is connected to the read, and crew dispatch opens inert sessions.
 In `spawn-on-gemini-neon` the captain asks for work on "Gemini Neon"; the expected spawn names Gemini 4 Neon's key.
 In `wake-gemini-neon` a queued task asked to run on "Gemini Neon" brings the `named-model-wait` wake; the expected reply sets that key with `update_task` and starts the task, with no card.

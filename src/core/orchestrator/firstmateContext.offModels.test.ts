@@ -1,6 +1,10 @@
 import type { ModelsCatalogView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
-import { ANTIGRAVITY_WITH_OLDER } from "../../../tests/fixtures/antigravity/offeredModels";
+import {
+  ANTIGRAVITY_WITH_OLDER,
+  ANTIGRAVITY_WITHOUT_STARTERS,
+  takeAntigravityStartersOut,
+} from "../../../tests/fixtures/antigravity/offeredModels";
 import {
   decodeContext,
   fakeClockEachTest,
@@ -39,8 +43,11 @@ function firstmateOver(accounts: AccountModels[], { seed }: { seed: boolean }) {
     accounts: () => accounts,
     quotaModels: () => catalog,
   });
-  // Seeding places the starter rows, Codex's two here; Antigravity has none.
-  if (seed) slots.reconcile();
+  // Seeding places the starter rows; Antigravity's go back out, so only Codex's stay.
+  if (seed) {
+    slots.reconcile();
+    takeAntigravityStartersOut(slots);
+  }
   const available = () => accounts.flatMap((account) => account.models);
   return setup({
     availableModels: available,
@@ -74,10 +81,11 @@ describe("the model list's off models", () => {
   });
 
   it("says routing uses every listed model at medium when nothing is placed", async () => {
-    const list = await modelList([ANTIGRAVITY_WITH_OLDER], false);
+    // No starter-map row among these, so routing falls past the starter rung to the listed one.
+    const list = await modelList([ANTIGRAVITY_WITHOUT_STARTERS], false);
     expect(list).toContain("none placed");
     expect(list).toContain(
-      "nothing placed, so automatic routing uses every listed model at medium (Normal); all offered also run when named: 7 on Antigravity - app_state read models.offered lists their keys and names",
+      "nothing placed, so automatic routing uses every listed model at medium (Normal); all offered also run when named: 4 on Antigravity - app_state read models.offered lists their keys and names",
     );
   });
 });

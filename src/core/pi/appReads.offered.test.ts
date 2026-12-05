@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ANTIGRAVITY_WITH_OLDER } from "../../../tests/fixtures/antigravity/offeredModels";
+import {
+  ANTIGRAVITY_WITH_OLDER,
+  takeAntigravityStartersOut,
+} from "../../../tests/fixtures/antigravity/offeredModels";
 import { type AccountModels, ModelSlots } from "../routing/modelSlots";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
@@ -25,8 +28,9 @@ function offeredRead() {
     accounts: () => [codex, { ...ANTIGRAVITY_WITH_OLDER, place: "Studio" }],
     quotaModels: () => undefined,
   });
-  // Seeding places Codex's two starters; Antigravity's six listed and one by-name stay off.
+  // Seeding places the starters; with Antigravity's taken back out, its six listed and one by-name are off.
   slots.reconcile();
+  takeAntigravityStartersOut(slots);
   const tool = createAppTools({
     dispatch: ((channel: string) => {
       if (channel !== "inf:models:slots") throw new Error(`Unexpected request ${channel}`);
