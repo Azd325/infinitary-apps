@@ -183,7 +183,9 @@ export class DiskBrake {
         const { taskId, device, inode } = candidate;
         const qualifiedVolume = falling.get(device);
         if (!qualifiedVolume) continue;
-        const holders = descriptors.filter((file) => file.device === device && file.inode === inode);
+        const holders = descriptors.filter(
+          (file) => file.device === device && file.inode === inode,
+        );
         const writers = holders.filter(({ write }) => write);
         if (
           !writers.length ||

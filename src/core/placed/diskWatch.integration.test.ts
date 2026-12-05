@@ -441,7 +441,8 @@ it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
     const attribution = new ProcessAttribution();
     const frame = async (at: number) => {
       const processes = await readProcesses();
-      if (!processes || !shell.pid) throw new Error("Native process table did not include the shell");
+      if (!processes || !shell.pid)
+        throw new Error("Native process table did not include the shell");
       const { ino } = await stat(path, { bigint: true });
       const raw = (await readDiskOpenFiles(processes)).filter((file) => file.inode === ino);
       const owners = attribution.owners(processes, new Map([[shell.pid, taskId]]));

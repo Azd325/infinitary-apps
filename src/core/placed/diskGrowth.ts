@@ -72,10 +72,7 @@ function byFile(frame: DiskFrame<OwnedDiskFile>) {
  * writer the warning names, chosen as the disk pause chooses: a running writer
  * that started no other, one that also reads the file first.
  */
-function namedWriter(
-  file: HeldFile,
-  processes: readonly ProcessReading[] | undefined,
-) {
+function namedWriter(file: HeldFile, processes: readonly ProcessReading[] | undefined) {
   const writers = [...file.writers];
   const owners = new Set(writers.map(([, descriptor]) => ownerIdentity(descriptor)));
   if (owners.size !== 1) return;

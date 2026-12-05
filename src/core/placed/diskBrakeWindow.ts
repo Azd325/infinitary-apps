@@ -106,7 +106,8 @@ export class DiskBrakeWindow {
       for (const writer of writers)
         if (
           writer.allocatedBytes !== undefined &&
-          (measured?.allocatedBytes === undefined || measured.allocatedBytes < writer.allocatedBytes)
+          (measured?.allocatedBytes === undefined ||
+            measured.allocatedBytes < writer.allocatedBytes)
         )
           measured = writer;
       const allocated = measured?.allocatedBytes;
