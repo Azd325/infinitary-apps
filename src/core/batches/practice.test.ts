@@ -22,7 +22,6 @@ import { type CombineInput, combine, LEFT_OUT_WORDS, PRACTICE_REF_PREFIX } from 
 import { combined, toldRebuild } from "./line";
 import { BatchPractice } from "./practice";
 import { BatchRebuilds } from "./rebuild";
-import { resolveStackDisposition } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -740,34 +739,32 @@ describe("a practice combine of the changes waiting in line", () => {
       },
       line: [child],
     };
-    const scheduled: string[] = [];
-    const disposition = resolveStackDisposition({
+    let scheduled = 0;
+    const practice = new BatchPractice({
       options: {
-        practice: true,
         stackReplay: () => ({
           original: { head: "0".repeat(40), base: "9".repeat(40) },
           steps: [{ head: parent.head, base: "9".repeat(40) }],
         }),
-        approved: (taskId: string) => taskId !== parent.taskId,
-      } as unknown as Parameters<typeof resolveStackDisposition>[0]["options"],
-      repo,
-      record,
-      practice: new BatchPractice({
-        options: {} as never,
-        record: () => record,
-        save: (_id, next) => next,
-        stillAt: () => true,
-        tellOpen: () => {},
-      }),
-      stackProbes: new Map(),
-      schedulePractice: (_r, key) => scheduled.push(key),
-      taskId: child.taskId,
-      childHead: child.head,
-      parentId: parent.taskId,
-      parentHead: parent.head,
+      } as never,
+      approved: (taskId: string) => taskId !== parent.taskId,
+      record: () => record,
+      save: (_id, next) => next,
+      stillAt: () => true,
+      tellOpen: () => {},
     });
+    const disposition = practice.stackDisposition(
+      repo,
+      child.taskId,
+      child.head,
+      parent.taskId,
+      parent.head,
+      async () => {
+        scheduled++;
+      },
+    );
     expect(disposition).toBe("wait");
-    expect(scheduled).toEqual([]);
+    expect(scheduled).toBe(0);
   });
 
   // Intent: INF-9159 simultaneous clicks scenario: when two merge clicks arrive while practice

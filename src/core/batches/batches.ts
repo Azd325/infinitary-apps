@@ -263,11 +263,7 @@ export type BatchesOptions = {
   trialFailed?: (failed: { repo: RepoView; open: OpenBatch; trial: BatchTrial }) => void;
   /** A line for the Activity feed, as a fact so it follows the language. */
   note: (fact: Said) => void;
-  /**
-   * The open batch's checks reading (`checksReading`) or the waiting line's
-   * practice snapshot (`practiceSnapshot`) changed: the Batches panel reads
-   * the project again. Absent, nobody hears it.
-   */
+  /** Open batch checks or waiting-line practice snapshot changed: the Batches panel reads again. */
   checksRead?: (repoId: string) => void;
   taskNote: (taskId: string, text: string) => void;
   combine?: (input: CombineInput) => Promise<Combined>;
@@ -356,16 +352,13 @@ export class Batches {
   checksReading(repoId: string): BatchChecksReading | undefined {
     const reading = this.readings.get(repoId);
     const open = this.record(repoId).open;
-    // An early run with a held batch's fix is read at its own commit (`OpenBatch.trial`).
     return reading && (reading.head === open?.head || reading.head === open?.trial?.head)
       ? reading
       : undefined;
   }
-
   /** The waiting line's latest practice snapshot for `repoId`, when it still matches the record. */
-  practiceSnapshot(repoId: string): BatchPracticeSnapshot | undefined {
-    return this.practice.snapshot(repoId, this.record(repoId));
-  }
+  practiceSnapshot = (repoId: string): BatchPracticeSnapshot | undefined =>
+    this.practice.snapshot(repoId, this.record(repoId));
 
   /** Keeps a pass's reading of the open batch's checks, and says so only when it changed. */
   private read(repoId: string, head: string, items: readonly CheckItem[]): void {
