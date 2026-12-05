@@ -4,7 +4,8 @@ import { reviewFindingSchema, reviewRiskSchema } from "./rigor";
 
 /** Careful's closed facts. Judgment belongs to the builder and reviewer, never a prose parser. */
 const words = z.string().trim().min(1).max(4000);
-const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/);
+const ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+const id = z.string().regex(ID_RE);
 const head = z.string().regex(/^[a-f0-9]{40,64}$/);
 const revision = z.number().int().nonnegative();
 /** What each verdict means is said once, in the Careful prompt every builder and reviewer is served. */
@@ -42,6 +43,77 @@ export const validationObservationSchema = z.object({
   reason: words.optional(),
 });
 export type ValidationObservation = z.infer<typeof validationObservationSchema>;
+/** Input observation allows checking evidence references before the id pattern so paths/names list valid ids. */
+const validationObservationInputSchema = validationObservationSchema.extend({
+  evidence: z.array(z.string()).max(32),
+});
+
+function formatBadEvidenceRef(
+  obsIndex: number,
+  refIndex: number,
+  ref: string,
+  ids: readonly string[],
+): string {
+  const shape =
+    ref.includes("/") || ref.includes("\\")
+      ? "a file path"
+      : ref.includes(".")
+        ? "a file name"
+        : "not a valid evidence id";
+  const available = ids.length ? `: ${ids.join(", ")}` : " (none declared)";
+  return `observations[${obsIndex}].evidence[${refIndex}] ("${ref}") is ${shape}; it must name an evidence id from validation.evidence${available}.`;
+}
+
+/**
+ * Checks a raw validation run payload for observation evidence references that
+ * fail the id pattern (such as file paths or file names) before schema parsing,
+ * so the refusal lists the ids declared in validation.evidence.
+ */
+export function observationEvidenceRefRefusal(input: unknown): string | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const record = input as { kind?: unknown; observations?: unknown; evidence?: unknown };
+  if (record.kind !== "run" || !Array.isArray(record.observations)) return undefined;
+  const ids = Array.isArray(record.evidence)
+    ? record.evidence
+        .map((item) =>
+          item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string"
+            ? (item as { id: string }).id
+            : "",
+        )
+        .filter((item) => item.length > 0)
+    : [];
+  const problems: string[] = [];
+  for (const [obsIndex, obs] of record.observations.entries()) {
+    if (!obs || typeof obs !== "object") continue;
+    const refs = (obs as { evidence?: unknown }).evidence;
+    if (!Array.isArray(refs)) continue;
+    for (const [refIndex, ref] of refs.entries()) {
+      if (typeof ref === "string" && !ID_RE.test(ref))
+        problems.push(formatBadEvidenceRef(obsIndex, refIndex, ref, ids));
+    }
+  }
+  return problems.length ? problems.join(" ") : undefined;
+}
+
+function checkObservationEvidenceRefs(
+  run: {
+    observations: readonly { evidence: readonly string[] }[];
+    evidence: readonly { id: string }[];
+  },
+  ctx: z.RefinementCtx,
+): void {
+  const ids = run.evidence.map((item) => item.id).filter((item) => item.length > 0);
+  for (const [obsIndex, obs] of run.observations.entries()) {
+    for (const [refIndex, ref] of obs.evidence.entries()) {
+      if (ID_RE.test(ref)) continue;
+      ctx.addIssue({
+        code: "custom",
+        path: ["observations", obsIndex, "evidence", refIndex],
+        message: formatBadEvidenceRef(obsIndex, refIndex, ref, ids),
+      });
+    }
+  }
+}
 export const validationEvidenceSourceSchema = z.object({
   id,
   path: words,
@@ -84,10 +156,16 @@ const runFields = {
   reason: words,
   observations: z.array(validationObservationSchema).max(100),
 };
-export const validationRunInputSchema = z.object({
+const runInputFields = {
   ...runFields,
-  evidence: z.array(validationEvidenceSourceSchema).max(32),
-});
+  observations: z.array(validationObservationInputSchema).max(100),
+};
+export const validationRunInputSchema = z
+  .object({
+    ...runInputFields,
+    evidence: z.array(validationEvidenceSourceSchema).max(32),
+  })
+  .superRefine(checkObservationEvidenceRefs);
 export const validationRunSchema = z.object({
   ...runFields,
   evidence: z.array(validationEvidenceSchema).max(32),
@@ -224,7 +302,9 @@ export const liveValidationInputSchema = z.discriminatedUnion("kind", [
 export type LiveValidationInput = z.infer<typeof liveValidationInputSchema>;
 export const keptValidationInputSchema = z.discriminatedUnion("kind", [
   validationPlanSchema,
-  z.object({ ...runFields, evidence: z.array(validationEvidenceSchema).max(32) }),
+  z
+    .object({ ...runInputFields, evidence: z.array(validationEvidenceSchema).max(32) })
+    .superRefine(checkObservationEvidenceRefs),
   validationReviewSchema,
   z.object({ kind: z.literal("request"), request: validationRequestSchema }),
   validationDecisionSchema,
@@ -414,27 +494,60 @@ export function checkValidationRun(
     "scenarioRevision" | "observations" | "evidence" | "verdict" | "completion"
   >,
 ): string | undefined {
-  if (run.scenarioRevision !== state.scenarioRevision)
-    return "The scenario set changed; run the current scenarios.";
+  if (run.scenarioRevision !== state.scenarioRevision) {
+    const ids = state.scenarios.map((scenario) => scenario.id);
+    const list = ids.length ? `: ${ids.join(", ")}` : " (none)";
+    return `scenarioRevision is ${run.scenarioRevision}, and the current scenario revision is ${state.scenarioRevision} with ${ids.length} scenario${ids.length === 1 ? "" : "s"}${list}. Run the current scenarios and send scenarioRevision ${state.scenarioRevision}.`;
+  }
   const ids = new Set(state.scenarios.map((scenario) => scenario.id));
+  const observed = new Set(run.observations.map((item) => item.scenario));
   if (
     run.observations.length !== ids.size ||
-    new Set(run.observations.map((item) => item.scenario)).size !== ids.size ||
+    observed.size !== ids.size ||
     run.observations.some((item) => !ids.has(item.scenario))
-  )
-    return "Record one observation for every scenario, including ones that could not run.";
+  ) {
+    const missing = state.scenarios
+      .map((scenario) => scenario.id)
+      .filter((scenarioId) => !observed.has(scenarioId));
+    const unknown = [
+      ...new Set(
+        run.observations.map((item) => item.scenario).filter((scenarioId) => !ids.has(scenarioId)),
+      ),
+    ];
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const item of run.observations) {
+      if (seen.has(item.scenario)) duplicates.add(item.scenario);
+      seen.add(item.scenario);
+    }
+    const parts: string[] = [];
+    if (missing.length) parts.push(`missing ${missing.join(", ")}`);
+    if (unknown.length) parts.push(`unknown ${unknown.join(", ")}`);
+    if (duplicates.size) parts.push(`duplicate ${[...duplicates].join(", ")}`);
+    const expected = [...ids].join(", ") || "none";
+    return `Record one observation for every scenario in revision ${state.scenarioRevision} (${expected}), including ones that could not run: ${parts.join("; ")}.`;
+  }
   const evidence = new Set(run.evidence.map((item) => item.id));
   if (evidence.size !== run.evidence.length) return "Evidence identities must be unique.";
   for (const observation of run.observations) {
-    if (observation.evidence.some((ref) => !evidence.has(ref)))
-      return "An observation names evidence that was not kept.";
+    const unkept = observation.evidence.filter((ref) => !evidence.has(ref));
+    if (unkept.length > 0) {
+      const kept = [...evidence];
+      return `Observation for scenario ${observation.scenario} names evidence not kept in validation.evidence: ${unkept.join(", ")} (kept: ${kept.length ? kept.join(", ") : "none"}). Name kept evidence ids or add them to validation.evidence.`;
+    }
     if (observation.result !== "untested" && observation.evidence.length === 0)
       return "An executed result needs kept evidence.";
     if (
       observation.result === "untested" &&
       (observation.live || !observation.reason || observation.attempted.length === 0)
-    )
-      return "An untested scenario needs attempted alternatives and a reason, never a live label.";
+    ) {
+      const problems: string[] = [];
+      if (observation.live) problems.push("live is true (must be false)");
+      if (!observation.reason) problems.push("reason is missing");
+      if (observation.attempted.length === 0)
+        problems.push("attempted is empty (list at least one attempted alternative)");
+      return `Untested observation for scenario ${observation.scenario} cannot be recorded: ${problems.join("; ")}. Set live false and give attempted alternatives and a reason.`;
+    }
   }
   return verdictContradiction(run.verdict, run, state.scenarios);
 }
@@ -472,13 +585,21 @@ export function verdictContradiction(
     )
   )
     return "No running surface contradicts an executed result.";
+  const missing = unprovenRequired(run, scenarios).map((scenario) => scenario.id);
   if (
     verdict === "go" &&
-    (run.completion !== "complete" ||
-      scenarios.length === 0 ||
-      unprovenRequired(run, scenarios).length > 0)
-  )
-    return "Go requires completed live proof for every required scenario.";
+    (run.completion !== "complete" || scenarios.length === 0 || missing.length > 0)
+  ) {
+    const reasons: string[] = [];
+    if (run.completion !== "complete")
+      reasons.push(`completion is ${run.completion} (must be complete)`);
+    if (scenarios.length === 0) reasons.push("the plan has no scenarios");
+    if (missing.length > 0)
+      reasons.push(
+        `this run lacks live proof for ${missing.length} required scenario${missing.length === 1 ? "" : "s"}: ${missing.join(", ")}`,
+      );
+    return `Go requires completed live proof for every required scenario, but ${reasons.join("; ")}. Record completed live proof for them, or record verdict inconclusive.`;
+  }
   return undefined;
 }
 /** The scenarios a run was recorded against: its own plan revision, which a later plan may have replaced. */

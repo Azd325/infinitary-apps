@@ -12,6 +12,7 @@ import {
   type KeptValidationInput,
   keptValidationInputSchema,
   type LiveValidation,
+  observationEvidenceRefRefusal,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -329,6 +330,8 @@ export class ReportIntake {
     declared: ReportDeclaration,
     responseText: string,
   ): Promise<string> {
+    const refProblem = observationEvidenceRefRefusal(declared.validation);
+    if (refProblem) throw new Error(`Live validation refused: ${refProblem}`);
     const input = keptValidationInputSchema.parse(declared.validation);
     const record = this.options.tasks.get(task.id);
     if (!record) throw new Error("The task no longer exists.");
@@ -433,7 +436,12 @@ export class ReportIntake {
     const { validation: _validation, ...declaration } = declared;
     const recorded = this.options.tasks.get(owner.id)?.delivery?.liveValidation;
     const revision = validationRevision(recorded);
+    const scenarioRevision = recorded?.scenarioRevision ?? 0;
     const approvedFrom = approvedFromYes(input, recorded, kept);
+    const recordedAt =
+      input.kind === "plan"
+        ? `scenario revision ${scenarioRevision} (evidence revision ${revision})`
+        : `evidence revision ${revision}`;
     if (
       input.kind !== "run" &&
       input.kind !== "review" &&
@@ -442,8 +450,8 @@ export class ReportIntake {
       !declaration.wait &&
       !declaration.finished
     )
-      return `Validation ${input.kind} recorded at evidence revision ${revision}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
-    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at evidence revision ${revision}.${approvedFrom}`;
+      return `Validation ${input.kind} recorded at ${recordedAt}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
+    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}`;
   }
 
   /**
