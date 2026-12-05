@@ -121,7 +121,9 @@ function zodObjectOf(schema: JsonSchema, at: string): z.ZodObject {
   if (!schema.properties && !schema.patternProperties && schema.additionalProperties !== false)
     return z.object({}).passthrough();
   if (!schema.properties) throw new Error(`${at}: an object without declared fields`);
-  const object = z.object(zodShapeOf(schema, at));
+  const shape = zodShapeOf(schema, at);
+  if (schema.additionalProperties === false) return z.strictObject(shape);
+  const object = z.object(shape);
   return schema.additionalProperties === true ? object.passthrough() : object;
 }
 

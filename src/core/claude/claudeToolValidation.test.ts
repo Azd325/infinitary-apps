@@ -125,6 +125,51 @@ describe("runtime tool validation boundaries (Claude, Pi, Antigravity)", () => {
     expect(text).not.toContain("/parts/");
   });
 
+  it("refuses unknown keys inside closed objects (additionalProperties: false) on all three seats", async () => {
+    const closedTool = boundTool({
+      name: "closed_tool",
+      label: "Closed",
+      description: "Closed nested object",
+      parameters: Type.Object({
+        placement_requirements: Type.Object(
+          {
+            os: Type.Optional(stringEnum(["mac", "linux"])),
+          },
+          { additionalProperties: false },
+        ),
+      }),
+      run: () => ({ text: "ok" }),
+    });
+    const args = { placement_requirements: { os: "mac", bogus: true } };
+    const expected =
+      "closed_tool refused: placement_requirements has unrecognized field bogus; remove it.";
+
+    // Pi boundary
+    const pi = piToolOf(closedTool);
+    expect(() => pi.prepareArguments?.(args)).toThrow(expected);
+
+    // Antigravity boundary
+    const agy = new AcpToolServer([closedTool]);
+    const agyResult = await agy.call("closed_tool", args);
+    expect(agyResult.isError).toBe(true);
+    expect((agyResult.content as { type: string; text: string }[])[0]?.text).toBe(expected);
+
+    // Claude boundary
+    const server = claudeToolServer([closedTool]);
+    const client = new Client({ name: "test-client", version: "1.0.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.instance.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const claudeResult = await client.callTool({ name: "closed_tool", arguments: args });
+      expect(claudeResult.isError).toBe(true);
+      expect((claudeResult.content as { type: string; text: string }[])[0]?.text).toBe(expected);
+    } finally {
+      await client.close();
+      await server.instance.close();
+    }
+  });
+
   it("translates uncaught ZodErrors inside boundTool without reading the wrong root object", async () => {
     const innerSchema = z.object({
       observations: z.array(z.string()),
