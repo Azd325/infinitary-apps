@@ -712,10 +712,13 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
         ),
       );
       await a.page.keyboard.press("y");
-      await expect(strip).toHaveCount(0);
+      // INF-9440 (leave-visual=cursor): y copies and lands back on the cursor; Esc hides the cursor.
+      await expect(strip).toHaveAttribute("data-visual-keys", "cursor");
       await expect
         .poll(() => readInMain(() => a.app.evaluate(({ clipboard }) => clipboard.readText())))
         .toBe(ANNOTATION_RANGE);
+      await pressWindowKey(a.app, "Escape");
+      await expect(strip).toHaveCount(0);
       // v again starts on the find match.
       await focusOn(shownEntry(a.page));
       await pressWindowKey(a.app, "v");

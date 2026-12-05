@@ -50,7 +50,8 @@ test("Enter opens the note popover on the words, Queue gives focus back to them,
   await userEvent.keyboard("e");
   await expect.poll(selected).toBe("n failed check");
   await userEvent.keyboard("y");
-  await expect.poll(strip).toBeNull();
+  // INF-9440 (leave-visual=cursor): y copies and lands back on the cursor at the selection's start.
+  await expect.poll(() => strip()?.getAttribute("data-visual-keys")).toBe("cursor");
   await expect.poll(selected).toBe("");
   // Headless Chromium's private clipboard, never the person's.
   const reply = document.querySelector<HTMLTextAreaElement>("[data-card-reply] textarea");

@@ -409,8 +409,9 @@ The messages add no frame permission, network access or host action declaration;
 
 ## Selecting words by keys
 
-Selecting words by keys (`docs/keyboard.md`, "Selecting words by keys") is started only by the window's `visual` message, which the bridge takes only from its parent, so a card's own script cannot start it by posting to itself.
-While it is on, the bridge moves the selection or acts on it only for a trusted, non-composing press outside typing controls, or for the window's own `move`; a script's made-up `KeyboardEvent` does nothing. y copies with the document's own copy command inside that trusted press, so a page's script cannot copy through the mode, and the window's copy command is never asked to copy on the frame's word.
-The bridge's `visual-exit` and `visual-moved` messages only end the window's strip and scroll the card's scrollers to a box, as `found` does; a forged one changes at most that card's own strip or scroll.
+Moving a cursor and selecting words by keys (`docs/keyboard.md`, "Selecting words by keys") are started and driven only by the window's `visual`, `cursor-key`, `cursor-scroll`, `cursor-question` and `move` messages, which the bridge takes only from its parent for the current document id, so a card's own script cannot start or move the cursor or selection by posting to itself.
+While visual selection or cursor typing holds frame focus, the bridge moves or acts only for a trusted, non-composing press (outside typing controls for visual mode), or for the window's own `move`; a script's made-up `KeyboardEvent` does nothing.
+`y` copies with the document's own copy command inside that trusted press, so a page's script cannot copy through the mode, and the window's copy command is never asked to copy on the frame's word.
+The bridge's `visual-exit` and `visual-moved` messages carry only the box, mode (`cursor` or `visual`), bounded option count (0–9), field flag and focus-return signal (`frame`, `buttons`, `card`), never card words; a forged one changes at most that card's own strip, focus or scroll.
 The `annotate` message's `keys` flag only moves focus back to that card's body after Queue, instead of to Point at.
 The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.

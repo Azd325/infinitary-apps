@@ -1,0 +1,92 @@
+import type { PanelCommand } from "@shared/keyboard";
+import { keymapSnapshot, presetKeymap } from "@shared/keymap";
+import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
+import { fakeBridge } from "./bridge";
+
+const CURSOR_ANSWERS_TITLE = "Schedule the nightly export";
+
+import { command, cursorDrawn, strip } from "./cardVisual";
+import { seededHome } from "./freshHome";
+import { bodyDrawn, inCardBody, stageAtRest } from "./stack";
+import { openSize, openWindow } from "./window";
+
+/**
+ * INF-9440 (item 5): answering decisions from the cursor with {/}, Space, Enter, 1-9,
+ * Something else typing + Esc return, default button past last question, and held-Enter once.
+ */
+test("cursor answers decisions with {/}, Space, Enter, 1-9, Something else typing, and held-Enter guard", async () => {
+  const bridge = fakeBridge(await seededHome());
+  const vim = { saved: presetKeymap("vim"), unreadable: false };
+  bridge.answer("inf:keyboard:keymap", keymapSnapshot(vim, 1));
+  bridge.answer("inf:keyboard:panels", (panels) =>
+    keymapSnapshot(vim, 1, panels as PanelCommand[]),
+  );
+  await openSize();
+  await openWindow(bridge);
+  const frame = await bodyDrawn(CURSOR_ANSWERS_TITLE);
+  await stageAtRest();
+
+  const entry = document.querySelector<HTMLElement>('[data-stage-entry="shown"]');
+  if (!entry) throw new Error("missing shown card");
+  entry.focus();
+
+  // } steps to question 1, landing on Recommended ("Every week") with answer keys first in strip.
+  command(bridge, "cards.next-question");
+  await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
+  await expect.poll(() => strip()?.textContent).toContain("Pick and next");
+  expect(strip()?.textContent).toContain("1–3");
+
+  // Space picks the option under the cursor ("week") and stays.
+  await userEvent.keyboard(" ");
+  await expect
+    .poll(() =>
+      inCardBody(
+        CURSOR_ANSWERS_TITLE,
+        () => document.querySelector<HTMLInputElement>('input[value="week"]')?.checked ?? false,
+      ),
+    )
+    .toBe(true);
+
+  // 1 picks the first option ("night") anywhere in the question.
+  await userEvent.keyboard("1");
+  await expect
+    .poll(() =>
+      inCardBody(
+        CURSOR_ANSWERS_TITLE,
+        () => document.querySelector<HTMLInputElement>('input[value="night"]')?.checked ?? false,
+      ),
+    )
+    .toBe(true);
+
+  // 3 picks Something else and opens its text field with focus in the frame; Esc returns to cursor!
+  await userEvent.keyboard("3");
+  await expect.poll(() => document.activeElement === frame).toBe(true);
+  await userEvent.keyboard("Every Monday");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
+  await expect.poll(() => document.activeElement === entry).toBe(true);
+
+  // 1 picks "Every night" again, then Enter advances to question 2 (checkboxes).
+  await userEvent.keyboard("1");
+  await userEvent.keyboard("{Enter}");
+  // Space ticks first checkbox ("titles"), Enter advances past last question to Approve button.
+  await userEvent.keyboard(" ");
+  await expect
+    .poll(() =>
+      inCardBody(
+        CURSOR_ANSWERS_TITLE,
+        () => document.querySelector<HTMLInputElement>('input[value="titles"]')?.checked ?? false,
+      ),
+    )
+    .toBe(true);
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .poll(() => (document.activeElement as HTMLElement | null)?.textContent ?? "")
+    .toContain("Approve");
+
+  // { from the default button brings the cursor back to the last question!
+  command(bridge, "cards.previous-question");
+  await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
+  await expect.poll(() => document.activeElement === entry).toBe(true);
+});

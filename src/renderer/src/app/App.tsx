@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
 import { closeCardFind, useCardFind } from "../cards/cardFind";
+import { endCardVisual, useCardVisual } from "../cards/cardVisual";
 import { markShellPainted } from "../design/reveals";
 import { CommandStoppedNotice } from "../devices/CommandStopped";
 import { ViewPill } from "../devices/RemoteControl";
@@ -100,6 +101,17 @@ export function App() {
         // "Maximize"); its own controls, the picture viewer and command
         // search use theirs first. With not-typing keys installed it goes
         // to the card and stops there instead, as one from the body does.
+        // One Esc hides the card cursor before closing Find or restoring a maximized card.
+        if (
+          store.view === "home" &&
+          useCardVisual.getState().mode === "cursor" &&
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          !store.recording
+        ) {
+          if (!event.repeat) endCardVisual();
+          return;
+        }
         // An Escape nothing else used closes Find in this card before it
         // changes the card (docs/keyboard.md, "Finding in the shown card").
         if (

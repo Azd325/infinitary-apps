@@ -1,33 +1,56 @@
-import { keysOf } from "@shared/keyboard";
+import { boundCommand, keysOf } from "@shared/keyboard";
 import { useEffect } from "react";
 import { create } from "zustand";
-import { installedBindings } from "../design/core/installedKeys";
+import { installedBindings, installedKeymap } from "../design/core/installedKeys";
+import { focusWithRing } from "../design/focus";
 import { controllerOf } from "../plugins/frames/frameFocus";
 import { offersPointAt } from "./annotationBridge";
 import { bringIntoView, shownStageEntry } from "./cardFind";
+import { readingScrollTop } from "./cardKeys";
 
 /**
- * Picking words in the shown card's body by keys, Vim's visual mode
- * (docs/keyboard.md, "Selecting words by keys"). The body's bridge keeps
- * the selection and hears every key while the mode is on
- * (`FRAME_VISUAL_SCRIPT`); the window starts it, keeps its moving end in
- * sight and draws the mode strip (`NextKeysHint`).
+ * Moving a cursor and picking words in the shown card's body by keys, Vim's
+ * normal and visual modes (docs/keyboard.md, "Selecting words by keys").
+ * The body's bridge draws the solid cursor block or the visual selection
+ * (`FRAME_VISUAL_SCRIPT`); focus stays on the card or its body while the
+ * cursor is on, and only selecting words or typing in a field puts focus in
+ * the frame.
  */
+
+export type CardVisualMode = "off" | "cursor" | "visual";
 
 export type CardVisualState = {
   /** The body the mode is on in, or null while it is off. */
   frame: HTMLIFrameElement | null;
+  /** Which state is active: off, cursor (normal mode), or visual (selecting words). */
+  mode: CardVisualMode;
   /** Vim's word, line and part keys move too: `cards.select-words` has a key used when not typing. */
   vim: boolean;
+  /** Saved preset is Vim or tmux (changed keys included): cursor is the default at rest. */
+  defaultCursor: boolean;
   /** Enter opens the note popover: the body is a card's that offers Point at. */
   annotate: boolean;
+  /** Reachable options in the question the cursor rests on (1..9), or 0 when not on an option. */
+  options: number;
+  /** Whether the cursor rests on a text field or picked Something else row that `i` enters. */
+  onField: boolean;
 };
 
 export const useCardVisual = create<CardVisualState>(() => ({
   frame: null,
+  mode: "off",
   vim: false,
+  defaultCursor: false,
   annotate: false,
+  options: 0,
+  onField: false,
 }));
+
+/** Whether the saved keymap's preset is Vim or tmux (changed keys included). */
+export function isVimCursorDefault(): boolean {
+  const preset = installedKeymap().saved.preset;
+  return preset === "vim" || preset === "tmux";
+}
 
 /** The words picked are read from a body: the one holding focus in the shown entry, else its card's. */
 export function shownBodyFrame(): HTMLIFrameElement | null {
@@ -59,64 +82,368 @@ function sightIn(frame: HTMLIFrameElement): { top: number; page: number } {
   };
 }
 
-/**
- * `cards.select-words`: starts the mode in the shown body, or ends it with
- * its selection cleared when it is on already, as Vim's v does. Point at on
- * that card hands over to it, starting on the lit part's first word.
- */
-export function selectCardWords(): void {
-  const on = useCardVisual.getState().frame;
-  if (on) {
-    endCardVisual();
-    return;
-  }
-  const frame = shownBodyFrame();
-  const controller = frame ? controllerOf(frame) : null;
-  if (!frame || !controller) return;
-  const cardId = shownStageEntry()?.getAttribute("data-stage-entry-id") ?? "";
-  const vim = keysOf(installedBindings(), "cards.select-words").some(
-    (key) => key.when === "not-typing",
+function defaultCardButton(entry: HTMLElement): HTMLElement | null {
+  return (
+    entry.querySelector<HTMLElement>(
+      "[data-card-actions] button[data-card-action-default]:enabled",
+    ) ?? entry.querySelector<HTMLElement>("[data-card-actions] button:enabled")
   );
-  useCardVisual.setState({
-    frame,
-    vim,
-    annotate: !!frame.closest("[data-card-body]") && offersPointAt(cardId),
-  });
+}
+
+/** Whether focus is on the card's footer action buttons after stepping past the last question. */
+let buttonsFromCursor: HTMLIFrameElement | null = null;
+
+function vimModeEnabled(): boolean {
+  return (
+    isVimCursorDefault() ||
+    keysOf(installedBindings(), "cards.select-words").some((key) => key.when === "not-typing")
+  );
+}
+
+function attachVisualHandlers(
+  frame: HTMLIFrameElement,
+  vim: boolean,
+  defaultCursor: boolean,
+  annotate: boolean,
+): void {
+  const controller = controllerOf(frame);
+  if (!controller) return;
   controller.update({
     onVisualExit: () => {
-      if (useCardVisual.getState().frame === frame) useCardVisual.setState({ frame: null });
+      if (useCardVisual.getState().frame === frame) {
+        useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
+      }
     },
     onVisualMoved: (box) => {
-      if (useCardVisual.getState().frame !== frame) return;
-      const rect = frame.getBoundingClientRect();
-      const scale = frame.offsetWidth ? rect.width / frame.offsetWidth : 1;
-      const top = rect.top + box.top * scale;
-      bringIntoView(frame, top, top + box.height * scale);
+      const entry = shownStageEntry();
+      if (!frame.isConnected || !entry?.contains(frame)) return;
+      if (box.focus === "buttons") {
+        buttonsFromCursor = frame;
+        const button = defaultCardButton(entry);
+        if (button) focusWithRing(button);
+        return;
+      }
+      if (box.focus === "frame") {
+        if (document.activeElement !== frame) frame.focus({ preventScroll: true });
+      } else if (box.focus === "card") {
+        buttonsFromCursor = null;
+        if (
+          document.activeElement !== entry &&
+          !entry.querySelector("[data-card-body]")?.matches(":focus")
+        ) {
+          focusWithRing(entry, { preventScroll: true });
+        }
+      }
+      if (box.mode === "cursor" || box.mode === "visual") {
+        useCardVisual.setState({
+          frame,
+          mode: box.mode,
+          vim,
+          defaultCursor,
+          annotate,
+          options: box.options ?? 0,
+          onField: box.field === true,
+        });
+      }
+      if (box.height > 0 || box.top > 0) {
+        const rect = frame.getBoundingClientRect();
+        const scale = frame.offsetWidth ? rect.width / frame.offsetWidth : 1;
+        const top = rect.top + box.top * scale;
+        bringIntoView(frame, top, top + box.height * scale);
+      }
     },
   });
   // A body drawn again, as a theme change can draw it, starts with no mode and no words selected.
   frame.addEventListener(
     "load",
     () => {
-      if (useCardVisual.getState().frame === frame) useCardVisual.setState({ frame: null });
+      if (useCardVisual.getState().frame === frame) {
+        useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
+      }
     },
     { once: true },
   );
-  if (document.activeElement !== frame) frame.focus({ preventScroll: true });
-  controller.visual({ vim, ...sightIn(frame) });
 }
 
-/** Ends the mode with its selection cleared. */
+/**
+ * `cards.cursor`: shows the cursor in the shown card's body, keeping focus
+ * on the card or its body. Optionally performs `initialMove` on the same
+ * start (the first move key from rest under Vim/tmux).
+ */
+export function startCardCursor(initialMove?: string): void {
+  const frame = shownBodyFrame();
+  const controller = frame ? controllerOf(frame) : null;
+  const entry = shownStageEntry();
+  if (!frame || !controller || !entry) return;
+  buttonsFromCursor = null;
+  const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
+  const vim = vimModeEnabled();
+  const defaultCursor = isVimCursorDefault();
+  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  attachVisualHandlers(frame, vim, defaultCursor, annotate);
+  const bodyEl = entry.querySelector<HTMLElement>("[data-card-body]");
+  if (document.activeElement !== entry && document.activeElement !== bodyEl) {
+    focusWithRing(entry, { preventScroll: true });
+  }
+  useCardVisual.setState({
+    frame,
+    mode: "cursor",
+    vim,
+    defaultCursor,
+    annotate,
+    options: 0,
+    onField: false,
+  });
+  controller.visual({
+    mode: "cursor",
+    vim,
+    defaultCursor,
+    ...sightIn(frame),
+    ...(initialMove ? { initialMove } : {}),
+  });
+}
+
+/**
+ * `cards.select-words`: starts visual selection in the shown body (from the
+ * cursor when it is on, or from a find match, dragged words, click or view
+ * top at rest), or leaves visual back to the cursor when already selecting.
+ */
+export function selectCardWords(): void {
+  const state = useCardVisual.getState();
+  if (state.frame && state.mode === "visual") {
+    if (state.frame.isConnected) controllerOf(state.frame)?.visual({ leaveToCursor: true });
+    else useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
+    return;
+  }
+  const frame = shownBodyFrame();
+  const controller = frame ? controllerOf(frame) : null;
+  if (!frame || !controller) return;
+  buttonsFromCursor = null;
+  const cardId = shownStageEntry()?.getAttribute("data-stage-entry-id") ?? "";
+  const vim = vimModeEnabled();
+  const defaultCursor = isVimCursorDefault();
+  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  attachVisualHandlers(frame, vim, defaultCursor, annotate);
+  useCardVisual.setState({
+    frame,
+    mode: "visual",
+    vim,
+    defaultCursor,
+    annotate,
+    options: 0,
+    onField: false,
+  });
+  if (document.activeElement !== frame) frame.focus({ preventScroll: true });
+  controller.visual({ mode: "visual", vim, defaultCursor, ...sightIn(frame) });
+}
+
+/** Ends cursor or visual mode with its selection cleared. */
 export function endCardVisual(): void {
   const { frame } = useCardVisual.getState();
+  buttonsFromCursor = null;
   if (!frame) return;
-  useCardVisual.setState({ frame: null });
+  useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
   if (frame.isConnected) controllerOf(frame)?.visual(null);
 }
 
 /**
+ * Steps between questions in cursor mode (used by `{` and `}` when the
+ * cursor is on, under Vim/tmux default when focus is on the card/body, or
+ * from the card's footer buttons to return to the last/first question).
+ */
+export function stepCardCursorQuestion(step: 1 | -1): boolean {
+  const entry = shownStageEntry();
+  const frame = shownBodyFrame();
+  const controller = frame ? controllerOf(frame) : null;
+  if (!entry || !frame || !controller) return false;
+  const state = useCardVisual.getState();
+  const active = document.activeElement;
+  const onButtons =
+    active instanceof HTMLElement && entry.querySelector("[data-card-actions]")?.contains(active);
+  const bodyEl = entry.querySelector<HTMLElement>("[data-card-body]");
+  const onCardOrBody = active === entry || active === bodyEl;
+  const inCursor = state.frame === frame && state.mode === "cursor";
+  const defaultCursor = isVimCursorDefault();
+  if (
+    !inCursor &&
+    !(defaultCursor && (onCardOrBody || onButtons)) &&
+    !(onButtons && buttonsFromCursor === frame)
+  ) {
+    return false;
+  }
+  const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
+  const vim = vimModeEnabled();
+  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  attachVisualHandlers(frame, vim, defaultCursor, annotate);
+  controller.cursorQuestion({ step, fromButtons: !!onButtons, ...sightIn(frame) });
+  return true;
+}
+
+const VIM_MOVE_MAP: Record<string, { move: string; command?: string }> = {
+  h: { move: "left", command: "move.left" },
+  j: { move: "down", command: "move.down" },
+  k: { move: "up", command: "move.up" },
+  l: { move: "right", command: "move.right" },
+  w: { move: "word" },
+  b: { move: "back" },
+  e: { move: "end" },
+  "0": { move: "line-start" },
+  $: { move: "line-end" },
+  G: { move: "last", command: "move.last" },
+};
+
+function scrollBodyAndCarry(
+  entry: HTMLElement,
+  frame: HTMLIFrameElement,
+  key: string,
+  shift: boolean,
+  carry: boolean,
+): boolean {
+  const body = entry.querySelector<HTMLElement>("[data-card-body]");
+  if (!body) return false;
+  const top = readingScrollTop(key, shift, {
+    top: body.scrollTop,
+    height: body.clientHeight,
+    scrollHeight: body.scrollHeight,
+  });
+  if (top === null) return false;
+  body.scrollTo({ top });
+  if (carry) controllerOf(frame)?.cursorScroll(sightIn(frame));
+  return true;
+}
+
+/**
+ * Handles a keydown on the shown card or its `[data-card-body]` box for
+ * cursor mode and `vim-default` rest. Returns true when the key was taken
+ * (caller prevents default so not-typing keys do not offer it to main).
+ */
+export function handleCardCursorKey(
+  entry: HTMLElement,
+  event: {
+    key: string;
+    code: string;
+    shiftKey: boolean;
+    metaKey: boolean;
+    ctrlKey: boolean;
+    altKey: boolean;
+    repeat: boolean;
+    isComposing?: boolean;
+  },
+): boolean {
+  if (event.isComposing) return false;
+  const frame = shownBodyFrame();
+  const controller = frame ? controllerOf(frame) : null;
+  if (!frame || !controller) return false;
+
+  const state = useCardVisual.getState();
+  const inCursor = state.frame === frame && state.mode === "cursor";
+  const defaultCursor = isVimCursorDefault();
+  const vim = vimModeEnabled();
+  const bare = !event.metaKey && !event.ctrlKey && !event.altKey;
+  const key = event.key;
+
+  // Escape hides/leaves the cursor before Find, body blur, or maximized restore.
+  if (key === "Escape" && bare) {
+    if (!inCursor) return false;
+    if (!event.repeat) endCardVisual();
+    return true;
+  }
+
+  // Shift+Arrow from cursor starts visual selection under every preset.
+  if (inCursor && bare && event.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(key)) {
+    controller.cursorKey({ key, shift: true, repeat: event.repeat, ...sightIn(frame) });
+    return true;
+  }
+
+  // Space: on an option in cursor mode, picks/toggles; otherwise scrolls and carries cursor.
+  if (key === " " && bare) {
+    if (inCursor && !event.shiftKey && state.options > 0) {
+      controller.cursorKey({ key: " ", repeat: event.repeat, ...sightIn(frame) });
+      return true;
+    }
+    if (inCursor || defaultCursor) {
+      return scrollBodyAndCarry(entry, frame, " ", event.shiftKey, inCursor);
+    }
+    return false;
+  }
+
+  // Up/Down arrows and Page keys: under vim-default, scroll as built and carry cursor.
+  if (bare && !event.shiftKey && (key === "ArrowDown" || key === "ArrowUp")) {
+    if (defaultCursor) return scrollBodyAndCarry(entry, frame, key, false, inCursor);
+    if (inCursor) {
+      controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
+      return true;
+    }
+    return false;
+  }
+  if (bare && !event.shiftKey && (key === "PageDown" || key === "PageUp")) {
+    if (inCursor || defaultCursor) return scrollBodyAndCarry(entry, frame, key, false, inCursor);
+    return false;
+  }
+
+  // Answering and interactive keys while cursor is visible.
+  if (inCursor && bare && !event.shiftKey) {
+    if ((key.length === 1 && key >= "1" && key <= "9") || key === "Enter") {
+      controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
+      return true;
+    }
+    if (key === "i" && state.onField) {
+      controller.cursorKey({ key: "i", repeat: event.repeat, ...sightIn(frame) });
+      return true;
+    }
+  }
+
+  // Move keys: Left/Right/Home/End, plus Vim moves (h/j/k/l, w/b/e, 0/$, G).
+  if (bare && (inCursor || defaultCursor)) {
+    if (
+      !event.shiftKey &&
+      (key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End")
+    ) {
+      const moveName =
+        key === "ArrowLeft"
+          ? "left"
+          : key === "ArrowRight"
+            ? "right"
+            : key === "Home"
+              ? "first"
+              : "last";
+      if (inCursor) controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
+      else startCardCursor(moveName);
+      return true;
+    }
+    const spec = vim && Object.hasOwn(VIM_MOVE_MAP, key) ? VIM_MOVE_MAP[key] : undefined;
+    if (spec) {
+      // Respect user rebindings of h/j/k/l/G to a non-move command.
+      if (spec.command) {
+        const bound = boundCommand(
+          {
+            key,
+            code: event.code,
+            meta: false,
+            ctrl: false,
+            alt: false,
+            shift: event.shiftKey,
+            composing: false,
+            repeat: event.repeat,
+          },
+          { notTyping: true },
+          installedBindings(),
+        );
+        if (bound !== undefined && bound !== spec.command) return false;
+      }
+      if (inCursor) controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
+      else startCardCursor(spec.move);
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * The window's side: the mode ends once its body is no longer the shown
- * entry's, as when another card or tab is shown or the card is paged away.
+ * entry's (another card, tab or page), or when focus leaves the card and its
+ * body while in cursor mode (command search, find field, reply, main message).
  */
 export function useCardVisualStage(entryKey: string | undefined): void {
   useEffect(() => {
@@ -124,4 +451,23 @@ export function useCardVisualStage(entryKey: string | undefined): void {
     const { frame } = useCardVisual.getState();
     if (frame && !(frame.isConnected && shownStageEntry()?.contains(frame))) endCardVisual();
   }, [entryKey]);
+
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const { frame, mode } = useCardVisual.getState();
+      if (!frame || mode !== "cursor") return;
+      const entry = shownStageEntry();
+      const target = event.target;
+      if (!entry || !(target instanceof Node)) {
+        endCardVisual();
+        return;
+      }
+      const bodyEl = entry.querySelector("[data-card-body]");
+      if (target !== entry && target !== bodyEl && target !== frame) {
+        endCardVisual();
+      }
+    };
+    window.addEventListener("focusin", onFocusIn, true);
+    return () => window.removeEventListener("focusin", onFocusIn, true);
+  }, []);
 }

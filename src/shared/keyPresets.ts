@@ -304,7 +304,7 @@ const TMUX_LAYER: Partial<Readonly<Record<AnyCommandId, readonly KeyChord[]>>> =
   "regions.right": [{ key: "ArrowRight" }],
   "cards.maximize": [{ key: "z" }],
   "cards.minimize": [{ key: "d" }],
-  "focus.card-body": [{ key: "[" }],
+  "cards.cursor": [{ key: "[" }],
 };
 
 const TABLES: Readonly<Record<TabledPreset, PresetTable>> = {

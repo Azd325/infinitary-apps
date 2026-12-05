@@ -9,7 +9,12 @@ import {
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
-import { selectCardWords, shownBodyFrame } from "../cards/cardVisual";
+import {
+  selectCardWords,
+  shownBodyFrame,
+  startCardCursor,
+  stepCardCursorQuestion,
+} from "../cards/cardVisual";
 import { askQuestionStep } from "../cards/questionEvent";
 import {
   isRecordView,
@@ -450,13 +455,18 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (windowCommandRefusal("cards.find") === null) openCardFind(false);
     else runWindowCommand(FIND_A_TASK, via);
   },
+  "cards.cursor": () => startCardCursor(),
   "cards.select-words": () => selectCardWords(),
   "cards.next-revision": () =>
     toShownPart(cardBody, (body) =>
       body.dispatchEvent(new Event("fm-next-revision", { bubbles: true })),
     ),
-  "cards.next-question": () => toShownPart(cardBody, (body) => askQuestionStep(body, 1)),
-  "cards.previous-question": () => toShownPart(cardBody, (body) => askQuestionStep(body, -1)),
+  "cards.next-question": () => {
+    if (!stepCardCursorQuestion(1)) toShownPart(cardBody, (body) => askQuestionStep(body, 1));
+  },
+  "cards.previous-question": () => {
+    if (!stepCardCursorQuestion(-1)) toShownPart(cardBody, (body) => askQuestionStep(body, -1));
+  },
   "cards.unanswered-question": () =>
     toShownPart(cardBody, (body) => askQuestionStep(body, 1, true)),
   // The picture viewer's own Point at while it is open, a Browser tab's over its page, else the card's.
