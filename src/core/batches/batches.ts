@@ -96,7 +96,7 @@ import {
   withBases,
   withdraw,
 } from "./line";
-import { BatchPractice } from "./practice";
+import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
 import { BatchRebuilds, stacked } from "./rebuild";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { BatchStories, batchTitle, trialMark } from "./stories";
@@ -333,6 +333,7 @@ export class Batches {
       save: (repoId, record) => this.save(repoId, record),
       stillAt: (repo) => this.stillAt(repo),
       tellOpen: (repoId, change, reason) => this.rebuilds.tellRebuild(repoId, change, reason),
+      onPracticed: (repoId) => this.options.checksRead?.(repoId),
     });
     this.stories = new BatchStories({ options, label: (repo, open) => this.label(repo, open) });
   }
@@ -358,6 +359,11 @@ export class Batches {
     return reading && (reading.head === open?.head || reading.head === open?.trial?.head)
       ? reading
       : undefined;
+  }
+
+  /** The waiting line's latest practice snapshot for `repoId`, when it still matches the record. */
+  practiceSnapshot(repoId: string): BatchPracticeSnapshot | undefined {
+    return this.practice.snapshot(repoId, this.record(repoId));
   }
 
   /** Keeps a pass's reading of the open batch's checks, and says so only when it changed. */

@@ -235,9 +235,37 @@ export function waitShort(repo: PanelBatchRepo): string | undefined {
   return undefined;
 }
 
+/** Summary parts of waiting-line practice under the waiting row (empty when practice has not run). */
+export function practiceSummary(repo: PanelBatchRepo): string[] {
+  let fits = 0;
+  let rebuilding = 0;
+  let waitingRepair = 0;
+  for (const change of repo.line) {
+    if (change.practice === "fits") fits++;
+    else if (change.practice === "rebuilding") rebuilding++;
+    else if (change.practice === "waiting-repair") waitingRepair++;
+  }
+  const parts: string[] = [];
+  if (fits > 0) parts.push(m.batchesPanelPracticeFits({ count: fits }));
+  if (rebuilding > 0) parts.push(m.batchesPanelPracticeRebuilding({ count: rebuilding }));
+  if (waitingRepair > 0)
+    parts.push(m.batchesPanelPracticeWaitingRepair({ count: waitingRepair }));
+  if (repo.practiceOnHeld) parts.push(m.batchesPanelPracticeOnHeld());
+  return parts;
+}
+
 /** Why one change in line waits, in full, for the details card. */
 export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][number]): string {
   if (change.fix) return m.batchesPanelWaitsFix();
+  if (change.practice === "rebuilding")
+    return change.practiceAheadKey
+      ? m.batchesPanelWaitsRebuildingAhead({ key: change.practiceAheadKey })
+      : m.batchesPanelWaitsRebuilding();
+  if (change.practice === "waiting-repair") return m.batchesPanelWaitsRepair();
+  if (change.practice === "fits")
+    return change.afterKey
+      ? m.batchesPanelWaitsFitsAfter({ key: change.afterKey })
+      : m.batchesPanelWaitsFits();
   if (change.afterKey) return m.batchesPanelWaitsAfter({ key: change.afterKey });
   if (repo.paused != null) return m.batchesPanelWaitsPaused();
   if (repo.open?.number) return m.batchesPanelWaitsBatch({ number: String(repo.open.number) });

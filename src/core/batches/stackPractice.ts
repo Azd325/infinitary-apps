@@ -1,9 +1,60 @@
 import type { BatchChange, BatchMember, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import type { BatchesOptions } from "./batches";
+import type { BatchPractice } from "./practice";
 import { type StackReplay, stackRefsStand } from "./stackReplay";
 
 export type StackDisposition = "carry" | "wait" | "recover" | "rebuild";
+
+/** The idle sweep reads a decision, never Git. Only a new input schedules an unresolved practice. */
+export function resolveStackDisposition(input: {
+  options: BatchesOptions;
+  repo: RepoView | undefined;
+  record: BatchRecord;
+  practice: BatchPractice;
+  stackProbes: Map<string, string>;
+  schedulePractice: (repo: RepoView, key: string) => void;
+  taskId: string;
+  childHead: string;
+  parentId: string;
+  parentHead: string;
+}): StackDisposition {
+  const { options, repo, record, practice, stackProbes, taskId, childHead, parentId, parentHead } =
+    input;
+  if (!repo || !options.practice || !options.stackReplay) return "recover";
+  const entries = [...(record.open?.members ?? []), ...record.line];
+  const child = entries.find((c) => c.taskId === taskId && c.head === childHead);
+  if (
+    !child?.admission?.parent ||
+    child.after !== parentId ||
+    child.fix ||
+    child.fork ||
+    child.heldBase
+  )
+    return "recover";
+  const parent = entries.find((c) => c.taskId === parentId && c.head === parentHead);
+  if (!parent) return "wait";
+  if (!options.stackReplay(repo, child, parent)) return "recover";
+  if (
+    !record.open?.stale &&
+    record.open?.members.some(
+      (c) => c.taskId === taskId && c.head === childHead && c.appliedParent === parentHead,
+    ) &&
+    stackStands(options, repo, record.open.members)
+  )
+    return "carry";
+  if (record.open?.stale || (record.open?.hold && record.open.hold.head !== record.open.head))
+    return "wait";
+  const key = practice.key(repo, record);
+  const outcome = practice.stack(repo, key, taskId);
+  if (outcome) return outcome;
+  if (stackProbes.get(repo.id) === `checked:${key}`) return "recover";
+  if (stackProbes.get(repo.id) !== key) {
+    stackProbes.set(repo.id, key);
+    input.schedulePractice(repo, key);
+  }
+  return "wait";
+}
 
 /** Excludes story text, dates and generated practice SHAs: none changes the selected deltas. */
 export function stackPracticeKey(
@@ -14,11 +65,14 @@ export function stackPracticeKey(
 ) {
   const open = record.open;
   const entries = [...(open?.members ?? []), ...record.line];
-  const hasStack = entries.some((c) => c.admission?.parent);
   return JSON.stringify([
     open?.head,
     !!open?.stale,
-    !!open?.hold,
+    open?.hold?.head,
+    open?.hold?.reason,
+    open?.trial?.head,
+    open?.awaits,
+    open?.passed?.head,
     open?.members.length,
     record.rebuilds?.map((r) => [r.taskId, r.head, r.members, r.merged]),
     entries.map((c) => {
@@ -35,7 +89,7 @@ export function stackPracticeKey(
         c.fork,
         c.admission,
         c.onBatch,
-        hasStack && approved(c),
+        approved(c),
         parent && replay(c, parent),
       ];
     }),

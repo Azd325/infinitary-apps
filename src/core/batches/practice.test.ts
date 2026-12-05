@@ -69,6 +69,7 @@ function practiceAt(
   combined: CombineInput[] = [],
   /** The approved version each task's work merged at, where it merged. */
   merged?: (taskId: string) => string | undefined,
+  approved?: (taskId: string, head: string) => boolean,
 ) {
   let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
   const told: Told[] = [];
@@ -91,6 +92,7 @@ function practiceAt(
         told.push({ taskId: c.taskId, reason, told: t, carries: carries.map((x) => x.title) }),
       taskNote: (taskId, text) => notes.push({ taskId, text }),
     },
+    ...(approved ? { approved: (taskId, head) => approved(taskId, head) } : {}),
     record: () => record,
     save: (_id, next) => {
       record = next;
@@ -104,6 +106,7 @@ function practiceAt(
     notes,
     toldOpen,
     run: () => practice.run(repo),
+    snapshot: () => practice.snapshot(repo.id, record),
     record: () => record,
     set: (next: Partial<BatchRecord>) => {
       record = { ...record, ...next };
@@ -494,5 +497,197 @@ describe("a practice combine of the changes waiting in line", () => {
 
     await home.run();
     expect(home.record().practiced).toBeUndefined();
+  });
+
+  // Intent: INF-9159 submitted held_rehearsal=pinned choice: rehearse waiting changes (including
+  // a stacked child on an unmerged parent) against a verified held snapshot using an immutable
+  // practice ref without touching the held branch or duplicating wakes on unrelated admissions or restart.
+  it("rehearses waiting changes and stacked children against a verified held snapshot without touching the held branch or duplicating wakes", async () => {
+    const at = host();
+    const button = change(at, {
+      taskId: "task-button",
+      title: "feat(export): rename Export button",
+      files: { "src/button.ts": "export const label = 'Export';\n" },
+      approvedAt: 500,
+    });
+    const heldBatch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [button],
+      at: AT,
+    });
+    const openHeld = combined(EMPTY_BATCH_RECORD, heldBatch, {
+      branch: "infinitary-batch/521",
+      at: AT,
+    });
+    run(at.home, "push", "--quiet", "origin", `${heldBatch.head}:refs/heads/infinitary-batch/521`);
+    const csv = report(at, "task-csv", "'PDF', 'CSV'", 1_000);
+    const json: BatchChange = {
+      ...report(at, "task-json", "'PDF', 'JSON'", 2_000, button.head),
+      after: button.taskId,
+      base: button.branch,
+    };
+    const title = change(at, {
+      taskId: "task-title",
+      title: "fix(report): fix report title",
+      files: { "src/title.ts": "export const title = 'Report';\n" },
+      approvedAt: 3_000,
+    });
+
+    const heldOpen = openHeld.open;
+    if (!heldOpen) throw new Error("expected open held batch");
+    const home = practiceAt(
+      at,
+      {
+        ...openHeld,
+        open: {
+          ...heldOpen,
+          hold: { at: AT + 100, head: heldBatch.head, reason: "checks", checks: ["unit-tests"] },
+          holds: 1,
+        },
+        held: [heldBatch.head],
+        line: [csv, json, title],
+      },
+      [],
+      undefined,
+      () => true,
+    );
+
+    await home.run();
+
+    // Never calls tellOpen (held branch stays untouched); wakes json once via immutable practice ref.
+    expect(home.toldOpen).toEqual([]);
+    expect(home.told).toHaveLength(1);
+    const [{ told, carries }] = home.told as [Told];
+    expect(told.taskId).toBe("task-json");
+    expect(told.practice).toBe(true);
+    expect(told.branch.startsWith(PRACTICE_REF_PREFIX)).toBe(true);
+    expect(carries).toEqual([button.title, csv.title]);
+    expect(run(at.bare, "rev-parse", "refs/heads/infinitary-batch/521")).toBe(heldBatch.head);
+    expect(home.snapshot()).toEqual({
+      onto: heldBatch.head,
+      held: true,
+      entries: [
+        { taskId: "task-csv", head: csv.head, state: "fits" },
+        { taskId: "task-json", head: json.head, state: "rebuilding", ahead: "task-csv" },
+        { taskId: "task-title", head: title.head, state: "fits" },
+      ],
+    });
+
+    // Adding an unrelated change behind json does not duplicate the pending repair wake.
+    const extra = change(at, {
+      taskId: "task-extra",
+      title: "fix(footer): align footer",
+      files: { "src/footer.ts": "export const footer = true;\n" },
+      approvedAt: 4_000,
+    });
+    home.set({ line: [csv, json, title, extra] });
+    await home.run();
+    expect(home.told).toHaveLength(1);
+
+    // Simulating a restart (fresh BatchPractice with the saved record) rechecks without duplicate wakes.
+    const restarted = practiceAt(at, home.record(), [], undefined, () => true);
+    await restarted.run();
+    expect(restarted.told).toEqual([]);
+    expect(restarted.snapshot()?.entries.find((e) => e.taskId === "task-json")?.state).toBe(
+      "rebuilding",
+    );
+  });
+
+  // Intent: INF-9159 revalidation and invalidation: unapproved held members block provisional
+  // practice, and a changed held batch invalidates a late repair built on the obsolete snapshot.
+  it("blocks held-snapshot practice when a held member loses approval and invalidates obsolete snapshots", async () => {
+    const at = host();
+    const m1 = change(at, {
+      taskId: "task-m1",
+      title: "feat: member one",
+      files: { "src/m1.ts": "export const m1 = 1;\n" },
+      approvedAt: 100,
+    });
+    const m2 = report(at, "task-m2", "'m2'", 200);
+    const heldBatch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [m1, m2],
+      at: AT,
+    });
+    const openHeld = combined(EMPTY_BATCH_RECORD, heldBatch, {
+      branch: "infinitary-batch/522",
+      at: AT,
+    });
+    const clashing = report(at, "task-wait", "'wait'", 300);
+
+    const heldOpen = openHeld.open;
+    if (!heldOpen) throw new Error("expected open held batch");
+    // Unapproved held member -> provisional practice must not run or wake.
+    const unapproved = practiceAt(
+      at,
+      {
+        ...openHeld,
+        open: {
+          ...heldOpen,
+          hold: { at: AT + 100, head: heldBatch.head, reason: "checks", checks: ["unit-tests"] },
+          holds: 1,
+        },
+        line: [clashing],
+      },
+      [],
+      undefined,
+      (taskId) => taskId !== m2.taskId,
+    );
+    await unapproved.run();
+    expect(unapproved.told).toEqual([]);
+    expect(unapproved.snapshot()).toBeUndefined();
+
+    // Approved held members -> provisional practice wakes once via immutable practice ref (not tellOpen).
+    const approved = practiceAt(
+      at,
+      {
+        ...openHeld,
+        open: {
+          ...heldOpen,
+          hold: { at: AT + 100, head: heldBatch.head, reason: "checks", checks: ["unit-tests"] },
+          holds: 1,
+        },
+        line: [clashing],
+      },
+      [],
+      undefined,
+      () => true,
+    );
+    await approved.run();
+    expect(approved.toldOpen).toEqual([]);
+    expect(approved.told).toHaveLength(1);
+    const obsoleteTarget = approved.told[0]?.told;
+    if (!obsoleteTarget) throw new Error("expected obsolete rebuild target");
+    expect(obsoleteTarget.branch.startsWith(PRACTICE_REF_PREFIX)).toBe(true);
+
+    // Held batch sends back m2 (snapshot changes to only m1); a late repair built on the old
+    // snapshot carrying m1+m2 is invalidated and retold against the new snapshot.
+    const rebuiltLate = {
+      ...rebuild(at, clashing, obsoleteTarget.branch, obsoleteTarget.on, "'m2', 'wait'"),
+      onBatch: { head: obsoleteTarget.on, members: obsoleteTarget.members },
+    };
+    const nextBatch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [m1],
+      at: AT + 500,
+    });
+    const currentOpen = approved.record().open;
+    if (!currentOpen) throw new Error("expected open batch");
+    approved.set({
+      open: {
+        ...currentOpen,
+        head: nextBatch.head,
+        members: nextBatch.members,
+        hold: { at: AT + 500, head: nextBatch.head, reason: "checks", checks: ["unit-tests"] },
+      },
+      line: [rebuiltLate],
+    });
+    await approved.run();
+    expect(approved.told).toHaveLength(2);
+    expect(approved.told[1]?.reason).toBe(LEFT_OUT_WORDS.batchChanged(obsoleteTarget.on));
+    expect(approved.told[1]?.told.members).toEqual([{ taskId: m1.taskId, head: m1.head }]);
   });
 });

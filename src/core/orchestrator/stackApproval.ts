@@ -121,7 +121,6 @@ export function stackReplayFor(
     child.base !== parent.branch ||
     child.fix ||
     child.fork ||
-    child.onBatch ||
     child.heldBase ||
     parent.fix ||
     parent.fork ||
