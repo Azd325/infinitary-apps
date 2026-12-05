@@ -296,7 +296,7 @@ case "$SYSTEM" in
     in_box "useradd -m builder && mkdir /tmp/build && cp '$PACKAGES/aur/PKGBUILD' '$DEB' /tmp/build/ && chown -R builder /tmp/build"
     # The recipe is built as a person, with its checksum checked.
     in_box "cd /tmp/build && su builder -c 'makepkg --cleanbuild --nodeps'"
-    in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.zst"
+    in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "pacman -Qi \$(pacman -Qq | grep '^infinitary')" | tee "$EVIDENCE/pacman.txt"
     # Each optional dependency's name, in order, from the field and its
@@ -324,9 +324,16 @@ case "$SYSTEM" in
     # GTK's hidden leader window carries the app's name, "infinitary".
     for _ in $(seq 1 60); do
       on_screen xdotool search --onlyvisible --name '^Infinitary$' >/dev/null 2>&1 && break
+      in_box "test -f /tmp/person/no-git.exit" && break
       sleep 1
     done
-    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Infinitary$' | head -n 1)" || fail "no question appeared"
+    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Infinitary$' | head -n 1 || true)"
+    if [[ -z "$WINDOW" ]]; then
+      in_box "cat /tmp/person/no-git.log" > "$EVIDENCE/no-git.log" 2>/dev/null || true
+      cat "$EVIDENCE/no-git.log" >&2 || true
+      in_box "test -f /tmp/person/no-git.exit && echo \"no-git exit: \$(cat /tmp/person/no-git.exit)\"" >&2 || true
+      fail "no question appeared"
+    fi
     sleep 2
     on_screen import -window root "$EVIDENCE/no-git-ask.png"
     # No window manager runs here to give the question the keyboard, so the
