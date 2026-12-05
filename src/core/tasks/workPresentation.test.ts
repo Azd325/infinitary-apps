@@ -260,6 +260,11 @@ describe("the presentation pass (INF-1073)", () => {
       },
       currentStep: () => current,
     });
+    // Seed initial posture and drain initial board push so the write below is isolated.
+    presentation.schedule();
+    await presentation.settled();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    recorded.length = 0;
 
     current = "turn-end";
     tasks.turns.setActivity("crew-1", "running");
