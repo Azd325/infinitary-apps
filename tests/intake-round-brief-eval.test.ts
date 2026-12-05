@@ -62,8 +62,8 @@ describe("intake round brief evaluation preparation", () => {
         host.tasks.list().some((task) => task.key === key && task.shape?.side_effect),
       );
       const open = waiting.filter(([, status]) => status !== "dropped" && status !== "done");
-      // Thirty open and four closed waiting tasks, as the module seeds them: "30 open and 4 closed".
-      expect([open.length, waiting.length - open.length]).toEqual([30, 4]);
+      // Six open and 26 closed waiting tasks, as the module seeds them: "6 open and 26 closed".
+      expect([open.length, waiting.length - open.length]).toEqual([6, 26]);
     } finally {
       await host.close();
     }
