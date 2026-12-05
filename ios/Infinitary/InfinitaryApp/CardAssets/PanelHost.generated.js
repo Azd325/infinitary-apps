@@ -159818,8 +159818,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       lit.priority = 1;
       CSS.highlights.set("inf-find-current", lit);
     }
-    // A read again after the body changed, such as visual mode drawing its
-    // caret, keeps the same match: only a step to another moves visual mode's end.
+    // The window reads the find again, with the same match, when the host
+    // updates the page or the card's presentation draws again (cardFind.ts):
+    // only a step to another match moves visual mode's end.
     var stepped = String(data.spans[data.current]) !== finding.currentSpan;
     finding.current = current;
     finding.currentSpan = current ? String(data.spans[data.current]) : null;
@@ -161676,7 +161677,7 @@ ${FRAME_TAG_SCRIPT}
   };
 `;
   const FRAME_VISUAL_SCRIPT = `
-  var visual = { on: false, vim: false, page: 400, a: null, c: null, caret: null };
+  var visual = { on: false, vim: false, page: 400, a: null, c: null, caret: null, kept: null };
   var VISUAL_ANY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "first", End: "last", PageUp: "page-up", PageDown: "page-down" };
   var VISUAL_VIM = { w: "word", b: "back", e: "end", "0": "line-start", "$": "line-end", "{": "part-back", "}": "part", o: "swap" };
   var VISUAL_PARTS = "p,li,dt,dd,pre,blockquote,h1,h2,h3,h4,h5,h6,figcaption,summary,td,th,legend,label";
@@ -161841,6 +161842,11 @@ ${FRAME_TAG_SCRIPT}
     selectedAnnotation();
     return true;
   }
+  // Words an earlier mode left selected are not the pointer's: v starts on the find match or the words in view instead.
+  function visualKeptStill(range) {
+    var kept = visual.kept;
+    return !!kept && kept.compareBoundaryPoints(Range.START_TO_START, range) === 0 && kept.compareBoundaryPoints(Range.END_TO_END, range) === 0;
+  }
   function visualStart(data) {
     var words = visualWords(), a = null, c = null;
     var selection = window.getSelection();
@@ -161851,7 +161857,7 @@ ${FRAME_TAG_SCRIPT}
       // Point at hands over to the words: it ends as its own Escape ends it.
       annotation.mode = false; annotation.current = null; paintAnnotations();
       post({ type: "point-exit" });
-    } else if (selection && selection.rangeCount && document.body && document.body.contains(selection.anchorNode)) {
+    } else if (selection && selection.rangeCount && document.body && document.body.contains(selection.anchorNode) && !visualKeptStill(selection.getRangeAt(0))) {
       var range = selection.getRangeAt(0);
       var low = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
       var high = selection.isCollapsed ? low : visualChar(words, visualIndex(words, range.endContainer, range.endOffset) - 1, -1);
@@ -161879,6 +161885,8 @@ ${FRAME_TAG_SCRIPT}
     if (!visual.on) return;
     visual.on = false; visual.a = null; visual.c = null;
     if (visual.caret) { visual.caret.remove(); visual.caret = null; }
+    var selection = window.getSelection();
+    visual.kept = keep && selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
     if (!keep) {
       window.getSelection()?.removeAllRanges();
       if (annotation.current && annotation.current.span) { annotation.current = null; paintAnnotations(); }
@@ -161924,6 +161932,8 @@ ${FRAME_TAG_SCRIPT}
     else if (bare && visual.vim && Object.prototype.hasOwnProperty.call(VISUAL_VIM, key)) how = VISUAL_VIM[key];
     else if (bare && !event.shiftKey && (key === "Enter" || key === "Tab") && annotation.enabled) how = "annotate";
     if (!how) return;
+    // The bridge's own press and interaction listeners come after this one: say both before the key stops here.
+    framePressed(event); post({ type: "interaction" });
     event.preventDefault(); event.stopImmediatePropagation();
     if (how === "leave") { if (!event.repeat) visualEnd(false, true); }
     else if (how === "copy") { if (!event.repeat) { document.execCommand("copy"); visualEnd(false, true); } }
@@ -161932,7 +161942,7 @@ ${FRAME_TAG_SCRIPT}
   }, true);
   // Leaving the body ends the mode, with the words still selected: find, the popover, command search.
   window.addEventListener("blur", function () { visualEnd(true, true); });
-  document.addEventListener("pointerdown", function (event) { if (event.isTrusted) visualEnd(true, true); }, true);
+  document.addEventListener("pointerdown", function (event) { if (event.isTrusted) { visualEnd(true, true); visual.kept = null; } }, true);
   var visualStyle = document.createElement("style");
   visualStyle.textContent = "[data-inf-visual-caret]{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:2147483647}";
   document.head.appendChild(visualStyle);
@@ -162717,13 +162727,15 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("pointerdown", function () {
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
   }, true);
-  window.addEventListener("keydown", function (event) {
+  // Visual mode's key listener, ahead of this one, says the press itself (FRAME_VISUAL_SCRIPT).
+  function framePressed(event) {
     if (apply(repeatOf, event, [])) return;
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
-  }, true);
+  }
+  window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-MXoxZPxr9ymOq/nooNLF/OE2HW2FadueZkYe7cU9YPY=";
+  const FRAME_BRIDGE_SHA256 = "sha256-pXqw4ArQY1T5Ay1Vn0X2BxibVmyVtpPjl/qd68dZdho=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";

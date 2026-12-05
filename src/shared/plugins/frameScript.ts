@@ -933,10 +933,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("pointerdown", function () {
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
   }, true);
-  window.addEventListener("keydown", function (event) {
+  // Visual mode's key listener, ahead of this one, says the press itself (FRAME_VISUAL_SCRIPT).
+  function framePressed(event) {
     if (apply(repeatOf, event, [])) return;
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
-  }, true);
+  }
+  window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
 
@@ -945,4 +947,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-MXoxZPxr9ymOq/nooNLF/OE2HW2FadueZkYe7cU9YPY=";
+export const FRAME_BRIDGE_SHA256 = "sha256-pXqw4ArQY1T5Ay1Vn0X2BxibVmyVtpPjl/qd68dZdho=";

@@ -98,8 +98,9 @@ export const FRAME_FIND_SCRIPT = `
       lit.priority = 1;
       CSS.highlights.set("inf-find-current", lit);
     }
-    // A read again after the body changed, such as visual mode drawing its
-    // caret, keeps the same match: only a step to another moves visual mode's end.
+    // The window reads the find again, with the same match, when the host
+    // updates the page or the card's presentation draws again (cardFind.ts):
+    // only a step to another match moves visual mode's end.
     var stepped = String(data.spans[data.current]) !== finding.currentSpan;
     finding.current = current;
     finding.currentSpan = current ? String(data.spans[data.current]) : null;

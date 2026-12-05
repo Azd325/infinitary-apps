@@ -19,7 +19,7 @@
  * a word's end on a Mac and at the next word's start elsewhere.
  */
 export const FRAME_VISUAL_SCRIPT = `
-  var visual = { on: false, vim: false, page: 400, a: null, c: null, caret: null };
+  var visual = { on: false, vim: false, page: 400, a: null, c: null, caret: null, kept: null };
   var VISUAL_ANY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "first", End: "last", PageUp: "page-up", PageDown: "page-down" };
   var VISUAL_VIM = { w: "word", b: "back", e: "end", "0": "line-start", "$": "line-end", "{": "part-back", "}": "part", o: "swap" };
   var VISUAL_PARTS = "p,li,dt,dd,pre,blockquote,h1,h2,h3,h4,h5,h6,figcaption,summary,td,th,legend,label";
@@ -184,6 +184,11 @@ export const FRAME_VISUAL_SCRIPT = `
     selectedAnnotation();
     return true;
   }
+  // Words an earlier mode left selected are not the pointer's: v starts on the find match or the words in view instead.
+  function visualKeptStill(range) {
+    var kept = visual.kept;
+    return !!kept && kept.compareBoundaryPoints(Range.START_TO_START, range) === 0 && kept.compareBoundaryPoints(Range.END_TO_END, range) === 0;
+  }
   function visualStart(data) {
     var words = visualWords(), a = null, c = null;
     var selection = window.getSelection();
@@ -194,7 +199,7 @@ export const FRAME_VISUAL_SCRIPT = `
       // Point at hands over to the words: it ends as its own Escape ends it.
       annotation.mode = false; annotation.current = null; paintAnnotations();
       post({ type: "point-exit" });
-    } else if (selection && selection.rangeCount && document.body && document.body.contains(selection.anchorNode)) {
+    } else if (selection && selection.rangeCount && document.body && document.body.contains(selection.anchorNode) && !visualKeptStill(selection.getRangeAt(0))) {
       var range = selection.getRangeAt(0);
       var low = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
       var high = selection.isCollapsed ? low : visualChar(words, visualIndex(words, range.endContainer, range.endOffset) - 1, -1);
@@ -222,6 +227,8 @@ export const FRAME_VISUAL_SCRIPT = `
     if (!visual.on) return;
     visual.on = false; visual.a = null; visual.c = null;
     if (visual.caret) { visual.caret.remove(); visual.caret = null; }
+    var selection = window.getSelection();
+    visual.kept = keep && selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
     if (!keep) {
       window.getSelection()?.removeAllRanges();
       if (annotation.current && annotation.current.span) { annotation.current = null; paintAnnotations(); }
@@ -267,6 +274,8 @@ export const FRAME_VISUAL_SCRIPT = `
     else if (bare && visual.vim && Object.prototype.hasOwnProperty.call(VISUAL_VIM, key)) how = VISUAL_VIM[key];
     else if (bare && !event.shiftKey && (key === "Enter" || key === "Tab") && annotation.enabled) how = "annotate";
     if (!how) return;
+    // The bridge's own press and interaction listeners come after this one: say both before the key stops here.
+    framePressed(event); post({ type: "interaction" });
     event.preventDefault(); event.stopImmediatePropagation();
     if (how === "leave") { if (!event.repeat) visualEnd(false, true); }
     else if (how === "copy") { if (!event.repeat) { document.execCommand("copy"); visualEnd(false, true); } }
@@ -275,7 +284,7 @@ export const FRAME_VISUAL_SCRIPT = `
   }, true);
   // Leaving the body ends the mode, with the words still selected: find, the popover, command search.
   window.addEventListener("blur", function () { visualEnd(true, true); });
-  document.addEventListener("pointerdown", function (event) { if (event.isTrusted) visualEnd(true, true); }, true);
+  document.addEventListener("pointerdown", function (event) { if (event.isTrusted) { visualEnd(true, true); visual.kept = null; } }, true);
   var visualStyle = document.createElement("style");
   visualStyle.textContent = "[data-inf-visual-caret]{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:2147483647}";
   document.head.appendChild(visualStyle);

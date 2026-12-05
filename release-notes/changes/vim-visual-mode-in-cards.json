@@ -12,8 +12,7 @@
         "alt": "A card with words selected by keys, a caret at the selection's end, Copy and Annotate under the words, and the Visual key strip at the bottom of the window"
       },
       "docsSite": [
-        "cards-and-decisions",
-        "keyboard"
+        "cards-and-decisions"
       ],
       "provenance": {
         "origin": "change"

@@ -460,6 +460,7 @@ The main process runs them, because only it knows which document holds focus (`p
 In a frame the bridge dispatches the key to the frame's own handlers as an untrusted key press; a handler that takes it (calls `preventDefault`) has the key.
 Otherwise the bridge does the browser's own job for the key: it steps a radio group's checked option and a menu list's choice, moves a text field's caret, and scrolls the nearest scrolling box, or the page, a line, a screen or to an end.
 Escape a frame's handlers leave alone goes on to the bridge's own Escape, which leaves the body for its card, as the real key does.
+While visual mode is on in a card's body, the bridge hands a moved key to the mode instead, so it moves the selection's end and Escape leaves the mode ("Selecting words by keys").
 A key the main process pressed is the page's alone: it never runs a window command or a not-typing key in turn (`pressedForMoves`), so a key of a person's own on Home or End never presses another movement.
 A held movement key repeats as the arrow does; Move to the start, Move to the end and Cancel press once.
 

@@ -13,7 +13,7 @@ import {
 import { inShown } from "./stack";
 
 /** Picking words in a card by keys (`./cardVisual`): one window per file. */
-test("v starts on the current find match whole, and w b e 0 $ o move its moving end", async () => {
+test("v starts on the current find match whole, w b e 0 $ o move its moving end, and each key counts as a press", async () => {
   const { bridge, frame } = await vimWindow();
   await findWords(ANNOTATION_RANGE);
   await toBodyMatch();
@@ -23,8 +23,13 @@ test("v starts on the current find match whole, and w b e 0 $ o move its moving 
   await expect.poll(caretDrawn).toBe(true);
   await expect.poll(strip).not.toBeNull();
 
+  // A key the mode takes still counts as a press the captain began (app/presses.ts), so a card
+  // they pointed at cannot take focus in the middle of it.
+  const { pressesSoFar } = await import("../../src/renderer/src/app/presses");
+  const before = pressesSoFar();
   // o swaps the ends: the moving end is now on "plain", and w takes it to "failed".
   await userEvent.keyboard("o");
+  await expect.poll(pressesSoFar).toBe(before + 1);
   await userEvent.keyboard("w");
   await expect.poll(selected).toBe("failed check");
   // b takes it back to "plain"; e to the end of "plain", inside the selection.
