@@ -34,7 +34,6 @@ export function signInsNowOf(said: ComputerSignIns, now: number): SignInsNow {
       onAccess: row.access !== undefined,
       spent: standingCutOff(row, now)?.class === "no_headroom",
       ...(row.organization ? { organization: row.organization } : {}),
-      ...(row.planSide ? { planSide: row.planSide } : {}),
     })),
     allowance: said.quota,
   };

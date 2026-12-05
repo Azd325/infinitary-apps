@@ -62,8 +62,6 @@ export type AccountNow = {
   spent: boolean;
   /** The organization a Claude account's client last named. */
   organization?: string;
-  /** A Claude account's plan side, work or personal, as its client last said. */
-  planSide?: "work" | "personal";
 };
 
 /** A computer's own accounts and allowance reading as they stand now, read without asking it. */
