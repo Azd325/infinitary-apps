@@ -163963,6 +163963,7 @@ ${FRAME_QUESTION_SCRIPT}
   }
   function answerOf(group) {
     if (group.staged) return { name: group.name, values: [form.staged[group.name]], changed: true, json: true };
+    if (form.unshown[group.name]) return form.unshown[group.name];
     var values = [];
     var labels = [];
     var proposed = [];
@@ -164233,6 +164234,7 @@ ${FRAME_QUESTION_SCRIPT}
     questions().forEach(function (group) { byName[group.name] = group; });
     var touched = [];
     var applied = [];
+    var unshown = false;
     answers.forEach(function (answer) {
       if (!answer || !Array.isArray(answer.values)) return;
       var group = byName[answer.name];
@@ -164262,6 +164264,7 @@ ${FRAME_QUESTION_SCRIPT}
         form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)) };
         return;
       }
+      delete form.unshown[answer.name];
       // A skip is the card's own proposal: a live form leaves the question
       // untouched, so it still shows and sends its Default; a past card
       // draws the Default the skip sent.
@@ -164286,7 +164289,17 @@ ${FRAME_QUESTION_SCRIPT}
         }
         return false;
       });
-      if (values.length > 0 && !offered) return;
+      if (values.length > 0 && !offered) {
+        // Another window's or the app's answer this body cannot show, such as
+        // a revised card's new option reaching the earlier body still on
+        // screen: its readings carry that answer until the captain touches
+        // the question, so they never send the earlier pick back as theirs.
+        if (live) {
+          form.unshown[answer.name] = answer;
+          unshown = true;
+        }
+        return;
+      }
       var next = 0;
       group.controls.forEach(function (control) {
         var kind = kindOf(control);
@@ -164321,7 +164334,7 @@ ${FRAME_QUESTION_SCRIPT}
     } finally {
       form.applying = false;
     }
-    if (applied.length > 0 && form.on) readForm();
+    if ((applied.length > 0 || unshown) && form.on) readForm();
   }
 ${FRAME_TAG_SCRIPT}
   // The field under a Something else row: the app's own, with no name, so
@@ -164434,6 +164447,7 @@ ${FRAME_TAG_SCRIPT}
         if (form.filling || form.locked || !target || !target.name || !kindOf(target)) return;
         keepDefaults(target);
         form.touched[target.name] = true;
+        delete form.unshown[target.name];
       };
       document.addEventListener("input", checkAll, true);
       document.addEventListener("input", touch, true);
@@ -165752,7 +165766,7 @@ ${FRAME_TAG_SCRIPT}
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
+  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
@@ -166472,7 +166486,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-39FUu7g/Ndm64J5sgsPqU+QzyYd2RfT+l4QQHUAg0uk=";
+  const FRAME_BRIDGE_SHA256 = "sha256-TqmQbnDAY3Q5aZgvVGKlXR/VPE96u6miL3ui7rrmUwI=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";
