@@ -526,7 +526,11 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           node .release-tooling/.github/actions/electron-download/zips.mjs linux arm64
+          # electron-builder's legacy FUSE 2 arm64 AppImage runtime links
+          # against unversioned libz.so, which runtime Linux systems lack;
+          # toolset 1.0.3 uses the static-pie arm64 runtime instead.
           pnpm exec electron-builder --linux --arm64 --config electron-builder.linux.yml --publish never \
+            -c.toolsets.appimage=1.0.3 \
             -c.extraMetadata.version="$VERSION" \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
       - name: Keep electron-builder's tools
