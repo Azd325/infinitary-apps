@@ -26,6 +26,12 @@ export type SpentAllowance = {
   resetsAt?: number;
   /** Models served where the task runs whose allowance is not spent, by their Pi key and label. */
   room: { model: `${string}/${string}`; label: string }[];
+  /**
+   * Every model served there with room, by its Pi key, uncut: `room` names
+   * only the first few, and the captain's Run on fits a task whose own stop
+   * had the model anywhere in this list.
+   */
+  withRoom: `${string}/${string}`[];
 };
 
 /**
@@ -68,5 +74,6 @@ export function spentAllowanceOf(
     ...(Object.keys(names).length > 0 ? { names } : {}),
     ...(resetsAt !== undefined ? { resetsAt } : {}),
     room: [...room].slice(0, ROOM_NAMED).map(([model, label]) => ({ model, label })),
+    withRoom: [...room.keys()],
   };
 }

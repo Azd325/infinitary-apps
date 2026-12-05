@@ -14,6 +14,8 @@ export type SpentReading = {
   resetsAtMs: number | undefined;
   haikuLeft?: number;
   opusLeft?: number;
+  /** Other Claude models at low with an allowance of their own and room, ranked before Haiku. */
+  more?: { id: string; label: string }[];
   /** Whether Use on leaves the task an account serving the model; every account is on All projects when unset. */
   servesProject?: (taskId: string | undefined, modelId: string | undefined) => boolean;
 };
@@ -25,42 +27,52 @@ export type SpentReading = {
  * at each routing, so a test can spend or refill an allowance part way.
  */
 export function spentClaudeRouter(db: AppDatabase, reading: SpentReading) {
-  const slots: Record<string, string[]> = {
+  const more = () => reading.more ?? [];
+  const slots = (): Record<string, string[]> => ({
     [`${opus.provider}/${opus.id}`]: ["high", "medium"],
     [`${haiku.provider}/${haiku.id}`]: ["low"],
-  };
+    ...Object.fromEntries(more().map((model) => [`${haiku.provider}/${model.id}`, ["low"]])),
+  });
   const slotsOf = (model: { provider: string; id: string }) =>
-    slots[`${model.provider}/${model.id}`] ?? [];
+    slots()[`${model.provider}/${model.id}`] ?? [];
   // The ranked row as the placed-work ranking leaves it, with the reading's reset.
-  const catalog = [
-    {
-      provider: "claude",
-      id: opus.id,
-      label: "Claude Opus 5.5",
-      get effectivePercentRemaining() {
-        return reading.opusLeft ?? 0;
-      },
-      get resetsAtMs() {
-        return reading.resetsAtMs;
-      },
+  const opusRow = {
+    provider: "claude",
+    id: opus.id,
+    label: "Claude Opus 5.5",
+    get effectivePercentRemaining() {
+      return reading.opusLeft ?? 0;
     },
-    {
-      provider: "claude",
-      id: haiku.id,
-      label: "Claude Haiku 5.5",
-      get effectivePercentRemaining() {
-        return reading.haikuLeft ?? 64;
-      },
+    get resetsAtMs() {
+      return reading.resetsAtMs;
     },
-  ] as CatalogModelView[];
+  };
+  const haikuRow = {
+    provider: "claude",
+    id: haiku.id,
+    label: "Claude Haiku 5.5",
+    get effectivePercentRemaining() {
+      return reading.haikuLeft ?? 64;
+    },
+  };
+  const catalog = () =>
+    [
+      opusRow,
+      ...more().map((model) => ({ ...model, provider: "claude", effectivePercentRemaining: 50 })),
+      haikuRow,
+    ] as CatalogModelView[];
   return new Router({
     settings: new SettingsStore(db),
     decisions: new DecisionStore(db),
     quota: {
-      latestModels: () => ({ generatedAt: "now", models: catalog }),
+      latestModels: () => ({ generatedAt: "now", models: catalog() }),
       latest: () => undefined,
     } as unknown as QuotaService,
-    availableModels: () => [opus, haiku],
+    availableModels: () => [
+      opus,
+      ...more().map(({ id }) => ({ provider: haiku.provider, id })),
+      haiku,
+    ],
     servesProject: (_provider, taskId, modelId) => reading.servesProject?.(taskId, modelId) ?? true,
     slots: {
       routable: (available: { provider: string; id: string }[]) => ({
@@ -68,7 +80,7 @@ export function spentClaudeRouter(db: AppDatabase, reading: SpentReading) {
         note: "",
       }),
       slotsOf,
-      namedSlots: (named: string) => slots[named] ?? [],
+      namedSlots: (named: string) => slots()[named] ?? [],
       reasoningChoice: () => undefined,
       nameOf: () => undefined,
     } as unknown as ModelSlots,

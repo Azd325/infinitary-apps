@@ -18,6 +18,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import {
   haiku,
+  opus,
   type SpentReading,
   spentClaudeRouter,
 } from "../../../tests/helpers/spentClaudeRouter";
@@ -140,6 +141,29 @@ describe("a start a spent allowance stops", () => {
     expect(reset).toHaveLength(1);
     expect(reset[0]).toContain('"Port the settings screen"');
     expect(reset[0]).not.toContain('"Rework the sync engine"');
+  });
+
+  // INF-9362 F36: a task fits the captain's model wherever its own stop had room on it, not only among the three it names.
+  it("starts a listed task whose own stop had room on the captain's model beyond the three it names", async () => {
+    const { commission, supervisor, sessionSpecs, tasks, reading } = world();
+    reading.more = ["one", "two", "three"].map((id) => ({
+      id: `claude-${id}`,
+      label: `Claude ${id}`,
+    }));
+    // Use on leaves the settings screen's project only Haiku, so its card offers Haiku first.
+    reading.servesProject = (taskId, modelId) =>
+      modelId === haiku.id ||
+      modelId === opus.id ||
+      tasks.get(taskId ?? "")?.title !== "Port the settings screen";
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    const last = await commission("Port the settings screen");
+    await last.started;
+    await tick();
+    supervisor.cardActions.act(CARD, "run-0");
+    await vi.waitFor(() => expect(sessionSpecs).toHaveLength(2));
+    expect(sessionSpecs.map((spec) => spec.model)).toEqual([haiku, haiku]);
+    expect(tasks.get(first.taskId)?.shape?.override_model_id).toBe(`${haiku.provider}/${haiku.id}`);
   });
 
   // INF-9185 F4: told one by one, so none waits silently, naming the captain's Leave them.
@@ -453,7 +477,7 @@ describe("the spent-start card's reset", () => {
         who: "This computer",
         where: "This computer",
         bucket: "high",
-        spent: { providers: ["anthropic-claude"], resetsAt: monday, room: [] },
+        spent: { providers: ["anthropic-claude"], resetsAt: monday, room: [], withRoom: [] },
       },
       ["Rework the sync engine"],
       now,

@@ -90,6 +90,7 @@ function world(resetsAt: number) {
         providers: ["anthropic-claude"],
         resetsAt,
         room: [{ model: HAIKU, label: "Claude Haiku 5.5" }],
+        withRoom: [HAIKU],
       },
     });
   return { core, cards, starts, stop };

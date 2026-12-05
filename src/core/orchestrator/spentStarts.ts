@@ -171,9 +171,9 @@ type Group = {
   facts: SpentStartFacts;
   tasks: string[];
   /**
-   * The models each task's own stop found with room, by Pi key: the card
-   * offers the latest stop's, and a project's Use on can leave one of them
-   * out for another listed task (docs/subscriptions-tab.md, "Use on").
+   * The models each task's own stop found with room, by Pi key and uncut:
+   * the card offers the latest stop's, and a project's Use on can leave one
+   * of them out for another listed task (docs/subscriptions-tab.md, "Use on").
    */
   rooms: Map<string, Set<string>>;
   /** The captain's model for this group's work until the reset, by its Pi key; model selection reads it (`held`). */
@@ -262,7 +262,7 @@ export class SpentStarts {
     }
     group.facts = facts;
     if (!group.tasks.includes(taskId)) group.tasks.push(taskId);
-    group.rooms.set(taskId, new Set(facts.spent.room.map((room) => room.model)));
+    group.rooms.set(taskId, new Set(facts.spent.withRoom));
     if (!this.core.options.tasks.get(taskId)) group.unlisted = true;
     const card = spentStartCard(
       group.facts,

@@ -51,6 +51,7 @@ describe("spentAllowanceOf", () => {
         { model: "anthropic-claude/claude-haiku-5-5", label: "Claude Haiku 5.5" },
         { model: "openai-codex/gpt-5.5", label: "GPT-5.5" },
       ],
+      withRoom: ["anthropic-claude/claude-haiku-5-5", "openai-codex/gpt-5.5"],
     });
   });
 
@@ -70,6 +71,7 @@ describe("spentAllowanceOf", () => {
     ).toEqual({
       providers: ["anthropic-claude", "openai-codex"],
       room: [],
+      withRoom: [],
     });
   });
 });
