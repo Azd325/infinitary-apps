@@ -4,7 +4,7 @@ import { HERE } from "@shared/deviceNames";
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { levelName, levelWord } from "@shared/levelWords";
-import type { Slot } from "@shared/modelSlots";
+import { SLOTS, type Slot } from "@shared/modelSlots";
 import { catalogEntry } from "@shared/providers";
 import { formatResetText } from "@shared/quota";
 import type { WorkShape } from "@shared/routingPolicy";
@@ -123,10 +123,12 @@ export function decideHeld(
   options: PreparedRouteOptions,
   held: (bucket: Slot) => string | undefined,
 ): RouteResult {
-  const usual = router.preview(prompt, shape, { ...options, taskId });
   const waits = shape.premium_ask === true || shape.escalation !== undefined;
-  const model =
-    waits || usual.result.choice || !usual.result.spent ? undefined : held(usual.result.bucket);
+  // With no answer held there, the start routes exactly as it would without one.
+  if (waits || !SLOTS.some((slot) => held(slot)))
+    return router.decide(taskId, prompt, shape, options);
+  const usual = router.preview(prompt, shape, { ...options, taskId });
+  const model = usual.result.choice || !usual.result.spent ? undefined : held(usual.result.bucket);
   if (model && shape.override_model_id !== model) {
     const pinned = router.preview(
       prompt,
