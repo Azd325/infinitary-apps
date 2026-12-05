@@ -81328,6 +81328,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Yours`;
   }
+  function settingsAppearanceThemeYoursNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سماتك الخاصة موجودة على كل حاسوب. إزالة إحداها تزيلها من جميعها، والحاسوب الذي يستخدمها يعود إلى داكنة أو فاتحة.`;
+      case "de":
+        return `Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.`;
+      case "es":
+        return `Tus temas propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo use vuelve a Oscuro o Claro.`;
+      case "fr":
+        return `Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.`;
+      case "ja":
+        return `自分のテーマはすべてのコンピュータにあります。削除するとすべてから消え、そのテーマを使っているコンピュータはダークまたはライトに戻ります。`;
+      case "ko":
+        return `내 테마는 모든 컴퓨터에 있습니다. 하나를 삭제하면 모든 컴퓨터에서 사라지고, 그 테마를 쓰던 컴퓨터는 다크 또는 라이트로 돌아갑니다.`;
+      case "pt-BR":
+        return `Seus temas próprios estão em todos os computadores. Remover um tira ele de todos, e um computador que o esteja usando volta para Escuro ou Claro.`;
+      case "zh-Hans":
+        return `你自己的主题在每台电脑上都有。移除一个会从所有电脑上移除它，正在使用它的电脑会回到深色或浅色。`;
+      case "zh-Hant":
+        return `你自己的主題在每台電腦上都有。移除一個會從所有電腦上移除它，正在使用它的電腦會回到深色或淺色。`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ ţĥéɱéš áŕé öñ éṽéŕý çöɱþûţéŕ. Ŕéɱöṽîñĝ öñé ţáķéš îţ öƒƒ áļļ öƒ ţĥéɱ, áñð á çöɱþûţéŕ ŵéáŕîñĝ îţ ĝöéš ƀáçķ ţö Ðáŕķ öŕ Ļîĝĥţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.‬`;
+    }
+    return `Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.`;
+  }
   function settingsAppearanceWash() {
     switch (currentLanguage()) {
       case "ar":
@@ -119420,6 +119447,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Write my own ambient music: `;
   }
+  function settingsSoundOwnEveryComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنماطك الخاصة موجودة على كل حاسوب. إزالة أحدها تزيله من جميعها، والحاسوب الذي يشغّله يعود إلى Infinitary.`;
+      case "de":
+        return `Deine eigenen Stile gibt es auf jedem Computer. Wenn du einen entfernst, verschwindet er von allen, und ein Computer, der ihn spielt, kehrt zu Infinitary zurück.`;
+      case "es":
+        return `Tus estilos propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo esté reproduciendo vuelve a Infinitary.`;
+      case "fr":
+        return `Vos styles à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le joue revient à Infinitary.`;
+      case "ja":
+        return `自分のスタイルはすべてのコンピュータにあります。削除するとすべてから消え、そのスタイルを再生しているコンピュータは Infinitary に戻ります。`;
+      case "ko":
+        return `내 스타일은 모든 컴퓨터에 있습니다. 하나를 삭제하면 모든 컴퓨터에서 사라지고, 그 스타일을 재생하던 컴퓨터는 Infinitary로 돌아갑니다.`;
+      case "pt-BR":
+        return `Seus estilos próprios estão em todos os computadores. Remover um tira ele de todos, e um computador que o esteja tocando volta para Infinitary.`;
+      case "zh-Hans":
+        return `你自己的风格在每台电脑上都有。移除一个会从所有电脑上移除它，正在播放它的电脑会回到 Infinitary。`;
+      case "zh-Hant":
+        return `你自己的風格在每台電腦上都有。移除一個會從所有電腦上移除它，正在播放它的電腦會回到 Infinitary。`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ šţýļéš áŕé öñ éṽéŕý çöɱþûţéŕ. Ŕéɱöṽîñĝ öñé ţáķéš îţ öƒƒ áļļ öƒ ţĥéɱ, áñð á çöɱþûţéŕ þļáýîñĝ îţ ĝöéš ƀáçķ ţö Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your own styles are on every computer. Removing one takes it off all of them, and a computer playing it goes back to Infinitary.‬`;
+    }
+    return `Your own styles are on every computer. Removing one takes it off all of them, and a computer playing it goes back to Infinitary.`;
+  }
   function settingsSoundOwnNoWords() {
     switch (currentLanguage()) {
       case "ar":
@@ -151108,6 +151162,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceThemeOwnRemove,
     settingsAppearanceThemeOwnRemoveNamed,
     settingsAppearanceThemeYours,
+    settingsAppearanceThemeYoursNote,
     settingsAppearanceWash,
     settingsAppearanceWashDescription,
     settingsAppearanceWashValue,
@@ -152425,6 +152480,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSoundOwnDescribe,
     settingsSoundOwnDescription,
     settingsSoundOwnDraft,
+    settingsSoundOwnEveryComputer,
     settingsSoundOwnNoWords,
     settingsSoundOwnRemove,
     settingsSoundOwnRemoveNamed,
@@ -155939,6 +155995,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceThemeOwnRemove": [],
     "settingsAppearanceThemeOwnRemoveNamed": ["name"],
     "settingsAppearanceThemeYours": [],
+    "settingsAppearanceThemeYoursNote": [],
     "settingsAppearanceWash": [],
     "settingsAppearanceWashDescription": [],
     "settingsAppearanceWashValue": ["percent"],
@@ -157256,6 +157313,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSoundOwnDescribe": [],
     "settingsSoundOwnDescription": [],
     "settingsSoundOwnDraft": [],
+    "settingsSoundOwnEveryComputer": [],
     "settingsSoundOwnNoWords": [],
     "settingsSoundOwnRemove": [],
     "settingsSoundOwnRemoveNamed": ["name"],

@@ -3576,6 +3576,7 @@
 "settingsAppearanceThemeOwnRemove" = "Entfernen";
 "settingsAppearanceThemeOwnRemoveNamed" = "%1$@ entfernen";
 "settingsAppearanceThemeYours" = "Deine";
+"settingsAppearanceThemeYoursNote" = "Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.";
 "settingsAppearanceWash" = "Fenstertönung";
 "settingsAppearanceWashDescription" = "Wie stark die Designfarbe den unscharfen Hintergrund überdeckt. 40 %% ist der Standard.";
 "settingsAppearanceWashValue" = "%1$@ %% Deckkraft";
@@ -4862,6 +4863,7 @@
 "settingsSoundOwnDescribe" = "Eigene beschreiben";
 "settingsSoundOwnDescription" = "Beschreib die Musik, die du möchtest, und dein erster Offizier schreibt sie als Stil für die eigenen Instrumente der App, aufgeführt unter Deine.";
 "settingsSoundOwnDraft" = "Schreib meine eigene Ambient-Musik: ";
+"settingsSoundOwnEveryComputer" = "Deine eigenen Stile gibt es auf jedem Computer. Wenn du einen entfernst, verschwindet er von allen, und ein Computer, der ihn spielt, kehrt zu Infinitary zurück.";
 "settingsSoundOwnNoWords" = "Ein Stil, den dein erster Offizier für dich geschrieben hat.";
 "settingsSoundOwnRemove" = "Entfernen";
 "settingsSoundOwnRemoveNamed" = "%1$@ entfernen";
