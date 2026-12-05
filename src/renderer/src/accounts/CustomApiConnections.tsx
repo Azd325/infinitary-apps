@@ -129,7 +129,7 @@ export function CustomConnection({
   /** The first mate's own computer's Firstmate choice for one model. */
   firstmate?: (model: CustomApiView["models"][number], running: boolean) => React.ReactNode;
   crewUse: string;
-  /** Lines of its own after its models, such as the file's warnings and Use on. */
+  /** Lines of its own after its models, such as the file's warnings and the home's Use on <computer> buttons that copy it to another computer. */
   children?: React.ReactNode;
 }) {
   const [editing, setEditing] = useState(false);

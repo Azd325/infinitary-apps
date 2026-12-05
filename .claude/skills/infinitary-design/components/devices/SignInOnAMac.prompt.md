@@ -14,7 +14,7 @@ A row's state line that says this computer names that device instead, wherever t
 An empty group holds one `--fg-3` line, "No sign-ins yet."
 Each group's foot is the `ConnectChips` foot, `ADD ACCOUNT`, whose chips start the sign-in on that device, and ends with a Custom API chip while that device is in reach.
 The chip opens the same Custom API form, titled "Add a custom API on Mac mini", and every "this computer" in the form names that device; a localhost address reads "On Mac mini".
-A saved connection is the same block as this computer's own (`CustomConnection`): its tags, its status, Edit, Pause or Resume and Disconnect, a line per model, and no choice for the first mate.
+A saved connection is the same block as this computer's own (`CustomConnection`): its tags, its status, Edit, Pause or Resume, Use on and Disconnect, a line per model, and no choice for the first mate.
 While that device runs an older Infinitary, the chip stays disabled with "update Infinitary there first".
 "Sign in again" is per device.
 
