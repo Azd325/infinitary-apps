@@ -961,7 +961,7 @@ export class CrewSessions {
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
-    // Use on: a reopen here waits as a start would, never left-out or accountless (`bindHere` there).
+    // Use on: a reopen it left with no allowed account waits as a start would (`bindHere` there).
     const leftOut =
       attachment.leftOut || accountLeftOut(this.core, record.id, attachment.accountId);
     if (!target && leftOut) {

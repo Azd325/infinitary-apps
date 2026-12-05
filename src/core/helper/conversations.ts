@@ -196,9 +196,7 @@ async function pickHere(
  * and that account's own store, where a typed cut-off a turn met is recorded.
  */
 export function ownAccounts(
-  accounts: () => Promise<
-    (Pick<ComputerAccounts, "noteCutOff"> & Partial<Pick<ComputerAccounts, "vault">>) | undefined
-  >,
+  accounts: () => Promise<Pick<ComputerAccounts, "noteCutOff" | "vault"> | undefined>,
   log: (line: string) => void,
 ): OwnAccounts {
   return {
@@ -208,7 +206,7 @@ export function ownAccounts(
         : binding.accountId,
     allows: async (accountId, project) => {
       const loaded = await accounts();
-      return !loaded?.vault || usedOn(loaded.vault.limitedToSync(accountId), project);
+      return !loaded || usedOn(loaded.vault.limitedToSync(accountId), project);
     },
     noteCutOff: recordedWhenLoaded(accounts, log),
   };

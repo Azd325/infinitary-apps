@@ -467,7 +467,7 @@ async function world(options: {
           return resolved;
         },
         accounts: ownAccounts(
-          async () => ({ noteCutOff }),
+          async () => ({ vault: own.vault, noteCutOff }),
           () => {},
         ),
         log: () => {},
