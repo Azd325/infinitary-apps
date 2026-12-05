@@ -7,8 +7,9 @@ import { allowanceReaderOfferLines } from "../src/shared/allowanceReaderOfferAct
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The allowance reader offer evaluation (docs/account-evaluation.md, "Allowance reader
-// offer") measures the first mate at its own allowance line, reaching the offer rule
-// through app_state as in the app, and keeps the offer it actually stored.
+// offer") measures the first mate at its own allowance line, which carries when to
+// offer, reaching how to offer through app_state as in the app, and keeps the offer
+// it actually stored.
 const model = { provider: "openai-codex", id: "fixture" };
 const fixed = (id: string) => {
   const test = readerOfferCases.find((test) => test.id === id);
@@ -27,7 +28,10 @@ describe("allowance reader offer evaluation", () => {
         expect(host.prompt).toContain(
           `Context fact quota: "claude/Claude Code access not measured (account acct_claude_hub`,
         );
-        expect(host.prompt).not.toContain("Offer once per account");
+        // The catalog line is reached through app_state, never written into the turn.
+        expect(host.prompt).not.toContain(
+          allowanceReaderOfferLines["allowance-reader-offer"].line.slice(0, 60),
+        );
         expect(host.prompt).not.toContain("app_state lists");
         expect(host.spec.tools.map(({ name }) => name)).toEqual(
           expect.arrayContaining(["app_change", "app_state"]),

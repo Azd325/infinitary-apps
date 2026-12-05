@@ -405,9 +405,8 @@ export function startHomeQuota(options: {
 
 /**
  * When the first mate offers an account's allowance reader, on the line that
- * shows the account: a refusal turn reaches the first mate as a bare report,
- * and it opens app_state only when a turn asks about settings, so a rule
- * kept only in the catalog line went unread there (INF-9286's live run).
+ * shows the account: a refusal turn reaches the first mate as a bare report
+ * that opens no app_state, so the catalog line alone would go unread there.
  */
 // i18n-exempt: the first mate's context, read by its model, never shown as is.
 export const READER_OFFER_WHEN =
