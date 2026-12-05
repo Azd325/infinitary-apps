@@ -77,6 +77,7 @@ function strip(schema: unknown, path: string, lines: string[]): unknown {
   const out: Schema = {};
   for (const [key, value] of Object.entries(schema)) {
     if (key === "description" && typeof value === "string") {
+      // i18n-exempt: the field guide is served to the model, never shown to a person
       lines.push(`- ${path || "(the whole input)"}: ${value}`);
       continue;
     }
