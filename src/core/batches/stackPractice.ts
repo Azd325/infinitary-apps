@@ -1,5 +1,6 @@
 import type { BatchChange, BatchMember, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
+import type { BatchesOptions } from "./batches";
 import { type StackReplay, stackRefsStand } from "./stackReplay";
 
 export type StackDisposition = "carry" | "wait" | "recover" | "rebuild";
