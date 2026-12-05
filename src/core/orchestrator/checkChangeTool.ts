@@ -120,9 +120,11 @@ export class CheckChangeTool {
    */
   async checkForCrew(taskId: string, input: CheckChangeInput = {}): Promise<string> {
     // An answer to the project's held batch is the repair's own declaration:
-    // it reads no change and rides beside nothing. Read it before change and
-    // pull so a declaration sent beside them is refused in words and records
-    // nothing, never dropped.
+    // read it before change and pull so a declaration sent beside pull,
+    // skipRules, another declaration, absentChecks, or a non-current change is
+    // refused in words and records nothing, never dropped. Naming the current
+    // change is accepted because it changes nothing and is the id the
+    // reading's facts hand back.
     if (input.batch) {
       const beside: string[] = [];
       if (input.change !== undefined) {
