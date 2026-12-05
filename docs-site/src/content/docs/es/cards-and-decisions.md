@@ -13,7 +13,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "6c3c4928294721a7"
+    "b9793be4c8133e9c"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -125,7 +125,7 @@ Una página web en la pestaña Navegador de una tarea, una imagen abierta y el g
 
 También puedes seleccionar palabras con el teclado, como en el modo visual de Vim.
 Con las teclas de Vim o Tmux, pulsa `v` en una tarjeta; con otras teclas, busca en los comandos **Seleccionar palabras en la tarjeta**.
-La selección empieza en las palabras que ya seleccionaste, si no en la coincidencia que encontraste, y si no en las primeras palabras visibles.
+La selección empieza donde hiciste clic o en las palabras que seleccionaste con el puntero, si no en la coincidencia que encontraste, y si no en las primeras palabras visibles.
 Las flechas la amplían, y con Vim o Tmux también `w`, `b` y `e` por palabra, `0` y `$` hasta los extremos de una línea, `{` y `}` por parte, y `o` para intercambiar sus extremos.
 Pulsa Intro para escribir una nota sobre las palabras, `y` para copiarlas o Escape para parar.
 Mientras seleccionas, una franja al pie de la ventana muestra las teclas, y `V` (Mayúsculas+V) señala la parte entera.

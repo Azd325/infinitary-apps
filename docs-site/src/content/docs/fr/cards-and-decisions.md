@@ -13,7 +13,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "6c3c4928294721a7"
+    "b9793be4c8133e9c"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -125,7 +125,7 @@ Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le 
 
 Tu peux aussi sélectionner des mots au clavier, comme dans le mode visuel de Vim.
 Avec les touches Vim ou Tmux, appuie sur `v` sur une carte ; avec d’autres touches, cherche **Sélectionner des mots dans la carte** dans les commandes.
-La sélection commence sur les mots déjà sélectionnés, sinon sur la correspondance trouvée, sinon sur les premiers mots visibles.
+La sélection commence là où vous avez cliqué ou sur les mots sélectionnés avec le pointeur, sinon sur la correspondance trouvée, sinon sur les premiers mots visibles.
 Les flèches l’étendent, et avec Vim ou Tmux aussi `w`, `b` et `e` par mot, `0` et `$` jusqu’aux bouts d’une ligne, `{` et `}` par partie, et `o` pour échanger ses bouts.
 Appuie sur Entrée pour écrire une note sur les mots, sur `y` pour les copier ou sur Échap pour arrêter.
 Pendant que tu sélectionnes, une bande en bas de la fenêtre liste les touches, et `V` (Maj+V) désigne plutôt la partie entière.

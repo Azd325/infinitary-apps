@@ -96,7 +96,7 @@ A web page on a task's Browser tab, an opened picture and the knowledge graph ke
 
 You can select words with the keyboard too, as Vim's visual mode does.
 With the Vim or Tmux keys, press `v` on a card; with other keys, search commands for **Select words in the card**.
-The selection starts on words you already selected, else on the match you found, else on the first words in view.
+The selection starts where you clicked or on words you selected with the pointer, else on the match you found, else on the first words in view.
 The arrow keys grow it, and with Vim or Tmux so do `w`, `b` and `e` by word, `0` and `$` to a line's ends, `{` and `}` by part, and `o` to swap its ends.
 Press Enter to write a note on the words, `y` to copy them, or Escape to stop.
 A strip at the bottom of the window lists the keys while you select, and `V` (Shift+V) points at the whole part instead.
