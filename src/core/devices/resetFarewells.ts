@@ -427,6 +427,7 @@ function bound(paired: PairedDevices): PairedDevices {
     ...(paired.takeOver ? { takeOver: () => paired.takeOver?.() ?? null } : {}),
     ...(paired.phoneStandbys ? { phoneStandbys: () => paired.phoneStandbys?.() ?? [] } : {}),
     ...(paired.opened ? { opened: (body, request) => paired.opened?.(body, request) ?? null } : {}),
+    ...(paired.systemOf ? { systemOf: (deviceId) => paired.systemOf?.(deviceId) } : {}),
     ...(paired.noteSystem
       ? { noteSystem: (deviceId, said) => paired.noteSystem?.(deviceId, said) }
       : {}),
