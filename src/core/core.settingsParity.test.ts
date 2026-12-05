@@ -1512,27 +1512,26 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       });
 
       const project = core.services.tasks.projects.scratch();
-      if (core.services.tagging) {
-        const suggestion = vi.spyOn(core.services.tagging.tagger, "suggestion").mockReturnValue({
-          projectId: project.id,
-          key: project.key,
-          name: project.name,
-          reaches: { open: 1, week: 1, all: 1 },
-          auto: false,
-          answerer: null,
+      if (!core.services.tagging) throw new Error("expected tagging service");
+      const suggestion = vi.spyOn(core.services.tagging.tagger, "suggestion").mockReturnValue({
+        projectId: project.id,
+        key: project.key,
+        name: project.name,
+        reaches: { open: 1, week: 1, all: 1 },
+        auto: false,
+        answerer: null,
+      });
+      try {
+        await core.dispatch(
+          "inf:projects:suggest-tags",
+          [{ projectId: project.id, words: "suggest tags" }],
+          fromStudio,
+        );
+        expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
+          captainPlace: { kind: "computer", id: "studio", name: "Studio" },
         });
-        try {
-          await core.dispatch(
-            "inf:projects:suggest-tags",
-            [{ projectId: project.id, words: "suggest tags" }],
-            fromStudio,
-          );
-          expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
-            captainPlace: { kind: "computer", id: "studio", name: "Studio" },
-          });
-        } finally {
-          suggestion.mockRestore();
-        }
+      } finally {
+        suggestion.mockRestore();
       }
 
       // With no paired devices, captainPlace is omitted.
