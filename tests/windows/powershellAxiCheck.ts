@@ -357,13 +357,15 @@ export async function verifyPowerShellTaskCommands(options: {
       }
 
       // Chained cmd.exe metacharacter left outside cmd's quote pairing is refused
-      // with exit 2 and never runs the chained command (F2 option b). Use a plain
-      // relative filename in cwd so cmd.exe could actually create it under exit /b.
+      // with exit 2 and never runs the chained command (F2 option b). A space after
+      // `:` makes PowerShell wrap the JSON in outer quotes, so the opening quote of
+      // the value is quote #4 (even) and `&` sits outside cmd.exe's quotes. Use a
+      // plain relative filename in cwd so cmd.exe could create it under exit /b.
       const chainMarkerName = `chained-${ps.name.replace(/\W+/g, "")}.txt`;
       const chainMarker = join(dir, chainMarkerName);
       const chained = await runPsNative(
         ps.exe,
-        `infinitary-integrations-axi call gmail list '{"q":"a \\" & echo x > ${chainMarkerName} & \\"b"}' --reason 'test'`,
+        `infinitary-integrations-axi call gmail list '{"q": "a & echo x > ${chainMarkerName}"}' --reason 'test'`,
         env,
         dir,
       );
