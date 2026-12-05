@@ -29,7 +29,7 @@ import {
   WORK_POSTURE_MARKER,
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
-import { cardReply, pager, showCard } from "./stack";
+import { cardLeave, cardReply, pager, showCard, stageAtRest } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -605,7 +605,12 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
       .poll(() => dockSummaryParts(page, "now"))
       .toEqual(["1 waiting", "1 working", "2 idle"]);
     // The stage paints the job's crewmate ember, and only it; its spoken
-    // count keeps the checks wait among the working (INF-676).
+    // count keeps the checks wait among the working (INF-676). The stage
+    // is hidden while a card is shown, so the decision is put away first;
+    // it still waits on the captain.
+    await cardLeave(page).click();
+    await stageAtRest(page);
+    await expect(count(page, "waiting")).toHaveText("1");
     await expect.poll(() => emberCrew(page)).toBe(1);
     await expect(page.locator('canvas[data-crew-layer="near"]')).toHaveAttribute(
       "aria-label",
