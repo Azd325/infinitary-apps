@@ -730,6 +730,8 @@ export class TaskBrowsers {
       await this.asks.endAsks(browser);
       const heldHttp = onAllowedHttp(browser, addressOf(browser, browser.current));
       this.endHttp(browser);
+      browser.control = "crewmate";
+      if (browser.kept) await this.grants.reconcileKept(taskId, browser);
       if (this.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before control went back." };
       }
@@ -737,7 +739,6 @@ export class TaskBrowsers {
       // A page left on an address the browser refuses, such as a sign-in's
       // return to a program on this computer, says why in the first look.
       const block = this.pageBlockOf(browser);
-      browser.control = "crewmate";
       browser.request = undefined;
       browser.returns += 1;
       this.handBack(taskId, browser, {
