@@ -613,6 +613,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setUsageUnit(s.usageUnit === "tokens" ? "usd" : "tokens");
     openUsage();
   },
+  // The Wrapped button on the milestone row, pressed once Usage draws it; an
+  // open view only takes focus.
+  "usage.wrapped": () =>
+    openSettingsAt("usage", "[data-usage-wrapped-open], [data-wrapped-view]", (found) => {
+      if (found.matches("[data-usage-wrapped-open]")) found.click();
+      else found.querySelector<HTMLElement>("input:checked")?.focus();
+    }),
 };
 
 /**

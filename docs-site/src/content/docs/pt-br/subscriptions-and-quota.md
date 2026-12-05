@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "0009a8c122a35cd2"
+    "4aba167c7693a08e"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -301,6 +301,12 @@ Uma linha que sobe indica que as tarefas estão exigindo mais trabalho do que an
 **Projetos** e **Tipos** restringem o gráfico ao trabalho que você quer comparar.
 
 **Tarefas recentes** lista o que cada tarefa usou.
+
+**Wrapped**, ao lado dos marcos, desenha uma imagem do que sua tripulação fez, para você publicar.
+Escolha um **Estilo**, as **Cores** e um **Período**, e adicione seu nome se quiser.
+Pressione um número na imagem para colocar outro no lugar dele; **Redefinir números** os traz de volta.
+**Salvar imagem** a guarda em Downloads, e **Copiar imagem** a coloca na área de transferência.
+Ela é desenhada no seu computador, e nada é enviado.
 
 Em **Inteligência**, **Perguntar antes que uma tarefa gaste mais de** define um valor.
 Uma tarefa que passa dele para em um ponto seguro e pergunta a você em um cartão antes de gastar mais.

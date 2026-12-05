@@ -261,6 +261,12 @@ A line that climbs means tasks are taking more work than before.
 
 **Recent tasks** lists what each task used.
 
+**Wrapped**, beside the milestones, draws a picture of what your crew did, for you to post.
+Choose a **Look**, **Colors** and a **Period**, and add your name if you like.
+Press a number on the picture to swap another one into its place; **Reset numbers** puts them back.
+**Save picture** keeps it in Downloads, and **Copy picture** puts it on the clipboard.
+It is drawn on your computer, and nothing is uploaded.
+
 Under **Intelligence**, **Ask before a task spends more than** sets an amount.
 A task that passes it stops at a safe point and asks you on a card before it spends more.
 
