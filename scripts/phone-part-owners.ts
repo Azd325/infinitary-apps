@@ -313,6 +313,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneRunbooksPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSettingsParts.swift",
     "ios/Infinitary/InfinitaryApp/PhoneUsagePage.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWrappedPicture.swift",
     "ios/Infinitary/SettingsRuntime/settingsWords.ts",
   ] },
   { parts: family("pick"), files: [
