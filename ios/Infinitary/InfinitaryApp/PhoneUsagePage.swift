@@ -94,8 +94,8 @@ struct PhoneUsageView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(wrapped.loading || wrapped.shown != nil)
-                .phoneStop("wrapped", ring, outset: 0)
                 .accessibilityIdentifier("usage-wrapped")
+                .phoneStop("wrapped", ring, outset: 0)
             }
             if let failure = wrapped.failure {
                 Text(failure).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text)
