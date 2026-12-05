@@ -587,8 +587,9 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     });
 
     // INF-8296's approved plan (crew-too): a task on a spent Claude account
-    // with a same-side account to go to moves by itself, so the first mate is
-    // told it moves, never that it waits for the reset or needs a follow-up.
+    // with an account its project allows to go to moves by itself, so the
+    // first mate is told it moves, never that it waits for the reset or needs
+    // a follow-up.
     it("a spent allowance names a task that moves by itself as moving, and only the rest as paused", async () => {
       const login = claudeLogin();
       const moving = new Set<string>();

@@ -118,6 +118,15 @@ export function boundLeftOutNote(
   };
 }
 
+/** Says a let-go task's Use on wait (`releaseLeftOut`) once, when its reopen finds no allowed account. */
+export function sayLeftOutOnce(
+  core: Pick<CrewCore, "options" | "sessions" | "moves">,
+  record: Pick<TaskRecord, "id" | "title" | "repoId" | "projectId">,
+): void {
+  if (core.sessions.leftOutUnsaid.delete(record.id) && core.moves.firstUseOnWait(record.id))
+    core.options.broadcastEvent(boundLeftOutNote(core, record));
+}
+
 /**
  * Lets go of a conversation whose account's Use on leaves its project out, as
  * this home (`boundLeftOut`) or the computer holding it (`UseOnRefusal`) read

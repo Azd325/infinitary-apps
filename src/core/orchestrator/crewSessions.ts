@@ -63,7 +63,7 @@ import { CrewTurn } from "./crewTurn";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
-import { accountLeftOut, boundLeftOutNote, boundLeftOutWait } from "./useOnHold";
+import { accountLeftOut, boundLeftOutWait, sayLeftOutOnce } from "./useOnHold";
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
@@ -966,8 +966,7 @@ export class CrewSessions {
       attachment.leftOut || accountLeftOut(this.core, record.id, attachment.accountId);
     if (!target && leftOut) {
       const wait = boundLeftOutWait(this.core, record);
-      if (this.leftOutUnsaid.delete(record.id) && this.core.moves.firstUseOnWait(record.id))
-        this.core.options.broadcastEvent(boundLeftOutNote(this.core, record));
+      sayLeftOutOnce(this.core, record);
       throw new ModelWaitError(wait.words, wait.said);
     }
     // On a computer that runs work, its working copy is there; this Mac holds none.
@@ -1084,13 +1083,8 @@ export class CrewSessions {
       if (nothing) {
         const message = caught instanceof Error ? caught.message : String(caught);
         // After a Use on let-go, a computer's Use on refusal is the wait, said once in this home's words.
-        if (
-          caught instanceof NothingOpenedThere &&
-          caught.leftOut &&
-          this.leftOutUnsaid.delete(record.id) &&
-          this.core.moves.firstUseOnWait(record.id)
-        )
-          this.core.options.broadcastEvent(boundLeftOutNote(this.core, record));
+        if (caught instanceof NothingOpenedThere && caught.leftOut)
+          sayLeftOutOnce(this.core, record);
         throw new OpenedNothingError(message, { cause: caught });
       }
       // Any other may have opened there - its computer went before it
