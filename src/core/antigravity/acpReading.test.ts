@@ -129,6 +129,8 @@ describe("the model a session runs on", () => {
 
   it("drops Orchestrator models when narrowing a paired work computer's Antigravity list", () => {
     const signIns: ComputerSignIns = {
+      providers: [],
+      quota: null,
       accounts: [
         {
           id: "acct-remote-agy",
@@ -226,6 +228,8 @@ describe("the model a session runs on", () => {
 
       // 3. Paired work computer narrowing at the home
       const remote: ComputerSignIns = {
+        providers: [],
+        quota: null,
         accounts: [
           {
             id: "acct-r",
