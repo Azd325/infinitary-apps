@@ -569,8 +569,11 @@ parentPort.on("message", (message) => {
       }
     });
     parentPort.postMessage({ recovered: true });
-    readSystem();
-    readScheduling();
+    // Defer initial subprocess reads so the queued first heartbeat captures baseline RSS before uv_spawn.
+    setImmediate(() => {
+      readSystem();
+      readScheduling();
+    });
     setInterval(() => { readSystem(); readScheduling(); }, systemMs);
     return;
   }
