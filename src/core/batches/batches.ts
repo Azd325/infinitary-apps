@@ -352,6 +352,7 @@ export class Batches {
   checksReading(repoId: string): BatchChecksReading | undefined {
     const reading = this.readings.get(repoId);
     const open = this.record(repoId).open;
+    // An early run with a held batch's fix is read at its own commit (`OpenBatch.trial`).
     return reading && (reading.head === open?.head || reading.head === open?.trial?.head)
       ? reading
       : undefined;

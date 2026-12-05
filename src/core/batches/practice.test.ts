@@ -691,9 +691,9 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(approved.told[1]?.told.members).toEqual([{ taskId: m1.taskId, head: m1.head }]);
   });
 
-  // Intent: INF-9284 finding 1 (held-recover-wake): resolveStackDisposition mirrors practice.run's
-  // held guard so an unapproved held member answers "wait" instead of triggering a baseMovedWake.
-  it("answers wait from resolveStackDisposition when a held batch member is not approved", () => {
+  // Intent: BatchPractice.stackDisposition mirrors practice.run's held guard so an unapproved held
+  // member answers "wait" without scheduling a probe that would trigger a needless baseMovedWake.
+  it("answers wait from BatchPractice.stackDisposition when a held batch member is not approved", () => {
     const repo = { id: "repo-meter", path: "/tmp/repo", origin: null } as unknown as RepoView;
     const parent: BatchChange = {
       taskId: "t-parent",

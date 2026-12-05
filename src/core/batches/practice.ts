@@ -100,7 +100,7 @@ export class BatchPractice {
     return kept;
   }
 
-  key(repo: RepoView, record: BatchRecord): string {
+  private key(repo: RepoView, record: BatchRecord): string {
     return JSON.stringify([
       repo.path,
       repo.origin,
