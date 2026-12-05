@@ -278,6 +278,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     const cases = Number(process.env.WIN_LAUNCHER_PROP_CASES || "150");
     let safeCount = 0;
     let refusedCount = 0;
+    let unicodeQuoteCount = 0;
     for (let c = 0; c < cases; c++) {
       const tool = pick(CREW_COMMANDS);
       const self =
@@ -311,13 +312,26 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
       for (let i = 0; i < argCount; i++) {
         const shape = Math.floor(rng() * 4);
         if (shape === 0) {
-          const payload =
-            rng() < 0.5 ? { k: jsonValues(), list: [pick(safeWords), 1] } : [jsonValues()];
-          expected.push(
-            rng() < 0.5
-              ? JSON.stringify(payload)
-              : JSON.stringify(payload, null, 0).replace(/,/g, ", "),
-          );
+          const jsonKind = rng();
+          if (jsonKind < 0.25) {
+            // Hand-built compact JSON with literal \u0022 quote escapes (and &
+            // inside the string in Legacy mode, which PowerShell 5.1 and 7 use
+            // for .cmd files), matching the served PowerShell quoting advice.
+            const w = pick(safeWords);
+            const joiner = mode === "legacy" ? "&" : "and";
+            expected.push(
+              `{"q":"say \\u0022${w} ${joiner} ship\\u0022","n":${Math.floor(rng() * 10)}}`,
+            );
+            unicodeQuoteCount++;
+          } else {
+            const payload =
+              rng() < 0.5 ? { k: jsonValues(), list: [pick(safeWords), 1] } : [jsonValues()];
+            expected.push(
+              jsonKind < 0.65
+                ? JSON.stringify(payload)
+                : JSON.stringify(payload, null, 0).replace(/,/g, ", "),
+            );
+          }
         } else if (shape === 1) {
           expected.push(pick(["--reason", "--label", "--processors", "--", "call", "open"]));
         } else if (shape === 2) {
@@ -344,6 +358,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     }
     expect(safeCount).toBeGreaterThan(0);
     expect(refusedCount).toBeGreaterThan(0);
+    expect(unicodeQuoteCount).toBeGreaterThan(0);
   });
 
   it("executes target script through infinitary-crew-shell --exec without shell-expanding metacharacters", () => {

@@ -3,11 +3,12 @@
 # file in `resources/axi-bin/` (docs/axi-commands.md, "The launcher").
 #
 # Validates the tool name against the closed crew command allowlist (never
-# `infinitary-axi` or `infinitary-inbox-axi`), reconstructs argv from
-# `INFINITARY_WIN_CMDLINE` so quotes, spaces and JSON arrive unchanged from
-# both Windows PowerShell 5.1 and PowerShell 7 without cmd.exe re-parsing
-# metacharacters, and runs the script through `infinitary-crew-shell --exec`
-# so it claims its shell's Windows job.
+# `infinitary-axi` or `infinitary-inbox-axi`), refuses outer `/c` lines that do
+# not start with this tool or leave `& | < >` outside `cmd.exe` quotes,
+# reconstructs argv from `INFINITARY_WIN_CMDLINE`, and runs the target script.
+# Each `.cmd` launcher starts Git Bash directly on `infinitary-crew-shell --exec`
+# pointing at this script, so the shell's Windows job is already claimed before
+# this script runs.
 
 tool=${INFINITARY_WIN_TOOL:-}
 win_dir=${INFINITARY_WIN_DIR:-}
