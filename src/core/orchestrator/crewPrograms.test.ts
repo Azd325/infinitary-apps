@@ -388,6 +388,38 @@ describe("programs (INF-799 piece 2)", () => {
       );
     });
 
+    // Outside issue #227 review: an own id two providers serve reaches both offerings, and the
+    // captain's pick of one key consents to that offering alone. The part is filed, since its
+    // name also reaches the consented offering, and the session waits when routing would open
+    // it on the other.
+    it("never opens a part on a premium offering the captain's pick does not reach, though its name reaches one that does", async () => {
+      const custom = { provider: "fm-custom-0123456789abcdef", id: premium.id };
+      const h = await programHarness(
+        `await task("Investigate the meter.", { model: "meter-9" }); return "checked";`,
+        1,
+        {
+          extras: {
+            realRouter: (db: Parameters<typeof catalogLessRouter>[0]) =>
+              catalogLessRouter(db, [usual, custom, premium], { slotsFor }),
+          },
+          captainModel: "openrouter/meter-9",
+        },
+      );
+      const filed = await vi.waitFor(() => {
+        const found = h.tasks.graph.children(h.program.id)[0];
+        if (!found) throw new Error("the part is not filed yet");
+        return found;
+      }, PROGRAM_WAIT);
+      await h.supervisor.starts.startQueuedNow(filed.key);
+      await tick();
+      const part = h.tasks.get(filed.id);
+      expect(part?.shape?.placement_wait).toMatchObject({
+        kind: "model",
+        words: englishOf(said("placePremiumModelWait", { model: "meter-9" })),
+      });
+      expect(h.sessionSpecs.filter((spec) => spec.owner === filed.id)).toEqual([]);
+    });
+
     it("never starts a waiting part whose model was moved to premium without the program's premium ask", async () => {
       // Filed while no computer serves its model, so it waits; then the
       // captain signs in to it and places it at premium.

@@ -844,7 +844,8 @@ export class CrewStarts {
             : {}),
         });
         const now = this.core.options.tasks.get(taskId);
-        if (now) heldForPremium(this.core, taskId, now, false);
+        if (now && caught instanceof PremiumUnasked)
+          heldForPremium(this.core, taskId, now, false, caught.wait);
         return { taskId, crewmate: "queued" };
       }
       if (backInLine) {

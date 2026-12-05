@@ -597,10 +597,12 @@ describe("Router", () => {
     expect(router.preview("build it", override("claude-fable-5"), placed)?.named).toEqual({
       model: "claude-fable-5",
       served: true,
+      exact: false,
     });
     expect(router.preview("build it", override("claude-nobody-offers"), placed)?.named).toEqual({
       model: "claude-nobody-offers",
       served: false,
+      exact: false,
     });
     expect(router.preview("build it", UNCLEAR, placed)?.named).toBeUndefined();
   });
@@ -624,7 +626,8 @@ describe("Router", () => {
       "fm-custom-0123456789abcdef/claude/claude-haiku-5-5",
     ]) {
       const preview = router.preview("build it", override(name), placed);
-      expect(preview?.named).toEqual({ model: name, served: true });
+      // Only the whole key is served exactly; the own id is served as that model's own id.
+      expect(preview?.named).toEqual({ model: name, served: true, exact: name.startsWith("fm-") });
       expect(preview?.result.choice).toMatchObject({
         provider: "fm-custom-0123456789abcdef",
         id: "claude/claude-haiku-5-5",

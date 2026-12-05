@@ -1265,12 +1265,12 @@ describe("Automatic asks the decision model which computer starts a new task", (
     const serves: RoutePreview = {
       ...opus,
       result: { ...opus.result, choice: { provider: "anthropic-claude", id: fable }, rule: "R0" },
-      named: { model: fable, served: true },
+      named: { model: fable, served: true, exact: false },
     };
     const substitutes: RoutePreview = {
       ...opus,
       preferenceRank: 1,
-      named: { model: fable, served: false },
+      named: { model: fable, served: false, exact: false },
     };
     /** Routing where `here` answers for this computer and `there` for the Mac mini's own sign-ins. */
     const routing = (here: RoutePreview, there: RoutePreview) =>
@@ -1343,6 +1343,76 @@ describe("Automatic asks the decision model which computer starts a new task", (
       } finally {
         w.dispose();
       }
+    });
+
+    // Outside issue #227 review: a name that is the whole key on one computer and only another
+    // provider's model's own id on another names the key, so neither the decision model's pick
+    // nor a recheck after the key goes away ever starts the task on the colliding model.
+    describe("named by a whole key another provider's model has as its own id", () => {
+      const key = "anthropic-claude/claude-fable-5";
+      const byKey: WorkShape = { kind: "fix", override_model_id: key };
+      const exact: RoutePreview = {
+        ...opus,
+        preferenceRank: 0,
+        result: {
+          ...opus.result,
+          choice: { provider: "anthropic-claude", id: "claude-fable-5" },
+          rule: "R0",
+        },
+        named: { model: key, served: true, exact: true },
+      };
+      const collision: RoutePreview = {
+        ...opus,
+        preferenceRank: 0,
+        result: {
+          ...opus.result,
+          choice: { provider: "fm-custom-0123456789abcdef", id: key },
+          rule: "R0",
+        },
+        named: { model: key, served: true, exact: false },
+      };
+
+      it("starts on the computer serving the key, never on the Mac mini the decision model picks", async () => {
+        const w = pickWorld(
+          {
+            allowed: () => true,
+            pick: async () => ({ computerId: macMini.id, mode: "start" }),
+          },
+          { router: routing(exact, collision) },
+        );
+        try {
+          const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
+          expect(await w.start(task, byKey)).toMatchObject({ computerId: null });
+          expect(w.tasks.get(task.id)?.placement?.snapshot.model).toEqual({
+            provider: "anthropic-claude",
+            id: "claude-fable-5",
+          });
+        } finally {
+          w.dispose();
+        }
+      });
+
+      it("waits on the computer it chose once that computer serves only the colliding model", async () => {
+        let here = exact;
+        const router = routing(exact, collision);
+        const w = pickWorld(undefined, {
+          router: { ...router, preview: () => here } as unknown as Router,
+        });
+        try {
+          const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
+          expect(await w.start(task, byKey)).toMatchObject({ computerId: null });
+          const committed = w.tasks.get(task.id)?.placement;
+          // The anthropic-claude sign-in went away; the custom provider still serves its model.
+          here = collision;
+          expect(await w.start(w.tasks.get(task.id) ?? task, byKey)).toEqual({
+            wait: { kind: "model", words: placementNamedModelWait(key) },
+            namedUnserved: key,
+          });
+          expect(w.tasks.get(task.id)?.placement).toEqual(committed);
+        } finally {
+          w.dispose();
+        }
+      });
     });
 
     it("says nothing of the model when the computer that serves it is refused for another reason", async () => {

@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
+import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { Router } from "../routing/router";
+import type { PiModelRef } from "../routing/routingEngine";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 
@@ -71,18 +73,30 @@ export function callDigest(op: string, input: readonly unknown[]): string {
  * place is the captain's own pick, so only the script's name is read. The
  * model the captain named for the task that started the program is their
  * consent for it there too (`captainModel`, INF-8592 finding 3), so a part
- * naming that same model passes.
+ * whose model is an offering that name reaches passes.
+ *
+ * `opens` is the offering a session is about to open on, and decides when
+ * given. Without it the name alone decides, and only when every offering it
+ * reaches is premium without consent: a name that also reaches another
+ * offering, or that names an Off one while a live own id collides, is
+ * judged again at the open, on the offering routing resolved.
  */
 export function namedPremiumUnasked(
-  router: Pick<Router, "namedSlots" | "namedOfferings"> | undefined,
+  router: Pick<Router, "namedOfferings" | "slotsOf"> | undefined,
   part: { model?: string | undefined; override_model_id?: string | undefined },
   program: Pick<TaskRecord, "shape"> | undefined,
   captainModel?: string,
+  opens?: PiModelRef,
 ): string | undefined {
   const { model } = part;
-  if (!model || part.override_model_id !== model || program?.shape?.premium_ask) return undefined;
-  if (captainModel && router && sameNamedModel(router, model, captainModel)) return undefined;
-  return router?.namedSlots(model).includes("premium") ? model : undefined;
+  if (!model || !router || part.override_model_id !== model || program?.shape?.premium_ask)
+    return undefined;
+  const consented = new Set(captainModel ? router.namedOfferings(captainModel) : []);
+  const unasked = (key: string) =>
+    !consented.has(key) && router.slotsOf(parseOfferingKey(key)).includes("premium");
+  if (opens) return unasked(offeringKey(opens)) ? model : undefined;
+  const reached = router.namedOfferings(model);
+  return reached.length && reached.every(unasked) ? model : undefined;
 }
 
 /**
@@ -98,15 +112,4 @@ export function programCaptainModel(
   return program
     ? tasks.crewFilingOrigin(program.id)?.shape?.override_model_id?.trim() || undefined
     : undefined;
-}
-
-/**
- * Whether two names reach one model, each resolved as R0 resolves a name
- * (`Router.namedOfferings`). Comparing the text alone would let a captain's
- * whole key consent to another provider's model whose own id is that key.
- */
-function sameNamedModel(router: Pick<Router, "namedOfferings">, a: string, b: string): boolean {
-  if (a === b) return true;
-  const reached = new Set(router.namedOfferings(b));
-  return router.namedOfferings(a).some((key) => reached.has(key));
 }

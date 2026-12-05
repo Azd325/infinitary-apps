@@ -794,12 +794,12 @@ describe("a model the captain named", () => {
       bucket: "premium",
       rule: "R0",
     },
-    named: { model: fable, served: true },
+    named: { model: fable, served: true, exact: false },
   };
   const substitutes: RoutePreview = {
     ...opus,
     preferenceRank: 1,
-    named: { model: fable, served: false },
+    named: { model: fable, served: false, exact: false },
   };
   const macMini: PlacementCandidate = {
     ...thisMac,
@@ -808,9 +808,9 @@ describe("a model the captain named", () => {
     model: substitutes,
   };
 
-  // Outside issue #227 review: Automatic weighs the named whole key before either computer's
-  // room, so a computer serving only another provider's model whose own id is that key never
-  // takes the task from one serving the key itself, whichever is listed first.
+  // Outside issue #227 review: a name that is a whole key on one computer and only another
+  // provider's model's own id on another names the key, so the own-id computer never takes the
+  // task, whichever is listed first, and neither does a decision model's pick of it.
   it("starts where the named whole key is served over a computer whose model only has that text as its own id", () => {
     const named = "anthropic-claude/claude-fable-5";
     const previewOn = (models: { provider: string; id: string }[]) =>
@@ -850,6 +850,18 @@ describe("a model the captain named", () => {
         id: "claude-fable-5",
       });
     }
+    const picked = evaluatePlacement({
+      requirements,
+      candidates: [
+        { ...thisMac, model: exact },
+        { ...macMini, model: collision },
+      ],
+      reservations: [],
+      pick: { computerId: "mac-mini", mode: "start" },
+    });
+    expect(picked.picked).toBeUndefined();
+    expect(picked.chosen?.computerId).toBeNull();
+    expect(picked.candidates[1]?.rejections).toContain("model-unavailable");
   });
 
   it("never starts on a computer that would run another model, even when the decision model picks it", () => {

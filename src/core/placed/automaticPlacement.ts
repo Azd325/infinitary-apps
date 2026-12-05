@@ -256,8 +256,14 @@ export class AutomaticPlacement {
           taskId: record.id,
         });
         // The computer it chose no longer serves the model the captain named:
-        // it waits there for it, as a new start waits, and never swaps.
-        if (preview?.named && !preview.named.served)
+        // it waits there for it, as a new start waits, and never swaps. That
+        // includes a computer that lost the named whole key and now serves
+        // only another model whose own id is that text.
+        const committedKey = `${existing.snapshot.model.provider}/${existing.snapshot.model.id}`;
+        const choiceKey = preview?.result.choice
+          ? `${preview.result.choice.provider}/${preview.result.choice.id}`
+          : undefined;
+        if (preview?.named && (!preview.named.served || choiceKey !== committedKey))
           return {
             wait: { kind: "model", words: placementNamedModelWait(preview.named.model) },
             namedUnserved: preview.named.model,

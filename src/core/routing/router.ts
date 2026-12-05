@@ -103,9 +103,10 @@ export type RoutePreview = {
   /**
    * The model the captain named for the task (rule R0), as named, and
    * whether this routing serves it: Automatic places such a task only where
-   * it is served, or waits and asks (`evaluatePlacement`).
+   * it is served, or waits and asks (`evaluatePlacement`). `exact` says it is
+   * served as the whole provider/model key, not as another model's own id.
    */
-  named?: { model: string; served: boolean };
+  named?: { model: string; served: boolean; exact: boolean };
   requiresReasoningWait: boolean;
   /** Every candidate weighed, with its score and reading; saved with the decision. */
   candidates?: RoutingCandidateFact[];
@@ -505,13 +506,9 @@ export class Router {
     const offset = modelId ? 1 : 0;
     const servesNamed = Boolean(askPin && matches(askPin));
     if (modelId) result.named = servesNamed;
-    // Automatic weighs computers by this rank before their room, so a
-    // computer serving the named whole key wins over one serving only a
-    // model whose own id is that text; both still rank before any pin.
+    const exact = Boolean(servesNamed && askPin && offeringKey(askPin) === modelId);
     const preferenceRank = servesNamed
-      ? askPin && offeringKey(askPin) === modelId
-        ? 0
-        : 0.5
+      ? 0
       : pinned >= 0
         ? offset + pinned
         : offset +
@@ -528,7 +525,7 @@ export class Router {
         : undefined,
       reasons: decision.reasons,
       preferenceRank,
-      ...(modelId ? { named: { model: modelId, served: servesNamed } } : {}),
+      ...(modelId ? { named: { model: modelId, served: servesNamed, exact } } : {}),
       requiresReasoningWait: requiresReasoningWait(shape, result),
       ...spentAtLevel(decision, options.pool),
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),

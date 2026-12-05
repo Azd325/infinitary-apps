@@ -1,3 +1,4 @@
+import type { Slot } from "@shared/modelSlots";
 import { describe, expect, it } from "vitest";
 import { callDigest, namedPremiumUnasked, programRefusal } from "./programScript";
 
@@ -62,10 +63,11 @@ describe("the digest that keys a call in the journal", () => {
 
 // INF-8592 finding 3 part 3: a program takes the model the captain named for its task. Rule: a
 // part whose script names a model placed at premium waits unless its program carries the
-// captain's premium ask or the name reaches the same model the captain named for the task that
-// started it. Outside issue #227: each name reaches what R0 resolves it to - a whole
-// provider/model key the record knows, otherwise every offering whose own id is the name, which
-// may itself hold a slash.
+// captain's premium ask or the offering it opens on is one the captain's named model reaches.
+// Outside issue #227: each name reaches what R0 resolves it to - a whole provider/model key the
+// record knows, otherwise every offering whose own id is the name, which may itself hold a
+// slash. The name alone refuses only when every offering it reaches is premium without consent;
+// otherwise the offering a session opens on decides.
 describe("the premium check on a part's named model", () => {
   const PROVIDERS = ["anthropic", "openrouter", "github-copilot"];
   // `anthropic/claude-fable-5-2` is OpenRouter's own id for a model another provider keys the same.
@@ -82,29 +84,50 @@ describe("the premium check on a part's named model", () => {
   /** The offerings one written name reaches: the known key itself, else every key of that own id. */
   const reach = (text: string) =>
     KNOWN.includes(text) ? [text] : KNOWN.filter((key) => key.slice(key.indexOf("/") + 1) === text);
-  const stub = (premiumIds: ReadonlySet<string>) => ({
+  const stub = (premium: ReadonlySet<string>) => ({
     namedOfferings: reach,
-    // The slot record places an id at premium under every provider that serves it.
-    namedSlots: (model: string) =>
-      reach(model).some((key) => premiumIds.has(key.slice(key.indexOf("/") + 1)))
-        ? (["premium"] as const).slice()
-        : [],
+    slotsOf: (ref: { provider: string; id: string }) =>
+      premium.has(`${ref.provider}/${ref.id}`) ? (["premium"] as Slot[]) : [],
   });
+  const ref = (key: string) => ({
+    provider: key.slice(0, key.indexOf("/")),
+    id: key.slice(key.indexOf("/") + 1),
+  });
+  const research = { shape: { kind: "research" as const } };
 
   it("refuses a part naming another provider's model whose own id is the captain's whole key", () => {
-    const router = stub(new Set(["anthropic/claude-fable-5-2"]));
     const model = "openrouter/anthropic/claude-fable-5-2";
+    const router = stub(new Set([model, "anthropic/claude-fable-5-2"]));
+    const part = { model, override_model_id: model };
+    expect(namedPremiumUnasked(router, part, research, "anthropic/claude-fable-5-2")).toBe(model);
     expect(
-      namedPremiumUnasked(
-        router,
-        { model, override_model_id: model },
-        { shape: { kind: "research" } },
-        "anthropic/claude-fable-5-2",
-      ),
+      namedPremiumUnasked(router, part, research, "anthropic/claude-fable-5-2", ref(model)),
     ).toBe(model);
   });
 
-  it("holds for 20,000 seeded cases of names, slots, asks and the captain's model", () => {
+  it("refuses at the open a premium offering the captain's pick does not reach, though the name also reaches one it does", () => {
+    const model = "claude-fable-5-2";
+    const router = stub(new Set(["anthropic/claude-fable-5-2", "openrouter/claude-fable-5-2"]));
+    const part = { model, override_model_id: model };
+    const captain = "anthropic/claude-fable-5-2";
+    expect(namedPremiumUnasked(router, part, research, captain, ref(captain))).toBeUndefined();
+    expect(
+      namedPremiumUnasked(router, part, research, captain, ref("openrouter/claude-fable-5-2")),
+    ).toBe(model);
+  });
+
+  it("refuses at the open the premium model a name falls to while the whole key it names is off", () => {
+    // `anthropic/claude-fable-5-2` is known but Off, so it sits in no slot; the session would
+    // open on OpenRouter's premium model whose own id is that key.
+    const model = "anthropic/claude-fable-5-2";
+    const collision = "openrouter/anthropic/claude-fable-5-2";
+    const router = stub(new Set([collision]));
+    const part = { model, override_model_id: model };
+    expect(namedPremiumUnasked(router, part, research)).toBeUndefined();
+    expect(namedPremiumUnasked(router, part, research, undefined, ref(collision))).toBe(model);
+  });
+
+  it("holds for 20,000 seeded cases of names, slots, asks, the captain's model and the opened offering", () => {
     // mulberry32: a linear congruential step's low bits repeat, which left whole cases unreached.
     let seed = 8592;
     const next = (n: number) => {
@@ -122,21 +145,25 @@ describe("the premium check on a part's named model", () => {
     for (let n = 0; n < 20_000; n += 1) {
       const part = name();
       const captain = next(4) === 0 ? undefined : name();
-      const premiumIds = new Set(IDS.filter(() => next(2) === 0));
+      const premium = new Set(KNOWN.filter(() => next(2) === 0));
       const premiumAsk = next(4) === 0;
       const model = written(part);
-      const atPremium = reach(model).some((key) => premiumIds.has(key.slice(key.indexOf("/") + 1)));
-      const consented =
-        captain !== undefined && reach(model).some((key) => reach(written(captain)).includes(key));
-      const expected = atPremium && !premiumAsk && !consented;
+      const reached = reach(model);
+      // Half the cases open a session on one of the offerings the name reaches.
+      const opens = reached.length && next(2) === 0 ? pick(reached) : undefined;
+      const consented = new Set(captain ? reach(written(captain)) : []);
+      const unasked = (key: string) => premium.has(key) && !consented.has(key);
+      const expected =
+        !premiumAsk && (opens ? unasked(opens) : reached.length > 0 && reached.every(unasked));
       expect(
         namedPremiumUnasked(
-          stub(premiumIds),
+          stub(premium),
           { model, override_model_id: model },
           { shape: { kind: "research", ...(premiumAsk ? { premium_ask: true } : {}) } },
           captain ? written(captain) : undefined,
+          opens ? ref(opens) : undefined,
         ),
-        JSON.stringify({ part, captain, premiumAsk, premium: [...premiumIds] }),
+        JSON.stringify({ part, captain, premiumAsk, opens, premium: [...premium] }),
       ).toBe(expected ? model : undefined);
     }
   });
