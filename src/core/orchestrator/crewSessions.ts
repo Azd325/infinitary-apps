@@ -417,7 +417,8 @@ export class CrewSessions {
   /**
    * What a crewmate whose conversation replaced its task's earlier one is
    * told first, queued once on its lane: the brief its first turn served,
-   * read back off the record, and where its earlier conversation's
+   * read back off the record (a review's comes as its current assignment
+   * instead, `refreshReview`), and where its earlier conversation's
    * transcript is saved on the computer it runs on. The turn that brings it
    * back serves the wake first, and a quit before that turn ends clean
    * still has the row.
@@ -428,10 +429,15 @@ export class CrewSessions {
     machine: string,
     restart: CrewmateRestart,
   ): void {
-    const briefed = this.core.options.tasks
-      .timeline(taskId)
-      .filter((event) => event.kind === "briefed")
-      .at(-1);
+    // A review's first brief names a version that may have moved: its restarted turn is
+    // served the current assignment instead, so the reviewer reads its brief once.
+    const review = this.core.reviewBuilderOf(this.core.options.tasks.get(taskId)) !== undefined;
+    const briefed = review
+      ? undefined
+      : this.core.options.tasks
+          .timeline(taskId)
+          .filter((event) => event.kind === "briefed")
+          .at(-1);
     const brief = briefed ? this.core.options.tasks.servedBrief(briefed) : undefined;
     const earlier = this.savedConversation(taskId, machine, restart.from);
     this.core.options.inbox.enqueueWake(

@@ -79,8 +79,13 @@ export class ReviewReads {
     return this.host.options.tasks.get(record.parentId);
   }
 
-  /** Refresh only between review turns; never move a checkout under a running reviewer. */
-  async refreshReview(task: TaskRuntime): Promise<string | undefined> {
+  /**
+   * Refresh only between review turns; never move a checkout under a running reviewer.
+   * `restarted`: this turn opens a new conversation, whose restart reason carries no
+   * brief for a review (`CrewSessions.recordRestart`), so the assignment is served
+   * even when it is still the first one.
+   */
+  async refreshReview(task: TaskRuntime, restarted = false): Promise<string | undefined> {
     const review = this.host.options.tasks.get(task.id);
     const builder = this.reviewBuilderOf(review);
     if (!review || !builder) return undefined;
@@ -98,7 +103,9 @@ export class ReviewReads {
       if (firstAssignment) return undefined;
       throw caught;
     });
-    if (!facts || (firstAssignment && facts.headSha === review.delivery?.headSha)) return undefined;
+    if (!facts) return restarted ? review.prompt || undefined : undefined;
+    if (firstAssignment && !restarted && facts.headSha === review.delivery?.headSha)
+      return undefined;
     this.host.options.tasks.delivery.recordChangeEvidence(review.id, {
       validationAssignment: validationAssignment(builder.delivery?.liveValidation, facts.headSha),
     });

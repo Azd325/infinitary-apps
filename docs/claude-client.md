@@ -313,6 +313,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   So does one whose task gained or lost a tool, since the client would serve the tool list it recorded, offering the lost tool and never the new one (`claudeCrewContract.integration.test.ts`).
   The supervisor notes the move on the task's timeline and records the new conversation at once.
   Why, the task's key, where the earlier transcript is saved and the brief its first turn served are a once-named wake on the task's lane (`conversation-restart`, rendered by `renderWake` from `crewmateRestartText`).
+  A review's wake carries no brief, since its first brief can name a version the builder has moved past: the restarted turn serves the current review assignment instead, so the reviewer reads its brief once (`refreshReview`).
   The turn that brings the crewmate back serves that wake first, so the reason rides the same message, and a quit before that turn ends clean still delivers it.
   A conversation that could not be reopened at all is carried the same way.
   A conversation on a computer that runs work is carried the same way whether the home opens it there or reopens it after that computer restarted (`docs/helper.md`, "That computer restarts").

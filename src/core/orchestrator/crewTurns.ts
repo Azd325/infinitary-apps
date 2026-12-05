@@ -251,7 +251,10 @@ export class CrewTurns {
       // turn carries them only when its conversation does not hold the
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
-      const assignment = await this.core.refreshReview(task);
+      const restarted = ids.some(
+        (id) => this.core.options.inbox.get(id)?.facts?.kind === "conversation-restart",
+      );
+      const assignment = await this.core.refreshReview(task, restarted);
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
