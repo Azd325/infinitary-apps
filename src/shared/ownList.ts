@@ -64,8 +64,9 @@ const LONGEST_NAME = Math.min(
 /**
  * The numbered forms of a name, in the order a rename tries them: its name and
  * each number from 2, the name shortened where an id would cut the number off
- * (an id keeps 30 characters of its name). Shortened to one character, each
- * number gives its own id, so `count` numbers always hold a free one.
+ * (an id keeps 30 characters of its name). Each number ends in an id that
+ * keeps it, so the count plus one numbers tried give that many ids, one of
+ * which `count` taken ids always leave free.
  */
 function* numberedForms(name: string, count: number): Generator<{ name: string; id: string }> {
   for (let n = 2; n <= count + 2; n += 1) {
@@ -74,10 +75,8 @@ function* numberedForms(name: string, count: number): Generator<{ name: string; 
       const candidate = `${name.slice(0, keep).trimEnd()}${suffix}`;
       const id = ownStyleId(candidate);
       yield { name: candidate, id };
-      // Shorter only while the id cut the number off; an id that keeps it, or one
-      // made from a name with no letters an id keeps, takes the next number instead.
-      if (id.endsWith(`-${n}`) || !/[a-z0-9]/.test(candidate.normalize("NFKD").toLowerCase()))
-        break;
+      // Shorter only while the id cut the number off; an id that keeps it takes the next number instead.
+      if (id.endsWith(`-${n}`)) break;
     }
   }
 }
