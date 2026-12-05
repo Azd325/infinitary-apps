@@ -420,7 +420,7 @@ describe("the first mate's seat on Antigravity", () => {
       { contextUsed: 25_039 },
       call("first"),
       call("second"),
-      { think: "Two more." },
+      // A request with no thinking: only its context report opens it.
       { contextUsed: 29_385 },
       call("third"),
       call("fourth"),
