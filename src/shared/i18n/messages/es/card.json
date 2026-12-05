@@ -470,6 +470,7 @@
   "cardSpentStartNoRoom": "Ningún otro modelo con sesión iniciada allí tiene asignación. Tu primer oficial se entera cuando se restablezca.",
   "cardSpentStartReset": "Su asignación se restableció",
   "cardSpentStartResets": "Se restablece a las {time}.",
+  "cardSpentStartRestarted": "La app se reinició; el próximo inicio detenido volverá a preguntar",
   "cardSpentStartRoom": "Con sesión iniciada allí y con asignación: {models}. Tu elección también cubre el trabajo posterior que se detenga allí, hasta el restablecimiento.",
   "cardSpentStartRun": "Ejecutar en {model}",
   "cardSpentStartTitle": "¿Iniciar el trabajo detenido en {where} con otro modelo?",

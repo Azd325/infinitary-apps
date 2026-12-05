@@ -470,6 +470,7 @@
   "cardSpentStartNoRoom": "Aucun autre modèle connecté là-bas n’a d’allocation. Votre second est prévenu à la réinitialisation.",
   "cardSpentStartReset": "Son allocation s’est réinitialisée",
   "cardSpentStartResets": "Elle se réinitialise à {time}.",
+  "cardSpentStartRestarted": "L’app a redémarré ; le prochain démarrage bloqué redemandera",
   "cardSpentStartRoom": "Connectés là-bas avec de l’allocation : {models}. Votre choix couvre aussi le travail qu’elle arrête là-bas ensuite, jusqu’à la réinitialisation.",
   "cardSpentStartRun": "Exécuter sur {model}",
   "cardSpentStartTitle": "Démarrer le travail arrêté sur {where} avec un autre modèle ?",

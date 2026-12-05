@@ -819,6 +819,7 @@
 "cardSpentStartNoRoom" = "No other model signed in there has room. Your first mate hears when it resets.";
 "cardSpentStartReset" = "Its allowance reset";
 "cardSpentStartResets" = "It resets at %1$@.";
+"cardSpentStartRestarted" = "The app restarted; the next stopped start asks again";
 "cardSpentStartRoom" = "Signed in there with room: %1$@. Your choice also covers later work it stops there, until the reset.";
 "cardSpentStartRun" = "Run on %1$@";
 "cardSpentStartTitle" = "Start the stopped work on %1$@ on another model?";

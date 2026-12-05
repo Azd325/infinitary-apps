@@ -199,8 +199,9 @@ describe("a start a spent allowance stops", () => {
   });
 
   // INF-9185 F3: a restart forgets the answer, so a card it left would have buttons that do nothing.
-  it("withdraws a card a previous run left when the app starts", async () => {
-    const { card } = world(3 * HOUR, {
+  // F14: its reason names the restart, since the allowance is usually still spent.
+  it("withdraws a card a previous run left when the app starts, saying the app restarted", async () => {
+    const { card, cardStore } = world(3 * HOUR, {
       savedCards: [
         {
           id: CARD,
@@ -217,6 +218,9 @@ describe("a start a spent allowance stops", () => {
     });
     await tick();
     expect(card()).toBeUndefined();
+    expect(cardStore.resolutionOf(CARD)?.action).toBe(
+      "The app restarted; the next stopped start asks again",
+    );
   });
 });
 

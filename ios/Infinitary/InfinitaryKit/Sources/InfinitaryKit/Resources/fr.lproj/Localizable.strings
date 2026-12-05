@@ -819,6 +819,7 @@
 "cardSpentStartNoRoom" = "Aucun autre modèle connecté là-bas n’a d’allocation. Votre second est prévenu à la réinitialisation.";
 "cardSpentStartReset" = "Son allocation s’est réinitialisée";
 "cardSpentStartResets" = "Elle se réinitialise à %1$@.";
+"cardSpentStartRestarted" = "L’app a redémarré ; le prochain démarrage bloqué redemandera";
 "cardSpentStartRoom" = "Connectés là-bas avec de l’allocation : %1$@. Votre choix couvre aussi le travail qu’elle arrête là-bas ensuite, jusqu’à la réinitialisation.";
 "cardSpentStartRun" = "Exécuter sur %1$@";
 "cardSpentStartTitle" = "Démarrer le travail arrêté sur %1$@ avec un autre modèle ?";

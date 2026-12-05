@@ -875,6 +875,7 @@ public enum PhoneMessages {
     public static func `cardSpentStartNoRoom`() -> String { PhoneWords.format("cardSpentStartNoRoom", []) }
     public static func `cardSpentStartReset`() -> String { PhoneWords.format("cardSpentStartReset", []) }
     public static func `cardSpentStartResets`(`time`: String) -> String { PhoneWords.format("cardSpentStartResets", [`time`]) }
+    public static func `cardSpentStartRestarted`() -> String { PhoneWords.format("cardSpentStartRestarted", []) }
     public static func `cardSpentStartRoom`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoom", [`models`]) }
     public static func `cardSpentStartRun`(`model`: String) -> String { PhoneWords.format("cardSpentStartRun", [`model`]) }
     public static func `cardSpentStartTitle`(`where`: String) -> String { PhoneWords.format("cardSpentStartTitle", [`where`]) }
@@ -6951,6 +6952,7 @@ extension PhoneWords {
         "cardSpentStartNoRoom": [],
         "cardSpentStartReset": [],
         "cardSpentStartResets": ["time"],
+        "cardSpentStartRestarted": [],
         "cardSpentStartRoom": ["models"],
         "cardSpentStartRun": ["model"],
         "cardSpentStartTitle": ["where"],

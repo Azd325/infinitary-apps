@@ -220,7 +220,7 @@ export class SpentStarts {
   withdrawLeftovers(): void {
     for (const card of [...this.core.cards.values()]) {
       if (card.author === "host" && card.id.startsWith(SPENT_START_CARD_PREFIX))
-        this.core.cards.hostCards.withdrawHostCard(card.id, m.cardSpentStartReset());
+        this.core.cards.hostCards.withdrawHostCard(card.id, m.cardSpentStartRestarted());
     }
   }
 

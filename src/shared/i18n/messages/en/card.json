@@ -443,6 +443,7 @@
   "cardSpentStartNoRoom": "No other model signed in there has room. Your first mate hears when it resets.",
   "cardSpentStartReset": "Its allowance reset",
   "cardSpentStartResets": "It resets at {time}.",
+  "cardSpentStartRestarted": "The app restarted; the next stopped start asks again",
   "cardSpentStartRoom": "Signed in there with room: {models}. Your choice also covers later work it stops there, until the reset.",
   "cardSpentStartRun": "Run on {model}",
   "cardSpentStartTitle": "Start the stopped work on {where} on another model?",

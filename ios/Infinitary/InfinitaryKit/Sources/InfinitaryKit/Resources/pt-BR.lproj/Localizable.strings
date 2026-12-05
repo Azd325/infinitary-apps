@@ -819,6 +819,7 @@
 "cardSpentStartNoRoom" = "Nenhum outro modelo conectado lá tem franquia. Seu imediato fica sabendo quando ela renovar.";
 "cardSpentStartReset" = "A franquia renovou";
 "cardSpentStartResets" = "Ela renova às %1$@.";
+"cardSpentStartRestarted" = "O app reiniciou; o próximo início interrompido pergunta de novo";
 "cardSpentStartRoom" = "Conectados lá e com franquia: %1$@. Sua escolha também vale para trabalho que ela parar lá depois, até a renovação.";
 "cardSpentStartRun" = "Executar em %1$@";
 "cardSpentStartTitle" = "Iniciar o trabalho parado em %1$@ com outro modelo?";

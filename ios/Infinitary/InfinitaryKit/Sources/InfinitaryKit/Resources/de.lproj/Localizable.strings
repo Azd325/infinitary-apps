@@ -819,6 +819,7 @@
 "cardSpentStartNoRoom" = "Kein anderes dort angemeldetes Modell hat Kontingent. Dein Erster Offizier erfährt, wann es zurückgesetzt wird.";
 "cardSpentStartReset" = "Sein Kontingent wurde zurückgesetzt";
 "cardSpentStartResets" = "Es wird um %1$@ zurückgesetzt.";
+"cardSpentStartRestarted" = "Die App wurde neu gestartet; der nächste angehaltene Start fragt erneut";
 "cardSpentStartRoom" = "Dort angemeldet und mit Kontingent: %1$@. Deine Wahl gilt bis zum Zurücksetzen auch für spätere Arbeit, die es dort anhält.";
 "cardSpentStartRun" = "Auf %1$@ ausführen";
 "cardSpentStartTitle" = "Die angehaltene Arbeit auf %1$@ mit einem anderen Modell starten?";

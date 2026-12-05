@@ -848,6 +848,7 @@
   {"said":{"m":"cardSpentStartNoRoom"},"words":"No other model signed in there has room. Your first mate hears when it resets."},
   {"said":{"m":"cardSpentStartReset"},"words":"Its allowance reset"},
   {"said":{"m":"cardSpentStartResets","a":{"time":"‹time›"}},"words":"It resets at ‹time›."},
+  {"said":{"m":"cardSpentStartRestarted"},"words":"The app restarted; the next stopped start asks again"},
   {"said":{"m":"cardSpentStartRoom","a":{"models":"‹models›"}},"words":"Signed in there with room: ‹models›. Your choice also covers later work it stops there, until the reset."},
   {"said":{"m":"cardSpentStartRun","a":{"model":"‹model›"}},"words":"Run on ‹model›"},
   {"said":{"m":"cardSpentStartTitle","a":{"where":"‹where›"}},"words":"Start the stopped work on ‹where› on another model?"},

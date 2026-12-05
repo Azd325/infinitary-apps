@@ -416,6 +416,7 @@
   "cardSpentStartNoRoom": "そこでサインイン済みのほかのモデルにも利用枠がありません。リセットされると航海士に伝わります。",
   "cardSpentStartReset": "利用枠がリセットされました",
   "cardSpentStartResets": "{time} にリセットされます。",
+  "cardSpentStartRestarted": "アプリが再起動しました。次に止まった開始で改めて確認します",
   "cardSpentStartRoom": "そこでサインイン済みで利用枠があるモデル：{models}。あなたの選択は、リセットまでそこで止まる後の作業にも適用されます。",
   "cardSpentStartRun": "{model} で実行",
   "cardSpentStartTitle": "{where} で止まった作業を別のモデルで始めますか？",

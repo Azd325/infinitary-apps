@@ -819,6 +819,7 @@
 "cardSpentStartNoRoom" = "그곳에 로그인된 다른 모델에도 한도가 남아 있지 않아요. 재설정되면 일등항해사가 알게 돼요.";
 "cardSpentStartReset" = "사용 한도가 재설정되었어요";
 "cardSpentStartResets" = "%1$@에 재설정돼요.";
+"cardSpentStartRestarted" = "앱이 다시 시작되었어요. 다음에 멈춘 시작에서 다시 물어봐요";
 "cardSpentStartRoom" = "그곳에 로그인되어 있고 한도가 남은 모델: %1$@. 선택한 내용은 재설정될 때까지 그곳에서 멈추는 이후 작업에도 적용돼요.";
 "cardSpentStartRun" = "%1$@에서 실행";
 "cardSpentStartTitle" = "%1$@에서 멈춘 작업을 다른 모델로 시작할까요?";

@@ -416,6 +416,7 @@
   "cardSpentStartNoRoom": "在那里已登录的其他模型也没有额度。额度重置时你的大副会收到通知。",
   "cardSpentStartReset": "额度已重置",
   "cardSpentStartResets": "额度将在 {time} 重置。",
+  "cardSpentStartRestarted": "应用已重启；下次启动受阻时会再次询问",
   "cardSpentStartRoom": "在那里已登录且有额度的模型：{models}。在重置之前，你的选择也适用于之后在那里因此停下的工作。",
   "cardSpentStartRun": "改用 {model} 运行",
   "cardSpentStartTitle": "用另一个模型开始 {where} 上停下的工作？",
