@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
@@ -14,11 +14,7 @@ import type { ModelSession, SessionEvent, SessionResume } from "../session/sessi
 import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { AntigravityOffers } from "./antigravityModels";
-import {
-  ANTIGRAVITY_PERSONAL_MCP,
-  ANTIGRAVITY_PERSONAL_OFF,
-  ANTIGRAVITY_WORDS,
-} from "./antigravitySession";
+import { ANTIGRAVITY_WORDS } from "./antigravitySession";
 import { createAntigravitySessionFactory } from "./session";
 
 /**
@@ -136,6 +132,7 @@ function setUp(
     spec,
     cwd,
     personHome,
+    recordDir,
   };
 }
 
@@ -351,16 +348,27 @@ describe("an Antigravity crewmate", () => {
     const on = shared.prompts()[0]?.[0] ?? "";
     expect(on).toContain("Write commit subjects in lowercase.");
     expect(on).toContain(`- tidy-imports (${join(skill, "SKILL.md")}): Sort imports.`);
-    expect(on).not.toContain(ANTIGRAVITY_PERSONAL_OFF);
-    // Never the program's personal MCP servers, which Pi and Claude never offer either.
-    expect(on).toContain(ANTIGRAVITY_PERSONAL_MCP);
 
     const kept = setUp({ turns: [[{ say: "One." }]] }, { personal: false });
     writeFileSync(join(kept.personHome, "AGENTS.md"), "Write commit subjects in lowercase.");
     await (await kept.start()).prompt("Begin.");
     const off = kept.prompts()[0]?.[0] ?? "";
     expect(off).not.toContain("Write commit subjects in lowercase.");
-    expect(off).toContain(ANTIGRAVITY_PERSONAL_OFF);
+  });
+
+  it("runs a crewmate's program in a folder of its own beside its record, never the person's own", async () => {
+    // Intent: the captain's choice on INF-9194, "Run each crewmate in an
+    // Antigravity folder of Infinitary's own, as your first mate already
+    // does": the program loads the skills and servers of the folder it runs
+    // in, and they share its tool budget with the app's own tools.
+    const run = setUp({ turns: [[{ say: "One." }], [{ say: "Two." }]] });
+    const session = await run.start();
+    await session.prompt("Begin.");
+    const own = join(run.recordDir, "antigravity");
+    const started = run.log().filter((entry) => entry.started !== undefined);
+    expect(started.map((entry) => entry.started)).toEqual([{ geminiDir: own }]);
+    expect(own.startsWith(run.personHome)).toBe(false);
+    expect(statSync(own).mode & 0o777).toBe(0o700);
   });
 
   it("serves its tools to a program that names no MCP capability but lists them, as the installed 1.5.6 does", async () => {

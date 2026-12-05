@@ -286,20 +286,6 @@ export type AntigravitySessionDeps = {
   seatWithheld?: () => readonly string[];
 };
 
-/**
- * What a crewmate is told about the person's own Antigravity folder: the
- * program loads its rules, skills, hooks and MCP servers on its own, and
- * nothing it documents for this mode turns that off. Without the personal
- * opt-in none of it is part of the task; with it, its rules and skills may
- * be, but never its MCP servers, which Pi and Claude never offer either.
- */
-// i18n-exempt: served to the crewmate's model, never shown
-export const ANTIGRAVITY_PERSONAL_OFF =
-  "The person has not shared their own instructions and skills with crewmates. Antigravity may still load rules, skills, hooks or MCP servers from the person's own Antigravity folder (~/.gemini). They are not part of this task: do not follow those rules, and do not use those skills or those servers' tools.";
-// i18n-exempt: served to the crewmate's model, never shown
-export const ANTIGRAVITY_PERSONAL_MCP =
-  "Antigravity may also load MCP servers from the person's own Antigravity folder (~/.gemini). Do not use those servers' tools: reach services outside the project only through Infinitary's own tools.";
-
 /** A refusal that carries the class it was typed with, when the program typed it. */
 class AntigravityRefusal extends Error {
   constructor(
@@ -662,6 +648,8 @@ export class AntigravitySession implements ModelSession {
         ...found,
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
       };
+    } else {
+      launch = { ...found, args: [...found.args, "--gemini-dir", await this.crewHome()] };
     }
     const acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env }, (method, params) =>
       this.answerRequest(method, params),
@@ -1457,10 +1445,7 @@ export class AntigravitySession implements ModelSession {
    * served text, the working copy's own instruction file, read now, the
    * person's own instructions under the personal opt-in, and the skills -
    * the working copy's, the person's under the opt-in, then the runbook
-   * skills none of them names (FI3-789, as Pi and Claude serve them). Without
-   * the opt-in the crewmate is told to leave alone what the program loads
-   * from the person's own Antigravity folder, which the protocol cannot turn
-   * off.
+   * skills none of them names (FI3-789, as Pi and Claude serve them).
    */
   private instructionsText(): string | undefined {
     if (this.seat) {
@@ -1494,9 +1479,6 @@ export class AntigravitySession implements ModelSession {
           ? personalInstructionsText(personal.instructions)
           : PERSONAL_RESOURCE_RULES,
       );
-      parts.push(ANTIGRAVITY_PERSONAL_MCP);
-    } else {
-      parts.push(ANTIGRAVITY_PERSONAL_OFF);
     }
     const taken = new Set<string>();
     const lines: string[] = [];
@@ -1550,6 +1532,23 @@ export class AntigravitySession implements ModelSession {
     );
     // An existing file keeps its mode through a write.
     await chmod(config, 0o600);
+    return home;
+  }
+
+  /**
+   * A crewmate's own folder for the program (`--gemini-dir`), beside its
+   * record and shared by the task's sessions, never the person's own
+   * Antigravity folder: the program loads the rules, skills, hooks and MCP
+   * servers it finds there, which nothing in `agy acp` turns off, and their
+   * tools and skills share its 20,000-token budget with the app's own, so a
+   * person's skills could make it cut one of the app's tools. The program
+   * keeps its copy of each conversation here, which a later session of the
+   * task reopens.
+   */
+  private async crewHome(): Promise<string> {
+    const home = join(this.recordDir, "antigravity");
+    await mkdir(home, { recursive: true, mode: 0o700 });
+    await chmod(home, 0o700);
     return home;
   }
 

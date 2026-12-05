@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
@@ -24,9 +24,10 @@ import { agyServedTool, agyTokens } from "./toolBudget";
  *
  * OPT-IN ONLY (`INFINITARY_ANTIGRAVITY_TOOLS_LIVE=1`), never in CI: it spends
  * one turn of the person's Google AI plan, so a crewmate asks the person
- * first. The program runs in a scratch folder of its own (`--gemini-dir`),
- * so none of the person's own skills or servers share the budget, and every
- * tool answers through a stand-in, so nothing reaches the person's cards,
+ * first. The program runs in the crewmate's own folder beside its record,
+ * as the app runs it (`--gemini-dir`), here inside a scratch folder, so none
+ * of the person's own skills or servers share the budget, and every tool
+ * answers through a stand-in, so nothing reaches the person's cards,
  * tasks or project host. It never starts a sign-in: a signed-out program
  * fails with the signed-out words.
  */
@@ -39,9 +40,7 @@ vi.setConfig({ testTimeout: 300_000 });
 describe.runIf(LIVE)("Antigravity on this computer's own sign-in", () => {
   it("runs the largest of the app's crewmate tools and emit_card, cutting none", async () => {
     const home = scratchDir("infinitary-antigravity-live-");
-    const geminiDir = join(home, "gemini");
     const cwd = join(home, "project");
-    mkdirSync(geminiDir, { recursive: true });
     mkdirSync(cwd, { recursive: true });
     const tools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate());
     const largest = tools
@@ -52,7 +51,7 @@ describe.runIf(LIVE)("Antigravity on this computer's own sign-in", () => {
       clientVersion: "0.0.0-live",
       launch: (env) => {
         const command = resolveAgyExecutable(env);
-        return command ? { command, args: ["acp", "--gemini-dir", geminiDir] } : undefined;
+        return command ? { command, args: ["acp"] } : undefined;
       },
     });
     const spec = codingSpec({
@@ -83,5 +82,7 @@ describe.runIf(LIVE)("Antigravity on this computer's own sign-in", () => {
     expect(called).toEqual(expect.arrayContaining([largest, "emit_card"]));
     expect(readFileSync(path as string, "utf8")).not.toMatch(/is not enabled for server/);
     expect(failures).toEqual([]);
+    // The program kept its state in the crewmate's own folder, not the person's.
+    expect(readdirSync(join(home, "record", "antigravity")).length).toBeGreaterThan(0);
   });
 });
