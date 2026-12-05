@@ -96,7 +96,7 @@ describe("the Firstmate's served tool surface", () => {
 
   // INF-8950 finding 1: on Antigravity the first mate read a cut middle of
   // long answers. A seat pages inside what its client says it takes whole.
-  it("pages a long task list inside the Antigravity client's whole answer", async () => {
+  it("pages a long task list inside the Antigravity client's whole answer, read in one round of calls", async () => {
     const { tools, tasks } = await firstmateSeat({ controlProfile: ANTIGRAVITY_CONTROL_PROFILE });
     for (let index = 0; index < 60; index += 1) {
       seedTask(tasks, {
@@ -110,14 +110,18 @@ describe("the Firstmate's served tool surface", () => {
       if (!tool) throw new Error(`${name} is not served`);
       return tool.run(params);
     };
-    let page = parseAnswerPage((await run("tasks", { limit: 60 })).text);
-    const pages = [page];
-    while (page?.nextOffset) {
-      const text = (await run("read_more", { answer: page.answer, offset: page.nextOffset })).text;
-      expect(Buffer.byteLength(text)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
-      page = parseAnswerPage(text);
-      pages.push(page);
+    const firstText = (await run("tasks", { limit: 60 })).text;
+    expect(Buffer.byteLength(firstText)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
+    const first = parseAnswerPage(firstText);
+    if (!first) throw new Error("the first page has no page line");
+    // One round of calls, as the first page's list allows.
+    const rest = await Promise.all(
+      first.pageOffsets.map((offset) => run("read_more", { answer: first.answer, offset })),
+    );
+    for (const each of rest) {
+      expect(Buffer.byteLength(each.text)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
     }
+    const pages = [first, ...rest.map((each) => parseAnswerPage(each.text))];
     expect(pages.length).toBeGreaterThan(1);
     const whole = pages.map((each) => each?.text).join("");
     expect(whole).toMatch(/^60 of 60 matching tasks:/);

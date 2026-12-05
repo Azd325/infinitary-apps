@@ -114,6 +114,11 @@ describe("first mate answers paged inside the client's whole answer", () => {
       expect(parsed.every((page) => page?.length === answers.text.length)).toBe(true);
       expect(parsed.map((page) => page?.text).join("")).toBe(answers.text);
       expect(pages[0]).toMatch(/^This answer does not fit one read\. Read the rest with read_more/);
+      // The first page lists exactly the offsets the chain reaches, or none
+      // when the list would crowd out the page.
+      const listed = parsed[0]?.pageOffsets ?? [];
+      if (listed.length > 0) expect(listed).toEqual(parsed.slice(1).map((page) => page?.offset));
+      else expect(pages[0]).toMatch(/nextOffset continues\./);
     }
   });
 
@@ -123,6 +128,22 @@ describe("first mate answers paged inside the client's whole answer", () => {
     const first = parseAnswerPage((await tools[0].run({})).text);
     expect(first).toMatchObject({ offset: 1, length: 10_710 });
     expect(first?.nextOffset).toBeGreaterThan(1);
+  });
+
+  // The captain's pick on the review (INF-9087): the first page lists every
+  // page, so one round of read_more calls reads the rest, since Antigravity
+  // counts each round against the turn's 40 model requests.
+  it("lists every later page on the first, so one round of calls reads a 200,000-character answer", async () => {
+    const answers = { text: `${"row of the model list, with its words\n".repeat(5_300)}` };
+    const tools = pageToolAnswers([echoTool(answers).tool], ANTIGRAVITY_TOOL_ANSWER_WHOLE);
+    const first = parseAnswerPage((await tools[0].run({})).text);
+    if (!first) throw new Error("the first page has no page line");
+    expect(first.pageOffsets.length).toBeGreaterThan(20);
+    const rest = await Promise.all(
+      first.pageOffsets.map((offset) => readMoreOf(tools).run({ answer: first.answer, offset })),
+    );
+    const pages = [first, ...rest.map((page) => parseAnswerPage(page.text))];
+    expect(pages.map((page) => page?.text).join("")).toBe(answers.text);
   });
 
   it("reads further pages from the kept answer without running the tool again", async () => {

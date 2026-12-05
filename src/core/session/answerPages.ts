@@ -26,6 +26,10 @@ const KEPT_ANSWERS = 16;
 
 // i18n-exempt: served to the first mate, a model, never shown
 const FIRST_PAGE_NOTE =
+  "This answer does not fit one read. Read the rest with read_more before acting: one call for each offset in pageOffsets, all at once.";
+
+// i18n-exempt: served to the first mate, a model, never shown
+const CHAINED_NOTE =
   "This answer does not fit one read. Read the rest with read_more before acting; nextOffset continues.";
 
 function pageLine(answer: string, offset: number, next: number | null, length: number): string {
@@ -34,9 +38,12 @@ function pageLine(answer: string, offset: number, next: number | null, length: n
 }
 
 const PAGE_LINE = /^answer ([0-9a-f]+), offset (\d+), nextOffset (\d+|none), length (\d+)\n/m;
+const OFFSETS_LINE = /^pageOffsets ([\d, ]+)\n/m;
 
 export type AnswerPage = {
   answer: string;
+  /** Every later page's offset, which the first page alone lists. */
+  pageOffsets: number[];
   offset: number;
   nextOffset: number | null;
   length: number;
@@ -48,8 +55,10 @@ export function parseAnswerPage(page: string): AnswerPage | undefined {
   const match = PAGE_LINE.exec(page);
   if (!match) return undefined;
   const [line, answer = "", offset, next, length] = match;
+  const offsets = OFFSETS_LINE.exec(page)?.[1];
   return {
     answer,
+    pageOffsets: offsets ? offsets.split(", ").map(Number) : [],
     offset: Number(offset),
     nextOffset: next === "none" ? null : Number(next),
     length: Number(length),
@@ -66,7 +75,8 @@ function fits(text: string, whole: number): boolean {
  * One page of `text` from a 1-based character offset, as long as fits in
  * `whole` with its heading. It ends after a line break when one falls in
  * its second half, and never between the two halves of a surrogate pair,
- * so no character is split across pages.
+ * so no character is split across pages. `limit` ends it no later than
+ * that character index, where the next listed page starts.
  */
 export function answerPage(
   answer: string,
@@ -74,11 +84,12 @@ export function answerPage(
   offset: number,
   whole: number,
   heading = "",
+  limit = text.length,
 ): string {
   const start = offset - 1;
   const head = (next: number | null) => heading + pageLine(answer, offset, next, text.length);
   let low = start;
-  let high = text.length;
+  let high = limit;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
     const next = mid < text.length ? mid + 1 : null;
@@ -86,7 +97,7 @@ export function answerPage(
     else high = mid - 1;
   }
   let end = low;
-  if (end < text.length) {
+  if (end < limit) {
     const code = text.charCodeAt(end - 1);
     if (end - 1 > start && code >= 0xd800 && code <= 0xdbff) end -= 1;
     const lineEnd = text.lastIndexOf("\n", end - 1) + 1;
@@ -97,6 +108,53 @@ export function answerPage(
     throw new Error("A tool answer's page line does not fit the client's whole answer");
   }
   return head(end < text.length ? end + 1 : null) + text.slice(start, end);
+}
+
+function pageEnd(page: string): number {
+  const parsed = parseAnswerPage(page);
+  if (!parsed) throw new Error("A tool answer's page has no page line");
+  return parsed.nextOffset ?? parsed.length + 1;
+}
+
+/** The offsets of the pages after one ending before `from`, as `read_more` serves them. */
+function laterOffsets(answer: string, text: string, from: number, whole: number): number[] {
+  const offsets: number[] = [];
+  for (
+    let offset = from;
+    offset <= text.length;
+    offset = pageEnd(answerPage(answer, text, offset, whole))
+  ) {
+    offsets.push(offset);
+  }
+  return offsets;
+}
+
+const offsetsLine = (offsets: number[]) => `pageOffsets ${offsets.join(", ")}\n`;
+
+/**
+ * The first page of a long answer. It lists every later page's offset, so
+ * the first mate reads them all in one round of `read_more` calls: a client
+ * such as Antigravity counts each round as a model request against the
+ * turn's bound. Each later page is the one `read_more` serves from its
+ * offset, so the first page ends where the list's first offset starts; a
+ * longer list can shorten the first page and so move every later offset,
+ * which is why the list is worked out again until it holds. An answer whose
+ * list would crowd out the page itself is read page by page through
+ * `nextOffset` instead.
+ */
+function firstPage(answer: string, text: string, whole: number): string {
+  const chained = answerPage(answer, text, 1, whole, `${CHAINED_NOTE}\n`);
+  let from = pageEnd(chained);
+  for (let round = 0; round < 8; round += 1) {
+    const offsets = laterOffsets(answer, text, from, whole);
+    const heading = `${FIRST_PAGE_NOTE}\n${offsetsLine(offsets)}`;
+    if (Buffer.byteLength(heading) > whole / 2) return chained;
+    const page = answerPage(answer, text, 1, whole, heading, from - 1);
+    const end = pageEnd(page);
+    if (end === from) return page;
+    from = end;
+  }
+  return chained;
 }
 
 /**
@@ -126,14 +184,7 @@ export function pageToolAnswers<const T extends readonly BoundTool[]>(
           run: async (params: unknown, signal?: AbortSignal): Promise<ToolOutput> => {
             const output = await tool.run(params, signal);
             if (fits(output.text, whole)) return output;
-            const text = answerPage(
-              keep(output.text),
-              output.text,
-              1,
-              whole,
-              `${FIRST_PAGE_NOTE}\n`,
-            );
-            return { ...output, text };
+            return { ...output, text: firstPage(keep(output.text), output.text, whole) };
           },
         },
   ) as unknown as { [K in keyof T]: T[K] };
@@ -143,7 +194,7 @@ export function pageToolAnswers<const T extends readonly BoundTool[]>(
     label: "Read more",
     // i18n-exempt: served to the first mate, a model, never shown
     description:
-      "Read on in a tool answer that did not fit one read: answer and offset come from its page line; nextOffset continues.",
+      "Read on in a tool answer that did not fit one read: answer comes from its page line, offset from its first page's pageOffsets, or nextOffset.",
     parameters: Type.Object({
       answer: Type.String(),
       offset: Type.Integer({ minimum: 1 }),
