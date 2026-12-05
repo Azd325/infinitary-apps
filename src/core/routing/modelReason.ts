@@ -27,7 +27,7 @@ export function chosen(
 export function modelReasonOf(
   task: Pick<TaskRecord, "id" | "model" | "shape" | "parentId">,
   sources: {
-    decisions: Pick<DecisionStore, "routing">;
+    decisions: Pick<DecisionStore, "routing"> & Partial<Pick<DecisionStore, "routingFacts">>;
     /** The models pinned in Settings now. */
     pins: () => readonly ModelPin[];
     /** A task's key by key or id; undefined when the record does not hold it. */
@@ -47,6 +47,10 @@ export function modelReasonOf(
     decision.rule === "R9" && builder
       ? chosen(sources.decisions, builder, decision.at)?.provider
       : undefined;
+  // The reviewer placement's own typed outcome, saved with the decision (INF-9161).
+  const facts = decision.rule === "R9" ? sources.decisions.routingFacts?.(decision.id) : undefined;
+  const kept =
+    facts?.kind === "routing-candidates" && facts.selection?.reviewer?.outcome === "kept";
   const reason = modelReasonSchema.safeParse({
     rule: decision.rule,
     asked: decision.bucket,
@@ -58,6 +62,7 @@ export function modelReasonOf(
       : {}),
     ...(reviewOf ? { reviewOf } : {}),
     ...(builderProvider && builderProvider !== decision.provider ? { elsewhere: true } : {}),
+    ...(kept ? { kept: true } : {}),
     ...(decision.rule === "R0" &&
     override &&
     (override.includes("/") ? override === served : override === decision.model)
