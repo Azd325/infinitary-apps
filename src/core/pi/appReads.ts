@@ -90,9 +90,9 @@ async function readAppearance(
   host: ReadHost,
 ) {
   if (computer === undefined) return dispatch("inf:settings:appearance:get", []);
+  if (!host.actor) throw new Error("This seat cannot ask another computer's window.");
   const window = await windowComputer(dispatch, computer);
-  const actor = host.actor?.() ?? { kind: "firstmate" as const, wake: "other" as const };
-  return dispatch("inf:settings:appearance:get", [], { ...actor, window });
+  return dispatch("inf:settings:appearance:get", [], { ...host.actor(), window });
 }
 
 function fromCatalog(name: ReadName, defaults?: Record<string, unknown>): AppRead {

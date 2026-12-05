@@ -1443,6 +1443,13 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         ).text,
       ).value;
       expect(readTheme).toEqual(studioTheme);
+
+      // A read that does not support computer refuses it rather than answering this computer's value.
+      const refusedOtherRead = await tool("app_state").run({
+        read: "keyboard.keys",
+        computer: "Studio",
+      });
+      expect(refusedOtherRead.text).toContain("The read keyboard.keys refused its args:");
     } finally {
       window.mockRestore();
     }
@@ -1467,6 +1474,76 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       });
       expect(disconnectedTheme.text).toContain(WINDOW_ASK_WORDS.noWindow("Studio"));
     } finally {
+      devices.mockRestore();
+    }
+  });
+
+  // INF-9312 Part 1: every captain input path through the real core dispatcher
+  // carries the paired computer it came from to the first mate, and omits it
+  // when no other device is paired.
+  it("carries captainPlace from a paired Mac through the core dispatcher on converse, card reply, /feedback, and suggest-tags", async () => {
+    const studio = device({ id: "studio", name: "Studio" });
+    const devices = vi.spyOn(core.services.devices, "list").mockReturnValue([studio]);
+    const converse = vi.spyOn(core.services.firstmate, "converse").mockResolvedValue(undefined);
+    const fromStudio = { kind: "captain" as const, view: studio.id };
+    try {
+      await core.dispatch("inf:converse", [{ text: "write me rain music" }], fromStudio);
+      expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
+        captainPlace: { kind: "computer", id: "studio", name: "Studio" },
+      });
+
+      core.services.supervisor.addFirstmateCard({
+        title: "Music style",
+        body: "<p>Adjust tempo.</p>",
+        actions: [{ id: "ok", label: "OK", default: true }],
+      });
+      const cardId = core.services.supervisor.cards.snapshot().at(-1)?.id;
+      if (!cardId) throw new Error("expected firstmate card");
+      await core.dispatch("inf:cards:reply", [cardId, "make it slower"], fromStudio);
+      expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
+        captainPlace: { kind: "computer", id: "studio", name: "Studio" },
+      });
+
+      await core.dispatch(
+        "inf:task:steer",
+        ["task-feedback-1", "/feedback rain is too loud"],
+        fromStudio,
+      );
+      expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
+        captainPlace: { kind: "computer", id: "studio", name: "Studio" },
+      });
+
+      const project = core.services.tasks.projects.scratch();
+      if (core.services.tagging) {
+        const suggestion = vi.spyOn(core.services.tagging.tagger, "suggestion").mockReturnValue({
+          projectId: project.id,
+          projectKey: project.key,
+          projectName: project.name,
+          existing: [],
+          sample: 1,
+        });
+        try {
+          await core.dispatch(
+            "inf:projects:suggest-tags",
+            [{ projectId: project.id, words: "suggest tags" }],
+            fromStudio,
+          );
+          expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
+            captainPlace: { kind: "computer", id: "studio", name: "Studio" },
+          });
+        } finally {
+          suggestion.mockRestore();
+        }
+      }
+
+      // With no paired devices, captainPlace is omitted.
+      devices.mockReturnValue([]);
+      await core.dispatch("inf:converse", [{ text: "switch to light" }]);
+      expect((converse.mock.calls.at(-1)?.[0] as { captainPlace?: unknown })?.captainPlace).toBe(
+        undefined,
+      );
+    } finally {
+      converse.mockRestore();
       devices.mockRestore();
     }
   });

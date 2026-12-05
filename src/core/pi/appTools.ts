@@ -217,8 +217,6 @@ async function stateOf(
     .catch(() => null);
 }
 
-const COMPUTER_READS = new Set(["ambient.own-style", "theme.own-theme"]);
-
 export function createAppTools(delegate: AppToolsDelegate) {
   return [
     boundTool({
@@ -253,7 +251,6 @@ export function createAppTools(delegate: AppToolsDelegate) {
         if (params.read !== undefined) {
           const readArgs =
             params.computer !== undefined &&
-            COMPUTER_READS.has(params.read) &&
             (params.args === undefined ||
               (typeof params.args === "object" &&
                 params.args !== null &&

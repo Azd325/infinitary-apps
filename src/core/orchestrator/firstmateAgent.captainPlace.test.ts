@@ -111,13 +111,7 @@ describe("the captain_at line on a first mate turn", () => {
     asAView(
       () =>
         places.during(() =>
-          f.supervisor.cardActions.replyFromView(
-            cardId,
-            "make it warm light",
-            undefined,
-            null,
-            places.place(),
-          ),
+          f.supervisor.cardActions.replyFromView(cardId, "make it warm light", undefined, null),
         ),
       { view: studio.id },
     );

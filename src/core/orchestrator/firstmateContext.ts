@@ -586,18 +586,9 @@ export class FirstmateContext {
     about?: AboutCard,
     pastCardId?: string,
     filter?: ProjectFilter,
-    captainPlace?: CaptainInputPlace,
   ): string {
     const parts = this.options.tasks.readProjection(() =>
-      this.contextParts(
-        visibleCardId,
-        hintTaskId,
-        about,
-        pastCardId,
-        filter,
-        undefined,
-        captainPlace,
-      ),
+      this.contextParts(visibleCardId, hintTaskId, about, pastCardId, filter),
     );
     const { payload } = new ContextDelivery().render(parts.saved);
     return contextText({ delivery: DELIVERY_COMPLETE, ...payload, ...parts.turn });

@@ -759,7 +759,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         payload,
         submission,
         projectFilterOf(payload, services.captainPlaces.fromPhone()),
-        services.captainPlaces.place(),
       ),
 
     "inf:app:first-run": () => services.firstRun.view(),
