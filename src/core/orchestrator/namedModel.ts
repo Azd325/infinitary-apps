@@ -25,6 +25,14 @@ export function namedModelOf(
   return named ? namedModelFor(named, record.model, routed) : undefined;
 }
 
+/** `namedModelOf`, read with the task's routing choice from `router`. */
+export function namedModelServed(
+  record: Pick<TaskRecord, "id" | "model" | "shape">,
+  router?: { servedChoice(taskId: string): RoutedChoice | undefined },
+): NamedModel | undefined {
+  return namedModelOf(record, router?.servedChoice(record.id));
+}
+
 /** The named model beside the one that took the task, with routing's answer when it is read. */
 export function namedModelFor(
   named: string,
