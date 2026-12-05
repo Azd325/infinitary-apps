@@ -884,7 +884,7 @@ export function batchSetupCard(
           ? `<div class="inf-muted" style="font-size: 12px; margin-top: 2px">${escapeCardText(note)}</div>`
           : "",
         `<details style="margin-top: var(--space-1)">`,
-        `<summary class="inf-muted" style="font-size: 12px; cursor: pointer">${saidMark(said("projectsSetupBatchSuggested"), "span")}: ${escapeCardText(suggestedValues)}</summary>`,
+        `<summary class="inf-muted" style="font-size: 12px; cursor: pointer"><span>${saidMark(said("projectsSetupBatchSuggested"), "span")}: ${escapeCardText(suggestedValues)}</span></summary>`,
         `<div style="margin-top: var(--space-2)">`,
         checked.leftFolder ? saidMark(said("projectsSetupLeftFolder"), "p") : "",
         `<div class="inf-facts">${facts.join("")}</div>`,

@@ -23,8 +23,7 @@ export const projectProposal: Scenario =
         .slice(
           latestUserTail.indexOf(PROPOSE_BATCH_PROMPT_MARKER) + PROPOSE_BATCH_PROMPT_MARKER.length,
         )
-        .trim()
-        .split(/\s+/)[0];
+        .split(/["\\\s]/)[0];
       const paths = (raw ?? "").split("|").filter(Boolean);
       const notes = [
         "Suggested Careful from kunchenguid/firstmate",
