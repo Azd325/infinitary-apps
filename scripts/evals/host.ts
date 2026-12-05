@@ -324,9 +324,11 @@ export async function approvalHost(
           paths,
           {
             ...spec,
-            evidenceDir: "/evaluation/evidence",
-            cardBodiesDir: "/evaluation/card-bodies",
-            tempDir: "/evaluation/temp",
+            ...(test.crewFolders ?? {
+              evidenceDir: "/evaluation/evidence",
+              cardBodiesDir: "/evaluation/card-bodies",
+              tempDir: "/evaluation/temp",
+            }),
           },
           presetBinding,
         );
