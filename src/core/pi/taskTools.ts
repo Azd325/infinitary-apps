@@ -928,9 +928,6 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
  */
 export const TASK_QUERY_PAGE_CHARACTERS = ANSWER_WHOLE_MAX_CHARACTERS;
 
-const PAGE_NOTE =
-  "This record does not fit one read. Read remaining fields before acting; nextOffset continues.";
-
 /**
  * INF-8684 fix 3: a by-key read keeps each field up to this many characters
  * and names a longer one. The first mate's whole-record reads were a third
@@ -982,10 +979,10 @@ export function taskFieldBody(value: unknown): { as: FieldAs; text: string } {
 function renderOversizedRow(
   head: string,
   row: TaskQueryRow,
-  note = PAGE_NOTE,
-  longest = Number.POSITIVE_INFINITY,
-  keeps: ReadonlySet<string> = new Set(),
-  roles: FieldRoles = {},
+  note: string,
+  longest: number,
+  keeps: ReadonlySet<string>,
+  roles: FieldRoles,
 ): string {
   const omitted: OmittedField[] = [];
   const kept: Record<string, unknown> = { ...row };
@@ -1021,21 +1018,6 @@ function renderOversizedRow(
 export function renderProjectsResult(projects: readonly TaskQueryProject[]): string {
   if (projects.length === 0) return "No projects.";
   return `Each project's folder is on ${HOME.the}:\n${JSON.stringify(projects, null, 2)}`;
-}
-
-/**
- * Whole rows as text: a read that fits is unchanged, and a longer one-row
- * read names its fields to page. The tool answers lists with `renderTasksList`
- * and key reads with `renderTaskOverview`.
- */
-export function renderTasksQueryResult(result: { rows: TaskQueryRow[]; total: number }): string {
-  if (result.rows.length === 0) return "No tasks match.";
-  const head = resultHeading(result.rows.length, result.total);
-  const original = head + JSON.stringify(result.rows, null, 2);
-  // INF-133 F2: fitting reads retain their exact format on every provider.
-  if (fitsPage(original)) return original;
-  if (result.rows.length !== 1) return head + LIST_NOTE;
-  return renderOversizedRow(head, result.rows[0]!);
 }
 
 /**
@@ -1177,7 +1159,7 @@ export function parseTasksQueryText(text: string): ParsedTasksQuery {
   const notes = text.slice(0, jsonAt).split("\n").slice(1);
   const omitted: OmittedField[] = [];
   for (const line of notes) {
-    if (!line || line === PAGE_NOTE || line === OVERVIEW_NOTE) continue;
+    if (!line || line === OVERVIEW_NOTE) continue;
     const match = OMITTED_FIELD.exec(line);
     if (!match) throw new Error("A task read note must name a field");
     omitted.push({ field: match[1]!, as: match[2] as FieldAs, length: Number(match[3]) });
