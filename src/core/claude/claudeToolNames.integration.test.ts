@@ -31,8 +31,7 @@ import { createClaudeSessionFactory } from "./session";
  * instructions use, on the client the product would run (the installed one,
  * else the SDK's own), boxed (`tests/e2e/mockClaudeClient.ts` turn mode)
  * against a local stub API and opened from the crewmate preset with a
- * project skill staged, as a crewmate in a working copy with skills is:
- * staging sets the client's `disableAllHooks`.
+ * project skill staged, as a crewmate in a working copy with skills is.
  *
  * INF-2835: across one day's sessions, ten calls of `note_progress`,
  * `report`, `tasks` and `read_workflow` came back as the client's bare "No
@@ -155,7 +154,7 @@ it("answers a call of an app tool by its own name with the full name, and the ne
     await session.closed();
   }
   const requests = api.requests.slice(first);
-  // The skill is staged, so the client runs with `disableAllHooks`.
+  // The skill is staged beside the app's tools plugin.
   expect(requests[0]?.raw).toContain("project:release-notes");
   // The client serves the app's tools under the full name only, and none of
   // its own under an app tool's bare name, so a bare call is always refused.
