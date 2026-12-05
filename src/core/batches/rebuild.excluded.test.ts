@@ -19,6 +19,7 @@ import { Batches } from "./batches";
 import * as git from "./combine";
 import { clashesEnded, combined, standing, toldRebuild } from "./line";
 import { BatchRebuilds } from "./rebuild";
+import type { StackReplay } from "./stackReplay";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -37,7 +38,7 @@ function required<T>(value: T | undefined): T {
 
 // Intent: approved INF-9122 part 1 requires exact-delta reconciliation across membership moves,
 // with historical bases preserved and no admission from revoked or stale reads.
-async function excluded() {
+async function excluded(replays = new Map<string, StackReplay>()) {
   const at = host();
   const branch = "infinitary-batch/meter";
   const approved = (candidate: BatchChange) => ({ ...candidate, approval: candidate.taskId });
@@ -84,6 +85,7 @@ async function excluded() {
       at: AT,
       merged: changedOn,
       mergedWith: changedOn,
+      stackReplay: (child) => replays.get(child.head),
     });
   const first = await combine([parent, blocked, report]);
   const firstRecord = combined(EMPTY_BATCH_RECORD, first, { branch, at: AT, origin: at.bare });
@@ -102,6 +104,7 @@ async function excluded() {
         ? { id: item.taskId, generation: 1 }
         : undefined,
     live: () => true,
+    stackReplay: (_repo, child) => replays.get(child.head),
     merged: changedOn,
     taskNote: () => {},
     rebuild: ({ told, cancelled }) =>
@@ -258,6 +261,55 @@ describe("reconciling an already-directed exclusion", () => {
     expect(standing(home.record(), child.taskId, child.head)).toBeUndefined();
     expect(home.settled).toContainEqual([child.taskId]);
     expect(home.wakes).toEqual([]);
+  });
+
+  // The approved host-apply plan keeps the original child approval when its intervening blocker leaves.
+  it("retires the excluded child’s rebuild after its rebased parent loses the blocking member", async () => {
+    const replays = new Map<string, StackReplay>();
+    const home = await excluded(replays);
+    const child = {
+      ...change(home.at, {
+        taskId: "report-currency",
+        title: "fix(report): include the invoice currency",
+        from: home.parent.head,
+        approvedAt: 6_000,
+        files: { "src/report.ts": "export const rows = ['date', 'total', 'currency'];\n" },
+      }),
+      approval: "report-currency",
+      after: home.parent.taskId,
+      base: home.parent.branch,
+      admission: { approval: "report-currency", base: home.parent.head },
+    };
+    const dial = change(home.at, {
+      taskId: "dial",
+      title: "feat: add a dial",
+      approvedAt: 1_000,
+      files: { "src/dial.ts": "export const dial = true;\n" },
+    });
+    run(home.at.work, "push", "origin", `${dial.head}:refs/heads/main`);
+    const parent = change(home.at, PARSER);
+    replays.set(child.head, {
+      original: { head: home.parent.head, base: home.first.base },
+      steps: [{ head: parent.head, base: dial.head }],
+    });
+    home.approvals.set(parent.taskId, parent.head);
+    home.approvals.set(child.taskId, child.head);
+    const blocked = await home.move([parent, home.report, child]);
+    expect(blocked.leftOut).toMatchObject([
+      { change: { head: child.head }, ahead: home.report.taskId },
+    ]);
+    home.save(home.repo.id, toldRebuild(home.record(), child, AT).record);
+    await home.move([parent]);
+    await home.reload().reconcileExcluded(home.repo);
+    await home.reload().reconcileExcluded(home.repo);
+    expect(home.record().rebuilds?.find((entry) => entry.taskId === child.taskId)).toMatchObject({
+      head: child.head,
+      retired: true,
+      restoredApproval: child.approval,
+    });
+    expect(home.stopped.filter((id) => id === child.taskId)).toEqual([child.taskId]);
+    expect(standing(home.record(), child.taskId, child.head)).toBeUndefined();
+    expect(run(home.at.bare, "rev-parse", child.branch)).toBe(child.head);
   });
 
   it("gives a single usable target after member changes and only replaces unavailable SHA-only targets", async () => {

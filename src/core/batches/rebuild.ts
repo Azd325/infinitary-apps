@@ -42,6 +42,7 @@ export type RebuildOwner = {
     | "rebuild"
     | "rebuildApproval"
     | "settle"
+    | "stackReplay"
     | "taskNote"
     | "unmergedBase"
   > &
@@ -287,6 +288,7 @@ export class BatchRebuilds {
             defaultBranch: "",
             onto: open.base,
             probe: { head: open.head, members: open.members },
+            stackReplay: (child, parent) => options.stackReplay?.(repo, child, parent),
             changes: [candidate],
             at: options.now(),
             merged: () => before.merged,
