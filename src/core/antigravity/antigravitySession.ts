@@ -1607,7 +1607,10 @@ export class AntigravitySession implements ModelSession {
    * tools and skills share its 20,000-token budget with the app's own, so a
    * person's skills could make it cut one of the app's tools. For a folder
    * account, `antigravity-cli` inside this folder links to the account's
-   * `antigravity-cli` folder so the account's sign-in is reached without copying it.
+   * `antigravity-cli` folder (moving any pre-folder contents into it on first
+   * link) so the account's sign-in is reached without copying it; `agy`'s own
+   * conversation copies live in that linked folder and are removed if the
+   * account is removed, while Infinitary's JSONL record stays in `recordDir`.
    */
   private async crewHome(): Promise<string> {
     const home = join(this.recordDir, "antigravity");

@@ -1,9 +1,13 @@
 import {
   chmodSync,
+  cpSync,
+  existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
+  renameSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -146,13 +150,42 @@ export function applyAntigravityLink(
       if (readlinkSync(link.from) === link.to) return;
       unlinkSync(link.from);
     } else {
-      // Replacing a pre-folder local antigravity-cli cache directory.
+      // Preserve pre-folder conversations and state by merging into the account's
+      // antigravity-cli folder without overwriting the account's token file.
+      if (stat.isDirectory()) mergeDirectoryInto(link.from, link.to);
       rmSync(link.from, { recursive: true, force: true });
     }
   } catch {
     // Nothing at link.from yet.
   }
   symlinkSync(link.to, link.from, platform === "win32" ? "junction" : "dir");
+}
+
+/** Moves files from an existing pre-folder `antigravity-cli` dir into `dst` without overwriting existing entries or the token file. */
+function mergeDirectoryInto(src: string, dst: string): void {
+  mkdirSync(dst, { recursive: true, mode: 0o700 });
+  for (const entry of readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === ANTIGRAVITY_TOKEN_FILE_NAME) continue;
+    const from = join(src, entry.name);
+    const to = join(dst, entry.name);
+    if (entry.isDirectory()) {
+      if (existsSync(to) && lstatSync(to).isDirectory()) {
+        mergeDirectoryInto(from, to);
+      } else if (!existsSync(to)) {
+        try {
+          renameSync(from, to);
+        } catch {
+          cpSync(from, to, { recursive: true });
+        }
+      }
+    } else if (!existsSync(to)) {
+      try {
+        renameSync(from, to);
+      } catch {
+        cpSync(from, to);
+      }
+    }
+  }
 }
 
 /** Removes a folder link at `<hostGeminiDir>/antigravity-cli` when returning to a legacy login. */
