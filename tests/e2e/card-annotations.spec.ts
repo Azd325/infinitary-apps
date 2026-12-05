@@ -663,7 +663,7 @@ test("a button pressed by key carries the queued notes, the marked picture and a
  * Intent: INF-9001's approved plan, words picked in a card by keys as Vim's
  * visual mode picks them, which "should integrate well with annotations":
  * with the Vim keys, / finds the words, v selects the match, e grows it by a
- * word, Enter opens the note popover, and the queued note reaches the
+ * word, y copies it, Enter opens the note popover, and the queued note reaches the
  * crewmate as the exact range. Real native presses through the window, the
  * real bridge, reply and author turn.
  */
@@ -701,6 +701,29 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
     await frameHoldsWindowFocus(frame.locator("body"));
     await a.page.keyboard.press("e");
     await expect.poll(selected).toBe(ANNOTATION_RANGE);
+    // y copies the words and leaves the mode; the native clipboard is read only on the
+    // disposable Linux CI desktop, as the Copy step above does.
+    if (process.platform === "linux" && process.env.CI === "true") {
+      // A different example value prevents an earlier copy from satisfying this one.
+      await readInMain(() =>
+        a.app.evaluate(
+          ({ clipboard }, previous) => clipboard.writeText(previous),
+          ANNOTATION_COMMENT,
+        ),
+      );
+      await a.page.keyboard.press("y");
+      await expect(strip).toHaveCount(0);
+      await expect
+        .poll(() => readInMain(() => a.app.evaluate(({ clipboard }) => clipboard.readText())))
+        .toBe(ANNOTATION_RANGE);
+      // v again starts on the find match.
+      await focusOn(shownEntry(a.page));
+      await pressWindowKey(a.app, "v");
+      await expect.poll(selected).toBe("plain failed");
+      await frameHoldsWindowFocus(frame.locator("body"));
+      await a.page.keyboard.press("e");
+      await expect.poll(selected).toBe(ANNOTATION_RANGE);
+    }
 
     await a.page.keyboard.press("Enter");
     await untilFocused(comment);
