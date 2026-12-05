@@ -338,7 +338,7 @@ describe("a card button carries what waits in the card's field", () => {
       dirty: false,
       unlandedCommits: 1,
     });
-    const { taskId } = await h.supervisor.intake.commission({
+    await h.supervisor.intake.commission({
       title: "Ship the settings page",
       intent: intentOf("done work"),
       shape: { rigor_ask: "quick" },
@@ -388,7 +388,7 @@ describe("a card button carries what waits in the card's field", () => {
       dirty: false,
       unlandedCommits: 1,
     });
-    const { taskId } = await h.supervisor.intake.commission({
+    await h.supervisor.intake.commission({
       title: "Draw a Wrapped picture to post from the Usage tab",
       intent: intentOf("done work"),
       shape: { rigor_ask: "quick" },
