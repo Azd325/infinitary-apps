@@ -21,18 +21,20 @@ A running kunchenguid/firstmate does not stop the move; it changes what you offe
 For each clone, and for each worktree a live record names, gather with read-only git:
 
 ```sh
-git -C <path> status --porcelain                      # uncommitted and untracked files
-git -C <path> stash list                              # stashes
-git -C <path> worktree list --porcelain               # every working copy of this clone, and its branch
-git -C <path> for-each-ref --format='%(refname:short) %(upstream:short) %(upstream:track)' refs/heads
-git -C <path> log --oneline --branches --not --remotes=origin   # commits on no origin branch
-git -C <path> remote -v
+git --no-optional-locks -c core.fsmonitor=false -C <path> status --porcelain   # uncommitted and untracked files
+git --no-optional-locks -C <path> stash list                                   # stashes
+git --no-optional-locks -C <path> worktree list --porcelain                    # every working copy of this clone, and its branch
+git --no-optional-locks -C <path> for-each-ref --format='%(refname:short) %(upstream:short) %(upstream:track)' refs/heads
+git --no-optional-locks -C <path> log --oneline --branches --not --remotes=origin   # commits on no origin branch
+git --no-optional-locks -C <path> remote -v
 ```
+
+`--no-optional-locks` stops git from rewriting `.git/index` under `index.lock` when stat data is stale, and `-c core.fsmonitor=false` stops `status` from starting a monitor daemon or socket in `.git`.
 
 Three things to know:
 
 - **Count only `origin`.** A clone set up for kunchenguid/firstmate's validation pipeline has a second remote named `no-mistakes`, a gate on this computer. A commit that reached only `refs/remotes/no-mistakes/*` has left nothing safe behind: it is unpushed.
-- **Never fetch.** A fetch writes to the clone. To learn whether origin has a branch, use `git -C <path> ls-remote --heads origin <branch>`, which writes nothing; if the app is not signed in to that host it may fail, and then you say the remote was not checked.
+- **Never fetch.** A fetch writes to the clone. To learn whether origin has a branch, use `git --no-optional-locks -C <path> ls-remote --heads origin <branch>`, which writes nothing; if the app is not signed in to that host it may fail, and then you say the remote was not checked.
 - **A worktree is part of its clone.** kunchenguid/firstmate leases task worktrees from a pool, usually under `~/.treehouse`, and each is registered in `projects/<name>/.git/worktrees`. Their branches live in the clone.
 
 A clone is **clean** when it has no uncommitted or untracked files beyond ignored ones, no stashes, no worktree besides its own, and no commit missing from origin.

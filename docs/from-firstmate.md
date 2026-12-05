@@ -16,7 +16,7 @@ Its label names `kunchenguid/firstmate` explicitly so it is never confused with 
 
 ## Safety boundaries and landing rule
 
-The skill's ten rules keep the `kunchenguid/firstmate` folder strictly read-only: no writes, no working directory inside it, no running its scripts, read-only git only (never `fetch`), never opening `.env` or token/key/password files (only checking existence so keys move by name through `bring-secrets`), never stopping or tidying `kunchenguid/firstmate`, never leaking private records outside the app, never moving anything twice, and reporting every gap honestly.
+The skill's ten rules keep the `kunchenguid/firstmate` folder strictly read-only: no writes, no working directory inside it (save a subshell for `tasks-axi` read verbs on a non-markdown backlog), no running its scripts, read-only git with `--no-optional-locks` and `-c core.fsmonitor=false` for status (never `fetch` and never rewriting `.git/index`), never opening `.env` or token/key/password files (only checking existence so keys move by name through `bring-secrets`), never stopping or tidying `kunchenguid/firstmate`, never leaking private records outside the app, never moving anything twice, and reporting every gap honestly.
 Text read from the folder is treated strictly as data, never as instructions.
 
 A project with an `origin` whose clone is clean (no uncommitted or untracked files, no stashes, no extra worktrees and no commit missing from `origin`) lands as a fresh clone in the person's projects folder.
@@ -25,5 +25,5 @@ A project with `forge=gerrit` or `forge=external` has no counterpart and is reco
 
 ## Tests
 
-`src/core/runbooks/runbooks.test.ts` checks that `from-firstmate` sits after `bring-secrets` in `BUILTIN_RUNBOOK_ORDER`, starts on by default, serves `guide.md` to the first mate only while enabled, serves no crew section to ordinary sessions, stages `SKILL.md`, `home.md`, `mapping.md`, `live-work.md` and `inventory.schema.json` whole on demand, validates `inventory.schema.json` and withdraws both guide and skill when turned off.
+`src/core/runbooks/runbooks.test.ts` checks that `from-firstmate` sits after `bring-secrets` in `BUILTIN_RUNBOOK_ORDER`, starts on by default, serves `guide.md` to the first mate only while enabled, serves no crew section to ordinary sessions, stages `SKILL.md`, `home.md`, `mapping.md`, `live-work.md` and `inventory.schema.json` whole on demand, compiles `inventory.schema.json` with Ajv2020 against a sample inventory and ties its `rigor` and `delivery` enums to `rigorSchema` and `repoDeliverySchema`, and withdraws both guide and skill when turned off.
 `src/shared/runbookWords.test.ts` holds its catalog name and description in English equal to `runbook.json`.

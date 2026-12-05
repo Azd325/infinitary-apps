@@ -10,9 +10,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { repoDeliverySchema } from "../../shared/repos";
+import { rigorSchema } from "../../shared/rigor";
 import { CLEANUP_LOOK_OFFER, type RunbookFacts, runbookMatches } from "../../shared/runbooks";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
@@ -857,10 +860,11 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(books.crew(look).skills.map((entry) => entry.name)).not.toContain("bring-secrets");
   });
   // Intent: INF-9424's approved plan, part 2, with the captain's approval note labeling it
-  // kunchenguid/firstmate and landing=clone. Fixtures: the real bundle, Runbooks, stageRunbookSkills
-  // and real crewmate session specs. Verifies order after bring-secrets, default-on state, first-mate
+  // kunchenguid/firstmate. Fixtures: the real bundle, Runbooks, stageRunbookSkills and real
+  // crewmate session specs. Verifies order after bring-secrets, default-on state, first-mate
   // guide served only while on, no crew section leaked into ordinary prompts, all five skill files
-  // staged byte-for-byte, and valid survey schema.
+  // staged byte-for-byte, and that inventory.schema.json compiles under Ajv2020 and uses the
+  // delivery and rigor values project-setup accepts.
   it("places from-firstmate after bring-secrets, serves only its guide by default, and stages its skill whole", async () => {
     const { books } = fixture();
     expect(BUILTIN_RUNBOOK_ORDER.indexOf("from-firstmate")).toBe(
@@ -924,17 +928,42 @@ describe("runbooks over existing prompt and skill doors", () => {
     }
 
     const schema = JSON.parse(readFileSync(join(skillRoot, "inventory.schema.json"), "utf8")) as {
-      required: string[];
       properties: {
-        projects: { items: { properties: { landing: { enum: string[] } } } };
+        projects: {
+          items: {
+            properties: {
+              delivery: { enum: string[] };
+              rigor: { enum: string[] };
+            };
+          };
+        };
       };
     };
-    expect(schema.required).toEqual(["homes", "projects", "notReached"]);
-    expect(schema.properties.projects.items.properties.landing.enum).toEqual([
-      "clone",
-      "link",
-      "leave-out",
-    ]);
+    const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+    const validate = ajv.compile(schema);
+    expect(
+      validate({
+        homes: [{ path: "/tmp/fm", role: "first", reached: true }],
+        projects: [
+          {
+            name: "shop",
+            folder: "/tmp/fm/projects/shop",
+            origin: "https://github.com/acme/shop.git",
+            posture: "none",
+            landing: "clone",
+            delivery: "direct-pr",
+            autonomy: false,
+            rigor: "reviewed",
+          },
+        ],
+        notReached: [],
+      }),
+    ).toBe(true);
+    expect(validate({ homes: [], projects: [{ name: "shop" }], notReached: [] })).toBe(false);
+    const projectProps = schema.properties.projects.items.properties;
+    for (const delivery of projectProps.delivery.enum)
+      expect(repoDeliverySchema.options).toContain(delivery);
+    expect(projectProps.rigor.enum).toEqual([...rigorSchema.options]);
 
     books.set("from-firstmate", false);
     expect(books.firstmate().text).not.toContain(guide);

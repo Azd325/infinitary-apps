@@ -13,7 +13,7 @@ A person who set `FM_HOME` keeps the home somewhere else and only the scripts in
 If the folder the captain named has the code but no `data/projects.md` and no `data/backlog.md`, read `FM_HOME` from your own environment (`printenv FM_HOME`); if that names a folder with `data/`, use it, and otherwise ask on a card for the folder that holds `data/` and `projects/`.
 If it has `data/` and `projects/` but no `bin/`, it is a home without its code: read it the same way.
 
-Record the version you read: `git -C <code root> rev-parse --short HEAD` and `git -C <code root> log -1 --format=%cs`.
+Record the version you read: `git --no-optional-locks -C <code root> rev-parse --short HEAD` and `git --no-optional-locks -C <code root> log -1 --format=%cs`.
 
 ## Every home, not only the first
 
@@ -88,13 +88,13 @@ One row per work item, with optional notes indented two spaces or more beneath i
 ```
 
 - `kind:` is `ship` (a change to deliver), `scout` (an investigation that leaves `data/<id>/report.md`), `captain` (a question held for the captain) or `secondmate`. Older rows carry `(repo: <project>, since <date>)` in one bracket and no kind: read them as ship.
-- `hold:` with `hold-kind: captain` is waiting on the captain's answer; `hold-kind: external` is waiting on something outside; `hold-until:` is a date before which it should not come up.
+- `hold:` with `hold-kind: captain` is waiting on the captain's answer; `hold-kind: external` is waiting on something outside; `hold-until:` is a date before which it should not come up. Current kunchenguid/firstmate (`bin/fm-captain-hold.sh`) stores captain-hold reasons as `fm-hold-v1:` followed by base64-encoded UTF-8 (`bin/fm-hold-reason-lib.sh`); decode any `fm-hold-v1:` value before carrying it into a "Decide: …" task's goal.
 - `blocked-by:` names another row's id.
 - A row under `## In flight` has a live task behind it only if `state/<id>.meta` exists; without one it is a row kunchenguid/firstmate has not reconciled, and you say so.
 - Work routed to a second mate is in that home's backlog, never the first home's.
 
 When `.tasks.toml` names another backend, or `TASKS_AXI_BACKEND` is set, the queue is in that store and `data/backlog.md` may be absent or stale.
-Then, and only then, read it with the two read verbs, run from outside the home with the home's path: `tasks-axi list` and `tasks-axi show <id> --full`.
+`tasks-axi` takes no home path and resolves `.tasks.toml` against its working directory, so for those two read verbs only—the single exception to rule 3—run them in a subshell from the home's directory: `(cd <home> && tasks-axi list)` and `(cd <home> && tasks-axi show <id> --full)`.
 If `tasks-axi` is not installed, or either verb would write, report the backlog as not reached.
 
 ## Live task records
