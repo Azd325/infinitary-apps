@@ -380,7 +380,7 @@ export class TaskMoves {
     if (!preview)
       return { refused: "Automatic model choice is off, so the app cannot pick another model." };
     const choice = preview.result.choice;
-    const named = choice && model ? namesOffering(model, choice) : true;
+    const named = choice && model ? (preview.named?.served ?? namesOffering(model, choice)) : true;
     if (!choice || !named)
       return {
         refused: model

@@ -632,6 +632,41 @@ describe("Router", () => {
     }
   });
 
+  // Outside issue #227 review. Rule: a named model resolves to the offering whose whole
+  // provider/model key is the name when one is available, otherwise to one whose own id is
+  // the name, whatever order the available models come in. Bounded check: every ordered list
+  // of up to three distinct offerings drawn from six, against every name below.
+  it("resolves a named model whole key first, then own id, for every list of up to three offerings", () => {
+    const A = "fm-custom-aaaaaaaaaaaaaaaa";
+    const B = "fm-custom-bbbbbbbbbbbbbbbb";
+    const ids = ["m", `${A}/m`, `${B}/m`];
+    const offerings = [A, B].flatMap((provider) => ids.map((id) => ({ provider, id })));
+    const names = ["m", `${A}/m`, `${B}/m`, `${A}/${A}/m`, `${B}/${A}/m`, "absent"];
+    const lists: (typeof offerings)[] = [[]];
+    for (let size = 1; size <= 3; size += 1)
+      for (const list of lists.filter((one) => one.length === size - 1))
+        for (const next of offerings) if (!list.includes(next)) lists.push([...list, next]);
+    expect(lists).toHaveLength(1 + 6 + 30 + 120);
+    const placed = { placed: { work: [], samples: [], charges: {} } };
+    for (const list of lists) {
+      const router = new Router({
+        decisions: new DecisionStore(openInMemoryDatabase()),
+        settings: new SettingsStore(openInMemoryDatabase()),
+        quota: fakeQuota({ generatedAt: "now", models: [] }),
+        availableModels: () => list,
+      });
+      for (const name of names) {
+        const preview = router.preview("build it", override(name), placed);
+        const whole = list.find((model) => `${model.provider}/${model.id}` === name);
+        const own = list.some((model) => model.id === name);
+        const facts = JSON.stringify({ list, name });
+        expect(preview?.named?.served, facts).toBe(whole !== undefined || own);
+        if (whole) expect(preview?.result.choice, facts).toEqual(whole);
+        else if (own) expect(preview?.result.choice?.id, facts).toBe(name);
+      }
+    }
+  });
+
   // A custom connection's server may name its models provider-first
   // (anthropic-claude/claude-fable-5): a whole key still names the provider
   // it spells, as it did before own ids with a slash matched.

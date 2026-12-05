@@ -138,9 +138,8 @@ export class CrewSessions {
     const premium = this.premiumUnasked(taskId);
     if (!premium) return undefined;
     // Without a model in the spec its backend picks one, so the name decides.
-    const at = model
-      ? this.core.options.router?.namedSlots(`${model.provider}/${model.id}`)
-      : ["premium"];
+    // With one, routing already resolved it: read that offering's own slots.
+    const at = model ? this.core.options.router?.slotsOf(model) : ["premium"];
     return at?.includes("premium") ? placementPremiumModelWait(premium) : undefined;
   }
 

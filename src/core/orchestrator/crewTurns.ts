@@ -6,7 +6,7 @@ import { isRepairAssessment } from "@shared/checkRepair";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
-import { namesOffering, offeringKey } from "@shared/modelSlots";
+import { offeringKey } from "@shared/modelSlots";
 import {
   isProviderRefusal,
   refusalWords,
@@ -1665,7 +1665,8 @@ export class CrewTurns {
     record: TaskRecord,
     event: Extract<SessionEvent, { type: "model_served" }>,
   ): void {
-    const asked = this.core.options.router?.servedChoice(task.id)?.model;
+    const choice = this.core.options.router?.servedChoice(task.id);
+    const asked = choice?.model;
     if (!asked || offeringKey(asked) === offeringKey(event.model)) return;
     const named = record.shape?.override_model_id;
     const category = event.fallback?.category;
@@ -1678,7 +1679,7 @@ export class CrewTurns {
           served: this.modelName(event.model),
           cause: event.fallback ? "fallback" : "client",
           ...(category ? { category } : {}),
-          named: named !== undefined && namesOffering(named, asked),
+          named: named !== undefined && choice?.named === true,
         },
         once: `model-unasked:${offeringKey(asked)}:${offeringKey(event.model)}`,
       },

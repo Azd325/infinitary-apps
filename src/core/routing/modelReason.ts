@@ -61,7 +61,7 @@ export function modelReasonOf(
     ...(builderProvider && builderProvider !== decision.provider ? { elsewhere: true } : {}),
     ...(decision.rule === "R0" &&
     override &&
-    namesOffering(override, { provider: decision.provider, id: decision.model })
+    (decision.named ?? namesOffering(override, { provider: decision.provider, id: decision.model }))
       ? { named: true }
       : {}),
     ...(sources.pins().some((pin) => servedModelKey(pin) === served) ? { pinned: true } : {}),

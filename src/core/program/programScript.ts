@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
-import { namesOffering, parseOfferingKey } from "@shared/modelSlots";
 import type { Router } from "../routing/router";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
@@ -75,14 +74,14 @@ export function callDigest(op: string, input: readonly unknown[]): string {
  * naming that same model passes.
  */
 export function namedPremiumUnasked(
-  router: Pick<Router, "namedSlots"> | undefined,
+  router: Pick<Router, "namedSlots" | "namedOfferings"> | undefined,
   part: { model?: string | undefined; override_model_id?: string | undefined },
   program: Pick<TaskRecord, "shape"> | undefined,
   captainModel?: string,
 ): string | undefined {
   const { model } = part;
   if (!model || part.override_model_id !== model || program?.shape?.premium_ask) return undefined;
-  if (captainModel && sameNamedModel(model, captainModel)) return undefined;
+  if (captainModel && router && sameNamedModel(router, model, captainModel)) return undefined;
   return router?.namedSlots(model).includes("premium") ? model : undefined;
 }
 
@@ -102,10 +101,12 @@ export function programCaptainModel(
 }
 
 /**
- * Whether two names reach one model as R0 reads a name (`namesOffering`):
- * the same text, or one is a whole provider/model key whose own id is the
- * other, which may itself hold a slash.
+ * Whether two names reach one model, each resolved as R0 resolves a name
+ * (`Router.namedOfferings`). Comparing the text alone would let a captain's
+ * whole key consent to another provider's model whose own id is that key.
  */
-function sameNamedModel(a: string, b: string): boolean {
-  return a === b || namesOffering(b, parseOfferingKey(a)) || namesOffering(a, parseOfferingKey(b));
+function sameNamedModel(router: Pick<Router, "namedOfferings">, a: string, b: string): boolean {
+  if (a === b) return true;
+  const reached = new Set(router.namedOfferings(b));
+  return router.namedOfferings(a).some((key) => reached.has(key));
 }

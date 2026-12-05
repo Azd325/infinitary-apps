@@ -52,7 +52,7 @@ import {
 } from "./intentBrief";
 import { unnamedBackgroundWork } from "./jobWakes";
 import { lostComputer, lostStartLine, lostTwiceReason, type StartStep } from "./lostStarts";
-import { namedModelDiffers, namedModelOf } from "./namedModel";
+import { namedModelDiffers, namedModelFor, namedModelOf } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import { ReasoningHolds } from "./reasoningHolds";
@@ -1143,15 +1143,18 @@ export class CrewStarts {
           // A start that went back in line has started nothing yet (INF-5142 part 4).
           if ((started as { crewmate?: string } | undefined)?.crewmate === "queued") return;
           const took = this.core.options.tasks.get(taskId)?.model ?? null;
+          const model = named
+            ? namedModelFor(named, took, this.core.options.router?.servedChoice(taskId))
+            : undefined;
           // Only a model other than the one named is news (INF-5123).
-          if (!named || !namedModelDiffers({ named, took })) return;
+          if (!model || !namedModelDiffers(model)) return;
           this.core.routeCrewEvent(
             taskId,
             {
               facts: {
                 kind: "queued-started",
                 task: { id: taskId, title },
-                model: { named, took },
+                model,
                 asked: true,
               },
             },
@@ -1479,7 +1482,8 @@ export class CrewStarts {
       // program, which is what waits on it (INF-799). A failure, or a wait
       // its tile does not name, wakes it from `startBehind`.
       const started = this.core.options.tasks.get(taskId);
-      const model = started && namedModelOf(started);
+      const model =
+        started && namedModelOf(started, this.core.options.router?.servedChoice(taskId));
       if (lost) {
         // A start that recovered from a lost computer: its record says so.
       } else if (options.requested?.behind) {

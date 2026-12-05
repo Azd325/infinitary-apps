@@ -1,4 +1,4 @@
-import { findNamedOffering, type Slot, slotSchema } from "@shared/modelSlots";
+import { findNamedOffering, offeringKey, type Slot, slotSchema } from "@shared/modelSlots";
 import { providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
@@ -59,6 +59,13 @@ export type RouteResult = {
   rule: RuleId;
   /** Why a review's preferred model did not take the turn (`RoutingDecision.preferPassed`). */
   preferPassed?: string;
+  /**
+   * Set when the task named a model (rule R0): whether this choice is the
+   * offering routing resolved the name to (`findNamedOffering`). Callers read
+   * this instead of matching the name against the choice again, since one
+   * name can be a whole key on one provider and an own id on another.
+   */
+  named?: boolean;
 };
 
 /** A model a withheld account would serve, with why it is withheld (`AccountVault.withheldModels`). */
@@ -496,14 +503,20 @@ export class Router {
       decision.choice !== undefined && servedModelKey(decision.choice) === servedModelKey(pin);
     const pinned = pins.findIndex(matches);
     const offset = modelId ? 1 : 0;
-    const preferenceRank =
-      askPin && matches(askPin)
+    const servesNamed = Boolean(askPin && matches(askPin));
+    if (modelId) result.named = servesNamed;
+    // Automatic weighs computers by this rank before their room, so a
+    // computer serving the named whole key wins over one serving only a
+    // model whose own id is that text; both still rank before any pin.
+    const preferenceRank = servesNamed
+      ? askPin && offeringKey(askPin) === modelId
         ? 0
-        : pinned >= 0
-          ? offset + pinned
-          : offset +
-            pins.length +
-            fallbackRank(decision.bucket, decision.servedBucket ?? decision.bucket);
+        : 0.5
+      : pinned >= 0
+        ? offset + pinned
+        : offset +
+          pins.length +
+          fallbackRank(decision.bucket, decision.servedBucket ?? decision.bucket);
     return {
       result,
       accountId: decision.choice
@@ -515,7 +528,7 @@ export class Router {
         : undefined,
       reasons: decision.reasons,
       preferenceRank,
-      ...(modelId ? { named: { model: modelId, served: Boolean(askPin && matches(askPin)) } } : {}),
+      ...(modelId ? { named: { model: modelId, served: servesNamed } } : {}),
       requiresReasoningWait: requiresReasoningWait(shape, result),
       ...spentAtLevel(decision, options.pool),
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
@@ -696,6 +709,16 @@ export class Router {
   /** Every slot a named model is placed at (`ModelSlots.namedSlots`); empty with no slot record. */
   namedSlots(model: string): Slot[] {
     return this.options.slots?.namedSlots(model) ?? [];
+  }
+
+  /** The offerings a named model reaches in the slot record (`ModelSlots.namedOfferings`). */
+  namedOfferings(model: string): string[] {
+    return this.options.slots?.namedOfferings(model) ?? [];
+  }
+
+  /** The slots one resolved offering sits in; empty with no slot record or when it is off. */
+  slotsOf(ref: PiModelRef): Slot[] {
+    return this.options.slots?.slotsOf(ref) ?? [];
   }
 
   /**

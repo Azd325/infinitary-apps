@@ -1203,7 +1203,7 @@ A task whose model the captain named (`override_model_id`, rule R0) runs only on
 When no computer whose models were read serves it, the task waits with words naming the model (`placementNamedModelWait`) and the first mate hears it once (`named-model-wait`) and asks the captain whether to keep waiting or name another model, with `update_task override_model_id`.
 The computer Automatic already chose waits the same way when it stops serving the model before the crewmate opens, and its Activity line names the model.
 It keeps its commitment and reservation, since a committed task never moves to another computer and its preparation may already be under way.
-Every other start waits too: a task on This computer or a named computer whose routing does not serve the named model waits with the same words and wake (`routesNamed`), and never falls back to another model; Activity says that wait once, however often the ready sweep tries again.
+Every other start waits too: a task on This computer or a named computer whose routing does not serve the named model waits with the same words and wake (`TaskPlacement.servesNamed`), and never falls back to another model; Activity says that wait once, however often the ready sweep tries again.
 On this computer, a start routing placed on no model opens on the account-less runtime, so a named model that runtime serves, such as a models.json provider's, counts as served and the session opens on it (`TaskPlacement.accountlessNamed`).
 A review, which runs on its builder's computer and has no queue to wait in, carries the named model as its pin, and when that computer does not serve it nothing starts and the spawn tells the first mate to ask the captain.
 

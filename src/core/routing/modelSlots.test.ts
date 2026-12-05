@@ -454,6 +454,24 @@ describe("ModelSlots.namedSlots - a model named as the captain names it", () => 
       "high",
     ]);
     expect(slots.namedSlots("openai-codex/gemini-3.6-flash")).toEqual(["low"]);
+    // Turned Off, the whole key still names that offering: it borrows no
+    // other provider's level through a model whose own id is that text.
+    slots.setSlotMembership("openai-codex/gemini-3.6-flash", "low", false);
+    expect(slots.namedSlots("openai-codex/gemini-3.6-flash")).toEqual([]);
+  });
+
+  it("reads a model whose own id is an inherited object name, such as constructor", () => {
+    const odd: AccountModels = {
+      accountId: "acct-custom",
+      accountLabel: "lab server",
+      providerId: "fm-custom-0123456789abcdef",
+      models: [{ provider: "fm-custom-0123456789abcdef", id: "constructor" }],
+    };
+    const { slots } = build([odd]);
+    slots.reconcile();
+    slots.setSlotMembership("fm-custom-0123456789abcdef/constructor", "medium", true);
+    expect(slots.namedSlots("constructor")).toEqual(["medium"]);
+    expect(slots.namedSlots("toString")).toEqual([]);
   });
 });
 

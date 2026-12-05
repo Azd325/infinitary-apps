@@ -9,6 +9,10 @@ import {
 } from "@shared/placement";
 import { describe, expect, it } from "vitest";
 import { memoryUsedBytes } from "../placed/memoryUsed";
+import type { QuotaService } from "../quota/quotaService";
+import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
+import { SettingsStore } from "../storage/settingsStore";
 import {
   evaluatePlacement,
   floorHold,
@@ -18,7 +22,7 @@ import {
   resolvePlacementRequirements,
   signInHold,
 } from "./placementEngine";
-import type { RoutePreview, RouteResult } from "./router";
+import { type RoutePreview, type RouteResult, Router } from "./router";
 
 /** INF-396: a hand-built reading takes its figure from the core function, never a typed number. */
 function figured(candidate: PlacementCandidate): PlacementCandidate {
@@ -803,6 +807,50 @@ describe("a model the captain named", () => {
     physicalComputerId: "b".repeat(64),
     model: substitutes,
   };
+
+  // Outside issue #227 review: Automatic weighs the named whole key before either computer's
+  // room, so a computer serving only another provider's model whose own id is that key never
+  // takes the task from one serving the key itself, whichever is listed first.
+  it("starts where the named whole key is served over a computer whose model only has that text as its own id", () => {
+    const named = "anthropic-claude/claude-fable-5";
+    const previewOn = (models: { provider: string; id: string }[]) =>
+      new Router({
+        decisions: new DecisionStore(openInMemoryDatabase()),
+        settings: new SettingsStore(openInMemoryDatabase()),
+        quota: {
+          latestModels: () => ({ generatedAt: "now", models: [] }),
+          latest: () => undefined,
+        } as unknown as QuotaService,
+        availableModels: () => models,
+      }).preview(
+        "build it",
+        { kind: "unclear", kind_source: "none", override_model_id: named },
+        { placed: { work: [], samples: [], charges: {} } },
+      ) ?? null;
+    const exact = previewOn([{ provider: "anthropic-claude", id: "claude-fable-5" }]);
+    const collision = previewOn([{ provider: "fm-custom-0123456789abcdef", id: named }]);
+    expect([exact?.named?.served, collision?.named?.served]).toEqual([true, true]);
+    for (const [first, second] of [
+      [exact, collision],
+      [collision, exact],
+    ]) {
+      const decision = evaluatePlacement({
+        requirements,
+        candidates: [
+          { ...thisMac, model: first ?? null },
+          { ...macMini, model: second ?? null },
+        ],
+        reservations: [],
+      });
+      const chosen = decision.candidates.find(
+        (row) => row.computerId === decision.chosen?.computerId,
+      );
+      expect(chosen?.model?.result.choice).toEqual({
+        provider: "anthropic-claude",
+        id: "claude-fable-5",
+      });
+    }
+  });
 
   it("never starts on a computer that would run another model, even when the decision model picks it", () => {
     const decision = evaluatePlacement({

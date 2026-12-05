@@ -336,6 +336,58 @@ describe("programs (INF-799 piece 2)", () => {
       expect(other.tasks.graph.children(other.program.id)).toEqual([]);
     });
 
+    // Outside issue #227 review: a custom server's model whose own id is a whole key
+    // (fm-custom-.../openrouter/meter-9) is another offering than that key. The captain's
+    // pick of the key consents to that key alone, and the key keeps its own levels.
+    it("refuses a part naming another provider's premium model whose own id is the captain's key, and starts one naming the key", async () => {
+      const custom = "fm-custom-0123456789abcdef";
+      const collision = { provider: custom, id: "openrouter/meter-9" };
+      const collisionLevels = (model: { provider: string; id: string }) =>
+        model.provider === custom ? (["premium"] as const) : slotsFor(model);
+      const extras = {
+        realRouter: (db: Parameters<typeof catalogLessRouter>[0]) =>
+          catalogLessRouter(db, [usual, named, premium, collision], {
+            slotsFor: collisionLevels,
+          }),
+      };
+      const other = await programHarness(
+        `await task("Investigate the meter.", { model: "${custom}/openrouter/meter-9" }); return "checked";`,
+        1,
+        { extras, captainModel: "openrouter/meter-9" },
+      );
+      await vi.waitFor(
+        () => expect(other.tasks.get(other.program.id)?.status).toBe("dropped"),
+        PROGRAM_WAIT,
+      );
+      expect(other.tasks.graph.children(other.program.id)).toEqual([]);
+      expect(other.ops.join(" ")).toContain(
+        `names ${custom}/openrouter/meter-9, which is placed at premium`,
+      );
+      // The key meter-1 sits at low beside a premium custom model whose own id is that key.
+      const lowCollision = { provider: custom, id: "openrouter/meter-1" };
+      const keyed = await programHarness(
+        `await task("Read the meter.", { model: "openrouter/meter-1" }); return "read";`,
+        1,
+        {
+          extras: {
+            realRouter: (db: Parameters<typeof catalogLessRouter>[0]) =>
+              catalogLessRouter(db, [usual, named, lowCollision], { slotsFor: collisionLevels }),
+          },
+          model: named,
+        },
+      );
+      const part = await keyed.part(0);
+      expect(
+        new DecisionStore(keyed.db).routing({ taskIds: [part.id], chosen: true }).at(-1),
+      ).toMatchObject({ rule: "R0", provider: named.provider, model: named.id, named: true });
+      expect(keyed.sessionSpecs.find((spec) => spec.owner === part.id)?.model).toEqual(named);
+      await keyed.report(0, "Read it.");
+      await vi.waitFor(
+        () => expect(keyed.tasks.get(keyed.program.id)?.status).toBe("done"),
+        PROGRAM_WAIT,
+      );
+    });
+
     it("never starts a waiting part whose model was moved to premium without the program's premium ask", async () => {
       // Filed while no computer serves its model, so it waits; then the
       // captain signs in to it and places it at premium.
