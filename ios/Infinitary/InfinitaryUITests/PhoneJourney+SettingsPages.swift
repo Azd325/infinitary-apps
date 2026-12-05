@@ -225,13 +225,19 @@ extension PhoneJourney {
         waitForSteadyTarget(wrapped)
         picture("settings-usage-wrapped-row")
         app.typeKey("\n", modifierFlags: [])
+        let viewer = app.otherElements["QLPreviewControllerView"]
         let viewerClose = app.buttons.matching(NSPredicate(format: "identifier == 'close' OR label == 'close'")).firstMatch
+        let viewerImage = viewer.otherElements["QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier"].images.firstMatch
         XCTAssertTrue(viewerClose.waitForPresence(timeout: 30), app.debugDescription)
         XCTAssertTrue(app.buttons["Share"].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(viewerImage.waitForPresence(timeout: 20), "The viewer does not show the Wrapped picture\n\(app.debugDescription)")
+        waitForSteadyTarget(viewerClose)
+        waitForSteadyTarget(viewerImage)
         picture("settings-usage-wrapped")
         tapOnPhone(viewerClose, repeatDiscarded: false)
+        XCTAssertTrue(viewer.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(wrapped.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in wrapped.exists && wrapped.isEnabled }, object: nil, timeout: 10), .completed, app.debugDescription)
     }
 
     private func settingsProjects() async throws {
