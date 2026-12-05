@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { resolveAgyExecutable } from "./agyExecutable";
 
 /**
- * INF-9314 part 1 (windows-find-and-hide-agy): on Windows, `resolveAgyExecutable`
- * checks `%LOCALAPPDATA%\agy\bin\agy.exe` (where Antigravity's `install.ps1`
- * puts it) before the search path, and stops checking Mac and Linux folders,
- * so an install made while the app runs is found without a restart. Mac and
- * Linux keep their existing lookup order.
+ * INF-9314 part 1 (windows-find-and-hide-agy): Windows checks
+ * `%LOCALAPPDATA%\agy\bin` before the search path and never checks the Mac and
+ * Linux folders (`~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`);
+ * macOS and Linux check `~/.local/bin`, `/opt/homebrew/bin` and
+ * `/usr/local/bin` before the search path.
  */
 
 const WINDOWS_ENV: NodeJS.ProcessEnv = {

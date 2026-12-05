@@ -25,7 +25,7 @@ function knownHomes(env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
     const localAppData = env.LOCALAPPDATA?.trim();
     return localAppData ? [win32.join(localAppData, "agy", "bin")] : [];
   }
-  const home = env.HOME ?? env.USERPROFILE;
+  const home = env.HOME;
   return [
     ...(home ? [posix.join(home, ".local", "bin")] : []),
     "/opt/homebrew/bin",
@@ -45,8 +45,7 @@ export function resolveAgyExecutable(
     const candidate = pathMod.join(dir, program);
     if (check(candidate) && !candidate.includes(".asar")) return candidate;
   }
-  const searchPath = isWindows ? (env.PATH ?? env.Path ?? "") : (env.PATH ?? "");
-  for (const dir of searchPath.split(pathMod.delimiter)) {
+  for (const dir of (env.PATH ?? "").split(pathMod.delimiter)) {
     if (!dir) continue;
     const candidate = pathMod.join(dir, program);
     if (check(candidate) && !candidate.includes(".asar")) return candidate;
