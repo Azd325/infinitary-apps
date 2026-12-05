@@ -148,11 +148,13 @@ All of these must hold:
 - exactly one action is the default, and it carries no Not until and does not decline;
 - every required question has an answer a skip would send (`recommendedAnswers` in `src/core/pi/cardLint.ts`, read as the frame bridge reads a skip: a marked option first, then a picked one, a select's opening option or a text field's prefill).
 
-A card that fails any of these waits for the captain as before, unpicked, and so does a card that comes back after the captain's reply or one held from before a restart that reaches the stage as the app starts.
+A card that fails any of these waits for the captain as before, unpicked, and so does one held from before a restart that reaches the stage as the app starts.
+A card that comes back after the captain's reply is never decided automatically; under Recommend defaults it takes the newest recommendation in each question whose pick is untouched, as below.
 
 Recommend defaults leaves the card waiting for the captain and writes every answer a skip would send into the card's draft (`CardDrafts.prefill`), as a window's pick would, so each window and the phone show the recommended options picked and one press of the default sends them as the captain's own choice.
 The draft is written before the card reaches any stack, and each window and the phone read it when their stack gains the card; a question a window already picked keeps its pick.
 When the card is revised, or comes back after the captain's reply, each question that holds no pick or still holds the app's last pick takes the newest recommendation, and a question the app picked that has none left goes back to no pick (`CardActions.recommendAgain`); a question the captain picked keeps their pick.
+Untouched compares values: a question the captain changed and then set back to the app's last pick reads as untouched and takes the next recommendation.
 The app's own picks are kept beside the draft under `app:` parts, which no window reads, and these later picks reach each window as a window's change does.
 Nothing is chosen, no note goes up and the crewmate hears nothing until the captain presses.
 Under Decide automatically, the choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Decided automatically: …") and the crewmate's wake all say the app chose it, never the captain.

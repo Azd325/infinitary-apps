@@ -99,7 +99,11 @@ export class CardDrafts {
    * again. A question the app picked that no longer has a recommendation
    * goes back to no pick (an answer with no values). Each pick the app
    * makes is kept beside the draft (`APP`, which no window reads), so a
-   * window's change, even back to the same answer, stays the captain's.
+   * window's change to another answer stays the captain's. Untouched
+   * compares values, not who wrote them: a question set back to the app's
+   * last pick reads as untouched and takes the next recommendation, which
+   * also keeps the app's pick when a window briefly reads a revised card
+   * differently and writes the same answer back.
    * Pushed like a window's change; a window that does not hold the card
    * yet reads the draft when its stack gains it.
    */
