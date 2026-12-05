@@ -283,6 +283,21 @@ describe("a start a spent allowance stops", () => {
     expect(plain.choice).toMatchObject(haiku);
   });
 
+  // INF-9362 F35: docs/routing.md, "A named model routes only when it can serve; otherwise every start waits".
+  it("leaves work that names a model no sign-in serves waiting for it, not on the captain's model", async () => {
+    // Every Claude level spent, so the named model's fallback ladder finds nothing.
+    const router = spentClaudeRouter(openInMemoryDatabase(), {
+      resetsAtMs: Date.now() + HOUR,
+      haikuLeft: 0,
+    });
+    const options = await router.prepare({});
+    const held = () => `${haiku.provider}/${haiku.id}`;
+    const named: WorkShape = { kind: "implement", override_model_id: "openai/gpt-5.5" };
+    const routed = decideHeld(router, "t1", "Rework the sync engine", named, options, held);
+    expect(routed.choice).toBeUndefined();
+    expect(routed.named).not.toBe(true);
+  });
+
   // INF-9185 F13: the captain's Run on ends at the reset.
   it("starts nothing on the captain's model after the reset and asks again", async () => {
     const { commission, supervisor, sessionSpecs, card, resetsAt, reading } = world();

@@ -152,6 +152,7 @@ The first mate hears once per group (`spent-start`, docs/inbox.md), a few second
 The captain's model is kept as the group's typed answer: every listed task still open with nothing running is named that model on its record, as the captain's, and started as the captain's Start.
 Until the reset, model selection holds that answer for every later start the allowance would stop there (`decideHeld`): a queued start, a spawn, a Review carefully press and a repair's assessment route to the captain's model, as a one-off pin, without a card.
 A premium ask or an escalation keeps its own route and waits for its level's reset, as above.
+Work that names a model keeps its own route too and waits for that model, as a named model does (below), since a pin to the captain's model would read as the named one served.
 After Leave them, each later start the allowance stops there is told on its own (`spent-start` with `left`), naming the captain's choice so the first mate neither asks again nor retries it before the reset; no start begins to wait silently.
 A start already on the captain's model that still found nothing is told one by one, as before.
 At the reset the card goes; when the captain never answered, the first mate hears once more which stopped tasks are still open with nothing running, and starts the ones still wanted.

@@ -116,7 +116,9 @@ export function spentStartOf(caught: unknown): SpentStartFacts | undefined {
  * model if it is served with room, so no start fails first. One decision
  * is recorded, the one the start runs on. A premium ask or an escalation
  * keeps its own route: it waits for its level's reset (`reasoning-wait`)
- * and never starts at a lower level the captain chose for other work.
+ * and never starts at a lower level the captain chose for other work. So
+ * does work that names a model: it waits for that model, and a pin to the
+ * captain's model would read as the named one served (`RouteResult.named`).
  */
 export function decideHeld(
   router: Router,
@@ -126,13 +128,16 @@ export function decideHeld(
   options: PreparedRouteOptions,
   held: (bucket: Slot) => string | undefined,
 ): RouteResult {
-  const waits = shape.premium_ask === true || shape.escalation !== undefined;
+  const waits =
+    shape.premium_ask === true ||
+    shape.escalation !== undefined ||
+    shape.override_model_id !== undefined;
   // With no answer held there, the start routes exactly as it would without one.
   if (waits || !SLOTS.some((slot) => held(slot)))
     return router.decide(taskId, prompt, shape, options);
   const usual = router.preview(prompt, shape, { ...options, taskId });
   const model = usual.result.choice || !usual.result.spent ? undefined : held(usual.result.bucket);
-  if (model && shape.override_model_id !== model) {
+  if (model) {
     const pinned = router.preview(
       prompt,
       { ...shape, override_model_id: model },
