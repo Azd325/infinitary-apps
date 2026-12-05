@@ -15,8 +15,12 @@ import {
   EMPTY_BATCH_RECORD,
   keepsCommits,
   type MergeWays,
+<<<<<<< HEAD
   mergeWait,
   normalizeBatchRecord,
+=======
+  mergeWayFor,
+>>>>>>> 53abd660bb (fix(batches): address INF-9514 review findings R1-R14)
   type OpenBatch,
   repairFixesOf,
   repairTrialOf,
@@ -65,6 +69,7 @@ import {
   declarePassedAnswer,
   type HeldAnswersOwner,
   markRepairAnswer,
+  reconcileCurrentApprovals,
   recordHeldRefusals,
   withdrawFixAnswer,
 } from "./heldAnswers";
@@ -73,7 +78,6 @@ import {
   batchStatus,
   carried,
   clashesEnded,
-  clearMemberRefusal,
   combined,
   declarationsOf,
   type EndedClash,
@@ -94,7 +98,6 @@ import {
   reworded,
   type Standing,
   sentBackOf,
-  setMemberRefusal,
   standing,
   unfixed,
   withBases,
@@ -415,7 +418,7 @@ export class Batches {
   }
 
   record(repoId: string): BatchRecord {
-    return normalizeBatchRecord(this.options.repos.get(repoId)?.batch ?? EMPTY_BATCH_RECORD);
+    return this.options.repos.get(repoId)?.batch ?? EMPTY_BATCH_RECORD;
   }
 
   /** What a change's own merge reads of its place; undefined when it has none at that version. */
@@ -567,12 +570,6 @@ export class Batches {
     };
   }
 
-  /**
-   * A repair declares its own change the held batch's fix: approved, it joins that batch's held
-   * changes alone and ends the hold; the changes waiting in line form the next batch. One already waiting in line is marked now
-   * and joins on this pass; one approved later, as it goes in line (`at`: its commit as
-   * declared). Refused in words when no batch is held, or not at the version its task read.
-   */
   private get heldAnswers(): HeldAnswersOwner {
     return {
       repo: (repoId) => this.options.repos.get(repoId),
@@ -601,6 +598,13 @@ export class Batches {
     };
   }
 
+  /**
+   * A repair declares its own change the held batch's fix: approved, it joins that batch's held
+   * changes alone and ends the hold; the changes waiting in line form the next batch. One already
+   * waiting in line is marked now and joins on this pass; one approved later, as it goes in line
+   * (`at`: its commit as declared). Refused in words when no batch is held, or not at the version
+   * its task read.
+   */
   async declareFix(
     repoId: string,
     taskId: string,
@@ -646,7 +650,7 @@ export class Batches {
     fix?: string,
     /** The task that declared it, recorded as the hold's repair (`OpenBatch.repair`). */
     by?: string,
-    /** The commit `fix` had committed as it declared it (`fixHeads`). */
+    /** The commit `fix` had committed as it declared it (`repairSet.fixes[].boundCommit`). */
     at?: string,
   ): Promise<BatchPassedRefusal | undefined> {
     return declarePassedAnswer(this.heldAnswers, repoId, head, fix, by, at);
@@ -884,54 +888,16 @@ export class Batches {
 
   /** A kept approval covers a version only at its approved repository. */
   private withCurrentApprovals(repo: RepoView, record: BatchRecord): BatchRecord {
-    let next = record;
-    const heldOpen = record.open?.hold ? record.open : undefined;
-    const toSettle: string[] = [];
-    for (const entry of [...record.line, ...(record.open?.members ?? [])]) {
-      const approved = this.options.approved(entry.taskId, entry.head, repo);
-      const isHeldMember =
-        heldOpen?.members.some((m) => m.taskId === entry.taskId && m.head === entry.head) &&
-        !next.repairSet?.sentBack.includes(entry.taskId);
-      if (approved === true) {
-        if (isHeldMember) next = clearMemberRefusal(next, entry.taskId);
-        continue;
-      }
-      // Stop rule (INF-5323): a held batch's member whose approval ended while held does not
-      // trigger a silent push dropping it. Keep the batch held, record the refusal and wake once.
-      if (isHeldMember && approved === false && heldOpen) {
-        // i18n-exempt: batch refusal reason for host check and crewmate wake
-        const reason = "its approval ended while the batch was held";
-        const refused = setMemberRefusal(next, entry.taskId, {
-          head: entry.head,
-          reason,
-          at: this.options.now(),
-        });
-        next = refused.record;
-        if (refused.fresh) {
-          this.options.repairRefused?.({
-            repo,
-            open: heldOpen,
-            kind: "member",
-            taskId: entry.taskId,
-            head: entry.head,
-            reason,
-          });
-          toSettle.push(entry.taskId);
-        }
-        continue;
-      }
-      const left = placeOf(next, entry.taskId);
-      next = withdraw(next, entry.taskId);
-      if (left && approved === false) this.options.leftLine?.(left);
-      if (approved === "former-address") {
-        const reason =
-          "its approval belongs to the project's former address; confirm the change at the approved address and request fresh approval";
-        this.options.taskNote(entry.taskId, BATCH_WORDS.sentBackTask(reason));
-        this.options.addressMoved(entry, reason);
-      }
-    }
-    if (toSettle.length) this.options.settle(toSettle);
-    return next;
+    return reconcileCurrentApprovals(
+      {
+        ...this.heldAnswers,
+        approved: this.options.approved,
+        ...(this.options.leftLine ? { leftLine: this.options.leftLine } : {}),
+        addressMoved: this.options.addressMoved,
+      },
+      repo,
+      record,
+    );
   }
 
   /**
@@ -1180,7 +1146,364 @@ export class Batches {
     // The host lets it through again: a hold of its rules ends by itself.
     if (open.hold?.reason === "rules") record = this.save(repo.id, release(record));
     if (pull.readiness !== "clean") return record;
+<<<<<<< HEAD
     return this.merges.merge(repo, record, forge, change);
+=======
+    return this.merge(repo, record, forge, change);
+  }
+
+  /**
+   * A merge sent at this version whose outcome the host did not confirm,
+   * the pull request still open: never sent again. The host's merge queue
+   * holding it reads as queued; the host's own word that the merge failed,
+   * or no word at all, holds the batch with nothing sent until Try again;
+   * a merge the host still reports as running waits, shown from the first
+   * such reading with Try again (`mergeWait`). A batch whose changes left,
+   * or whose words changed, while that merge runs moves to a new pull
+   * request as Try again does, or keeps waiting where the host did not
+   * close it, since its merge could take a new version whose checks never ran.
+   */
+  private async settleUnconfirmed(
+    repo: RepoView,
+    record: BatchRecord,
+    forge: Forge,
+    open: OpenBatch,
+  ): Promise<BatchRecord> {
+    const { unconfirmed, ...rest } = open;
+    const number = open.number as number;
+    if (forge.inHostQueue && (await forge.inHostQueue(number))) {
+      const next = this.save(repo.id, { ...record, open: { ...rest, queued: open.head } });
+      this.options.note(BATCH_WORDS.queued(repo.name, this.label(repo, open), forge.place));
+      return next;
+    }
+    const task = unconfirmed?.mergeTask;
+    const refused =
+      task && forge.mergeTaskRefused ? await forge.mergeTaskRefused(number, task) : !task;
+    // The host's own merge is still running: the next pass reads it again. From the first
+    // such reading Settings shows the wait with Try again, and the feed says it once, since a
+    // host can read a merge that never ends as running too.
+    if (!refused) {
+      if (open.stale || open.members.length === 0) {
+        await this.replaceWaited(repo, record);
+        const now = this.record(repo.id);
+        if (now.open?.branch !== open.branch) return now;
+      }
+      if (unconfirmed?.pending !== undefined) return record;
+      const waiting = this.save(repo.id, {
+        ...record,
+        open: {
+          ...open,
+          unconfirmed: { head: open.head, ...unconfirmed, pending: this.options.now() },
+        },
+      });
+      this.options.note(BATCH_WORDS.mergeRunning(repo.name, this.label(repo, open), forge.place));
+      return waiting;
+    }
+    const place = forge.place ?? BATCH_WORDS.host;
+    const detail = task ? BATCH_WORDS.notMerged(place) : BATCH_WORDS.unconfirmed(place);
+    const held = hold(
+      { ...record, open: rest },
+      { at: this.options.now(), head: open.head, reason: "merge-way", checks: [], detail },
+    );
+    this.save(repo.id, held.record);
+    if (held.fresh)
+      this.options.note(
+        task
+          ? BATCH_WORDS.refused(repo.name, this.label(repo, open), detail)
+          : BATCH_WORDS.unanswered(repo.name, this.label(repo, open), forge.place),
+      );
+    return held.record;
+  }
+
+  /**
+   * Try again, or a pass whose batch's changes left or changed, on a merge
+   * the host still reads as running (`mergeWait`): that merge may still
+   * finish, and a host whose merge names no version would merge whatever its
+   * branch holds then, so no new version goes on its pull request. The pull
+   * request is closed first and read again; once it reads closed, it is kept
+   * as closed, its branch goes and its changes combine with the line on a
+   * new branch and pull request, or alone while new batches are paused. A close the host refused or did not take keeps
+   * the wait and answers so; a merge that finished meanwhile is recorded as
+   * merged. Answers the refusal, or nothing once the new batch is combined.
+   */
+  private async replaceWaited(
+    repo: RepoView,
+    record: BatchRecord,
+  ): Promise<string | Said | undefined> {
+    const open = record.open as OpenBatch;
+    const closed = await this.closeAndReadBack(repo, record, (at) => reopened(record, at));
+    if (closed === "ended") return BATCH_WORDS.ended;
+    if (closed === "still-open")
+      return BATCH_WORDS.stillOpen(this.label(repo, open), this.options.forgeFor(repo).place);
+    if (!closed.paused) {
+      await this.recombine(repo, closed, "line");
+      return undefined;
+    }
+    // While the captain paused new batches, the waited batch's own changes go up again and
+    // the rest of the line keeps waiting behind whatever of them the combine left out.
+    // The line is saved without the rest first, so whatever the combine saves or throws,
+    // the rest goes back exactly once.
+    const waiting = new Set(record.line);
+    const own = closed.line.filter((change) => !waiting.has(change));
+    try {
+      await this.recombine(repo, this.save(repo.id, { ...closed, line: own }), "line");
+    } finally {
+      const after = this.record(repo.id);
+      this.save(repo.id, { ...after, line: [...after.line, ...record.line] });
+    }
+    return undefined;
+  }
+
+  /**
+   * Close the open batch's pull request where the project lives and read it back, for Try
+   * again on a merge still running (`replaceWaited`) and the captain's Stop (`control`).
+   * Once it reads closed, its branch goes and `after` saves the record without it, which is
+   * answered. A pull request that merged meanwhile is followed as merged, and one gone from
+   * this batch's address answers `ended`; a close the host refused or did not take keeps the
+   * batch and answers `still-open`.
+   */
+  private async closeAndReadBack(
+    repo: RepoView,
+    record: BatchRecord,
+    after: (at: number) => BatchRecord,
+  ): Promise<BatchRecord | "ended" | "still-open"> {
+    const forge = this.options.forgeFor(repo);
+    const open = record.open as OpenBatch;
+    const number = open.number as number;
+    if (!forge.pull) return "ended";
+    // A refused or failed close is answered by the reading below: the pull request
+    // says what became of it and of its merge.
+    await forge
+      .close({ number, branch: open.branch, headSha: open.head, url: open.url ?? null })
+      .catch(() => {});
+    const pull = await forge.pull(number);
+    if (
+      !this.atBatchAddress(repo, open) ||
+      pull.number !== number ||
+      (pull.branch && pull.branch !== open.branch)
+    )
+      return "ended";
+    if (pull.merged) {
+      if (pull.headSha === open.head) await this.finish(repo, record, forge, pull.mergedSha);
+      return "ended";
+    }
+    if (pull.state !== "closed") return "still-open";
+    await forge.deleteBranch?.(open.branch).catch(() => {});
+    const saved = this.save(repo.id, after(this.options.now()));
+    this.rebuilds.settleTold(saved, open.branch);
+    return saved;
+  }
+
+  /** Merge at the batch's version, keeping one commit per change. */
+  private async merge(
+    repo: RepoView,
+    followed: BatchRecord,
+    forge: Forge,
+    change: ForgeChange,
+  ): Promise<BatchRecord> {
+    const open = followed.open as OpenBatch;
+    const ways = await this.ways(repo, forge);
+    // The read keeps the allowed merges on the saved record; this pass's copy carries them too.
+    const record = ways ? { ...followed, ways } : followed;
+    const way = ways
+      ? mergeWayFor(
+          ways,
+          open.members.length,
+          open.members.some((member) => member.fork !== undefined),
+        )
+      : undefined;
+    // An outside pull request goes in only as a merge commit: once the project stops allowing
+    // one, the combine leaves it out and its kept approval merges it alone, while the rest go on.
+    if (!way && ways && !ways.merge && open.members.some((member) => member.fork !== undefined))
+      return this.recombine(repo, this.save(repo.id, record), "none");
+    if (!way) {
+      const held = hold(record, {
+        at: this.options.now(),
+        head: open.head,
+        reason: "merge-way",
+        checks: [],
+      });
+      if (held.fresh) {
+        this.save(repo.id, held.record);
+        this.options.note(BATCH_WORDS.noWay(repo.name, this.label(repo, open)));
+      }
+      return held.record;
+    }
+    // The last look: every member is still approved at the version the batch carries.
+    if (
+      !(await stackReady(this.options, repo, open.members)) ||
+      open.members.some(
+        (member) => this.options.approved(member.taskId, member.head, repo) !== true,
+      )
+    )
+      return this.recombine(
+        repo,
+        this.save(repo.id, this.withCurrentApprovals(repo, record)),
+        "none",
+      );
+    const only = open.members.length === 1 ? (open.members[0] as BatchMember) : undefined;
+    let sha: string | undefined;
+    try {
+      if (!this.atBatchAddress(repo, open)) return record;
+      const answer = await forge.putIn(
+        {
+          ...change,
+          title: only ? only.title : this.stories.title(open.members),
+          // A squash lets the host pick the author, so its words credit every person.
+          squashMessage: only
+            ? withCredit(only.body, creditTrailer(only.credit, true))
+            : batchList(open.members),
+        },
+        open.head,
+        way,
+      );
+      if (answer?.queued) {
+        // The branch's own merge queue took it: the host merges or removes it, and the passes read which.
+        const { hold: _hold, ...waiting } = open;
+        const next = this.save(repo.id, { ...record, open: { ...waiting, queued: open.head } });
+        this.options.note(BATCH_WORDS.queued(repo.name, this.label(repo, open), forge.place));
+        return next;
+      }
+      sha = answer?.sha;
+    } catch (caught) {
+      // A merge that left on a host whose merge names no version, with its
+      // outcome unknown: kept, read on later passes, and never sent again.
+      if (
+        forge.mergeNamesNoVersion &&
+        caught instanceof ForgeError &&
+        !caught.beforeSend &&
+        !(caught instanceof ForgeAllowanceSpent) &&
+        isTransientForgeFailure(caught)
+      ) {
+        const { hold: _hold, ...waiting } = open;
+        return this.save(repo.id, {
+          ...record,
+          open: {
+            ...waiting,
+            unconfirmed: {
+              head: open.head,
+              ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
+                ? { mergeTask: caught.mergeTask }
+                : {}),
+            },
+          },
+        });
+      }
+      if (!(caught instanceof ForgeError) || caught.failure !== "refused") throw caught;
+      // The host's verdict on the merge itself: held with its own words, never sent again.
+      const held = hold(record, {
+        at: this.options.now(),
+        head: open.head,
+        reason: "merge-way",
+        checks: [],
+        detail: caught.message,
+      });
+      if (held.fresh) {
+        this.save(repo.id, held.record);
+        this.options.note(BATCH_WORDS.refused(repo.name, this.label(repo, open), caught.message));
+      }
+      return held.record;
+    }
+    return this.finish(repo, record, forge, sha, way === "squash" ? sha : undefined);
+  }
+
+  /** The batch merged: receipts, superseded pull requests, the batch branch, then the tasks. */
+  private async finish(
+    repo: RepoView,
+    record: BatchRecord,
+    forge: Forge,
+    mergedSha: string | undefined,
+    squashed?: string,
+  ): Promise<BatchRecord> {
+    const open = record.open as OpenBatch;
+    if (!this.atBatchAddress(repo, open)) return record;
+    const landed =
+      squashed && open.members.length === 1
+        ? new Map([[(open.members[0] as BatchMember).taskId, squashed]])
+        : await (this.options.landed ?? landedCommits)({
+            repoDir: repo.path,
+            ...(repo.origin ? { remote: repo.origin } : {}),
+            defaultBranch: await forge.defaultBranch(),
+            members: open.members,
+            ...(mergedSha ? { merged: mergedSha } : {}),
+            ...(open.generated ? { generated: open.generated } : {}),
+          });
+    if (!this.atBatchAddress(repo, open)) return record;
+    const lost = await (this.options.creditLost ?? missingCredit)({
+      repoDir: repo.path,
+      ...(repo.origin ? { remote: repo.origin } : {}),
+      defaultBranch: await forge.defaultBranch(),
+      members: open.members,
+      landed,
+      ...(mergedSha ? { merged: mergedSha } : {}),
+    });
+    if (!this.atBatchAddress(repo, open)) return record;
+    const label = this.label(repo, open);
+    const saved = this.save(
+      repo.id,
+      unfixed(
+        merged(record, landed, this.options.now(), lost),
+        open.members.flatMap((member) => declarationsOf(record, member)),
+      ),
+    );
+    this.options.note(BATCH_WORDS.merged(repo.name, label, open.members.length));
+    for (const member of open.members) {
+      const people = lost.get(member.taskId);
+      if (people?.length)
+        this.options.note(
+          BATCH_WORDS.creditMissing(
+            repo.name,
+            member.title,
+            people.map((person) => person.name),
+          ),
+        );
+    }
+    for (const member of open.members) {
+      // An outside pull request's commits went in as they were, so the host reads it merged.
+      if (member.fork !== undefined) continue;
+      if (member.number === undefined || !forge.closeWithNote) continue;
+      // The change's own pull request carries commits the batch rewrote, so the host leaves it open.
+      await forge
+        .closeWithNote(
+          { number: member.number, branch: member.branch, headSha: member.head, url: null },
+          BATCH_WORDS.superseded(label, open.url ?? null),
+        )
+        .catch((caught: unknown) =>
+          console.warn(`[batches] closing ${member.branch}'s pull request: ${String(caught)}`),
+        );
+    }
+    await forge.deleteBranch?.(open.branch).catch(() => {});
+    // A change left out of this batch whose crewmate was told to rebuild on it, and whose
+    // rebuild does not stand since the batch merged without a change it was told about, reads
+    // its place again: its left-out reason stands alone.
+    this.options.settle([
+      ...open.members.map((member) => member.taskId),
+      ...this.rebuilds
+        .toldOn(saved, open.branch)
+        .filter(
+          (taskId) =>
+            !saved.leftOut.some((left) => left.taskId === taskId && rebuildStands(saved, left)),
+        ),
+    ]);
+    return saved;
+  }
+
+  /** Every member was withdrawn: close the pull request and drop the branch. */
+  private async abandon(repo: RepoView, record: BatchRecord, forge: Forge): Promise<BatchRecord> {
+    const open = record.open as OpenBatch;
+    if (!this.atBatchAddress(repo, open)) return record;
+    if (open.number !== undefined)
+      await forge.close({
+        number: open.number,
+        branch: open.branch,
+        headSha: open.head,
+        url: open.url ?? null,
+      });
+    await forge.deleteBranch?.(open.branch).catch(() => {});
+    const saved = this.save(repo.id, abandoned(record, this.options.now()));
+    this.rebuilds.settleTold(saved, open.branch);
+    return saved;
+>>>>>>> 53abd660bb (fix(batches): address INF-9514 review findings R1-R14)
   }
 
   /**
@@ -1204,8 +1527,14 @@ export class Batches {
     const wasHeld = Boolean(
       record.open && (record.open.hold !== undefined || record.open.holds !== undefined),
     );
-    // Stop rule (INF-5323): a held batch with a refused member pushes nothing and stays held.
-    if (wasHeld && hasMemberRefusal(record)) return record;
+    // Stop rule (INF-5323): a held batch with an unapproved member pushes nothing even on retry;
+    // an automatic pass also stops on a combine refusal so it does not spin and re-wake (R2).
+    if (
+      wasHeld &&
+      (hasMemberRefusal(record, "approval") ||
+        (join !== "retry" && hasMemberRefusal(record, "combine")))
+    )
+      return record;
     const { merged, unmergedBase, mergedBase } = this.options;
     // A change waits for its base while that task is live; once it closed, merged or not, the combine decides.
     const changes = carried(

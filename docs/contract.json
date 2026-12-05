@@ -4622,6 +4622,13 @@
                               },
                               "at": {
                                 "type": "number"
+                              },
+                              "cause": {
+                                "type": "string",
+                                "enum": [
+                                  "approval",
+                                  "combine"
+                                ]
                               }
                             },
                             "required": [
@@ -4891,6 +4898,13 @@
                               },
                               "at": {
                                 "type": "number"
+                              },
+                              "cause": {
+                                "type": "string",
+                                "enum": [
+                                  "approval",
+                                  "combine"
+                                ]
                               }
                             },
                             "required": [
@@ -6805,6 +6819,13 @@
                                 },
                                 "at": {
                                   "type": "number"
+                                },
+                                "cause": {
+                                  "type": "string",
+                                  "enum": [
+                                    "approval",
+                                    "combine"
+                                  ]
                                 }
                               },
                               "required": [
@@ -7074,6 +7095,13 @@
                                 },
                                 "at": {
                                   "type": "number"
+                                },
+                                "cause": {
+                                  "type": "string",
+                                  "enum": [
+                                    "approval",
+                                    "combine"
+                                  ]
                                 }
                               },
                               "required": [
@@ -9346,6 +9374,13 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "cause": {
+                              "type": "string",
+                              "enum": [
+                                "approval",
+                                "combine"
+                              ]
                             }
                           },
                           "required": [
@@ -9615,6 +9650,13 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "cause": {
+                              "type": "string",
+                              "enum": [
+                                "approval",
+                                "combine"
+                              ]
                             }
                           },
                           "required": [
@@ -11417,6 +11459,13 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "cause": {
+                              "type": "string",
+                              "enum": [
+                                "approval",
+                                "combine"
+                              ]
                             }
                           },
                           "required": [
@@ -11686,6 +11735,13 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "cause": {
+                              "type": "string",
+                              "enum": [
+                                "approval",
+                                "combine"
+                              ]
                             }
                           },
                           "required": [
@@ -20871,6 +20927,13 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "cause": {
+                              "type": "string",
+                              "enum": [
+                                "approval",
+                                "combine"
+                              ]
                             }
                           },
                           "required": [
@@ -21140,6 +21203,13 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "cause": {
+                              "type": "string",
+                              "enum": [
+                                "approval",
+                                "combine"
+                              ]
                             }
                           },
                           "required": [
