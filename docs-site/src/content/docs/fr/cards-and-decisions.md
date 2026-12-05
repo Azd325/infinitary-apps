@@ -123,12 +123,12 @@ Juste à côté, **Copier** copie les mots sélectionnés en entier, comme ⌘C 
 Un clic droit sur des mots sélectionnés dans la fenêtre principale d’Infinitary ouvre un menu avec **Copier** ; dans un champ de texte, il propose aussi **Couper**, **Coller** et **Tout sélectionner**.
 Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le graphe des connaissances gardent leur propre clic droit.
 
-Tu peux aussi sélectionner des mots au clavier, comme dans le mode visuel de Vim.
-Avec les touches Vim ou Tmux, appuie sur `v` sur une carte ; avec d’autres touches, cherche **Sélectionner des mots dans la carte** dans les commandes.
+Vous pouvez aussi sélectionner des mots au clavier, comme dans le mode visuel de Vim.
+Avec les touches Vim ou Tmux, appuyez sur `v` sur une carte ; avec d’autres touches, cherchez **Sélectionner des mots dans la carte** dans les commandes.
 La sélection commence là où vous avez cliqué ou sur les mots sélectionnés avec le pointeur, sinon sur la correspondance trouvée, sinon sur les premiers mots visibles.
 Les flèches l’étendent, et avec Vim ou Tmux aussi `w`, `b` et `e` par mot, `0` et `$` jusqu’aux bouts d’une ligne, `{` et `}` par partie, et `o` pour échanger ses bouts.
-Appuie sur Entrée pour écrire une note sur les mots, sur `y` pour les copier ou sur Échap pour arrêter.
-Pendant que tu sélectionnes, une bande en bas de la fenêtre liste les touches, et `V` (Maj+V) désigne plutôt la partie entière.
+Appuyez sur Entrée pour écrire une note sur les mots, sur `y` pour les copier ou sur Échap pour arrêter.
+Pendant que vous sélectionnez, une bande en bas de la fenêtre liste les touches, et `V` (Maj+V) désigne plutôt la partie entière.
 
 Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et **Retirer**.
 **Désigner** se désactive après chaque note : appuyez de nouveau dessus pour la partie suivante.
