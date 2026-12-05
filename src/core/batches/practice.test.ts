@@ -782,7 +782,9 @@ describe("a practice combine of the changes waiting in line", () => {
       files: { "src/title.ts": "export const title = 'Report';\n" },
       approvedAt: 3_000,
     });
-    let record: BatchRecord = { ...EMPTY_BATCH_RECORD, line: [first] };
+    // Start from a clashing pair so a stale run without stands() would tell the outdated second.head.
+    let record: BatchRecord = { ...EMPTY_BATCH_RECORD, line: [first, second] };
+    let secondV2Head = "";
     const told: Told[] = [];
     const forge = { defaultBranch: async () => "main" } as unknown as Forge;
     const repo = { id: "repo-meter", path: at.home, origin: null } as unknown as RepoView;
@@ -793,8 +795,11 @@ describe("a practice combine of the changes waiting in line", () => {
           const out = await combine(input);
           if (!injected) {
             injected = true;
-            // Two merge clicks arrive while the first practice combine was running.
-            record = { ...record, line: [first, second, third] };
+            // Two merge clicks arrive while the first practice combine was running:
+            // task-second pushes and approves a newer version and task-third joins the line.
+            const secondV2 = report(at, "task-second", "'PDF', 'JSON', 'XML'", 2_500);
+            secondV2Head = secondV2.head;
+            record = { ...record, line: [first, secondV2, third] };
           }
           return out;
         },
@@ -815,14 +820,17 @@ describe("a practice combine of the changes waiting in line", () => {
       tellOpen: () => {},
     });
 
-    // First run sees inputs moved before stands(): tells nothing and does not cache stale state.
+    // First run sees inputs moved before stands(): tells nothing (never the stale second.head)
+    // and does not cache stale state.
     await practice.run(repo);
     expect(told).toEqual([]);
     expect(practice.snapshot(repo.id, record)).toBeUndefined();
 
-    // Next pass runs against the updated line: tells task-second once and no duplicate wake.
+    // Next pass runs against the updated line: tells task-second at secondV2Head once, with no duplicate wake.
     await practice.run(repo);
-    expect(told.map((entry) => entry.taskId)).toEqual(["task-second"]);
+    expect(told.map((entry) => [entry.taskId, entry.told.head])).toEqual([
+      ["task-second", secondV2Head],
+    ]);
     await practice.run(repo);
     expect(told).toHaveLength(1);
   });

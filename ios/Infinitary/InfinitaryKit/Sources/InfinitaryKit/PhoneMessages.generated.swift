@@ -494,6 +494,7 @@ public enum PhoneMessages {
     public static func `batchesPanelWaitsGap`(`time`: String) -> String { PhoneWords.format("batchesPanelWaitsGap", [`time`]) }
     public static func `batchesPanelWaitsNow`() -> String { PhoneWords.format("batchesPanelWaitsNow", []) }
     public static func `batchesPanelWaitsPaused`() -> String { PhoneWords.format("batchesPanelWaitsPaused", []) }
+    public static func `batchesPanelWaitsPracticed`(`practice`: String, `reason`: String) -> String { PhoneWords.format("batchesPanelWaitsPracticed", [`practice`, `reason`]) }
     public static func `batchesPanelWaitsRebuilding`() -> String { PhoneWords.format("batchesPanelWaitsRebuilding", []) }
     public static func `batchesPanelWaitsRebuildingAhead`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsRebuildingAhead", [`key`]) }
     public static func `batchesPanelWaitsRepair`() -> String { PhoneWords.format("batchesPanelWaitsRepair", []) }
@@ -6463,6 +6464,7 @@ extension PhoneWords {
         "batchesPanelWaitsGap": ["time"],
         "batchesPanelWaitsNow": [],
         "batchesPanelWaitsPaused": [],
+        "batchesPanelWaitsPracticed": ["practice", "reason"],
         "batchesPanelWaitsRebuilding": [],
         "batchesPanelWaitsRebuildingAhead": ["key"],
         "batchesPanelWaitsRepair": [],

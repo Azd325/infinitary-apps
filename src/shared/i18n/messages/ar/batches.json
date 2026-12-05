@@ -211,6 +211,7 @@
   "batchesPanelWaitsGap": "ينضم إلى الدفعة التالية عند {time}",
   "batchesPanelWaitsNow": "ينضم إلى الدفعة التالية",
   "batchesPanelWaitsPaused": "ينضم إلى الدفعة التالية حين تبدأ الدفعات الجديدة أو تستأنفها",
+  "batchesPanelWaitsPracticed": "{practice}. {reason}",
   "batchesPanelWaitsRebuilding": "قيد إعادة البناء للدفعة التالية",
   "batchesPanelWaitsRebuildingAhead": "قيد إعادة البناء للدفعة التالية (تعارض مع {key})",
   "batchesPanelWaitsRepair": "بانتظار إصلاح سابق قبل إعادة البناء",

@@ -465,6 +465,7 @@
 "batchesPanelWaitsGap" = "%1$@ 加入下一批改动";
 "batchesPanelWaitsNow" = "加入下一批改动";
 "batchesPanelWaitsPaused" = "你开始或恢复新的一批后，加入下一批";
+"batchesPanelWaitsPracticed" = "%1$@。%2$@";
 "batchesPanelWaitsRebuilding" = "正在为下一批次重建";
 "batchesPanelWaitsRebuildingAhead" = "正在为下一批次重建（与 %1$@ 冲突）";
 "batchesPanelWaitsRepair" = "等待前序修复完成后再重建";

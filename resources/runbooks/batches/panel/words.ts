@@ -270,6 +270,9 @@ export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][nu
   const parentInOpen = Boolean(
     change.afterKey && repo.open?.members.some((member) => member.key === change.afterKey),
   );
+  if (change.practice === "fits" && change.afterKey && !parentInOpen) {
+    return m.batchesPanelWaitsFitsAfter({ key: change.afterKey });
+  }
   const practiced =
     change.practice === "rebuilding"
       ? change.practiceAheadKey
@@ -279,10 +282,8 @@ export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][nu
         ? change.practiceAheadKey
           ? m.batchesPanelWaitsRepairAhead({ key: change.practiceAheadKey })
           : m.batchesPanelWaitsRepair()
-        : change.afterKey && !parentInOpen
-          ? m.batchesPanelWaitsFitsAfter({ key: change.afterKey })
-          : m.batchesPanelWaitsFits();
-  return `${practiced}. ${base}`;
+        : m.batchesPanelWaitsFits();
+  return m.batchesPanelWaitsPracticed({ practice: practiced, reason: base });
 }
 
 type LeftOut = PanelBatchRepo["leftOut"][number];

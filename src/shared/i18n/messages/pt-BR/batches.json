@@ -175,6 +175,7 @@
   "batchesPanelWaitsGap": "Entra no próximo lote às {time}",
   "batchesPanelWaitsNow": "Entra no próximo lote",
   "batchesPanelWaitsPaused": "Entra no próximo lote quando você começar ou retomar novos lotes",
+  "batchesPanelWaitsPracticed": "{practice}. {reason}",
   "batchesPanelWaitsRebuilding": "Reconstruindo para o próximo lote",
   "batchesPanelWaitsRebuildingAhead": "Reconstruindo para o próximo lote (conflito com {key})",
   "batchesPanelWaitsRepair": "Aguardando um reparo anterior antes de reconstruir",

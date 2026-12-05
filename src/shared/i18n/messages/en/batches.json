@@ -163,6 +163,7 @@
   "batchesPanelWaitsGap": "Joins the next batch at {time}",
   "batchesPanelWaitsNow": "Joins the next batch",
   "batchesPanelWaitsPaused": "Goes in the next batch once you start or resume new batches",
+  "batchesPanelWaitsPracticed": "{practice}. {reason}",
   "batchesPanelWaitsRebuilding": "Rebuilding for the next batch",
   "batchesPanelWaitsRebuildingAhead": "Rebuilding for the next batch (clashed with {key})",
   "batchesPanelWaitsRepair": "Waiting for an earlier repair before rebuilding",

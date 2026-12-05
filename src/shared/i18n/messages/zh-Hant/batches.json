@@ -151,6 +151,7 @@
   "batchesPanelWaitsGap": "{time} 加入下一個批次",
   "batchesPanelWaitsNow": "加入下一個批次",
   "batchesPanelWaitsPaused": "你開始或繼續新批次後，加入下一個批次",
+  "batchesPanelWaitsPracticed": "{practice}。{reason}",
   "batchesPanelWaitsRebuilding": "正在為下一批次重建",
   "batchesPanelWaitsRebuildingAhead": "正在為下一批次重建（與 {key} 衝突）",
   "batchesPanelWaitsRepair": "等待前序修復完成後再重建",

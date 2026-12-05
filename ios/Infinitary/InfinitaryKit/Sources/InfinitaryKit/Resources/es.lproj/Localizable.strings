@@ -465,6 +465,7 @@
 "batchesPanelWaitsGap" = "Entra en el próximo lote a las %1$@";
 "batchesPanelWaitsNow" = "Entra en el próximo lote";
 "batchesPanelWaitsPaused" = "Entra en el próximo lote cuando inicies o reanudes los lotes nuevos";
+"batchesPanelWaitsPracticed" = "%1$@. %2$@";
 "batchesPanelWaitsRebuilding" = "Reconstruyendo para el siguiente lote";
 "batchesPanelWaitsRebuildingAhead" = "Reconstruyendo para el siguiente lote (conflicto con %1$@)";
 "batchesPanelWaitsRepair" = "Esperando una reparación anterior antes de reconstruir";

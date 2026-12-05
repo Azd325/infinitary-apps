@@ -163,6 +163,7 @@
   "batchesPanelWaitsGap": "Kommt um {time} ins nächste Bündel",
   "batchesPanelWaitsNow": "Kommt ins nächste Bündel",
   "batchesPanelWaitsPaused": "Kommt ins nächste Bündel, sobald du neue Bündel startest oder fortsetzt",
+  "batchesPanelWaitsPracticed": "{practice}. {reason}",
   "batchesPanelWaitsRebuilding": "Wird für den nächsten Batch neu gebaut",
   "batchesPanelWaitsRebuildingAhead": "Wird für den nächsten Batch neu gebaut (Konflikt mit {key})",
   "batchesPanelWaitsRepair": "Wartet vor dem Neubau auf eine frühere Reparatur",

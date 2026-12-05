@@ -151,6 +151,7 @@
   "batchesPanelWaitsGap": "{time}에 다음 일괄 끌어오기 요청에 들어가요",
   "batchesPanelWaitsNow": "다음 일괄 끌어오기 요청에 들어가요",
   "batchesPanelWaitsPaused": "새 일괄 끌어오기 요청을 시작하거나 재개하면 다음 일괄 끌어오기 요청에 들어가요",
+  "batchesPanelWaitsPracticed": "{practice}. {reason}",
   "batchesPanelWaitsRebuilding": "다음 배치를 위해 재구성 중",
   "batchesPanelWaitsRebuildingAhead": "다음 배치를 위해 재구성 중 ({key}와 충돌)",
   "batchesPanelWaitsRepair": "재구성 전 이전 복구를 기다리는 중",

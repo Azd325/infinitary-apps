@@ -10,7 +10,7 @@
       "picture": {
         "dark": "batches-waiting-practice-dark.webp",
         "light": "batches-waiting-practice-light.webp",
-        "alt": "The Batches panel showing held Batch #31 under repair and three waiting changes with 1 rebuilding on held snapshot and a clickable chip for METE-4"
+        "alt": "The Batches details view showing three waiting changes checked on a snapshot of held #31, with METE-4 rebuilding for the next batch while waiting changes stay out of its repair"
       },
       "provenance": { "origin": "change" }
     }

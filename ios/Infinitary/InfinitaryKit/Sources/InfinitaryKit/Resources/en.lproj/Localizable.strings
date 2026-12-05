@@ -465,6 +465,7 @@
 "batchesPanelWaitsGap" = "Joins the next batch at %1$@";
 "batchesPanelWaitsNow" = "Joins the next batch";
 "batchesPanelWaitsPaused" = "Goes in the next batch once you start or resume new batches";
+"batchesPanelWaitsPracticed" = "%1$@. %2$@";
 "batchesPanelWaitsRebuilding" = "Rebuilding for the next batch";
 "batchesPanelWaitsRebuildingAhead" = "Rebuilding for the next batch (clashed with %1$@)";
 "batchesPanelWaitsRepair" = "Waiting for an earlier repair before rebuilding";

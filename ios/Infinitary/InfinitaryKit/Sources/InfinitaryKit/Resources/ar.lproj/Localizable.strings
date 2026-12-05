@@ -465,6 +465,7 @@
 "batchesPanelWaitsGap" = "ينضم إلى الدفعة التالية عند %1$@";
 "batchesPanelWaitsNow" = "ينضم إلى الدفعة التالية";
 "batchesPanelWaitsPaused" = "ينضم إلى الدفعة التالية حين تبدأ الدفعات الجديدة أو تستأنفها";
+"batchesPanelWaitsPracticed" = "%1$@. %2$@";
 "batchesPanelWaitsRebuilding" = "قيد إعادة البناء للدفعة التالية";
 "batchesPanelWaitsRebuildingAhead" = "قيد إعادة البناء للدفعة التالية (تعارض مع %1$@)";
 "batchesPanelWaitsRepair" = "بانتظار إصلاح سابق قبل إعادة البناء";

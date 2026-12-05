@@ -175,6 +175,7 @@
   "batchesPanelWaitsGap": "Rejoint le prochain lot à {time}",
   "batchesPanelWaitsNow": "Rejoint le prochain lot",
   "batchesPanelWaitsPaused": "Rejoint le prochain lot dès que vous démarrez ou reprenez les nouveaux lots",
+  "batchesPanelWaitsPracticed": "{practice}. {reason}",
   "batchesPanelWaitsRebuilding": "En reconstruction pour le prochain lot",
   "batchesPanelWaitsRebuildingAhead": "En reconstruction pour le prochain lot (conflit avec {key})",
   "batchesPanelWaitsRepair": "Attend une réparation précédente avant de reconstruire",
