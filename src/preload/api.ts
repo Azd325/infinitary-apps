@@ -22,16 +22,16 @@ import type { z } from "zod";
 import { createPushHub } from "./pushHub";
 import { readableRequest } from "./readableRequest";
 
+function optionalTail<T>(value: T | undefined): [T] | [] {
+  return value === undefined ? [] : [value];
+}
+
 /**
  * What the window API needs from Electron: `ipcRenderer`'s invoke, on and
  * off. The preload hands it Electron's own; the browser tests hand it the
  * shared fake bridge (tests/browser/bridge.ts), so both build the very same
  * API, validating every answer and push against the contract.
  */
-function optionalTail<T>(value: T | undefined): [T] | [] {
-  return value === undefined ? [] : [value];
-}
-
 export type BridgeIpc = {
   invoke(channel: string, ...args: unknown[]): Promise<unknown>;
   on(channel: string, handler: (event: unknown, raw: unknown) => void): void;
