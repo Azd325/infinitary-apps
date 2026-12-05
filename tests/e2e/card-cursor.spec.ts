@@ -18,6 +18,8 @@ import { focusOn, pressWindowKey } from "./windowKeys";
  */
 
 const TITLE = "Schedule the nightly export";
+const SELECTED_WORD = "nightly";
+const COMMENT = "Keep this cadence";
 
 test("card cursor moves, selects and annotates words, then answers two questions by keys", async () => {
   test.setTimeout(120_000);
@@ -70,12 +72,12 @@ test("card cursor moves, selects and annotates words, then answers two questions
       await pressWindowKey(app, "Enter");
       const comment = page.getByRole("textbox", { name: NOTE_COMMENT_LABEL });
       await expect(comment).toBeFocused();
-      await comment.fill("Keep this cadence");
+      await comment.fill(COMMENT);
       await page.keyboard.press("Enter");
-      // Queued annotation in the thread names both the comment and the selected word "nightly" (never satisfied by the comment or card title).
+      // Queued annotation in the thread names both the comment and the selected word (never satisfied by the comment or card title).
       const thread = shownEntry(page).locator("[data-card-thread]");
-      await expect(thread).toContainText("Keep this cadence");
-      await expect(thread).toContainText("nightly");
+      await expect(thread).toContainText(COMMENT);
+      await expect(thread).toContainText(SELECTED_WORD);
       // After Queue, cursor returns to the end of those words on the card.
       await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
     });
