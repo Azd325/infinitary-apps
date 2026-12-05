@@ -452,7 +452,9 @@ export const restartHost = async (
       execFileSync("/bin/bash", ["-c", restart.install], {
         cwd: folders.copy,
         stdio: "ignore",
-        env: { ...process.env, HOME: folders.home, npm_config_cache: join(process.env.HOME ?? "", ".npm") },
+        // The project's install reads the package manager's own store under the real home, offline,
+        // as a working copy the app makes does; the builder's commands get the scratch home.
+        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CLAUDE|INFINITARY_)/.test(key))),
         timeout: 15 * 60_000,
       });
       state.prepared = { at: Date.now(), base: git(folders.copy, ["rev-parse", "HEAD"]) };
