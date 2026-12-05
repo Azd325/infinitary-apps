@@ -71,6 +71,21 @@ function runPs(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string
   });
 }
 
+/**
+ * Run a native command inside PowerShell `-Command` while preserving its exact
+ * non-zero exit code (e.g. 2 for `VALIDATION_ERROR`, 7 for payload exit):
+ * PowerShell `-Command` otherwise maps any non-zero native exit code to 1
+ * (`about_PowerShell_exe`, `about_Pwsh`).
+ */
+function runPsNative(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string) {
+  return runPs(
+    exe,
+    `${command}; if ($null -eq $LASTEXITCODE) { if ($?) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
+    env,
+    cwd,
+  );
+}
+
 async function pollUntil<T>(
   read: () => Promise<T> | T,
   ok: (value: T) => boolean,
@@ -206,7 +221,7 @@ export async function verifyPowerShellTaskCommands(options: {
       // 1. Every crew command resolves by bare name via PATHEXT and answers.
       const crewCommands: Record<string, string> = {};
       for (const cmd of CREW_COMMANDS) {
-        const ver = runPs(ps.exe, `${cmd} -v`, env, dir);
+        const ver = runPsNative(ps.exe, `${cmd} -v`, env, dir);
         if (ver.status !== 0 || ver.stdout.trim() !== "9.9.9-test") {
           throw new Error(
             `${ps.name} ${cmd} -v failed (status=${ver.status}): stdout=${ver.stdout} stderr=${ver.stderr}`,
@@ -214,7 +229,7 @@ export async function verifyPowerShellTaskCommands(options: {
         }
         crewCommands[cmd] = ver.stdout.trim();
       }
-      const stops = runPs(ps.exe, "infinitary-stops-axi", env, dir);
+      const stops = runPsNative(ps.exe, "infinitary-stops-axi", env, dir);
       if (stops.status !== 0) {
         throw new Error(
           `${ps.name} infinitary-stops-axi failed (status=${stops.status}): ${stops.stdout} ${stops.stderr}`,
@@ -233,7 +248,7 @@ export async function verifyPowerShellTaskCommands(options: {
         throw new Error(`${ps.name} unexpectedly resolved infinitary-axi: ${capCmd.stdout}`);
       }
       const posixCaptain = join(axiBinDir, "infinitary-axi").replace(/\\/g, "/");
-      const doorAttempt = runPs(
+      const doorAttempt = runPsNative(
         ps.exe,
         `$env:INFINITARY_AXI_KEY=''; $env:INFINITARY_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,
         env,
@@ -253,7 +268,7 @@ export async function verifyPowerShellTaskCommands(options: {
       // single quotes in --reason and the full ask-ahead JSON array.
       receivedCalls.length = 0;
       const expectedReason = "read Alice's latest inbox items";
-      const callRes = runPs(
+      const callRes = runPsNative(
         ps.exe,
         `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read Alice''s latest inbox items'`,
         env,
@@ -279,7 +294,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const expectedAskAhead = [
         { name: "gmail", action: "list", input: { max: 5 }, reason: "check mail" },
       ];
-      const askRes = runPs(
+      const askRes = runPsNative(
         ps.exe,
         `infinitary-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
         env,
@@ -295,7 +310,7 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      const badJson = runPs(
+      const badJson = runPsNative(
         ps.exe,
         `infinitary-integrations-axi call gmail list '{bad' --reason 'test'`,
         env,
@@ -318,7 +333,7 @@ export async function verifyPowerShellTaskCommands(options: {
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"`,
+          `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; if ($null -eq $LASTEXITCODE) { if ($?) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
         ],
         { cwd: dir, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
       );

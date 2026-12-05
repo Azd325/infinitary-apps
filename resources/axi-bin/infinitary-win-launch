@@ -177,7 +177,8 @@ BEGIN {
 
     ch = substr(argstr, i, 1)
 
-    # Rule A: unquoted JSON object or array (PowerShell 5.1 / PS 7 Legacy with no spaces).
+    # Rule A: unquoted JSON object or array (PowerShell Legacy NeedQuotes leaves
+    # JSON unwrapped whenever all whitespace sits inside JSON strings).
     if (ch == "{" || ch == "[") {
       end_j = scan_json(argstr, i)
       if (end_j > 0 && (end_j == n || is_ws(substr(argstr, end_j + 1, 1)))) {
@@ -187,7 +188,8 @@ BEGIN {
       }
     }
 
-    # Rule B: PowerShell-wrapped JSON with unescaped inner quotes (spaces inside JSON).
+    # Rule B: PowerShell-wrapped JSON with unescaped inner quotes (PowerShell
+    # Legacy NeedQuotes wraps JSON when whitespace sits outside JSON strings).
     if (ch == "\"" && i < n && (substr(argstr, i + 1, 1) == "{" || substr(argstr, i + 1, 1) == "[")) {
       end_j = scan_json(argstr, i + 1)
       if (end_j > 0 && end_j < n && substr(argstr, end_j + 1, 1) == "\"" && (end_j + 1 == n || is_ws(substr(argstr, end_j + 2, 1)))) {
