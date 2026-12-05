@@ -301,6 +301,7 @@ The rules for which number goes where are pure and shared (`src/shared/wrappedPi
 - A record that spans fewer than 100 days (`SHORT_RECORD_DAYS`) draws only its own days instead of a mostly empty period (`drawnDays`).
 
 Its words come from the catalog in the app's language, the picture's too, and each line shrinks to fit its place.
+The estimate draws short where the language has a short form ($1.4K) and in whole dollars where it does not (1.445 $ in German), and the name keeps its own direction, so `@crew` reads `@crew` on an Arabic picture too.
 "Wrapped" is the feature's name in every language.
 
 ## The tab
@@ -383,7 +384,7 @@ Tab reaches See more under the recent tasks, past their keys; Enter or Space add
 - `src/core/storage/usageWrapped.test.ts`: across seeded generated homes, in every period, kept plus changed is every decision counted, tasks finished and the estimate are the summary's, the days add up to tasks finished, the models' shares add up to 100 and peak crew counts no more tasks than answered; and a known record's weekday, run, crew time, peak crew and merge, and an empty home with no numbers.
 - `src/shared/usage.test.ts`: the sliding median, its window, too few tasks, the change, tasks left out and the Values days.
 - `src/shared/wrappedPicture.test.ts`: a bounded check over every set of numbers a read can answer, each look, every place and every choice its menu offers from the plan's order (and two swaps deep with all numbers present): a swap keeps every number once, the choice lands in its place and changes the picture, the lead can lead, Crew orbit keeps Peak crew, and a look is full; plus the plan's opening order, the lead's menu, absent numbers, a short record's days, and saved options read back with unknown values falling back to the plan's and a saved order kept whole.
-- `src/renderer/src/settings/wrappedWords.test.ts`: the longest run carries its unit, singular and plural, a number with nothing recorded has no figure, and the corner stamp names each year when the two dates fall in different years.
+- `src/renderer/src/settings/wrappedWords.test.ts`: the longest run carries its unit, singular and plural, a number with nothing recorded has no figure, an estimate below the language's short forms draws whole dollars, and the corner stamp names each year when the two dates fall in different years.
 - `src/core/storage/settingsStore.test.ts`: Wrapped's options keep their own `usage-wrapped` row, through a look written without them.
 - `src/core/storage/settingsMigrations.test.ts` ("migration 66").
 - `src/renderer/src/settings/usageWords.test.ts`: every printed word and number.

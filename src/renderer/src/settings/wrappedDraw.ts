@@ -298,7 +298,7 @@ class Painter {
     this.mark(96, 104, 38);
     const name = this.scene.name;
     const nameWidth = name
-      ? this.text(name, 1020, 118, {
+      ? this.text(ownDirection(name), 1020, 118, {
           size: 34,
           fit: 360,
           color: this.p.muted,
@@ -321,6 +321,14 @@ class Painter {
   }
 }
 
+/**
+ * A name the person typed, kept in its own direction: in Arabic an unisolated
+ * `@crew` draws as `crew@`, the neutral `@` taking the line's direction.
+ */
+function ownDirection(name: string): string {
+  return `\u2068${name}\u2069`;
+}
+
 /** Sums of `counts` in `buckets` runs of equal length, the last run shorter. */
 function buckets(counts: readonly number[], count: number): number[] {
   const size = Math.max(1, Math.ceil(counts.length / count));
@@ -337,12 +345,17 @@ function tiles(paint: Painter) {
   paint.mark(122, 150, 62);
   paint.text(wrappedTitle(scene.read), 214, 158, { size: 92, fit: 806, weight: 600, color: p.fg });
   const brand = m.wrappedBrand();
-  paint.text(scene.name ? m.wrappedNameAndBrand({ name: scene.name, brand }) : brand, 216, 216, {
-    size: 34,
-    fit: 804,
-    color: p.muted,
-    mono: true,
-  });
+  paint.text(
+    scene.name ? m.wrappedNameAndBrand({ name: ownDirection(scene.name), brand }) : brand,
+    216,
+    216,
+    {
+      size: 34,
+      fit: 804,
+      color: p.muted,
+      mono: true,
+    },
+  );
   if (lead) {
     paint.box(60, 270, 600, 320, p.accent);
     paint.label(lead.label, 100, 338, p.ink, 520);

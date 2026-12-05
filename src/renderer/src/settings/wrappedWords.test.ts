@@ -1,3 +1,4 @@
+import { inLanguage } from "@shared/i18n/current";
 import type { UsageWrapped } from "@shared/usageWrapped";
 import { describe, expect, it } from "vitest";
 import { figurePhrase, wrappedFigure, wrappedStamp } from "./wrappedWords";
@@ -34,6 +35,20 @@ describe("a number with nothing recorded", () => {
     expect(wrappedFigure("cost", { ...read, cost: 0 })).toBeUndefined();
     expect(wrappedFigure("tokens", { ...read, tokens: 0 })).toBeUndefined();
     expect(wrappedFigure("models", read)).toBeUndefined();
+  });
+});
+
+// The live proof of the Wrapped view: a German and a Japanese picture drew
+// $1,444.80 as 1444,8 $ and $1444.8, a tenth of a dollar on a rough estimate.
+describe("an estimated cost below the language's short forms", () => {
+  it("draws whole dollars", () => {
+    const cost = { ...read, cost: 1444.8 };
+    expect(inLanguage("de", () => wrappedFigure("cost", cost)?.value)).toBe("1.445\u00a0$");
+    expect(inLanguage("ja", () => wrappedFigure("cost", cost)?.value)).toBe("$1,445");
+  });
+
+  it("keeps the short form where the language has one", () => {
+    expect(wrappedFigure("cost", { ...read, cost: 1444.8 })?.value).toBe("$1.4K");
   });
 });
 
