@@ -38,7 +38,7 @@ function claudeAccountsAt(computers: ClaudeComputers, computer: string | null) {
  */
 export function claudeRunOutTarget(deps: {
   computers: () => ClaudeComputers;
-  selectors: () => Pick<AccountSelectors, "at" | "projectOf">;
+  selectors: () => Pick<AccountSelectors, "at">;
   servedModel: (taskId: string) => { provider: string; id: string } | undefined;
 }): (taskId: string, fromKey: string) => string | undefined {
   return (taskId, fromKey) => {
@@ -47,11 +47,13 @@ export function claudeRunOutTarget(deps: {
     if (!account?.spent) return undefined;
     const model = deps.servedModel(taskId);
     if (model?.provider !== CLAUDE_PROVIDER_ID) return undefined;
-    const project = deps.selectors().projectOf(taskId);
-    const to = deps
-      .selectors()
-      .at(computer)
-      .runOutTarget(CLAUDE_PROVIDER_ID, accountId, model.id, project);
+    const selector = deps.selectors().at(computer);
+    const to = selector.runOutTarget(
+      CLAUDE_PROVIDER_ID,
+      accountId,
+      model.id,
+      selector.projectOf(taskId),
+    );
     return to ? accountKeyOn(computer, to) : undefined;
   };
 }
@@ -75,7 +77,7 @@ export function startClaudeAccountCards(deps: {
   /** Every computer that runs work the home keeps, by its device id; the home is always there. */
   computerIds: () => readonly string[];
   computers: () => ClaudeComputers;
-  selectors: () => Pick<AccountSelectors, "at" | "projectOf">;
+  selectors: () => Pick<AccountSelectors, "at">;
   tasks: { listActive: () => TaskRecord[] };
   /** The account a started task is bound to, by `accountKeyOn` on its own computer. */
   boundAccount: (record: TaskRecord) => string | undefined;

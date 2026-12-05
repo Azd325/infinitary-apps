@@ -119,7 +119,7 @@ export class ClaudeAccountCards {
   withdrawAll(): void {
     for (const id of this.askedToMove)
       this.options.cards.withdrawHostCard(claudeOwnFolderCardId(id), m.cardClaudeAccountRemoved());
-    for (const id of this.offered)
+    for (const id of this.offered.keys())
       this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
     this.askedToMove.clear();
     this.offered.clear();

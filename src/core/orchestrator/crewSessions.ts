@@ -11,7 +11,7 @@ import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/
 import { type PlacementWait, placementPremiumModelWait } from "@shared/placement";
 import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
-import { isFolderRepair, levelDefaultReasoning } from "@shared/routingPolicy";
+import { isFolderRepair } from "@shared/routingPolicy";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { contractChange } from "../connection/contractChanges";
 import { capWithOverflow } from "../overflow";
@@ -60,6 +60,7 @@ import {
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
+import { reopenedOn } from "./reopenedOn";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -1023,7 +1024,7 @@ export class CrewSessions {
             thinkingLevel: rerouted.thinkingLevel,
             ...(rerouted.quick ? { quick: true } : {}),
           }
-        : this.reopenedOn(record);
+        : reopenedOn(this.core, record);
     // An open that may have opened a new conversation: all but one that
     // only reattaches to what is held there. A move's, and an older
     // computer's, which may reattach or open anew, are checked as new.
@@ -1240,32 +1241,6 @@ export class CrewSessions {
     if (this.core.tasks.get(task.id) === task) return;
     this.disposeSession(task);
     throw new Error("This task's crewmate was let go while its conversation opened.");
-  }
-
-  /**
-   * What a reopen asks for (INF-1272): the model of the task's newest
-   * routing choice, its start's or its newest move's, at the effort a move
-   * works out - here or on a computer that runs work. A Claude conversation
-   * that starts over after an update has no transcript to restore a model
-   * from, so without this it opens on the client's default. A client's
-   * fallback is not a routing choice, so the reopen asks for the original
-   * again. A task that never routed opens as its session restores it. A
-   * model that left every level was routed again before this, or the open
-   * waited for one (`TaskMoves.routeAgainIfLeft`), so the choice read here
-   * is held, or was the newest model named.
-   */
-  private reopenedOn(record: TaskRecord): Pick<CrewmateSpec, "model" | "thinkingLevel" | "quick"> {
-    const routed = this.core.options.router?.servedChoice(record.id);
-    if (!routed) return {};
-    const chosen =
-      record.shape?.override_reasoning ??
-      this.core.options.router?.reasoningChoice(routed.model, routed.slot);
-    return {
-      model: routed.model,
-      thinkingLevel: chosen ?? levelDefaultReasoning(routed.slot),
-      // As its start did: Quick care opens a rung lower unless an effort was chosen.
-      ...(record.shape?.rigor === "quick" && !chosen ? { quick: true } : {}),
-    };
   }
 
   /**

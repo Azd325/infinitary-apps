@@ -294,7 +294,8 @@ export function startHomeCrew({
       ...selectorsAttachment(selectors),
       // An account a computer that runs work holds is named by its key there.
       accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
-      allowsTask: (accountId, taskId) => limits.allows(accountId, accounts.projectOf(taskId)),
+      allowsTask: (accountId, taskId) =>
+        limits.allows(accountId, selectors.at(null).projectOf(taskId)),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
