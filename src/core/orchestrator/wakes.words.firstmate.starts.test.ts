@@ -143,6 +143,24 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       words:
         '[fm-op] Mac mini\'s Claude allowance for hard tasks reset. These tasks it stopped are still open with nothing running: INF-2604 "Restructure the wakes file". update_task start_now starts each one you still want.',
     },
+    {
+      // INF-9185 F4: a later start after Leave them is told on its own, naming the captain's choice.
+      name: "a later start after the captain chose Leave them",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2606" }],
+          left: true,
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so this task could not start and is open with nothing running: INF-2606 \"Restructure the wakes file\". The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.",
+    },
   ],
   "queued-started": [
     {

@@ -97,6 +97,8 @@ export type StartFacts =
       room: string[];
       tasks: WakeKeyedTask[];
       reset?: true;
+      /** The captain chose Leave them on the app's card: one later start it stopped, told on its own. */
+      left?: true;
     }
   | {
       /**
@@ -433,6 +435,9 @@ export const START_WORDS: KindWords<StartFacts> = {
     // i18n-exempt: a wake served to the first mate's model
     const resets =
       facts.resetsAt !== undefined ? ` until ${new Date(facts.resetsAt).toISOString()}` : "";
+    // i18n-exempt: a wake served to the first mate's model
+    if (facts.left)
+      return `[fm-op] ${allowance} is spent${resets}, so this task could not start and is open with nothing running: ${tasks}. The captain chose Leave them on the app's card for the work it stops there ${facts.resetsAt !== undefined ? "until the reset" : "and no reading says when it resets"}, so raise no card of your own about it and start it again only if the captain asks you to.`;
     // i18n-exempt: a wake served to the first mate's model
     const room =
       facts.room.length > 0

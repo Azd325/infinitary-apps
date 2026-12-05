@@ -145,9 +145,11 @@ Such failures are grouped by computer and level until the allowance resets (`Spe
 The first one raises one card of the app's own, revised in place as later failures join it, listing the stopped tasks, when the allowance resets and a button for each of the first two models with room, "Run on GPT-6.2 Sol", beside Leave them, and says the choice covers later work it stops there until the reset; with no model that has room it is a note.
 The first mate hears once per group (`spent-start`, docs/inbox.md), a few seconds after its first failure so starts the queue makes one after another are listed together, and no failure in the group sends its own `queued-start-failed`.
 The captain's model is kept as the group's typed answer: every listed task still open with nothing running is named that model on its record, as the captain's, and started as the captain's Start, and so is each later start the same allowance stops there, until the reset.
-A start already on that model that still found nothing is told one by one, as before, and so is every start after Leave them.
+After Leave them, each later start the allowance stops there is told on its own (`spent-start` with `left`), naming the captain's choice so the first mate neither asks again nor retries it before the reset; no start begins to wait silently.
+A start already on the captain's model that still found nothing is told one by one, as before.
 At the reset the card goes; when the captain never answered, the first mate hears once more which stopped tasks are still open with nothing running, and starts the ones still wanted.
-The group and its answer are kept in memory: after a restart the next stopped start asks again.
+The card names the reset in the app's language: the time on the same day, the weekday within a week, the date past it.
+The group and its answer are kept in memory: a restart withdraws the card it left, and the next stopped start asks again.
 
 ## A level's words
 

@@ -1,11 +1,12 @@
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { CardAction } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
+import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { levelName, levelWord } from "@shared/levelWords";
 import type { Slot } from "@shared/modelSlots";
 import { catalogEntry } from "@shared/providers";
-import { clockTime, formatResetText } from "@shared/quota";
+import { formatResetText } from "@shared/quota";
 import type { RouteResult } from "../routing/router";
 import type { SpentAllowance } from "../routing/spentAllowance";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -103,8 +104,10 @@ export function spentStartOf(caught: unknown): SpentStartFacts | undefined {
   return cause instanceof SpentStart ? cause.facts : undefined;
 }
 
+const SPENT_START_CARD_PREFIX = "card-spent-start-";
+
 export function spentStartCardId(deviceId: string, bucket: Slot): string {
-  return `card-spent-start-${deviceId}-${bucket}`;
+  return `${SPENT_START_CARD_PREFIX}${deviceId}-${bucket}`;
 }
 
 /** One computer and level whose spent allowance stopped starts, until its reset. */
@@ -113,7 +116,7 @@ type Group = {
   tasks: string[];
   /** The captain's model for this group's work until the reset, by its Pi key. */
   model?: string;
-  /** The captain chose Leave them: later starts are told one by one, as before. */
+  /** The captain chose Leave them: each later start is told on its own, naming that choice. */
   left?: true;
   timer?: ReturnType<typeof setTimeout>;
   /** The first mate's one wake, sent once the starts that failed together have joined. */
@@ -127,13 +130,17 @@ type Group = {
  */
 const GATHER_MS = 5_000;
 
+/** The longest delay setTimeout keeps; a longer one fires at once, so a monthly reset re-arms in steps. */
+const LONGEST_TIMER_MS = 2 ** 31 - 1;
+
 /**
  * Starts a spent allowance stopped, grouped by computer and level
  * (docs/routing.md, "A start a spent allowance stops"): the first mate hears
  * once per group, listing its tasks, one card of the app's own asks the
- * captain, and the captain's model there holds for every later start that
+ * captain, and the captain's answer there holds for every later start that
  * joins the group until the allowance resets. Kept in memory: a restart
- * forgets the group and the answer, and the next stopped start asks again.
+ * forgets the group and the answer, withdraws the card it left
+ * (`withdrawLeftovers`), and the next stopped start asks again.
  */
 export class SpentStarts {
   private readonly groups = new Map<string, Group>();
@@ -154,7 +161,10 @@ export class SpentStarts {
       this.end(key, group);
       group = undefined;
     }
-    if (group?.left) return false;
+    if (group?.left) {
+      this.tellLeft(group, taskId);
+      return true;
+    }
     if (group?.model) {
       // A start already on the captain's model that still found nothing is told as before.
       if (this.core.options.tasks.get(taskId)?.shape?.override_model_id === group.model)
@@ -176,9 +186,12 @@ export class SpentStarts {
     }
     group.facts = facts;
     if (!group.tasks.includes(taskId)) group.tasks.push(taskId);
-    this.core.cards.hostCards.raiseHostCard(spentStartCard(group.facts, this.titles(group)), {
-      note: group.facts.spent.room.length === 0,
-    });
+    this.core.cards.hostCards.raiseHostCard(
+      spentStartCard(group.facts, this.titles(group), this.core.now()),
+      {
+        note: group.facts.spent.room.length === 0,
+      },
+    );
     return true;
   }
 
@@ -199,6 +212,18 @@ export class SpentStarts {
     group.tasks = [];
   }
 
+  /**
+   * A card left from before a restart: its group and answer are gone, so its
+   * buttons would do nothing and no reset would take it down. Run once the
+   * cards are restored.
+   */
+  withdrawLeftovers(): void {
+    for (const card of [...this.core.cards.values()]) {
+      if (card.author === "host" && card.id.startsWith(SPENT_START_CARD_PREFIX))
+        this.core.cards.hostCards.withdrawHostCard(card.id, m.cardSpentStartReset());
+    }
+  }
+
   private ended(group: Group): boolean {
     const resetsAt = group.facts.spent.resetsAt;
     return resetsAt !== undefined && this.core.now() >= resetsAt;
@@ -209,9 +234,11 @@ export class SpentStarts {
     if (resetsAt === undefined) return;
     group.timer = setTimeout(
       () => {
-        if (this.groups.get(key) === group && !this.core.disposed()) this.end(key, group);
+        if (this.groups.get(key) !== group || this.core.disposed()) return;
+        if (this.ended(group)) this.end(key, group);
+        else this.atReset(key, group);
       },
-      Math.max(0, resetsAt - this.core.now()),
+      Math.min(LONGEST_TIMER_MS, Math.max(0, resetsAt - this.core.now())),
     );
     group.timer.unref?.();
   }
@@ -250,12 +277,7 @@ export class SpentStarts {
     this.core.hooks().notifyOp(
       {
         facts: {
-          kind: "spent-start",
-          who: facts.who,
-          providers: providerNames(facts.spent.providers),
-          level: levelName(facts.bucket),
-          ...(facts.spent.resetsAt !== undefined ? { resetsAt: facts.spent.resetsAt } : {}),
-          room: facts.spent.room.map((model) => model.label),
+          ...wakeFacts(facts),
           tasks,
           ...(reset ? { reset: true as const } : {}),
         },
@@ -263,6 +285,28 @@ export class SpentStarts {
       },
       "agent",
       first.id,
+    );
+  }
+
+  /**
+   * A start stopped after the captain chose Leave them, told on its own as
+   * every failed start is, so none waits silently, and naming that choice so
+   * the first mate neither asks the captain again nor retries it.
+   */
+  private tellLeft(group: Group, taskId: string): void {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record) return;
+    const { facts } = group;
+    this.core.hooks().notifyOp(
+      {
+        facts: {
+          ...wakeFacts(facts),
+          tasks: [{ id: record.id, key: record.key || record.id, title: record.title }],
+          left: true,
+        },
+      },
+      "agent",
+      record.id,
     );
   }
 
@@ -288,11 +332,12 @@ export class SpentStarts {
 export function spentStartCard(
   facts: SpentStartFacts,
   tasks: readonly string[],
+  now: number,
 ): Parameters<CrewCore["cards"]["hostCards"]["raiseHostCard"]>[0] {
   const { spent } = facts;
   const provider = providerNames(spent.providers);
   const { where } = facts;
-  const resets = spent.resetsAt === undefined ? undefined : clockTime(spent.resetsAt);
+  const resets = spent.resetsAt === undefined ? undefined : resetWhen(spent.resetsAt, now);
   const level = levelWord(facts.bucket).toLocaleLowerCase();
   const actions: CardAction[] = spent.room.slice(0, 2).map((model, at) => ({
     id: `run-${at}`,
@@ -332,4 +377,30 @@ export function spentStartCard(
     ].join(""),
     actions,
   };
+}
+
+/** The `spent-start` wake's facts every telling shares. */
+function wakeFacts(facts: SpentStartFacts) {
+  return {
+    kind: "spent-start" as const,
+    who: facts.who,
+    providers: providerNames(facts.spent.providers),
+    level: levelName(facts.bucket),
+    ...(facts.spent.resetsAt !== undefined ? { resetsAt: facts.spent.resetsAt } : {}),
+    room: facts.spent.room.map((model) => model.label),
+  };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * When the allowance comes back, in the app's language: the time alone on
+ * the same day, the weekday within a week, the date past it, so a weekly or
+ * monthly reset never reads as today's.
+ */
+function resetWhen(at: number, now: number): string {
+  const time = { hour: "numeric", minute: "2-digit" } as const;
+  if (new Date(at).toDateString() === new Date(now).toDateString()) return formatTime(at, time);
+  if (at - now < 6 * DAY_MS) return formatDateTime(at, { weekday: "short", ...time });
+  return formatDateTime(at, { month: "short", day: "numeric", ...time });
 }

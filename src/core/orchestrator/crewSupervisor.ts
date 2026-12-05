@@ -820,6 +820,7 @@ export class CrewSupervisor {
       outsideOwner: (record) => this.ladder.declaredOutside(record),
     });
     this.holdReadable = true;
+    this.starts.spent.withdrawLeftovers();
     this.cards.recheckHeld("restart");
   }
 

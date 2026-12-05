@@ -21,7 +21,7 @@ import { Router } from "../routing/router";
 import type { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
-import { spentStartCardId } from "./spentStarts";
+import { spentStartCard, spentStartCardId } from "./spentStarts";
 
 fakeCrewTimersEachTest();
 
@@ -35,7 +35,10 @@ const CARD = spentStartCardId("local", "high");
  * spent until `resetsAtMs`, and Haiku at low with room. A high task's ladder
  * reaches medium and stops there, so no model takes it.
  */
-function spentClaudeRouter(db: ReturnType<typeof openInMemoryDatabase>, resetsAtMs: number) {
+function spentClaudeRouter(
+  db: ReturnType<typeof openInMemoryDatabase>,
+  reading: { resetsAtMs: number },
+) {
   const slots: Record<string, string[]> = {
     [`${opus.provider}/${opus.id}`]: ["high", "medium"],
     [`${haiku.provider}/${haiku.id}`]: ["low"],
@@ -49,7 +52,9 @@ function spentClaudeRouter(db: ReturnType<typeof openInMemoryDatabase>, resetsAt
       id: opus.id,
       label: "Claude Opus 5.5",
       effectivePercentRemaining: 0,
-      resetsAtMs,
+      get resetsAtMs() {
+        return reading.resetsAtMs;
+      },
     },
     { provider: "claude", id: haiku.id, label: "Claude Haiku 5.5", effectivePercentRemaining: 64 },
   ] as CatalogModelView[];
@@ -74,10 +79,12 @@ function spentClaudeRouter(db: ReturnType<typeof openInMemoryDatabase>, resetsAt
   });
 }
 
-function world() {
-  const resetsAt = Date.now() + 3 * HOUR;
+function world(resetIn = 3 * HOUR, extras: Parameters<typeof setup>[1] = {}) {
+  const resetsAt = Date.now() + resetIn;
+  const reading = { resetsAtMs: resetsAt };
   const harness = setup(fakeCrewmate(), {
-    realRouter: (db) => spentClaudeRouter(db, resetsAt),
+    ...extras,
+    realRouter: (db) => spentClaudeRouter(db, reading),
     accountlessServes: () => false,
     accounts: {
       selectForSpawn: () => "acct_claude",
@@ -93,7 +100,7 @@ function world() {
     });
   const spentWakes = () => harness.ops.filter((line) => line.includes("allowance for hard tasks"));
   const card = () => harness.cards().find((shown) => shown.id === CARD);
-  return { ...harness, resetsAt, commission, spentWakes, card };
+  return { ...harness, resetsAt, reading, commission, spentWakes, card };
 }
 
 describe("a start a spent allowance stops", () => {
@@ -142,8 +149,9 @@ describe("a start a spent allowance stops", () => {
     expect(spentWakes()).toEqual([]);
   });
 
-  it("tells later starts one by one after the captain chose to leave them", async () => {
-    const { commission, supervisor, sessionSpecs, card, ops } = world();
+  // INF-9185 F4: told one by one, so none waits silently, naming the captain's Leave them.
+  it("tells later starts one by one after the captain chose to leave them, naming that choice", async () => {
+    const { commission, supervisor, sessionSpecs, card, spentWakes } = world();
     const first = await commission("Rework the sync engine");
     await first.started;
     await tick();
@@ -154,9 +162,83 @@ describe("a start a spent allowance stops", () => {
     await tick();
     expect(sessionSpecs).toHaveLength(0);
     expect(card()).toBeUndefined();
-    expect(ops.filter((line) => line.includes(`task ${later.taskId} `)).join("\n")).toContain(
-      "allowance for hard tasks is spent",
+    const told = spentWakes().filter((line) => line.includes('"Port the settings screen"'));
+    expect(told).toHaveLength(1);
+    expect(told[0]).toContain("The captain chose Leave them on the app's card");
+  });
+
+  // INF-9185 F13: the captain's Run on ends at the reset.
+  it("starts nothing on the captain's model after the reset and asks again", async () => {
+    const { commission, supervisor, sessionSpecs, card, resetsAt, reading } = world();
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    supervisor.cardActions.act(CARD, "run-0");
+    await vi.waitFor(() => expect(sessionSpecs).toHaveLength(1));
+    await vi.advanceTimersByTimeAsync(resetsAt - Date.now() + 60_000);
+    // Spent again by the next reading, with its next reset.
+    reading.resetsAtMs = resetsAt + 5 * HOUR;
+    const later = await commission("Port the settings screen");
+    await later.started;
+    await tick();
+    expect(sessionSpecs).toHaveLength(1);
+    expect(card()?.body).toContain("Port the settings screen");
+  });
+
+  // INF-9185 F5: a monthly allowance resets past setTimeout's longest delay.
+  it("keeps the card up until a reset forty days away", async () => {
+    const { commission, card } = world(40 * 24 * HOUR);
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    await vi.advanceTimersByTimeAsync(30 * 24 * HOUR);
+    expect(card()).toBeDefined();
+    await vi.advanceTimersByTimeAsync(10 * 24 * HOUR);
+    await tick();
+    expect(card()).toBeUndefined();
+  });
+
+  // INF-9185 F3: a restart forgets the answer, so a card it left would have buttons that do nothing.
+  it("withdraws a card a previous run left when the app starts", async () => {
+    const { card } = world(3 * HOUR, {
+      savedCards: [
+        {
+          id: CARD,
+          author: "host",
+          title: "This computer's allowance stopped tasks",
+          body: "<p>Rework the sync engine</p>",
+          meta: "app",
+          status: "ready",
+          priority: 10,
+          createdAt: Date.now(),
+          actions: [],
+        },
+      ],
+    });
+    await tick();
+    expect(card()).toBeUndefined();
+  });
+});
+
+// INF-9185 F6: a weekly reset never reads as today's.
+describe("the spent-start card's reset", () => {
+  it("names the weekday of a reset days away", () => {
+    // Friday 4 December 2026, 9am, and the following Monday, 5pm, in this computer's time.
+    const now = new Date(2026, 11, 4, 9).getTime();
+    const monday = new Date(2026, 11, 7, 17).getTime();
+    const card = spentStartCard(
+      {
+        deviceId: "local",
+        who: "This computer",
+        where: "This computer",
+        bucket: "high",
+        spent: { providers: ["anthropic-claude"], resetsAt: monday, room: [] },
+      },
+      ["Rework the sync engine"],
+      now,
     );
+    expect(card.body).toContain("Mon");
+    expect(card.body).toContain("5:00");
   });
 
   it("takes the card down at the reset and tells the first mate the tasks still waiting", async () => {
