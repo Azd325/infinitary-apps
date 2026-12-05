@@ -54,12 +54,13 @@ function world(resetIn = 3 * HOUR, extras: Parameters<typeof setup>[1] = {}) {
   // The spent-allowance wakes the first mate's real inbox keeps, which drops a repeat.
   const spentWakes = () => {
     const inbox = new InboxStore(openInMemoryDatabase());
-    return harness.ops.filter((line, index) => {
-      const sent = harness.opWakes[index];
-      if (!sent) return false;
-      const kept = inbox.enqueueWake(FIRSTMATE_RECIPIENT, sent.wake, sent.origin, sent.ref);
-      return kept !== null && line.includes("allowance for hard tasks");
-    });
+    return harness.opWakes
+      .filter(
+        (sent) =>
+          inbox.enqueueWake(FIRSTMATE_RECIPIENT, sent.wake, sent.origin, sent.ref) !== null &&
+          sent.line.includes("allowance for hard tasks"),
+      )
+      .map((sent) => sent.line);
   };
   const card = () => harness.cards().find((shown) => shown.id === CARD);
   return { ...harness, resetsAt, reading, commission, spentWakes, card };

@@ -463,11 +463,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const events: FmEvent[] = [];
   const ops: string[] = [];
   /**
-   * Each wake in `ops`, in the same order, as `notifyOp` was handed it, so a
-   * test can pass them through the first mate's real inbox, which drops
-   * repeats (`InboxStore.enqueueWake`).
+   * Each wake `notifyOp` was handed, with the line it served, so a test can
+   * pass them through the first mate's real inbox, which drops repeats
+   * (`InboxStore.enqueueWake`). Captain-choice wakes are in `ops` only.
    */
-  const opWakes: { wake: TypedWake; origin: ServedWakeOrigin; ref?: string }[] = [];
+  const opWakes: { wake: TypedWake; origin: ServedWakeOrigin; ref?: string; line: string }[] = [];
   const sorts: { taskId: string; verdict: "routine" | "captain"; rule: string }[] = [];
   /** The text each ledger row records, in order (what the replay scorer matches). */
   const ledger: string[] = [];
@@ -741,8 +741,9 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   });
   const hooks: FirstmateHooks = {
     notifyOp: (wake, origin, ref) => {
-      opWakes.push({ wake, origin, ...(ref ? { ref } : {}) });
-      return ops.push(served(wake));
+      const line = served(wake);
+      opWakes.push({ wake, origin, ...(ref ? { ref } : {}), line });
+      return ops.push(line);
     },
     notifyCaptainChoice: (wake) => ops.push(served(wake)),
     retryConverse: vi.fn(),
