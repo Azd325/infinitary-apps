@@ -157,6 +157,25 @@ extension PhoneJourney {
         XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), "The viewer outlived its card\n\(app.debugDescription)")
         try await noCopies("The card went and left its copy")
 
+        // INF-9315 part 1: reopened as a past card, it still draws its folded file rows and opens them through `inf:cards:file`.
+        let cardID = try XCTUnwrap(fixture["id"] as? String)
+        _ = try await home("sent-past", body: cardID)
+        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
+        reveal(toggle)
+        XCTAssertEqual(rows.count, 3, app.debugDescription)
+        XCTAssertEqual(rowLines(), Array(lines.prefix(3)))
+        XCTAssertEqual(toggle.label, "Show all")
+        picture("past-card-files")
+        tapOnPhone(rows.element(boundBy: 0).buttons["card-file-open"])
+        XCTAssertTrue(viewerClose.waitForPresence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(page.waitForPresence(timeout: 20), "The past card's viewer does not show the PDF's page\n\(app.debugDescription)")
+        tapOnPhone(viewerClose)
+        XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), app.debugDescription)
+        try await noCopies("The past card's viewer closed and left its copy")
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 10), app.debugDescription)
+
         // The app is quit while a viewer shows, so nothing closed it: the copy goes when the app starts again.
         let again = try await home("answer-note-fixture")
         showCard(try XCTUnwrap(again["title"] as? String))
