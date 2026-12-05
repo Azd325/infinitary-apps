@@ -15,5 +15,5 @@ endlocal
 "%INFINITARY_AXI_BASH%" "%~dp0infinitary-win-launch" --argv %*
 exit /b %ERRORLEVEL%
 :from_cmdline
-"%INFINITARY_AXI_BASH%" "%INFINITARY_WIN_DIR%infinitary-win-launch"
+"!INFINITARY_AXI_BASH!" "!INFINITARY_WIN_DIR!infinitary-win-launch"
 exit /b %ERRORLEVEL%

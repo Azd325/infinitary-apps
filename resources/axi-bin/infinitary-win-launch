@@ -36,10 +36,10 @@ if [ "${1:-}" = --argv ]; then
   shift
   args=("$@")
 else
-  while IFS= read -r -d '' token; do
-    args+=("$token")
-  done < <(
-    WIN_CMDLINE="$win_cmdline" WIN_SELF="$win_self" awk '
+  awk_err=0
+  parsed_file=$(mktemp) || exit 1
+  trap 'rm -f "$parsed_file"' EXIT
+  WIN_CMDLINE="$win_cmdline" WIN_SELF="$win_self" WIN_TOOL="$tool" awk '
 function is_ws(c) {
   return c == " " || c == "\t"
 }
@@ -55,6 +55,24 @@ function rtrim(s,    i) {
   i = length(s)
   while (i >= 1 && is_ws(substr(s, i, 1))) i--
   return substr(s, 1, i)
+}
+
+function base_name(p,    i, c, last) {
+  last = 0
+  for (i = 1; i <= length(p); i++) {
+    c = substr(p, i, 1)
+    if (c == "\\" || c == "/") last = i
+  }
+  return substr(p, last + 1)
+}
+
+function matches_tool(tok, self_path, tool_name,    low_tok, low_self, low_base, low_tool) {
+  low_tok = tolower(tok)
+  low_self = tolower(self_path)
+  if (low_self != "" && low_tok == low_self) return 1
+  low_base = tolower(base_name(tok))
+  low_tool = tolower(tool_name)
+  return low_base == low_tool || low_base == (low_tool ".cmd")
 }
 
 # Scan a JSON object or array starting at pos (pointing to "{" or "[").
@@ -95,8 +113,11 @@ function scan_json(s, pos,    n, i, ch, depth, in_str, esc, open_ch, close_ch) {
   return 0
 }
 
-# Strip cmd.exe /c prefix and the invoked .cmd program token from cmdcmdline.
-function extract_argstr(line, self_path,    s, low, idx, n, i, q2, inner, first_part) {
+# Strip cmd.exe /c prefix and verify the invoked first token names this tool.
+# Sets global `extract_ok = 1` on success, `0` if cmdcmdline belongs to another
+# outer command (such as a .bat file or nested cmd /c).
+function extract_argstr(line, self_path, tool_name,    s, low, idx, n, i, q2, inner, first_part, first_tok) {
+  extract_ok = 0
   s = rtrim(line)
   low = tolower(s)
   idx = index(low, " /c")
@@ -114,34 +135,40 @@ function extract_argstr(line, self_path,    s, low, idx, n, i, q2, inner, first_
     q2 = index(substr(s, 2), "\"") + 1
     if (q2 == n) {
       inner = substr(s, 2, n - 2)
-      if (tolower(inner) == tolower(self_path) || tolower(substr(inner, length(inner) - 3)) == ".cmd") {
+      if (matches_tool(inner, self_path, tool_name)) {
+        extract_ok = 1
         return ""
       }
       s = inner
     } else {
       first_part = substr(s, 2, q2 - 2)
-      if (!( (tolower(first_part) == tolower(self_path) || tolower(substr(first_part, length(first_part) - 3)) == ".cmd") && q2 < n && is_ws(substr(s, q2 + 1, 1)) )) {
+      if (!(matches_tool(first_part, self_path, tool_name) && q2 < n && is_ws(substr(s, q2 + 1, 1)))) {
         s = substr(s, 2, n - 2)
       }
     }
   }
 
-  # Strip the first token (the .cmd command name or path).
+  # Strip and verify the first token (the .cmd command name or path).
   s = ltrim(s)
   n = length(s)
   i = 1
   if (substr(s, 1, 1) == "\"") {
     i = 2
     while (i <= n && substr(s, i, 1) != "\"") i++
+    first_tok = substr(s, 2, i - 2)
     if (i <= n) i++
   } else {
     while (i <= n && !is_ws(substr(s, i, 1))) i++
+    first_tok = substr(s, 1, i - 1)
   }
+  if (!matches_tool(first_tok, self_path, tool_name)) return ""
+  extract_ok = 1
   return ltrim(substr(s, i))
 }
 
 BEGIN {
-  argstr = extract_argstr(ENVIRON["WIN_CMDLINE"], ENVIRON["WIN_SELF"])
+  argstr = extract_argstr(ENVIRON["WIN_CMDLINE"], ENVIRON["WIN_SELF"], ENVIRON["WIN_TOOL"])
+  if (!extract_ok) exit 3
   n = length(argstr)
   i = 1
   while (i <= n) {
@@ -216,8 +243,21 @@ BEGIN {
     printf "%s%c", tok, 0
   }
 }
-'
-  )
+' >"$parsed_file"
+  awk_err=$?
+  if [ "$awk_err" -eq 3 ]; then
+    rm -f "$parsed_file"
+    printf 'error: %s.cmd cannot read arguments from an outer cmd.exe line; invoke it directly\ncode: VALIDATION_ERROR\n' "$tool" >&2
+    exit 2
+  elif [ "$awk_err" -ne 0 ]; then
+    rm -f "$parsed_file"
+    exit "$awk_err"
+  fi
+  while IFS= read -r -d '' token; do
+    args+=("$token")
+  done <"$parsed_file"
+  rm -f "$parsed_file"
+  trap - EXIT
 fi
 
 if [ "${1:-}" = --parse-only ]; then

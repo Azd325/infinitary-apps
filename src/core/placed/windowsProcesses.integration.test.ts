@@ -10,9 +10,10 @@ import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
 import { withCrewShell } from "../claude/claudeCrewShell";
-import { hostEnv, withTaskShell } from "../hostEnv";
+import { hostEnv } from "../hostEnv";
 import { JobManager } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
 import { forkChildProcess } from "../sql/forkChildProcess";
@@ -669,225 +670,26 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
 });
 
 describe.skipIf(!windows)("Windows PowerShell task command launchers (INF-9314 part 2)", () => {
-  function availablePowerShells(): Array<{ name: string; exe: string }> {
-    const shells: Array<{ name: string; exe: string }> = [
-      { name: "Windows PowerShell 5.1", exe: "powershell.exe" },
-    ];
-    const pwsh = process.env.INFINITARY_PWSH_EXE || "pwsh.exe";
+  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi at the door, and claims the shell job for heavy runs", async () => {
+    const bash = windowsBash();
+    expect(bash).toBeDefined();
+    const shells = [{ name: "Windows PowerShell 5.1", exe: "powershell.exe" }];
+    const pwsh = process.env.INFINITARY_WINDOWS_PWSH7 || "pwsh.exe";
     const probe = spawnSync(
       pwsh,
       ["-NoProfile", "-NonInteractive", "-Command", "$PSVersionTable.PSVersion.Major"],
-      {
-        encoding: "utf8",
-        windowsHide: true,
-      },
+      { encoding: "utf8", windowsHide: true },
     );
     if (probe.status === 0 && Number(probe.stdout.trim()) >= 7) {
       shells.push({ name: `PowerShell ${probe.stdout.trim()}`, exe: pwsh });
+    } else if (process.env.INFINITARY_WINDOWS_PWSH7) {
+      throw new Error(`INFINITARY_WINDOWS_PWSH7 (${pwsh}) failed to run`);
     }
-    return shells;
-  }
-
-  function runPs(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string) {
-    return spawnSync(exe, ["-NoProfile", "-NonInteractive", "-Command", command], {
-      cwd,
-      env,
-      encoding: "utf8",
-      windowsHide: true,
+    const report = await verifyPowerShellTaskCommands({
+      axiBinDir: AXI_BIN,
+      bashPath: bash ?? "",
+      shells,
     });
-  }
-
-  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi, and claims the shell job for heavy runs", async () => {
-    const bash = windowsBash();
-    expect(bash).toBeDefined();
-    const shells = availablePowerShells();
-    expect(shells.length).toBeGreaterThanOrEqual(1);
-
-    const dir = scratchDir("infinitary-windows-ps-");
-    const line = new LoadLine({ stateFile: join(dir, "load.json") });
-    line.observe(reading, null);
-    const fresh = setInterval(() => line.observe(reading, null), 1_000);
-    const shellGroups = new ShellGroups();
-    const channel = await AxiChannel.open({
-      spawner: forkChildProcess(await bundleAxiProcess()),
-      binDir: AXI_BIN,
-      version: "9.9.9-test",
-      keysDir: join(dir, "keys"),
-      shellGroups,
-    });
-    const receivedCalls: Array<{
-      name: string;
-      action: string;
-      input: unknown;
-    }> = [];
-    const receivedAskAhead: unknown[] = [];
-    const grant = channel.grant("ps-task", {
-      load: line.forTask("ps-task"),
-      stops: {
-        list: () => ({ stops: [], keeps: [] }),
-        add: () => ({ text: "added" }),
-        drop: () => ({ dropped: "s1" }),
-        keep: () => ({ text: "kept" }),
-      },
-      integrations: {
-        list: async () => [],
-        show: async () => ({ text: "none", refused: "refused" }),
-        call: async (name, action, input) => {
-          receivedCalls.push({ name, action, input });
-          return { text: JSON.stringify({ name, action, input }) };
-        },
-        ahead: async (rows) => {
-          receivedAskAhead.push(rows);
-          return { text: `asked:${Array.isArray(rows) ? rows.length : 0}` };
-        },
-      },
-      secretsCatalog: { list: async () => [] },
-      files: {
-        computers: async () => ({ data: { computers: [] } }),
-        list: async () => ({ data: { entries: [] } }),
-        copy: async () => ({ text: "none", refused: "refused" }),
-      },
-      feedback: {
-        diagnostics: async () => ({ text: "ok" }),
-        similar: async () => ({ text: "none" }),
-        draft: async () => ({ text: "drafted" }),
-      },
-    });
-    const env = withTaskShell(hostEnv(), grant);
-
-    try {
-      for (const ps of shells) {
-        // 1. Every crew command answers by bare name via PATHEXT.
-        for (const cmd of [
-          "infinitary-browser-axi",
-          "infinitary-feedback-axi",
-          "infinitary-files-axi",
-          "infinitary-integrations-axi",
-          "infinitary-load-axi",
-          "infinitary-secrets-axi",
-          "infinitary-stops-axi",
-        ]) {
-          const ver = runPs(ps.exe, `${cmd} -v`, env, dir);
-          expect({ shell: ps.name, cmd, status: ver.status, out: ver.stdout.trim() }).toEqual({
-            shell: ps.name,
-            cmd,
-            status: 0,
-            out: "9.9.9-test",
-          });
-        }
-        // Live task channel answer from PowerShell.
-        const stops = runPs(ps.exe, "infinitary-stops-axi", env, dir);
-        expect(stops.status, ps.name).toBe(0);
-
-        // 2. infinitary-axi has no Windows launcher in PowerShell.
-        const cap = runPs(
-          ps.exe,
-          "Get-Command infinitary-axi -ErrorAction SilentlyContinue",
-          env,
-          dir,
-        );
-        expect(cap.stdout.trim(), ps.name).toBe("");
-
-        // 3. Arguments with quotes, spaces, and JSON arrive unchanged.
-        receivedCalls.length = 0;
-        const callRes = runPs(
-          ps.exe,
-          `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read latest inbox items'`,
-          env,
-          dir,
-        );
-        expect({
-          shell: ps.name,
-          status: callRes.status,
-          out: callRes.stdout,
-          err: callRes.stderr,
-        }).toMatchObject({
-          shell: ps.name,
-          status: 0,
-        });
-        expect(receivedCalls, ps.name).toEqual([
-          {
-            name: "gmail",
-            action: "list",
-            input: { max: 5, q: 'from:alice "urgent" & plan', tags: ["a b", "c"] },
-          },
-        ]);
-
-        // ask-ahead JSON array.
-        receivedAskAhead.length = 0;
-        const askRes = runPs(
-          ps.exe,
-          `infinitary-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
-          env,
-          dir,
-        );
-        expect(askRes.status, ps.name).toBe(0);
-        expect(receivedAskAhead, ps.name).toHaveLength(1);
-
-        // Malformed JSON still exits 2.
-        const badJson = runPs(
-          ps.exe,
-          `infinitary-integrations-axi call gmail list '{bad' --reason 'test'`,
-          env,
-          dir,
-        );
-        expect(badJson.status, ps.name).toBe(2);
-
-        // 4. Heavy run via infinitary-load-axi lands in its shell's Windows job.
-        const payload = join(dir, `payload-${ps.name.replace(/\W+/g, "")}.js`);
-        const server = await listen();
-        writeFileSync(
-          payload,
-          `console.log(process.pid);${connect(server.port)}process.stdin.resume();process.stdin.on('data',d=>{if(String(d).includes('finish'))process.exit(7)});`,
-        );
-        const child = spawn(
-          ps.exe,
-          [
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"`,
-          ],
-          { cwd: dir, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
-        );
-        children.push(child);
-        let output = "";
-        let errors = "";
-        child.stdout?.on("data", (chunk) => {
-          output += chunk.toString();
-        });
-        child.stderr?.on("data", (chunk) => {
-          errors += chunk.toString();
-        });
-        const ended = once(child, "exit").then(([code]) => code as number | null);
-        try {
-          await expect.poll(() => output, { timeout: 30_000 }).toMatch(/^\d+\s*$/);
-          const pid = Number(output.trim());
-          const socket = await server.next();
-          const ends = { clientPort: socket.remotePort ?? 0, serverPort: socket.localPort ?? 0 };
-          expect(line.snapshot().runs, ps.name).toMatchObject([
-            { taskId: "ps-task", state: "running" },
-          ]);
-          const rows = (await readProcesses()) ?? [];
-          const row = rows.find((candidate) => candidate.pid === pid);
-          expect(row?.group, `${ps.name}: ${errors}`).toBeGreaterThan(0);
-          // Even with appPid: 4 (unrelated parent), loopbackCaller still classifies the payload as crew via its job.
-          expect(
-            await loopbackCaller(ends, { appPid: 4, shells: (group) => shellGroups.of(group) }),
-            ps.name,
-          ).toEqual({ status: "checked", crew: true });
-          child.stdin?.end("finish\n");
-          expect(await ended, ps.name).toBe(7);
-          await expect.poll(() => line.snapshot().runs, { timeout: 30_000 }).toEqual([]);
-        } finally {
-          child.stdin?.end("finish\n");
-          await ended;
-        }
-      }
-    } finally {
-      clearInterval(fresh);
-      channel.close();
-      line.dispose();
-    }
+    expect(report.shells.length).toBe(shells.length);
   });
 });

@@ -1,0 +1,386 @@
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { writeFileSync } from "node:fs";
+import { createServer as createHttpsServer } from "node:https";
+import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import type { ResourceObservation } from "@shared/resources";
+import { AxiChannel, type TaskTools } from "../../src/core/axi/channel";
+import { CREW_REFUSED } from "../../src/core/axi/commandDoor";
+import { openLocalDoor } from "../../src/core/connection/localDoor";
+import { createKeyIdentity } from "../../src/core/devices/identity";
+import { hostEnv, withTaskShell } from "../../src/core/hostEnv";
+import { LoadLine } from "../../src/core/placed/loadLine";
+import { loopbackCaller } from "../../src/core/placed/loopbackCaller";
+import { readProcesses } from "../../src/core/placed/processResources";
+import { ShellGroups } from "../../src/core/placed/shellGroups";
+import { windowsJobs } from "../../src/core/placed/windowsProcesses";
+import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
+import { bundleAxiProcess } from "../helpers/axiProcessBundle";
+import { scratchDir } from "../helpers/scratchDirs";
+
+export type PowerShellTarget = { name: string; exe: string };
+
+export type PowerShellAxiReport = {
+  shells: Array<{
+    name: string;
+    version: string;
+    crewCommands: Record<string, string>;
+    stopsStatus: number;
+    captainGetCommand: string;
+    captainDoorStatus: number;
+    captainDoorStdout: string;
+    jsonCall: { name: string; action: string; input: unknown };
+    askAheadRows: number;
+    malformedJsonStatus: number;
+    heavyRun: { pid: number; exitCode: number | null; loadGroup: number; crewShellJobs: number[] };
+  }>;
+};
+
+const CREW_COMMANDS = [
+  "infinitary-browser-axi",
+  "infinitary-feedback-axi",
+  "infinitary-files-axi",
+  "infinitary-integrations-axi",
+  "infinitary-load-axi",
+  "infinitary-secrets-axi",
+  "infinitary-stops-axi",
+] as const;
+
+// Ordinary-use reading used to drive LoadLine admission in Windows checks.
+const ADMIT_READING: ResourceObservation = {
+  epoch: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
+  sequence: 1,
+  status: "sampled",
+  sampleMs: 250,
+  cpu: { logicalCpus: 10, idleFraction: 0.77 },
+  memory: {
+    totalBytes: 25_165_824 * 1024,
+    freeBytes: 356_672 * 1024,
+    purgeableBytes: 335_184 * 1024,
+    fileBackedBytes: 6_852_624 * 1024,
+  },
+};
+
+function runPs(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string) {
+  return spawnSync(exe, ["-NoProfile", "-NonInteractive", "-Command", command], {
+    cwd,
+    env,
+    encoding: "utf8",
+    windowsHide: true,
+  });
+}
+
+async function pollUntil<T>(
+  read: () => Promise<T> | T,
+  ok: (value: T) => boolean,
+  timeoutMs: number,
+  label: string,
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  let last: T;
+  for (;;) {
+    last = await read();
+    if (ok(last)) return last;
+    if (Date.now() >= deadline) {
+      throw new Error(`Timed out waiting for ${label}; last value: ${JSON.stringify(last)}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+/**
+ * Shared Windows PowerShell 5.1 + PowerShell 7 verification for INF-9314 part 2:
+ * runs every crew `.cmd` launcher by name via `PATHEXT`, checks quotes/spaces/JSON,
+ * checks that `infinitary-axi` has no launcher and is refused at the local door
+ * even with `INFINITARY_AXI_KEY` cleared, and verifies `infinitary-load-axi run`
+ * claims its crew-shell Windows job and admits/releases its heavy run.
+ */
+export async function verifyPowerShellTaskCommands(options: {
+  axiBinDir: string;
+  bashPath: string;
+  shells: readonly PowerShellTarget[];
+}): Promise<PowerShellAxiReport> {
+  const { axiBinDir, bashPath, shells } = options;
+  if (shells.length === 0) throw new Error("Expected at least one PowerShell to check.");
+
+  const dir = scratchDir("infinitary-windows-ps-");
+  const dataDir = join(dir, "data");
+  const line = new LoadLine({ stateFile: join(dir, "load.json") });
+  line.observe(ADMIT_READING, null);
+  const fresh = setInterval(() => line.observe(ADMIT_READING, null), 1_000);
+  const shellGroups = new ShellGroups();
+  const channel = await AxiChannel.open({
+    spawner: forkChildProcess(await bundleAxiProcess()),
+    binDir: axiBinDir,
+    version: "9.9.9-test",
+    keysDir: join(dir, "keys"),
+    shellGroups,
+    windowsBash: () => bashPath,
+  });
+
+  // Real pinned-TLS local door answering `/command` through `loopbackCaller`
+  // and `AxiChannel.person`, matching `CommandDoor`'s crew refusal check.
+  const identity = createKeyIdentity("infinitary-windows-ps-door");
+  let doorServer: ReturnType<typeof createHttpsServer> | undefined;
+  let door: ReturnType<typeof openLocalDoor> | undefined;
+  doorServer = createHttpsServer(
+    { key: identity.key, cert: identity.cert, minVersion: "TLSv1.3" },
+    (request, response) => {
+      if (!door?.admits(request) || request.method !== "POST" || request.url !== "/command") {
+        response.writeHead(403).end();
+        return;
+      }
+      void (async () => {
+        const clientPort = request.socket.remotePort ?? 0;
+        const serverPort = request.socket.localPort ?? 0;
+        const caller = await loopbackCaller(
+          { clientPort, serverPort },
+          { shells: (group) => shellGroups.of(group) },
+        );
+        const tools: TaskTools | { refused: string } =
+          caller.status === "checked" && !caller.crew ? {} : { refused: CREW_REFUSED };
+        await channel.person(request, response, tools);
+      })();
+    },
+  );
+  await new Promise<void>((resolve) => doorServer?.listen(0, "127.0.0.1", resolve));
+  const doorPort = (doorServer.address() as AddressInfo).port;
+  door = openLocalDoor(join(dataDir, "local-door"), `127.0.0.1:${doorPort}`, identity.cert);
+
+  const receivedCalls: Array<{ name: string; action: string; input: unknown }> = [];
+  const receivedAskAhead: unknown[] = [];
+  const grant = channel.grant("ps-task", {
+    load: line.forTask("ps-task"),
+    stops: {
+      list: () => ({ stops: [], keeps: [] }),
+      add: () => ({ text: "added" }),
+      drop: () => ({ dropped: "s1" }),
+      keep: () => ({ text: "kept" }),
+    },
+    integrations: {
+      list: async () => [],
+      show: async () => ({ text: "none", refused: "refused" }),
+      call: async (name, action, input) => {
+        receivedCalls.push({ name, action, input });
+        return { text: JSON.stringify({ name, action, input }) };
+      },
+      ahead: async (rows) => {
+        receivedAskAhead.push(rows);
+        return { text: `asked:${Array.isArray(rows) ? rows.length : 0}` };
+      },
+    },
+    secretsCatalog: { list: async () => [] },
+    files: {
+      computers: async () => ({ data: { computers: [] } }),
+      list: async () => ({ data: { entries: [] } }),
+      copy: async () => ({ text: "none", refused: "refused" }),
+    },
+    feedback: {
+      diagnostics: async () => ({ text: "ok" }),
+      similar: async () => ({ text: "none" }),
+      draft: async () => ({ text: "drafted" }),
+    },
+  });
+  const env = withTaskShell(hostEnv(), grant);
+  const children: ChildProcess[] = [];
+  const report: PowerShellAxiReport = { shells: [] };
+
+  try {
+    for (const ps of shells) {
+      const verProbe = runPs(ps.exe, "$PSVersionTable.PSVersion.ToString()", env, dir);
+      if (verProbe.status !== 0) {
+        throw new Error(`${ps.name} failed to start: ${verProbe.stderr || verProbe.stdout}`);
+      }
+      const psVersion = verProbe.stdout.trim();
+
+      // 1. Every crew command resolves by bare name via PATHEXT and answers.
+      const crewCommands: Record<string, string> = {};
+      for (const cmd of CREW_COMMANDS) {
+        const ver = runPs(ps.exe, `${cmd} -v`, env, dir);
+        if (ver.status !== 0 || ver.stdout.trim() !== "9.9.9-test") {
+          throw new Error(
+            `${ps.name} ${cmd} -v failed (status=${ver.status}): stdout=${ver.stdout} stderr=${ver.stderr}`,
+          );
+        }
+        crewCommands[cmd] = ver.stdout.trim();
+      }
+      const stops = runPs(ps.exe, "infinitary-stops-axi", env, dir);
+      if (stops.status !== 0) {
+        throw new Error(
+          `${ps.name} infinitary-stops-axi failed (status=${stops.status}): ${stops.stdout} ${stops.stderr}`,
+        );
+      }
+
+      // 2. infinitary-axi has no Windows launcher in PowerShell, and running it
+      // directly via Git Bash with INFINITARY_AXI_KEY cleared is refused by the door.
+      const capCmd = runPs(
+        ps.exe,
+        "Get-Command infinitary-axi -ErrorAction SilentlyContinue",
+        env,
+        dir,
+      );
+      if (capCmd.stdout.trim() !== "") {
+        throw new Error(`${ps.name} unexpectedly resolved infinitary-axi: ${capCmd.stdout}`);
+      }
+      const posixCaptain = join(axiBinDir, "infinitary-axi").replace(/\\/g, "/");
+      const doorAttempt = runPs(
+        ps.exe,
+        `$env:INFINITARY_AXI_KEY=''; $env:INFINITARY_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,
+        env,
+        dir,
+      );
+      if (
+        doorAttempt.status !== 1 ||
+        !doorAttempt.stdout.includes("code: REFUSED") ||
+        !doorAttempt.stdout.includes(CREW_REFUSED)
+      ) {
+        throw new Error(
+          `${ps.name} expected local door crew refusal (status=${doorAttempt.status}): stdout=${doorAttempt.stdout} stderr=${doorAttempt.stderr}`,
+        );
+      }
+
+      // 3. Arguments with quotes, spaces, and JSON arrive verbatim.
+      receivedCalls.length = 0;
+      const callRes = runPs(
+        ps.exe,
+        `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read latest inbox items'`,
+        env,
+        dir,
+      );
+      const [jsonCall] = receivedCalls;
+      if (callRes.status !== 0 || receivedCalls.length !== 1 || !jsonCall) {
+        throw new Error(
+          `${ps.name} integrations call failed (status=${callRes.status}): stdout=${callRes.stdout} stderr=${callRes.stderr}`,
+        );
+      }
+      const expectedInput = { max: 5, q: 'from:alice "urgent" & plan', tags: ["a b", "c"] };
+      if (
+        jsonCall.name !== "gmail" ||
+        jsonCall.action !== "list" ||
+        JSON.stringify(jsonCall.input) !== JSON.stringify(expectedInput)
+      ) {
+        throw new Error(`${ps.name} received mismatched JSON call: ${JSON.stringify(jsonCall)}`);
+      }
+
+      receivedAskAhead.length = 0;
+      const askRes = runPs(
+        ps.exe,
+        `infinitary-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
+        env,
+        dir,
+      );
+      if (askRes.status !== 0 || receivedAskAhead.length !== 1) {
+        throw new Error(
+          `${ps.name} ask-ahead failed (status=${askRes.status}): stdout=${askRes.stdout} stderr=${askRes.stderr}`,
+        );
+      }
+
+      const badJson = runPs(
+        ps.exe,
+        `infinitary-integrations-axi call gmail list '{bad' --reason 'test'`,
+        env,
+        dir,
+      );
+      if (badJson.status !== 2) {
+        throw new Error(`${ps.name} malformed JSON expected exit 2, got ${badJson.status}`);
+      }
+
+      // 4. Heavy run via infinitary-load-axi lands in its claimed crew-shell
+      // Windows job and its nested load job, then releases cleanly on exit.
+      const payload = join(dir, `payload-${ps.name.replace(/\W+/g, "")}.js`);
+      writeFileSync(
+        payload,
+        `console.log(process.pid);process.stdin.resume();process.stdin.on('data',d=>{if(String(d).includes('finish'))process.exit(7)});`,
+      );
+      const child = spawn(
+        ps.exe,
+        [
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"`,
+        ],
+        { cwd: dir, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
+      );
+      children.push(child);
+      let output = "";
+      let errors = "";
+      child.stdout?.on("data", (chunk) => {
+        output += chunk.toString();
+      });
+      child.stderr?.on("data", (chunk) => {
+        errors += chunk.toString();
+      });
+      const ended = once(child, "exit").then(([code]) => code as number | null);
+      try {
+        await pollUntil(
+          () => output,
+          (text) => /^\d+\s*$/.test(text),
+          30_000,
+          `${ps.name} payload pid (${errors})`,
+        );
+        const pid = Number(output.trim());
+        const runs = line.snapshot().runs;
+        if (!runs.some((run) => run.taskId === "ps-task" && run.state === "running")) {
+          throw new Error(`${ps.name} heavy run not admitted in LoadLine: ${JSON.stringify(runs)}`);
+        }
+        const rows = (await readProcesses()) ?? [];
+        const row = rows.find((candidate) => candidate.pid === pid);
+        const loadGroup = row?.group ?? 0;
+        if (loadGroup <= 0) {
+          throw new Error(`${ps.name} payload has no Windows job group: ${JSON.stringify(row)}`);
+        }
+        // Verify the payload sits inside a Windows job claimed by infinitary-crew-shell
+        // in ShellGroups (nested under the load wrapper's smaller job; INF-9363).
+        const members = windowsJobs.members();
+        const crewShellJobs = [...(members?.entries() ?? [])]
+          .filter(
+            ([jobLeader, pids]) =>
+              pids.includes(pid) && shellGroups.of(jobLeader)?.owner === "ps-task",
+          )
+          .map(([jobLeader]) => jobLeader);
+        if (crewShellJobs.length === 0) {
+          throw new Error(
+            `${ps.name} payload ${pid} is not inside any claimed crew-shell job (members=${JSON.stringify([...(members?.entries() ?? [])])})`,
+          );
+        }
+        child.stdin?.end("finish\n");
+        const exitCode = await ended;
+        if (exitCode !== 7) {
+          throw new Error(`${ps.name} heavy run expected exit 7, got ${exitCode} (${errors})`);
+        }
+        await pollUntil(
+          () => line.snapshot().runs.length,
+          (count) => count === 0,
+          30_000,
+          `${ps.name} load release`,
+        );
+        report.shells.push({
+          name: ps.name,
+          version: psVersion,
+          crewCommands,
+          stopsStatus: stops.status,
+          captainGetCommand: capCmd.stdout.trim(),
+          captainDoorStatus: doorAttempt.status,
+          captainDoorStdout: doorAttempt.stdout.trim(),
+          jsonCall,
+          askAheadRows: Array.isArray(receivedAskAhead[0]) ? receivedAskAhead[0].length : 0,
+          malformedJsonStatus: badJson.status,
+          heavyRun: { pid, exitCode, loadGroup, crewShellJobs },
+        });
+      } finally {
+        child.stdin?.end("finish\n");
+        await ended;
+      }
+    }
+    return report;
+  } finally {
+    clearInterval(fresh);
+    for (const child of children) child.kill();
+    door?.close();
+    doorServer?.close();
+    channel.close();
+    line.dispose();
+  }
+}

@@ -25,7 +25,7 @@ export const WINDOWS_CREW_STEPS = [
   {
     id: "powershell-task-command",
     command:
-      'powershell.exe -NoProfile -NonInteractive -Command "infinitary-stops-axi; if (-not $?) { exit 1 }"',
+      "powershell.exe -NoProfile -NonInteractive -Command 'infinitary-stops-axi; exit $LASTEXITCODE'",
   },
 ] as const;
 

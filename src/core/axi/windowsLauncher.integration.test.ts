@@ -33,12 +33,14 @@ function mulberry32(seed: number): () => number {
 }
 
 /**
- * Serialize one argument the way Windows PowerShell 5.1 (and PowerShell 7 in
- * default `Windows` mode for `.cmd` files) builds a command line: wrap in
- * `"..."` when whitespace is present without escaping inner quotes.
+ * Serialize one argument using PowerShell's Legacy `NeedQuotes` rule (Windows
+ * PowerShell 5.1 and PowerShell 7 default `Windows` mode for `.cmd` files):
+ * wrap in `"..."` when whitespace is present and the argument is not already
+ * wrapped in quotes, without escaping inner quotes.
  */
 function serializePowerShellLegacy(arg: string): string {
   if (arg === "") return '""';
+  if (arg.startsWith('"') && arg.endsWith('"') && arg.length >= 2) return arg;
   if (/[ \t]/.test(arg)) return `"${arg}"`;
   return arg;
 }
@@ -185,13 +187,30 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     });
   });
 
+  it("refuses cmdcmdline when the outer cmd.exe /c line starts with another command (F5)", () => {
+    const outerCases = [
+      `C:\\Windows\\system32\\cmd.exe /c "C:\\repo\\deploy.bat" --prod`,
+      `C:\\Windows\\system32\\cmd.exe /c ""C:\\repo\\run.cmd" one two"`,
+      `C:\\Windows\\system32\\cmd.exe /c npm run build`,
+      `C:\\Windows\\system32\\cmd.exe`,
+    ];
+    for (const cmdline of outerCases) {
+      const res = parseWithWinLaunch(cmdline, "infinitary-load-axi");
+      expect(res.status, cmdline).toBe(2);
+      expect(res.stderr, cmdline).toContain("code: VALIDATION_ERROR");
+    }
+  });
+
   /**
-   * Formal verification (seeded property test): generated argument lists
-   * mixing flags, spaces, single/double quotes, shell metacharacters, and
-   * nested JSON round-trip unchanged through `infinitary-win-launch` under
-   * both PowerShell Legacy and Standard command-line serialization.
+   * Formal verification (seeded property test): arguments serialized by
+   * PowerShell Legacy mode (plain tokens, whitespace-quoted tokens without
+   * unescaped inner double quotes, and JSON objects/arrays with or without
+   * spaces/quotes) or Standard `CommandLineToArgvW` mode round-trip unchanged
+   * through `infinitary-win-launch` when the `/c` line's first token names
+   * this tool. Unescaped non-JSON Legacy inner quotes and cmd.exe's pre-launch
+   * `/c` metacharacter parse lie outside what this check covers.
    */
-  it("round-trips 150 seeded argument lists with JSON, quotes, spaces, and metacharacters", () => {
+  it("round-trips 150 seeded argument lists across Legacy JSON/tokens and Standard CommandLineToArgvW shapes", () => {
     const rng = mulberry32(20261205);
     const pick = <T>(items: readonly T[]): T => items[Math.floor(rng() * items.length)] as T;
     const words = [

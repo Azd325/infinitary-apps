@@ -553,9 +553,9 @@ export class AxiChannel {
       return;
     }
     const form = new URLSearchParams(body);
-    // A Claude crewmate's shell naming its process number: no command runs,
-    // and its answer says nothing either way, so the command it runs next
-    // starts as it would have.
+    // A crewmate's shell (Claude's prefix or a Windows `.cmd` launcher) naming
+    // its process number: no command runs, and its answer says nothing either
+    // way, so the command it runs next starts as it would have.
     if (form.get("tool") === CREW_SHELL_PROGRAM) {
       const pid = Number(form.get("pid"));
       const groups = this.options.shellGroups;

@@ -81,6 +81,7 @@ function setUp(
   bounds?: SessionSpec["bounds"],
   tools: BoundTool[] = [noteTool],
   kept?: Pick<IntegrationsService, "kept">,
+  platform?: NodeJS.Platform,
 ) {
   const home = scratchDir("infinitary-antigravity-seat-");
   const paths = appPathsFor(home);
@@ -104,6 +105,7 @@ function setUp(
         cancelGraceMs: 2_000,
         seatHome: paths.firstmateAntigravityDir,
         launch,
+        ...(platform ? { platform } : {}),
         onCutOff: (accountId, cutOff) => cutOffs.push({ accountId, cutOff }),
       });
   const cutOffs: { accountId: string; cutOff: unknown }[] = [];
@@ -218,13 +220,20 @@ describe("the first mate's seat on Antigravity", () => {
     // The agent was established before that: one opening prompt, cancelled unread.
     expect(run.sent()).toHaveLength(2);
     expect(run.openings()).toHaveLength(1);
-    expect(first?.join("\n")).not.toContain(ANTIGRAVITY_WINDOWS_SHELL);
     expect(run.events).toContainEqual({
       type: "turn_end",
       taskId: "firstmate",
       usage: { input: 1200, output: 40 },
     });
     expect(run.events.some((event) => event.type === "turn_failed")).toBe(false);
+  });
+
+  it("omits the Windows PowerShell crewmate instruction on the first mate's seat even on Windows", async () => {
+    // Intent: INF-9314 part 2 item 5 (crewmate-only instruction).
+    const run = setUp({ turns: [[{ say: "Ready." }]] }, undefined, [noteTool], undefined, "win32");
+    await (await run.start()).prompt("Begin.");
+    const [first] = run.prompts();
+    expect(first?.join("\n")).not.toContain(ANTIGRAVITY_WINDOWS_SHELL);
   });
 
   it("takes a steer into the running turn and says it was read", async () => {
