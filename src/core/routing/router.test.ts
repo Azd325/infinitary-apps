@@ -857,6 +857,7 @@ describe("Router", () => {
     expect(result?.spent).toEqual({
       providers: ["anthropic-claude"],
       room: [{ model: "anthropic-claude/claude-haiku-5-5", label: "Claude Haiku 5.5" }],
+      withRoom: ["anthropic-claude/claude-haiku-5-5"],
     });
   });
   // INF-9287 F33: a custom connection with an allowance reader can be the
