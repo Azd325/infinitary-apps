@@ -622,7 +622,7 @@ On the task's own lines that is the task's pull request, from the `pr_opened` ev
 A pull request with no `https` page, or a branch on a plain Git host, gives no span.
 Now carries its row's span when it reads a row (`taskFactsOf`), so the record links it there too; the record's frame links the Activity lines, and a click goes where every link in the record goes.
 `recordActivity.test.ts` holds the spans, `record.frame.test.ts` the frame's links, and `tests/e2e/task-card-links.spec.ts` opens the pull request from the fact strip, from Now by keys and from an Activity line.
-The `tasks` query's rows carry the same change as `change`, its label and its page (`taskChangeOf`), so an agent that names a task's pull request on a card links the page it was given (FI3-1307; `docs/card-authoring.md`, "Pull request numbers").
+A by-key `tasks` read carries the same change as `change`, its label and its page (`taskChangeOf`), so an agent that names a task's pull request on a card links the page it was given (FI3-1307; `docs/card-authoring.md`, "Pull request numbers").
 
 ## Activity updates during a press
 
@@ -732,7 +732,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A host with no record process reads the same selection in its own process.
   A task key the window draws (`src/renderer/src/cards/taskLinks.ts`) is not such a search: every key the board does not list goes, with the other keys of the same turn, in one `inf:tasks:keys` / `tasks.keys` request (`TaskProtocol.byKeys`), which seeks the key index and answers live work and work closed at any age, this week's included, so a card naming many earlier tasks never reads the closed history once per key (INF-3896).
   Every task search - the filter's board rows, this search, the task board's Find (`docs/task-board.md`) and the `tasks` query's `text` - compares through `foldForSearch` (`src/shared/searchText.ts`): lowercase, with a curly apostrophe or quote read as the plain one a keyboard types, so `what's new` finds `What’s new in …`.
-  The agents' `tasks` list and text search use the read-only record process (`src/core/recordReads/`) too: SQLite seeks the requested status partitions and filters project, parent, title and goal before returning compact matching metadata.
+  The agents' `tasks` list and text search use the read-only record process (`src/core/recordReads/`) too: SQLite seeks the requested status partitions and filters project, parent, side effect, title and goal before returning compact matching metadata.
   That process orders the matches and returns only the requested page of ids, its total and an explicitly requested snapshot order; the main process composes full records only for that page.
   By-key reads, saved-id pages and project lists retain their existing owners and do not scan the task record.
   Flags (`blocked`, `held`, `needsYou`, `ready`) and `waitingCardId` are derived on read from links, gates and the open card stack.
@@ -769,7 +769,7 @@ Basis briefs hand over the matching offer as a file they name and quote the answ
 A missing basis on an existing successor can be repaired with `update_task basis` before a separate `start_now` call.
 Only open work that has never started can change its basis; unknown/self references are refused.
 This edits grounding, not permission or dependencies, and preserves the rest of its work shape.
-By-key/list task rows expose the basis reference.
+A by-key read exposes the basis reference; a list row does not.
 
 A model the captain names for a filed task is `update_task override_model_id` (contract v4.46, FI3-436): `TaskService.updateFields` stores it as the shape's `override_model_id` on open work no crewmate holds - a row a failed start returned to the queue included - recomputes `difficulty` from the shape, and an empty value clears it.
 Combined with `start_now` it is an edit that applies before the start, so the same row - its key, parent and links - routes on the named model (R0); the start runs behind the tool's answer, and, as for a new spawn, the first mate's `queued-started` wake follows only when another model took it or none is recorded, while the crew list names the model it runs on (`docs/routing.md`).

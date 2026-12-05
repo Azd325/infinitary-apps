@@ -365,12 +365,12 @@ export async function queryTasksAsync(
 ): Promise<ReturnType<typeof queryTasks>> {
   const [tasks, input, , , , reach] = args;
   const result = await selectAndQuery(...args);
-  return reach?.projectFolder
+  // Only a key read shows first_tag: a list row is compact, so a list's git reads would be thrown away.
+  return input.key && reach?.projectFolder
     ? { ...result, rows: await withFirstTags(tasks, result.rows, reach.projectFolder, input) }
     : result;
 }
 
-/** Rows read in parallel, a few git reads at a time: a list holds up to 100. */
 const FIRST_TAG_READS_AT_ONCE = 8;
 
 async function withFirstTags(
