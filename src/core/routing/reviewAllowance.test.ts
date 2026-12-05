@@ -10,6 +10,7 @@ import { route, type SlottedRef } from "./routingEngine";
 const CLAUDE = { provider: "anthropic-claude", id: "claude-opus-5-5" };
 const SOL = { provider: "openai-codex", id: "gpt-6.1-sol" };
 const GROK = { provider: "xai", id: "grok-4.5" };
+const SONNET = { provider: "anthropic-claude", id: "claude-sonnet-5-5" };
 const CATALOG_PROVIDER: Record<string, string> = {
   "anthropic-claude": "claude",
   "openai-codex": "codex",
@@ -106,13 +107,16 @@ describe("route - a review leaves a nearly spent provider (INF-9161)", () => {
 
 /**
  * Bounded check (docs/routing.md, "Choosing a model"): every reading of one
- * builder model and one or two other providers' models at a level, run on
- * route() itself. The two rules, from INF-9161's approved plan:
+ * or two builder-provider models and one or two other providers' models at a
+ * level, run on route() itself. The rules, from INF-9161's approved plan:
  * 1. a review never starts on another provider's model at or below the
  *    floor (or on credits) while a builder-provider model at that level is
  *    above it;
  * 2. it never starts on the builder's provider while another provider's
- *    model at that level is above the floor or has no reading.
+ *    model at that level is above the floor or has no reading;
+ * 3. when it stays on the builder's provider, it starts on one of the
+ *    builder's models above the floor ("rank only the builder-provider
+ *    entries above the floor").
  */
 describe("route - the review's provider rule over every reading (bounded)", () => {
   const names = Object.keys(READINGS) as ReadingName[];
@@ -132,41 +136,49 @@ describe("route - the review's provider rule over every reading (bounded)", () =
       reading.effectivePercentRemaining > 10
     );
   };
-  const cases: [typeof CLAUDE, ReadingName][][] = [];
-  for (const builder of names) {
-    for (const sol of names) {
-      cases.push([
-        [CLAUDE, builder],
-        [SOL, sol],
+  type Entry = [typeof CLAUDE, ReadingName];
+  const builderSides: Entry[][] = [];
+  const otherSides: Entry[][] = [];
+  for (const a of names) {
+    builderSides.push([[CLAUDE, a]]);
+    otherSides.push([[SOL, a]]);
+    for (const b of names) {
+      builderSides.push([
+        [CLAUDE, a],
+        [SONNET, b],
       ]);
-      for (const grok of names) {
-        cases.push([
-          [CLAUDE, builder],
-          [SOL, sol],
-          [GROK, grok],
-        ]);
-      }
+      otherSides.push([
+        [SOL, a],
+        [GROK, b],
+      ]);
     }
   }
+  const cases: Entry[][] = builderSides.flatMap((builders) =>
+    otherSides.map((others) => [...builders, ...others]),
+  );
 
-  it(`holds for all ${cases.length} cases of two and three providers`, () => {
+  it(`holds for all ${cases.length} cases of one or two models on each side`, () => {
     const broken: string[] = [];
     for (const models of cases) {
       const decision = review(models);
-      const [[, builder], ...others] = models as [[typeof CLAUDE, ReadingName], ...typeof models];
-      const builderAbove = above(builder);
+      const builders = models.filter(([ref]) => ref.provider === CLAUDE.provider);
+      const others = models.filter(([ref]) => ref.provider !== CLAUDE.provider);
+      const builderAbove = builders.some(([, name]) => above(name));
       const picked = models.find(
         ([ref]) => ref.provider === decision.choice?.provider && ref.id === decision.choice.id,
       );
-      const label = models.map(([ref, name]) => `${ref.provider}:${name}`).join(" ");
+      const label = models.map(([ref, name]) => `${ref.id}:${name}`).join(" ");
       if (!picked) {
         broken.push(`${label}: nothing picked`);
         continue;
       }
-      if (picked[0] !== CLAUDE && atFloor(picked[1]) && builderAbove)
-        broken.push(`${label}: rule 1, picked ${picked[0].provider} at the floor`);
-      if (picked[0] === CLAUDE && others.some(([, name]) => !atFloor(name)))
+      const onBuilder = picked[0].provider === CLAUDE.provider;
+      if (!onBuilder && atFloor(picked[1]) && builderAbove)
+        broken.push(`${label}: rule 1, picked ${picked[0].id} at the floor`);
+      if (onBuilder && others.some(([, name]) => !atFloor(name)))
         broken.push(`${label}: rule 2, stayed on the builder's provider`);
+      if (onBuilder && builderAbove && !above(picked[1]))
+        broken.push(`${label}: rule 3, kept on ${picked[0].id} below the floor`);
     }
     expect(broken).toEqual([]);
   });

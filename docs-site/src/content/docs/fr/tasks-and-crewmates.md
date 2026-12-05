@@ -21,7 +21,7 @@ source:
   "#when-a-new-review-runs":
     "808a9743d8084b73"
   "#which-model-reviews":
-    "a8d3722171996e3e"
+    "aafa49e9940f1417"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -200,7 +200,7 @@ Si aucun autre fournisseur auquel vous êtes connecté n’a de modèle à ce ni
 
 Votre allocation est la seule exception.
 Quand il reste 10 % ou moins à chaque modèle des autres fournisseurs à ce niveau, ou qu’il consomme des crédits, et que le fournisseur du constructeur y a un modèle avec plus de 10 % restant, la revue reste chez le fournisseur du constructeur.
-Un modèle dont l’allocation n’a pas encore été lue compte comme ayant de la marge.
+Un modèle d’un autre fournisseur dont l’allocation n’a pas encore été lue prend toujours la revue.
 
 Le **Why this model** de la tâche dit quel modèle fait la revue et nomme celui qui a été écarté.
 

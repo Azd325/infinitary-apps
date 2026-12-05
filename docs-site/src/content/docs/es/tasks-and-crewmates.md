@@ -21,7 +21,7 @@ source:
   "#when-a-new-review-runs":
     "808a9743d8084b73"
   "#which-model-reviews":
-    "a8d3722171996e3e"
+    "aafa49e9940f1417"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -200,7 +200,7 @@ Si ningún otro proveedor en el que iniciaste sesión tiene un modelo en ese niv
 
 Tu asignación es la única excepción.
 Si a todos los modelos de los demás proveedores en ese nivel les queda un 10% o menos, o están gastando créditos, y el proveedor de quien construyó el cambio tiene ahí un modelo con más del 10%, la revisión se queda en ese proveedor.
-Un modelo cuya asignación todavía no se ha leído cuenta como si tuviera margen.
+Un modelo de otro proveedor cuya asignación todavía no se ha leído sigue haciendo la revisión.
 
 **Why this model** en la tarea dice qué modelo revisa y nombra el que dejó de lado.
 

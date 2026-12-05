@@ -21,7 +21,7 @@ source:
   "#when-a-new-review-runs":
     "808a9743d8084b73"
   "#which-model-reviews":
-    "a8d3722171996e3e"
+    "aafa49e9940f1417"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -200,7 +200,7 @@ Hat kein anderer Anbieter, bei dem du angemeldet bist, ein Modell auf dieser Stu
 
 Dein Kontingent ist die einzige Ausnahme.
 Wenn jedes Modell der anderen Anbieter auf dieser Stufe noch 10 % oder weniger hat oder Guthaben verbraucht, und der Anbieter des Erstellers dort ein Modell mit mehr als 10 % hat, bleibt das Review beim Anbieter des Erstellers.
-Ein Modell, dessen Kontingent noch nicht gelesen wurde, gilt als eines mit Spielraum.
+Ein Modell eines anderen Anbieters, dessen Kontingent noch nicht gelesen wurde, übernimmt das Review weiterhin.
 
 **Why this model** in der Aufgabe sagt, welches Modell das Review macht, und nennt das übergangene.
 

@@ -578,13 +578,23 @@ export function route(input: RoutingInput): RoutingDecision {
         );
     }
     for (const entry of inSlot) {
-      if (leaves && elsewhere.includes(entry) && !roomy.includes(entry)) {
+      if (
+        (leaves && elsewhere.includes(entry) && !roomy.includes(entry)) ||
+        (kept && atFloor(entry.model))
+      ) {
         mark(entry.ref, `eligible at ${candidateSlot}, passed over for allowance`);
       } else if (!kept && !elsewhere.includes(entry) && elsewhere.length > 0) {
         mark(entry.ref, `eligible at ${candidateSlot}, avoided for the reviewer`);
       }
     }
-    const pool = kept ? builders : roomy.length > 0 ? roomy : inSlot;
+    // A kept review ranks only the builder's models above the floor: bands
+    // put near_floor ahead of unknown, so a 4% sibling would otherwise beat
+    // one with room but no score.
+    const pool = kept
+      ? builders.filter((entry) => aboveFloor(entry.model))
+      : roomy.length > 0
+        ? roomy
+        : inSlot;
     const ranked = [...pool].sort((a, b) => compareBandRank(a.model, b.model));
     let chosen = ranked[0] as (typeof ranked)[number];
     // Recency overrides only inside the leader's band, so a newer id never

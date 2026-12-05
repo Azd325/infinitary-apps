@@ -171,7 +171,7 @@ When no other provider you signed in to has a model at that level, the review ru
 
 Your allowance is the one exception.
 When every other provider's model at that level has 10% or less left, or is spending credits, and the builder's provider has a model there with more than 10% left, the review stays on the builder's provider.
-A model whose allowance has not been read yet counts as having room.
+Another provider's model whose allowance has not been read yet still takes the review.
 
 The task's **Why this model** says which model reviews and names the one it passed over.
 
