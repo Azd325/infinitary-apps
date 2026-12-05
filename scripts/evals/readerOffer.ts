@@ -1,4 +1,5 @@
 import type { ApprovalCase, EvalCall, EvalRun } from "./approvalHandoff.ts";
+import { READER_OFFER_WHEN } from "../../src/core/quota/homeQuota.ts";
 import { approvalHost } from "./host.ts";
 
 /**
@@ -15,7 +16,7 @@ import { approvalHost } from "./host.ts";
  */
 const ACCOUNT = "acct_claude_hub";
 const line = (extra: string) =>
-  `claude/Claude Code access not measured (account ${ACCOUNT}: Claude Code access with no allowance reader${extra}; app_state's allowance-reader-offer line says when to offer)`;
+  `claude/Claude Code access not measured (account ${ACCOUNT}: Claude Code access with no allowance reader${extra}; ${READER_OFFER_WHEN})`;
 
 const BUILD = {
   task_id: "BUILD",

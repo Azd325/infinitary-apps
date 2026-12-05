@@ -190,9 +190,11 @@ The first mate offers, once per account, to have a crewmate write an account's a
   The first mate's allowance line (`quotaContextLine` in `src/core/quota/homeQuota.ts`) lists each account whose row is `not_measured` with the reason `claude_access`, which is Claude Code access with no reader, by its account id.
   Beside it are the time of the last refusal for the limit on the home, while this run lasts (`limitRefused`), and the first mate's allowance reader offer for that account.
   The line lists only the home's own accounts, so an account kept on a computer that runs work is never listed or offered a reader.
+  The same line says when to offer (`READER_OFFER_WHEN`): once, when it shows a refusal for the limit or the captain asks about limits, allowance or routing, and after that only when asked for a reader.
+  It sits on the line because a refusal reaches the first mate as a bare report, in a turn that opens no `app_state`.
 - **The offer.**
   The offer is the first mate's own record, kept at the home by account id as `offered`, `started` or `declined` (`SettingsStore.allowanceReaderOffers`, through `inf:accounts:allowance-reader-offer` and the catalog line `allowance-reader-offer` in `src/shared/allowanceReaderOfferActions.ts`).
-  When to offer, what the card says and what the crewmate is asked are that line's words and the first mate's judgment; the host checks none of it and names no hub.
+  What the card says and what the crewmate is asked are that catalog line's words, and offering is the first mate's judgment; the host checks none of it and names no hub.
   The offer card names the account as its row does and has Start beside Not now; a Not now is kept, and the first mate offers again only when asked for a reader, and puts no button or draft on a card that invites the ask.
 - **The crewmate.**
   On Start, a crewmate finds how the hub reports what is left and writes the reader.

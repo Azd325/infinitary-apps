@@ -403,6 +403,16 @@ export function startHomeQuota(options: {
   };
 }
 
+/**
+ * When the first mate offers an account's allowance reader, on the line that
+ * shows the account: a refusal turn reaches the first mate as a bare report,
+ * and it opens app_state only when a turn asks about settings, so a rule
+ * kept only in the catalog line went unread there (INF-9286's live run).
+ */
+// i18n-exempt: the first mate's context, read by its model, never shown as is.
+export const READER_OFFER_WHEN =
+  "offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state's allowance-reader-offer line says how to offer and keep it";
+
 /** What the allowance line adds for an account with no allowance reader. */
 export type ReaderFacts = {
   offers: AllowanceReaderOffers;
@@ -466,7 +476,7 @@ export function quotaContextLine(
         refused !== undefined
           ? `, refused for its limit at ${new Date(refused).toISOString()}`
           : "",
-        `, reader offer ${offer ? offer.state : "none"}; app_state's allowance-reader-offer line says when to offer)`,
+        `, reader offer ${offer ? offer.state : "none"}; ${READER_OFFER_WHEN})`,
       ].join("");
     });
   const all = [...parts, ...unread];
