@@ -349,7 +349,8 @@ export function SubscriptionsTab() {
         void window.infinitary.app.controlWindow("front").catch(() => {});
         // Invite a rename right away ("Personal", "Work #2" are editable),
         // unless the sign-in named the account itself.
-        if (!added.identity && !pendingAccountUseQuestions().has(added.id)) setInviteRename(added.id);
+        if (!added.identity && !pendingAccountUseQuestions().has(added.id))
+          setInviteRename(added.id);
       })
       .catch((caught) => ended(provider.id, undefined, caught))
       .finally(() => {
