@@ -139,7 +139,7 @@ it("admits a new Antigravity session only with a compatible home and serving own
     expect(acpEntries).toContainEqual(
       expect.objectContaining({
         fileTokenStorage: "1",
-        appDataLink: join(geminiDir, "antigravity-cli"),
+        tokenLink: join(geminiDir, "antigravity-cli", "antigravity-oauth-token"),
       }),
     );
     await host.answer("inf:session:prompt", [

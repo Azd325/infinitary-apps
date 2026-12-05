@@ -55,7 +55,7 @@ import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
   hasAntigravityTokenFile,
-  unlinkAntigravityAppData,
+  unlinkAntigravityToken,
 } from "./antigravityFolder";
 import { AntigravityRecord } from "./antigravityRecord";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
@@ -701,14 +701,14 @@ export class AntigravitySession implements ModelSession {
       }
     } else if (this.seat) {
       const seatHome = await this.writeSeatHome();
-      unlinkAntigravityAppData(seatHome);
+      unlinkAntigravityToken(seatHome);
       launch = {
         ...found,
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
       };
     } else {
       const crewHome = await this.crewHome();
-      unlinkAntigravityAppData(crewHome);
+      unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
     const acp = new AcpConnection(
@@ -1606,11 +1606,10 @@ export class AntigravitySession implements ModelSession {
    * servers it finds there, which nothing in `agy acp` turns off, and their
    * tools and skills share its 20,000-token budget with the app's own, so a
    * person's skills could make it cut one of the app's tools. For a folder
-   * account, `antigravity-cli` inside this folder links to the account's
-   * `antigravity-cli` folder (moving any pre-folder contents into it on first
-   * link) so the account's sign-in is reached without copying it; `agy`'s own
-   * conversation copies live in that linked folder and are removed if the
-   * account is removed, while Infinitary's JSONL record stays in `recordDir`.
+   * account, `antigravity-cli` stays a real directory inside this folder so
+   * each task keeps its own `agy` conversations (`conversations/`, `brain/`),
+   * and only `antigravity-cli/antigravity-oauth-token` links to the account's
+   * token file (symlink on POSIX, hard link on Windows) without copying it.
    */
   private async crewHome(): Promise<string> {
     const home = join(this.recordDir, "antigravity");

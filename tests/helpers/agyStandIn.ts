@@ -227,10 +227,10 @@ if (geminiDir) {
         mcpServers: Record<string, { headers?: Record<string, string>; tools?: unknown }>;
       })
     : undefined;
-  const appDataPath = join(geminiDir, "antigravity-cli");
-  let appDataLink: string | null = null;
+  const tokenPath = join(geminiDir, "antigravity-cli", "antigravity-oauth-token");
+  let tokenLink: string | null = null;
   try {
-    if (lstatSync(appDataPath).isSymbolicLink()) appDataLink = readlinkSync(appDataPath);
+    if (lstatSync(tokenPath).isSymbolicLink()) tokenLink = readlinkSync(tokenPath);
   } catch {}
   log({
     started: { geminiDir, agent: agentName },
@@ -240,7 +240,7 @@ if (geminiDir) {
     ...(process.env.AGY_CLI_DISABLE_AUTO_UPDATE !== undefined
       ? { autoUpdate: process.env.AGY_CLI_DISABLE_AUTO_UPDATE }
       : {}),
-    ...(appDataLink ? { appDataLink } : {}),
+    ...(tokenLink ? { tokenLink } : {}),
     agentFile: existsSync(agentFile) ? readFileSync(agentFile, "utf8") : null,
     mcpConfig: config
       ? Object.fromEntries(

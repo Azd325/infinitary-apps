@@ -1,4 +1,13 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
@@ -14,17 +23,20 @@ import {
   antigravityAppDataDir,
   antigravityTokenFile,
   applyAntigravityLink,
+  unlinkAntigravityToken,
   writeAntigravityFolder,
 } from "./antigravityFolder";
 import { AntigravitySession } from "./antigravitySession";
 import { AntigravityAllowance } from "./antigravityUsage";
 
 /**
- * Intent: INF-9071 part 2 (approved plan, first_account=own-folder):
- * - Crewmates on a folder account pass --gemini-dir <account>/home/.gemini and
- *   AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1.
- * - The first mate seat keeps its own seatHome for agent.md and mcp_config.json
- *   and reaches the folder account's sign-in via an antigravity-cli folder link.
+ * Intent: INF-9071 part 2 (approved plan, first_account=own-folder, sign_in_sharing=token-file):
+ * - Crewmates on a folder account keep their own crew folder and real `antigravity-cli`
+ *   directory, linking only `antigravity-oauth-token` to the account folder, and pass
+ *   `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
+ * - The first mate seat keeps its own seatHome (agent.md, mcp_config.json, and its own
+ *   `antigravity-cli` conversations) and links only `antigravity-oauth-token` to the
+ *   folder account's sign-in.
  * - Missing token file at run start fails closed with signed_out without spawning agy.
  * - Offer check runs on the folder with the file switch and keeps the folder intact.
  */
@@ -61,8 +73,8 @@ function seedAccountFolder() {
 }
 
 describe("Antigravity per-account folder isolation", () => {
-  it("keeps the task's crew folder, links antigravity-cli to the account folder, and fails closed when the token is gone", async () => {
-    const { geminiDir, appData, tokenFile } = seedAccountFolder();
+  it("keeps the task's own antigravity-cli folder, links only the token file, and fails closed when the token is gone", async () => {
+    const { geminiDir, tokenFile } = seedAccountFolder();
     const agy = acpStandIn({
       version: "1.5.25",
       models: [{ id: "gemini-4-neon", name: "Gemini 4 Neon" }],
@@ -97,9 +109,11 @@ describe("Antigravity per-account folder isolation", () => {
       started: { geminiDir: crewHome },
       fileTokenStorage: "1",
       autoUpdate: "true",
-      appDataLink: appData,
+      tokenLink: tokenFile,
     });
-    expect(lstatSync(join(crewHome, "antigravity-cli")).isSymbolicLink()).toBe(true);
+    expect(lstatSync(join(crewHome, "antigravity-cli")).isDirectory()).toBe(true);
+    expect(lstatSync(join(crewHome, "antigravity-cli")).isSymbolicLink()).toBe(false);
+    expect(lstatSync(antigravityTokenFile(crewHome)).isSymbolicLink()).toBe(true);
 
     // Removing the token file refuses the next run with signed_out without spawning agy.
     const countBefore = agy.log().length;
@@ -116,12 +130,15 @@ describe("Antigravity per-account folder isolation", () => {
     expect(agy.log()).toHaveLength(countBefore);
   });
 
-  it("links the seat's antigravity-cli to the active folder account and unlinks for a legacy account", async () => {
-    const { geminiDir, appData } = seedAccountFolder();
+  it("links only the seat's token file for a folder account and unlinks it for a legacy account without touching conversations", async () => {
+    const { geminiDir, tokenFile } = seedAccountFolder();
     const home = scratchDir("infinitary-agy-seat-");
     const paths = appPathsFor(home);
     mkdirSync(paths.firstmateHomeDir, { recursive: true });
     const seatHome = paths.firstmateAntigravityDir;
+    const seatConvDir = join(seatHome, "antigravity-cli", "conversations");
+    mkdirSync(seatConvDir, { recursive: true, mode: 0o700 });
+    writeFileSync(join(seatConvDir, "seat-1.pb"), "seat-conv");
     const agy = acpStandIn({
       version: "1.5.25",
       commands: ["plan", "grill-me", "learn"],
@@ -150,11 +167,13 @@ describe("Antigravity per-account folder isolation", () => {
       started: { geminiDir: seatHome, agent: "infinitary-firstmate" },
       fileTokenStorage: "1",
       autoUpdate: "true",
-      appDataLink: appData,
+      tokenLink: tokenFile,
     });
-    expect(lstatSync(join(seatHome, "antigravity-cli")).isSymbolicLink()).toBe(true);
+    expect(lstatSync(join(seatHome, "antigravity-cli")).isSymbolicLink()).toBe(false);
+    expect(lstatSync(antigravityTokenFile(seatHome)).isSymbolicLink()).toBe(true);
+    expect(readFileSync(join(seatConvDir, "seat-1.pb"), "utf8")).toBe("seat-conv");
 
-    // Switching the seat to a legacy terminal account removes the folder link.
+    // Switching the seat to a legacy terminal account removes only the token link, keeping conversations.
     const legacySeat = await AntigravitySession.open(spec, {
       clientVersion: "0.0.0",
       launch: agy.launch,
@@ -163,29 +182,64 @@ describe("Antigravity per-account folder isolation", () => {
     });
     legacySeat.dispose();
     await legacySeat.closed();
-    expect(existsSync(join(seatHome, "antigravity-cli"))).toBe(false);
+    expect(existsSync(antigravityTokenFile(seatHome))).toBe(false);
+    expect(readFileSync(join(seatConvDir, "seat-1.pb"), "utf8")).toBe("seat-conv");
   });
 
-  it("moves pre-folder antigravity-cli contents into the account folder on first link without overwriting the token", () => {
+  it("keeps each host's conversations in place, supports Windows hard links, and lets Forget delete seat conversations without touching the account token", () => {
     const { geminiDir, appData, tokenFile } = seedAccountFolder();
     writeFileSync(tokenFile, '{"token":"keep-me"}', { mode: 0o600 });
+
+    // POSIX: pre-existing conversations stay in hostDir, not moved to account folder.
     const hostDir = scratchDir("infinitary-agy-prefolder-host-");
-    const oldAppData = join(hostDir, "antigravity-cli");
-    mkdirSync(join(oldAppData, "conversations"), { recursive: true, mode: 0o700 });
-    mkdirSync(join(oldAppData, "brain", "conv-1"), { recursive: true, mode: 0o700 });
-    writeFileSync(join(oldAppData, "conversations", "conv-1.pb"), "saved-conv");
-    writeFileSync(join(oldAppData, "brain", "conv-1", "note.md"), "saved-note");
-    writeFileSync(join(oldAppData, "antigravity-oauth-token"), '{"token":"stale"}');
+    const hostAppData = join(hostDir, "antigravity-cli");
+    mkdirSync(join(hostAppData, "conversations"), { recursive: true, mode: 0o700 });
+    mkdirSync(join(hostAppData, "brain", "conv-1"), { recursive: true, mode: 0o700 });
+    writeFileSync(join(hostAppData, "conversations", "conv-1.pb"), "saved-conv");
+    writeFileSync(join(hostAppData, "brain", "conv-1", "note.md"), "saved-note");
+    writeFileSync(antigravityTokenFile(hostDir), '{"token":"stale"}');
 
-    applyAntigravityLink({ from: oldAppData, to: appData });
+    applyAntigravityLink({ from: antigravityTokenFile(hostDir), to: tokenFile }, "darwin");
 
-    expect(lstatSync(oldAppData).isSymbolicLink()).toBe(true);
-    expect(readFileSync(join(appData, "conversations", "conv-1.pb"), "utf8")).toBe("saved-conv");
-    expect(readFileSync(join(appData, "brain", "conv-1", "note.md"), "utf8")).toBe("saved-note");
+    expect(lstatSync(hostAppData).isDirectory()).toBe(true);
+    expect(lstatSync(hostAppData).isSymbolicLink()).toBe(false);
+    expect(lstatSync(antigravityTokenFile(hostDir)).isSymbolicLink()).toBe(true);
+    expect(readFileSync(join(hostAppData, "conversations", "conv-1.pb"), "utf8")).toBe(
+      "saved-conv",
+    );
+    expect(readFileSync(join(hostAppData, "brain", "conv-1", "note.md"), "utf8")).toBe(
+      "saved-note",
+    );
+    expect(existsSync(join(geminiDir, "antigravity-cli", "conversations"))).toBe(false);
     expect(readFileSync(tokenFile, "utf8")).toBe('{"token":"keep-me"}');
-    expect(
-      readFileSync(join(geminiDir, "antigravity-cli", "conversations", "conv-1.pb"), "utf8"),
-    ).toBe("saved-conv");
+
+    // Removing the host folder (Forget path) deletes its conversations and keeps the account token.
+    rmSync(hostDir, { recursive: true, force: true });
+    expect(existsSync(hostDir)).toBe(false);
+    expect(readFileSync(tokenFile, "utf8")).toBe('{"token":"keep-me"}');
+
+    // Leftover directory symlink is replaced with a real directory + token-file link.
+    const legacyLinkHost = scratchDir("infinitary-agy-dir-symlink-host-");
+    symlinkSync(appData, join(legacyLinkHost, "antigravity-cli"), "dir");
+    applyAntigravityLink({ from: antigravityTokenFile(legacyLinkHost), to: tokenFile }, "darwin");
+    expect(lstatSync(join(legacyLinkHost, "antigravity-cli")).isSymbolicLink()).toBe(false);
+    expect(lstatSync(antigravityTokenFile(legacyLinkHost)).isSymbolicLink()).toBe(true);
+    expect(readFileSync(tokenFile, "utf8")).toBe('{"token":"keep-me"}');
+
+    // Windows hard-link path shares the same inode without admin symlinks and unlinks cleanly.
+    const winHost = scratchDir("infinitary-agy-win-host-");
+    mkdirSync(join(winHost, "antigravity-cli", "conversations"), { recursive: true });
+    writeFileSync(join(winHost, "antigravity-cli", "conversations", "w.pb"), "win-conv");
+    applyAntigravityLink({ from: antigravityTokenFile(winHost), to: tokenFile }, "win32");
+    // Idempotent second call keeps the hard link intact.
+    applyAntigravityLink({ from: antigravityTokenFile(winHost), to: tokenFile }, "win32");
+    expect(statSync(antigravityTokenFile(winHost)).ino).toBe(statSync(tokenFile).ino);
+    unlinkAntigravityToken(winHost, "win32");
+    expect(existsSync(antigravityTokenFile(winHost))).toBe(false);
+    expect(readFileSync(tokenFile, "utf8")).toBe('{"token":"keep-me"}');
+    expect(readFileSync(join(winHost, "antigravity-cli", "conversations", "w.pb"), "utf8")).toBe(
+      "win-conv",
+    );
   });
 
   it("skips usage read and records signed_out when a folder account's token file is missing", async () => {

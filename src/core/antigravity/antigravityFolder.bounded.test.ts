@@ -1,11 +1,11 @@
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AGY_LAUNCHER_KINDS,
   ANTIGRAVITY_FILE_TOKEN_ENV,
   ANTIGRAVITY_FILE_TOKEN_VALUE,
-  antigravityAppDataDir,
   antigravityGeminiDir,
+  antigravityTokenFile,
   buildAgyFolderLaunch,
 } from "./antigravityFolder";
 
@@ -92,8 +92,8 @@ describe("Antigravity folder launch invariant (bounded check)", () => {
             expect(flagAt, `${kind}/${platform}`).toBeGreaterThanOrEqual(0);
             expect(launch.args[flagAt + 1], `${kind}/${platform}`).toBe(expectedHost);
             expect(launch.link, `${kind}/${platform}`).toEqual({
-              from: join(expectedHost, "antigravity-cli"),
-              to: antigravityAppDataDir(geminiDir),
+              from: antigravityTokenFile(expectedHost),
+              to: antigravityTokenFile(geminiDir),
             });
           } else {
             const flagAt = launch.args.indexOf("--gemini-dir");
