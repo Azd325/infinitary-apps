@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { basename, join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -8,6 +8,7 @@ import { renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import { PROJECT_ROW_WORDS } from "../../src/renderer/src/settings/projectsWords";
 import {
+  batchSetupField,
   SETUP_CARD_FIELDS,
   SETUP_CARD_WORDS,
   setupSettingsWords,
@@ -23,10 +24,13 @@ import { addedProjects, addFromSetupCard, projectLine, showSetupCard } from "./p
 import { promptInput } from "./prompt";
 import { providerMessages } from "./providerRequest";
 import {
+  MOCK_BATCH_PROPOSED_WORK,
   MOCK_PROPOSED_WORK,
+  PROPOSE_BATCH_PROMPT_MARKER,
   PROPOSE_PROJECT_PROMPT_MARKER,
   projectProposal,
 } from "./scenarios/projectProposal";
+import { showCard, shownCard } from "./stack";
 
 /**
  * The setup card (docs/fleet.md, "Asking the first mate to add a project"; the
@@ -58,14 +62,14 @@ test.afterEach(async () => {
 });
 
 /** A project folder whose remote is a bare repository on this disk. */
-function folderWithRemote(): string {
+function folderWithRemote(name = "dotfiles-private"): string {
   const root = scratchDir("infinitary-e2e-setup-card-");
   const origin = join(root, "origin.git");
   const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd });
   git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  const folder = join(root, "dotfiles-private");
+  const folder = join(root, name);
   git(root, ["clone", "--quiet", origin, folder]);
-  writeFileSync(join(folder, "README.md"), "# dotfiles\n");
+  writeFileSync(join(folder, "README.md"), `# ${name}\n`);
   git(folder, ["add", "-A"]);
   git(folder, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
   git(folder, ["push", "--quiet", "origin", "HEAD:main"]);
@@ -204,4 +208,159 @@ test("Firstmate proposes a project after a crewmate's report, and Add project se
       runsOn: deviceId,
     });
   });
+});
+
+test("batch project-setup card adds ticked rows with chosen settings, skips unticked, continues past failure, and wakes Firstmate once", async () => {
+  mock = await startMockProvider({ scenarios: [projectProposal] });
+  const app = await launchApp({ reuseMockProvider: mock });
+  apps.push(app);
+  const { page } = app;
+  const alpha = folderWithRemote("alpha-service");
+  const beta = folderWithRemote("beta-cli");
+  const gamma = folderWithRemote("gamma-broken");
+  const title = SETUP_CARD_WORDS.titleBatch(3);
+
+  await test.step("proposing 3 projects raises one host batch card and adds nothing", async () => {
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${PROPOSE_BATCH_PROMPT_MARKER}${alpha}|${beta}|${gamma}`);
+    await input.press("Enter");
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.infinitary.cards.list())).some(
+            (card) => card.title === title,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    await showCard(page, title);
+    expect(await addedProjects(page)).toHaveLength(0);
+    const card = (await page.evaluate(() => window.infinitary.cards.list())).find(
+      (entry) => entry.title === title,
+    );
+    expect(card?.author).toBe("host");
+  });
+
+  await test.step("untick one row, expand another and edit its settings, break the third folder, then click Add projects", async () => {
+    const frame = cardBody(page, title);
+    await expect(frame.getByText("Suggested Careful from kunchenguid/firstmate")).toBeVisible();
+    for (const idx of ["0", "1", "2"]) {
+      await expect(
+        frame.locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="${idx}"]`),
+      ).toBeChecked();
+    }
+    await frame
+      .locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="1"]`)
+      .evaluate((el: HTMLInputElement) => el.click());
+    await expect(
+      frame.locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="1"]`),
+    ).not.toBeChecked();
+
+    await frame
+      .locator('[data-setup-row="0"] details summary')
+      .evaluate((el: HTMLElement) => el.click());
+    await expect(
+      frame.locator(
+        `input[name="${batchSetupField(0, SETUP_CARD_FIELDS.care)}"][value="reviewed"]`,
+      ),
+    ).toBeChecked();
+    await frame
+      .locator(
+        `input[name="${batchSetupField(0, SETUP_CARD_FIELDS.delivery)}"][value="local-only"]`,
+      )
+      .evaluate((el: HTMLInputElement) => el.click());
+
+    await page.screenshot({ path: test.info().outputPath("batch-setup-card.png") });
+    // Remove gamma before clicking Add projects so row 2 fails setup while row 0 succeeds.
+    rmSync(gamma, { recursive: true, force: true });
+
+    await page
+      .locator("[data-card-layer]")
+      .getByRole("button", { name: SETUP_CARD_WORDS.addBatch(), exact: true })
+      .click();
+    await expect(shownCard(page, title)).toHaveCount(0, { timeout: 10_000 });
+  });
+
+  await test.step("only the succeeded ticked row is added and Firstmate hears every row once", async () => {
+    await expect.poll(async () => (await addedProjects(page)).length, { timeout: 30_000 }).toBe(1);
+    const repos = await addedProjects(page);
+    expect(repos).toHaveLength(1);
+    expect(repos[0]).toMatchObject({
+      name: "alpha-service",
+      path: alpha,
+      delivery: "local-only",
+      rigor: "reviewed",
+    });
+
+    const heard = () =>
+      mock?.requestBodies().flatMap((body) =>
+        providerMessages(body)
+          .filter(
+            (message) =>
+              message.role === "user" &&
+              message.text.includes("[fm-op] the captain answered the batch setup card:"),
+          )
+          .map((message) => message.text),
+      ) ?? [];
+    await expect.poll(() => heard().length, { timeout: 30_000 }).toBeGreaterThan(0);
+    const wakeText = heard()[0] ?? "";
+    expect(wakeText).toContain("- alpha-service: added (repo_id ");
+    expect(wakeText).toContain("- beta-cli: not ticked, so not added.");
+    expect(wakeText).toContain("- gamma-broken: it could not be added:");
+    expect(wakeText).toContain(MOCK_BATCH_PROPOSED_WORK);
+  });
+});
+
+test("batch project-setup card Not now declines the whole set without adding any project", async () => {
+  mock = await startMockProvider({ scenarios: [projectProposal] });
+  const app = await launchApp({ reuseMockProvider: mock });
+  apps.push(app);
+  const { page } = app;
+  const delta = folderWithRemote("delta-app");
+  const epsilon = folderWithRemote("epsilon-lib");
+  const title = SETUP_CARD_WORDS.titleBatch(2);
+
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${PROPOSE_BATCH_PROMPT_MARKER}${delta}|${epsilon}`);
+  await input.press("Enter");
+  await expect
+    .poll(
+      async () =>
+        (await page.evaluate(() => window.infinitary.cards.list())).some(
+          (card) => card.title === title,
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  await showCard(page, title);
+  await page
+    .locator("[data-card-layer]")
+    .getByRole("button", { name: SETUP_CARD_WORDS.notNow, exact: true })
+    .click();
+  await expect(shownCard(page, title)).toHaveCount(0, { timeout: 10_000 });
+  expect(await addedProjects(page)).toHaveLength(0);
+
+  const declineLine = renderWake({
+    facts: {
+      kind: "project-setup",
+      outcome: "not-now",
+      name: "delta-app",
+      names: ["delta-app", "epsilon-lib"],
+    },
+  });
+  await expect
+    .poll(
+      () =>
+        mock
+          ?.requestBodies()
+          .some((body) =>
+            providerMessages(body).some(
+              (message) => message.role === "user" && message.text.includes(declineLine),
+            ),
+          ) ?? false,
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 });
