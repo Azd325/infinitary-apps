@@ -1392,6 +1392,32 @@ describe("Automatic asks the decision model which computer starts a new task", (
         }
       });
 
+      it("starts on the computer it chose once the waiting task is renamed to the model that computer serves", async () => {
+        const renamedKey = `fm-custom-0123456789abcdef/${key}`;
+        const renamed: WorkShape = { kind: "fix", override_model_id: renamedKey };
+        let here = exact;
+        const router = routing(exact, collision);
+        const w = pickWorld(undefined, {
+          router: { ...router, preview: () => here } as unknown as Router,
+        });
+        try {
+          const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
+          expect(await w.start(task, byKey)).toMatchObject({ computerId: null });
+          here = collision;
+          expect(await w.start(w.tasks.get(task.id) ?? task, byKey)).toMatchObject({
+            namedUnserved: key,
+          });
+          // The first mate names the model this computer now serves, as the wait asks.
+          here = { ...collision, named: { model: renamedKey, served: true, exact: true } };
+          expect(await w.start(w.tasks.get(task.id) ?? task, renamed)).toMatchObject({
+            computerId: null,
+            routed: { choice: { provider: "fm-custom-0123456789abcdef", id: key } },
+          });
+        } finally {
+          w.dispose();
+        }
+      });
+
       it("waits on the computer it chose once that computer serves only the colliding model", async () => {
         let here = exact;
         const router = routing(exact, collision);

@@ -142,29 +142,53 @@ describe("the premium check on a part's named model", () => {
       id: pick(IDS),
       keyed: next(2) === 0,
     });
+    /**
+     * A captain's model whose reach covers `key`: the key itself, or that offering's own id
+     * unless the id is itself a known key (`anthropic/claude-fable-5-2`), which names that key.
+     */
+    const captainFor = (key: string) => {
+      const { id } = ref(key);
+      return next(2) === 0 || KNOWN.includes(id) ? key : id;
+    };
+    // Each case is built for one outcome the rule names, so the expected answer is the
+    // fixture's own, never the guard's branches.
+    const CASES = ["asked", "not-premium", "captain-reaches", "unauthorized"] as const;
     for (let n = 0; n < 20_000; n += 1) {
-      const part = name();
-      const captain = next(4) === 0 ? undefined : name();
-      const premium = new Set(KNOWN.filter(() => next(2) === 0));
-      const premiumAsk = next(4) === 0;
-      const model = written(part);
+      const model = written(name());
       const reached = reach(model);
-      // Half the cases open a session on one of the offerings the name reaches.
-      const opens = reached.length && next(2) === 0 ? pick(reached) : undefined;
-      const consented = new Set(captain ? reach(written(captain)) : []);
-      const unasked = (key: string) => premium.has(key) && !consented.has(key);
-      const expected =
-        !premiumAsk && (opens ? unasked(opens) : reached.length > 0 && reached.every(unasked));
+      if (!reached.length) continue;
+      const premium = new Set(KNOWN.filter(() => next(2) === 0));
+      const kind = pick(CASES);
+      const atOpen = next(2) === 0;
+      // At the open the offering it opens on decides; by name, one reachable offering decides
+      // for a pass, and every reachable offering must be refused for a refusal.
+      const deciding = atOpen
+        ? [pick(reached)]
+        : kind === "unauthorized"
+          ? reached
+          : [pick(reached)];
+      let captain: string | undefined;
+      if (kind === "not-premium") for (const key of deciding) premium.delete(key);
+      else for (const key of deciding) premium.add(key);
+      if (kind === "captain-reaches") captain = captainFor(deciding[0] as string);
+      if (kind === "unauthorized") {
+        captain = undefined;
+        if (next(2) === 0) {
+          const candidate = written(name());
+          if (!reach(candidate).some((key) => deciding.includes(key))) captain = candidate;
+        }
+      }
+      const expected = kind === "unauthorized" ? model : undefined;
       expect(
         namedPremiumUnasked(
           stub(premium),
           { model, override_model_id: model },
-          { shape: { kind: "research", ...(premiumAsk ? { premium_ask: true } : {}) } },
-          captain ? written(captain) : undefined,
-          opens ? ref(opens) : undefined,
+          { shape: { kind: "research", ...(kind === "asked" ? { premium_ask: true } : {}) } },
+          captain,
+          atOpen ? ref(deciding[0] as string) : undefined,
         ),
-        JSON.stringify({ part, captain, premiumAsk, opens, premium: [...premium] }),
-      ).toBe(expected ? model : undefined);
+        JSON.stringify({ model, kind, atOpen, captain, deciding, premium: [...premium] }),
+      ).toBe(expected);
     }
   });
 });

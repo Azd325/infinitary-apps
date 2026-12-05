@@ -512,6 +512,54 @@ describe("programs (INF-799 piece 2)", () => {
       }, PROGRAM_WAIT);
     });
 
+    // Outside issue #227 review: a running part's fresh conversation is checked on the offering
+    // it would open, so the captain's pick of another provider's key with the same own id does not
+    // let a restart open it once the captain places it at premium.
+    it("keeps a part's context restart waiting when its own offering moves to premium and the captain's pick reaches only another", async () => {
+      // Another provider's model with the same own id; a custom connection's model cannot
+      // open a fresh conversation in this harness, which has no such connection.
+      const other = { provider: "github-copilot", id: premium.id };
+      const levels = new Map<string, readonly ("premium" | "high" | "medium" | "low")[]>([
+        [`${other.provider}/${other.id}`, ["low"]],
+      ]);
+      const h = await programHarness(
+        `await task("Investigate the meter.", { model: "meter-9" }); return "checked";`,
+        1,
+        {
+          extras: {
+            realRouter: (db: Parameters<typeof catalogLessRouter>[0]) =>
+              catalogLessRouter(db, [usual, other, premium], {
+                slotsFor: (model) => levels.get(`${model.provider}/${model.id}`) ?? slotsFor(model),
+              }),
+          },
+          model: other,
+          captainModel: "openrouter/meter-9",
+        },
+      );
+      const part = await h.part(0);
+      const opened = () => h.sessionSpecs.filter((spec) => spec.owner === part.id);
+      expect(opened().map((spec) => spec.model)).toEqual([other]);
+      levels.set(`${other.provider}/${other.id}`, ["premium"]);
+      h.sessions[0]?.emit({
+        type: "turn_failed",
+        taskId: part.id,
+        error: "This request exceeds the context window.",
+        contextOverflow: true,
+      });
+      h.sessions[0]?.emit({ type: "turn_end", taskId: part.id });
+      h.sessions[0]?.finishPrompt();
+      await tick();
+      expect(opened()).toHaveLength(1);
+      expect(h.tasks.get(part.id)?.status).toBe("active");
+      // Back below premium, the lane's next pass opens the waiting restart fresh on it.
+      levels.set(`${other.provider}/${other.id}`, ["low"]);
+      await h.supervisor.watch.sweepInbox(Date.now());
+      await vi.waitFor(
+        () => expect(opened().map((spec) => spec.model)).toEqual([other, other]),
+        PROGRAM_WAIT,
+      );
+    });
+
     it("opens no new conversation for a part whose model sits at premium without the program's premium ask, by resume or a computer's reopen", async () => {
       const levels = new Map<string, readonly ("premium" | "high" | "medium" | "low")[]>([
         [named.id, ["low"]],
