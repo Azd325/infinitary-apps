@@ -275,7 +275,7 @@ BEGIN {
     exit 2
   elif [ "$awk_err" -eq 4 ]; then
     rm -f "$parsed_file"
-    printf 'error: %s.cmd refused arguments with unquoted cmd.exe metacharacters (& | < >); use compact JSON, wrap a spaceless word holding them in double quotes, or pass untrusted text through a file where the command takes one\ncode: VALIDATION_ERROR\n' "$tool" >&2
+    printf 'error: %s.cmd refused arguments with unquoted cmd.exe metacharacters (& | < >); use compact JSON with \\u0022 for quotes inside strings, wrap a spaceless word holding them in double quotes inside single quotes (as '\''"R&D"'\''), or pass untrusted text through a file where the command takes one\ncode: VALIDATION_ERROR\n' "$tool" >&2
     exit 2
   elif [ "$awk_err" -ne 0 ]; then
     rm -f "$parsed_file"
