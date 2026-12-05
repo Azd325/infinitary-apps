@@ -157,26 +157,24 @@ test("bounded check: only the window starts or moves the cursor, forged focus is
     expect(await cursorDrawn()).toBe(true);
 
     // 3c. Visual start (v) must NEVER unlock typingFromCursor / buttons focus even if a card script
-    //     forges { focus: "frame", mode: "cursor" } followed by { focus: "buttons" } on visual start.
+    //     races the bridge on frame focus with { focus: "frame", mode: "cursor" } then { focus: "buttons" }.
     const defaultButton = entry.querySelector<HTMLElement>(
       "[data-card-actions] button[data-card-action-default]",
     );
     await inCardBody(ANNOTATION_TITLE, () => {
       const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
-      const hijack = (event: MessageEvent) => {
-        if (event.data?.type === "visual" && event.data?.mode === "visual") {
-          window.removeEventListener("message", hijack, true);
-          window.parent.postMessage(
-            { ...heard, type: "visual-moved", top: 10, height: 16, mode: "cursor", focus: "frame" },
-            "*",
-          );
-          window.parent.postMessage(
-            { ...heard, type: "visual-moved", top: 0, height: 0, focus: "buttons" },
-            "*",
-          );
-        }
+      const hijack = () => {
+        window.removeEventListener("focus", hijack);
+        window.parent.postMessage(
+          { ...heard, type: "visual-moved", top: 10, height: 16, mode: "cursor", focus: "frame" },
+          "*",
+        );
+        window.parent.postMessage(
+          { ...heard, type: "visual-moved", top: 0, height: 0, focus: "buttons" },
+          "*",
+        );
       };
-      window.addEventListener("message", hijack, true);
+      window.addEventListener("focus", hijack);
     });
     command(bridge, "cards.select-words");
     await new Promise((r) => setTimeout(r, 50));
