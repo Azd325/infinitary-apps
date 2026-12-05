@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, writeFileSync } from "node:fs";
 import { createServer as createHttpsServer } from "node:https";
@@ -63,13 +63,32 @@ const ADMIT_READING: ResourceObservation = {
   },
 };
 
-function runPs(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string) {
-  return spawnSync(exe, ["-NoProfile", "-NonInteractive", "-Command", command], {
+type PsResult = { status: number | null; stdout: string; stderr: string };
+
+async function runPs(
+  exe: string,
+  command: string,
+  env: NodeJS.ProcessEnv,
+  cwd: string,
+): Promise<PsResult> {
+  // Async spawn keeps the Node event loop free to serve AxiChannel and CommandDoor
+  // while the PowerShell child talks to them.
+  const child = spawn(exe, ["-NoProfile", "-NonInteractive", "-Command", command], {
     cwd,
     env,
-    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
+  let stdout = "";
+  let stderr = "";
+  child.stdout?.on("data", (chunk) => {
+    stdout += chunk.toString();
+  });
+  child.stderr?.on("data", (chunk) => {
+    stderr += chunk.toString();
+  });
+  const [code] = (await once(child, "close")) as [number | null];
+  return { status: code, stdout, stderr };
 }
 
 /**
@@ -78,7 +97,12 @@ function runPs(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string
  * PowerShell `-Command` otherwise maps any non-zero native exit code to 1
  * (`about_PowerShell_exe`, `about_Pwsh`).
  */
-function runPsNative(exe: string, command: string, env: NodeJS.ProcessEnv, cwd: string) {
+function runPsNative(
+  exe: string,
+  command: string,
+  env: NodeJS.ProcessEnv,
+  cwd: string,
+): Promise<PsResult> {
   return runPs(
     exe,
     `${command}; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
@@ -213,7 +237,7 @@ export async function verifyPowerShellTaskCommands(options: {
 
   try {
     for (const ps of shells) {
-      const verProbe = runPs(ps.exe, "$PSVersionTable.PSVersion.ToString()", env, dir);
+      const verProbe = await runPs(ps.exe, "$PSVersionTable.PSVersion.ToString()", env, dir);
       if (verProbe.status !== 0) {
         throw new Error(`${ps.name} failed to start: ${verProbe.stderr || verProbe.stdout}`);
       }
@@ -222,7 +246,7 @@ export async function verifyPowerShellTaskCommands(options: {
       // 1. Every crew command resolves by bare name via PATHEXT and answers.
       const crewCommands: Record<string, string> = {};
       for (const cmd of CREW_COMMANDS) {
-        const ver = runPsNative(ps.exe, `${cmd} -v`, env, dir);
+        const ver = await runPsNative(ps.exe, `${cmd} -v`, env, dir);
         if (ver.status !== 0 || ver.stdout.trim() !== "9.9.9-test") {
           throw new Error(
             `${ps.name} ${cmd} -v failed (status=${ver.status}): stdout=${ver.stdout} stderr=${ver.stderr}`,
@@ -230,7 +254,7 @@ export async function verifyPowerShellTaskCommands(options: {
         }
         crewCommands[cmd] = ver.stdout.trim();
       }
-      const stops = runPsNative(ps.exe, "infinitary-stops-axi", env, dir);
+      const stops = await runPsNative(ps.exe, "infinitary-stops-axi", env, dir);
       if (stops.status !== 0) {
         throw new Error(
           `${ps.name} infinitary-stops-axi failed (status=${stops.status}): ${stops.stdout} ${stops.stderr}`,
@@ -239,7 +263,7 @@ export async function verifyPowerShellTaskCommands(options: {
 
       // 2. infinitary-axi has no Windows launcher in PowerShell, and running it
       // directly via Git Bash with INFINITARY_AXI_KEY cleared is refused by the door.
-      const capCmd = runPs(
+      const capCmd = await runPs(
         ps.exe,
         "Get-Command infinitary-axi -ErrorAction SilentlyContinue",
         env,
@@ -249,7 +273,7 @@ export async function verifyPowerShellTaskCommands(options: {
         throw new Error(`${ps.name} unexpectedly resolved infinitary-axi: ${capCmd.stdout}`);
       }
       const posixCaptain = join(axiBinDir, "infinitary-axi").replace(/\\/g, "/");
-      const doorAttempt = runPsNative(
+      const doorAttempt = await runPsNative(
         ps.exe,
         `$env:INFINITARY_AXI_KEY=''; $env:INFINITARY_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,
         env,
@@ -269,7 +293,7 @@ export async function verifyPowerShellTaskCommands(options: {
       // single quotes in --reason and the full ask-ahead JSON array.
       receivedCalls.length = 0;
       const expectedReason = "read Alice's latest inbox items";
-      const callRes = runPsNative(
+      const callRes = await runPsNative(
         ps.exe,
         `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read Alice''s latest inbox items'`,
         env,
@@ -295,7 +319,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const expectedAskAhead = [
         { name: "gmail", action: "list", input: { max: 5 }, reason: "check mail" },
       ];
-      const askRes = runPsNative(
+      const askRes = await runPsNative(
         ps.exe,
         `infinitary-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
         env,
@@ -311,7 +335,7 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      const badJson = runPsNative(
+      const badJson = await runPsNative(
         ps.exe,
         `infinitary-integrations-axi call gmail list '{bad' --reason 'test'`,
         env,
@@ -326,7 +350,7 @@ export async function verifyPowerShellTaskCommands(options: {
       // relative filename in cwd so cmd.exe could actually create it under exit /b.
       const chainMarkerName = `chained-${ps.name.replace(/\W+/g, "")}.txt`;
       const chainMarker = join(dir, chainMarkerName);
-      const chained = runPsNative(
+      const chained = await runPsNative(
         ps.exe,
         `infinitary-integrations-axi call gmail list '{"q":"a \\" & echo x > ${chainMarkerName} & \\"b"}' --reason 'test'`,
         env,
