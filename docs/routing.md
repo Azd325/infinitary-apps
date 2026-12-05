@@ -138,6 +138,7 @@ A move, a stop, a quit or a close that takes the task while it routes supersedes
 A start whose level found nothing because an allowance at that level is spent where the task runs - this Mac, or a computer that runs work - fails with words naming the cause (`SpentStart`, `src/core/orchestrator/spentStarts.ts`): that computer, the spent provider, the level, when the first spent allowance resets, and up to three models signed in there whose allowance is not spent, which the level's ladder never reached ("Mac mini's Claude allowance for hard tasks is spent; it resets 11pm.
 Signed in there with room: GPT-6.2 Sol.").
 The routing decision carries those facts as `RouteResult.spent` (`spentAllowanceOf`, read from the same catalog and served models it weighed), only when it chose nothing and a provider was skipped as spent at the level.
+A provider the catalog cannot name, such as a custom connection with an allowance reader, is named by its reading's label, the name the person gave the connection, never its internal id.
 Any other cause keeps its words: a computer holding no sign-in that can take the work is still told to sign one in.
 A premium ask or an escalation still waits on its level's reset instead, with the first mate's `reasoning-wait` wake; an ordinary start never begins to wait silently.
 

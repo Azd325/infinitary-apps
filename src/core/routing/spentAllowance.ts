@@ -1,4 +1,4 @@
-import { servedModelKey, servedProviderOf } from "@shared/quota";
+import { type QuotaProviderView, servedModelKey, servedProviderOf } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import type { RankedModel } from "./placedWork";
 import type { PiModelRef } from "./routingEngine";
@@ -16,6 +16,12 @@ const ROOM_NAMED = 3;
 export type SpentAllowance = {
   /** Pi provider ids whose spent allowance at the asked level left nothing to serve it. */
   providers: string[];
+  /**
+   * A spent provider's name from its reading, for one the Pi catalog cannot
+   * name: a custom connection's id is an internal one, and its reading
+   * carries the label the person gave the connection.
+   */
+  names?: Record<string, string>;
   /** When the first of those allowances resets, epoch ms, when a reading says. */
   resetsAt?: number;
   /** Models served where the task runs whose allowance is not spent, by their Pi key and label. */
@@ -32,6 +38,7 @@ export function spentAllowanceOf(
   spentAt: readonly string[] | undefined,
   catalog: readonly RankedModel[],
   available: readonly PiModelRef[],
+  readings: readonly QuotaProviderView[] = [],
 ): SpentAllowance | undefined {
   if (!spentAt || spentAt.length === 0) return undefined;
   const spent = new Set(spentAt);
@@ -51,8 +58,14 @@ export function spentAllowanceOf(
     if (!served.has(key) || room.has(key)) continue;
     room.set(key, row.label);
   }
+  const names: Record<string, string> = {};
+  for (const reading of readings) {
+    const provider = servedProviderOf(reading.provider);
+    if (spent.has(provider) && !names[provider]) names[provider] = reading.label;
+  }
   return {
     providers: [...spent],
+    ...(Object.keys(names).length > 0 ? { names } : {}),
     ...(resetsAt !== undefined ? { resetsAt } : {}),
     room: [...room].slice(0, ROOM_NAMED).map(([model, label]) => ({ model, label })),
   };

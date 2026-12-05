@@ -410,15 +410,12 @@ export class Router {
         ? (model: CatalogModelView, placed: PlacedWorkData) =>
             crewAccount(servedProviderOf(model.provider), model.id, placed, options.taskId)
         : undefined;
+    const readings =
+      options.placed?.readings ??
+      (pool ? (pool.readings ?? []) : (this.options.quota.latest()?.providers ?? []));
     const catalog =
-      this.options.placedWork?.catalog(
-        rawCatalog,
-        options.placed?.readings ??
-          (pool ? (pool.readings ?? []) : (this.options.quota.latest()?.providers ?? [])),
-        Date.now(),
-        bound,
-        options.placed,
-      ) ?? rawCatalog;
+      this.options.placedWork?.catalog(rawCatalog, readings, Date.now(), bound, options.placed) ??
+      rawCatalog;
     const pooled = (options.pool?.available ?? this.options.availableModels()).filter(
       (model) => !without || model.provider !== without,
     );
@@ -486,6 +483,7 @@ export class Router {
       input,
       pins,
       catalog,
+      readings,
       pool,
       tier,
       modelId,
@@ -497,8 +495,19 @@ export class Router {
   }
 
   private evaluate(prompt: string, shape: WorkShape, options: PreparedRouteOptions): RoutePreview {
-    const { input, pins, catalog, pool, tier, modelId, askPin, without, useOnOnly, preferMissing } =
-      this.inputFor(prompt, shape, options);
+    const {
+      input,
+      pins,
+      catalog,
+      readings,
+      pool,
+      tier,
+      modelId,
+      askPin,
+      without,
+      useOnOnly,
+      preferMissing,
+    } = this.inputFor(prompt, shape, options);
     const decision = route(input);
     if (preferMissing) {
       decision.preferPassed = "no sign-in serves it here";
@@ -548,6 +557,7 @@ export class Router {
           spentAtLevel(decision, options.pool, "ladder").spentAt,
           catalog as RankedModel[],
           input.available,
+          readings,
         );
     const result: RouteResult = {
       bucket: decision.bucket,

@@ -3,6 +3,7 @@ import { STARTER_SLOTS } from "@shared/modelSlots";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
+import { SpentStart } from "../orchestrator/spentStarts";
 import type { QuotaService } from "../quota/quotaService";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
@@ -857,6 +858,71 @@ describe("Router", () => {
       providers: ["anthropic-claude"],
       room: [{ model: "anthropic-claude/claude-haiku-5-5", label: "Claude Haiku 5.5" }],
     });
+  });
+  // INF-9287 F33: a custom connection with an allowance reader can be the
+  // spent one, and its provider id is an internal one, so the failed start
+  // names it by the label the person gave the connection.
+  it("names a spent custom connection by its own label, never its internal id", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const gateway = "fm-custom-0123456789abcdef";
+    const models = [{ provider: gateway, id: "big-model" }];
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [
+        { accountId: "acct-gateway", accountLabel: "Office gateway", providerId: gateway, models },
+      ],
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    for (const slot of ["premium", "high", "medium", "low"] as const)
+      slots.setSlotMembership(`${gateway}/big-model`, slot, slot === "high");
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota({
+        generatedAt: "now",
+        models: [
+          { provider: gateway, id: "big-model", label: "Big model", effectivePercentRemaining: 0 },
+        ],
+      }),
+      availableModels: () => models,
+      slots,
+    });
+    const result = router.decide(
+      "task-1",
+      "rework the sync engine",
+      { ...UNCLEAR, intelligence: "high" },
+      {
+        placed: {
+          work: [],
+          samples: [],
+          charges: {},
+          readings: [
+            {
+              provider: gateway,
+              label: "Office gateway",
+              accountId: "acct-gateway",
+              status: "ok",
+              stale: false,
+              windows: [],
+            },
+          ],
+        },
+      },
+    );
+    const spent = result?.spent;
+    expect(spent?.providers).toEqual([gateway]);
+    if (!spent) return;
+    const failure = new SpentStart({
+      deviceId: "local",
+      who: "This computer",
+      where: "this computer",
+      bucket: "high",
+      spent,
+    });
+    expect(failure.message).toContain("This computer's Office gateway allowance for hard tasks");
+    expect(failure.message).not.toContain(gateway);
   });
 });
 

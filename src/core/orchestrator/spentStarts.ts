@@ -42,8 +42,10 @@ export class SpentStart extends Error {
   }
 }
 
-function providerNames(providers: readonly string[]): string {
-  return providers.map((provider) => catalogEntry(provider)?.name ?? provider).join(" and ");
+function providerNames(spent: SpentAllowance): string {
+  return spent.providers
+    .map((provider) => catalogEntry(provider)?.name ?? spent.names?.[provider] ?? provider)
+    .join(" and ");
 }
 
 /** A start's failure, served to the first mate's model as every refusal `CrewStarts.startTask` throws is. */
@@ -57,7 +59,7 @@ function spentStartWords(facts: SpentStartFacts): string {
       ? `Signed in there with room: ${spent.room.map((model) => model.label).join(", ")}.`
       : "No other model signed in there has room.";
   // i18n-exempt: served to the first mate's model
-  return `${facts.who}'s ${providerNames(spent.providers)} allowance for ${levelName(facts.bucket)} tasks is spent${resets}. ${room}`;
+  return `${facts.who}'s ${providerNames(spent)} allowance for ${levelName(facts.bucket)} tasks is spent${resets}. ${room}`;
 }
 
 /** The typed failure for a start whose route a spent allowance left empty, or undefined for any other cause. */
@@ -420,7 +422,7 @@ export function spentStartCard(
   unlisted = false,
 ): Parameters<CrewCore["cards"]["hostCards"]["raiseHostCard"]>[0] {
   const { spent } = facts;
-  const provider = providerNames(spent.providers);
+  const provider = providerNames(spent);
   const { where } = facts;
   const resets = spent.resetsAt === undefined ? undefined : resetWhen(spent.resetsAt, now);
   const level = levelWord(facts.bucket).toLocaleLowerCase();
@@ -489,7 +491,7 @@ function wakeFacts(facts: SpentStartFacts) {
   return {
     kind: "spent-start" as const,
     who: facts.who,
-    providers: providerNames(facts.spent.providers),
+    providers: providerNames(facts.spent),
     level: levelName(facts.bucket),
     ...(facts.spent.resetsAt !== undefined ? { resetsAt: facts.spent.resetsAt } : {}),
     room: facts.spent.room.map((model) => model.label),
