@@ -1354,4 +1354,120 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     });
     expect(unanswered.text).toContain("is not connected now");
   });
+
+  // INF-9312 Part 1: app_state and the ambient.own-style and theme.own-theme
+  // reads take computer so the first mate reads the remote window's values and
+  // saved styles/themes directly, and answers noWindow when disconnected.
+  it("reads window settings, own styles and own themes from a named computer's window, and refuses when disconnected", async () => {
+    const devices = vi
+      .spyOn(core.services.computers, "list")
+      .mockReturnValue([device({ id: "studio", name: "Studio" })]);
+    const studioStyle: SavedOwnStyle = {
+      id: "own-studio-rain",
+      name: "Studio rain",
+      words: "soft rain on Studio",
+      like: "deep-drift",
+      bpm: 72,
+    };
+    const studioTheme = {
+      id: "own-studio-moss",
+      name: "Studio moss",
+      colors: {
+        background: "#08120c",
+        text: "#d6f2df",
+        accent: "#52d18a",
+        hot: "#f2c14e",
+        danger: "#e85d5d",
+        captain: "#7db7ff",
+      },
+    };
+    const theirs: Parameters<typeof playWindow>[1] = {
+      appearance: {
+        ...(await appearance()),
+        usageUnit: "usd",
+        ambientOwnStyles: [studioStyle],
+        ambientStyle: studioStyle.id,
+        ownColorThemes: [studioTheme],
+        colorTheme: studioTheme.id,
+      },
+    };
+    const window = playWindow("studio", theirs);
+    try {
+      // app_state with computer reads Studio's window values while leaving this computer's distinct.
+      const studioLook = JSON.parse(
+        (await tool("app_state").run({ area: "appearance", computer: "Studio" })).text,
+      ) as Array<{ action: string; current: unknown }>;
+      expect(studioLook.find((line) => line.action === "usage-unit")?.current).toEqual({
+        unit: "usd",
+      });
+      expect(studioLook.find((line) => line.action === "ambient-own-style")?.current).toEqual({
+        saved: [{ id: studioStyle.id, name: studioStyle.name }],
+        playing: studioStyle.id,
+      });
+      expect(studioLook.find((line) => line.action === "own-theme")?.current).toEqual({
+        saved: [{ id: studioTheme.id, name: studioTheme.name }],
+        chosen: studioTheme.id,
+        moved: [],
+      });
+
+      // Omitting computer still reads this computer's values.
+      const homeLook = JSON.parse(
+        (await tool("app_state").run({ area: "appearance" })).text,
+      ) as Array<{
+        action: string;
+        current: unknown;
+      }>;
+      expect(homeLook.find((line) => line.action === "ambient-own-style")?.current).not.toEqual({
+        saved: [{ id: studioStyle.id, name: studioStyle.name }],
+        playing: studioStyle.id,
+      });
+
+      // ambient.own-style and theme.own-theme read Studio's saved style and theme.
+      const readStyle = JSON.parse(
+        (
+          await tool("app_state").run({
+            read: "ambient.own-style",
+            args: { name: "Studio rain", computer: "Studio" },
+          })
+        ).text,
+      ).value;
+      expect(readStyle).toEqual(studioStyle);
+
+      const readTheme = JSON.parse(
+        (
+          await tool("app_state").run({
+            read: "theme.own-theme",
+            args: { name: "Studio moss" },
+            computer: "Studio",
+          })
+        ).text,
+      ).value;
+      expect(readTheme).toEqual(studioTheme);
+    } finally {
+      window.mockRestore();
+    }
+
+    // Disconnected window answers the existing noWindow words for app_state and both own reads.
+    try {
+      const disconnectedState = await tool("app_state").run({
+        area: "appearance",
+        computer: "Studio",
+      });
+      expect(disconnectedState.text).toBe(WINDOW_ASK_WORDS.noWindow("Studio"));
+
+      const disconnectedStyle = await tool("app_state").run({
+        read: "ambient.own-style",
+        args: { name: "Studio rain", computer: "Studio" },
+      });
+      expect(disconnectedStyle.text).toContain(WINDOW_ASK_WORDS.noWindow("Studio"));
+
+      const disconnectedTheme = await tool("app_state").run({
+        read: "theme.own-theme",
+        args: { name: "Studio moss", computer: "Studio" },
+      });
+      expect(disconnectedTheme.text).toContain(WINDOW_ASK_WORDS.noWindow("Studio"));
+    } finally {
+      devices.mockRestore();
+    }
+  });
 });

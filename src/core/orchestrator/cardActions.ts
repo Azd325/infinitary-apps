@@ -41,6 +41,7 @@ import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
 import { keepImages } from "../attachments";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { IntegrationAskTaken } from "../integrations";
 import { type MessageFile, withPastedFiles } from "../overflow";
 import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
@@ -146,12 +147,13 @@ export class CardActions {
     this.writeAsks = new CardWriteAsks(core);
   }
 
-  /** A reply as a window or the phone sends it (`inf:cards:reply`), with the filter it came with. */
+  /** A reply as a window or the phone sends it (`inf:cards:reply`), with the filter and place it came with. */
   replyFromView(
     cardId: string,
     payload: InvokeRequest<"inf:cards:reply">[1],
     submission: unknown,
     projectFilter: ProjectFilter | null,
+    captainPlace?: CaptainInputPlace,
   ): CardThread {
     const reply: Exclude<typeof payload, string> =
       typeof payload === "string" ? { text: payload } : payload;
@@ -165,6 +167,7 @@ export class CardActions {
       reply.notes,
       undefined,
       projectFilter,
+      captainPlace,
     );
   }
 
@@ -196,6 +199,8 @@ export class CardActions {
     pressed?: { card: Card; closesTask: boolean },
     /** The project filter the captain's window or phone sent with it; absent keeps the last one. */
     projectFilter?: ProjectFilter | null,
+    /** Where the captain wrote from; falls back to the active request's place when absent. */
+    captainPlace?: CaptainInputPlace,
   ): CardThread {
     const id = cardId.trim();
     // An ended card keeps its reply field (INF-3071): the words reach its
@@ -292,6 +297,7 @@ export class CardActions {
           asked.id,
           projectFilter,
           kept,
+          captainPlace ?? this.core.options.captainPlaces?.place?.(),
         );
       return this.core.cards.thread(id);
     }
@@ -1145,6 +1151,7 @@ export class CardActions {
             : {}),
           // A choice the captain's own command made says so (INF-3898 piece 2).
           ...(source === "chrome" && throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+          ...(source === "chrome" ? this.captainPlace() : {}),
         },
       };
       const hooks = this.core.hooks();
@@ -1192,6 +1199,7 @@ export class CardActions {
         choice,
         carriedOut: true,
         ...(throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+        ...this.captainPlace(),
       },
     };
     const hooks = this.core.hooks();
@@ -1227,6 +1235,7 @@ export class CardActions {
         carriedOut: true,
         standing: { covers, project: { id: repoId, name }, sent: sent.outcome },
         ...(throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+        ...this.captainPlace(),
       },
     };
     const hooks = this.core.hooks();
@@ -1242,6 +1251,12 @@ export class CardActions {
   private captainFrom(): { from?: string } {
     const from = this.core.options.captainPlaces?.inputFrom();
     return from ? { from } : {};
+  }
+
+  /** Where the captain input running now came from, for the first mate's `captain_at` line. */
+  private captainPlace(): { place?: CaptainInputPlace } {
+    const place = this.core.options.captainPlaces?.place?.();
+    return place ? { place } : {};
   }
 
   private steerChoice(

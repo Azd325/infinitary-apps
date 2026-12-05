@@ -6,6 +6,7 @@ import {
   cardWord,
   isPreviewBody,
 } from "@shared/cards";
+import { HOME } from "@shared/deviceNames";
 import { forgePlace } from "@shared/forge";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
@@ -17,6 +18,7 @@ import { opensPullRequest, type RepoView } from "@shared/repos";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import { contextSavedKnowledge, savedKnowledge } from "../knowledge/context";
 import { renderDirections } from "../knowledge/directions";
@@ -255,6 +257,7 @@ export class FirstmateContext {
     about?: AboutCard,
     pastCardId?: string,
     sourceFacts = this.source,
+    captainPlace?: CaptainInputPlace,
   ): string {
     this.source = sourceFacts;
     const builtAt = Date.now();
@@ -266,6 +269,7 @@ export class FirstmateContext {
         pastCardId,
         this.captainFilter,
         sourceFacts,
+        captainPlace,
       ),
     );
     const rendered = this.delivery.render(parts.saved);
@@ -528,6 +532,36 @@ export class FirstmateContext {
   }
 
   /**
+   * Where the captain's input came from (INF-9312 Part 1, docs/devices.md
+   * "Where the captain is"): served on a captain turn only while another
+   * computer or phone is paired. Which computer the words mean stays the
+   * first mate's judgment.
+   */
+  private captainAtLine(place: CaptainInputPlace | undefined, now: number): string | undefined {
+    if (!place) return undefined;
+    if (place.kind === "computer") {
+      // i18n-exempt: served only to the first mate's model
+      return `${place.name} - the captain wrote or clicked from this computer's window. A window's own setting (window true in app_state) goes to ${place.name} via app_change computer unless their words name another computer`;
+    }
+    if (place.kind === "home") {
+      const label = place.name ? `${place.name}, ${HOME.the}` : HOME.the;
+      // i18n-exempt: served only to the first mate's model
+      return `${label} - the captain wrote or clicked from the window here on this computer. Omit app_change computer for a window's own setting unless their words name another computer`;
+    }
+    // i18n-exempt: served only to the first mate's model
+    const base = `${place.name}, a phone - window settings belong to a computer, not a phone`;
+    if (!place.lastComputer) return base;
+    const lastLabel =
+      place.lastComputer.kind === "home"
+        ? place.lastComputer.name
+          ? `${place.lastComputer.name}, ${HOME.the}`
+          : HOME.the
+        : place.lastComputer.name;
+    // i18n-exempt: served only to the first mate's model
+    return `${base}. The computer whose window they last used was ${lastLabel}, ${ageText(Math.max(0, now - place.lastComputer.at))}`;
+  }
+
+  /**
    * The project a repository belongs to (INF-4220): its key, and its name
    * where it is not the repository's, as in a project of several.
    */
@@ -552,9 +586,18 @@ export class FirstmateContext {
     about?: AboutCard,
     pastCardId?: string,
     filter?: ProjectFilter,
+    captainPlace?: CaptainInputPlace,
   ): string {
     const parts = this.options.tasks.readProjection(() =>
-      this.contextParts(visibleCardId, hintTaskId, about, pastCardId, filter),
+      this.contextParts(
+        visibleCardId,
+        hintTaskId,
+        about,
+        pastCardId,
+        filter,
+        undefined,
+        captainPlace,
+      ),
     );
     const { payload } = new ContextDelivery().render(parts.saved);
     return contextText({ delivery: DELIVERY_COMPLETE, ...payload, ...parts.turn });
@@ -573,6 +616,7 @@ export class FirstmateContext {
     pastCardId?: string,
     filter?: ProjectFilter,
     sourceFacts?: SelfSourceFacts,
+    captainPlace?: CaptainInputPlace,
   ): { saved: Record<string, ContextSection>; turn: Record<string, unknown> } {
     const repos = this.options.repos.list();
     const schedules = this.options.scheduler?.list() ?? [];
@@ -647,6 +691,7 @@ export class FirstmateContext {
         ? `about: ${hinted.key || hinted.id} "${this.taskTitle(hinted)}" (${indexStatus(hinted)}) - task_id ${hinted.id}; the open card points at it`
         : undefined);
     const filterLine = this.projectFilterLine(filter);
+    const captainAt = this.captainAtLine(captainPlace, this.now());
     const directions = this.options.knowledge
       ? renderDirections(
           this.options.knowledge.directions.standing({
@@ -787,6 +832,7 @@ export class FirstmateContext {
       ...(maybeCard ? { visible_card_hint: maybeCard } : {}),
       ...(about ? { about } : {}),
       ...(filterLine ? { project_filter: filterLine } : {}),
+      ...(captainAt ? { captain_at: captainAt } : {}),
     };
     return { saved, turn };
   }

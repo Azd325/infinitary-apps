@@ -737,6 +737,70 @@ describe("the action catalog in a recording", () => {
     },
     60_000,
   );
+
+  // INF-9312 Part 1: a captain message from a controlling Mac asking for own
+  // music reads and saves the style on that Mac via app_state and app_change
+  // computer, replaying cleanly as an answered turn.
+  it("replays a controlling-Mac own-music ask using computer on app_state and app_change", async () => {
+    const prompt = frameServedInput([
+      {
+        kind: "context",
+        body: [
+          "[fm-op] context (not the user)",
+          "repos: []",
+          "captain_at: \"Studio - the captain wrote or clicked from this computer's window. A window's own setting (window true in app_state) goes to Studio via app_change computer unless their words name another computer\"",
+        ].join("\n"),
+      },
+      { kind: "user", body: "Write me rain music.", origin: "captain" },
+    ]).text;
+    const root = recordings(
+      [
+        {
+          dir: ["firstmate", "sessions"],
+          lines: [
+            user(at(0, 1), prompt),
+            call(at(0, 2), "m1", "app_state", { area: "appearance", computer: "Studio" }),
+            result(
+              at(0, 3),
+              "m1",
+              "app_state",
+              JSON.stringify([
+                { action: "ambient-own-style", window: true, current: { saved: [] } },
+              ]),
+            ),
+            call(at(0, 4), "m2", "app_change", {
+              action: "ambient-own-style",
+              computer: "Studio",
+              value: { save: { name: "Rain", words: "soft rain", like: "deep-drift", bpm: 70 } },
+              evidence: "Write me rain music.",
+            }),
+            result(
+              at(0, 5),
+              "m2",
+              "app_change",
+              JSON.stringify({
+                action: "ambient-own-style",
+                current: { saved: [{ id: "own-rain", name: "Rain" }], playing: "own-rain" },
+              }),
+            ),
+            said(at(0, 6), "Saved Rain on Studio and started playing it there."),
+          ],
+        },
+      ],
+      {},
+    );
+    try {
+      const report = await replaySession(discoverSources({ name: "studio-music", root }));
+      expect(report.fidelity).toMatchObject({
+        recorded_captain_turns: 1,
+        replayed_captain_turns: 1,
+        missing_tools: [],
+      });
+      expect(report.metrics.asks_without_action.value).toBe(0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
 
 /**

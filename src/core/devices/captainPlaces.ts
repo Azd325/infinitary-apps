@@ -44,17 +44,38 @@ export type CaptainPlace = {
   at: number;
 };
 
+/** The computer whose window the captain last used, kept in memory for phone turns. */
+export type LastComputerPlace =
+  | { kind: "home"; name?: string; at: number }
+  | { kind: "computer"; id: string; name: string; at: number };
+
+/**
+ * The computer or phone whose window sent one captain input to the first mate
+ * (docs/devices.md, "Where the captain is"): read at dispatch from the
+ * connection's typed fact and kept with the input so parked or choice turns
+ * still know where they came from.
+ */
+export type CaptainInputPlace =
+  | { kind: "home"; name?: string }
+  | { kind: "computer"; id: string; name: string }
+  | { kind: "phone"; name: string; lastComputer?: LastComputerPlace };
+
 /** What the crew reads of where the captain is (`CrewSupervisorOptions.captainPlaces`). */
 export type CaptainPlaceReads = {
   /** Where the captain input running now came from; undefined outside one, or with one computer. */
   inputFrom(): string | undefined;
   /** The captain's latest input and where it came from; undefined before any, or with one computer. */
   latest(): CaptainPlace | undefined;
+  /** The structured place of the captain input running now; undefined outside one, or with one computer. */
+  place?(): CaptainInputPlace | undefined;
+  /** The computer whose window the captain last used; undefined before any, or with one computer. */
+  latestComputer?(): LastComputerPlace | undefined;
 };
 
 export class CaptainPlaces implements CaptainPlaceReads {
   private readonly input = new AsyncLocalStorage<string | undefined>();
   private last: CaptainPlace | undefined;
+  private lastComputer: LastComputerPlace | undefined;
 
   constructor(
     private readonly options: {
@@ -80,8 +101,10 @@ export class CaptainPlaces implements CaptainPlaceReads {
    * came from, and keeps it as the captain's latest input.
    */
   during<T>(work: () => T): T {
+    const now = this.options.now();
     const words = this.asking();
-    if (words !== undefined) this.last = { words, at: this.options.now() };
+    if (words !== undefined) this.last = { words, at: now };
+    this.noteComputer(now);
     if (this.fromPhone()) this.options.onPhone?.();
     return this.input.run(words, work);
   }
@@ -104,6 +127,61 @@ export class CaptainPlaces implements CaptainPlaceReads {
   latest(): CaptainPlace | undefined {
     // A device removed since is no place to name.
     return this.options.devices().length > 0 ? this.last : undefined;
+  }
+
+  /**
+   * The computer whose window the captain last used, in memory only;
+   * undefined with nothing paired or if that computer was removed since.
+   */
+  latestComputer(): LastComputerPlace | undefined {
+    const devices = this.options.devices();
+    const last = this.lastComputer;
+    if (devices.length === 0 || !last) return undefined;
+    if (last.kind === "computer") {
+      const current = devices.find((each) => each.id === last.id);
+      if (!current) return undefined;
+      return { ...last, name: current.name };
+    }
+    const homeName = this.options.homeName?.();
+    return { kind: "home", ...(homeName ? { name: homeName } : {}), at: last.at };
+  }
+
+  /**
+   * The structured place of the request running now, for the first mate's
+   * `captain_at` line; undefined with nothing paired or an unknown view.
+   */
+  place(): CaptainInputPlace | undefined {
+    const devices = this.options.devices();
+    if (devices.length === 0) return undefined;
+    const view = askingView();
+    if (view === undefined) {
+      const homeName = this.options.homeName?.();
+      return { kind: "home", ...(homeName ? { name: homeName } : {}) };
+    }
+    const device = devices.find((each) => each.id === view);
+    if (!device) return undefined;
+    if (isPhone(device)) {
+      const lastComputer = this.latestComputer();
+      return {
+        kind: "phone",
+        name: device.name,
+        ...(lastComputer ? { lastComputer } : {}),
+      };
+    }
+    return { kind: "computer", id: device.id, name: device.name };
+  }
+
+  /** Remember the computer whose window sent this input, for later phone turns. */
+  private noteComputer(now: number): void {
+    const view = askingView();
+    if (view === undefined) {
+      const homeName = this.options.homeName?.();
+      this.lastComputer = { kind: "home", ...(homeName ? { name: homeName } : {}), at: now };
+      return;
+    }
+    const device = this.options.devices().find((each) => each.id === view);
+    if (!device || isPhone(device)) return;
+    this.lastComputer = { kind: "computer", id: device.id, name: device.name, at: now };
   }
 
   /** The place of the request running now, in words; undefined with nothing paired. */
