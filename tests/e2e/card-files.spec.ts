@@ -248,7 +248,8 @@ test("saves and opens files from a closed past card by keys", async () => {
     const rows = pastCard.locator("[data-card-file]");
     await expect(rows).toHaveCount(3);
     const firstRow = rows.first();
-    const save = firstRow.getByRole("button", { name: CARD_FILE_WORDS.save, exact: true });
+    const save = firstRow.getByRole("button");
+    await expect(save).toHaveText(CARD_FILE_WORDS.save);
     await pressKey(save, "Enter");
     await expect(firstRow).toHaveAttribute("data-card-file-state", "saved");
     await expect(save).toHaveText(CARD_FILE_WORDS.open);
