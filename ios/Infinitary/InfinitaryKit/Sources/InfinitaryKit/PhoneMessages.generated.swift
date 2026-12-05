@@ -2285,6 +2285,7 @@ public enum PhoneMessages {
     public static func `nowPanelRowUpdating`() -> String { PhoneWords.format("nowPanelRowUpdating", []) }
     public static func `nowPanelRowWaiting`() -> String { PhoneWords.format("nowPanelRowWaiting", []) }
     public static func `nowPanelSummaryFailed`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryFailed", [`count`]) }
+    public static func `nowPanelSummaryIdle`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryIdle", [`count`]) }
     public static func `nowPanelSummaryWaiting`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryWaiting", [`count`]) }
     public static func `nowPanelSummaryWorking`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryWorking", [`count`]) }
     public static func `nowPanelTags`() -> String { PhoneWords.format("nowPanelTags", []) }
@@ -2594,7 +2595,7 @@ public enum PhoneMessages {
     public static func `phoneComputerShowHint`() -> String { PhoneWords.format("phoneComputerShowHint", []) }
     public static func `phoneComputerTitle`() -> String { PhoneWords.format("phoneComputerTitle", []) }
     public static func `phoneCrewSummaryOpenTask`() -> String { PhoneWords.format("phoneCrewSummaryOpenTask", []) }
-    public static func `phoneFilterCounts`(`waiting`: String, `working`: String) -> String { PhoneWords.format("phoneFilterCounts", [`waiting`, `working`]) }
+    public static func `phoneFilterCounts`(`idle`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("phoneFilterCounts", [`idle`, `waiting`, `working`]) }
     public static func `phoneFilterProject`() -> String { PhoneWords.format("phoneFilterProject", []) }
     public static func `phoneFilterTitle`() -> String { PhoneWords.format("phoneFilterTitle", []) }
     public static func `phoneFilterWaitingElsewhere`(`count`: Int) -> String { PhoneWords.format("phoneFilterWaitingElsewhere", [`count`]) }
@@ -5570,7 +5571,7 @@ public enum PhoneMessages {
     public static func `shellProjectFocusRow`() -> String { PhoneWords.format("shellProjectFocusRow", []) }
     public static func `shellProjectMoreCount`(`count`: Int) -> String { PhoneWords.format("shellProjectMoreCount", [`count`]) }
     public static func `shellProjectMoreMenu`() -> String { PhoneWords.format("shellProjectMoreMenu", []) }
-    public static func `shellProjectPillWords`(`name`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("shellProjectPillWords", [`name`, `waiting`, `working`]) }
+    public static func `shellProjectPillWords`(`idle`: String, `name`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("shellProjectPillWords", [`idle`, `name`, `waiting`, `working`]) }
     public static func `shellProjectShowAll`() -> String { PhoneWords.format("shellProjectShowAll", []) }
     public static func `shellPromptMessageFirstMate`() -> String { PhoneWords.format("shellPromptMessageFirstMate", []) }
     public static func `shellPromptReturnToMessage`(`key`: String) -> String { PhoneWords.format("shellPromptReturnToMessage", [`key`]) }
@@ -8222,6 +8223,7 @@ extension PhoneWords {
         "nowPanelRowUpdating": [],
         "nowPanelRowWaiting": [],
         "nowPanelSummaryFailed": ["count"],
+        "nowPanelSummaryIdle": ["count"],
         "nowPanelSummaryWaiting": ["count"],
         "nowPanelSummaryWorking": ["count"],
         "nowPanelTags": [],
@@ -8531,7 +8533,7 @@ extension PhoneWords {
         "phoneComputerShowHint": [],
         "phoneComputerTitle": [],
         "phoneCrewSummaryOpenTask": [],
-        "phoneFilterCounts": ["waiting", "working"],
+        "phoneFilterCounts": ["idle", "waiting", "working"],
         "phoneFilterProject": [],
         "phoneFilterTitle": [],
         "phoneFilterWaitingElsewhere": ["count"],
@@ -11507,7 +11509,7 @@ extension PhoneWords {
         "shellProjectFocusRow": [],
         "shellProjectMoreCount": ["count"],
         "shellProjectMoreMenu": [],
-        "shellProjectPillWords": ["name", "waiting", "working"],
+        "shellProjectPillWords": ["idle", "name", "waiting", "working"],
         "shellProjectShowAll": [],
         "shellPromptMessageFirstMate": [],
         "shellPromptReturnToMessage": ["key"],
@@ -11970,6 +11972,7 @@ extension PhoneWords {
         "nowPanelRowFailedCount": "count",
         "nowPanelRowNewCount": "count",
         "nowPanelSummaryFailed": "count",
+        "nowPanelSummaryIdle": "count",
         "nowPanelSummaryWaiting": "count",
         "nowPanelSummaryWorking": "count",
         "panelFailingJob": "count",

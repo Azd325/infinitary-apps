@@ -148,7 +148,7 @@ Deine Dateien bleiben unverändert, bis du eine Änderung zusammenführst.
 
 Bei zwei oder mehr Projekten zeigt die obere Leiste eine Projektauswahl.
 Drück darauf oder drück ⇧⌘P (Ctrl+Shift+P unter Linux und Windows), um eine Reihe deiner Projekte zu öffnen.
-Jede Auswahl zählt die Aufgaben, die auf dich warten, und die Aufgaben, die gerade in Arbeit sind.
+Jede Auswahl zählt die Aufgaben, die auf dich warten, die Crew, die gerade arbeitet, und die Aufgaben, die unter „In Arbeit“ im Leerlauf sind, etwa eine, die auf ihre Prüfungen wartet.
 Wähl ein Projekt, um das Fenster darauf zu konzentrieren.
 
 Solange ein Projekt im Fokus ist:

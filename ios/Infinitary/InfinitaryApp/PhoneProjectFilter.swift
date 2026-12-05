@@ -76,18 +76,19 @@ struct PhoneFilterSheet: View {
             PhoneSectionLabel(PhoneMessages.phoneFilterProject())
             PhoneList {
                 row(Self.allRow, title: PhoneMessages.shellProjectAll(), waiting: pills.waiting, working: pills.working,
-                    order: order)
+                    idle: pills.idle, order: order)
                 ForEach(pills.projects) { pill in
-                    row(pill.id, title: pill.name, waiting: pill.waiting, working: pill.working, order: order)
+                    row(pill.id, title: pill.name, waiting: pill.waiting, working: pill.working, idle: pill.idle, order: order)
                 }
             }
         }
     }
 
-    private func row(_ id: String, title: String, waiting: Int, working: Int, order: [String]) -> some View {
+    private func row(_ id: String, title: String, waiting: Int, working: Int, idle: Int, order: [String]) -> some View {
         let checked = (session.projectFocus ?? Self.allRow) == id
         let line = PhoneMessages.phoneFilterCounts(waiting: PhoneProjectFilterWords.count(waiting),
-                                                   working: PhoneProjectFilterWords.count(working))
+                                                   working: PhoneProjectFilterWords.count(working),
+                                                   idle: PhoneProjectFilterWords.count(idle))
         return Button { pick(id) } label: {
             PhoneRow(title: title, line: line).overlay(alignment: .trailing) {
                 if checked {
@@ -145,7 +146,8 @@ struct PhoneFocusRow: View {
     var body: some View {
         if let focus = session.projectFocus, let pill = session.projectPills.projects.first(where: { $0.id == focus }) {
             let counts = PhoneMessages.phoneFilterCounts(waiting: PhoneProjectFilterWords.count(pill.waiting),
-                                                         working: PhoneProjectFilterWords.count(pill.working))
+                                                         working: PhoneProjectFilterWords.count(pill.working),
+                                                         idle: PhoneProjectFilterWords.count(pill.idle))
             let elsewhere = PhoneProjectFocus.waitingElsewhere(session.projectPills, focus: focus)
             HStack(spacing: PhoneTheme.space2) {
                 Button { openFilter() } label: {

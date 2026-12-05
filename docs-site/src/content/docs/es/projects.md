@@ -148,7 +148,7 @@ Tus archivos se quedan como están hasta que fusionas un cambio.
 
 Con dos proyectos o más, la barra superior muestra una píldora de proyecto.
 Presiónala, o presiona ⇧⌘P (Ctrl+Shift+P en Linux y Windows), para abrir una fila con tus proyectos.
-Cada píldora cuenta las tareas que te esperan y las tareas que están trabajando.
+Cada píldora cuenta las tareas que te esperan, la tripulación que trabaja ahora y las tareas en reposo dentro de Trabajando, como una que espera sus comprobaciones.
 Elige un proyecto para centrar la ventana en él.
 
 Mientras un proyecto está en el centro:

@@ -148,7 +148,7 @@ Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
 
 À partir de deux projets, la barre du haut affiche une pastille de projet.
 Appuyez dessus, ou appuyez sur ⇧⌘P (Ctrl+Shift+P sous Linux et Windows), pour ouvrir une rangée de vos projets.
-Chaque pastille compte les tâches qui vous attendent et les tâches en cours.
+Chaque pastille compte les tâches qui vous attendent, l'équipage qui travaille en ce moment et les tâches au repos sous En cours, comme une tâche qui attend ses vérifications.
 Choisissez un projet pour y concentrer la fenêtre.
 
 Tant qu’un projet a le focus :
