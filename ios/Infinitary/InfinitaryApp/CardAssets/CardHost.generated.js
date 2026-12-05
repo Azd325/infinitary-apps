@@ -146315,6 +146315,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update Infinitary on ${mac} before checking for new models here.`;
   }
+  function viewOwnListOutOfReach(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${mac} خارج المتناول. حاول مرة أخرى عند عودته.`;
+      case "de":
+        return `${mac} ist außer Reichweite. Versuche es erneut, sobald er wieder erreichbar ist.`;
+      case "es":
+        return `${mac} está fuera de alcance. Vuelve a intentarlo cuando vuelva.`;
+      case "fr":
+        return `${mac} est hors de portée. Réessayez une fois qu’il est de retour.`;
+      case "ja":
+        return `${mac} と連絡がつきません。連絡がついたら、もう一度お試しください。`;
+      case "ko":
+        return `${mac}에 연락이 닿지 않습니다. 다시 연락이 닿으면 다시 시도하세요.`;
+      case "pt-BR":
+        return `${mac} está fora de alcance. Tente de novo quando ele voltar.`;
+      case "zh-Hans":
+        return `${mac} 无法联系。恢复联系后请重试。`;
+      case "zh-Hant":
+        return `${mac} 連絡不上。恢復連絡後請再試一次。`;
+      case "en-XA":
+        return `[${mac} îš öûţ öƒ ŕéáçĥ. Ţŕý áĝáîñ öñçé îţ îš ƀáçķ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${mac}‮ is out of reach. Try again once it is back.‬`;
+    }
+    return `${mac} is out of reach. Try again once it is back.`;
+  }
   function viewPillNewer(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -153404,6 +153432,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateTryAgain,
     viewHomeUpdateWaitingFor,
     viewModelCheckUpdateThere,
+    viewOwnListOutOfReach,
     viewPillNewer,
     viewPillNewerHears,
     viewPillOlderHears,
@@ -158237,6 +158266,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateTryAgain": [],
     "viewHomeUpdateWaitingFor": ["tasks"],
     "viewModelCheckUpdateThere": ["mac"],
+    "viewOwnListOutOfReach": ["mac"],
     "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
     "viewPillOlderHears": ["name"],

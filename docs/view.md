@@ -505,6 +505,7 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
 - **Joining once.**
   On its first connect after the update, once caught up, a view sends its own list with `inf:settings:own-list:join` and marks `own-list-joined.json` (`ViewBackend.followOwnList`).
   The first mate's computer keeps every item it holds as it is and adds each joining one under its own name, or, when that name holds different content, under the name and the lowest number from 2 that gives a free id (`joinOwnList`); nothing is dropped.
+  A join the view never heard answered is sent again at the next welcome, and one already kept under a numbered form of its name with the same content is found there rather than added again.
   The view takes the joined list, and a pick of a renamed one follows its new id, so it keeps playing and wearing what it did (`ViewLook.joinedList`).
   Until it has joined, the view never takes the list from a push, so a list kept only here is never overwritten before it joins.
 - **Saving and removing.**
@@ -515,6 +516,7 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
 - **Older views and homes.**
   A view whose hello does not list `shared-own-list` keeps its own list in its own look, as before (`src/shared/contract-changes/shared-own-list.md`); an `inf:settings:appearance:set` carrying lists changes nothing on the first mate's computer.
   A view of a home whose welcome does not list it keeps its own list too, and Remove takes one off this Mac only.
+  The window opened beside an older first mate a command started answers Remove itself, and the appearance save that follows carries the shorter list to that first mate's look (`BesideWindow.dispatch`).
   The phone keeps no own styles or themes and is unchanged.
 
 ## Settings on a view

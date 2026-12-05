@@ -62,23 +62,48 @@ const LONGEST_NAME = Math.min(
 );
 
 /**
- * A name for an item whose name another item already holds: its name and the
- * lowest number from 2 that gives a free id, the name shortened where an id
- * would cut the number off (an id keeps 30 characters of its name). The id is
- * the new name's own, so asking the first mate again under it changes that item.
+ * The numbered forms of a name, in the order a rename tries them: its name and
+ * each number from 2, the name shortened where an id would cut the number off
+ * (an id keeps 30 characters of its name). Shortened to one character, each
+ * number gives its own id, so `count` numbers always hold a free one.
  */
-function freeName(name: string, taken: ReadonlySet<string>): { name: string; id: string } {
-  // Shortened to one character, each number gives its own id, so one of these
-  // count-plus-one numbers is always free.
-  for (let n = 2; n <= taken.size + 2; n += 1) {
+function* numberedForms(name: string, count: number): Generator<{ name: string; id: string }> {
+  for (let n = 2; n <= count + 2; n += 1) {
     const suffix = ` ${n}`;
     for (let keep = Math.min(name.length, LONGEST_NAME - suffix.length); keep >= 1; keep -= 1) {
       const candidate = `${name.slice(0, keep).trimEnd()}${suffix}`;
       const id = ownStyleId(candidate);
-      if (!taken.has(id)) return { name: candidate, id };
+      yield { name: candidate, id };
+      // Shorter only while the id cut the number off; an id that keeps it, or one
+      // made from a name with no letters an id keeps, takes the next number instead.
+      if (id.endsWith(`-${n}`) || !/[a-z0-9]/.test(candidate.normalize("NFKD").toLowerCase()))
+        break;
     }
   }
+}
+
+/**
+ * A name for an item whose name another item already holds: the first
+ * numbered form with a free id. The id is the new name's own, so asking the
+ * first mate again under it changes that item.
+ */
+function freeName(name: string, taken: ReadonlySet<string>): { name: string; id: string } {
+  for (const form of numberedForms(name, taken.size)) if (!taken.has(form.id)) return form;
   throw new Error(`No free name for ${name}.`);
+}
+
+/**
+ * The item a join already kept under a numbered form of this one's name, with
+ * its content: a join home answered that the joining computer never heard is
+ * asked again, and must find each renamed item where the first one put it.
+ */
+function keptRenamed<T extends Saved>(items: readonly T[], item: T): T | undefined {
+  for (const form of numberedForms(item.name, items.length)) {
+    const held = items.find((one) => one.id === form.id);
+    if (held && held.name === form.name && sameContent(held, { ...item, name: form.name }))
+      return held;
+  }
+  return undefined;
 }
 
 function joinHalf<T extends Saved>(
@@ -94,6 +119,11 @@ function joinHalf<T extends Saved>(
       continue;
     }
     if (sameContent(holder, item)) continue;
+    const already = keptRenamed(items, item);
+    if (already) {
+      renamed[item.id] = already.id;
+      continue;
+    }
     const free = freeName(item.name, new Set(items.map((one) => one.id)));
     items.push({ ...item, ...free });
     renamed[item.id] = free.id;
@@ -105,7 +135,8 @@ function joinHalf<T extends Saved>(
  * A computer's own list joining the one kept here, once, on its first connect
  * after the update: each item kept here stays as it is; each joining item is
  * kept once, under its own name where that name is free or holds the same
- * item, else under a new name; nothing is dropped.
+ * item, else under a new name; nothing is dropped. Joining the same list
+ * again keeps what the first join kept and names the same renames.
  */
 export function joinOwnList(kept: OwnList, joining: OwnList): OwnListJoined {
   const styles = joinHalf<SavedOwnStyle>(kept.styles, joining.styles);

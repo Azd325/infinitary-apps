@@ -5185,6 +5185,7 @@
   {"said":{"m":"viewHomeUpdateTryAgain"},"words":"Try again"},
   {"said":{"m":"viewHomeUpdateWaitingFor","a":{"tasks":"‹tasks›"}},"words":"Waiting for ‹tasks› to finish what is running."},
   {"said":{"m":"viewModelCheckUpdateThere","a":{"mac":"‹mac›"}},"words":"Update Infinitary on ‹mac› before checking for new models here."},
+  {"said":{"m":"viewOwnListOutOfReach","a":{"mac":"‹mac›"}},"words":"‹mac› is out of reach. Try again once it is back."},
   {"said":{"m":"viewPillNewer","a":{"name":"‹name›"}},"words":"‹name› has a newer Infinitary. Update Infinitary on this computer to make changes."},
   {"said":{"m":"viewPillNewerHears","a":{"name":"‹name›"}},"words":"‹name› has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated."},
   {"said":{"m":"viewPillOlderHears","a":{"name":"‹name›"}},"words":"‹name› has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated."},

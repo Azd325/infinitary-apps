@@ -1310,7 +1310,7 @@ export class ViewBackend {
     if (!this.joined.ownListJoined()) await this.followOwnList();
     // Unjoined, the list there lacks this Mac's own, which taking its answer would drop.
     if (!this.joined.ownListJoined())
-      throw new Error(`${HOME.The} is out of reach. Try again once it is back.`);
+      throw new Error(m.viewOwnListOutOfReach({ mac: this.homeName() }));
     const list = ownListSchema.parse(
       await this.link.invoke("inf:settings:own-list:remove", [removal]),
     );

@@ -97,6 +97,16 @@ function joinFault(
     // A new name saves, and asking for it by name again finds this theme.
     if (to !== undefined && (found.name.length > 40 || ownStyleId(found.name) !== found.id))
       return `${theme.name} took a name that does not save as its id`;
+    // Its name is shortened only where the id would cut the number off.
+    const number = to === undefined ? null : / (\d+)$/.exec(found.name)?.[1];
+    const whole = number ? `${theme.name} ${number}` : null;
+    if (
+      whole &&
+      found.name !== whole &&
+      whole.length <= 40 &&
+      ownStyleId(whole).endsWith(`-${number}`)
+    )
+      return `${theme.name} took ${found.name} though ${whole} fits`;
   }
   if (joined.slice(kept.length).some((added) => !targets.has(added.id)))
     return "a theme joined that nothing asked for";
@@ -134,6 +144,31 @@ describe("joining a computer's own list to the one list", () => {
     expect(faults.slice(0, 5)).toEqual([]);
   });
 
+  // Bounded check over the same lists: a join home answered that the joining
+  // computer never heard is asked again with the same list, and must keep
+  // what it kept and name each joining theme where the first join put it.
+  it("joined again with the same list, keeps the same list and points each theme the same way", () => {
+    const faults: string[] = [];
+    for (const kept of lists(3))
+      for (const joining of lists(2)) {
+        const once = joinOwnList(
+          { ...NO_OWN_LIST, themes: kept },
+          { ...NO_OWN_LIST, themes: joining },
+        );
+        const twice = joinOwnList(once.list, { ...NO_OWN_LIST, themes: joining });
+        const where = (renamed: Record<string, string>) =>
+          joining.map((theme) => renamed[theme.id] ?? theme.id);
+        if (
+          JSON.stringify(twice.list.themes) !== JSON.stringify(once.list.themes) ||
+          JSON.stringify(where(twice.renamed.themes)) !== JSON.stringify(where(once.renamed.themes))
+        )
+          faults.push(
+            `kept ${names(kept)}, joining ${names(joining)}: once ${names(once.list.themes)}, twice ${names(twice.list.themes)}`,
+          );
+      }
+    expect(faults.slice(0, 5)).toEqual([]);
+  });
+
   it("joins both halves, leaving the other half's renames apart", () => {
     const lofi: SavedOwnStyle = {
       id: "own-rain",
@@ -161,15 +196,18 @@ describe("joining a computer's own list to the one list", () => {
 
 describe("removing one own style or theme", () => {
   // Bounded check: every saved list of up to three themes, removing each id
-  // any theme above has.
+  // any theme above has. A saved list holds each id once, so the one named
+  // goes from where it stood and every other keeps its place.
   it("takes off only the one named, and leaves the other half as it was", () => {
     const style: SavedOwnStyle = { id: "own-rain", name: "Rain", words: "", like: "deep-drift" };
     for (const themes of lists(3))
       for (const id of new Set(THEMES.map((t) => t.id))) {
         const list: OwnList = { styles: [style], themes };
         const left = removeFromOwnList(list, { kind: "theme", id });
+        const at = themes.findIndex((t) => t.id === id);
+        const expected = at < 0 ? themes : [...themes.slice(0, at), ...themes.slice(at + 1)];
         expect(left.styles).toEqual([style]);
-        expect(left.themes).toEqual(themes.filter((t) => t.id !== id));
+        expect(left.themes).toEqual(expected);
       }
   });
 
