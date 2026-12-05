@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "dd35e32ffd0ffce9"
+    "75ff0a028c6250c3"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -164,8 +164,8 @@ Windows PC 和 Arm Linux 电脑只显示“**粘贴它的链接**”和“**通�
 
 当你的大副可以回答后，会出现一张标题为“**我们如何协作**”的卡片。
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="“我们如何协作”卡片：一幅窗口的小图，大副位于消息框上方，下面是五个圆点以及“上一步”和“下一步”，还有三个开头语和“知道了”。" width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="“我们如何协作”卡片：一幅窗口的小图，大副位于消息框上方，下面是五个圆点以及“上一步”和“下一步”，还有三个开头语和“知道了”。" width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="“我们如何协作”卡片：一幅窗口的小图，大副位于消息框上方，下面是五个圆点以及“上一步”和“下一步”，还有三个开头语、下方更低调的 kunchenguid/firstmate“迁入我的项目”一行，以及“知道了”。" width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="“我们如何协作”卡片：一幅窗口的小图，大副位于消息框上方，下面是五个圆点以及“上一步”和“下一步”，还有三个开头语、下方更低调的 kunchenguid/firstmate“迁入我的项目”一行，以及“知道了”。" width="930" height="523" />
 
 它是窗口的一幅小图，每次展示一个部分。
 点击“**下一步**”和“**上一步**”，依次查看消息框、一张卡片、左侧供船员们汇报的动态，以及右侧为每个请求留下记录的任务。

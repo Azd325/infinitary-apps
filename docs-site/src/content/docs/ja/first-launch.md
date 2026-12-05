@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "dd35e32ffd0ffce9"
+    "75ff0a028c6250c3"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -164,8 +164,8 @@ Windows PC と Arm の Linux コンピューターには、**リンクを貼り�
 
 一等航海士が応答できるようになると、**私たちの進め方** という題のカードが表示されます。
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="「私たちの進め方」カード。メッセージ欄の上に一等航海士がいるウインドウの小さな図、その下に 5 つの点と「戻る」「次へ」、3 つの書き出し、「了解」があります。" width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="「私たちの進め方」カード。メッセージ欄の上に一等航海士がいるウインドウの小さな図、その下に 5 つの点と「戻る」「次へ」、3 つの書き出し、「了解」があります。" width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="「私たちの進め方」カード。メッセージ欄の上に一等航海士がいるウインドウの小さな図、その下に 5 つの点と「戻る」「次へ」、3 つの書き出し、その下の控えめな kunchenguid/firstmate 向け「プロジェクトを移す」行、「了解」があります。" width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="「私たちの進め方」カード。メッセージ欄の上に一等航海士がいるウインドウの小さな図、その下に 5 つの点と「戻る」「次へ」、3 つの書き出し、その下の控えめな kunchenguid/firstmate 向け「プロジェクトを移す」行、「了解」があります。" width="930" height="523" />
 
 ウインドウを小さく描いた図で、一度に 1 つの部分を示します。
 **次へ** と **戻る** を押すと、メッセージ欄、カード、乗組員が報告する左のアクティビティ、依頼ごとに記録が作られる右のタスクを順に見られます。

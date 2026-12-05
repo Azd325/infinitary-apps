@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "dd35e32ffd0ffce9"
+    "75ff0a028c6250c3"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -164,8 +164,8 @@ Windows PC와 Arm Linux 컴퓨터에는 **링크 붙여넣기**와 **주소로 �
 
 일등항해사가 답할 수 있게 되면 **함께 일하는 방법**이라는 카드가 나타나요.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="함께 일하는 방법 카드: 메시지 상자 위에 일등항해사가 있는 창의 작은 그림, 그 아래의 점 다섯 개와 이전, 다음 버튼, 시작 문구 세 개, 그리고 확인." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="함께 일하는 방법 카드: 메시지 상자 위에 일등항해사가 있는 창의 작은 그림, 그 아래의 점 다섯 개와 이전, 다음 버튼, 시작 문구 세 개, 그리고 확인." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="함께 일하는 방법 카드: 메시지 상자 위에 일등항해사가 있는 창의 작은 그림, 그 아래의 점 다섯 개와 이전, 다음 버튼, 시작 문구 세 개, 그 아래의 조용한 kunchenguid/firstmate용 내 프로젝트 옮겨 오기 줄, 그리고 확인." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="함께 일하는 방법 카드: 메시지 상자 위에 일등항해사가 있는 창의 작은 그림, 그 아래의 점 다섯 개와 이전, 다음 버튼, 시작 문구 세 개, 그 아래의 조용한 kunchenguid/firstmate용 내 프로젝트 옮겨 오기 줄, 그리고 확인." width="930" height="523" />
 
 창을 작게 그린 그림으로, 한 번에 한 부분씩 보여 줘요.
 **다음**과 **이전**을 눌러 메시지 상자, 카드, 선원들이 보고하는 왼쪽의 활동, 요청마다 기록이 남는 오른쪽의 작업을 보세요.

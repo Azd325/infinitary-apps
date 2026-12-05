@@ -141,8 +141,8 @@ See [What leaves your computer](/what-leaves-your-computer/).
 
 Once your first mate can answer, a card titled **How we work** appears.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="The How we work card: a small picture of the window with the first mate over the message box, five dots with Back and Next under it, the three starters, and Got it." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="The How we work card: a small picture of the window with the first mate over the message box, five dots with Back and Next under it, the three starters, and Got it." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="The How we work card: a small picture of the window with the first mate over the message box, five dots with Back and Next under it, the three starters, the quieter Move my projects over line for kunchenguid/firstmate under them, and Got it." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="The How we work card: a small picture of the window with the first mate over the message box, five dots with Back and Next under it, the three starters, the quieter Move my projects over line for kunchenguid/firstmate under them, and Got it." width="930" height="523" />
 
 It is a small picture of the window that shows one part at a time.
 Press **Next** and **Back** to see the message box, a card, Activity on the left where crewmates report, and Tasks on the right where every ask gets a record.

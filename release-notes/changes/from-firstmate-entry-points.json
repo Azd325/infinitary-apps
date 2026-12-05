@@ -11,7 +11,7 @@
         "light": "from-firstmate-entry-points-light.webp",
         "alt": "Settings, Projects: the Add project row with the new Migrate a kunchenguid/firstmate setup button beside Folder on this computer, repository buttons and New project"
       },
-      "docsSite": ["first-launch", "projects"],
+      "docsSite": ["first-launch", "from-firstmate", "projects"],
       "provenance": { "origin": "change" }
     }
   ],

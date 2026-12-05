@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "dd35e32ffd0ffce9"
+    "75ff0a028c6250c3"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -164,8 +164,8 @@ Windows PC 和 Arm Linux 電腦只會顯示 **貼上它的連結** 和 **用位�
 
 大副可以回應後，會出現一張標題為 **我們的合作方式** 的卡片。
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="「我們的合作方式」卡片：一張視窗的小圖，大副在訊息框上方，下面是五個圓點和「上一步」、「下一步」，還有三個開場句和「知道了」。" width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="「我們的合作方式」卡片：一張視窗的小圖，大副在訊息框上方，下面是五個圓點和「上一步」、「下一步」，還有三個開場句和「知道了」。" width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="「我們的合作方式」卡片：一張視窗的小圖，大副在訊息框上方，下面是五個圓點和「上一步」、「下一步」，還有三個開場句、下方較低調的 kunchenguid/firstmate「移入我的專案」一列，以及「知道了」。" width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="「我們的合作方式」卡片：一張視窗的小圖，大副在訊息框上方，下面是五個圓點和「上一步」、「下一步」，還有三個開場句、下方較低調的 kunchenguid/firstmate「移入我的專案」一列，以及「知道了」。" width="930" height="523" />
 
 它是一張視窗的小圖，一次顯示一個部分。
 按 **下一步** 和 **上一步**，就能看到訊息框、卡片、左側供船員回報的「動態」，以及右側為每個要求留下紀錄的「任務」。

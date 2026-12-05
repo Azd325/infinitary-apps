@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "dd35e32ffd0ffce9"
+    "75ff0a028c6250c3"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -164,8 +164,8 @@ Consulta [Lo que sale de tu computadora](/es/what-leaves-your-computer/).
 
 Cuando tu primer oficial puede responder, aparece una tarjeta titulada **Cómo trabajamos**.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="La tarjeta Cómo trabajamos: una pequeña imagen de la ventana con el primer oficial sobre el cuadro de mensaje, cinco puntos con Atrás y Siguiente debajo, las tres sugerencias y Entendido." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="La tarjeta Cómo trabajamos: una pequeña imagen de la ventana con el primer oficial sobre el cuadro de mensaje, cinco puntos con Atrás y Siguiente debajo, las tres sugerencias y Entendido." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="La tarjeta Cómo trabajamos: una pequeña imagen de la ventana con el primer oficial sobre el cuadro de mensaje, cinco puntos con Atrás y Siguiente debajo, las tres sugerencias, la línea más discreta Traer mis proyectos para kunchenguid/firstmate debajo y Entendido." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="La tarjeta Cómo trabajamos: una pequeña imagen de la ventana con el primer oficial sobre el cuadro de mensaje, cinco puntos con Atrás y Siguiente debajo, las tres sugerencias, la línea más discreta Traer mis proyectos para kunchenguid/firstmate debajo y Entendido." width="930" height="523" />
 
 Es una pequeña imagen de la ventana que muestra una parte a la vez.
 Presiona **Siguiente** y **Atrás** para ver el cuadro de mensaje, una tarjeta, Actividad a la izquierda, donde informan los tripulantes, y Tareas a la derecha, donde cada petición tiene un registro.

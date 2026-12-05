@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "dd35e32ffd0ffce9"
+    "75ff0a028c6250c3"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -164,8 +164,8 @@ Voir [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/).
 
 Dès que votre second peut répondre, une carte intitulée **Notre façon de travailler** apparaît.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="La carte Notre façon de travailler : une petite image de la fenêtre avec le second au-dessus de la zone de message, cinq points avec Retour et Suivant en dessous, les trois amorces, et Compris." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="La carte Notre façon de travailler : une petite image de la fenêtre avec le second au-dessus de la zone de message, cinq points avec Retour et Suivant en dessous, les trois amorces, et Compris." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="La carte Notre façon de travailler : une petite image de la fenêtre avec le second au-dessus de la zone de message, cinq points avec Retour et Suivant en dessous, les trois amorces, la ligne plus discrète Migrer mes projets pour kunchenguid/firstmate en dessous, et Compris." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="La carte Notre façon de travailler : une petite image de la fenêtre avec le second au-dessus de la zone de message, cinq points avec Retour et Suivant en dessous, les trois amorces, la ligne plus discrète Migrer mes projets pour kunchenguid/firstmate en dessous, et Compris." width="930" height="523" />
 
 C’est une petite image de la fenêtre qui en montre une partie à la fois.
 Appuyez sur **Suivant** et **Retour** pour voir la zone de message, une carte, Activité à gauche, où les équipiers font leur rapport, et Tâches à droite, où chaque demande a sa fiche.

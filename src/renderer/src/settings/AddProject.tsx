@@ -5,6 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
 import { useEffect, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
+import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
@@ -55,6 +56,7 @@ export function AddProject({
   const ids = useId();
   const thisMac = useShellStore((s) => s.thisMac);
   const messageHeld = useShellStore(mainMessageRefusal);
+  const moveFromFirstmateKeys = useCommandKeys("projects.move-from-firstmate");
   // A view adds a folder on the first mate's computer by its path there.
   const there = isView(thisMac) ? thisMac.name : null;
   const place = useFirstMatePlace();
@@ -329,6 +331,7 @@ export function AddProject({
             disabled={!!busy}
             off={messageHeld !== null}
             note={messageHeld ?? undefined}
+            {...moveFromFirstmateKeys}
             onClick={() => void migrateFirstmate()}
           >
             <svg
