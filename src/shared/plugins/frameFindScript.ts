@@ -17,7 +17,8 @@ import { FRAME_FIND_TEXT_MAX } from "./bridge";
  * into the next. The host reads offsets in UTF-16 units, as here.
  */
 export const FRAME_FIND_SCRIPT = `
-  var finding = { seq: 0, nodes: [], starts: [] };
+  // current: the current match's range, where visual mode starts and n moves its end (FRAME_VISUAL_SCRIPT).
+  var finding = { seq: 0, nodes: [], starts: [], current: null };
   var FIND_SKIP = "script,style,textarea,select,option,noscript,template";
   var FIND_BLOCK = "p,li,dt,dd,td,th,pre,h1,h2,h3,h4,h5,h6,summary,figcaption,blockquote,legend,label,caption,text,foreignObject,div,section,article,aside,header,footer,nav,main,figure,details,fieldset,table,tr,ul,ol,dl,button";
   function findShown(element) {
@@ -51,7 +52,7 @@ export const FRAME_FIND_SCRIPT = `
       text += node.data;
       if (text.length > ${FRAME_FIND_TEXT_MAX}) break;
     }
-    finding = { seq: seq, nodes: nodes, starts: starts };
+    finding = { seq: seq, nodes: nodes, starts: starts, current: null, currentSpan: finding.currentSpan };
     post({ type: "find-text", seq: seq, text: text.slice(0, ${FRAME_FIND_TEXT_MAX}) });
   }
   function findRanges(spans) {
@@ -78,7 +79,7 @@ export const FRAME_FIND_SCRIPT = `
     if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
   }
   function markFind(data) {
-    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [] }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     // The matches of one read are resolved and drawn once, in one pass; a
     // step to another match only moves the current one, drawn above them.
@@ -97,7 +98,13 @@ export const FRAME_FIND_SCRIPT = `
       lit.priority = 1;
       CSS.highlights.set("inf-find-current", lit);
     }
+    // A read again after the body changed, such as visual mode drawing its
+    // caret, keeps the same match: only a step to another moves visual mode's end.
+    var stepped = String(data.spans[data.current]) !== finding.currentSpan;
+    finding.current = current;
+    finding.currentSpan = current ? String(data.spans[data.current]) : null;
     if (!current) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (visual.on && stepped) visualToMatch(current);
     var opened = false, ancestor = current.startContainer.parentElement;
     while (ancestor) { if (ancestor.tagName === "DETAILS" && !ancestor.open) { ancestor.open = true; opened = true; } ancestor = ancestor.parentElement; }
     if (opened) resize();
