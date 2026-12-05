@@ -698,7 +698,8 @@
         "!src/core/update/sourceUpdates.test.ts",
         "!src/core/tasks/firstTag.integration.test.ts",
         "!tests/app-store-checkout.test.ts",
-        "!tests/phone-since-pass-git.test.ts"
+        "!tests/phone-since-pass-git.test.ts",
+        "!tests/intake-scripts.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }
