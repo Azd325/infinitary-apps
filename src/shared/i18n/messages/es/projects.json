@@ -65,7 +65,7 @@
   "projectsSetupBatchAdd": "Añadir proyectos",
   "projectsSetupBatchLead": "Tu primer oficial pide añadir estos proyectos. Desmarca los que quieras omitir o abre una fila para cambiar sus ajustes. Nada cambia hasta que hagas clic en «Añadir proyectos».",
   "projectsSetupBatchListLegend": "Proyectos para añadir",
-  "projectsSetupBatchSettings": "Ajustes",
+  "projectsSetupBatchSuggested": "Sugerido",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "one": "¿Añadir {count} proyecto?",

@@ -49,7 +49,7 @@
   "projectsSetupBatchAdd": "新增專案",
   "projectsSetupBatchLead": "你的大副請求新增以下專案。取消勾選想略過的專案，或展開任一列修改其設定。按下「新增專案」之前，不會變更任何內容。",
   "projectsSetupBatchListLegend": "要新增的專案",
-  "projectsSetupBatchSettings": "設定",
+  "projectsSetupBatchSuggested": "建議",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "other": "新增 {count} 個專案？"

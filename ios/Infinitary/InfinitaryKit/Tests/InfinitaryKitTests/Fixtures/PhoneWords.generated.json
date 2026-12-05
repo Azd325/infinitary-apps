@@ -2309,7 +2309,7 @@
   {"said":{"m":"projectsSetupBatchAdd"},"words":"Add projects"},
   {"said":{"m":"projectsSetupBatchLead"},"words":"Your first mate asks to add these projects. Untick any you want to skip, or open a row to change its settings. Nothing changes until you click Add projects."},
   {"said":{"m":"projectsSetupBatchListLegend"},"words":"Projects to add"},
-  {"said":{"m":"projectsSetupBatchSettings"},"words":"Settings"},
+  {"said":{"m":"projectsSetupBatchSuggested"},"words":"Suggested"},
   {"said":{"m":"projectsSetupBatchTitle","a":{"count":0}},"words":"Add 0 projects?"},
   {"said":{"m":"projectsSetupBatchTitle","a":{"count":1}},"words":"Add 1 project?"},
   {"said":{"m":"projectsSetupBatchTitle","a":{"count":2}},"words":"Add 2 projects?"},

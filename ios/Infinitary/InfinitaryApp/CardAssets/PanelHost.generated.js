@@ -69136,32 +69136,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Projects to add`;
   }
-  function projectsSetupBatchSettings() {
+  function projectsSetupBatchSuggested() {
     switch (currentLanguage()) {
       case "ar":
-        return `الإعدادات`;
+        return `المقترح`;
       case "de":
-        return `Einstellungen`;
+        return `Vorgeschlagen`;
       case "es":
-        return `Ajustes`;
+        return `Sugerido`;
       case "fr":
-        return `Réglages`;
+        return `Suggéré`;
       case "ja":
-        return `設定`;
+        return `提案`;
       case "ko":
-        return `설정`;
+        return `제안`;
       case "pt-BR":
-        return `Configurações`;
+        return `Sugerido`;
       case "zh-Hans":
-        return `设置`;
+        return `建议`;
       case "zh-Hant":
-        return `設定`;
+        return `建議`;
       case "en-XA":
-        return `[Šéţţîñĝš ~~~]`;
+        return `[Šûĝĝéšţéð ~~~]`;
       case "ar-XB":
-        return `‮Settings‬`;
+        return `‮Suggested‬`;
     }
-    return `Settings`;
+    return `Suggested`;
   }
   function projectsSetupBatchTitle(input2) {
     const count = formatNumber(input2.count);
@@ -152619,7 +152619,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsSetupBatchAdd,
     projectsSetupBatchLead,
     projectsSetupBatchListLegend,
-    projectsSetupBatchSettings,
+    projectsSetupBatchSuggested,
     projectsSetupBatchTitle,
     projectsSetupBatchWork,
     projectsSetupLeftFolder,
@@ -157509,7 +157509,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsSetupBatchAdd": [],
     "projectsSetupBatchLead": [],
     "projectsSetupBatchListLegend": [],
-    "projectsSetupBatchSettings": [],
+    "projectsSetupBatchSuggested": [],
     "projectsSetupBatchTitle": ["count"],
     "projectsSetupBatchWork": ["work"],
     "projectsSetupLeftFolder": [],

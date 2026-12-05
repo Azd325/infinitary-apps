@@ -65,7 +65,7 @@
   "projectsSetupBatchAdd": "Ajouter les projets",
   "projectsSetupBatchLead": "Votre second demande à ajouter ces projets. Décochez ceux que vous voulez ignorer ou ouvrez une ligne pour modifier ses réglages. Rien ne change tant que vous n’avez pas cliqué sur « Ajouter les projets ».",
   "projectsSetupBatchListLegend": "Projets à ajouter",
-  "projectsSetupBatchSettings": "Réglages",
+  "projectsSetupBatchSuggested": "Suggéré",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "one": "Ajouter {count} projet ?",

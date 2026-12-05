@@ -57,7 +57,7 @@
   "projectsSetupBatchAdd": "Projekte hinzufügen",
   "projectsSetupBatchLead": "Dein erster Offizier möchte diese Projekte hinzufügen. Entferne das Häkchen bei allen, die du überspringen möchtest, oder öffne eine Zeile, um ihre Einstellungen zu ändern. Nichts ändert sich, bis du auf „Projekte hinzufügen“ klickst.",
   "projectsSetupBatchListLegend": "Hinzuzufügende Projekte",
-  "projectsSetupBatchSettings": "Einstellungen",
+  "projectsSetupBatchSuggested": "Vorgeschlagen",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "one": "{count} Projekt hinzufügen?",

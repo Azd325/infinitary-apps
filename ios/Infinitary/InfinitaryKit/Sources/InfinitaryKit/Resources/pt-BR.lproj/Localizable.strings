@@ -3203,7 +3203,7 @@
 "projectsSetupBatchAdd" = "Adicionar projetos";
 "projectsSetupBatchLead" = "Seu imediato pede para adicionar estes projetos. Desmarque os que quiser pular ou abra uma linha para mudar as configurações. Nada muda até você clicar em “Adicionar projetos”.";
 "projectsSetupBatchListLegend" = "Projetos para adicionar";
-"projectsSetupBatchSettings" = "Configurações";
+"projectsSetupBatchSuggested" = "Sugerido";
 "projectsSetupBatchWork" = "Assim que forem adicionados, seu imediato inicia este trabalho: %1$@";
 "projectsSetupLeftFolder" = "A pasta dele ainda está na sua pasta de projetos, então adicioná-lo vincula essa pasta em vez de clonar o projeto de novo.";
 "recordAgeJustNow" = "agora mesmo";

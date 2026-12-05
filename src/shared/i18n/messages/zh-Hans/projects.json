@@ -49,7 +49,7 @@
   "projectsSetupBatchAdd": "添加项目",
   "projectsSetupBatchLead": "你的大副请求添加以下项目。取消勾选想跳过的项目，或展开某一行修改其设置。点击“添加项目”之前，不会更改任何内容。",
   "projectsSetupBatchListLegend": "要添加的项目",
-  "projectsSetupBatchSettings": "设置",
+  "projectsSetupBatchSuggested": "建议",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "other": "添加 {count} 个项目？"

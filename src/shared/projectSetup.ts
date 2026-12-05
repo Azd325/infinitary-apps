@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { HERE } from "./deviceNames";
-import * as m from "./i18n/messages.generated";
+import { englishOf, said } from "./i18n/said";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import {
   projectJoinSchema,
@@ -147,10 +147,15 @@ export const projectSetupOfferSchema = z.strictObject({
 export type ProjectSetupOffer = z.infer<typeof projectSetupOfferSchema>;
 
 /** One project row's stored offer inside a batch setup card's host effect. */
-export const projectSetupBatchItemOfferSchema = projectSetupOfferSchema.omit({
-  work: true,
-  dropped: true,
-});
+export const projectSetupBatchItemOfferSchema = projectSetupOfferSchema
+  .omit({
+    work: true,
+    dropped: true,
+  })
+  .extend({
+    /** Stable per-project token (hash of canonical spec) so revising the card in another order keeps picks on the same project. */
+    token: z.string().min(1),
+  });
 export type ProjectSetupBatchItemOffer = z.infer<typeof projectSetupBatchItemOfferSchema>;
 
 /** What a batch setup card's Add projects carries on its host effect. */
@@ -174,12 +179,12 @@ export const SETUP_CARD_FIELDS = {
   care: "care",
 } as const;
 
-/** A batch card's per-row setting field name. */
+/** A batch card's per-row setting field name, keyed by the row's stable per-project token. */
 export function batchSetupField(
-  index: number,
+  token: string,
   field: Exclude<(typeof SETUP_CARD_FIELDS)[keyof typeof SETUP_CARD_FIELDS], "include">,
 ): string {
-  return `p${index}_${field}`;
+  return `p_${token}_${field}`;
 }
 
 export const SETUP_CARD_WORDS = {
@@ -187,10 +192,10 @@ export const SETUP_CARD_WORDS = {
   /** A repository joining an existing project (INF-4220). */
   titleInto: (name: string, project: string) => `Add ${name} to ${project}?`,
   /** A batch card proposing several projects at once. */
-  titleBatch: (count: number) => m.projectsSetupBatchTitle({ count }),
+  titleBatch: (count: number) => englishOf(said("projectsSetupBatchTitle", { count })),
   add: "Add project",
   addInto: "Add repository",
-  addBatch: () => m.projectsSetupBatchAdd(),
+  addBatch: () => englishOf(said("projectsSetupBatchAdd")),
   notNow: "Not now",
   landing: `How it lands on ${HERE.this}`,
   link: "Link the folder where it is",

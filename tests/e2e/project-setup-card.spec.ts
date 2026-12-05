@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
 import { renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
+import { setupRowToken } from "../../src/core/workspace/projectSetups";
 import { PROJECT_ROW_WORDS } from "../../src/renderer/src/settings/projectsWords";
 import {
   batchSetupField,
@@ -31,6 +32,7 @@ import {
   projectProposal,
 } from "./scenarios/projectProposal";
 import { showCard, shownCard } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * The setup card (docs/fleet.md, "Asking the first mate to add a project"; the
@@ -242,43 +244,56 @@ test("batch project-setup card adds ticked rows with chosen settings, skips unti
     expect(card?.author).toBe("host");
   });
 
-  await test.step("untick one row, expand another and edit its settings, break the third folder, then click Add projects", async () => {
+  await test.step("drive the card by keyboard: untick row 1 with Space, open row 0 with Enter, pick Local merge with ArrowRight, break row 2, then press Add projects with Enter", async () => {
     const frame = cardBody(page, title);
+    const alphaToken = setupRowToken({ kind: "adopt", path: alpha });
+    const betaToken = setupRowToken({ kind: "adopt", path: beta });
+    const gammaToken = setupRowToken({ kind: "adopt", path: gamma });
+
     await expect(frame.getByText("Suggested Careful from kunchenguid/firstmate")).toBeVisible();
-    for (const idx of ["0", "1", "2"]) {
+    for (const token of [alphaToken, betaToken, gammaToken]) {
       await expect(
-        frame.locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="${idx}"]`),
+        frame.locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="${token}"]`),
       ).toBeChecked();
     }
-    await frame
-      .locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="1"]`)
-      .evaluate((el: HTMLInputElement) => el.click());
-    await expect(
-      frame.locator(`input[name="${SETUP_CARD_FIELDS.include}"][value="1"]`),
-    ).not.toBeChecked();
 
-    await frame
-      .locator('[data-setup-row="0"] details summary')
-      .evaluate((el: HTMLElement) => el.click());
+    // Focus row 1's checkbox and untick it with Space; its disclosure stays closed.
+    const betaCheckbox = frame.locator(
+      `input[name="${SETUP_CARD_FIELDS.include}"][value="${betaToken}"]`,
+    );
+    await pressKey(betaCheckbox, "Space");
+    await expect(betaCheckbox).not.toBeChecked();
+    await expect(frame.locator('[data-setup-row="1"] details')).not.toHaveAttribute("open", "");
+
+    // Shift+Tab moves back to row 0's summary, and Enter opens its five settings.
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+    await expect(frame.locator('[data-setup-row="0"] details')).toHaveAttribute("open", "");
     await expect(
       frame.locator(
-        `input[name="${batchSetupField(0, SETUP_CARD_FIELDS.care)}"][value="reviewed"]`,
+        `input[name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.care)}"][value="reviewed"]`,
       ),
     ).toBeChecked();
-    await frame
-      .locator(
-        `input[name="${batchSetupField(0, SETUP_CARD_FIELDS.delivery)}"][value="local-only"]`,
-      )
-      .evaluate((el: HTMLInputElement) => el.click());
+
+    // Focus row 0's Where changes go radio and switch to Local merge with ArrowRight.
+    const alphaDelivery = frame.locator(
+      `input[name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.delivery)}"][value="direct-pr"]`,
+    );
+    await pressKey(alphaDelivery, "ArrowRight");
+    await expect(
+      frame.locator(
+        `input[name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.delivery)}"][value="local-only"]`,
+      ),
+    ).toBeChecked();
 
     await page.screenshot({ path: test.info().outputPath("batch-setup-card.png") });
-    // Remove gamma before clicking Add projects so row 2 fails setup while row 0 succeeds.
+    // Remove gamma before submitting so row 2 fails setup while row 0 succeeds.
     rmSync(gamma, { recursive: true, force: true });
 
-    await page
+    const addButton = page
       .locator("[data-card-layer]")
-      .getByRole("button", { name: SETUP_CARD_WORDS.addBatch(), exact: true })
-      .click();
+      .getByRole("button", { name: SETUP_CARD_WORDS.addBatch(), exact: true });
+    await pressKey(addButton, "Enter");
     await expect(shownCard(page, title)).toHaveCount(0, { timeout: 10_000 });
   });
 

@@ -3203,7 +3203,7 @@
 "projectsSetupBatchAdd" = "프로젝트 추가";
 "projectsSetupBatchLead" = "일등항해사가 이 프로젝트들을 추가하자고 해요. 건너뛸 항목은 선택을 해제하거나, 행을 열어 설정을 바꿀 수 있어요. \"프로젝트 추가\"를 클릭하기 전에는 아무것도 바뀌지 않아요.";
 "projectsSetupBatchListLegend" = "추가할 프로젝트";
-"projectsSetupBatchSettings" = "설정";
+"projectsSetupBatchSuggested" = "제안";
 "projectsSetupBatchWork" = "추가되면 일등항해사가 이 작업을 시작해요: %1$@";
 "projectsSetupLeftFolder" = "폴더가 아직 프로젝트 폴더에 남아 있어서, 추가하면 다시 복제하지 않고 그 폴더를 연결해요.";
 "recordAgeJustNow" = "방금";

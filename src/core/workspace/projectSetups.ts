@@ -7,8 +7,7 @@ import { FIRSTMATE_CARD_META } from "@shared/cards";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import { type DeviceView, deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import * as m from "@shared/i18n/messages.generated";
-import { said, saidMark } from "@shared/i18n/said";
+import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD } from "@shared/placement";
 import {
   type BatchProjectSetupProposal,
@@ -86,9 +85,14 @@ function specKey(spec: RepoSetupSpec): string {
       : `adopt:${resolve(spec.path)}`;
 }
 
+/** Stable per-project token used to key a batch card's checkbox and setting controls. */
+export function setupRowToken(spec: RepoSetupSpec): string {
+  return createHash("sha256").update(specKey(spec)).digest("hex").slice(0, 12);
+}
+
 /** The card's id for one project: asking again for it revises the one card. */
 export function setupCardId(spec: RepoSetupSpec): string {
-  return `card-project-setup-${createHash("sha256").update(specKey(spec)).digest("hex").slice(0, 12)}`;
+  return `card-project-setup-${setupRowToken(spec)}`;
 }
 
 /** The card's id for a batch of projects: asking again for the same set revises the one card. */
@@ -147,10 +151,10 @@ export class ProjectSetups {
     home: string,
   ): Promise<{ text: string; cardId?: string }> {
     const already: { name: string; repoId: string }[] = [];
+    const refusals: string[] = [];
     const pending: {
       row: BatchSetupRow;
       asks: RowAsks;
-      computers: DeviceView[];
     }[] = [];
     const seenSpecs = new Set<string>();
     const seenKeys = new Map<string, string>();
@@ -162,20 +166,23 @@ export class ProjectSetups {
           ? { ...asked, path: resolve(home, expandHome(asked.path, home)) }
           : asked;
       if (spec.kind === "adopt" && !isFolder(spec.path)) {
-        throw new Error(`${label}: ${this.missingFolder(spec.path, home)}`);
+        refusals.push(`${label}: ${this.missingFolder(spec.path, home)}`);
+        continue;
       }
       let checked: Awaited<ReturnType<ProjectSetupsOptions["repos"]["check"]>>;
       try {
         checked = await this.options.repos.check(spec);
       } catch (error) {
-        throw new Error(`${label}: ${errorText(error)}`);
+        refusals.push(`${label}: ${errorText(error)}`);
+        continue;
       }
       if ("existing" in checked) {
         if (checked.existing.kind === "personal") {
-          throw new Error(
+          refusals.push(
             // i18n-exempt: tool answer served to the first mate, not shown to a person
             `${label}: Your personal workspace is already managed and cannot be added here.`,
           );
+          continue;
         }
         already.push({ name: checked.existing.name, repoId: checked.existing.id });
         continue;
@@ -183,16 +190,18 @@ export class ProjectSetups {
       const key = specKey(spec);
       if (seenSpecs.has(key)) {
         // i18n-exempt: tool answer served to the first mate, not shown to a person
-        throw new Error(`${label}: This project is listed more than once in the same batch.`);
+        refusals.push(`${label}: This project is listed more than once in the same batch.`);
+        continue;
       }
       seenSpecs.add(key);
       if (checked.key) {
         const previous = seenKeys.get(checked.key);
         if (previous) {
-          throw new Error(
+          refusals.push(
             // i18n-exempt: tool answer served to the first mate, not shown to a person
             `${label}: Task key ${checked.key} is already used by ${previous} in this batch.`,
           );
+          continue;
         }
         seenKeys.set(checked.key, checked.name);
       }
@@ -205,13 +214,16 @@ export class ProjectSetups {
           runsOn: runsOnAsk,
         });
       } catch (error) {
-        throw new Error(`${label}: ${errorText(error)}`);
+        refusals.push(`${label}: ${errorText(error)}`);
+        continue;
       }
       pending.push({
         row: { item: built.item, checked, ...(note ? { note } : {}) },
         asks: { delivery, autonomy, rigor, runsOn: runsOnAsk },
-        computers: built.computers,
       });
+    }
+    if (refusals.length > 0) {
+      throw new Error(refusals.join("\n"));
     }
     const alreadyList = already
       .map((entry) => `${entry.name} (repo_id ${entry.repoId})`)
@@ -259,7 +271,7 @@ export class ProjectSetups {
     return {
       cardId,
       // i18n-exempt: tool answer served to the first mate, not shown to a person
-      text: `${alreadyPrefix}The captain's batch setup card for ${offer.items.length} projects is up (${cardId}): every row arrives ticked and opens to its settings, with your suggestions selected. Nothing is added until they click ${m.projectsSetupBatchAdd()} there, and you hear once how every row ended; start work that needs them only once they have been added. Say nothing more about it now.`,
+      text: `${alreadyPrefix}The captain's batch setup card for ${offer.items.length} projects is up (${cardId}): every row arrives ticked and opens to its settings, with your suggestions selected. Nothing is added until they click ${WORDS.addBatch()} there, and you hear once how every row ended; start work that needs them only once they have been added. Say nothing more about it now.`,
     };
   }
 
@@ -304,6 +316,7 @@ export class ProjectSetups {
     const resolved = runsOnAsk ? resolveWorkComputer(runsOnAsk, computers) : runsOnAsk;
     const runsOn = resolved === RUNS_ON_THIS_MAC ? null : resolved;
     const item: ProjectSetupBatchItemOffer = {
+      token: setupRowToken(spec),
       name: checked.name,
       setup: spec,
       // A folder a removed project left is linked whichever way it comes,
@@ -338,8 +351,9 @@ export class ProjectSetups {
     dropped = false,
   ): { text: string; cardId: string } {
     const { item, computers } = this.buildItemOffer(spec, checked, asks);
+    const { token: _token, ...singleItem } = item;
     const offer: ProjectSetupOffer = {
-      ...item,
+      ...singleItem,
       ...(asks.work ? { work: asks.work } : {}),
       ...(dropped ? { dropped: true as const } : {}),
     };
@@ -409,11 +423,11 @@ export class ProjectSetups {
     const includeAnswer = answers?.find((answer) => answer.name === FIELDS.include);
     const ticked = includeAnswer
       ? new Set(includeAnswer.values)
-      : new Set(offer.items.map((_, index) => String(index)));
+      : new Set(offer.items.map((item) => item.token));
     const dispatch = this.dispatch;
     if (!dispatch) {
-      const rows: ProjectSetupRowOutcome[] = offer.items.map((item, index) => {
-        if (!ticked.has(String(index))) return { outcome: "not-ticked", name: item.name };
+      const rows: ProjectSetupRowOutcome[] = offer.items.map((item) => {
+        if (!ticked.has(item.token)) return { outcome: "not-ticked", name: item.name };
         this.broadcastAddFailure(item.name, NOT_READY_REASON);
         return { outcome: "failed", name: item.name, reason: NOT_READY_REASON };
       });
@@ -426,13 +440,13 @@ export class ProjectSetups {
       return;
     }
     const rows: ProjectSetupRowOutcome[] = [];
-    for (const [index, item] of offer.items.entries()) {
-      if (!ticked.has(String(index))) {
+    for (const item of offer.items) {
+      if (!ticked.has(item.token)) {
         rows.push({ outcome: "not-ticked", name: item.name });
         continue;
       }
       const outcome = await this.setupItem(dispatch, item, (field) =>
-        pickAnswer(answers, batchSetupField(index, field)),
+        pickAnswer(answers, batchSetupField(item.token, field)),
       );
       rows.push(outcome);
     }
@@ -446,7 +460,7 @@ export class ProjectSetups {
 
   private async setupItem(
     dispatch: CoreDispatch,
-    item: ProjectSetupBatchItemOffer,
+    item: Pick<ProjectSetupOffer, "name" | "setup" | "clone" | "proposed">,
     pick: (field: Exclude<(typeof FIELDS)[keyof typeof FIELDS], "include">) => string | undefined,
   ): Promise<Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>> {
     const spec = pick(FIELDS.landing) === "clone" && item.clone ? item.clone : item.setup;
@@ -839,6 +853,8 @@ export function batchSetupCard(
   rows: readonly BatchSetupRow[],
   computers: readonly DeviceView[],
 ): Omit<Card, "author" | "priority" | "status" | "createdAt"> {
+  const titleSaid = said("projectsSetupBatchTitle", { count: rows.length });
+  const addSaid = said("projectsSetupBatchAdd");
   const workText = offer.work ? `${offer.work}${/[.!?]$/.test(offer.work) ? "" : "."}` : undefined;
   const work = workText ? saidMark(said("projectsSetupBatchWork", { work: workText }), "p") : "";
   const renderedRows = rows
@@ -847,20 +863,19 @@ export function batchSetupCard(
       const facts = setupFacts(item, checked);
       const startsGit = checked.startsGit ? STARTS_GIT_NOTE : "";
       const settings = settingRows(item, checked, computers, (field) =>
-        batchSetupField(index, field),
+        batchSetupField(item.token, field),
       );
-      const summaryParts = [
-        m.projectsSetupBatchSettings(),
+      const suggestedValues = [
         leading(PROJECT_DELIVERY_WORDS[item.proposed.delivery]),
         item.proposed.autonomy ? AUTONOMY_WORDS.putsInItself : AUTONOMY_WORDS.asksFirst,
         RIGOR_WORDS[item.proposed.rigor],
-      ];
+      ].join(" · ");
       return [
-        `<div data-setup-row="${index}" style="border-top: 1px solid var(--line-1); padding: var(--space-2) 0">`,
+        `<div data-setup-row="${index}" data-setup-token="${item.token}" style="border-top: 1px solid var(--line-1); padding: var(--space-2) 0">`,
         `<div style="display: flex; align-items: flex-start; gap: var(--space-2)">`,
-        `<input type="checkbox" id="setup-include-${index}" name="${FIELDS.include}" value="${index}" checked style="margin-top: 3px; flex: 0 0 auto">`,
+        `<input type="checkbox" id="setup-include-${item.token}" name="${FIELDS.include}" value="${item.token}" checked style="margin-top: 3px; flex: 0 0 auto">`,
         `<div style="flex: 1 1 auto; min-width: 0">`,
-        `<label for="setup-include-${index}" style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin: 0; cursor: pointer">`,
+        `<label for="setup-include-${item.token}" style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin: 0; cursor: pointer">`,
         `<b>${escapeCardText(item.name)}</b>`,
         `<span class="inf-mono inf-muted" style="font-size: 11px; overflow-wrap: anywhere">${escapeCardText(source)}</span>`,
         `</label>`,
@@ -868,7 +883,7 @@ export function batchSetupCard(
           ? `<div class="inf-muted" style="font-size: 12px; margin-top: 2px">${escapeCardText(note)}</div>`
           : "",
         `<details style="margin-top: var(--space-1)">`,
-        `<summary class="inf-muted" style="font-size: 12px; cursor: pointer">${escapeCardText(summaryParts.join(" · "))}</summary>`,
+        `<summary class="inf-muted" style="font-size: 12px; cursor: pointer">${saidMark(said("projectsSetupBatchSuggested"), "span")}: ${escapeCardText(suggestedValues)}</summary>`,
         `<div style="margin-top: var(--space-2)">`,
         checked.leftFolder ? saidMark(said("projectsSetupLeftFolder"), "p") : "",
         `<div class="inf-facts">${facts.join("")}</div>`,
@@ -887,19 +902,19 @@ export function batchSetupCard(
   const arg = JSON.stringify(offer);
   return {
     id,
-    title: m.projectsSetupBatchTitle({ count: rows.length }),
+    title: englishOf(titleSaid),
     meta: FIRSTMATE_CARD_META,
     body: [
-      saidMark(said("projectsSetupBatchLead"), "p"),
+      `${cardWordsMark([titleSaid, addSaid])}${saidMark(said("projectsSetupBatchLead"), "p")}`,
       work,
-      `<fieldset data-inf-options-only style="margin: var(--space-3) 0 0; padding: 0; border: none; border-bottom: 1px solid var(--line-1)"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">${escapeCardText(m.projectsSetupBatchListLegend())}</legend>${renderedRows}</fieldset>`,
+      `<fieldset data-inf-options-only style="margin: var(--space-3) 0 0; padding: 0; border: none; border-bottom: 1px solid var(--line-1)"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">${saidMark(said("projectsSetupBatchListLegend"), "span")}</legend>${renderedRows}</fieldset>`,
     ]
       .filter(Boolean)
       .join("\n"),
     actions: [
       {
         id: "add",
-        label: m.projectsSetupBatchAdd(),
+        label: englishOf(addSaid),
         variant: "primary",
         default: true,
         effect: { kind: "host", op: "add-project", arg },

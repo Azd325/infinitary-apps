@@ -3344,7 +3344,7 @@ public enum PhoneMessages {
     public static func `projectsSetupBatchAdd`() -> String { PhoneWords.format("projectsSetupBatchAdd", []) }
     public static func `projectsSetupBatchLead`() -> String { PhoneWords.format("projectsSetupBatchLead", []) }
     public static func `projectsSetupBatchListLegend`() -> String { PhoneWords.format("projectsSetupBatchListLegend", []) }
-    public static func `projectsSetupBatchSettings`() -> String { PhoneWords.format("projectsSetupBatchSettings", []) }
+    public static func `projectsSetupBatchSuggested`() -> String { PhoneWords.format("projectsSetupBatchSuggested", []) }
     public static func `projectsSetupBatchTitle`(`count`: Int) -> String { PhoneWords.format("projectsSetupBatchTitle", [`count`]) }
     public static func `projectsSetupBatchWork`(`work`: String) -> String { PhoneWords.format("projectsSetupBatchWork", [`work`]) }
     public static func `projectsSetupLeftFolder`() -> String { PhoneWords.format("projectsSetupLeftFolder", []) }
@@ -9468,7 +9468,7 @@ extension PhoneWords {
         "projectsSetupBatchAdd": [],
         "projectsSetupBatchLead": [],
         "projectsSetupBatchListLegend": [],
-        "projectsSetupBatchSettings": [],
+        "projectsSetupBatchSuggested": [],
         "projectsSetupBatchTitle": ["count"],
         "projectsSetupBatchWork": ["work"],
         "projectsSetupLeftFolder": [],

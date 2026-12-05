@@ -4,8 +4,6 @@ import type { Card, CardAnswer } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import {
   batchSetupField,
-  PROJECT_SETUP_BATCH_MAX,
-  PROJECT_SETUP_BATCH_MIN,
   projectSetupProposalSchema,
   SETUP_CARD_FIELDS,
 } from "@shared/projectSetup";
@@ -14,7 +12,12 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { CoreDispatch } from "../dispatcher";
 import { SignInRequiredError, signInRefusal } from "../forge";
-import { batchSetupCardId, type ProjectSetupFacts, ProjectSetups } from "./projectSetups";
+import {
+  batchSetupCardId,
+  type ProjectSetupFacts,
+  ProjectSetups,
+  setupRowToken,
+} from "./projectSetups";
 
 /**
  * The first mate's adopt proposal for a folder (docs/fleet.md, "A folder that
@@ -201,19 +204,19 @@ describe("batch project-setup proposals", () => {
     expect(
       projectSetupProposalSchema.safeParse({
         kind: "batch",
-        projects: Array.from({ length: PROJECT_SETUP_BATCH_MIN }, (_, i) => item(i)),
+        projects: Array.from({ length: 2 }, (_, i) => item(i)),
       }).success,
     ).toBe(true);
     expect(
       projectSetupProposalSchema.safeParse({
         kind: "batch",
-        projects: Array.from({ length: PROJECT_SETUP_BATCH_MAX }, (_, i) => item(i)),
+        projects: Array.from({ length: 24 }, (_, i) => item(i)),
       }).success,
     ).toBe(true);
     expect(
       projectSetupProposalSchema.safeParse({
         kind: "batch",
-        projects: Array.from({ length: PROJECT_SETUP_BATCH_MAX + 1 }, (_, i) => item(i)),
+        projects: Array.from({ length: 25 }, (_, i) => item(i)),
       }).success,
     ).toBe(false);
   });
@@ -241,6 +244,8 @@ describe("batch project-setup proposals", () => {
       };
     }, home);
 
+    const alphaToken = setupRowToken({ kind: "adopt", path: alphaDir });
+    const betaToken = setupRowToken({ kind: "adopt", path: betaDir });
     const first = await setups.propose({
       kind: "batch",
       projects: [
@@ -261,17 +266,85 @@ describe("batch project-setup proposals", () => {
     );
     expect(card.title).toBe("Add 2 projects?");
     expect(card.actions.map((a) => a.label)).toEqual(["Add projects", "Not now"]);
-    expect(card.body).toContain('name="include" value="0" checked');
-    expect(card.body).toContain('name="include" value="1" checked');
+    expect(card.body).toContain("data-inf-card-words");
+    expect(card.body).toContain("projectsSetupBatchSuggested");
+    expect(card.body).toContain(`name="include" value="${alphaToken}" checked`);
+    expect(card.body).toContain(`name="include" value="${betaToken}" checked`);
     expect(card.body).toContain("From firstmate no-mistakes");
-    expect(card.body).toContain(`name="${batchSetupField(0, SETUP_CARD_FIELDS.landing)}"`);
-    expect(card.body).toContain(`name="${batchSetupField(0, SETUP_CARD_FIELDS.runsOn)}"`);
-    expect(card.body).toContain(`name="${batchSetupField(0, SETUP_CARD_FIELDS.delivery)}"`);
-    expect(card.body).toContain(`name="${batchSetupField(0, SETUP_CARD_FIELDS.autonomy)}"`);
+    expect(card.body).toContain(`name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.landing)}"`);
+    expect(card.body).toContain(`name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.runsOn)}"`);
     expect(card.body).toContain(
-      `name="${batchSetupField(0, SETUP_CARD_FIELDS.care)}" value="reviewed" checked`,
+      `name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.delivery)}"`,
+    );
+    expect(card.body).toContain(
+      `name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.autonomy)}"`,
+    );
+    expect(card.body).toContain(
+      `name="${batchSetupField(alphaToken, SETUP_CARD_FIELDS.care)}" value="reviewed" checked`,
     );
     expect(card.body).toContain("bring over the queued work");
+  });
+
+  it("keeps ticks and per-row settings pinned to each project when a batch is revised in another order", async () => {
+    const { setups, cards, wakes } = makeHarness(async (spec) => ({
+      name: spec.kind === "init" ? spec.name : "x",
+      origin: null,
+      host: null,
+      startsGit: false,
+    }));
+    const alphaToken = setupRowToken({ kind: "init", name: "alpha" });
+
+    // First proposal: [alpha, beta]; captain keeps only alpha ticked and sets its rigor to quick.
+    const firstAnswers: CardAnswer[] = [
+      { name: SETUP_CARD_FIELDS.include, values: [alphaToken], changed: true },
+      {
+        name: batchSetupField(alphaToken, SETUP_CARD_FIELDS.care),
+        values: ["quick"],
+        changed: true,
+      },
+    ];
+    // Revised proposal under the same card id in reversed order: [beta, alpha].
+    await setups.propose({
+      kind: "batch",
+      projects: [
+        { kind: "init", name: "beta" },
+        { kind: "init", name: "alpha" },
+      ],
+    });
+    const effect = cards[0]?.actions[0]?.effect;
+    if (effect?.kind !== "host") throw new Error("expected host effect");
+
+    const configured: { id: string; patch: Record<string, unknown> }[] = [];
+    const addedNames: string[] = [];
+    setups.bindDispatch((async (channel: string, args: unknown[]) => {
+      if (channel === "inf:repos:setup") {
+        const spec = args[0] as Extract<RepoSetupSpec, { kind: "init" }>;
+        addedNames.push(spec.name);
+        return {
+          created: true,
+          repo: repoView(`r-${spec.name}`, spec.name, `/tmp/${spec.name}`, null),
+        };
+      }
+      if (channel === "inf:repos:configure") {
+        const [id, patch] = args as [string, Record<string, unknown>];
+        configured.push({ id, patch });
+        return { ...repoView(id, id.slice(2), `/tmp/${id}`, null), ...patch };
+      }
+      throw new Error(`unexpected ${channel}`);
+    }) as CoreDispatch);
+
+    await setups.add(effect.arg, firstAnswers);
+    expect(addedNames).toEqual(["alpha"]);
+    expect(configured).toEqual([{ id: "r-alpha", patch: { rigor: "quick" } }]);
+    expect(wakes).toHaveLength(1);
+    expect(wakes[0]).toMatchObject({
+      kind: "project-setup",
+      outcome: "batch",
+      rows: [
+        { outcome: "not-ticked", name: "beta" },
+        { outcome: "added", name: "alpha", repoId: "r-alpha" },
+      ],
+    });
   });
 
   it("omits already-managed projects, falls back to single card when 1 remains, and raises none when 0 remain", async () => {
@@ -446,6 +519,7 @@ describe("batch project-setup proposals", () => {
         if (effect?.kind !== "host") throw new Error("expected host effect");
 
         const setupOrder: string[] = [];
+        const configuredByIdx = new Map<number, Record<string, unknown>>();
         setups.bindDispatch((async (channel: string, args: unknown[]) => {
           if (channel === "inf:repos:setup") {
             const spec = args[0] as Extract<RepoSetupSpec, { kind: "init" }>;
@@ -457,19 +531,35 @@ describe("batch project-setup proposals", () => {
             return { created: st !== "already", repo };
           }
           if (channel === "inf:repos:configure") {
-            const id = args[0] as string;
+            const [id, patch] = args as [string, Record<string, unknown>];
             const idx = Number(id.slice(2));
+            configuredByIdx.set(idx, patch);
             if (combo[idx] === "configure-failed") throw new Error(`cfg-${idx}`);
-            return { ...repoView(id, `p${idx}`, `/tmp/p${idx}`, null), rigor: "reviewed" };
+            return { ...repoView(id, `p${idx}`, `/tmp/p${idx}`, null), ...patch };
           }
           throw new Error(`unexpected ${channel}`);
         }) as CoreDispatch);
 
+        const tokens = combo.map((_, i) => setupRowToken({ kind: "init", name: `p${i}` }));
         const includeValues = combo
-          .map((st, i) => (st === "unticked" ? null : String(i)))
+          .map((st, i) => (st === "unticked" ? null : (tokens[i] ?? null)))
           .filter((v): v is string => v !== null);
+        // Send distinct per-row setting answers for every row, including rows after unticked/failed rows.
+        const perRowAnswers: CardAnswer[] = tokens.flatMap((token, i) => [
+          {
+            name: batchSetupField(token, SETUP_CARD_FIELDS.care),
+            values: [i % 2 === 0 ? "quick" : "reviewed"],
+            changed: true,
+          },
+          {
+            name: batchSetupField(token, SETUP_CARD_FIELDS.autonomy),
+            values: [i === 2 ? "merges" : "asks"],
+            changed: true,
+          },
+        ]);
         const answers: CardAnswer[] = [
           { name: SETUP_CARD_FIELDS.include, values: includeValues, changed: true },
+          ...perRowAnswers,
         ];
         await setups.add(effect.arg, answers);
 
@@ -486,11 +576,21 @@ describe("batch project-setup proposals", () => {
           const row = wake.rows[i];
           if (!row) throw new Error("expected row");
           expect(row.name).toBe(`p${i}`);
-          if (st === "unticked") expect(row.outcome).toBe("not-ticked");
-          else if (st === "already") expect(row.outcome).toBe("already");
-          else if (st === "setup-failed") expect(row.outcome).toBe("failed");
-          else {
+          if (st === "unticked") {
+            expect(row.outcome).toBe("not-ticked");
+            expect(configuredByIdx.has(i)).toBe(false);
+          } else if (st === "already") {
+            expect(row.outcome).toBe("already");
+            expect(configuredByIdx.has(i)).toBe(false);
+          } else if (st === "setup-failed") {
+            expect(row.outcome).toBe("failed");
+            expect(configuredByIdx.has(i)).toBe(false);
+          } else {
             expect(row.outcome).toBe("added");
+            expect(configuredByIdx.get(i)).toEqual({
+              rigor: i % 2 === 0 ? "quick" : "reviewed",
+              ...(i === 2 ? { autonomy: true } : {}),
+            });
             if (st === "configure-failed" && row.outcome === "added") {
               expect(row.reason).toContain(`cfg-${i}`);
             }
@@ -520,8 +620,11 @@ describe("batch project-setup proposals", () => {
     for (const size of [2, 3]) {
       for (const combo of tuples(size)) {
         checkedCases++;
+        const checkedNames: string[] = [];
         const { setups, cards } = makeHarness(async (spec) => {
-          const idx = Number((spec.kind === "init" ? spec.name : "p0").slice(1));
+          const name = spec.kind === "init" ? spec.name : "p0";
+          checkedNames.push(name);
+          const idx = Number(name.slice(1));
           const kind = combo[idx];
           if (kind === "refused") throw new Error(`bad-${idx}`);
           if (kind === "already") {
@@ -534,11 +637,18 @@ describe("batch project-setup proposals", () => {
           kind: "batch" as const,
           projects: combo.map((_, i) => ({ kind: "init" as const, name: `p${i}` })),
         };
-        const firstRefused = combo.indexOf("refused");
-        if (firstRefused >= 0) {
-          await expect(setups.propose(proposal)).rejects.toThrow(
-            `p${firstRefused}: bad-${firstRefused}`,
+        const refusedIndices = combo
+          .map((o, i) => (o === "refused" ? i : -1))
+          .filter((i) => i >= 0);
+        if (refusedIndices.length > 0) {
+          const err = await setups.propose(proposal).then(
+            () => "",
+            (error: Error) => error.message,
           );
+          expect(checkedNames).toEqual(combo.map((_, i) => `p${i}`));
+          for (const idx of refusedIndices) {
+            expect(err).toContain(`p${idx}: bad-${idx}`);
+          }
           expect(cards).toHaveLength(0);
           continue;
         }

@@ -1,2 +1,0 @@
-`projectSetupProposalSchema` gains a `batch` form carrying 2 to 24 project proposals (each with an optional one-line `note`) and one shared `work`, and `projectSetupOfferSchema` is joined by `projectSetupBatchOfferSchema` on the existing `add-project` and `decline-project` host ops.
-An older side without this change accepts only single `clone`, `init` and `adopt` proposals and single setup offers, and refuses `kind: "batch"`.

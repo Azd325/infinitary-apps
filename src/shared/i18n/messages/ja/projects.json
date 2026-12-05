@@ -49,7 +49,7 @@
   "projectsSetupBatchAdd": "プロジェクトを追加",
   "projectsSetupBatchLead": "一等航海士がこれらのプロジェクトの追加を求めています。スキップしたいもののチェックを外すか、行を開いて設定を変更してください。「プロジェクトを追加」をクリックするまで、何も変更されません。",
   "projectsSetupBatchListLegend": "追加するプロジェクト",
-  "projectsSetupBatchSettings": "設定",
+  "projectsSetupBatchSuggested": "提案",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "other": "{count}件のプロジェクトを追加しますか？"

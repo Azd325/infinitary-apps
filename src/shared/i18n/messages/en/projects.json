@@ -57,7 +57,7 @@
   "projectsSetupBatchAdd": "Add projects",
   "projectsSetupBatchLead": "Your first mate asks to add these projects. Untick any you want to skip, or open a row to change its settings. Nothing changes until you click Add projects.",
   "projectsSetupBatchListLegend": "Projects to add",
-  "projectsSetupBatchSettings": "Settings",
+  "projectsSetupBatchSuggested": "Suggested",
   "projectsSetupBatchTitle": {
     "plural": "count",
     "one": "Add {count} project?",
