@@ -442,10 +442,8 @@ export class CrewStarts {
       // A task on a computer that runs work takes a model only that
       // computer's own subscriptions serve; with none, it does not start,
       // and nothing is made there for it.
-      if (placed && spec.routed && !spec.routed.choice) {
-        const who = this.core.options.machines?.placeOf(machine).who ?? "That computer";
-        throw noModelThere(spec.routed, machine, who);
-      }
+      if (placed && spec.routed && !spec.routed.choice)
+        throw noModelThere(spec.routed, machine, this.core.options.machines?.placeOf(machine).who);
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))

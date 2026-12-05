@@ -91,7 +91,8 @@ export function noModelHere(routed: RouteResult): Error {
  * sign-ins: a spent allowance names itself; otherwise that computer holds no
  * sign-in that can take it, and the captain signs one in there.
  */
-export function noModelThere(routed: RouteResult, deviceId: string, who: string): Error {
+// i18n-exempt: the fallback name for a computer that starts.ts gives its other start failures
+export function noModelThere(routed: RouteResult, deviceId: string, who = "That computer"): Error {
   return (
     spentStartError(routed, deviceId, who, who) ??
     new Error(
