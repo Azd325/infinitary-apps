@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ACCOUNT_LABEL_MAX, accountViewSchema } from "../accounts";
-import { allowanceReaderCheckSchema, allowanceReaderCommandSchema } from "../allowanceReader";
 import { useOnSchema } from "../accountUseOn";
+import { allowanceReaderCheckSchema, allowanceReaderCommandSchema } from "../allowanceReader";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
