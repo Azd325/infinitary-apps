@@ -76,13 +76,19 @@ one() {
 
 mkdir -p "$EVIDENCE"
 DEB="$(one '*.deb')"
-UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
+# azure.archive.ubuntu.com serves x86_64/i386 only; arm64 uses ports.ubuntu.com
+# (already in the image's ubuntu.sources) after any runner mirror in apt-mirrors.txt.
+UBUNTU_MIRRORS=""
+if [[ "$(uname -m)" == x86_64 ]]; then
+  UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
+fi
 SHARED_APT=()
 if [[ "$SYSTEM" == ubuntu ]]; then
   SHARED_APT=(-v "$(mktemp -d):/var/cache/infinitary-apt" -e UBUNTU_APT=/var/cache/infinitary-apt)
 fi
 if [[ -f /etc/apt/apt-mirrors.txt ]]; then
   UBUNTU_MIRRORS="$(awk '$1 ~ /^http:\/\// { print $1 }' /etc/apt/apt-mirrors.txt | xargs) $UBUNTU_MIRRORS"
+  UBUNTU_MIRRORS="$(echo "$UBUNTU_MIRRORS" | xargs)"
 fi
 NODE="$(command -v node)"
 NODE_DIR="$(dirname "$(dirname "$NODE")")"
