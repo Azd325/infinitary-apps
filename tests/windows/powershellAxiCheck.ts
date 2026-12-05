@@ -380,7 +380,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const payload = join(dir, `payload-${ps.name.replace(/\W+/g, "")}.js`);
       writeFileSync(
         payload,
-        `console.log(process.pid);process.stdin.resume();process.stdin.on('data',d=>{if(String(d).includes('finish'))process.exit(7)});`,
+        `process.stdout.write(String(process.pid)+'\\n');process.stdin.resume();process.stdin.on('data',d=>{if(String(d).includes('finish'))process.exit(7)});`,
       );
       const child = spawn(
         ps.exe,
