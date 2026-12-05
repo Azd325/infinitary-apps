@@ -282,6 +282,7 @@ export class CardActions {
         notes?.length || pasted
           ? [typed, ...noteTexts(notes ?? [])].filter(Boolean).join("\n")
           : undefined;
+      const place = this.core.options.captainPlaces?.place();
       this.core
         .hooks()
         .converseAboutCard?.(
@@ -293,7 +294,7 @@ export class CardActions {
           asked.id,
           projectFilter,
           kept,
-          this.core.options.captainPlaces?.place(),
+          ...(place ? [place] : []),
         );
       return this.core.cards.thread(id);
     }
