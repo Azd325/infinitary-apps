@@ -24,7 +24,7 @@ import { BATCH_WORDS } from "./words";
 const PRACTICE_BASE_REF = "refs/infinitary/practice/base";
 const PRACTICE_HEAD_REF = "refs/infinitary/practice/head";
 
-export type PracticeLineState = "fits" | "rebuilding" | "waiting-repair" | "waiting-parent";
+export type PracticeLineState = "fits" | "rebuilding" | "waiting-repair";
 
 export type BatchPracticeSnapshot = {
   /** The open batch head practiced against, or null when practiced against the default branch alone. */
@@ -311,15 +311,8 @@ export class BatchPractice {
         snapshotEntries.push({ taskId: change.taskId, head: change.head, state: "fits" });
         continue;
       }
-      if (result.waiting?.some((w) => w.taskId === change.taskId && w.head === change.head)) {
-        snapshotEntries.push({
-          taskId: change.taskId,
-          head: change.head,
-          state: "waiting-parent",
-          ...(change.after ? { ahead: change.after } : {}),
-        });
+      if (result.waiting?.some((w) => w.taskId === change.taskId && w.head === change.head))
         continue;
-      }
       const left = result.leftOut.find((entry) => entry.change.taskId === change.taskId);
       if (left?.stackMain) {
         if (!stands()) return;
@@ -329,15 +322,7 @@ export class BatchPractice {
       if (!left?.clash) continue;
       // A stacked change and a part built on another's version keep their own place, until
       // that part merged: then it is a change of its own (INF-6854).
-      if (!left.stackFrom && (change.after ? !baseMerged(change.after) : change.base)) {
-        snapshotEntries.push({
-          taskId: change.taskId,
-          head: change.head,
-          state: "waiting-parent",
-          ...(change.after ? { ahead: change.after } : {}),
-        });
-        continue;
-      }
+      if (!left.stackFrom && (change.after ? !baseMerged(change.after) : change.base)) continue;
       // The rebuild owner alone can supply a usable target for an intervening clash.
       if (left.stackFrom) outcomes.set(change.taskId, "wait");
       const earlier = [...clashing];
@@ -387,18 +372,18 @@ export class BatchPractice {
       }
       // A change that also clashes with an earlier one still to be rebuilt waits for that
       // rebuild, so its crewmate rebuilds once, on a version that carries both.
-      let waits = false;
+      let waitsOnEarlier: BatchChange | undefined;
       for (const before of mainClash ? [] : earlier)
         if (await versionsClash(repo.path, before.head, change.head, from)) {
-          waits = true;
+          waitsOnEarlier = before;
           break;
         }
-      if (waits) {
+      if (waitsOnEarlier) {
         snapshotEntries.push({
           taskId: change.taskId,
           head: change.head,
           state: "waiting-repair",
-          ...(earlier.at(-1) ? { ahead: earlier.at(-1)?.taskId } : {}),
+          ahead: waitsOnEarlier.taskId,
         });
         continue;
       }

@@ -468,6 +468,7 @@
 "batchesPanelWaitsRebuilding" = "قيد إعادة البناء للدفعة التالية";
 "batchesPanelWaitsRebuildingAhead" = "قيد إعادة البناء للدفعة التالية (تعارض مع %1$@)";
 "batchesPanelWaitsRepair" = "بانتظار إصلاح سابق قبل إعادة البناء";
+"batchesPanelWaitsRepairAhead" = "بانتظار إصلاح %1$@ قبل إعادة البناء";
 "batchesPanelWhoApprove" = "أعدّ %1$@ تصحيحًا. ينتظر موافقتك.";
 "batchesPanelWhoCard" = "%1$@ ينتظر إجابتك على بطاقته.";
 "batchesPanelWhoFixing" = "%1$@ يصلحها. ينضم تصحيحه إلى هذه الدفعة وتعمل الفحوصات مجددًا.";

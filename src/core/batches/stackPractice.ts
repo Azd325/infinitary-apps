@@ -43,7 +43,12 @@ export function resolveStackDisposition(input: {
     stackStands(options, repo, record.open.members)
   )
     return "carry";
-  if (record.open?.stale || (record.open?.hold && record.open.hold.head !== record.open.head))
+  if (
+    record.open?.stale ||
+    (record.open?.hold &&
+      (record.open.hold.head !== record.open.head ||
+        !record.open.members.every((m) => options.approved(m.taskId, m.head, repo) === true)))
+  )
     return "wait";
   const key = practice.key(repo, record);
   const outcome = practice.stack(repo, key, taskId);

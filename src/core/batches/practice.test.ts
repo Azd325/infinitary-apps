@@ -22,6 +22,7 @@ import { type CombineInput, combine, LEFT_OUT_WORDS, PRACTICE_REF_PREFIX } from 
 import { combined, toldRebuild } from "./line";
 import { BatchPractice } from "./practice";
 import { BatchRebuilds } from "./rebuild";
+import { resolveStackDisposition } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -689,5 +690,140 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(approved.told).toHaveLength(2);
     expect(approved.told[1]?.reason).toBe(LEFT_OUT_WORDS.batchChanged(obsoleteTarget.on));
     expect(approved.told[1]?.told.members).toEqual([{ taskId: m1.taskId, head: m1.head }]);
+  });
+
+  // Intent: INF-9284 finding 1 (held-recover-wake): resolveStackDisposition mirrors practice.run's
+  // held guard so an unapproved held member answers "wait" instead of triggering a baseMovedWake.
+  it("answers wait from resolveStackDisposition when a held batch member is not approved", () => {
+    const repo = { id: "repo-meter", path: "/tmp/repo", origin: null } as unknown as RepoView;
+    const parent: BatchChange = {
+      taskId: "t-parent",
+      branch: "inf/parent",
+      head: "1".repeat(40),
+      title: "feat: parent",
+      body: "",
+      at: 100,
+    };
+    const child: BatchChange = {
+      taskId: "t-child",
+      branch: "inf/child",
+      head: "2".repeat(40),
+      title: "feat: child",
+      body: "",
+      at: 200,
+      after: parent.taskId,
+      base: parent.branch,
+      admission: {
+        approval: "a-child",
+        base: "0".repeat(40),
+        parent: {
+          child: "2".repeat(40),
+          task: parent.taskId,
+          branch: parent.branch,
+          permission: "a-parent",
+          head: "0".repeat(40),
+          base: "9".repeat(40),
+        },
+      },
+    };
+    const heldHead = "a".repeat(40);
+    const record: BatchRecord = {
+      ...EMPTY_BATCH_RECORD,
+      open: {
+        branch: "infinitary-batch/1",
+        base: "9".repeat(40),
+        head: heldHead,
+        since: 100,
+        members: [{ ...parent, commit: heldHead }],
+        hold: { at: 200, head: heldHead, reason: "checks", checks: ["unit"] },
+        holds: 1,
+      },
+      line: [child],
+    };
+    const scheduled: string[] = [];
+    const disposition = resolveStackDisposition({
+      options: {
+        practice: true,
+        stackReplay: () => ({
+          original: { head: "0".repeat(40), base: "9".repeat(40) },
+          steps: [{ head: parent.head, base: "9".repeat(40) }],
+        }),
+        approved: (taskId: string) => taskId !== parent.taskId,
+      } as unknown as Parameters<typeof resolveStackDisposition>[0]["options"],
+      repo,
+      record,
+      practice: new BatchPractice({
+        options: {} as never,
+        record: () => record,
+        save: (_id, next) => next,
+        stillAt: () => true,
+        tellOpen: () => {},
+      }),
+      stackProbes: new Map(),
+      schedulePractice: (_r, key) => scheduled.push(key),
+      taskId: child.taskId,
+      childHead: child.head,
+      parentId: parent.taskId,
+      parentHead: parent.head,
+    });
+    expect(disposition).toBe("wait");
+    expect(scheduled).toEqual([]);
+  });
+
+  // Intent: INF-9159 simultaneous clicks scenario: when two merge clicks arrive while practice
+  // is between combine and stands(), the stale run tells nothing and the next run tells once.
+  it("drops a stale practice run when simultaneous clicks arrive mid-combine and wakes once on recheck", async () => {
+    const at = host();
+    const first = report(at, "task-first", "'PDF', 'CSV'", 1_000);
+    const second = report(at, "task-second", "'PDF', 'JSON'", 2_000);
+    const third = change(at, {
+      taskId: "task-third",
+      title: "fix(report): title",
+      files: { "src/title.ts": "export const title = 'Report';\n" },
+      approvedAt: 3_000,
+    });
+    let record: BatchRecord = { ...EMPTY_BATCH_RECORD, line: [first] };
+    const told: Told[] = [];
+    const forge = { defaultBranch: async () => "main" } as unknown as Forge;
+    const repo = { id: "repo-meter", path: at.home, origin: null } as unknown as RepoView;
+    let injected = false;
+    const practice = new BatchPractice({
+      options: {
+        combine: async (input) => {
+          const out = await combine(input);
+          if (!injected) {
+            injected = true;
+            // Two merge clicks arrive while the first practice combine was running.
+            record = { ...record, line: [first, second, third] };
+          }
+          return out;
+        },
+        forgeFor: () => forge,
+        live: () => true,
+        now: () => AT,
+        rebuild: ({ change: c, reason, told: t, carries }) =>
+          told.push({ taskId: c.taskId, reason, told: t, carries: carries.map((x) => x.title) }),
+        taskNote: () => {},
+      },
+      approved: () => true,
+      record: () => record,
+      save: (_id, next) => {
+        record = next;
+        return next;
+      },
+      stillAt: () => true,
+      tellOpen: () => {},
+    });
+
+    // First run sees inputs moved before stands(): tells nothing and does not cache stale state.
+    await practice.run(repo);
+    expect(told).toEqual([]);
+    expect(practice.snapshot(repo.id, record)).toBeUndefined();
+
+    // Next pass runs against the updated line: tells task-second once and no duplicate wake.
+    await practice.run(repo);
+    expect(told.map((entry) => entry.taskId)).toEqual(["task-second"]);
+    await practice.run(repo);
+    expect(told).toHaveLength(1);
   });
 });

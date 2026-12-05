@@ -468,6 +468,7 @@
 "batchesPanelWaitsRebuilding" = "Wird für den nächsten Batch neu gebaut";
 "batchesPanelWaitsRebuildingAhead" = "Wird für den nächsten Batch neu gebaut (Konflikt mit %1$@)";
 "batchesPanelWaitsRepair" = "Wartet vor dem Neubau auf eine frühere Reparatur";
+"batchesPanelWaitsRepairAhead" = "Wartet vor dem Neubau auf die Reparatur von %1$@";
 "batchesPanelWhoApprove" = "%1$@ hat eine Korrektur erstellt. Sie wartet auf deine Bestätigung.";
 "batchesPanelWhoCard" = "%1$@ wartet auf deine Antwort auf seiner Karte.";
 "batchesPanelWhoFixing" = "%1$@ korrigiert es. Die Korrektur kommt in dieses Bündel, und die Überprüfungen laufen erneut.";

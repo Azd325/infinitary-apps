@@ -253,28 +253,68 @@ describe("mixed-base child descending from an older batch and its approved paren
 
     const mergedWith = (taskId: string) => (taskId === m0.taskId ? m0.head : undefined);
 
-    // Position 2 (immediately after parent): 0 conflicts and only child's own credit/files.
+    // An intervening change moves p1..p4 from main -> main-v2 after parent, so replaying child
+    // from oldBatch (where p1..p4 were 0) clashes in all 4 files, while replaying from parent
+    // (where p1..p4 already match main) combines with 0 conflicts.
+    const pos2Move = change(at, {
+      taskId: "pos2-move",
+      title: "feat: move p1..p4 on top of main",
+      approvedAt: 220,
+      files: {
+        "src/p1.ts": "export const p1 = 'main-v2';\n",
+        "src/p2.ts": "export const p2 = 'main-v2';\n",
+        "src/p3.ts": "export const p3 = 'main-v2';\n",
+        "src/p4.ts": "export const p4 = 'main-v2';\n",
+      },
+    });
+    const conflictsAt = (ontoHead: string, mergeBase: string) => {
+      try {
+        run(
+          at.home,
+          "merge-tree",
+          "--write-tree",
+          "--name-only",
+          "--no-messages",
+          `--merge-base=${mergeBase}`,
+          ontoHead,
+          childOnCleanParent.head,
+        );
+        return [];
+      } catch (caught) {
+        return String((caught as { stdout?: unknown }).stdout ?? "")
+          .trim()
+          .split("\n")
+          .slice(1)
+          .filter(Boolean);
+      }
+    };
+
+    // Position 2 (after parent + non-overlapping p1..p4 update): 0 conflicts through combine
+    // (fixture check confirms oldBatch boundary would falsely clash on 4 files).
     const pos2 = await combine({
       repoDir: at.home,
       defaultBranch: "main",
       at: AT,
-      changes: [cleanParent, childOnCleanParent],
+      changes: [cleanParent, pos2Move, childOnCleanParent],
       mergedWith,
     });
     expect(pos2.leftOut).toEqual([]);
     expect(pos2.members.map((m) => m.taskId)).toEqual([
       cleanParent.taskId,
+      pos2Move.taskId,
       childOnCleanParent.taskId,
     ]);
-    const childCommit = pos2.members[1]?.commit ?? "";
+    const childCommit = pos2.members[2]?.commit ?? "";
     expect(run(at.home, "show", "--format=%an", "--no-patch", childCommit)).toBe("Grace Crew");
     const changedAtPos2 = run(at.home, "diff", "--name-only", `${childCommit}^`, childCommit).split(
       "\n",
     );
     expect(changedAtPos2).not.toContain("src/parentExtra.ts");
     expect(changedAtPos2).toContain("src/childOnly.ts");
+    // Fixture confirmation: replaying from oldBatch onto pos2Move would falsely clash in 4 files.
+    expect(conflictsAt(pos2.members[1]?.commit ?? "", oldBatch.head)).toHaveLength(4);
 
-    // Position 4 (kept-files member edits placedSessions.ts): 1 genuine conflict naming keptFiles.
+    // Position 4 (kept-files member edits placedSessions.ts): combine leaves child out naming keptFiles.
     const keptFiles = change(at, {
       taskId: "pos4-kept-files",
       title: "feat: kept files",
@@ -296,8 +336,11 @@ describe("mixed-base child descending from an older batch and its approved paren
       stackFrom: cleanParent.head,
       clash: true,
     });
+    // Fixture confirmation: exactly 1 conflicting path from cleanParent.head at position 4.
+    expect(conflictsAt(pos4.head, cleanParent.head)).toEqual(["src/core/placed/placedSessions.ts"]);
 
-    // Position 24/29 (translation member edits all 9 locale files): 10 total conflicting paths.
+    // Position 24/29 (translation member edits all 9 locale files): combine leaves child out;
+    // fixture merge-tree from cleanParent.head confirms 10 conflicting paths (1 + 9).
     const transFiles: Record<string, string> = {};
     for (const loc of locales) transFiles[`i18n/${loc}.json`] = `{"sub":"reasoning-${loc}"}\n`;
     const pos24Member = change(at, {
@@ -320,24 +363,7 @@ describe("mixed-base child descending from an older batch and its approved paren
       stackFrom: cleanParent.head,
       clash: true,
     });
-    // Verify exact conflicting path count (1 + 9 = 10) using git merge-tree with parent base.
-    let conflictOutput = "";
-    try {
-      run(
-        at.home,
-        "merge-tree",
-        "--write-tree",
-        "--name-only",
-        "--no-messages",
-        `--merge-base=${cleanParent.head}`,
-        pos24.head,
-        childOnCleanParent.head,
-      );
-    } catch (caught) {
-      conflictOutput = String((caught as { stdout?: unknown }).stdout ?? "");
-    }
-    const conflictingPaths = conflictOutput.trim().split("\n").slice(1).filter(Boolean);
-    expect(conflictingPaths).toHaveLength(10);
+    expect(conflictsAt(pos24.head, cleanParent.head)).toHaveLength(10);
 
     // Unmet carrier constraint (m0 neither ahead nor merged) still refuses the child as batchChanged.
     const missingCarrier = await combine({
@@ -373,7 +399,19 @@ describe("mixed-base child descending from an older batch and its approved paren
       files: { "src/parent.ts": "export const parent = 1;\n" },
       approvedAt: 200,
     });
-    // Child merges parent and oldBatch (incomparable bases), plus adds a file on oldBatch's side.
+    // An intervening member edits src/parent.ts differently after parent.
+    const intervening = {
+      ...change(at, {
+        taskId: "intervening",
+        title: "feat: update parent file",
+        from: parent.head,
+        files: { "src/parent.ts": "export const parent = 2;\n" },
+        approvedAt: 250,
+      }),
+      after: parent.taskId,
+      base: parent.branch,
+    };
+    // Child merges parent and oldBatch (incomparable bases), plus adds its own file.
     run(at.work, "checkout", "--quiet", "-B", "fm/incomparable", oldBatch.head);
     run(at.work, "merge", "--quiet", "--no-ff", parent.head, "-m", "merge parent");
     const { writeFileSync } = await import("node:fs");
@@ -393,17 +431,21 @@ describe("mixed-base child descending from an older batch and its approved paren
       base: parent.branch,
       onBatch: { head: oldBatch.head, members: [{ taskId: m0.taskId, head: m0.head }] },
     };
-    // Because oldBatch.head is not an ancestor of parent.head, combine does NOT narrow to parent.head;
-    // it uses onBatch.head and therefore sees parent's file as part of onBatch..child.
+    // Because oldBatch.head is not an ancestor of parent.head, combine refuses the narrower
+    // parent range and measures from oldBatch.head, which clashes on src/parent.ts (whereas
+    // wrongly narrowing to parent.head would silently accept it).
     const result = await combine({
       repoDir: at.home,
       defaultBranch: "main",
       at: AT,
-      changes: [m0, parent, child],
+      changes: [m0, parent, intervening, child],
     });
-    expect(result.members.map((m) => m.taskId)).toEqual([m0.taskId, parent.taskId, child.taskId]);
-    // Because parent is not an ancestor chain over oldBatch, authoredFrom was NOT used:
-    // verify `appliedParent` is absent and no narrower parent shortcut was taken.
-    expect(result.members[2]?.appliedParent).toBeUndefined();
+    expect(result.members.map((m) => m.taskId)).toEqual([
+      m0.taskId,
+      parent.taskId,
+      intervening.taskId,
+    ]);
+    expect(result.leftOut).toHaveLength(1);
+    expect(result.leftOut[0]?.reason).toContain(oldBatch.head);
   });
 });

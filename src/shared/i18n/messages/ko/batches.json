@@ -154,6 +154,7 @@
   "batchesPanelWaitsRebuilding": "다음 배치를 위해 재구성 중",
   "batchesPanelWaitsRebuildingAhead": "다음 배치를 위해 재구성 중 ({key}와 충돌)",
   "batchesPanelWaitsRepair": "재구성 전 이전 복구를 기다리는 중",
+  "batchesPanelWaitsRepairAhead": "재구성 전 {key}의 복구를 기다리는 중",
   "batchesPanelWhoApprove": "{key}이(가) 수정을 만들었어요. 승인을 기다려요.",
   "batchesPanelWhoCard": "{key}이(가) 카드에서 답을 기다려요.",
   "batchesPanelWhoFixing": "{key}이(가) 수정하고 있어요. 수정이 이 일괄 끌어오기 요청에 들어가고 검사가 다시 실행돼요.",

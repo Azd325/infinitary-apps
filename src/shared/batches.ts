@@ -839,7 +839,7 @@ export const batchesViewSchema = z.object({
           /** Declared the held batch's fix. */
           fix: z.boolean(),
           /** Latest waiting-line practice result for this version, when known. */
-          practice: z.enum(["fits", "rebuilding", "waiting-repair", "waiting-parent"]).optional(),
+          practice: z.enum(["fits", "rebuilding", "waiting-repair"]).optional(),
           /** Key of the change ahead it clashed with or waits on in practice, when known. */
           practiceAheadKey: z.string().nullable().optional(),
         }),

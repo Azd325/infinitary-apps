@@ -166,6 +166,7 @@
   "batchesPanelWaitsRebuilding": "Rebuilding for the next batch",
   "batchesPanelWaitsRebuildingAhead": "Rebuilding for the next batch (clashed with {key})",
   "batchesPanelWaitsRepair": "Waiting for an earlier repair before rebuilding",
+  "batchesPanelWaitsRepairAhead": "Waiting for {key}’s repair before rebuilding",
   "batchesPanelWhoApprove": "{key} made a fix. It waits for your approval.",
   "batchesPanelWhoCard": "{key} waits for your answer on its card.",
   "batchesPanelWhoFixing": "{key} is fixing it. Its fix joins this batch and the checks run again.",

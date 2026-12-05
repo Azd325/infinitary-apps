@@ -16704,7 +16704,7 @@ ${events}` : prompt;
             /** Declared the held batch's fix. */
             fix: boolean(),
             /** Latest waiting-line practice result for this version, when known. */
-            practice: _enum(["fits", "rebuilding", "waiting-repair", "waiting-parent"]).optional(),
+            practice: _enum(["fits", "rebuilding", "waiting-repair"]).optional(),
             /** Key of the change ahead it clashed with or waits on in practice, when known. */
             practiceAheadKey: string().nullable().optional()
           })
@@ -20130,9 +20130,10 @@ ${events}` : prompt;
       repoId: string()
     }),
     /**
-     * A project's open batch's checks read differently, or went with the
-     * batch (docs/forge.md, "The Batches panel"): the Batches panel reads it
-     * again; no feed line. The reading is kept in memory, never on the record.
+     * A project's open batch's checks reading or waiting-line practice snapshot
+     * read differently, or went with the batch (docs/forge.md, "The Batches panel"):
+     * the Batches panel reads it again; no feed line. Both readings are kept in
+     * memory, never on the record.
      */
     object({
       type: literal("batch_checks"),

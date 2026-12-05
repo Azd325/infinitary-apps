@@ -468,6 +468,7 @@
 "batchesPanelWaitsRebuilding" = "En reconstruction pour le prochain lot";
 "batchesPanelWaitsRebuildingAhead" = "En reconstruction pour le prochain lot (conflit avec %1$@)";
 "batchesPanelWaitsRepair" = "Attend une réparation précédente avant de reconstruire";
+"batchesPanelWaitsRepairAhead" = "Attend la réparation de %1$@ avant de reconstruire";
 "batchesPanelWhoApprove" = "%1$@ a préparé un correctif. Il attend votre approbation.";
 "batchesPanelWhoCard" = "%1$@ attend votre réponse sur sa carte.";
 "batchesPanelWhoFixing" = "%1$@ le corrige. Son correctif rejoint ce lot et les vérifications s’exécutent à nouveau.";

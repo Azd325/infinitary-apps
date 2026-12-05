@@ -589,6 +589,14 @@ describe("a change built on another change's approved version", () => {
             const other = result[between] as string;
             expect(atById.get(other) ?? 0).toBeLessThan(childTime);
           }
+          // No unblocked earlier-approved unrelated change is ever jumped over by child.
+          for (const other of ids) {
+            if (other === child || (atById.get(other) ?? 0) >= childTime) continue;
+            const otherParent = topology.after[other];
+            const otherReadyBeforeChild =
+              otherParent === undefined || result.indexOf(otherParent) < childAt;
+            if (otherReadyBeforeChild) expect(result.indexOf(other)).toBeLessThan(childAt);
+          }
         }
         checked++;
       }

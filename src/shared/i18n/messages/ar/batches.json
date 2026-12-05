@@ -214,6 +214,7 @@
   "batchesPanelWaitsRebuilding": "قيد إعادة البناء للدفعة التالية",
   "batchesPanelWaitsRebuildingAhead": "قيد إعادة البناء للدفعة التالية (تعارض مع {key})",
   "batchesPanelWaitsRepair": "بانتظار إصلاح سابق قبل إعادة البناء",
+  "batchesPanelWaitsRepairAhead": "بانتظار إصلاح {key} قبل إعادة البناء",
   "batchesPanelWhoApprove": "أعدّ {key} تصحيحًا. ينتظر موافقتك.",
   "batchesPanelWhoCard": "{key} ينتظر إجابتك على بطاقته.",
   "batchesPanelWhoFixing": "{key} يصلحها. ينضم تصحيحه إلى هذه الدفعة وتعمل الفحوصات مجددًا.",

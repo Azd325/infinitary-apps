@@ -555,7 +555,7 @@ export type PanelBatchRepo = {
     at: number;
     afterKey: string | null;
     fix: boolean;
-    practice?: "fits" | "rebuilding" | "waiting-repair" | "waiting-parent";
+    practice?: "fits" | "rebuilding" | "waiting-repair";
     practiceAheadKey?: string | null;
   })[];
   open: {

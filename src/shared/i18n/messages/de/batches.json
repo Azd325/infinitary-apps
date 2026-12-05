@@ -166,6 +166,7 @@
   "batchesPanelWaitsRebuilding": "Wird für den nächsten Batch neu gebaut",
   "batchesPanelWaitsRebuildingAhead": "Wird für den nächsten Batch neu gebaut (Konflikt mit {key})",
   "batchesPanelWaitsRepair": "Wartet vor dem Neubau auf eine frühere Reparatur",
+  "batchesPanelWaitsRepairAhead": "Wartet vor dem Neubau auf die Reparatur von {key}",
   "batchesPanelWhoApprove": "{key} hat eine Korrektur erstellt. Sie wartet auf deine Bestätigung.",
   "batchesPanelWhoCard": "{key} wartet auf deine Antwort auf seiner Karte.",
   "batchesPanelWhoFixing": "{key} korrigiert es. Die Korrektur kommt in dieses Bündel, und die Überprüfungen laufen erneut.",

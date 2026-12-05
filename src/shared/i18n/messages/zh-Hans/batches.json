@@ -154,6 +154,7 @@
   "batchesPanelWaitsRebuilding": "正在为下一批次重建",
   "batchesPanelWaitsRebuildingAhead": "正在为下一批次重建（与 {key} 冲突）",
   "batchesPanelWaitsRepair": "等待前序修复完成后再重建",
+  "batchesPanelWaitsRepairAhead": "等待 {key} 修复完成后再重建",
   "batchesPanelWhoApprove": "{key} 做了一个修正，正在等你批准。",
   "batchesPanelWhoCard": "{key} 在它的卡片上等你回答。",
   "batchesPanelWhoFixing": "{key} 正在修正。修正会加入这批改动，检查会重新运行。",

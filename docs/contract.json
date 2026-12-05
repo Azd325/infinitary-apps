@@ -10910,8 +10910,7 @@
                         "enum": [
                           "fits",
                           "rebuilding",
-                          "waiting-repair",
-                          "waiting-parent"
+                          "waiting-repair"
                         ]
                       },
                       "practiceAheadKey": {

@@ -468,6 +468,7 @@
 "batchesPanelWaitsRebuilding" = "正在为下一批次重建";
 "batchesPanelWaitsRebuildingAhead" = "正在为下一批次重建（与 %1$@ 冲突）";
 "batchesPanelWaitsRepair" = "等待前序修复完成后再重建";
+"batchesPanelWaitsRepairAhead" = "等待 %1$@ 修复完成后再重建";
 "batchesPanelWhoApprove" = "%1$@ 做了一个修正，正在等你批准。";
 "batchesPanelWhoCard" = "%1$@ 在它的卡片上等你回答。";
 "batchesPanelWhoFixing" = "%1$@ 正在修正。修正会加入这批改动，检查会重新运行。";

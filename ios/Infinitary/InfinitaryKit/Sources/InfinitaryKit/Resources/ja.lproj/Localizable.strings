@@ -468,6 +468,7 @@
 "batchesPanelWaitsRebuilding" = "次のバッチに向けて再構築中";
 "batchesPanelWaitsRebuildingAhead" = "次のバッチに向けて再構築中（%1$@ と競合）";
 "batchesPanelWaitsRepair" = "再構築の前に先行の修復を待機中";
+"batchesPanelWaitsRepairAhead" = "再構築の前に %1$@ の修復を待機中";
 "batchesPanelWhoApprove" = "%1$@ が修正を作りました。あなたの承認を待っています。";
 "batchesPanelWhoCard" = "%1$@ がカードであなたの回答を待っています。";
 "batchesPanelWhoFixing" = "%1$@ が修正しています。修正はこの一括プルリクエストに加わり、チェックがもう一度実行されます。";

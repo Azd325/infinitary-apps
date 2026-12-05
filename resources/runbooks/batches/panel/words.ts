@@ -257,20 +257,32 @@ export function practiceSummary(repo: PanelBatchRepo): string[] {
 /** Why one change in line waits, in full, for the details card. */
 export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][number]): string {
   if (change.fix) return m.batchesPanelWaitsFix();
-  if (change.practice === "rebuilding")
-    return change.practiceAheadKey
-      ? m.batchesPanelWaitsRebuildingAhead({ key: change.practiceAheadKey })
-      : m.batchesPanelWaitsRebuilding();
-  if (change.practice === "waiting-repair") return m.batchesPanelWaitsRepair();
-  if (change.practice === "fits")
-    return change.afterKey
-      ? m.batchesPanelWaitsFitsAfter({ key: change.afterKey })
-      : m.batchesPanelWaitsFits();
-  if (change.afterKey) return m.batchesPanelWaitsAfter({ key: change.afterKey });
-  if (repo.paused != null) return m.batchesPanelWaitsPaused();
-  if (repo.open?.number) return m.batchesPanelWaitsBatch({ number: String(repo.open.number) });
-  if (repo.nextBatchAt !== null) return m.batchesPanelWaitsGap({ time: clock(repo.nextBatchAt) });
-  return m.batchesPanelWaitsNow();
+  const base = change.afterKey
+    ? m.batchesPanelWaitsAfter({ key: change.afterKey })
+    : repo.paused != null
+      ? m.batchesPanelWaitsPaused()
+      : repo.open?.number
+        ? m.batchesPanelWaitsBatch({ number: String(repo.open.number) })
+        : repo.nextBatchAt !== null
+          ? m.batchesPanelWaitsGap({ time: clock(repo.nextBatchAt) })
+          : m.batchesPanelWaitsNow();
+  if (!change.practice) return base;
+  const parentInOpen = Boolean(
+    change.afterKey && repo.open?.members.some((member) => member.key === change.afterKey),
+  );
+  const practiced =
+    change.practice === "rebuilding"
+      ? change.practiceAheadKey
+        ? m.batchesPanelWaitsRebuildingAhead({ key: change.practiceAheadKey })
+        : m.batchesPanelWaitsRebuilding()
+      : change.practice === "waiting-repair"
+        ? change.practiceAheadKey
+          ? m.batchesPanelWaitsRepairAhead({ key: change.practiceAheadKey })
+          : m.batchesPanelWaitsRepair()
+        : change.afterKey && !parentInOpen
+          ? m.batchesPanelWaitsFitsAfter({ key: change.afterKey })
+          : m.batchesPanelWaitsFits();
+  return `${practiced}. ${base}`;
 }
 
 type LeftOut = PanelBatchRepo["leftOut"][number];

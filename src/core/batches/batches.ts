@@ -264,8 +264,9 @@ export type BatchesOptions = {
   /** A line for the Activity feed, as a fact so it follows the language. */
   note: (fact: Said) => void;
   /**
-   * The open batch's checks reading changed (`checksReading`): the Batches
-   * panel reads the project again. Absent, nobody hears it.
+   * The open batch's checks reading (`checksReading`) or the waiting line's
+   * practice snapshot (`practiceSnapshot`) changed: the Batches panel reads
+   * the project again. Absent, nobody hears it.
    */
   checksRead?: (repoId: string) => void;
   taskNote: (taskId: string, text: string) => void;

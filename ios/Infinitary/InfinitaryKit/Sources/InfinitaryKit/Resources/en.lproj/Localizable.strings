@@ -468,6 +468,7 @@
 "batchesPanelWaitsRebuilding" = "Rebuilding for the next batch";
 "batchesPanelWaitsRebuildingAhead" = "Rebuilding for the next batch (clashed with %1$@)";
 "batchesPanelWaitsRepair" = "Waiting for an earlier repair before rebuilding";
+"batchesPanelWaitsRepairAhead" = "Waiting for %1$@’s repair before rebuilding";
 "batchesPanelWhoApprove" = "%1$@ made a fix. It waits for your approval.";
 "batchesPanelWhoCard" = "%1$@ waits for your answer on its card.";
 "batchesPanelWhoFixing" = "%1$@ is fixing it. Its fix joins this batch and the checks run again.";
