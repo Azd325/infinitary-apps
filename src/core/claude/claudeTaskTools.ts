@@ -10,7 +10,12 @@ import type {
   FileWriteInput,
 } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, ListToolsRequestSchema, McpError } from "@modelcontextprotocol/sdk/types.js";
+import {
+  CallToolRequestSchema,
+  ErrorCode,
+  ListToolsRequestSchema,
+  McpError,
+} from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import {
@@ -19,6 +24,7 @@ import {
   type CrewmateTool,
   type CrewmateToolDelegate,
   toolContent,
+  zodRefusal,
 } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 
@@ -256,15 +262,34 @@ export function claudeToolServer(
     { name: CLAUDE_SEAT_TOOL_SERVER, version: "1.0.0" },
     { capabilities: { tools: {} } },
   );
-  for (const served of claudeToolsOf(tools)) {
+  const handlers = new Map<
+    string,
+    {
+      schema: z.ZodObject;
+      handler: (
+        args: Record<string, unknown>,
+        extra: unknown,
+      ) => Promise<{ content: ReturnType<typeof toolContent> }>;
+    }
+  >();
+  for (const bound of tools) {
+    const served = claudeToolOf(bound);
     server.registerTool(
       served.name,
       { description: served.description, inputSchema: served.inputSchema, _meta: meta },
       served.handler,
     );
+    handlers.set(bound.name, {
+      schema: z.object(zodShapeOf(bound.parameters as JsonSchema)),
+      handler: served.handler as (
+        args: Record<string, unknown>,
+        extra: unknown,
+      ) => Promise<{ content: ReturnType<typeof toolContent> }>,
+    });
   }
   // Replaces the list registerTool installed, which writes each schema back
-  // from its zod; the call path stays the server's own.
+  // from its zod, and replaces its call handler so schema refusals use
+  // `zodRefusal` rather than the SDK's "Input validation error" text.
   server.server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: tools.map((bound) => ({
       name: bound.name,
@@ -273,6 +298,53 @@ export function claudeToolServer(
       _meta: meta,
     })),
   }));
+  server.server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+    const toolName = request.params.name;
+    const entry = handlers.get(toolName);
+    if (!entry) {
+      return {
+        content: [{ type: "text" as const, text: `Tool ${toolName} not found.` }],
+        isError: true,
+      };
+    }
+    const rawArgs = request.params.arguments ?? {};
+    const parsed = entry.schema.safeParse(rawArgs);
+    if (!parsed.success) {
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: `${toolName} refused: ${zodRefusal(parsed.error, { input: rawArgs })}`,
+          },
+        ],
+        isError: true,
+      };
+    }
+    try {
+      return await entry.handler(parsed.data, extra);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `${toolName} refused: ${zodRefusal(error, { input: parsed.data })}`,
+            },
+          ],
+          isError: true,
+        };
+      }
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: error instanceof Error ? error.message : String(error),
+          },
+        ],
+        isError: true,
+      };
+    }
+  });
   return { type: "sdk", name: CLAUDE_SEAT_TOOL_SERVER, instance: server };
 }
 

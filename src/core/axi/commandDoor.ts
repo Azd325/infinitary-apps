@@ -6,6 +6,7 @@ import {
   PROGRAM_ONLY_CHANNELS,
 } from "@shared/ipc";
 import { cutText } from "@shared/textCut";
+import { zodRefusal } from "@shared/zodRefusal";
 import { z } from "zod";
 import { asTheCommand } from "../askedFromTheCommand";
 import { EventJournal, type JournalEntry, type JournalLimits } from "../connection/journal";
@@ -147,15 +148,13 @@ function argumentsOf(channel: CoreInvokeChannel): {
   };
 }
 
-function refusalOf(error: z.ZodError, channel: string): string {
-  const issue = error.issues[0];
-  if (!issue) return `${channel} refused its arguments`;
-  const [first, ...rest] = issue.path;
-  const where =
-    typeof first === "number"
-      ? `argument ${first + 1}${rest.length > 0 ? ` (${rest.join(".")})` : ""}`
-      : "the arguments";
-  return `${channel}: ${where}: ${issue.message}`;
+function refusalOf(error: z.ZodError, channel: string, args: readonly unknown[]): string {
+  const translated = zodRefusal(error, {
+    input: args,
+    prefix: "args",
+    root: "the arguments",
+  });
+  return `${channel}: ${translated}`;
 }
 
 export type CommandDoorOptions = {
@@ -280,7 +279,7 @@ export class CommandDoor {
         `${channel} takes ${required === rows.length ? required : `${required} to ${rows.length}`} argument${rows.length === 1 ? "" : "s"}, ${args.length} given`,
       );
     const parsed = invokeContract[channel].request.safeParse(args);
-    if (!parsed.success) throw new CaptainInvalid(refusalOf(parsed.error, channel));
+    if (!parsed.success) throw new CaptainInvalid(refusalOf(parsed.error, channel, args));
     const value = await asTheCommand(() =>
       this.options.dispatch(channel, parsed.data, { kind: "captain" }),
     );

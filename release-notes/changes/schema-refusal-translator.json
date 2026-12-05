@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "schema-refusal-translator",
+      "reason": "Internal: one shared translator now words schema refusals returned to agents across the Claude tool server, inner tool parses, and agent-facing validators, and two served descriptions state their existing limits; nothing a person sees changes."
+    }
+  ]
+}

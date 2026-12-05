@@ -19,6 +19,12 @@ import type {
   PlacedSecretUseAnswer,
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
+import {
+  formatZodPath,
+  parseWithZodRefusal,
+  type ZodRefusalOptions,
+  zodRefusal,
+} from "@shared/zodRefusal";
 import { type Static, type TObject, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
@@ -645,8 +651,18 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
     label: spec.label,
     description: spec.description,
     parameters: spec.parameters,
-    run: async (params, signal) =>
-      signal === undefined ? spec.run(params as Static<T>) : spec.run(params as Static<T>, signal),
+    run: async (params, signal) => {
+      try {
+        return await (signal === undefined
+          ? spec.run(params as Static<T>)
+          : spec.run(params as Static<T>, signal));
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          throw new Error(zodRefusal(error, { input: params }));
+        }
+        throw error;
+      }
+    },
   };
 }
 
@@ -718,6 +734,8 @@ export function zodParameter<T>(
     ...(options?.description !== undefined ? { description: options.description } : {}),
   });
 }
+
+export { formatZodPath, parseWithZodRefusal, type ZodRefusalOptions, zodRefusal };
 
 export type CrewmateTool<N extends string = string, T extends TObject = TObject> = {
   name: N;
