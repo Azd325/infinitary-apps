@@ -34,12 +34,13 @@ function* trees(size: number): Generator<number[]> {
 const birth = "Fri Dec  4 17:00:00 2026";
 function table(parents: readonly number[], stopped: number): ProcessReading[] {
   return [
-    { pid: LAUNCHD, parent: 0, group: LAUNCHD, started: birth },
+    { pid: LAUNCHD, parent: 0, group: LAUNCHD, started: birth, residentBytes: 0 },
     ...parents.map((parent, index) => ({
       pid: BASE + index,
       parent: parent < 0 ? LAUNCHD : BASE + parent,
       group: BASE + index,
       started: birth,
+      residentBytes: 0,
       stopped: (stopped & (1 << index)) !== 0,
     })),
   ];

@@ -35,12 +35,13 @@ test("a model client's commands may be paused and the client never (every chain 
     for (const chain of chains(length)) {
       if (chain.filter((role) => role === "app").length > 1) continue;
       const rows: ProcessReading[] = [
-        { pid: 1, parent: 0, group: 1, started: birth },
+        { pid: 1, parent: 0, group: 1, started: birth, residentBytes: 0 },
         ...chain.map((_, index) => ({
           pid: BASE + index,
           parent: index ? BASE + index - 1 : 1,
           group: BASE + index,
           started: birth,
+          residentBytes: 0,
         })),
       ];
       const pids = (wanted: (role: Role) => boolean) =>
