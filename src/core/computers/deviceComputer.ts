@@ -73,9 +73,14 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
       add: (providerId, type, addOptions) =>
         signIns.start(deviceId, providerId, type, undefined, addOptions.enterpriseHost),
       signIn: (accountId) => signIns.signInAccount(deviceId, accountId),
-      answer: (promptId, value, _bridge, signInId) =>
-        signIns.answer(signInId ?? "", promptId, value),
-      cancel: (_bridge, signInId) => signIns.cancel(signInId ?? ""),
+      answer: (promptId, value, _bridge, signInId) => {
+        if (!signInId) throw new Error("That sign-in is no longer running.");
+        return signIns.answer(signInId, promptId, value);
+      },
+      cancel: (_bridge, signInId) => {
+        if (!signInId) return { ok: true as const };
+        return signIns.cancel(signInId);
+      },
       custom: {
         profiles: () => signIns.custom(deviceId, "inf:sign-ins:custom-profiles", []),
         review: (baseUrl, mode, pem) =>

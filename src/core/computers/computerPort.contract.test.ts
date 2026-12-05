@@ -1,5 +1,6 @@
 import type { DeviceView } from "@shared/devices";
-import { describe, expect, it } from "vitest";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { describe, expect, it, vi } from "vitest";
 import {
   computerContract,
   LISTED,
@@ -7,12 +8,13 @@ import {
   readerCheck,
 } from "../../../tests/helpers/computerContract";
 import { DeviceOutOfReachError, type WorkDeviceVersion } from "../connection/connection";
-import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import { CONTRACT_CHANGES, contractChange } from "../connection/contractChanges";
 import { DeviceSignIns } from "../devices/deviceSignIns";
 import type { HeldForges } from "../helper/forges";
 import { SignInHost } from "../helper/signIns";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
+import { ComputerPort } from "./computers";
 import type { ComputerCopiesSide } from "./copies";
 import { deviceComputer } from "./deviceComputer";
 import { homeComputer } from "./homeComputer";
@@ -38,7 +40,7 @@ const SAID_HELLO: WorkDeviceVersion = {
 
 /** The home's adapter over a store `ownStore` made, with what its upkeep was asked to do. */
 async function homeWorld(prefix: string) {
-  const { vault, accounts } = await ownStore(prefix);
+  const { vault, accounts, loginControl } = await ownStore(prefix);
   const db = openInMemoryDatabase();
   const settings = new SettingsStore(db);
   const told = { modelsChanged: 0, forgeCancels: 0 };
@@ -101,14 +103,17 @@ async function homeWorld(prefix: string) {
     await vault.swept();
     db.close();
   };
-  return { computer, vault, settings, told, accounts, close };
+  return { computer, vault, settings, told, accounts, loginControl, close };
 }
 
 computerContract("the home's own", async () => {
-  const { computer, vault, told, accounts, close } = await homeWorld(
+  const { computer, vault, told, accounts, loginControl, close } = await homeWorld(
     "infinitary-computer-port-home-",
   );
-  return { world: { computer, vault, forgeCancels: () => told.forgeCancels, close }, accounts };
+  return {
+    world: { computer, vault, loginControl, forgeCancels: () => told.forgeCancels, close },
+    accounts,
+  };
 });
 
 describe("the home's own computer, signing out", () => {
@@ -139,8 +144,8 @@ describe("the home's own computer, signing out", () => {
 
 const MINI: DeviceView = { id: "mini", kind: "work", name: "Mac mini", pairedAt: 1 };
 
-computerContract("a computer that runs work's", async () => {
-  const { vault, accounts } = await ownStore("infinitary-computer-port-there-");
+async function remoteWorld(prefix: string) {
+  const { vault, accounts, loginControl } = await ownStore(prefix);
   let inReach = true;
   // The link between the two, called directly: the connection is not what this suite is about.
   let signIns: DeviceSignIns | undefined;
@@ -173,7 +178,9 @@ computerContract("a computer that runs work's", async () => {
     tell: async (channel, args) => {
       if (!inReach || !signIns) throw new DeviceOutOfReachError();
       const [said] = args as [never];
-      return channel === "inf:work:sign-ins" ? signIns.changed(MINI.id, said) : { ok: true };
+      if (channel === "inf:work:sign-ins") return signIns.changed(MINI.id, said);
+      if (channel === "inf:work:sign-in") return signIns.step(MINI.id, said);
+      return { ok: true };
     },
     log: () => {},
     homeChanges: () => CONTRACT_CHANGES.names,
@@ -207,6 +214,7 @@ computerContract("a computer that runs work's", async () => {
     world: {
       computer,
       vault,
+      loginControl,
       forgeCancels: () => forgeCancels,
       drop: () => {
         inReach = false;
@@ -216,6 +224,95 @@ computerContract("a computer that runs work's", async () => {
         await host.close();
       },
     },
+    there,
     accounts,
   };
+}
+
+computerContract("a computer that runs work's", async () => {
+  const { world, accounts } = await remoteWorld("infinitary-computer-port-there-");
+  return { world, accounts };
+});
+
+describe("ComputerPort.forSignIn", () => {
+  it("resolves a running sign-in flow to its own computer and never falls back to the home", async () => {
+    const home = await homeWorld("infinitary-computer-port-forsignin-home-");
+    const remote = await remoteWorld("infinitary-computer-port-forsignin-there-");
+    try {
+      const port = new ComputerPort(
+        home.computer,
+        (deviceId) => {
+          expect(deviceId).toBe(MINI.id);
+          return remote.world.computer;
+        },
+        (signInId) => remote.there.deviceIdFor(signInId),
+      );
+
+      expect(port.forSignIn(undefined)?.id).toBeNull();
+      expect(port.forSignIn("unknown-flow")).toBeNull();
+
+      const unusedBridge = {
+        stoppable: <T>(
+          run: (b: {
+            prompt: () => Promise<string>;
+            notify: () => void;
+            openExternal: () => Promise<void>;
+            signal: AbortSignal;
+          }) => Promise<T>,
+        ) =>
+          run({
+            prompt: async () => "",
+            notify: () => {},
+            openExternal: async () => {},
+            signal: new AbortController().signal,
+          }),
+      };
+      const unusedFlowBridge = {
+        answer: () => ({ ok: true as const }),
+        cancel: () => ({ ok: true as const }),
+      };
+
+      const heldAnswer = remote.world.loginControl.holdNextPrompt();
+      const started = await port
+        .at(MINI.id)
+        .signIns.add(CLAUDE_PROVIDER_ID, "oauth", {}, unusedBridge);
+      expect("signInId" in started).toBe(true);
+      const signInId = "signInId" in started ? started.signInId : "";
+      await heldAnswer.prompted;
+
+      const resolved = port.forSignIn(signInId);
+      expect(resolved).not.toBeNull();
+      expect(resolved?.id).toBe(MINI.id);
+      expect(resolved?.place?.who).toBe("Mac mini");
+      expect(resolved?.reach()).toBe("in-reach");
+      expect(resolved?.supports(contractChange("computer-sign-in-channels"))).toBe(true);
+
+      await vi.waitFor(async () => {
+        expect(
+          await resolved?.signIns.answer(
+            heldAnswer.promptId,
+            "via-port",
+            unusedFlowBridge,
+            signInId,
+          ),
+        ).toEqual({ ok: true });
+      });
+      expect(await heldAnswer.answered).toBe("via-port");
+
+      const heldCancel = remote.world.loginControl.holdNextPrompt();
+      const startedCancel = await port
+        .at(MINI.id)
+        .signIns.add(CLAUDE_PROVIDER_ID, "oauth", {}, unusedBridge);
+      const cancelId = "signInId" in startedCancel ? startedCancel.signInId : "";
+      await heldCancel.prompted;
+
+      const cancelTarget = port.forSignIn(cancelId);
+      expect(cancelTarget?.id).toBe(MINI.id);
+      expect(await cancelTarget?.signIns.cancel(unusedFlowBridge, cancelId)).toEqual({ ok: true });
+      expect(await heldCancel.cancelled).toBe(true);
+    } finally {
+      await remote.world.close();
+      await home.close();
+    }
+  });
 });

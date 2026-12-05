@@ -207,6 +207,7 @@ export class ComputerPort {
   constructor(
     private readonly home: Computer,
     private readonly there: (deviceId: string) => Computer,
+    private readonly signInDevice: (signInId: string) => string | null,
   ) {}
 
   /** The home for null, or the computer that runs work with that id. */
@@ -214,9 +215,15 @@ export class ComputerPort {
     return deviceId === null ? this.home : this.there(deviceId);
   }
 
-  /** The computer owning a running sign-in flow: the home when no remote `signInId` is given. */
-  forSignIn(signInId: string | undefined): Computer {
-    return signInId === undefined ? this.home : this.there(signInId);
+  /**
+   * The computer owning a sign-in flow: the home when no remote `signInId`
+   * is given, that flow's work computer when tracked, or null when the
+   * remote flow is unknown.
+   */
+  forSignIn(signInId: string | undefined): Computer | null {
+    if (signInId === undefined) return this.home;
+    const deviceId = this.signInDevice(signInId);
+    return deviceId === null ? null : this.at(deviceId);
   }
 }
 
@@ -248,7 +255,9 @@ export function computerPortOf(
   home: HomeComputerOptions,
   there: Omit<DeviceComputerOptions, "now">,
 ) {
-  return new ComputerPort(homeComputer(home), (deviceId) =>
-    deviceComputer({ ...there, now: home.now }, deviceId),
+  return new ComputerPort(
+    homeComputer(home),
+    (deviceId) => deviceComputer({ ...there, now: home.now }, deviceId),
+    (signInId) => there.signIns.deviceIdFor(signInId),
   );
 }

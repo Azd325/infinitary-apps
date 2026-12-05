@@ -326,10 +326,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
   };
-  const replyAuthPrompt = (promptId: string, value: string | null, signInId?: string) =>
-    services.computerPort.forSignIn(signInId).signIns.answer(promptId, value, flowBridge, signInId);
-  const cancelAuth = (signInId?: string) =>
-    services.computerPort.forSignIn(signInId).signIns.cancel(flowBridge, signInId);
+  const replyAuthPrompt = async (promptId: string, value: string | null, signInId?: string) => {
+    const computer = services.computerPort.forSignIn(signInId);
+    if (!computer) throw new Error("That sign-in is no longer running.");
+    return computer.signIns.answer(promptId, value, flowBridge, signInId);
+  };
+  const cancelAuth = async (signInId?: string) => {
+    const computer = services.computerPort.forSignIn(signInId);
+    if (!computer) return { ok: true as const };
+    return computer.signIns.cancel(flowBridge, signInId);
+  };
 
   const handlers: CoreHandlers = {
     "inf:app:healthcheck": () => ({

@@ -1012,6 +1012,11 @@ export class DeviceSignIns {
     return { ok: true };
   }
 
+  /** The work computer that owns a tracked sign-in flow, or null when none is tracked. */
+  deviceIdFor(signInId: string): string | null {
+    return this.running.get(signInId)?.deviceId ?? null;
+  }
+
   /**
    * What the captain typed or chose for one prompt, sent to that computer
    * once. Nothing here keeps it, and it never rides an event.
