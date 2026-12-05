@@ -9,7 +9,7 @@
       "picture": {
         "dark": "project-setup-batch-dark.webp",
         "light": "project-setup-batch-light.webp",
-        "alt": "The Add 3 projects? setup card listing alpha-service, beta-cli and gamma-docs, each with a ticked checkbox, GitHub source, one-line note and collapsed Suggested settings row above the Not now and Add projects buttons"
+        "alt": "The Add 2 projects? setup card listing alpha-service and beta-cli whole without scrolling, each with a ticked checkbox, GitHub source, one-line note and collapsed Suggested settings row above the Not now and Add projects buttons"
       },
       "noDocsSite": "The Projects docs page already explains that asking your first mate brings a setup card where nothing is added until you press Add project, and multi-project migration will be documented in the Moving from firstmate page.",
       "provenance": { "origin": "change" }
