@@ -314,6 +314,25 @@ describe("the first mate's seat on Antigravity", () => {
     expect(session.takeUndeliveredSteers()).toEqual(["Stop and say STEERED."]);
   });
 
+  it("serves the seat's tools' field notes in its instructions, beside the captain's served text", async () => {
+    // Intent: review finding f-firstmate-field-guide-unguarded on INF-9194:
+    // the program's tool budget leaves the first mate's schemas bare, so each
+    // field's note reaches its model in the instructions instead.
+    const noted = boundTool({
+      name: "note_progress",
+      label: "Note progress",
+      description: "Put one line on the task's timeline.",
+      parameters: Type.Object({ text: Type.String({ description: "One line, sentence case." }) }),
+      run: ({ text }) => ({ text: `Noted: ${text}` }),
+    });
+    const run = setUp({ turns: [[{ say: "One." }, { usage: USAGE }]] }, undefined, [noted]);
+    const session = await run.start();
+    await session.prompt("Operate.");
+    const [first] = run.prompts();
+    expect(first?.[0]).toContain(SERVED.text);
+    expect(first?.[0]).toContain("note_progress\n- text: One line, sentence case.");
+  });
+
   it("sets the thinking level each turn asks for before its prompt", async () => {
     const run = setUp({
       thoughtLevels: ["low", "medium", "high"],

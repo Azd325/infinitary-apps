@@ -63,28 +63,72 @@ describe("Antigravity's tool budget", () => {
     expect(agyCut(tools, AGY_CUSTOMIZATION_BUDGET)).toEqual([]);
   });
 
-  it("keeps every field description it takes out of a schema, in the instructions' field guide", () => {
-    const tools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate());
-    const guide = agyFieldGuide(tools);
-    const served = JSON.stringify(servedBy(tools));
-    const descriptions = (schema: unknown): string[] => {
-      if (Array.isArray(schema)) return schema.flatMap(descriptions);
-      if (typeof schema !== "object" || schema === null) return [];
-      const found: string[] = [];
-      for (const [key, value] of Object.entries(schema)) {
-        if (key === "description" && typeof value === "string") found.push(value);
-        else if (key === "properties" && typeof value === "object" && value !== null) {
-          for (const field of Object.values(value)) found.push(...descriptions(field));
-        } else found.push(...descriptions(value));
+  it.each([
+    ["a crewmate's", async () => bindTools(CREWMATE_TOOLS, crewmateToolDelegate())],
+    ["the first mate's", firstmateTools],
+  ])(
+    "keeps every field description it takes out of %s schemas, in the instructions' field guide",
+    async (_, list) => {
+      const tools = await list();
+      const guide = agyFieldGuide(tools);
+      const served = JSON.stringify(servedBy(tools));
+      const descriptions = (schema: unknown): string[] => {
+        if (Array.isArray(schema)) return schema.flatMap(descriptions);
+        if (typeof schema !== "object" || schema === null) return [];
+        const found: string[] = [];
+        for (const [key, value] of Object.entries(schema)) {
+          if (key === "description" && typeof value === "string") found.push(value);
+          else if (key === "properties" && typeof value === "object" && value !== null) {
+            for (const field of Object.values(value)) found.push(...descriptions(field));
+          } else found.push(...descriptions(value));
+        }
+        return found;
+      };
+      const fields = tools.flatMap((tool) => descriptions(tool.parameters));
+      expect(fields.length).toBeGreaterThan(50);
+      for (const description of fields) {
+        expect(guide).toContain(description);
+        expect(served).not.toContain(JSON.stringify(description));
       }
-      return found;
-    };
-    const fields = tools.flatMap((tool) => descriptions(tool.parameters));
-    expect(fields.length).toBeGreaterThan(100);
-    for (const description of fields) {
-      expect(guide).toContain(description);
-      expect(served).not.toContain(JSON.stringify(description));
+    },
+  );
+
+  it("keeps a description from every place a schema can hold one: a whole input, any-name fields, all-of parts, tuple items and definitions", () => {
+    // Intent: review finding f-firstmate-field-guide-unguarded on INF-9194:
+    // a note the served schema drops must still reach the field guide.
+    const parameters = {
+      type: "object",
+      description: "Who to tell.",
+      properties: {
+        labels: {
+          type: "object",
+          additionalProperties: { type: "string", description: "A label's text." },
+        },
+        target: { allOf: [{ type: "string", description: "A task key." }] },
+        span: { type: "array", prefixItems: [{ type: "number", description: "The first line." }] },
+      },
+      $defs: { key: { type: "string", description: "A key's shape." } },
+    } as unknown as BoundTool["parameters"];
+    const tool = {
+      name: "notify",
+      label: "notify",
+      description: "Notify.",
+      parameters,
+    } as BoundTool;
+    const guide = agyFieldGuide([tool]);
+    const served = JSON.stringify(servedBy([tool]));
+    for (const line of [
+      "- (the whole input): Who to tell.",
+      "- labels.*: A label's text.",
+      "- target|1: A task key.",
+      "- span[0]: The first line.",
+      "- #key: A key's shape.",
+    ]) {
+      expect(guide).toContain(line);
     }
+    expect(served).not.toMatch(
+      /Who to tell|A label's text|A task key|The first line|A key's shape/,
+    );
   });
 
   it("reads which of the app's tools the program says it cut, by bare or prefixed name", () => {

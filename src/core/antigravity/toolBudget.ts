@@ -63,18 +63,52 @@ function isSchema(value: unknown): value is Schema {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** A schema with every `description` taken out, at any depth; the rest unchanged. */
-function bare(schema: unknown): unknown {
-  if (Array.isArray(schema)) return schema.map(bare);
+/**
+ * A schema with every `description` taken out, at any depth, the rest
+ * unchanged, and each one taken out added to `lines` by its path: `.field`
+ * for an object's field, `.*` for a field of any name, `[]` for an array's
+ * items, `[n]` for its nth item, `|n` for a union's nth member and `#name`
+ * for a named definition. One walk strips and records, so no description
+ * leaves the schema without reaching the guide.
+ */
+function strip(schema: unknown, path: string, lines: string[]): unknown {
+  if (Array.isArray(schema)) return schema.map((member) => strip(member, path, lines));
   if (!isSchema(schema)) return schema;
   const out: Schema = {};
   for (const [key, value] of Object.entries(schema)) {
-    if (key === "description" && typeof value === "string") continue;
-    // A property may itself be named description: only a schema's own note goes.
-    out[key] =
-      key === "properties" && isSchema(value)
-        ? Object.fromEntries(Object.entries(value).map(([name, field]) => [name, bare(field)]))
-        : bare(value);
+    if (key === "description" && typeof value === "string") {
+      lines.push(`- ${path || "(the whole input)"}: ${value}`);
+      continue;
+    }
+    if (
+      (key === "properties" || key === "patternProperties" || key === "$defs") &&
+      isSchema(value)
+    ) {
+      // A field may itself be named description: only a schema's own note goes.
+      out[key] = Object.fromEntries(
+        Object.entries(value).map(([name, field]) => {
+          const at =
+            key === "properties"
+              ? path
+                ? `${path}.${name}`
+                : name
+              : key === "$defs"
+                ? `#${name}`
+                : `${path}.*`;
+          return [name, strip(field, at, lines)];
+        }),
+      );
+    } else if ((key === "anyOf" || key === "oneOf" || key === "allOf") && Array.isArray(value)) {
+      out[key] = value.map((member, index) => strip(member, `${path}|${index + 1}`, lines));
+    } else if (key === "prefixItems" && Array.isArray(value)) {
+      out[key] = value.map((member, index) => strip(member, `${path}[${index}]`, lines));
+    } else if (key === "items") {
+      out[key] = strip(value, `${path}[]`, lines);
+    } else if (key === "additionalProperties") {
+      out[key] = strip(value, `${path}.*`, lines);
+    } else {
+      out[key] = strip(value, path, lines);
+    }
   }
   return out;
 }
@@ -84,38 +118,8 @@ export function agyServedTool(tool: BoundTool): AgyServedTool {
   return {
     name: tool.name,
     description: tool.description,
-    inputSchema: bare(tool.parameters) as { type: "object" },
+    inputSchema: strip(tool.parameters, "", []) as { type: "object" },
   };
-}
-
-/**
- * The field descriptions `agyServedTool` takes out of one schema, each by
- * its path: `.field` for an object's field, `[]` for an array's items and
- * `|n` for a union's nth member, so a member's fields keep their own lines.
- */
-function fieldLines(schema: unknown, path: string, lines: string[]): void {
-  if (!isSchema(schema)) return;
-  if (path && typeof schema.description === "string") {
-    lines.push(`- ${path}: ${schema.description}`);
-  }
-  if (isSchema(schema.properties)) {
-    for (const [name, field] of Object.entries(schema.properties)) {
-      fieldLines(field, path ? `${path}.${name}` : name, lines);
-    }
-  }
-  if (isSchema(schema.patternProperties)) {
-    for (const field of Object.values(schema.patternProperties)) {
-      fieldLines(field, `${path}.*`, lines);
-    }
-  }
-  if (isSchema(schema.items)) fieldLines(schema.items, `${path}[]`, lines);
-  for (const key of ["anyOf", "oneOf"] as const) {
-    const members = schema[key];
-    if (!Array.isArray(members)) continue;
-    members.forEach((member, index) => {
-      fieldLines(member, `${path}|${index + 1}`, lines);
-    });
-  }
 }
 
 /**
@@ -127,7 +131,7 @@ export function agyFieldGuide(tools: readonly BoundTool[]): string {
   const sections: string[] = [];
   for (const tool of tools) {
     const lines: string[] = [];
-    fieldLines(tool.parameters, "", lines);
+    strip(tool.parameters, "", lines);
     if (lines.length > 0) sections.push(`${tool.name}\n${lines.join("\n")}`);
   }
   if (sections.length === 0) return "";
