@@ -222,6 +222,7 @@ export function ComputerAccountGroups({
               <ArrivalWait
                 reach={reachOf(device) === "in-reach" ? "connecting" : reachOf(device)}
                 who={place.who}
+                land
                 onCancel={() => useShellStore.getState().clearAccountArrival()}
               />
             )}

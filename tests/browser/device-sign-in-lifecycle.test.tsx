@@ -511,6 +511,8 @@ test("a card's sign-in for a computer that has not reported yet waits there, sta
     expect(wait.textContent).toContain(
       "Work computer is reconnecting. Signing in starts when it is back.",
     );
+    // It takes the landing a row would: its Cancel holds focus, so the press visibly lands.
+    await expect.poll(() => wait.contains(document.activeElement)).toBe(true);
     expect(bridge.requests("inf:devices:sign-in")).toEqual([]);
     bridge.answer("inf:devices:sign-ins", reported);
     bridge.push("inf:devices:sign-ins", reported);

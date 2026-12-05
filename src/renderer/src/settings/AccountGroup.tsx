@@ -410,17 +410,23 @@ function useLanding({
   }, [landed, marked, phase]);
 
   // Into view and focus once it lands, and again on the step's first control
-  // whenever focus falls to nowhere while it is marked: the started sign-in
-  // turns the pressed button pending, then its step shows. The mark leaves
-  // with the person.
+  // whenever focus falls to nowhere or still rests where the landing put it
+  // while it is marked: the started sign-in turns the pressed button pending,
+  // focus falls back inside the row, and its step shows a round trip later.
+  // A control the person moved to is theirs. The mark leaves with the person.
   useEffect(() => {
     const element = ref.current;
     if (!landed || !marked || !element) return;
     const provider = landed.provider?.id;
+    let placed: Element | null = null;
     const place = (force = false) => {
       const now = document.activeElement;
-      if (now && element.contains(now)) return;
-      if (!force && now && now !== document.body) return;
+      const ours =
+        now === placed ||
+        (now instanceof HTMLElement &&
+          (now.matches(":disabled") || now.getAttribute("aria-busy") === "true"));
+      if (now && element.contains(now) && !ours) return;
+      if (!force && now && now !== document.body && !element.contains(now)) return;
       const action = [
         ".fm-sign-in-step :is(button, input, textarea, select):not([disabled])",
         "[data-arrival-wait] button",
@@ -431,7 +437,9 @@ function useLanding({
       ]
         .map((selector) => element.querySelector<HTMLElement>(selector))
         .find(Boolean);
-      action?.focus();
+      if (!action || action === now) return;
+      placed = action;
+      action.focus();
     };
     element.scrollIntoView({ block: "center" });
     place(true);
@@ -484,11 +492,20 @@ export function ArrivalWait({
   reach,
   who,
   onCancel,
+  land = false,
 }: {
   reach: ArrivalReach;
   who: string;
   onCancel: () => void;
+  /** It stands in for a row the computer has not reported yet, so it takes the landing itself. */
+  land?: boolean;
 }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!land || !ref.current) return;
+    ref.current.scrollIntoView({ block: "center" });
+    ref.current.querySelector<HTMLElement>("button")?.focus();
+  }, [land]);
   const words =
     reach === "older"
       ? REMOTE_SIGN_IN_UPDATE_NOTE
@@ -496,7 +513,7 @@ export function ArrivalWait({
         ? m.accountsArrivalAway({ computer: who })
         : m.accountsArrivalReconnecting({ computer: who });
   return (
-    <div className="fm-connect-aside fm-arrival-wait" data-arrival-wait={reach}>
+    <div ref={ref} className="fm-connect-aside fm-arrival-wait" data-arrival-wait={reach}>
       <span className="fm-sign-in-step-line">{words}</span>
       <Button variant="ghost" size="sm" onClick={onCancel}>
         {m.settingsDevicesCancel()}

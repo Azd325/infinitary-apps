@@ -91,7 +91,7 @@ function mountGroup(actions: AccountActions) {
   const mount = document.createElement("div");
   document.body.append(mount);
   const root = createRoot(mount);
-  const draw = (flows: SignInView[]) =>
+  const draw = (flows: SignInView[], busyAccountId: string | null = null) =>
     root.render(
       <AccountGroup
         group={HOME_GROUP}
@@ -100,6 +100,7 @@ function mountGroup(actions: AccountActions) {
         quotaRow={() => undefined}
         flows={flows}
         busyProviderId={null}
+        busyAccountId={busyAccountId}
         actions={actions}
         foot={{ providers: PROVIDERS }}
       />,
@@ -197,6 +198,32 @@ test("once the started sign-in's step shows, focus moves to its first control, a
     await expect
       .poll(() => document.activeElement?.getAttribute("data-connect-provider"))
       .toBe("openai-codex");
+  } finally {
+    close();
+  }
+});
+
+test("focus the landing fell back to while Sign in is pending moves to the step when it shows a round trip later", async () => {
+  const bridge = fakeBridge({});
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const { actions, signIns } = recorded();
+  const { mount, draw, close } = mountGroup(actions);
+  try {
+    await shown('[data-account-row="codex"]');
+    useShellStore.setState({ accountArrival: { group: HOME_GROUP, accountId: "codex" } });
+    const row = await shown('[data-account-row="codex"]');
+    await expect.poll(() => signIns).toEqual(["codex"]);
+    // The core marks the account busy first: Sign in turns pending and focus falls back inside the row.
+    draw([], "codex");
+    await expect.poll(() => row.querySelector('[aria-busy="true"]')).not.toBeNull();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    expect(row.contains(document.activeElement)).toBe(true);
+    // The step arrives a round trip later.
+    draw([{ key: "codex:1", providerId: "openai-codex", accountId: "codex" }], "codex");
+    const step = await shown('[data-sign-in-step="openai-codex"]');
+    await expect.poll(() => step.contains(document.activeElement)).toBe(true);
+    expect(mount.querySelector("[data-arrived]")).not.toBeNull();
   } finally {
     close();
   }
