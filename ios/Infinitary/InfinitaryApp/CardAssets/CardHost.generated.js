@@ -160071,8 +160071,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * Settings -> Intelligence starts this provider's new account sign-in here on arrival, under Add account (`add-account-on-arrival`); an older view opens the tab.
      */
     addAccount: string().min(1).max(256).optional(),
-    /** Settings -> Intelligence fills the reader sheet `item` names with this command, saving nothing. */
     readerCommand: string().optional(),
+    // Fills the reader sheet `item` names, saving nothing.
     ...settingsPlaceShape
   });
   const cardDisplaySchema = strictObject({
