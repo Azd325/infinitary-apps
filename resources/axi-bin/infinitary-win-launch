@@ -295,7 +295,10 @@ if [ "${1:-}" = --parse-only ]; then
   exit 0
 fi
 
-# Run as a child rather than exec so cmd.exe waits on the full process tree
-# and Windows preserves the parent chain into infinitary-crew-shell.
-/bin/sh "$dir/infinitary-crew-shell" --exec "$dir/$tool" "${args[@]}"
+# The .cmd launcher starts Git Bash directly on infinitary-crew-shell --exec
+# infinitary-win-launch so infinitary-crew-shell keeps an unbroken Windows
+# parent chain from cmd.exe and claims its Windows job before this script runs.
+# Run the target script as a child rather than exec so cmd.exe waits on it and
+# it inherits the claimed job.
+/bin/sh "$dir/$tool" "${args[@]}"
 exit $?

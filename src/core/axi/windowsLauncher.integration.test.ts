@@ -33,12 +33,12 @@ function mulberry32(seed: number): () => number {
 }
 
 /**
- * Serialize one argument using PowerShell's Legacy `NeedQuotes` rule (Windows
- * PowerShell 5.1 and PowerShell 7 default `Windows` mode for `.cmd` files):
- * walk the argument tracking unescaped double quotes, and wrap in `"..."` only
- * when whitespace appears at an even quote count (outside quotes). Thus
- * `{"k":"hello world"}` is emitted unwrapped, while `{"k": "hello world"}` is
- * wrapped in outer quotes without escaping inner quotes.
+ * Serialize one argument using Windows PowerShell 5.1's Legacy `NeedQuotes`
+ * rule: walk the argument counting every double quote (including `\"`), and
+ * wrap in `"..."` only when whitespace appears at an even quote count (outside
+ * quotes). Thus `{"k":"hello world"}` is emitted unwrapped, while
+ * `{"k": "hello world"}` or `{"q":"a \" & b"}` is wrapped in outer quotes
+ * without escaping inner quotes.
  */
 function serializePowerShellLegacy(arg: string): string {
   if (arg === "") return '""';
@@ -46,7 +46,7 @@ function serializePowerShellLegacy(arg: string): string {
   let needQuotes = false;
   for (let i = 0; i < arg.length; i++) {
     const ch = arg[i];
-    if (ch === '"' && (i === 0 || arg[i - 1] !== "\\")) {
+    if (ch === '"') {
       quoteCount++;
     } else if ((ch === " " || ch === "\t") && quoteCount % 2 === 0) {
       needQuotes = true;
@@ -103,7 +103,9 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     const first = readFileSync(join(AXI_BIN, `${CREW_COMMANDS[0]}.cmd`), "utf8");
     expect(first).toContain("\r\n");
     expect(first).toContain(":from_cmdline\r\n");
-    expect(first).toMatch(/:from_cmdline\r\n[^\r\n]+\r\nexit %ERRORLEVEL%\r\n$/);
+    expect(first).toMatch(
+      /:from_cmdline\r\n"[^"\r\n]+" "[^"\r\n]+infinitary-crew-shell" --exec "[^"\r\n]+infinitary-win-launch"\r\nexit %ERRORLEVEL%\r\n$/,
+    );
     for (const name of CREW_COMMANDS) {
       const cmdPath = join(AXI_BIN, `${name}.cmd`);
       expect(existsSync(cmdPath), `${name}.cmd must exist`).toBe(true);
@@ -215,10 +217,14 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     }
   });
 
-  it("refuses lines whose cmd.exe quote pairing leaves & | < > outside quotes", () => {
+  it("refuses cmd.exe /c lines whose quote pairing leaves & | < > outside quotes", () => {
     const self = "C:\\axi-bin\\infinitary-integrations-axi.cmd";
+    // Raw cmd.exe /c lines where & | < > sit at an even quote count (outside
+    // cmd.exe quote pairing), including spaced JSON wrapped by PowerShell and
+    // raw cmd.exe lines with unwrapped quotes.
     const unsafe = [
       `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list "a b" & calc & "c""`,
+      `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list "{"q": "a & calc"}""`,
       `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list {"q":"a \\" & calc & \\"b"}"`,
       `C:\\Windows\\system32\\cmd.exe /c ""${self}" open https://example.com/?a=1&b=2"`,
       `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list {} | findstr ok"`,
@@ -233,13 +239,15 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
 
   /**
    * Formal verification (seeded property test): for lines whose first `/c`
-   * token names this tool, safe arguments constructed without unquoted
-   * `cmd.exe` metacharacters (`& | < >`) round-trip unchanged through
-   * `infinitary-win-launch` across PowerShell Legacy NeedQuotes and Standard
-   * `CommandLineToArgvW` shapes, while lines constructed with `& | < >` placed
-   * outside `cmd.exe` quote pairing are refused with exit 2 (`VALIDATION_ERROR`).
-   * Redirections/pipes that `cmd.exe` executes before the batch runs and
-   * unescaped non-JSON Legacy inner quotes lie outside this check.
+   * token names this tool, safe arguments following the served PowerShell
+   * quoting guidance (plain words, single quotes, compact JSON with `\u0022`
+   * or escaped quotes, and spaced JSON without unquoted `& | < >`) round-trip
+   * unchanged through `infinitary-win-launch` across Windows PowerShell 5.1
+   * Legacy `NeedQuotes` and Standard `CommandLineToArgvW` shapes, while lines
+   * constructed with `& | < >` placed outside `cmd.exe` quote pairing are
+   * refused with exit 2 (`VALIDATION_ERROR`). Redirections/pipes that `cmd.exe`
+   * executes before the batch runs and unescaped non-JSON Legacy inner quotes
+   * lie outside this check.
    */
   it("round-trips safe seeded argument lists and refuses lines constructed with unquoted cmd.exe metacharacters", () => {
     const rng = mulberry32(20261205);
@@ -286,7 +294,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
             ? `open https://example.com/?a=1${meta}b=2`
             : shape === 1
               ? `call gmail list "a b" ${meta} calc ${meta} "c"`
-              : `call gmail list {"q":"a \\" ${meta} calc ${meta} \\"b"}`;
+              : `call gmail list "{"q": "a ${meta} calc"}"`;
         const cmdline = `C:\\Windows\\system32\\cmd.exe /c ""${self}" ${unsafeTail}"`;
         const parsed = parseWithWinLaunch(cmdline, tool, self);
         expect(parsed.status, `case ${c} (refused): ${cmdline}`).toBe(2);

@@ -12,8 +12,8 @@ setlocal EnableDelayedExpansion
 set "INFINITARY_WIN_CMDLINE=!cmdcmdline!"
 if /i not "!INFINITARY_WIN_CMDLINE!"=="!INFINITARY_WIN_CMDLINE: /c=!" goto :from_cmdline
 endlocal
-"%INFINITARY_AXI_BASH%" "%~dp0infinitary-win-launch" --argv %*
+"%INFINITARY_AXI_BASH%" "%~dp0infinitary-crew-shell" --exec "%~dp0infinitary-win-launch" --argv %*
 exit /b %ERRORLEVEL%
 :from_cmdline
-"!INFINITARY_AXI_BASH!" "!INFINITARY_WIN_DIR!infinitary-win-launch"
+"!INFINITARY_AXI_BASH!" "!INFINITARY_WIN_DIR!infinitary-crew-shell" --exec "!INFINITARY_WIN_DIR!infinitary-win-launch"
 exit %ERRORLEVEL%
