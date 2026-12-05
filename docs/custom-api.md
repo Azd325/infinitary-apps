@@ -284,12 +284,17 @@ A switch way only turns reasoning on or off, so it keeps Low, Medium and High.
 The check then runs two requests at each listed level, Minimal included, within the found way's own 60 seconds rather than what the probing budget left.
 A level the server refuses with a 4xx answer, or whose replies fail the check, is dropped: it maps to null, the reasoning keeps it as `refused`, and the line says **Not offered: the server refused** and the level; a timeout, rate limit, network or server failure fails the way as before.
 When every listed level is refused, the way is not kept and the model falls back to Model's own, as any failed way does.
+When no way shows a change, as on a server that hides reasoning or a model that always reasons, and the list names levels, Save checks each listed level on the protocol's own level field: Chat's `reasoning_effort` (the effort way), Responses' `reasoning.effort`, and Messages' adaptive thinking with effort.
+These checks get their own 60 seconds after probing and before the fallback.
+Each level the server accepts is kept as on a found way, refused ones are dropped and named the same way, and the reasoning is saved with `unseen`, so the line says **Level sent · reasoning not shown** instead of **Follows your reasoning level**.
+A level counted this way is one the list named and the server accepted with a passing check; nothing showed the server reason more or less at it.
+When the level way's own probe already saw a change and its listed levels all failed, Save does not ask again; when no listed level is accepted, the model stays at Model's own.
 The proof is bound to the kept map, so each level it offers is one the check accepted.
 A model the list does not name, a line from the connection file or the first mate's computer, a chosen profile and Model's own never use listed levels; a line Find saved before keeps its levels until **Find when checking** is picked again.
 A refusal or no visible change leaves the baseline check intact; the connection's approved address and output limit still apply.
 Save binds the discovered way to the proof as stated reasoning.
 Startup and launch rechecks use that checked way, never discover a new one.
-The checked model line says **Follows your reasoning level** for effort, or **Reasoning on at every level** for a switch.
+The checked model line says **Follows your reasoning level** for effort, **Reasoning on at every level** for a switch, or **Level sent · reasoning not shown** for listed levels kept without a visible change.
 The model's folded detail names the way.
 The private connection record saves that exact capability snapshot with its proof, so a catalog refresh cannot silently change checked behavior.
 Profile and retention edits require a new check; a failed replacement leaves the old connection intact.

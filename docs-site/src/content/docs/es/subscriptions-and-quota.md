@@ -29,7 +29,7 @@ source:
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
-    "28f6c279b125e597"
+    "2e4063864fcd18eb"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
   "#connections-from-a-file":
@@ -251,6 +251,7 @@ Si no encaja ningún **Perfil de razonamiento**, deja **Detectar al comprobar** 
 Guardar conserva un ajuste solo tras observar un cambio en el razonamiento y comprobar los niveles disponibles. Puede enviar hasta cuatro solicitudes breves de detección por modelo, que un servidor de pago puede cobrar.
 Si encuentra un ajuste, la línea muestra **Sigue tu nivel de razonamiento** o **Razonamiento activo en todos los niveles** si el servidor solo tiene un interruptor.
 Si la lista de modelos de tu servidor indica los niveles de razonamiento de un modelo, su línea muestra **El servidor indica** y esos niveles, y Guardar prueba exactamente esos, **Muy alto** y **Máximo** incluidos, con dos solicitudes breves cada uno. El modelo ofrece después solo los niveles indicados que el servidor aceptó; un nivel rechazado aparece en la línea tras **No se ofrece: el servidor rechazó**.
+Si ninguna respuesta muestra que el ajuste cambia el razonamiento del modelo, como en un servidor que lo oculta, el modelo ofrece igualmente los niveles indicados que el servidor aceptó, y su línea muestra **Nivel enviado · el razonamiento no se muestra**.
 Elige **El del modelo · no se envía nada** para saltar la detección. Si lo eliges o no se encuentra ningún ajuste, Infinitary no envía ninguno.
 El tablero **Modelos** muestra entonces su razonamiento como **El del modelo**: el modelo razona, o no, según decida su servidor.
 Si **Guardar** ve que el modelo razona de todos modos, su línea muestra **Razona por su cuenta**.
