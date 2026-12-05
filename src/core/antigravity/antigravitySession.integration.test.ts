@@ -709,6 +709,10 @@ describe("an Antigravity crewmate", () => {
     );
     const session = await run.start();
     await session.prompt("Ask the captain which plan to build.");
+    // The stopped turn's cancel still reaches the program, which logs it;
+    // its log is read whole only once it has exited.
+    session.dispose();
+    await session.closed();
     expect(
       run.log().some((entry) => (entry.cutTools as string[] | undefined)?.includes("emit_card")),
     ).toBe(true);
