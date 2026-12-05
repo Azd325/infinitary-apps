@@ -63,7 +63,7 @@ describe("the allowance line's fact for a reader offer", () => {
         limitRefusedAt: (id) => (id === "acct_claude_hub" ? REFUSED_AT : undefined),
       }),
     ).toBe(
-      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state's allowance-reader-offer line says how to offer and keep it)",
+      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
     );
   });
 
@@ -78,7 +78,7 @@ describe("the allowance line's fact for a reader offer", () => {
     const offers = new SettingsStore(db).allowanceReaderOffers();
     expect(offers).toEqual({ acct_claude_hub: { state: "declined", at: REFUSED_AT + 60_000 } });
     expect(quotaContextLine(SNAPSHOT, { offers, limitRefusedAt: () => undefined })).toBe(
-      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, reader offer declined; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state's allowance-reader-offer line says how to offer and keep it)",
+      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, reader offer declined; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
     );
   });
 });

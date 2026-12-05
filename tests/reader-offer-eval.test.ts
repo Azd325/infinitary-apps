@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import { approvalHost } from "../scripts/evals/host";
 import { readerOfferCases, scoreReaderOfferRun } from "../scripts/evals/readerOffer";
+import { runAppRead } from "../src/core/pi/appReads";
 import { allowanceReaderOfferLines } from "../src/shared/allowanceReaderOfferActions";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -74,6 +75,18 @@ describe("allowance reader offer evaluation", () => {
         );
         expect(kept).toEqual(offers);
         expect(JSON.parse((await state.run({ area: "appearance" })).text)).toEqual([]);
+        // An action asked for as a read gets the app's own answer, as in the app.
+        expect(
+          (await state.run({ area: "intelligence", read: "allowance-reader-offer" })).text,
+        ).toBe(
+          await runAppRead(
+            () => {
+              throw new Error("A name that is no read dispatches nothing");
+            },
+            "allowance-reader-offer",
+            undefined,
+          ),
+        );
       } finally {
         await host.close();
       }

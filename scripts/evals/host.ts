@@ -18,6 +18,7 @@ import { appPathsFor } from "../../src/core/paths.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
+import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
 import type { ToolOutput } from "../../src/core/session/tools.ts";
@@ -618,6 +619,10 @@ export async function approvalHost(
   // their current values read from the disposable settings.
   const connectedAppState = async (raw: unknown): Promise<ToolOutput> => {
     const params = (raw ?? {}) as { area?: string; read?: string };
+    // A name that is no read gets the app's own answer, which lists the reads, so a
+    // first mate that mistakes an action for a read recovers as it would in the app.
+    if (params.read !== undefined && !Object.hasOwn(APP_READS, params.read))
+      return { text: `No read "${params.read}". Reads: ${appReadList()}` };
     if (params.read !== undefined || params.area === "reads")
       return { text: "App reads are disconnected in this evaluation." };
     const lines = await Promise.all(
