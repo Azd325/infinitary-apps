@@ -120,6 +120,7 @@ export function stackReplayFor(
     child.after !== parent.taskId ||
     child.base !== parent.branch ||
     child.fix ||
+    child.onBatch ||
     child.fork ||
     child.heldBase ||
     parent.fix ||

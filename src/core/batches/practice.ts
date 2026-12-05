@@ -139,6 +139,7 @@ export class BatchPractice {
       !child?.admission?.parent ||
       child.after !== parentId ||
       child.fix ||
+      child.onBatch ||
       child.fork ||
       child.heldBase
     )
