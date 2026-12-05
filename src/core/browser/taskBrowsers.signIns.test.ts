@@ -277,19 +277,24 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     expect(h.signIns.records()).toEqual([]);
   });
 
-  it("adds nothing for a site that holds no sign-in, and says so on Return control", async () => {
+  it("adds nothing for a site that holds no sign-in, leaves the page in place, and says so on Return control", async () => {
     const h = onThisComputer();
     const browser = h.browsers.forTask("t1");
     await browser.navigate({ url: "http://localhost:5173/account" });
     const handle = { session: h.browsers.session, generation: 1 };
     await h.browsers.requestHelp("t1", request);
     await h.browsers.takeControl("t1", handle);
+    const heldPage = h.pages.at(-1) as FakePage;
+    const pagesBefore = h.pages.length;
     expect(await h.browsers.returnControl("t1", handle, { site: "localhost:5173" })).toEqual({
       ok: true,
       warning:
         "Control returned. This site holds no sign-in, so nothing was added for later tasks.",
     });
     expect(h.signIns.records()).toEqual([]);
+    // An abandoned sign-in without Remove leaves the page where it is rather than reloading it.
+    expect(heldPage.closed).toBe(false);
+    expect(h.pages).toHaveLength(pagesBefore);
   });
 
   it("signs a second task in with the captain's allowance, and leaves a task without it signed out", async () => {

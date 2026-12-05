@@ -731,7 +731,7 @@ export class TaskBrowsers {
       const heldHttp = onAllowedHttp(browser, addressOf(browser, browser.current));
       this.endHttp(browser);
       browser.control = "crewmate";
-      const moved = browser.kept ? await this.grants.reconcileKept(taskId, browser) : undefined;
+      const moved = browser.kept ? await this.grants.reconcileReturned(taskId, browser) : undefined;
       if (this.browsers.get(taskId) !== browser) {
         return { ok: false, text: "This browser stopped before control went back." };
       }

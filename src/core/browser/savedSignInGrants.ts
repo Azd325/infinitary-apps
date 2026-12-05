@@ -84,6 +84,9 @@ export function failedSignInNote(site: string): string {
  * of the kept profile.
  */
 export class SavedSignInGrants {
+  /** Browsers held by the captain when Remove ran, reconciled once Return control finishes. */
+  private readonly pendingReturn = new WeakSet<Browser>();
+
   constructor(private readonly core: BrowsersCore) {}
 
   /** The signed-in sites this computer keeps, by site, as Settings lists them. */
@@ -422,6 +425,12 @@ export class SavedSignInGrants {
     browser.passed = via.length > 0 ? new Set(via) : undefined;
   }
 
+  /** Reconcile a browser that Remove reached while the captain held it, once Return control finishes. */
+  reconcileReturned(taskId: string, browser: Browser): Promise<string | undefined> {
+    if (!this.pendingReturn.delete(browser)) return Promise.resolve(undefined);
+    return this.reconcileKept(taskId, browser);
+  }
+
   /**
    * Ensure a kept-profile browser holds only pages its remaining grants allow
    * (docs/task-browser.md, "Signed-in sites"): recompute `passed` from the
@@ -484,6 +493,7 @@ export class SavedSignInGrants {
         if (browser.automaticTried.size === 0) browser.automaticTried = undefined;
       }
       if (browser.control === "captain" || browser.control === "taking") {
+        this.pendingReturn.add(browser);
         if (browser.passed) {
           for (const passed of browser.passed) {
             if (sameSignInSite(passed, key)) browser.passed.delete(passed);
