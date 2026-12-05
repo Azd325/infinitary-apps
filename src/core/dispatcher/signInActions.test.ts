@@ -343,6 +343,20 @@ describe("unified sign-in channels", () => {
       expect(channels).toContain("inf:sign-ins:forge-out");
       expect(homeCalls).toEqual([]);
 
+      const enterpriseAdd = await handlers["inf:accounts:add"]("github-copilot", "oauth", {
+        deviceId: "mini",
+        enterpriseHost: "acme.ghe.com",
+      });
+      expect("signInId" in enterpriseAdd).toBe(true);
+      const enterpriseOrder = asked.find(
+        (call) =>
+          call.channel === "inf:sign-ins:start" &&
+          (call.args[0] as { enterpriseHost?: string } | undefined)?.enterpriseHost ===
+            "acme.ghe.com",
+      );
+      expect(enterpriseOrder).toBeDefined();
+      expect(homeCalls).toEqual([]);
+
       await expect(
         handlers["inf:accounts:sign-in"]("unknown-account", { deviceId: "mini" }),
       ).rejects.toThrow("Mac mini has no account with that id");
