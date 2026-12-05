@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "phone-fonts-accented-letters",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Vietnamese and accented letters render in one typeface on iPhone and iPad",
+      "body": "Task titles, cards and labels with Vietnamese, Polish, Czech, Turkish, Greek or Cyrillic letters now draw in Infinitary's own typefaces on iPhone and iPad instead of falling back to mismatched system fonts.",
+      "picture": {
+        "dark": "phone-fonts-accented-letters-dark.webp",
+        "light": "phone-fonts-accented-letters-light.webp",
+        "alt": "A task summary on iPhone showing Vietnamese and Polish letters in one uniform typeface without system font fallback"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
