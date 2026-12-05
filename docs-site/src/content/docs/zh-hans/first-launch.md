@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "34932e8bd0992a07"
+    "dd35e32ffd0ffce9"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -181,6 +181,7 @@ Windows PC 和 Arm Linux 电脑只显示“**粘贴它的链接**”和“**通�
 把句子写完，然后发送。
 开头语本身不会发送任何内容。
 如果这台电脑控制的是另一台电脑上的大副，“**在我电脑上的一个文件夹里工作**”会改为把“在这个文件夹里工作：”放进消息框，因为文件夹选择器显示的会是这台电脑上的文件夹。
+三个开头语下方还有一个更低调的选项，供从 `kunchenguid/firstmate` 迁来的用户使用：“**迁入我的项目**”会打开这台电脑的文件夹选择器，并把带该文件夹路径的迁移请求草稿放进消息框（在另一台电脑或手机上只放提示词）；请参阅[从 kunchenguid/firstmate 迁移](/zh-hans/from-firstmate/)。
 
 欢迎卡片没有回复框：你在它下面的消息框中输入。
 你可以随时点击“**知道了**”收起它。

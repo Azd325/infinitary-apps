@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "34932e8bd0992a07"
+    "dd35e32ffd0ffce9"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -181,6 +181,7 @@ Unter dem Bild steht „Drück zum Anfangen auf einen und vervollständige den S
 Vervollständige den Satz und sende ihn ab.
 Ein Einstieg sendet von sich aus nichts.
 Auf einem Computer, der einen ersten Offizier auf einem anderen Computer steuert, setzt **In einem Ordner auf meinem Computer arbeiten** stattdessen „Arbeite im Ordner“ ins Nachrichtenfeld, da die Ordnerauswahl die Ordner dieses Computers zeigen würde.
+Unter den drei Einstiegen gibt es eine ruhigere Option für alle, die von `kunchenguid/firstmate` kommen: **Meine Projekte übernehmen** öffnet die Ordnerauswahl deines Computers und entwirft die Umzugsbitte mit dem Pfad dieses Ordners im Nachrichtenfeld (oder entwirft von einem anderen Computer oder deinem Telefon nur den Text); siehe [Von kunchenguid/firstmate umziehen](/de/from-firstmate/).
 
 Die Willkommenskarte hat kein Antwortfeld: Das Nachrichtenfeld darunter ist der Ort, an dem du tippst.
 Drück **Verstanden**, um sie wegzulegen, wann immer du willst.

@@ -394,6 +394,8 @@ The main process's own commands, the size keys, are never refused by the page.
 - `settings.integrations`, Open Integrations, opens Settings at its Integrations tab with focus on its first row's chevron, or on its first chip while nothing is connected; it works from Settings too (`docs/integrations.md`).
 - `secrets.move`, Move secrets from another tool, goes home and starts the ask to move secrets from another tool in the message box, for the person to name the tool, as Settings → Secrets' Move from another tool does (`docs/secrets.md`, "Bringing secrets from another tool").
   It is offered only where Secrets is, and refuses while the message box takes no words.
+- `projects.move-from-firstmate`, Migrate a kunchenguid/firstmate setup (no default key), opens the folder picker on the first mate's own computer and goes home with the migration ask and chosen folder path drafted in the message box without sending (or drafts the words alone in a view), as Settings → Projects' Migrate a kunchenguid/firstmate setup button does (`startFirstmateMove`, `docs/from-firstmate.md`).
+  It refuses while the message box takes no words.
 - Open Keyboard settings, Open Usage, Open Automation and Open Integrations put focus there once the tab draws it, which a window that paints late does many frames after the command (`openSettingsAt`).
   Focus a person has moved into the tab by then stays where they put it (INF-963).
 - `automation.pause-all`, Pause all automations, opens the same tab and pauses every running automation, as its Pause all button does; drafts, paused and done ones stay as they are.

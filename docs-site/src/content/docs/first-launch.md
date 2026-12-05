@@ -158,6 +158,7 @@ Under the picture, it reads "To begin, press one and finish the sentence:", with
 Finish the sentence and send it.
 A starter sends nothing by itself.
 On a computer that controls a first mate on another computer, **Work in a folder on my computer** puts "Work in the folder" in the message box instead, since the folder picker would show this computer's folders.
+Under the three starters sits a quieter option for people coming from `kunchenguid/firstmate`: **Move my projects over** opens your computer's folder picker and drafts the migration ask with that folder's path in the message box (or drafts the words alone from another computer or your phone); see [Moving from kunchenguid/firstmate](/from-firstmate/).
 
 The welcome card has no reply field: the message box under it is where you type.
 Press **Got it** to put it away whenever you like.

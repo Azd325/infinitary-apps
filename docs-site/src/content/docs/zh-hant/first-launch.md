@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "34932e8bd0992a07"
+    "dd35e32ffd0ffce9"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -181,6 +181,7 @@ Windows PC 和 Arm Linux 電腦只會顯示 **貼上它的連結** 和 **用位�
 把句子寫完再送出。
 開場句本身不會傳送任何東西。
 如果這台電腦控制的是另一台電腦上的大副，**在我電腦上的資料夾裡工作** 會改為在訊息框裡放上「在這個資料夾裡工作：」，因為資料夾選擇器顯示的會是這台電腦的資料夾。
+三個開場句下方還有一個較低調的選項，提供給從 `kunchenguid/firstmate` 移轉過來的人：**移入我的專案** 會開啟這台電腦的資料夾選擇器，並把附帶該資料夾路徑的移轉請求草稿放入訊息框（在另一台電腦或手機上則只放入文字）；請看[從 kunchenguid/firstmate 移轉](/zh-hant/from-firstmate/)。
 
 歡迎卡片沒有回覆欄位：你要在它下面的訊息框裡輸入。
 隨時都可以按 **知道了** 把它收起來。

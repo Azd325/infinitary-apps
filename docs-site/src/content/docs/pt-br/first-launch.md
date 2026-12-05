@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "34932e8bd0992a07"
+    "dd35e32ffd0ffce9"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -181,6 +181,7 @@ Abaixo da imagem, ele diz “Para começar, pressione um e complete a frase:”,
 Complete a frase e envie.
 O ponto de partida não envia nada sozinho.
 Em um computador que controla um imediato em outro computador, **Trabalhar em uma pasta do meu computador** coloca “Trabalhe na pasta” na caixa de mensagem em vez disso, já que o seletor de pastas mostraria as pastas deste computador.
+Abaixo dos três pontos de partida há uma opção mais discreta para quem vem do `kunchenguid/firstmate`: **Trazer meus projetos** abre o seletor de pastas do seu computador e prepara o pedido de migração com o caminho dessa pasta na caixa de mensagem (ou prepara só o texto a partir de outro computador ou do seu telefone); veja [Migrar do kunchenguid/firstmate](/pt-br/from-firstmate/).
 
 O cartão de boas-vindas não tem campo de resposta: é na caixa de mensagem abaixo dele que você digita.
 Pressione **Entendi** para guardá-lo quando quiser.

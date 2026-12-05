@@ -15,7 +15,7 @@ source:
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":
-    "34932e8bd0992a07"
+    "dd35e32ffd0ffce9"
   "#your-first-crewmate":
     "0473b70610543764"
   "#add-your-first-project":
@@ -181,6 +181,7 @@ Debajo de la imagen dice «Para empezar, presiona una y termina la frase:», con
 Termina la frase y envíala.
 La sugerencia no envía nada por sí sola.
 En una computadora que controla un primer oficial en otra computadora, **Trabajar en una carpeta de mi computadora** pone en cambio «Trabaja en la carpeta» en el cuadro de mensaje, ya que el selector de carpetas mostraría las carpetas de esta computadora.
+Debajo de las tres sugerencias hay una opción más discreta para quienes vienen de `kunchenguid/firstmate`: **Traer mis proyectos** abre el selector de carpetas de tu computadora y redacta el pedido de migración con la ruta de esa carpeta en el cuadro de mensaje (o redacta solo las palabras desde otra computadora o tu teléfono); consulta [Migrar desde kunchenguid/firstmate](/es/from-firstmate/).
 
 La tarjeta de bienvenida no tiene campo de respuesta: el cuadro de mensaje que está debajo es donde escribes.
 Presiona **Entendido** para guardarla cuando quieras.

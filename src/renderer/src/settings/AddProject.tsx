@@ -4,6 +4,7 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
 import { useEffect, useId, useState } from "react";
+import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
@@ -17,6 +18,7 @@ import {
   TASK_KEY_WORDS,
   taskKeyTyped,
 } from "./addProjectWords";
+import { startFirstmateMove } from "./firstmateMove";
 import { type ProjectAccountChoice, ProjectAccountChoices } from "./ProjectAccountChoices";
 import type { GroupProject } from "./projectGroups";
 
@@ -52,6 +54,7 @@ export function AddProject({
   // Several of these rows can be on the page at once, so each names its own fields.
   const ids = useId();
   const thisMac = useShellStore((s) => s.thisMac);
+  const messageHeld = useShellStore(mainMessageRefusal);
   // A view adds a folder on the first mate's computer by its path there.
   const there = isView(thisMac) ? thisMac.name : null;
   const place = useFirstMatePlace();
@@ -204,6 +207,18 @@ export function AddProject({
       setBusy(null);
     }
   };
+  const migrateFirstmate = async () => {
+    if (messageHeld !== null || busy) return;
+    setError(null);
+    setStatus(null);
+    setBusy("firstmate");
+    try {
+      const outcome = await startFirstmateMove({ goHome: true });
+      if (outcome.kind === "refused") setError(outcome.text);
+    } finally {
+      setBusy(null);
+    }
+  };
   const addLink = () => {
     if (!host) return;
     if (forgeOf(link.trim()).host !== host.host) {
@@ -305,6 +320,31 @@ export function AddProject({
           </svg>
           {into ? m.settingsAddRepositoryNew() : m.settingsAddProjectNew()}
         </Button>
+        {!into && (
+          <Button
+            variant="secondary"
+            size="sm"
+            data-add-project-firstmate=""
+            style={{ borderRadius: "var(--radius-pill)" }}
+            disabled={!!busy}
+            off={messageHeld !== null}
+            note={messageHeld ?? undefined}
+            onClick={() => void migrateFirstmate()}
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M12 5v14" />
+            </svg>
+            {m.settingsAddProjectFirstmate()}
+          </Button>
+        )}
         {!into && (
           <div
             style={{
