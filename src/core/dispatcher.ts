@@ -33,7 +33,6 @@ import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
-import { signInActionHandlers } from "./computers/signInActions";
 import { CONTRACT_CHANGES } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { isCaptainInput } from "./devices/captainPlaces";
@@ -48,6 +47,7 @@ import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
+import { signInActionHandlers } from "./dispatcher/signInActions";
 import type { CoreEventSink } from "./events";
 import { SignInRequiredError, signInRefusal } from "./forge";
 import { homeMoveHandlers } from "./homeMove/handlers";
@@ -303,7 +303,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   const signInActions = signInActionHandlers(services, {
     stoppable,
     reapplyCustomFile: () => options.customApiFile?.reapply(),
-    emitModelsChanged: () => emit("inf:models:changed", { ok: true }),
   });
   const replyAuthPrompt = (promptId: string, value: string | null, signInId?: string) => {
     if (signInId) return services.deviceSignIns.answer(signInId, promptId, value);

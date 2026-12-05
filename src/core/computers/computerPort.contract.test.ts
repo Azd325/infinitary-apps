@@ -44,7 +44,25 @@ async function homeWorld(prefix: string) {
   const told = { modelsChanged: 0 };
   const computer = homeComputer({
     providers: () => [],
-    forges: { view: () => ({ ...NO_FORGES, flow: null, ended: null }) },
+    forges: {
+      view: () => ({ ...NO_FORGES, flow: null, ended: null }),
+      signIn: () => ({
+        host: "github.com",
+        userCode: "ABCD",
+        verificationUri: "https://github.com/login/device",
+        expiresAt: 1,
+      }),
+      signInWithBrowser: () => ({
+        host: "gitlab.com",
+        userCode: "EFGH",
+        verificationUri: "https://gitlab.com/oauth",
+        expiresAt: 1,
+      }),
+      signInWithKey: async () => ({ ok: true as const, host: "gitlab.com" }),
+      signInWithCli: async () => ({ ok: true as const, host: "github.com" }),
+      cancel: () => {},
+      signOut: () => {},
+    },
     vault,
     homeQuota: {
       quota: { latest: () => undefined },

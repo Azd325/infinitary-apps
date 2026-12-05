@@ -248,8 +248,52 @@ export function computerContract(
       await expect(
         w.computer.signIns.set({ kind: "rename", accountId: accounts.second, label: "Away" }),
       ).rejects.toThrow("is out of reach, so nothing was sent.");
+      await expect(w.computer.signIns.custom.profiles()).rejects.toThrow(
+        "is out of reach, so nothing was sent.",
+      );
       expect(await w.computer.signIns.fresh()).toEqual(before);
       expect(w.vault.get(accounts.second)?.label).not.toBe("Away");
+    });
+
+    it("serves custom connection profiles and draft cancel through the port", async () => {
+      const { world: w } = await world();
+      const profiles = await w.computer.signIns.custom.profiles();
+      expect(Array.isArray(profiles)).toBe(true);
+      expect(await w.computer.signIns.custom.cancel("no-such-draft")).toEqual({ ok: true });
+    });
+
+    it("starts account add and sign-in through the port and refuses unknown accounts", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      const bridge = {
+        stoppable: <T>(
+          run: (b: {
+            prompt: () => Promise<string>;
+            notify: () => void;
+            openExternal: () => Promise<void>;
+            signal: AbortSignal;
+          }) => Promise<T>,
+        ) =>
+          run({
+            prompt: async () => "answer",
+            notify: () => {},
+            openExternal: async () => {},
+            signal: new AbortController().signal,
+          }),
+      };
+
+      const added = await w.computer.signIns.add(CLAUDE_PROVIDER_ID, "oauth", {}, bridge);
+      expect("id" in added || "signInId" in added).toBe(true);
+
+      const reauthed = await w.computer.signIns.signIn(accounts.claude, {}, bridge);
+      expect("id" in reauthed || "signInId" in reauthed).toBe(true);
+
+      await expect(w.computer.signIns.signIn("acct-nobody", {}, bridge)).rejects.toThrow();
+    });
+
+    it("cancels forge sign-ins through the port", async () => {
+      const { world: w } = await world();
+      await expect(Promise.resolve(w.computer.signIns.forges.cancel())).resolves.toBeUndefined();
     });
   });
 }

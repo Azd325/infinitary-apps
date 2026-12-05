@@ -5,11 +5,11 @@ import type { ForgesView } from "@shared/forges";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
+import { computerPortOf } from "../computers/computers";
 import type { CoreServices } from "../coreServices";
 import { DeviceSignIns } from "../devices/deviceSignIns";
 import { createCoreDispatcher } from "../dispatcher";
 import { SignInHost } from "../helper/signIns";
-import { computerPortOf } from "./computers";
 import { signInActionHandlers } from "./signInActions";
 
 const MINI: DeviceView = { id: "mini", kind: "work", name: "Mac mini", pairedAt: 1 };
@@ -106,80 +106,92 @@ function makeDeviceSignIns(changes: string[], inReach = true) {
 
 function makeServices(deviceSignIns: DeviceSignIns) {
   const homeCalls: string[] = [];
+  const vault = {
+    customProfiles: () => {
+      homeCalls.push("home:custom:profiles");
+      return [];
+    },
+    customReview: () => {
+      homeCalls.push("home:custom:review");
+      return { destination: "https://home.example/v1", certificates: [] };
+    },
+    customAddress: () => {
+      homeCalls.push("home:custom:address");
+      return { destination: "https://home.example/v1", network: "public" };
+    },
+    customConnect: () => {
+      homeCalls.push("home:custom:connect");
+      return { view: CUSTOM_VIEW, listed: [] };
+    },
+    customCheck: () => {
+      homeCalls.push("home:custom:check");
+      return CUSTOM_VIEW;
+    },
+    customDiscover: () => {
+      homeCalls.push("home:custom:discover");
+      return [];
+    },
+    customCancel: () => {
+      homeCalls.push("home:custom:cancel");
+    },
+    customReplacement: () => null,
+    customSave: async () => {
+      homeCalls.push("home:custom:save");
+      return { id: CUSTOM_VIEW.accountId };
+    },
+    customViews: () => [CUSTOM_VIEW],
+    customRecheck: async () => {
+      homeCalls.push("home:custom:recheck");
+      return CUSTOM_VIEW;
+    },
+    add: async () => {
+      homeCalls.push("home:accounts:add");
+      return { id: MINI_ACCOUNT.id };
+    },
+    signIn: async () => {
+      homeCalls.push("home:accounts:sign-in");
+    },
+    views: async () => [MINI_ACCOUNT],
+  };
+  const forges = {
+    view: () => HOME_FORGES,
+    signIn: () => {
+      homeCalls.push("home:forges:sign-in");
+      return {
+        host: "github.com",
+        userCode: "ABCD",
+        verificationUri: "https://github.com/login/device",
+        expiresAt: 1,
+      };
+    },
+    signInWithBrowser: () => {
+      homeCalls.push("home:forges:sign-in-browser");
+      return {
+        host: "gitlab.com",
+        userCode: "EFGH",
+        verificationUri: "https://gitlab.com/oauth",
+        expiresAt: 1,
+      };
+    },
+    signInWithKey: async () => {
+      homeCalls.push("home:forges:sign-in-key");
+      return { ok: true as const, host: "gitlab.com" };
+    },
+    signInWithCli: async () => {
+      homeCalls.push("home:forges:sign-in-cli");
+      return { ok: true as const, host: "github.com" };
+    },
+    cancel: () => {
+      homeCalls.push("home:forges:cancel");
+    },
+    signOut: () => {
+      homeCalls.push("home:forges:sign-out");
+    },
+  };
   const services = {
     deviceSignIns,
-    vault: {
-      customProfiles: () => {
-        homeCalls.push("home:custom:profiles");
-        return [];
-      },
-      customReview: () => {
-        homeCalls.push("home:custom:review");
-        return { destination: "https://home.example/v1", certificates: [] };
-      },
-      customAddress: () => {
-        homeCalls.push("home:custom:address");
-        return { destination: "https://home.example/v1", network: "public" };
-      },
-      customConnect: () => {
-        homeCalls.push("home:custom:connect");
-        return { view: CUSTOM_VIEW, listed: [] };
-      },
-      customCheck: () => {
-        homeCalls.push("home:custom:check");
-        return CUSTOM_VIEW;
-      },
-      customDiscover: () => {
-        homeCalls.push("home:custom:discover");
-        return [];
-      },
-      customCancel: () => {
-        homeCalls.push("home:custom:cancel");
-      },
-      customReplacement: () => null,
-      customSave: async () => {
-        homeCalls.push("home:custom:save");
-        return { id: CUSTOM_VIEW.accountId };
-      },
-      customViews: () => [CUSTOM_VIEW],
-      customRecheck: async () => {
-        homeCalls.push("home:custom:recheck");
-        return CUSTOM_VIEW;
-      },
-      add: async () => {
-        homeCalls.push("home:accounts:add");
-        return { id: MINI_ACCOUNT.id };
-      },
-      signIn: async () => {
-        homeCalls.push("home:accounts:sign-in");
-      },
-      views: async () => [MINI_ACCOUNT],
-    },
-    forges: {
-      view: () => HOME_FORGES,
-      signIn: () => {
-        homeCalls.push("home:forges:sign-in");
-        return { host: "github.com", code: "ABCD", url: "https://github.com/login/device" };
-      },
-      signInWithBrowser: () => {
-        homeCalls.push("home:forges:sign-in-browser");
-        return { host: "gitlab.com", code: "EFGH", url: "https://gitlab.com/oauth" };
-      },
-      signInWithKey: () => {
-        homeCalls.push("home:forges:sign-in-key");
-        return { ok: true, host: "gitlab.com", login: "home" };
-      },
-      signInWithCli: () => {
-        homeCalls.push("home:forges:sign-in-cli");
-        return { ok: true, host: "github.com", login: "home" };
-      },
-      cancel: () => {
-        homeCalls.push("home:forges:cancel");
-      },
-      signOut: () => {
-        homeCalls.push("home:forges:sign-out");
-      },
-    },
+    vault,
+    forges,
     slots: { reconcile: () => {} },
     firstRun: { reconcile: () => {} },
     servedModels: { refresh: async () => {} },
@@ -192,10 +204,32 @@ function makeServices(deviceSignIns: DeviceSignIns) {
     computerPort: computerPortOf(
       {
         providers: () => [],
-        forges: { view: () => HOME_FORGES },
-        vault: {} as never,
+        forges,
+        vault: vault as never,
         homeQuota: { quota: { latest: () => undefined }, setKeepGoingOnCredits: () => {} },
-        upkeep: {} as never,
+        upkeep: {
+          served: {
+            forget: () => {},
+            refresh: () => {},
+            read: () => undefined,
+            speeds: () => undefined,
+            speedExpiresAt: () => undefined,
+          },
+          settings: {
+            getRoutingSettings: () => ({ pins: [] }) as never,
+            setRoutingSettings: () => {},
+            getFirstmateAccount: () => null,
+            setFirstmateAccount: () => {},
+          },
+          slots: { forgetProvider: () => {}, reconcile: () => {} },
+          firstmate: {
+            disconnectAccount: async () => {},
+            boundAccount: () => null,
+            isBusy: () => false,
+          },
+          sessions: { disconnectAccount: async () => {}, accountHasActiveTurns: () => false },
+          emit: () => {},
+        },
         firstRun: () => ({ reconcile: () => {} }),
         now: () => 1,
         copies: {} as never,
@@ -231,7 +265,6 @@ describe("unified sign-in channels", () => {
           signal: new AbortController().signal,
         }),
       reapplyCustomFile: () => {},
-      emitModelsChanged: () => {},
     });
 
     try {
@@ -331,7 +364,6 @@ describe("unified sign-in channels", () => {
           signal: new AbortController().signal,
         }),
       reapplyCustomFile: () => {},
-      emitModelsChanged: () => {},
     });
     try {
       await expect(
