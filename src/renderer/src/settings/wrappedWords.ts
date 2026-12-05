@@ -1,4 +1,9 @@
-import { formatLanguageDate, formatNumber, formatNumberParts } from "@shared/i18n/format";
+import {
+  formatLanguageDate,
+  formatNumber,
+  formatNumberParts,
+  formatUsd,
+} from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import {
@@ -136,16 +141,16 @@ function hours(ms: number): string {
 /** An estimate as a short amount: $18.4K, $212, and under a cent never as $0. */
 function shortDollars(usd: number): string {
   if (usd < 1) return dollars(usd);
-  const money = { style: "currency", currency: "USD" } as const;
   const compact = formatNumberParts(usd, {
-    ...money,
+    style: "currency",
+    currency: "USD",
     notation: "compact",
     maximumFractionDigits: 1,
   });
   // German and Japanese shorten only far higher, where compact alone would keep a tenth: 1444,8 $.
   if (compact.some((part) => part.type === "compact"))
     return compact.map((part) => part.value).join("");
-  return formatNumber(Math.round(usd), { ...money, maximumFractionDigits: 0 });
+  return formatUsd(Math.round(usd));
 }
 
 /**
