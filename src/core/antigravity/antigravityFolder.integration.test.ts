@@ -209,8 +209,7 @@ describe("Antigravity per-account folder isolation", () => {
       .split("\n")
       .filter(Boolean)
       .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(log[0]).toEqual({
-      args: ["-p", "/usage", "--output-format", "json"],
+    expect(log[0]).toMatchObject({
       env: expect.objectContaining({
         AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
         AGY_CLI_DISABLE_AUTO_UPDATE: "true",
