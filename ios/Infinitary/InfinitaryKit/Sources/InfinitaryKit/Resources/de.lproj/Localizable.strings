@@ -812,6 +812,7 @@
 "cardSinceSeenSaw" = "Seit der Karte, die du gesehen hast · %1$@";
 "cardSoundUnplayable" = "Dieser Ton konnte nicht abgespielt werden.";
 "cardSoundWord" = "Ton";
+"cardSpentStartAgain" = "Manche angehaltene Arbeit ist hier nicht aufgeführt: Starte sie nach deiner Wahl erneut, dann läuft sie mit diesem Modell.";
 "cardSpentStartBody" = "%2$@ hat sein Kontingent für Aufgaben der Stufe %1$@ auf %3$@ aufgebraucht, daher konnten diese Aufgaben nicht starten:";
 "cardSpentStartBodyNone" = "%2$@ hat sein Kontingent für Aufgaben der Stufe %1$@ auf %3$@ aufgebraucht, daher konnte dort keine Arbeit starten.";
 "cardSpentStartHere" = "diesem Computer";

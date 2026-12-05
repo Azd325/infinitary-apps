@@ -152,12 +152,24 @@ type Group = {
    * such as after a note with no reset, is told again.
    */
   id: string;
+  /**
+   * When the group opened, a fact of its wakes: the inbox also drops a wake
+   * whose facts repeat the task's last one (WI-3), and a retry's group
+   * otherwise names the same computer, level, models and task.
+   */
+  at: number;
   facts: SpentStartFacts;
   tasks: string[];
   /** The captain's model for this group's work until the reset, by its Pi key; model selection reads it (`held`). */
   model?: string;
   /** The captain chose Leave them: each later start is told on its own, naming that choice. */
   left?: true;
+  /**
+   * A stopped start whose failure discarded its record, such as a Review
+   * carefully press: the card cannot list it or start it, so it says to
+   * start that work again.
+   */
+  unlisted?: true;
   timer?: ReturnType<typeof setTimeout>;
   /** The first mate's one wake, sent once the starts that failed together have joined. */
   gather?: ReturnType<typeof setTimeout>;
@@ -210,7 +222,8 @@ export class SpentStarts {
     // Routing already tried the captain's model (`decideHeld`): it found nothing either, so the start is told as before.
     if (group?.model) return false;
     if (!group) {
-      const fresh: Group = { id: `${this.core.now()}.${++this.opened}`, facts, tasks: [] };
+      const at = this.core.now();
+      const fresh: Group = { id: `${at}.${++this.opened}`, at, facts, tasks: [] };
       group = fresh;
       this.groups.set(key, fresh);
       this.atReset(key, fresh);
@@ -227,12 +240,15 @@ export class SpentStarts {
     }
     group.facts = facts;
     if (!group.tasks.includes(taskId)) group.tasks.push(taskId);
-    this.core.cards.hostCards.raiseHostCard(
-      spentStartCard(group.facts, this.titles(group), this.core.now()),
-      {
-        note: group.facts.spent.room.length === 0,
-      },
+    if (!this.core.options.tasks.get(taskId)) group.unlisted = true;
+    const card = spentStartCard(
+      group.facts,
+      this.titles(group),
+      this.core.now(),
+      group.unlisted === true,
     );
+    // A card with no choice to make is a note, which sits below every decision.
+    this.core.cards.hostCards.raiseHostCard(card, { note: (card.actions ?? []).length === 0 });
     return true;
   }
 
@@ -337,6 +353,7 @@ export class SpentStarts {
       {
         facts: {
           ...wakeFacts(facts),
+          at: group.at,
           tasks,
           ...(reset ? { reset: true as const } : {}),
         },
@@ -360,6 +377,8 @@ export class SpentStarts {
       {
         facts: {
           ...wakeFacts(facts),
+          // Each stop after Leave them is its own telling, so a repeat of the same task is told too.
+          at: this.core.now(),
           tasks: [{ id: record.id, key: record.key || record.id, title: record.title }],
           left: true,
         },
@@ -389,12 +408,14 @@ export class SpentStarts {
  * model that has room it is a note. A start whose record its failure
  * discarded, such as a Review carefully press, leaves nothing to list: the
  * choice then covers only the next starts there, so the card says to start
- * the work again, and with no reset to hold it until it is a note.
+ * the work again, and with no reset to hold it until it is a note. Beside
+ * listed tasks (`unlisted`), it says the same of the work it cannot list.
  */
 export function spentStartCard(
   facts: SpentStartFacts,
   tasks: readonly string[],
   now: number,
+  unlisted = false,
 ): Parameters<CrewCore["cards"]["hostCards"]["raiseHostCard"]>[0] {
   const { spent } = facts;
   const provider = providerNames(spent.providers);
@@ -453,6 +474,9 @@ export function spentStartCard(
             ? m.cardSpentStartNoRoom()
             : m.cardSpentStartNoRoomUnread(),
       )}</p>`,
+      ...(listed && unlisted && actions.length > 0 && resets
+        ? [`<p>${escapeHtml(m.cardSpentStartAgain())}</p>`]
+        : []),
     ].join(""),
     actions,
   };

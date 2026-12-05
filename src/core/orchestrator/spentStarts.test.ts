@@ -23,6 +23,7 @@ import {
 } from "../../../tests/helpers/spentClaudeRouter";
 import { requiresReasoningWait } from "../routing/router";
 import { openInMemoryDatabase } from "../storage/db";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { decideHeld, spentStartCard, spentStartCardId } from "./spentStarts";
 
 fakeCrewTimersEachTest();
@@ -50,15 +51,14 @@ function world(resetIn = 3 * HOUR, extras: Parameters<typeof setup>[1] = {}) {
       intent: intentOf(title.toLowerCase()),
       shape: { intelligence: "high" },
     });
-  // The wakes the inbox delivers: a once-named wake goes the first time its task and name meet.
+  // The spent-allowance wakes the first mate's real inbox keeps, which drops a repeat.
   const spentWakes = () => {
-    const seen = new Set<string>();
+    const inbox = new InboxStore(openInMemoryDatabase());
     return harness.ops.filter((line, index) => {
-      const { ref, once } = harness.opOnces[index] ?? {};
-      const name = once === undefined ? undefined : `${ref}|${once}`;
-      if (name !== undefined && seen.has(name)) return false;
-      if (name !== undefined) seen.add(name);
-      return line.includes("allowance for hard tasks");
+      const sent = harness.opWakes[index];
+      if (!sent) return false;
+      const kept = inbox.enqueueWake(FIRSTMATE_RECIPIENT, sent.wake, sent.origin, sent.ref);
+      return kept !== null && line.includes("allowance for hard tasks");
     });
   };
   const card = () => harness.cards().find((shown) => shown.id === CARD);
@@ -189,7 +189,48 @@ describe("a start a spent allowance stops", () => {
     await tick();
     expect(card()?.actions).toEqual([]);
     expect(card()?.body).toContain(m.cardSpentStartRoomAsk({ models: "Claude Haiku 5.5" }));
+    // INF-9185 F27: a card with nothing to choose sits at a note's priority (hostCards.ts), below every decision.
+    expect(card()?.priority).toBe(25);
   });
+
+  // INF-9185 F26: a press's record is gone, so beside listed tasks the card says to press again, in either order.
+  for (const order of ["queued task first", "press first"] as const) {
+    it(`says to start the stopped work again when a press stops beside a listed task, ${order}`, async () => {
+      const { supervisor, commission, card, workspace } = world();
+      const builder = await supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        shape: { intelligence: "low" },
+      });
+      await builder.started;
+      await tick();
+      vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+      const queued = async () => {
+        await (await commission("Rework the sync engine")).started;
+        await tick();
+      };
+      const press = async () => {
+        await expect(
+          supervisor.intake.commissionReview(
+            { title: "Review: Fix the meter test", intent: intentOf("fix it") },
+            builder.taskId,
+          ),
+        ).rejects.toThrow(/allowance for hard tasks is spent/);
+        await tick();
+      };
+      if (order === "queued task first") {
+        await queued();
+        expect(card()?.body).not.toContain(m.cardSpentStartAgain());
+        await press();
+      } else {
+        await press();
+        await queued();
+      }
+      expect(card()?.title).toBe(m.cardSpentStartTitle({ where: m.cardSpentStartHere() }));
+      expect(card()?.body).toContain("Rework the sync engine");
+      expect(card()?.body).toContain(m.cardSpentStartAgain());
+    });
+  }
 
   // INF-9185 F1, the captain's pick c: model selection holds the answer for every start, a review included.
   it("starts a review the first mate spawns after the captain's answer on the captain's model", async () => {

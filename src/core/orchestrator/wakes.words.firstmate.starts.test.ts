@@ -97,6 +97,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       wake: {
         facts: {
           kind: "spent-start",
+          at: AT,
           who: "Mac mini",
           providers: "Claude",
           level: "hard",
@@ -117,6 +118,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       wake: {
         facts: {
           kind: "spent-start",
+          at: AT,
           who: "Mac mini",
           providers: "Claude",
           level: "hard",
@@ -132,6 +134,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       wake: {
         facts: {
           kind: "spent-start",
+          at: AT,
           who: "This computer",
           providers: "Claude",
           level: "hard",
@@ -147,6 +150,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       wake: {
         facts: {
           kind: "spent-start",
+          at: AT,
           who: "Mac mini",
           providers: "Claude",
           level: "hard",
@@ -165,6 +169,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       wake: {
         facts: {
           kind: "spent-start",
+          at: AT,
           who: "Mac mini",
           providers: "Claude",
           level: "hard",

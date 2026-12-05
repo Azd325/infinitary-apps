@@ -463,6 +463,7 @@
   "cardSinceSeenSaw": "Depuis la carte que vous avez vue · {when}",
   "cardSoundUnplayable": "Ce son n’a pas pu être lu.",
   "cardSoundWord": "Son",
+  "cardSpentStartAgain": "Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.",
   "cardSpentStartBody": "{provider} a épuisé son allocation pour les tâches de niveau {level} sur {where}, ces tâches n’ont donc pas pu démarrer :",
   "cardSpentStartBodyNone": "{provider} a épuisé son allocation pour les tâches de niveau {level} sur {where}, le travail n’a donc pas pu démarrer là-bas.",
   "cardSpentStartHere": "cet ordinateur",

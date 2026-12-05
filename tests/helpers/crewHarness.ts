@@ -18,7 +18,12 @@ import type {
 import { QUEUED_GUIDANCE_LINE } from "@core/orchestrator/crewTurns";
 import type { AccountServeability } from "@core/orchestrator/idleLadder";
 import type { SpawnIntent } from "@core/orchestrator/intentBrief";
-import { renderWake, type WakeBody, type WakeFacts } from "@core/orchestrator/wakes";
+import {
+  renderWake,
+  type TypedWake,
+  type WakeBody,
+  type WakeFacts,
+} from "@core/orchestrator/wakes";
 import { type AppPaths, appPathsFor } from "@core/paths";
 import { PI_CONTROL_PROFILE } from "@core/pi/controlProfile";
 import type { AutomaticPlacement } from "@core/placed/automaticPlacement";
@@ -55,6 +60,7 @@ import { namesOffering, offeringKey, type Slot } from "@shared/modelSlots";
 import type { RequiredAction } from "@shared/requiredActions";
 import type { RiskDeclaration } from "@shared/risk";
 import type { WorkShape } from "@shared/routingPolicy";
+import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { signInPlace } from "@shared/signIns";
 import { afterEach, beforeEach, type Mock, vi } from "vitest";
 import { completionCardBody } from "./completionCard";
@@ -457,11 +463,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const events: FmEvent[] = [];
   const ops: string[] = [];
   /**
-   * Each wake in `ops`, in the same order, by the task it rides and the
-   * once-name it carries; the inbox delivers a once-named wake only the first
-   * time that task and name meet (`InboxStore.enqueueWake`).
+   * Each wake in `ops`, in the same order, as `notifyOp` was handed it, so a
+   * test can pass them through the first mate's real inbox, which drops
+   * repeats (`InboxStore.enqueueWake`).
    */
-  const opOnces: { ref?: string; once?: string }[] = [];
+  const opWakes: { wake: TypedWake; origin: ServedWakeOrigin; ref?: string }[] = [];
   const sorts: { taskId: string; verdict: "routine" | "captain"; rule: string }[] = [];
   /** The text each ledger row records, in order (what the replay scorer matches). */
   const ledger: string[] = [];
@@ -734,11 +740,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     broadcastThread: (thread) => threads.push(thread),
   });
   const hooks: FirstmateHooks = {
-    notifyOp: (wake, _origin, ref) => {
-      opOnces.push({
-        ...(ref ? { ref } : {}),
-        ...(wake.once ? { once: wake.once } : {}),
-      });
+    notifyOp: (wake, origin, ref) => {
+      opWakes.push({ wake, origin, ...(ref ? { ref } : {}) });
       return ops.push(served(wake));
     },
     notifyCaptainChoice: (wake) => ops.push(served(wake)),
@@ -749,7 +752,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     supervisor,
     events,
     ops,
-    opOnces,
+    opWakes,
     sorts,
     ledger,
     ledgerFacts,

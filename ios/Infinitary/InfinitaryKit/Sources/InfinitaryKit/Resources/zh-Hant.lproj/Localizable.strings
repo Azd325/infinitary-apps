@@ -812,6 +812,7 @@
 "cardSinceSeenSaw" = "自你看過的卡片以來 · %1$@";
 "cardSoundUnplayable" = "無法播放這段聲音。";
 "cardSoundWord" = "聲音";
+"cardSpentStartAgain" = "有些停下的工作沒有列在這裡：選擇之後請重新開始，它會在那個模型上執行。";
 "cardSpentStartBody" = "%3$@ 上的 %2$@ 已用完 %1$@ 任務的額度，所以這些任務沒能開始：";
 "cardSpentStartBodyNone" = "%3$@ 上的 %2$@ 已用完 %1$@ 任務的額度，所以那裡的工作沒能開始。";
 "cardSpentStartHere" = "這台電腦";

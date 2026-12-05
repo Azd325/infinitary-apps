@@ -812,6 +812,7 @@
 "cardSinceSeenSaw" = "Depuis la carte que vous avez vue · %1$@";
 "cardSoundUnplayable" = "Ce son n’a pas pu être lu.";
 "cardSoundWord" = "Son";
+"cardSpentStartAgain" = "Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.";
 "cardSpentStartBody" = "%2$@ a épuisé son allocation pour les tâches de niveau %1$@ sur %3$@, ces tâches n’ont donc pas pu démarrer :";
 "cardSpentStartBodyNone" = "%2$@ a épuisé son allocation pour les tâches de niveau %1$@ sur %3$@, le travail n’a donc pas pu démarrer là-bas.";
 "cardSpentStartHere" = "cet ordinateur";

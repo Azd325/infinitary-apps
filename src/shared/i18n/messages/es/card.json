@@ -463,6 +463,7 @@
   "cardSinceSeenSaw": "Desde la tarjeta que viste · {when}",
   "cardSoundUnplayable": "No se pudo reproducir este sonido.",
   "cardSoundWord": "Sonido",
+  "cardSpentStartAgain": "Parte del trabajo detenido no aparece aquí: inícialo de nuevo después de elegir y se ejecutará con ese modelo.",
   "cardSpentStartBody": "{provider} agotó su asignación para tareas de nivel {level} en {where}, así que estas tareas no pudieron empezar:",
   "cardSpentStartBodyNone": "{provider} agotó su asignación para tareas de nivel {level} en {where}, así que el trabajo no pudo empezar allí.",
   "cardSpentStartHere": "esta computadora",

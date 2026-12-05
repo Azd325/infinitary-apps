@@ -812,6 +812,7 @@
 "cardSinceSeenSaw" = "Since the card you saw · %1$@";
 "cardSoundUnplayable" = "This sound could not be played.";
 "cardSoundWord" = "Sound";
+"cardSpentStartAgain" = "Some stopped work is not listed here: start it again after you choose, and it runs on that model.";
 "cardSpentStartBody" = "%2$@ has used up its allowance for %1$@ tasks on %3$@, so these tasks could not start:";
 "cardSpentStartBodyNone" = "%2$@ has used up its allowance for %1$@ tasks on %3$@, so work could not start there.";
 "cardSpentStartHere" = "this computer";

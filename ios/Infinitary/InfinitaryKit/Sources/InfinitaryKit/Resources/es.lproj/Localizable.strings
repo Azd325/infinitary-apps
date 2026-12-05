@@ -812,6 +812,7 @@
 "cardSinceSeenSaw" = "Desde la tarjeta que viste · %1$@";
 "cardSoundUnplayable" = "No se pudo reproducir este sonido.";
 "cardSoundWord" = "Sonido";
+"cardSpentStartAgain" = "Parte del trabajo detenido no aparece aquí: inícialo de nuevo después de elegir y se ejecutará con ese modelo.";
 "cardSpentStartBody" = "%2$@ agotó su asignación para tareas de nivel %1$@ en %3$@, así que estas tareas no pudieron empezar:";
 "cardSpentStartBodyNone" = "%2$@ agotó su asignación para tareas de nivel %1$@ en %3$@, así que el trabajo no pudo empezar allí.";
 "cardSpentStartHere" = "esta computadora";

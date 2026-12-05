@@ -409,6 +409,7 @@
   "cardSinceSeenSaw": "확인한 카드 이후 · {when}",
   "cardSoundUnplayable": "이 소리를 재생할 수 없습니다.",
   "cardSoundWord": "소리",
+  "cardSpentStartAgain": "멈춘 작업 중 일부는 여기에 나열되지 않았어요. 선택한 뒤 다시 시작하면 그 모델로 실행돼요.",
   "cardSpentStartBody": "{where}의 {provider}가 {level} 작업용 사용 한도를 다 써서 이 작업들을 시작하지 못했어요:",
   "cardSpentStartBodyNone": "{where}의 {provider}가 {level} 작업용 사용 한도를 다 써서 그곳에서 작업을 시작하지 못했어요.",
   "cardSpentStartHere": "이 컴퓨터",

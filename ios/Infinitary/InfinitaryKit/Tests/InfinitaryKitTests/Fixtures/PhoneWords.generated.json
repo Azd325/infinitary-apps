@@ -841,6 +841,7 @@
   {"said":{"m":"cardSinceSeenSaw","a":{"when":"‹when›"}},"words":"Since the card you saw · ‹when›"},
   {"said":{"m":"cardSoundUnplayable"},"words":"This sound could not be played."},
   {"said":{"m":"cardSoundWord"},"words":"Sound"},
+  {"said":{"m":"cardSpentStartAgain"},"words":"Some stopped work is not listed here: start it again after you choose, and it runs on that model."},
   {"said":{"m":"cardSpentStartBody","a":{"level":"‹level›","provider":"‹provider›","where":"‹where›"}},"words":"‹provider› has used up its allowance for ‹level› tasks on ‹where›, so these tasks could not start:"},
   {"said":{"m":"cardSpentStartBodyNone","a":{"level":"‹level›","provider":"‹provider›","where":"‹where›"}},"words":"‹provider› has used up its allowance for ‹level› tasks on ‹where›, so work could not start there."},
   {"said":{"m":"cardSpentStartHere"},"words":"this computer"},

@@ -29245,6 +29245,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sound`;
   }
+  function cardSpentStartAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعض العمل المتوقف غير مدرج هنا: ابدأه من جديد بعد أن تختار، وسيعمل على ذلك النموذج.`;
+      case "de":
+        return `Manche angehaltene Arbeit ist hier nicht aufgeführt: Starte sie nach deiner Wahl erneut, dann läuft sie mit diesem Modell.`;
+      case "es":
+        return `Parte del trabajo detenido no aparece aquí: inícialo de nuevo después de elegir y se ejecutará con ese modelo.`;
+      case "fr":
+        return `Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.`;
+      case "ja":
+        return `止まった作業の一部はここに挙がっていません。選んだあとでもう一度始めると、そのモデルで実行されます。`;
+      case "ko":
+        return `멈춘 작업 중 일부는 여기에 나열되지 않았어요. 선택한 뒤 다시 시작하면 그 모델로 실행돼요.`;
+      case "pt-BR":
+        return `Parte do trabalho parado não está listada aqui: inicie-a de novo depois de escolher, e ela roda nesse modelo.`;
+      case "zh-Hans":
+        return `有些停下的工作没有列在这里：选择之后请重新开始，它会在那个模型上运行。`;
+      case "zh-Hant":
+        return `有些停下的工作沒有列在這裡：選擇之後請重新開始，它會在那個模型上執行。`;
+      case "en-XA":
+        return `[Šöɱé šţöþþéð ŵöŕķ îš ñöţ ļîšţéð ĥéŕé: šţáŕţ îţ áĝáîñ áƒţéŕ ýöû çĥööšé, áñð îţ ŕûñš öñ ţĥáţ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Some stopped work is not listed here: start it again after you choose, and it runs on that model.‬`;
+    }
+    return `Some stopped work is not listed here: start it again after you choose, and it runs on that model.`;
+  }
   function cardSpentStartBody(input2) {
     const level = input2.level;
     const provider = input2.provider;
@@ -150056,6 +150083,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSinceSeenSaw,
     cardSoundUnplayable,
     cardSoundWord,
+    cardSpentStartAgain,
     cardSpentStartBody,
     cardSpentStartBodyNone,
     cardSpentStartHere,
@@ -154905,6 +154933,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSinceSeenSaw": ["when"],
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
+    "cardSpentStartAgain": [],
     "cardSpentStartBody": ["level", "provider", "where"],
     "cardSpentStartBodyNone": ["level", "provider", "where"],
     "cardSpentStartHere": [],

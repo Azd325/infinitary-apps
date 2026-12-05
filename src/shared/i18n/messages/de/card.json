@@ -436,6 +436,7 @@
   "cardSinceSeenSaw": "Seit der Karte, die du gesehen hast · {when}",
   "cardSoundUnplayable": "Dieser Ton konnte nicht abgespielt werden.",
   "cardSoundWord": "Ton",
+  "cardSpentStartAgain": "Manche angehaltene Arbeit ist hier nicht aufgeführt: Starte sie nach deiner Wahl erneut, dann läuft sie mit diesem Modell.",
   "cardSpentStartBody": "{provider} hat sein Kontingent für Aufgaben der Stufe {level} auf {where} aufgebraucht, daher konnten diese Aufgaben nicht starten:",
   "cardSpentStartBodyNone": "{provider} hat sein Kontingent für Aufgaben der Stufe {level} auf {where} aufgebraucht, daher konnte dort keine Arbeit starten.",
   "cardSpentStartHere": "diesem Computer",

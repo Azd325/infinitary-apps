@@ -86,6 +86,8 @@ export type StartFacts =
        * the tasks still waited on the captain's answer.
        */
       kind: "spent-start";
+      /** When the group opened, or for `left` when this start stopped: tells one telling from the next. */
+      at: number;
       /** The computer, as a sentence names it. */
       who: string;
       /** The spent providers as the captain names them. */

@@ -812,6 +812,7 @@
 "cardSinceSeenSaw" = "Desde o cartão que você viu · %1$@";
 "cardSoundUnplayable" = "Não foi possível tocar este som.";
 "cardSoundWord" = "Som";
+"cardSpentStartAgain" = "Parte do trabalho parado não está listada aqui: inicie-a de novo depois de escolher, e ela roda nesse modelo.";
 "cardSpentStartBody" = "%2$@ esgotou a franquia para tarefas de nível %1$@ em %3$@, então estas tarefas não puderam começar:";
 "cardSpentStartBodyNone" = "%2$@ esgotou a franquia para tarefas de nível %1$@ em %3$@, então o trabalho não pôde começar lá.";
 "cardSpentStartHere" = "este computador";
