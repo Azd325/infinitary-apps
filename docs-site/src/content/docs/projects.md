@@ -178,6 +178,7 @@ Turn it off, and work that passes the checks may merge without asking you.
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
+
 **Decision cards** decides who answers a crewmate's decision cards in this repository.
 **Ask me**, the default, waits for you on every card.
 **Recommend defaults** still waits for you, with each card's recommended answers already picked, so one press of its suggested choice accepts them.

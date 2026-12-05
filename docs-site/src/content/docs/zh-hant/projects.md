@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "4a54f44d31b57b59"
+    "2e6c9b6785a8b81a"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -205,6 +205,7 @@ Infinitary 重新啟動後會記得你的聚焦設定。
 當專案的規則或它的第一個 pull request 表明合併要等一個人審查時，**合併需要審查** 會自動開啟，你也可以自己開啟或關閉它。
 開啟期間，每個 pull request 都以草稿形式開啟，合併卡片上的 **送交審查** 會把它標為可供審查。
 如果專案的託管服務不接受草稿，在你關閉此項之前 pull request 不會開啟。
+
 **決定卡片** 決定由誰回答這個存放庫裡船員的決定卡片。
 預設的 **問我** 會在每張卡片上等你。
 **推薦預設** 仍然等你來選，但每張卡片的推薦答案已預先選好，點一下建議的選項就能接受。
