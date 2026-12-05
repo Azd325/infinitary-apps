@@ -65,6 +65,7 @@ import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
 import { crewmateFilesUnheard, crewmateLineTooLong } from "./crewmateTabFiles";
+import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover, type MacApproverHost } from "./macApprover";
 import { namedCards, namedHere, namedHereError } from "./namedHere";
 import { PairedClipboard } from "./pairedClipboard";
@@ -839,7 +840,10 @@ export class ViewBackend {
           }
         }
       }
-      answer ??= await this.link.invoke(channel, args);
+      if (answer === undefined) {
+        const sent = signInRequestForHome(channel, args, homeChanges);
+        answer = await this.link.invoke(sent.channel, sent.args);
+      }
       if (
         (signedRemovals || pairedCopy) &&
         (channel === "inf:secrets:action" ||

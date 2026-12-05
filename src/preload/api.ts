@@ -740,61 +740,98 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     auth: {
       providers: () => invoke("inf:auth:providers"),
-      replyPrompt: (promptId, value) => invoke("inf:auth:prompt-reply", promptId, value),
-      cancel: () => invoke("inf:auth:cancel"),
+      replyPrompt: (promptId, value, signInId) =>
+        signInId
+          ? invoke("inf:auth:prompt-reply", promptId, value, signInId)
+          : invoke("inf:auth:prompt-reply", promptId, value),
+      cancel: (signInId) =>
+        signInId ? invoke("inf:auth:cancel", signInId) : invoke("inf:auth:cancel"),
       onPrompt: (listener) => subscribe("inf:auth:prompt", listener),
       onNotice: (listener) => subscribe("inf:auth:notice", listener),
     },
     accounts: {
       custom: {
-        profiles: () => invoke("inf:accounts:custom:profiles"),
-        review: (baseUrl, mode, pem) =>
+        profiles: (deviceId) =>
+          deviceId
+            ? invoke("inf:accounts:custom:profiles", deviceId)
+            : invoke("inf:accounts:custom:profiles"),
+        review: (baseUrl, mode, pem, deviceId) =>
           readableRequest("inf:accounts:custom:review", () =>
-            invoke("inf:accounts:custom:review", baseUrl, mode, pem),
+            deviceId
+              ? invoke("inf:accounts:custom:review", baseUrl, mode, pem ?? null, deviceId)
+              : pem !== undefined
+                ? invoke("inf:accounts:custom:review", baseUrl, mode, pem)
+                : invoke("inf:accounts:custom:review", baseUrl, mode),
           ),
-        address: (baseUrl) => invoke("inf:accounts:custom:address", baseUrl),
-        connect: (input) =>
+        address: (baseUrl, deviceId) =>
+          deviceId
+            ? invoke("inf:accounts:custom:address", baseUrl, deviceId)
+            : invoke("inf:accounts:custom:address", baseUrl),
+        connect: (input, deviceId) =>
           readableRequest("inf:accounts:custom:connect", () =>
-            invoke("inf:accounts:custom:connect", input),
+            deviceId
+              ? invoke("inf:accounts:custom:connect", input, deviceId)
+              : invoke("inf:accounts:custom:connect", input),
           ),
         prepare: (input) =>
           readableRequest("inf:accounts:custom:prepare", () =>
             invoke("inf:accounts:custom:prepare", input),
           ),
-        check: (draftId, modelId) =>
+        check: (draftId, modelId, deviceId) =>
           readableRequest("inf:accounts:custom:check", () =>
-            invoke("inf:accounts:custom:check", draftId, modelId),
+            deviceId
+              ? invoke("inf:accounts:custom:check", draftId, modelId, deviceId)
+              : invoke("inf:accounts:custom:check", draftId, modelId),
           ),
-        discover: (draftId) =>
+        discover: (draftId, deviceId) =>
           readableRequest("inf:accounts:custom:discover", () =>
-            invoke("inf:accounts:custom:discover", draftId),
+            deviceId
+              ? invoke("inf:accounts:custom:discover", draftId, deviceId)
+              : invoke("inf:accounts:custom:discover", draftId),
           ),
-        cancel: (draftId) => invoke("inf:accounts:custom:cancel", draftId),
-        save: (draftId, paused) =>
+        cancel: (draftId, deviceId) =>
+          deviceId
+            ? invoke("inf:accounts:custom:cancel", draftId, deviceId)
+            : invoke("inf:accounts:custom:cancel", draftId),
+        save: (draftId, paused, deviceId) =>
           readableRequest("inf:accounts:custom:save", () =>
-            invoke("inf:accounts:custom:save", draftId, paused),
+            deviceId
+              ? invoke("inf:accounts:custom:save", draftId, paused, deviceId)
+              : invoke("inf:accounts:custom:save", draftId, paused),
           ),
-        recheck: (accountId) =>
+        recheck: (accountId, deviceId) =>
           readableRequest("inf:accounts:custom:recheck", () =>
-            invoke("inf:accounts:custom:recheck", accountId),
+            deviceId
+              ? invoke("inf:accounts:custom:recheck", accountId, deviceId)
+              : invoke("inf:accounts:custom:recheck", accountId),
           ),
         list: () => invoke("inf:accounts:custom:list"),
         file: () => invoke("inf:accounts:custom:file"),
         setFile: (path) => invoke("inf:accounts:custom:file:set", path),
       },
       list: () => readableRequest("inf:accounts:list", () => invoke("inf:accounts:list")),
-      add: (providerId, type, options) =>
+      add: ((
+        providerId: string,
+        type: "oauth" | "api_key",
+        options?: { enterpriseHost?: string; deviceId?: string },
+      ) =>
         readableRequest("inf:accounts:add", () =>
-          invoke("inf:accounts:add", providerId, type, options),
-        ),
-      signIn: (accountId, options) =>
+          options
+            ? invoke("inf:accounts:add", providerId, type, options)
+            : invoke("inf:accounts:add", providerId, type),
+        )) as FirstmateApi["accounts"]["add"],
+      signIn: ((accountId: string, options?: { another?: true; deviceId?: string }) =>
         readableRequest("inf:accounts:sign-in", () =>
           options
             ? invoke("inf:accounts:sign-in", accountId, options)
             : invoke("inf:accounts:sign-in", accountId),
+        )) as FirstmateApi["accounts"]["signIn"],
+      remove: (accountId, deviceId) =>
+        readableRequest("inf:accounts:remove", () =>
+          deviceId
+            ? invoke("inf:accounts:remove", accountId, deviceId)
+            : invoke("inf:accounts:remove", accountId),
         ),
-      remove: (accountId) =>
-        readableRequest("inf:accounts:remove", () => invoke("inf:accounts:remove", accountId)),
       rename: (accountId, label, deviceId) =>
         readableRequest("inf:accounts:rename", () =>
           deviceId
@@ -857,12 +894,34 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           invoke("inf:forges:projects-listed", host),
         ),
       list: () => invoke("inf:forges:list"),
-      signIn: (host) => invoke("inf:forges:sign-in", host),
-      signInWithBrowser: (input) => invoke("inf:forges:sign-in-browser", input),
-      signInWithKey: (input) => invoke("inf:forges:sign-in-key", input),
-      signInWithCli: (address) => invoke("inf:forges:sign-in-cli", address),
-      cancel: () => invoke("inf:forges:cancel"),
-      signOut: (host) => invoke("inf:forges:sign-out", host),
+      signIn: ((host: string, deviceId?: string) =>
+        deviceId
+          ? invoke("inf:forges:sign-in", host, deviceId)
+          : invoke("inf:forges:sign-in", host)) as FirstmateApi["forges"]["signIn"],
+      signInWithBrowser: ((
+        input: InvokeRequest<"inf:forges:sign-in-browser">[0],
+        deviceId?: string,
+      ) =>
+        deviceId
+          ? invoke("inf:forges:sign-in-browser", input, deviceId)
+          : invoke(
+              "inf:forges:sign-in-browser",
+              input,
+            )) as FirstmateApi["forges"]["signInWithBrowser"],
+      signInWithKey: (input, deviceId) =>
+        deviceId
+          ? invoke("inf:forges:sign-in-key", input, deviceId)
+          : invoke("inf:forges:sign-in-key", input),
+      signInWithCli: (address, deviceId) =>
+        deviceId
+          ? invoke("inf:forges:sign-in-cli", address, deviceId)
+          : invoke("inf:forges:sign-in-cli", address),
+      cancel: (computer) =>
+        computer ? invoke("inf:forges:cancel", computer) : invoke("inf:forges:cancel"),
+      signOut: (host, deviceId) =>
+        deviceId
+          ? invoke("inf:forges:sign-out", host, deviceId)
+          : invoke("inf:forges:sign-out", host),
       changes: () => invoke("inf:forges:changes"),
       onChange: (listener) => subscribe("inf:forges", listener),
     },

@@ -1150,28 +1150,33 @@ export type FirstmateApi = {
   };
   auth: {
     providers: () => Promise<ProviderView[]>;
-    replyPrompt: (promptId: string, value: string | null) => Promise<{ ok: true }>;
-    cancel: () => Promise<{ ok: true }>;
+    replyPrompt: (
+      promptId: string,
+      value: string | null,
+      signInId?: string,
+    ) => Promise<{ ok: true }>;
+    cancel: (signInId?: string) => Promise<{ ok: true }>;
     onPrompt: (listener: (prompt: AuthPromptView) => void) => () => void;
     onNotice: (listener: (notice: AuthNotice) => void) => () => void;
   };
   accounts: {
     custom: {
-      profiles: () => Promise<CustomCapabilityProfile[]>;
+      profiles: (deviceId?: string) => Promise<CustomCapabilityProfile[]>;
       review: (
         baseUrl: string,
         mode: CustomApiInput["mode"],
         pem?: string,
+        deviceId?: string,
       ) => Promise<CustomApiReview>;
-      address: (baseUrl: string) => Promise<CustomApiAddress>;
-      connect: (input: CustomApiConnectInput) => Promise<CustomApiConnectResult>;
+      address: (baseUrl: string, deviceId?: string) => Promise<CustomApiAddress>;
+      connect: (input: CustomApiConnectInput, deviceId?: string) => Promise<CustomApiConnectResult>;
       prepare: (input: CustomApiInput) => Promise<CustomApiView>;
-      check: (draftId: string, modelId: string) => Promise<CustomApiView>;
-      discover: (draftId: string) => Promise<CustomListedModel[]>;
-      cancel: (draftId: string) => Promise<{ ok: true }>;
-      save: (draftId: string, paused: boolean) => Promise<CustomApiView>;
+      check: (draftId: string, modelId: string, deviceId?: string) => Promise<CustomApiView>;
+      discover: (draftId: string, deviceId?: string) => Promise<CustomListedModel[]>;
+      cancel: (draftId: string, deviceId?: string) => Promise<{ ok: true }>;
+      save: (draftId: string, paused: boolean, deviceId?: string) => Promise<CustomApiView>;
       /** A saved connection's one fresh check; a failure comes back on its model. */
-      recheck: (accountId: string) => Promise<CustomApiView>;
+      recheck: (accountId: string, deviceId?: string) => Promise<CustomApiView>;
       list: () => Promise<CustomApiView[]>;
       /** The connection file this computer reads, as last read. */
       file: () => Promise<CustomApiFileView>;
@@ -1179,18 +1184,43 @@ export type FirstmateApi = {
       setFile: (path: string | null) => Promise<CustomApiFileView>;
     };
     list: () => Promise<AccountView[]>;
-    /** Add an account: runs the provider's own sign-in into a fresh store. */
-    add: (
-      providerId: string,
-      type: "oauth" | "api_key",
-      options?: { enterpriseHost: string },
-    ) => Promise<AccountView>;
+    /** Add an account: runs the provider's own sign-in into a fresh store (or on `deviceId`). */
+    add: {
+      (
+        providerId: string,
+        type: "oauth" | "api_key",
+        options?: { enterpriseHost?: string },
+      ): Promise<AccountView>;
+      (
+        providerId: string,
+        type: "oauth" | "api_key",
+        options: { enterpriseHost?: string; deviceId: string },
+      ): Promise<{ signInId: string }>;
+      (
+        providerId: string,
+        type: "oauth" | "api_key",
+        options?: { enterpriseHost?: string; deviceId?: string },
+      ): Promise<AccountView | { signInId: string }>;
+    };
     /**
      * Sign an existing account in again, into its own store; nothing else
-     * moves. `another` signs in with another account of the provider's.
+     * moves. `another` signs in with another account of the provider's;
+     * `deviceId` starts the sign-in on that computer that runs work.
      */
-    signIn: (accountId: string, options?: { another: true }) => Promise<AccountView>;
-    remove: (accountId: string) => Promise<{ ok: true }>;
+    signIn: {
+      (accountId: string, options?: { another?: true }): Promise<AccountView>;
+      (
+        accountId: string,
+        options: { another?: true; deviceId: string },
+      ): Promise<{
+        signInId: string;
+      }>;
+      (
+        accountId: string,
+        options?: { another?: true; deviceId?: string },
+      ): Promise<AccountView | { signInId: string }>;
+    };
+    remove: (accountId: string, deviceId?: string) => Promise<{ ok: true }>;
     /** With `deviceId`, rename, pause and prefer act on that computer that runs work's own account. */
     rename: (accountId: string, label: string, deviceId?: string) => Promise<{ ok: true }>;
     setEnabled: (accountId: string, enabled: boolean, deviceId?: string) => Promise<{ ok: true }>;
@@ -1247,12 +1277,23 @@ export type FirstmateApi = {
     /** A host's projects, and whether the listing read them all. */
     projects: (host: string) => Promise<ForgeProjectListing>;
     list: () => Promise<ForgesView>;
-    signIn: (host: string) => Promise<ForgeSignInFlow>;
-    signInWithBrowser: (input: ForgeBrowserSignIn) => Promise<ForgeSignInFlow>;
-    signInWithKey: (input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
-    signInWithCli: (address: string) => Promise<ForgeCliSignInResult>;
-    cancel: () => Promise<ForgesView>;
-    signOut: (host: string) => Promise<ForgesView>;
+    signIn: {
+      (host: string): Promise<ForgeSignInFlow>;
+      (host: string, deviceId: string): Promise<{ signInId: string }>;
+      (host: string, deviceId?: string): Promise<ForgeSignInFlow | { signInId: string }>;
+    };
+    signInWithBrowser: {
+      (input: ForgeBrowserSignIn): Promise<ForgeSignInFlow>;
+      (input: ForgeBrowserSignIn, deviceId: string): Promise<{ signInId: string }>;
+      (
+        input: ForgeBrowserSignIn,
+        deviceId?: string,
+      ): Promise<ForgeSignInFlow | { signInId: string }>;
+    };
+    signInWithKey: (input: ForgeKeySignIn, deviceId?: string) => Promise<ForgeKeySignInResult>;
+    signInWithCli: (address: string, deviceId?: string) => Promise<ForgeCliSignInResult>;
+    cancel: (deviceId?: string) => Promise<ForgesView>;
+    signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */
     changes: () => Promise<ForgeChangesView>;
     onChange: (listener: (view: ForgesView) => void) => () => void;
