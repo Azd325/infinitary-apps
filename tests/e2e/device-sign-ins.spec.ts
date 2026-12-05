@@ -713,7 +713,7 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
     await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
     const aside = page
       .locator(`[data-device-sign-ins="${deviceId}"]`)
-      .locator('[data-device-sign-in-provider="anthropic-claude"]');
+      .locator('[data-sign-in-step="anthropic-claude"]');
     await expect(aside.getByLabel(`The code for ${PLACE.who}`)).toBeVisible();
     await expectNoCard(page, title);
     await aside.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -728,7 +728,7 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
     await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
     const aside = page
       .locator(`[data-device-sign-ins="${deviceId}"]`)
-      .locator('[data-device-sign-in-provider="anthropic-claude"]');
+      .locator('[data-sign-in-step="anthropic-claude"]');
     await aside.getByLabel(`The code for ${PLACE.who}`).fill(CLAUDE_CODE);
     await aside.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
     await expect(aside).toHaveCount(0);
