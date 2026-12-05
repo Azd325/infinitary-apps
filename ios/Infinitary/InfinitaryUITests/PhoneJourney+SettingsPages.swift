@@ -231,15 +231,21 @@ extension PhoneJourney {
         waitForSteadyTarget(rigor)
         picture("settings-project")
 
-        // Every project starts at Ask me for its decision cards (the approved plan for issue #287).
+        // Every project starts at Ask me for its decision cards (the approved plan for issue #287). Down rests on each
+        // place changes can go, then on Ask before merging, then on Decision cards, where the right arrow chooses
+        // Choose automatically; one more Down rests on Rigor, where it chooses Careful. The places are counted from the
+        // page, since the computer offers batched pull requests only while that runbook is on.
         let cards = app.segmentedControls["project-decision-cards"]
         XCTAssertTrue(cards.buttons["Ask me"].isSelected, app.debugDescription)
-
-        // Down rests on each place changes can go, then on Ask before merging, then on Decision cards, then on Rigor;
-        // the right arrow chooses Careful. The places are counted from the page, since the computer offers batched
-        // pull requests only while that runbook is on.
         let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "project-delivery-")).count
-        for _ in 0..<(places + 3) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        for _ in 0..<(places + 2) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+        let choose = cards.buttons["Choose automatically"]
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in choose.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("projects.phone-website.decisionCards", "choose")
+
+        waitUntilEnabled(rigor)
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
         let careful = rigor.buttons["Careful"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in careful.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
