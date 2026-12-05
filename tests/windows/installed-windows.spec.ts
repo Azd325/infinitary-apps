@@ -64,7 +64,6 @@ import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchInstalled } from "../installed/installedApp";
-import { type StartLook, startWaitOver } from "./automaticStart";
 import { startLoopbackSshd } from "./loopbackSshd";
 import {
   JOB_PIDS_FILE,
@@ -82,7 +81,6 @@ import {
   openConsole,
   pressDialogButton,
   pressQuitKey,
-  processorUse,
   ps,
   removalEntries,
   runProcesses,
@@ -150,16 +148,8 @@ async function diagnosticReading<T>(read: Promise<T>): Promise<T | { error: stri
   }
 }
 
-/**
- * Separate a task that did not dispatch from a dispatch Activity did not
- * show, with each start wait the journey saw, the PC's own reading that
- * Automatic compares and the programs that held the PC's processors.
- */
-async function keepMissedStart(
-  page: Page,
-  key: string,
-  looks: readonly StartLook[],
-): Promise<void> {
+/** Separate a task that did not dispatch from a dispatch Activity did not show. */
+async function keepMissedStart(page: Page, key: string): Promise<void> {
   if (!evidence) return;
   const task = page.evaluate(async (wanted) => {
     const row = (await window.infinitary.tasks.board()).tasks.find((task) => task.key === wanted);
@@ -197,32 +187,15 @@ async function keepMissedStart(
     );
     return { drawn, rows };
   })();
-  const home = page.evaluate(async () => {
-    const view = await window.infinitary.plugins.read("computers.resources", {});
-    return view.computers.find((row) => row.computerId === null)?.reading ?? null;
-  });
-  const processors = processorUse().catch((error: unknown) => ({ error: String(error) }));
-  const [taskReading, feedReading, activityReading, homeReading, processorReading] =
-    await Promise.all([
-      diagnosticReading(task),
-      diagnosticReading(feed),
-      diagnosticReading(activity),
-      diagnosticReading(home),
-      processors,
-    ]);
-  const waits = looks.filter((look, at) => at === 0 || look.wait !== looks[at - 1]?.wait);
+  const [taskReading, feedReading, activityReading] = await Promise.all([
+    diagnosticReading(task),
+    diagnosticReading(feed),
+    diagnosticReading(activity),
+  ]);
   keep(
     "automatic-start-failure.json",
     JSON.stringify(
-      {
-        key,
-        waits: waits.map(({ at, wait }) => ({ at: new Date(at).toISOString(), wait })),
-        task: taskReading,
-        feed: feedReading,
-        activity: activityReading,
-        home: homeReading,
-        processors: processorReading,
-      },
+      { key, task: taskReading, feed: feedReading, activity: activityReading },
       null,
       2,
     ),
@@ -851,30 +824,14 @@ test("the Windows installer installs for this person, offers Git, starts the com
       await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
       await input.press("Enter");
       const key = await taskKey(page, title);
-      // Automatic starts the task at the first minute's sweep whose fresh
-      // reading of the PC has room for it; `startWaitOver` says how long
-      // each start wait may last.
-      const started = startedLine(page, key);
-      const looks: StartLook[] = [];
-      for (;;) {
-        const shown = await started.waitFor({ state: "visible", timeout: 5_000 }).then(
-          () => true,
-          () => false,
-        );
-        if (shown) break;
-        const wait = await page.evaluate(
-          async (wanted) =>
-            (await window.infinitary.tasks.board()).tasks.find((task) => task.key === wanted)
-              ?.queueWait?.line,
-          key,
-        );
-        looks.push({ at: Date.now(), wait });
-        const over = startWaitOver(looks);
-        if (over === undefined) continue;
-        await keepMissedStart(page, key, looks).catch((diagnosticError) => {
+      // Automatic compares on a fresh reading of the PC, which a start may wait a round for.
+      try {
+        await expect(startedLine(page, key)).toBeVisible({ timeout: 180_000 });
+      } catch (error) {
+        await keepMissedStart(page, key).catch((diagnosticError) => {
           console.warn(`Could not keep the Automatic start failure: ${String(diagnosticError)}`);
         });
-        throw new Error(over);
+        throw error;
       }
       // Automatic chose this PC, with none of its checks refusing it: the
       // installed app's start runs on the default model, which notes the

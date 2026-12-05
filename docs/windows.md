@@ -121,8 +121,6 @@ That journey checks, in order:
    `Infinitary.exe start-at-boot` then turns the task's sign-in trigger on and starts it, and `start-at-boot --off` takes the task away; Task Scheduler's own answer for that task, which a refused removal reads, is there before and not found after.
 4. Launched again with the mock provider and the `tests/windows/windowsCrew.ts` scenario, the app adds a small Node project whose origin is a bare copy elsewhere on the PC, so it runs on Automatic.
    Its task starts on the PC with none of Automatic's checks refusing it, the task's activity says Automatic chose this computer, and the PC's own reading is fresh with a memory figure.
-   Automatic starts the task at the first minute's sweep whose reading of the PC has spare processing capacity and memory for it, and a fresh Windows 11 PC can stay busy for minutes with its own search indexing and malware scanning, so the journey waits up to ten minutes while the task waits only for room, and three minutes for any other wait (`tests/windows/automaticStart.ts`).
-   A start that never comes keeps `automatic-start-failure.json` with each wait the journey saw, the PC's own reading and the programs that held its processors.
    Its crewmate runs `git status`, `pnpm install`, one test file, a build and a task command in that Git's Git Bash, each step printing its mark only when it succeeded.
    The crewmate then starts a background job whose program starts a child; cancelling the task ends both.
    During the data-folder takeover check, the journey brings the app forward with one desktop click on its drag strip if needed and verifies foreground ownership before pressing Ctrl+Q.

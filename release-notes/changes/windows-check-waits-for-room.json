@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "windows-check-waits-for-room",
-      "reason": "Test-only: the installed Windows check waits up to ten minutes while Automatic waits for room on a busy fresh Windows 11 PC, and keeps which programs held its processors when a start never comes; the app is unchanged."
-    }
-  ]
-}
