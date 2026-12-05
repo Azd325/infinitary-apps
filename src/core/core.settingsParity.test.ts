@@ -1517,10 +1517,11 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       if (core.services.tagging) {
         const suggestion = vi.spyOn(core.services.tagging.tagger, "suggestion").mockReturnValue({
           projectId: project.id,
-          projectKey: project.key,
-          projectName: project.name,
-          existing: [],
-          sample: 1,
+          key: project.key,
+          name: project.name,
+          reaches: { open: 1, week: 1, all: 1 },
+          auto: false,
+          answerer: null,
         });
         try {
           await core.dispatch(
