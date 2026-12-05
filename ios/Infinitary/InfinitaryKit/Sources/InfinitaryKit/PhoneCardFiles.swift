@@ -66,6 +66,15 @@ public struct PhoneCardFileStore: Sendable {
         let trimmed = plain.drop { $0 == "." || $0.isWhitespace }.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? "file" : trimmed
     }
+
+    /// Protected while the phone is locked, except a file still open, so a read the lock interrupts can finish.
+    static var fileProtection: [FileAttributeKey: Any]? {
+        #if os(iOS)
+        [.protectionKey: FileProtectionType.completeUnlessOpen]
+        #else
+        nil
+        #endif
+    }
 }
 
 /// Why an open stopped before the file arrived whole.
@@ -99,10 +108,10 @@ public enum PhoneCardFileFetch {
         guard file.bytes <= largest else { throw PhoneCardFileRefusal.tooLarge }
         let manager = FileManager.default
         let folder = store.root.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try manager.createDirectory(at: folder, withIntermediateDirectories: true, attributes: protection)
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true, attributes: PhoneCardFileStore.fileProtection)
         do {
             let part = folder.appendingPathComponent(".part")
-            guard manager.createFile(atPath: part.path, contents: nil, attributes: protection) else {
+            guard manager.createFile(atPath: part.path, contents: nil, attributes: PhoneCardFileStore.fileProtection) else {
                 throw CocoaError(.fileWriteUnknown)
             }
             let handle = try FileHandle(forWritingTo: part)
@@ -138,15 +147,6 @@ public enum PhoneCardFileFetch {
             throw error
         }
     }
-
-    /// Protected while the phone is locked, except a file still open, so a read the lock interrupts can finish.
-    private static var protection: [FileAttributeKey: Any]? {
-        #if os(iOS)
-        [.protectionKey: FileProtectionType.completeUnlessOpen]
-        #else
-        nil
-        #endif
-    }
 }
 
 /// The one open a card's rows run at a time, why each file last failed, and the copy the viewer shows (docs/ios.md,
@@ -176,14 +176,26 @@ public enum PhoneCardFileFetch {
 
     /// `read` asks the computer for the piece of `file` at an offset (`inf:cards:file`).
     public func start(_ file: PhoneCardFile, read: @escaping @Sendable (Int) async throws -> PhoneJSON) {
+        run(id: file.id) { [weak self] store in
+            try await PhoneCardFileFetch.fetch(file, into: store, read: read, progress: { [weak self] received in
+                await self?.heard(file.id, received)
+            })
+        }
+    }
+
+    /// Runs a single-copy fetch (such as Usage's Wrapped picture) into `store` when nothing is already loading or open.
+    public func open(id: String, fetch: @escaping @Sendable (PhoneCardFileStore) async throws -> URL) {
+        guard reading == nil, shown == nil else { return }
+        run(id: id, fetch: fetch)
+    }
+
+    private func run(id: String, fetch: @escaping @Sendable (PhoneCardFileStore) async throws -> URL) {
         let store = store
-        failures[file.id] = nil
-        reading = (file.id, 0)
+        failures[id] = nil
+        reading = (id, 0)
         leftovers.fetch = Task { [weak self] in
             do {
-                let copy = try await PhoneCardFileFetch.fetch(file, into: store, read: read, progress: { [weak self] received in
-                    await self?.heard(file.id, received)
-                })
+                let copy = try await fetch(store)
                 // Cancel may land after the last piece: the copy it no longer wants goes at once.
                 guard !Task.isCancelled, let self else { store.remove(copy); return }
                 reading = nil; leftovers.fetch = nil
@@ -192,7 +204,7 @@ public enum PhoneCardFileFetch {
             } catch {
                 guard !Task.isCancelled, let self else { return }
                 reading = nil; leftovers.fetch = nil
-                failures[file.id] = error.localizedDescription
+                failures[id] = error.localizedDescription
             }
         }
     }

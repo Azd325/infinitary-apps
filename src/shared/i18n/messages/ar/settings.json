@@ -2131,7 +2131,7 @@
   "settingsUsageWrappedPeriodYear": "هذا العام",
   "settingsUsageWrappedPhoneLine": "صورة لما أنجزه طاقمك، تُرسم على {home} بخياراتك المحفوظة.",
   "settingsUsageWrappedPhoneOpening": "جارٍ الرسم على {home}…",
-  "settingsUsageWrappedPhoneUnavailable": "يتعذّر على هذا الحاسوب رسم صورة Wrapped الآن.",
+  "settingsUsageWrappedPhoneUnavailable": "تعذّر رسم صورة Wrapped الآن.",
   "settingsUsageWrappedPicture": "صورة Wrapped، {look}: {numbers}",
   "settingsUsageWrappedReadFailed": "تعذّرت قراءة أرقامك. أعد فتح Wrapped.",
   "settingsUsageWrappedReading": "جارٍ قراءة أرقامك…",

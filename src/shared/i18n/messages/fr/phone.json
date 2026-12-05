@@ -851,5 +851,6 @@
   "phoneWorkStateWaitingOnYou": "En attente de vous",
   "phoneWorkStateWorking": "Au travail",
   "phoneWorkspaceShow": "Afficher",
-  "phoneWorkspaceTabs": "Onglets"
+  "phoneWorkspaceTabs": "Onglets",
+  "phoneWrappedPictureInvalid": "L’image Wrapped n’a pas pu être lue. Réessayez."
 }

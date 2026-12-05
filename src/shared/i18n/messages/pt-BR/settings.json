@@ -2011,7 +2011,7 @@
   "settingsUsageWrappedPeriodYear": "Este ano",
   "settingsUsageWrappedPhoneLine": "Uma imagem do que sua tripulação fez, desenhada em {home} com suas opções salvas.",
   "settingsUsageWrappedPhoneOpening": "Desenhando em {home}…",
-  "settingsUsageWrappedPhoneUnavailable": "Este computador não pode desenhar a imagem do Wrapped agora.",
+  "settingsUsageWrappedPhoneUnavailable": "Não foi possível desenhar a imagem do Wrapped agora.",
   "settingsUsageWrappedPicture": "Imagem do Wrapped, {look}: {numbers}",
   "settingsUsageWrappedReadFailed": "Não foi possível ler seus números. Abra o Wrapped de novo.",
   "settingsUsageWrappedReading": "Lendo seus números…",

@@ -131008,29 +131008,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUsageWrappedPhoneUnavailable() {
     switch (currentLanguage()) {
       case "ar":
-        return `يتعذّر على هذا الحاسوب رسم صورة Wrapped الآن.`;
+        return `تعذّر رسم صورة Wrapped الآن.`;
       case "de":
-        return `Dieser Computer kann das Wrapped-Bild gerade nicht zeichnen.`;
+        return `Das Wrapped-Bild konnte gerade nicht gezeichnet werden.`;
       case "es":
-        return `Esta computadora no puede dibujar la imagen de Wrapped en este momento.`;
+        return `No se pudo dibujar la imagen de Wrapped en este momento.`;
       case "fr":
-        return `Cet ordinateur ne peut pas dessiner l’image Wrapped pour le moment.`;
+        return `L’image Wrapped n’a pas pu être dessinée pour le moment.`;
       case "ja":
-        return `このコンピュータでは今 Wrapped 画像を描けません。`;
+        return `今は Wrapped 画像を描けませんでした。`;
       case "ko":
-        return `지금은 이 컴퓨터에서 Wrapped 이미지를 그릴 수 없어요.`;
+        return `지금은 Wrapped 이미지를 그릴 수 없어요.`;
       case "pt-BR":
-        return `Este computador não pode desenhar a imagem do Wrapped agora.`;
+        return `Não foi possível desenhar a imagem do Wrapped agora.`;
       case "zh-Hans":
-        return `这台电脑现在无法绘制 Wrapped 图片。`;
+        return `现在无法绘制 Wrapped 图片。`;
       case "zh-Hant":
-        return `這台電腦目前無法繪製 Wrapped 圖片。`;
+        return `目前無法繪製 Wrapped 圖片。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ ðŕáŵ ţĥé Ŵŕáþþéð þîçţûŕé ŕîĝĥţ ñöŵ. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé Ŵŕáþþéð þîçţûŕé çöûļð ñöţ ƀé ðŕáŵñ ŕîĝĥţ ñöŵ. ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot draw the Wrapped picture right now.‬`;
+        return `‮The Wrapped picture could not be drawn right now.‬`;
     }
-    return `This computer cannot draw the Wrapped picture right now.`;
+    return `The Wrapped picture could not be drawn right now.`;
   }
   function settingsUsageWrappedPicture(input2) {
     const look = input2.look;

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { WrappedPictureDrawer } from "@core/host";
+import type { WrappedPictureDrawer, WrappedPictureInput } from "@core/host";
 import type { Core } from "@core/index";
 import { openDatabase } from "@core/storage/db";
 import { repoProjectId } from "@core/storage/projectStore";
@@ -44,11 +44,21 @@ export const PHONE_SETTINGS_ACCOUNTS = {
 
 export const PHONE_SETTINGS_PROJECTS = { website: "phone-website", app: "phone-app" } as const;
 
-/** Stand-in PNG drawer for the phone test home (no Electron window): returns a minimal valid PNG. */
-export const phoneWrappedPicture: WrappedPictureDrawer = async ({ read }) => ({
-  name: `Infinitary Wrapped ${new Date(read.at).getFullYear()}.png`,
-  data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGCQAAAABQAB/4k6eQAAAABJRU5ErkJggg==",
-});
+/** Last input `phoneWrappedPicture` received, so tests assert what `inf:usage:wrapped-picture` sent. */
+export let lastPhoneWrappedPictureInput: WrappedPictureInput | undefined;
+
+export function resetPhoneWrappedPictureInput(): void {
+  lastPhoneWrappedPictureInput = undefined;
+}
+
+/** Stand-in PNG drawer for the phone test home (no Electron window): records input and returns a minimal valid PNG. */
+export const phoneWrappedPicture: WrappedPictureDrawer = async (input) => {
+  lastPhoneWrappedPictureInput = input;
+  return {
+    name: `Infinitary Wrapped ${new Date(input.read.at).getFullYear()}.png`,
+    data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGCQAAAABQAB/4k6eQAAAABJRU5ErkJggg==",
+  };
+};
 
 function gitRepo(dir: string): string {
   const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" });

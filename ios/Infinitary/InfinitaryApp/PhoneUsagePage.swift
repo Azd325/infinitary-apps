@@ -9,7 +9,7 @@ struct PhoneUsageView: View {
     let page: PhoneUsagePage
     let settings: PhoneSettings
     let back: () -> Void
-    @State private var wrapped = PhoneWrappedPictureOpening()
+    @State private var wrapped = PhoneCardFileOpening()
 
     private var stops: [PhoneStop] {
         [
@@ -59,29 +59,34 @@ struct PhoneUsageView: View {
             }
             PhoneNoteLine(page.foot).accessibilityIdentifier("usage-foot")
         }
-        // Its close sets `shown` to nil, which removes the temporary copy (`PhoneWrappedPictureOpening`).
+        // Its close sets `shown` to nil, which removes the temporary copy (`PhoneCardFileOpening`).
         .quickLookPreview(Binding(
             get: { [weak wrapped] in wrapped?.shown },
             set: { [weak wrapped] in wrapped?.shown = $0 }))
     }
 
     private func openWrapped() {
-        wrapped.open { [settings] in try await settings.wrappedPicture() }
+        wrapped.open(id: PhoneWrappedPicture.id) { [settings] store in
+            let answer = try await settings.wrappedPicture()
+            try Task.checkCancellation()
+            return try PhoneWrappedPicture.writeCopy(from: answer, into: store)
+        }
     }
 
     private func wrappedRow(_ row: PhoneUsagePage.Wrapped, ring: PhoneStopRing) -> some View {
-        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+        let loading = wrapped.reading != nil
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             PhoneList {
                 Button(action: openWrapped) {
                     HStack(spacing: PhoneTheme.space3) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
-                            Text(wrapped.loading ? row.opening : row.line)
+                            Text(loading ? row.opening : row.line)
                                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
-                        if wrapped.loading {
+                        if loading {
                             ProgressView().controlSize(.small)
                         } else {
                             Image(systemName: "chevron.right").font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
@@ -93,11 +98,11 @@ struct PhoneUsageView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(wrapped.loading || wrapped.shown != nil)
+                .disabled(loading || wrapped.shown != nil)
                 .accessibilityIdentifier("usage-wrapped")
                 .phoneStop("wrapped", ring, outset: 0)
             }
-            if let failure = wrapped.failure {
+            if let failure = wrapped.failures[PhoneWrappedPicture.id] {
                 Text(failure).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("usage-wrapped-failure")

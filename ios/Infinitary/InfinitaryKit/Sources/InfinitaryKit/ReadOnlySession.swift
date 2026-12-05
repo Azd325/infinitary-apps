@@ -160,8 +160,9 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var crewGrouping = "computer"
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
-    /// Whether the computer previews a saved interval rule from its own next run (`automation-preview-rule`), and draws Wrapped pictures (`usage-wrapped-picture`).
+    /// Whether the computer previews a saved interval rule from its own next run (`automation-preview-rule`).
     public private(set) var homePreviewsRule = false
+    /// Whether the computer draws Usage's Wrapped picture (`usage-wrapped-picture`).
     public private(set) var homeDrawsWrappedPicture = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).

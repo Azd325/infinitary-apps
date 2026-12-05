@@ -3038,6 +3038,7 @@
 "phoneWorkStateWorking" = "يعمل";
 "phoneWorkspaceShow" = "عرض";
 "phoneWorkspaceTabs" = "علامات التبويب";
+"phoneWrappedPictureInvalid" = "تعذّرت قراءة صورة Wrapped. أعد المحاولة.";
 "placeAs" = "باسم %1$@";
 "placeHere" = "هنا";
 "placeOn" = "على %1$@";
@@ -5254,7 +5255,7 @@
 "settingsUsageWrappedPeriodYear" = "هذا العام";
 "settingsUsageWrappedPhoneLine" = "صورة لما أنجزه طاقمك، تُرسم على %1$@ بخياراتك المحفوظة.";
 "settingsUsageWrappedPhoneOpening" = "جارٍ الرسم على %1$@…";
-"settingsUsageWrappedPhoneUnavailable" = "يتعذّر على هذا الحاسوب رسم صورة Wrapped الآن.";
+"settingsUsageWrappedPhoneUnavailable" = "تعذّر رسم صورة Wrapped الآن.";
 "settingsUsageWrappedPicture" = "صورة Wrapped، %1$@: %2$@";
 "settingsUsageWrappedReadFailed" = "تعذّرت قراءة أرقامك. أعد فتح Wrapped.";
 "settingsUsageWrappedReading" = "جارٍ قراءة أرقامك…";

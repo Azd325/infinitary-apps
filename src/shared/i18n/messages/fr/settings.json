@@ -2011,7 +2011,7 @@
   "settingsUsageWrappedPeriodYear": "Cette année",
   "settingsUsageWrappedPhoneLine": "Une image de ce qu’a fait votre équipage, dessinée sur {home} avec vos options enregistrées.",
   "settingsUsageWrappedPhoneOpening": "Dessin sur {home}…",
-  "settingsUsageWrappedPhoneUnavailable": "Cet ordinateur ne peut pas dessiner l’image Wrapped pour le moment.",
+  "settingsUsageWrappedPhoneUnavailable": "L’image Wrapped n’a pas pu être dessinée pour le moment.",
   "settingsUsageWrappedPicture": "Image Wrapped, {look} : {numbers}",
   "settingsUsageWrappedReadFailed": "Impossible de lire vos chiffres. Rouvrez Wrapped.",
   "settingsUsageWrappedReading": "Lecture de vos chiffres…",

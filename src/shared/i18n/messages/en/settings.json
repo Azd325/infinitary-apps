@@ -1971,7 +1971,7 @@
   "settingsUsageWrappedPeriodYear": "This year",
   "settingsUsageWrappedPhoneLine": "A picture of what your crew did, drawn on {home} with your saved options.",
   "settingsUsageWrappedPhoneOpening": "Drawing on {home}…",
-  "settingsUsageWrappedPhoneUnavailable": "This computer cannot draw the Wrapped picture right now.",
+  "settingsUsageWrappedPhoneUnavailable": "The Wrapped picture could not be drawn right now.",
   "settingsUsageWrappedPicture": "Wrapped picture, {look}: {numbers}",
   "settingsUsageWrappedReadFailed": "Couldn't read your numbers. Try opening Wrapped again.",
   "settingsUsageWrappedReading": "Reading your numbers…",

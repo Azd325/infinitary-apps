@@ -550,6 +550,28 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
         shownNumbers("orbit", WRAPPED_DEFAULTS.order, recent).join(","),
       );
     });
+
+    await test.step("inf:usage:wrapped-picture draws a 1080 x 1350 PNG in the hidden window with the saved options", async () => {
+      const drawn = await app.evaluate(async ({ BrowserWindow, ipcMain }) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        if (!win) throw new Error("main window missing");
+        const handlers = (
+          ipcMain as typeof ipcMain & {
+            _invokeHandlers: Map<
+              string,
+              (event: unknown) => Promise<{ name: string; data: string }>
+            >;
+          }
+        )._invokeHandlers;
+        const handler = handlers.get("inf:usage:wrapped-picture");
+        if (!handler) throw new Error("inf:usage:wrapped-picture handler missing");
+        return handler({ senderFrame: win.webContents.mainFrame, sender: win.webContents });
+      });
+      expect(drawn.name).toMatch(/^Infinitary Wrapped.*\.png$/);
+      const png = Buffer.from(drawn.data, "base64");
+      expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
+    });
   } finally {
     await launched.close();
   }

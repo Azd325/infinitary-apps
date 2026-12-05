@@ -797,5 +797,6 @@
   "phoneWorkStateWaitingOnYou": "あなた待ち",
   "phoneWorkStateWorking": "作業中",
   "phoneWorkspaceShow": "表示",
-  "phoneWorkspaceTabs": "タブ"
+  "phoneWorkspaceTabs": "タブ",
+  "phoneWrappedPictureInvalid": "Wrapped 画像を読み込めませんでした。もう一度試してください。"
 }

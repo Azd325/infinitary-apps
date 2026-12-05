@@ -3038,6 +3038,7 @@
 "phoneWorkStateWorking" = "作業中";
 "phoneWorkspaceShow" = "表示";
 "phoneWorkspaceTabs" = "タブ";
+"phoneWrappedPictureInvalid" = "Wrapped 画像を読み込めませんでした。もう一度試してください。";
 "placeAs" = " %1$@ として";
 "placeHere" = "ここで";
 "placeOn" = " %1$@ で";
@@ -5254,7 +5255,7 @@
 "settingsUsageWrappedPeriodYear" = "今年";
 "settingsUsageWrappedPhoneLine" = "乗組員の成果をまとめた画像です。保存済みのオプションで %1$@ 上に描かれます。";
 "settingsUsageWrappedPhoneOpening" = "%1$@ で描いています…";
-"settingsUsageWrappedPhoneUnavailable" = "このコンピュータでは今 Wrapped 画像を描けません。";
+"settingsUsageWrappedPhoneUnavailable" = "今は Wrapped 画像を描けませんでした。";
 "settingsUsageWrappedPicture" = "Wrappedの画像、%1$@: %2$@";
 "settingsUsageWrappedReadFailed" = "数値を読み込めませんでした。Wrappedを開き直してください。";
 "settingsUsageWrappedReading" = "数値を読み込んでいます…";

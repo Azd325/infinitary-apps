@@ -797,5 +797,6 @@
   "phoneWorkStateWaitingOnYou": "선장님을 기다림",
   "phoneWorkStateWorking": "작업 중",
   "phoneWorkspaceShow": "보기",
-  "phoneWorkspaceTabs": "탭"
+  "phoneWorkspaceTabs": "탭",
+  "phoneWrappedPictureInvalid": "Wrapped 이미지를 읽지 못했어요. 다시 시도하세요."
 }

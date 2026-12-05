@@ -1931,7 +1931,7 @@
   "settingsUsageWrappedPeriodYear": "今年",
   "settingsUsageWrappedPhoneLine": "乗組員の成果をまとめた画像です。保存済みのオプションで {home} 上に描かれます。",
   "settingsUsageWrappedPhoneOpening": "{home} で描いています…",
-  "settingsUsageWrappedPhoneUnavailable": "このコンピュータでは今 Wrapped 画像を描けません。",
+  "settingsUsageWrappedPhoneUnavailable": "今は Wrapped 画像を描けませんでした。",
   "settingsUsageWrappedPicture": "Wrappedの画像、{look}: {numbers}",
   "settingsUsageWrappedReadFailed": "数値を読み込めませんでした。Wrappedを開き直してください。",
   "settingsUsageWrappedReading": "数値を読み込んでいます…",

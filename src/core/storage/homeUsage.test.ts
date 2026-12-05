@@ -71,7 +71,7 @@ describe("drawSavedWrappedPicture", () => {
   it("refuses when the host has no picture drawer", async () => {
     const readWrapped = vi.fn(async () => SAMPLE_READ);
     await expect(drawSavedWrappedPicture(readWrapped, undefined, undefined, "en")).rejects.toThrow(
-      /cannot draw the Wrapped picture/i,
+      /Wrapped picture could not be drawn/i,
     );
     expect(readWrapped).not.toHaveBeenCalled();
   });

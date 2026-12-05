@@ -1925,7 +1925,7 @@
   "settingsUsageWrappedPeriodYear": "올해",
   "settingsUsageWrappedPhoneLine": "선원들이 해낸 일을 담은 이미지예요. 저장된 옵션으로 {home}에서 그려져요.",
   "settingsUsageWrappedPhoneOpening": "{home}에서 그리는 중…",
-  "settingsUsageWrappedPhoneUnavailable": "지금은 이 컴퓨터에서 Wrapped 이미지를 그릴 수 없어요.",
+  "settingsUsageWrappedPhoneUnavailable": "지금은 Wrapped 이미지를 그릴 수 없어요.",
   "settingsUsageWrappedPicture": "Wrapped 이미지, {look}: {numbers}",
   "settingsUsageWrappedReadFailed": "숫자를 읽을 수 없어요. Wrapped를 다시 열어 보세요.",
   "settingsUsageWrappedReading": "숫자를 읽는 중…",

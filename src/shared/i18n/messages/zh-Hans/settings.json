@@ -1931,7 +1931,7 @@
   "settingsUsageWrappedPeriodYear": "今年",
   "settingsUsageWrappedPhoneLine": "一张记录船员们工作成果的图片，按已保存的选项在 {home} 上绘制。",
   "settingsUsageWrappedPhoneOpening": "正在 {home} 上绘制…",
-  "settingsUsageWrappedPhoneUnavailable": "这台电脑现在无法绘制 Wrapped 图片。",
+  "settingsUsageWrappedPhoneUnavailable": "现在无法绘制 Wrapped 图片。",
   "settingsUsageWrappedPicture": "Wrapped 图片，{look}：{numbers}",
   "settingsUsageWrappedReadFailed": "无法读取你的数字。请重新打开 Wrapped。",
   "settingsUsageWrappedReading": "正在读取你的数字…",

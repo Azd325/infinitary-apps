@@ -3038,6 +3038,7 @@
 "phoneWorkStateWorking" = "工作中";
 "phoneWorkspaceShow" = "显示";
 "phoneWorkspaceTabs" = "标签页";
+"phoneWrappedPictureInvalid" = "无法读取 Wrapped 图片。请重试。";
 "placeAs" = "以 %1$@ 身份";
 "placeHere" = "在这里";
 "placeOn" = "在 %1$@ 上";
@@ -5254,7 +5255,7 @@
 "settingsUsageWrappedPeriodYear" = "今年";
 "settingsUsageWrappedPhoneLine" = "一张记录船员们工作成果的图片，按已保存的选项在 %1$@ 上绘制。";
 "settingsUsageWrappedPhoneOpening" = "正在 %1$@ 上绘制…";
-"settingsUsageWrappedPhoneUnavailable" = "这台电脑现在无法绘制 Wrapped 图片。";
+"settingsUsageWrappedPhoneUnavailable" = "现在无法绘制 Wrapped 图片。";
 "settingsUsageWrappedPicture" = "Wrapped 图片，%1$@：%2$@";
 "settingsUsageWrappedReadFailed" = "无法读取你的数字。请重新打开 Wrapped。";
 "settingsUsageWrappedReading" = "正在读取你的数字…";

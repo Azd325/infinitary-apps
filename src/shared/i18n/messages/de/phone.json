@@ -824,5 +824,6 @@
   "phoneWorkStateWaitingOnYou": "Wartet auf dich",
   "phoneWorkStateWorking": "Arbeitet",
   "phoneWorkspaceShow": "Anzeigen",
-  "phoneWorkspaceTabs": "Tabs"
+  "phoneWorkspaceTabs": "Tabs",
+  "phoneWrappedPictureInvalid": "Das Wrapped-Bild konnte nicht gelesen werden. Versuche es erneut."
 }

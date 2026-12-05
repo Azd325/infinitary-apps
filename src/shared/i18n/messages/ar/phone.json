@@ -932,5 +932,6 @@
   "phoneWorkStateWaitingOnYou": "بانتظارك",
   "phoneWorkStateWorking": "يعمل",
   "phoneWorkspaceShow": "عرض",
-  "phoneWorkspaceTabs": "علامات التبويب"
+  "phoneWorkspaceTabs": "علامات التبويب",
+  "phoneWrappedPictureInvalid": "تعذّرت قراءة صورة Wrapped. أعد المحاولة."
 }

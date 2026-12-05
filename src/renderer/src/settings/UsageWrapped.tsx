@@ -28,6 +28,7 @@ import { Button, GroupedPills } from "../design";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import "./wrapped.css";
 import { drawWrapped, PICTURE_HEIGHT, PICTURE_WIDTH, type WrappedPlace } from "./wrappedDraw";
+import { loadWrappedFaces, wrappedFontStacks } from "./wrappedFonts";
 import {
   COLOR_WORDS,
   figurePhrase,
@@ -44,28 +45,6 @@ const NAME_MAX = 40;
 
 /** How long the options wait after the last change before they are saved, so typing a name saves once. */
 const SAVE_AFTER_MS = 400;
-
-/** The faces the picture draws in, loaded before the first drawing so it never falls back mid-way. */
-// i18n-exempt: font names, not words
-const FACES = [
-  '500 40px "Space Grotesk"',
-  '600 40px "Space Grotesk"',
-  '700 40px "Space Grotesk"',
-  '500 40px "JetBrains Mono"',
-  '700 40px "JetBrains Mono"',
-];
-
-function fontStacks(): { ui: string; mono: string } {
-  const style = getComputedStyle(document.documentElement);
-  const script = (name: string) => style.getPropertyValue(name).trim();
-  const ui = script("--font-script-ui");
-  const mono = script("--font-script-mono");
-  // i18n-exempt: font names, not words
-  return {
-    ui: `"Space Grotesk", ${ui ? `${ui}, ` : ""}system-ui, sans-serif`,
-    mono: `"JetBrains Mono", ${mono ? `${mono}, ` : ""}ui-monospace, monospace`,
-  };
-}
 
 async function pictureBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -109,9 +88,7 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let live = true;
-    Promise.all(FACES.map((face) => document.fonts.load(face)))
-      .catch(() => undefined)
-      .then(() => live && setFaces(true));
+    loadWrappedFaces().then(() => live && setFaces(true));
     return () => {
       live = false;
     };
@@ -186,7 +163,7 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
         read: shownRead,
         figures,
         name: name.trim(),
-        fonts: fontStacks(),
+        fonts: wrappedFontStacks(),
         lang: document.documentElement.lang || "en",
       }),
     );

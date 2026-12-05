@@ -55,12 +55,14 @@ export function isMediaProbeWindow(win: BrowserWindow): boolean {
   return probeWindows.has(win);
 }
 
-/** Marks another hidden utility window (such as Wrapped picture drawing) so `appWindows()` excludes it. */
-export function markHiddenProbeWindow(win: BrowserWindow): void {
-  probeWindows.add(win);
-}
+export type HiddenWindowPage = {
+  /** Page HTML, either static or built from its one-time base URL (`app-frame://probe/<token>`). */
+  html: string | ((base: string) => string);
+  /** Content-Security-Policy header, either static or built from the probe origin (`app-frame://probe`). */
+  csp: string | ((origin: string) => string);
+};
 
-type ProbePage = { html: string; csp: string };
+type ProbePage = HiddenWindowPage;
 
 const RECORDING_PAGE: ProbePage = {
   html: "<!doctype html><meta charset=utf-8><video muted playsinline></video>",
@@ -79,11 +81,16 @@ const TYPEFACE_PAGE: ProbePage = {
 
 type ProbeFile = { bytes: Buffer; contentType: string };
 
+export type HiddenWindowAsset = (path: string, request: Request) => Promise<Response | null>;
+
 /**
  * The files the session answers now, each at its one-time name by its
- * place in the list, and their page; nothing else is served.
+ * place in the list, optional named assets under the same token, and their
+ * page; nothing else is served.
  */
-let current: { token: string; files: readonly ProbeFile[]; page: ProbePage } | undefined;
+let current:
+  | { token: string; files: readonly ProbeFile[]; page: ProbePage; asset?: HiddenWindowAsset }
+  | undefined;
 
 let prepared: Session | undefined;
 
@@ -101,12 +108,20 @@ function probeSession(): Session {
   ses.protocol.handle(APP_FRAME_SCHEME, async (request) => {
     const url = new URL(request.url);
     const playing = current;
-    if (url.host !== HOST || !playing) return new Response(null, { status: 404 });
+    if (url.host !== HOST || !playing || request.method !== "GET") {
+      return new Response(null, { status: 404 });
+    }
+    const origin = `${APP_FRAME_SCHEME}://${HOST}`;
+    const base = `${origin}/${playing.token}`;
     if (url.pathname === `/${playing.token}/page`) {
-      return new Response(playing.page.html, {
+      const html =
+        typeof playing.page.html === "function" ? playing.page.html(base) : playing.page.html;
+      const csp =
+        typeof playing.page.csp === "function" ? playing.page.csp(origin) : playing.page.csp;
+      return new Response(html, {
         headers: {
           "content-type": "text/html; charset=utf-8",
-          "content-security-policy": playing.page.csp,
+          "content-security-policy": csp,
           "x-content-type-options": "nosniff",
         },
       });
@@ -114,13 +129,20 @@ function probeSession(): Session {
     const prefix = `/${playing.token}/file/`;
     const index = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
     const file = /^\d{1,4}$/.test(index) ? playing.files[Number(index)] : undefined;
-    if (!file || request.method !== "GET") return new Response(null, { status: 404 });
-    return mediaResponse(
-      request.headers.get("range"),
-      file.bytes.length,
-      file.contentType,
-      async ({ start, end }) => new Uint8Array(file.bytes.subarray(start, end + 1)),
-    );
+    if (file) {
+      return mediaResponse(
+        request.headers.get("range"),
+        file.bytes.length,
+        file.contentType,
+        async ({ start, end }) => new Uint8Array(file.bytes.subarray(start, end + 1)),
+      );
+    }
+    const tokenPrefix = `/${playing.token}/`;
+    if (playing.asset && url.pathname.startsWith(tokenPrefix)) {
+      const response = await playing.asset(url.pathname.slice(tokenPrefix.length), request);
+      if (response) return response;
+    }
+    return new Response(null, { status: 404 });
   });
   prepared = ses;
   return ses;
@@ -230,9 +252,10 @@ async function probeOnce<T extends { ok: boolean }>(
   script: (urls: string[]) => string,
   late: string,
   deadlineMs: number = MEDIA_PROBE_DEADLINE_MS,
+  asset?: HiddenWindowAsset,
 ): Promise<Probed<T>> {
   const token = randomUUID();
-  current = { token, files, page };
+  current = { token, files, page, asset };
   const ses = probeSession();
   const win = new BrowserWindow({
     show: false,
@@ -305,6 +328,31 @@ function queued<T>(probe: () => Promise<T>): Promise<T> {
   const run = queue.then(probe);
   queue = run.catch(() => undefined);
   return run;
+}
+
+/**
+ * Runs one page in the hardened hidden probe window (no preload, no network,
+ * one at a time, destroyed on completion) with optional named assets under
+ * its one-time token URL.
+ */
+export function runInHiddenWindow<T extends { ok: boolean }>(options: {
+  page: HiddenWindowPage;
+  files?: readonly ProbeFile[];
+  asset?: HiddenWindowAsset;
+  script: (urls: string[]) => string;
+  late: string;
+  deadlineMs?: number;
+}): Promise<Probed<T>> {
+  return queued(() =>
+    probeOnce<T>(
+      options.files ?? [],
+      options.page,
+      options.script,
+      options.late,
+      options.deadlineMs,
+      options.asset,
+    ),
+  );
 }
 
 /** The host's `MediaProbe`: one recording or sound clip at a time, each in a window of its own. */

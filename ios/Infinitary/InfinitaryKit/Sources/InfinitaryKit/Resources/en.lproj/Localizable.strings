@@ -3038,6 +3038,7 @@
 "phoneWorkStateWorking" = "Working";
 "phoneWorkspaceShow" = "Show";
 "phoneWorkspaceTabs" = "Tabs";
+"phoneWrappedPictureInvalid" = "The Wrapped picture could not be read. Try again.";
 "placeAs" = "as %1$@";
 "placeHere" = "here";
 "placeOn" = "on %1$@";
@@ -5254,7 +5255,7 @@
 "settingsUsageWrappedPeriodYear" = "This year";
 "settingsUsageWrappedPhoneLine" = "A picture of what your crew did, drawn on %1$@ with your saved options.";
 "settingsUsageWrappedPhoneOpening" = "Drawing on %1$@…";
-"settingsUsageWrappedPhoneUnavailable" = "This computer cannot draw the Wrapped picture right now.";
+"settingsUsageWrappedPhoneUnavailable" = "The Wrapped picture could not be drawn right now.";
 "settingsUsageWrappedPicture" = "Wrapped picture, %1$@: %2$@";
 "settingsUsageWrappedReadFailed" = "Couldn't read your numbers. Try opening Wrapped again.";
 "settingsUsageWrappedReading" = "Reading your numbers…";

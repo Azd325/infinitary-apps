@@ -851,5 +851,6 @@
   "phoneWorkStateWaitingOnYou": "Esperándote",
   "phoneWorkStateWorking": "Trabajando",
   "phoneWorkspaceShow": "Mostrar",
-  "phoneWorkspaceTabs": "Pestañas"
+  "phoneWorkspaceTabs": "Pestañas",
+  "phoneWrappedPictureInvalid": "No se pudo leer la imagen de Wrapped. Reintenta."
 }

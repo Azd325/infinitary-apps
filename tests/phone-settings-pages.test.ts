@@ -3,9 +3,15 @@ import { join } from "node:path";
 import vm from "node:vm";
 import type { AutomationList } from "@shared/automation";
 import type { RunbookView } from "@shared/runbooks";
+import { WRAPPED_DEFAULTS } from "@shared/wrappedPicture";
 import { expect, test, vi } from "vitest";
 import { startPhoneHome } from "./helpers/phoneHome";
-import { PHONE_SETTINGS_ACCOUNTS, PHONE_SETTINGS_PROJECTS } from "./helpers/phoneSettings";
+import {
+  lastPhoneWrappedPictureInput,
+  PHONE_SETTINGS_ACCOUNTS,
+  PHONE_SETTINGS_PROJECTS,
+  resetPhoneWrappedPictureInput,
+} from "./helpers/phoneSettings";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-3563 puts Intelligence, Automation, Usage, Projects and Runbooks in the phone's Settings, each
@@ -71,6 +77,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
   vi.stubEnv("PI_OFFLINE", "1");
   for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
     vi.stubEnv(name, process.env[name]);
+  resetPhoneWrappedPictureInput();
   const home = await startPhoneHome(scratchDir("infinitary-phone-settings-"), undefined, {
     settings: true,
   });
@@ -226,6 +233,15 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       opening: `Drawing on ${HOME}…`,
     });
     expect(dollars.wrapped).toBeUndefined();
+    expect(lastPhoneWrappedPictureInput).toMatchObject({
+      choices: WRAPPED_DEFAULTS,
+      language: "en",
+      read: {
+        query: { period: "year" },
+        finished: 8,
+      },
+    });
+    expect(lastPhoneWrappedPictureInput?.read.days.length).toBeGreaterThan(0);
     expect(wrappedPicture.name).toMatch(/^Infinitary Wrapped \d{4}\.png$/);
     expect(Buffer.from(wrappedPicture.data, "base64").subarray(0, 8)).toEqual(
       Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

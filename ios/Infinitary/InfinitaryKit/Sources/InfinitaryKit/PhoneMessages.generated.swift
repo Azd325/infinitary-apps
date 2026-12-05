@@ -3167,6 +3167,7 @@ public enum PhoneMessages {
     public static func `phoneWorkStateWorking`() -> String { PhoneWords.format("phoneWorkStateWorking", []) }
     public static func `phoneWorkspaceShow`() -> String { PhoneWords.format("phoneWorkspaceShow", []) }
     public static func `phoneWorkspaceTabs`() -> String { PhoneWords.format("phoneWorkspaceTabs", []) }
+    public static func `phoneWrappedPictureInvalid`() -> String { PhoneWords.format("phoneWrappedPictureInvalid", []) }
     public static func `placeAs`(`user`: String) -> String { PhoneWords.format("placeAs", [`user`]) }
     public static func `placeHere`() -> String { PhoneWords.format("placeHere", []) }
     public static func `placeOn`(`computer`: String) -> String { PhoneWords.format("placeOn", [`computer`]) }
@@ -9183,6 +9184,7 @@ extension PhoneWords {
         "phoneWorkStateWorking": [],
         "phoneWorkspaceShow": [],
         "phoneWorkspaceTabs": [],
+        "phoneWrappedPictureInvalid": [],
         "placeAs": ["user"],
         "placeHere": [],
         "placeOn": ["computer"],

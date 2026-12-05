@@ -4617,7 +4617,7 @@
   {"said":{"m":"settingsUsageWrappedPeriodYear"},"words":"This year"},
   {"said":{"m":"settingsUsageWrappedPhoneLine","a":{"home":"‹home›"}},"words":"A picture of what your crew did, drawn on ‹home› with your saved options."},
   {"said":{"m":"settingsUsageWrappedPhoneOpening","a":{"home":"‹home›"}},"words":"Drawing on ‹home›…"},
-  {"said":{"m":"settingsUsageWrappedPhoneUnavailable"},"words":"This computer cannot draw the Wrapped picture right now."},
+  {"said":{"m":"settingsUsageWrappedPhoneUnavailable"},"words":"The Wrapped picture could not be drawn right now."},
   {"said":{"m":"settingsUsageWrappedPicture","a":{"look":"‹look›","numbers":"‹numbers›"}},"words":"Wrapped picture, ‹look›: ‹numbers›"},
   {"said":{"m":"settingsUsageWrappedReadFailed"},"words":"Couldn't read your numbers. Try opening Wrapped again."},
   {"said":{"m":"settingsUsageWrappedReading"},"words":"Reading your numbers…"},

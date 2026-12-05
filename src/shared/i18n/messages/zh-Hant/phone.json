@@ -797,5 +797,6 @@
   "phoneWorkStateWaitingOnYou": "等你處理",
   "phoneWorkStateWorking": "工作中",
   "phoneWorkspaceShow": "顯示",
-  "phoneWorkspaceTabs": "分頁"
+  "phoneWorkspaceTabs": "分頁",
+  "phoneWrappedPictureInvalid": "無法讀取 Wrapped 圖片。請重試。"
 }
