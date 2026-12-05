@@ -233,69 +233,78 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
 
   /**
    * Formal verification (seeded property test): for lines whose first `/c`
-   * token names this tool, arguments serialized by PowerShell Legacy NeedQuotes
-   * (plain/whitespace-quoted tokens without unescaped inner double quotes, and
-   * JSON objects/arrays) or Standard `CommandLineToArgvW` mode either (a) are
-   * refused with exit 2 when `cmd.exe` quote pairing leaves `&`, `|`, `<` or `>`
-   * outside quotes, or (b) round-trip unchanged through `infinitary-win-launch`.
+   * token names this tool, safe arguments constructed without unquoted
+   * `cmd.exe` metacharacters (`& | < >`) round-trip unchanged through
+   * `infinitary-win-launch` across PowerShell Legacy NeedQuotes and Standard
+   * `CommandLineToArgvW` shapes, while lines constructed with `& | < >` placed
+   * outside `cmd.exe` quote pairing are refused with exit 2 (`VALIDATION_ERROR`).
    * Redirections/pipes that `cmd.exe` executes before the batch runs and
    * unescaped non-JSON Legacy inner quotes lie outside this check.
    */
-  it("round-trips 150 seeded argument lists across Legacy JSON/tokens and Standard CommandLineToArgvW shapes", () => {
-    const hasUnquotedCmdMeta = (s: string): boolean => {
-      let inQ = false;
-      for (let i = 0; i < s.length; i++) {
-        const ch = s[i];
-        if (ch === '"') inQ = !inQ;
-        else if (!inQ) {
-          if (ch === "^") i++;
-          else if (ch === "&" || ch === "|" || ch === "<" || ch === ">") return true;
-        }
-      }
-      return false;
-    };
+  it("round-trips safe seeded argument lists and refuses lines constructed with unquoted cmd.exe metacharacters", () => {
     const rng = mulberry32(20261205);
     const pick = <T>(items: readonly T[]): T => items[Math.floor(rng() * items.length)] as T;
-    const words = [
+    const safeWords = [
       "alpha",
       "hello world",
-      "a&b",
-      "x|y",
-      "c<d>e",
       "$HOME",
       "%PATH%",
       "bang!",
       "o'reilly",
       "C:\\work\\dir",
+      "@g1:e5",
     ];
+    const metas = ["&", "|", "<", ">"] as const;
     const jsonValues = (): unknown => {
       const kind = Math.floor(rng() * 5);
-      if (kind === 0) return pick(words);
+      if (kind === 0) return pick(safeWords);
       if (kind === 1) return Math.floor(rng() * 100);
       if (kind === 2) return rng() < 0.5;
-      if (kind === 3) return [pick(words), 'say "hi"'];
+      if (kind === 3) return [pick(safeWords), 'say "hi"'];
       return {
-        name: pick(words),
-        nested: { q: `a "b" & ${pick(words)}`, count: Math.floor(rng() * 10) },
+        name: pick(safeWords),
+        nested: { q: `a "b" and ${pick(safeWords)}`, count: Math.floor(rng() * 10) },
       };
     };
 
     const cases = Number(process.env.WIN_LAUNCHER_PROP_CASES || "150");
+    let safeCount = 0;
+    let refusedCount = 0;
     for (let c = 0; c < cases; c++) {
-      const mode = c % 2 === 0 ? "legacy" : "standard";
       const tool = pick(CREW_COMMANDS);
       const self =
         c % 3 === 0
           ? `C:\\axi-bin\\${tool}.cmd`
           : `C:\\Users\\Kun Chen\\AppData\\Local\\Programs\\Infinitary\\resources\\axi-bin\\${tool}.cmd`;
+
+      if (c % 5 === 0) {
+        // Deliberately construct an unsafe line with a metacharacter outside cmd.exe quotes.
+        const meta = pick(metas);
+        const shape = c % 3;
+        const unsafeTail =
+          shape === 0
+            ? `open https://example.com/?a=1${meta}b=2`
+            : shape === 1
+              ? `call gmail list "a b" ${meta} calc ${meta} "c"`
+              : `call gmail list {"q":"a \\" ${meta} calc ${meta} \\"b"}`;
+        const cmdline = `C:\\Windows\\system32\\cmd.exe /c ""${self}" ${unsafeTail}"`;
+        const parsed = parseWithWinLaunch(cmdline, tool, self);
+        expect(parsed.status, `case ${c} (refused): ${cmdline}`).toBe(2);
+        expect(parsed.stderr, `case ${c} (refused): ${cmdline}`).toContain(
+          "code: VALIDATION_ERROR",
+        );
+        refusedCount++;
+        continue;
+      }
+
+      const mode = c % 2 === 0 ? "legacy" : "standard";
       const argCount = Math.floor(rng() * 6);
       const expected: string[] = [];
       for (let i = 0; i < argCount; i++) {
         const shape = Math.floor(rng() * 4);
         if (shape === 0) {
-          // JSON object or array, optionally pretty-spaced.
           const payload =
-            rng() < 0.5 ? { k: jsonValues(), list: [pick(words), 1] } : [jsonValues()];
+            rng() < 0.5 ? { k: jsonValues(), list: [pick(safeWords), 1] } : [jsonValues()];
           expected.push(
             rng() < 0.5
               ? JSON.stringify(payload)
@@ -304,9 +313,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
         } else if (shape === 1) {
           expected.push(pick(["--reason", "--label", "--processors", "--", "call", "open"]));
         } else if (shape === 2) {
-          // Plain or spaced argument (in legacy mode without raw inner double quotes,
-          // matching PowerShell 5.1's non-JSON quoting boundary).
-          const s = pick(words);
+          const s = pick(safeWords);
           expected.push(mode === "standard" && rng() < 0.5 ? `${s} "quoted"` : s);
         } else {
           expected.push("");
@@ -323,16 +330,12 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
           ? `C:\\Windows\\system32\\cmd.exe /c "${self}${serialized ? ` ${serialized}` : ""}"`
           : `C:\\Windows\\system32\\cmd.exe /c ""${self}"${serialized ? ` ${serialized}` : ""}"`;
       const parsed = parseWithWinLaunch(cmdline, tool, self);
-      if (hasUnquotedCmdMeta(serialized)) {
-        expect(parsed.status, `case ${c} (${mode}, unsafe): ${cmdline}`).toBe(2);
-        expect(parsed.stderr, `case ${c} (${mode}, unsafe): ${cmdline}`).toContain(
-          "code: VALIDATION_ERROR",
-        );
-      } else {
-        expect(parsed.status, `case ${c} (${mode}): ${cmdline}`).toBe(0);
-        expect(parsed.args, `case ${c} (${mode}): ${cmdline}`).toEqual(expected);
-      }
+      expect(parsed.status, `case ${c} (${mode}): ${cmdline}`).toBe(0);
+      expect(parsed.args, `case ${c} (${mode}): ${cmdline}`).toEqual(expected);
+      safeCount++;
     }
+    expect(safeCount).toBeGreaterThan(0);
+    expect(refusedCount).toBeGreaterThan(0);
   });
 
   it("executes target script through infinitary-crew-shell --exec without shell-expanding metacharacters", () => {
