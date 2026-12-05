@@ -29,7 +29,7 @@ source:
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
-    "2e4063864fcd18eb"
+    "fda4c9a1d406c7f4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
   "#connections-from-a-file":
@@ -248,7 +248,7 @@ Depois, você escolhe no quadro **Modelos** se sua tripulação usa esses modelo
 ### Raciocínio no seu próprio servidor {#reasoning-on-your-own-server}
 
 Se nenhum **Perfil de raciocínio** servir, deixe **Detectar ao verificar** selecionado para que Salvar procure uma configuração que o servidor respeite.
-Salvar só mantém uma configuração após observar uma mudança no raciocínio e verificar os níveis disponíveis. Pode enviar até quatro solicitações curtas de detecção por modelo, que um servidor pago pode cobrar.
+Salvar mantém uma configuração após observar uma mudança no raciocínio e verificar os níveis disponíveis ou, para níveis que seu servidor lista, depois que o servidor os aceita, como explicado abaixo. Pode enviar até quatro solicitações curtas de detecção por modelo, que um servidor pago pode cobrar.
 Quando encontra uma configuração, a linha mostra **Segue seu nível de raciocínio** ou **Raciocínio ativo em todos os níveis** se o servidor tiver apenas uma chave.
 Se a lista de modelos do seu servidor indicar os níveis de raciocínio de um modelo, a linha dele mostra **O servidor lista** e esses níveis, e Salvar testa exatamente esses, incluindo **Muito alto** e **Máximo**, com duas solicitações curtas cada. Depois, o modelo oferece só os níveis listados que o servidor aceitou; um nível recusado aparece na linha após **Não oferecido: o servidor recusou**.
 Se nenhuma resposta mostrar a configuração mudando o raciocínio do modelo, como num servidor que o oculta, o modelo ainda oferece os níveis listados que o servidor aceitou, e a linha dele mostra **Nível enviado · raciocínio não exibido**.

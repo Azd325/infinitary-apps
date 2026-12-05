@@ -136,9 +136,15 @@ type Protocol = "openai-responses" | "openai-completions";
  * A server that reasons whenever a request names an effort, as the issue's
  * second case does, and refuses with a 400 each effort in `refused`, as the
  * real transport reports it. With `hides`, it never shows reasoning, as the
- * issue's first case does.
+ * issue's first case does; with `always`, it reasons on every request, Off's
+ * "none" included, as a model that always reasons does.
  */
-function server(protocol: Protocol, refused: ReadonlySet<string> = new Set(), hides = false) {
+function server(
+  protocol: Protocol,
+  refused: ReadonlySet<string> = new Set(),
+  hides = false,
+  always = false,
+) {
   const efforts: (string | undefined)[] = [];
   const makeTransport = (): CustomApiTransport => ({
     async request(_operation, raw) {
@@ -147,7 +153,7 @@ function server(protocol: Protocol, refused: ReadonlySet<string> = new Set(), hi
         protocol === "openai-responses" ? body.reasoning?.effort : body.reasoning_effort;
       efforts.push(effort);
       if (effort && refused.has(effort)) throw new CustomApiError("server", 400);
-      const thinks = !hides && effort !== undefined && effort !== "none";
+      const thinks = always || (!hides && effort !== undefined && effort !== "none");
       const transcript = JSON.stringify(body);
       const result =
         transcript.includes('"role":"tool"') ||
@@ -390,6 +396,25 @@ describe("no way shows a change, as on a server that hides reasoning", () => {
     ]);
     expect(proof.discoveredReasoning).toMatchObject({ discovered: "effort", unseen: true });
     expect(offered("openai-completions", proof.discoveredReasoning)).toEqual(["medium", "xhigh"]);
+  });
+
+  it("offers the accepted listed levels, unseen, for a model that always reasons", async () => {
+    const { efforts, makeTransport } = server("openai-responses", new Set(["high"]), false, true);
+    const proof = await checkCustomApiModel(
+      { ...base, protocol: "openai-responses", listedLevels: ["low", "medium", "high"] },
+      undefined,
+      makeTransport,
+    );
+    // The baseline reasons with nothing sent, so the probe asks it to stop at Off;
+    // it still reasons, so no way is kept and each listed level is sent twice
+    // (high refused on its first).
+    expect(efforts).toEqual([undefined, "none", "low", "low", "medium", "medium", "high"]);
+    expect(proof.discoveredReasoning).toMatchObject({
+      discovered: "responses",
+      unseen: true,
+      refused: ["high"],
+    });
+    expect(offered("openai-responses", proof.discoveredReasoning)).toEqual(["low", "medium"]);
   });
 
   it("keeps Model's own when the list names no levels", async () => {
