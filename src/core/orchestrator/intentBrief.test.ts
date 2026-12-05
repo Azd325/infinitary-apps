@@ -642,7 +642,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       const fresh = {
         ...record,
         scenarioRevision: 1,
-        plans: [record.plans[0]!],
+        plans: record.plans.slice(0, 1),
         reviews: [latest],
       };
       const brief = renderReviewBrief(intent, "queue-pr", { ...facts, validation: fresh });

@@ -369,7 +369,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
       reviewer.emit({ type: "turn_end", taskId: reviewId });
       reviewer.finishPrompt();
       await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
-      const prompt = fresh.promptCalls[0]!;
+      const prompt = fresh.promptCalls[0] ?? "";
       expect(prompt).toContain("Your conversation has restarted");
       expect(prompt.split(REVIEW_BRIEF_OPENING)).toHaveLength(2);
       expect(prompt.split("Assigned live-validation record:")).toHaveLength(2);

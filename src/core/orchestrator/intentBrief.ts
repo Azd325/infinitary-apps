@@ -1552,20 +1552,22 @@ export function renderPullRepairBrief(
  * id is still judged without the earlier plans.
  */
 function assignedValidationLines(validation: LiveValidation | undefined): string[] {
+  // i18n-exempt: served to the reviewer crewmate in its brief, stays English
   if (!validation) return ["Assigned live-validation record: null"];
   const { plans, reviews, ...current } = validation;
   const latest = reviews.at(-1);
   const served = { ...current, reviews: latest ? [latest] : [] };
-  const earlierPlans = plans.filter((plan) => plan.revision < validation.scenarioRevision).length;
-  const earlierReviews = Math.max(0, reviews.length - 1);
+  const counted = (count: number, what: string) =>
+    count ? [`${count} earlier ${what}${count === 1 ? "" : "s"}`] : [];
+  // i18n-exempt: served to the reviewer crewmate in its brief, stays English
   const left = [
-    ...(earlierPlans
-      ? [`${earlierPlans} earlier scenario revision${earlierPlans === 1 ? "" : "s"}`]
-      : []),
-    ...(earlierReviews
-      ? [`${earlierReviews} earlier review${earlierReviews === 1 ? "" : "s"}`]
-      : []),
+    ...counted(
+      plans.filter((plan) => plan.revision < validation.scenarioRevision).length,
+      "scenario revision",
+    ),
+    ...counted(reviews.length - 1, "review"),
   ];
+  // i18n-exempt: served to the reviewer crewmate in its brief, stays English
   return [
     `Assigned live-validation record: ${JSON.stringify(served)}`,
     ...(left.length

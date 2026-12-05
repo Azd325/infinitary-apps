@@ -81,11 +81,17 @@ export class ReviewReads {
 
   /**
    * Refresh only between review turns; never move a checkout under a running reviewer.
-   * `restarted`: this turn opens a new conversation, whose restart reason carries no
-   * brief for a review (`CrewSessions.recordRestart`), so the assignment is served
-   * even when it is still the first one.
+   * A turn whose `rows` open a new conversation (`conversation-restart`) is served the
+   * assignment even when it is still the first one: a review's restart reason carries
+   * no brief (`CrewSessions.recordRestart`).
    */
-  async refreshReview(task: TaskRuntime, restarted = false): Promise<string | undefined> {
+  async refreshReview(
+    task: TaskRuntime,
+    rows: readonly number[] = [],
+  ): Promise<string | undefined> {
+    const restarted = rows.some(
+      (id) => this.host.options.inbox.get(id)?.facts?.kind === "conversation-restart",
+    );
     const review = this.host.options.tasks.get(task.id);
     const builder = this.reviewBuilderOf(review);
     if (!review || !builder) return undefined;
