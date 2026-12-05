@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -503,7 +503,7 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
       );
     });
 
-    await test.step("Save picture opens the save sheet in Downloads and keeps a 1080 x 1350 PNG there", async () => {
+    await test.step("Save picture opens the save sheet in Downloads and keeps a 1080 x 1350 PNG where it was pointed", async () => {
       const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
       const chosen = join(scratchDir("infinitary-usage-wrapped-saved-"), "My Wrapped.png");
       // The system sheet cannot be driven by keys here: it answers the path a person would choose.
@@ -525,7 +525,9 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
       expect(sheet).toHaveLength(1);
       expect(dirname(sheet[0]?.defaultPath ?? "")).toBe(downloads);
       expect(sheet[0]?.defaultPath).toMatch(/\.png$/);
-      expect(readdirSync(downloads).filter((file) => file.endsWith(".png"))).toEqual([]);
+      // A hermetic home on a Mac has no Downloads folder until something is written there.
+      const inDownloads = existsSync(downloads) ? readdirSync(downloads) : [];
+      expect(inDownloads.filter((file) => file.endsWith(".png"))).toEqual([]);
       const png = readFileSync(chosen);
       // A PNG's header: the signature, then the IHDR chunk's width and height as big-endian words.
       expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
