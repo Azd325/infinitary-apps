@@ -1,4 +1,4 @@
-import { boundCommand, keysOf } from "@shared/keyboard";
+import { boundCommand, type KeyPress, keysOf, type MoveKey } from "@shared/keyboard";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { installedBindings, installedKeymap } from "../design/core/installedKeys";
@@ -92,6 +92,14 @@ function defaultCardButton(entry: HTMLElement): HTMLElement | null {
 
 /** Whether focus is on the card's footer action buttons after stepping past the last question. */
 let buttonsFromCursor: HTMLIFrameElement | null = null;
+/** The frame holding a text field entered from the cursor via `i` or `Enter`, until focus leaves it. */
+let typingFromCursor: HTMLIFrameElement | null = null;
+/** Outstanding window-sent cursor requests per frame; focus/mode answers only match these. */
+const pendingRequests = new WeakMap<HTMLIFrameElement, number>();
+
+function requestCursor(frame: HTMLIFrameElement): void {
+  pendingRequests.set(frame, (pendingRequests.get(frame) ?? 0) + 1);
+}
 
 function vimModeEnabled(): boolean {
   return (
@@ -110,6 +118,7 @@ function attachVisualHandlers(
   if (!controller) return;
   controller.update({
     onVisualExit: () => {
+      pendingRequests.delete(frame);
       if (useCardVisual.getState().frame === frame) {
         useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
       }
@@ -117,35 +126,68 @@ function attachVisualHandlers(
     onVisualMoved: (box) => {
       const entry = shownStageEntry();
       if (!frame.isConnected || !entry?.contains(frame)) return;
+      const active = document.activeElement;
+      const bodyEl = entry.querySelector("[data-card-body]");
+      const actionsEl = entry.querySelector("[data-card-actions]");
+      const onCardOrBody = active === entry || active === bodyEl;
+      const onFrame = active === frame;
+      const onButtons = active instanceof Node && !!actionsEl?.contains(active);
+      // Never pull focus or activate cursor/visual mode when focus rests outside this card.
+      if (!onCardOrBody && !onFrame && !onButtons) return;
+
+      const pending = pendingRequests.get(frame) ?? 0;
+      const answeredHost = pending > 0;
+      if (answeredHost) {
+        if (pending === 1) pendingRequests.delete(frame);
+        else pendingRequests.set(frame, pending - 1);
+      }
+      const frameActiveInCursor =
+        onFrame && (useCardVisual.getState().frame === frame || typingFromCursor === frame);
+
       if (box.focus === "buttons") {
+        if (
+          !((answeredHost && (onCardOrBody || onFrame)) || (onFrame && typingFromCursor === frame))
+        ) {
+          return;
+        }
+        typingFromCursor = null;
+        pendingRequests.delete(frame);
+        useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
         buttonsFromCursor = frame;
         const button = defaultCardButton(entry);
         if (button) focusWithRing(button);
         return;
       }
       if (box.focus === "frame") {
+        if (!(answeredHost && (onCardOrBody || onFrame))) return;
+        if (box.mode !== "visual") typingFromCursor = frame;
         if (document.activeElement !== frame) frame.focus({ preventScroll: true });
       } else if (box.focus === "card") {
-        buttonsFromCursor = null;
-        if (
-          document.activeElement !== entry &&
-          !entry.querySelector("[data-card-body]")?.matches(":focus")
-        ) {
-          focusWithRing(entry, { preventScroll: true });
+        if (!((answeredHost && (onButtons || onFrame || onCardOrBody)) || frameActiveInCursor)) {
+          return;
         }
+        buttonsFromCursor = null;
+        typingFromCursor = null;
+        if (!onCardOrBody) focusWithRing(entry, { preventScroll: true });
       }
       if (box.mode === "cursor" || box.mode === "visual") {
-        useCardVisual.setState({
-          frame,
-          mode: box.mode,
-          vim,
-          defaultCursor,
-          annotate,
-          options: box.options ?? 0,
-          onField: box.field === true,
-        });
+        if (answeredHost || frameActiveInCursor) {
+          useCardVisual.setState({
+            frame,
+            mode: box.mode,
+            vim,
+            defaultCursor,
+            annotate,
+            options: box.options ?? 0,
+            onField: box.field === true,
+          });
+        }
       }
-      if (box.height > 0 || box.top > 0) {
+      if (
+        !box.carry &&
+        (box.height > 0 || box.top > 0) &&
+        (answeredHost || frameActiveInCursor || useCardVisual.getState().frame === frame)
+      ) {
         const rect = frame.getBoundingClientRect();
         const scale = frame.offsetWidth ? rect.width / frame.offsetWidth : 1;
         const top = rect.top + box.top * scale;
@@ -157,6 +199,8 @@ function attachVisualHandlers(
   frame.addEventListener(
     "load",
     () => {
+      pendingRequests.delete(frame);
+      if (typingFromCursor === frame) typingFromCursor = null;
       if (useCardVisual.getState().frame === frame) {
         useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
       }
@@ -176,6 +220,7 @@ export function startCardCursor(initialMove?: string): void {
   const entry = shownStageEntry();
   if (!frame || !controller || !entry) return;
   buttonsFromCursor = null;
+  typingFromCursor = null;
   const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
   const defaultCursor = isVimCursorDefault();
@@ -194,13 +239,51 @@ export function startCardCursor(initialMove?: string): void {
     options: 0,
     onField: false,
   });
+  requestCursor(frame);
   controller.visual({
     mode: "cursor",
     vim,
-    defaultCursor,
     ...sightIn(frame),
     ...(initialMove ? { initialMove } : {}),
   });
+}
+
+/**
+ * Places the cursor at the end of the words just annotated (after Queue) and
+ * returns focus to the card so `v` or a move key goes on at once.
+ */
+export function startCardCursorAtWordsEnd(frame: HTMLIFrameElement | null): boolean {
+  const entry = shownStageEntry();
+  const controller = frame ? controllerOf(frame) : null;
+  if (!frame || !controller || !entry?.contains(frame)) return false;
+  buttonsFromCursor = null;
+  typingFromCursor = null;
+  const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
+  const vim = vimModeEnabled();
+  const defaultCursor = isVimCursorDefault();
+  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  attachVisualHandlers(frame, vim, defaultCursor, annotate);
+  const bodyEl = entry.querySelector<HTMLElement>("[data-card-body]");
+  if (document.activeElement !== entry && document.activeElement !== bodyEl) {
+    focusWithRing(entry, { preventScroll: true });
+  }
+  useCardVisual.setState({
+    frame,
+    mode: "cursor",
+    vim,
+    defaultCursor,
+    annotate,
+    options: 0,
+    onField: false,
+  });
+  requestCursor(frame);
+  controller.visual({
+    mode: "cursor",
+    vim,
+    atWordsEnd: true,
+    ...sightIn(frame),
+  });
+  return true;
 }
 
 /**
@@ -211,14 +294,19 @@ export function startCardCursor(initialMove?: string): void {
 export function selectCardWords(): void {
   const state = useCardVisual.getState();
   if (state.frame && state.mode === "visual") {
-    if (state.frame.isConnected) controllerOf(state.frame)?.visual({ leaveToCursor: true });
-    else useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
+    if (state.frame.isConnected) {
+      requestCursor(state.frame);
+      controllerOf(state.frame)?.visual({ leaveToCursor: true });
+    } else {
+      useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
+    }
     return;
   }
   const frame = shownBodyFrame();
   const controller = frame ? controllerOf(frame) : null;
   if (!frame || !controller) return;
   buttonsFromCursor = null;
+  typingFromCursor = null;
   const cardId = shownStageEntry()?.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
   const defaultCursor = isVimCursorDefault();
@@ -234,14 +322,17 @@ export function selectCardWords(): void {
     onField: false,
   });
   if (document.activeElement !== frame) frame.focus({ preventScroll: true });
-  controller.visual({ mode: "visual", vim, defaultCursor, ...sightIn(frame) });
+  requestCursor(frame);
+  controller.visual({ mode: "visual", vim, ...sightIn(frame) });
 }
 
 /** Ends cursor or visual mode with its selection cleared. */
 export function endCardVisual(): void {
   const { frame } = useCardVisual.getState();
   buttonsFromCursor = null;
+  typingFromCursor = null;
   if (!frame) return;
+  pendingRequests.delete(frame);
   useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
   if (frame.isConnected) controllerOf(frame)?.visual(null);
 }
@@ -275,6 +366,7 @@ export function stepCardCursorQuestion(step: 1 | -1): boolean {
   const vim = vimModeEnabled();
   const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
   attachVisualHandlers(frame, vim, defaultCursor, annotate);
+  requestCursor(frame);
   controller.cursorQuestion({ step, fromButtons: !!onButtons, ...sightIn(frame) });
   return true;
 }
@@ -308,7 +400,90 @@ function scrollBodyAndCarry(
   });
   if (top === null) return false;
   body.scrollTo({ top });
-  if (carry) controllerOf(frame)?.cursorScroll(sightIn(frame));
+  if (carry) {
+    requestCursor(frame);
+    controllerOf(frame)?.cursorScroll(sightIn(frame));
+  }
+  return true;
+}
+
+function resolveCursorStartMove(
+  press: { key: string; code: string; shift: boolean; repeat: boolean },
+  vim: boolean,
+): string | null {
+  const { key } = press;
+  if (
+    !press.shift &&
+    (key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End")
+  ) {
+    return key === "ArrowLeft"
+      ? "left"
+      : key === "ArrowRight"
+        ? "right"
+        : key === "Home"
+          ? "first"
+          : "last";
+  }
+  const spec = vim && Object.hasOwn(VIM_MOVE_MAP, key) ? VIM_MOVE_MAP[key] : undefined;
+  if (!spec) return null;
+  if (spec.command) {
+    const bound = boundCommand(
+      {
+        key,
+        code: press.code,
+        meta: false,
+        ctrl: false,
+        alt: false,
+        shift: press.shift,
+        composing: false,
+        repeat: press.repeat,
+      },
+      { notTyping: true },
+      installedBindings(),
+    );
+    if (bound !== undefined && bound !== spec.command) return null;
+  }
+  return spec.move;
+}
+
+const FRAME_MOVE_KEYS: Partial<Record<MoveKey, string>> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  Home: "first",
+  End: "last",
+};
+
+/**
+ * Under Vim/tmux default, a remapped movement key (`h j k l G`) pressed after
+ * clicking in the card body starts the card cursor where the click left it.
+ */
+export function handleFrameCursorMove(key: MoveKey, frameName: string): boolean {
+  if (!isVimCursorDefault()) return false;
+  const active = document.activeElement;
+  if (!(active instanceof HTMLIFrameElement) || active.name !== frameName) return false;
+  if (active !== shownBodyFrame()) return false;
+  if (useCardVisual.getState().mode !== "off") return false;
+  const move = FRAME_MOVE_KEYS[key];
+  if (!move) return false;
+  startCardCursor(move);
+  return true;
+}
+
+/**
+ * Under Vim/tmux default, a cursor-starting move key offered from a focused
+ * card body frame (after a click in the body) starts the card cursor where
+ * the click left it instead of scrolling or doing nothing.
+ */
+export function handleFrameCursorKey(frame: HTMLIFrameElement | null, press: KeyPress): boolean {
+  if (!frame || !isVimCursorDefault()) return false;
+  if (press.composing || press.meta || press.ctrl || press.alt) return false;
+  if (frame !== shownBodyFrame()) return false;
+  if (useCardVisual.getState().mode !== "off") return false;
+  const moveName = resolveCursorStartMove(press, vimModeEnabled());
+  if (!moveName) return false;
+  startCardCursor(moveName);
   return true;
 }
 
@@ -351,6 +526,7 @@ export function handleCardCursorKey(
 
   // Shift+Arrow from cursor starts visual selection under every preset.
   if (inCursor && bare && event.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(key)) {
+    requestCursor(frame);
     controller.cursorKey({ key, shift: true, repeat: event.repeat, ...sightIn(frame) });
     return true;
   }
@@ -358,6 +534,7 @@ export function handleCardCursorKey(
   // Space: on an option in cursor mode, picks/toggles; otherwise scrolls and carries cursor.
   if (key === " " && bare) {
     if (inCursor && !event.shiftKey && state.options > 0) {
+      requestCursor(frame);
       controller.cursorKey({ key: " ", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
@@ -367,27 +544,36 @@ export function handleCardCursorKey(
     return false;
   }
 
-  // Up/Down arrows and Page keys: under vim-default, scroll as built and carry cursor.
+  // Up/Down arrows and Page keys: under vim-default, scroll as built and carry cursor;
+  // outside vim-default, move the cursor while cursor mode is active.
   if (bare && !event.shiftKey && (key === "ArrowDown" || key === "ArrowUp")) {
     if (defaultCursor) return scrollBodyAndCarry(entry, frame, key, false, inCursor);
     if (inCursor) {
+      requestCursor(frame);
       controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
     return false;
   }
   if (bare && !event.shiftKey && (key === "PageDown" || key === "PageUp")) {
-    if (inCursor || defaultCursor) return scrollBodyAndCarry(entry, frame, key, false, inCursor);
+    if (defaultCursor) return scrollBodyAndCarry(entry, frame, key, false, inCursor);
+    if (inCursor) {
+      requestCursor(frame);
+      controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
+      return true;
+    }
     return false;
   }
 
   // Answering and interactive keys while cursor is visible.
   if (inCursor && bare && !event.shiftKey) {
     if ((key.length === 1 && key >= "1" && key <= "9") || key === "Enter") {
+      requestCursor(frame);
       controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
     if (key === "i" && state.onField) {
+      requestCursor(frame);
       controller.cursorKey({ key: "i", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
@@ -395,44 +581,17 @@ export function handleCardCursorKey(
 
   // Move keys: Left/Right/Home/End, plus Vim moves (h/j/k/l, w/b/e, 0/$, G).
   if (bare && (inCursor || defaultCursor)) {
-    if (
-      !event.shiftKey &&
-      (key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End")
-    ) {
-      const moveName =
-        key === "ArrowLeft"
-          ? "left"
-          : key === "ArrowRight"
-            ? "right"
-            : key === "Home"
-              ? "first"
-              : "last";
-      if (inCursor) controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
-      else startCardCursor(moveName);
-      return true;
-    }
-    const spec = vim && Object.hasOwn(VIM_MOVE_MAP, key) ? VIM_MOVE_MAP[key] : undefined;
-    if (spec) {
-      // Respect user rebindings of h/j/k/l/G to a non-move command.
-      if (spec.command) {
-        const bound = boundCommand(
-          {
-            key,
-            code: event.code,
-            meta: false,
-            ctrl: false,
-            alt: false,
-            shift: event.shiftKey,
-            composing: false,
-            repeat: event.repeat,
-          },
-          { notTyping: true },
-          installedBindings(),
-        );
-        if (bound !== undefined && bound !== spec.command) return false;
+    const moveName = resolveCursorStartMove(
+      { key, code: event.code, shift: event.shiftKey, repeat: event.repeat },
+      vim,
+    );
+    if (moveName) {
+      if (inCursor) {
+        requestCursor(frame);
+        controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
+      } else {
+        startCardCursor(moveName);
       }
-      if (inCursor) controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
-      else startCardCursor(spec.move);
       return true;
     }
   }
@@ -454,10 +613,21 @@ export function useCardVisualStage(entryKey: string | undefined): void {
 
   useEffect(() => {
     const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      const entry = shownStageEntry();
+      if (
+        buttonsFromCursor &&
+        (!entry ||
+          !(target instanceof Node) ||
+          !entry.querySelector("[data-card-actions]")?.contains(target))
+      ) {
+        buttonsFromCursor = null;
+      }
+      if (typingFromCursor && target !== typingFromCursor) {
+        typingFromCursor = null;
+      }
       const { frame, mode } = useCardVisual.getState();
       if (!frame || mode !== "cursor") return;
-      const entry = shownStageEntry();
-      const target = event.target;
       if (!entry || !(target instanceof Node)) {
         endCardVisual();
         return;

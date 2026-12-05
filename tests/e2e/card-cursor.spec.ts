@@ -72,7 +72,12 @@ test("card cursor moves, selects and annotates words, then answers two questions
       await expect(comment).toBeFocused();
       await comment.fill("Keep nightly");
       await page.keyboard.press("Enter");
-      await expect(shownEntry(page).getByText("nightly")).toBeVisible();
+      // Queued annotation chip names the selected word and comment (never satisfied by the card title).
+      const notes = shownEntry(page).locator("[data-card-notes], [data-card-thread]");
+      await expect(notes).toContainText("Keep nightly");
+      await expect(notes).toContainText("nightly");
+      // After Queue, cursor returns to the end of those words on the card.
+      await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
     });
 
     await test.step("answer two questions with }, Space and Enter", async () => {

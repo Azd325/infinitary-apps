@@ -28,8 +28,11 @@ export default async function seed(userDataDir: string): Promise<void> {
         `<label><input type="checkbox" name="fields" value="closed"> When each task closed</label>` +
         `</fieldset>` +
         `<p><label>Notes <input type="text" name="note" value=""></label></p>` +
+        `<p><label>Format <select name="format"><option value="csv">CSV</option><option value="json">JSON</option></select></label></p>` +
+        `<p><a href="https://example.com/export">Export docs</a></p>` +
         `<p><button type="button" data-inf-action="ping">Ping once</button></p>`,
       actions: [
+        { id: "ping", label: "Ping once", variant: "secondary" },
         { id: "later", label: "Not now", variant: "secondary" },
         { id: "approve", label: "Approve", variant: "primary", default: true },
       ],

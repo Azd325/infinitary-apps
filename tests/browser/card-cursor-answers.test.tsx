@@ -89,4 +89,46 @@ test("cursor answers decisions with {/}, Space, Enter, 1-9, Something else typin
   command(bridge, "cards.previous-question");
   await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
   await expect.poll(() => document.activeElement === entry).toBe(true);
+
+  // Move to the <select> ("Format"), press Enter to focus it, Esc returns to cursor.
+  await userEvent.keyboard("j");
+  await userEvent.keyboard("j");
+  await userEvent.keyboard("j");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.activeElement === frame).toBe(true);
+  await expect
+    .poll(() => inCardBody(CURSOR_ANSWERS_TITLE, () => document.activeElement?.tagName ?? ""))
+    .toBe("SELECT");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
+  await expect.poll(() => document.activeElement === entry).toBe(true);
+
+  // Move to the link ("Export docs") and press Enter: opens the external URL.
+  const openedLinks: string[] = [];
+  bridge.answer("inf:app:open-external", (url) => {
+    openedLinks.push(String(url));
+    return { ok: true };
+  });
+  await userEvent.keyboard("j");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => openedLinks).toContain("https://example.com/export");
+
+  // Move to "Ping once" button: Enter + held repeat Enter fires the action only once.
+  const actionsFired: string[] = [];
+  bridge.answer("inf:cards:act", (_cardId, actionId) => {
+    actionsFired.push(String(actionId));
+    return {};
+  });
+  await userEvent.keyboard("j");
+  entry.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, repeat: false }),
+  );
+  entry.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, repeat: true }),
+  );
+  entry.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, repeat: true }),
+  );
+  await expect.poll(() => actionsFired.length).toBe(1);
+  expect(actionsFired).toEqual(["ping"]);
 });

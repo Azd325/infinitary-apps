@@ -6,6 +6,7 @@ import { useCardVisual } from "../cards/cardVisual";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { KeyCap } from "../design/core/KeyCap";
+import { useCommandKeys } from "./keyHints";
 
 /**
  * The next-keys hint (design skill `components/core/NextKeysHint.prompt.md`,
@@ -56,7 +57,9 @@ export function NextKeysHint() {
  */
 function VisualStrip() {
   const { mode, vim, defaultCursor, annotate, options } = useCardVisual();
+  const nextQuestionKeys = useCommandKeys("cards.next-question").keys;
   if (mode === "cursor") {
+    const questionsCap = vim ? "{ }" : nextQuestionKeys;
     // i18n-exempt: key names stay as the keyboard writes them
     const keys: { id: string; cap: string; words: string }[] = [
       ...(options > 0
@@ -66,7 +69,9 @@ function VisualStrip() {
             ...(options > 1
               ? [{ id: "option", cap: `1–${options}`, words: m.shellCursorOption() }]
               : []),
-            { id: "questions", cap: vim ? "{ }" : "⌘J", words: m.shellCursorQuestions() },
+            ...(questionsCap
+              ? [{ id: "questions", cap: questionsCap, words: m.shellCursorQuestions() }]
+              : []),
             { id: "move", cap: vim ? "h j k l" : "← ↓ ↑ →", words: m.shellVisualMove() },
           ]
         : [

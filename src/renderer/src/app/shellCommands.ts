@@ -10,6 +10,7 @@ import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
 import {
+  handleFrameCursorMove,
   selectCardWords,
   shownBodyFrame,
   startCardCursor,
@@ -863,7 +864,9 @@ export function followShellCommands(): () => void {
       void window.infinitary.keyboard.letterCommandRan().catch(() => {});
   });
   // A movement command's key for a frame (docs/keyboard.md, "Moving by a key of your own").
-  const stopMoves = window.infinitary.keyboard.onMove(({ key, frame }) => moveInFrame(key, frame));
+  const stopMoves = window.infinitary.keyboard.onMove(({ key, frame }) => {
+    if (!handleFrameCursorMove(key, frame)) moveInFrame(key, frame);
+  });
   const stop = () => {
     stopCommands();
     stopMoves();

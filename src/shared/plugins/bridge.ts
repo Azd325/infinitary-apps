@@ -372,6 +372,7 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     options: z.number().int().nonnegative().max(9).optional(),
     field: z.boolean().optional(),
     focus: z.enum(["frame", "buttons", "card"]).optional(),
+    carry: z.boolean().optional(),
   }),
   z.object({ fm: fmMarker, type: z.literal("selection-cleared"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("pointer-down"), document: z.string() }),
@@ -630,8 +631,8 @@ export type HostMessage =
       on: boolean;
       mode?: "cursor" | "visual";
       vim?: boolean;
-      defaultCursor?: boolean;
       leaveToCursor?: boolean;
+      atWordsEnd?: boolean;
       top?: number;
       page?: number;
       initialMove?: string;

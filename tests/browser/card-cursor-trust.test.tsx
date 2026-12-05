@@ -1,25 +1,33 @@
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { ANNOTATION_TITLE } from "../fixtures/cardAnnotations";
-import { command, cursorChar, cursorDrawn, vimWindow } from "./cardVisual";
+import {
+  caretDrawn,
+  command,
+  cursorChar,
+  cursorDrawn,
+  selected,
+  strip,
+  vimWindow,
+} from "./cardVisual";
 import { inCardBody } from "./stack";
 
 /**
- * Formal verification (bounded check) for INF-9440 item 11:
- * Rule: Only the window starts or moves the card cursor, and the bridge posts only the cursor's
- * box and closed mode/option/focus facts, never card words.
- *
- * Bound:
- * - Every forged host message type (4: visual, cursor-key, cursor-scroll, cursor-question)
- *   x every forged origin/id case (2: self-posted with stolen fm+documentId, wrong documentId)
- *   x both states (2: cursor off, cursor on) = 16 forged message cases.
- * - All 18 untrusted synthetic KeyboardEvents in cursor mode.
- * - Payload key inspection of every bridge visual-moved and visual-exit message.
+ * Formal verification (bounded check) for INF-9440 item 11 and docs/live-prototype-security.md:
+ * Rule:
+ * 1. Only the window starts or moves the card cursor (`event.source === parent` and document id).
+ * 2. The bridge posts only the cursor's box and closed control facts, never card words.
+ * 3. While visual selection holds frame focus, untrusted synthetic KeyboardEvents do nothing.
+ * 4. A card's own script can never forge `visual-moved` to pull focus from outside the card
+ *    (main message, reply field) or move focus onto the frame or buttons unsolicited.
  */
-test("bounded check: only the window starts or moves the cursor, and bridge posts no words", async () => {
+test("bounded check: only the window starts or moves the cursor, forged focus is ignored, and bridge posts no words", async () => {
   const { bridge } = await vimWindow();
   const entry = document.querySelector<HTMLElement>('[data-stage-entry="shown"]');
-  if (!entry) throw new Error("missing shown card");
+  const outside = document.querySelector<HTMLElement>('button[aria-label="Settings"]');
+  const reply = document.querySelector<HTMLTextAreaElement>("[data-card-reply] textarea");
+  if (!entry || !outside || !reply)
+    throw new Error("missing shown card, outside control, or reply");
 
   // Record every visual-moved / visual-exit message the bridge posts to the window.
   const posted: Record<string, unknown>[] = [];
@@ -47,7 +55,7 @@ test("bounded check: only the window starts or moves the cursor, and bridge post
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => cursorDrawn()).toBe(false);
 
-    // 1. Cursor OFF: all 4 message types x 2 forged shapes = 8 cases must never start the cursor.
+    // 1. Cursor OFF: all 4 host message types x 2 forged shapes = 8 cases must never start the cursor.
     const forgedOff = await inCardBody(ANNOTATION_TITLE, async () => {
       const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
       const payloads = [
@@ -68,12 +76,32 @@ test("bounded check: only the window starts or moves the cursor, and bridge post
     });
     expect(forgedOff).toBe(false);
 
-    // 2. Cursor ON: all 4 message types x 2 forged shapes (8 cases) + 18 untrusted KeyboardEvents
-    // must never move or exit the cursor.
+    // 2. Forged visual-moved from card script while focus sits outside the card, in the reply field,
+    //    or at rest on the card: must NEVER pull focus or activate cursor/visual mode.
+    for (const target of [outside, reply, entry]) {
+      target.focus();
+      expect(document.activeElement).toBe(target);
+      await inCardBody(ANNOTATION_TITLE, () => {
+        const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
+        for (const forged of [
+          { type: "visual-moved", top: 10, height: 16, mode: "cursor", focus: "frame" },
+          { type: "visual-moved", top: 10, height: 16, focus: "buttons" },
+          { type: "visual-moved", top: 10, height: 16, mode: "cursor", focus: "card" },
+          { type: "visual-moved", top: 10, height: 16, mode: "visual", focus: "frame" },
+        ]) {
+          window.parent.postMessage({ ...heard, ...forged }, "*");
+        }
+      });
+      await new Promise((r) => setTimeout(r, 30));
+      expect(document.activeElement).toBe(target);
+      expect(strip()).toBeNull();
+    }
+
+    // 3. Cursor ON: all 4 forged host message types x 2 shapes must never move or exit the cursor.
+    entry.focus();
     command(bridge, "cards.cursor");
     await expect.poll(() => cursorDrawn()).toBe(true);
-    const startCh = await cursorChar();
-    expect(startCh).toBe("A");
+    expect(await cursorChar()).toBe("A");
 
     const afterForgedOn = await inCardBody(ANNOTATION_TITLE, async () => {
       const heard = (window as unknown as { heard: { fm: unknown; document: unknown } }).heard;
@@ -87,6 +115,24 @@ test("bounded check: only the window starts or moves the cursor, and bridge post
         window.postMessage({ ...heard, ...p }, "*");
         window.postMessage({ fm: heard.fm, document: "wrong-doc-id", ...p }, "*");
       }
+      await new Promise<void>((done) => {
+        window.addEventListener("message", (e) => e.data === "after-on" && done());
+        window.postMessage("after-on", "*");
+      });
+      return {
+        drawn: document.querySelector("[data-inf-cursor]") !== null,
+        ch: document.querySelector("[data-inf-cursor]")?.textContent ?? "",
+      };
+    });
+    expect(afterForgedOn).toEqual({ drawn: true, ch: "A" });
+
+    // 4. Visual mode ON (where frameVisualScript's keydown listener is active):
+    //    untrusted synthetic KeyboardEvents must never move, copy, or exit visual mode.
+    command(bridge, "cards.select-words");
+    await expect.poll(caretDrawn).toBe(true);
+    await expect.poll(selected).toBe("A");
+
+    await inCardBody(ANNOTATION_TITLE, () => {
       const untrustedKeys = [
         "h",
         "j",
@@ -102,10 +148,9 @@ test("bounded check: only the window starts or moves the cursor, and bridge post
         "ArrowRight",
         "ArrowUp",
         "ArrowDown",
-        " ",
-        "Enter",
-        "1",
-        "Escape",
+        "y",
+        "o",
+        "v",
       ];
       for (const key of untrustedKeys) {
         window.dispatchEvent(
@@ -115,18 +160,13 @@ test("bounded check: only the window starts or moves the cursor, and bridge post
           new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
         );
       }
-      await new Promise<void>((done) => {
-        window.addEventListener("message", (e) => e.data === "after-on" && done());
-        window.postMessage("after-on", "*");
-      });
-      return {
-        drawn: document.querySelector("[data-inf-cursor]") !== null,
-        ch: document.querySelector("[data-inf-cursor]")?.textContent ?? "",
-      };
     });
-    expect(afterForgedOn).toEqual({ drawn: true, ch: "A" });
+    expect(await caretDrawn()).toBe(true);
+    expect(await selected()).toBe("A");
 
-    // 3. Legitimate window move still works and bridge posts ONLY allowed closed fields, never words.
+    // 5. Legitimate trusted key leaves visual -> cursor -> hides, and bridge posts no words.
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => cursorDrawn()).toBe(true);
     await userEvent.keyboard("w");
     await expect.poll(() => cursorChar()).toBe("c");
     await userEvent.keyboard("{Escape}");
@@ -142,6 +182,7 @@ test("bounded check: only the window starts or moves the cursor, and bridge post
       "options",
       "field",
       "focus",
+      "carry",
     ]);
     expect(posted.length).toBeGreaterThanOrEqual(3);
     for (const msg of posted) {

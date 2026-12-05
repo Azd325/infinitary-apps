@@ -16,7 +16,7 @@
  * and focus-return signal — never words.
  */
 export const FRAME_VISUAL_SCRIPT = `
-  var visual = { on: false, mode: "off", vim: false, defaultCursor: false, page: 400, a: null, c: null, goal: null, caret: null, cursor: null, kept: null, clicked: null, typingFrom: null, typingField: null };
+  var visual = { on: false, mode: "off", vim: false, page: 400, a: null, c: null, goal: null, caret: null, cursor: null, kept: null, clicked: null, typingFrom: null, typingField: null };
   var VISUAL_ANY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "first", End: "last", PageUp: "page-up", PageDown: "page-down" };
   var VISUAL_VIM = { w: "word", b: "back", e: "end", "0": "line-start", "$": "line-end", "{": "part-back", "}": "part", o: "swap" };
   var VISUAL_PARTS = "p,li,dt,dd,pre,blockquote,h1,h2,h3,h4,h5,h6,figcaption,summary,td,th,legend,label";
@@ -306,7 +306,8 @@ export const FRAME_VISUAL_SCRIPT = `
     var fld = !form.locked ? cursorFieldAt(words, c) : null;
     var msg = { type: "visual-moved", top: Math.max(0, box.top + window.scrollY), height: Math.max(0, box.height), mode: "cursor", options: opt ? Math.min(opt.options.length, 9) : 0, field: !!(fld && fld.tagName !== "SELECT") };
     if (extra && extra.focus) msg.focus = extra.focus;
-    if (!extra || extra.notify !== false) post(msg);
+    if (extra && extra.carry) msg.carry = true;
+    post(msg);
     return true;
   }
   // The selection drawn from the two characters, each inside it, its moving end at c.
@@ -343,22 +344,72 @@ export const FRAME_VISUAL_SCRIPT = `
     var kept = visual.kept;
     return !!kept && kept.compareBoundaryPoints(Range.START_TO_START, range) === 0 && kept.compareBoundaryPoints(Range.END_TO_END, range) === 0;
   }
+  function visualNodeBox(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  }
+  // Binary search text nodes by box bottom/top so carrying on long cards is O(log N + node length).
   function visualFirstInView(words, top) {
-    for (var i = 0; i < words.text.length; i++) {
-      if (!visualHas(words, i) || !/\\S/.test(words.text[i])) continue;
-      var box = visualCharBox(words, i);
-      if (box && box.bottom > top) return i;
+    var lo = 0, hi = words.nodes.length - 1, hit = words.nodes.length;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (visualNodeBox(words.nodes[mid]).bottom > top) { hit = mid; hi = mid - 1; }
+      else lo = mid + 1;
     }
-    return visualChar(words, 0, 1);
+    for (var k = hit; k < words.nodes.length; k++) {
+      var start = words.starts[k], end = start + words.nodes[k].data.length;
+      for (var i = start; i < end; i++) {
+        if (!/\\S/.test(words.text[i])) continue;
+        var box = visualCharBox(words, i);
+        if (box && box.bottom > top) return i;
+      }
+    }
+    return visualSolid(words, 0, 1);
+  }
+  function visualLastInView(words, bottom) {
+    var lo = 0, hi = words.nodes.length - 1, hit = -1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (visualNodeBox(words.nodes[mid]).top <= bottom) { hit = mid; lo = mid + 1; }
+      else hi = mid - 1;
+    }
+    for (var k = hit; k >= 0; k--) {
+      var start = words.starts[k], end = start + words.nodes[k].data.length;
+      for (var i = end - 1; i >= start; i--) {
+        if (!/\\S/.test(words.text[i])) continue;
+        var box = visualCharBox(words, i);
+        if (box && box.bottom <= bottom) return i;
+      }
+    }
+    return visualSolid(words, 0, 1);
   }
   function visualStart(data) {
     var words = visualWords(), a = null, c = null;
     var wantMode = data.mode === "cursor" ? "cursor" : "visual";
     visual.vim = data.vim === true;
-    visual.defaultCursor = data.defaultCursor === true;
     visual.page = Number(data.page) > 0 ? Number(data.page) : 400;
     visual.goal = null;
     visual.typingFrom = null; visual.typingField = null;
+    if (wantMode === "cursor" && data.atWordsEnd === true) {
+      var keptEnd = visual.kept && visual.kept.endContainer.isConnected ? visual.kept : null;
+      if (keptEnd) {
+        c = visualChar(words, visualIndex(words, keptEnd.endContainer, keptEnd.endOffset) - 1, -1);
+      }
+      if (c === null) {
+        var selEnd = window.getSelection();
+        if (selEnd && selEnd.rangeCount && document.body && document.body.contains(selEnd.anchorNode)) {
+          var sr = selEnd.getRangeAt(0);
+          c = visualChar(words, visualIndex(words, sr.endContainer, sr.endOffset) - 1, -1);
+        }
+      }
+      if (c === null) c = visualFirstInView(words, Number(data.top) || 0);
+      visual.kept = null;
+      visual.clicked = null;
+      if (c === null) { post({ type: "visual-exit" }); return; }
+      cursorDraw(words, c);
+      return;
+    }
     if (wantMode === "visual" && visual.mode === "cursor") {
       var curAt = visualIndexOf(words, visual.c);
       if (curAt !== null && visualHas(words, curAt)) {
@@ -475,7 +526,7 @@ export const FRAME_VISUAL_SCRIPT = `
     post({ type: "visual-moved", top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height), focus: "frame" });
     visualEnd(false, true);
   }
-  function cursorStepQuestion(step, fromButtons, top) {
+  function cursorStepQuestion(step, fromButtons, top, focusCard) {
     var list = askable();
     if (!list.length) return;
     var words = visualWords();
@@ -520,7 +571,7 @@ export const FRAME_VISUAL_SCRIPT = `
     var landAt = cursorControlStart(words, control);
     if (landAt === null) return;
     visual.goal = null;
-    cursorDraw(words, landAt, fromButtons ? { focus: "card" } : undefined);
+    cursorDraw(words, landAt, fromButtons || focusCard ? { focus: "card" } : undefined);
   }
   function cursorScroll(data) {
     if (visual.mode !== "cursor") return;
@@ -533,11 +584,7 @@ export const FRAME_VISUAL_SCRIPT = `
     if (!box || box.top < top - 1) {
       next = visualFirstInView(words, top);
     } else {
-      for (var i = words.text.length - 1; i >= 0; i--) {
-        if (!visualHas(words, i) || !/\\S/.test(words.text[i])) continue;
-        var b = visualCharBox(words, i);
-        if (b && b.bottom <= top + page + 1) { next = i; break; }
-      }
+      next = visualLastInView(words, top + page + 1);
       if (next !== null) {
         var lineTop = visualCharBox(words, next).top;
         while (next > 0 && visualHas(words, next - 1)) {
@@ -547,7 +594,7 @@ export const FRAME_VISUAL_SCRIPT = `
         }
       }
     }
-    if (next !== null) { visual.goal = null; cursorDraw(words, next, { notify: false }); }
+    if (next !== null) { visual.goal = null; cursorDraw(words, next, { carry: true }); }
   }
   // A cursor key sent by the window while focus stays on the card or its body.
   function cursorKey(data) {
@@ -620,7 +667,17 @@ export const FRAME_VISUAL_SCRIPT = `
         return;
       }
       var action = cursorActionAt(words, c);
-      if (action) { action.click(); return; }
+      if (action) {
+        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
+          var ar = action.getBoundingClientRect();
+          post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
+          action.click();
+          cursorDraw(words, c, { focus: "card" });
+        } else {
+          action.click();
+        }
+        return;
+      }
       return;
     }
     if (key === "i" && !form.locked) {
@@ -667,7 +724,7 @@ export const FRAME_VISUAL_SCRIPT = `
           var efld = visual.typingField;
           visual.typingFrom = null; visual.typingField = null;
           efld.blur();
-          cursorStepQuestion(1, false, 0);
+          cursorStepQuestion(1, false, 0, true);
         }
         return;
       }

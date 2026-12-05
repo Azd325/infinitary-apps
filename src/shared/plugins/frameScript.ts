@@ -958,7 +958,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "undefined
-[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command "tsx" not found
-
-Did you mean "pnpm exec tsc"?";
+export const FRAME_BRIDGE_SHA256 = "sha256-L1pvxdl2it6Q55jNfVKHxZSIBA0BbJmUpXK8U8Q3i18=";

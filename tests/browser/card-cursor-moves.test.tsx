@@ -82,6 +82,10 @@ test("vim-default waits unseen, scrolls with arrows/Space, moves with goal colum
   // e, b, 0, $, G, Home all work.
   await userEvent.keyboard("0");
   await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe("O");
+  await userEvent.keyboard("e");
+  await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe("e");
+  await userEvent.keyboard("b");
+  await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe("O");
   await userEvent.keyboard("$");
   await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe(".");
   await userEvent.keyboard("G");
@@ -89,14 +93,43 @@ test("vim-default waits unseen, scrolls with arrows/Space, moves with goal colum
   await userEvent.keyboard("{Home}");
   await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe("A");
 
-  // Space scrolls and carries the cursor into view.
+  // Space scrolls and carries the cursor into the new viewport.
   const topBeforeSpace = scroller.scrollTop;
+  const cursorTopBefore = await inCardBody(CURSOR_MOVES_TITLE, () => {
+    const el = document.querySelector<HTMLElement>("[data-inf-cursor]");
+    return el ? Number.parseFloat(el.style.top || "0") : 0;
+  });
   await userEvent.keyboard(" ");
   await expect.poll(() => scroller.scrollTop).toBeGreaterThan(topBeforeSpace);
-  expect(await cursorDrawn(CURSOR_MOVES_TITLE)).toBe(true);
+  await expect
+    .poll(() =>
+      inCardBody(CURSOR_MOVES_TITLE, () => {
+        const el = document.querySelector<HTMLElement>("[data-inf-cursor]");
+        return el ? Number.parseFloat(el.style.top || "0") : 0;
+      }),
+    )
+    .toBeGreaterThan(cursorTopBefore + 50);
 
   // Esc hides the cursor.
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => cursorDrawn(CURSOR_MOVES_TITLE)).toBe(false);
   await expect.poll(strip).toBeNull();
+
+  // Click in the body followed by a move key starts the cursor where the click left it.
+  scroller.scrollTo({ top: 0 });
+  const clickAt = await inCardBody(CURSOR_MOVES_TITLE, () => {
+    const p = document.querySelector("p");
+    if (!p?.firstChild) throw new Error("missing first paragraph");
+    const range = document.createRange();
+    range.setStart(p.firstChild, 6); // "bravo"
+    range.setEnd(p.firstChild, 7);
+    const rect = range.getBoundingClientRect();
+    return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+  });
+  await userEvent.click(frame, { position: clickAt });
+  await new Promise((r) => setTimeout(r, 30));
+  await userEvent.keyboard("w");
+  await expect.poll(() => cursorDrawn(CURSOR_MOVES_TITLE)).toBe(true);
+  await expect.poll(() => cursorChar(CURSOR_MOVES_TITLE)).toBe("c");
+  expect(document.activeElement).toBe(entry);
 });

@@ -93,6 +93,7 @@ export type FrameMountSpec = {
     options?: number;
     field?: boolean;
     focus?: "frame" | "buttons" | "card";
+    carry?: boolean;
   }) => void;
   /** The selection a Copy and Annotate offer was shown for is gone. */
   onSelectionCleared?: () => void;
@@ -731,6 +732,7 @@ export class FrameController {
           ...(message.options !== undefined ? { options: message.options } : {}),
           ...(message.field !== undefined ? { field: message.field } : {}),
           ...(message.focus !== undefined ? { focus: message.focus } : {}),
+          ...(message.carry === true ? { carry: true } : {}),
         });
         return;
       case "selection-cleared":
@@ -1129,10 +1131,10 @@ export class FrameController {
       | {
           mode?: "cursor" | "visual";
           vim: boolean;
-          defaultCursor?: boolean;
           top: number;
           page: number;
           initialMove?: string;
+          atWordsEnd?: boolean;
         }
       | { leaveToCursor: true }
       | null,

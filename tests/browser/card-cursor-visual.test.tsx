@@ -69,10 +69,12 @@ test("cursor transitions to visual via v and Shift+Arrow, returns on Esc/v/y, an
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.querySelector("[data-card-find-count]")).toBeNull();
 
-  // V from cursor lights Point at on the part holding the cursor.
+  // V from cursor lights Point at on the 2nd paragraph holding the cursor (not defaulting to the 1st).
   entry.focus();
   command(bridge, "cards.cursor");
   await expect.poll(() => cursorDrawn()).toBe(true);
+  await userEvent.keyboard("j");
+  await expect.poll(() => cursorChar()).toBe("T");
   command(bridge, "cards.point-at");
   await expect.poll(() => useShellStore.getState().pointAtCard).not.toBeNull();
   await expect.poll(() => cursorDrawn()).toBe(false);
@@ -81,7 +83,7 @@ test("cursor transitions to visual via v and Shift+Arrow, returns on Esc/v/y, an
       ANNOTATION_TITLE,
       () => document.querySelector("[data-inf-point-lit]")?.textContent ?? "",
     ),
-  ).toContain("A change the queue sent back");
+  ).toContain("The card now names the batch");
   // Prevent unused warning on frame
   expect(frame.isConnected).toBe(true);
 });
