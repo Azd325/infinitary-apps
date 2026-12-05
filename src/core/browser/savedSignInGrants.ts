@@ -430,18 +430,20 @@ export class SavedSignInGrants {
    * page (or reopen in the kept profile if only another open page was
    * disallowed, closing that page).
    */
-  async reconcileKept(taskId: string, browser: Browser): Promise<void> {
-    if (this.core.browsers.get(taskId) !== browser) return;
-    if (browser.control === "captain" || browser.control === "taking") return;
+  async reconcileKept(taskId: string, browser: Browser): Promise<string | undefined> {
+    if (this.core.browsers.get(taskId) !== browser) return undefined;
+    if (browser.control === "captain" || browser.control === "taking") return undefined;
     this.recomputePassed(browser);
-    if (!browser.kept) return;
+    if (!browser.kept) return undefined;
     const currentUrl = addressOf(browser, browser.current);
     const keepCurrent = browser.saved.size > 0 && this.allows(browser, currentUrl);
     const allAllowed =
       keepCurrent &&
       browser.pages.every((entry) => this.allows(browser, addressOf(browser, entry)));
-    if (allAllowed) return;
+    if (allAllowed) return undefined;
+    const before = browser.notices.pageNotes.length;
     await this.move(taskId, browser, keepCurrent, currentUrl);
+    return browser.notices.pageNotes.slice(before).at(-1);
   }
 
   /**

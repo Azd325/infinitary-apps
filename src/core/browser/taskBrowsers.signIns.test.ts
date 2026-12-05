@@ -543,13 +543,22 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     expect(h.browsers.fact("t1")).toMatchObject({ kept: true, control: "captain" });
     expect(h.browsers.fact("t1")).not.toHaveProperty("saved");
 
-    // Once the captain returns control without signing in again, the browser leaves the kept profile.
+    // Once the captain returns control without signing in again, the browser leaves the kept profile
+    // and the crewmate's first look carries both the removal notice and the signed-out reopen words.
     expect(await h.browsers.returnControl("t1", handle, { site: "localhost:5173" })).toMatchObject({
       ok: true,
     });
     expect(page.closed).toBe(true);
     expect(h.browsers.fact("t1")).not.toHaveProperty("kept");
     expect((h.pages.at(-1) as FakePage).opened.kept).toBeUndefined();
+    const look = (await browser.inspect({})).text;
+    expect(look).toContain(
+      "The captain removed the sign-in kept for localhost:5173 from this computer",
+    );
+    expect(look).toContain("The captain returned control of this browser");
+    expect(look).toContain(
+      "This task may not use the captain's sign-ins at localhost:5173, so the browser opened it in an empty context of its own, signed out",
+    );
     await browser.navigate({ url: "https://login.example/authorize" });
     expect((h.pages.at(-1) as FakePage).opened.kept).toBeUndefined();
   });
