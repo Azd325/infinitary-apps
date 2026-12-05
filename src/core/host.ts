@@ -2,8 +2,10 @@ import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
 import type { ResourceMemory } from "@shared/resources";
 import type { TaskBrowserInput } from "@shared/taskBrowser";
+import type { UsageWrapped, UsageWrappedPicture } from "@shared/usageWrapped";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
+import type { WrappedChoices } from "@shared/wrappedPicture";
 import type { BrowserKey } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
 import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
@@ -589,6 +591,19 @@ export type HostSecretsRecovery = {
   chooseRestore: () => Promise<import("./secrets/recoveryArchive").RecoveryFiles | undefined>;
 };
 
+/**
+ * Draws a 1080 x 1350 Wrapped PNG on the host using the same canvas rules
+ * the Usage tab runs (src/main/wrappedPicture.ts), for a paired phone or
+ * view that asks `inf:usage:wrapped-picture`.
+ */
+export type WrappedPictureInput = {
+  read: UsageWrapped;
+  choices: WrappedChoices;
+  /** The computer's language tag, for the picture's words and formats. */
+  language: string;
+};
+export type WrappedPictureDrawer = (input: WrappedPictureInput) => Promise<UsageWrappedPicture>;
+
 export type HostCapabilities = {
   readonly app: HostAppInfo;
   /** Opens an already-vetted url in the user's default browser. */
@@ -700,6 +715,11 @@ export type HostCapabilities = {
    * is refused.
    */
   readonly typefaceProbe?: TypefaceProbe;
+  /**
+   * Draws Usage's 1080 x 1350 Wrapped PNG in a hidden window on this host
+   * (src/main/wrappedPicture.ts); absent on a host with no canvas window.
+   */
+  readonly wrappedPicture?: WrappedPictureDrawer;
   /** Physical memory facts in bytes; absent or unreadable is unknown, never zero. A Mac read awaits the system. */
   readonly resourceMemory?: () => Promise<ResourceMemory | null>;
   /**

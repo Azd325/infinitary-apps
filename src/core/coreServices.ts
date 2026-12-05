@@ -21,7 +21,7 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "@shared/usageConnection";
-import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
+import type { UsageWrapped, UsageWrappedPicture, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { ComputerPort } from "./computers/computers";
@@ -195,6 +195,8 @@ export type CoreServices = {
     taskCosts: (query: UsageTaskCostsQuery) => Promise<UsageTaskCosts>;
     /** Usage's Wrapped numbers for a period (docs/usage.md, "Wrapped"). */
     wrapped: (query: UsageWrappedQuery) => Promise<UsageWrapped>;
+    /** Usage's Wrapped 1080 x 1350 PNG drawn on this computer with its saved options. */
+    wrappedPicture: () => Promise<UsageWrappedPicture>;
     /** Settings → Usage's line naming where usage is reported (docs/usage-report.md). */
     reporting: () => Promise<UsageReporting>;
     /** The reporting connection the person adds in Settings → Intelligence (docs/usage-report.md). */

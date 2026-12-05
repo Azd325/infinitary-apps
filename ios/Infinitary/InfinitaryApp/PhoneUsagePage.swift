@@ -1,13 +1,15 @@
 import InfinitaryKit
+import QuickLook
 import SwiftUI
 
 /// Settings → Usage on the phone: the period's total, its days, its models and where it went, in the computer's own
-/// figures and words. It only shows; the period and the unit are the two things a person changes here, and neither
-/// changes anything on the computer.
+/// figures and words, plus the Wrapped row that opens the computer-drawn picture in the system viewer where Share
+/// posts it. The period and unit change nothing on the computer, and Wrapped uses the computer's saved options.
 struct PhoneUsageView: View {
     let page: PhoneUsagePage
     let settings: PhoneSettings
     let back: () -> Void
+    @State private var wrapped = PhoneWrappedPictureOpening()
 
     private var stops: [PhoneStop] {
         [
@@ -17,7 +19,10 @@ struct PhoneUsageView: View {
             PhoneStop(id: "unit", step: { offset in
                 if let next = PhonePills.step(page.units, from: page.unit, by: offset) { settings.setUsage(unit: next) }
             }),
-        ] + (page.empty == nil ? ["readouts", "daily", "models", "where"] : []).map { PhoneStop(id: $0) } + [PhoneStop(id: "milestone")]
+        ]
+            + (page.empty == nil ? ["readouts", "daily", "models", "where"] : []).map { PhoneStop(id: $0) }
+            + [PhoneStop(id: "milestone")]
+            + (page.wrapped != nil ? [PhoneStop(id: "wrapped", press: { openWrapped() })] : [])
     }
 
     var body: some View {
@@ -49,7 +54,54 @@ struct PhoneUsageView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .phoneStop("milestone", ring, outset: 4).accessibilityElement(children: .combine).accessibilityIdentifier("usage-milestone")
+            if let row = page.wrapped {
+                wrappedRow(row, ring: ring)
+            }
             PhoneNoteLine(page.foot).accessibilityIdentifier("usage-foot")
+        }
+        // Its close sets `shown` to nil, which removes the temporary copy (`PhoneWrappedPictureOpening`).
+        .quickLookPreview(Binding(
+            get: { [weak wrapped] in wrapped?.shown },
+            set: { [weak wrapped] in wrapped?.shown = $0 }))
+    }
+
+    private func openWrapped() {
+        wrapped.open { [settings] in try await settings.wrappedPicture() }
+    }
+
+    private func wrappedRow(_ row: PhoneUsagePage.Wrapped, ring: PhoneStopRing) -> some View {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            PhoneList {
+                Button(action: openWrapped) {
+                    HStack(spacing: PhoneTheme.space3) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(row.title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
+                            Text(wrapped.loading ? row.opening : row.line)
+                                .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        if wrapped.loading {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Image(systemName: "chevron.right").font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(wrapped.loading || wrapped.shown != nil)
+                .phoneStop("wrapped", ring, outset: 0)
+                .accessibilityIdentifier("usage-wrapped")
+            }
+            if let failure = wrapped.failure {
+                Text(failure).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("usage-wrapped-failure")
+            }
         }
     }
 

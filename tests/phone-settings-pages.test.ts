@@ -56,6 +56,7 @@ type PhoneUsage = {
   readouts: { value: string }[];
   daily: { bars: unknown[] };
   where: { rows: { name: string; depth: number }[] };
+  wrapped?: { title: string; line: string; opening: string };
 };
 type PhoneProjects = {
   summary: string;
@@ -126,8 +127,14 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
           now,
         }),
         automation: page<PhoneAutomation>("automation", { list, home: HOME }),
-        tokens: page<PhoneUsage>("usage", { summary: usage, unit: "tokens", home: HOME }),
+        tokens: page<PhoneUsage>("usage", {
+          summary: usage,
+          unit: "tokens",
+          home: HOME,
+          canWrap: true,
+        }),
         dollars: page<PhoneUsage>("usage", { summary: usage, unit: "usd", home: HOME }),
+        wrappedPicture: await read<{ name: string; data: string }>("inf:usage:wrapped-picture"),
         projects: page<PhoneProjects>("projects", {
           repos: await read("inf:repos:list"),
           projects,
@@ -210,9 +217,19 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(fact(rules["Release notes reminder"], "Your first mate gets")).toBe(run?.prompt);
     expect(rules["Morning summary"]?.history.runs).toEqual([]);
 
-    const { tokens, dollars } = pages;
+    const { tokens, dollars, wrappedPicture } = pages;
     expect(tokens.readouts.map((readout) => readout.value)).toEqual(["19.00M", "8", "1"]);
     expect(dollars.readouts[0]?.value).toBe("$29.54");
+    expect(tokens.wrapped).toEqual({
+      title: "Wrapped",
+      line: `A picture of what your crew did, drawn on ${HOME} with your saved options.`,
+      opening: `Drawing on ${HOME}…`,
+    });
+    expect(dollars.wrapped).toBeUndefined();
+    expect(wrappedPicture.name).toMatch(/^Infinitary Wrapped \d{4}\.png$/);
+    expect(Buffer.from(wrappedPicture.data, "base64").subarray(0, 8)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    );
     expect(tokens.empty).toBeUndefined();
     expect(tokens.daily.bars).toHaveLength(30);
     expect(tokens.where.rows.filter((row) => row.depth === 0).map((row) => row.name)).toEqual([

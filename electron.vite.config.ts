@@ -6,6 +6,7 @@ import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/buil
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
+import { wrappedPictureBundlePlugin } from "./scripts/wrapped-picture-bundle";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
 import { contractRevisionFiles } from "./src/core/prompts/contractVersion";
 import { PRODUCTION_CSP } from "./src/shared/csp";
@@ -119,6 +120,7 @@ export default defineConfig({
       },
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
+      wrappedPictureBundlePlugin(__dirname),
     ],
   },
   preload: {

@@ -8,10 +8,14 @@ import {
 } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
+import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { modelNames } from "@shared/modelDisplayName";
 import { offeringKey, providerLabel, type SlotModelView } from "@shared/modelSlots";
+import type { UsageWrapped, UsageWrappedPicture, UsageWrappedQuery } from "@shared/usageWrapped";
+import { presentNumbers, type UsageWrappedSaved, wrappedChoices } from "@shared/wrappedPicture";
 import type { CoreServices } from "../coreServices";
+import type { WrappedPictureDrawer } from "../host";
 import type { RecordReader } from "../recordReads/recordReader";
 import type { TurnWords } from "../usageReport/sessionWords";
 import { type UsageReportDestination, UsageReporter } from "../usageReport/usageReporter";
@@ -134,6 +138,8 @@ export function usageReads(
     RecordReader,
     "available" | "usageSummary" | "usageTasks" | "usageTaskCosts" | "usageWrapped"
   >,
+  settings?: { getAppearance(): { usageWrapped?: UsageWrappedSaved } },
+  host?: { readonly wrappedPicture?: WrappedPictureDrawer },
 ): Omit<CoreServices["usage"], "reporting" | "connection"> {
   const names = (): UsageNames => {
     const view = slots.view();
@@ -153,6 +159,12 @@ export function usageReads(
   };
   // Without the process (a host that has none), the reads stay on this thread.
   const background = () => (reader?.available ? reader : undefined);
+  const readWrapped = async (query: UsageWrappedQuery) => {
+    const away = background();
+    if (!away) return usageWrapped(usageStore, query, { now: Date.now(), names: names() });
+    usageStore.fold();
+    return nameUsageWrapped(await away.usageWrapped({ query, now: Date.now() }), names());
+  };
   return {
     summary: async (query) => {
       const away = background();
@@ -172,11 +184,31 @@ export function usageReads(
       usageStore.fold();
       return away.usageTaskCosts({ query, now: Date.now() });
     },
-    wrapped: async (query) => {
-      const away = background();
-      if (!away) return usageWrapped(usageStore, query, { now: Date.now(), names: names() });
-      usageStore.fold();
-      return nameUsageWrapped(await away.usageWrapped({ query, now: Date.now() }), names());
-    },
+    wrapped: readWrapped,
+    wrappedPicture: () =>
+      drawSavedWrappedPicture(
+        readWrapped,
+        settings?.getAppearance().usageWrapped,
+        host?.wrappedPicture,
+      ),
   };
+}
+
+/**
+ * Draws the Wrapped picture for `inf:usage:wrapped-picture` with the
+ * computer's saved Wrapped options (or the approved plan's defaults before
+ * any are saved) and its own language. Refuses cleanly when the host cannot
+ * draw or the saved period has no numbers to draw yet.
+ */
+export async function drawSavedWrappedPicture(
+  readWrapped: (query: UsageWrappedQuery) => Promise<UsageWrapped>,
+  saved: UsageWrappedSaved | undefined,
+  draw: WrappedPictureDrawer | undefined,
+  language: string = currentLanguage(),
+): Promise<UsageWrappedPicture> {
+  if (!draw) throw new Error(m.settingsUsageWrappedPhoneUnavailable());
+  const choices = wrappedChoices(saved);
+  const read = await readWrapped({ period: choices.period });
+  if (presentNumbers(read).size === 0) throw new Error(m.settingsUsageWrappedEmpty());
+  return draw({ read, choices, language });
 }

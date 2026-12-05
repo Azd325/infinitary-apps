@@ -219,7 +219,15 @@ import Observation
 
     private func buildUsage() {
         guard let summary = answers[.summary] else { return }
-        usage = page("usage", ["summary": summary, "unit": .string(usageUnit), "home": .string(session.mac.name)], keeping: usage)
+        usage = page("usage", [
+            "summary": summary, "unit": .string(usageUnit), "home": .string(session.mac.name),
+            "canWrap": .bool(session.homeDrawsWrappedPicture),
+        ], keeping: usage)
+    }
+
+    /// Asks the computer for the Wrapped 1080 x 1350 PNG drawn with its saved options.
+    public func wrappedPicture() async throws -> PhoneJSON {
+        try await session.request(.usageWrappedPicture, as: PhoneJSON.self)
     }
 
     public func setUsage(period: String) async {

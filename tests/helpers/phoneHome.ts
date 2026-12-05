@@ -100,6 +100,7 @@ import {
   PHONE_SETTINGS_SESSION_LATER,
   phoneAppearanceCommand,
   phoneSettingsState,
+  phoneWrappedPicture,
   readPhoneAllowanceAgain,
   seedPhoneAutomations,
   seedPhoneSettings,
@@ -220,14 +221,13 @@ export async function startPhoneHome(
   const secretSends: string[] = [];
   let secretRequests = 0;
   let secretsReady = false;
-  // INF-3830 piece 2: the panel library this checkout builds, which the computer answers the phone as its own build's.
-  // Only the panels part asks for it, so its controls build it there, before the computer first reads it.
+  // INF-3830 piece 2: the panel library this checkout builds for the panels part.
   const frameLib = { dir: join(root, "frame-lib"), pins: {} as Record<string, string> };
-  // INF-5531 piece 2: the `sql` read's query process, the core's own entry built as the app builds it. Only the
-  // cards-reads part asks for it, so its controls build it there, before a card first reads the record.
+  // INF-5531 piece 2: the `sql` read's query process, built when the cards-reads part asks.
   let sqlEntry: string | undefined;
   const core = await startCore({
     frameLib,
+    wrappedPicture: phoneWrappedPicture,
     sqlProcess: {
       spawn: () => {
         if (!sqlEntry) throw new Error("The phone test home built no query process for this part");

@@ -5451,6 +5451,9 @@ public enum PhoneMessages {
     public static func `settingsUsageWrappedPeriod30d`() -> String { PhoneWords.format("settingsUsageWrappedPeriod30d", []) }
     public static func `settingsUsageWrappedPeriodAll`() -> String { PhoneWords.format("settingsUsageWrappedPeriodAll", []) }
     public static func `settingsUsageWrappedPeriodYear`() -> String { PhoneWords.format("settingsUsageWrappedPeriodYear", []) }
+    public static func `settingsUsageWrappedPhoneLine`(`home`: String) -> String { PhoneWords.format("settingsUsageWrappedPhoneLine", [`home`]) }
+    public static func `settingsUsageWrappedPhoneOpening`(`home`: String) -> String { PhoneWords.format("settingsUsageWrappedPhoneOpening", [`home`]) }
+    public static func `settingsUsageWrappedPhoneUnavailable`() -> String { PhoneWords.format("settingsUsageWrappedPhoneUnavailable", []) }
     public static func `settingsUsageWrappedPicture`(`look`: String, `numbers`: String) -> String { PhoneWords.format("settingsUsageWrappedPicture", [`look`, `numbers`]) }
     public static func `settingsUsageWrappedReadFailed`() -> String { PhoneWords.format("settingsUsageWrappedReadFailed", []) }
     public static func `settingsUsageWrappedReading`() -> String { PhoneWords.format("settingsUsageWrappedReading", []) }
@@ -11464,6 +11467,9 @@ extension PhoneWords {
         "settingsUsageWrappedPeriod30d": [],
         "settingsUsageWrappedPeriodAll": [],
         "settingsUsageWrappedPeriodYear": [],
+        "settingsUsageWrappedPhoneLine": ["home"],
+        "settingsUsageWrappedPhoneOpening": ["home"],
+        "settingsUsageWrappedPhoneUnavailable": [],
         "settingsUsageWrappedPicture": ["look", "numbers"],
         "settingsUsageWrappedReadFailed": [],
         "settingsUsageWrappedReading": [],

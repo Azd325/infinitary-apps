@@ -24,7 +24,11 @@ import {
   usageTasksQuerySchema,
   usageTasksSchema,
 } from "../usage";
-import { usageWrappedQuerySchema, usageWrappedSchema } from "../usageWrapped";
+import {
+  usageWrappedPictureSchema,
+  usageWrappedQuerySchema,
+  usageWrappedSchema,
+} from "../usageWrapped";
 import type { ChannelDeclaration } from "./common";
 
 export const activityChannels = {
@@ -203,6 +207,15 @@ export const activityChannels = {
     reach: "views",
     request: z.tuple([usageWrappedQuerySchema]),
     response: usageWrappedSchema,
+  },
+  // Usage's Wrapped picture: draws the 1080 x 1350 PNG on the computer with
+  // its saved Wrapped options, for a paired phone or view to open and share.
+  "inf:usage:wrapped-picture": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: usageWrappedPictureSchema,
   },
   // Usage's reporting line: the host the usage report sends every model's work to, or where only Claude's own records go.
   "inf:usage:reporting": {

@@ -14702,6 +14702,89 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Each subtotal includes the model calls made for its tasks.`;
   }
+  function settingsUsageWrappedOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Wrapped`;
+      case "de":
+        return `Wrapped`;
+      case "es":
+        return `Wrapped`;
+      case "fr":
+        return `Wrapped`;
+      case "ja":
+        return `Wrapped`;
+      case "ko":
+        return `Wrapped`;
+      case "pt-BR":
+        return `Wrapped`;
+      case "zh-Hans":
+        return `Wrapped`;
+      case "zh-Hant":
+        return `Wrapped`;
+      case "en-XA":
+        return `[Ŵŕáþþéð ~~~]`;
+      case "ar-XB":
+        return `‮Wrapped‬`;
+    }
+    return `Wrapped`;
+  }
+  function settingsUsageWrappedPhoneLine(input) {
+    const home = input.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صورة لما أنجزه طاقمك، تُرسم على ${home} بخياراتك المحفوظة.`;
+      case "de":
+        return `Ein Bild davon, was deine Crew geschafft hat, auf ${home} mit deinen gespeicherten Optionen gezeichnet.`;
+      case "es":
+        return `Una imagen de lo que hizo tu tripulación, dibujada en ${home} con tus opciones guardadas.`;
+      case "fr":
+        return `Une image de ce qu’a fait votre équipage, dessinée sur ${home} avec vos options enregistrées.`;
+      case "ja":
+        return `乗組員の成果をまとめた画像です。保存済みのオプションで ${home} 上に描かれます。`;
+      case "ko":
+        return `선원들이 해낸 일을 담은 이미지예요. 저장된 옵션으로 ${home}에서 그려져요.`;
+      case "pt-BR":
+        return `Uma imagem do que sua tripulação fez, desenhada em ${home} com suas opções salvas.`;
+      case "zh-Hans":
+        return `一张记录船员们工作成果的图片，按已保存的选项在 ${home} 上绘制。`;
+      case "zh-Hant":
+        return `一張記錄船員工作成果的圖片，依已儲存的選項在 ${home} 上繪製。`;
+      case "en-XA":
+        return `[Å þîçţûŕé öƒ ŵĥáţ ýöûŕ çŕéŵ ðîð, ðŕáŵñ öñ ${home} ŵîţĥ ýöûŕ šáṽéð öþţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A picture of what your crew did, drawn on ‬${home}‮ with your saved options.‬`;
+    }
+    return `A picture of what your crew did, drawn on ${home} with your saved options.`;
+  }
+  function settingsUsageWrappedPhoneOpening(input) {
+    const home = input.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الرسم على ${home}…`;
+      case "de":
+        return `Wird auf ${home} gezeichnet…`;
+      case "es":
+        return `Dibujando en ${home}…`;
+      case "fr":
+        return `Dessin sur ${home}…`;
+      case "ja":
+        return `${home} で描いています…`;
+      case "ko":
+        return `${home}에서 그리는 중…`;
+      case "pt-BR":
+        return `Desenhando em ${home}…`;
+      case "zh-Hans":
+        return `正在 ${home} 上绘制…`;
+      case "zh-Hant":
+        return `正在 ${home} 上繪製…`;
+      case "en-XA":
+        return `[Ðŕáŵîñĝ öñ ${home}… ~~~~]`;
+      case "ar-XB":
+        return `‮Drawing on ‬${home}‮…‬`;
+    }
+    return `Drawing on ${home}…`;
+  }
   const saidTimeSchema = strictObject({ time: number() });
   const leafFillSchema = union([string(), number(), saidTimeSchema]);
   const saidPartSchema = strictObject({
@@ -21864,7 +21947,7 @@ ${events}` : prompt;
     };
   }
   function usagePage(input) {
-    const { summary, unit, home } = input;
+    const { summary, unit, home, canWrap } = input;
     const values = summary.days.map((day) => usageValue(day.amount, unit) ?? 0);
     const max = Math.max(0, ...values);
     const where = whereRows(
@@ -21955,6 +22038,13 @@ ${events}` : prompt;
         ]
       },
       milestone: milestoneWords(summary.finishedEver),
+      ...summary.finishedEver > 0 && canWrap ? {
+        wrapped: {
+          title: settingsUsageWrappedOpen(),
+          line: settingsUsageWrappedPhoneLine({ home }),
+          opening: settingsUsageWrappedPhoneOpening({ home })
+        }
+      } : {},
       foot: PHONE_SETTINGS_WORDS.usageThere(home)
     };
   }

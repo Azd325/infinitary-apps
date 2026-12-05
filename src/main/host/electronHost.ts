@@ -8,6 +8,7 @@ import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platf
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
+import { createWrappedPictureDrawer } from "../wrappedPicture";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
@@ -292,6 +293,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     keychain: createDesktopKeychain(keychainProcessPath, Boolean(isolatedUserDataDir)),
     capture: { capturePanel: captureDockedPanel },
     ...hostProbes(),
+    wrappedPicture: createWrappedPictureDrawer(),
     // Electron's private footprint, in kilobytes: macOS's phys_footprint, which
     // counts compressed and swapped memory that resident size leaves out.
     processFootprint: () =>

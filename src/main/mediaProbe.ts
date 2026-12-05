@@ -55,6 +55,11 @@ export function isMediaProbeWindow(win: BrowserWindow): boolean {
   return probeWindows.has(win);
 }
 
+/** Marks another hidden utility window (such as Wrapped picture drawing) so `appWindows()` excludes it. */
+export function markHiddenProbeWindow(win: BrowserWindow): void {
+  probeWindows.add(win);
+}
+
 type ProbePage = { html: string; csp: string };
 
 const RECORDING_PAGE: ProbePage = {

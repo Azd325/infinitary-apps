@@ -675,6 +675,8 @@ export type PhoneUsage = {
     rows: { id: string; name: string; value: string; depth: 0 | 1 }[];
   };
   milestone: { title: string; note: string };
+  /** The Wrapped row, shown from the first finished task when the computer draws Wrapped pictures. */
+  wrapped?: { title: string; line: string; opening: string };
   foot: string;
 };
 
@@ -683,8 +685,9 @@ export function usagePage(input: {
   summary: UsageSummary;
   unit: UsageUnit;
   home: string;
+  canWrap?: boolean;
 }): PhoneUsage {
-  const { summary, unit, home } = input;
+  const { summary, unit, home, canWrap } = input;
   const values = summary.days.map((day) => usageValue(day.amount, unit) ?? 0);
   const max = Math.max(0, ...values);
   const where = whereRows(
@@ -782,6 +785,15 @@ export function usagePage(input: {
       ],
     },
     milestone: milestoneWords(summary.finishedEver),
+    ...(summary.finishedEver > 0 && canWrap
+      ? {
+          wrapped: {
+            title: m.settingsUsageWrappedOpen(),
+            line: m.settingsUsageWrappedPhoneLine({ home }),
+            opening: m.settingsUsageWrappedPhoneOpening({ home }),
+          },
+        }
+      : {}),
     foot: PHONE_SETTINGS_WORDS.usageThere(home),
   };
 }

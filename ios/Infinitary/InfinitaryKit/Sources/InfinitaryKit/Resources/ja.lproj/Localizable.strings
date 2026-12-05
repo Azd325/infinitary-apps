@@ -5252,6 +5252,9 @@
 "settingsUsageWrappedPeriod30d" = "過去30日";
 "settingsUsageWrappedPeriodAll" = "全期間";
 "settingsUsageWrappedPeriodYear" = "今年";
+"settingsUsageWrappedPhoneLine" = "乗組員の成果をまとめた画像です。保存済みのオプションで %1$@ 上に描かれます。";
+"settingsUsageWrappedPhoneOpening" = "%1$@ で描いています…";
+"settingsUsageWrappedPhoneUnavailable" = "このコンピュータでは今 Wrapped 画像を描けません。";
 "settingsUsageWrappedPicture" = "Wrappedの画像、%1$@: %2$@";
 "settingsUsageWrappedReadFailed" = "数値を読み込めませんでした。Wrappedを開き直してください。";
 "settingsUsageWrappedReading" = "数値を読み込んでいます…";

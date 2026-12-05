@@ -131166,6 +131166,89 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This year`;
   }
+  function settingsUsageWrappedPhoneLine(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صورة لما أنجزه طاقمك، تُرسم على ${home} بخياراتك المحفوظة.`;
+      case "de":
+        return `Ein Bild davon, was deine Crew geschafft hat, auf ${home} mit deinen gespeicherten Optionen gezeichnet.`;
+      case "es":
+        return `Una imagen de lo que hizo tu tripulación, dibujada en ${home} con tus opciones guardadas.`;
+      case "fr":
+        return `Une image de ce qu’a fait votre équipage, dessinée sur ${home} avec vos options enregistrées.`;
+      case "ja":
+        return `乗組員の成果をまとめた画像です。保存済みのオプションで ${home} 上に描かれます。`;
+      case "ko":
+        return `선원들이 해낸 일을 담은 이미지예요. 저장된 옵션으로 ${home}에서 그려져요.`;
+      case "pt-BR":
+        return `Uma imagem do que sua tripulação fez, desenhada em ${home} com suas opções salvas.`;
+      case "zh-Hans":
+        return `一张记录船员们工作成果的图片，按已保存的选项在 ${home} 上绘制。`;
+      case "zh-Hant":
+        return `一張記錄船員工作成果的圖片，依已儲存的選項在 ${home} 上繪製。`;
+      case "en-XA":
+        return `[Å þîçţûŕé öƒ ŵĥáţ ýöûŕ çŕéŵ ðîð, ðŕáŵñ öñ ${home} ŵîţĥ ýöûŕ šáṽéð öþţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A picture of what your crew did, drawn on ‬${home}‮ with your saved options.‬`;
+    }
+    return `A picture of what your crew did, drawn on ${home} with your saved options.`;
+  }
+  function settingsUsageWrappedPhoneOpening(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الرسم على ${home}…`;
+      case "de":
+        return `Wird auf ${home} gezeichnet…`;
+      case "es":
+        return `Dibujando en ${home}…`;
+      case "fr":
+        return `Dessin sur ${home}…`;
+      case "ja":
+        return `${home} で描いています…`;
+      case "ko":
+        return `${home}에서 그리는 중…`;
+      case "pt-BR":
+        return `Desenhando em ${home}…`;
+      case "zh-Hans":
+        return `正在 ${home} 上绘制…`;
+      case "zh-Hant":
+        return `正在 ${home} 上繪製…`;
+      case "en-XA":
+        return `[Ðŕáŵîñĝ öñ ${home}… ~~~~]`;
+      case "ar-XB":
+        return `‮Drawing on ‬${home}‮…‬`;
+    }
+    return `Drawing on ${home}…`;
+  }
+  function settingsUsageWrappedPhoneUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتعذّر على هذا الحاسوب رسم صورة Wrapped الآن.`;
+      case "de":
+        return `Dieser Computer kann das Wrapped-Bild gerade nicht zeichnen.`;
+      case "es":
+        return `Esta computadora no puede dibujar la imagen de Wrapped en este momento.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas dessiner l’image Wrapped pour le moment.`;
+      case "ja":
+        return `このコンピュータでは今 Wrapped 画像を描けません。`;
+      case "ko":
+        return `지금은 이 컴퓨터에서 Wrapped 이미지를 그릴 수 없어요.`;
+      case "pt-BR":
+        return `Este computador não pode desenhar a imagem do Wrapped agora.`;
+      case "zh-Hans":
+        return `这台电脑现在无法绘制 Wrapped 图片。`;
+      case "zh-Hant":
+        return `這台電腦目前無法繪製 Wrapped 圖片。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ ðŕáŵ ţĥé Ŵŕáþþéð þîçţûŕé ŕîĝĥţ ñöŵ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot draw the Wrapped picture right now.‬`;
+    }
+    return `This computer cannot draw the Wrapped picture right now.`;
+  }
   function settingsUsageWrappedPicture(input2) {
     const look = input2.look;
     const numbers = input2.numbers;
@@ -151910,6 +151993,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageWrappedPeriod30d,
     settingsUsageWrappedPeriodAll,
     settingsUsageWrappedPeriodYear,
+    settingsUsageWrappedPhoneLine,
+    settingsUsageWrappedPhoneOpening,
+    settingsUsageWrappedPhoneUnavailable,
     settingsUsageWrappedPicture,
     settingsUsageWrappedReadFailed,
     settingsUsageWrappedReading,
@@ -156702,6 +156788,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageWrappedPeriod30d": [],
     "settingsUsageWrappedPeriodAll": [],
     "settingsUsageWrappedPeriodYear": [],
+    "settingsUsageWrappedPhoneLine": ["home"],
+    "settingsUsageWrappedPhoneOpening": ["home"],
+    "settingsUsageWrappedPhoneUnavailable": [],
     "settingsUsageWrappedPicture": ["look", "numbers"],
     "settingsUsageWrappedReadFailed": [],
     "settingsUsageWrappedReading": [],
@@ -173451,6 +173540,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     longestRunDays: number().int().positive().optional(),
     /** Every local day of the period, oldest first, with how many tasks finished on it. */
     days: array(object({ date: string(), finished: number().int().nonnegative() }))
+  });
+  object({
+    /** The picture's file name, such as `Infinitary Wrapped 2026.png`. */
+    name: string().min(1).max(128),
+    /** The PNG bytes, base64. */
+    data: string().min(1)
   });
   function entry(definition) {
     return definition;

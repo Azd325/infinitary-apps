@@ -303,6 +303,7 @@ The rules for which number goes where are pure and shared (`src/shared/wrappedPi
 Its words come from the catalog in the app's language, the picture's too, and each line shrinks to fit its place.
 The estimate draws short where the language has a short form ($1.4K) and in whole dollars where it does not (1.445 $ in German), and the name keeps its own direction, so `@crew` reads `@crew` on an Arabic picture too.
 "Wrapped" is the feature's name in every language.
+A paired phone asks the computer for the same 1080 x 1350 PNG drawn with the saved options through `inf:usage:wrapped-picture` (`src/main/wrappedPicture.ts`, a hidden sandboxed window that runs `wrappedDraw.ts` with the bundled fonts), and opens it in the system viewer where Share posts it (`docs/ios.md`, "Settings pages in the computer's words").
 
 ## The tab
 

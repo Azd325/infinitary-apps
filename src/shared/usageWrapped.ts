@@ -89,6 +89,15 @@ export const usageWrappedSchema = z.object({
 });
 export type UsageWrapped = z.infer<typeof usageWrappedSchema>;
 
+/** The 1080 x 1350 Wrapped PNG drawn on the computer with its saved options. */
+export const usageWrappedPictureSchema = z.object({
+  /** The picture's file name, such as `Infinitary Wrapped 2026.png`. */
+  name: z.string().min(1).max(128),
+  /** The PNG bytes, base64. */
+  data: z.string().min(1),
+});
+export type UsageWrappedPicture = z.infer<typeof usageWrappedPictureSchema>;
+
 /**
  * Whole percents of `values` that add up to 100: each takes its floor, and
  * the points left go to the largest remainders, ties to the earlier value.

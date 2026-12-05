@@ -5252,6 +5252,9 @@
 "settingsUsageWrappedPeriod30d" = "Letzte 30 Tage";
 "settingsUsageWrappedPeriodAll" = "Gesamte Zeit";
 "settingsUsageWrappedPeriodYear" = "Dieses Jahr";
+"settingsUsageWrappedPhoneLine" = "Ein Bild davon, was deine Crew geschafft hat, auf %1$@ mit deinen gespeicherten Optionen gezeichnet.";
+"settingsUsageWrappedPhoneOpening" = "Wird auf %1$@ gezeichnet…";
+"settingsUsageWrappedPhoneUnavailable" = "Dieser Computer kann das Wrapped-Bild gerade nicht zeichnen.";
 "settingsUsageWrappedPicture" = "Wrapped-Bild, %1$@: %2$@";
 "settingsUsageWrappedReadFailed" = "Deine Zahlen konnten nicht gelesen werden. Öffne Wrapped erneut.";
 "settingsUsageWrappedReading" = "Deine Zahlen werden gelesen …";

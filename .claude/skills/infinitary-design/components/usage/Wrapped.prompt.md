@@ -32,3 +32,8 @@ Picking one swaps the two; the menu offers only numbers that land in that very p
 - Crew orbit: "Infinitary Wrapped · 2026" on top, orbit ellipses with up to 40 crew marks, Peak crew huge bottom-left as "crewmates working / at the same time", and three numbers below.
 - A label is mono uppercase 34 px muted; a value's unit is drawn smaller beside it, so the longest run always reads "23 days".
 - A record under 100 days draws only its own days in the grid and the ring.
+
+**On the phone.**
+Settings → Usage shows a **Wrapped** row under the milestone from the first finished task.
+Pressing it asks the paired computer for the 1080 x 1350 PNG drawn with the computer's saved options and opens it in Quick Look, where Share posts it.
+The phone has no Wrapped options of its own in the first build.

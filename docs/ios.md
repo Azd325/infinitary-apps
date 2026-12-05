@@ -1083,7 +1083,9 @@ A page under a section leads with its own name (`PhonePageName`) and the top bar
 Turn on saves the draft through `inf:automation:save` with the save the review showed, and Back leaves it a draft.
 
 Usage only shows: the period's total in tokens or estimated dollars, the tasks finished and the milestone, a bar a day, each model's share and where it went, for all work.
-Its period and unit are its only controls and change nothing on the computer; recent tasks and each model's detail stay in the computer's Usage.
+Its period and unit change nothing on the computer; recent tasks and each model's detail stay in the computer's Usage.
+From the first finished task, while the computer lists `usage-wrapped-picture`, Usage also shows the **Wrapped** row under the milestone (`PhoneUsageView`, `PhoneWrappedPictureOpening`): pressing it asks the computer for the 1080 x 1350 PNG drawn with its saved options (`inf:usage:wrapped-picture`), writes a temporary copy inside `PhoneCardFileStore`, and opens it in the system viewer (Quick Look), where Share posts it.
+The temporary copy goes when the viewer closes, when the page leaves, and on the next launch; the phone has no Wrapped options of its own in the first build.
 
 Projects lists each project with how it differs from a new one, in the computer's row words, and opens it to its four standing choices: where changes go, whether merging asks first, its rigor and its cost limit.
 The personal workspace sits in a list of its own under the projects, since the Settings row's count leaves it out: the count reads as the first list's rows.

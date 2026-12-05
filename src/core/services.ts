@@ -1536,7 +1536,7 @@ export async function createServices(
     localOrchestrator,
     observe,
     crewLive,
-    usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    usage: { ...usageReads(usageStore, slots, recordReader, settings, host), ...usageRoutes.reads },
     costLimit: {
       view: () => appCostLimitView(),
       set: (limit) => {

@@ -198,6 +198,10 @@ extension PhoneJourney {
         settingsShows(total, "19.00M")
         settingsShows(settingsPart("usage-where-firstmate"), "First mate")
         settingsShows(settingsPart("usage-milestone"), "8 tasks finished")
+        let wrapped = app.buttons["usage-wrapped"]
+        XCTAssertTrue(wrapped.waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(wrapped, "Wrapped")
+        settingsShows(wrapped, "Test Mac mini")
         XCTAssertEqual(app.switches.count, 0, "Usage only shows")
         waitForSteadyTarget(total)
         picture("settings-usage")
@@ -213,6 +217,19 @@ extension PhoneJourney {
         let all = period.buttons["All recorded time"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in all.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
         settingsShows(total, "$29.54")
+
+        // Pressing Wrapped asks the computer for the picture and opens it in Quick Look, where Share posts it.
+        reveal(wrapped)
+        waitForSteadyTarget(wrapped)
+        picture("settings-usage-wrapped-row")
+        tapOnPhone(wrapped, repeatDiscarded: false)
+        let viewerClose = app.buttons.matching(NSPredicate(format: "identifier == 'close' OR label == 'close'")).firstMatch
+        XCTAssertTrue(viewerClose.waitForPresence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.buttons["Share"].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
+        picture("settings-usage-wrapped")
+        tapOnPhone(viewerClose, repeatDiscarded: false)
+        XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(wrapped.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     private func settingsProjects() async throws {

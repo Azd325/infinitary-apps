@@ -5252,6 +5252,9 @@
 "settingsUsageWrappedPeriod30d" = "Last 30 days";
 "settingsUsageWrappedPeriodAll" = "All time";
 "settingsUsageWrappedPeriodYear" = "This year";
+"settingsUsageWrappedPhoneLine" = "A picture of what your crew did, drawn on %1$@ with your saved options.";
+"settingsUsageWrappedPhoneOpening" = "Drawing on %1$@…";
+"settingsUsageWrappedPhoneUnavailable" = "This computer cannot draw the Wrapped picture right now.";
 "settingsUsageWrappedPicture" = "Wrapped picture, %1$@: %2$@";
 "settingsUsageWrappedReadFailed" = "Couldn't read your numbers. Try opening Wrapped again.";
 "settingsUsageWrappedReading" = "Reading your numbers…";

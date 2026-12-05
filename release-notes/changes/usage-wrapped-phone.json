@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "usage-wrapped-phone",
+      "kind": "feature",
+      "title": "Open and share your Wrapped picture from your phone",
+      "body": "Settings → Usage on iPhone and iPad now shows a Wrapped row once your crew has finished a task. Pressing it asks your paired computer for the picture drawn with your saved options and opens it in the system viewer, where Share lets you post or save it.",
+      "area": "devices",
+      "noPicture": "The phone's Usage row opens the same computer-drawn Wrapped picture in the iOS system viewer; the Wrapped picture itself is shown in its desktop release note.",
+      "noDocsSite": "The docs site describes Wrapped in Subscriptions and quota without a separate phone Usage section.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

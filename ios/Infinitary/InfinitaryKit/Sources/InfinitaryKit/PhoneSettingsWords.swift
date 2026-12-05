@@ -249,6 +249,11 @@ public struct PhoneUsagePage: Decodable, Sendable, Equatable {
         public let title: String
         public let note: String
     }
+    public struct Wrapped: Decodable, Sendable, Equatable {
+        public let title: String
+        public let line: String
+        public let opening: String
+    }
     public let summary: String
     public let periods: [PhoneChoice]
     public let units: [PhoneChoice]
@@ -261,6 +266,7 @@ public struct PhoneUsagePage: Decodable, Sendable, Equatable {
     public let models: Models
     public let `where`: Places
     public let milestone: Milestone
+    public let wrapped: Wrapped?
     public let foot: String
 }
 
