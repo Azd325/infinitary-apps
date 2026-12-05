@@ -301,45 +301,4 @@ describe("what a crewmate reports", () => {
       "Kept validation proof changed; record and review fresh evidence.",
     );
   });
-
-  it("refuses a file path in observation.evidence through report intake and lists validation.evidence ids (INF-9094)", async () => {
-    const h = await builder();
-    vi.mocked(h.workspace.branchHead).mockResolvedValue(HEAD);
-    await expect(
-      h.report("Recorded run.", undefined, {
-        validation: {
-          kind: "run",
-          id: "run-1",
-          head: HEAD,
-          scenarioRevision: 1,
-          completion: "complete",
-          verdict: "go",
-          reason: "Ran locally.",
-          observations: [
-            {
-              scenario: "count-press",
-              result: "pass",
-              live: true,
-              actual: "Counted 8.",
-              evidence: ["/tmp/evidence/meter.log"],
-              standIns: [],
-              unproven: [],
-              attempted: [],
-            },
-          ],
-          evidence: [
-            {
-              id: "meter-log",
-              description: "Meter transcript",
-              digest: "1".repeat(64),
-              bytes: 16,
-              file: "meter-log.txt",
-            },
-          ],
-        },
-      }),
-    ).rejects.toThrow(
-      'Live validation refused: observations[0].evidence[0] ("/tmp/evidence/meter.log") is a file path; it must name an evidence id from validation.evidence: meter-log.',
-    );
-  });
 });

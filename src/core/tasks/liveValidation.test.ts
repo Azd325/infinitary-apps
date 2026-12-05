@@ -3,9 +3,7 @@ import {
   acceptedValidation,
   checkApproval,
   type KeptValidationInput,
-  keptValidationInputSchema,
   type LiveValidation,
-  liveValidationInputSchema,
   observationEvidenceRefRefusal,
   type ValidationScenario,
 } from "@shared/liveValidation";
@@ -309,7 +307,7 @@ describe("Careful's accepted live-validation contract", () => {
   it("INF-3664: a review records only a verdict its run can carry, so an accepted gap's proof read stays inconclusive", () => {
     const permitted = approve(askGap(run(plan(), head, true)), "no-device");
     expect(() => review(permitted, head, { verdict: "go" })).toThrow(
-      "Live validation refused: Go requires completed live proof for every required scenario, but this run lacks live proof for 1 required scenario: keyboard-close. Record completed live proof for them, or record verdict inconclusive. Run 1's own record rules out go, so a review of it cannot record it either; record the verdict that run can carry. The captain's accepted gap for keyboard-close leaves that proof missing, so the run and its review stay inconclusive; the host shows the gap as Proceeding without live proof.",
+      "Live validation refused: Go requires completed live proof for every required scenario, but this run lacks live proof for 1 required scenario: keyboard-close. Record verdict inconclusive until every required scenario has completed live proof. Run 1's own record rules out go, so a review of it cannot record it either; record the verdict that run can carry. The captain's accepted gap for keyboard-close leaves that proof missing, so the run and its review stay inconclusive; the host shows the gap as Proceeding without live proof.",
     );
     const read = review(permitted);
     expect(read.reviews.at(-1)?.verdict).toBe("inconclusive");
@@ -1519,7 +1517,6 @@ describe("public validation table", () => {
   });
 });
 
-// INF-9094 Part 3: every live validation refusal prints the value the app holds.
 describe("live validation refusals print the values the app holds (INF-9094)", () => {
   const secondScenario: ValidationScenario = {
     ...scenario,
@@ -1648,7 +1645,42 @@ describe("live validation refusals print the values the app holds (INF-9094)", (
         ctx,
       ),
     ).toThrow(
-      "Live validation refused: Go requires completed live proof for every required scenario, but this run lacks live proof for 2 required scenarios: keyboard-close, save-row. Record completed live proof for them, or record verdict inconclusive.",
+      "Live validation refused: Go requires completed live proof for every required scenario, but this run lacks live proof for 2 required scenarios: keyboard-close, save-row. Record verdict inconclusive until every required scenario has completed live proof.",
+    );
+  });
+
+  it("prints the completion state when verdict go has incomplete completion", () => {
+    const input = sampleRun();
+    expect(() => recordValidation(plan(), { ...input, completion: "unknown" }, ctx)).toThrow(
+      "Live validation refused: Go requires completed live proof for every required scenario, but completion is unknown (must be complete). Record verdict inconclusive until every required scenario has completed live proof.",
+    );
+  });
+
+  it("gathers faults across all observations in one refusal", () => {
+    const input = sampleRun();
+    expect(() =>
+      recordValidation(
+        twoScenarioPlan(),
+        {
+          ...input,
+          verdict: "inconclusive",
+          observations: [
+            { ...input.observations[0]!, evidence: ["wrong-shot"] },
+            {
+              ...input.observations[0]!,
+              scenario: "save-row",
+              result: "untested",
+              live: true,
+              evidence: [],
+              attempted: [],
+              reason: undefined,
+            },
+          ],
+        },
+        ctx,
+      ),
+    ).toThrow(
+      "Live validation refused: Observation for scenario keyboard-close names evidence not kept in validation.evidence: wrong-shot (kept: recording). Name kept evidence ids or add them to validation.evidence. Untested observation for scenario save-row cannot be recorded: live is true (must be false); reason is missing; attempted is empty (list at least one attempted alternative). Set live false and give attempted alternatives and a reason.",
     );
   });
 
@@ -1765,6 +1797,82 @@ describe("live validation refusals print the values the app holds (INF-9094)", (
     ).toThrow(
       "Live validation refused: The current run (verdict go) recorded no gap for keyboard-close (observation result: pass). An exception covers only an untested required scenario in an inconclusive run, never a failure.",
     );
+
+    const supplementaryPlan = recordValidation(
+      undefined,
+      {
+        kind: "plan",
+        previousRevision: 0,
+        reason: "One supplementary scenario.",
+        scenarios: [{ ...scenario, importance: "supplementary" }],
+      },
+      ctx,
+    );
+    expect(() =>
+      recordValidation(
+        supplementaryPlan,
+        {
+          kind: "request",
+          request: {
+            kind: "gap",
+            id: "gap-supp",
+            head,
+            scenario: scenario.id,
+            missingCapability: "Actual target device",
+            reason: "No device is connected.",
+            alternatives: [{ attempted: "Local run", result: "Did not work" }],
+            remedies: ["Attach a device"],
+          },
+        },
+        ctx,
+      ),
+    ).toThrow(
+      "Live validation refused: Scenario keyboard-close has importance supplementary, not required; an exception covers only a required scenario's gap.",
+    );
+
+    expect(() =>
+      recordValidation(
+        plan(),
+        {
+          kind: "request",
+          request: {
+            kind: "gap",
+            id: "gap-no-run",
+            head,
+            scenario: scenario.id,
+            missingCapability: "Actual target device",
+            reason: "No device is connected.",
+            alternatives: [{ attempted: "Local run", result: "Did not work" }],
+            remedies: ["Attach a device"],
+          },
+        },
+        ctx,
+      ),
+    ).toThrow(
+      "Live validation refused: The current run recorded no gap for keyboard-close because no run is recorded yet. Record an inconclusive run with keyboard-close untested first.",
+    );
+
+    expect(() =>
+      recordValidation(
+        gapRun,
+        {
+          kind: "request",
+          request: {
+            kind: "gap",
+            id: "gap-stale",
+            head: later,
+            scenario: scenario.id,
+            missingCapability: "Actual target device",
+            reason: "No device is connected.",
+            alternatives: [{ attempted: "Local run", result: "Did not work" }],
+            remedies: ["Attach a device"],
+          },
+        },
+        { ...ctx, head: later },
+      ),
+    ).toThrow(
+      `Live validation refused: The latest run is for head ${head} at scenario revision 1, not current head ${later} at scenario revision 1, so the current version has no recorded gap for keyboard-close. Record an inconclusive run for ${later} at scenario revision 1 first.`,
+    );
   });
 
   it("prints the version and action when starting an uncleared validation effect", () => {
@@ -1831,25 +1939,5 @@ describe("live validation refusals print the values the app holds (INF-9094)", (
     expect(observationEvidenceRefRefusal(rawRun)).toBe(
       'observations[0].evidence[0] ("/tmp/evidence/journey-log.txt") is a file path; it must name an evidence id from validation.evidence: journey-log, google-shot. observations[0].evidence[1] ("google-shot.png") is a file name; it must name an evidence id from validation.evidence: journey-log, google-shot.',
     );
-    const parsedInput = liveValidationInputSchema.safeParse(rawRun);
-    expect(parsedInput.success).toBe(false);
-    expect(parsedInput.error?.issues.map((issue) => issue.message)).toEqual([
-      'observations[0].evidence[0] ("/tmp/evidence/journey-log.txt") is a file path; it must name an evidence id from validation.evidence: journey-log, google-shot.',
-      'observations[0].evidence[1] ("google-shot.png") is a file name; it must name an evidence id from validation.evidence: journey-log, google-shot.',
-    ]);
-    const parsedKept = keptValidationInputSchema.safeParse({
-      ...rawRun,
-      evidence: [
-        {
-          id: "journey-log",
-          description: "Journey log",
-          digest: "1".repeat(64),
-          bytes: 12,
-          file: "journey-log.txt",
-        },
-      ],
-    });
-    expect(parsedKept.success).toBe(false);
-    expect(parsedKept.error?.issues[0]?.message).toContain("validation.evidence: journey-log");
   });
 });

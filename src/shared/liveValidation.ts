@@ -43,10 +43,6 @@ export const validationObservationSchema = z.object({
   reason: words.optional(),
 });
 export type ValidationObservation = z.infer<typeof validationObservationSchema>;
-/** Input observation allows checking evidence references before the id pattern so paths/names list valid ids. */
-const validationObservationInputSchema = validationObservationSchema.extend({
-  evidence: z.array(z.string()).max(32),
-});
 
 function formatBadEvidenceRef(
   obsIndex: number,
@@ -54,13 +50,16 @@ function formatBadEvidenceRef(
   ref: string,
   ids: readonly string[],
 ): string {
+  // i18n-exempt: served only to crewmates as a report tool refusal
   const shape =
     ref.includes("/") || ref.includes("\\")
       ? "a file path"
       : ref.includes(".")
         ? "a file name"
         : "not a valid evidence id";
+  // i18n-exempt: served only to crewmates as a report tool refusal
   const available = ids.length ? `: ${ids.join(", ")}` : " (none declared)";
+  // i18n-exempt: served only to crewmates as a report tool refusal
   return `observations[${obsIndex}].evidence[${refIndex}] ("${ref}") is ${shape}; it must name an evidence id from validation.evidence${available}.`;
 }
 
@@ -93,26 +92,6 @@ export function observationEvidenceRefRefusal(input: unknown): string | undefine
     }
   }
   return problems.length ? problems.join(" ") : undefined;
-}
-
-function checkObservationEvidenceRefs(
-  run: {
-    observations: readonly { evidence: readonly string[] }[];
-    evidence: readonly { id: string }[];
-  },
-  ctx: z.RefinementCtx,
-): void {
-  const ids = run.evidence.map((item) => item.id).filter((item) => item.length > 0);
-  for (const [obsIndex, obs] of run.observations.entries()) {
-    for (const [refIndex, ref] of obs.evidence.entries()) {
-      if (ID_RE.test(ref)) continue;
-      ctx.addIssue({
-        code: "custom",
-        path: ["observations", obsIndex, "evidence", refIndex],
-        message: formatBadEvidenceRef(obsIndex, refIndex, ref, ids),
-      });
-    }
-  }
 }
 export const validationEvidenceSourceSchema = z.object({
   id,
@@ -156,16 +135,10 @@ const runFields = {
   reason: words,
   observations: z.array(validationObservationSchema).max(100),
 };
-const runInputFields = {
+export const validationRunInputSchema = z.object({
   ...runFields,
-  observations: z.array(validationObservationInputSchema).max(100),
-};
-export const validationRunInputSchema = z
-  .object({
-    ...runInputFields,
-    evidence: z.array(validationEvidenceSourceSchema).max(32),
-  })
-  .superRefine(checkObservationEvidenceRefs);
+  evidence: z.array(validationEvidenceSourceSchema).max(32),
+});
 export const validationRunSchema = z.object({
   ...runFields,
   evidence: z.array(validationEvidenceSchema).max(32),
@@ -302,9 +275,7 @@ export const liveValidationInputSchema = z.discriminatedUnion("kind", [
 export type LiveValidationInput = z.infer<typeof liveValidationInputSchema>;
 export const keptValidationInputSchema = z.discriminatedUnion("kind", [
   validationPlanSchema,
-  z
-    .object({ ...runInputFields, evidence: z.array(validationEvidenceSchema).max(32) })
-    .superRefine(checkObservationEvidenceRefs),
+  z.object({ ...runFields, evidence: z.array(validationEvidenceSchema).max(32) }),
   validationReviewSchema,
   z.object({ kind: z.literal("request"), request: validationRequestSchema }),
   validationDecisionSchema,
@@ -521,34 +492,52 @@ export function checkValidationRun(
       seen.add(item.scenario);
     }
     const parts: string[] = [];
+    // i18n-exempt: served only to crewmates as a report tool refusal
     if (missing.length) parts.push(`missing ${missing.join(", ")}`);
+    // i18n-exempt: served only to crewmates as a report tool refusal
     if (unknown.length) parts.push(`unknown ${unknown.join(", ")}`);
+    // i18n-exempt: served only to crewmates as a report tool refusal
     if (duplicates.size) parts.push(`duplicate ${[...duplicates].join(", ")}`);
     const expected = [...ids].join(", ") || "none";
+    // i18n-exempt: served only to crewmates as a report tool refusal
     return `Record one observation for every scenario in revision ${state.scenarioRevision} (${expected}), including ones that could not run: ${parts.join("; ")}.`;
   }
   const evidence = new Set(run.evidence.map((item) => item.id));
   if (evidence.size !== run.evidence.length) return "Evidence identities must be unique.";
+  const observationProblems: string[] = [];
   for (const observation of run.observations) {
     const unkept = observation.evidence.filter((ref) => !evidence.has(ref));
     if (unkept.length > 0) {
       const kept = [...evidence];
-      return `Observation for scenario ${observation.scenario} names evidence not kept in validation.evidence: ${unkept.join(", ")} (kept: ${kept.length ? kept.join(", ") : "none"}). Name kept evidence ids or add them to validation.evidence.`;
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      observationProblems.push(
+        `Observation for scenario ${observation.scenario} names evidence not kept in validation.evidence: ${unkept.join(", ")} (kept: ${kept.length ? kept.join(", ") : "none"}). Name kept evidence ids or add them to validation.evidence.`,
+      );
     }
+    // i18n-exempt: served only to crewmates as a report tool refusal
     if (observation.result !== "untested" && observation.evidence.length === 0)
-      return "An executed result needs kept evidence.";
+      observationProblems.push(
+        `Observation for scenario ${observation.scenario} is an executed result and needs kept evidence.`,
+      );
     if (
       observation.result === "untested" &&
       (observation.live || !observation.reason || observation.attempted.length === 0)
     ) {
       const problems: string[] = [];
+      // i18n-exempt: served only to crewmates as a report tool refusal
       if (observation.live) problems.push("live is true (must be false)");
+      // i18n-exempt: served only to crewmates as a report tool refusal
       if (!observation.reason) problems.push("reason is missing");
+      // i18n-exempt: served only to crewmates as a report tool refusal
       if (observation.attempted.length === 0)
         problems.push("attempted is empty (list at least one attempted alternative)");
-      return `Untested observation for scenario ${observation.scenario} cannot be recorded: ${problems.join("; ")}. Set live false and give attempted alternatives and a reason.`;
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      observationProblems.push(
+        `Untested observation for scenario ${observation.scenario} cannot be recorded: ${problems.join("; ")}. Set live false and give attempted alternatives and a reason.`,
+      );
     }
   }
+  if (observationProblems.length > 0) return observationProblems.join(" ");
   return verdictContradiction(run.verdict, run, state.scenarios);
 }
 /** The required scenarios a run holds no live proof of, an accepted gap's among them. */
@@ -591,14 +580,18 @@ export function verdictContradiction(
     (run.completion !== "complete" || scenarios.length === 0 || missing.length > 0)
   ) {
     const reasons: string[] = [];
+    // i18n-exempt: served only to agents as a report tool refusal
     if (run.completion !== "complete")
       reasons.push(`completion is ${run.completion} (must be complete)`);
+    // i18n-exempt: served only to agents as a report tool refusal
     if (scenarios.length === 0) reasons.push("the plan has no scenarios");
+    // i18n-exempt: served only to agents as a report tool refusal
     if (missing.length > 0)
       reasons.push(
         `this run lacks live proof for ${missing.length} required scenario${missing.length === 1 ? "" : "s"}: ${missing.join(", ")}`,
       );
-    return `Go requires completed live proof for every required scenario, but ${reasons.join("; ")}. Record completed live proof for them, or record verdict inconclusive.`;
+    // i18n-exempt: served only to agents as a report tool refusal
+    return `Go requires completed live proof for every required scenario, but ${reasons.join("; ")}. Record verdict inconclusive until every required scenario has completed live proof.`;
   }
   return undefined;
 }

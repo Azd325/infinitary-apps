@@ -12,7 +12,6 @@ import {
   type KeptValidationInput,
   keptValidationInputSchema,
   type LiveValidation,
-  observationEvidenceRefRefusal,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -330,8 +329,6 @@ export class ReportIntake {
     declared: ReportDeclaration,
     responseText: string,
   ): Promise<string> {
-    const refProblem = observationEvidenceRefRefusal(declared.validation);
-    if (refProblem) throw new Error(`Live validation refused: ${refProblem}`);
     const input = keptValidationInputSchema.parse(declared.validation);
     const record = this.options.tasks.get(task.id);
     if (!record) throw new Error("The task no longer exists.");
@@ -438,6 +435,7 @@ export class ReportIntake {
     const revision = validationRevision(recorded);
     const scenarioRevision = recorded?.scenarioRevision ?? 0;
     const approvedFrom = approvedFromYes(input, recorded, kept);
+    // i18n-exempt: served only to agents as the report tool's receipt
     const recordedAt =
       input.kind === "plan"
         ? `scenario revision ${scenarioRevision} (evidence revision ${revision})`

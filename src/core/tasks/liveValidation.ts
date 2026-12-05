@@ -84,14 +84,19 @@ function gapMismatchReason(
   head: string,
   scenarioRevision: number,
 ): string {
+  // i18n-exempt: served only to crewmates as a report tool refusal
   if (scenario.importance !== "required")
     return `Scenario ${scenario.id} has importance ${scenario.importance}, not required; an exception covers only a required scenario's gap.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
   if (!run)
     return `The current run recorded no gap for ${scenario.id} because no run is recorded yet. Record an inconclusive run with ${scenario.id} untested first.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
   if (run.head !== head || run.scenarioRevision !== scenarioRevision)
     return `The latest run is for head ${run.head} at scenario revision ${run.scenarioRevision}, not current head ${head} at scenario revision ${scenarioRevision}, so the current version has no recorded gap for ${scenario.id}. Record an inconclusive run for ${head} at scenario revision ${scenarioRevision} first.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
   if (run.verdict !== "inconclusive" || observation?.result !== "untested")
     return `The current run (verdict ${run.verdict}) recorded no gap for ${scenario.id} (observation result: ${observation?.result ?? "missing"}). An exception covers only an untested required scenario in an inconclusive run, never a failure.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
   return `The current run recorded a gap for ${scenario.id} with missingCapability ${JSON.stringify(observation.missingCapability ?? "")} and reason ${JSON.stringify(observation.reason ?? "")}, which does not match request missingCapability ${JSON.stringify(request.missingCapability)} and reason ${JSON.stringify(request.reason)}. Send the exact missingCapability and reason recorded by the current run.`;
 }
 

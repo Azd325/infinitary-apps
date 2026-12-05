@@ -146,7 +146,7 @@ const SHORT_HEX_COMMIT = /^[0-9a-f]{4,39}$/i;
 const FULL_HEX_COMMIT = /^[0-9a-f]{40,64}$/;
 
 /**
- * When base or head is given as a short commit id the branch holds, refuse
+ * When base or head is given as a short commit id the repository holds, refuse
  * before the schema's pattern check so the refusal prints its full commit id.
  */
 async function fullCommitIdsFit(
@@ -162,6 +162,7 @@ async function fullCommitIdsFit(
       () => undefined,
     );
     if (resolved && FULL_HEX_COMMIT.test(resolved)) {
+      // i18n-exempt: served only to crewmates as a prepare_change tool refusal
       problems.push(`${field} is short commit ${value}; give the full commit id ${resolved}.`);
     }
   }

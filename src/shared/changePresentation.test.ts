@@ -89,7 +89,6 @@ describe("an After picture's answer to what a person would call wrong", () => {
   });
 });
 
-// INF-9094 Part 3: Before and After captureHead refusals print the view, picture, captureHead, base/head and applicability.
 describe("Before and After captureHead refusals print the values the app holds (INF-9094)", () => {
   const OTHER = "2".repeat(40);
 
