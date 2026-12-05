@@ -683,10 +683,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const replay = replayFor(role, hello);
       // Phone class comes from the kept pairing record, never a later hello's claim;
       // a device paired before systems were kept fixes its class on its first hello.
-      const keptSystem = client.local
-        ? undefined
-        : (devices.systemOf?.(client.device.id) ?? client.device.system);
-      const phone = role === "view" && isPhone({ system: keptSystem ?? hello.system });
+      const phone =
+        role === "view" && isPhone({ system: devices.systemOf(client.device.id) ?? hello.system });
       const reload = replay ? reloadBytes(phone) : undefined;
       const missed =
         replay && (reload === undefined || replayBytes(replay) <= reload) ? replay : null;

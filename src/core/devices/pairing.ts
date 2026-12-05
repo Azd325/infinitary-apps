@@ -1113,12 +1113,10 @@ export class DevicePairing implements PairedDevices {
           this.sshRecords.get(entry.id)?.connection !== "ssh" &&
             this.dialsFromThisMac(request.socket.remoteAddress),
         );
-      const system = this.systems.get(entry.id)?.system;
       return {
         id: entry.id,
         kind: entry.kind,
         ...(entry.onThisMac !== undefined ? { onThisMac: entry.onThisMac } : {}),
-        ...(system !== undefined ? { system } : {}),
       };
     }
     const farewell = this.farewells.get(devicePin);

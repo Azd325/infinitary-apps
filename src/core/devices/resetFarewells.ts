@@ -419,6 +419,7 @@ function bound(paired: PairedDevices): PairedDevices {
     holds: (deviceId) => paired.holds(deviceId),
     claim: (body, request) => paired.claim(body, request),
     leave: (deviceId) => paired.leave(deviceId),
+    systemOf: (deviceId) => paired.systemOf(deviceId),
     ...(paired.offerTargets ? { offerTargets: (phone) => paired.offerTargets?.(phone) ?? [] } : {}),
     ...(paired.welcomeTargets
       ? { welcomeTargets: (phone) => paired.welcomeTargets?.(phone) ?? [] }
@@ -427,7 +428,6 @@ function bound(paired: PairedDevices): PairedDevices {
     ...(paired.takeOver ? { takeOver: () => paired.takeOver?.() ?? null } : {}),
     ...(paired.phoneStandbys ? { phoneStandbys: () => paired.phoneStandbys?.() ?? [] } : {}),
     ...(paired.opened ? { opened: (body, request) => paired.opened?.(body, request) ?? null } : {}),
-    ...(paired.systemOf ? { systemOf: (deviceId) => paired.systemOf?.(deviceId) } : {}),
     ...(paired.noteSystem
       ? { noteSystem: (deviceId, said) => paired.noteSystem?.(deviceId, said) }
       : {}),
