@@ -299,7 +299,11 @@ export class AutomaticPlacement {
       home,
       workingCopy: true,
     });
-    const resourceRound = this.options.resources.readCurrent(); // The same round that views use.
+    // The same round that views use, finished before the probes below start: a
+    // quiet feed's first window is a quarter second, which the processes those
+    // probes start can fill. A Windows 11 PC read no idle processor in that
+    // window while its own readings around it were more than half idle.
+    await this.options.resources.readCurrent();
     const computers = [
       {
         computerId: null as string | null,
@@ -326,7 +330,6 @@ export class AutomaticPlacement {
           : null,
       ),
     );
-    await resourceRound;
     if (existing) {
       const bound =
         facts[

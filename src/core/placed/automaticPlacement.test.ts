@@ -596,6 +596,95 @@ describe("Automatic on a Windows home with a Windows PC that runs work", () => {
 });
 
 /**
+ * INF-9381: alpha 126's Windows check waited three minutes for a task to
+ * start on a fresh Windows 11 PC, told each minute that the PC had no spare
+ * processing capacity. Its logged readings (windows.yml run 47522811338)
+ * show why: with no task active and no screen reading, each start took a
+ * quarter-second window while Automatic's own probes ran, and that window
+ * read no idle processor, while every two-second reading around it read
+ * more than half idle.
+ */
+describe("Automatic's reading of a computer it is about to probe", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-12-05T13:54:27Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const project: RepoView = { ...ledger, placementRequirements: undefined };
+  const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it("starts a task on a Windows PC that is busy only while Automatic probes it", async () => {
+    let probing = 0;
+    let probes = 0;
+    let sequence = 0;
+    const resources = new ComputerResources({
+      local: {
+        // The PC's quarter-second window: no idle processor if a probe ran in
+        // it, otherwise its two-second readings' 57% idle of six processors.
+        read: async () => {
+          const before = probes;
+          const busy = probing > 0;
+          await later(261);
+          const idleFraction = busy || probes > before ? 0 : 0.57;
+          return {
+            epoch: EPOCH,
+            sequence: ++sequence,
+            status: "sampled",
+            sampleMs: 261,
+            cpu: { logicalCpus: 6, idleFraction },
+            memory: {
+              totalBytes: 8_387_520 * KIB,
+              freeBytes: 3_091_496 * KIB,
+              availableBytes: 3_091_496 * KIB,
+            },
+          } satisfies ResourceObservation;
+        },
+      },
+      work: { onWorkDevice: () => () => {}, inReach: () => false } as unknown as WorkDevices,
+      now: () => Date.now(),
+    });
+    const feed = new ComputerResourceFeed({
+      resources,
+      computers: () => [{ computerId: null, label: HERE.This }],
+      onComputers: () => () => {},
+      onContact: () => () => {},
+      emit: () => {},
+      now: () => Date.now(),
+    });
+    const w = world(undefined, {
+      repo: () => project,
+      resources: feed,
+      home: () => ({ system: "windows", chip: "x64" }),
+      // Its registry read and `git ls-remote` took 296 ms.
+      localFacts: async () => {
+        probing++;
+        probes++;
+        await later(296);
+        probing--;
+        return {
+          system: "windows",
+          chip: "x64",
+          physicalComputerId: "c".repeat(64),
+          tools: { git: "available" },
+          projectAccess: "available",
+        };
+      },
+    });
+    try {
+      const task = w.task("installed", "Write the installed app's note");
+      const started = w.start(task, { kind: "fix" }, project);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(await started).toMatchObject({ computerId: null });
+    } finally {
+      w.dispose();
+      feed.dispose();
+    }
+  });
+});
+
+/**
  * Review INF-1772 R6, the captain: "Add the planned checks back"; and R8:
  * "we should try to support all projects, except for when the project is on
  * a forge that isn't signed in on the destination machine". A started task

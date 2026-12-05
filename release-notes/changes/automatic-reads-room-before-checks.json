@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "automatic-reads-room-before-checks",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Tasks start on a mostly idle Windows PC without waiting",
+      "body": "A new task could wait minutes on a Windows PC for spare processing capacity while the PC was mostly idle. Automatic now measures how busy a computer is before it checks the project and tools there, so its own checks no longer make the computer look busy.",
+      "noPicture": "This changes when a task starts, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
