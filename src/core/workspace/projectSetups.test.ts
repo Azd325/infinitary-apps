@@ -267,6 +267,7 @@ describe("batch project-setup proposals", () => {
     expect(card.title).toBe("Add 2 projects?");
     expect(card.actions.map((a) => a.label)).toEqual(["Add projects", "Not now"]);
     expect(card.body).toContain("data-inf-card-words");
+    expect(card.body).toContain("projectsMoveNotNow");
     expect(card.body).toContain("projectsSetupBatchSuggested");
     expect(card.body).toContain(`name="include" value="${alphaToken}" checked`);
     expect(card.body).toContain(`name="include" value="${betaToken}" checked`);
@@ -293,16 +294,19 @@ describe("batch project-setup proposals", () => {
       startsGit: false,
     }));
     const alphaToken = setupRowToken({ kind: "init", name: "alpha" });
+    const alphaCareField = batchSetupField(alphaToken, SETUP_CARD_FIELDS.care);
 
-    // First proposal: [alpha, beta]; captain keeps only alpha ticked and sets its rigor to quick.
-    const firstAnswers: CardAnswer[] = [
-      { name: SETUP_CARD_FIELDS.include, values: [alphaToken], changed: true },
-      {
-        name: batchSetupField(alphaToken, SETUP_CARD_FIELDS.care),
-        values: ["quick"],
-        changed: true,
-      },
-    ];
+    // First proposal: [alpha, beta].
+    await setups.propose({
+      kind: "batch",
+      projects: [
+        { kind: "init", name: "alpha" },
+        { kind: "init", name: "beta" },
+      ],
+    });
+    const firstCard = cards[0];
+    if (!firstCard) throw new Error("expected first card");
+
     // Revised proposal under the same card id in reversed order: [beta, alpha].
     await setups.propose({
       kind: "batch",
@@ -311,7 +315,20 @@ describe("batch project-setup proposals", () => {
         { kind: "init", name: "alpha" },
       ],
     });
-    const effect = cards[0]?.actions[0]?.effect;
+    const secondCard = cards[1];
+    if (!secondCard) throw new Error("expected revised card");
+    expect(secondCard.id).toBe(firstCard.id);
+    for (const card of [firstCard, secondCard]) {
+      expect(card.body).toContain(`name="${SETUP_CARD_FIELDS.include}" value="${alphaToken}"`);
+      expect(card.body).toContain(`name="${alphaCareField}"`);
+    }
+
+    // Captain's picks recorded on the first card keep only alpha ticked with rigor quick.
+    const firstAnswers: CardAnswer[] = [
+      { name: SETUP_CARD_FIELDS.include, values: [alphaToken], changed: true },
+      { name: alphaCareField, values: ["quick"], changed: true },
+    ];
+    const effect = secondCard.actions[0]?.effect;
     if (effect?.kind !== "host") throw new Error("expected host effect");
 
     const configured: { id: string; patch: Record<string, unknown> }[] = [];

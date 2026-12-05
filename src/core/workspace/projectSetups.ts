@@ -855,6 +855,7 @@ export function batchSetupCard(
 ): Omit<Card, "author" | "priority" | "status" | "createdAt"> {
   const titleSaid = said("projectsSetupBatchTitle", { count: rows.length });
   const addSaid = said("projectsSetupBatchAdd");
+  const notNowSaid = said("projectsMoveNotNow");
   const workText = offer.work ? `${offer.work}${/[.!?]$/.test(offer.work) ? "" : "."}` : undefined;
   const work = workText ? saidMark(said("projectsSetupBatchWork", { work: workText }), "p") : "";
   const renderedRows = rows
@@ -905,7 +906,7 @@ export function batchSetupCard(
     title: englishOf(titleSaid),
     meta: FIRSTMATE_CARD_META,
     body: [
-      `${cardWordsMark([titleSaid, addSaid])}${saidMark(said("projectsSetupBatchLead"), "p")}`,
+      `${cardWordsMark([titleSaid, addSaid, notNowSaid])}${saidMark(said("projectsSetupBatchLead"), "p")}`,
       work,
       `<fieldset data-inf-options-only style="margin: var(--space-3) 0 0; padding: 0; border: none; border-bottom: 1px solid var(--line-1)"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">${saidMark(said("projectsSetupBatchListLegend"), "span")}</legend>${renderedRows}</fieldset>`,
     ]
@@ -921,7 +922,7 @@ export function batchSetupCard(
       },
       {
         id: "not-now",
-        label: WORDS.notNow,
+        label: englishOf(notNowSaid),
         variant: "ghost",
         effect: { kind: "host", op: "decline-project", arg },
       },
