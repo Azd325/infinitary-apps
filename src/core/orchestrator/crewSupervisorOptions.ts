@@ -820,8 +820,8 @@ export type CrewSupervisorOptions = {
   /**
    * Picks answers in an open card's unsent draft, as a window's pick would
    * (Recommend defaults, docs/fleet.md "Decision cards"), through the drafts'
-   * one writer (`CardDrafts.prefill`); a question a window already picked
-   * keeps its pick.
+   * one writer (`CardDrafts.prefill`): `answers` is the card's newest
+   * recommendation, and a question the captain picked keeps their pick.
    */
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
   presentationChanged?: () => void;

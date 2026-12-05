@@ -15,6 +15,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { pastCardEndingWords } from "@shared/pastCard";
 import { describe, expect, it, vi } from "vitest";
 import {
+  askedOn,
   endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -38,6 +39,14 @@ const PLAN_BODY = `<p>Two ways to store the meter readings.</p>
 <input type="radio" name="store" id="store-sqlite" value="sqlite" required data-inf-recommended><label for="store-sqlite">SQLite file</label>
 <input type="radio" name="store" id="store-json" value="json" required><label for="store-json">JSON files</label>
 </fieldset>`;
+
+/** The same question, revised to recommend JSON files instead. */
+const JSON_BODY = PLAN_BODY.replace(" data-inf-recommended>", ">").replace(
+  'value="json" required>',
+  'value="json" required data-inf-recommended>',
+);
+/** The same question, revised to recommend nothing. */
+const UNRECOMMENDED_BODY = PLAN_BODY.replace(" data-inf-recommended>", ">");
 
 type Raised = {
   project: DecisionCards | undefined;
@@ -67,6 +76,7 @@ async function raised(given: Raised) {
     h.tasks.updateFields(taskId, { policies: { decisionCards: given.task } }, "firstmate");
   const before = crewmate.promptCalls.length;
   await h.specs[0]?.onCard?.({
+    id: "readings-store",
     title: "Pick the readings store",
     body: given.body ?? PLAN_BODY,
     actions: (given.actions ?? [
@@ -79,6 +89,23 @@ async function raised(given: Raised) {
   const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === taskId);
   const heard = crewmate.promptCalls.slice(before);
   return { ...h, crewmate, taskId, card, heard };
+}
+
+/** The crewmate's next turn, on the first mate's word, revises its card with `body`. */
+async function revised(h: Awaited<ReturnType<typeof raised>>, body: string) {
+  await h.supervisor.steer.steerCrewmate(h.taskId, "Revise the store question.", "firstmate");
+  await tick();
+  await h.specs[0]?.onCard?.({
+    id: "readings-store",
+    title: "Pick the readings store",
+    body,
+    actions: [
+      { id: "build", label: "Build it", default: true },
+      { id: "not-now", label: "Not now", declines: true },
+    ] as never,
+  });
+  await endTurn(h.crewmate, h.taskId, "The store question is revised.");
+  await tick();
 }
 
 function draftOf(h: Awaited<ReturnType<typeof raised>>) {
@@ -150,6 +177,55 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
     ]);
     expect(h.supervisor.cards.newestResolutionForTask(h.taskId, undefined, true)).toBeUndefined();
     expect(h.heard.join("\n")).not.toContain("automatically");
+  });
+
+  it("moves an untouched recommended pick to a revised card's newest recommendation, and keeps the captain's own pick", async () => {
+    // The captain's choice on the review: "Re-pick the newest recommendation where you have not touched the pick".
+    const untouched = await raised({ project: "recommend" });
+    await revised(untouched, JSON_BODY);
+    expect(draftOf(untouched)).toEqual([
+      { name: "store", values: ["json"], labels: ["JSON files"], changed: false },
+    ]);
+    await revised(untouched, UNRECOMMENDED_BODY);
+    expect(draftOf(untouched)).toEqual([{ name: "store", values: [], changed: false }]);
+    await revised(untouched, PLAN_BODY);
+    expect(draftOf(untouched)).toEqual([
+      { name: "store", values: ["sqlite"], labels: ["SQLite file"], changed: false },
+    ]);
+
+    const touched = await raised({ project: "recommend" });
+    const held = touched.cardDrafts.read().find((draft) => draft.cardId === touched.card?.id);
+    const mine = { name: "store", values: ["json"], labels: ["JSON files"], changed: true };
+    touched.cardDrafts.change(touched.card?.id ?? "", {
+      since: held?.revision ?? 0,
+      ...(held?.lifecycle ? { lifecycle: held.lifecycle } : {}),
+      answers: [mine],
+    });
+    await revised(touched, UNRECOMMENDED_BODY);
+    expect(draftOf(touched)).toEqual([mine]);
+  });
+
+  it("moves an untouched recommended pick when the card comes back after the captain's reply", async () => {
+    const h = await raised({ project: "recommend" });
+    h.supervisor.cardActions.replyToCard(h.card?.id ?? "", "Would JSON files be simpler?");
+    await tick();
+    await h.specs[0]?.onCard?.({
+      id: "readings-store",
+      title: "Pick the readings store",
+      body: JSON_BODY,
+      actions: [
+        { id: "build", label: "Build it", default: true },
+        { id: "not-now", label: "Not now", declines: true },
+      ] as never,
+      reply: "JSON files are simpler here, so the card now recommends them.",
+      answersMessage: askedOn(h.supervisor, h.card?.id ?? ""),
+    });
+    await endTurn(h.crewmate, h.taskId, "JSON files are simpler here.");
+    await tick();
+    expect(h.supervisor.cards.shown(h.card?.id ?? "")?.body).toBe(JSON_BODY);
+    expect(draftOf(h)).toEqual([
+      { name: "store", values: ["json"], labels: ["JSON files"], changed: false },
+    ]);
   });
 
   it("follows the task's own setting over its project's, both ways", async () => {

@@ -420,6 +420,7 @@ export class CrewSupervisor {
       },
       cardPlaced: () => this.hooks.cardPlaced?.(),
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
+      recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
       checkCardResponse: (_taskId, response, card) =>
         this.reportIntake.checkCardResponse(response, card),
       submitCardResponse: (taskId, response, text, line) => {

@@ -122,6 +122,12 @@ export type CardServiceHost = {
    * before any broadcast or phone push shows it. Whether it chose.
    */
   chooseAutomatically?: (card: Card) => boolean;
+  /**
+   * A crewmate's card on the stage was revised or came back after the
+   * captain's reply: Recommend defaults' untouched picks follow its newest
+   * recommendation (`CardActions.recommendAgain`).
+   */
+  recommendAgain?: (card: Card) => void;
   /** The app build every observation is stamped with (docs/card-evidence.md). */
   build?: string;
   /**

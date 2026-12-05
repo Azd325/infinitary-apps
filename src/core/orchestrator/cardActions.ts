@@ -1177,27 +1177,32 @@ export class CardActions {
   }
 
   /**
-   * The app's own part in a crewmate's decision card as it first reaches
-   * the stage (docs/fleet.md, "Decision cards"). In a project or task set
-   * to Decide automatically, the card's default action and every proposed
-   * answer, through the same resolution as a click, recorded as the host's,
-   * never the captain's. Under Recommend defaults, the proposed answers are
-   * picked in the card's draft and the card waits for the captain's press.
-   * `automaticChoice` and `recommendedPicks` decide from typed facts alone;
-   * a card they refuse stays for the captain, unpicked. Returns whether it
-   * chose.
+   * Under Recommend defaults, a crewmate's card that was revised or came
+   * back after the captain's reply takes its newest recommendation in each
+   * question that still holds no pick or the app's last pick untouched
+   * (`CardDrafts.prefill`); one the captain changed keeps their pick. A
+   * card that no longer qualifies, or a setting that no longer recommends,
+   * takes back the app's untouched picks.
    */
-  chooseAutomatically(cardId: string): boolean {
+  recommendAgain(cardId: string): void {
     const card = this.core.cards.shown(cardId);
-    if (!card?.taskId || !onStage(card) || card.status !== "ready") return false;
+    if (!card?.taskId || !onStage(card)) return;
+    const facts = this.decisionFacts(card);
+    const picks = facts ? recommendedPicks(card, facts) : undefined;
+    this.core.options.prefillCard?.(card.id, card.lifecycleId, picks ?? []);
+  }
+
+  /** The typed facts a Decision cards setting decides a crewmate's card by. */
+  private decisionFacts(card: Card): AutomaticChoiceFacts | undefined {
+    if (!card.taskId || !onStage(card) || card.status !== "ready") return undefined;
     const tasks = this.core.options.tasks;
     const record = tasks.get(card.taskId);
-    if (!record) return false;
+    if (!record) return undefined;
     // A reviewer's finding asks about the reviewed task, so that task's own
     // setting decides it, its override included.
     const reviewed = reviewedTaskOf(card, tasks);
     const setting = tasks.decisionCardsOf((reviewed && tasks.get(reviewed)) || record);
-    const facts: AutomaticChoiceFacts = {
+    return {
       setting,
       task: {
         status: record.status,
@@ -1212,6 +1217,26 @@ export class CardActions {
         ),
       ),
     };
+  }
+
+  /**
+   * The app's own part in a crewmate's decision card as it first reaches
+   * the stage (docs/fleet.md, "Decision cards"). In a project or task set
+   * to Decide automatically, the card's default action and every proposed
+   * answer, through the same resolution as a click, recorded as the host's,
+   * never the captain's. Under Recommend defaults, the proposed answers are
+   * picked in the card's draft and the card waits for the captain's press.
+   * `automaticChoice` and `recommendedPicks` decide from typed facts alone;
+   * a card they refuse stays for the captain, unpicked. Returns whether it
+   * chose.
+   */
+  chooseAutomatically(cardId: string): boolean {
+    const card = this.core.cards.shown(cardId);
+    const facts = card && this.decisionFacts(card);
+    if (!card?.taskId || !facts) return false;
+    const tasks = this.core.options.tasks;
+    const record = tasks.get(card.taskId);
+    if (!record) return false;
     const picks = recommendedPicks(card, facts);
     if (picks) this.core.options.prefillCard?.(card.id, card.lifecycleId, picks);
     const chosen = automaticChoice(card, facts);
@@ -1258,7 +1283,7 @@ export class CardActions {
           console.warn("[crew] automatic choice not delivered:", caught);
         });
     this.core.cards.put({
-      ...automaticChoiceNote(card, chosen, setting.source),
+      ...automaticChoiceNote(card, chosen, facts.setting.source),
       createdAt: this.core.now(),
     });
     return true;
