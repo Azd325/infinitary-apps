@@ -24,13 +24,19 @@ test("cursor transitions to visual via v and Shift+Arrow, returns on Esc/v/y, an
   if (!entry) throw new Error("missing shown card");
   entry.focus();
 
-  // Start cursor with w ("change"), then v enters visual on "c".
+  // Start cursor with w ("change"), scroll it out of view, then v enters visual on "c" and scrolls it back into view.
+  const scroller = inShown("[data-card-body]") as HTMLElement;
   await userEvent.keyboard("w");
   await expect.poll(() => cursorDrawn()).toBe(true);
   await expect.poll(() => cursorChar()).toBe("c");
+  scroller.style.maxHeight = "60px";
+  scroller.scrollTo({ top: 120 });
+  expect(scroller.scrollTop).toBeGreaterThan(40);
   command(bridge, "cards.select-words");
   await expect.poll(caretDrawn).toBe(true);
   await expect.poll(selected).toBe("c");
+  await expect.poll(() => scroller.scrollTop).toBeLessThan(20);
+  scroller.style.maxHeight = "";
   await expect.poll(() => strip()?.getAttribute("data-visual-keys")).toBe("visual");
   expect(strip()?.textContent).toContain("Back to the cursor");
 

@@ -104,6 +104,7 @@ let pendingRequest: {
   frame: HTMLIFrameElement;
   allowFocus: ReadonlySet<FocusGrant>;
   allowMode: boolean;
+  allowTyping: boolean;
   timer: ReturnType<typeof setTimeout>;
 } | null = null;
 
@@ -117,12 +118,13 @@ function requestCursor(
   frame: HTMLIFrameElement,
   allowFocus: readonly FocusGrant[] = [],
   allowMode = true,
+  allowTyping = false,
 ): void {
   clearPendingRequest();
   const timer = globalThis.setTimeout(() => {
     pendingRequest = null;
   }, PENDING_CURSOR_MS);
-  pendingRequest = { frame, allowFocus: new Set(allowFocus), allowMode, timer };
+  pendingRequest = { frame, allowFocus: new Set(allowFocus), allowMode, allowTyping, timer };
 }
 
 function vimModeEnabled(): boolean {
@@ -185,7 +187,7 @@ function attachVisualHandlers(
       }
       if (box.focus === "frame") {
         if (!(answered?.allowFocus.has("frame") && (onCardOrBody || onFrame))) return;
-        if (box.mode !== "visual") typingFromCursor = frame;
+        if (answered.allowTyping && box.mode !== "visual") typingFromCursor = frame;
         if (document.activeElement !== frame) frame.focus({ preventScroll: true });
       } else if (box.focus === "card") {
         if (
@@ -566,7 +568,7 @@ export function handleCardCursorKey(
   // Space: on an option in cursor mode, picks/toggles; otherwise scrolls and carries cursor.
   if (key === " " && bare) {
     if (inCursor && !event.shiftKey && state.options > 0) {
-      requestCursor(frame, ["frame"], true);
+      requestCursor(frame, ["frame"], true, true);
       controller.cursorKey({ key: " ", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
@@ -600,17 +602,17 @@ export function handleCardCursorKey(
   // Answering and interactive keys while cursor is visible.
   if (inCursor && bare && !event.shiftKey) {
     if (key.length === 1 && key >= "1" && key <= "9") {
-      requestCursor(frame, ["frame"], true);
+      requestCursor(frame, ["frame"], true, true);
       controller.cursorKey({ key, repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
     if (key === "Enter") {
-      requestCursor(frame, ["frame", "buttons"], true);
+      requestCursor(frame, ["frame", "buttons"], true, true);
       controller.cursorKey({ key: "Enter", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
     if (key === "i" && state.onField) {
-      requestCursor(frame, ["frame"], false);
+      requestCursor(frame, ["frame"], false, true);
       controller.cursorKey({ key: "i", repeat: event.repeat, ...sightIn(frame) });
       return true;
     }
