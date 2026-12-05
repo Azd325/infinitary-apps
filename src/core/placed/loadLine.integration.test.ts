@@ -651,10 +651,10 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
-  // INF-6381, the captain's 10 minutes: behind a first in line that does not fit, a
-  // run that fits the measured room starts during that run's first 10 minutes there,
-  // and after them a fitting run waits until the first in line starts.
-  it("lets a fitting run pass a blocked first in line only during its 10-minute window", async () => {
+  // INF-9271 (shortened from INF-6381's 10 minutes to 5 minutes): behind a first in
+  // line that does not fit, a run that fits the measured room starts during that run's
+  // first 5 minutes there, and after them a fitting run waits until the first in line starts.
+  it("lets a fitting run pass a blocked first in line only during its 5-minute window", async () => {
     const dir = scratchDir("infinitary-load-passing-");
     let now = 0;
     const line = new LoadLine({ stateFile: join(dir, "load.json"), now: () => now });
@@ -699,7 +699,7 @@ describe("the declared heavy-run line through its native command", () => {
         ["B", "waiting", 0],
       ]);
       // A busier reading changes the room B waits for: 5.6 processors, 1.6 beside A.
-      now = 9 * 60_000;
+      now = 4 * 60_000;
       line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 0.7 } }, null);
       const asked = claims.get("B") ?? 0;
       await expect.poll(() => claims.get("B") ?? 0).toBeGreaterThan(asked + 1);
@@ -709,8 +709,8 @@ describe("the declared heavy-run line through its native command", () => {
       await expect.poll(c.output).toContain("started");
       expect(b.output()).toBe("");
       // The recorded reading again: 1.16 processors beside A and C, so D fits and
-      // only the closed window holds it.
-      now = 10 * 60_000;
+      // only the closed 5-minute window holds it.
+      now = 5 * 60_000;
       line.observe(reading, null);
       const d = start("D", "1");
       started.push(d);
