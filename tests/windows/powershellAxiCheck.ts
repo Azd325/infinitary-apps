@@ -365,7 +365,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const chainMarker = join(dir, chainMarkerName);
       const chained = await runPsNative(
         ps.exe,
-        `infinitary-integrations-axi call gmail list '{"q": "a & echo x > ${chainMarkerName}"}' --reason 'test'`,
+        `infinitary-integrations-axi call gmail list '{"q": "a & echo x > ${chainMarkerName} & b"}' --reason 'test'`,
         env,
         dir,
       );
