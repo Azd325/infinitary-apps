@@ -366,44 +366,26 @@ export async function queryTasksAsync(
   const [tasks, input, , , , reach] = args;
   const result = await selectAndQuery(...args);
   // Only a key read shows first_tag: a list row is compact, so a list's git reads would be thrown away.
-  return input.key && reach?.projectFolder
-    ? { ...result, rows: await withFirstTags(tasks, result.rows, reach.projectFolder, input) }
-    : result;
+  const row = input.key ? result.rows[0] : undefined;
+  if (!row || !reach?.projectFolder) return result;
+  return { ...result, rows: [await withFirstTag(tasks, row, reach.projectFolder, input.tag)] };
 }
 
-const FIRST_TAG_READS_AT_ONCE = 8;
-
-async function withFirstTags(
+async function withFirstTag(
   tasks: TaskService,
-  rows: TaskQueryRow[],
+  row: TaskQueryRow,
   projectFolder: (repoId: string) => string | undefined,
-  input: TaskQueryInput,
-): Promise<TaskQueryRow[]> {
-  const pattern = input.key && input.tag ? new RegExp(input.tag) : undefined;
-  const repos = new Map(
-    tasks
-      .getMany(rows.map((row) => row.task_id))
-      .filter(isMergedOrLanded)
-      .map((record) => [record.id, record.repoId]),
-  );
-  const merged = rows.filter((row) => repos.has(row.task_id));
-  if (merged.length === 0) return rows;
-  const found = new Map<string, string | null>();
-  for (let at = 0; at < merged.length; at += FIRST_TAG_READS_AT_ONCE) {
-    await Promise.all(
-      merged.slice(at, at + FIRST_TAG_READS_AT_ONCE).map(async (row) => {
-        const repoId = repos.get(row.task_id);
-        const folder = repoId ? projectFolder(repoId) : undefined;
-        found.set(
-          row.task_id,
-          folder && row.merge_commit ? await firstTag(folder, row.merge_commit, pattern) : null,
-        );
-      }),
-    );
-  }
-  return rows.map((row) =>
-    found.has(row.task_id) ? { ...row, first_tag: found.get(row.task_id) ?? null } : row,
-  );
+  tag: string | undefined,
+): Promise<TaskQueryRow> {
+  const record = tasks.get(row.task_id);
+  if (!record || !isMergedOrLanded(record)) return row;
+  const folder = record.repoId ? projectFolder(record.repoId) : undefined;
+  const pattern = tag ? new RegExp(tag) : undefined;
+  return {
+    ...row,
+    first_tag:
+      folder && row.merge_commit ? await firstTag(folder, row.merge_commit, pattern) : null,
+  };
 }
 
 function isMergedOrLanded(record: TaskRecord): boolean {
