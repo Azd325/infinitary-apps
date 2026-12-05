@@ -2,6 +2,7 @@ import type { Core } from "@core/index";
 import { planCardBody } from "@core/orchestrator/planPartsStrip";
 import { seedTask } from "@core/tasks/seedTask";
 import { cardReaderUnsafeData } from "@shared/i18n/messages.generated";
+import { SETUP_CARD_WORDS } from "@shared/projectSetup";
 import type { RequiredAction } from "@shared/requiredActions";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
 
@@ -269,6 +270,29 @@ async function raiseSurveyPreviewSettings(core: Core) {
   return { title };
 }
 
+async function raiseBatchSetupCard(core: Core) {
+  await clearPhoneCards(core);
+  const raised = await core.services.projectSetups.propose({
+    kind: "batch",
+    projects: [
+      { kind: "init", name: "alpha-service", rigor: "reviewed", note: "Main service" },
+      { kind: "init", name: "beta-cli", note: "Companion CLI" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title: SETUP_CARD_WORDS.titleBatch(2), cardId: raised.cardId };
+}
+
+async function readBatchSetupResult(core: Core) {
+  return {
+    repos: core.services.repos
+      .list()
+      .filter((repo) => repo.kind !== "personal")
+      .map((repo) => ({ name: repo.name, rigor: repo.rigor, delivery: repo.delivery })),
+  };
+}
+
 /** The crew-card fixtures the phone home raises by their command's name. */
 export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
   "reader-card": raiseReaderCard,
@@ -278,4 +302,6 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "question-card": (core) => raiseSurveyQuestions(core, false),
   "preview-question-card": (core) => raiseSurveyQuestions(core, true),
   "preview-settings-card": raiseSurveyPreviewSettings,
+  "batch-setup-card": raiseBatchSetupCard,
+  "batch-setup-result": readBatchSetupResult,
 };

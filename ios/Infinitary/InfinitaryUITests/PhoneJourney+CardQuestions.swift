@@ -185,6 +185,37 @@ extension PhoneJourney {
             + [folded.frame.minY]
         XCTAssertEqual(order, order.sorted(), "Opening, question, ticks, step and fold run out of order: \(order)")
         picture("card-questions-plan-careful")
+
+        // INF-9448 (INF-9424 part 1): batch project-setup card on the phone draws each project row with its tick, note
+        // and suggested settings; unticking one row and tapping Add projects sets up only the ticked project with its settings.
+        let batch = try await home("batch-setup-card")
+        let batchTitle = try XCTUnwrap(batch["title"] as? String)
+        XCTAssertTrue(cardHeading(batchTitle).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        let alphaLabel = app.webViews.staticTexts["alpha-service"].firstMatch
+        let betaLabel = app.webViews.staticTexts["beta-cli"].firstMatch
+        XCTAssertTrue(alphaLabel.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(betaLabel.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.webViews.staticTexts["Main service"].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
+        picture("card-questions-batch-setup")
+        reveal(betaLabel)
+        tapOnPhone(betaLabel)
+        let addProjects = app.buttons["card-action-add"]
+        waitUntilEnabled(addProjects)
+        tapOnPhone(addProjects)
+        var addedRepos: [[String: Any]] = []
+        let deadline = Date().addingTimeInterval(20)
+        while Date() < deadline {
+            let state = try await home("batch-setup-result")
+            if let repos = state["repos"] as? [[String: Any]], !repos.isEmpty {
+                addedRepos = repos
+                break
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTAssertEqual(addedRepos.count, 1, "Expected only the ticked project to be added: \(addedRepos)")
+        XCTAssertEqual(addedRepos.first?["name"] as? String, "alpha-service")
+        XCTAssertEqual(addedRepos.first?["rigor"] as? String, "reviewed")
     }
 
     /// The count's first part (3 to answer while required questions wait, INF-4425); later parts follow it after a dot.
