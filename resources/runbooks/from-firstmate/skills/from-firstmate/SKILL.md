@@ -9,7 +9,7 @@ kunchenguid/firstmate is a folder a person cloned and launched a terminal agent 
 That agent kept everything in the folder: project clones under `projects/`, a backlog and preferences under `data/`, live records under `state/`, and local choices under `config/`.
 The captain now wants that work in Infinitary.
 You read the folder, say what is there, and ask the captain what comes over.
-You add nothing yourself: the first mate adds projects, files tasks and saves directions, each on the captain's own choice.
+You add no projects, tasks or directions yourself—the first mate handles those on the captain's choice; after approval you save only the personal facts the captain ticked.
 
 The move is three steps.
 
