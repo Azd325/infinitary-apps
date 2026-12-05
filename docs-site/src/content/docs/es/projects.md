@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "edc614bcb2a15788"
+    "4a54f44d31b57b59"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -207,8 +207,8 @@ Mientras está activada, cada solicitud de incorporación de cambios se abre com
 Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hasta que desactives esta opción.
 **Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
 **Preguntarme**, la opción predeterminada, te espera en cada tarjeta.
-**Elegir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo elegido; responde debajo para cambiar el rumbo.
-**Elegir en silencio** hace lo mismo sin nota, y guarda cada elección en **Actividad** y en la tarea.
+**Recomendar por defecto** sigue esperándote, con las respuestas recomendadas de cada tarjeta ya marcadas, así que un toque en su opción sugerida las acepta.
+**Decidir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo decidido; responde debajo para cambiar el rumbo.
 Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
 Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
 

@@ -51,7 +51,6 @@
     "other": "{count} things its crewmate left, {size}"
   },
   "taskMoveWithFirstmate": "It is with your first mate.",
-  "taskNoteChosenQuietly": "Chose “{label}” automatically on “{title}” under the Decision cards setting.",
   "taskNoteReworkHeld": "Kept the merge card “{title}” from you until its new version's checks end.",
   "taskNoteSameFiles": "{head} has the same files as {reviewed}, so the review and proof there cover it.",
   "taskOverrideDirectionGone": "Your direction d:{direction} no longer stands, so it stops passing {holds} on this task.",

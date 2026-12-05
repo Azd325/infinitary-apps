@@ -105,7 +105,7 @@ export function recordWords(home?: string): RecordWords {
       recordFactRunsOn: m.recordFactRunsOn(),
       recordFactDecisionCards: DECISION_CARDS_WORDS.title,
       recordDecisionCardsChoose: DECISION_CARDS_WORDS.label("choose"),
-      recordDecisionCardsQuiet: DECISION_CARDS_WORDS.label("quiet"),
+      recordDecisionCardsRecommend: DECISION_CARDS_WORDS.label("recommend"),
       recordFactPersonal: m.recordFactPersonal(),
       recordPersonalVersion: m.recordPersonalVersion({
         version: "{version}",

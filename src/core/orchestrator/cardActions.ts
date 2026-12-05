@@ -48,7 +48,12 @@ import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
 import { answerTaskChoice } from "./answerTaskResponse";
-import { automaticChoice, automaticChoiceNote } from "./automaticChoice";
+import {
+  type AutomaticChoiceFacts,
+  automaticChoice,
+  automaticChoiceNote,
+  recommendedPicks,
+} from "./automaticChoice";
 import { carriedText, type WakeChoice } from "./captainWakes";
 import { CardBrowserClicks } from "./cardBrowserClicks";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
@@ -1172,12 +1177,15 @@ export class CardActions {
   }
 
   /**
-   * The app's own choice on a crewmate's decision card as it first reaches
-   * the stage (docs/fleet.md, "Decision cards"): in a project or task set
-   * to choose, the card's default action and every proposed answer, through
-   * the same resolution as a click, recorded as the host's, never the
-   * captain's. `automaticChoice` decides from typed facts alone; a card it
-   * refuses stays for the captain. Returns whether it chose.
+   * The app's own part in a crewmate's decision card as it first reaches
+   * the stage (docs/fleet.md, "Decision cards"). In a project or task set
+   * to Decide automatically, the card's default action and every proposed
+   * answer, through the same resolution as a click, recorded as the host's,
+   * never the captain's. Under Recommend defaults, the proposed answers are
+   * picked in the card's draft and the card waits for the captain's press.
+   * `automaticChoice` and `recommendedPicks` decide from typed facts alone;
+   * a card they refuse stays for the captain, unpicked. Returns whether it
+   * chose.
    */
   chooseAutomatically(cardId: string): boolean {
     const card = this.core.cards.shown(cardId);
@@ -1189,7 +1197,7 @@ export class CardActions {
     // setting decides it, its override included.
     const reviewed = reviewedTaskOf(card, tasks);
     const setting = tasks.decisionCardsOf((reviewed && tasks.get(reviewed)) || record);
-    const chosen = automaticChoice(card, {
+    const facts: AutomaticChoiceFacts = {
       setting,
       task: {
         status: record.status,
@@ -1203,7 +1211,10 @@ export class CardActions {
           (permission) => permission.state === "requested" && permission.decision?.card === card.id,
         ),
       ),
-    });
+    };
+    const picks = recommendedPicks(card, facts);
+    if (picks) this.core.options.prefillCard?.(card.id, card.lifecycleId, picks);
+    const chosen = automaticChoice(card, facts);
     if (!chosen) return false;
     const context = tasks.capture.decisionContext(card.taskId);
     const evidence: CardInteractionEvidence = {
@@ -1246,17 +1257,10 @@ export class CardActions {
         .catch((caught: unknown) => {
           console.warn("[crew] automatic choice not delivered:", caught);
         });
-    if (automatic.setting === "choose")
-      this.core.cards.put({
-        ...automaticChoiceNote(card, chosen, setting.source),
-        createdAt: this.core.now(),
-      });
-    else
-      tasks.note(card.taskId, m.taskNoteChosenQuietly({ title: card.title, label: action.label }), {
-        news: true,
-        actor: "host",
-        data: { cardId: card.id, automatic },
-      });
+    this.core.cards.put({
+      ...automaticChoiceNote(card, chosen, setting.source),
+      createdAt: this.core.now(),
+    });
     return true;
   }
 

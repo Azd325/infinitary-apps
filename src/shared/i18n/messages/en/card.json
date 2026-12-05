@@ -119,7 +119,7 @@
   "cardChosenAutomaticallyByProject": "This project's Decision cards setting chose “{label}”.",
   "cardChosenAutomaticallyByTask": "This task's Decision cards setting chose “{label}”.",
   "cardChosenAutomaticallyReply": "Reply here to change course; work goes on with this choice meanwhile.",
-  "cardChosenAutomaticallyTitle": "Chosen automatically: {title}",
+  "cardChosenAutomaticallyTitle": "Decided automatically: {title}",
   "cardClaudeAccountRemoved": "The account was removed",
   "cardClaudeBypassBody": "A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.",
   "cardClaudeBypassBodyThere": "A Claude Code policy on {computer}, or from your Claude organization, turns off permission bypass for the Claude crewmates there.",

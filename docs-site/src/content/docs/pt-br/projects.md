@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "edc614bcb2a15788"
+    "4a54f44d31b57b59"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -207,8 +207,8 @@ Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar
 Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.
 **Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
 **Me perguntar**, o padrão, espera por você em cada cartão.
-**Escolher automaticamente** aceita na hora a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi escolhido; responda embaixo dela para mudar o rumo.
-**Escolher em silêncio** faz o mesmo sem nota, e guarda cada escolha em **Atividade** e na tarefa.
+**Recomendar padrões** continua esperando por você, com as respostas recomendadas de cada cartão já marcadas, então um toque na opção sugerida as aceita.
+**Decidir automaticamente** aceita na hora a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi decidido; responda embaixo dela para mudar o rumo.
 Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.
 Para definir só em uma tarefa, peça ao seu imediato.
 

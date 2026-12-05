@@ -49,7 +49,6 @@
     "other": "선원이 남긴 항목 {count}개, {size}"
   },
   "taskMoveWithFirstmate": "일등항해사가 맡고 있어요.",
-  "taskNoteChosenQuietly": "결정 카드 설정에 따라 “{title}”에서 “{label}”을(를) 자동으로 골랐어요.",
   "taskNoteReworkHeld": "새 버전의 검사가 끝날 때까지 병합 카드 “{title}”을(를) 보내지 않고 두었어요.",
   "taskNoteSameFiles": "{head}은(는) {reviewed}와(과) 파일이 같아서, 그곳의 검토와 증명이 이 버전에도 적용돼요.",
   "taskOverrideDirectionGone": "지침 d:{direction}의 효력이 끝나, 이 작업에서 다음 보류가 다시 적용돼요: {holds}.",

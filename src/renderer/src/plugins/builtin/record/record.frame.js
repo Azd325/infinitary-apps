@@ -958,8 +958,8 @@
       policy(
         "decision-cards",
         word("recordFactDecisionCards"),
-        current.decisionCards.value === "quiet"
-          ? word("recordDecisionCardsQuiet")
+        current.decisionCards.value === "recommend"
+          ? word("recordDecisionCardsRecommend")
           : word("recordDecisionCardsChoose"),
         current.decisionCards.source,
       );

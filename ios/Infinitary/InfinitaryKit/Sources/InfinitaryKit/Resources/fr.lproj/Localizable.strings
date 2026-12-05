@@ -590,7 +590,7 @@
 "cardChosenAutomaticallyByProject" = "Le réglage Cartes de décision de ce projet a choisi « %1$@ ».";
 "cardChosenAutomaticallyByTask" = "Le réglage Cartes de décision de cette tâche a choisi « %1$@ ».";
 "cardChosenAutomaticallyReply" = "Répondez ici pour changer de cap ; d’ici là, le travail continue avec ce choix.";
-"cardChosenAutomaticallyTitle" = "Choisi automatiquement : %1$@";
+"cardChosenAutomaticallyTitle" = "Décidé automatiquement : %1$@";
 "cardClaudeAccountRemoved" = "Le compte a été supprimé";
 "cardClaudeBypassBody" = "Une politique Claude Code sur cet ordinateur, ou venant de votre organisation Claude, désactive le contournement des autorisations. Infinitary autorise ses propres outils, donc votre second continue de travailler, sauf si la politique n’accepte que ses propres règles d’autorisation.";
 "cardClaudeBypassBodyThere" = "Une politique Claude Code sur %1$@, ou venant de votre organisation Claude, désactive le contournement des autorisations pour les équipiers Claude qui y travaillent.";
@@ -4541,11 +4541,11 @@
 "settingsProjectsDecisionCards" = "Cartes de décision";
 "settingsProjectsDecisionCardsAsk" = "Me demander";
 "settingsProjectsDecisionCardsAskDescription" = "Chaque décision demandée par un équipier attend votre choix.";
-"settingsProjectsDecisionCardsChoose" = "Choisir automatiquement";
+"settingsProjectsDecisionCardsChoose" = "Décider automatiquement";
 "settingsProjectsDecisionCardsChooseDescription" = "L’app prend aussitôt l’option par défaut et les réponses recommandées de l’équipier, et une note montre chaque choix.";
 "settingsProjectsDecisionCardsConsents" = "La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.";
-"settingsProjectsDecisionCardsQuiet" = "Choisir discrètement";
-"settingsProjectsDecisionCardsQuietDescription" = "L’app prend aussitôt l’option par défaut et les réponses recommandées de l’équipier, sans carte ; chaque choix est gardé dans Activité et sur la tâche.";
+"settingsProjectsDecisionCardsRecommend" = "Proposer les choix par défaut";
+"settingsProjectsDecisionCardsRecommendDescription" = "Chaque décision vous attend toujours, avec l’option par défaut et les réponses recommandées de l’équipier déjà cochées : un seul clic les accepte.";
 "settingsProjectsDelivery" = "Proposé en demande de tirage là où le projet est hébergé, fusionné avec vos autres modifications approuvées en une seule demande de tirage groupée, ou fusionné localement sans demande de tirage.";
 "settingsProjectsDeliveryNoBatch" = "Proposé en demande de tirage là où le projet est hébergé, ou fusionné localement sans demande de tirage.";
 "settingsProjectsDeliveryTitle" = "Où vont les modifications";
@@ -4607,13 +4607,13 @@
 "settingsProjectsReviewGateRules" = "Activé depuis le %1$@, d’après les règles de la branche par défaut.";
 "settingsProjectsRigorDescription" = "Le niveau de vérification du travail ici.";
 "settingsProjectsRowCare" = "soin %1$@";
-"settingsProjectsRowChooses" = "choisit automatiquement";
-"settingsProjectsRowChoosesQuietly" = "choisit discrètement";
+"settingsProjectsRowChooses" = "décide automatiquement";
 "settingsProjectsRowCollapsed" = "%1$@, réduit";
 "settingsProjectsRowExpanded" = "%1$@, développé";
 "settingsProjectsRowLinked" = "lié";
 "settingsProjectsRowNoChecks" = "aucune vérification";
 "settingsProjectsRowPersonal" = "construit sur place";
+"settingsProjectsRowRecommends" = "propose les choix par défaut";
 "settingsProjectsRowRuns" = "s’exécute %1$@";
 "settingsProjectsSaveDetails" = "Enregistrer les détails";
 "settingsProjectsScope" = "Périmètre";
@@ -5558,7 +5558,6 @@
 "taskKeptTempForever" = "fichiers temporaires gardés à part jusqu’à ce que vous les retiriez, %1$@";
 "taskLeftoversEvidence" = "le dossier des preuves, %1$@";
 "taskMoveWithFirstmate" = "Elle est entre les mains de votre second.";
-"taskNoteChosenQuietly" = "« %1$@ » choisi automatiquement sur « %2$@ » par le réglage Cartes de décision.";
 "taskNoteReworkHeld" = "Carte de fusion « %1$@ » gardée de côté jusqu’à la fin des vérifications de sa nouvelle version.";
 "taskNoteSameFiles" = "%1$@ a les mêmes fichiers que %2$@ : la revue et la preuve de cette version le couvrent.";
 "taskOverrideDirectionGone" = "Votre consigne d:%1$@ n’est plus en vigueur : elle ne lève plus %2$@ sur cette tâche.";

@@ -478,9 +478,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         }),
       ),
       decision_cards: Type.Optional(
-        stringEnum(["ask", "choose", "quiet", "project"], {
+        stringEnum(["ask", "recommend", "choose", "project"], {
           description:
-            "The captain's Decision cards for this task alone: ask waits for them; choose and quiet take its crewmate's default action and recommended answers (quiet shows no note); project follows the project's",
+            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers already picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
         }),
       ),
       rigor: Type.Optional(

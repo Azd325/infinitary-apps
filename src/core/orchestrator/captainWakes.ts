@@ -422,7 +422,7 @@ export type AnswerTaskClosedPayload = {
 
 /** The setting an automatic choice was made under, and where it was set. */
 export type AutomaticChoiceMark = {
-  setting: "choose" | "quiet";
+  setting: "choose";
   source: "task" | "project";
 };
 
@@ -580,12 +580,7 @@ function renderAutomaticChoice(
   // i18n-exempt: served to the crewmate, never shown to a person
   const where = mark.source === "task" ? "this task's" : "its project's";
   // i18n-exempt: served to the crewmate, never shown to a person
-  const shown =
-    mark.setting === "choose"
-      ? "A note tells the user what was chosen"
-      : "The choice is kept in Activity and on the task, with no card";
-  // i18n-exempt: served to the crewmate, never shown to a person
-  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. ${shown}, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
+  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
 }
 
 function renderBrowserGone(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {

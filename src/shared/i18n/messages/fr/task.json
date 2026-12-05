@@ -53,7 +53,6 @@
     "other": "{count} éléments laissés par son équipier, {size}"
   },
   "taskMoveWithFirstmate": "Elle est entre les mains de votre second.",
-  "taskNoteChosenQuietly": "« {label} » choisi automatiquement sur « {title} » par le réglage Cartes de décision.",
   "taskNoteReworkHeld": "Carte de fusion « {title} » gardée de côté jusqu’à la fin des vérifications de sa nouvelle version.",
   "taskNoteSameFiles": "{head} a les mêmes fichiers que {reviewed} : la revue et la preuve de cette version le couvrent.",
   "taskOverrideDirectionGone": "Votre consigne d:{direction} n’est plus en vigueur : elle ne lève plus {holds} sur cette tâche.",

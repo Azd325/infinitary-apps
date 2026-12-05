@@ -73,10 +73,10 @@ export class DeclaredCloses {
     choice: Card["actions"][number],
     by: "captain" | "firstmate" | "crewmate" | "host",
   ): AnswerTaskClosedPayload {
-    // The app's own choice says so, with the setting it chose under.
+    // The app's own choice says so; only Decide automatically chooses.
     const cards = this.host.tasks.decisionCardsOf(task);
     const automatic =
-      by === "host" && cards.value !== "ask"
+      by === "host" && cards.value === "choose"
         ? { setting: cards.value, source: cards.source }
         : undefined;
     return {

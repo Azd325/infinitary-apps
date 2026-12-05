@@ -264,13 +264,13 @@ describe("live task policies", () => {
     // A merge policy's revision moves only on a merge policy edit.
     expect(current(tasks, answer.id).shape?.policies?.revision).toBe(0);
     expect(tasks.timeline(answer.id).at(-1)?.text).toContain(
-      "Decision cards: Choose automatically (This task)",
+      "Decision cards: Decide automatically (This task)",
     );
-    (project as PolicyRepo & { decisionCards?: string }).decisionCards = "quiet";
+    (project as PolicyRepo & { decisionCards?: string }).decisionCards = "recommend";
     expect(tasks.decisionCardsOf(current(tasks, answer.id)).value).toBe("choose");
     tasks.updateFields(answer.id, { policies: { decisionCards: null } }, "firstmate");
     expect(tasks.decisionCardsOf(current(tasks, answer.id))).toEqual({
-      value: "quiet",
+      value: "recommend",
       source: "project",
     });
     project.kind = "personal";

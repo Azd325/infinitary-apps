@@ -262,7 +262,7 @@ export class CrewBrief {
       sections.push([
         `Current task policies: ${JSON.stringify(policies)}. Read current policies before pushing or merging; later policy notices supersede this brief, not the scope.`,
       ]);
-    // Only a setting that chooses is news: Ask me is how every card has waited.
+    // Only a setting other than Ask me is news: Ask me is how every card has waited.
     const cards = record ? this.options.tasks.decisionCardsOf(record) : undefined;
     if (cards && cards.value !== "ask")
       sections.push([decisionCardsBriefLine(cards.value, cards.source)]);

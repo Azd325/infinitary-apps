@@ -37,20 +37,20 @@ export type AutomaticChoiceFacts = {
 export type AutomaticChoice = {
   action: CardAction;
   answers: CardAnswer[];
-  mark: { setting: Exclude<DecisionCards, "ask">; source: "task" | "project" };
+  mark: { setting: "choose"; source: "task" | "project" };
 };
 
 /**
- * The automatic choice on a crewmate's decision card, or undefined when the
- * card waits for the captain. The rule this guards: an automatic choice never
- * resolves a card that carries a consent or an effect, or one whose
- * effective setting is Ask me. Every check reads a typed fact.
+ * The card's default action and every proposed answer, or undefined when
+ * the card is not one the app may pick on: a crewmate's ready card on an
+ * active work task in a repository, carrying no consent and no effect, with
+ * one default and a proposal for every required question. Every check reads
+ * a typed fact; the setting is the callers'.
  */
-export function automaticChoice(
+function proposals(
   card: Card,
   facts: AutomaticChoiceFacts,
-): AutomaticChoice | undefined {
-  if (facts.setting.value === "ask") return undefined;
+): { action: CardAction; answers: CardAnswer[] } | undefined {
   if (card.author !== "crewmate" || !card.taskId || card.status !== "ready") return undefined;
   const task = facts.task;
   if (!task || task.status !== "active" || task.kind !== "work") return undefined;
@@ -68,8 +68,46 @@ export function automaticChoice(
   if (!action || action.until || action.declines) return undefined;
   const answers = recommendedAnswers(card.body);
   if (!answers) return undefined;
-  return { action, answers, mark: { setting: facts.setting.value, source: facts.setting.source } };
+  return { action, answers };
 }
+
+/**
+ * The automatic choice on a crewmate's decision card, or undefined when the
+ * card waits for the captain. The rule this guards: an automatic choice never
+ * resolves a card that carries a consent or an effect, or one whose
+ * effective setting is not Decide automatically.
+ */
+export function automaticChoice(
+  card: Card,
+  facts: AutomaticChoiceFacts,
+): AutomaticChoice | undefined {
+  if (facts.setting.value !== "choose") return undefined;
+  const picked = proposals(card, facts);
+  if (!picked) return undefined;
+  return { ...picked, mark: { setting: "choose", source: facts.setting.source } };
+}
+
+/**
+ * The answers Recommend defaults picks in a card that still waits for the
+ * captain, or undefined when it picks nothing: the same cards Choose
+ * automatically would answer, so a card carrying a consent or an effect
+ * arrives unpicked in every setting.
+ */
+export function recommendedPicks(
+  card: Card,
+  facts: AutomaticChoiceFacts,
+): CardAnswer[] | undefined {
+  if (facts.setting.value !== "recommend") return undefined;
+  const answers = proposals(card, facts)?.answers;
+  return answers?.length ? answers : undefined;
+}
+
+// i18n-exempt: served to the crewmate, never shown to a person
+const BRIEF_RECOMMEND =
+  "When a decision card of yours reaches the user, it still waits for their press, with its recommended answers already picked, so mark data-inf-recommended only on what you would act on.";
+// i18n-exempt: served to the crewmate, never shown to a person
+const BRIEF_CHOOSE =
+  "When a decision card of yours reaches the user, the app takes its default action and every recommended answer at once, as the app's choice, never the user's, and you hear it as a card choice.";
 
 /**
  * The brief's line for a task whose cards the app may choose on, in the
@@ -79,17 +117,18 @@ export function automaticChoice(
 export function decisionCardsBriefLine(value: DecisionCards, source: "task" | "project"): string {
   // i18n-exempt: served to the crewmate, never shown to a person
   const from = source === "task" ? "this task's own setting" : "its project's setting";
+  const what = value === "recommend" ? BRIEF_RECOMMEND : BRIEF_CHOOSE;
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `Decision cards: ${DECISION_CARDS_ENGLISH[value]} (${from}). When a decision card of yours reaches the user, the app takes its default action and every recommended answer at once, as the app's choice, never the user's, and you hear it as a card choice. A card that carries a consent or an effect still waits for the user: mark the user's own yes with allows, and give a required question you cannot recommend no recommendation, so it waits.`;
+  return `Decision cards: ${DECISION_CARDS_ENGLISH[value]} (${from}). ${what} A card that carries a consent or an effect still waits for the user, unpicked: mark the user's own yes with allows, and give a required question you cannot recommend no recommendation, so it waits.`;
 }
 
-/** The note a Choose automatically setting puts up for each card it chose on. */
+/** The note a Decide automatically setting puts up for each card it chose on. */
 export function automaticChoiceNoteId(cardId: string): string {
   return `${cardId}-chosen`;
 }
 
 /**
- * The note that says what the app chose (Choose automatically): the card's
+ * The note that says what the app chose (Decide automatically): the card's
  * title, the chosen action, each question's proposal that went with it, and
  * where a reply goes. The card's crewmate answers a reply while its task is
  * open; the first mate once it closed (`replyToFirstmate`).

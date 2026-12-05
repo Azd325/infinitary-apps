@@ -49,7 +49,6 @@
     "other": "乗組員が残した{count}件、{size}"
   },
   "taskMoveWithFirstmate": "一等航海士が担当しています。",
-  "taskNoteChosenQuietly": "判断カードの設定で、「{title}」の「{label}」を自動で選びました。",
   "taskNoteReworkHeld": "新しいバージョンのチェックが終わるまで、マージカード「{title}」をあなたに戻さずにおきました。",
   "taskNoteSameFiles": "{head} は {reviewed} と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。",
   "taskOverrideDirectionGone": "あなたの方針 d:{direction} は有効でなくなったため、このタスクで{holds}の保留を越えられなくなりました。",

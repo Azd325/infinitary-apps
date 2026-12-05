@@ -243,7 +243,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       project(PHONE_SETTINGS_PROJECTS.website)?.decisionCards?.choices.map(
         (choice) => choice.label,
       ),
-    ).toEqual(["Ask me", "Choose automatically", "Choose quietly"]);
+    ).toEqual(["Ask me", "Recommend defaults", "Decide automatically"]);
     expect(
       project(PHONE_SETTINGS_PROJECTS.website)?.delivery.choices.map((choice) => choice.value),
     ).toEqual(["local-only", "direct-pr"]);

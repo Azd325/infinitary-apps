@@ -53,7 +53,6 @@
     "other": "{count} coisas que o tripulante deixou, {size}"
   },
   "taskMoveWithFirstmate": "Está com seu imediato.",
-  "taskNoteChosenQuietly": "“{label}” escolhido automaticamente em “{title}” pela configuração Cartões de decisão.",
   "taskNoteReworkHeld": "Segurei o cartão de mesclagem “{title}” até as verificações da nova versão terminarem.",
   "taskNoteSameFiles": "{head} tem os mesmos arquivos que {reviewed}, então a revisão e a prova daquela versão o cobrem.",
   "taskOverrideDirectionGone": "Sua diretriz d:{direction} não vale mais, então deixa de liberar {holds} nesta tarefa.",

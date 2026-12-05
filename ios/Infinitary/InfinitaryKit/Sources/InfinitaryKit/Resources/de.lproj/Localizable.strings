@@ -590,7 +590,7 @@
 "cardChosenAutomaticallyByProject" = "Die Einstellung Entscheidungskarten dieses Projekts hat „%1$@“ gewählt.";
 "cardChosenAutomaticallyByTask" = "Die Einstellung Entscheidungskarten dieser Aufgabe hat „%1$@“ gewählt.";
 "cardChosenAutomaticallyReply" = "Antworte hier, um den Kurs zu ändern; bis dahin geht die Arbeit mit dieser Wahl weiter.";
-"cardChosenAutomaticallyTitle" = "Automatisch gewählt: %1$@";
+"cardChosenAutomaticallyTitle" = "Automatisch entschieden: %1$@";
 "cardClaudeAccountRemoved" = "Das Konto wurde entfernt";
 "cardClaudeBypassBody" = "Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.";
 "cardClaudeBypassBodyThere" = "Eine Claude-Code-Richtlinie auf %1$@ oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen für die Claude-Crewmitglieder dort aus.";
@@ -4541,11 +4541,11 @@
 "settingsProjectsDecisionCards" = "Entscheidungskarten";
 "settingsProjectsDecisionCardsAsk" = "Mich fragen";
 "settingsProjectsDecisionCardsAskDescription" = "Jede Entscheidung, die ein Crewmitglied erfragt, wartet auf deine Wahl.";
-"settingsProjectsDecisionCardsChoose" = "Automatisch wählen";
+"settingsProjectsDecisionCardsChoose" = "Automatisch entscheiden";
 "settingsProjectsDecisionCardsChooseDescription" = "Die App übernimmt sofort die Standardwahl und die empfohlenen Antworten des Crewmitglieds, und ein Hinweis zeigt jede Wahl.";
 "settingsProjectsDecisionCardsConsents" = "Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.";
-"settingsProjectsDecisionCardsQuiet" = "Still wählen";
-"settingsProjectsDecisionCardsQuietDescription" = "Die App übernimmt sofort die Standardwahl und die empfohlenen Antworten des Crewmitglieds, ohne Karte; jede Wahl steht in Aktivität und bei der Aufgabe.";
+"settingsProjectsDecisionCardsRecommend" = "Standards vorschlagen";
+"settingsProjectsDecisionCardsRecommendDescription" = "Jede Entscheidung wartet weiter auf dich, mit der Standardwahl und den empfohlenen Antworten des Crewmitglieds schon ausgewählt, sodass ein Klick sie übernimmt.";
 "settingsProjectsDelivery" = "Als Pull Request dort angeboten, wo das Projekt liegt, gemeinsam mit deinen anderen bestätigten Änderungen als ein gebündelter Pull Request zusammengeführt, oder lokal zusammengeführt ohne Pull Request.";
 "settingsProjectsDeliveryNoBatch" = "Als Pull Request dort angeboten, wo das Projekt liegt, oder lokal zusammengeführt ohne Pull Request.";
 "settingsProjectsDeliveryTitle" = "Wohin Änderungen gehen";
@@ -4607,13 +4607,13 @@
 "settingsProjectsReviewGateRules" = "An seit %1$@, laut den Regeln des Standard-Branches.";
 "settingsProjectsRigorDescription" = "Wie gründlich die Arbeit hier geprüft wird.";
 "settingsProjectsRowCare" = "Sorgfalt: %1$@";
-"settingsProjectsRowChooses" = "wählt automatisch";
-"settingsProjectsRowChoosesQuietly" = "wählt still";
+"settingsProjectsRowChooses" = "entscheidet automatisch";
 "settingsProjectsRowCollapsed" = "%1$@, zugeklappt";
 "settingsProjectsRowExpanded" = "%1$@, aufgeklappt";
 "settingsProjectsRowLinked" = "verknüpft";
 "settingsProjectsRowNoChecks" = "keine Überprüfungen";
 "settingsProjectsRowPersonal" = "baut direkt im Ordner";
+"settingsProjectsRowRecommends" = "schlägt Standards vor";
 "settingsProjectsRowRuns" = "läuft %1$@";
 "settingsProjectsSaveDetails" = "Angaben speichern";
 "settingsProjectsScope" = "Umfang";
@@ -5558,7 +5558,6 @@
 "taskKeptTempForever" = "temporäre Dateien getrennt behalten, bis du sie entfernst, %1$@";
 "taskLeftoversEvidence" = "der Belegordner, %1$@";
 "taskMoveWithFirstmate" = "Sie liegt bei deinem ersten Offizier.";
-"taskNoteChosenQuietly" = "„%1$@“ bei „%2$@“ automatisch gewählt, nach der Einstellung Entscheidungskarten.";
 "taskNoteReworkHeld" = "Die Karte zum Zusammenführen „%1$@“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.";
 "taskNoteSameFiles" = "%1$@ hat dieselben Dateien wie %2$@, daher gelten das Review und der Nachweis dort auch hierfür.";
 "taskOverrideDirectionGone" = "Deine Vorgabe d:%1$@ gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$@.";

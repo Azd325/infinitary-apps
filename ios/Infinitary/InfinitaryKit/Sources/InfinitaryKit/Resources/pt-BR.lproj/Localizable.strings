@@ -590,7 +590,7 @@
 "cardChosenAutomaticallyByProject" = "A configuração Cartões de decisão deste projeto escolheu “%1$@”.";
 "cardChosenAutomaticallyByTask" = "A configuração Cartões de decisão desta tarefa escolheu “%1$@”.";
 "cardChosenAutomaticallyReply" = "Responda aqui para mudar o rumo; enquanto isso, o trabalho segue com esta escolha.";
-"cardChosenAutomaticallyTitle" = "Escolhido automaticamente: %1$@";
+"cardChosenAutomaticallyTitle" = "Decidido automaticamente: %1$@";
 "cardClaudeAccountRemoved" = "A conta foi removida";
 "cardClaudeBypassBody" = "Uma política do Claude Code neste computador, ou da sua organização no Claude, desativa o bypass de permissões. O Infinitary permite as próprias ferramentas, então seu imediato continua trabalhando, a menos que a política aceite só as próprias regras de permissão.";
 "cardClaudeBypassBodyThere" = "Uma política do Claude Code em %1$@, ou da sua organização no Claude, desativa o bypass de permissões para os tripulantes do Claude de lá.";
@@ -4541,11 +4541,11 @@
 "settingsProjectsDecisionCards" = "Cartões de decisão";
 "settingsProjectsDecisionCardsAsk" = "Me perguntar";
 "settingsProjectsDecisionCardsAskDescription" = "Cada decisão que um tripulante pede espera sua escolha.";
-"settingsProjectsDecisionCardsChoose" = "Escolher automaticamente";
+"settingsProjectsDecisionCardsChoose" = "Decidir automaticamente";
 "settingsProjectsDecisionCardsChooseDescription" = "O app aceita na hora a opção padrão e as respostas recomendadas do tripulante, e uma nota mostra cada escolha.";
 "settingsProjectsDecisionCardsConsents" = "Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.";
-"settingsProjectsDecisionCardsQuiet" = "Escolher em silêncio";
-"settingsProjectsDecisionCardsQuietDescription" = "O app aceita na hora a opção padrão e as respostas recomendadas do tripulante, sem cartão; cada escolha fica em Atividade e na tarefa.";
+"settingsProjectsDecisionCardsRecommend" = "Recomendar padrões";
+"settingsProjectsDecisionCardsRecommendDescription" = "Cada decisão continua esperando por você, com a opção padrão e as respostas recomendadas do tripulante já marcadas, então um toque as aceita.";
 "settingsProjectsDelivery" = "Oferecido como solicitação de pull onde o projeto fica, mesclado junto com suas outras alterações aprovadas como uma única solicitação de pull em lote, ou mesclado localmente sem solicitação de pull.";
 "settingsProjectsDeliveryNoBatch" = "Oferecido como solicitação de pull onde o projeto fica, ou mesclado localmente sem solicitação de pull.";
 "settingsProjectsDeliveryTitle" = "Para onde vão as alterações";
@@ -4607,13 +4607,13 @@
 "settingsProjectsReviewGateRules" = "Ativado desde %1$@, pelas regras do branch padrão.";
 "settingsProjectsRigorDescription" = "Com que rigor o trabalho daqui é verificado.";
 "settingsProjectsRowCare" = "Cuidado %1$@";
-"settingsProjectsRowChooses" = "escolhe automaticamente";
-"settingsProjectsRowChoosesQuietly" = "escolhe em silêncio";
+"settingsProjectsRowChooses" = "decide automaticamente";
 "settingsProjectsRowCollapsed" = "%1$@, recolhido";
 "settingsProjectsRowExpanded" = "%1$@, expandido";
 "settingsProjectsRowLinked" = "vinculado";
 "settingsProjectsRowNoChecks" = "sem verificações";
 "settingsProjectsRowPersonal" = "feito no local";
+"settingsProjectsRowRecommends" = "recomenda padrões";
 "settingsProjectsRowRuns" = "roda %1$@";
 "settingsProjectsSaveDetails" = "Salvar detalhes";
 "settingsProjectsScope" = "Escopo";
@@ -5558,7 +5558,6 @@
 "taskKeptTempForever" = "arquivos temporários mantidos à parte até você removê-los, %1$@";
 "taskLeftoversEvidence" = "a pasta de evidências, %1$@";
 "taskMoveWithFirstmate" = "Está com seu imediato.";
-"taskNoteChosenQuietly" = "“%1$@” escolhido automaticamente em “%2$@” pela configuração Cartões de decisão.";
 "taskNoteReworkHeld" = "Segurei o cartão de mesclagem “%1$@” até as verificações da nova versão terminarem.";
 "taskNoteSameFiles" = "%1$@ tem os mesmos arquivos que %2$@, então a revisão e a prova daquela versão o cobrem.";
 "taskOverrideDirectionGone" = "Sua diretriz d:%1$@ não vale mais, então deixa de liberar %2$@ nesta tarefa.";

@@ -4,17 +4,19 @@ import * as m from "./i18n/messages.generated.ts";
 /**
  * Who answers a crewmate's decision card in a repository (docs/fleet.md,
  * "Decision cards"): `ask`, the captain, as every card has always waited;
- * `choose`, the app takes the card's default action and every recommended
- * answer at once and shows a note saying so; `quiet`, the same with no note,
- * kept in Activity and on the task. A consent or an effect waits for the
- * captain in every setting (`automaticChoice`, `src/core/orchestrator/automaticChoice.ts`).
+ * `recommend`, the card still waits for the captain, its recommended answers
+ * already picked so one press of its default accepts them; `choose`, the app
+ * takes the card's default action and every recommended answer at once and
+ * shows a note saying so. A card that carries a consent or an effect waits
+ * for the captain, unpicked, in every setting (`automaticChoice`,
+ * `src/core/orchestrator/automaticChoice.ts`).
  */
-export const DECISION_CARDS = ["ask", "choose", "quiet"] as const;
+export const DECISION_CARDS = ["ask", "recommend", "choose"] as const;
 export const decisionCardsSchema = z.enum(DECISION_CARDS);
 
 /** What an automatic choice's `action` observation records: the value, whose it was and the repository. */
 export const automaticChoiceRecordSchema = z.strictObject({
-  setting: z.enum(["choose", "quiet"]),
+  setting: z.literal("choose"),
   source: z.enum(["task", "project"]),
   repoId: z.string(),
 });
@@ -58,8 +60,8 @@ export function taskDecisionCards(record: {
 // i18n-exempt: served to a model, which reads English; a person reads DECISION_CARDS_WORDS
 export const DECISION_CARDS_ENGLISH: Record<DecisionCards, string> = {
   ask: "Ask me",
-  choose: "Choose automatically",
-  quiet: "Choose quietly",
+  recommend: "Recommend defaults",
+  choose: "Decide automatically",
 };
 
 /** The words a person reads for the setting, in the process's language. */
@@ -69,13 +71,13 @@ export const DECISION_CARDS_WORDS = {
   },
   label(value: DecisionCards): string {
     if (value === "choose") return m.settingsProjectsDecisionCardsChoose();
-    if (value === "quiet") return m.settingsProjectsDecisionCardsQuiet();
+    if (value === "recommend") return m.settingsProjectsDecisionCardsRecommend();
     return m.settingsProjectsDecisionCardsAsk();
   },
   /** What the row says under its name, by its value. */
   description(value: DecisionCards): string {
     if (value === "choose") return m.settingsProjectsDecisionCardsChooseDescription();
-    if (value === "quiet") return m.settingsProjectsDecisionCardsQuietDescription();
+    if (value === "recommend") return m.settingsProjectsDecisionCardsRecommendDescription();
     return m.settingsProjectsDecisionCardsAskDescription();
   },
   /** The fixed line under every value: what always waits. */

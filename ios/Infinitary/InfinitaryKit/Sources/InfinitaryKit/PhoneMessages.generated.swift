@@ -4734,8 +4734,8 @@ public enum PhoneMessages {
     public static func `settingsProjectsDecisionCardsChoose`() -> String { PhoneWords.format("settingsProjectsDecisionCardsChoose", []) }
     public static func `settingsProjectsDecisionCardsChooseDescription`() -> String { PhoneWords.format("settingsProjectsDecisionCardsChooseDescription", []) }
     public static func `settingsProjectsDecisionCardsConsents`() -> String { PhoneWords.format("settingsProjectsDecisionCardsConsents", []) }
-    public static func `settingsProjectsDecisionCardsQuiet`() -> String { PhoneWords.format("settingsProjectsDecisionCardsQuiet", []) }
-    public static func `settingsProjectsDecisionCardsQuietDescription`() -> String { PhoneWords.format("settingsProjectsDecisionCardsQuietDescription", []) }
+    public static func `settingsProjectsDecisionCardsRecommend`() -> String { PhoneWords.format("settingsProjectsDecisionCardsRecommend", []) }
+    public static func `settingsProjectsDecisionCardsRecommendDescription`() -> String { PhoneWords.format("settingsProjectsDecisionCardsRecommendDescription", []) }
     public static func `settingsProjectsDelivery`() -> String { PhoneWords.format("settingsProjectsDelivery", []) }
     public static func `settingsProjectsDeliveryNoBatch`() -> String { PhoneWords.format("settingsProjectsDeliveryNoBatch", []) }
     public static func `settingsProjectsDeliveryTitle`() -> String { PhoneWords.format("settingsProjectsDeliveryTitle", []) }
@@ -4799,12 +4799,12 @@ public enum PhoneMessages {
     public static func `settingsProjectsRigorDescription`() -> String { PhoneWords.format("settingsProjectsRigorDescription", []) }
     public static func `settingsProjectsRowCare`(`care`: String) -> String { PhoneWords.format("settingsProjectsRowCare", [`care`]) }
     public static func `settingsProjectsRowChooses`() -> String { PhoneWords.format("settingsProjectsRowChooses", []) }
-    public static func `settingsProjectsRowChoosesQuietly`() -> String { PhoneWords.format("settingsProjectsRowChoosesQuietly", []) }
     public static func `settingsProjectsRowCollapsed`(`name`: String) -> String { PhoneWords.format("settingsProjectsRowCollapsed", [`name`]) }
     public static func `settingsProjectsRowExpanded`(`name`: String) -> String { PhoneWords.format("settingsProjectsRowExpanded", [`name`]) }
     public static func `settingsProjectsRowLinked`() -> String { PhoneWords.format("settingsProjectsRowLinked", []) }
     public static func `settingsProjectsRowNoChecks`() -> String { PhoneWords.format("settingsProjectsRowNoChecks", []) }
     public static func `settingsProjectsRowPersonal`() -> String { PhoneWords.format("settingsProjectsRowPersonal", []) }
+    public static func `settingsProjectsRowRecommends`() -> String { PhoneWords.format("settingsProjectsRowRecommends", []) }
     public static func `settingsProjectsRowRuns`(`where`: String) -> String { PhoneWords.format("settingsProjectsRowRuns", [`where`]) }
     public static func `settingsProjectsSaveDetails`() -> String { PhoneWords.format("settingsProjectsSaveDetails", []) }
     public static func `settingsProjectsScope`() -> String { PhoneWords.format("settingsProjectsScope", []) }
@@ -5768,7 +5768,6 @@ public enum PhoneMessages {
     public static func `taskLeftoversEvidenceAnd`(`count`: Int, `size`: String) -> String { PhoneWords.format("taskLeftoversEvidenceAnd", [`count`, `size`]) }
     public static func `taskLeftoversOthers`(`count`: Int, `size`: String) -> String { PhoneWords.format("taskLeftoversOthers", [`count`, `size`]) }
     public static func `taskMoveWithFirstmate`() -> String { PhoneWords.format("taskMoveWithFirstmate", []) }
-    public static func `taskNoteChosenQuietly`(`label`: String, `title`: String) -> String { PhoneWords.format("taskNoteChosenQuietly", [`label`, `title`]) }
     public static func `taskNoteReworkHeld`(`title`: String) -> String { PhoneWords.format("taskNoteReworkHeld", [`title`]) }
     public static func `taskNoteSameFiles`(`head`: String, `reviewed`: String) -> String { PhoneWords.format("taskNoteSameFiles", [`head`, `reviewed`]) }
     public static func `taskOverrideDirectionGone`(`direction`: String, `holds`: String) -> String { PhoneWords.format("taskOverrideDirectionGone", [`direction`, `holds`]) }
@@ -10815,8 +10814,8 @@ extension PhoneWords {
         "settingsProjectsDecisionCardsChoose": [],
         "settingsProjectsDecisionCardsChooseDescription": [],
         "settingsProjectsDecisionCardsConsents": [],
-        "settingsProjectsDecisionCardsQuiet": [],
-        "settingsProjectsDecisionCardsQuietDescription": [],
+        "settingsProjectsDecisionCardsRecommend": [],
+        "settingsProjectsDecisionCardsRecommendDescription": [],
         "settingsProjectsDelivery": [],
         "settingsProjectsDeliveryNoBatch": [],
         "settingsProjectsDeliveryTitle": [],
@@ -10880,12 +10879,12 @@ extension PhoneWords {
         "settingsProjectsRigorDescription": [],
         "settingsProjectsRowCare": ["care"],
         "settingsProjectsRowChooses": [],
-        "settingsProjectsRowChoosesQuietly": [],
         "settingsProjectsRowCollapsed": ["name"],
         "settingsProjectsRowExpanded": ["name"],
         "settingsProjectsRowLinked": [],
         "settingsProjectsRowNoChecks": [],
         "settingsProjectsRowPersonal": [],
+        "settingsProjectsRowRecommends": [],
         "settingsProjectsRowRuns": ["where"],
         "settingsProjectsSaveDetails": [],
         "settingsProjectsScope": [],
@@ -11849,7 +11848,6 @@ extension PhoneWords {
         "taskLeftoversEvidenceAnd": ["count", "size"],
         "taskLeftoversOthers": ["count", "size"],
         "taskMoveWithFirstmate": [],
-        "taskNoteChosenQuietly": ["label", "title"],
         "taskNoteReworkHeld": ["title"],
         "taskNoteSameFiles": ["head", "reviewed"],
         "taskOverrideDirectionGone": ["direction", "holds"],

@@ -129,7 +129,7 @@ How a project joined, its key and its workspace kind are provenance, not editabl
 ## Decision cards
 
 Each repository's page in Settings → Projects has a Decision cards row under Ask before merging, and the phone's project page has the same row.
-It says who answers a crewmate's decision card in that repository: Ask me (`ask`), Choose automatically (`choose`) or Choose quietly (`quiet`) (`src/shared/decisionCards.ts`).
+It says who answers a crewmate's decision card in that repository: Ask me (`ask`), Recommend defaults (`recommend`) or Decide automatically (`choose`) (`src/shared/decisionCards.ts`).
 Every repository reads Ask me until a person picks another value: the `repos.decision_cards` column is null on every existing row, and an unknown or missing value reads `ask`.
 The personal workspace has no row and always asks; so does a task with no repository, which covers lessons, since they run in the personal workspace.
 Only Settings and `app_change` project-settings on the captain's exact words or an Apply on its change card write the value; a repository's `.infinitary/settings.json` never sets it (`docs/project-files.md`).
@@ -138,28 +138,30 @@ A task can override its repository with its own value, kept in `shape.policies.d
 It is not a merge policy: it moves no policy revision and applies to an answer task as well as work (`decisionCardsFor`).
 The task's record names the setting with its source when it is not Ask me (`TaskDetail.decisionCards`).
 
-When a crewmate's decision card first reaches the stage (`CardRelease`), `CardActions.chooseAutomatically` asks `automaticChoice` (`src/core/orchestrator/automaticChoice.ts`) whether the app answers it.
+When a crewmate's decision card first reaches the stage (`CardRelease`), `CardActions.chooseAutomatically` asks `automaticChoice` (`src/core/orchestrator/automaticChoice.ts`) whether the app answers it, and `recommendedPicks` whether it picks answers for the captain.
 It answers only from typed facts, never the card's words.
 All of these must hold:
 
-- the setting is not Ask me, and the card's author is a crewmate on an active work task in a project, not one reading strangers' words;
+- the setting is Decide automatically to answer it, or Recommend defaults to pick in it, and the card's author is a crewmate on an active work task in a project, not one reading strangers' words;
 - no action on the card carries an effect, a care or a passed hold, so a merge, a settle, a kept write, an opened setting or a standing yes always waits;
 - the card has no `allows` yes, validation question, browser handoff, required actions or `design_only`;
 - exactly one action is the default, and it carries no Not until and does not decline;
 - every required question has an answer a skip would send (`recommendedAnswers` in `src/core/pi/cardLint.ts`, read as the frame bridge reads a skip: a marked option first, then a picked one, a select's opening option or a text field's prefill).
 
-A card that fails any of these waits for the captain as before, and so does a card that comes back after the captain's reply or one held from before a restart that reaches the stage as the app starts.
-The choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Chosen automatically: …") and the crewmate's wake all say the app chose it, never the captain.
+A card that fails any of these waits for the captain as before, unpicked, and so does a card that comes back after the captain's reply or one held from before a restart that reaches the stage as the app starts.
+
+Recommend defaults leaves the card waiting for the captain and writes every answer a skip would send into the card's draft (`CardDrafts.prefill`), as a window's pick would, so each window and the phone show the recommended options picked and one press of the default sends them as the captain's own choice.
+The draft goes to the windows after the cards broadcast that carries the card, since a window takes a live draft only for a card its stack holds; a question a window already picked keeps its pick.
+Nothing is chosen, no note goes up and the crewmate hears nothing until the captain presses.
+Under Decide automatically, the choice goes through the click's own resolution with the actor `host` and evidence source `host`, so the record, the past card ("Decided automatically: …") and the crewmate's wake all say the app chose it, never the captain.
 The row's resolution reads `host:<action>`.
 Only the readers that ask for the app's choice (`newestResolutionForTask` with `app`) take it as the card's answer: an approved plan's parts start from its answers, the unfiled-plan reminder sees the approval, and a successor's brief says the app chose.
 Every other read leaves it out, so it never stands as the captain's consent: the first mate's list of the captain's choices and knowledge `retire_many`'s approval (`docs/knowledge.md`) read only the captain's.
 Its `action` observation carries `automatic`, the value, whether it was the task's or the project's, and the repository (`docs/card-evidence.md`).
 The crewmate hears the choice and every answer taken, and that the captain may still reply to change course; a review's finding card is chosen under the reviewed task's setting and reaches its builder as the captain's choice would (`reviewChoice`), and an answer task's close carries `automatic` to the first mate.
-Choose automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate, and the note outlives its task's delivered close, as a crewmate's note does.
-Choose quietly puts up no card and writes the choice as a news note on the task, which Activity shows.
-The check runs before any broadcast, so a quiet card never reaches a window or a phone.
+Decide automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate, and the note outlives its task's delivered close, as a crewmate's note does.
 
-`src/core/orchestrator/automaticChoice.test.ts` runs every combination of setting, task setting, repository kind, effect, consent and default flags through `decisionCardsFor` and `automaticChoice`, and refuses any choice on a card with a consent or an effect, or whose effective setting is Ask me.
+`src/core/orchestrator/automaticChoice.test.ts` runs every combination of setting, task setting, repository kind, effect, consent and default flags through `decisionCardsFor`, `automaticChoice` and `recommendedPicks`; it refuses any choice on a card with a consent or an effect, or whose effective setting is not Decide automatically, and any pick on a card Decide automatically would not answer.
 
 ## Notes
 

@@ -2,9 +2,11 @@
  * The app's own choice on a crewmate's decision card under the Decision
  * cards setting (docs/fleet.md, "Decision cards"). The captain's words on
  * the approved plan: "it should be a user choice per project or repo, so it
- * doesn't apply to everyone", the option is called "choose automatically",
- * and "make sure this can be overriden at task level". Each case raises a
- * card through a crewmate's turn and reads the record, the stage and what
+ * doesn't apply to everyone" and "make sure this can be overriden at task
+ * level"; and on its merge card: "the 2nd option should be named
+ * “recommend defaults” (and make behavior reflect that as well)" and "let’s
+ * use “decide automatically” as the 3rd". Each case raises a card through a
+ * crewmate's turn and reads the record, the stage, the card's draft and what
  * the crewmate heard.
  */
 
@@ -79,12 +81,8 @@ async function raised(given: Raised) {
   return { ...h, crewmate, taskId, card, heard };
 }
 
-function quietNotes(h: Awaited<ReturnType<typeof raised>>) {
-  return h.tasks
-    .timeline(h.taskId)
-    .filter((event) => event.kind === "note")
-    .map((event) => event.text)
-    .filter((text) => text.includes("Build it") && text.includes("Pick the readings store"));
+function draftOf(h: Awaited<ReturnType<typeof raised>>) {
+  return h.cardDrafts.read().find((draft) => draft.cardId === h.card?.id)?.answers ?? [];
 }
 
 describe("a crewmate's decision card under the Decision cards setting", () => {
@@ -94,10 +92,10 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
     expect(h.supervisor.cards.snapshot().map((card) => card.id)).not.toContain(
       automaticChoiceNoteId(h.card?.id ?? ""),
     );
-    expect(quietNotes(h)).toEqual([]);
+    expect(draftOf(h)).toEqual([]);
   });
 
-  it("chooses the default action and the recommended answer in a project set to Choose automatically, as the app, and shows a note", async () => {
+  it("chooses the default action and the recommended answer in a project set to Decide automatically, as the app, and shows a note", async () => {
     const h = await raised({ project: "choose" });
     const shown = h.supervisor.cards.snapshot().filter((card) => card.taskId === h.taskId);
     // The decision is gone; the only card left is the app's note saying what it chose.
@@ -138,26 +136,20 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
     });
   });
 
-  it("chooses with no card in a project set to Choose quietly, and keeps the choice on the task", async () => {
-    const h = await raised({ project: "quiet" });
-    expect(h.supervisor.cards.snapshot().filter((card) => card.taskId === h.taskId)).toEqual([]);
-    // The Mac notifier and the phone pushes observe the cards broadcast, so a card no
-    // broadcast carries reaches neither.
-    h.supervisor.cards.flushBroadcast();
-    const decisionId = h.supervisor.cards.newestResolutionForTask(h.taskId, undefined, true)?.card
-      .id;
-    expect(decisionId).toBeDefined();
-    expect(h.cardBroadcasts.length).toBeGreaterThan(0);
-    expect(h.cardBroadcasts.flat().filter((card) => card.taskId === h.taskId)).toEqual([]);
-    const past = h.supervisor.cards.past(decisionId ?? "");
-    expect(past?.ending).toMatchObject({ how: "chose", by: "host", label: "Build it" });
-    expect(past && pastCardEndingWords(past)).toBe(
-      m.pastEndingChosenAutomatically({ label: "Build it" }),
-    );
-    expect(quietNotes(h)).toEqual([
-      m.taskNoteChosenQuietly({ title: "Pick the readings store", label: "Build it" }),
+  it("leaves the card for the captain with its recommended answer picked in a project set to Recommend defaults", async () => {
+    const h = await raised({ project: "recommend" });
+    expect(
+      h.supervisor.cards
+        .snapshot()
+        .filter((card) => card.taskId === h.taskId)
+        .map((card) => card.title),
+    ).toEqual(["Pick the readings store"]);
+    // The pick sits in the card's draft, as a window's pick would, so one press of Build it sends it.
+    expect(draftOf(h)).toEqual([
+      { name: "store", values: ["sqlite"], labels: ["SQLite file"], changed: false },
     ]);
-    expect(h.heard.join("\n")).toContain("with no card");
+    expect(h.supervisor.cards.newestResolutionForTask(h.taskId, undefined, true)).toBeUndefined();
+    expect(h.heard.join("\n")).not.toContain("automatically");
   });
 
   it("follows the task's own setting over its project's, both ways", async () => {
@@ -185,12 +177,11 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
       ],
     });
     expect(h.card?.title).toBe("Pick the readings store");
-    expect(quietNotes(h)).toEqual([]);
   });
 
   it("leaves a card whose required question recommends nothing for the captain", async () => {
     const h = await raised({
-      project: "quiet",
+      project: "choose",
       body: PLAN_BODY.replace(" data-inf-recommended", ""),
     });
     expect(h.card?.title).toBe("Pick the readings store");

@@ -51,7 +51,6 @@
     "other": "{count} Elemente, die sein Crewmitglied hinterlassen hat, {size}"
   },
   "taskMoveWithFirstmate": "Sie liegt bei deinem ersten Offizier.",
-  "taskNoteChosenQuietly": "„{label}“ bei „{title}“ automatisch gewählt, nach der Einstellung Entscheidungskarten.",
   "taskNoteReworkHeld": "Die Karte zum Zusammenführen „{title}“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.",
   "taskNoteSameFiles": "{head} hat dieselben Dateien wie {reviewed}, daher gelten das Review und der Nachweis dort auch hierfür.",
   "taskOverrideDirectionGone": "Deine Vorgabe d:{direction} gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: {holds}.",

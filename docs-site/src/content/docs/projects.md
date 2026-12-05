@@ -180,8 +180,8 @@ While it is on, each pull request opens as a draft, and **Send for review** on i
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
 **Decision cards** decides who answers a crewmate's decision cards in this repository.
 **Ask me**, the default, waits for you on every card.
-**Choose automatically** takes each card's suggested choice and recommended answers at once, and a note shows what was chosen; reply under it to change course.
-**Choose quietly** does the same with no note, and keeps each choice in **Activity** and on the task.
+**Recommend defaults** still waits for you, with each card's recommended answers already picked, so one press of its suggested choice accepts them.
+**Decide automatically** takes each card's suggested choice and recommended answers at once, and a note shows what was decided; reply under it to change course.
 Merging, secrets, spending, sign-ins and other consents always ask you.
 To set it for one task alone, ask your first mate.
 

@@ -269,8 +269,8 @@ export const PROJECT_ROW_WORDS = {
   get chooses() {
     return m.settingsProjectsRowChooses();
   },
-  get choosesQuietly() {
-    return m.settingsProjectsRowChoosesQuietly();
+  get recommends() {
+    return m.settingsProjectsRowRecommends();
   },
   get noChecks() {
     return m.settingsProjectsRowNoChecks();
@@ -313,8 +313,8 @@ export function projectRowWords(
   if (repo.autonomy) words.push(PROJECT_ROW_WORDS.mergesOnItsOwn);
   if (repo.rigor === "quick") words.push(PROJECT_ROW_WORDS.quick);
   if (repo.rigor === "reviewed") words.push(PROJECT_ROW_WORDS.careful);
+  if (repo.decisionCards === "recommend") words.push(PROJECT_ROW_WORDS.recommends);
   if (repo.decisionCards === "choose") words.push(PROJECT_ROW_WORDS.chooses);
-  if (repo.decisionCards === "quiet") words.push(PROJECT_ROW_WORDS.choosesQuietly);
   if (repo.noChecks && readsPullRequestChecks(repo)) words.push(PROJECT_ROW_WORDS.noChecks);
   if (runsWhere && repo.runsOn && repo.runsOn !== AUTOMATIC_COMPUTER)
     words.push(PROJECT_ROW_WORDS.runs(runsWhere));

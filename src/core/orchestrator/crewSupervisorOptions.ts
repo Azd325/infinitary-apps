@@ -817,6 +817,13 @@ export type CrewSupervisorOptions = {
   };
   broadcastEvent: (event: FmEvent) => void;
   broadcastCards: (cards: Card[]) => void;
+  /**
+   * Picks answers in an open card's unsent draft, as a window's pick would
+   * (Recommend defaults, docs/fleet.md "Decision cards"), through the drafts'
+   * one writer (`CardDrafts.prefill`); a question a window already picked
+   * keeps its pick.
+   */
+  prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */

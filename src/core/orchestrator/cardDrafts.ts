@@ -13,7 +13,8 @@ import type { AppDatabase } from "../storage/db";
 /**
  * Each open card's unsent draft (docs/card-authoring.md, "Unsent picks
  * follow you"): the one writer of `card_drafts`. Every window that shows a
- * card reads its draft at each welcome and sends what it changed; each
+ * card reads its draft at each welcome and sends what it changed, and the
+ * app writes Recommend defaults' picks as a card arrives (`prefill`); each
  * change goes to every window as a live frame (`inf:cards:draft`), never
  * through the journal. The table's triggers delete a card's draft in the
  * same write that resolves or removes the card, and a change for a card
@@ -83,6 +84,35 @@ export class CardDrafts {
    * may send in size or count.
    */
   change(cardId: string, change: CardDraftChange): CardDraftChanged {
+    return this.write(cardId, change, true);
+  }
+
+  /**
+   * The app's own picks in a card that just reached the stage (Recommend
+   * defaults, docs/fleet.md "Decision cards"), kept like a window's change
+   * at revision 0, so a question a window already picked keeps its pick.
+   * Returns the draft to push, which the caller sends after the cards
+   * broadcast that carries the card: a window takes a live draft only for a
+   * card its stack holds. Undefined when nothing moved.
+   */
+  prefill(
+    cardId: string,
+    lifecycle: string | undefined,
+    answers: FrameAnswer[],
+  ): CardDraft | undefined {
+    const changed = this.write(
+      cardId,
+      { since: 0, ...(lifecycle ? { lifecycle } : {}), answers },
+      false,
+    );
+    return "draft" in changed && changed.moved ? changed.draft : undefined;
+  }
+
+  private write(
+    cardId: string,
+    change: CardDraftChange,
+    push: boolean,
+  ): CardDraftChanged & { moved?: true } {
     const result = this.db.transaction((): CardDraftChanged & { moved?: true } => {
       const card = this.db
         .prepare<[string], Card>(
@@ -131,7 +161,7 @@ export class CardDrafts {
       if (error instanceof DraftTooLarge) return { refused: "too-large" };
       throw error;
     }
-    if ("draft" in changed) {
+    if ("draft" in changed && push) {
       const { moved, ...answer } = changed;
       if (moved) this.push(answer.draft);
       return answer;

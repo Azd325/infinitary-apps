@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "edc614bcb2a15788"
+    "4a54f44d31b57b59"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -207,8 +207,8 @@ Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et
 Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.
 **Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
 **Me demander**, le réglage par défaut, vous attend sur chaque carte.
-**Choisir automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été choisi ; répondez dessous pour changer de cap.
-**Choisir discrètement** fait de même sans note, et garde chaque choix dans **Activité** et sur la tâche.
+**Proposer les choix par défaut** vous attend toujours, avec les réponses recommandées de chaque carte déjà cochées : un clic sur son option proposée les accepte.
+**Décider automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été décidé ; répondez dessous pour changer de cap.
 La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.
 Pour le régler sur une seule tâche, demandez à votre second.
 

@@ -10865,29 +10865,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsDecisionCardsChoose() {
     switch (currentLanguage()) {
       case "ar":
-        return `الاختيار تلقائيًا`;
+        return `القرار تلقائيًا`;
       case "de":
-        return `Automatisch wählen`;
+        return `Automatisch entscheiden`;
       case "es":
-        return `Elegir automáticamente`;
+        return `Decidir automáticamente`;
       case "fr":
-        return `Choisir automatiquement`;
+        return `Décider automatiquement`;
       case "ja":
-        return `自動で選ぶ`;
+        return `自動で決める`;
       case "ko":
-        return `자동으로 선택`;
+        return `자동으로 결정`;
       case "pt-BR":
-        return `Escolher automaticamente`;
+        return `Decidir automaticamente`;
       case "zh-Hans":
-        return `自动选择`;
+        return `自动决定`;
       case "zh-Hant":
-        return `自動選擇`;
+        return `自動決定`;
       case "en-XA":
-        return `[Çĥööšé áûţöɱáţîçáļļý ~~~~~~~]`;
+        return `[Ðéçîðé áûţöɱáţîçáļļý ~~~~~~~]`;
       case "ar-XB":
-        return `‮Choose automatically‬`;
+        return `‮Decide automatically‬`;
     }
-    return `Choose automatically`;
+    return `Decide automatically`;
   }
   function settingsProjectsDecisionCardsChooseDescription() {
     switch (currentLanguage()) {
@@ -10943,59 +10943,59 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merging, secrets, spending, sign-ins and other consents always ask you.`;
   }
-  function settingsProjectsDecisionCardsQuiet() {
+  function settingsProjectsDecisionCardsRecommend() {
     switch (currentLanguage()) {
       case "ar":
-        return `الاختيار بهدوء`;
+        return `اقتراح الافتراضيات`;
       case "de":
-        return `Still wählen`;
+        return `Standards vorschlagen`;
       case "es":
-        return `Elegir en silencio`;
+        return `Recomendar por defecto`;
       case "fr":
-        return `Choisir discrètement`;
+        return `Proposer les choix par défaut`;
       case "ja":
-        return `静かに選ぶ`;
+        return `既定をおすすめ`;
       case "ko":
-        return `조용히 선택`;
+        return `기본값 추천`;
       case "pt-BR":
-        return `Escolher em silêncio`;
+        return `Recomendar padrões`;
       case "zh-Hans":
-        return `安静地选择`;
+        return `推荐默认`;
       case "zh-Hant":
-        return `安靜地選擇`;
+        return `推薦預設`;
       case "en-XA":
-        return `[Çĥööšé ǫûîéţļý ~~~~~]`;
+        return `[Ŕéçöɱɱéñð ðéƒáûļţš ~~~~~~]`;
       case "ar-XB":
-        return `‮Choose quietly‬`;
+        return `‮Recommend defaults‬`;
     }
-    return `Choose quietly`;
+    return `Recommend defaults`;
   }
-  function settingsProjectsDecisionCardsQuietDescription() {
+  function settingsProjectsDecisionCardsRecommendDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `يأخذ التطبيق فورًا الخيار الافتراضي والإجابات الموصى بها من فرد الطاقم دون بطاقة؛ ويُحفظ كل اختيار في النشاط وفي المهمة.`;
+        return `كل قرار ما زال ينتظرك، مع تحديد الخيار الافتراضي والإجابات الموصى بها من فرد الطاقم مسبقًا، فتكفي ضغطة واحدة لقبولها.`;
       case "de":
-        return `Die App übernimmt sofort die Standardwahl und die empfohlenen Antworten des Crewmitglieds, ohne Karte; jede Wahl steht in Aktivität und bei der Aufgabe.`;
+        return `Jede Entscheidung wartet weiter auf dich, mit der Standardwahl und den empfohlenen Antworten des Crewmitglieds schon ausgewählt, sodass ein Klick sie übernimmt.`;
       case "es":
-        return `La app toma al instante la opción por defecto y las respuestas recomendadas del tripulante, sin tarjeta; cada elección queda en Actividad y en la tarea.`;
+        return `Cada decisión sigue esperándote, con la opción por defecto y las respuestas recomendadas del tripulante ya marcadas, así que un toque las acepta.`;
       case "fr":
-        return `L’app prend aussitôt l’option par défaut et les réponses recommandées de l’équipier, sans carte ; chaque choix est gardé dans Activité et sur la tâche.`;
+        return `Chaque décision vous attend toujours, avec l’option par défaut et les réponses recommandées de l’équipier déjà cochées : un seul clic les accepte.`;
       case "ja":
-        return `アプリが乗組員の既定の選択と推奨の回答をカードなしですぐに選び、選んだ内容はアクティビティとタスクに残します。`;
+        return `判断はこれまでどおりあなたを待ちますが、乗組員の既定の選択と推奨の回答があらかじめ選ばれていて、ワンタップで受け入れられます。`;
       case "ko":
-        return `앱이 선원의 기본 선택과 추천 답을 카드 없이 바로 고르고, 각 선택은 활동과 작업에 남겨요.`;
+        return `결정은 여전히 선장님을 기다리지만, 선원의 기본 선택과 추천 답이 미리 골라져 있어 한 번 누르면 받아들여져요.`;
       case "pt-BR":
-        return `O app aceita na hora a opção padrão e as respostas recomendadas do tripulante, sem cartão; cada escolha fica em Atividade e na tarefa.`;
+        return `Cada decisão continua esperando por você, com a opção padrão e as respostas recomendadas do tripulante já marcadas, então um toque as aceita.`;
       case "zh-Hans":
-        return `应用会立刻采用船员的默认选项和推荐答案，不显示卡片；每次的选择记录在动态和任务里。`;
+        return `每个决定仍然等你来选，船员的默认选项和推荐答案已预先选好，点一下即可接受。`;
       case "zh-Hant":
-        return `應用程式會立刻採用船員的預設選項和推薦答案，不顯示卡片；每次的選擇記錄在動態和任務裡。`;
+        return `每個決定仍然等你來選，船員的預設選項和推薦答案已預先選好，點一下即可接受。`;
       case "en-XA":
-        return `[Ţĥé áþþ ţáķéš ţĥé çŕéŵɱáţé'š ðéƒáûļţ áñð ŕéçöɱɱéñðéð áñšŵéŕš áţ öñçé, ŵîţĥ ñö çáŕð; éáçĥ çĥöîçé îš ķéþţ îñ Åçţîṽîţý áñð öñ ţĥé ţášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éáçĥ ðéçîšîöñ šţîļļ ŵáîţš ƒöŕ ýöû, ŵîţĥ ţĥé çŕéŵɱáţé'š ðéƒáûļţ áñð ŕéçöɱɱéñðéð áñšŵéŕš áļŕéáðý þîçķéð, šö öñé þŕéšš áççéþţš ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The app takes the crewmate's default and recommended answers at once, with no card; each choice is kept in Activity and on the task.‬`;
+        return `‮Each decision still waits for you, with the crewmate's default and recommended answers already picked, so one press accepts them.‬`;
     }
-    return `The app takes the crewmate's default and recommended answers at once, with no card; each choice is kept in Activity and on the task.`;
+    return `Each decision still waits for you, with the crewmate's default and recommended answers already picked, so one press accepts them.`;
   }
   function settingsProjectsDelivery() {
     switch (currentLanguage()) {
@@ -11641,56 +11641,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsRowChooses() {
     switch (currentLanguage()) {
       case "ar":
-        return `يختار تلقائيًا`;
+        return `يقرر تلقائيًا`;
       case "de":
-        return `wählt automatisch`;
+        return `entscheidet automatisch`;
       case "es":
-        return `elige automáticamente`;
+        return `decide automáticamente`;
       case "fr":
-        return `choisit automatiquement`;
+        return `décide automatiquement`;
       case "ja":
-        return `自動で選ぶ`;
+        return `自動で決める`;
       case "ko":
-        return `자동으로 선택`;
+        return `자동으로 결정`;
       case "pt-BR":
-        return `escolhe automaticamente`;
+        return `decide automaticamente`;
       case "zh-Hans":
-        return `自动选择`;
+        return `自动决定`;
       case "zh-Hant":
-        return `自動選擇`;
+        return `自動決定`;
       case "en-XA":
-        return `[çĥööšéš áûţöɱáţîçáļļý ~~~~~~~]`;
+        return `[ðéçîðéš áûţöɱáţîçáļļý ~~~~~~~]`;
       case "ar-XB":
-        return `‮chooses automatically‬`;
+        return `‮decides automatically‬`;
     }
-    return `chooses automatically`;
-  }
-  function settingsProjectsRowChoosesQuietly() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يختار بهدوء`;
-      case "de":
-        return `wählt still`;
-      case "es":
-        return `elige en silencio`;
-      case "fr":
-        return `choisit discrètement`;
-      case "ja":
-        return `静かに選ぶ`;
-      case "ko":
-        return `조용히 선택`;
-      case "pt-BR":
-        return `escolhe em silêncio`;
-      case "zh-Hans":
-        return `安静地选择`;
-      case "zh-Hant":
-        return `安靜地選擇`;
-      case "en-XA":
-        return `[çĥööšéš ǫûîéţļý ~~~~~]`;
-      case "ar-XB":
-        return `‮chooses quietly‬`;
-    }
-    return `chooses quietly`;
+    return `decides automatically`;
   }
   function settingsProjectsRowLinked() {
     switch (currentLanguage()) {
@@ -11772,6 +11745,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮builds in place‬`;
     }
     return `builds in place`;
+  }
+  function settingsProjectsRowRecommends() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقترح الافتراضيات`;
+      case "de":
+        return `schlägt Standards vor`;
+      case "es":
+        return `recomienda por defecto`;
+      case "fr":
+        return `propose les choix par défaut`;
+      case "ja":
+        return `既定をおすすめ`;
+      case "ko":
+        return `기본값 추천`;
+      case "pt-BR":
+        return `recomenda padrões`;
+      case "zh-Hans":
+        return `推荐默认`;
+      case "zh-Hant":
+        return `推薦預設`;
+      case "en-XA":
+        return `[ŕéçöɱɱéñðš ðéƒáûļţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮recommends defaults‬`;
+    }
+    return `recommends defaults`;
   }
   function settingsProjectsRowRuns(input) {
     const where = input.where;
@@ -16511,10 +16511,10 @@ ${events}` : prompt;
   function isCustomApiProvider(provider) {
     return /^fm-custom-[a-f0-9]{16}$/.test(provider);
   }
-  const DECISION_CARDS = ["ask", "choose", "quiet"];
+  const DECISION_CARDS = ["ask", "recommend", "choose"];
   const decisionCardsSchema = _enum(DECISION_CARDS);
   strictObject({
-    setting: _enum(["choose", "quiet"]),
+    setting: literal("choose"),
     source: _enum(["task", "project"]),
     repoId: string()
   });
@@ -16528,13 +16528,13 @@ ${events}` : prompt;
     },
     label(value) {
       if (value === "choose") return settingsProjectsDecisionCardsChoose();
-      if (value === "quiet") return settingsProjectsDecisionCardsQuiet();
+      if (value === "recommend") return settingsProjectsDecisionCardsRecommend();
       return settingsProjectsDecisionCardsAsk();
     },
     /** What the row says under its name, by its value. */
     description(value) {
       if (value === "choose") return settingsProjectsDecisionCardsChooseDescription();
-      if (value === "quiet") return settingsProjectsDecisionCardsQuietDescription();
+      if (value === "recommend") return settingsProjectsDecisionCardsRecommendDescription();
       return settingsProjectsDecisionCardsAskDescription();
     },
     /** The fixed line under every value: what always waits. */
@@ -21941,8 +21941,8 @@ ${events}` : prompt;
     get chooses() {
       return settingsProjectsRowChooses();
     },
-    get choosesQuietly() {
-      return settingsProjectsRowChoosesQuietly();
+    get recommends() {
+      return settingsProjectsRowRecommends();
     },
     get noChecks() {
       return settingsProjectsRowNoChecks();
@@ -21960,8 +21960,8 @@ ${events}` : prompt;
     if (repo.autonomy) words.push(PROJECT_ROW_WORDS.mergesOnItsOwn);
     if (repo.rigor === "quick") words.push(PROJECT_ROW_WORDS.quick);
     if (repo.rigor === "reviewed") words.push(PROJECT_ROW_WORDS.careful);
+    if (repo.decisionCards === "recommend") words.push(PROJECT_ROW_WORDS.recommends);
     if (repo.decisionCards === "choose") words.push(PROJECT_ROW_WORDS.chooses);
-    if (repo.decisionCards === "quiet") words.push(PROJECT_ROW_WORDS.choosesQuietly);
     if (repo.noChecks && readsPullRequestChecks(repo)) words.push(PROJECT_ROW_WORDS.noChecks);
     if (runsWhere && repo.runsOn && repo.runsOn !== AUTOMATIC_COMPUTER)
       words.push(PROJECT_ROW_WORDS.runs(runsWhere));
