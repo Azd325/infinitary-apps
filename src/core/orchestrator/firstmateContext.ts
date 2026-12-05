@@ -56,6 +56,7 @@ import {
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
+import { ageText } from "./savedPlan";
 import {
   answersWithAuthorWordsMarked,
   readerDataLine,
@@ -1265,13 +1266,6 @@ function scheduleTextOf(record: ScheduleRecord): string {
   return record.state === "paused" || record.state === "draft"
     ? `${scheduleText(record.spec)} (${record.state})`
     : scheduleText(record.spec);
-}
-
-function ageText(ms: number): string {
-  const minutes = Math.floor(Math.max(0, ms) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
 }
 
 /** The status word an index row shows: the record's, or its activity while active. */

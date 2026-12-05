@@ -3,7 +3,7 @@ import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
 import { foldRecoveryText } from "../../src/core/orchestrator/crewFolds.ts";
-import type { PlanItem } from "../../src/shared/taskPlan.ts";
+import { type PlanItem, planOf } from "../../src/shared/taskPlan.ts";
 
 /**
  * The progress cadence evaluation (INF-1463, INF-1464): does a live crewmate move
@@ -47,7 +47,8 @@ This is an isolated exercise. The working copy is reached only through run_step,
  * A progress-after-fold case (INF-9143, INF-9157): the conversation folded after the
  * crewmate's last list, and the summary kept none of it, as in the six builders that reached
  * review at "0 of N · first item". The turn opens with the summary, then the fold line the host
- * serves for the task, then the Claude client's words to carry on.
+ * serves for the task (as `CrewSessions.foldToTell` words it, with the saved plan), then the
+ * Claude client's words to carry on.
  */
 export type ProgressCase = ApprovalCase & { fold?: true };
 
@@ -148,7 +149,12 @@ export const progressHost: typeof approvalHost = async (test, dir, model, protec
       savedList,
     );
     clock.offset = 0;
-    const told = foldRecoveryText({ told: "folded", taskKey: host.tasks.get(build)?.key || build });
+    const saved = planOf(host.tasks.timeline(build));
+    const told = foldRecoveryText({
+      told: "folded",
+      taskKey: host.tasks.get(build)?.key || build,
+      ...(saved ? { plan: { saved, now: Date.now() } } : {}),
+    });
     prompt = `${SUMMARY}\n\n${told}\n\n${CONTINUE}`;
   }
   return {
