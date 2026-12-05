@@ -34,28 +34,28 @@ export type HomeUpkeep = {
     getFirstmateAccount: () => string | null;
     setFirstmateAccount: (accountId: string | null) => void;
   };
-  slots: { forgetProvider: (providerId: string) => void; reconcile?: () => void };
+  slots: { forgetProvider: (providerId: string) => void; reconcile: () => void };
   /** These two end the conversations bound to a custom connection before its account goes. */
   firstmate: {
     disconnectAccount: (accountId: string) => Promise<unknown>;
-    boundAccount?: () => string | null | undefined;
-    isBusy?: () => boolean;
+    boundAccount: () => string | null | undefined;
+    isBusy: () => boolean;
   };
   sessions: {
     disconnectAccount: (accountId: string) => Promise<unknown>;
-    accountHasActiveTurns?: (accountId: string) => boolean;
+    accountHasActiveTurns: (accountId: string) => boolean;
   };
   emit: (channel: "inf:models:changed", payload: { ok: true }) => void;
 };
 
 export type HomeForges = {
   view: () => ForgesView;
-  signIn?: (host: string) => Promise<ForgeSignInFlow> | ForgeSignInFlow;
-  signInWithBrowser?: (input: ForgeBrowserSignIn) => Promise<ForgeSignInFlow> | ForgeSignInFlow;
-  signInWithKey?: (input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
-  signInWithCli?: (address: string) => Promise<ForgeCliSignInResult>;
-  cancel?: () => void;
-  signOut?: (host: string) => void;
+  signIn: (host: string) => Promise<ForgeSignInFlow> | ForgeSignInFlow;
+  signInWithBrowser: (input: ForgeBrowserSignIn) => Promise<ForgeSignInFlow> | ForgeSignInFlow;
+  signInWithKey: (input: ForgeKeySignIn) => Promise<ForgeKeySignInResult>;
+  signInWithCli: (address: string) => Promise<ForgeCliSignInResult>;
+  cancel: () => void;
+  signOut: (host: string) => void;
 };
 
 export type HomeComputerOptions = {
@@ -106,6 +106,8 @@ export function homeComputer(options: HomeComputerOptions): Computer {
         addHere(options, providerId, type, addOptions, bridge),
       signIn: (accountId, signInOptions, bridge) =>
         signInHere(options, accountId, signInOptions, bridge),
+      answer: (promptId, value, bridge) => bridge.answer(promptId, value),
+      cancel: (bridge) => bridge.cancel(),
       custom: {
         profiles: () => options.vault.customProfiles(),
         review: (baseUrl, mode, pem) => options.vault.customReview(baseUrl, mode, pem),
@@ -121,25 +123,12 @@ export function homeComputer(options: HomeComputerOptions): Computer {
         recheck: (accountId) => recheckCustomHere(options, accountId),
       },
       forges: {
-        signIn: (host) => {
-          if (!options.forges.signIn) throw new Error("Forge sign-in is unavailable.");
-          return options.forges.signIn(host);
-        },
-        signInBrowser: (input) => {
-          if (!options.forges.signInWithBrowser)
-            throw new Error("Forge browser sign-in is unavailable.");
-          return options.forges.signInWithBrowser(input);
-        },
-        signInKey: (input) => {
-          if (!options.forges.signInWithKey) throw new Error("Forge key sign-in is unavailable.");
-          return options.forges.signInWithKey(input);
-        },
-        signInCli: (address) => {
-          if (!options.forges.signInWithCli) throw new Error("Forge CLI sign-in is unavailable.");
-          return options.forges.signInWithCli(address);
-        },
-        cancel: () => options.forges.cancel?.(),
-        signOut: (host) => options.forges.signOut?.(host),
+        signIn: (host) => options.forges.signIn(host),
+        signInBrowser: (input) => options.forges.signInWithBrowser(input),
+        signInKey: (input) => options.forges.signInWithKey(input),
+        signInCli: (address) => options.forges.signInWithCli(address),
+        cancel: () => options.forges.cancel(),
+        signOut: (host) => options.forges.signOut(host),
       },
     },
     copies: options.copies,
@@ -186,7 +175,7 @@ async function addHere(
   const views = await options.vault.views();
   const added = views.find((view) => view.id === record.id);
   if (!added) throw new Error("The account was not registered.");
-  options.upkeep.slots.reconcile?.();
+  options.upkeep.slots.reconcile();
   // Its own catalog, in the background: nothing waits on it.
   void options.upkeep.served.refresh(record.id);
   // The gate may just have closed: the first time, that is the welcome.
@@ -224,10 +213,9 @@ async function saveCustomHere(
   const replacement = vault.customReplacement(draftId);
   if (
     replacement &&
-    (upkeep.sessions.accountHasActiveTurns?.(replacement) ||
-      ((upkeep.firstmate.boundAccount?.() ?? upkeep.settings.getFirstmateAccount()) ===
-        replacement &&
-        upkeep.firstmate.isBusy?.()))
+    (upkeep.sessions.accountHasActiveTurns(replacement) ||
+      ((upkeep.firstmate.boundAccount() ?? upkeep.settings.getFirstmateAccount()) === replacement &&
+        upkeep.firstmate.isBusy()))
   )
     throw new Error(
       "Matching work is still running. Apply this checked replacement once it is idle.",
@@ -235,7 +223,7 @@ async function saveCustomHere(
   const record = await vault.customSave(draftId, paused);
   // A connection approved from the file starts following it at once.
   after?.reapplyCustomFile?.();
-  upkeep.slots.reconcile?.();
+  upkeep.slots.reconcile();
   void options.firstRun().reconcile();
   const view = vault.customViews().find((entry) => entry.accountId === record.id);
   if (!view) throw new Error("This connection could not be saved.");
@@ -245,7 +233,7 @@ async function saveCustomHere(
 
 async function recheckCustomHere(options: HomeComputerOptions, accountId: string) {
   const view = await options.vault.customRecheck(accountId);
-  options.upkeep.slots.reconcile?.();
+  options.upkeep.slots.reconcile();
   void options.firstRun().reconcile();
   modelsChanged(options.upkeep);
   return view;

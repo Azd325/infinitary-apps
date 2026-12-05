@@ -17,8 +17,8 @@ import type { ComputerCopiesSide } from "./copies";
 import { deviceComputer } from "./deviceComputer";
 import { homeComputer } from "./homeComputer";
 
-/** No sign-in where projects live, on either side: this suite is about accounts. */
-const NO_FORGES = { signIns: [], hosts: [] };
+/** One GitHub host offered on both sides so forge sign-in and cancel run against both adapters. */
+const GITHUB_FORGES = { signIns: [], hosts: [{ host: "github.com", name: "GitHub" }] };
 
 /** No working copy on either side, for the same reason (copies.bounded.test.ts holds them). */
 const NO_COPIES: ComputerCopiesSide = {
@@ -41,11 +41,11 @@ async function homeWorld(prefix: string) {
   const { vault, accounts } = await ownStore(prefix);
   const db = openInMemoryDatabase();
   const settings = new SettingsStore(db);
-  const told = { modelsChanged: 0 };
+  const told = { modelsChanged: 0, forgeCancels: 0 };
   const computer = homeComputer({
     providers: () => [],
     forges: {
-      view: () => ({ ...NO_FORGES, flow: null, ended: null }),
+      view: () => ({ ...GITHUB_FORGES, flow: null, ended: null }),
       signIn: () => ({
         host: "github.com",
         userCode: "ABCD",
@@ -60,7 +60,9 @@ async function homeWorld(prefix: string) {
       }),
       signInWithKey: async () => ({ ok: true as const, host: "gitlab.com" }),
       signInWithCli: async () => ({ ok: true as const, host: "github.com" }),
-      cancel: () => {},
+      cancel: () => {
+        told.forgeCancels += 1;
+      },
       signOut: () => {},
     },
     vault,
@@ -80,9 +82,13 @@ async function homeWorld(prefix: string) {
         speedExpiresAt: () => undefined,
       },
       settings,
-      slots: { forgetProvider: () => {} },
-      firstmate: { disconnectAccount: async () => {} },
-      sessions: { disconnectAccount: async () => {} },
+      slots: { forgetProvider: () => {}, reconcile: () => {} },
+      firstmate: {
+        disconnectAccount: async () => {},
+        boundAccount: () => null,
+        isBusy: () => false,
+      },
+      sessions: { disconnectAccount: async () => {}, accountHasActiveTurns: () => false },
       emit: () => {
         told.modelsChanged += 1;
       },
@@ -99,8 +105,10 @@ async function homeWorld(prefix: string) {
 }
 
 computerContract("the home's own", async () => {
-  const { computer, vault, accounts, close } = await homeWorld("infinitary-computer-port-home-");
-  return { world: { computer, vault, close }, accounts };
+  const { computer, vault, told, accounts, close } = await homeWorld(
+    "infinitary-computer-port-home-",
+  );
+  return { world: { computer, vault, forgeCancels: () => told.forgeCancels, close }, accounts };
 });
 
 describe("the home's own computer, signing out", () => {
@@ -136,6 +144,8 @@ computerContract("a computer that runs work's", async () => {
   let inReach = true;
   // The link between the two, called directly: the connection is not what this suite is about.
   let signIns: DeviceSignIns | undefined;
+  let forgeCancels = 0;
+  let stopForge: (() => void) | undefined;
   const host = new SignInHost({
     accounts: {
       vault,
@@ -149,7 +159,17 @@ computerContract("a computer that runs work's", async () => {
       accountList: LISTED,
       close: () => {},
     },
-    forges: { view: () => NO_FORGES, cancel: () => {} } as unknown as HeldForges,
+    forges: {
+      view: () => GITHUB_FORGES,
+      start: () =>
+        new Promise<void>((resolve) => {
+          stopForge = resolve;
+        }),
+      cancel: () => {
+        forgeCancels += 1;
+        stopForge?.();
+      },
+    } as unknown as HeldForges,
     tell: async (channel, args) => {
       if (!inReach || !signIns) throw new DeviceOutOfReachError();
       const [said] = args as [never];
@@ -187,6 +207,7 @@ computerContract("a computer that runs work's", async () => {
     world: {
       computer,
       vault,
+      forgeCancels: () => forgeCancels,
       drop: () => {
         inReach = false;
       },

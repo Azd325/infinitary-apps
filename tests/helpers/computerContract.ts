@@ -2,7 +2,7 @@ import { join } from "node:path";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/accountBackend";
 import type { Computer } from "../../src/core/computers/computers";
 import { createAccountStore } from "../../src/core/models/accountStore";
@@ -23,6 +23,8 @@ export type ComputerWorld = {
   computer: Computer;
   /** The store the computer's own sign-ins live in. */
   vault: AccountVault;
+  /** Number of times forge cancellation ran on that computer. */
+  forgeCancels?: () => number;
   /** Takes the computer out of reach; absent for one that never leaves it (the home). */
   drop?: () => void;
   close: () => Promise<void> | void;
@@ -255,14 +257,17 @@ export function computerContract(
       expect(w.vault.get(accounts.second)?.label).not.toBe("Away");
     });
 
-    it("serves custom connection profiles and draft cancel through the port", async () => {
+    it("serves custom connection profiles matching the computer's vault and cancels a draft", async () => {
       const { world: w } = await world();
       const profiles = await w.computer.signIns.custom.profiles();
-      expect(Array.isArray(profiles)).toBe(true);
-      expect(await w.computer.signIns.custom.cancel("no-such-draft")).toEqual({ ok: true });
+      expect(profiles).toEqual(w.vault.customProfiles());
+      expect(profiles.length).toBeGreaterThan(0);
+      const cancelSpy = vi.spyOn(w.vault, "customCancel");
+      expect(await w.computer.signIns.custom.cancel("draft-1")).toEqual({ ok: true });
+      expect(cancelSpy).toHaveBeenCalledWith("draft-1");
     });
 
-    it("starts account add and sign-in through the port and refuses unknown accounts", async () => {
+    it("adds an account into the computer's store, signs in again, answers/cancels flows and refuses unknown accounts", async () => {
       const { world: w, accounts } = await world();
       await w.computer.signIns.fresh();
       const bridge = {
@@ -282,18 +287,57 @@ export function computerContract(
           }),
       };
 
+      const beforeCount = (await w.vault.views()).length;
       const added = await w.computer.signIns.add(CLAUDE_PROVIDER_ID, "oauth", {}, bridge);
       expect("id" in added || "signInId" in added).toBe(true);
+      await vi.waitFor(async () => {
+        expect((await w.vault.views()).length).toBe(beforeCount + 1);
+      });
+      const afterAdd = await w.computer.signIns.fresh();
+      expect(afterAdd?.signIns.accounts.length).toBe(beforeCount + 1);
 
       const reauthed = await w.computer.signIns.signIn(accounts.claude, {}, bridge);
       expect("id" in reauthed || "signInId" in reauthed).toBe(true);
 
-      await expect(w.computer.signIns.signIn("acct-nobody", {}, bridge)).rejects.toThrow();
+      await expect(w.computer.signIns.signIn("acct-nobody", {}, bridge)).rejects.toThrow(
+        /no account|not found|unknown account/i,
+      );
+
+      let answeredPrompt = false;
+      let cancelledFlow = false;
+      const flowBridge = {
+        answer: () => {
+          answeredPrompt = true;
+          return { ok: true as const };
+        },
+        cancel: () => {
+          cancelledFlow = true;
+          return { ok: true as const };
+        },
+      };
+      if (w.computer.id === null) {
+        expect(await w.computer.signIns.answer("p1", "val", flowBridge)).toEqual({ ok: true });
+        expect(answeredPrompt).toBe(true);
+        expect(await w.computer.signIns.cancel(flowBridge)).toEqual({ ok: true });
+        expect(cancelledFlow).toBe(true);
+      } else {
+        await expect(
+          w.computer.signIns.answer("p1", "val", flowBridge, "missing-flow"),
+        ).rejects.toThrow("That sign-in is no longer running.");
+        expect(await w.computer.signIns.cancel(flowBridge, "missing-flow")).toEqual({ ok: true });
+      }
     });
 
-    it("cancels forge sign-ins through the port", async () => {
+    it("cancels a forge sign-in on that computer through the port", async () => {
       const { world: w } = await world();
-      await expect(Promise.resolve(w.computer.signIns.forges.cancel())).resolves.toBeUndefined();
+      await w.computer.signIns.fresh();
+      await w.computer.signIns.forges.signIn("github.com");
+      await w.computer.signIns.forges.cancel();
+      if (w.forgeCancels) {
+        await vi.waitFor(() => {
+          expect(w.forgeCancels?.()).toBe(1);
+        });
+      }
     });
   });
 }

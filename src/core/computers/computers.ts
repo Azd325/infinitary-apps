@@ -96,6 +96,12 @@ export type SignInBridge = {
   claudeSignInEnded?: (accountId: string) => void;
 };
 
+/** Home-side prompt-reply and cancel callbacks held by the dispatcher for running sign-ins. */
+export type SignInFlowBridge = {
+  answer: (promptId: string, value: string | null) => { ok: true };
+  cancel: () => { ok: true };
+};
+
 /** Custom API connection setup and recheck on one computer. */
 export type ComputerCustomSide = {
   profiles: () => Promise<CustomCapabilityProfile[]> | CustomCapabilityProfile[];
@@ -169,6 +175,15 @@ export type ComputerSignInsSide = {
     options: { another?: true },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
+  /** Answers a waiting sign-in prompt on that computer (`signInId` identifies a remote flow). */
+  answer: (
+    promptId: string,
+    value: string | null,
+    bridge: SignInFlowBridge,
+    signInId?: string,
+  ) => Promise<{ ok: true }> | { ok: true };
+  /** Cancels running sign-in flows on that computer (`signInId` identifies a remote flow). */
+  cancel: (bridge: SignInFlowBridge, signInId?: string) => Promise<{ ok: true }> | { ok: true };
   /** Custom API connection setup, checks and recheck on that computer. */
   readonly custom: ComputerCustomSide;
   /** Project-host sign-ins, cancellation and sign-out on that computer. */
@@ -197,6 +212,11 @@ export class ComputerPort {
   /** The home for null, or the computer that runs work with that id. */
   at(deviceId: string | null): Computer {
     return deviceId === null ? this.home : this.there(deviceId);
+  }
+
+  /** The computer owning a running sign-in flow: the home when no remote `signInId` is given. */
+  forSignIn(signInId: string | undefined): Computer {
+    return signInId === undefined ? this.home : this.there(signInId);
   }
 }
 

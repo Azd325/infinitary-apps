@@ -304,28 +304,32 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     stoppable,
     reapplyCustomFile: () => options.customApiFile?.reapply(),
   });
-  const replyAuthPrompt = (promptId: string, value: string | null, signInId?: string) => {
-    if (signInId) return services.deviceSignIns.answer(signInId, promptId, value);
-    const pending = pendingAuthPrompts.get(promptId);
-    if (pending) {
-      pendingAuthPrompts.delete(promptId);
-      if (value === null) {
-        pending.reject(new Error("Sign in cancelled"));
-      } else {
-        pending.resolve(value);
+  const flowBridge = {
+    answer: (promptId: string, value: string | null) => {
+      const pending = pendingAuthPrompts.get(promptId);
+      if (pending) {
+        pendingAuthPrompts.delete(promptId);
+        if (value === null) {
+          pending.reject(new Error("Sign in cancelled"));
+        } else {
+          pending.resolve(value);
+        }
       }
-    }
-    return { ok: true as const };
+      return { ok: true as const };
+    },
+    cancel: () => {
+      for (const controller of signInsRunning) controller.abort();
+      for (const [promptId, pending] of pendingAuthPrompts) {
+        pendingAuthPrompts.delete(promptId);
+        pending.reject(new Error("Sign in cancelled"));
+      }
+      return { ok: true as const };
+    },
   };
-  const cancelAuth = (signInId?: string) => {
-    if (signInId) return services.deviceSignIns.cancel(signInId);
-    for (const controller of signInsRunning) controller.abort();
-    for (const [promptId, pending] of pendingAuthPrompts) {
-      pendingAuthPrompts.delete(promptId);
-      pending.reject(new Error("Sign in cancelled"));
-    }
-    return { ok: true as const };
-  };
+  const replyAuthPrompt = (promptId: string, value: string | null, signInId?: string) =>
+    services.computerPort.forSignIn(signInId).signIns.answer(promptId, value, flowBridge, signInId);
+  const cancelAuth = (signInId?: string) =>
+    services.computerPort.forSignIn(signInId).signIns.cancel(flowBridge, signInId);
 
   const handlers: CoreHandlers = {
     "inf:app:healthcheck": () => ({
