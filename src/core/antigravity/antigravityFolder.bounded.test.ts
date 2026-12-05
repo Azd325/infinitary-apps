@@ -34,6 +34,7 @@ describe("Antigravity folder launch invariant (bounded check)", () => {
     const accountDir = "/vault/accounts/google-antigravity/acct_folder_1";
     const geminiDir = antigravityGeminiDir(accountDir);
     const accountHome = dirname(geminiDir);
+    const crewHome = "/vault/tasks/task-1/sessions/antigravity";
     const seatHome = "/vault/firstmate/antigravity";
     const seatAgent = "infinitary-firstmate";
     let checked = 0;
@@ -63,7 +64,14 @@ describe("Antigravity folder launch invariant (bounded check)", () => {
                     platform,
                   })
                 : kind === "crewmate"
-                  ? buildAgyFolderLaunch({ kind, baseArgs: ["acp"], geminiDir, env, platform })
+                  ? buildAgyFolderLaunch({
+                      kind,
+                      baseArgs: ["acp"],
+                      geminiDir,
+                      crewHome,
+                      env,
+                      platform,
+                    })
                   : buildAgyFolderLaunch({ kind, baseArgs: [], geminiDir, env, platform });
 
           // Every launcher kind forces file-token storage and disables auto-update.
@@ -78,12 +86,13 @@ describe("Antigravity folder launch invariant (bounded check)", () => {
             if (platform === "win32") {
               expect(launch.env.USERPROFILE, `${kind}/${platform}`).toBe(accountHome);
             }
-          } else if (kind === "seat") {
+          } else if (kind === "seat" || kind === "crewmate") {
+            const expectedHost = kind === "seat" ? seatHome : crewHome;
             const flagAt = launch.args.indexOf("--gemini-dir");
             expect(flagAt, `${kind}/${platform}`).toBeGreaterThanOrEqual(0);
-            expect(launch.args[flagAt + 1], `${kind}/${platform}`).toBe(seatHome);
+            expect(launch.args[flagAt + 1], `${kind}/${platform}`).toBe(expectedHost);
             expect(launch.link, `${kind}/${platform}`).toEqual({
-              from: join(seatHome, "antigravity-cli"),
+              from: join(expectedHost, "antigravity-cli"),
               to: antigravityAppDataDir(geminiDir),
             });
           } else {

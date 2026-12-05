@@ -52,9 +52,9 @@ import {
 import { AcpToolServer } from "./acpToolServer";
 import { resolveAgyExecutable } from "./agyExecutable";
 import {
+  applyAntigravityLink,
   buildAgyFolderLaunch,
   hasAntigravityTokenFile,
-  linkAntigravityAppData,
   unlinkAntigravityAppData,
 } from "./antigravityFolder";
 import { AntigravityRecord } from "./antigravityRecord";
@@ -675,7 +675,6 @@ export class AntigravitySession implements ModelSession {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
       if (this.seat) {
         const seatHome = await this.writeSeatHome();
-        linkAntigravityAppData(seatHome, accountGeminiDir);
         const built = buildAgyFolderLaunch({
           kind: "seat",
           baseArgs: found.args,
@@ -684,15 +683,19 @@ export class AntigravitySession implements ModelSession {
           seatAgent: ANTIGRAVITY_SEAT_AGENT,
           env,
         });
+        if (built.link) applyAntigravityLink(built.link);
         launch = { command: found.command, args: built.args };
         launchEnv = built.env;
       } else {
+        const crewHome = await this.crewHome();
         const built = buildAgyFolderLaunch({
           kind: "crewmate",
           baseArgs: found.args,
           geminiDir: accountGeminiDir,
+          crewHome,
           env,
         });
+        if (built.link) applyAntigravityLink(built.link);
         launch = { command: found.command, args: built.args };
         launchEnv = built.env;
       }
@@ -704,7 +707,9 @@ export class AntigravitySession implements ModelSession {
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
       };
     } else {
-      launch = { ...found, args: [...found.args, "--gemini-dir", await this.crewHome()] };
+      const crewHome = await this.crewHome();
+      unlinkAntigravityAppData(crewHome);
+      launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
     const acp = new AcpConnection(
       { ...launch, cwd: this.spec.cwd, env: launchEnv },
@@ -1600,9 +1605,9 @@ export class AntigravitySession implements ModelSession {
    * Antigravity folder: the program loads the rules, skills, hooks and MCP
    * servers it finds there, which nothing in `agy acp` turns off, and their
    * tools and skills share its 20,000-token budget with the app's own, so a
-   * person's skills could make it cut one of the app's tools. The program
-   * keeps its copy of each conversation here, which a later session of the
-   * task reopens.
+   * person's skills could make it cut one of the app's tools. For a folder
+   * account, `antigravity-cli` inside this folder links to the account's
+   * `antigravity-cli` folder so the account's sign-in is reached without copying it.
    */
   private async crewHome(): Promise<string> {
     const home = join(this.recordDir, "antigravity");

@@ -119,35 +119,40 @@ export function writeAntigravityFolder(accountDir: string): string {
 }
 
 /**
- * Links `<hostGeminiDir>/antigravity-cli` to `<accountGeminiDir>/antigravity-cli`
- * so the first mate's seat keeps its own agent and MCP config folder while
- * reaching the active folder account's sign-in without copying it.
+ * The base environment every agy run shares: automatic updates off (agy 1.5.23
+ * to 1.5.25 turn updates off only for "true", never "1") and account info hidden.
+ */
+export function usageEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "true", AGY_CLI_HIDE_ACCOUNT_INFO: "true" };
+}
+
+/**
+ * Links `link.from` (`<hostGeminiDir>/antigravity-cli`) to `link.to`
+ * (`<accountGeminiDir>/antigravity-cli`) so a seat or crewmate keeps its own
+ * `--gemini-dir` while reaching the folder account's sign-in without copying it.
  * agy 1.5.25 refuses absolute `--app-data-dir` paths outside `--gemini-dir`,
  * so a folder link (symlink on POSIX, junction on Windows) is used instead.
  */
-export function linkAntigravityAppData(
-  hostGeminiDir: string,
-  accountGeminiDir: string,
+export function applyAntigravityLink(
+  link: { from: string; to: string },
   platform: NodeJS.Platform = hostPlatform(),
 ): void {
-  const target = antigravityAppDataDir(accountGeminiDir);
-  mkdirSync(target, { recursive: true, mode: 0o700 });
-  if (platform !== "win32") chmodSync(target, 0o700);
-  mkdirSync(hostGeminiDir, { recursive: true, mode: 0o700 });
-  const linkPath = antigravityAppDataDir(hostGeminiDir);
+  mkdirSync(link.to, { recursive: true, mode: 0o700 });
+  if (platform !== "win32") chmodSync(link.to, 0o700);
+  mkdirSync(dirname(link.from), { recursive: true, mode: 0o700 });
   try {
-    const stat = lstatSync(linkPath);
+    const stat = lstatSync(link.from);
     if (stat.isSymbolicLink()) {
-      if (readlinkSync(linkPath) === target) return;
-      unlinkSync(linkPath);
+      if (readlinkSync(link.from) === link.to) return;
+      unlinkSync(link.from);
     } else {
-      // Replacing a pre-folder seat's local antigravity-cli cache directory.
-      rmSync(linkPath, { recursive: true, force: true });
+      // Replacing a pre-folder local antigravity-cli cache directory.
+      rmSync(link.from, { recursive: true, force: true });
     }
   } catch {
-    // Nothing at linkPath yet.
+    // Nothing at link.from yet.
   }
-  symlinkSync(target, linkPath, platform === "win32" ? "junction" : "dir");
+  symlinkSync(link.to, link.from, platform === "win32" ? "junction" : "dir");
 }
 
 /** Removes a folder link at `<hostGeminiDir>/antigravity-cli` when returning to a legacy login. */
@@ -165,6 +170,7 @@ export type AgyFolderLaunchInput =
       kind: "crewmate";
       baseArgs: readonly string[];
       geminiDir: string;
+      crewHome: string;
       env: NodeJS.ProcessEnv;
       platform?: NodeJS.Platform;
     }
@@ -203,31 +209,33 @@ export type AgyFolderLaunchInput =
 export type AgyFolderLaunch = {
   args: string[];
   env: NodeJS.ProcessEnv;
-  /** Present for `seat`: the folder link connecting the seat's folder to the account's sign-in. */
+  /** Present for `seat` and `crewmate`: the folder link connecting their folder to the account's sign-in. */
   link?: { from: string; to: string };
 };
 
 /**
  * The single launch builder for every agy run on a folder account.
  * Guarantees that every launcher kind carries the account's folder (via
- * `--gemini-dir`, a seat `antigravity-cli` folder link, or `HOME`/`USERPROFILE`
- * for print-mode usage), `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`, and the
- * auto-update/account-info switches (`true`).
+ * `--gemini-dir`, an `antigravity-cli` folder link for seat/crewmate, or
+ * `HOME`/`USERPROFILE` for print-mode usage), `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`,
+ * and `usageEnv`'s auto-update/account-info switches.
  */
 export function buildAgyFolderLaunch(input: AgyFolderLaunchInput): AgyFolderLaunch {
   const platform = input.platform ?? hostPlatform();
   const baseEnv: NodeJS.ProcessEnv = {
-    ...input.env,
+    ...usageEnv(input.env),
     [ANTIGRAVITY_FILE_TOKEN_ENV]: ANTIGRAVITY_FILE_TOKEN_VALUE,
-    AGY_CLI_DISABLE_AUTO_UPDATE: "true",
-    AGY_CLI_HIDE_ACCOUNT_INFO: "true",
   };
 
   switch (input.kind) {
     case "crewmate":
       return {
-        args: [...input.baseArgs, "--gemini-dir", input.geminiDir],
+        args: [...input.baseArgs, "--gemini-dir", input.crewHome],
         env: baseEnv,
+        link: {
+          from: antigravityAppDataDir(input.crewHome),
+          to: antigravityAppDataDir(input.geminiDir),
+        },
       };
     case "seat":
       return {
@@ -252,7 +260,7 @@ export function buildAgyFolderLaunch(input: AgyFolderLaunchInput): AgyFolderLaun
       };
     case "usage": {
       const accountHome = dirname(input.geminiDir);
-      const usageEnv: NodeJS.ProcessEnv = {
+      const envWithHome: NodeJS.ProcessEnv = {
         ...baseEnv,
         HOME: accountHome,
         // On Windows, agy is a Go binary and reads its home folder from USERPROFILE.
@@ -268,7 +276,7 @@ export function buildAgyFolderLaunch(input: AgyFolderLaunchInput): AgyFolderLaun
           "--print-timeout",
           input.printTimeout,
         ],
-        env: usageEnv,
+        env: envWithHome,
       };
     }
   }

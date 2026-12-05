@@ -131,10 +131,20 @@ describe("signing in to Antigravity", () => {
       }),
       { code: "4/0Abc-code" },
     ]);
-    // Removing a folder account sends ACP logout on its folder and deletes the folder;
-    // removing a legacy terminal account leaves the Terminal's sign-in untouched.
+    // Removing a folder account sends ACP logout on its folder with file-token storage
+    // and deletes the folder; removing a legacy terminal account leaves Terminal untouched.
     expect(await backend.logout(ref)).toEqual({ login: "signed-out" });
     expect(existsSync(antigravityAccountHome(ref.dir))).toBe(false);
+    expect(agy.log()).toContainEqual(
+      expect.objectContaining({
+        args: ["acp", "--gemini-dir", geminiDir],
+        env: expect.objectContaining({
+          AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
+          AGY_CLI_DISABLE_AUTO_UPDATE: "true",
+          AGY_CLI_HIDE_ACCOUNT_INFO: "true",
+        }),
+      }),
+    );
     expect(agy.log()).toContainEqual(expect.objectContaining({ method: "logout" }));
     expect(await backend.logout({ ...ACCOUNT })).toEqual({ login: "kept" });
   });

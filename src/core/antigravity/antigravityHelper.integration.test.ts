@@ -107,6 +107,23 @@ it("admits a new Antigravity session only with a compatible home and serving own
       notify: () => {},
       signal: new AbortController().signal,
     });
+    const binding = accounts.vault.binding(account.id);
+    expect(binding.via).toBe("antigravity-folder");
+    const geminiDir = binding.via === "antigravity-folder" ? binding.geminiDir : "";
+    const cmdEntries = readFileSync(cmdLog, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(cmdEntries).toContainEqual(
+      expect.objectContaining({
+        args: ["acp", "--login", "--gemini-dir", geminiDir],
+        env: expect.objectContaining({
+          AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
+          AGY_CLI_DISABLE_AUTO_UPDATE: "true",
+          AGY_CLI_HIDE_ACCOUNT_INFO: "true",
+        }),
+      }),
+    );
     accounts.vault.setEnabled(account.id, false);
     await expect(open("disabled")).rejects.toThrow(/not signed in/i);
     accounts.vault.setEnabled(account.id, true);
@@ -115,6 +132,16 @@ it("admits a new Antigravity session only with a compatible home and serving own
     compatible = true;
     const first = await open("open");
     expect(first).toMatchObject({ state: { backend: "antigravity", accountId: account.id } });
+    const acpEntries = readFileSync(log, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(acpEntries).toContainEqual(
+      expect.objectContaining({
+        fileTokenStorage: "1",
+        appDataLink: join(geminiDir, "antigravity-cli"),
+      }),
+    );
     await host.answer("inf:session:prompt", [
       { orderId: "prompt", task, text: "Check the footer alignment." },
     ]);

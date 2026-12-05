@@ -37,22 +37,21 @@ import { usageEnv } from "./antigravityUsage";
 
 /**
  * The account backend for a Google AI plan run through the Antigravity
- * program the person installed (INF-3776, the captain's approved plan;
- * docs/antigravity-client.md). The program holds the person's Google
- * sign-in and is the only thing that reads it: signing in runs the
- * program's own `agy acp --login`, and Infinitary never reads, copies or
- * refreshes what it saves, never calls Google itself and never switches the
- * program's sign-in.
+ * program the person installed (INF-3776; per-account folders in INF-9071
+ * part 2; docs/antigravity-client.md). The program holds the person's Google
+ * sign-in and is the only thing that reads it: each folder account keeps its
+ * agy folder at `accounts/google-antigravity/<id>/home/.gemini` (mode 0700),
+ * signs in with `agy acp --login --gemini-dir <folder>` and
+ * `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`, and Infinitary never reads, copies or
+ * refreshes what it saves and never touches the person's Terminal Keychain
+ * sign-in.
  *
- * The program keeps one sign-in for the whole user, so the vault keeps one
- * account for it (`MACHINE_LOGINS`). A sign-in first asks the program
- * whether it is signed in already (`checkSignIn`, INF-8539's approved plan)
- * and uses that sign-in when a session opens; only "Sign in with another
- * Google account" skips the check. The background offer check
- * (`checkOffers`) runs the same exchange to read the models and tier, but
- * never judges the sign-in: a session that meets the protocol's sign-in
- * error records the typed `signed_out` cut-off, which withholds the account
- * until the row's Sign in checks again (docs/quota.md, "Typed cut-offs").
+ * A new account signs directly into its own folder; an existing folder account
+ * with a token file checks that folder first unless `another` was requested.
+ * Removing a folder account sends ACP `logout` on its folder and deletes the
+ * folder; removing a legacy terminal account unbinds only. The background offer
+ * check (`checkOffers`) runs on the account's folder (or a legacy `offer-check`
+ * folder) to read models and tier without judging the sign-in.
  */
 
 /** How long the program's own sign-in may take, a browser page included. */
@@ -91,8 +90,9 @@ export const ANTIGRAVITY_LOGIN_WORDS = {
 
 /**
  * How the backend starts the program: the command and any leading
- * arguments, to which the sign-in adds `acp --login` and the check `acp
- * --gemini-dir <folder>`. A stand-in replaces it in tests.
+ * arguments, to which folder sign-in adds `acp --login --gemini-dir <folder>`,
+ * folder/legacy checks and folder logout add `acp --gemini-dir <folder>`.
+ * A stand-in replaces it in tests.
  */
 export type AgyProgram = (
   env: NodeJS.ProcessEnv,
@@ -106,7 +106,7 @@ export const defaultAgyProgram: AgyProgram = (env) => {
 /** The file in an account's folder that names the plan tier the check last read. */
 const TIER_FILE = "antigravity-tier.json";
 
-/** The folder inside an account's folder the background offer check runs the program in. */
+/** Legacy terminal accounts only: the temporary folder inside an account's folder for `checkOffers`. */
 const OFFER_CHECK_FOLDER = "offer-check";
 
 /**

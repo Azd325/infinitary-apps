@@ -3,8 +3,10 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { hostEnv } from "../hostEnv";
 import type { PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
-import { buildAgyFolderLaunch, hasAntigravityTokenFile } from "./antigravityFolder";
+import { buildAgyFolderLaunch, hasAntigravityTokenFile, usageEnv } from "./antigravityFolder";
 import { parseUsageReport } from "./usageReport";
+
+export { usageEnv };
 
 /**
  * The Antigravity allowance (INF-7957, the captain's approved plan;
@@ -46,19 +48,6 @@ export const defaultAgyUsageLaunch: AgyUsageLaunch = (env) => {
     : undefined;
 };
 
-/**
- * The environment the report runs in: the host's, with the program's own
- * automatic update off, so a read never installs a new version, and its
- * account line hidden, so the person's address never reaches the output.
- *
- * Each switch is "true", never "1": agy 1.5.23 to 1.5.25 turn the update off
- * only for "true", and with "1" a print-mode run starts the program's
- * background updater, which replaces the person's installed agy.
- */
-export function usageEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "true", AGY_CLI_HIDE_ACCOUNT_INFO: "true" };
-}
-
 /** What one read found: the plan's windows, or why there are none. */
 export type UsageRead =
   | { status: "ok"; windows: PushedWindow[] }
@@ -89,10 +78,9 @@ export async function readUsageReport(options: {
   const env = folderLaunch ? folderLaunch.env : usageEnv(baseEnv);
   const launch = (options.launch ?? defaultAgyUsageLaunch)(env);
   if (!launch) return { status: "missing" };
-  const args = options.launch || !folderLaunch ? launch.args : folderLaunch.args;
   const now = options.now ?? Date.now;
   const output = await new Promise<{ code: number | null; stdout: string } | Error>((resolve) => {
-    const child = spawn(launch.command, args, {
+    const child = spawn(launch.command, launch.args, {
       env,
       stdio: ["ignore", "pipe", "ignore"],
       windowsHide: true,
@@ -153,6 +141,8 @@ export type AntigravityAllowanceDeps = {
   onWorkingRead?: () => void;
   /** Called when a folder account's token file is missing before a usage read starts. */
   onSignedOut?: (accountId: string) => void;
+  /** Optional stand-in launcher passed to the default `readUsageReport` when `read` is omitted. */
+  launch?: AgyUsageLaunch;
   read?: (account?: { id: string; geminiDir?: string }) => Promise<UsageRead>;
   now?: () => number;
   /** Starts a repeating timer and answers how to stop it; a stand-in replaces it in tests. */
@@ -228,7 +218,12 @@ export class AntigravityAllowance {
     }
     this.inFlight = (async () => {
       const read = await (
-        this.deps.read ?? (() => readUsageReport({ geminiDir: account.geminiDir }))
+        this.deps.read ??
+        (() =>
+          readUsageReport({
+            geminiDir: account.geminiDir,
+            ...(this.deps.launch ? { launch: this.deps.launch } : {}),
+          }))
       )(account).catch(
         // i18n-exempt: a log detail for developers
         (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),

@@ -10,6 +10,7 @@ import { seatSessionSpec } from "../orchestrator/seat";
 import { appPathsFor } from "../paths";
 import { AntigravityAuthBackend } from "./antigravityAuth";
 import {
+  antigravityAccountHome,
   antigravityAppDataDir,
   antigravityTokenFile,
   writeAntigravityFolder,
@@ -59,8 +60,8 @@ function seedAccountFolder() {
 }
 
 describe("Antigravity per-account folder isolation", () => {
-  it("starts a crewmate in the account's folder with file-token storage and fails closed when the token is gone", async () => {
-    const { geminiDir, tokenFile } = seedAccountFolder();
+  it("keeps the task's crew folder, links antigravity-cli to the account folder, and fails closed when the token is gone", async () => {
+    const { geminiDir, appData, tokenFile } = seedAccountFolder();
     const agy = acpStandIn({
       version: "1.5.25",
       models: [{ id: "gemini-4-neon", name: "Gemini 4 Neon" }],
@@ -69,6 +70,7 @@ describe("Antigravity per-account folder isolation", () => {
     });
     const cwd = scratchDir("infinitary-agy-cwd-");
     const recordDir = scratchDir("infinitary-agy-rec-");
+    const crewHome = join(recordDir, "antigravity");
     const cutOffs: [string, CutOff][] = [];
 
     const spec = codingSpec({
@@ -91,10 +93,12 @@ describe("Antigravity per-account folder isolation", () => {
 
     const started = agy.log().find((entry) => entry.started !== undefined);
     expect(started).toMatchObject({
-      started: { geminiDir },
+      started: { geminiDir: crewHome },
       fileTokenStorage: "1",
       autoUpdate: "true",
+      appDataLink: appData,
     });
+    expect(lstatSync(join(crewHome, "antigravity-cli")).isSymbolicLink()).toBe(true);
 
     // Removing the token file refuses the next run with signed_out without spawning agy.
     const countBefore = agy.log().length;
@@ -179,6 +183,41 @@ describe("Antigravity per-account folder isolation", () => {
     expect(await allowance.onPress()).toBe(false);
     expect(signedOutIds).toEqual(["acct_folder"]);
     expect(readCalls).toBe(0);
+  });
+
+  it("runs the default allowance read with HOME and file-token storage for a folder account", async () => {
+    const { accountDir, geminiDir } = seedAccountFolder();
+    const dir = scratchDir("infinitary-agy-usage-default-");
+    const scenarioPath = join(dir, "scenario.json");
+    const logPath = join(dir, "log.jsonl");
+    const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+    writeFileSync(scenarioPath, JSON.stringify({ print: { stdout: report, exit: 0 } }));
+    writeFileSync(logPath, "");
+    const recorded: unknown[] = [];
+    const allowance = new AntigravityAllowance({
+      accounts: () => [{ id: "acct_folder", enabled: true, signedOut: false, geminiDir }],
+      record: (accountId, window) => recorded.push([accountId, window.windowId]),
+      launch: () => ({
+        command: process.execPath,
+        args: [CMD_STAND_IN, scenarioPath, logPath, "-p", "/usage", "--output-format", "json"],
+      }),
+    });
+
+    expect(await allowance.onPress()).toBe(true);
+    expect(recorded).toEqual([["acct_folder", "seven_day"]]);
+    const log = readFileSync(logPath, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(log[0]).toEqual({
+      args: ["-p", "/usage", "--output-format", "json"],
+      env: expect.objectContaining({
+        AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
+        AGY_CLI_DISABLE_AUTO_UPDATE: "true",
+        AGY_CLI_HIDE_ACCOUNT_INFO: "true",
+        HOME: antigravityAccountHome(accountDir),
+      }),
+    });
   });
 
   it("checks offers on a folder account with file-token storage and keeps the folder intact", async () => {
