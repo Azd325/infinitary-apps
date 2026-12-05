@@ -189,14 +189,7 @@ export class ClaudeAccountCards {
       if (!isOneActiveProvider(group.providerId) || group.tasks.length === 0) continue;
       if (noneActiveProviders.has(group.providerId)) continue;
       activeRemovedIds.add(group.from);
-      this.syncRemovedSwitch(
-        group.from,
-        group.providerId,
-        group.tasks,
-        label,
-        where,
-        group.reason ?? "removed",
-      );
+      this.syncRemovedSwitch(group.from, group.providerId, group.tasks, label, where);
     }
     // An account removed since takes its cards with it, unless waiting tasks
     // on a removed one-active account keep a switch offer up.
@@ -267,14 +260,10 @@ export class ClaudeAccountCards {
   ): void {
     const oneActive = providerId !== undefined && isOneActiveProvider(providerId);
     const isSpent = this.options.spent(from);
-    const noneActive =
-      oneActive &&
-      this.options.activeAccount !== undefined &&
-      this.options.activeAccount(providerId) === undefined;
-    // For a one-active provider, a spent, paused, or no-active-account wait
-    // offers an account with room (including a resumed account when none is
-    // active); a signed-out active account keeps its Sign in card.
-    const needsSwitch = oneActive ? isSpent || !enabled || noneActive : enabled && isSpent;
+    // For a one-active provider with an active account (no-active providers are
+    // handled by syncNoActiveProviderSwitch), a spent or paused account with
+    // waiting work offers another account; a signed-out active account keeps its Sign in card.
+    const needsSwitch = oneActive ? isSpent || !enabled : enabled && isSpent;
     const waiting = needsSwitch ? this.options.waitingOn(from) : [];
     if (waiting.length === 0) {
       if (this.offered.delete(from))
@@ -284,17 +273,9 @@ export class ClaudeAccountCards {
         );
       return;
     }
-    const reason: "spent" | "paused" | "none_active" = !enabled
-      ? "paused"
-      : this.options.spent(from)
-        ? "spent"
-        : "none_active";
+    const reason: "spent" | "paused" = !enabled ? "paused" : "spent";
     const offer = switchOffer(waiting, (project) =>
-      this.options.roomElsewhere(
-        from,
-        project,
-        oneActive ? { providerId, includeSelf: reason === "none_active" } : undefined,
-      ),
+      this.options.roomElsewhere(from, project, oneActive ? { providerId } : undefined),
     );
     const raised = this.offered.get(from);
     if (!offer) {
@@ -428,7 +409,6 @@ export class ClaudeAccountCards {
     waiting: readonly WaitingTask[],
     label: (id: string) => string,
     where: string | undefined,
-    reason: "removed" | "none_active",
   ): void {
     const offer = switchOffer(waiting, (project) =>
       this.options.roomElsewhere(from, project, { providerId, includeSelf: true }),
@@ -442,7 +422,7 @@ export class ClaudeAccountCards {
         );
       return;
     }
-    const key = offerKey(offer, reason);
+    const key = offerKey(offer, "removed");
     if (raised === key) return;
     this.offered.set(from, key);
     this.options.cards.raiseHostCard(
@@ -453,7 +433,7 @@ export class ClaudeAccountCards {
         ...(where !== undefined ? { where } : {}),
         oneActive: {
           providerName: catalogEntry(providerId)?.name ?? providerId,
-          reason,
+          reason: "removed",
         },
       }),
     );
