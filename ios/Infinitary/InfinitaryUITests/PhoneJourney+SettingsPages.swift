@@ -229,14 +229,19 @@ extension PhoneJourney {
         let viewerClose = app.buttons.matching(NSPredicate(format: "identifier == 'close' OR label == 'close'")).firstMatch
         let share = app.buttons["Share"].firstMatch
         let viewerImage = viewer.otherElements["QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier"].images.firstMatch
+        // Quick Look auto-hides its overlay chrome on a timer; re-checking before the picture and close tap keeps it visible.
+        let revealChrome = {
+            if !viewerClose.exists { tapOnPhone(viewerImage) }
+            XCTAssertTrue(viewerClose.waitForPresence(timeout: 10), self.app.debugDescription)
+        }
         XCTAssertTrue(viewerImage.waitForPresence(timeout: 30), "The viewer does not show the Wrapped picture\n\(app.debugDescription)")
         waitForSteadyTarget(viewerImage)
-        // Quick Look auto-hides its overlay chrome if loading the 1080 x 1350 image takes several seconds; one tap reveals it.
-        if !viewerClose.exists { tapOnPhone(viewerImage) }
-        XCTAssertTrue(viewerClose.waitForPresence(timeout: 10), app.debugDescription)
+        revealChrome()
         XCTAssertTrue(share.waitForPresence(timeout: 10), app.debugDescription)
         waitForSteadyTarget(viewerClose)
+        revealChrome()
         picture("settings-usage-wrapped")
+        revealChrome()
         tapOnPhone(viewerClose, repeatDiscarded: false)
         XCTAssertTrue(viewer.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in wrapped.exists && wrapped.isEnabled }, object: nil, timeout: 10), .completed, app.debugDescription)
