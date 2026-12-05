@@ -1492,12 +1492,11 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         captainPlace: { kind: "computer", id: "studio", name: "Studio" },
       });
 
-      const added = core.services.supervisor.addFirstmateCard({
+      const cardId = core.services.supervisor.addFirstmateCard({
         title: "Music style",
         body: "<p>Adjust tempo.</p>",
         actions: [{ id: "ok", label: "OK", default: true }],
       });
-      const cardId = added.id;
       await core.dispatch("inf:cards:reply", [cardId, "make it slower"], fromStudio);
       expect(converse.mock.calls.at(-1)?.[0]).toMatchObject({
         captainPlace: { kind: "computer", id: "studio", name: "Studio" },
