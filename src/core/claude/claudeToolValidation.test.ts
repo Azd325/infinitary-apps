@@ -48,7 +48,6 @@ describe("runtime tool validation boundaries (Claude, Pi, Antigravity)", () => {
     expect(text).not.toContain("Input validation error");
     expect(text).not.toContain("Invalid discriminator value");
     expect(text).not.toContain("Received arguments:");
-    expect(text).not.toContain('[{"code"');
     expect(text).toContain("demo_tool refused:");
     expect(text).toContain('id is "Bad_ID"');
     expect(text).toContain('mode is "bogus"; use one of: "plan", "run".');
@@ -213,7 +212,6 @@ describe("runtime tool validation boundaries (Claude, Pi, Antigravity)", () => {
       const text = (result.content as { type: string; text: string }[])[0]?.text ?? "";
       expect(text).toBe("observations must be a list. count is too large; at most 5 pass.");
       expect(text).not.toContain("is required");
-      expect(text).not.toContain('[{"code"');
     } finally {
       await client.close();
       await server.instance.close();

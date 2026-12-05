@@ -283,8 +283,7 @@ describe("the core, driven with no Electron in the process", () => {
         value: { limit: { usd: -1 } },
         evidence: "Set a negative limit",
       });
-      expect(malformed.text).toContain("value.limit.usd");
-      expect(malformed.text).not.toContain('[{"code"');
+      expect(malformed.text).toBe("value.limit.usd is -1, and more than 0 pass.");
       expect((await core.dispatch("inf:settings:cost-limit:get", [])).limit).toEqual({
         none: true,
       });
