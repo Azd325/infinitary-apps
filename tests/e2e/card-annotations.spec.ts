@@ -735,8 +735,9 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
     await typeInto(comment, ANNOTATION_COMMENT);
     await pressKey(comment, "Enter");
     await expect(a.page.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
-    // The captain's after-queue answer: focus goes back to the words in the card.
-    await untilFocused(cardBodyElement(a.page, ANNOTATION_TITLE));
+    // The captain's after-queue answer (INF-9440): cursor lands at the end of those words with focus on the card.
+    await untilFocused(shownEntry(a.page));
+    await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
 
     await cardReply(a.page).field.fill(ANNOTATION_WORDS);
     const send = a.page.getByRole("button", { name: new RegExp(`^${sendNotesLabel(1)}`) });
