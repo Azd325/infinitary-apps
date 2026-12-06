@@ -17758,8 +17758,13 @@ ${events}` : prompt;
           repair: batchTaskSchema.extend({ own: boolean(), fixing: boolean() }).nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: boolean(),
-          /** Its repair declared that a rerun passed the failed checks at its version. */
-          passed: boolean(),
+          /**
+           * The failed checks its repair declared passed on a rerun at its
+           * version (`OpenBatch.passed`), or null with no declaration there.
+           */
+          passed: array(string()).nullable(),
+          /** A declared fix joins it at the next pass (`awaitedJoins`). */
+          fixJoins: boolean(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable()
         }).nullable(),

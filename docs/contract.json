@@ -12808,6 +12808,19 @@
                           "type": "boolean"
                         },
                         "passed": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "fixJoins": {
                           "type": "boolean"
                         },
                         "checkingFix": {
@@ -12857,6 +12870,7 @@
                         "repair",
                         "awaitsFix",
                         "passed",
+                        "fixJoins",
                         "checkingFix"
                       ]
                     },

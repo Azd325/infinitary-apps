@@ -270,7 +270,8 @@ describe("batches.list", () => {
   });
 
   // Intent: the captain's ask that a held batch's actual state be clear: `batches.list` names
-  // the hold's repair, whether it waits for that repair's fix, and whether a rerun passed.
+  // the hold's repair, whether it waits for that repair's fix, and whether a rerun passed; and
+  // INF-9564's approved part 2: the checks that declaration names, and whether a fix joins next.
   it("names a held batch's repair, or a batch of one's own change, with its fix and a passed rerun", () => {
     const open = RECORD.open as NonNullable<BatchRecord["open"]>;
     const one = (record: BatchRecord) =>
@@ -279,7 +280,8 @@ describe("batches.list", () => {
     expect(one(RECORD)).toMatchObject({
       repair: { taskId: "t-parser", key: "MTR-12", own: true, fixing: false },
       awaitsFix: false,
-      passed: false,
+      passed: null,
+      fixJoins: false,
     });
     // A recorded repair that declared the fix, after it sent changes back.
     expect(
@@ -316,7 +318,32 @@ describe("batches.list", () => {
         },
         open: { ...open, repair: "t-repair" },
       }),
-    ).toMatchObject({ passed: true });
+    ).toMatchObject({ passed: ["lint"] });
+    // A declaration at an earlier version names nothing at this one.
+    expect(
+      one({
+        ...RECORD,
+        open: { ...open, repair: "t-repair", passed: { head: "0".repeat(40), checks: ["lint"] } },
+      }),
+    ).toMatchObject({ passed: null });
+    // An approved fix waiting in line joins the held batch at the next pass.
+    const fixInLine = {
+      taskId: "t-repair",
+      branch: "inf/repair",
+      head: "7777777777777777777777777777777777777777",
+      title: "test(chart): wait for the legend to draw",
+      body: "",
+      at: NOW - 60_000,
+      fix: true as const,
+    };
+    expect(
+      one({
+        ...RECORD,
+        fixes: ["t-repair"],
+        line: [fixInLine],
+        open: { ...open, repair: "t-repair" },
+      }),
+    ).toMatchObject({ fixJoins: true });
     // No hold, no repair.
     const { hold: _hold, ...checking } = open;
     expect(one({ ...RECORD, open: { ...checking, repair: "t-repair" } })?.repair).toBeNull();
