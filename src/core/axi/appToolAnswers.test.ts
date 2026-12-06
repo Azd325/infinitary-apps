@@ -157,7 +157,7 @@ describe("appToolAnswers AXI output shaping", () => {
       rigor: "reviewed",
       revision: 1,
     });
-    // plan_parts stays whole even past 400 characters (F5).
+    // plan_parts stays whole even past 400 characters.
     expect(decoded.plan_parts).toEqual(longPlanParts);
     // Closing decision facts stay visible while the closed offer body is omitted with size.
     const resolution = decoded.resolution as Record<string, unknown>;
@@ -552,7 +552,7 @@ describe("appToolAnswers AXI output shaping", () => {
   });
 
   it("preserves gatewayAnswer.render() note and retryAfterSeconds on github_read and github_write, and never invents a watch verdict", () => {
-    // 404 with gateway note + retryAfterSeconds (F1).
+    // 404 with gateway note + retryAfterSeconds.
     const raw404 = renderGatewayAnswer(
       {
         status: 404,
@@ -577,7 +577,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(read404.requestId).toBeUndefined();
     expect(read404.rateLimit).toBeUndefined();
 
-    // Unmatched --fields note on a non-empty body (F1).
+    // Unmatched --fields note on a non-empty body.
     const rawUnmatched = renderGatewayAnswer(
       {
         status: 200,
@@ -625,7 +625,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(readEmpty.count).toBe(0);
     expect(readEmpty.items).toBe("0 items");
 
-    // github_write with low rateLimit, gateway note, and unwatched-run trailing text (F1 + F2).
+    // github_write with low rateLimit, gateway note, and unwatched-run trailing text.
     const rawWriteJson = renderGatewayAnswer(
       {
         status: 204,
@@ -651,7 +651,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(writeDecoded.retryAfterSeconds).toBe(30);
     expect(writeDecoded.note).toBe("Dispatched.");
     expect(writeDecoded.watch).toBe(noWakeText);
-    // Must not contradict the no-wake notice by telling the crewmate to wait for a wake (F2).
+    // Must not contradict the no-wake notice by telling the crewmate to wait for a wake.
     expect((writeDecoded.help as string[]).join(" ")).not.toContain("wait for the run wake");
   });
 
@@ -697,7 +697,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(plainProgress.noted).toBe(true);
     expect(Array.isArray(plainProgress.help)).toBe(true);
 
-    // Built from real savedPlanText; keeps the trailing instruction in help (F6).
+    // Built from real savedPlanText; keeps the trailing instruction in help.
     const now = 1_796_500_000_000;
     const planLine = savedPlanText(
       {
