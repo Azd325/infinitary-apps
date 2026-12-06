@@ -12,6 +12,7 @@ import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
+import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import { contractChange } from "../connection/contractChanges";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
@@ -414,7 +415,12 @@ export class CrewSessions {
     // restarted turn serves it current (`refreshReview`), so the wake keeps only
     // the sections after it - the basis, the reviewed plan, policies - and the
     // reviewer reads each once.
-    const prompt = record && this.core.reviewBuilderOf(record) ? record.prompt : "";
+    // Its kept prompt is compared in the words its brief was served in.
+    const words = this.core.tasks.get(taskId)?.appToolWords ?? "tools";
+    const prompt =
+      record && this.core.reviewBuilderOf(record)
+        ? renderKeptAppToolMentions(record.prompt, words)
+        : "";
     const review = Boolean(prompt) && served?.startsWith(prompt) === true;
     const brief = review ? served?.slice(prompt.length).trimStart() : served;
     const earlier = this.savedConversation(taskId, machine, restart.from);
