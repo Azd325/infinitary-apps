@@ -1070,10 +1070,6 @@
     "plural": "count",
     "other": "{since}부터 보류 중: 검사({checks})가 실패해서 승인된 변경 {count}개가 기다려요. 그동안 승인한 변경은 그 뒤에 줄을 서요."
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "other": "{since}부터 보류됨: 재실행 통과({checks})로 승인된 변경 {count}개가 기다리고 있습니다. 그사이 승인한 변경은 뒤에서 기다립니다."
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "other": "{since}부터 보류 중: 검사가 실패해서 승인된 변경 {count}개가 기다려요. 그동안 승인한 변경은 그 뒤에 줄을 서요."

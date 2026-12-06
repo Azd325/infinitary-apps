@@ -447,7 +447,6 @@
 "batchesPanelOpenSettings" = "In den Einstellungen öffnen";
 "batchesPanelOpenTask" = "%1$@ öffnen";
 "batchesPanelOpening" = "wird geöffnet";
-"batchesPanelPassedRerun" = "Beim erneuten Lauf bestanden: %1$@";
 "batchesPanelPause" = "Pausieren";
 "batchesPanelPausedFor" = "pausiert seit %1$@";
 "batchesPanelPausedHeading" = "Neue Bündel pausiert";

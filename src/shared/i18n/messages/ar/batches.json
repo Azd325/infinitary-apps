@@ -118,7 +118,6 @@
   "batchesPanelOpenSettings": "فتح في الإعدادات",
   "batchesPanelOpenTask": "فتح {key}",
   "batchesPanelOpening": "قيد الفتح",
-  "batchesPanelPassedRerun": "نجح عند إعادة التشغيل: {names}",
   "batchesPanelPause": "إيقاف مؤقت",
   "batchesPanelPausedFor": "متوقفة مؤقتًا منذ {duration}",
   "batchesPanelPausedHeading": "الدفعات الجديدة متوقفة مؤقتًا",

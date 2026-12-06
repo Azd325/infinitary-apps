@@ -93,7 +93,6 @@
   "batchesPanelOpenSettings": "設定で開く",
   "batchesPanelOpenTask": "{key} を開く",
   "batchesPanelOpening": "作成中",
-  "batchesPanelPassedRerun": "再実行で通過: {names}",
   "batchesPanelPause": "一時停止",
   "batchesPanelPausedFor": "一時停止中 {duration}",
   "batchesPanelPausedHeading": "新しい一括プルリクエストは一時停止中",

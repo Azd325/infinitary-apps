@@ -1100,11 +1100,6 @@
     "one": "Seit {since} angehalten: {checks} fehlgeschlagen, deshalb wartet eine bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.",
     "other": "Seit {since} angehalten: {checks} fehlgeschlagen, deshalb warten {count} bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe."
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "one": "Angehalten seit {since}: beim erneuten Lauf bestanden ({checks}), daher wartet {count} bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter.",
-    "other": "Angehalten seit {since}: beim erneuten Lauf bestanden ({checks}), daher warten {count} bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter."
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "one": "Seit {since} angehalten: Die Überprüfungen sind fehlgeschlagen, deshalb wartet eine bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.",

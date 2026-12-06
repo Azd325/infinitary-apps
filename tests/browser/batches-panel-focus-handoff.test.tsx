@@ -329,7 +329,8 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-answer-fold]")).toBeNull();
   expect(host.querySelector("[data-batches-open]")?.textContent).toContain("held 52m");
 
-  // 2. Passed on a rerun: ok tone and "Passed on a rerun" label.
+  // 2. Passed rerun hold: until part 2 carries passed.checks into batches.list, draw the hold's
+  // checks in the crew's grey tone with the grey bar segment (never green on an unverified check).
   await draw(
     heldRepo({
       passed: true,
@@ -338,11 +339,12 @@ test("held batch states draw by who has the step and Review the fix brings its c
   );
   expect(
     host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
-  ).toBe("ok");
+  ).toBe("quiet");
   expect(host.querySelector("[data-batches-failed]")?.textContent).toBe(
-    "Passed on a rerun: Integration tests (Linux; group 2/2)",
+    "Failed: Integration tests (Linux; group 2/2)",
   );
   expect(host.querySelector(".fm-batches-panel-bar-failed")).toBeNull();
+  expect(host.querySelector(".fm-batches-panel-bar-failed-quiet")).not.toBeNull();
 
   // 3. Fix waits for approval: Review the fix leads and brings its card forward by keys.
   await draw(

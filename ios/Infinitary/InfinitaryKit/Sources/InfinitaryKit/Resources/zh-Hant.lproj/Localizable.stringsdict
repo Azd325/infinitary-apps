@@ -2565,20 +2565,6 @@
       <string>從 %3$@ 起暫緩：%1$@ 未通過，所以有 %2$ld 項已核准的變更在等待。這段期間你核准的變更會排在它後面。</string>
     </dict>
   </dict>
-  <key>settingsProjectsBatchHeldChecksPassed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%2$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>自 %3$@ 起暫緩：重跑已通過（%1$@），因此 %2$ld 項已核准的變更正在等待。期間核准的變更會排在後面。</string>
-    </dict>
-  </dict>
   <key>settingsProjectsBatchHeldChecksUnnamed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -469,7 +469,6 @@ public enum PhoneMessages {
     public static func `batchesPanelOpenSettings`() -> String { PhoneWords.format("batchesPanelOpenSettings", []) }
     public static func `batchesPanelOpenTask`(`key`: String) -> String { PhoneWords.format("batchesPanelOpenTask", [`key`]) }
     public static func `batchesPanelOpening`() -> String { PhoneWords.format("batchesPanelOpening", []) }
-    public static func `batchesPanelPassedRerun`(`names`: String) -> String { PhoneWords.format("batchesPanelPassedRerun", [`names`]) }
     public static func `batchesPanelPause`() -> String { PhoneWords.format("batchesPanelPause", []) }
     public static func `batchesPanelPausedFor`(`duration`: String) -> String { PhoneWords.format("batchesPanelPausedFor", [`duration`]) }
     public static func `batchesPanelPausedHeading`() -> String { PhoneWords.format("batchesPanelPausedHeading", []) }
@@ -4763,7 +4762,6 @@ public enum PhoneMessages {
     public static func `settingsProjectsBatchGapPaused`(`time`: String) -> String { PhoneWords.format("settingsProjectsBatchGapPaused", [`time`]) }
     public static func `settingsProjectsBatchHeld`() -> String { PhoneWords.format("settingsProjectsBatchHeld", []) }
     public static func `settingsProjectsBatchHeldChecks`(`checks`: String, `count`: Int, `since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldChecks", [`checks`, `count`, `since`]) }
-    public static func `settingsProjectsBatchHeldChecksPassed`(`checks`: String, `count`: Int, `since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldChecksPassed", [`checks`, `count`, `since`]) }
     public static func `settingsProjectsBatchHeldChecksUnnamed`(`count`: Int, `since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldChecksUnnamed", [`count`, `since`]) }
     public static func `settingsProjectsBatchHeldNoWay`(`since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldNoWay", [`since`]) }
     public static func `settingsProjectsBatchHeldRefused`(`detail`: String, `since`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldRefused", [`detail`, `since`]) }
@@ -6669,7 +6667,6 @@ extension PhoneWords {
         "batchesPanelOpenSettings": [],
         "batchesPanelOpenTask": ["key"],
         "batchesPanelOpening": [],
-        "batchesPanelPassedRerun": ["names"],
         "batchesPanelPause": [],
         "batchesPanelPausedFor": ["duration"],
         "batchesPanelPausedHeading": [],
@@ -10963,7 +10960,6 @@ extension PhoneWords {
         "settingsProjectsBatchGapPaused": ["time"],
         "settingsProjectsBatchHeld": [],
         "settingsProjectsBatchHeldChecks": ["checks", "count", "since"],
-        "settingsProjectsBatchHeldChecksPassed": ["checks", "count", "since"],
         "settingsProjectsBatchHeldChecksUnnamed": ["count", "since"],
         "settingsProjectsBatchHeldNoWay": ["since"],
         "settingsProjectsBatchHeldRefused": ["detail", "since"],
@@ -12586,7 +12582,6 @@ extension PhoneWords {
         "settingsProjectsBatchGapHours": "count",
         "settingsProjectsBatchGapMinutes": "count",
         "settingsProjectsBatchHeldChecks": "count",
-        "settingsProjectsBatchHeldChecksPassed": "count",
         "settingsProjectsBatchHeldChecksUnnamed": "count",
         "settingsProjectsBatchSentBack": "count",
         "settingsProjectsCount": "count",

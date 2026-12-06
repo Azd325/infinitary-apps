@@ -839,9 +839,8 @@ function HoldLine({
  * Under the open batch's row: its checks as last read, a hold's failed checks,
  * and a declared fix. A failed check shows its job name (after the last " / "),
  * with the whole name on rest. Red marks failures only when no one has the hold;
- * while the crew or captain has the step the bar and line stay grey, and a
- * rerun declaration marks them passed on a rerun. A fix the repair declared is
- * said by the hold's sentence, so its line is left out.
+ * while the crew or captain has the step the bar and line stay grey. A fix the
+ * repair declared is said by the hold's sentence, so its line is left out.
  */
 function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>; hold: HoldState | null }) {
   const checks = open.checks;
@@ -850,14 +849,8 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
   const fullNames = open.hold?.checks.join(", ") ?? "";
   const shortNames = open.hold?.checks.map(shortCheckName).join(", ") ?? "";
   const failedDanger = !hold || hold === "none";
-  const failedText =
-    hold === "passed"
-      ? m.batchesPanelPassedRerun({ names: shortNames })
-      : m.batchesPanelFailed({ names: shortNames });
-  const failedFull =
-    hold === "passed"
-      ? m.batchesPanelPassedRerun({ names: fullNames })
-      : m.batchesPanelFailed({ names: fullNames });
+  const failedText = m.batchesPanelFailed({ names: shortNames });
+  const failedFull = m.batchesPanelFailed({ names: fullNames });
   const fixKeys = hold ? open.fixKeys.filter((key) => key !== open.repair?.key) : open.fixKeys;
   return (
     <div className="fm-batches-panel-detail" data-batches-checks="">
@@ -869,7 +862,7 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
             aria-label={m.batchesPanelChecksPassed({ passed: String(checks.passed), total: String(total) })}
           >
             <span style={{ inlineSize: `${(checks.passed / total) * 100}%` }} />
-            {checks.failed > 0 && hold !== "passed" && (
+            {checks.failed > 0 && (
               <span
                 className={
                   failedDanger ? "fm-batches-panel-bar-failed" : "fm-batches-panel-bar-failed-quiet"
@@ -885,16 +878,12 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
       )}
       {open.hold?.reason === "checks" && open.hold.checks.length > 0 && (
         <span
-          className={`fm-batches-panel-failed${hold !== "passed" && !failedDanger ? " fm-batches-panel-failed-quiet" : ""}`}
+          className={`fm-batches-panel-failed${!failedDanger ? " fm-batches-panel-failed-quiet" : ""}`}
           data-batches-failed=""
-          data-batches-failed-tone={hold === "passed" ? "ok" : failedDanger ? "danger" : "quiet"}
+          data-batches-failed-tone={failedDanger ? "danger" : "quiet"}
           title={failedFull}
         >
-          {hold === "passed" ? (
-            <StatusDot tone="ok" label={failedFull} />
-          ) : failedDanger ? (
-            <StatusDot tone="danger" label={failedFull} />
-          ) : null}
+          {failedDanger && <StatusDot tone="danger" label={failedFull} />}
           <span>{failedText}</span>
         </span>
       )}

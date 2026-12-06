@@ -447,7 +447,6 @@
 "batchesPanelOpenSettings" = "فتح في الإعدادات";
 "batchesPanelOpenTask" = "فتح %1$@";
 "batchesPanelOpening" = "قيد الفتح";
-"batchesPanelPassedRerun" = "نجح عند إعادة التشغيل: %1$@";
 "batchesPanelPause" = "إيقاف مؤقت";
 "batchesPanelPausedFor" = "متوقفة مؤقتًا منذ %1$@";
 "batchesPanelPausedHeading" = "الدفعات الجديدة متوقفة مؤقتًا";

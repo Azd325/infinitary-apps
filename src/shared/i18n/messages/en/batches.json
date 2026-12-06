@@ -98,7 +98,6 @@
   "batchesPanelOpenSettings": "Open in Settings",
   "batchesPanelOpenTask": "Open {key}",
   "batchesPanelOpening": "opening",
-  "batchesPanelPassedRerun": "Passed on a rerun: {names}",
   "batchesPanelPause": "Pause",
   "batchesPanelPausedFor": "paused {duration}",
   "batchesPanelPausedHeading": "New batches paused",

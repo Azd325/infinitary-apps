@@ -1124,12 +1124,6 @@
     "many": "Retido desde as {since}: houve falha em {checks}, então {count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.",
     "other": "Retido desde as {since}: houve falha em {checks}, então {count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele."
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "one": "Retido desde {since}: passou ao rodar de novo ({checks}), então {count} alteração aprovada aguarda. Alterações que você aprovar enquanto isso aguardam na fila atrás.",
-    "many": "Retido desde {since}: passou ao rodar de novo ({checks}), então {count} alterações aprovadas aguardam. Alterações que você aprovar enquanto isso aguardam na fila atrás.",
-    "other": "Retido desde {since}: passou ao rodar de novo ({checks}), então {count} alterações aprovadas aguardam. Alterações que você aprovar enquanto isso aguardam na fila atrás."
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "one": "Retido desde as {since}: as verificações falharam, então uma alteração aprovada aguarda. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.",

@@ -2931,22 +2931,6 @@
       <string>Seit %3$@ angehalten: %1$@ fehlgeschlagen, deshalb warten %2$ld bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.</string>
     </dict>
   </dict>
-  <key>settingsProjectsBatchHeldChecksPassed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%2$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Angehalten seit %3$@: beim erneuten Lauf bestanden (%1$@), daher wartet %2$ld bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter.</string>
-      <key>other</key>
-      <string>Angehalten seit %3$@: beim erneuten Lauf bestanden (%1$@), daher warten %2$ld bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter.</string>
-    </dict>
-  </dict>
   <key>settingsProjectsBatchHeldChecksUnnamed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

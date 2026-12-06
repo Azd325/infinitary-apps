@@ -1076,10 +1076,6 @@
     "plural": "count",
     "other": "從 {since} 起暫緩：{checks} 未通過，所以有 {count} 項已核准的變更在等待。這段期間你核准的變更會排在它後面。"
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "other": "自 {since} 起暫緩：重跑已通過（{checks}），因此 {count} 項已核准的變更正在等待。期間核准的變更會排在後面。"
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "other": "從 {since} 起暫緩：檢查未通過，所以有 {count} 項已核准的變更在等待。這段期間你核准的變更會排在它後面。"

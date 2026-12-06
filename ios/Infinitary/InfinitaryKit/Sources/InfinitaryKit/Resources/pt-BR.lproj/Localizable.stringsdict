@@ -3297,24 +3297,6 @@
       <string>Retido desde as %3$@: houve falha em %1$@, então %2$ld alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.</string>
     </dict>
   </dict>
-  <key>settingsProjectsBatchHeldChecksPassed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%2$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Retido desde %3$@: passou ao rodar de novo (%1$@), então %2$ld alteração aprovada aguarda. Alterações que você aprovar enquanto isso aguardam na fila atrás.</string>
-      <key>many</key>
-      <string>Retido desde %3$@: passou ao rodar de novo (%1$@), então %2$ld alterações aprovadas aguardam. Alterações que você aprovar enquanto isso aguardam na fila atrás.</string>
-      <key>other</key>
-      <string>Retido desde %3$@: passou ao rodar de novo (%1$@), então %2$ld alterações aprovadas aguardam. Alterações que você aprovar enquanto isso aguardam na fila atrás.</string>
-    </dict>
-  </dict>
   <key>settingsProjectsBatchHeldChecksUnnamed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

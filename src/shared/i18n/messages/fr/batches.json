@@ -103,7 +103,6 @@
   "batchesPanelOpenSettings": "Ouvrir dans Réglages",
   "batchesPanelOpenTask": "Ouvrir {key}",
   "batchesPanelOpening": "ouverture",
-  "batchesPanelPassedRerun": "Réussie lors d’une relance : {names}",
   "batchesPanelPause": "Mettre en pause",
   "batchesPanelPausedFor": "en pause depuis {duration}",
   "batchesPanelPausedHeading": "Nouveaux lots en pause",

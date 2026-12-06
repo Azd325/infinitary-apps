@@ -1076,10 +1076,6 @@
     "plural": "count",
     "other": "{since} から保留中：{checks} が失敗したため、承認済みの変更{count}件が待機しています。その間に承認した変更は、その後ろに並びます。"
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "other": "{since}から保留中: 再実行で通過 ({checks}) したため、承認済みの変更 {count} 件が待機中です。その間に承認した変更は後ろで待機します。"
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "other": "{since} から保留中：チェックに失敗したため、承認済みの変更{count}件が待機しています。その間に承認した変更は、その後ろに並びます。"

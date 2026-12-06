@@ -135,11 +135,7 @@ export default function BatchesDetails({ reads, point, view }: PanelProps) {
                 </p>
               )}
               {open.hold && open.hold.checks.length > 0 && (
-                <p>
-                  {hold === "passed"
-                    ? m.batchesPanelPassedRerun({ names: open.hold.checks.join(", ") })
-                    : m.batchesPanelFailedNames({ names: open.hold.checks.join(", ") })}
-                </p>
+                <p>{m.batchesPanelFailedNames({ names: open.hold.checks.join(", ") })}</p>
               )}
               {open.fixKeys.length > 0 && (
                 <p>{m.batchesPanelFix({ keys: open.fixKeys.join(", ") })}</p>

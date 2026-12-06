@@ -93,7 +93,6 @@
   "batchesPanelOpenSettings": "설정에서 열기",
   "batchesPanelOpenTask": "{key} 열기",
   "batchesPanelOpening": "여는 중",
-  "batchesPanelPassedRerun": "재실행 통과: {names}",
   "batchesPanelPause": "일시 정지",
   "batchesPanelPausedFor": "일시 정지 {duration}",
   "batchesPanelPausedHeading": "새 일괄 끌어오기 요청 일시 정지됨",

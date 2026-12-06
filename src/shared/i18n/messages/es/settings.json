@@ -1124,12 +1124,6 @@
     "many": "Retenido desde las {since}: hubo fallos en {checks}, así que {count} de cambios aprobados esperan. Los cambios que apruebes mientras tanto esperan en fila detrás de él.",
     "other": "Retenido desde las {since}: hubo fallos en {checks}, así que {count} cambios aprobados esperan. Los cambios que apruebes mientras tanto esperan en fila detrás de él."
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "one": "Retenido desde las {since}: superada al volver a ejecutar ({checks}), así que espera {count} cambio aprobado. Los cambios que apruebes mientras tanto esperan detrás.",
-    "many": "Retenido desde las {since}: superada al volver a ejecutar ({checks}), así que esperan {count} cambios aprobados. Los cambios que apruebes mientras tanto esperan detrás.",
-    "other": "Retenido desde las {since}: superada al volver a ejecutar ({checks}), así que esperan {count} cambios aprobados. Los cambios que apruebes mientras tanto esperan detrás."
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "one": "Retenido desde las {since}: sus comprobaciones fallaron, así que un cambio aprobado espera. Los cambios que apruebes mientras tanto esperan en fila detrás de él.",

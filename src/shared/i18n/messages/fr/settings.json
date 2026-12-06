@@ -1124,12 +1124,6 @@
     "many": "Retenu depuis {since} : {checks} en échec, donc {count} modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.",
     "other": "Retenu depuis {since} : {checks} en échec, donc {count} modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite."
   },
-  "settingsProjectsBatchHeldChecksPassed": {
-    "plural": "count",
-    "one": "En attente depuis {since} : réussie lors d’une relance ({checks}), donc {count} changement approuvé attend. Les changements approuvés entre-temps attendent derrière.",
-    "many": "En attente depuis {since} : réussie lors d’une relance ({checks}), donc {count} changements approuvés attendent. Les changements approuvés entre-temps attendent derrière.",
-    "other": "En attente depuis {since} : réussie lors d’une relance ({checks}), donc {count} changements approuvés attendent. Les changements approuvés entre-temps attendent derrière."
-  },
   "settingsProjectsBatchHeldChecksUnnamed": {
     "plural": "count",
     "one": "Retenu depuis {since} : ses vérifications ont échoué, donc une modification approuvée attend. Les modifications que vous approuvez entre-temps attendent à la suite.",

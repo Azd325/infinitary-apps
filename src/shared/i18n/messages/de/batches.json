@@ -98,7 +98,6 @@
   "batchesPanelOpenSettings": "In den Einstellungen öffnen",
   "batchesPanelOpenTask": "{key} öffnen",
   "batchesPanelOpening": "wird geöffnet",
-  "batchesPanelPassedRerun": "Beim erneuten Lauf bestanden: {names}",
   "batchesPanelPause": "Pausieren",
   "batchesPanelPausedFor": "pausiert seit {duration}",
   "batchesPanelPausedHeading": "Neue Bündel pausiert",

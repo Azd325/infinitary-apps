@@ -447,7 +447,6 @@
 "batchesPanelOpenSettings" = "在設定中開啟";
 "batchesPanelOpenTask" = "開啟 %1$@";
 "batchesPanelOpening" = "開啟中";
-"batchesPanelPassedRerun" = "重跑已通過：%1$@";
 "batchesPanelPause" = "暫停";
 "batchesPanelPausedFor" = "已暫停 %1$@";
 "batchesPanelPausedHeading" = "新批次已暫停";

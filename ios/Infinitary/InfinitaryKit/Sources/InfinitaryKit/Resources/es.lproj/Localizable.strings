@@ -447,7 +447,6 @@
 "batchesPanelOpenSettings" = "Abrir en Configuración";
 "batchesPanelOpenTask" = "Abrir %1$@";
 "batchesPanelOpening" = "abriendo";
-"batchesPanelPassedRerun" = "Superada al volver a ejecutar: %1$@";
 "batchesPanelPause" = "Pausar";
 "batchesPanelPausedFor" = "en pausa %1$@";
 "batchesPanelPausedHeading" = "Lotes nuevos en pausa";
