@@ -397,10 +397,12 @@ export const CREWMATE_BROWSER_LINE = crewmateBrowserLine();
 /**
  * The caller judges demand; the host only keeps the declared line and live
  * facts. How a declared run waits and what stays reserved is the command's
- * own help (`../axi/loadCommands.ts`), which this line names.
+ * own top-level help (`../axi/loadCommands.ts`), which this line names: the
+ * launcher sends every `run` call, `run --help` included, to the native
+ * wrapper, whose help prints only its usage.
  */
 export const CREWMATE_LOAD_LINE =
-  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; its `--help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime.";
+  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained.";
 
 /**
  * The served words on what a task leaves running (docs/leftover-programs.md,

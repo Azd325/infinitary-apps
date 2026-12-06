@@ -30,7 +30,7 @@ export function loadAxi(
   return {
     name: LOAD_COMMAND,
     description:
-      "This task's declared heavy runs, in this computer's line. A run that never asked remains visible, not contained. Running work is never killed, paused or slowed.",
+      "This task's declared heavy runs, in this computer's line. Running work is never killed, paused or slowed.",
     version,
     connect,
     home: async (connection) =>

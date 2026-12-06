@@ -217,8 +217,9 @@ describe("the isolated task AXI runtime", () => {
     }
   });
 
-  // The prompt-budget trim (docs/orchestrator-contract.md, "How a trim works") moved how a declared
-  // run waits and stays reserved out of CREWMATE_LOAD_LINE into the help of the command it names.
+  // The load command's top-level help holds how a declared run waits and what stays reserved, and
+  // CREWMATE_LOAD_LINE names that help (docs/orchestrator-contract.md, "How a trim works"). It is the
+  // top-level help because the launcher sends `run --help` to the native wrapper's usage.
   it("says in load command help how a declared run waits and what stays reserved", async () => {
     const tool = loadAxi("1.0.0", async () => {
       throw new Error("help must not connect");
@@ -235,7 +236,6 @@ describe("the isolated task AXI runtime", () => {
       description?: string;
       commands?: { command: string; description: string }[];
     };
-    expect(parsed.description).toContain("A run that never asked remains visible, not contained.");
     expect(parsed.description).toContain("Running work is never killed, paused or slowed.");
     const run = parsed.commands?.find((entry) => entry.command === "run")?.description;
     expect(run).toContain("Wait in this computer's line, which this task shows,");
@@ -243,9 +243,8 @@ describe("the isolated task AXI runtime", () => {
       "Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
     );
     expect(CREWMATE_LOAD_LINE).toContain(
-      "its `--help` says how a run waits and what stays reserved.",
+      "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
     );
-    expect(CREWMATE_LOAD_LINE).not.toContain("remains visible");
     expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
   });
 });
