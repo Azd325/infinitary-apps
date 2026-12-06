@@ -614,7 +614,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       title: Type.String({ description: "As create_task's title." }),
       goal: Type.String({
         description:
-          "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now.",
+          "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now. Add no ask for a confirmation the captain's words already gave.",
       }),
       user_words: Type.Optional(
         Type.String({

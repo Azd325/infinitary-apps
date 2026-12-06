@@ -807,6 +807,12 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   },
   {
     intent: "consent",
+    rule: "a goal adds no confirmation ask the captain's words already gave (INF-9858)",
+    home: { tool: "spawn_crewmate", parameter: "goal" },
+    says: "Add no ask for a confirmation the captain's words already gave.",
+  },
+  {
+    intent: "consent",
     rule: "an added panel needs the captain's consent card",
     home: { tool: "install_plugin" },
     says: "only the captain's consent card adds it.",
