@@ -416,7 +416,7 @@ jobs:
         timeout-minutes: 15
         run: |
           ts_out="$RUNNER_TEMP/libtailscale-sim"
-          bash scripts/build-phone-tailscale.sh --target simulator --out "$ts_out"
+          bash scripts/build-phone-tailscale.sh --target ios-sim --out "$ts_out"
           xcodebuild build \
             -project ios/Infinitary/Infinitary.xcodeproj \
             -scheme Infinitary \
