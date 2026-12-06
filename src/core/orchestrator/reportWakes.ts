@@ -246,9 +246,36 @@ export function reviewCardRules(mode?: AppToolWordsMode): string {
 
 export const REVIEW_CARD_RULES = reviewCardRules("tools");
 
+/**
+ * What the host did with a builder's report for its open review (INF-9867):
+ * `returned` it to the reviewer; `due` returns it when the builder's turn
+ * ends; `spent` returned one report against this findings verdict already
+ * and nothing changed since; `none` returned nothing.
+ */
+export type ReviewReturn = "returned" | "spent" | "none";
+export type WakeReviewReturn = ReviewReturn | "due";
+
+/** A mid-turn relay's return, as the turn's end will make it (`Reviews.answerReturn`). */
+export function returnAtTurnEnd(answer: "due" | "spent" | undefined): WakeReviewReturn {
+  return answer ?? "none";
+}
+
 /** What a builder's report asks of its open review, which last returned findings or blocked. */
-export const REVIEW_NEW_HEAD_NEXT =
-  "The host owns routine re-review handoffs. Read this report for its decision or blocker, not to repeat a handoff. Never retype declined findings: the review history carries the captain's latest decisions.";
+export const REVIEW_NEW_HEAD_NEXT: Record<WakeReviewReturn, string> = {
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  returned:
+    "The host returned this report to that reviewer, which reads it next and records a verdict. Read this report for its decision or blocker, not to repeat the handoff.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  due: "The host returns this report to that reviewer when the builder's turn ends, and the reviewer records a verdict. Read this report for its decision or blocker, not to repeat the handoff.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  spent:
+    "The host did not return this report to that reviewer: it already returned one report against that verdict, and the builder changed no commit, evidence or validation state since. If this report carries an answer or dispute the reviewer must still read, steer the reviewer with it; otherwise read it for its decision or blocker.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  none: "The host did not return this report to that reviewer. If it carries an answer or dispute the reviewer must read, steer the reviewer with it; otherwise read it for its decision or blocker.",
+};
+// i18n-exempt: served to the first mate in a report wake, stays English
+export const DECLINED_FINDINGS =
+  "Never retype declined findings: the review history carries the captain's latest decisions.";
 
 /** A builder's open review whose last verdict asks for a re-review at a new head. */
 export type WakeOpenReview = {
@@ -260,6 +287,8 @@ export type WakeOpenReview = {
   verdict: Exclude<ReviewVerdict, "pass">;
   /** The head that verdict read; absent when none was recorded. */
   head?: string;
+  /** What the host did with this report for that review; absent reads as none. */
+  returned?: WakeReviewReturn;
 };
 
 // INF-1550: serve the procedure at its point of use, not on every turn.
@@ -308,7 +337,7 @@ export function carefulUnreviewedText(owed: CarefulReviewOwed): string {
 }
 
 export function openReviewText(review: WakeOpenReview): string {
-  return ` Its open review ${review.key} last returned ${review.verdict} at ${review.head ? review.head.slice(0, 7) : "an unrecorded head"}.${review.evidenceRevision !== undefined ? ` It read evidence revision ${review.evidenceRevision}; the builder now has revision ${review.currentEvidenceRevision}.` : ""} ${review.stateRevision !== undefined ? `Its assigned validation state is ${review.stateRevision}; the builder now has state ${review.currentStateRevision}. ` : ""}${REVIEW_NEW_HEAD_NEXT}`;
+  return ` Its open review ${review.key} last returned ${review.verdict} at ${review.head ? review.head.slice(0, 7) : "an unrecorded head"}.${review.evidenceRevision !== undefined ? ` It read evidence revision ${review.evidenceRevision}; the builder now has revision ${review.currentEvidenceRevision}.` : ""} ${review.stateRevision !== undefined ? `Its assigned validation state is ${review.stateRevision}; the builder now has state ${review.currentStateRevision}. ` : ""}${REVIEW_NEW_HEAD_NEXT[review.returned ?? "none"]} ${DECLINED_FINDINGS}`;
 }
 
 /**
@@ -489,15 +518,15 @@ function withdrawnText(withdrawn: WakeWithdrawn[] | undefined): string {
  */
 // i18n-exempt: served to the builder crewmate in its handoff, stays English
 export const SETTLED_FINDINGS_RULES =
-  "A finding the review settled without asking the captain - its text, or the reviewer's report, says Settled without asking - is listed on your merge card, in a saved story as checked facts, several in one fact when they would not fit: one line of a few words each for what was found, what was done and why it needed no decision, in words for a stranger, such as a project rule, the approved scope or better on every count, never the whole finding again. If you judge a settled fix wrong, leave it unmade and say why in your report; when that report brings no new commit, or the review has already passed, also name the dispute in needs_firstmate, so it reaches the reviewer or the captain as a question. A reply under your merge card that overturns a settled finding is the captain's decision: make that change.";
+  "A finding the review settled without asking the captain - its text, or the reviewer's report, says Settled without asking - is listed on your merge card, in a saved story as checked facts, several in one fact when they would not fit: one line of a few words each for what was found, what was done and why it needed no decision, in words for a stranger, such as a project rule, the approved scope or better on every count, never the whole finding again. If you judge a settled fix wrong, leave it unmade and say why in your report: while the review is open, the host returns that report to your reviewer, once per verdict when it brings no new commit, and the reviewer judges the dispute; once the review has passed, name the dispute in needs_firstmate, so it reaches the captain as a question. A reply under your merge card that overturns a settled finding is the captain's decision: make that change.";
 
 export const REVIEW_HANDOFF_NEXT = {
-  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer. Do not ask the first mate to relay it. Escalate only a decision or a handoff you cannot complete, through needs_firstmate: while your work still runs, a report that names a check-back, or a turn's closing words, wakes no one.`,
+  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer. A report with no new commit, such as a dispute or a finding whose fix only the first mate can route, also returns to your reviewer, once per verdict. Do not ask the first mate to relay either. Use needs_firstmate only for work the first mate itself must route, such as steering another task, or a handoff you cannot complete: the host still returns your report to the reviewer beside it. While your work still runs, a report that names a check-back, or a turn's closing words, returns to no one and wakes no one.`,
   proof:
     "The code passed. Run live proof once after this code review, then report without pushing. The host returns the proof to this reviewer. If this reviewer already read it and found it short, repair the reported gap and rerun only affected proof. If the only missing proof requires a pushed branch, push and finish it beside the checks before the merge card. Resource consent and every captain decision still apply.",
   ship: `The review passed. Follow your brief's delivery for the reviewed version, then show its completion card. A local-only change needs no push or pull request. Do not bring it up to date merely because the default branch moved. Passing review grants no merge consent. ${SETTLED_FINDINGS_RULES}`,
   reread:
-    "Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete.",
+    "Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete.",
   get card() {
     return reviewCardRules();
   },
