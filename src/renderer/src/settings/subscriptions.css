@@ -147,6 +147,24 @@
   overflow-wrap: anywhere;
 }
 
+/* Under a grouped row the name sits past its stop, and the group's rail runs
+   on through the line to the next row's stop. */
+.fm-subs-model-check[data-one-active-line] {
+  --fm-subs-name-start: calc(var(--space-4) + 6px + 14px + 112px + 14px);
+  position: relative;
+  padding-inline-start: calc(var(--fm-subs-name-start) + 24px);
+}
+
+.fm-subs-model-check[data-one-active-line="through"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--fm-subs-name-start) + 6px);
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  background: var(--line-2);
+}
+
 .fm-subs-model-check:is(
   [data-outcome="busy"],
   [data-outcome="signed-out"],
@@ -318,6 +336,9 @@ button.fm-subs-stop:hover {
 @container (max-width: 640px) {
   .fm-subs-model-check {
     padding-inline-start: calc(var(--space-4) + 6px + 14px);
+  }
+  .fm-subs-model-check[data-one-active-line] {
+    --fm-subs-name-start: calc(var(--space-4) + 6px + 14px);
   }
   .fm-subs-row {
     grid-template-columns: 6px minmax(0, 1fr) 28px;

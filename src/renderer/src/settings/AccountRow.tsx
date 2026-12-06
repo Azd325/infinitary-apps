@@ -649,6 +649,7 @@ export function AccountRow({
         <div
           className="fm-subs-model-check"
           data-model-check={account.id}
+          data-one-active-line={seat ? (seat.place === "last" ? "end" : "through") : undefined}
           data-outcome={modelCheck.state === "running" ? "running" : modelCheck.outcome}
           role="status"
         >
