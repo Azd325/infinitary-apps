@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d188846b2dd4392d"
   "#swipe-to-decide":
-    "dcbc5b11a937100f"
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#your-phones-own-theme":
@@ -108,7 +108,8 @@ Está desactivado de forma predeterminada y se guarda solo en ese iPhone o iPad.
 - Desliza hacia el otro lado para apartar una nota, pulsar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
 - Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
 - Un sello muestra el nombre de la opción antes de soltar y **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla.
-  Con **Deslizar para decidir** activado, usa las flechas bajo la tarjeta o el menú del contador para moverte entre tarjetas sin responderlas.
+
+Con **Deslizar para decidir** activado, usa las flechas bajo la tarjeta o el menú del contador para moverte entre tarjetas sin responderlas.
 
 ## Abrir los archivos de una tarjeta {#open-a-cards-files}
 

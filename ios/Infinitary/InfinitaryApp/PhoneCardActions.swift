@@ -72,27 +72,13 @@ extension PhoneCardPane {
             return
         }
         let id = action["id"].text
+        let label = card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
+        let flyDirection = PhoneSwipeDecision.tapDirection(for: action, on: card)
         perform {
             pending = id
             defer { pending = nil }
-            let snapshot = try await host.submissionReading()
-            let reading = snapshot.value
-            guard !action["default"].flag || reading["answered"] == reading["of"] else {
-                throw PhoneRequestError(PhoneMessages.phoneCardsAnswerRequiredFirst())
-            }
-            // INF-1524: the field's words go with the choice as its anything-else answer, as the Mac's withAnythingElse sends them.
-            let words = replyWords
-            var answers = sendable(reading["answers"].list.filter { $0["name"].text != PhoneCardWords.anythingElse })
-            if !words.isEmpty { answers.append(PhoneCardHeld.written(words)) }
-            // INF-5608 piece 2: the field's photos and queued notes go in the same press to a computer that takes them.
-            let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
-            // INF-2553: the card leaves at the tap with its words; a refusal brings it back to its place with them.
-            if replyWords == words { reply = "" }
-            held.take(from: $photos, $notes)
-            let sent = await send(.choose(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .act,
-                [.string(card.id), action["id"], .string("chrome"), .object(held.value(answers: answers)),
-                 card.submission(reading: reading, fresh: snapshot.fresh)],
-                restore: held.restoring(words: words, $reply, $photos, $notes))
+            let prepared = try await buildSwipeRequest(.action(action, label: label))
+            let sent = await dispatchPrepared(prepared, flyOff: flyDirection)
             if sent { host.chosen = true; onSent() }
         }
     }
@@ -138,22 +124,12 @@ extension PhoneCardPane {
     /// A live note's own button (INF-2794): the computer decides whether it closes the task (Done) or reads the note (Got it).
     func pressNote() {
         deckBridge?.flushBeforeTap?()
+        let label = card.value["noteDone"]["label"].text ?? PhoneMessages.phoneCardsChooseFallback()
         perform {
             pending = Self.noteDoneID
             defer { pending = nil }
-            // INF-924: the field's words go with Done or Got it as their anything-else answer, as with any other
-            // choice; an empty field sends the press as before.
-            let words = replyWords
-            // INF-5608 piece 2: the field's photos and queued notes go with it too, as the reply under the note.
-            let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
-            var args: [PhoneJSON] = [.string(card.id), card.submission()]
-            if !words.isEmpty || !held.isEmpty {
-                args.append(.object(held.value(answers: words.isEmpty ? [] : [PhoneCardHeld.written(words)])))
-            }
-            if replyWords == words { reply = "" }
-            held.take(from: $photos, $notes)
-            let sent = await send(.close(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .noteDone, args,
-                restore: held.restoring(words: words, $reply, $photos, $notes))
+            let prepared = try await buildSwipeRequest(.noteDone(label: label))
+            let sent = await dispatchPrepared(prepared, flyOff: .towardMain)
             if sent { host.chosen = true; onSent() }
         }
     }
@@ -163,22 +139,24 @@ extension PhoneCardPane {
     func putAside() {
         deckBridge?.flushBeforeTap?()
         if card.isPast { onHide(); return }
-        // An ended card's minus is Close, like its button: words in the field go with it rather than be lost.
-        // INF-5608 piece 2: so do the photos and notes in it, to a computer that takes them.
-        if card.value["ended"] != .null && (!replyWords.isEmpty || carry != .nothing && !carry.holds) { pressNote(); return }
+        let label = card.value["corner"]["label"].text ?? PhoneMessages.cardLeaveAside()
         perform {
-            let sent: Bool
-            if card.value["corner"] == .null {
-                sent = await send(.putAside(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .minimize,
-                                  [.string(card.id), .bool(true)])
-            } else {
-                let kind: PhoneIntent.Kind = card.value["corner"]["operation"] == .string("read")
-                    ? .close(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID)
-                    : .putAside(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID)
-                sent = await send(kind, .close, [.string(card.id), card.submission()])
-            }
+            let prepared = try await buildSwipeRequest(.putAside(label: label))
+            let sent = await dispatchPrepared(prepared, flyOff: .downward)
             if sent { host.chosen = true }
         }
+    }
+
+    /// Clears the card's draft (when the request carries it), plays deck fly-off if active, and sends through `session.change`.
+    private func dispatchPrepared(_ prepared: PhoneSwipePreparedSend, flyOff: PhoneSwipeTapDirection) async -> Bool {
+        let held = PhoneCardHeld(photos: prepared.photos, notes: prepared.notes)
+        if prepared.clearsDraft {
+            if replyWords == prepared.words { reply = "" }
+            held.take(from: $photos, $notes)
+        }
+        deckBridge?.tapFlyOff?(flyOff)
+        return await send(prepared.intent, prepared.channel, prepared.args,
+                          restore: prepared.clearsDraft ? held.restoring(words: prepared.words, $reply, $photos, $notes) : nil)
     }
 
     /// Sends one change through the session's intent layer, which shows it now and says why when it is taken back,
@@ -309,8 +287,7 @@ extension PhoneCardPane {
                 showsBack: showsBack,
                 requiredUnanswered: unanswered,
                 carryHolds: carry.holds,
-                isSecretsApproval: !card.isPast && secrets?.use(card: card.id) != nil,
-                bringsNothing: PhoneSecretBring.of(card).map { (bringTicked[$0.pass] ?? $0.ticked).isEmpty } ?? false
+                isSecretsApproval: !card.isPast && secrets?.use(card: card.id) != nil
             )
         }
         deckBridge.stepToUnanswered = { stepQuestion(1, unpicked: true, keyboard: false) }
@@ -318,19 +295,21 @@ extension PhoneCardPane {
         deckBridge.runDirectAction = { action in runMenuDirectAction(action) }
     }
 
-    /// Snapshots the exact request, arguments, and draft a tap on this card's button would send.
-    func prepareSwipeSend(_ target: PhoneSwipeThrowTarget) async -> PhoneSwipePreparedSend? {
+    /// The single request builder shared by direct taps (`choose`, `pressNote`, `putAside`), throws, and menu picks.
+    /// Sharing this builder guarantees that a throw or menu row sends the exact same request as tapping its button.
+    func buildSwipeRequest(_ target: PhoneSwipeThrowTarget) async throws -> PhoneSwipePreparedSend {
         switch target {
         case .action(let action, let label):
-            guard let snapshot = try? await host.submissionReading() else { return nil }
+            let snapshot = try await host.submissionReading()
             let reading = snapshot.value
             guard !action["default"].flag || reading["answered"] == reading["of"] else {
-                problem = PhoneMessages.phoneCardsAnswerRequiredFirst()
-                return nil
+                throw PhoneRequestError(PhoneMessages.phoneCardsAnswerRequiredFirst())
             }
+            // INF-1524: the field's words go with the choice as its anything-else answer, as the Mac's withAnythingElse sends them.
             let words = replyWords
             var answers = sendable(reading["answers"].list.filter { $0["name"].text != PhoneCardWords.anythingElse })
             if !words.isEmpty { answers.append(PhoneCardHeld.written(words)) }
+            // INF-5608 piece 2: the field's photos and queued notes go in the same press to a computer that takes them.
             let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
             let args: [PhoneJSON] = [
                 .string(card.id), action["id"], .string("chrome"),
@@ -345,6 +324,7 @@ extension PhoneCardPane {
             )
 
         case .noteDone(let label):
+            // INF-924 / INF-5608 piece 2: field words, photos and queued notes go with Done or Got it.
             let words = replyWords
             let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
             var args: [PhoneJSON] = [.string(card.id), card.submission()]
@@ -359,8 +339,9 @@ extension PhoneCardPane {
             )
 
         case .putAside(let label):
+            // An ended card's minus is Close, like its button: words, photos and notes in the field go with it.
             if card.value["ended"] != .null && (!replyWords.isEmpty || carry != .nothing && !carry.holds) {
-                return await prepareSwipeSend(.noteDone(label: label))
+                return try await buildSwipeRequest(.noteDone(label: label))
             }
             if card.value["corner"] == .null {
                 return PhoneSwipePreparedSend(
@@ -379,6 +360,16 @@ extension PhoneCardPane {
                     words: "", photos: [], notes: [], clearsDraft: false
                 )
             }
+        }
+    }
+
+    /// Snapshots the request for a thrown choice or menu pick, surfacing any validation error on the card.
+    func prepareSwipeSend(_ target: PhoneSwipeThrowTarget) async -> PhoneSwipePreparedSend? {
+        do {
+            return try await buildSwipeRequest(target)
+        } catch {
+            problem = error.localizedDescription
+            return nil
         }
     }
 

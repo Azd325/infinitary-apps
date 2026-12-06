@@ -2,8 +2,7 @@ import InfinitaryKit
 import SwiftUI
 import UIKit
 
-/// What a thrown choice or menu pick sends once its 4-second Undo hold finishes or flushes:
-/// the exact request, arguments, and carried draft a tap on that button would send.
+/// What a thrown choice, menu pick, or footer tap sends: the exact request, arguments, and carried draft.
 struct PhoneSwipePreparedSend: Equatable, Sendable {
     let cardID: String
     let label: String
@@ -20,15 +19,24 @@ struct PhoneSwipePreparedSend: Equatable, Sendable {
     }
 }
 
-/// What a throw or menu pick asks the shown card pane to snapshot before the card leaves the deck.
+/// What a throw, menu pick, or footer tap asks the card pane to build into one shared send payload.
 enum PhoneSwipeThrowTarget {
     case action(PhoneJSON, label: String)
     case noteDone(label: String)
     case putAside(label: String)
 }
 
+/// Slot in Home's deck: carries the same `id:offer:isPast` identity as `PhoneCardRowSlot` so a card revision
+/// rebuilds its pane with a fresh body host (INF-2565).
+struct PhoneCardDeckSlot: Identifiable {
+    let card: PhoneCard
+    let depth: Int
+    var id: String { "\(depth == 0 ? "" : "edge:")\(card.id):\(card.offerID ?? card.body):\(card.isPast)" }
+}
+
 /// Bridges the shown `PhoneCardPane` with `PhoneCards`'s deck controller so the deck reads live form state,
-/// steps to unanswered required questions, and captures the exact send payload a tap would produce.
+/// steps to unanswered required questions, captures the exact send payload a tap would produce, and plays
+/// deck fly-off on direct taps.
 @MainActor final class PhoneDeckBridge {
     var cardID: String?
     var readState: (() -> PhoneSwipeCardState)?
@@ -36,11 +44,14 @@ enum PhoneSwipeThrowTarget {
     var prepareSend: ((PhoneSwipeThrowTarget) async -> PhoneSwipePreparedSend?)?
     var runDirectAction: ((PhoneJSON) -> Void)?
     var flushBeforeTap: (() -> Void)?
+    var tapFlyOff: ((PhoneSwipeTapDirection) -> Void)?
 }
 
-/// Observable state for Swipe to decide on Home: drag position, stamp, haptic tick, popover menu, and 4s Undo hold.
+/// Observable state for Swipe to decide on Home: drag position, tap fly-off, stamp, haptic tick, popover menu, and 4s Undo hold.
 @MainActor @Observable final class PhoneCardDeckState {
     var offset: CGFloat = 0
+    var offsetY: CGFloat = 0
+    var tapOpacity: Double = 1
     var lean: Double = 0
     var progress: Double = 0
     var dim: Double = 0
@@ -49,6 +60,8 @@ enum PhoneSwipeThrowTarget {
     var stampOpacity: Double = 0
     var armed = false
     var resisted = false
+    /// True from a deciding let-go (or tap fly-off) until the card enters hold or returns, preventing a second drag on the flying card.
+    var inFlight = false
     /// Increments each time the drag crosses the decide line, driving one `.selection` haptic tick.
     var tickCount = 0
 
@@ -56,7 +69,7 @@ enum PhoneSwipeThrowTarget {
     var menuOpen = false
     var menuRows: [PhoneSwipeMenuRow] = []
     var menuReady = false
-    var menuCardID: String?
+    var menuCardVersion: PhoneSwipeCardVersion?
     var menuWakeTask: Task<Void, Never>?
 
     /// 4-second Undo hold state machine (`PhoneSwipeHold`).
@@ -67,9 +80,12 @@ enum PhoneSwipeThrowTarget {
     /// The card id currently hidden from the deck while waiting in the 4-second Undo hold.
     var heldCardID: String? { hold.current?.version.cardID }
     var heldEntry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry? { hold.current }
+    var menuCardID: String? { menuCardVersion?.cardID }
 
     func resetDrag() {
         offset = 0
+        offsetY = 0
+        tapOpacity = 1
         lean = 0
         progress = 0
         dim = 0
@@ -78,6 +94,7 @@ enum PhoneSwipeThrowTarget {
         stampOpacity = 0
         armed = false
         resisted = false
+        inFlight = false
     }
 
     func closeMenuState() {
@@ -86,7 +103,7 @@ enum PhoneSwipeThrowTarget {
         menuOpen = false
         menuReady = false
         menuRows = []
-        menuCardID = nil
+        menuCardVersion = nil
     }
 
     func cancelHoldTimer() {
@@ -118,7 +135,8 @@ struct PhoneCardDeckEdge: View {
     }
 }
 
-/// Applies the deck's horizontal throw offset, bottom-anchored lean, Reduce Motion darkening, and stamp overlay.
+/// Applies the deck's throw offset, tap fly-off, bottom-anchored lean, Reduce Motion darkening, and stamp overlay.
+/// Stamp placement uses logical `.topLeading`/`.topTrailing` so SwiftUI mirrors it cleanly in right-to-left layouts.
 struct PhoneCardDeckShown: ViewModifier {
     let deck: PhoneCardDeckState
     let reduceMotion: Bool
@@ -150,7 +168,8 @@ struct PhoneCardDeckShown: ViewModifier {
                     .allowsHitTesting(false)
                 }
             }
-            .offset(x: reduceMotion ? 0 : deck.offset)
+            .opacity(deck.tapOpacity)
+            .offset(x: reduceMotion ? 0 : deck.offset, y: reduceMotion ? 0 : deck.offsetY)
 
         if #available(iOS 26, *) {
             base
@@ -162,10 +181,9 @@ struct PhoneCardDeckShown: ViewModifier {
         }
     }
 
+    /// Logical alignment: `.topLeading` sits on the trailing side of a `towardMain` throw in both LTR and RTL.
     private var stampAlignment: Alignment {
-        let dir = (deck.stampSide ?? .towardMain).physicalDirection(rightToLeft: rightToLeft)
-        // Stamp sits on the trailing side of the throw (leading edge when dragging right, trailing when dragging left).
-        return dir > 0 ? .topLeading : .topTrailing
+        (deck.stampSide ?? .towardMain) == .towardMain ? .topLeading : .topTrailing
     }
 }
 
@@ -180,8 +198,7 @@ struct PhoneCardSwipeStamp: View {
 
     var body: some View {
         let isMain = side == .towardMain
-        let dir = side.physicalDirection(rightToLeft: rightToLeft)
-        let angle: Double = dir > 0 ? -8 : 8
+        let angle = side.stampRotationDegrees(rightToLeft: rightToLeft)
         let fill: Color = resisted
             ? PhoneTheme.surface
             : armed ? (isMain ? PhoneTheme.accent : PhoneTheme.text) : PhoneTheme.surface
@@ -212,15 +229,13 @@ struct PhoneCardSwipeStamp: View {
     }
 }
 
-/// Under Reduce Motion, the card stays still and darkens while this pill chip at the side carries the stamp.
+/// Under Reduce Motion, the card stays still and darkens while this pill chip at the logical side carries the stamp.
 struct PhoneCardSwipeChip: View {
     let deck: PhoneCardDeckState
-    let rightToLeft: Bool
 
     var body: some View {
         if deck.stampOpacity > 0 && !deck.stampWords.isEmpty, let side = deck.stampSide {
             let isMain = side == .towardMain
-            let dir = side.physicalDirection(rightToLeft: rightToLeft)
             let fill: Color = deck.resisted
                 ? PhoneTheme.panel
                 : deck.armed ? (isMain ? PhoneTheme.accent : PhoneTheme.text) : PhoneTheme.panel
@@ -246,7 +261,8 @@ struct PhoneCardSwipeChip: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: dir > 0 ? .trailing : .leading)
+                // Logical alignment: `.trailing` sits toward the main button in both LTR and RTL.
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isMain ? .trailing : .leading)
                 .opacity(deck.stampOpacity)
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("swipe-chip")
@@ -399,7 +415,7 @@ extension PhoneSwipeBlockReason {
     }
 }
 
-// MARK: - Deck interaction, throw, menu, and 4-second Undo hold on PhoneCards
+// MARK: - Deck interaction, throw, tap fly-off, menu, and 4-second Undo hold on PhoneCards
 
 extension PhoneCards {
     var swipeToDecide: Bool { appearance?.swipeToDecide == true }
@@ -413,20 +429,20 @@ extension PhoneCards {
     }
 
     /// Up to two peeking cards behind the shown card in deck order (wrapping around `visibleStack`),
-    /// followed by the shown card on top.
-    var deckSlots: [(card: PhoneCard, depth: Int)] {
-        if let past { return [(past, 0)] }
+    /// followed by the shown card on top, each keyed by `id:offer:isPast`.
+    var deckSlots: [PhoneCardDeckSlot] {
+        if let past { return [PhoneCardDeckSlot(card: past, depth: 0)] }
         guard !visibleStack.isEmpty else { return [] }
         let at = visibleIndex
-        var result: [(PhoneCard, Int)] = []
+        var result: [PhoneCardDeckSlot] = []
         let maxDepth = min(visibleStack.count - 1, 2)
         if maxDepth >= 1 {
             for depth in stride(from: maxDepth, through: 1, by: -1) {
                 let place = PhoneCardRing.index(at + depth, count: visibleStack.count)
-                result.append((visibleStack[place], depth))
+                result.append(PhoneCardDeckSlot(card: visibleStack[place], depth: depth))
             }
         }
-        result.append((visibleStack[at], 0))
+        result.append(PhoneCardDeckSlot(card: visibleStack[at], depth: 0))
         return result
     }
 
@@ -444,6 +460,7 @@ extension PhoneCards {
 
     /// Drag began in Swipe to decide mode.
     func deckSwipeBegan() {
+        guard !deck.inFlight else { return }
         driver.stop()
         moves += 1
         if deck.menuOpen { dismissDeckMenu(glideBack: false) }
@@ -453,7 +470,7 @@ extension PhoneCards {
 
     /// Drag moved by `dx` in Swipe to decide mode.
     func deckSwiped(_ dx: CGFloat) {
-        guard let card, swipedFrom == card.id, row.width > 0 else { return }
+        guard !deck.inFlight, let card, swipedFrom == card.id, row.width > 0 else { return }
         let start = CGFloat(PhoneSwipeDecideMotion.startPt)
         let moved: CGFloat = dx > 0 ? max(0, dx - start) : min(0, dx + start)
         guard moved != 0, let side = PhoneSwipeSide.from(horizontalDelta: Double(moved), rightToLeft: isRightToLeft) else {
@@ -500,8 +517,8 @@ extension PhoneCards {
     /// Drag ended at `dx` with horizontal `velocity` (nil if cancelled) in Swipe to decide mode.
     func deckReleased(_ dx: CGFloat, _ velocity: CGFloat?) {
         defer { swipedFrom = nil }
-        guard let card, swipedFrom == card.id, row.width > 0 else {
-            glideDeckBack(speed: nil)
+        guard !deck.inFlight, let card, swipedFrom == card.id, row.width > 0 else {
+            if !deck.inFlight { glideDeckBack(speed: nil) }
             return
         }
         let start = CGFloat(PhoneSwipeDecideMotion.startPt)
@@ -547,6 +564,38 @@ extension PhoneCards {
         }
     }
 
+    /// Flies the shown card off the deck when a footer button is tapped while Swipe to decide is on:
+    /// main choice toward the main side, no toward the other side, any other choice downward.
+    func playTapFlyOff(_ direction: PhoneSwipeTapDirection) {
+        guard swipeToDecide, !deck.inFlight else { return }
+        deck.inFlight = true
+        let duration = reduceMotion ? PhoneSwipeDecideMotion.fadeSeconds : PhoneSwipeDecideMotion.flySeconds
+        if reduceMotion {
+            withAnimation(PhoneCardRowMotion.fade) { deck.tapOpacity = 0 }
+        } else {
+            switch direction {
+            case .towardMain, .towardOther:
+                let side: PhoneSwipeSide = direction == .towardMain ? .towardMain : .towardOther
+                let dir = CGFloat(side.physicalDirection(rightToLeft: isRightToLeft))
+                withAnimation(.easeOut(duration: duration)) {
+                    deck.offset = dir * max(row.width, 320) * 1.5
+                    deck.lean = Double(dir) * PhoneSwipeDecideMotion.leanDeg * 1.8
+                    deck.progress = 1
+                }
+            case .downward:
+                withAnimation(.easeOut(duration: duration)) {
+                    deck.offsetY = 36
+                    deck.tapOpacity = 0
+                    deck.progress = 1
+                }
+            }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(Int(duration * 1000)))
+            deck.resetDrag()
+        }
+    }
+
     private func deckStampWords(for outcome: PhoneSwipeOutcome, on card: PhoneCard) -> String {
         switch outcome {
         case .pressAction(let action): card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
@@ -560,6 +609,7 @@ extension PhoneCards {
     /// Glides the deck card back to rest with no overshoot (or fades its dim/chip under Reduce Motion).
     func glideDeckBack(speed: CGFloat?) {
         let move = moves
+        deck.inFlight = false
         if reduceMotion {
             withAnimation(PhoneCardRowMotion.fade) { deck.resetDrag() }
             return
@@ -610,7 +660,7 @@ extension PhoneCards {
                 deck.progress = 1
             }
         }
-        deck.menuCardID = card.id
+        deck.menuCardVersion = PhoneSwipeCardVersion(card)
         deck.menuRows = rows
         deck.menuReady = false
         deck.menuOpen = true
@@ -623,7 +673,7 @@ extension PhoneCards {
 
     /// Closes the popover menu and optionally glides the parked card back to rest.
     func dismissDeckMenu(glideBack: Bool = true) {
-        let wasOpen = deck.menuOpen || deck.menuCardID != nil
+        let wasOpen = deck.menuOpen || deck.menuCardVersion != nil
         deck.closeMenuState()
         if glideBack && wasOpen {
             glideDeckBack(speed: nil)
@@ -632,25 +682,34 @@ extension PhoneCards {
 
     /// Handles a tap on a row inside the popover menu.
     func pickDeckMenuRow(_ rowItem: PhoneSwipeMenuRow, on card: PhoneCard) {
+        let openedVersion = deck.menuCardVersion
         deck.closeMenuState()
+        guard let openedVersion,
+              let live = stack.first(where: { $0.id == card.id }),
+              PhoneSwipeCardVersion(live) == openedVersion else {
+            glideDeckBack(speed: nil)
+            return
+        }
         let state = currentDeckCardState()
         // Choices handled on the computer or through Secrets custody run their exact button path immediately.
-        if PhoneSwipeDecision.onMac(rowItem.action, on: card)
+        if PhoneSwipeDecision.onMac(rowItem.action, on: live)
             || PhoneSwipeDecision.isSecretAction(rowItem.action, isSecretsApproval: state.isSecretsApproval) {
             glideDeckBack(speed: nil)
             deckBridge.runDirectAction?(rowItem.action)
             return
         }
-        let label = card.label(of: rowItem.action) ?? PhoneMessages.phoneCardsChooseFallback()
-        commitDeckThrow(card: card, side: .towardOther, target: .action(rowItem.action, label: label), label: label)
+        let label = live.label(of: rowItem.action) ?? PhoneMessages.phoneCardsChooseFallback()
+        commitDeckThrow(card: live, side: .towardOther, target: .action(rowItem.action, label: label), label: label)
     }
 
     /// Captures the card's exact send payload, flies the card off the deck, and enters the 4-second Undo hold.
+    /// Marks `deck.inFlight = true` immediately so a second flick cannot grab the card while it flies out.
     func commitDeckThrow(card: PhoneCard, side: PhoneSwipeSide, target: PhoneSwipeThrowTarget, label: String) {
-        guard deckBridge.cardID == card.id, let prepare = deckBridge.prepareSend else {
-            glideDeckBack(speed: nil)
+        guard !deck.inFlight, deckBridge.cardID == card.id, let prepare = deckBridge.prepareSend else {
+            if !deck.inFlight { glideDeckBack(speed: nil) }
             return
         }
+        deck.inFlight = true
         let version = PhoneSwipeCardVersion(card)
         let dir = CGFloat(side.physicalDirection(rightToLeft: isRightToLeft))
         let flyX = dir * max(row.width, 320) * 1.5
@@ -694,7 +753,7 @@ extension PhoneCards {
 
             let previous = deck.hold.hold(version: version, label: label, payload: prepared)
             if case .send(let prevEntry) = previous.effect {
-                executePreparedSend(prevEntry.payload)
+                sendVerified(prevEntry)
             }
             deck.resetDrag()
             deck.cancelHoldTimer()
@@ -713,7 +772,7 @@ extension PhoneCards {
                 deck.holdStartedAt = nil
                 deck.holdTask = nil
                 if case .send(let entry) = effect {
-                    executePreparedSend(entry.payload)
+                    sendVerified(entry)
                 }
             }
         }
@@ -735,15 +794,15 @@ extension PhoneCards {
         deck.cancelHoldTimer()
         let effect = deck.hold.flush()
         if case .send(let entry) = effect {
-            executePreparedSend(entry.payload)
+            sendVerified(entry)
         }
     }
 
-    /// Reconciles menu and hold state when the stack changes.
+    /// Reconciles menu and hold state when any card in the stack changes (id, offer, update, lifecycle, body, or actions).
     func reconcileDeckStack() {
-        if deck.menuOpen, let menuCardID = deck.menuCardID,
-           !stack.contains(where: { $0.id == menuCardID }) {
-            dismissDeckMenu(glideBack: true)
+        if let menuVersion = deck.menuCardVersion {
+            let stillSame = stack.first(where: { $0.id == menuVersion.cardID }).map(PhoneSwipeCardVersion.init) == menuVersion
+            if !stillSame { dismissDeckMenu(glideBack: true) }
         }
         let effect = deck.hold.stackChanged(stack.map(PhoneSwipeCardVersion.init))
         if case .dropped(let entry) = effect {
@@ -766,6 +825,20 @@ extension PhoneCards {
                 selected = entry.version.cardID
             }
         }
+    }
+
+    /// Verifies right before dispatch that the computer is still in reach and the held card has not changed or closed,
+    /// then sends through `session.change`.
+    private func sendVerified(_ entry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry) {
+        guard session.canChange,
+              let live = stack.first(where: { $0.id == entry.version.cardID }),
+              PhoneSwipeCardVersion(live) == entry.version else {
+            if stack.contains(where: { $0.id == entry.version.cardID }) {
+                selected = entry.version.cardID
+            }
+            return
+        }
+        executePreparedSend(entry.payload)
     }
 
     /// Dispatches the prepared send through `session.change`, matching `PhoneCardActions.swift`.

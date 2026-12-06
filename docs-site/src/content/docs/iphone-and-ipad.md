@@ -75,7 +75,8 @@ It is off by default and saved on that iPhone or iPad only.
 - Swipe the other way to put a note aside, press the card's single other button, or open a menu above the arrows when the card has more than one other button or a red choice.
 - A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, or a default with an unanswered required question.
 - A stamp names the choice before you let go, and **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
-  With **Swipe to decide** on, use the arrows under the card or the count menu to move between cards without answering them.
+
+With **Swipe to decide** on, use the arrows under the card or the count menu to move between cards without answering them.
 
 ## Open a card's files
 

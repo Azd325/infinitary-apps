@@ -1,12 +1,22 @@
 import type { Core } from "@core/index";
 import { clearPhoneCards } from "./phoneCrewCards";
 
-/** INF-9611: seeds five real cards for the `cards-swipe` phone journey part. */
+const SWIPE_CARD_IDS = [
+  "swipe-direct",
+  "swipe-menu",
+  "swipe-red",
+  "swipe-onmac",
+  "swipe-question",
+  "swipe-note",
+] as const;
+
+/** INF-9611: seeds six real cards for the `cards-swipe` phone journey part. */
 export async function seedSwipeDecideFixture(core: Core): Promise<Record<string, string>> {
   await clearPhoneCards(core);
   const directTitle = "Confirm the harbour notice";
   const menuTitle = "Approve the morning schedule";
   const redTitle = "Clean up the test buoy";
+  const onMacTitle = "Renew the harbour sign-in";
   const questionTitle = "Pick the beacon interval";
   const noteTitle = "The harbour forecast arrived";
 
@@ -40,6 +50,20 @@ export async function seedSwipeDecideFixture(core: Core): Promise<Record<string,
     ],
   });
   cards.addFirstmateCard({
+    id: "swipe-onmac",
+    title: onMacTitle,
+    body: "<p>Sign in again on your computer so checks can continue.</p>",
+    actions: [
+      { id: "later", label: "Not now", declines: true },
+      {
+        id: "open-settings",
+        label: "Open Settings",
+        default: true,
+        effect: { kind: "open", target: "settings" },
+      },
+    ],
+  });
+  cards.addFirstmateCard({
     id: "swipe-question",
     title: questionTitle,
     body: `<p>Choose how often the harbour beacon reports.</p>
@@ -61,7 +85,33 @@ export async function seedSwipeDecideFixture(core: Core): Promise<Record<string,
     direct: directTitle,
     menu: menuTitle,
     red: redTitle,
+    onMac: onMacTitle,
     question: questionTitle,
     note: noteTitle,
   };
+}
+
+/** Handles `POST swipe-decide-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part. */
+export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
+  if (route === "POST swipe-decide-fixture") {
+    return await seedSwipeDecideFixture(core);
+  }
+  if (route === "GET swipe-decide-state") {
+    const cards = core.services.supervisor.cards;
+    const open = cards.snapshot();
+    const openIds = open.filter((c) => !c.minimized).map((c) => c.id);
+    const minimizedIds = open.filter((c) => c.minimized).map((c) => c.id);
+    const pastActions: Record<string, { how: string; actionId: string | null }> = {};
+    for (const id of SWIPE_CARD_IDS) {
+      const past = cards.past(id);
+      if (past?.ending) {
+        pastActions[id] = {
+          how: past.ending.how,
+          actionId: "actionId" in past.ending ? (past.ending.actionId ?? null) : null,
+        };
+      }
+    }
+    return { openIds, minimizedIds, pastActions };
+  }
+  return undefined;
 }

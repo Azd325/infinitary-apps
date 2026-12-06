@@ -104,7 +104,6 @@ import {
   seedPhoneAutomations,
   seedPhoneSettings,
 } from "./phoneSettings";
-import { seedSwipeDecideFixture } from "./phoneSwipeFixture";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
 import { seedTaskList, updateTaskList } from "./phoneTaskFixtures";
@@ -1845,19 +1844,20 @@ export async function startPhoneHome(
           };
           break;
         }
+        // INF-7472: the next of the scene-drift part's cards, over twenty-four crewmates on this computer.
         case "POST scene-drift-card":
           result = await driftCard();
           break;
+        // INF-6865: a long decision, card 2 of 3, which the crewmate revises in place while the captain reads it.
         case "POST revised-scroll-card":
           result = await raiseRevisedCard(core);
           break;
         case "POST revised-scroll-card-revise":
           result = reviseRevisedCard(core, await controlBody(request));
           break;
-        case "POST swipe-decide-fixture":
-          result = await seedSwipeDecideFixture(core);
-          break;
-        // INF-6136: tallest crewmate card beside a short first mate card.
+        // INF-6136: a crewmate's decision with the tallest head a card draws (its task's key, place and model, a
+        // four-line title and a revised line), a body several screens long with a required question, three choices
+        // and a thread; beside it a short first mate card, its neighbour in the row.
         case "POST top-bar-card": {
           await clearPhoneCards(core);
           const shortTitle = "The tide table is up to date";

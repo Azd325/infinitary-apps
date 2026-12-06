@@ -103,7 +103,11 @@ struct PhoneCards<Content: View>: View {
         .sensoryFeedback(.phone, trigger: sent)
         // INF-9611: one light selection tick each time a throw crosses the decide line.
         .sensoryFeedback(.selection, trigger: deck.tickCount)
-        .onAppear { deckBridge.flushBeforeTap = { flushHeld() } }
+        .onAppear {
+            deckBridge.flushBeforeTap = { flushHeld() }
+            deckBridge.tapFlyOff = { playTapFlyOff($0) }
+        }
+        .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { flushHeld(); dismissDeckMenu(glideBack: false) }
         }
@@ -209,7 +213,7 @@ struct PhoneCards<Content: View>: View {
     private var cardDeck: some View {
         let peekCount = min(max(visibleStack.count - 1, 0), 2)
         return ZStack(alignment: .top) {
-            ForEach(deckSlots, id: \.card.id) { place in
+            ForEach(deckSlots) { place in
                 let c = place.card
                 if place.depth > 0 {
                     PhoneCardDeckEdge(row: row, deck: deck, depth: place.depth)
@@ -243,7 +247,7 @@ struct PhoneCards<Content: View>: View {
         }
         .padding(.top, CGFloat(peekCount) * PhoneSwipeDecideMotion.peekPt)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .overlay { if reduceMotion { PhoneCardSwipeChip(deck: deck, rightToLeft: isRightToLeft) } }
+        .overlay { if reduceMotion { PhoneCardSwipeChip(deck: deck) } }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { row.width = $0 }
         .gesture(PhoneCardSwipe(allowed: { swipeAllowed }, touched: {
             if messageContext.cardFirst { messageContext.replyTucked = true }
@@ -355,7 +359,7 @@ struct PhoneCards<Content: View>: View {
     }
 
     /// Typing a reply keeps the card where it is until the keyboard closes (the captain's pick); a past card stays put.
-    private var swipeAllowed: Bool { past == nil && !stack.isEmpty && !messageContext.keyboardUp }
+    private var swipeAllowed: Bool { past == nil && !stack.isEmpty && !messageContext.keyboardUp && !deck.inFlight }
 
     /// How far the row has moved with the finger: the first points decide the swipe and move nothing, and with no card
     /// that way the row gives a third of the finger's travel.

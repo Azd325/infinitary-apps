@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d188846b2dd4392d"
   "#swipe-to-decide":
-    "dcbc5b11a937100f"
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#your-phones-own-theme":
@@ -108,7 +108,8 @@ Il est désactivé par défaut et enregistré uniquement sur cet iPhone ou cet i
 - Balayez dans l’autre sens pour mettre une note de côté, appuyer sur l’unique autre bouton de la carte ou ouvrir un menu au-dessus des flèches lorsque la carte comporte plusieurs autres boutons ou un choix rouge.
 - Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets ou un choix par défaut dont une question obligatoire reste sans réponse.
 - Un tampon indique le choix avant que vous relâchiez, et **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
-  Lorsque **Balayer pour décider** est activé, utilisez les flèches sous la carte ou le menu du compteur pour passer d’une carte à l’autre sans y répondre.
+
+Lorsque **Balayer pour décider** est activé, utilisez les flèches sous la carte ou le menu du compteur pour passer d’une carte à l’autre sans y répondre.
 
 ## Ouvrir les fichiers d’une carte {#open-a-cards-files}
 

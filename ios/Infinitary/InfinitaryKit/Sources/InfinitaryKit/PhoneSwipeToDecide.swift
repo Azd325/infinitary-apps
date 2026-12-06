@@ -14,7 +14,7 @@ public enum PhoneSwipeToDecide {
     }
 }
 
-/// The motion and timing constants from INF-9611's submitted `swipe-settings`.
+/// The motion and timing constants from INF-9611's submitted `swipe-settings` beyond those shared with `PhoneCardRowMotion`.
 public enum PhoneSwipeDecideMotion {
     public static let leanDeg: Double = 8
     public static let decidePercent: Double = 0.40
@@ -27,8 +27,6 @@ public enum PhoneSwipeDecideMotion {
     public static let peekPt: Double = 8
     public static let peekScale: Double = 0.97
     public static let startPt: Double = 10
-    public static let sidewaysRatio: Double = 1.5
-    public static let restSeconds: Double = 0.50
     public static let fadeSeconds: Double = 0.16
     public static let menuWakeSeconds: Double = 0.30
 
@@ -69,6 +67,21 @@ public enum PhoneSwipeSide: Equatable, Sendable {
         case .towardOther: return mainIsRight ? -1 : 1
         }
     }
+
+    /// Stamp tilt angle in degrees: tilted into the throw direction, mirrored in right-to-left layouts.
+    public func stampRotationDegrees(rightToLeft: Bool) -> Double {
+        physicalDirection(rightToLeft: rightToLeft) > 0 ? -leanDeg : leanDeg
+    }
+
+    private var leanDeg: Double { PhoneSwipeDecideMotion.leanDeg }
+}
+
+/// Which way a tapped footer button flies a card off the deck when Swipe to decide is on:
+/// main choice toward the main side, non-danger no toward the other side, any other choice downward.
+public enum PhoneSwipeTapDirection: Equatable, Sendable {
+    case towardMain
+    case towardOther
+    case downward
 }
 
 /// Why a throw toward a side cannot act directly and resists instead.
@@ -110,7 +123,7 @@ public enum PhoneSwipeOutcome: Equatable, Sendable {
     case resist(PhoneSwipeBlockReason)
 }
 
-/// The live card state needed to resolve a throw or check whether a tap on a footer button can send right now.
+/// The live card state needed to resolve a throw on a card.
 public struct PhoneSwipeCardState: Equatable, Sendable {
     public var canChange: Bool
     public var changing: Bool
@@ -119,7 +132,6 @@ public struct PhoneSwipeCardState: Equatable, Sendable {
     public var requiredUnanswered: Bool
     public var carryHolds: Bool
     public var isSecretsApproval: Bool
-    public var bringsNothing: Bool
 
     public init(
         canChange: Bool = true,
@@ -128,8 +140,7 @@ public struct PhoneSwipeCardState: Equatable, Sendable {
         showsBack: Bool = false,
         requiredUnanswered: Bool = false,
         carryHolds: Bool = false,
-        isSecretsApproval: Bool = false,
-        bringsNothing: Bool = false
+        isSecretsApproval: Bool = false
     ) {
         self.canChange = canChange
         self.changing = changing
@@ -138,12 +149,11 @@ public struct PhoneSwipeCardState: Equatable, Sendable {
         self.requiredUnanswered = requiredUnanswered
         self.carryHolds = carryHolds
         self.isSecretsApproval = isSecretsApproval
-        self.bringsNothing = bringsNothing
     }
 }
 
 /// Pure typed-fact resolver for Swipe to decide: footer ordering, `onMac`, `danger`, the card's "no",
-/// tap sendability, and side-to-outcome mapping. Shared between `PhoneCardFoot`, `PhoneCards`, and unit/formal tests.
+/// tap fly-off direction, and side-to-outcome mapping. Shared between `PhoneCardFoot`, `PhoneCards`, and unit/formal tests.
 public enum PhoneSwipeDecision {
     public static let appDeclineID = "app-decline"
     public static let mergeNotNowID = "not-now"
@@ -189,6 +199,16 @@ public enum PhoneSwipeDecision {
         return nil
     }
 
+    /// Which way a tapped footer button flies a card off the deck in Swipe to decide mode.
+    public static func tapDirection(for action: PhoneJSON, on card: PhoneCard) -> PhoneSwipeTapDirection {
+        if action["default"].flag { return .towardMain }
+        let others = footerOrder(of: card).filter { !$0["default"].flag }
+        if let noIdx = noActionIndex(in: others, on: card), others[noIdx] == action, !isDanger(action) {
+            return .towardOther
+        }
+        return .downward
+    }
+
     /// Orders the card's other footer buttons for the popover menu: danger rows first (in footer order),
     /// then other non-no rows (in footer order), then the card's no last (nearest the thumb).
     public static func menuRows(from others: [PhoneJSON], on card: PhoneCard) -> [PhoneSwipeMenuRow] {
@@ -208,32 +228,6 @@ public enum PhoneSwipeDecision {
             }
         }
         return danger + middle + noRow
-    }
-
-    /// Whether a tap on `action` could actually send to the computer at this moment.
-    public static func tapCanSend(_ action: PhoneJSON, on card: PhoneCard, state: PhoneSwipeCardState) -> Bool {
-        guard !card.isPast, card.panelEntryID == nil, !state.showsBack else { return false }
-        guard state.canChange, !state.changing, state.revealed else { return false }
-        guard !state.carryHolds else { return false }
-        guard !onMac(action, on: card) else { return false }
-        if action["default"].flag && state.requiredUnanswered { return false }
-        if PhoneSecretBring.isBring(action) && state.bringsNothing { return false }
-        return true
-    }
-
-    /// Whether a tap on a live note's Done / Got it button could send at this moment.
-    public static func tapCanSendNote(on card: PhoneCard, state: PhoneSwipeCardState) -> Bool {
-        guard !card.isPast, card.panelEntryID == nil, !state.showsBack else { return false }
-        guard card.actions.isEmpty, card.value["noteDone"]["label"].text != nil else { return false }
-        guard state.canChange, !state.changing, !state.carryHolds else { return false }
-        return true
-    }
-
-    /// Whether a tap on the corner minus (Put aside) could send at this moment.
-    public static func tapCanPutAside(on card: PhoneCard, state: PhoneSwipeCardState) -> Bool {
-        guard !card.isPast, card.panelEntryID == nil, !state.showsBack else { return false }
-        guard state.canChange, !state.changing else { return false }
-        return true
     }
 
     /// Resolves a throw toward `side` on `card` in `state` using typed facts only.
@@ -274,9 +268,6 @@ public enum PhoneSwipeDecision {
             if state.requiredUnanswered {
                 return .resist(.answerFirst)
             }
-            if PhoneSecretBring.isBring(main) && state.bringsNothing {
-                return .resist(.takesATap)
-            }
             return .pressAction(main)
 
         case .towardOther:
@@ -289,7 +280,6 @@ public enum PhoneSwipeDecision {
                 let blockedForDirectThrow = isDanger(only)
                     || onMac(only, on: card)
                     || isSecretAction(only, isSecretsApproval: state.isSecretsApproval)
-                    || (PhoneSecretBring.isBring(only) && state.bringsNothing)
                 if !blockedForDirectThrow {
                     return .pressAction(only)
                 }

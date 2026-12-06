@@ -509,7 +509,7 @@ With no update offered, Return opens the privacy policy with nothing ringed; Tab
 Back's spoken name on a page under a section is `phoneSettingsBackTo`, and from a page under a page it is the shared `shellTopBarBack`.
 On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets do: Back is the chevron alone, still speaking where it goes, and the sheet closes with the system's X (`Button(role: .close)`), since each choice saves as it is made; iOS 18 keeps the chevron with the place's name and the word Done.
 Each row has its name, one current-state line and a chevron, with no icon, and opens its page inside the same sheet on iPhone and iPad alike.
-General holds Infinitary and its version, Appearance holds Theme, Text size, Language and, on a device that folds, Split at the fold, Integrations holds Google on the computer it controls (below), and Devices holds This phone (This iPad on a tablet), what it can do and the existing Approves secret uses switch while the computer offers it.
+General holds Infinitary and its version, Appearance holds Theme, Text size, Language, Swipe to decide and, on a device that folds, Split at the fold, Integrations holds Google on the computer it controls (below), and Devices holds This phone (This iPad on a tablet), what it can do and the existing Approves secret uses switch while the computer offers it.
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below).
 Back goes one page back, from a page under a section to that section and from a section to the list, Command-[ presses Back, Done closes from any page, and Command-Comma opens the list.
 The list starts focused on its first row, Your computer; arrow keys move among the rows and Return or Space opens the focused section, with native keyboard focus on its controls.
@@ -526,11 +526,12 @@ It never reaches the computer, and the computer's Theme never reaches the phone;
 Under Theme, Text size is one line naming where the size of Infinitary's words is set: the device's own Text Size, or Text Size in Control Center for Infinitary alone ("Text size", below); it offers no size of its own.
 Under Text size, Language names the language the phone speaks, in that language, and opens Infinitary's page in iOS Settings, where iOS sets it; the line above it says the computer keeps its own language, which the crew writes in (`docs/i18n.md`, "On the phone").
 Tab or the down arrow from Theme reaches the row, Return or Space opens it, and the up arrow goes back to Theme.
-Under Language, on a device that has shown a fold running down its window (an iPhone Duo open like a book), Split at the fold is this device's own switch (`PhoneFoldSplit`), saved beside Theme and never sent to the computer.
+Under Language, Swipe to decide is this device's own switch (`PhoneSwipeToDecide`), off by default, saved beside Theme and never sent to the computer ("Cards on the phone"); Tab or the down arrow from Language reaches it, Return or Space flips it, and the up arrow goes back to Language.
+Under Swipe to decide, on a device that has shown a fold running down its window (an iPhone Duo open like a book), Split at the fold is this device's own switch (`PhoneFoldSplit`), saved beside Theme and never sent to the computer.
 It starts on; off, the layout heeds no fold, so the open Duo lays out as an iPad does: the sidebar at the iPad's share and Home's card centred across the fold (`PhoneLayout.heeded`).
 Off, the pages below never show either: a Duo open on its side keeps one column with the strip, and a record opens as a sheet, as on an iPad.
 Whether the device has shown such a fold is saved too, so the switch stays while the Duo is closed, and a device that never folds never shows it.
-Tab or the down arrow from Language reaches it, Return or Space turns it, and the up arrow goes back to Language.
+Tab or the down arrow from Swipe to decide reaches it, Return or Space turns it, and the up arrow goes back to Swipe to decide.
 The join part's Appearance steps drive it by keys on a simulator launched with `INFINITARY_FOLD_SEEN`, which only a simulator build reads beside `INFINITARY_ISOLATED_PHONE_TEST`, to save that a fold was seen.
 Under it, on a device that has seen an Apple Pencil, Move the message box for Apple Pencil is this device's own switch (`PhonePencilTop`), saved beside Theme and never sent to the computer or another device, so a phone joined to the same computer keeps its box at the foot.
 It starts on; off, the message box stays at the foot whatever the Pencil does ("Native shell and component ownership").
