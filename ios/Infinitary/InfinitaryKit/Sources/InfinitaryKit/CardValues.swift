@@ -48,7 +48,7 @@ public func phoneQuestionWords(_ text: String, open: Bool) -> String {
 }
 
 /// Where a card's work came from (INF-2326), as the Mac read it: the captain's message that filed or started it,
-/// a message of theirs aimed at that work alone, their click, an automation, or the nearest task it came from.
+/// a message of theirs aimed at that work alone, their click, a reply under a card, an automation, or the nearest task it came from.
 public enum PhoneAskedKind: String, Equatable, Sendable {
     case asked, said, chose, replied, automation, from
 }

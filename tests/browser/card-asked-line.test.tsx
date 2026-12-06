@@ -143,7 +143,7 @@ test("a card shows the message it answers, folding a long one to two lines", asy
   await close();
 
   // Issue #618: work started from a reply typed under a card names that source
-  // card and opens it from the keyboard.
+  // card and focuses it on the live stack when activated from the keyboard.
   await shownCard(REPLY.title);
   const replyLabel = inShown("[data-card-asked-label]");
   expect(replyLabel.textContent).toMatch(
@@ -151,11 +151,19 @@ test("a card shows the message it answers, folding a long one to two lines", asy
   );
   expect(replyLabel.getAttribute("data-card-asked-open")).toBe("card-draft");
   expect(inShown("[data-question-bubble-words]").textContent).toContain(REPLY.words);
-  replyLabel.focus();
+  // Reach the origin button via real Tab navigation rather than synthetic focus().
+  (document.activeElement as HTMLElement | null)?.blur();
+  let reachedReplyLabel = false;
+  for (let i = 0; i < 12; i += 1) {
+    await userEvent.keyboard("{Tab}");
+    if (document.activeElement === replyLabel) {
+      reachedReplyLabel = true;
+      break;
+    }
+  }
+  expect(reachedReplyLabel).toBe(true);
   await userEvent.keyboard("{Enter}");
   await shownCard(REPLY.card);
-  await close();
-  await shownCard(REPLY.title);
   await close();
 
   await shownCard(FROM.title);

@@ -1317,7 +1317,9 @@ struct PhoneCardPane: View {
             Text(card.title).font(.custom("SpaceGrotesk-Light", size: 20, relativeTo: .title3).weight(.semibold))
                 .accessibilityIdentifier("card-title")
             if let revised { Text(revised).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-revised") }
-            if let asked = card.asked { PhoneAskedLine(asked: asked, open: $askedOpen, onOpenCard: openOriginCard) }
+            if let asked = card.asked {
+                PhoneAskedLine(asked: asked, open: $askedOpen, onOpenCard: { messageContext.openCard($0, in: session) })
+            }
             // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
             if card.value["unsafeData"].flag {
                 Text(PhoneMessages.cardReaderUnsafeData()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
@@ -1329,22 +1331,6 @@ struct PhoneCardPane: View {
         .contentShape(Rectangle())
         // INF-3106 direction B: tapping only while the keyboard is up, so the body's taps, such as Point at's, reach it.
         .gesture(TapGesture().onEnded { dismissPhoneKeyboard() }, including: messageContext.keyboardUp ? .all : .subviews)
-    }
-
-    private func openOriginCard(_ id: String) {
-        if let target = session.cards.first(where: { $0.id == id }), target.awaiting == nil || target.sentBackAt != nil {
-            if target.minimized {
-                guard session.canChange else { return }
-                Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) }
-            }
-            messageContext.restoring = id
-            return
-        }
-        Task {
-            try? await session.readPast(id)
-            guard session.pastCards.contains(where: { $0.id == id }) else { return }
-            messageContext.pastCard = id
-        }
     }
 
     /// The card's one minus, at the trailing end of its face's head and of its thread's head; Shift-Command-M presses

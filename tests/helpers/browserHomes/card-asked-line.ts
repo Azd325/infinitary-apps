@@ -29,8 +29,8 @@ export const asked: HomeRead[] = [
   ["inf:cards:thread", ["asked-click"]],
   ["inf:cards:thread", ["asked-reply"]],
   ["inf:cards:thread", ["asked-from"]],
+  ["inf:cards:thread", ["card-draft"]],
   ["inf:cards:past", ["card-plan"]],
-  ["inf:cards:past", ["card-draft"]],
 ];
 
 /**
@@ -118,7 +118,6 @@ export default function seed(
       text: reply.words,
       at: Date.now() - 60_000,
     });
-    cards.resolve("card-draft", "close");
 
     seedTask(tasks, { id: "asked-reply-task", title: reply.title, status: "completed" });
     tasks.capture.openAsk({
