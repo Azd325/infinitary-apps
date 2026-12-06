@@ -619,12 +619,14 @@ test("a file given on the Mac that controls goes with the message up to 25 MB, a
       // The picture reached that Mac's model, and that Mac keeps its own copies of it and the file.
       const bodies = provider.requestBodies().join("\n");
       expect(bodies).toContain(pictureBytes.toString("base64"));
-      const messageDirs = readdirSync(join(homeDir, "attachments"));
-      expect(messageDirs).toHaveLength(1);
-      const kept = join(homeDir, "attachments", messageDirs[0] ?? "");
-      expect(
-        readdirSync(kept).some((name) => readFileSync(join(kept, name)).equals(pdfBytes)),
-      ).toBe(true);
+      const attachments = join(homeDir, "attachments");
+      const kept = readdirSync(attachments).flatMap((dir) =>
+        readdirSync(join(attachments, dir)).map((name) =>
+          readFileSync(join(attachments, dir, name)),
+        ),
+      );
+      expect(kept.filter((copy) => copy.equals(pictureBytes))).toHaveLength(1);
+      expect(kept.filter((copy) => copy.equals(pdfBytes))).toHaveLength(1);
       expect(bodies).not.toContain("Harbour chart.bin");
       expect(bodies).not.toContain(realpathSync(files));
       expect(bodies).not.toContain(files);
