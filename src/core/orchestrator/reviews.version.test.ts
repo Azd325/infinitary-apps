@@ -322,9 +322,8 @@ describe("a review bound to the version it read (INF-3141)", () => {
     }
   });
 
-  // INF-4201 piece 2 (the captain's approved plan): 18 of 355 reviewer briefs carried the
-  // review section twice, a restarted conversation serving the first brief and then the
-  // current assignment. The restarted reviewer reads its brief once, at the current version.
+  // INF-4201 piece 2 (the captain's approved plan): a restarted reviewer reads its review
+  // section once, at the current version, and keeps the rest of its first brief once.
   it.each([
     ["the builder's head moved", NEW],
     ["the head stayed put", OLD],
@@ -374,6 +373,11 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(prompt.split(REVIEW_BRIEF_OPENING)).toHaveLength(2);
       expect(prompt.split("Assigned live-validation record:")).toHaveLength(2);
       expect(prompt).toContain(`Review branch ${env.tasks.get(builderId)?.branch} at head ${head}`);
+      // The builder's report, the review's basis, is a section of the brief after the review section.
+      expect(prompt.split("This work is grounded in ")).toHaveLength(2);
+      expect(prompt.indexOf("This work is grounded in ")).toBeLessThan(
+        prompt.indexOf(REVIEW_BRIEF_OPENING),
+      );
     } finally {
       repo.dispose();
     }
