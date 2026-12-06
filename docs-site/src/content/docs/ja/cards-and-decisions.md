@@ -25,11 +25,11 @@ source:
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "a40769bf23778a27"
+    "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
-    "74377ec88be08c7d"
+    "db44c21a731ab8a2"
 title: カードと判断
 description: 一等航海士と乗組員が答えや判断をカードで届ける仕組みと、カードへの答え方を説明します。
 ---
