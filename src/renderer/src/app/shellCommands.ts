@@ -203,7 +203,10 @@ function litListRowPart(entryId: string, selector: string): HTMLElement | null {
 
 /** The shown decision's way to say no (INF-3108): the app's Decline or the author's own. */
 const declineButton = (entryId: string) =>
-  shownPart(entryId, "[data-card-actions] button[data-card-declines]:not(:disabled)");
+  shownPart(
+    entryId,
+    ":is([data-card-actions], [data-card-lifted]) button[data-card-declines]:not(:disabled)",
+  );
 
 /** The shown card's field, or that of the request docked beside a shown browser's page. */
 const replyField = (cardId: string) =>
@@ -246,7 +249,11 @@ function pressCardChoice(index: number, command: ShellCommandId, via: CommandVia
   const s = useShellStore.getState();
   const entryId = shownEntry(s)?.id;
   if (!entryId || !cardReadyForCommands(s, entryId)) return;
-  const button = shownPart(entryId, `[data-card-actions] [data-card-choice="${index}"]`);
+  // Decline may stand beside the field (`useFooterLift`).
+  const button = shownPart(
+    entryId,
+    `:is([data-card-actions], [data-card-lifted]) [data-card-choice="${index}"]`,
+  );
   if (button) pressForCommand(button, command, via);
 }
 
