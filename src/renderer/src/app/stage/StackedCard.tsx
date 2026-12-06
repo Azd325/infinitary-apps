@@ -40,6 +40,7 @@ import { answersLine } from "../../cards/answersLine";
 import { bridgeActionIds } from "../../cards/bridgeActions";
 import { CardAttachment } from "../../cards/CardAttachment";
 import { CardFiles } from "../../cards/CardFiles";
+import { CardRefusedLink } from "../../cards/CardRefusedLink";
 import { CardSound } from "../../cards/CardSound";
 import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThread";
 import { useCardReadingPlace } from "../../cards/cardReadingPlace";
@@ -198,6 +199,10 @@ export function StackedCard({
   style,
 }: StackedCardProps) {
   const pending = useShellStore((s) => s.pendingCardActions[card.id]);
+  const [refusedLink, setRefusedLink] = useState<string | null>(null);
+  useEffect(() => {
+    setRefusedLink(null);
+  }, [card.id]);
   // Infinitary's own ask to keep a secret draws its masked fields here (docs/secrets.md).
   const secretAsk = useMemo(() => secretKeepFields(card), [card]);
   // Its bring card draws one tick box per secret the source named (docs/secrets.md).
@@ -706,13 +711,17 @@ export function StackedCard({
         }
         attachment={
           !bare &&
-          ((card.answerDone && !card.noteDone) ||
+          (refusedLink !== null ||
+            (card.answerDone && !card.noteDone) ||
             card.attachment ||
             card.files?.length ||
             sound ||
             secretAsk ||
             secretBring) ? (
             <>
+              {refusedLink !== null && (
+                <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedLink(null)} />
+              )}
               {sound && <CardSound key={sound.press} sound={sound} />}
               {card.answerDone && !card.noteDone && <AnswerDone done={card.answerDone} />}
               {secretAsk && (
@@ -748,7 +757,14 @@ export function StackedCard({
         }
         facts={
           strip && !bare ? (
-            <CardFactsFrame facts={strip} theme={theme} title={card.title} width={size} />
+            <CardFactsFrame
+              facts={strip}
+              theme={theme}
+              title={card.title}
+              width={size}
+              onRefusedLink={setRefusedLink}
+              onOpenedLink={() => setRefusedLink(null)}
+            />
           ) : undefined
         }
         style={style}
@@ -805,6 +821,8 @@ export function StackedCard({
               ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
               : {})}
             onAction={(actionId, value) => onAction(actionId, "frame", value, undefined, card)}
+            onRefusedLink={setRefusedLink}
+            onOpenedLink={() => setRefusedLink(null)}
             onPicture={onPicture}
             onSound={(clip) => playCardSound(card.id, clip)}
             // A starter's words go to the main message box without sending;
