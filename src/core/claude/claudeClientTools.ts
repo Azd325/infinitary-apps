@@ -158,6 +158,10 @@ export function stagedSkillsDeclareHooks(plugins: readonly string[]): boolean {
 const SKILL_HOOKS_REFUSAL =
   "This skill declares hooks of its own, and hooks a skill declares do not run in this session, so it was not loaded.";
 
+// i18n-exempt: the model reads it, never a person.
+const UNCHECKED_SKILL_REFUSAL =
+  "A skill staged in this session now declares hooks, and this call names no skill the app could check, so it was not loaded.";
+
 /**
  * The gate the client asks before each Skill call while hooks are on: it
  * refuses a staged skill whose SKILL.md declares hooks now, such as one
@@ -176,13 +180,18 @@ export function claudeSkillHooksGate(plugins: readonly string[]): HookCallback {
     const name =
       typeof named === "string" ? (named.replace(/^\//, "").split(":").at(-1) ?? "") : "";
     const matched = skills.filter((skill) => skill.names.includes(name));
-    const declares = matched.length === 0 || matched.some((skill) => skill.declaresHooks);
-    return declares
+    const reason =
+      matched.length === 0
+        ? UNCHECKED_SKILL_REFUSAL
+        : matched.some((skill) => skill.declaresHooks)
+          ? SKILL_HOOKS_REFUSAL
+          : undefined;
+    return reason
       ? {
           hookSpecificOutput: {
             hookEventName: "PreToolUse",
             permissionDecision: "deny",
-            permissionDecisionReason: SKILL_HOOKS_REFUSAL,
+            permissionDecisionReason: reason,
           },
         }
       : {};

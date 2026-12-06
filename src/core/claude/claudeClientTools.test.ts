@@ -124,7 +124,8 @@ describe("the gate on a Skill call while hooks are on", () => {
     return root;
   }
 
-  async function refuses(plugins: string[], toolInput: unknown): Promise<boolean> {
+  /** The gate's refusal words, or undefined when it lets the call through. */
+  async function refusal(plugins: string[], toolInput: unknown): Promise<string | undefined> {
     const answer = await claudeSkillHooksGate(plugins)(
       {
         hook_event_name: "PreToolUse",
@@ -138,7 +139,9 @@ describe("the gate on a Skill call while hooks are on", () => {
       "toolu_skill",
       { signal: new AbortController().signal },
     );
-    return JSON.stringify(answer).includes('"deny"');
+    const output = (answer as { hookSpecificOutput?: { permissionDecisionReason?: string } })
+      .hookSpecificOutput;
+    return output?.permissionDecisionReason;
   }
 
   const hooked = "---\nname: gauges\nhooks:\n  Stop: []\n---\nBody.\n";
@@ -147,19 +150,24 @@ describe("the gate on a Skill call while hooks are on", () => {
   it("matches a skill by a name with a comment after it", async () => {
     const commented = "---\nname: rivets # counts them\ndescription: Counts.\n---\nBody.\n";
     const plugins = [plugin({ gauges: hooked, "rivets-folder": commented })];
-    expect(await refuses(plugins, { skill: "project:rivets" })).toBe(false);
+    expect(await refusal(plugins, { skill: "project:rivets" })).toBeUndefined();
   });
 
-  it("refuses a call it cannot read or match while a staged skill declares hooks", async () => {
+  it("refuses a hooked skill, and a call it cannot read or match, each for its own reason", async () => {
     const plugins = [plugin({ gauges: hooked, rivets: plain })];
-    expect(await refuses(plugins, {})).toBe(true);
-    expect(await refuses(plugins, { skill: "project:unknown" })).toBe(true);
-    expect(await refuses(plugins, { skill: "project:rivets" })).toBe(false);
+    const hookedWords =
+      "This skill declares hooks of its own, and hooks a skill declares do not run in this session, so it was not loaded.";
+    const uncheckedWords =
+      "A skill staged in this session now declares hooks, and this call names no skill the app could check, so it was not loaded.";
+    expect(await refusal(plugins, { skill: "project:gauges" })).toBe(hookedWords);
+    expect(await refusal(plugins, {})).toBe(uncheckedWords);
+    expect(await refusal(plugins, { skill: "simplify" })).toBe(uncheckedWords);
+    expect(await refusal(plugins, { skill: "project:rivets" })).toBeUndefined();
   });
 
   it("lets every call through while no staged skill declares hooks", async () => {
     const plugins = [plugin({ rivets: plain })];
-    expect(await refuses(plugins, {})).toBe(false);
-    expect(await refuses(plugins, { skill: "project:unknown" })).toBe(false);
+    expect(await refusal(plugins, {})).toBeUndefined();
+    expect(await refusal(plugins, { skill: "simplify" })).toBeUndefined();
   });
 });
