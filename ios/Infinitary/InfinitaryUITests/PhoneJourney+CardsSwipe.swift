@@ -35,7 +35,7 @@ extension PhoneJourney {
         XCTAssertEqual(toggle.value as? String, "0", "Swipe to decide must start off by default")
         picture("swipe-settings-off")
         waitForSteadyTarget(phoneThemeTiles)
-        // Down past Language reaches Swipe to decide; Space turns it on, Return turns it off, Space turns it back on.
+        // Down past Language reaches Swipe to decide; Space turns it on, Return turns it off, and tapOnPhone turns it back on.
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(" ", modifierFlags: [])
@@ -90,6 +90,7 @@ extension PhoneJourney {
         let deferRow = app.buttons["swipe-menu-row-defer"].firstMatch
         let abandonRow = app.buttons["swipe-menu-row-abandon"].firstMatch
         XCTAssertTrue(deferRow.waitForPresence(timeout: 10), "Multi-button left throw must open the popover menu: \(app.debugDescription)")
+        XCTAssertFalse(undo.exists, "Opening the next card's menu must flush the held choice and dismiss the Undo capsule at once")
         try await waitForHomeAction("swipe-direct", expectedActionID: "not-now")
         XCTAssertTrue(abandonRow.exists, "Menu must include the card's no row")
         XCTAssertLessThan(deferRow.frame.minY, abandonRow.frame.minY, "Card's no must sit lowest, nearest the thumb")
