@@ -197,6 +197,7 @@ Quando o tripulante tiver uma resposta, ou precisar que você escolha, isso volt
 Só os cartões precisam de você.
 
 Se o cartão Como trabalhamos ainda estiver aberto, este cartão toma o lugar dele.
+Se o primeiro cartão desse tripulante chegar enquanto este cartão ainda estiver aberto, este sai da frente para a resposta aparecer, a menos que você esteja digitando uma resposta nele.
 Ele aparece uma vez só.
 Pressione **Entendi**; o trabalho continua, e enquanto isso você pode pedir outra coisa.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/).

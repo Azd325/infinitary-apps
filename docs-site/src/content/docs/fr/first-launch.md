@@ -197,6 +197,7 @@ Quand l’équipier a une réponse, ou a besoin que vous choisissiez, cela vous 
 Seules les cartes ont besoin de vous.
 
 Si la carte Notre façon de travailler est encore ouverte, cette carte prend sa place.
+Si la première carte de cet équipier arrive pendant que celle-ci est encore affichée, elle s’efface pour laisser la réponse prendre le devant, sauf si vous êtes en train d’y taper une réponse.
 Elle ne s’affiche qu’une fois.
 Appuyez sur **Compris** ; le travail continue, et vous pouvez demander autre chose en attendant.
 Voir [Votre première tâche](/fr/your-first-task/).

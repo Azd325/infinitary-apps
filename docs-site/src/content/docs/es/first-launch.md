@@ -197,6 +197,7 @@ Cuando el tripulante tiene una respuesta, o necesita que elijas, vuelve como una
 Las tarjetas son lo único que te necesita.
 
 Si la tarjeta Cómo trabajamos sigue abierta, esta tarjeta ocupa su lugar.
+Si la primera tarjeta de ese tripulante llega mientras esta tarjeta sigue abierta, esta se aparta para que la respuesta aparezca al frente, salvo que estés escribiendo una respuesta en ella.
 Aparece una sola vez.
 Presiona **Entendido**; el trabajo sigue, y mientras tanto puedes pedir otra cosa.
 Consulta [Tu primera tarea](/es/your-first-task/).
