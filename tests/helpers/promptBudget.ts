@@ -69,7 +69,7 @@ export function roomAtHardLine(budget: number, factor = HARD_LINE_FACTOR): numbe
   return WINDOW_AFTER_RESERVE - hardLine(budget, factor);
 }
 
-type Counted = { systemPrompt: string; tools: unknown };
+type Counted = { systemPrompt: string; tools: unknown; commandHelp?: unknown };
 
 /** Each fixed part counted since the last `overLine`, while `SERVED_TEXT_OUT` is set. */
 const counted: Counted[] = [];
@@ -77,7 +77,11 @@ const counted: Counted[] = [];
 /** The app's own count of a fixed part (`localInputFits`): characters / 4. */
 export function fixedTokens(context: Counted): number {
   if (process.env.SERVED_TEXT_OUT)
-    counted.push({ systemPrompt: context.systemPrompt, tools: context.tools });
+    counted.push({
+      systemPrompt: context.systemPrompt,
+      tools: context.tools,
+      ...(context.commandHelp ? { commandHelp: context.commandHelp } : {}),
+    });
   return Math.ceil((context.systemPrompt.length + JSON.stringify(context.tools).length) / 4);
 }
 
