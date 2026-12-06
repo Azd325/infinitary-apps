@@ -119011,6 +119011,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Batch held: a project setting blocks the merge`;
   }
+  function settingsProjectsBatchHeldTitleStalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدفعة معلّقة: لا شيء يحرّكها`;
+      case "de":
+        return `Bündel angehalten: Nichts bringt es voran`;
+      case "es":
+        return `Lote retenido: nada lo está moviendo`;
+      case "fr":
+        return `Lot retenu : rien ne le fait avancer`;
+      case "ja":
+        return `一括プルリクエストを保留中：進めているものはありません`;
+      case "ko":
+        return `일괄 끌어오기 요청 보류됨: 진행 중인 것이 없어요`;
+      case "pt-BR":
+        return `Lote retido: nada está movendo ele`;
+      case "vi":
+        return `Lô đang tạm giữ: không có gì đang xử lý`;
+      case "zh-Hans":
+        return `这批改动已暂缓：没有任何进展`;
+      case "zh-Hant":
+        return `批次已暫緩：沒有任何進展`;
+      case "en-XA":
+        return `[Ɓáţçĥ ĥéļð: ñöţĥîñĝ îš ɱöṽîñĝ îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Batch held: nothing is moving it‬`;
+    }
+    return `Batch held: nothing is moving it`;
+  }
   function settingsProjectsBatchHeldWhoApprove(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
@@ -119278,6 +119307,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ took out the changes that failed and is fixing the rest. Nothing is needed from you.‬`;
     }
     return `${key} took out the changes that failed and is fixing the rest. Nothing is needed from you.`;
+  }
+  function settingsProjectsBatchHeldWhoStalled(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يحرّك هذه الدفعة: توقّف ${key} ولا تعمل أي فحوصات.`;
+      case "de":
+        return `Nichts bringt dieses Bündel voran: ${key} hat angehalten, und keine Überprüfungen laufen.`;
+      case "es":
+        return `Nada está moviendo este lote: ${key} se detuvo y no hay comprobaciones en curso.`;
+      case "fr":
+        return `Rien ne fait avancer ce lot : ${key} s’est arrêté et aucune vérification ne tourne.`;
+      case "ja":
+        return `このバッチを進めているものはありません。${key} は止まっていて、実行中のチェックもありません。`;
+      case "ko":
+        return `이 배치를 진행하는 것이 없습니다. ${key}이(가) 멈췄고 실행 중인 검사도 없습니다.`;
+      case "pt-BR":
+        return `Nada está movendo este lote: ${key} parou e nenhuma verificação está rodando.`;
+      case "vi":
+        return `Không có gì đang xử lý lô này: ${key} đã dừng và không có kiểm tra nào đang chạy.`;
+      case "zh-Hans":
+        return `没有任何进展在推动这批改动：${key} 已停下，也没有检查在运行。`;
+      case "zh-Hant":
+        return `沒有任何進展在推動這個批次：${key} 已停下，也沒有檢查在執行。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš ɱöṽîñĝ ţĥîš ƀáţçĥ: ${key} šţöþþéð áñð ñö çĥéçķš áŕé ŕûññîñĝ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is moving this batch: ‬${key}‮ stopped and no checks are running.‬`;
+    }
+    return `Nothing is moving this batch: ${key} stopped and no checks are running.`;
   }
   function settingsProjectsBatchLatestReport(input2) {
     const report = input2.report;
@@ -166990,6 +167049,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldTitleRepairing,
     settingsProjectsBatchHeldTitleRule,
     settingsProjectsBatchHeldTitleSetting,
+    settingsProjectsBatchHeldTitleStalled,
     settingsProjectsBatchHeldWhoApprove,
     settingsProjectsBatchHeldWhoCard,
     settingsProjectsBatchHeldWhoFixing,
@@ -166999,6 +167059,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldWhoPassedUnnamed,
     settingsProjectsBatchHeldWhoRepairing,
     settingsProjectsBatchHeldWhoSentBack,
+    settingsProjectsBatchHeldWhoStalled,
     settingsProjectsBatchLatestReport,
     settingsProjectsBatchMemberRefused,
     settingsProjectsBatchNeedsChange,
@@ -171977,6 +172038,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldTitleRepairing": [],
     "settingsProjectsBatchHeldTitleRule": [],
     "settingsProjectsBatchHeldTitleSetting": [],
+    "settingsProjectsBatchHeldTitleStalled": [],
     "settingsProjectsBatchHeldWhoApprove": ["key"],
     "settingsProjectsBatchHeldWhoCard": ["key"],
     "settingsProjectsBatchHeldWhoFixing": ["key"],
@@ -171986,6 +172048,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldWhoPassedUnnamed": [],
     "settingsProjectsBatchHeldWhoRepairing": ["key"],
     "settingsProjectsBatchHeldWhoSentBack": ["key"],
+    "settingsProjectsBatchHeldWhoStalled": ["key"],
     "settingsProjectsBatchLatestReport": ["report"],
     "settingsProjectsBatchMemberRefused": ["key", "reason"],
     "settingsProjectsBatchNeedsChange": [],
@@ -188467,11 +188530,26 @@ ${startersHtml()}`;
            * `own` marks that change's own crewmate, `fixing` a repair that
            * declared its change the hold's fix.
            */
-          repair: batchTaskSchema.extend({ own: boolean(), fixing: boolean() }).nullable(),
+          repair: batchTaskSchema.extend({
+            own: boolean(),
+            fixing: boolean(),
+            /**
+             * The open review, or repair assessment, of its task, read on the board for
+             * whether it moves the batch; absent from an older home.
+             */
+            review: batchTaskSchema.nullable().optional()
+          }).nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: boolean(),
           /** Its repair declared that a rerun passed the failed checks at its version. */
           passed: boolean(),
+          /**
+           * The failed checks that declaration names (`OpenBatch.passed`);
+           * absent with none, and from an older home, which names none.
+           */
+          passedChecks: array(string()).optional(),
+          /** A declared fix joins it at the next pass (`awaitedJoins`); absent from an older home. */
+          fixJoins: boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable()
         }).nullable(),
