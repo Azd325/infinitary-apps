@@ -5,7 +5,7 @@ source:
   "#the-stack":
     "708592d99e378612"
   "#which-project-a-card-is-about":
-    "587d2c1e2a572e05"
+    "83877ae8760c17d3"
   "#the-list":
     "849a894a786ac0a8"
   "#notes-and-decisions":
@@ -59,7 +59,7 @@ Die Tasten auf dieser Seite sind die Standardtasten; [Tastatur](/de/keyboard/) l
 
 Eine Karte zu einer Aufgabe beginnt ihre oberste Zeile mit dem Schlüssel der Aufgabe, etwa `WEB-12`.
 Sein Projektteil, `WEB`, ist heller als seine Nummer, damit du auf einen Blick siehst, welches Projekt eine Karte geschickt hat.
-Zeig auf den Projektteil oder geh mit Tab zu ihm, um den Namen des Projekts zu sehen, wie viele seiner Aufgaben auf dich warten, gerade arbeiten oder untätig sind, und seine Repositorys, wenn es mehr als eins hat; seine Crewmitglieder leuchten in der Mitte des Fensters auf.
+Zeig auf den Projektteil oder geh mit Tab zu ihm, um den Namen des Projekts zu sehen, wie viele seiner Aufgaben auf dich warten, gerade arbeiten oder untätig sind, und seine Repositorys, wenn es mehr als eins hat.
 Zeig auf die Nummer, um die Zusammenfassung der Aufgabe zu sehen.
 Ein Klick auf einen der beiden Teile oder Enter darauf öffnet die Aufgabe.
 

@@ -15,5 +15,6 @@ It never takes the pointer.
   A project of one repository names none: the project is that repository.
 - **Lighting.**
   While the project part is rested on, the stage lights that project's crew as a project pill's rest does, and every key's project part of that project takes its rest look; both clear the instant the rest ends.
+  A card over the stage holds the stage's light for this rest, as it does for a pill's.
 - **Click.**
   The summary itself takes no press; a click or Enter on the project part opens the task's record, as the number part does.

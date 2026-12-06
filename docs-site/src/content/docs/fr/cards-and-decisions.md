@@ -5,7 +5,7 @@ source:
   "#the-stack":
     "708592d99e378612"
   "#which-project-a-card-is-about":
-    "587d2c1e2a572e05"
+    "83877ae8760c17d3"
   "#the-list":
     "849a894a786ac0a8"
   "#notes-and-decisions":
@@ -59,7 +59,7 @@ Les touches de cette page sont les touches standard ; [Clavier](/fr/keyboard/)
 
 Une carte sur une tâche commence sa ligne du haut par la clé de la tâche, comme `WEB-12`.
 Sa partie projet, `WEB`, est plus vive que son numéro : vous voyez d’un coup d’œil quel projet a envoyé une carte.
-Pointez la partie projet, ou rejoignez-la avec Tab, pour voir le nom du projet, combien de ses tâches vous attendent, travaillent ou sont inactives, et ses dépôts s’il en a plusieurs ; son équipage s’allume au milieu de la fenêtre.
+Pointez la partie projet, ou rejoignez-la avec Tab, pour voir le nom du projet, combien de ses tâches vous attendent, travaillent ou sont inactives, et ses dépôts s’il en a plusieurs.
 Pointez le numéro pour voir le résumé de la tâche.
 Un clic sur l’une ou l’autre partie, ou Entrée dessus, ouvre la tâche.
 
