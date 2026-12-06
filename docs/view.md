@@ -63,6 +63,7 @@ The Mac where the first mate lives takes a second app on its own Mac for a view,
 1. The person types the address they sign in to that computer with, such as `kun@studio`, and a port when its SSH server listens on another than 22 (`addressAtPort`); or picks a computer nearby, which fills the address from the "Your account" field above the list.
 2. `inf:devices:join-at` signs in there with the person's own SSH (`RemoteLogin.linkAt`): the key-line question the first time, kept by address and port, and the password once when that computer refuses the person's key, letting Infinitary's own key in as Settings -> Devices does.
    This computer's own first mate signs in, which beside a command the window started, as at an installed app's first launch, is the command's: the shell asks it each step with `inf:devices:link-at` (`docs/run.md`, "Joining another computer").
+   A computer with no first mate of its own, which shows a first mate it keeps, signs in from the shell itself with the same steps (`AddressSignIn`, `src/core/devices/addressSignIn.ts`), keeping its key-line yeses and Infinitary's own key in `userData/sign-in/` (0700, every file 0600), the same files a first mate keeps in its devices folder, which the shell alone writes.
 3. That computer's open Infinitary makes a one-use computer link (`docs/devices.md`, "A computer that joins by its address"), which the shell holds; the window gets only whether it runs work and names a private address.
 4. The window asks step 2's question above, naming the computer the typed address names (`kun@studio` asks of `studio`), and `inf:devices:join-held` joins with the held link as step 3 above does, dialing first the host SSH reached; Cancel forgets it.
 
@@ -145,7 +146,6 @@ A `home.json` holding the grant the list says was left is a leave cut short, whi
 At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.
 Anywhere else - its own first mate was used, it shows another first mate, or it is a view - a join by link or by address keeps every other first mate, and this computer's own keeps running.
 The list says which a join will do (`FirstMatesView.keeps`), read again as the join's question opens, so the question says the others stay, or that this computer's own first mate is replaced and its work runs here, as the join then does.
-A computer with no first mate of its own joins by link alone: Join by its address signs in with this computer's own first mate, which it does not have.
 It joins as a computer that only controls (`docs/devices.md`, "A computer that only controls"), the list keeps it, and the window shows it.
 An older first mate refuses that field before it spends the link, so the join claims it as before: that first mate lists this computer as one that runs work, nothing is set up here for it, and its row in Settings -> Devices says so.
 

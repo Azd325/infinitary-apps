@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "d18fff39dae05fc9"
+    "806b71a65ad40229"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#a-computer-that-runs-work":
@@ -110,7 +110,6 @@ Um computador pode manter vários imediatos, como o seu e um em outro computador
 Para adicionar um, abra os Ajustes → **Dispositivos** e, em **Adicionar outro imediato**, escolha **Colar o link dele** ou **Entrar pelo endereço**.
 Seus outros imediatos continuam, e um imediato neste computador segue rodando.
 Na primeira abertura, quando nada foi configurado ainda, entrar substitui o imediato próprio deste computador, e a pergunta antes de entrar diz o que acontece.
-Em um computador sem imediato próprio, adicione um com **Colar o link dele**.
 Um computador que tem seu próprio imediato, ou executa trabalho para um, só controla os imediatos que adiciona, e o trabalho deles não roda ali.
 
 Com mais de um, o canto superior esquerdo da janela mostra o nome do imediato exibido.

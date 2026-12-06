@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "d18fff39dae05fc9"
+    "806b71a65ad40229"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#a-computer-that-runs-work":
@@ -110,7 +110,6 @@ Un ordinateur peut garder plusieurs seconds, comme le sien et un autre sur un au
 Pour en ajouter un, ouvrez les Réglages → **Appareils** et, sous **Ajouter un autre second**, choisissez **Coller son lien** ou **Rejoindre par son adresse**.
 Vos autres seconds restent, et un second sur cet ordinateur continue de tourner.
 Au premier lancement, quand rien n'a encore été configuré, rejoindre remplace plutôt le second propre à cet ordinateur, et la question avant de rejoindre dit ce qui se passe.
-Sur un ordinateur sans second à lui, ajoutez-en un avec **Coller son lien**.
 Un ordinateur qui a son propre second, ou qui exécute le travail d'un second, ne fait que piloter les seconds qu'il ajoute, et leur travail n'y tourne pas.
 
 Avec plus d'un, le coin supérieur gauche de la fenêtre nomme le second montré.

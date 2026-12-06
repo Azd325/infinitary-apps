@@ -340,6 +340,7 @@ A jump host is signed in to as their settings say, as any reach of that address 
 The aside asks "Is this sam@mini.local?" and "Compare this line with the one that computer shows.", with the line, "This is the computer" and "Cancel".
 Cancel keeps the address and sends nothing.
 The yes is remembered in `devices/host-trust.json`, 0600, and in a known-hosts file beside it that only Infinitary's own SSH reads (`PairingHostTrust`, `src/core/devices/pairingHostTrust.ts`, which `DevicePairing` builds).
+A computer with no first mate of its own keeps the same files in `sign-in/`, which its shell builds for Join by its address (`shellSignInTrust`, `src/core/devices/addressSignIn.ts`; `docs/view.md`, "Joining by its address").
 The captain's SSH settings are not written, and a yes is never taken on first sight.
 A later add of that address does not ask again.
 A Mac that answers unlike the remembered key is refused as `host-changed` before a sign-in or a copy, and nothing is sent.

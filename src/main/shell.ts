@@ -1,5 +1,6 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
 import type { HomeConnection } from "@core/connection/connection";
+import type { AddressSignIn } from "@core/devices/addressSignIn";
 import { thisDeviceUser } from "@core/devices/deviceUser";
 import {
   claimLink,
@@ -177,6 +178,8 @@ export type ShellOptions = {
    */
   beside?: BesideOptions;
   broadcast: (channel: PushChannel, payload: unknown) => void;
+  /** Join by its address with no first mate here (`shellSignIn`); absent, such a computer joins by link alone. */
+  signIn?: () => AddressSignIn;
   /** This Mac's Notification Center: a view posts the other Mac's cards here. */
   notifications: HostNotifications;
   /** This Mac's own name, which it joins another by. */
@@ -355,6 +358,8 @@ export class Shell {
   private ownName: string | null = null;
   /** What `keepsOthers` last answered, which the list carries for the join question's words. */
   private keepsNow = false;
+  /** A Join by its address step under way, so a second waits for none. */
+  private signingIn = false;
 
   constructor(private readonly options: ShellOptions) {
     this.now = options.now ?? Date.now;
@@ -723,18 +728,29 @@ export class Shell {
    * address"): this computer's first mate asks the computer at `address`
    * for a one-use link over the person's own SSH - this app's own core, or
    * beside a command this window starts, the command's first mate, which
-   * keeps this computer's SSH trust. Once it has one, the link stays here,
+   * keeps this computer's SSH trust; on a computer with no first mate of its
+   * own, the shell, with the sign-in it keeps. Once it has one, the link stays here,
    * never in the window, and the window asks the paste path's question.
    */
   async joinAt(address: string, options: JoinAtOptions = {}): Promise<JoinAtAnswer> {
     this.held = null;
     const mode = this.mode;
-    if (!this.joinable() || !mode || mode.kind === "view" || this.switching)
-      return { refused: "failed" };
-    const answer =
-      mode.kind === "home"
-        ? await mode.core.services.remoteLogin.linkAt(address, { ...options, reach: true })
-        : await mode.beside.linkAt(address, options);
+    if (!mode || this.switching || this.signingIn) return { refused: "failed" };
+    const signIn = mode.kind === "view" ? (this.options.signIn?.() ?? null) : null;
+    const ask =
+      mode.kind === "home" && this.joinable()
+        ? () => mode.core.services.remoteLogin.linkAt(address, { ...options, reach: true })
+        : mode.kind === "beside" && this.joinable()
+          ? () => mode.beside.linkAt(address, options)
+          : signIn
+            ? // With no first mate here, no link this computer made can come back.
+              () => signIn.linkAt(address, { ...options, reach: true }, null)
+            : null;
+    if (!ask) return { refused: "failed" };
+    this.signingIn = true;
+    const answer = await ask().finally(() => {
+      this.signingIn = false;
+    });
     if (!("link" in answer)) return answer;
     const link = parsePairingLink(answer.link);
     // A link for another user there is not for Firstmate here.
@@ -946,7 +962,9 @@ export class Shell {
     return {
       shown,
       rows,
-      joinsByAddress: this.mode?.kind === "home" && this.joinable(),
+      joinsByAddress:
+        (this.mode?.kind === "home" && this.joinable()) ||
+        (this.mode?.kind === "view" && this.options.signIn !== undefined),
       keeps: this.keepsNow,
     };
   }
