@@ -667,6 +667,17 @@ function factsFor(
     ...(override?.until === "task" || override?.prNumber === number
       ? { override: delivery.override }
       : {}),
+    ...(named && delivery.reviewVerdict && delivery.reviewSha
+      ? {
+          reviewVerdict: delivery.reviewVerdict,
+          reviewSha: delivery.reviewSha,
+          ...(delivery.reviewRisk ? { reviewRisk: delivery.reviewRisk } : {}),
+          ...(delivery.reviewRiskNote ? { reviewRiskNote: delivery.reviewRiskNote } : {}),
+          ...(delivery.reviewedAt !== undefined ? { reviewedAt: delivery.reviewedAt } : {}),
+          ...(delivery.reviewChange ? { reviewChange: delivery.reviewChange } : {}),
+          ...(delivery.liveValidation ? { liveValidation: delivery.liveValidation } : {}),
+        }
+      : {}),
     // Its own story: the ledger kept for its branch, while it was published on this pull request.
     ...(story && (storyNumber === undefined || storyNumber === number)
       ? { presentation: story }
