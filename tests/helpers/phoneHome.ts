@@ -1216,19 +1216,17 @@ export async function startPhoneHome(
           break;
         // The phone's panels-files part: a panel of the captain's own and the report its server kept.
         case "POST panel-reports-seed":
-          result = await panels.seedReports();
-          break;
         case "POST panel-reports-remove":
-          result = await panels.removeReports();
+          result = await (command === "panel-reports-seed"
+            ? panels.seedReports()
+            : panels.removeReports());
           break;
         case "POST panel-shy-seed":
           result = await panels.seedShy();
           break;
         case "POST panel-shy-show":
-          result = await panels.showShy(true);
-          break;
         case "POST panel-shy-hide":
-          result = await panels.showShy(false);
+          result = await panels.showShy(command === "panel-shy-show");
           break;
         case "POST panel-shy-said-hidden":
           result = await panels.shySaid(false);
@@ -1238,17 +1236,17 @@ export async function startPhoneHome(
           break;
         // docs/runbooks.md, "Panels": a runbook of the captain's own shows its panel while it is on.
         case "POST panel-runbook-on":
-          result = await panels.runbookOn();
-          break;
         case "POST panel-runbook-off":
-          result = await panels.runbookOff();
+          result = await (command === "panel-runbook-on"
+            ? panels.runbookOn()
+            : panels.runbookOff());
           break;
         // The app's own Automation panel, which shows on the phone while a rule is saved.
         case "POST panel-automation-on":
-          result = await panels.automationOn();
-          break;
         case "POST panel-automation-off":
-          result = await panels.automationOff();
+          result = await (command === "panel-automation-on"
+            ? panels.automationOn()
+            : panels.automationOff());
           break;
         case "POST panel-write":
           result = await panels.write(41);

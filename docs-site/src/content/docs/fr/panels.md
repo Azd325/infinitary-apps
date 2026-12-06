@@ -13,7 +13,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "9364095e5ee5a5d7"
   "#files-a-panel-shows":
-    "d5695322794d9c28"
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Panneaux

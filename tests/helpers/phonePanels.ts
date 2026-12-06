@@ -41,16 +41,26 @@ export const PHONE_REPORT_NAME = "harbour-tides.pdf";
  * two pieces.
  */
 export function harbourTidesPdf(): Buffer {
-  const pages: string[] = [["Harbour tides report", "Spring season, north entrance"].map((line, row) =>
-    `BT /F1 ${row === 0 ? 24 : 14} Tf 72 ${700 - row * 32} Td (${line}) Tj ET`).join("\n")];
+  const pages: string[] = [
+    ["Harbour tides report", "Spring season, north entrance"]
+      .map(
+        (line, row) => `BT /F1 ${row === 0 ? 24 : 14} Tf 72 ${700 - row * 32} Td (${line}) Tj ET`,
+      )
+      .join("\n"),
+  ];
   const start = Date.UTC(2026, 2, 1);
   for (let day = 0; day < 92; day += 1) {
     const lines: string[] = [];
     for (let minute = 0; minute < 24 * 60; minute += 6) {
       const hours = day * 24 + minute / 60;
-      const height = 2.4 + 1.9 * Math.cos((2 * Math.PI * hours) / 12.42) + 0.3 * Math.cos((2 * Math.PI * hours) / 12);
+      const height =
+        2.4 +
+        1.9 * Math.cos((2 * Math.PI * hours) / 12.42) +
+        0.3 * Math.cos((2 * Math.PI * hours) / 12);
       const at = new Date(start + hours * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
-      lines.push(`BT /F1 3 Tf ${36 + Math.floor(lines.length / 120) * 140} ${756 - (lines.length % 120) * 6} Td (${at}  ${height.toFixed(2)} m) Tj ET`);
+      lines.push(
+        `BT /F1 3 Tf ${36 + Math.floor(lines.length / 120) * 140} ${756 - (lines.length % 120) * 6} Td (${at}  ${height.toFixed(2)} m) Tj ET`,
+      );
     }
     pages.push(lines.join("\n"));
   }
@@ -163,24 +173,46 @@ export function phonePanelControls(
      */
     async seedReports() {
       await library();
-      cpSync(join(process.cwd(), "tests", "fixtures", "panel-files", "reports"), reports, { recursive: true });
-      await until((panel) => Boolean(panel?.frame && panel.server), "The reports panel was not built", PHONE_REPORTS_ID);
+      cpSync(join(process.cwd(), "tests", "fixtures", "panel-files", "reports"), reports, {
+        recursive: true,
+      });
+      await until(
+        (panel) => Boolean(panel?.frame && panel.server),
+        "The reports panel was not built",
+        PHONE_REPORTS_ID,
+      );
       const report = harbourTidesPdf();
-      const made = join(dirname(core.paths.personalWorkspaceDir), "phone-reports-made", PHONE_REPORT_NAME);
+      const made = join(
+        dirname(core.paths.personalWorkspaceDir),
+        "phone-reports-made",
+        PHONE_REPORT_NAME,
+      );
       mkdirSync(dirname(made), { recursive: true });
       writeFileSync(made, report);
-      const kept = (await core.dispatch("inf:plugins:invoke", [PHONE_REPORTS_ID, "keep", { path: made }])) as {
+      const kept = (await core.dispatch("inf:plugins:invoke", [
+        PHONE_REPORTS_ID,
+        "keep",
+        { path: made },
+      ])) as {
         ok: boolean;
         result?: { id: string; name: string; size: number };
         error?: string;
       };
-      if (!kept.ok || !kept.result) throw new Error(`The reports panel kept nothing: ${kept.error ?? "no answer"}`);
+      if (!kept.ok || !kept.result)
+        throw new Error(`The reports panel kept nothing: ${kept.error ?? "no answer"}`);
       return { ...kept.result, sha256: createHash("sha256").update(report).digest("hex") };
     },
     async removeReports() {
       rmSync(reports, { recursive: true, force: true });
-      rmSync(join(dirname(core.paths.personalWorkspaceDir), "phone-reports-made"), { recursive: true, force: true });
-      await until((panel) => panel === undefined, "The reports panel was not forgotten", PHONE_REPORTS_ID);
+      rmSync(join(dirname(core.paths.personalWorkspaceDir), "phone-reports-made"), {
+        recursive: true,
+        force: true,
+      });
+      await until(
+        (panel) => panel === undefined,
+        "The reports panel was not forgotten",
+        PHONE_REPORTS_ID,
+      );
       return { ok: true };
     },
     /** The panel that decides for itself, which starts out saying it does not show. */
