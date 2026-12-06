@@ -1,4 +1,5 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
+import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch, type KnowledgeOrigin } from "../knowledge/origin";
 import type { ModelSession } from "../session/session";
@@ -133,7 +134,12 @@ export class FirstmateLane {
    * the clock, so a stranded row from a past session (long aged) drains at
    * once and a replay's frozen clock coalesces identically.
    */
-  async drainInbox(): Promise<void> {
+  /** The first mate's text always names the app's tools as tools. */
+  drainInbox(): Promise<void> {
+    return withAppToolWords("tools", () => this.drainInWords());
+  }
+
+  private async drainInWords(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
     const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
