@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "batch-credit-early-run",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A held batch's early run merges after a rerun passes its failed checks",
+      "body": "When a held batch runs its checks early with a repair's fix and a rerun passes the checks that failed there, the repair can now declare that early run passed so the fix merges that commit once approved, while the held version stays held. Confirming new story wording with the same files after an early run passed also warns before restarting the run.",
+      "noPicture": "No view changes; the difference is whether a held batch's early run merges after a rerun passes and what the confirm answer reports when story wording changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

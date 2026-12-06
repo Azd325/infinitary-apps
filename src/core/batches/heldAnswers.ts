@@ -12,6 +12,7 @@ import {
   type BatchSendBack,
   mergeWait,
   type OpenBatch,
+  repairTrialOf,
 } from "@shared/batches";
 import type { Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
@@ -188,11 +189,15 @@ export async function declarePassedAnswer(
   await owner.write(repoId, (record) => {
     const open = record.open;
     const rs = record.repairSet;
+    const trial = repairTrialOf(record);
+    const isHeld = open?.hold?.head === head && open.head === head;
+    const isTrial = Boolean(trial && trial.head === head && open?.hold?.head === open?.head);
     if (!open?.hold) refused = "not-held";
-    else if (open.hold.head !== head || open.head !== head) refused = "other-version";
+    else if (!isHeld && !isTrial) refused = "other-version";
     else if (open.hold.reason !== "checks") refused = "not-checks";
-    else if (rs?.awaits !== undefined) refused = "sent-back";
+    else if (isHeld && rs?.awaits !== undefined) refused = "sent-back";
     if (refused || !open?.hold) return record;
+    const checks = isTrial ? (trial?.failed ?? []) : open.hold.checks;
     const nextRs = {
       ...(rs ?? {
         held: [open.hold.head],
@@ -200,7 +205,7 @@ export async function declarePassedAnswer(
         sentBack: [],
         fixes: [],
       }),
-      passed: { head, checks: open.hold.checks },
+      passed: { head, checks },
     };
     const passed = { ...record, repairSet: nextRs };
     const next = by ? repaired(passed, by) : passed;

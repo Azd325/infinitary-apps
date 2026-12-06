@@ -264,7 +264,7 @@ export async function followTrial(
       if (written === null) return record;
       if (written) {
         const taken = { ...trial, head: written, generated: written };
-        const { failed: _failed, ...run } = taken;
+        const { failed: _failed, passed: _passed, ...run } = taken;
         return owner.save(repo.id, setTrial(record, repair, run));
       }
     }
@@ -289,10 +289,17 @@ export async function followTrial(
     title: pull.title ?? "",
   };
   const checks = await forge.checks(change);
-  owner.read(repo.id, trial.head, checks.items);
+  const answered =
+    record.repairSet?.passed?.head === trial.head ? record.repairSet.passed.checks : [];
+  const items = checks.items.map((item) =>
+    isRedCheckState(item.state) && answered.includes(item.name)
+      ? { ...item, state: "success" as const }
+      : item,
+  );
+  owner.read(repo.id, trial.head, items);
   const summary = checkSnapshotSummary({
     headSha: trial.head,
-    items: checks.items,
+    items,
     ...(checks.complete !== undefined ? { complete: checks.complete } : {}),
     ...(checks.problem ? { problem: checks.problem } : {}),
     absenceDeclared: trial.members.every((member) =>
@@ -300,27 +307,27 @@ export async function followTrial(
     ),
   });
   if (summary.overall === "red") {
-    const failed = checks.items
-      .filter((item) => isRedCheckState(item.state))
-      .map((item) => item.name);
+    const failed = items.filter((item) => isRedCheckState(item.state)).map((item) => item.name);
     const inLine = approvedFixInLine(options, repo, record);
     const current = inLine === record ? record : owner.save(repo.id, inLine);
-    if (JSON.stringify(trial.failed) === JSON.stringify(failed)) return current;
-    const saved = owner.save(repo.id, setTrial(current, repair, { ...trial, failed }));
+    if (!trial.passed && JSON.stringify(trial.failed) === JSON.stringify(failed)) return current;
+    const { passed: _passed, ...run } = trial;
+    const saved = owner.save(repo.id, setTrial(current, repair, { ...run, failed }));
     if (!trial.failed) {
       options.note(BATCH_WORDS.trialFailed(repo.name, owner.label(repo, open), failed));
       options.trialFailed?.({
         repo,
         open: saved.open as OpenBatch,
-        trial: { ...trial, failed },
+        trial: { ...run, failed },
       });
       if (approved) options.settle([trial.task]);
     }
     return saved;
   }
-  if (trial.failed) {
-    const { failed: _failed, ...run } = trial;
-    record = owner.save(repo.id, setTrial(record, repair, run));
+  const green = summary.overall === "green";
+  if (trial.failed || Boolean(trial.passed) !== green) {
+    const { failed: _failed, passed: _passed, ...run } = trial;
+    record = owner.save(repo.id, setTrial(record, repair, green ? { ...run, passed: true } : run));
   }
   if (!approved) return record;
   // Never promote or recombine while a held member's approval ended (promoting would
