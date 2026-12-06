@@ -1151,7 +1151,7 @@ export function afterMergeWords(
  * captain approved the merge trusting they follow, so the wake hands them
  * over whole for the first mate to carry or explain.
  */
-export function unfiledStepsWords(steps: readonly AfterMergeShown[]): string {
+function unfiledStepsWords(steps: readonly AfterMergeShown[]): string {
   // i18n-exempt: served to the first mate's model, stays English
   return `The merge card the captain clicked listed these after-merge steps, and the merge filed none of them, so nothing will do them unless you act: ${steps
     .map(

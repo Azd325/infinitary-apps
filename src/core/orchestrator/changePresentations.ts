@@ -68,9 +68,9 @@ import { restoreKeptCopy } from "../pi/cardImages";
 import type { StagedChangePresentation } from "../pi/changePresentation";
 import { noteStep } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
+import { clickedShownRevision } from "../tasks/taskDeliveries";
 import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
-import { standingClickRevision } from "./mergeAuthorization";
 import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
@@ -1334,17 +1334,19 @@ export class ChangePresentations {
     }));
   }
 
-  /** Keep the latest draft and the last complete publication, never an unbounded revision history. */
+  /**
+   * Keep the latest draft, the last complete publication and the revision a
+   * merge approval's card showed (`clickedShownRevision`), whose after-merge
+   * steps its merge files, never an unbounded revision history.
+   */
   private async save(
     taskId: string,
     branch: string | undefined,
     update: (record: ChangePresentationRecord | undefined) => ChangePresentationRecord,
   ): Promise<void> {
     const previous = this.options.tasks.delivery.changePresentation(taskId, branch);
-    const clicked = standingClickRevision(
-      this.options.tasks.get(taskId)?.delivery,
-      branch ?? previous?.branch,
-    );
+    const record = this.options.tasks.get(taskId);
+    const clicked = record && clickedShownRevision(record, branch ?? previous?.branch);
     this.options.tasks.delivery.updateChangePresentation(
       taskId,
       (record) => {

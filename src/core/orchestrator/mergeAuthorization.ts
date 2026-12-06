@@ -432,25 +432,6 @@ export function standingAuthorization(
 }
 
 /**
- * The story revision the merge card a standing merge approval came from
- * showed, for the change on `branch`: its after-merge steps are the ones
- * that merge carries (INF-3623), so a later revision, by its author or the
- * host's after a repair, never drops it from the story ledger before the
- * merge reads it (`ChangePresentations.save`).
- */
-export function standingClickRevision(
-  delivery: TaskDelivery | null | undefined,
-  branch: string | undefined,
-): number | undefined {
-  const approval = standingAuthorization(delivery);
-  if (!approval || approval.review || (branch && approval.target.branch !== branch))
-    return undefined;
-  return delivery?.completionOffers?.find(
-    (offer) => offer.cardId === approval.card.id && offer.offerId === approval.card.offerId,
-  )?.presentationRevision;
-}
-
-/**
  * Whether the standing approval says that the merge of pull request
  * `number` closes the task (INF-2744): the captain's click on its merge
  * card declared after close, or a merge of the task's own change declared

@@ -17,6 +17,8 @@ import { opensPullRequest } from "@shared/repos";
 import type { ForgePull } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import type { MergeWait, TaskRecord } from "../storage/taskRecords";
+import { CLOSE_EVENT_KIND } from "../tasks/taskCloses";
+import { captainMergeCard } from "../tasks/taskDeliveries";
 import { SETTLE_FOLD } from "../tasks/taskFeed";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -1481,7 +1483,7 @@ export class SettleService {
     // A clicked card's steps the merge filed none of wake it too, naming them.
     const unfiled =
       wentThrough && afterMerge.length === 0 && firstmateSteps.length === 0
-        ? this.unfiledShownSteps(taskId, clicked)
+        ? this.unfiledShownSteps(taskId)
         : [];
     if (
       wentThrough &&
@@ -1508,23 +1510,18 @@ export class SettleService {
    * merge that went through filed none of them: the click trusted they
    * follow, so the task's record says so, once. Read from the clicked offer
    * as recorded, never from the story the merge read, which is what missed
-   * them. Empty when no click is kept or the card showed no step.
+   * them. The click is the one the filing read, which weighs who closed
+   * the task (`captainMergeCard`). Empty when no click of the captain's
+   * merged it or the card showed no step.
    */
-  private unfiledShownSteps(taskId: string, clicked: boolean): AfterMergeShown[] {
+  private unfiledShownSteps(taskId: string): AfterMergeShown[] {
     const record = this.host.tasks.get(taskId);
-    // The click as `captainMergeClick` reads it: a spent kept approval's
-    // card when the captain gave it, else the captain's own click with none.
-    const approval = record?.delivery?.mergeAuthorization;
-    const spent = approval?.status === "consumed" && approval.receipt ? approval : undefined;
-    const click = record?.delivery?.mergeClick;
-    const card = spent
-      ? spent.issuer === "captain"
-        ? spent.card
-        : undefined
-      : clicked && click
-        ? { id: click.cardId, offerId: click.offerId }
-        : undefined;
-    if (!record || !card) return [];
+    const closing = record?.closedReason ? CLOSE_EVENT_KIND[record.closedReason] : undefined;
+    const closedBy = closing
+      ? this.host.tasks.timeline(taskId).findLast((event) => event.kind === closing)?.actor
+      : undefined;
+    const card = record && captainMergeCard(record, closedBy);
+    if (!card) return [];
     const shown = this.host.offeredAfterMerge?.(card.id, card.offerId) ?? [];
     if (shown.length === 0) return shown;
     const fact = said("mergedFiledNoShownStep", {

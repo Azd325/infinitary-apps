@@ -14,7 +14,7 @@ import {
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import { liveFirstmateTasks } from "../tasks/firstmateTasks";
-import { unfiledStepsWords } from "./deliveryWakes";
+import { renderWake } from "./wakes";
 
 // Intent: finding 3 of the nightly session audit, the captain's pick "Start a task now to
 // build it": a merge card listed a step for the first mate after merge ("Save and turn on
@@ -233,7 +233,7 @@ describe("the after-merge steps of a change that merges with its batch", () => {
     expect(note?.data?.afterMergeUnfiled).toMatchObject({ card: CARD, steps: SHOWN });
     const [wake] = settledWakes(kept);
     expect(wake?.unfiledSteps).toEqual(SHOWN);
-    expect(unfiledStepsWords(SHOWN)).toContain(
+    expect(renderWake({ facts: wake })).toContain(
       `"${RULE_STEP.title}" (yours, a change in the app): ${RULE_STEP.goal}`,
     );
   });
