@@ -283,130 +283,9 @@ function parseScalar(
   return parsed;
 }
 
-type SchemaMismatch = { path: string; message: string; description?: string };
-
-/** Lightweight recursive JSON Schema validator for TypeBox tool parameter schemas. */
-function validateAgainstSchema(
-  value: unknown,
-  schema: JsonSchema,
-  path: string,
-): SchemaMismatch | undefined {
-  const description = typeof schema.description === "string" ? schema.description : undefined;
-  const fail = (message: string): SchemaMismatch => ({
-    path,
-    message,
-    ...(description ? { description } : {}),
-  });
-
-  if (Object.hasOwn(schema, "const") && value !== schema.const) {
-    // i18n-exempt: served to the crew in English
-    return fail(`expected ${JSON.stringify(schema.const)}`);
-  }
-  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) {
-    // i18n-exempt: served to the crew in English
-    return fail(`expected one of ${schema.enum.map((v) => JSON.stringify(v)).join(", ")}`);
-  }
-  if (Array.isArray(schema.anyOf)) {
-    const members = schema.anyOf.filter(isRecord);
-    if (members.length > 0 && !members.some((m) => !validateAgainstSchema(value, m, path))) {
-      // i18n-exempt: served to the crew in English
-      return fail("does not match any allowed shape");
-    }
-  }
-  if (Array.isArray(schema.oneOf)) {
-    const members = schema.oneOf.filter(isRecord);
-    const matches = members.filter((m) => !validateAgainstSchema(value, m, path)).length;
-    if (members.length > 0 && matches !== 1) {
-      // i18n-exempt: served to the crew in English
-      return fail("does not match an allowed shape");
-    }
-  }
-  if (Array.isArray(schema.allOf)) {
-    for (const member of schema.allOf) {
-      if (!isRecord(member)) continue;
-      const err = validateAgainstSchema(value, member, path);
-      if (err) return err;
-    }
-  }
-
-  const type = schema.type;
-  if (type === "string") {
-    // i18n-exempt: served to the crew in English
-    if (typeof value !== "string") return fail(`expected string, got ${typeof value}`);
-  } else if (type === "boolean") {
-    // i18n-exempt: served to the crew in English
-    if (typeof value !== "boolean") return fail(`expected boolean, got ${typeof value}`);
-  } else if (type === "number" || type === "integer") {
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-      // i18n-exempt: served to the crew in English
-      return fail(`expected ${type}, got ${typeof value}`);
-    }
-    if (type === "integer" && !Number.isInteger(value)) {
-      // i18n-exempt: served to the crew in English
-      return fail(`expected integer, got ${value}`);
-    }
-    if (typeof schema.minimum === "number" && value < schema.minimum) {
-      // i18n-exempt: served to the crew in English
-      return fail(`must be >= ${schema.minimum}`);
-    }
-    if (typeof schema.maximum === "number" && value > schema.maximum) {
-      // i18n-exempt: served to the crew in English
-      return fail(`must be <= ${schema.maximum}`);
-    }
-  } else if (type === "null") {
-    // i18n-exempt: served to the crew in English
-    if (value !== null) return fail(`expected null`);
-  } else if (type === "array") {
-    // i18n-exempt: served to the crew in English
-    if (!Array.isArray(value)) return fail("expected array");
-    if (isRecord(schema.items)) {
-      for (let i = 0; i < value.length; i++) {
-        const err = validateAgainstSchema(value[i], schema.items, `${path}[${i}]`);
-        if (err) return err;
-      }
-    }
-  } else if (type === "object") {
-    // i18n-exempt: served to the crew in English
-    if (!isRecord(value)) return fail("expected JSON object");
-    if (Array.isArray(schema.required)) {
-      for (const req of schema.required) {
-        if (typeof req !== "string") continue;
-        if (!Object.hasOwn(value, req) || value[req] === undefined) {
-          const propSchema =
-            isRecord(schema.properties) && isRecord(schema.properties[req])
-              ? schema.properties[req]
-              : undefined;
-          const propDesc =
-            propSchema && typeof propSchema.description === "string"
-              ? propSchema.description
-              : description;
-          return {
-            path: path ? `${path}.${req}` : req,
-            // i18n-exempt: served to the crew in English
-            message: `missing required field "${req}"`,
-            ...(propDesc ? { description: propDesc } : {}),
-          };
-        }
-      }
-    }
-    if (isRecord(schema.properties)) {
-      for (const [key, propVal] of Object.entries(value)) {
-        if (propVal === undefined) continue;
-        const propSchema = schema.properties[key];
-        if (isRecord(propSchema)) {
-          const err = validateAgainstSchema(propVal, propSchema, path ? `${path}.${key}` : key);
-          if (err) return err;
-        }
-      }
-    }
-  }
-  return undefined;
-}
-
 /**
- * Parses CLI `AxiArguments` into the exact parameter object expected by the
- * underlying `BoundTool.run`, validating every field against the tool's
- * TypeBox JSON Schema before connecting to the host.
+ * Parses CLI `AxiArguments` into the parameter object handed to the host,
+ * where `validateToolArgs` runs the same schema check every runtime runs.
  */
 export function parseAppToolParams(
   commandName: string,
@@ -571,31 +450,16 @@ export function parseAppToolParams(
     }
   }
 
-  // Validate required top-level fields and every provided value against the schema.
+  // Fail fast with field help when a required top-level flag is absent; the
+  // host runs `validateToolArgs` for full schema validation (pattern, length,
+  // item-count, enum, and nested shapes).
   for (const field of fields) {
-    const value = params[field.name];
-    if (value === undefined) {
-      if (field.required) {
-        // i18n-exempt: served to the crew in English
-        invalid(
-          `Missing required field "${field.name}" (${field.flag})`,
-          fieldHelpLines(commandName, verb, field),
-        );
-      }
-      continue;
-    }
-    const mismatch = validateAgainstSchema(value, field.schema, field.name);
-    if (mismatch) {
-      const extra: string[] = [];
-      if (mismatch.description) extra.push(`${mismatch.path}: ${mismatch.description}`);
-      else if (field.description) extra.push(`${field.flag} (${field.name}): ${field.description}`);
-      if (field.enumValues)
-        // i18n-exempt: served to the crew in English
-        extra.push(`Allowed values for ${field.flag}: ${field.enumValues.join(", ")}`);
+    if (field.required && params[field.name] === undefined) {
       // i18n-exempt: served to the crew in English
-      extra.push(`Run \`${commandName} ${verb} --help\` for every flag and field description`);
-      // i18n-exempt: served to the crew in English
-      invalid(`Invalid value for ${mismatch.path}: ${mismatch.message}`, extra);
+      invalid(
+        `Missing required field "${field.name}" (${field.flag})`,
+        fieldHelpLines(commandName, verb, field),
+      );
     }
   }
 
@@ -827,60 +691,4 @@ export function appToolAxi(
       return renderAppToolReply(def.command, def.command, reply, homeHelp);
     },
   };
-}
-
-/**
- * Serializes a valid parameter object for `tool` into CLI `argv` tokens (after
- * `<command> <verb>`) that `parseAppToolParams` parses back identically.
- */
-export function serializeAppToolCall(
-  tool: BridgeToolSpec,
-  params: Record<string, unknown>,
-): string[] {
-  const fields = buildFieldDescriptors(tool.parameters);
-  const byName = new Map(fields.map((field) => [field.name, field]));
-  const argv: string[] = [];
-
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    const field = byName.get(key);
-    if (!field) continue;
-
-    if (field.kind === "boolean") {
-      if (value === true) argv.push(field.flag);
-      else if (value === false && field.noFlag) argv.push(field.noFlag);
-      continue;
-    }
-
-    if (field.kind === "string") {
-      const str = String(value);
-      if (str.startsWith("--")) argv.push(`${field.flag}=${str}`);
-      else argv.push(field.flag, str);
-      continue;
-    }
-
-    if (field.kind === "integer" || field.kind === "number") {
-      argv.push(field.flag, String(value));
-      continue;
-    }
-
-    if (field.kind === "scalar-array") {
-      const list = Array.isArray(value) ? value : [];
-      if (list.length === 0 && field.jsonFlag) {
-        argv.push(field.jsonFlag, "[]");
-      } else {
-        for (const item of list) {
-          const str = String(item);
-          if (str.startsWith("--")) argv.push(`${field.flag}=${str}`);
-          else argv.push(field.flag, str);
-        }
-      }
-      continue;
-    }
-
-    // Object or array of objects: inline JSON (starts with `{` or `[`, never `--` or `@`).
-    argv.push(field.flag, JSON.stringify(value));
-  }
-
-  return argv;
 }

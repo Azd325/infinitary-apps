@@ -1640,6 +1640,26 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(malformed.stdout).toContain("code: VALIDATION_ERROR");
     expect(malformed.stdout).toContain("--text");
 
+    // Host-side validateToolArgs enforces minLength / minItems (F1) and exits 2 without running the tool.
+    calls.length = 0;
+    const emptyFile = await shell(
+      granted,
+      ["artifact", "--run-id", "1", "--artifact-id", "2", "--file", ""],
+      {},
+      "infinitary-forge-axi",
+    );
+    expect(emptyFile.exitCode).toBe(2);
+    expect(emptyFile.stdout).toContain("code: VALIDATION_ERROR");
+    const emptyFiles = await shell(
+      granted,
+      ["artifact", "--run-id", "1", "--artifact-id", "2", "--files-json", "[]"],
+      {},
+      "infinitary-forge-axi",
+    );
+    expect(emptyFiles.exitCode).toBe(2);
+    expect(emptyFiles.stdout).toContain("code: VALIDATION_ERROR");
+    expect(calls).toEqual([]);
+
     // Forged key reaches nothing.
     const forged = join(scratchDir("infinitary-bridge-forged-"), "k");
     writeFileSync(forged, `x-infinitary-axi-key: ${"f".repeat(64)}\n`, { mode: 0o600 });

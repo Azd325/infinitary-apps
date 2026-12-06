@@ -16,9 +16,10 @@ import {
   appToolAxi,
   type BridgeToolSpec,
   collectFieldDescriptions,
+  fieldToFlag,
+  fieldToKebab,
   type JsonSchema,
   parseAppToolParams,
-  serializeAppToolCall,
 } from "./appToolCommands";
 import {
   APP_TOOL_COMMANDS,
@@ -125,6 +126,54 @@ function generateForSchema(schema: JsonSchema, rng: () => number, depth = 0): un
   }
   // `Type.Any()` / empty schema: return a JSON-safe scalar or object.
   return pick(rng, [{ kind: "manual", label: "Done" }, "value", 42, true]);
+}
+
+/** Serializes a parameter object for `tool` into CLI `argv` tokens for round-trip testing. */
+function serializeAppToolCall(tool: BridgeToolSpec, params: Record<string, unknown>): string[] {
+  const props = (tool.parameters.properties ?? {}) as Record<string, JsonSchema>;
+  const argv: string[] = [];
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    const schema = props[key];
+    if (!schema) continue;
+    const flag = fieldToFlag(key);
+    const kebab = fieldToKebab(key);
+    if (schema.type === "boolean") {
+      if (value === true) argv.push(flag);
+      else if (value === false) argv.push(`--no-${kebab}`);
+      continue;
+    }
+    if (schema.type === "string") {
+      const str = String(value);
+      if (str.startsWith("--")) argv.push(`${flag}=${str}`);
+      else argv.push(flag, str);
+      continue;
+    }
+    if (schema.type === "integer" || schema.type === "number") {
+      argv.push(flag, String(value));
+      continue;
+    }
+    if (
+      schema.type === "array" &&
+      schema.items &&
+      typeof schema.items === "object" &&
+      ["string", "integer", "number", "boolean"].includes(String((schema.items as JsonSchema).type))
+    ) {
+      const list = Array.isArray(value) ? value : [];
+      if (list.length === 0) {
+        argv.push(`${flag}-json`, "[]");
+      } else {
+        for (const item of list) {
+          const str = String(item);
+          if (str.startsWith("--")) argv.push(`${flag}=${str}`);
+          else argv.push(flag, str);
+        }
+      }
+      continue;
+    }
+    argv.push(flag, JSON.stringify(value));
+  }
+  return argv;
 }
 
 function bashQuote(arg: string): string {

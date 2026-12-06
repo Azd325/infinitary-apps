@@ -100,10 +100,6 @@ export const APP_TOOL_COMMANDS: readonly AppToolCommandDef[] = [
   },
 ] as const;
 
-export const APP_TOOL_COMMAND_NAMES: readonly string[] = APP_TOOL_COMMANDS.map(
-  (entry) => entry.command,
-);
-
 const BY_COMMAND = new Map<string, AppToolCommandDef>(
   APP_TOOL_COMMANDS.map((entry) => [entry.command, entry]),
 );
@@ -124,10 +120,6 @@ export function isAppToolCommand(name: string): boolean {
 
 export function appToolCommandSpec(command: string): AppToolCommandDef | undefined {
   return BY_COMMAND.get(ownTaskCommand(command));
-}
-
-export function appToolByCommandVerb(command: string, verb: string): string | undefined {
-  return BY_COMMAND_VERB.get(`${ownTaskCommand(command)}:${verb}`);
 }
 
 export function appCommandForTool(toolName: string): { command: string; verb: string } | undefined {

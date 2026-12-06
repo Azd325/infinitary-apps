@@ -50,6 +50,7 @@ import {
   type SecretsCommand,
   type UseCheckInput,
 } from "../secrets/requests";
+import { validateToolArgs } from "../session/toolArgs";
 import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import type { AppToolAnswer, AppToolOpInput, BridgeToolSpec } from "./appToolCommands";
@@ -805,11 +806,12 @@ export class AxiChannel {
                     : isAppToolCommand(tool)
                       ? this.appTool(grant, tool, message)
                       : this.operate(grant, message, command.cwd);
-    // A copy may outlast the command's process: it is kept for the next
-    // command before the process is stopped, rather than lost with it.
+    // A copy or bridged app-tool verb may outlast the command's process: park it
+    // before the 60-second process bound even on shells with no cap (such as
+    // Claude's) so a slow write never loses its answer while its effect lands.
     const settled = await within(
       work,
-      tool === FILES_COMMAND
+      tool === FILES_COMMAND || isAppToolCommand(tool)
         ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
         : deadline,
     );
@@ -1293,8 +1295,12 @@ export class AxiChannel {
         refused: "refused",
       };
     }
+    const checked = validateToolArgs(target, params ?? {});
+    if (!checked.ok) {
+      return { text: checked.message, refused: "invalid" };
+    }
     try {
-      const output = await target.run((params ?? {}) as Record<string, unknown>);
+      const output = await target.run(checked.data);
       return { text: output.text };
     } catch (error) {
       return {

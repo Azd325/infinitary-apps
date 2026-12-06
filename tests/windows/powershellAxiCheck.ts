@@ -301,11 +301,13 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      // 1b. Bridged app-tool command reaches BoundTool.run with identical parameters under PowerShell.
+      // 1b. Bridged app-tool command reaches BoundTool.run with identical parameters under PowerShell:
+      // inline flags (without bare `"` in plain strings, which PowerShell 5.1 legacy `.cmd` passing drops)
+      // and `--text-file` for arbitrary quotes.
       receivedAppCalls.length = 0;
       const appCall = await runPsNative(
         ps.exe,
-        `infinitary-task-axi progress --text 'Checked "quotes" & plan' --plan '[{"label":"Build bridge","short":"Bridge","state":"done"}]'`,
+        `infinitary-task-axi progress --text 'Checked single quotes & plan' --plan '[{"label":"Build bridge","short":"Bridge","state":"done"}]'`,
         env,
         dir,
       );
@@ -316,13 +318,35 @@ export async function verifyPowerShellTaskCommands(options: {
           JSON.stringify({
             tool: "note_progress",
             params: {
-              text: 'Checked "quotes" & plan',
+              text: "Checked single quotes & plan",
               plan: [{ label: "Build bridge", short: "Bridge", state: "done" }],
             },
           })
       ) {
         throw new Error(
           `${ps.name} infinitary-task-axi progress failed (status=${appCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appCall.stdout} stderr=${appCall.stderr}`,
+        );
+      }
+      receivedAppCalls.length = 0;
+      const noteFile = join(dir, `note-${ps.name}.txt`);
+      writeFileSync(noteFile, 'Checked "quotes" & plan');
+      const appFileCall = await runPsNative(
+        ps.exe,
+        `infinitary-task-axi progress --text-file '${noteFile}'`,
+        env,
+        dir,
+      );
+      if (
+        appFileCall.status !== 0 ||
+        receivedAppCalls.length !== 1 ||
+        JSON.stringify(receivedAppCalls[0]) !==
+          JSON.stringify({
+            tool: "note_progress",
+            params: { text: 'Checked "quotes" & plan' },
+          })
+      ) {
+        throw new Error(
+          `${ps.name} infinitary-task-axi progress --text-file failed (status=${appFileCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appFileCall.stdout} stderr=${appFileCall.stderr}`,
         );
       }
 

@@ -405,9 +405,9 @@ export class CrewToolHooks {
   appCommandHome(taskId: string, command: string): Record<string, unknown> {
     const record = this.core.options.tasks.get(taskId);
     if (!record) return {};
-    const newestCard = this.core.cards.newestForTask(taskId);
-    const openCards =
-      newestCard && !newestCard.ended ? [{ id: newestCard.id, title: newestCard.title }] : [];
+    const openCards = this.core.cards
+      .openCardsFor(taskId)
+      .map((card) => ({ id: card.id, title: card.title }));
     if (command === TASK_AXI_COMMAND) {
       const plan = planOf(this.core.options.tasks.timeline(taskId));
       return {
