@@ -53,7 +53,11 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       tier: TIER,
       models: [{ id: model.id, name: model.name }],
       currentModel: model.id,
-      turns: [[{ say: "First turn finished on Personal." }], [{ stop: "refusal" }]],
+      turns: [
+        [{ say: "First turn finished on Personal." }],
+        [{ stop: "refusal" }],
+        [{ say: "Resumed and finished on Work." }],
+      ],
     },
     login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
     print: { stdout: usageJson, exit: 0 },
@@ -113,7 +117,7 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       const row = list.locator(`[data-account-row="${personalId}"]`);
       const name = row.getByRole("textbox");
       await expect(name).toBeFocused({ timeout: 15_000 });
-      await page.keyboard.press("Escape");
+      await page.keyboard.press("Enter");
       await expect(row).toContainText("Personal");
       await expect(row).toContainText(m.settingsSubscriptionsActiveTag());
       // Add account offers Antigravity again after the first connects.
@@ -193,6 +197,15 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       if (!second) throw new Error("Second Antigravity account missing.");
       workId = second.id;
 
+      const useOn = list.locator("[data-use-on]");
+      const saveUseOn = useOn.getByRole("button", {
+        name: m.settingsSubscriptionsUseOnSave(),
+        exact: true,
+      });
+      await focusOn(saveUseOn);
+      await pressKey(saveUseOn, "Enter");
+      await expect(useOn).toHaveCount(0);
+
       const workRow = list.locator(`[data-account-row="${workId}"]`);
       const name = workRow.getByRole("textbox");
       await expect(name).toBeFocused({ timeout: 15_000 });
@@ -270,19 +283,7 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
           ).length;
       const beforeRunOutWorkReads = workUsageReads();
 
-      // Prepare Work's turn to succeed once the captain clicks Make Work active
-      // (Personal's already-running session uses its second queued turn: `refusal`).
-      updateScenario({
-        acp: {
-          tier: TIER,
-          models: [{ id: model.id, name: model.name }],
-          currentModel: model.id,
-          turns: [[{ say: "Resumed and finished on Work." }]],
-        },
-        login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
-        print: { stdout: usageJson, exit: 0 },
-      });
-
+      // Steer Personal into turn 2 (`stop: "refusal"` -> no_headroom).
       await input.click();
       await input.fill(`${STEER_PROMPT_MARKER}${TASK_TITLE}: Continue on the next step.`);
       await input.press("Enter");
