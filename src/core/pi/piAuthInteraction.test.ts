@@ -1,5 +1,5 @@
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AuthInteractionBridge } from "./piAuth";
 import { buildAuthInteraction } from "./piAuthInteraction";
 
@@ -83,6 +83,30 @@ describe("buildAuthInteraction", () => {
       url: "https://auth.openai.com/oauth/authorize?client_id=app",
     });
     expect(capture.prompts[0]).toMatchObject({ kind: "manual_code", accountId: "acct_1" });
+  });
+
+  // Intent: issue #616 (INF-9630) - when openExternal fails, keep the sign-in
+  // alive and notify openFailed so the UI shows the alert and copyable URL.
+  it("notifies openFailed with the authorize url when openExternal rejects", async () => {
+    const capture = bridge();
+    capture.openError = new Error("xdg-open failed with exit code 3");
+    const interaction = buildAuthInteraction("openai-codex", "acct_1", capture);
+    interaction.notify({
+      type: "auth_url",
+      url: "https://auth.openai.com/oauth/authorize?client_id=app",
+      instructions: "A browser window should open. Complete login to finish.",
+    });
+
+    await vi.waitFor(() => {
+      expect(capture.notices).toHaveLength(2);
+    });
+    expect(capture.notices[1]).toMatchObject({
+      kind: "auth_url",
+      providerId: "openai-codex",
+      accountId: "acct_1",
+      url: "https://auth.openai.com/oauth/authorize?client_id=app",
+      openFailed: true,
+    });
   });
 
   it("cancels a raced prompt when its signal aborts", async () => {

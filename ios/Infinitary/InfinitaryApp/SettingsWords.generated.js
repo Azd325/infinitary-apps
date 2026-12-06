@@ -15832,7 +15832,9 @@ ${events}` : prompt;
      * provider's own answer (`expires_in`): the code step says the code
      * expired once a sign-in ends past it.
      */
-    expiresAt: number().optional()
+    expiresAt: number().optional(),
+    /** Set when the system opener could not launch a browser for this address. */
+    openFailed: boolean().optional()
   });
   _enum(["pi", "claude", "antigravity"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";

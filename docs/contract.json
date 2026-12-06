@@ -21110,6 +21110,9 @@
                           },
                           "expiresAt": {
                             "type": "number"
+                          },
+                          "openFailed": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -21248,6 +21251,9 @@
                           },
                           "expiresAt": {
                             "type": "number"
+                          },
+                          "openFailed": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -131004,6 +131010,9 @@
                           },
                           "expiresAt": {
                             "type": "number"
+                          },
+                          "openFailed": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -137539,6 +137548,9 @@
           },
           "expiresAt": {
             "type": "number"
+          },
+          "openFailed": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -149877,6 +149889,9 @@
                           },
                           "expiresAt": {
                             "type": "number"
+                          },
+                          "openFailed": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -150015,6 +150030,9 @@
                           },
                           "expiresAt": {
                             "type": "number"
+                          },
+                          "openFailed": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -150236,6 +150254,9 @@
                       },
                       "expiresAt": {
                         "type": "number"
+                      },
+                      "openFailed": {
+                        "type": "boolean"
                       }
                     },
                     "required": [

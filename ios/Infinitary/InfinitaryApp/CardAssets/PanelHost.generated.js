@@ -8178,6 +8178,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add another ${provider} account`;
   }
+  function accountsConnectAddressCopied() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم نسخ العنوان.`;
+      case "de":
+        return `Adresse kopiert.`;
+      case "es":
+        return `Dirección copiada.`;
+      case "fr":
+        return `Adresse copiée.`;
+      case "ja":
+        return `アドレスをコピーしました。`;
+      case "ko":
+        return `주소가 복사되었습니다.`;
+      case "pt-BR":
+        return `Endereço copiado.`;
+      case "zh-Hans":
+        return `地址已复制。`;
+      case "zh-Hant":
+        return `已複製網址。`;
+      case "en-XA":
+        return `[Åððŕéšš çöþîéð. ~~~~~]`;
+      case "ar-XB":
+        return `‮Address copied.‬`;
+    }
+    return `Address copied.`;
+  }
   function accountsConnectAntigravityLoginOn(input2) {
     const here = input2.here;
     switch (currentLanguage()) {
@@ -8451,6 +8478,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connecting...`;
   }
+  function accountsConnectCopyAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ العنوان`;
+      case "de":
+        return `Adresse kopieren`;
+      case "es":
+        return `Copiar dirección`;
+      case "fr":
+        return `Copier l’adresse`;
+      case "ja":
+        return `アドレスをコピー`;
+      case "ko":
+        return `주소 복사`;
+      case "pt-BR":
+        return `Copiar endereço`;
+      case "zh-Hans":
+        return `复制地址`;
+      case "zh-Hant":
+        return `複製網址`;
+      case "en-XA":
+        return `[Çöþý áððŕéšš ~~~~]`;
+      case "ar-XB":
+        return `‮Copy address‬`;
+    }
+    return `Copy address`;
+  }
   function accountsConnectCrewOnly() {
     switch (currentLanguage()) {
       case "ar":
@@ -8588,6 +8642,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Copy your key from the ‬${site}‮ after you subscribe to ‬${provider}‮.‬`;
     }
     return `Copy your key from the ${site} after you subscribe to ${provider}.`;
+  }
+  function accountsConnectNoBrowser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُفتح أي متصفح. انسخ عنوان تسجيل الدخول أدناه وافتحه في متصفح.`;
+      case "de":
+        return `Es wurde kein Browser geöffnet. Kopiere die Anmeldeadresse unten und öffne sie in einem Browser.`;
+      case "es":
+        return `No se abrió ningún navegador. Copia la dirección de inicio de sesión de abajo y ábrela en un navegador.`;
+      case "fr":
+        return `Aucun navigateur ne s’est ouvert. Copiez l’adresse de connexion ci-dessous et ouvrez-la dans un navigateur.`;
+      case "ja":
+        return `ブラウザーが開きませんでした。下のサインインアドレスをコピーしてブラウザーで開いてください。`;
+      case "ko":
+        return `브라우저가 열리지 않았습니다. 아래 로그인 주소를 복사해 브라우저에서 여세요.`;
+      case "pt-BR":
+        return `Nenhum navegador foi aberto. Copie o endereço de login abaixo e abra-o em um navegador.`;
+      case "zh-Hans":
+        return `未打开浏览器。请复制下方的登录地址并在浏览器中打开。`;
+      case "zh-Hant":
+        return `未開啟瀏覽器。請複製下方的登入網址並在瀏覽器中開啟。`;
+      case "en-XA":
+        return `[Ñö ƀŕöŵšéŕ öþéñéð. Çöþý ţĥé šîĝñ-îñ áððŕéšš ƀéļöŵ áñð öþéñ îţ îñ á ƀŕöŵšéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No browser opened. Copy the sign-in address below and open it in a browser.‬`;
+    }
+    return `No browser opened. Copy the sign-in address below and open it in a browser.`;
+  }
+  function accountsConnectNoBrowserCodex() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُفتح أي متصفح. انسخ عنوان تسجيل الدخول أدناه وافتحه في متصفح، أو ألغِ واختر Device code login (headless).`;
+      case "de":
+        return `Es wurde kein Browser geöffnet. Kopiere die Anmeldeadresse unten und öffne sie in einem Browser, oder brich ab und wähle Device code login (headless).`;
+      case "es":
+        return `No se abrió ningún navegador. Copia la dirección de inicio de sesión de abajo y ábrela en un navegador, o cancela y elige Device code login (headless).`;
+      case "fr":
+        return `Aucun navigateur ne s’est ouvert. Copiez l’adresse de connexion ci-dessous et ouvrez-la dans un navigateur, ou annulez et choisissez Device code login (headless).`;
+      case "ja":
+        return `ブラウザーが開きませんでした。下のサインインアドレスをコピーしてブラウザーで開くか、キャンセルして Device code login (headless) を選んでください。`;
+      case "ko":
+        return `브라우저가 열리지 않았습니다. 아래 로그인 주소를 복사해 브라우저에서 열거나 취소하고 Device code login (headless)을 선택하세요.`;
+      case "pt-BR":
+        return `Nenhum navegador foi aberto. Copie o endereço de login abaixo e abra-o em um navegador, ou cancele e escolha Device code login (headless).`;
+      case "zh-Hans":
+        return `未打开浏览器。请复制下方的登录地址并在浏览器中打开，或取消并选择 Device code login (headless)。`;
+      case "zh-Hant":
+        return `未開啟瀏覽器。請複製下方的登入網址並在瀏覽器中開啟，或取消並選擇 Device code login (headless)。`;
+      case "en-XA":
+        return `[Ñö ƀŕöŵšéŕ öþéñéð. Çöþý ţĥé šîĝñ-îñ áððŕéšš ƀéļöŵ áñð öþéñ îţ îñ á ƀŕöŵšéŕ, öŕ çáñçéļ áñð çĥööšé Ðéṽîçé çöðé ļöĝîñ (ĥéáðļéšš). ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No browser opened. Copy the sign-in address below and open it in a browser, or cancel and choose Device code login (headless).‬`;
+    }
+    return `No browser opened. Copy the sign-in address below and open it in a browser, or cancel and choose Device code login (headless).`;
   }
   function accountsConnectNotSignedIn() {
     switch (currentLanguage()) {
@@ -150644,6 +150752,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCodeStepEnter,
     accountsCodeStepWaiting,
     accountsConnectAddAnother,
+    accountsConnectAddressCopied,
     accountsConnectAntigravityLoginOn,
     accountsConnectAntigravityLoginThere,
     accountsConnectBrowser,
@@ -150654,11 +150763,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectClaudeSignInRestThere,
     accountsConnectConnected,
     accountsConnectConnecting,
+    accountsConnectCopyAddress,
     accountsConnectCrewOnly,
     accountsConnectCustomApi,
     accountsConnectHow,
     accountsConnectInstallClaudeThere,
     accountsConnectKeyWhere,
+    accountsConnectNoBrowser,
+    accountsConnectNoBrowserCodex,
     accountsConnectNotSignedIn,
     accountsConnectNotSignedInYet,
     accountsConnectOpenSignIn,
@@ -155537,6 +155649,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCodeStepEnter": ["site"],
     "accountsCodeStepWaiting": ["site"],
     "accountsConnectAddAnother": ["provider"],
+    "accountsConnectAddressCopied": [],
     "accountsConnectAntigravityLoginOn": ["here"],
     "accountsConnectAntigravityLoginThere": [],
     "accountsConnectBrowser": [],
@@ -155547,11 +155660,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectClaudeSignInRestThere": ["account"],
     "accountsConnectConnected": ["provider"],
     "accountsConnectConnecting": [],
+    "accountsConnectCopyAddress": [],
     "accountsConnectCrewOnly": [],
     "accountsConnectCustomApi": [],
     "accountsConnectHow": ["provider"],
     "accountsConnectInstallClaudeThere": [],
     "accountsConnectKeyWhere": ["provider", "site"],
+    "accountsConnectNoBrowser": [],
+    "accountsConnectNoBrowserCodex": [],
     "accountsConnectNotSignedIn": [],
     "accountsConnectNotSignedInYet": ["here", "provider"],
     "accountsConnectOpenSignIn": [],
@@ -168505,7 +168621,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      * provider's own answer (`expires_in`): the code step says the code
      * expired once a sign-in ends past it.
      */
-    expiresAt: number().optional()
+    expiresAt: number().optional(),
+    /** Set when the system opener could not launch a browser for this address. */
+    openFailed: boolean().optional()
   });
   _enum(["pi", "claude", "antigravity"]);
   const STATUS_PATTERNS = [

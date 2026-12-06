@@ -5,11 +5,6 @@ import type { AuthInteractionBridge } from "./piAuth";
 
 export type AuthInteractionOptions = {
   /**
-   * Opening the browser failed. The login must reject; swallowing this is
-   * what left Connect stuck on "Connecting..." with no follow-up.
-   */
-  onFatal?: (error: Error) => void;
-  /**
    * Answers a prompt the app already knows the answer to, so it never
    * reaches the person: undefined lets it through.
    */
@@ -61,18 +56,19 @@ export function buildAuthInteraction(
     },
     notify: (event) => {
       if (event.type === "auth_url") {
-        const opening = bridge.openExternal(event.url);
-        bridge.notify({
+        const notice: AuthNotice = {
           providerId,
           accountId,
           kind: "auth_url",
           message: event.instructions ?? "Finish signing in with your browser.",
           url: event.url,
-        });
-        void opening.catch((caught) => {
-          options.onFatal?.(
-            caught instanceof Error ? caught : new Error("Could not open the sign-in page."),
-          );
+        };
+        const opening = bridge.openExternal(event.url);
+        bridge.notify(notice);
+        // Keep the login alive when the browser fails to open so the person can
+        // copy the address and finish (or cancel and switch to device code).
+        void opening.catch(() => {
+          bridge.notify({ ...notice, openFailed: true });
         });
         return;
       }

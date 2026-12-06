@@ -79,6 +79,8 @@ export const authNoticeSchema = z.object({
    * expired once a sign-in ends past it.
    */
   expiresAt: z.number().optional(),
+  /** Set when the system opener could not launch a browser for this address. */
+  openFailed: z.boolean().optional(),
 });
 export type AuthNotice = z.infer<typeof authNoticeSchema>;
 
@@ -251,6 +253,7 @@ export function providerSignInNote(
     : API_KEY_LABEL;
 }
 
+export const CODEX_PROVIDER_ID = "openai-codex";
 export const COPILOT_PROVIDER_ID = "github-copilot";
 
 /**
