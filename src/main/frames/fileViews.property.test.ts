@@ -61,7 +61,7 @@ describe("formal verification: a file view reaches only the one file it opened",
   it(`holds across ${RUNS} generated runs of ${STEPS} steps (seed ${SEED})`, async () => {
     const rng = random(SEED);
     // How far the generated runs reached, so a run that only met refusals cannot pass.
-    const reached = { files: 0, documents: 0, refused: 0, pdfAsked: 0 };
+    const reached = { files: 0, documents: 0, refused: 0, pdfAsked: 0, cut: 0 };
     for (let run = 0; run < RUNS; run++) {
       const kept: Record<string, Buffer> = { ...KEPT };
       const read = async (_card: string, file: string, offset: number): Promise<CardFilePiece> => {
@@ -148,7 +148,11 @@ describe("formal verification: a file view reaches only the one file it opened",
           }
           expect(asked.href, "only the document and the file answer").toBe(fileViewFileUrl(id));
           expect(view.pdf, "a PDF's view answers no file address").toBe(false);
-          const body = Buffer.from(await answer.arrayBuffer());
+          // A whole-file answer streams a piece at a time, so a copy replaced
+          // under its view ends the answer early: the bytes that came still
+          // have to be the opened copy's.
+          const { body, cut } = await bytesUntilRefused(answer);
+          if (cut) reached.cut++;
           const from =
             answer.status === 206
               ? Number(/bytes (\d+)-/.exec(answer.headers.get("content-range") ?? "")?.[1])
@@ -162,9 +166,26 @@ describe("formal verification: a file view reaches only the one file it opened",
         }
       }
     }
-    for (const [what, count] of Object.entries(reached)) expect(count, what).toBeGreaterThan(50);
+    for (const [what, count] of Object.entries(reached))
+      expect(count, what).toBeGreaterThan(what === "cut" ? 0 : 50);
   });
 });
+
+/** An answer's bytes as they arrive, up to the end or to a refusal partway. */
+async function bytesUntilRefused(answer: Response): Promise<{ body: Buffer; cut: boolean }> {
+  const chunks: Uint8Array[] = [];
+  const reader = answer.body?.getReader();
+  if (!reader) return { body: Buffer.alloc(0), cut: false };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return { body: Buffer.concat(chunks), cut: false };
+      chunks.push(value);
+    }
+  } catch {
+    return { body: Buffer.concat(chunks), cut: true };
+  }
+}
 
 const noPictures = (): never => {
   throw new Error("a file view reads no picture host");

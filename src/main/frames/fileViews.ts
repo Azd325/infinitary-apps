@@ -208,18 +208,29 @@ export class FileViews {
         : range;
     try {
       return await mediaResponse(header, view.bytes, view.type, async ({ start, end }) => {
-        const parts: Uint8Array[] = [];
+        // One piece per pull, so a picture asked whole (an img sends no
+        // range) is never held whole here. The first piece is read before
+        // answering, so a copy that changed under its view is refused, not
+        // cut off mid-answer.
         let at = start;
-        while (at <= end) {
+        const next = async (): Promise<Uint8Array> => {
           const base = at - (at % CARD_FILE_PIECE_BYTES);
           const piece = await this.piece(view, base);
           const from = at - base;
           const to = Math.min(piece.byteLength, end - base + 1);
           if (to <= from) throw new Error("a short piece of a card file");
-          parts.push(piece.subarray(from, to));
           at = base + to;
-        }
-        return Buffer.concat(parts) as BodyInit;
+          return piece.subarray(from, to);
+        };
+        const first = await next();
+        if (at > end) return first as BodyInit;
+        return new ReadableStream<Uint8Array>({
+          start: (controller) => controller.enqueue(first),
+          pull: async (controller) => {
+            controller.enqueue(await next());
+            if (at > end) controller.close();
+          },
+        });
       });
     } catch {
       return new Response(null, { status: 404 });
