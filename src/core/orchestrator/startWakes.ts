@@ -148,6 +148,12 @@ export type StartFacts =
       kind: "ready-start";
       task: WakeKeyedTask;
       at: number;
+      /**
+       * The ids of the tasks it waited on when asked, unserved: a wait added
+       * after, such as the first mate's link, is its hold, also once a quit
+       * restores this row (`HostOps.stillReady`).
+       */
+      waits?: string[];
     }
   | {
       /**

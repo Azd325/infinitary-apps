@@ -808,22 +808,21 @@ export class HostOps {
     if (record.gate) this.core.options.tasks.placement.setGate(record.id, null);
     if (record.startPolicy !== "when-ready")
       this.core.options.tasks.updateFields(record.id, { startPolicy: "when-ready" }, "host");
+    const waits = this.unfinishedWaits(record.id);
     const id = this.core.hooks().notifyOp(
       {
         facts: {
           kind: "ready-start",
           task: { id: record.id, key: record.key || record.id, title: record.title },
           at: this.core.now(),
+          waits,
         },
       },
       "agent",
       record.id,
     );
     if (typeof id !== "number") return false;
-    this.pendingStarts.set(record.id, {
-      rowId: id,
-      ready: { waits: this.unfinishedWaits(record.id) },
-    });
+    this.pendingStarts.set(record.id, { rowId: id, ready: { waits } });
     this.core.options.tasks.starts.beginStartAttempt(record.id);
     return true;
   }
@@ -1039,7 +1038,14 @@ export class HostOps {
     ];
     for (const row of rows) {
       const facts = row.facts as
-        | { kind?: string; move?: string; task?: { id: string }; from?: string; panel?: string }
+        | {
+            kind?: string;
+            move?: string;
+            task?: { id: string };
+            from?: string;
+            panel?: string;
+            waits?: string[];
+          }
         | undefined;
       const ready = facts?.kind === "ready-start";
       if (!facts?.task || !(ready || (facts.kind === "captain-start" && facts.move === "start")))
@@ -1051,7 +1057,9 @@ export class HostOps {
         rowId: row.id,
         ...(facts.from === TASK_CARD_VIA ? { from: TASK_CARD_VIA } : {}),
         ...(facts.panel ? { panel: facts.panel } : {}),
-        ...(ready ? { ready: { waits: this.unfinishedWaits(record.id) } } : {}),
+        // The waits it had when asked; a row saved before they were kept
+        // counts the waits it has now.
+        ...(ready ? { ready: { waits: facts.waits ?? this.unfinishedWaits(record.id) } } : {}),
       });
       this.core.options.tasks.starts.beginStartAttempt(record.id);
     }

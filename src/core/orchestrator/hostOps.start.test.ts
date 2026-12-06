@@ -353,6 +353,69 @@ describe("the task graph (R1)", () => {
       );
     });
 
+    // INF-9572's review, f6: a go asked for keeps when its start waits short of its claim.
+    it("asks the first mate once when its start_now waits for an update before the claim", async () => {
+      const { supervisor, tasks, task, rows, sweep } = ready();
+      await sweep();
+      const [row] = rows();
+      const updating = vi.spyOn(supervisor.updates, "updatingHere").mockReturnValue(true);
+      await supervisor.starts.startQueuedNow(task.id);
+      await tick();
+      expect(updating).toHaveBeenCalled();
+      expect(tasks.get(task.id)).toMatchObject({ status: "open", startedAt: null });
+      supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean");
+      updating.mockReturnValue(false);
+      vi.setSystemTime(Date.now() + 60_000);
+      await sweep();
+      await tick();
+      const asks = rows().filter(
+        (entry) => (entry.facts as { kind?: string }).kind === "ready-start",
+      );
+      expect(asks.map((entry) => entry.id)).toEqual([row?.id]);
+      expect(tasks.get(task.id)?.status).toBe("active");
+    });
+
+    // INF-9572's review, f7: the first mate's link before a quit is still its hold after.
+    it("keeps a link the first mate added before a quit as its hold, read from the saved wake", async () => {
+      const { supervisor, tasks, inbox } = setup(fakeCrewmate());
+      supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => undefined,
+        retryConverse: vi.fn(),
+      });
+      seedTask(tasks, {
+        id: "key",
+        title: "Publish the key",
+        status: "queued",
+        startPolicy: "on-request",
+      });
+      seedTask(tasks, {
+        id: "meter",
+        title: "Ship the meter",
+        status: "queued",
+        startPolicy: "when-ready",
+      });
+      // The ask an earlier launch saved, when nothing held the task; its turn linked it, then the app quit.
+      const id = inbox.enqueueWake(
+        FIRSTMATE_RECIPIENT,
+        {
+          facts: {
+            kind: "ready-start",
+            task: { id: "meter", key: "meter", title: "Ship the meter" },
+            at: 1,
+            waits: [],
+          },
+        },
+        "agent",
+        "meter",
+      );
+      tasks.graph.link("key", "meter", "blocks", "firstmate");
+      supervisor.hostOps.resumePendingStarts();
+      expect(supervisor.hostOps.firstmateTurnEnded([id ?? 0], "clean")).toEqual([id]);
+      await tick();
+      expect(tasks.get("meter")).toMatchObject({ status: "open", startedAt: null });
+    });
+
     it("asks nothing for work the captain queued, whose queue was its go", async () => {
       const { supervisor, tasks, inbox } = ready();
       const blocker = supervisor.intake.plan({ title: "Fix the fixture", intent: intentOf("fix") });

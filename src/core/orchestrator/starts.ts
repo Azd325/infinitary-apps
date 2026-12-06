@@ -55,7 +55,7 @@ import { lostComputer, lostStartLine, lostTwiceReason, type StartStep } from "./
 import { namedModelDiffers, namedModelFor, namedModelServed } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
-import { heldForGo } from "./readyGo";
+import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -1019,7 +1019,7 @@ export class CrewStarts {
     // waits on that start instead of comparing computers for it again.
     const running = this.dispatching.get(taskId);
     if (running && !options.requested) return running;
-    const dispatch = this.dispatchOnce(taskId, options);
+    const dispatch = keepAskedGo(this.core, taskId, options, this.dispatchOnce(taskId, options));
     this.dispatching.set(taskId, dispatch);
     try {
       return await dispatch;

@@ -34,13 +34,19 @@ import { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
 
 /** Who gave a task's first start a go that outlasts a wait (`TaskStarts.recordGo`). */
-export type StartGo = "captain" | "as-is";
+export type StartGo = "captain" | "firstmate" | "as-is";
 /** The folded line of the captain's queue, whose go waits for the task's waits to end. */
 export const QUEUED_GO_LINE = saidLine(said("recordGoQueued"));
+/** The folded line of a requested first start that ended short of its claim, by who asked. */
+export const REQUESTED_GO_LINES = {
+  captain: saidLine(said("recordGoCaptain")),
+  firstmate: saidLine(said("recordGoFirstmate")),
+} as const;
 /**
  * The ref every go carries, so one indexed read finds it: the captain's
- * queue's line, the start as is, and a claim's starting line, since a claim
- * follows only a go.
+ * queue's line, a requested start's line when it ended short of its claim,
+ * the start as is, and a claim's starting line, since a claim follows only
+ * a go.
  */
 const START_GO_REF = "start-go";
 
