@@ -1323,6 +1323,7 @@ export async function createServices(
       record.deviceId
         ? placed.accountOf(record.deviceId, record.id)
         : (record.accountId ?? undefined),
+    waitsToRun: (taskId) => supervisor.facts.servesTurn(taskId, ticker.now()),
     router,
     supervisor,
     ticker,
