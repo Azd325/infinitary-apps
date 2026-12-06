@@ -415,6 +415,23 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `repository=${c.repository}\ndownload_base=${base.href}\n`);
           JS
 
+      # A stable promoted from an alpha cut before ARM64 Linux release publication
+      # would otherwise run that alpha's single-chip scripts/linux-recipes.ts and
+      # fail an hour later after signing; refuse in seconds instead.
+      - name: Require an ARM64-capable Linux release script
+        id: linux-release-capability
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_commit }}
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          const script = execFileSync('git', ['show', `${process.env.SOURCE_COMMIT}:scripts/linux-recipes.ts`], { encoding: 'utf8' });
+          if (!script.includes('"-aarch64.rpm"') || !script.includes('"-arm64.AppImage"')) {
+            throw new Error('This source predates ARM64 Linux release publication; verify and publish a new alpha first.');
+          }
+          JS
+
       # The Apple team the source names signs it, with the secrets that hold
       # that team's material, so a stable promoting an alpha an earlier team
       # signed still signs as that alpha's electron-builder.yml asks. A team

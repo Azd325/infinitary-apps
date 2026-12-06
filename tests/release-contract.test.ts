@@ -1644,5 +1644,52 @@ describe("the Linux packages", () => {
     const releaseText = read(".github/workflows/release.yml");
     expect(releaseText).toContain("artifact-name: linux-packages-arm64");
     expect(releaseText).toContain("needs.linux.outputs.sums_arm64");
+
+    // F2 (captain's choice on INF-9099): refuse an older alpha predating ARM64
+    // Linux release publication early in resolve, before signing runs.
+    const releaseWorkflow = loadYamlFile(".github/workflows/release.yml") as {
+      jobs: { resolve: { steps: Array<{ id?: string; if?: string; run?: string }> } };
+    };
+    const capStep = releaseWorkflow.jobs.resolve.steps.find(
+      (step) => step.id === "linux-release-capability",
+    );
+    expect(capStep?.if).toBe("steps.gate.outputs.skip != 'true'");
+    expect(capStep?.run).toBeTruthy();
+    const repoDir = scratchDir("infinitary-older-alpha-cap-");
+    const git = (...args: string[]) =>
+      execFileSync("git", args, {
+        cwd: repoDir,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "Test",
+          GIT_AUTHOR_EMAIL: "test@example.com",
+          GIT_COMMITTER_NAME: "Test",
+          GIT_COMMITTER_EMAIL: "test@example.com",
+        },
+      }).trim();
+    git("init", "--quiet");
+    mkdirSync(join(repoDir, "scripts"), { recursive: true });
+    writeFileSync(join(repoDir, "scripts", "linux-recipes.ts"), "export const x64Only = true;\n");
+    git("add", "scripts/linux-recipes.ts");
+    git("commit", "--quiet", "-m", "old alpha");
+    const oldSha = git("rev-parse", "HEAD");
+    writeFileSync(join(repoDir, "scripts", "linux-recipes.ts"), read("scripts/linux-recipes.ts"));
+    git("add", "scripts/linux-recipes.ts");
+    git("commit", "--quiet", "-m", "arm64 publish");
+    const newSha = git("rev-parse", "HEAD");
+    const runCap = (sha: string) =>
+      spawnSync("bash", ["-euo", "pipefail", "-c", capStep?.run ?? ""], {
+        cwd: repoDir,
+        encoding: "utf8",
+        env: { ...process.env, SOURCE_COMMIT: sha },
+      });
+    const oldResult = runCap(oldSha);
+    expect(oldResult.status).not.toBe(0);
+    expect(oldResult.stderr).toContain(
+      "This source predates ARM64 Linux release publication; verify and publish a new alpha first.",
+    );
+    const newResult = runCap(newSha);
+    expect(newResult.status, newResult.stderr).toBe(0);
   });
 });
