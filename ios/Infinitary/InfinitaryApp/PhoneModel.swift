@@ -43,6 +43,11 @@ struct AddressJoin: Equatable {
     let glance = PhoneGlanceWriter()
     /// INF-9620 part 2: embedded Tailscale device for reaching the computer when direct saved addresses do not answer.
     let tailscale = PhoneTailscaleRuntime.makeController()
+    /// INF-9678 f2: last join link with a Tailscale address that failed before preflight answered while Tailscale was off.
+    private var failedTailscaleJoinLink: JoinLink?
+    /// In-app Tailscale sign-in URL presented from the first-join failure banner when turning on Tailscale.
+    var tailscaleJoinSignInURL: URL?
+    var canOfferTailscaleForJoin: Bool { failedTailscaleJoinLink != nil && !tailscale.enabled }
     /// The computer's row rules and words for those pages, built from its own code and carried in the app.
     private static let settingsScript = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
@@ -251,7 +256,7 @@ struct AddressJoin: Equatable {
     private func join(_ link: JoinLink) {
         guard !busy else { return }
         guard restore(), let identity else { proposal = nil; return }
-        busy = true; proposal = nil; problem = nil
+        busy = true; proposal = nil; problem = nil; failedTailscaleJoinLink = nil
         joining = Task {
             defer { busy = false; joining = nil; openTapped() }
             // A pinned non-mutating preflight selects a reachable route before joining.
@@ -264,16 +269,13 @@ struct AddressJoin: Equatable {
                 do {
                     mac = try await transport.pair(link, name: name)
                 } catch PhoneError.unavailable where !transport.preflightAnswered {
-                    if let proxy = await tailscale.activeProxy() {
-                        let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes)
-                        if !tsRoutes.isEmpty {
-                            let tsTransport = PinnedTransport(pin: link.pin, phone: identity, purpose: .pairing, proxy: proxy)
-                            defer { tsTransport.close() }
-                            mac = try await tsTransport.pair(link, name: name, routes: tsRoutes)
-                        } else {
-                            throw PhoneError.unavailable
-                        }
+                    let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes)
+                    if let proxy = await tailscale.activeProxy(), !tsRoutes.isEmpty {
+                        let tsTransport = PinnedTransport(pin: link.pin, phone: identity, purpose: .pairing, proxy: proxy)
+                        defer { tsTransport.close() }
+                        mac = try await tsTransport.pair(link, name: name, routes: tsRoutes)
                     } else {
+                        if !tailscale.enabled, !tsRoutes.isEmpty { failedTailscaleJoinLink = link }
                         throw PhoneError.unavailable
                     }
                 }
@@ -281,10 +283,31 @@ struct AddressJoin: Equatable {
                 try files.save(next)
                 kept = next
                 keptPushes()
-                proposal = nil; removed = false; CharacterCues.greetOnNextSight(); showKept()
+                proposal = nil; removed = false; failedTailscaleJoinLink = nil; CharacterCues.greetOnNextSight(); showKept()
                 connection?.noteUsage(.ftueJoined)
             } catch { problem = error.localizedDescription }
         }
+    }
+
+    /// Turns on Tailscale in this app from a failed join banner, opening Tailscale's sign-in sheet when needed and
+    /// retrying the unspent join link once the embedded Tailscale device is running.
+    func turnOnTailscaleForFailedJoin() {
+        guard failedTailscaleJoinLink != nil else { return }
+        tailscale.onNeedsLogin = { [weak self] url in
+            guard let self, self.failedTailscaleJoinLink != nil else { return }
+            self.tailscaleJoinSignInURL = url
+        }
+        tailscale.onReady = { [weak self] in
+            guard let self else { return }
+            self.tailscaleJoinSignInURL = nil
+            self.connection?.start()
+            self.lookAtOthers()
+            if let pending = self.failedTailscaleJoinLink {
+                self.failedTailscaleJoinLink = nil
+                self.join(pending)
+            }
+        }
+        tailscale.setEnabled(true)
     }
 
     /// The phone's own key line, as the home's `authorized_keys` holds it.
@@ -498,7 +521,7 @@ struct AddressJoin: Equatable {
         foreground = active
         if active {
             // The list is handed to the push record on each open, connected or not, so a refused write is tried again.
-            endBackgroundTime(); _ = restore(); keptPushes(); tailscale.activateForForeground(); nearby.start(); connection?.start(); lookAtOthers()
+            endBackgroundTime(); _ = restore(); keptPushes(); tailscale.activate(); nearby.start(); connection?.start(); lookAtOthers()
             // INF-2631: the app's start and each time it comes to the front, handed to the computer.
             if !launched { launched = true; connection?.noteUsage(.launch) }
             connection?.noteUsage(.opened)
@@ -669,7 +692,7 @@ struct AddressJoin: Equatable {
     func shortcutSession() -> ReadOnlySession? {
         _ = restore()
         guard let session = connection, !removed else { return nil }
-        if !foreground { tailscale.activateForShortcut(); session.start(); keepThroughBackgroundTime() }
+        if !foreground { tailscale.activate(); session.start(); keepThroughBackgroundTime() }
         return session
     }
 

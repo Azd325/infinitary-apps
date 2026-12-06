@@ -2,12 +2,12 @@ import InfinitaryKit
 import SafariServices
 import SwiftUI
 
-private struct TailscaleSignInURL: Identifiable {
+struct TailscaleSignInURL: Identifiable {
     let id = UUID()
     let url: URL
 }
 
-private struct TailscaleSafariSheet: UIViewControllerRepresentable {
+struct TailscaleSafariSheet: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController {
         SFSafariViewController(url: url)

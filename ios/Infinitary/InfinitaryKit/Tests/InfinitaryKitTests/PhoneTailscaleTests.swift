@@ -86,12 +86,14 @@ final class PhoneTailscaleTests: XCTestCase {
                 XCTAssertEqual(Set(directAddrs), Set(subset))
                 if maybeProxy != nil && !expectedTs.isEmpty {
                     XCTAssertEqual(plan1.count, 2)
-                    guard case .tailscale(let tsAddrs, let stepProxy) = plan1[1] else {
+                    guard case .tailscale(let tsAddrs, let stepProxy, let delay) = plan1[1] else {
                         XCTFail("Second step must be Tailscale fallback for subset \(subset)")
                         return
                     }
                     XCTAssertEqual(stepProxy, proxy)
                     XCTAssertEqual(Set(tsAddrs), expectedTs)
+                    XCTAssertEqual(delay, PhoneTailscaleRoutePolicy.tailscaleLead)
+                    XCTAssertGreaterThan(delay, .zero, "Tailscale must start after direct attempts")
                 } else {
                     XCTAssertEqual(plan1.count, 1)
                 }
@@ -121,7 +123,7 @@ final class PhoneTailscaleTests: XCTestCase {
 
         // Rapid background-then-foreground must serialize stop before the next start (f9).
         controller.deactivateForBackground()
-        controller.activateForForeground()
+        controller.activate()
         let restarted = await waitUntil {
             let stops = await standIn.stopCount
             let starts = await standIn.startCount

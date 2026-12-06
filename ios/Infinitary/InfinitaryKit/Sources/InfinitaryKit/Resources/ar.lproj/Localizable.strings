@@ -3059,8 +3059,8 @@
 "phoneTailscaleSignedIn" = "تم تسجيل الدخول باسم %1$@.";
 "phoneTailscaleSignedInWithIP" = "تم تسجيل الدخول باسم %1$@ (%2$@).";
 "phoneTailscaleStarting" = "جارٍ تشغيل Tailscale…";
-"phoneTailscaleTitle" = "Tailscale في هذا التطبيق";
 "phoneTailscaleToggle" = "Tailscale في هذا التطبيق";
+"phoneTailscaleTurnOnForJoin" = "تشغيل Tailscale في هذا التطبيق";
 "phoneTailscaleUnavailable" = "Tailscale غير متاح في هذا الإصدار.";
 "phoneTakeOverAsk" = "هل تريد التولي على %1$@؟";
 "phoneTakeOverAskDetail" = "يبدأ نائب القبطان على %2$@ من نسخته بعد أن تؤكد أنك أنت. إذا عاد %1$@ فإنه يتوقف ويحتفظ بنسخة بدلًا من ذلك.";

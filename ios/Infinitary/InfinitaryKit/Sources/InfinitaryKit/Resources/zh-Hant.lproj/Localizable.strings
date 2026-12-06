@@ -3059,8 +3059,8 @@
 "phoneTailscaleSignedIn" = "已作為 %1$@ 登入。";
 "phoneTailscaleSignedInWithIP" = "已作為 %1$@（%2$@）登入。";
 "phoneTailscaleStarting" = "正在啟動 Tailscale…";
-"phoneTailscaleTitle" = "App 內建 Tailscale";
 "phoneTailscaleToggle" = "App 內建 Tailscale";
+"phoneTailscaleTurnOnForJoin" = "開啟 App 內建 Tailscale";
 "phoneTailscaleUnavailable" = "此版本無法使用 Tailscale。";
 "phoneTakeOverAsk" = "要在 %1$@ 上接手嗎？";
 "phoneTakeOverAskDetail" = "確認是你本人後，大副會在 %2$@ 上從它的副本開始。如果 %1$@ 回來，它會停下，改為保留一份副本。";

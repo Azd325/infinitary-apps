@@ -3059,8 +3059,8 @@
 "phoneTailscaleSignedIn" = "Conectado como %1$@.";
 "phoneTailscaleSignedInWithIP" = "Conectado como %1$@ (%2$@).";
 "phoneTailscaleStarting" = "Iniciando o Tailscale…";
-"phoneTailscaleTitle" = "Tailscale neste app";
 "phoneTailscaleToggle" = "Tailscale neste app";
+"phoneTailscaleTurnOnForJoin" = "Ativar Tailscale neste app";
 "phoneTailscaleUnavailable" = "O Tailscale não está disponível nesta compilação.";
 "phoneTakeOverAsk" = "Assumir em %1$@?";
 "phoneTakeOverAskDetail" = "Seu imediato começa em %2$@ a partir da cópia dele, depois que você confirmar que é você. Se %1$@ voltar, ele para e passa a manter uma cópia.";

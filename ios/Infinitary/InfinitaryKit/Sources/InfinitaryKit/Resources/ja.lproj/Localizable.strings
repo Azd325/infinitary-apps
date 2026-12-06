@@ -3059,8 +3059,8 @@
 "phoneTailscaleSignedIn" = "%1$@としてサインイン済みです。";
 "phoneTailscaleSignedInWithIP" = "%1$@（%2$@）としてサインイン済みです。";
 "phoneTailscaleStarting" = "Tailscaleを起動中…";
-"phoneTailscaleTitle" = "このアプリ内のTailscale";
 "phoneTailscaleToggle" = "このアプリ内のTailscale";
+"phoneTailscaleTurnOnForJoin" = "このアプリ内のTailscaleをオンにする";
 "phoneTailscaleUnavailable" = "このビルドではTailscaleを利用できません。";
 "phoneTakeOverAsk" = "%1$@ で引き継ぎますか？";
 "phoneTakeOverAskDetail" = "ご本人であることを確認すると、一等航海士はコピーから %2$@ で始まります。%1$@ が戻ってきたら、そちらは止まり、代わりにコピーを置きます。";

@@ -169,10 +169,27 @@ struct PhoneView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if let problem = model.problem {
-                    Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
-                        .padding().frame(maxWidth: .infinity).background(PhoneTheme.surface)
-                        .accessibilityIdentifier("problem")
+                    VStack(spacing: PhoneTheme.space2) {
+                        Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                            .accessibilityIdentifier("problem")
+                        if model.canOfferTailscaleForJoin {
+                            Button(PhoneMessages.phoneTailscaleTurnOnForJoin()) {
+                                model.turnOnTailscaleForFailedJoin()
+                            }
+                            .buttonStyle(PhoneChoiceStyle(.primary))
+                            .accessibilityIdentifier("join-turn-on-tailscale")
+                        }
+                    }
+                    .padding().frame(maxWidth: .infinity).background(PhoneTheme.surface)
                 }
+            }
+            .sheet(item: Binding(
+                get: { model.tailscaleJoinSignInURL.map { TailscaleSignInURL(url: $0) } },
+                set: { if $0 == nil { model.tailscaleJoinSignInURL = nil } }
+            ), onDismiss: {
+                Task { await model.tailscale.refreshStatus() }
+            }) { item in
+                TailscaleSafariSheet(url: item.url)
             }
             .sheet(isPresented: $scanning) {
                 NavigationStack {

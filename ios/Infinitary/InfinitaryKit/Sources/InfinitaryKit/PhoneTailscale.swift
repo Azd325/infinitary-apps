@@ -27,14 +27,6 @@ public enum PhoneTailscaleState: Equatable, Sendable {
         if case .running = self { return true }
         return false
     }
-
-    public var authURL: URL? {
-        switch self {
-        case .needsLogin(let url): return URL(string: url)
-        case .keyExpired(let url): return url.flatMap(URL.init(string:))
-        default: return nil
-        }
-    }
 }
 
 /// Seam implemented by the real `libtailscale` bridge in `InfinitaryApp` and by stand-ins in tests and journeys.
@@ -109,9 +101,14 @@ public enum PhoneTailscaleStore {
 
 /// Pure, deterministic routing policy for direct vs embedded Tailscale attempts.
 public enum PhoneTailscaleRoutePolicy {
+    /// Delay after direct attempts begin before embedded Tailscale attempts start in the same round (INF-9678 f1,
+    /// captain's short-lead pick): direct links answering within 1.5 s win, while away-from-home and Shortcut dials
+    /// reach Tailscale well inside Check's 8 s and Send's 15 s limits.
+    public static let tailscaleLead: Duration = .milliseconds(1500)
+
     public enum Step: Equatable, Sendable {
         case direct([String])
-        case tailscale([String], PhoneTailscaleProxy)
+        case tailscale([String], PhoneTailscaleProxy, delay: Duration)
     }
 
     /// True when `address` is a Tailscale CGNAT IPv4 (`100.64.0.0/10`) or a MagicDNS `.ts.net` host.
@@ -131,15 +128,16 @@ public enum PhoneTailscaleRoutePolicy {
         return result
     }
 
-    /// Ordered dial plan for one connection round: saved direct addresses always come first; Tailscale is tried
-    /// only after direct addresses fail and never reverses direct-first on the next reconnect.
+    /// Ordered dial plan for one connection round: saved direct addresses start immediately; Tailscale attempts
+    /// join the same round after `tailscaleLead` (1.5 s) so whichever opens first wins, and the next reconnect
+    /// always starts with direct addresses first again.
     public static func dialPlan(addresses: [String], tailscaleProxy: PhoneTailscaleProxy?) -> [Step] {
         let direct = PhoneAddresses.preferred(addresses)
         var steps: [Step] = []
         if !direct.isEmpty { steps.append(.direct(direct)) }
         if let proxy = tailscaleProxy {
             let ts = tailscaleAddresses(from: addresses)
-            if !ts.isEmpty { steps.append(.tailscale(ts, proxy)) }
+            if !ts.isEmpty { steps.append(.tailscale(ts, proxy, delay: tailscaleLead)) }
         }
         return steps
     }
@@ -152,6 +150,7 @@ public enum PhoneTailscaleRoutePolicy {
     public private(set) var state: PhoneTailscaleState = .stopped
     public let hostname: String
     public var onReady: (@MainActor () -> Void)?
+    public var onNeedsLogin: (@MainActor (URL) -> Void)?
 
     @ObservationIgnored private let backend: any PhoneTailscaleBackend
     @ObservationIgnored private let defaults: UserDefaults
@@ -159,7 +158,6 @@ public enum PhoneTailscaleRoutePolicy {
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var stopTask: Task<Void, Never>?
     @ObservationIgnored private var runningSession = false
-    @ObservationIgnored private var cachedProxy: PhoneTailscaleProxy?
 
     public init(
         backend: any PhoneTailscaleBackend,
@@ -184,12 +182,7 @@ public enum PhoneTailscaleRoutePolicy {
         }
     }
 
-    public func activateForForeground() {
-        guard enabled else { return }
-        startIfNeeded()
-    }
-
-    public func activateForShortcut() {
+    public func activate() {
         guard enabled else { return }
         startIfNeeded()
     }
@@ -209,19 +202,14 @@ public enum PhoneTailscaleRoutePolicy {
     public func activeProxy() async -> PhoneTailscaleProxy? {
         guard enabled else { return nil }
         if !runningSession { startIfNeeded() }
-        if let cachedProxy, state.isRunning { return cachedProxy }
-        await refreshStatus()
+        if !state.isRunning { await refreshStatus() }
         guard state.isRunning else { return nil }
-        if let proxy = try? await backend.loopbackProxy() {
-            cachedProxy = proxy
-            return proxy
-        }
-        return nil
+        return try? await backend.loopbackProxy()
     }
 
     public func refreshStatus() async {
         guard enabled, runningSession else { return }
-        let wasRunning = state.isRunning
+        let previous = state
         do {
             let next = try await backend.status()
             guard enabled, runningSession else { return }
@@ -233,15 +221,13 @@ public enum PhoneTailscaleRoutePolicy {
                 return
             }
             state = next
-            if next.isRunning {
-                if cachedProxy == nil { cachedProxy = try? await backend.loopbackProxy() }
-                if !wasRunning { onReady?() }
-            } else {
-                cachedProxy = nil
+            if next.isRunning, !previous.isRunning {
+                onReady?()
+            } else if case .needsLogin(let urlString) = next, previous != next, let url = URL(string: urlString) {
+                onNeedsLogin?(url)
             }
         } catch {
             guard enabled, runningSession else { return }
-            cachedProxy = nil
             state = .failed(error.localizedDescription)
         }
     }
@@ -249,7 +235,6 @@ public enum PhoneTailscaleRoutePolicy {
     private func startIfNeeded() {
         guard enabled, !runningSession else { return }
         runningSession = true
-        cachedProxy = nil
         state = .starting
         pollTask?.cancel()
         pollTask = Task { [weak self] in
@@ -279,7 +264,6 @@ public enum PhoneTailscaleRoutePolicy {
         pollTask?.cancel()
         pollTask = nil
         runningSession = false
-        cachedProxy = nil
         state = .stopped
         let backend = self.backend
         let previous = stopTask
@@ -293,11 +277,9 @@ public enum PhoneTailscaleRoutePolicy {
 /// Stand-in Tailscale backend for unit tests and `phone.yml` simulator journeys.
 public actor PhoneTailscaleStandIn: PhoneTailscaleBackend {
     public var currentState: PhoneTailscaleState
-    public var proxy: PhoneTailscaleProxy?
+    public let proxy: PhoneTailscaleProxy?
     public private(set) var startCount = 0
     public private(set) var stopCount = 0
-    public private(set) var lastHostname: String?
-    public private(set) var lastStateDir: URL?
 
     public init(state: PhoneTailscaleState = .running(ip: "100.64.0.42", dnsName: "infinitary-iphone.tail.ts.net", keyExpiry: nil),
                 proxy: PhoneTailscaleProxy? = nil) {
@@ -306,12 +288,9 @@ public actor PhoneTailscaleStandIn: PhoneTailscaleBackend {
     }
 
     public func setState(_ state: PhoneTailscaleState) { currentState = state }
-    public func setProxy(_ proxy: PhoneTailscaleProxy?) { self.proxy = proxy }
 
     public func start(stateDir: URL, hostname: String) async throws {
         startCount += 1
-        lastStateDir = stateDir
-        lastHostname = hostname
     }
 
     public func stop() async {

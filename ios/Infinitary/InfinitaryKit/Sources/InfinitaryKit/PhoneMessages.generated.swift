@@ -3190,8 +3190,8 @@ public enum PhoneMessages {
     public static func `phoneTailscaleSignedIn`(`device`: String) -> String { PhoneWords.format("phoneTailscaleSignedIn", [`device`]) }
     public static func `phoneTailscaleSignedInWithIP`(`device`: String, `ip`: String) -> String { PhoneWords.format("phoneTailscaleSignedInWithIP", [`device`, `ip`]) }
     public static func `phoneTailscaleStarting`() -> String { PhoneWords.format("phoneTailscaleStarting", []) }
-    public static func `phoneTailscaleTitle`() -> String { PhoneWords.format("phoneTailscaleTitle", []) }
     public static func `phoneTailscaleToggle`() -> String { PhoneWords.format("phoneTailscaleToggle", []) }
+    public static func `phoneTailscaleTurnOnForJoin`() -> String { PhoneWords.format("phoneTailscaleTurnOnForJoin", []) }
     public static func `phoneTailscaleUnavailable`() -> String { PhoneWords.format("phoneTailscaleUnavailable", []) }
     public static func `phoneTakeOverAsk`(`name`: String) -> String { PhoneWords.format("phoneTakeOverAsk", [`name`]) }
     public static func `phoneTakeOverAskDetail`(`computer`: String, `name`: String) -> String { PhoneWords.format("phoneTakeOverAskDetail", [`computer`, `name`]) }
@@ -9473,8 +9473,8 @@ extension PhoneWords {
         "phoneTailscaleSignedIn": ["device"],
         "phoneTailscaleSignedInWithIP": ["device", "ip"],
         "phoneTailscaleStarting": [],
-        "phoneTailscaleTitle": [],
         "phoneTailscaleToggle": [],
+        "phoneTailscaleTurnOnForJoin": [],
         "phoneTailscaleUnavailable": [],
         "phoneTakeOverAsk": ["name"],
         "phoneTakeOverAskDetail": ["computer", "name"],

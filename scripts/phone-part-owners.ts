@@ -54,6 +54,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/Notices/swift-crypto-NOTICE.txt",
     "ios/Infinitary/InfinitaryApp/Notices/libtailscale-LICENSE.txt",
     "ios/Infinitary/InfinitaryApp/Notices/libtailscale-NOTICE.txt",
+    "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/include/tailscale.h",
+    "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/shim.c",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTailscale.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Dial.swift",
     "ios/Infinitary/InfinitaryApp/LibtailscaleBackend.swift",

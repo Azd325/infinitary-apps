@@ -3059,8 +3059,8 @@
 "phoneTailscaleSignedIn" = "Signed in as %1$@.";
 "phoneTailscaleSignedInWithIP" = "Signed in as %1$@ (%2$@).";
 "phoneTailscaleStarting" = "Starting Tailscale…";
-"phoneTailscaleTitle" = "Tailscale in this app";
 "phoneTailscaleToggle" = "Tailscale in this app";
+"phoneTailscaleTurnOnForJoin" = "Turn on Tailscale in this app";
 "phoneTailscaleUnavailable" = "Tailscale is unavailable in this build.";
 "phoneTakeOverAsk" = "Take over on %1$@?";
 "phoneTakeOverAskDetail" = "Your first mate starts on %2$@ from its copy, once you confirm it is you. If %1$@ comes back, it stops and keeps a copy instead.";

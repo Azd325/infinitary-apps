@@ -30,33 +30,36 @@ extension ReadOnlySession {
         }
     }
 
-    /// Executes `PhoneTailscaleRoutePolicy.dialPlan` in order: saved direct addresses always dial first; only if
-    /// none answers does the round try Tailscale addresses through the phone's own Tailscale device.
+    /// Executes `PhoneTailscaleRoutePolicy.dialPlan` in a single round bounded by `ReadOnlySession.dialLimit`:
+    /// saved direct addresses start immediately (private first, rest after `privateLead`), and Tailscale proxy
+    /// attempts join after `PhoneTailscaleRoutePolicy.tailscaleLead` (1.5 s) so whichever opens first wins.
     func dial(_ addresses: [String], generation current: Int) async -> Dialed? {
         guard let phone = dialPhone else { return nil }
         let proxy = await tailscaleProxyProvider?()
-        for step in PhoneTailscaleRoutePolicy.dialPlan(addresses: addresses, tailscaleProxy: proxy) {
-            guard alive(current) else { return nil }
+        let steps = PhoneTailscaleRoutePolicy.dialPlan(addresses: addresses, tailscaleProxy: proxy)
+        var attempts: [Attempt] = []
+        for step in steps {
             switch step {
             case .direct(let directAddresses):
-                if let dialed = await dialStep(directAddresses, phone: phone, proxy: nil, generation: current) {
-                    return dialed
+                let lead = directAddresses.contains(where: PhoneAddresses.isPrivate) ? Self.privateLead : .zero
+                for address in directAddresses {
+                    attempts.append(Attempt(
+                        address: address,
+                        transport: PinnedTransport(pin: mac.pin, phone: phone, purpose: .connection, proxy: nil),
+                        delay: PhoneAddresses.isPrivate(address) ? .zero : lead,
+                        overTailscale: false
+                    ))
                 }
-            case .tailscale(let tsAddresses, let stepProxy):
-                if let dialed = await dialStep(tsAddresses, phone: phone, proxy: stepProxy, generation: current) {
-                    return dialed
+            case .tailscale(let tsAddresses, let stepProxy, let delay):
+                for address in tsAddresses {
+                    attempts.append(Attempt(
+                        address: address,
+                        transport: PinnedTransport(pin: mac.pin, phone: phone, purpose: .connection, proxy: stepProxy),
+                        delay: delay,
+                        overTailscale: true
+                    ))
                 }
             }
-        }
-        return nil
-    }
-
-    private func dialStep(_ addresses: [String], phone: PhoneIdentity, proxy: PhoneTailscaleProxy?, generation current: Int) async -> Dialed? {
-        let lead = proxy == nil && addresses.contains(where: PhoneAddresses.isPrivate) ? Self.privateLead : .zero
-        let attempts = addresses.map { address in
-            Attempt(address: address, transport: PinnedTransport(pin: mac.pin, phone: phone, purpose: .connection, proxy: proxy),
-                    delay: (proxy == nil && PhoneAddresses.isPrivate(address)) ? .zero : lead,
-                    overTailscale: proxy != nil)
         }
         guard !attempts.isEmpty else { return nil }
         var kept: PinnedTransport?

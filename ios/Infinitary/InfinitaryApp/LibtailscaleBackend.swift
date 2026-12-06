@@ -3,15 +3,7 @@ import InfinitaryKit
 import UIKit
 
 #if INFINITARY_LIBTAILSCALE
-@_silgen_name("tailscale_new") private func ts_new() -> Int32
-@_silgen_name("tailscale_start") private func ts_start(_ sd: Int32) -> Int32
-@_silgen_name("tailscale_close") private func ts_close(_ sd: Int32) -> Int32
-@_silgen_name("tailscale_set_dir") private func ts_set_dir(_ sd: Int32, _ dir: UnsafePointer<CChar>) -> Int32
-@_silgen_name("tailscale_set_hostname") private func ts_set_hostname(_ sd: Int32, _ name: UnsafePointer<CChar>) -> Int32
-@_silgen_name("tailscale_set_logfd") private func ts_set_logfd(_ sd: Int32, _ fd: Int32) -> Int32
-@_silgen_name("tailscale_status_json") private func ts_status_json(_ sd: Int32, _ out: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>) -> Int32
-@_silgen_name("tailscale_loopback") private func ts_loopback(_ sd: Int32, _ addr: UnsafeMutablePointer<CChar>, _ addrLen: Int, _ proxyCred: UnsafeMutablePointer<CChar>, _ apiCred: UnsafeMutablePointer<CChar>) -> Int32
-@_silgen_name("tailscale_errmsg") private func ts_errmsg(_ sd: Int32, _ buf: UnsafeMutablePointer<CChar>, _ len: Int) -> Int32
+import CLibtailscale
 
 private struct RawTailscaleStatus: Decodable {
     struct SelfNode: Decodable {
@@ -26,20 +18,20 @@ private struct RawTailscaleStatus: Decodable {
 
 /// Real embedded Tailscale backend backed by `libtailscale` (`tsnet`, BSD-3-Clause), compiled with `-tags ios,ts_omit_logtail`.
 actor LibtailscaleBackend: PhoneTailscaleBackend {
-    private var sd: Int32 = -1
+    private var sd: tailscale = -1
     private var cachedProxy: PhoneTailscaleProxy?
 
     func start(stateDir: URL, hostname: String) async throws {
         if sd >= 0 { return }
-        let handle = ts_new()
+        let handle = tailscale_new()
         guard handle >= 0 else { throw PhoneError.unavailable }
-        _ = stateDir.path.withCString { ts_set_dir(handle, $0) }
-        _ = hostname.withCString { ts_set_hostname(handle, $0) }
-        _ = ts_set_logfd(handle, -1)
-        let rc = ts_start(handle)
+        _ = stateDir.path.withCString { tailscale_set_dir(handle, $0) }
+        _ = hostname.withCString { tailscale_set_hostname(handle, $0) }
+        _ = tailscale_set_logfd(handle, -1)
+        let rc = tailscale_start(handle)
         guard rc == 0 else {
             let msg = lastError(handle)
-            _ = ts_close(handle)
+            _ = tailscale_close(handle)
             throw PhoneError.refused(msg)
         }
         sd = handle
@@ -51,13 +43,13 @@ actor LibtailscaleBackend: PhoneTailscaleBackend {
         let handle = sd
         sd = -1
         cachedProxy = nil
-        _ = ts_close(handle)
+        _ = tailscale_close(handle)
     }
 
     func status() async throws -> PhoneTailscaleState {
         guard sd >= 0 else { return .stopped }
         var ptr: UnsafeMutablePointer<CChar>? = nil
-        let rc = ts_status_json(sd, &ptr)
+        let rc = tailscale_status_json(sd, &ptr)
         guard rc == 0, let ptr else { throw PhoneError.refused(lastError(sd)) }
         defer { free(ptr) }
         let data = Data(bytes: ptr, count: strlen(ptr))
@@ -85,7 +77,7 @@ actor LibtailscaleBackend: PhoneTailscaleBackend {
         var addrBuf = [CChar](repeating: 0, count: 128)
         var proxyCred = [CChar](repeating: 0, count: 33)
         var apiCred = [CChar](repeating: 0, count: 33)
-        let rc = ts_loopback(sd, &addrBuf, addrBuf.count, &proxyCred, &apiCred)
+        let rc = tailscale_loopback(sd, &addrBuf, addrBuf.count, &proxyCred, &apiCred)
         guard rc == 0 else { throw PhoneError.refused(lastError(sd)) }
         let addr = String(cString: addrBuf)
         let parts = addr.split(separator: ":")
@@ -95,9 +87,9 @@ actor LibtailscaleBackend: PhoneTailscaleBackend {
         return proxy
     }
 
-    private func lastError(_ handle: Int32) -> String {
+    private func lastError(_ handle: tailscale) -> String {
         var buf = [CChar](repeating: 0, count: 512)
-        _ = ts_errmsg(handle, &buf, buf.count)
+        _ = tailscale_errmsg(handle, &buf, buf.count)
         let text = String(cString: buf)
         return text.isEmpty ? PhoneMessages.phoneTailscaleUnavailable() : text
     }
