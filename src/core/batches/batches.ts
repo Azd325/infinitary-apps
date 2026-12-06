@@ -74,7 +74,6 @@ import {
   carried,
   clashesEnded,
   combined,
-  declarationOf,
   declarationsOf,
   type EndedClash,
   enqueue,
@@ -113,6 +112,7 @@ import {
   mergedAtTrial,
   startTrial,
   type TrialOwner,
+  trialStartTarget,
 } from "./trial";
 import { BATCH_WORDS } from "./words";
 
@@ -513,7 +513,9 @@ export class Batches {
     repoId: string,
     change: Omit<ConfirmedFix, "branch"> & Partial<Pick<ConfirmedFix, "branch">>,
     sameFiles?: (first: string, second: string) => boolean,
-  ): Promise<{ replacedPassedTrial?: { head: string } }> {
+  ): Promise<{
+    replacedPassedTrial?: { head: string; cause: "words" | "version"; version: string };
+  }> {
     let member = false;
     const changed = await this.write(repoId, (record) => {
       const restored = [...record.line, ...(record.open?.members ?? [])].find(
@@ -542,35 +544,24 @@ export class Batches {
       return JSON.stringify(next) === JSON.stringify(record) ? record : next;
     });
     // Check before kicking off `startTrial` whether this confirm will restart an already-passed
-    // early run with the same files, so `open_change` never replaces a passed run in silence.
+    // early run with the same files, sharing `trialStartTarget` so eligibility cannot drift.
     const { branch } = change;
-    const before = this.record(repoId);
-    const trial = repairTrialOf(before);
-    const earlier = trial?.members.at(-1);
-    const rs = before.repairSet;
-    const repo = this.options.repos.get(repoId);
-    const open = before.open;
+    const target = branch
+      ? trialStartTarget(this.trials, repoId, { ...change, branch })
+      : undefined;
+    const trial = target?.currentTrial;
     const replacedPassedTrial =
-      branch &&
-      repo &&
-      open &&
-      open.number !== undefined &&
-      this.atBatchAddress(repo, open) &&
+      target &&
       trial?.passed &&
       !trial.failed &&
       trial.task === change.taskId &&
-      trialStands(before) &&
-      !hasMemberRefusal(before) &&
-      !hasJoinedFixRefusal(before) &&
-      this.options.live(change.taskId) &&
-      declarationOf(before, change) &&
-      (!rs?.awaits || declarationsOf(before, change).includes(rs.awaits)) &&
-      !before.line.some((entry) => entry.taskId === change.taskId && entry.head === change.head) &&
-      (trial.version === change.head || Boolean(sameFiles?.(trial.version, change.head))) &&
-      (trial.version !== change.head ||
-        earlier?.title !== change.title ||
-        earlier.body !== change.body)
-        ? { head: trial.head }
+      trialStands(target.record) &&
+      (trial.version === change.head || Boolean(sameFiles?.(trial.version, change.head)))
+        ? {
+            head: trial.head,
+            cause: (trial.version !== change.head ? "version" : "words") as "words" | "version",
+            version: trial.version,
+          }
         : undefined;
     // A held batch's declared fix starts the batch's own checks with it (`startTrial`).
     if (branch)

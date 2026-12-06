@@ -844,10 +844,23 @@ describe("a repair's answer to its project's held batch", () => {
       BATCH_DECLARATION_WORDS.passedOtherVersion(heldHead, trialHead),
     );
 
+    // Refused before any failure is recorded on the early run.
+    expect(await tool.checkForCrew(TASK, { batch: { passed: trialHead, evidence } })).toBe(
+      BATCH_DECLARATION_WORDS.passed["no-failed-checks"],
+    );
+
     // Accepting passed at the early run's version answers only that run and leaves the held version held.
     at.forge.atHead[trialHead] = [{ name: "mac-test", state: "failure" }];
     await at.pass();
     expect(repairTrialOf(at.batches.record(REPO))?.failed).toEqual(["mac-test"]);
+
+    // Withdrawing the fix that owns the early run beside passed for that run is refused cleanly.
+    expect(
+      await tool.checkForCrew(TASK, { batch: { passed: trialHead, fix: false, evidence } }),
+    ).toBe(BATCH_DECLARATION_WORDS.passedTrialWithWithdraw);
+    expect(at.batches.record(REPO).repairSet?.passed).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
+    expect(repairTrialOf(at.batches.record(REPO))?.head).toBe(trialHead);
 
     expect(await tool.checkForCrew(TASK, { batch: { passed: trialHead, evidence } })).toBe(
       BATCH_DECLARATION_WORDS.passedRecorded(false, true),
@@ -856,7 +869,7 @@ describe("a repair's answer to its project's held batch", () => {
     expect(repairTrialOf(at.batches.record(REPO))?.passed).toBe(true);
     expect(at.open()?.hold?.head).toBe(heldHead);
 
-    // Reconfirming with new story words at the same commit warns that it restarts the passed early run.
+    // Reconfirming with new story words at the same commit names the passed run and says words moved.
     const rewordedStory: ChangePresentation = {
       ...STORY,
       revision: 2,
@@ -868,7 +881,36 @@ describe("a repair's answer to its project's held batch", () => {
         : { revisions: [rewordedStory], receipts: [] },
     );
     expect(await at.service.publication.open(TASK, { title: STORY.title, presentation: 2 })).toBe(
-      `${BATCH_OPEN_WORDS.confirmed(BRANCH)}\n\n${BATCH_OPEN_WORDS.replacesPassedTrial(trialHead)}`,
+      `${BATCH_OPEN_WORDS.confirmed(BRANCH)}\n\n${BATCH_OPEN_WORDS.replacesPassedTrial(trialHead, "words", HEAD)}`,
+    );
+
+    // Pass the restarted run, then confirm a new commit with the same files: names the new-commit cause.
+    await at.pass();
+    const secondTrialHead = repairTrialOf(at.batches.record(REPO))?.head as string;
+    at.forge.atHead[secondTrialHead] = [{ name: "mac-test", state: "success" }];
+    await at.pass();
+    expect(repairTrialOf(at.batches.record(REPO))?.passed).toBe(true);
+
+    const newHead = "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432";
+    const sameTree = "1111111111111111111111111111111111111111";
+    const sameReading = "2222222222222222222222222222222222222222";
+    at.forge.pushed = newHead;
+    seedDelivery(at.tasks, TASK, {
+      versionTrees: { [HEAD]: sameTree, [newHead]: sameTree },
+      versionReadings: { [HEAD]: sameReading, [newHead]: sameReading },
+    });
+    const newCommitStory: ChangePresentation = {
+      ...rewordedStory,
+      revision: 3,
+      head: newHead,
+    };
+    at.tasks.delivery.updateChangePresentation(TASK, (current) =>
+      current
+        ? { ...current, revisions: [...current.revisions, newCommitStory] }
+        : { revisions: [newCommitStory], receipts: [] },
+    );
+    expect(await at.service.publication.open(TASK, { title: STORY.title, presentation: 3 })).toBe(
+      `${BATCH_OPEN_WORDS.confirmed(BRANCH)}\n\n${BATCH_OPEN_WORDS.replacesPassedTrial(secondTrialHead, "version", HEAD)}`,
     );
   });
 });

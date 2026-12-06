@@ -37,7 +37,12 @@ import {
 import { BATCH_WORDS } from "./words";
 
 /** Why a repair's declaration that the held version's failed checks passed was refused. */
-export type BatchPassedRefusal = "not-held" | "other-version" | "not-checks" | "sent-back";
+export type BatchPassedRefusal =
+  | "not-held"
+  | "other-version"
+  | "not-checks"
+  | "sent-back"
+  | "no-failed-checks";
 
 /** What `heldAnswers` needs from `Batches`: its serial queue, store and host actions. */
 export interface HeldAnswersOwner {
@@ -197,7 +202,15 @@ export async function declarePassedAnswer(
     else if (open.hold.reason !== "checks") refused = "not-checks";
     else if (isHeld && rs?.awaits !== undefined) refused = "sent-back";
     if (refused || !open?.hold) return record;
-    const checks = isTrial ? (trial?.failed ?? []) : open.hold.checks;
+    const currentChecks = isTrial ? (trial?.failed ?? []) : open.hold.checks;
+    if (currentChecks.length === 0) {
+      refused = "no-failed-checks";
+      return record;
+    }
+    // Union with checks already credited at this exact commit so a second pass after a later
+    // failure keeps earlier credited checks answered instead of dropping them.
+    const prior = rs?.passed?.head === head ? rs.passed.checks : [];
+    const checks = [...new Set([...prior, ...currentChecks])];
     const nextRs = {
       ...(rs ?? {
         held: [open.hold.head],

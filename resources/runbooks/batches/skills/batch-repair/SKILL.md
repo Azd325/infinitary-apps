@@ -67,7 +67,7 @@ The tests, test data, generated files, check lists, pinned versions and comments
   At the held version, the batch merges once every other check passed.
   At the early run's version, the held version stays held with its own failed checks, and once every other check on the early run passed and your fix is approved at that version and words, that commit merges as it is.
   A check that fails later, one you did not answer, holds the batch or fails the early run again.
-  A fix that only changes tests, such as one for the flaky test that failed, does not hold the batch: declare it beside (`batch.fix` with `batch.passed`), or later as usual, and once approved it goes to the next batch with the changes waiting in line.
+  For a pass at the held version, a fix that only changes tests, such as one for the flaky test that failed, does not hold the batch: declare it beside (`batch.fix` with `batch.passed`), or later as usual, and once approved it goes to the next batch with the changes waiting in line.
   Never beside `batch.sendBack`: the held version still carries the changes sent back.
   When a change's code under test must change, the version does not pass as it is, whatever a rerun said: fix forward or send it back.
 - **Run the failed checks again, for a flake.** Only when the accounting shows that no change in the batch caused the failure and the evidence shows it is intermittent, and no rerun has passed them yet.

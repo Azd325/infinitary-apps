@@ -61,31 +61,28 @@ export type TrialOwner = {
 export type ConfirmedFix = Pick<BatchChange, "taskId" | "branch" | "head" | "title" | "body">;
 
 /**
- * Start the early run for a fix whose story was just confirmed: the batch is held for its
- * checks at its version, no rerun is declared passed there, the version carries a declared
- * fix (after a send-back beside a fix, the awaited one) and is not approved yet. The held
- * members, less any sent back, and the fix's own difference from the newest held version are
- * combined, pushed to the batch's branch and pull request, and kept as the run; the line does
- * not join. Anything else starts nothing and pushes nothing: the batch goes on as without it.
+ * Resolve whether `fix` would start or restart an early run on `repoId`, shared by `startTrial`
+ * and `Batches.revise` so their eligibility guards cannot drift.
  */
-export async function startTrial(owner: TrialOwner, repoId: string, fix: ConfirmedFix) {
+export function trialStartTarget(owner: TrialOwner, repoId: string, fix: ConfirmedFix) {
   const { options } = owner;
   const repo = options.repos.get(repoId);
   const record = owner.record(repoId);
   const open = record.open;
   const hold = open?.hold;
   const rs = record.repairSet;
-  if (!repo || !open || !hold || open.number === undefined) return;
+  if (!repo || !open || !hold || open.number === undefined) return undefined;
   if (hold.reason !== "checks" || hold.head !== open.head || !owner.atBatchAddress(repo, open))
-    return;
-  if (rs?.passed?.head === open.head || open.unconfirmed || open.queued) return;
+    return undefined;
+  if (rs?.passed?.head === open.head || open.unconfirmed || open.queued) return undefined;
   // Do not start an early run while a held member or joined fix holds an active refusal.
-  if (hasMemberRefusal(record) || hasJoinedFixRefusal(record)) return;
+  if (hasMemberRefusal(record) || hasJoinedFixRefusal(record)) return undefined;
   const repair = declarationOf(record, fix);
-  if (!repair || !options.live(fix.taskId)) return;
-  if (rs?.awaits && !declarationsOf(record, fix).includes(rs.awaits)) return;
+  if (!repair || !options.live(fix.taskId)) return undefined;
+  if (rs?.awaits && !declarationsOf(record, fix).includes(rs.awaits)) return undefined;
   // Approved already at this version: it joins the held changes as without a run.
-  if (record.line.some((entry) => entry.taskId === fix.taskId && entry.head === fix.head)) return;
+  if (record.line.some((entry) => entry.taskId === fix.taskId && entry.head === fix.head))
+    return undefined;
   const currentTrial = repairTrialOf(record);
   const earlier = currentTrial?.members.at(-1);
   if (
@@ -94,7 +91,23 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
     earlier?.title === fix.title &&
     earlier.body === fix.body
   )
-    return;
+    return undefined;
+  return { repo, record, open, hold, rs, repair, currentTrial };
+}
+
+/**
+ * Start the early run for a fix whose story was just confirmed: the batch is held for its
+ * checks at its version, no rerun is declared passed there, the version carries a declared
+ * fix (after a send-back beside a fix, the awaited one) and is not approved yet. The held
+ * members, less any sent back, and the fix's own difference from the newest held version are
+ * combined, pushed to the batch's branch and pull request, and kept as the run; the line does
+ * not join. Anything else starts nothing and pushes nothing: the batch goes on as without it.
+ */
+export async function startTrial(owner: TrialOwner, repoId: string, fix: ConfirmedFix) {
+  const target = trialStartTarget(owner, repoId, fix);
+  if (!target) return;
+  const { options } = owner;
+  const { repo, record, open, hold, rs, repair, currentTrial } = target;
   const forge = options.forgeFor(repo);
   const at = options.now();
   const heldBase = rs?.fixes.find((f) => f.taskId === repair)?.base;

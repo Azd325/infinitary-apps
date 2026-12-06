@@ -59,8 +59,10 @@ export const BATCH_OPEN_WORDS = {
     "This change has no pull request of its own: it merges in this project's batch, so there are no words around its story to change. Pass presentation alone.",
   /** A confirm that restarts a passed early run with the same files (INF-8069 / INF-9435). */
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
-  replacesPassedTrial: (head: string) =>
-    `Note: this restarts the passed early run at ${head} with the same files, because the story's title or What changed moved. Keeping the earlier title and What changed keeps that passed run.`,
+  replacesPassedTrial: (head: string, cause: "words" | "version" = "words", version?: string) =>
+    cause === "version"
+      ? `Note: this restarts the passed early run at ${head} with the same files, because it confirms a new commit instead of ${version ?? "the earlier version"}. Keeping the earlier commit keeps that passed run.`
+      : `Note: this restarts the passed early run at ${head} with the same files, because the story's title or What changed moved. Keeping the earlier title and What changed keeps that passed run.`,
   /** A branch renamed from the task's own, which would open a pull request that merges alone (INF-7081). */
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   renamed: (own: string, renamed: string) =>
@@ -741,7 +743,7 @@ export class ChangePublication {
           sameFilesOf(this.options.tasks.get(taskId)?.delivery),
         );
         return revised?.replacedPassedTrial
-          ? `${BATCH_OPEN_WORDS.confirmed(branch)}\n\n${BATCH_OPEN_WORDS.replacesPassedTrial(revised.replacedPassedTrial.head)}`
+          ? `${BATCH_OPEN_WORDS.confirmed(branch)}\n\n${BATCH_OPEN_WORDS.replacesPassedTrial(revised.replacedPassedTrial.head, revised.replacedPassedTrial.cause, revised.replacedPassedTrial.version)}`
           : BATCH_OPEN_WORDS.confirmed(branch);
       }
       // A project whose merges need a review gets the crew's own pull request

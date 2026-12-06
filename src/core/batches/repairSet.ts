@@ -432,7 +432,7 @@ export function clearMemberRefusal(
  * held for its checks and the record holds no answer to that hold: no fix
  * of its own declared, no fix awaited after its send-back, no send-back
  * made since the hold began, and no rerun declared passed at the held
- * version. A hold for the project's merge setting or a rule where it lives
+ * version or its early run's version. A hold for the project's merge setting or a rule where it lives
  * asks nothing of a repair, and a batch no longer held owes nothing.
  */
 export function repairUnanswered(record: BatchRecord, taskId: string): boolean {

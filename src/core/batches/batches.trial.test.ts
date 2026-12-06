@@ -626,6 +626,35 @@ describe("a held batch's early run with its declared fix", () => {
       title: FIX.title,
       body: "- Reworded What changed with identical files.",
     });
-    expect(reworded.replacedPassedTrial).toEqual({ head: passedHead });
+    expect(reworded.replacedPassedTrial).toEqual({
+      head: passedHead,
+      cause: "words",
+      version: FIX_AGAIN.head,
+    });
+    await home.pass();
+
+    // Pass the run again, then confirm a new commit with identical files (sameFiles true):
+    // replacedPassedTrial names the run with cause "version" and the earlier commit.
+    const thirdPassedHead = repairTrialOf(home.record())?.head as string;
+    home.host.report([passed("build"), passed("unit-tests")]);
+    await home.pass();
+    expect(repairTrialOf(home.record())?.passed).toBe(true);
+
+    const newCommitSameFiles = await home.batches.revise(
+      REPO,
+      {
+        taskId: FIX.taskId,
+        branch: FIX.branch,
+        head: FIX.head,
+        title: FIX.title,
+        body: "- Reworded What changed with identical files.",
+      },
+      () => true,
+    );
+    expect(newCommitSameFiles.replacedPassedTrial).toEqual({
+      head: thirdPassedHead,
+      cause: "version",
+      version: FIX_AGAIN.head,
+    });
   });
 });

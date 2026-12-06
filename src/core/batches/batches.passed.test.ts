@@ -209,6 +209,58 @@ describe("a held batch whose version passes on a rerun", () => {
     expect(repairTrialOf(home.record())?.passed).toBeUndefined();
     expect(home.open().hold).toMatchObject({ head: held.head, checks: ["unit-tests", "lint"] });
     expect(home.host.merges).toEqual([]);
+
+    // Crediting the later failure at the same early-run commit unions with the first credited check
+    // instead of dropping mac-test, so the run passes and merges when the fix is approved.
+    expect(await home.batches.declarePassed(REPO, trialHead)).toBeUndefined();
+    expect(home.record().repairSet?.passed).toEqual({
+      head: trialHead,
+      checks: ["mac-test", "windows-test"],
+    });
+    await home.pass();
+    expect(repairTrialOf(home.record())?.failed).toBeUndefined();
+    expect(repairTrialOf(home.record())?.passed).toBe(true);
+
+    home.approve(FIX);
+    await home.pass();
+    expect(home.host.merges.map((merge) => merge.head)).toEqual([trialHead]);
+  });
+
+  it("refuses declarePassed when no failed checks are recorded yet at that version and unions repeated passes on the held version", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    home.builtOn.set(FIX.head, held.head);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    const { taskId, branch, head, title, body } = FIX;
+    await home.batches.revise(REPO, { taskId, branch, head, title, body });
+    await home.pass();
+
+    // Before the early run has any failed checks read, declaring passed there is refused.
+    const trialHead = repairTrialOf(home.record())?.head as string;
+    expect(await home.batches.declarePassed(REPO, trialHead)).toBe("no-failed-checks");
+    expect(home.record().repairSet?.passed).toBeUndefined();
+
+    // On the held version, a second pass after a later check fails unions with the earlier pass.
+    const heldOnly = await heldBatch();
+    const heldVersion = heldOnly.open();
+    heldOnly.host.report([
+      passed("build"),
+      failed("unit-tests"),
+      failed("lint"),
+      failed("journeys"),
+    ]);
+    heldOnly.host.ready("clean");
+    expect(await heldOnly.batches.declarePassed(REPO, heldVersion.head)).toBeUndefined();
+    await heldOnly.pass();
+    expect(heldOnly.open().hold).toMatchObject({ head: heldVersion.head, checks: ["journeys"] });
+
+    expect(await heldOnly.batches.declarePassed(REPO, heldVersion.head)).toBeUndefined();
+    expect(heldOnly.record().repairSet?.passed).toEqual({
+      head: heldVersion.head,
+      checks: ["unit-tests", "lint", "journeys"],
+    });
+    await heldOnly.pass();
+    expect(heldOnly.host.merges.map((merge) => merge.head)).toEqual([heldVersion.head]);
   });
 
   it("accepts declarePassed at the early run's version after a send-back beside a fix while refusing the held version", async () => {
