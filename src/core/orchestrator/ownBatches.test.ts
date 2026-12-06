@@ -709,6 +709,7 @@ describe("the batches of a person's own, wired to the task record", () => {
             held: headWithFix,
             base: held,
             reason: "conflicts with moved main",
+            cause: "combine",
             change: "#31",
             url: expect.any(String),
           },

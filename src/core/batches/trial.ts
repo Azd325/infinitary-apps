@@ -143,6 +143,7 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
           taskId: memberLeft.change.taskId,
           head: memberLeft.change.head,
           reason: memberLeft.reason,
+          cause: "combine",
           trial: true,
         });
         options.settle([memberLeft.change.taskId]);
@@ -168,6 +169,7 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
         taskId: fix.taskId,
         head: fix.head,
         reason,
+        cause: "combine",
         trial: true,
       });
       options.settle([fix.taskId]);

@@ -342,6 +342,8 @@ export type DeliveryFacts =
       /** The fix's verified base to rebuild on, when known. */
       base?: string;
       reason: string;
+      /** Why the refusal was recorded: `"approval"` when a held member's approval ended, `"combine"` when a combine or early run could not carry the change. */
+      cause?: "approval" | "combine";
       change?: string;
       url?: string;
       trial?: true;
@@ -576,9 +578,13 @@ function renderBatchRepairRefused(
       ? facts.other
         ? `${facts.other}'s crewmate can rebuild the fix on ${rebuildBase} and confirm or approve a new version, or you can withdraw the declaration with check_change batch.fix false or answer the hold another way.`
         : `Rebuild your fix on ${rebuildBase}, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.`
-      : facts.other
-        ? `${facts.other}'s crewmate can re-approve the held version ${facts.head}, or you can send ${facts.other} back from the held batch with check_change batch.sendBack.`
-        : `Re-approve the held version ${facts.head} with show_merge_card, or let the batch's repair send your change back from the held batch (approving a new version waits in line for the next batch).`;
+      : facts.cause === "approval"
+        ? facts.other
+          ? `${facts.other}'s crewmate can re-approve the held version ${facts.head}, or you can send ${facts.other} back from the held batch with check_change batch.sendBack.`
+          : `Re-approve the held version ${facts.head} with show_merge_card, or let the batch's repair send your change back from the held batch (approving a new version waits in line for the next batch).`
+        : facts.other
+          ? `Send ${facts.other} back from the held batch with check_change batch.sendBack, or use Try again if the cause can clear.`
+          : `Let the batch's repair send your change back from the held batch, or ask the captain to use Try again if the cause can clear (approving a new version waits in line for the next batch).`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   return `${subject} at ${facts.head} could not be carried in ${what}the held batch${batch}: ${facts.reason}. Nothing was pushed and the batch stays held at ${facts.held}. ${answers}`;
 }

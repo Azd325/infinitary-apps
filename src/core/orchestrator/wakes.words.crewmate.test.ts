@@ -1091,11 +1091,43 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
           head: "3333333333333333333333333333333333333333",
           held: "2222222222222222222222222222222222222222",
           reason: "its approval ended while the batch was held",
+          cause: "approval",
           trial: true,
         },
       },
       words:
         "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the early run with the held batch: its approval ended while the batch was held. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. INF-42's crewmate can re-approve the held version 3333333333333333333333333333333333333333, or you can send INF-42 back from the held batch with check_change batch.sendBack.",
+    },
+    {
+      name: "held member combine refusal, told to the member's crewmate",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "member",
+          head: "3333333333333333333333333333333333333333",
+          held: "2222222222222222222222222222222222222222",
+          reason: "its pushed branch is no longer at the approved version",
+          cause: "combine",
+        },
+      },
+      words:
+        "Your change in the held batch at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Let the batch's repair send your change back from the held batch, or ask the captain to use Try again if the cause can clear (approving a new version waits in line for the next batch).",
+    },
+    {
+      name: "held member combine refusal, told to the batch's repair",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "member",
+          other: "INF-42",
+          head: "3333333333333333333333333333333333333333",
+          held: "2222222222222222222222222222222222222222",
+          reason: "its pushed branch is no longer at the approved version",
+          cause: "combine",
+        },
+      },
+      words:
+        "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Send INF-42 back from the held batch with check_change batch.sendBack, or use Try again if the cause can clear.",
     },
   ],
 };

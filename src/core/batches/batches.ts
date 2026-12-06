@@ -280,6 +280,7 @@ export type BatchesOptions = {
     taskId: string;
     head: string;
     reason: string;
+    cause?: "approval" | "combine";
     base?: string;
     trial?: true;
   }) => void;

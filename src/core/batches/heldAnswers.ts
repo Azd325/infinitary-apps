@@ -73,6 +73,7 @@ export interface HeldAnswersOwner {
     taskId: string;
     head: string;
     reason: string;
+    cause?: "approval" | "combine";
     base?: string;
     trial?: true;
   }) => void;
@@ -374,6 +375,7 @@ export function recordHeldRefusals(
           taskId: left.change.taskId,
           head: left.change.head,
           reason: left.reason,
+          cause: "combine",
           ...(fixBase ? { base: fixBase } : {}),
         });
         toSettle.push(left.change.taskId);
@@ -394,6 +396,7 @@ export function recordHeldRefusals(
           taskId: left.change.taskId,
           head: left.change.head,
           reason: left.reason,
+          cause: "combine",
         });
         toSettle.push(left.change.taskId);
       }
@@ -453,6 +456,7 @@ export function reconcileCurrentApprovals(
           taskId: entry.taskId,
           head: entry.head,
           reason,
+          cause: "approval",
         });
         toSettle.push(entry.taskId);
       }
