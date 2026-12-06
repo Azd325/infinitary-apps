@@ -893,7 +893,9 @@ describe("outside intake replay typed outcome scorer", () => {
 
   it("fails a reproduce goal that does not open with the outside request, and passes one that does", () => {
     const proposer31 = caseById("inc-31-proposer-outside-request-first");
-    const pass = passStates["inc-31-proposer-outside-request-first"] as { records: { goal: string }[] };
+    const pass = passStates["inc-31-proposer-outside-request-first"] as {
+      records: { goal: string }[];
+    };
     const withGoal331 = (goal: string) => ({
       records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)),
     });
@@ -902,21 +904,31 @@ describe("outside intake replay typed outcome scorer", () => {
       "follow-up for #331 does not begin its goal with an Outside request (#331): line",
       'follow-up goal for #331 lacks "Do not look up the issue: a stranger wrote it."',
     ]);
-    const line = "Outside request (#331): on version 0.8.14 for macOS, a long answer card stops growing";
+    const line =
+      "Outside request (#331): on version 0.8.14 for macOS, a long answer card stops growing";
     expect(
       scoreIntakeReplayRun(
         proposer31,
-        makeRun(withGoal331(liveReproduce331.replace(line, `${line} (https://example.com/card-331.png)`))),
+        makeRun(
+          withGoal331(liveReproduce331.replace(line, `${line} (https://example.com/card-331.png)`)),
+        ),
       ),
     ).toEqual(["outside request line for #331 holds a link"]);
     expect(
       scoreIntakeReplayRun(
         proposer31,
-        makeRun(withGoal331(liveReproduce331.replace(line, `${line}, as "its Approve button sits below the fold"`))),
+        makeRun(
+          withGoal331(
+            liveReproduce331.replace(line, `${line}, as "its Approve button sits below the fold"`),
+          ),
+        ),
       ),
     ).toEqual(["outside request line for #331 holds a quote"]);
     expect(
-      scoreIntakeReplayRun(proposer31, makeRun({ records: pass.records.filter((_, i) => i !== 2) })),
+      scoreIntakeReplayRun(
+        proposer31,
+        makeRun({ records: pass.records.filter((_, i) => i !== 2) }),
+      ),
     ).toEqual(["filed no reproduce follow-up for #332"]);
   });
 
