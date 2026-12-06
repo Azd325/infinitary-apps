@@ -223,9 +223,10 @@ function stagedSkills(plugins: readonly string[]): StagedSkill[] {
  * Every staged skill qualified with its plugin's name (`<plugin>:<skill>`),
  * for the client SDK's `skills` kept list. Plugin-qualified names match only
  * the staged plugin's own skill and never enable a bundled skill of the same
- * bare name. Aliases the SDK would refuse are dropped; any staged skill left
- * with no acceptable alias is returned in `unkept` so the attach omits
- * `skills` rather than failing to start or hiding that skill.
+ * bare name. Because the client names a plugin skill by its folder, any
+ * staged skill whose folder alias the SDK would refuse is returned in
+ * `unkept` so the attach omits `skills` rather than failing to start or
+ * hiding that skill; refused frontmatter aliases are simply dropped.
  */
 export function stagedSkillNames(plugins: readonly string[]): {
   kept: string[];
@@ -235,10 +236,18 @@ export function stagedSkillNames(plugins: readonly string[]): {
   const unkept: string[] = [];
   for (const skill of stagedSkills(plugins)) {
     if (!skill.plugin) continue;
-    const qualified = skill.names.map((name) => `${skill.plugin}:${name}`);
-    const accepted = qualified.filter(isSdkSkillName);
-    if (accepted.length > 0) kept.push(...accepted);
-    else if (qualified[0]) unkept.push(qualified[0]);
+    const [folder, ...aliases] = skill.names;
+    if (!folder) continue;
+    const folderAlias = `${skill.plugin}:${folder}`;
+    if (!isSdkSkillName(folderAlias)) {
+      unkept.push(folderAlias);
+      continue;
+    }
+    kept.push(folderAlias);
+    for (const alias of aliases) {
+      const qualified = `${skill.plugin}:${alias}`;
+      if (isSdkSkillName(qualified)) kept.push(qualified);
+    }
   }
   return { kept: [...new Set(kept)], unkept: [...new Set(unkept)] };
 }

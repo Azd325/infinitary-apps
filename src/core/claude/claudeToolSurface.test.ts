@@ -1136,11 +1136,6 @@ describe("which client tools a Claude crewmate is sent", () => {
         join(cwd, ".claude", "skills", "rivets", "SKILL.md"),
         "---\nname: rivets\ndescription: Counts rivets.\n---\nCount them.\n",
       );
-      mkdirSync(join(cwd, ".claude", "skills", "rivet_guide"), { recursive: true });
-      writeFileSync(
-        join(cwd, ".claude", "skills", "rivet_guide", "SKILL.md"),
-        "---\nname: rivet-guide\ndescription: Guides rivet counts.\n---\nFollow the guide.\n",
-      );
       const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
       const factory = createClaudeSessionFactory({
         configDir: join(home, ".claude"),

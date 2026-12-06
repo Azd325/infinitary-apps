@@ -225,13 +225,13 @@ describe("the client skills a session's options keep", () => {
     expect(opened.skills).toEqual(["project:ship", ...CLAUDE_KEPT_BUNDLED_SKILLS]);
   });
 
-  it("omits skills and logs when a staged skill has no SDK-acceptable alias", async () => {
+  it("omits skills and logs when a staged skill's folder alias is refused by the SDK", async () => {
     const home = scratchDir("infinitary-unkept-skill-");
     const cwd = join(home, "repo");
     writeSkill(
       join(cwd, ".claude", "skills"),
       "notes (old)",
-      "---\nname: Review, test and ship\ndescription: Old notes.\n---\nBody.\n",
+      "---\nname: notes-old\ndescription: Old notes.\n---\nBody.\n",
     );
     const logs: string[] = [];
     const { project } = await claudeProjectResources({ cwd }, home, join(home, "staged"), (line) =>
