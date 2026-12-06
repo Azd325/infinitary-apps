@@ -61,8 +61,8 @@ Khi đó **Cập nhật ngay** sẽ cập nhật mà không chờ: công việc 
 Nếu Infinitary không thể khởi động lại xong, nút sẽ hiển thị **Khởi động lại**.
 Hãy nhấn lại nút đó khi công việc đang chạy của bạn đã dừng.
 
-Infinitary chỉ tự cập nhật khi chạy từ thư mục Applications.
-Nếu ứng dụng đang chạy từ ảnh đĩa, hãy kéo nó vào Applications, đẩy ảnh đĩa ra và mở bản trong Applications.
+Infinitary chỉ tự cập nhật khi chạy từ thư mục Ứng dụng.
+Nếu ứng dụng đang chạy từ ảnh đĩa, hãy kéo nó vào Ứng dụng, đẩy ảnh đĩa ra và mở bản trong Ứng dụng.
 
 ## Bản cho Mac cài bằng Homebrew {#a-mac-copy-from-homebrew}
 
@@ -132,7 +132,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/) và [iPhone v
 Gỡ bỏ ứng dụng vẫn để nguyên công việc đã lưu của bạn, nên khi cài lại Infinitary, bạn sẽ tiếp tục từ chỗ đã dừng.
 Nếu máy tính này chạy công việc cho một máy khác, hãy nhấn **Rời khỏi** trong Cài đặt → **Thiết bị** trước.
 
-- **Bản cho Mac tải từ trang tải xuống**: thoát Infinitary và chuyển ứng dụng từ Applications vào Thùng rác.
+- **Bản cho Mac tải từ trang tải xuống**: thoát Infinitary và chuyển ứng dụng từ Ứng dụng vào Thùng rác.
 - **Bản cho Mac cài bằng Homebrew**: chạy `brew uninstall --cask infinitary` trong Terminal.
   Đừng bao giờ thêm `--zap`: tùy chọn đó xóa công việc đã lưu của bạn.
 - **Linux**: gỡ gói bằng trình cài đặt phần mềm hoặc trình quản lý gói bạn đã dùng để cài.

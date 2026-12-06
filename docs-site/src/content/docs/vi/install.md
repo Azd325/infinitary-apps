@@ -23,7 +23,7 @@ Nếu bạn muốn xác minh một tệp tải về, hãy so sánh mã kiểm tr
 
 ## Trên Mac {#on-a-mac}
 
-Tải về **Disk image (.dmg)** cho Mac dùng Apple silicon hoặc Intel.
+Tải về **ảnh đĩa (.dmg)** cho Mac dùng Apple silicon hoặc Intel.
 Mở tệp đó và kéo Infinitary vào **Ứng dụng**.
 Nếu bạn chọn **ZIP**, hãy mở tệp đó và chuyển ứng dụng Infinitary đã giải nén vào **Ứng dụng**.
 
