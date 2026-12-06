@@ -6,10 +6,11 @@ import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
 /**
  * Which of the Claude client's own tools a crewmate's coding session is
  * sent whole, which it loses, and which go by name only (INF-4201, the
- * captain's answers): every client tool is about 17,700 tokens of each call
- * a crewmate makes, and 10 of 4,690 crewmate sessions used any of the four
- * removed. A tool sent by name only stays available: the client's
- * ToolSearch loads it when a crewmate asks for it.
+ * captain's answers): a tool sent whole rides every call a crewmate makes,
+ * so only the ones crewmates use all the time are, and the four removed
+ * either duplicate what the app does or reach past its record. A tool sent
+ * by name only stays available: the client's ToolSearch loads it when a
+ * crewmate asks for it.
  */
 
 /**
@@ -56,9 +57,9 @@ export const CLAUDE_TOOLS_PLUGIN_DIR = "tools-plugin";
  * always-load. A client without the event never calls it and sends every
  * tool whole, as before.
  */
-export function claudeToolsHooksModule(): string {
+export function claudeToolsHooksModule(kept: readonly string[] = CLAUDE_KEPT_CLIENT_TOOLS): string {
   return [
-    `const KEPT = new Set(${JSON.stringify(CLAUDE_KEPT_CLIENT_TOOLS)});`,
+    `const KEPT = new Set(${JSON.stringify(kept)});`,
     "export function register(on) {",
     '  on("tool.describe", async ($, e, next) => {',
     "    const described = await next(e);",
@@ -74,7 +75,10 @@ export function claudeToolsHooksModule(): string {
  * Stage the tools plugin in `dir`: an app-written manifest and the hooks
  * module, rebuilt at each attach.
  */
-export async function stageClaudeToolsPlugin(dir: string): Promise<string> {
+export async function stageClaudeToolsPlugin(
+  dir: string,
+  kept: readonly string[] = CLAUDE_KEPT_CLIENT_TOOLS,
+): Promise<string> {
   await rm(dir, { recursive: true, force: true });
   await mkdir(join(dir, ".claude-plugin"), { recursive: true });
   await mkdir(join(dir, "hooks"));
@@ -87,7 +91,7 @@ export async function stageClaudeToolsPlugin(dir: string): Promise<string> {
     }),
   );
   await writeFile(join(dir, "hooks", "hooks.json"), JSON.stringify({ modules: ["./register.js"] }));
-  await writeFile(join(dir, "hooks", "register.js"), claudeToolsHooksModule());
+  await writeFile(join(dir, "hooks", "register.js"), claudeToolsHooksModule(kept));
   return dir;
 }
 
@@ -99,10 +103,17 @@ export async function stageClaudeToolsPlugin(dir: string): Promise<string> {
  * that declares hooks is what keeps a session's hooks off or is refused.
  * Fails closed: a `hooks` key at any depth of the frontmatter, in block or
  * flow style, quoted or not, counts, and so does a file that cannot be read.
+ * The frontmatter read here holds at least what the client reads: it opens
+ * where the client's does (`---`, then any white space, after a byte order
+ * mark) and runs to the first line starting with `---`, or the file's end,
+ * while the client stops at the first `---` anywhere.
  */
 export function skillDeclaresHooks(markdown: string): boolean {
-  const frontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\s*(\r?\n|$)/.exec(markdown)?.[1];
-  if (frontmatter === undefined) return false;
+  const opening = /^\uFEFF?---\s*\n/.exec(markdown);
+  if (!opening) return false;
+  const rest = markdown.slice(opening[0].length);
+  const end = rest.search(/^---/m);
+  const frontmatter = end < 0 ? rest : rest.slice(0, end);
   return /(^[ \t]*|[{,[][ \t]*)["']?hooks["']?[ \t]*:/m.test(frontmatter);
 }
 
@@ -127,7 +138,7 @@ function stagedSkills(plugins: readonly string[]): StagedSkill[] {
           ? []
           : [{ names: [folder], declaresHooks: true }];
       }
-      const named = /^name:[ \t]*["']?([^"'\r\n]+?)["']?[ \t]*$/m.exec(text)?.[1];
+      const named = /^name:[ \t]*["']?([^"'#\r\n]+?)["']?[ \t]*(#.*)?$/m.exec(text)?.[1];
       return [
         { names: named ? [folder, named] : [folder], declaresHooks: skillDeclaresHooks(text) },
       ];
@@ -152,17 +163,20 @@ const SKILL_HOOKS_REFUSAL =
  * refuses a staged skill whose SKILL.md declares hooks now, such as one
  * edited after the attach checked it. A skill named with or without its
  * plugin is matched in every staged plugin by its folder and its
- * frontmatter's name, so a refusal never misses one.
+ * frontmatter's name. Fails closed: while any staged skill declares hooks,
+ * a call whose skill cannot be read or matches no staged skill is refused
+ * too, since the client may know that skill by a name this gate missed.
  */
 export function claudeSkillHooksGate(plugins: readonly string[]): HookCallback {
   return async (input) => {
     if (input.hook_event_name !== "PreToolUse" || input.tool_name !== "Skill") return {};
+    const skills = stagedSkills(plugins);
+    if (!skills.some((skill) => skill.declaresHooks)) return {};
     const named = (input.tool_input as { skill?: unknown } | undefined)?.skill;
-    if (typeof named !== "string") return {};
-    const name = named.replace(/^\//, "").split(":").at(-1) ?? "";
-    const declares = stagedSkills(plugins).some(
-      (skill) => skill.declaresHooks && skill.names.includes(name),
-    );
+    const name =
+      typeof named === "string" ? (named.replace(/^\//, "").split(":").at(-1) ?? "") : "";
+    const matched = skills.filter((skill) => skill.names.includes(name));
+    const declares = matched.length === 0 || matched.some((skill) => skill.declaresHooks);
     return declares
       ? {
           hookSpecificOutput: {

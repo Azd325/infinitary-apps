@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "claude-crewmate-rare-client-tools",
-      "reason": "Changes what a Claude crewmate's model is sent: four client tools crewmates never needed are removed and the rest of the rarely used ones are sent by name only and loaded on request, cutting each call by about 17,700 tokens; a person sees no change in the app."
+      "reason": "Changes what a Claude crewmate's model is sent: four rarely used client tools are removed and every client tool off a short kept list is sent by name only and loaded on request; a person sees no change in the app."
     }
   ]
 }

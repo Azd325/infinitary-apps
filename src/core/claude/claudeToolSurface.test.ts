@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -50,8 +51,12 @@ import {
 } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { resolveClaudeExecutable } from "./claudeCli";
-import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
-import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeSessionOptions";
+import { CLAUDE_KEPT_CLIENT_TOOLS, stageClaudeToolsPlugin } from "./claudeClientTools";
+import { CLAUDE_MODEL_PROVIDER, MessageQueue, userMessage } from "./claudeQueryCore";
+import {
+  CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
+  claudeSessionOptions,
+} from "./claudeSessionOptions";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { claudeToolOf, claudeToolServer, claudeToolsOf, zodShapeOf } from "./claudeTaskTools";
 import { locateClaudeTranscript } from "./claudeTranscript";
@@ -712,7 +717,7 @@ describe("what the Claude client adds to the Firstmate seat", () => {
         cwd: b.cwd,
         sessionsDir: join(b.home, "firstmate", "sessions"),
         binding: { backend: "claude", accountId: "acct_census" },
-        model: { provider: "anthropic-claude", id: "claude-haiku-4-5" },
+        model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
         tools,
         instructions: { text: "Answer in one line.", sha: "sha-instructions" },
       });
@@ -777,7 +782,7 @@ describe("the accepted plan through the real Claude client", () => {
       timeout: 180_000,
     },
     async ({ test, key }) => {
-      const model = { provider: "anthropic-claude", id: "claude-haiku-4-5" };
+      const model = { provider: "anthropic-claude", id: "claude-opus-5-5" };
       const host = await approvalHost(test, scratchDir("accepted-plan-transport-"), model, []);
       const api = await startStubApi();
       try {
@@ -931,7 +936,7 @@ describe("a first mate tool result past the client's default band", () => {
         cwd: box.cwd,
         sessionsDir: join(box.home, "firstmate", "sessions"),
         binding: { backend: "claude", accountId: "acct_fixture" },
-        model: { provider: "anthropic-claude", id: "claude-haiku-4-5" },
+        model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
         tools,
       });
       await session.prompt("Read INF-91.");
@@ -1036,7 +1041,7 @@ describe("which client tools a Claude crewmate is sent", () => {
           binding: { backend: "claude", accountId: "acct_claude" },
           cwd,
           instructions: instruction,
-          model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-haiku-4-5" },
+          model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
           tools: [...censusTools(cwd)],
         }),
       );
@@ -1075,4 +1080,71 @@ describe("which client tools a Claude crewmate is sent", () => {
       await api.close();
     }
   });
+
+  // In a box with no sign-in the installed client already sends every tool
+  // off the kept list by name only, plugin or not, so the test above cannot
+  // see the plugin. Agent is sent whole without it: a plugin whose kept list
+  // leaves Agent out must keep it from being sent whole, which fails once a
+  // client stops asking the plugin's `tool.describe`.
+  it.skipIf(!resolveClaudeExecutable())(
+    "asks the app's tools plugin how each client tool is sent, on the installed client",
+    { timeout: 180_000 },
+    async () => {
+      const instruction = "You are a crewmate whose plugin keeps Agent off its list.";
+      const api = await startStubApi((body) =>
+        JSON.stringify(body.system ?? "").includes(instruction),
+      );
+      try {
+        const home = scratchDir("infinitary-tools-plugin-");
+        const stub = writeMockClaudeClient(home, {
+          turns: {
+            baseUrl: api.url,
+            credential: "subscription",
+            maxRetries: 0,
+            client: resolveClaudeExecutable(),
+          },
+        });
+        const cwd = join(home, "worktrees", "repo");
+        mkdirSync(cwd, { recursive: true });
+        const toolsPlugin = await stageClaudeToolsPlugin(
+          join(home, "tools-plugin"),
+          CLAUDE_KEPT_CLIENT_TOOLS.filter((name) => name !== "Agent"),
+        );
+        api.answer((request, res) => answerText(request, res, "Counted."));
+        const input = new MessageQueue();
+        const run = query({
+          prompt: input,
+          options: claudeSessionOptions({
+            spec: codingSpec({
+              binding: { backend: "claude", accountId: "acct_claude" },
+              cwd,
+              instructions: instruction,
+              model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+            }),
+            env: { PATH: process.env.PATH ?? "", HOME: home },
+            executable: stub,
+            stderr: () => {},
+            attachment: {
+              model: "claude-opus-5-5",
+              session: { sessionId: randomUUID() },
+              project: { toolsPlugin, skillHooks: false },
+            },
+          }),
+        });
+        input.push(userMessage("Count the tools."));
+        for await (const message of run) {
+          if (message.type === "result") input.close();
+        }
+        const [opening] = api.requests;
+        const whole = ((opening?.body.tools ?? []) as ServedTool[])
+          .filter((tool) => tool.defer_loading !== true)
+          .map((tool) => tool.name);
+        expect(new Set(whole)).toEqual(
+          new Set(CLAUDE_KEPT_CLIENT_TOOLS.filter((name) => name !== "Agent")),
+        );
+      } finally {
+        await api.close();
+      }
+    },
+  );
 });
