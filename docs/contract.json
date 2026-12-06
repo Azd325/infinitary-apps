@@ -12790,8 +12790,38 @@
                                 "fixing": {
                                   "type": "boolean"
                                 },
-                                "reviewing": {
-                                  "type": "boolean"
+                                "review": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "taskId": {
+                                          "type": "string"
+                                        },
+                                        "key": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "title": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "taskId",
+                                        "key",
+                                        "title"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
