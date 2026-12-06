@@ -69,8 +69,6 @@ extension PhoneJourney {
         let undo = app.buttons["swipe-undo"].firstMatch
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Throw right must show the Undo capsule: \(app.debugDescription)")
         XCTAssertTrue(waitForPhonePress(undo, timeout: 10), "Undo capsule must be hittable: \(app.debugDescription)")
-        try await Task.sleep(for: .milliseconds(250))
-        picture("swipe-undo-capsule")
         // PhoneSwipeUndoCapsule's draining ring animates on TimelineView for the 4s hold, so skip steady-pixel wait.
         tapOnPhone(undo, orbiting: true)
         XCTAssertTrue(cardHeading(direct).waitForPresence(timeout: 10), "Undo must return the card to the deck")
@@ -112,6 +110,9 @@ extension PhoneJourney {
         try await Task.sleep(for: .milliseconds(400))
         tapOnPhone(deferRow)
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Picking a menu row must enter Undo hold")
+        XCTAssertTrue(waitForPhonePress(undo, timeout: 10), "Undo capsule must be hittable: \(app.debugDescription)")
+        try await Task.sleep(for: .milliseconds(250))
+        picture("swipe-undo-capsule")
         try await waitForHomeAction("swipe-menu", expectedActionID: "defer")
 
         // 6. Red-only other button (`red`): throw left opens a 1-row red menu instead of pressing directly.
