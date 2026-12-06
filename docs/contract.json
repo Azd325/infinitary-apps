@@ -61439,6 +61439,9 @@
               "revision",
               "updatedAt"
             ]
+          },
+          "wasHeard": {
+            "type": "boolean"
           }
         },
         "required": [

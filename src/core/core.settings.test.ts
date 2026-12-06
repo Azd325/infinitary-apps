@@ -660,7 +660,8 @@ describe("the core, driven with no Electron in the process", () => {
     );
     expect(
       (await core.dispatch("inf:feed:recent", [])).filter(
-        (line) => line.text === `First mate · saved the standing direction "${rule}"`,
+        (line) =>
+          line.text === `First mate · saved the standing direction "${rule}" (not heard from you)`,
       ),
     ).toHaveLength(1);
     expect(await core.dispatch("inf:knowledge:direction", [{ id: "fix-merge" }])).toMatchObject({
