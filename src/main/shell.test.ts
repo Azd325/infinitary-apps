@@ -3,13 +3,9 @@ import { createServer } from "node:http";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import type { BrowserViewer } from "@core/browser/browserViews";
-import type { HomeConnection } from "@core/connection/connection";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
-import { AddressSignIn, shellSignInTrust } from "@core/devices/addressSignIn";
-import { claimLink, dialHome } from "@core/devices/dial";
-import { HomeLink } from "@core/devices/homeLink";
+import { claimLink } from "@core/devices/dial";
 import { JoinedHome } from "@core/devices/joinedHome";
-import { PhoneDoor } from "@core/devices/phoneDoor";
 import { lockFolder } from "@core/helper/lock";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { CardNotifier } from "@core/notifications";
@@ -23,11 +19,9 @@ import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap } from "@shared/keymap";
 import type { PersonalExtensionView } from "@shared/personal/manifest";
-import { PHONE_DOOR_FOLDER } from "@shared/phoneLink";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import type { StandbyViews } from "@shared/standby";
 import { describe, expect, it, vi } from "vitest";
-import type { WebSocket } from "ws";
 import { claimedPort } from "../../tests/helpers/claimedPort";
 import {
   answerInOwnWords,
@@ -36,19 +30,10 @@ import {
   ownCards,
   ownWords,
 } from "../../tests/helpers/firstMatesOwnWords";
-import { closeEach, doors, server } from "../../tests/helpers/remoteLoginHome";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import {
-  OFFERED,
-  otherMac,
-  ownCore,
-  ownUpdates,
-  shown,
-  stopEachTest,
-  stops,
-} from "../../tests/helpers/shellStandIns";
-import { SSH_SERVER_AVAILABLE } from "../../tests/helpers/sshServer";
-import { Shell, type ShellOptions } from "./shell";
+import { OFFERED, otherMac, shown, stopEachTest, stops } from "../../tests/helpers/shellStandIns";
+import { viewShell as shell } from "../../tests/helpers/viewShell";
+import type { ShellOptions } from "./shell";
 import { namedHere } from "./view/namedHere";
 
 /**
@@ -61,105 +46,6 @@ import { namedHere } from "./view/namedHere";
  */
 
 stopEachTest();
-
-function shell(
-  joinedDir = join(scratchDir("infinitary-shell-"), "joined"),
-  work?: ShellOptions["work"],
-  /** The rest of the shell's options, such as a run's `headless`. */
-  more: Partial<ShellOptions> = {},
-) {
-  const own = ownCore();
-  // This Mac's Notification Center, and whether its window is in front.
-  const notified: { title: string; body: string }[] = [];
-  const window = { focused: false };
-  // The view's own sockets to the other Mac, so a test can drop one.
-  const sockets: WebSocket[] = [];
-  const ownApp = ownUpdates();
-  const startCore = vi.fn(async () => own.core);
-  const closeConnection = vi.fn(async () => {});
-  const restartWindows = vi.fn();
-  const relaunch = vi.fn();
-  const pushes: { channel: string; payload: unknown }[] = [];
-  // The pages this Mac opened in its browser for the other Mac.
-  const opened: string[] = [];
-  const joined = new JoinedHome(joinedDir, () => {});
-  const startConnectionSpy = vi.fn(
-    (): HomeConnection => ({
-      close: closeConnection,
-      runningVersions: () => [],
-      listening: () => [],
-      localDoor: () => null,
-      settled: async () => {},
-      ask: () => Promise.reject(new Error("Nothing is connected.")),
-      onWorkDevice: () => () => {},
-      onViewDevice: () => () => {},
-      onWorkVersion: () => () => {},
-      welcomedNow: () => ({ versions: [], work: [], views: [] }),
-      onListening: () => () => {},
-      onAppSent: () => () => {},
-      hold: () => {},
-      moved: async () => {},
-      goodbye: async () => {},
-      routes: async () => {},
-      liveToView: () => false,
-    }),
-  );
-  const made = new Shell({
-    ...more,
-    joined,
-    ...(work ? { work } : {}),
-    startCore,
-    startConnection: startConnectionSpy,
-    broadcast: (channel, payload) => pushes.push({ channel, payload }),
-    notifications: {
-      supported: () => true,
-      focused: () => window.focused,
-      show: (notification) => notified.push(notification),
-    },
-    deviceName: async () => "MacBook Air",
-    openPage: async (url) => {
-      opened.push(url);
-    },
-    restartWindows,
-    relaunch,
-    view: {
-      link: (options) =>
-        new HomeLink({
-          ...options,
-          dial: async (grant) => {
-            const socket = await dialHome(grant);
-            sockets.push(socket);
-            return socket;
-          },
-          retryMs: [20],
-        }),
-    },
-    updates: ownApp.updates,
-  });
-  stops.push(() => made.dispose());
-  const until = async (check: () => boolean) => {
-    await expect.poll(check, { timeout: 4_000, interval: 10 }).toBe(true);
-  };
-  const view = () => made.thisMac() as Extract<ThisMac, { role: "view" }>;
-  return {
-    shell: made,
-    joined,
-    own,
-    startCore,
-    closeConnection,
-    startConnectionSpy,
-    restartWindows,
-    relaunch,
-    pushes,
-    opened,
-    notified,
-    window,
-    sockets,
-    until,
-    view,
-    ownApp,
-  };
-}
 
 /**
  * What a view asked of the other Mac's settings, leaving out the one ask it
@@ -1486,59 +1372,6 @@ describe("several first mates on one computer", () => {
     await air.shell.start();
     await expect(air.shell.readFirstMates()).resolves.toMatchObject({ keeps: true });
   });
-
-  // The captain's answer to the review of the several first mates plan: a computer with no first
-  // mate of its own joins another by its address with a sign-in store of the shell's own.
-  it.runIf(SSH_SERVER_AVAILABLE)(
-    "joins another by its address with no first mate here, signing in with the shell's own yeses",
-    async () => {
-      stops.push(closeEach);
-      const pro = await otherMac();
-      const studio = await otherMac();
-      // Studio's open Infinitary answers the fixed command at its door with a link of its own.
-      const studioData = join(scratchDir("infinitary-shell-studio-"), "data");
-      doors.push(
-        await PhoneDoor.open({
-          dir: join(studioData, PHONE_DOOR_FOLDER),
-          invite: () => studio.pairing.invite({ kind: "mac", at: studio.at }),
-          listening: async () => {},
-        }),
-      );
-      const sshd = await server();
-      const signInDir = join(scratchDir("infinitary-shell-sign-in-"), "sign-in");
-      const signIn = new AddressSignIn({
-        ssh: sshd.ssh({ remote: { INFINITARY_USER_DATA_DIR: studioData } }),
-        trust: shellSignInTrust(signInDir, () => {}),
-      });
-      const air = shell(undefined, undefined, { signIn: () => signIn });
-      await air.shell.start();
-      // At an untouched first launch the join replaces its own first mate: this computer has none.
-      await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
-      await air.until(() => air.shell.thisMac().role === "view");
-      expect(air.shell.firstMatesView()).toMatchObject({ joinsByAddress: true });
-
-      const asked = await air.shell.joinAt(sshd.address);
-      if (!("asks" in asked) || asked.asks !== "confirm") throw new Error("No key line.");
-      await expect(air.shell.joinAt(sshd.address, { confirm: asked.line })).resolves.toEqual({
-        asks: "join",
-        runsWork: false,
-        alsoPrivate: false,
-      });
-      // The yes is kept in the shell's own folder, which no first mate here writes.
-      expect(existsSync(join(signInDir, "host-trust.json"))).toBe(true);
-      const proId = air.shell.firstMatesView().shown;
-      await expect(air.shell.joinHeld("join")).resolves.toEqual({ ok: true });
-      await air.until(() => air.shell.firstMatesView().shown !== proId);
-      await air.until(() => air.view().contact === "in-reach");
-      expect(studio.pairing.list().map((device) => device.name)).toEqual(["MacBook Air"]);
-      // Pro stays kept beside it, and no first mate ever started here.
-      expect(air.shell.firstMatesView().rows.map((row) => row.id)).toContain(proId);
-      expect(air.startCore).toHaveBeenCalledTimes(1);
-      expect(air.own.dispose).toHaveBeenCalledTimes(1);
-      // The next ask goes straight to a link: the shell kept the yes.
-      await expect(air.shell.joinAt(sshd.address)).resolves.toMatchObject({ asks: "join" });
-    },
-  );
 
   it("leaves one first mate and keeps every other's grant, showing the one shown before", async () => {
     const pro = await otherMac();
