@@ -41,6 +41,12 @@ export function clearOneActivePinOnPause(
   }
 }
 
+/** Parses the optional `oneActiveMigrated` field from a loaded registry file. */
+export function readOneActiveMigrated(raw: unknown): { oneActiveMigrated?: string[] } {
+  if (!Array.isArray(raw)) return {};
+  return { oneActiveMigrated: raw.filter((id): id is string => typeof id === "string") };
+}
+
 /**
  * One-time migration for accounts connected before one-active mode existed:
  * pins the earliest-created enabled account of each one-active provider that
