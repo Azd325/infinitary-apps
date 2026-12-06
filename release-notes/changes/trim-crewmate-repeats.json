@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "trim-crewmate-repeats",
+      "reason": "Internal crewmate instruction trim: removes repeats between the evidence, temporary-folder and card-body notes and the card tool, says the report tool's delivered-length rule once, points prepare_change's required actions at the card tool's rules, and moves how a declared heavy run waits and what stays reserved into infinitary-load-axi's help; people using the app notice nothing."
+    }
+  ]
+}
