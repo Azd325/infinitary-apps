@@ -9,7 +9,7 @@
  * tool, and the test reads the card as shown, the record and what the
  * crewmate heard.
  */
-import { DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
+import { CARD_LEAVE, DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import {
@@ -117,6 +117,7 @@ describe("the app's Decline", () => {
     });
     await h.endTurn();
     const card = h.shown() as Card;
+    expect(card.corner?.restWords).toBe(CARD_LEAVE.decision.restWords);
     expect(() => h.supervisor.cards.close(card.id, { kind: "firstmate" })).toThrow(
       /Decline or a choice[\s\S]*reply[\s\S]*Decline ends it/,
     );
@@ -167,6 +168,7 @@ describe("the app's Decline", () => {
       ["neither", true],
       ["full", undefined],
     ]);
+    expect(h.shown()?.corner?.restWords).toBe(CARD_LEAVE.note.restWords);
   });
 
   it("stays off a merge card", async () => {
@@ -191,5 +193,6 @@ describe("the app's Decline", () => {
       ],
     });
     expect(h.shown()?.actions.map((action) => action.id)).toEqual(["merge"]);
+    expect(h.shown()?.corner?.restWords).toBe(CARD_LEAVE.note.restWords);
   });
 });

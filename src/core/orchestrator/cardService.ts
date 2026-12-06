@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { withAppDecline } from "@shared/cardDecline";
+import { appDeclineOf, withAppDecline } from "@shared/cardDecline";
 import {
   ANSWER_DONE_LABEL,
   cardCornerOf,
@@ -779,14 +779,14 @@ export class CardService {
    */
   private onTheStage(card: Card): Card {
     const shown = this.stageVersion(card);
+    const kind = cardPresentation(shown);
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     const answer = record && this.answerNoteForTask(record.id);
     return {
       ...shown,
-      corner: cardCornerOf(cardPresentation(shown)),
-      ...(cardPresentation(shown) === "note"
-        ? { noteDone: noteDoneOf(record?.key, answer?.id === shown.id) }
-        : {}),
+      corner:
+        kind === "decision" && !appDeclineOf(shown) ? cardCornerOf("note") : cardCornerOf(kind),
+      ...(kind === "note" ? { noteDone: noteDoneOf(record?.key, answer?.id === shown.id) } : {}),
       // A phone from before every note had its button still draws Done here.
       ...(answer?.id === shown.id && record
         ? {

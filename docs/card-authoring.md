@@ -44,7 +44,7 @@ An available crewmate shows its own findings and decisions on its own card, rath
 A note is never a progress update; routine progress belongs in the quiet feed, and emitting zero cards is correct when nothing needs them.
 
 Every card has one minimize corner that only puts it away and never ends a task (INF-1879); named buttons make decisions and Done receipts an answer.
-Putting a decision or pending note away sends no choice, refusal or close steer to its author (`docs/card-threads.md`), and a decision's Put aside rest words say it still waits on the captain and that Decline ends it.
+Putting a decision or pending note away sends no choice, refusal or close steer to its author (`docs/card-threads.md`), and a decision carrying the app's Decline says on Put aside that it still waits on the captain and that Decline ends it (merge cards, app cards, notes and decisions with their own marked no keep the shared Put aside words).
 So a card never offers a "Keep" or "Dismiss" button of its own; a decision's way out without a pick is a choice, its author's own marked one or the app's Decline.
 
 ### The preview is the decision
