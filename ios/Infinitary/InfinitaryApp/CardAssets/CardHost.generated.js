@@ -20572,6 +20572,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `“${card}”에서 답장함`;
       case "pt-BR":
         return `Você respondeu em “${card}”`;
+      case "vi":
+        return `Bạn đã trả lời trên “${card}”`;
       case "zh-Hans":
         return `你在“${card}”上回复了`;
       case "zh-Hant":
@@ -20814,6 +20816,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내가 답장함`;
       case "pt-BR":
         return `Você respondeu`;
+      case "vi":
+        return `Bạn đã trả lời`;
       case "zh-Hans":
         return `你回复了`;
       case "zh-Hant":
