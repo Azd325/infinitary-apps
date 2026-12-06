@@ -46,10 +46,7 @@ import {
   editPolicies,
   repairTurn,
 } from "../../../tests/helpers/crewHarnessGit";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { initAttachmentsDir } from "../attachments";
-import { initOverflowDir } from "../overflow";
 import { standingBaselineChecks } from "../tasks/dependencyWaits";
 import { seedTask } from "../tasks/seedTask";
 import { CHECK_FAILS_ON_MAIN_WORDS } from "./checkVerdicts";
@@ -317,7 +314,7 @@ describe("CrewSupervisor", () => {
       // "words typed beside a card button reach exactly one reader": the
       // first mate hears them in the carried-out choice, and the crewmate's
       // lane in the override of its checks (cardActions.wordsReader.test.ts
-      // checks every other button).
+      // checks the other buttons it lists).
       it.each([
         { field: "words alone", carried: {} },
         {
