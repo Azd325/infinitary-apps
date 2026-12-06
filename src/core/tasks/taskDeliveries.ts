@@ -1718,9 +1718,12 @@ function captainMergeClick(
   if (!card) return undefined;
   const revision = spent
     ? clickedStoryRevision(record)
-    : record.delivery?.completionOffers?.find(
-        (offer) => offer.cardId === card.id && offer.offerId === card.offerId,
-      )?.presentationRevision;
+    : keptRevision(
+        record,
+        record.delivery?.completionOffers?.find(
+          (offer) => offer.cardId === card.id && offer.offerId === card.offerId,
+        )?.presentationRevision,
+      );
   return revision === undefined ? undefined : { card: card.id, revision };
 }
 
@@ -1749,7 +1752,30 @@ function clickedStoryRevision(record: TaskRecord): number | undefined {
   if (approval.review) return undefined;
   const ledger = record.delivery?.presentation;
   if (approval.target.branch !== (ledger?.branch ?? record.branch)) return undefined;
-  return record.delivery?.completionOffers?.find(
-    (offer) => offer.cardId === approval.card.id && offer.offerId === approval.card.offerId,
-  )?.presentationRevision;
+  return keptRevision(
+    record,
+    record.delivery?.completionOffers?.find(
+      (offer) => offer.cardId === approval.card.id && offer.offerId === approval.card.offerId,
+    )?.presentationRevision,
+  );
+}
+
+/**
+ * The saved revision that carries a card's shown revision now. An accepted
+ * repair has the host save the shown story again at the repaired version,
+ * with the same words, as a new revision naming it by `refreshOf`; the
+ * ledger then keeps only its newest and its bound revision, so the shown one
+ * is gone (INF-8706: a batched merge after a repair filed none of its
+ * clicked card's after-merge steps). The shown revision itself when no save carries it.
+ */
+function keptRevision(record: TaskRecord, shown: number | undefined): number | undefined {
+  const ledger = record.delivery?.presentation;
+  if (shown === undefined || !ledger) return shown;
+  if (ledger.revisions.some((story) => story.revision === shown)) return shown;
+  const refreshed = [ledger.published, ledger.publication, ledger.completion].find(
+    (bound) => bound?.refreshOf === shown,
+  );
+  return refreshed && ledger.revisions.some((story) => story.revision === refreshed.revision)
+    ? refreshed.revision
+    : shown;
 }

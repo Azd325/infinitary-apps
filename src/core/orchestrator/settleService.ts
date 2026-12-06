@@ -1,5 +1,9 @@
 import { existsSync } from "node:fs";
-import type { FiledAfterMergeStep, FirstmateAfterMergeStep } from "@shared/afterMerge";
+import type {
+  AfterMergeShown,
+  FiledAfterMergeStep,
+  FirstmateAfterMergeStep,
+} from "@shared/afterMerge";
 import { isRoutineMergeCard, isStoryNote, keepsTaskOpen } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { currentCheckStatus } from "@shared/checkSnapshot";
@@ -1474,10 +1478,16 @@ export class SettleService {
     const firstmateSteps = wentThrough
       ? this.host.tasks.delivery.firstmateAfterMergeSteps(taskId)
       : [];
+    // A clicked card's steps the merge filed none of wake it too, naming them.
+    const unfiled =
+      wentThrough && afterMerge.length === 0 && firstmateSteps.length === 0
+        ? this.unfiledShownSteps(taskId, clicked)
+        : [];
     if (
       wentThrough &&
       afterMerge.length === 0 &&
       firstmateSteps.length === 0 &&
+      unfiled.length === 0 &&
       !this.freesWorkAwaitingStart(taskId)
     )
       return;
@@ -1489,7 +1499,47 @@ export class SettleService {
       afterMerge,
       clicked,
       firstmateSteps,
+      unfiled,
     );
+  }
+
+  /**
+   * The after-merge steps the merge card the captain clicked showed, when the
+   * merge that went through filed none of them: the click trusted they
+   * follow, so the task's record says so, once. Read from the clicked offer
+   * as recorded, never from the story the merge read, which is what missed
+   * them. Empty when no click is kept or the card showed no step.
+   */
+  private unfiledShownSteps(taskId: string, clicked: boolean): AfterMergeShown[] {
+    const record = this.host.tasks.get(taskId);
+    // The click as `captainMergeClick` reads it: a spent kept approval's
+    // card when the captain gave it, else the captain's own click with none.
+    const approval = record?.delivery?.mergeAuthorization;
+    const spent = approval?.status === "consumed" && approval.receipt ? approval : undefined;
+    const click = record?.delivery?.mergeClick;
+    const card = spent
+      ? spent.issuer === "captain"
+        ? spent.card
+        : undefined
+      : clicked && click
+        ? { id: click.cardId, offerId: click.offerId }
+        : undefined;
+    if (!record || !card) return [];
+    const shown = this.host.offeredAfterMerge?.(card.id, card.offerId) ?? [];
+    if (shown.length === 0) return shown;
+    const fact = said("mergedFiledNoShownStep", {
+      steps: shown.map((step) => `"${step.title}"`).join(", "),
+    });
+    this.host.tasks.note(taskId, englishOf(fact), {
+      news: true,
+      feed: false,
+      actor: "host",
+      data: {
+        said: fact,
+        afterMergeUnfiled: { card: card.id, offer: card.offerId, steps: shown },
+      },
+    });
+    return shown;
   }
 
   /**
@@ -1557,6 +1607,7 @@ export class SettleService {
     afterMerge: FiledAfterMergeStep[] = [],
     clicked = true,
     firstmateSteps: FirstmateAfterMergeStep[] = [],
+    unfiledSteps: AfterMergeShown[] = [],
   ): void {
     if (result.contention) return;
     this.host.notifyOp(
@@ -1574,6 +1625,7 @@ export class SettleService {
           ...(result.refusal ? { refusal: result.refusal } : {}),
           ...(afterMerge.length ? { afterMerge } : {}),
           ...(firstmateSteps.length ? { firstmateSteps } : {}),
+          ...(unfiledSteps.length ? { unfiledSteps } : {}),
         },
       },
       "agent",

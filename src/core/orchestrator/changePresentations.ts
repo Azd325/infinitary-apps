@@ -70,6 +70,7 @@ import { noteStep } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
+import { standingClickRevision } from "./mergeAuthorization";
 import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
@@ -1340,6 +1341,10 @@ export class ChangePresentations {
     update: (record: ChangePresentationRecord | undefined) => ChangePresentationRecord,
   ): Promise<void> {
     const previous = this.options.tasks.delivery.changePresentation(taskId, branch);
+    const clicked = standingClickRevision(
+      this.options.tasks.get(taskId)?.delivery,
+      branch ?? previous?.branch,
+    );
     this.options.tasks.delivery.updateChangePresentation(
       taskId,
       (record) => {
@@ -1350,6 +1355,7 @@ export class ChangePresentations {
           revisions: next.revisions.filter(
             (story) =>
               story.revision === newest ||
+              story.revision === clicked ||
               story.revision ===
                 (next.completion?.revision ??
                   next.published?.revision ??
