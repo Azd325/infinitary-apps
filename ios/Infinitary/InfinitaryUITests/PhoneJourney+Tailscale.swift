@@ -67,7 +67,7 @@ extension PhoneJourney {
             .completed,
             "Turning on Tailscale in this app must show the signed-in device and IP: \(state.label)"
         )
-        picture("tailscale-settings-on")
+        try await appearances("tailscale-settings-on", showing: toggle)
 
         tapOnPhone(toggle)
         XCTAssertEqual(
