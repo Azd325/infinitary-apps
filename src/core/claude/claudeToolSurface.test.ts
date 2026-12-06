@@ -712,7 +712,7 @@ describe("what the Claude client adds to the Firstmate seat", () => {
         cwd: b.cwd,
         sessionsDir: join(b.home, "firstmate", "sessions"),
         binding: { backend: "claude", accountId: "acct_census" },
-        model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
+        model: { provider: "anthropic-claude", id: "claude-haiku-4-5" },
         tools,
         instructions: { text: "Answer in one line.", sha: "sha-instructions" },
       });
@@ -777,7 +777,7 @@ describe("the accepted plan through the real Claude client", () => {
       timeout: 180_000,
     },
     async ({ test, key }) => {
-      const model = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+      const model = { provider: "anthropic-claude", id: "claude-haiku-4-5" };
       const host = await approvalHost(test, scratchDir("accepted-plan-transport-"), model, []);
       const api = await startStubApi();
       try {
@@ -931,7 +931,7 @@ describe("a first mate tool result past the client's default band", () => {
         cwd: box.cwd,
         sessionsDir: join(box.home, "firstmate", "sessions"),
         binding: { backend: "claude", accountId: "acct_fixture" },
-        model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
+        model: { provider: "anthropic-claude", id: "claude-haiku-4-5" },
         tools,
       });
       await session.prompt("Read INF-91.");
@@ -978,14 +978,16 @@ function namedOnly(request: StubRequest): string[] {
     .filter((line) => /^[A-Za-z][\w-]*$/.test(line));
 }
 
-// INF-4201, the captain's answers: a Claude crewmate loses Workflow,
-// ScheduleWakeup, ReportFindings and ListAgents, is sent only the kept client
-// tools whole, and gets every other client tool by name only, loaded when it
-// searches for one. The installed client answers the tools plugin's
-// `tool.describe`; the SDK's own copy (2.1.234) has no such event and sends
-// those tools whole, which a session on it must survive.
+// INF-4201, the captain's answers: a Claude crewmate is sent only the kept
+// client tools whole and every other client tool by name only, loaded when it
+// searches for one. The installed client answers the app's tools plugin's
+// `tool.describe`; the SDK's own copy (2.1.234) has no such event, nor
+// ToolSearch, and sends its tools whole, which a session on it must survive.
+// The four tools a crewmate loses are served only to a signed-in client, so
+// no hermetic run can show them gone (`claudeClientTools.test.ts` holds the
+// option that removes them).
 describe("which client tools a Claude crewmate is sent", () => {
-  it("removes four, sends the kept ones and the app's whole, and the rest by name only", {
+  it("sends the kept client tools and the app's whole, and the rest by name only", {
     timeout: 180_000,
   }, async () => {
     const installed = resolveClaudeExecutable();
@@ -1053,13 +1055,9 @@ describe("which client tools a Claude crewmate is sent", () => {
       );
       const own = tools.filter((tool) => !tool.name.startsWith("mcp__"));
       const whole = (tool: ServedTool) => tool.defer_loading !== true;
-      const removed = ["Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents"];
       const kept = ["Bash", "Read", "Edit", "Write", "Skill", "ToolSearch", "Agent"];
-      expect(own.filter((tool) => removed.includes(tool.name)).map((tool) => tool.name)).toEqual(
-        [],
-      );
       const listed = opening ? namedOnly(opening) : [];
-      expect(listed.filter((name) => removed.includes(name) || kept.includes(name))).toEqual([]);
+      expect(listed.filter((name) => kept.includes(name))).toEqual([]);
       const sentWhole = own.filter(whole).map((tool) => tool.name);
       // Only a client with `tool.describe` sends the rest by name only; the
       // SDK's copy, which has no ToolSearch either, sends every tool whole.
