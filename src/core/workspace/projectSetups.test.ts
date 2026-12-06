@@ -876,6 +876,60 @@ describe("batch project-setup proposals", () => {
       expect(wakes).toHaveLength(2);
     });
 
+    it("clears a batch row's waiting clone when a second add on the batch unticks that row", async () => {
+      const { setups, cards, wakes } = makeHarness(async (spec) => ({
+        name: spec.kind === "clone" ? (spec.name ?? "alori") : "local",
+        origin: spec.kind === "clone" ? spec.origin : null,
+        host: spec.kind === "clone" ? { kind: "github", name: "github.com" } : null,
+        startsGit: false,
+      }));
+      const localSpec: RepoSetupSpec = { kind: "init", name: "local" };
+      await setups.propose({
+        kind: "batch",
+        work: "work on batch",
+        projects: [
+          { kind: "clone", origin: "https://github.com/octo/alori.git", name: "alori" },
+          localSpec,
+        ],
+      });
+      const addEffect = cards[0]?.actions[0]?.effect;
+      if (addEffect?.kind !== "host") throw new Error("expected host effect");
+
+      const setupSpecs: string[] = [];
+      setups.bindDispatch((async (channel: string, args: unknown[]) => {
+        if (channel === "inf:repos:setup") {
+          const spec = args[0] as RepoSetupSpec;
+          setupSpecs.push(spec.kind);
+          if (spec.kind === "clone") {
+            const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
+            throw new SignInRequiredError(refusal.text, refusal);
+          }
+          return {
+            created: true,
+            repo: repoView("r-local", "local", "/tmp/local", null),
+          };
+        }
+        throw new Error(`unexpected ${channel}`);
+      }) as CoreDispatch);
+
+      // First batch add ticks both rows; the clone fails with Not signed in.
+      await setups.add(addEffect.arg);
+      expect(setupSpecs).toEqual(["clone", "init"]);
+      expect(wakes).toHaveLength(1);
+
+      // Second batch add unticks the failed clone row and keeps only the local row.
+      await setups.add(addEffect.arg, [
+        { name: SETUP_CARD_FIELDS.include, values: [setupRowToken(localSpec)], changed: true },
+      ]);
+      expect(setupSpecs).toEqual(["clone", "init", "init"]);
+      expect(wakes).toHaveLength(2);
+
+      // Signing in later must not retry the unticked clone row.
+      expect(await setups.resumeAfterSignIn("github.com")).toBe(0);
+      expect(setupSpecs).toEqual(["clone", "init", "init"]);
+      expect(wakes).toHaveLength(2);
+    });
+
     it("resumes multiple failed batch clones together into one batch wake carrying shared work", async () => {
       const { setups, cards, wakes } = makeHarness(async (spec) => ({
         name: spec.kind === "clone" ? (spec.name ?? "cloned") : "local",
