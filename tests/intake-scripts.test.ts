@@ -502,7 +502,9 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
     expect(stableWithAlpha.problems.some((p) => p.check === "alpha-sentence")).toBe(true);
   });
 
-  it("checks quoted STRATEGY.md lines verbatim against main (incident 21)", () => {
+  it("checks quoted STRATEGY.md lines verbatim against the version it names (incident 21)", () => {
+    // A test checkout holds only the version under test, with no main branch, so the test names HEAD;
+    // the crew's own runs read main, the script's default.
     const misquote = [
       templates.crewmateLine,
       "",
@@ -515,9 +517,16 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
       author: "contributor-184",
       itemKind: "pull",
       cwd: REPO_ROOT,
+      strategyRef: "HEAD",
     });
     expect(bad.ok).toBe(false);
-    expect(bad.problems.some((p) => p.check === "strategy-quote")).toBe(true);
+    expect(bad.problems).toEqual([
+      {
+        check: "strategy-quote",
+        message:
+          'Quoted STRATEGY.md line is not present verbatim on HEAD: "Infinitary hosts every workspace in the cloud."',
+      },
+    ]);
 
     const exactQuote = [
       templates.crewmateLine,
@@ -531,6 +540,7 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
       author: "contributor-184",
       itemKind: "pull",
       cwd: REPO_ROOT,
+      strategyRef: "HEAD",
     });
     expect(good).toEqual({ ok: true, disposition: "accepted", problems: [] });
   });
