@@ -103132,6 +103132,12 @@
               "consumed"
             ]
           },
+          "greetingState": {
+            "type": "string",
+            "enum": [
+              "stage"
+            ]
+          },
           "welcomeCardId": {
             "type": "string"
           },
@@ -103262,6 +103268,12 @@
               "pending",
               "skipped",
               "consumed"
+            ]
+          },
+          "greetingState": {
+            "type": "string",
+            "enum": [
+              "stage"
             ]
           },
           "welcomeCardId": {

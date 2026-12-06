@@ -2,7 +2,6 @@ import { RELEASE_NOTES_PICTURE_OWNER } from "@shared/cardPictures";
 import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { GITHUB_COM } from "@shared/forge";
-import { WELCOME_NOTE } from "@shared/welcome";
 import type { DeviceSetup } from "./devices/deviceSetup";
 import type { CoreEventSink } from "./events";
 import { crewFacts, FirstRunService, hasPriorActivity, presentFirstCrewmateNote } from "./firstRun";
@@ -139,14 +138,6 @@ export function startFirstLaunch(options: {
       hasPriorActivity({ tasks: options.tasks, cards: options.cards, repos: options.repos }),
     hasConnections: () => vault.mayHoldAccounts() || options.hasConnections(),
     ...crewFacts(options.tasks),
-    createWelcome: (consume) => {
-      // The welcome takes no reply - the message box under it is where to
-      // type - and is the regular card its picture was drawn for.
-      supervisor.cards.addRecordedFirstmateNote(WELCOME_NOTE, consume, {
-        replies: false,
-        width: "regular",
-      });
-    },
     createFirstCrewmateNote: presentFirstCrewmateNote(supervisor.cards),
     getCard: (cardId) => supervisor.cards.get(cardId),
     isTypingInCard: (cardId) => options.cardDrafts.hasReplyDraft(cardId),
@@ -229,6 +220,7 @@ export function startFirstLaunch(options: {
     },
     captainTurnAccepted: () => {
       firstRun.noteCaptainTurn();
+      if (releaseNotes?.awaitingWelcome) releaseNotes.reconcile();
     },
     crewmateStarted: (taskId) => {
       firstRun.noteCrewmateStarted(taskId);
