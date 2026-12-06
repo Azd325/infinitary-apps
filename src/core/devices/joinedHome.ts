@@ -156,6 +156,11 @@ export class JoinedHome {
     private readonly onProblem: (text: string) => void = (text) => console.warn(`[joined] ${text}`),
   ) {}
 
+  /** The folder this store keeps, which the list of kept first mates shares (`./firstMates.ts`). */
+  folder(): string {
+    return this.dir;
+  }
+
   /**
    * The Mac this app controls, or null when it controls none. A file that
    * cannot be read is none: the app holds Firstmate itself, and says so once
@@ -348,17 +353,17 @@ export class JoinedHome {
    * Stops controlling it: the grant and its key are deleted, and one note says
    * which Mac and why. With `unfinished`, a computer that runs work notes too
    * that removing what Firstmate set up here has begun and not finished; with
-   * `deviceId`, which device on that Mac's list this was.
+   * `deviceId`, which device on that Mac's list this was; with `keepLook`,
+   * this computer's own look stays for the other first mates it keeps.
    */
-  leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string): void {
-    rmSync(join(this.dir, HOME_FILE), { force: true });
-    rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
-    rmSync(join(this.dir, LOOK_FILE), { force: true });
-    rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
-    rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
-    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
-    rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
-    rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
+  leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string, keepLook = false): void {
+    this.dropGrant();
+    // The look stays while this computer keeps other first mates, which share it.
+    if (!keepLook) {
+      rmSync(join(this.dir, LOOK_FILE), { force: true });
+      rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
+      rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
+    }
     this.write(LEFT_FILE, {
       version: 1,
       ...note,
@@ -374,6 +379,15 @@ export class JoinedHome {
 
   markOwnListJoined(): void {
     this.write(OWN_LIST_JOINED_FILE, { version: 1 });
+  }
+
+  /** Deletes the grant and what belongs to it alone, as Leave does, without a note. */
+  dropGrant(): void {
+    rmSync(join(this.dir, HOME_FILE), { force: true });
+    rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
+    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
+    rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
+    rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
   }
 
   /** Notes that this app kept its own first mate when the grant for `deviceId` came. */
