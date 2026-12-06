@@ -73,6 +73,7 @@
   "accountsConnectNoBrowserCodex": "Aucun navigateur ne s’est ouvert. Copiez l’adresse de connexion ci-dessous et ouvrez-la dans un navigateur, ou annulez et choisissez Device code login (headless).",
   "accountsConnectNotSignedIn": "non connecté",
   "accountsConnectNotSignedInYet": "{provider} n’est pas encore connecté sur {here}.",
+  "accountsConnectOpenFailed": "Impossible d’ouvrir un navigateur pour ce lien.",
   "accountsConnectOpenSignIn": "Ouvrir la page de connexion",
   "accountsConnectProvider": "Connecter {provider}",
   "accountsConnectSubmit": "Envoyer",

@@ -15834,7 +15834,9 @@ ${events}` : prompt;
      */
     expiresAt: number().optional(),
     /** Set when the system opener could not launch a browser for this address. */
-    openFailed: boolean().optional()
+    openFailed: boolean().optional(),
+    /** Set when this sign-in flow offered Pi's headless device_code method. */
+    deviceCodeOption: boolean().optional()
   });
   _enum(["pi", "claude", "antigravity"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";

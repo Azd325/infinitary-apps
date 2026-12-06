@@ -73,6 +73,7 @@
   {"said":{"m":"accountsConnectNoBrowserCodex"},"words":"No browser opened. Copy the sign-in address below and open it in a browser, or cancel and choose Device code login (headless)."},
   {"said":{"m":"accountsConnectNotSignedIn"},"words":"not signed in"},
   {"said":{"m":"accountsConnectNotSignedInYet","a":{"here":"‹here›","provider":"‹provider›"}},"words":"‹provider› is not signed in on ‹here› yet."},
+  {"said":{"m":"accountsConnectOpenFailed"},"words":"Could not open a browser for this link."},
   {"said":{"m":"accountsConnectOpenSignIn"},"words":"Open the sign-in page"},
   {"said":{"m":"accountsConnectProvider","a":{"provider":"‹provider›"}},"words":"Connect ‹provider›"},
   {"said":{"m":"accountsConnectSubmit"},"words":"Submit"},

@@ -21113,6 +21113,9 @@
                           },
                           "openFailed": {
                             "type": "boolean"
+                          },
+                          "deviceCodeOption": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -21253,6 +21256,9 @@
                             "type": "number"
                           },
                           "openFailed": {
+                            "type": "boolean"
+                          },
+                          "deviceCodeOption": {
                             "type": "boolean"
                           }
                         },
@@ -131013,6 +131019,9 @@
                           },
                           "openFailed": {
                             "type": "boolean"
+                          },
+                          "deviceCodeOption": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -137550,6 +137559,9 @@
             "type": "number"
           },
           "openFailed": {
+            "type": "boolean"
+          },
+          "deviceCodeOption": {
             "type": "boolean"
           }
         },
@@ -149892,6 +149904,9 @@
                           },
                           "openFailed": {
                             "type": "boolean"
+                          },
+                          "deviceCodeOption": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -150032,6 +150047,9 @@
                             "type": "number"
                           },
                           "openFailed": {
+                            "type": "boolean"
+                          },
+                          "deviceCodeOption": {
                             "type": "boolean"
                           }
                         },
@@ -150256,6 +150274,9 @@
                         "type": "number"
                       },
                       "openFailed": {
+                        "type": "boolean"
+                      },
+                      "deviceCodeOption": {
                         "type": "boolean"
                       }
                     },

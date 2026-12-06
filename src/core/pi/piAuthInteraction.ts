@@ -25,8 +25,15 @@ export function buildAuthInteraction(
   bridge: AuthInteractionBridge,
   options: AuthInteractionOptions = {},
 ): Parameters<ModelRuntime["login"]>[2] {
+  let offeredDeviceCode = false;
   return {
     prompt: async (prompt) => {
+      if (
+        prompt.type === "select" &&
+        prompt.options.some((option) => option.id === "device_code")
+      ) {
+        offeredDeviceCode = true;
+      }
       const known = options.answer?.(prompt);
       if (known !== undefined) return known;
       const reply = bridge.prompt({
@@ -62,6 +69,7 @@ export function buildAuthInteraction(
           kind: "auth_url",
           message: event.instructions ?? "Finish signing in with your browser.",
           url: event.url,
+          ...(offeredDeviceCode ? { deviceCodeOption: true } : {}),
         };
         const opening = bridge.openExternal(event.url);
         bridge.notify(notice);

@@ -73,6 +73,7 @@
   "accountsConnectNoBrowserCodex": "لم يُفتح أي متصفح. انسخ عنوان تسجيل الدخول أدناه وافتحه في متصفح، أو ألغِ واختر Device code login (headless).",
   "accountsConnectNotSignedIn": "لم يُسجَّل الدخول",
   "accountsConnectNotSignedInYet": "لم يُسجَّل الدخول إلى {provider} على {here} بعد.",
+  "accountsConnectOpenFailed": "تعذّر فتح متصفح لهذا الرابط.",
   "accountsConnectOpenSignIn": "فتح صفحة تسجيل الدخول",
   "accountsConnectProvider": "ربط {provider}",
   "accountsConnectSubmit": "إرسال",

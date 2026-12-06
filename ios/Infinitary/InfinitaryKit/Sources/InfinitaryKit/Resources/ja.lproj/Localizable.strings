@@ -73,6 +73,7 @@
 "accountsConnectNoBrowserCodex" = "ブラウザーが開きませんでした。下のサインインアドレスをコピーしてブラウザーで開くか、キャンセルして Device code login (headless) を選んでください。";
 "accountsConnectNotSignedIn" = "未サインイン";
 "accountsConnectNotSignedInYet" = "%1$@ ではまだ %2$@ にサインインしていません。";
+"accountsConnectOpenFailed" = "このリンクをブラウザーで開けませんでした。";
 "accountsConnectOpenSignIn" = "サインインページを開く";
 "accountsConnectProvider" = "%1$@ に接続";
 "accountsConnectSubmit" = "送信";

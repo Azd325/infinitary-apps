@@ -73,6 +73,7 @@
 "accountsConnectNoBrowserCodex" = "No browser opened. Copy the sign-in address below and open it in a browser, or cancel and choose Device code login (headless).";
 "accountsConnectNotSignedIn" = "not signed in";
 "accountsConnectNotSignedInYet" = "%2$@ is not signed in on %1$@ yet.";
+"accountsConnectOpenFailed" = "Could not open a browser for this link.";
 "accountsConnectOpenSignIn" = "Open the sign-in page";
 "accountsConnectProvider" = "Connect %1$@";
 "accountsConnectSubmit" = "Submit";

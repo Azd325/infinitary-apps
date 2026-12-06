@@ -8531,6 +8531,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${provider} is not signed in on ${here} yet.`;
   }
+  function accountsConnectOpenFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر فتح متصفح لهذا الرابط.`;
+      case "de":
+        return `Für diesen Link konnte kein Browser geöffnet werden.`;
+      case "es":
+        return `No se pudo abrir un navegador para este enlace.`;
+      case "fr":
+        return `Impossible d’ouvrir un navigateur pour ce lien.`;
+      case "ja":
+        return `このリンクをブラウザーで開けませんでした。`;
+      case "ko":
+        return `이 링크를 브라우저에서 열 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível abrir um navegador para este link.`;
+      case "zh-Hans":
+        return `无法在浏览器中打开此链接。`;
+      case "zh-Hant":
+        return `無法在瀏覽器中開啟此連結。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ öþéñ á ƀŕöŵšéŕ ƒöŕ ţĥîš ļîñķ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not open a browser for this link.‬`;
+    }
+    return `Could not open a browser for this link.`;
+  }
   function accountsConnectOpenSignIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -150551,6 +150578,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectNoBrowserCodex,
     accountsConnectNotSignedIn,
     accountsConnectNotSignedInYet,
+    accountsConnectOpenFailed,
     accountsConnectOpenSignIn,
     accountsConnectProvider,
     accountsConnectSubmit,
@@ -155448,6 +155476,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectNoBrowserCodex": [],
     "accountsConnectNotSignedIn": [],
     "accountsConnectNotSignedInYet": ["here", "provider"],
+    "accountsConnectOpenFailed": [],
     "accountsConnectOpenSignIn": [],
     "accountsConnectProvider": ["provider"],
     "accountsConnectSubmit": [],
@@ -172902,7 +172931,9 @@ ${startersHtml()}`;
      */
     expiresAt: number().optional(),
     /** Set when the system opener could not launch a browser for this address. */
-    openFailed: boolean().optional()
+    openFailed: boolean().optional(),
+    /** Set when this sign-in flow offered Pi's headless device_code method. */
+    deviceCodeOption: boolean().optional()
   });
   _enum(["pi", "claude", "antigravity"]);
   const STATUS_PATTERNS = [

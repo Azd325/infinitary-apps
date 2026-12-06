@@ -17,6 +17,7 @@ const CODEX_NOTICE: AuthNotice = {
   kind: "auth_url",
   message: "A browser window should open. Complete login to finish.",
   url: CODEX_URL,
+  deviceCodeOption: true,
 };
 
 test("auth_url step copies the sign-in address and reports opener failure", async () => {

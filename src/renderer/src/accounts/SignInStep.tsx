@@ -2,7 +2,6 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   CLAUDE_PROVIDER_ID,
   CODE_STEP_WORDS,
-  CODEX_PROVIDER_ID,
   catalogEntry,
   githubEnterpriseHost,
 } from "@shared/providers";
@@ -289,7 +288,7 @@ function NoticeLine({
           data-sign-in-open-failed=""
           style={{ marginTop: 8 }}
         >
-          {notice.providerId === CODEX_PROVIDER_ID
+          {notice.deviceCodeOption
             ? m.accountsConnectNoBrowserCodex()
             : m.accountsConnectNoBrowser()}
         </p>

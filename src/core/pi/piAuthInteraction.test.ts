@@ -86,11 +86,20 @@ describe("buildAuthInteraction", () => {
   });
 
   // Intent: issue #616 (INF-9630) - when openExternal fails, keep the sign-in
-  // alive and notify openFailed so the UI shows the alert and copyable URL.
-  it("notifies openFailed with the authorize url when openExternal rejects", async () => {
+  // alive and notify openFailed so the UI shows the alert and copyable URL,
+  // setting deviceCodeOption only when Pi's select offered device_code.
+  it("notifies openFailed with deviceCodeOption when Pi's select offered device_code", async () => {
     const capture = bridge();
-    capture.openError = new Error("xdg-open failed with exit code 3");
+    capture.openError = new Error("Could not open a browser for this link.");
     const interaction = buildAuthInteraction("openai-codex", "acct_1", capture);
+    await interaction.prompt({
+      type: "select",
+      message: "Select OpenAI Codex login method:",
+      options: [
+        { id: "browser", label: "Browser login (default)" },
+        { id: "device_code", label: "Device code login (headless)" },
+      ],
+    });
     interaction.notify({
       type: "auth_url",
       url: "https://auth.openai.com/oauth/authorize?client_id=app",
@@ -106,7 +115,28 @@ describe("buildAuthInteraction", () => {
       accountId: "acct_1",
       url: "https://auth.openai.com/oauth/authorize?client_id=app",
       openFailed: true,
+      deviceCodeOption: true,
     });
+  });
+
+  it("omits deviceCodeOption on openFailed when no device_code option was offered", async () => {
+    const capture = bridge();
+    capture.openError = new Error("Could not open a browser for this link.");
+    const interaction = buildAuthInteraction("openai-codex", "acct_1", capture);
+    interaction.notify({
+      type: "auth_url",
+      url: "https://auth.openai.com/oauth/authorize?client_id=app",
+      instructions: "A browser window should open. Complete login to finish.",
+    });
+
+    await vi.waitFor(() => {
+      expect(capture.notices).toHaveLength(2);
+    });
+    expect(capture.notices[1]).toMatchObject({
+      kind: "auth_url",
+      openFailed: true,
+    });
+    expect(capture.notices[1]?.deviceCodeOption).toBeUndefined();
   });
 
   it("cancels a raced prompt when its signal aborts", async () => {

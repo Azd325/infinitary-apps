@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { hostEnv } from "@core/hostEnv";
+import * as m from "@shared/i18n/messages.generated";
 
 /**
  * How long to watch `xdg-open` for an immediate failure before assuming it
@@ -16,9 +17,10 @@ export type LinuxOpenExternalOptions = {
 };
 
 /**
- * Open a URL on Linux via `xdg-open` using `hostEnv()`. Rejects when the
- * binary cannot be spawned or exits non-zero within `earlyExitMs`; resolves
- * on exit 0 or once `xdg-open` has stayed alive past the early-exit window.
+ * Open a URL on Linux via `xdg-open` using `hostEnv()`. Rejects with a catalog
+ * message when the binary cannot be spawned or exits non-zero within
+ * `earlyExitMs`; resolves on exit 0 or once `xdg-open` has stayed alive past
+ * the early-exit window.
  */
 export function openExternalOnLinux(
   url: string,
@@ -31,23 +33,11 @@ export function openExternalOnLinux(
   return new Promise<void>((resolve, reject) => {
     const child = spawn(command, [url], {
       env,
-      stdio: ["ignore", "ignore", "pipe"],
+      stdio: "ignore",
       detached: true,
     });
 
     let settled = false;
-    let stderr = "";
-    const onStderr = (chunk: Buffer) => {
-      stderr += chunk.toString("utf8");
-    };
-    child.stderr?.on("data", onStderr);
-
-    const detach = () => {
-      child.stderr?.off("data", onStderr);
-      child.stderr?.resume();
-      (child.stderr as { unref?: () => void } | null)?.unref?.();
-      child.unref();
-    };
 
     const finish = (error?: Error) => {
       if (settled) return;
@@ -61,25 +51,24 @@ export function openExternalOnLinux(
 
     const onError = (caught: NodeJS.ErrnoException) => {
       const code = caught.code ? ` (${caught.code})` : "";
-      // i18n-exempt: internal diagnostic error; the sign-in step renders its own catalog message
-      finish(new Error(`Could not start ${command}${code}: ${caught.message}`));
+      console.warn(`[infinitary] ${command} could not start${code}: ${caught.message}`);
+      finish(new Error(m.accountsConnectOpenFailed()));
     };
 
     const onExit = (code: number | null, signal: NodeJS.Signals | null) => {
       if (code === 0) {
-        detach();
+        child.unref();
         finish();
         return;
       }
-      const detail = stderr.trim();
-      // i18n-exempt: internal diagnostic error; the sign-in step renders its own catalog message
-      const why = signal ? `signal ${signal}` : `exit code ${code ?? "unknown"}`;
-      // i18n-exempt: internal diagnostic error; the sign-in step renders its own catalog message
-      finish(new Error(`${command} failed with ${why}${detail ? `: ${detail}` : ""}`));
+      console.warn(
+        `[infinitary] ${command} failed with ${signal ? `signal ${signal}` : `exit code ${code ?? "unknown"}`}`,
+      );
+      finish(new Error(m.accountsConnectOpenFailed()));
     };
 
     const timer = setTimeout(() => {
-      detach();
+      child.unref();
       finish();
     }, earlyExitMs);
 

@@ -73,6 +73,7 @@
   "accountsConnectNoBrowserCodex": "未開啟瀏覽器。請複製下方的登入網址並在瀏覽器中開啟，或取消並選擇 Device code login (headless)。",
   "accountsConnectNotSignedIn": "未登入",
   "accountsConnectNotSignedInYet": "{provider} 還沒在 {here} 上登入。",
+  "accountsConnectOpenFailed": "無法在瀏覽器中開啟此連結。",
   "accountsConnectOpenSignIn": "開啟登入頁面",
   "accountsConnectProvider": "連結 {provider}",
   "accountsConnectSubmit": "送出",

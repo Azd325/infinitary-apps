@@ -44,9 +44,9 @@ describe("this computer's sign-in that sends a page and a paste box together", (
   });
 
   // Intent: issue #616 & idea #513 - always show the sign-in address with Copy
-  // address, and on opener failure show a clear alert pointing Codex users to
-  // Device code login (headless).
-  it("shows a no-browser alert pointing Codex to Device code login (headless) while keeping the address", () => {
+  // address, and on opener failure show a clear alert pointing to Device code
+  // login (headless) only when the sign-in flow actually offered it.
+  it("shows a no-browser alert pointing to Device code login (headless) when deviceCodeOption is set", () => {
     const url = "https://auth.openai.com/oauth/authorize?client_id=app";
     const html = renderToStaticMarkup(
       <SignInStep
@@ -59,6 +59,7 @@ describe("this computer's sign-in that sends a page and a paste box together", (
             message: "A browser window should open. Complete login to finish.",
             url,
             openFailed: true,
+            deviceCodeOption: true,
           },
           prompt: {
             promptId: "p1",
@@ -76,6 +77,34 @@ describe("this computer's sign-in that sends a page and a paste box together", (
     expect(html).toContain('role="alert"');
     expect(html).toContain("No browser opened.");
     expect(html).toContain("Device code login (headless)");
+    expect(html).toContain(url);
+    expect(html).toContain("Copy address");
+  });
+
+  it("shows the general no-browser alert for Codex saved-reset sign-in when deviceCodeOption is absent", () => {
+    const url = "https://auth.openai.com/oauth/authorize?client_id=saved-reset";
+    const html = renderToStaticMarkup(
+      <SignInStep
+        flow={{
+          key: "codex:saved-reset",
+          providerId: "openai-codex",
+          notice: {
+            providerId: "openai-codex",
+            kind: "auth_url",
+            message:
+              "Sign in to the ChatGPT account of Personal in your browser, so Codex can use its saved reset.",
+            url,
+            openFailed: true,
+          },
+        }}
+        providerName="Codex"
+        onAnswer={noop}
+        onCancel={noop}
+      />,
+    );
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("No browser opened.");
+    expect(html).not.toContain("Device code login (headless)");
     expect(html).toContain(url);
     expect(html).toContain("Copy address");
   });

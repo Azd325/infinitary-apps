@@ -73,6 +73,7 @@
 "accountsConnectNoBrowserCodex" = "No se abrió ningún navegador. Copia la dirección de inicio de sesión de abajo y ábrela en un navegador, o cancela y elige Device code login (headless).";
 "accountsConnectNotSignedIn" = "sin iniciar sesión";
 "accountsConnectNotSignedInYet" = "%2$@ todavía no tiene la sesión iniciada en %1$@.";
+"accountsConnectOpenFailed" = "No se pudo abrir un navegador para este enlace.";
 "accountsConnectOpenSignIn" = "Abrir la página de inicio de sesión";
 "accountsConnectProvider" = "Conectar %1$@";
 "accountsConnectSubmit" = "Enviar";
