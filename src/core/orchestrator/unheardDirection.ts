@@ -41,9 +41,7 @@ export function unheardDirectionNotice(
   );
   const words = turn.typed && turn.asked.join("\n").trim() !== "";
   if (!words && clicks.length === 0) return undefined;
-  const carries = words
-    ? "words the captain typed"
-    : `the captain's click on card "${clicks.at(-1)?.card}"`;
+  const carries = words ? NOTICE.typed : NOTICE.click(clicks.at(-1)?.card ?? "");
   // The citation is the one the host would accept for this very change,
   // checked by the same rule a cited change meets, newest click first.
   const cite = [...(words ? ["turn"] : []), ...clicks.map((c) => c.cardId).reverse()].find(
@@ -56,32 +54,36 @@ export function unheardDirectionNotice(
   return (saved) => {
     const id = `d:${saved.direction.id}`;
     return [
-      `Not heard: this change cited no words of the captain's, though this turn carries ${carries}.`,
-      `Revision ${saved.direction.revision} of ${id} is saved on your judgment alone, so no crewmate can use it as the captain's yes.`,
+      NOTICE.notHeard(carries),
+      NOTICE.saved(saved.direction.revision, id),
       ...(replaced?.heard
-        ? [
-            `It replaced revision ${replaced.revision}, heard ${heardWhere(replaced.heard)}, so the yes that revision gave has ended.`,
-          ]
+        ? [NOTICE.ended(replaced.revision, NOTICE.where[replaced.heard.from](replaced.heard))]
         : []),
-      cite
-        ? `To save it heard, revise ${id} again with the same text and from "${cite}".`
-        : "None of this turn's words or clicks would pass as its citation.",
+      cite ? NOTICE.cite(id, cite) : NOTICE.noCite,
     ].join(" ");
   };
 }
 
-/** Where a revision was heard, in the words a citation names it by. */
-function heardWhere(heard: KnowledgeDirectionHeard): string {
-  switch (heard.from) {
-    case "turn":
-      return "from words the captain typed";
-    case "card":
-      return `on card ${heard.card ?? ""}${heard.title ? ` ("${heard.title}")` : ""}`;
-    case "crewmate-tab":
-      return `in ${heard.task ?? "a task"}'s Crewmate tab`;
-    case "standing":
-      return `from ${heard.task ?? "a task"}'s standing reply`;
-    case "window":
-      return "from the captain's own change in the window";
-  }
-}
+/** The notice's words, which only the first mate reads. */
+// i18n-exempt: served to the first mate, never shown to a person
+const NOTICE = {
+  typed: "words the captain typed",
+  click: (title: string) => `the captain's click on card "${title}"`,
+  notHeard: (carries: string) =>
+    `Not heard: this change cited no words of the captain's, though this turn carries ${carries}.`,
+  saved: (revision: number, id: string) =>
+    `Revision ${revision} of ${id} is saved on your judgment alone, so no crewmate can use it as the captain's yes.`,
+  ended: (revision: number, where: string) =>
+    `It replaced revision ${revision}, heard ${where}, so the yes that revision gave has ended.`,
+  cite: (id: string, from: string) =>
+    `To save it heard, revise ${id} again with the same text and from "${from}".`,
+  noCite: "None of this turn's words or clicks would pass as its citation.",
+  /** Where a revision was heard, in the words a citation names it by. */
+  where: {
+    turn: () => "from words the captain typed",
+    card: (heard) => `on card ${heard.card ?? ""}${heard.title ? ` ("${heard.title}")` : ""}`,
+    "crewmate-tab": (heard) => `in ${heard.task ?? "a task"}'s Crewmate tab`,
+    standing: (heard) => `from ${heard.task ?? "a task"}'s standing reply`,
+    window: () => "from the captain's own change in the window",
+  } satisfies Record<KnowledgeDirectionHeard["from"], (heard: KnowledgeDirectionHeard) => string>,
+};

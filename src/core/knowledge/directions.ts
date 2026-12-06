@@ -68,6 +68,7 @@ function matchId(rows: readonly DirectionRow[], bare: string): DirectionIdMatch 
   const [only] = named;
   if (only && named.length === 1) return { ok: true, id: only.id };
   if (named.length > 1)
+    // i18n-exempt: a refusal served to an agent, never shown to a person
     return {
       ok: false,
       why: "ambiguous",
@@ -76,11 +77,13 @@ function matchId(rows: readonly DirectionRow[], bare: string): DirectionIdMatch 
         .sort()
         .join(", ")}. Name the whole id.`,
     };
-  return {
-    ok: false,
-    why: "missing",
-    text: `No direction d:${bare} exists. Read your standing directions for its whole d: id, or a start of it of ${DIRECTION_ID_START_MIN} characters or more, and change that one; never add it again.`,
-  };
+  return { ok: false, why: "missing", text: missingDirection(bare) };
+}
+
+/** What a read or change naming no direction is told: read first, never add again. */
+// i18n-exempt: a refusal served to an agent, never shown to a person
+function missingDirection(bare: string): string {
+  return `No direction d:${bare} exists. Read your standing directions for its whole d: id, or a start of it of ${DIRECTION_ID_START_MIN} characters or more, and change that one; never add it again.`;
 }
 
 export class StandingDirections {
@@ -259,7 +262,7 @@ export class StandingDirections {
     const previous = rows.find((row) => row.id === id);
     if (change.op === "add" && previous)
       refuse("This direction already exists; revise it instead.");
-    if (change.op !== "add" && !previous) refuse(matchId([], id).text);
+    if (change.op !== "add" && !previous) refuse(missingDirection(id));
     if (
       previous &&
       change.op !== "add" &&
