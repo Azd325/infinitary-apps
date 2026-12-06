@@ -102,11 +102,9 @@ describe("a kept merge waiting in a line is not a stall (INF-4497 finding 2)", (
   });
 });
 
-// INF-9867 part 2, from the Dec 6 stall of INF-9808: its approval waited in
-// the batch line at one version while the builder had committed a newer one,
-// whose review sat idle holding findings. The line read as moving, the ladder
-// told the builder the wait was not a stall, and nothing moved for an hour.
-// An approval in line rests only while its version is the task's current one.
+// INF-9867 part 2: an approval in line rests only while its version is the
+// task's current one, so a builder past it - a newer commit whose review sits
+// idle holding findings, or a checked-out commit ahead - climbs the ladder.
 describe("a kept merge in line at an older version than the task's current one", () => {
   const NEWER = "newer000004";
 
@@ -150,6 +148,7 @@ describe("a kept merge in line at an older version than the task's current one",
       status: "idle",
       shape: { kind: "review", kind_source: "host:review" },
     });
+    seedDelivery(harness.tasks, reviewer, { headSha: NEWER });
     const proof = noSurfaceProof(NEWER, reviewer);
     seedDelivery(harness.tasks, harness.taskId, {
       liveValidation: {

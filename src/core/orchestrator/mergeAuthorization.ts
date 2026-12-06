@@ -329,8 +329,7 @@ export function waitingInLine(
  * record names as the task's current version (`currentVersions`): once any
  * of it is a version no standing approval covers, the builder has moved past
  * the approved one, and the wait on that newer version is its own
- * (INF-9867, the Dec 6 stall of INF-9808, whose approval in line hid an
- * idle review holding findings at a newer commit). A version an approval
+ * (INF-9867). A version an approval
  * covered before an accepted repair is older, not newer: a review kept open
  * at the approved head does not end the rest once a rebase is accepted.
  */
@@ -361,8 +360,10 @@ export function keptMergeRestsNow(
 /**
  * The versions a task's record names as its current one (INF-9867): the
  * checked-out tip the host read ahead of the pushed head (`unpushed`), and
- * the head each open review of the change last read - its kept verdict on
- * the builder's record or, before its first verdict, its assignment. A
+ * each open review's assignment. Every reviewer turn moves the assignment to
+ * the builder's checked-out commit and a verdict is taken only at it, so the
+ * assignment is never older than the review's last verdict, and a reviewer
+ * returned to a newer version still names it after a turn with no verdict. A
  * repair assessment reads one repair of the approved change, whose own
  * declaration settles it, so it names none.
  */
@@ -377,11 +378,7 @@ export function currentVersions(
       child.status !== "done" &&
       child.status !== "dropped",
   );
-  const kept = record.delivery?.liveValidation?.reviews ?? [];
-  const read = reviews.map(
-    (review) =>
-      kept.findLast((entry) => entry.reviewer === review.id)?.head ?? review.delivery?.headSha,
-  );
+  const read = reviews.map((review) => review.delivery?.headSha);
   return [record.delivery?.unpushed?.head, ...read].filter(
     (head): head is string => head !== undefined,
   );

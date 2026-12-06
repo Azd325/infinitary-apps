@@ -7,18 +7,20 @@ import { keptMergeRestsNow } from "./mergeAuthorization";
 import { idleTurn, type Witnesses } from "./reportSort";
 
 /**
- * The rule (INF-9867 part 2, from the Dec 6 stall of INF-9808; docs/report-sort.md,
- * the idle ladder's moving witnesses): the captain's kept approval waiting in a
+ * The rule (INF-9867 part 2; docs/report-sort.md, the idle ladder's moving
+ * witnesses): the captain's kept approval waiting in a
  * line, or on the review its host requires, marks the task resting only while
  * the approval's version is the task's current version. A version the
  * approval covered before an accepted repair is older, so it names nothing newer.
  *
  * A bounded check: every combination below - the versions the approval
  * covered (its approved head and an accepted repair), what it waits on and at
- * which version, the builder's checked-out commit, and the
- * state and read version of a review of the change - runs through the host's
+ * which version, the builder's checked-out commit, and a review of the
+ * change's state, assignment and last verdict - runs through the host's
  * own `keptMergeRestsNow` and the idle ladder's `idleTurn`. The expected
- * answer is worked out from the rule, never from the code's own reading.
+ * answer is worked out from the rule, never from the code's own reading: an
+ * open review of the change names the version it is assigned, the builder's
+ * checked-out commit at its last turn, which a verdict never passes.
  */
 
 const OLD = "1111111111111111111111111111111111111111";
@@ -30,14 +32,20 @@ const RESTING_WAITS = new Set<MergeWait | undefined>(["queue", "host-queue", "re
 type Review =
   | { state: "none" }
   | {
-      state: "idle-verdict" | "running-verdict" | "assigned" | "closed" | "assessment";
-      head: string;
+      state: "idle" | "running" | "closed" | "assessment";
+      assigned: string;
+      /** The last verdict's version, never newer than the assignment. */
+      verdict?: string;
     };
 const REVIEWS: Review[] = [
   { state: "none" },
-  ...VERSIONS.flatMap((head) =>
-    (["idle-verdict", "running-verdict", "assigned", "closed", "assessment"] as const).map(
-      (state) => ({ state, head }),
+  ...(["idle", "running", "closed", "assessment"] as const).flatMap((state) =>
+    VERSIONS.flatMap((assigned) =>
+      [undefined, ...VERSIONS.slice(0, VERSIONS.indexOf(assigned) + 1)].map((verdict) => ({
+        state,
+        assigned,
+        ...(verdict ? { verdict } : {}),
+      })),
     ),
   ),
 ];
@@ -69,8 +77,8 @@ function caseOf(
   unpushed: string | undefined,
 ) {
   const proof =
-    review.state === "idle-verdict" || review.state === "running-verdict"
-      ? noSurfaceProof(review.head, REVIEWER)
+    review.state !== "none" && review.verdict
+      ? noSurfaceProof(review.verdict, REVIEWER)
       : undefined;
   const builder = {
     id: "meter",
@@ -101,12 +109,12 @@ function caseOf(
           {
             id: REVIEWER,
             status: review.state === "closed" ? "done" : "active",
-            activity: review.state === "running-verdict" ? "running" : "idle",
+            activity: review.state === "running" ? "running" : "idle",
             shape: {
               kind: "review",
               kind_source: review.state === "assessment" ? REPAIR_ASSESSMENT_SOURCE : "host:review",
             },
-            delivery: review.state === "assigned" ? { headSha: review.head } : {},
+            delivery: { headSha: review.assigned },
           } as TaskRecord,
         ];
   return { builder, graph: { openChildren: () => children } };
@@ -121,16 +129,13 @@ function expected(
   unpushed: string | undefined,
 ): boolean {
   if (!RESTING_WAITS.has(on) || waitHead !== covered.at(-1)) return false;
-  const reviewNames =
-    review.state === "idle-verdict" ||
-    review.state === "running-verdict" ||
-    review.state === "assigned";
-  const current = [unpushed, reviewNames ? review.head : undefined].filter(Boolean);
+  const reviewNames = review.state === "idle" || review.state === "running";
+  const current = [unpushed, reviewNames ? review.assigned : undefined].filter(Boolean);
   return current.every((head) => covered.includes(head as string));
 }
 
 describe("a kept merge rests only at the task's current version (bounded)", () => {
-  it("holds for every approval and repair, wait, review state and checked-out commit", () => {
+  it("holds for every approval and repair, wait, review, verdict and checked-out commit", () => {
     let cases = 0;
     const wrong: string[] = [];
     for (const covered of APPROVALS)
@@ -150,6 +155,6 @@ describe("a kept merge rests only at the task's current version (bounded)", () =
                 );
             }
     expect(wrong).toEqual([]);
-    expect(cases).toBe(3 * 5 * 2 * 11 * 3);
+    expect(cases).toBe(3 * 5 * 2 * 21 * 3);
   });
 });
