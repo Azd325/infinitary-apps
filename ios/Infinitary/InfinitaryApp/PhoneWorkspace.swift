@@ -20,6 +20,7 @@ extension EnvironmentValues {
     enum Card: Equatable { case current(String), past(String) }
     var card: Card?
     var cardsVisible = true
+    var crewBrowsing = false
     var taskID: String?
     /// INF-1517: a card a Tasks row brought back, shown on Home once the computer's stack holds it again.
     var restoring: String?
@@ -248,7 +249,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         offersPanelToggle && canTakeWorkspaceKeys
     }
     private var takesTailscaleOfferKeys: Bool {
-        tailscaleJoinOffer != nil && canTakeWorkspaceKeys && (shown != .home || messageContext.cardShown)
+        tailscaleJoinOffer != nil && canTakeWorkspaceKeys && !(shown == .home && !messageContext.cardShown && messageContext.crewBrowsing)
     }
     private var takesWorkspaceKeys: Bool {
         takesPanelKeys || takesTailscaleOfferKeys
@@ -305,7 +306,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         // The card replaces the crew scene, so their browsing responders never own the keys together.
         .background {
-            PhoneBrowsingKeys(active: takesWorkspaceKeys, returnOpens: true, keys: [.next, .open, .stop], yieldsToPresentations: true) { key in
+            PhoneBrowsingKeys(active: takesWorkspaceKeys, returnOpens: true, keys: [.next, .open, .stop],
+                              yieldsToPresentations: true, yieldsToTextInput: true) { key in
                 guard takesWorkspaceKeys else { return }
                 switch key {
                 case .next:

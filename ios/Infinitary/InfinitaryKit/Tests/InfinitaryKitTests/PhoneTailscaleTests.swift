@@ -437,7 +437,7 @@ private enum LocalPinnedWebSocketStub {
         let stop: @Sendable () -> Void
     }
 
-    static func start(identity: SecIdentity, replyDelay: Duration = .zero) async throws -> Handle {
+    static func start(identity: SecIdentity) async throws -> Handle {
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         if let secId = sec_identity_create(identity) {
@@ -493,8 +493,6 @@ private enum LocalPinnedWebSocketStub {
                     }
                     if isComplete {
                         markClosed(); conn.cancel()
-                    } else if replyDelay > .zero {
-                        Task { try? await Task.sleep(for: replyDelay); finish() }
                     } else {
                         finish()
                     }
