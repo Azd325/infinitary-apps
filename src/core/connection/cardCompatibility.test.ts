@@ -283,6 +283,72 @@ describe("crewmate answerer compatibility", () => {
     expect(sent(false)[0]).not.toHaveProperty("answeredBy");
     expect(sent(true)).toEqual([card]);
   });
+
+  // Issue #618 / card-asked-replied.md: an older desktop view decodes CardAsked
+  // strictly, so it gets plain asked without kind/card/cardId for replied, and
+  // chose without cardId.
+  it("strips cardId and downgrades replied asked lines for views without card-asked-replied", () => {
+    const repliedCard = cardSchema.parse({
+      id: "card-replied-origin",
+      author: "crewmate",
+      priority: 10,
+      title: "Updated the draft",
+      meta: "crewmate",
+      body: "<p>Done.</p>",
+      actions: [],
+      status: "ready",
+      createdAt: 1,
+      asked: {
+        at: 2_000,
+        text: "update this",
+        kind: "replied",
+        card: "Release notes draft is ready",
+        cardId: "card-draft",
+      },
+    });
+    const choseCard = cardSchema.parse({
+      id: "card-chose-origin",
+      author: "crewmate",
+      priority: 10,
+      title: "Published the draft",
+      meta: "crewmate",
+      body: "<p>Done.</p>",
+      actions: [],
+      status: "ready",
+      createdAt: 1,
+      asked: {
+        at: 2_000,
+        text: "",
+        kind: "chose",
+        choice: "Publish",
+        card: "Release notes draft is ready",
+        cardId: "card-draft",
+      },
+    });
+    const fullReads = {
+      ...reads,
+      answeredByCrewmate: true,
+      fseventsd: true,
+      fseventsdAutomatic: true,
+      askedReplied: true,
+    };
+    const legacy = legacyCardSnapshot([repliedCard, choseCard], {
+      ...fullReads,
+      askedReplied: false,
+    }) as { asked: Record<string, unknown> }[];
+    expect(legacy[0]?.asked).toEqual({ at: 2_000, text: "update this" });
+    expect(legacy[1]?.asked).toEqual({
+      at: 2_000,
+      text: "",
+      kind: "chose",
+      choice: "Publish",
+      card: "Release notes draft is ready",
+    });
+    expect(legacyCardSnapshot([repliedCard, choseCard], fullReads)).toEqual([
+      repliedCard,
+      choseCard,
+    ]);
+  });
 });
 
 /**
