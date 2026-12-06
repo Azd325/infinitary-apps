@@ -62,6 +62,7 @@ import {
 import type { StandIns } from "../standIns";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
+import type { SystemPackageKind } from "@shared/workUpdate";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -428,6 +429,11 @@ export async function startHomeDevices(options: {
     const build = await farBuilds.for(far, on, kind);
     return "refusal" in build ? null : build;
   };
+  // The line that updates a Linux system package there by hand, by chip and package kind.
+  const packageLine = async (chip: DeviceChip, kind: SystemPackageKind): Promise<string | null> => {
+    const published = await farBuilds.linuxPackageDownload(chip, kind);
+    return published ? linuxUpdateCommand({ chip, package: kind }, published) : null;
+  };
   const launcher = appLauncher({
     packaged,
     platform: hostPlatform(),
@@ -467,12 +473,12 @@ export async function startHomeDevices(options: {
     // (docs/devices.md, "Joining by a command"); a development or
     // unpublished one gets it from here, with a link of the usual lifetime.
     const mac = farSystemNamed("macos");
-    const [download, ubuntuX64, ubuntuArm64] =
+    const [download, updateX64, updateArm64] =
       request.command === "another-mac" && mac
         ? await Promise.all([
             farBuilds.downloadFor(mac, Object.values(mac.chips)[0] ?? "arm64"),
-            farBuilds.linuxPackageDownload("x64", "deb"),
-            farBuilds.linuxPackageDownload("arm64", "deb"),
+            packageLine("x64", "deb"),
+            packageLine("arm64", "deb"),
           ])
         : [null, null, null];
     const invite = devices.invite(
@@ -480,12 +486,6 @@ export async function startHomeDevices(options: {
       download ? { lastsMs: DOWNLOAD_COMMAND_LINK_TTL_MS } : {},
     );
     if (!request.command) return invite;
-    const updateX64 = ubuntuX64
-      ? linuxUpdateCommand({ chip: "x64", package: "deb" }, ubuntuX64)
-      : null;
-    const updateArm64 = ubuntuArm64
-      ? linuxUpdateCommand({ chip: "arm64", package: "deb" }, ubuntuArm64)
-      : null;
     return {
       ...invite,
       command: {
@@ -774,10 +774,7 @@ export async function startHomeDevices(options: {
           return size > 0 ? { size, sha256: build.sha256 } : { refusal: "no-build" };
         },
         // The line that updates a system package there by hand.
-        packageLine: async (chip, kind) => {
-          const published = await farBuilds.linuxPackageDownload(chip, kind);
-          return published ? linuxUpdateCommand({ chip, package: kind }, published) : null;
-        },
+        packageLine,
         // Where a Mac updated over the connection downloads this computer's
         // version itself, looked up without downloading it here
         // (docs/devices.md, "Downloading over the connection").

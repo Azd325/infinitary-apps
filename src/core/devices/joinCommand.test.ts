@@ -463,11 +463,24 @@ describe("the command that adds another Mac", () => {
         sha256: "f".repeat(64),
         expiresAt: invite.expiresAt,
       },
-      update:
-        linuxUpdateCommand(
-          { chip: "x64", package: "deb" },
-          { url: published({ system: "linux", chip: "x64", kind: "deb" }), sha256: "e".repeat(64) },
-        ) ?? "",
+      update: {
+        x64:
+          linuxUpdateCommand(
+            { chip: "x64", package: "deb" },
+            {
+              url: published({ system: "linux", chip: "x64", kind: "deb" }),
+              sha256: "e".repeat(64),
+            },
+          ) ?? "",
+        arm64:
+          linuxUpdateCommand(
+            { chip: "arm64", package: "deb" },
+            {
+              url: published({ system: "linux", chip: "arm64", kind: "deb" }),
+              sha256: "d".repeat(64),
+            },
+          ) ?? "",
+      },
     });
     expect(text).not.toContain("\n");
     expect(
@@ -624,7 +637,7 @@ describe.runIf(process.platform === "darwin")(
           expiresAt,
         },
         // The line that updates a Linux computer's package, as long as its release names it.
-        update: UPDATE_LINE,
+        update: { x64: UPDATE_LINE },
       });
       let stoodIn = text;
       for (const [from, to] of Object.entries(release.programs))
@@ -981,7 +994,7 @@ describe("the command run on a Linux computer", () => {
       );
       const update = UPDATE_LINE;
       const { out, code } = await run(
-        joinCommand({ ...MAC, link: invite.link, linux: files.linux, update }),
+        joinCommand({ ...MAC, link: invite.link, linux: files.linux, update: { x64: update } }),
         "",
         linuxTools({ dpkg, record: files.record }),
       );

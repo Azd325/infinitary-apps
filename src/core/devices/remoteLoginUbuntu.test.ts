@@ -878,7 +878,8 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
       const device = await addChecked(at.remote, sshd.address);
       expect(readFileSync(join(record, "installed.deb"))).toEqual(expected);
 
-      // Updating the saved-address device also installs that computer's chip package.
+      // Remove the add's file so the update assertion reads what the update installed.
+      rmSync(join(record, "installed.deb"));
       at.pairing.noteSystem(device.id, { system: "linux", chip });
       await at.remote.update(device.id);
       expect(readFileSync(join(record, "installed.deb"))).toEqual(expected);

@@ -92,7 +92,7 @@ export type JoinCommandInput = {
    * version (`linuxUpdateCommand`), by chip when this version's package is
    * published; absent, the command names the version alone.
    */
-  update?: string | Partial<Record<DeviceChip, string>>;
+  update?: Partial<Record<DeviceChip, string>>;
   /**
    * Where a Linux computer says its release and keeps the Ubuntu package's
    * program: the system's own, unless a test stands in its own.
@@ -180,8 +180,8 @@ export function joinCommand(input: JoinCommandInput): string {
   const link = parsePairingLink(input.link);
   const targets = linkAddresses(link);
   const host = splitDialAddress(targets[0] ?? link.at)?.host ?? link.at;
-  const updateX64 = typeof input.update === "string" ? input.update : (input.update?.x64 ?? "");
-  const updateArm64 = typeof input.update === "string" ? input.update : (input.update?.arm64 ?? "");
+  const updateX64 = input.update?.x64 ?? "";
+  const updateArm64 = input.update?.arm64 ?? "";
   const values = [
     input.link,
     input.homeName,
