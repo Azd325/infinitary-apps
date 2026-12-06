@@ -9,7 +9,6 @@ import {
   CARD_AXI_COMMAND,
   CHANGE_AXI_COMMAND,
   FORGE_AXI_COMMAND,
-  isBridgedAppTool,
   TASK_AXI_COMMAND,
 } from "../src/core/axi/appToolRegistry";
 import { runTaskAxiCli } from "../src/core/axi/cli";
@@ -167,29 +166,24 @@ const SIGNED_IN_RULE = "the captain signs in, never you";
 
 type Home = "prompt" | { command: string; verb: string; flag?: string };
 
-const BRIDGED_SPECS: readonly BridgeToolSpec[] = CREWMATE_TOOLS.filter((tool) =>
-  isBridgedAppTool(tool.name),
-).map((tool) => ({
-  name: tool.name,
-  description: tool.description,
-  parameters: tool.parameters as unknown as JsonSchema,
-}));
-
 type DecodedVerbHelp = {
   description?: string;
   flags?: Record<string, { description?: string }>;
 };
 
-const verbHelpCache = new Map<string, { stdout: string; decoded: DecodedVerbHelp }>();
+const verbHelpCache = new Map<string, DecodedVerbHelp>();
 
-async function loadVerbHelp(
-  command: string,
-  verb: string,
-): Promise<{ stdout: string; decoded: DecodedVerbHelp }> {
+async function loadVerbHelp(command: string, verb: string): Promise<DecodedVerbHelp> {
   const key = `${command}:${verb}`;
   const cached = verbHelpCache.get(key);
   if (cached) return cached;
-  const specs = BRIDGED_SPECS.filter((spec) => appCommandForTool(spec.name)?.command === command);
+  const specs: BridgeToolSpec[] = CREWMATE_TOOLS.filter(
+    (tool) => appCommandForTool(tool.name)?.command === command,
+  ).map((tool) => ({
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.parameters as unknown as JsonSchema,
+  }));
   const savedExitCode = process.exitCode;
   process.exitCode = 0;
   let stdout = "";
@@ -212,9 +206,9 @@ async function loadVerbHelp(
   } finally {
     process.exitCode = savedExitCode;
   }
-  const entry = { stdout, decoded: decode(stdout) as DecodedVerbHelp };
-  verbHelpCache.set(key, entry);
-  return entry;
+  const decoded = decode(stdout) as DecodedVerbHelp;
+  verbHelpCache.set(key, decoded);
+  return decoded;
 }
 
 /**
@@ -243,8 +237,8 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     home: "prompt",
     says: "report a sign-in or access only the captain can give as a blocker",
   },
-  // INF-1876 trimmed the delivery judgment to what only it says; INF-9584 part 5
-  // moved these command-governed rules' homes from tool text to command help.
+  // INF-1876 trimmed the delivery judgment to what only it says: these two
+  // rules it dropped are in the help of the commands whose use they govern.
   {
     // INF-2796: it is listed on the story's afterMerge, and the merge files it.
     rule: "work that needs this merge first is an after-merge step on the story, not a filing",
@@ -271,7 +265,7 @@ async function textOf(
   kind: CrewmateProcedureFacts | undefined,
 ): Promise<string> {
   if (home === "prompt") return promptFor(runtime, kind);
-  const { decoded } = await loadVerbHelp(home.command, home.verb);
+  const decoded = await loadVerbHelp(home.command, home.verb);
   if (home.flag) return decoded.flags?.[home.flag]?.description ?? "";
   return decoded.description ?? "";
 }
