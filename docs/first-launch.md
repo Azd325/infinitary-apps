@@ -133,7 +133,7 @@ While the gate is closed, `greetingState` is `"stage"`, no captain message has b
 Every starter press drafts through `beginDraft`, sends nothing, and is refused while the message box is held (`mainMessageRefusal`).
 Focus stays in the message box; Tab reaches each starter and Enter or Space activates it.
 The greeting fits the smallest window without clipping or overlapping the message box, and leaves immediately at the first accepted message (`markFirstTurn` / `noteCaptainTurn`).
-The first mate's context carries the stage greeting's English words (`STAGE_GREETING_TITLE`, `STAGE_GREETING_ANSWER` in `src/shared/welcome.ts`) in `introduction` (`surface: "stage"`), without a composition wake.
+The first mate's context carries the stage greeting's English words (`STAGE_GREETING_TITLE`, `STAGE_GREETING_ANSWER` in `src/shared/stageGreeting.ts`) in `introduction` (`surface: "stage"`), without a composition wake.
 
 An existing profile whose How we work welcome card (`welcomeCardId`) already exists keeps that card, rendered via `appBodyOf` and `wordedTitle` (`src/shared/welcome.ts`), and never shows the stage greeting.
 On a first installation no What's new card follows it: the version is recorded quietly as the baseline once the greeting ends at the first accepted turn, or once an existing welcome card is closed (`docs/release-notes.md` "A first installation").

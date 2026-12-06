@@ -23,7 +23,7 @@ import {
   firstCrewmateCard,
 } from "./scenarios/firstCrewmateCard";
 import { cardReply, expectNoCard, shownCard, stageAtRest } from "./stack";
-import { pressKey, pressWindowKey } from "./windowKeys";
+import { pressKey } from "./windowKeys";
 
 /**
  * The first crewmate's note (INF-5532's approved plan; INF-9573's approved
