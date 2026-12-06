@@ -1201,6 +1201,49 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
     ]);
   });
 
+  // Formal verification, bounded check: every subset of five fields reworded
+  // while the card waits, three the card shows and two it does not.
+  it("INF-9366 finding 2: a waiting check card's yes counts exactly when no field it showed changed", () => {
+    const rewordings: [keyof ValidationScenario, string][] = [
+      ["action", "Run two crewmate turns on a real Claude model."],
+      ["resources", "Your Claude and Codex sign-ins, through the app"],
+      ["cost", "Two crewmate turns of your Claude plan's allowance"],
+      ["signal", "The saved transcript names the typed request."],
+      ["expected", "The crewmate records the request on its first turn."],
+    ];
+    const shown = new Set(["action", "resources", "cost"]);
+    const asked = recordValidation(
+      ask(planned([claudeCheck]), {
+        kind: "request",
+        request: { kind: "check", id: "claude-run", head, scenario: claudeCheck.id },
+      }),
+      { kind: "decision", request: "claude-run", card: "check-card", action: "accept" },
+      { ...ctx, decision: { offer: "check-card-offer" } },
+    );
+    for (let mask = 0; mask < 1 << rewordings.length; mask++) {
+      const changed = rewordings.filter((_, bit) => mask & (1 << bit));
+      const reworded = planned(
+        [{ ...claudeCheck, ...Object.fromEntries(changed) } as ValidationScenario],
+        asked,
+      );
+      const changedShown = changed.map(([key]) => key).filter((key) => shown.has(key));
+      expect(retiredCheckAsks(asked, reworded).map((item) => item.changed)).toEqual(
+        changedShown.length ? [changedShown] : [],
+      );
+      const clicked = decideValidation(reworded, {
+        card: "check-card",
+        offer: "check-card-offer",
+        action: "accept",
+        label: "Allow the check",
+        head,
+        at: 5,
+      });
+      expect(clicked.permissions[0]?.state, `rewording ${changed.map(([key]) => key)}`).toBe(
+        changedShown.length ? "expired" : "approved",
+      );
+    }
+  });
+
   it("INF-9366 finding 2: a gap's click still compares every field of its check", () => {
     let state = observed(planned([claudeCheck]), head, "no-sign-in", [claudeCheck.id]);
     state = recordValidation(
