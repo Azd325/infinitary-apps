@@ -61,6 +61,7 @@ extension PhoneCardPane {
     }
 
     func choose(_ action: PhoneJSON) {
+        deckBridge?.flushBeforeTap?()
         if onMac(action) { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
         if PhoneSecretAsk.isKeep(action) {
             if let ask = PhoneSecretAsk.of(card) { CharacterCues.pressed(card.id); keepSecrets(ask) }
@@ -136,6 +137,7 @@ extension PhoneCardPane {
 
     /// A live note's own button (INF-2794): the computer decides whether it closes the task (Done) or reads the note (Got it).
     func pressNote() {
+        deckBridge?.flushBeforeTap?()
         perform {
             pending = Self.noteDoneID
             defer { pending = nil }
@@ -159,6 +161,7 @@ extension PhoneCardPane {
     /// The shared minus only puts away (INF-2794); a computer from before that still reads a note it marks "read".
     /// The session shows it at the tap and restores its place if the computer refuses it.
     func putAside() {
+        deckBridge?.flushBeforeTap?()
         if card.isPast { onHide(); return }
         // An ended card's minus is Close, like its button: words in the field go with it rather than be lost.
         // INF-5608 piece 2: so do the photos and notes in it, to a computer that takes them.
@@ -197,6 +200,7 @@ extension PhoneCardPane {
     }
     func connectHost() {
         atRest.visible = visible
+        bindDeckBridge()
         host.onDrawn = { markSeen(); syncNotes() }
         host.annotates = takesNotes && shown
         host.onAnnotate = { note, box in
@@ -292,6 +296,106 @@ extension PhoneCardPane {
             catch { problem = error.localizedDescription }
         }
     }
+    /// INF-9611: binds the shown card pane to the deck controller so Swipe to decide reads live form state,
+    /// steps to unanswered required questions, and captures the exact payload a tap would send.
+    func bindDeckBridge() {
+        guard shown, let deckBridge else { return }
+        deckBridge.cardID = card.id
+        deckBridge.readState = {
+            PhoneSwipeCardState(
+                canChange: session.canChange,
+                changing: host.changing,
+                revealed: host.revealed,
+                showsBack: showsBack,
+                requiredUnanswered: unanswered,
+                carryHolds: carry.holds,
+                isSecretsApproval: !card.isPast && secrets?.use(card: card.id) != nil,
+                bringsNothing: PhoneSecretBring.of(card).map { (bringTicked[$0.pass] ?? $0.ticked).isEmpty } ?? false
+            )
+        }
+        deckBridge.stepToUnanswered = { stepQuestion(1, unpicked: true, keyboard: false) }
+        deckBridge.prepareSend = { target in await prepareSwipeSend(target) }
+        deckBridge.runDirectAction = { action in runMenuDirectAction(action) }
+    }
+
+    /// Snapshots the exact request, arguments, and draft a tap on this card's button would send.
+    func prepareSwipeSend(_ target: PhoneSwipeThrowTarget) async -> PhoneSwipePreparedSend? {
+        switch target {
+        case .action(let action, let label):
+            guard let snapshot = try? await host.submissionReading() else { return nil }
+            let reading = snapshot.value
+            guard !action["default"].flag || reading["answered"] == reading["of"] else {
+                problem = PhoneMessages.phoneCardsAnswerRequiredFirst()
+                return nil
+            }
+            let words = replyWords
+            var answers = sendable(reading["answers"].list.filter { $0["name"].text != PhoneCardWords.anythingElse })
+            if !words.isEmpty { answers.append(PhoneCardHeld.written(words)) }
+            let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
+            let args: [PhoneJSON] = [
+                .string(card.id), action["id"], .string("chrome"),
+                .object(held.value(answers: answers)),
+                card.submission(reading: reading, fresh: snapshot.fresh),
+            ]
+            return PhoneSwipePreparedSend(
+                cardID: card.id, label: label,
+                intent: .choose(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID),
+                channel: .act, args: args,
+                words: words, photos: held.photos, notes: held.notes, clearsDraft: true
+            )
+
+        case .noteDone(let label):
+            let words = replyWords
+            let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
+            var args: [PhoneJSON] = [.string(card.id), card.submission()]
+            if !words.isEmpty || !held.isEmpty {
+                args.append(.object(held.value(answers: words.isEmpty ? [] : [PhoneCardHeld.written(words)])))
+            }
+            return PhoneSwipePreparedSend(
+                cardID: card.id, label: label,
+                intent: .close(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID),
+                channel: .noteDone, args: args,
+                words: words, photos: held.photos, notes: held.notes, clearsDraft: true
+            )
+
+        case .putAside(let label):
+            if card.value["ended"] != .null && (!replyWords.isEmpty || carry != .nothing && !carry.holds) {
+                return await prepareSwipeSend(.noteDone(label: label))
+            }
+            if card.value["corner"] == .null {
+                return PhoneSwipePreparedSend(
+                    cardID: card.id, label: label,
+                    intent: .putAside(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID),
+                    channel: .minimize, args: [.string(card.id), .bool(true)],
+                    words: "", photos: [], notes: [], clearsDraft: false
+                )
+            } else {
+                let kind: PhoneIntent.Kind = card.value["corner"]["operation"] == .string("read")
+                    ? .close(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID)
+                    : .putAside(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID)
+                return PhoneSwipePreparedSend(
+                    cardID: card.id, label: label,
+                    intent: kind, channel: .close, args: [.string(card.id), card.submission()],
+                    words: "", photos: [], notes: [], clearsDraft: false
+                )
+            }
+        }
+    }
+
+    /// Runs a popover menu row whose button has special handling (`onMac` or Secrets approval/save/bring).
+    func runMenuDirectAction(_ action: PhoneJSON) {
+        if !card.isPast, let secrets, let use = secrets.use(card: card.id) {
+            let choice = secrets.choice(action["id"].text, for: use)
+            if let words = choice.notice(computer: session.mac.name) {
+                host.notice = words
+            } else {
+                decide { try await secrets.decide(choice, use) }
+            }
+            return
+        }
+        choose(action)
+    }
+
     func loadPhotos() async {
         guard !photoSelection.isEmpty else { return }
         defer { photoSelection = [] }

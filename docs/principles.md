@@ -166,6 +166,8 @@ An approved exception is recorded here with its decision.
   Three actions let a person message the first mate, check what is waiting, or open a waiting card from Shortcuts, Siri or Spotlight ([Shortcuts](ios.md#shortcuts)).
 - **Look around a sample (INF-7401's approved plan, piece 2).**
   The first screen lets a person explore sample cards and tasks without joining a computer ([The sample](ios.md#the-sample)).
+- **Swipe to decide (INF-9611's approved plan).**
+  An opt-in switch under Settings → Appearance turns Home's cards into a deck answered by throwing on iPhone and iPad, with a popover menu for multiple other choices and a 4-second Undo hold ([Cards on the phone](ios.md#cards-on-the-phone)).
 
 ## VoiceOver and accessibility on the iOS app wait for the captain (captain)
 
