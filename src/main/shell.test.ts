@@ -22,6 +22,7 @@ import { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap } from "@shared/keymap";
 import type { PersonalExtensionView } from "@shared/personal/manifest";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import type { StandbyViews } from "@shared/standby";
 import { describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { claimedPort } from "../../tests/helpers/claimedPort";
@@ -1437,11 +1438,16 @@ describe("several first mates on one computer", () => {
       words: "Update it tonight",
       notes: [],
     };
+    // This computer keeps no standby copy of its own first mate yet.
+    const ownStandbys: StandbyViews = { standbys: [] };
     air.own.core.events.emit("inf:cards", ownDeck);
     air.own.core.events.emit("inf:cards:draft", ownDraft);
-    expect(air.pushes.filter(({ payload }) => payload === ownDeck || payload === ownDraft)).toEqual(
-      [],
-    );
+    air.own.core.events.emit("inf:standby:views", ownStandbys);
+    expect(
+      air.pushes.filter(
+        ({ payload }) => payload === ownDeck || payload === ownDraft || payload === ownStandbys,
+      ),
+    ).toEqual([]);
 
     // Its own first mate's cards are notifications while another is shown; a click shows it.
     air.window.focused = true;

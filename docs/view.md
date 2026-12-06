@@ -167,7 +167,7 @@ Each kept first mate the window does not show reads Answers now or Not answering
 One reached over its work's SSH route is dialed through that route, as its window dials it; one reached only over SSH with no route kept here reads Not answering from here.
 
 **Its own cards.**
-While another first mate is shown, the window shows only that one: what this computer's own first mate pushes about its work - its cards, tasks, streamed turns, drafts, devices and readings - stays out of the window, and only its look reaches it.
+While another first mate is shown, the window shows only that one: what this computer's own first mate pushes about its work - its cards, tasks, streamed turns, drafts, devices, readings, standby copies and home move - stays out of the window, and only its look reaches it.
 It posts its cards as notifications instead, with the window in front too; a click shows its own first mate and opens the card.
 
 **Words in the message box.**
