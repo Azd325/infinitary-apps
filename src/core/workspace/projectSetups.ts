@@ -408,6 +408,7 @@ export class ProjectSetups {
     offer: ProjectSetupOffer,
     answers?: readonly CardAnswer[],
   ): Promise<void> {
+    this.clearWaiting(offer);
     const dispatch = this.dispatch;
     if (!dispatch) {
       this.couldNotAdd(offer, NOT_READY_REASON);
@@ -427,6 +428,7 @@ export class ProjectSetups {
     offer: ProjectSetupBatchOffer,
     answers?: readonly CardAnswer[],
   ): Promise<void> {
+    for (const item of offer.items) this.clearWaiting(item);
     const includeAnswer = answers?.find((answer) => answer.name === FIELDS.include);
     const ticked = includeAnswer
       ? new Set(includeAnswer.values)
@@ -502,6 +504,10 @@ export class ProjectSetups {
       outcome: Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>;
     }[] = [];
     for (const entry of matched) {
+      // If the captain added this repository another way in the meantime (such as
+      // linking its local folder), drop the waiting clone with no retry or wake.
+      const checked = await this.options.repos.check(entry.choice.spec).catch(() => undefined);
+      if (checked && "existing" in checked) continue;
       const outcome = await this.runChoice(dispatch, entry.choice, {});
       results.push({ entry, outcome });
     }
@@ -511,7 +517,7 @@ export class ProjectSetups {
     >();
     const singles: typeof results = [];
     for (const result of results) {
-      const key = !result.entry.dropped ? result.entry.batchKey : undefined;
+      const key = result.entry.batchKey;
       if (key) {
         const group = batchGroups.get(key) ?? {
           ...(result.entry.work ? { work: result.entry.work } : {}),
@@ -538,7 +544,12 @@ export class ProjectSetups {
         });
       }
     }
-    return matched.length;
+    return results.length;
+  }
+
+  private clearWaiting(item: Pick<ProjectSetupOffer, "setup" | "clone">): void {
+    this.waitingForSignIn.delete(specKey(item.setup));
+    if (item.clone) this.waitingForSignIn.delete(specKey(item.clone));
   }
 
   private tellSingleOutcome(
@@ -643,10 +654,7 @@ export class ProjectSetups {
     const parsed = readOffer(arg);
     if (!parsed) return;
     if (parsed.kind === "batch") {
-      for (const item of parsed.offer.items) {
-        this.waitingForSignIn.delete(specKey(item.setup));
-        if (item.clone) this.waitingForSignIn.delete(specKey(item.clone));
-      }
+      for (const item of parsed.offer.items) this.clearWaiting(item);
       const first = parsed.offer.items[0];
       if (!first) return;
       this.options.tell({
@@ -657,8 +665,7 @@ export class ProjectSetups {
       });
       return;
     }
-    this.waitingForSignIn.delete(specKey(parsed.offer.setup));
-    if (parsed.offer.clone) this.waitingForSignIn.delete(specKey(parsed.offer.clone));
+    this.clearWaiting(parsed.offer);
     this.tell(parsed.offer, {
       kind: "project-setup",
       outcome: "not-now",

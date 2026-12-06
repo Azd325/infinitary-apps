@@ -370,8 +370,8 @@ export function startHomeForges(options: {
       };
       const onSignInReady = (forgeHost: string, forgeName?: string) => {
         supervisor.cards.hostCards.clearAuthDecisionCard(forgeSignInCardId(forgeHost));
+        void supervisor.resumeForgeSignInTasks(forgeHost);
         void (async () => {
-          await supervisor.resumeForgeSignInTasks(forgeHost);
           const resumedSetups = (await resumeProjectSetups?.(forgeHost)) ?? 0;
           supervisor.finishCardForgeSignIn(forgeHost, forgeName, {
             suppressWake: resumedSetups > 0,

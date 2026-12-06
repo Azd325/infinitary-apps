@@ -1790,12 +1790,12 @@ export class CardActions {
   }
 }
 
-function forgeHostOfSignIn(signIn: string): string | undefined {
+export function forgeHostOfSignIn(signIn: string): string | undefined {
   const normalized = integrationSignIn(signIn).trim().toLowerCase();
-  if (isForgeHostName(normalized)) return normalized;
   const arrival = integrationHostArrival(normalized);
   if (arrival) return arrival.host;
   const server = hostOfServerIntegration(normalized);
-  if (server?.publicHostIsServerRow && server.publicHost) return server.publicHost;
+  if (server) return server.publicHostIsServerRow ? server.publicHost : undefined;
+  if (normalized.includes(".") && isForgeHostName(normalized)) return normalized;
   return undefined;
 }
