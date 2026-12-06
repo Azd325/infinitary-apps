@@ -434,26 +434,48 @@ test("held batch states draw by who has the step and Review the fix brings its c
   );
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
 
-  // 7. The same idle repair with nothing watched, but an open review of its work, is the crew's:
-  // the repair waits on that review.
-  await drawTasks([{ ...idle, outcomeSummary: null } as PanelTaskRow]);
+  // 7. The same idle repair with nothing watched, while its review runs, is the crew's: the
+  // repair waits on that review.
+  const review = { taskId: "t-review", key: "MTR-10", title: "Review the repair" };
+  const reviewRow = { id: "t-review", status: "active", waitingCardId: null, outcomeSummary: null };
   await draw(
     heldRepo({
-      repair: {
-        taskId: "t-rep",
-        key: "MTR-9",
-        title: "Repair",
-        own: false,
-        fixing: false,
-        reviewing: true,
-      },
+      repair: { taskId: "t-rep", key: "MTR-9", title: "Repair", own: false, fixing: false, review },
     }),
   );
+  await drawTasks([
+    { ...idle, outcomeSummary: null } as PanelTaskRow,
+    { ...reviewRow, activity: "running" } as PanelTaskRow,
+  ]);
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
     "repairing",
   );
   expect(
     host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
   ).toBe("quiet");
+  expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
+
+  // 8. The review handed its findings back and went idle with no card, and the repair stopped:
+  // nothing moves the batch, so it reads stuck in red with Try again leading.
+  await drawTasks([
+    { ...idle, outcomeSummary: null } as PanelTaskRow,
+    { ...reviewRow, activity: "idle" } as PanelTaskRow,
+  ]);
+  expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
+    "stalled",
+  );
+  expect(
+    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
+  ).toBe("danger");
+  expect(host.querySelector('[data-batches-control="try-again"]')).not.toBeNull();
+
+  // 9. The idle review with a card up waits on its reader: the batch is not read as stuck.
+  await drawTasks([
+    { ...idle, outcomeSummary: null } as PanelTaskRow,
+    { ...reviewRow, activity: "idle", waitingCardId: "card-review-1" } as PanelTaskRow,
+  ]);
+  expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
+    "repairing",
+  );
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
 });

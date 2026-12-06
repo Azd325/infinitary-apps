@@ -1094,8 +1094,11 @@ export const batchesViewSchema = z.object({
             .extend({
               own: z.boolean(),
               fixing: z.boolean(),
-              /** A review, or repair assessment, of its task is open; absent from an older home. */
-              reviewing: z.boolean().optional(),
+              /**
+               * The open review, or repair assessment, of its task, read on the board for
+               * whether it moves the batch; absent from an older home.
+               */
+              review: batchTaskSchema.nullable().optional(),
             })
             .nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
@@ -1193,7 +1196,10 @@ export type BatchHoldFacts = {
   checksRun: boolean;
   /** A declared fix joins it at the next pass (`awaitedJoins`). */
   fixJoins: boolean;
-  /** A review, or repair assessment, of the repair's task is open: the repair waits on it. */
+  /**
+   * A review, or repair assessment, of the repair's task is at work - running or starting -
+   * or has a card up: the repair waits on it. An idle review kept for proof moves nothing.
+   */
   reviewing: boolean;
   /**
    * The repair's task as the board lists it, or null before the board was
@@ -1241,7 +1247,12 @@ export function waitsByItself(waits: readonly { kind: string }[] | undefined): b
 
 /** What `batchHoldFactsOf` reads of an open batch in `batches.list`; `checks` null while unread. */
 export type BatchHoldOpen = {
-  repair: { taskId: string; own: boolean; fixing: boolean; reviewing?: boolean } | null;
+  repair: {
+    taskId: string;
+    own: boolean;
+    fixing: boolean;
+    review?: { taskId: string } | null;
+  } | null;
   awaitsFix: boolean;
   passed: boolean;
   passedChecks?: readonly string[];
@@ -1263,6 +1274,8 @@ export type BatchHoldRow = {
  * The facts `batchHoldState` reads, from a held open batch as `batches.list`
  * gives it and the board's open rows, or null before the board is read. A
  * declaration from an older home names no checks: it answers the hold's. The
+ * repair's open review moves it only while at work or with a card up: an idle
+ * review kept for proof, or one the board does not list, moves nothing. The
  * Batches panel keeps a copy (`holdFactsOf` in its `words.ts`); a test holds
  * the two equal.
  */
@@ -1273,6 +1286,8 @@ export function batchHoldFactsOf(
 ): BatchHoldFacts {
   const repair = open.repair;
   const row = repair ? rows?.find((task) => task.id === repair.taskId) : undefined;
+  const review = repair?.review;
+  const reviewRow = review ? rows?.find((task) => task.id === review.taskId) : undefined;
   return {
     reason: hold.reason,
     checks: hold.checks,
@@ -1281,7 +1296,11 @@ export function batchHoldFactsOf(
     passed: open.passed ? (open.passedChecks ?? hold.checks) : null,
     checksRun: open.checks === null || open.checks.running > 0,
     fixJoins: open.fixJoins === true,
-    reviewing: repair?.reviewing === true,
+    reviewing:
+      reviewRow !== undefined &&
+      (reviewRow.waitingCardId !== null ||
+        (reviewRow.status === "active" &&
+          (reviewRow.activity === "running" || reviewRow.activity === "starting"))),
     task: row
       ? {
           status: row.status,

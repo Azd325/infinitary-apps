@@ -324,6 +324,7 @@ describe("who has a held batch's next step", () => {
         waitingCardId: null,
         ...over,
       }) as PanelTaskRow;
+    const underReview = { taskId: "t-review", key: "INF-700", title: "Review the repair" };
     const opens = [
       listed,
       { ...listed, checks: null },
@@ -333,7 +334,8 @@ describe("who has a held batch's next step", () => {
       { ...listed, fixJoins: true },
       // The declared fix's early run passed: it no longer moves the batch.
       { ...listed, checkingFix: { taskId: "t-fix", key: "INF-612", title: "Fix" } },
-      { ...listed, repair: { ...listed.repair, reviewing: true } },
+      { ...listed, repair: { ...listed.repair, review: null } },
+      { ...listed, repair: { ...listed.repair, review: underReview } },
       { ...listed, repair: null },
     ];
     const boards: (PanelTaskRow[] | null)[] = [null, []];
@@ -352,6 +354,11 @@ describe("who has a held batch's next step", () => {
       for (const activity of [null, "running", "idle"] as const)
         for (const waitingCardId of [null, "c-1"])
           boards.push([row({ status, activity, waitingCardId, waitingCardMerges: true })]);
+    // The repair idle beside its review in every state the board can show it.
+    for (const status of ["active", "open", "done"] as const)
+      for (const activity of [null, "starting", "running", "idle", "interrupted"] as const)
+        for (const waitingCardId of [null, "c-review"])
+          boards.push([row({}), row({ id: "t-review", status, activity, waitingCardId })]);
     for (const open of opens)
       for (const rows of boards) {
         const shared = batchHoldFactsOf(open, hold, rows);
@@ -372,10 +379,17 @@ describe("who has a held batch's next step", () => {
     // Before the board is read the repair's task is unknown; once read, an unlisted one closed.
     expect(batchHoldFactsOf(listed, hold, null).task).toBeNull();
     expect(batchHoldFactsOf(listed, hold, []).task?.status).toBe("done");
-    expect(
-      batchHoldFactsOf({ ...listed, repair: { ...listed.repair, reviewing: true } }, hold, [])
-        .reviewing,
-    ).toBe(true);
+    // The repair's review moves it only while at work or with a card up; an idle review kept
+    // for proof, or one the board no longer lists, moves nothing.
+    const reviewed = { ...listed, repair: { ...listed.repair, review: underReview } };
+    const beside = (over: Partial<PanelTaskRow>) =>
+      batchHoldFactsOf(reviewed, hold, [row({}), row({ id: "t-review", ...over })]).reviewing;
+    expect(beside({ activity: "running" })).toBe(true);
+    expect(beside({ activity: "starting" })).toBe(true);
+    expect(beside({ activity: "idle", waitingCardId: "c-review" })).toBe(true);
+    expect(beside({ activity: "idle" })).toBe(false);
+    expect(beside({ status: "open", activity: null })).toBe(false);
+    expect(batchHoldFactsOf(reviewed, hold, [row({})]).reviewing).toBe(false);
   });
 
   it("finds the repair: the recorded task, or a held batch of one's own change", () => {

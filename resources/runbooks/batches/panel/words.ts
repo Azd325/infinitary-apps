@@ -99,7 +99,9 @@ export function waitsByItself(waits: readonly { kind: string }[] | undefined): b
  * The facts `holdState` reads of a held open batch and the board's open rows,
  * or null rows before the board is read: then the repair's state is unknown;
  * once read, a repair the board does not list is closed, since it lists every
- * open task. Checks not read yet are unknown, never none running. A copy of
+ * open task. Checks not read yet are unknown, never none running. The
+ * repair's open review moves it only while at work or with a card up: an idle
+ * review kept for proof moves nothing. A copy of
  * `batchHoldFactsOf` in src/shared/batches.ts; a test holds the two equal.
  */
 export function holdFactsOf(
@@ -109,6 +111,8 @@ export function holdFactsOf(
 ): HoldFacts {
   const repair = open.repair;
   const row = repair ? rows?.find((task) => task.id === repair.taskId) : undefined;
+  const review = repair?.review;
+  const reviewRow = review ? rows?.find((task) => task.id === review.taskId) : undefined;
   return {
     reason: hold.reason,
     checks: hold.checks,
@@ -117,7 +121,11 @@ export function holdFactsOf(
     passed: open.passed ? (open.passedChecks ?? hold.checks) : null,
     checksRun: open.checks === null || open.checks.running > 0,
     fixJoins: open.fixJoins === true,
-    reviewing: repair?.reviewing === true,
+    reviewing:
+      reviewRow !== undefined &&
+      (reviewRow.waitingCardId !== null ||
+        (reviewRow.status === "active" &&
+          (reviewRow.activity === "running" || reviewRow.activity === "starting"))),
     task: row
       ? {
           status: row.status,

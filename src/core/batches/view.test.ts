@@ -278,7 +278,7 @@ describe("batches.list", () => {
       batchesView(sources([{ ...METER, batch: record }])).repos[0]?.open;
     // A held batch of one: its own change's crewmate repairs it.
     expect(one(RECORD)).toMatchObject({
-      repair: { taskId: "t-parser", key: "MTR-12", own: true, fixing: false, reviewing: false },
+      repair: { taskId: "t-parser", key: "MTR-12", own: true, fixing: false, review: null },
       awaitsFix: false,
       passed: false,
       fixJoins: false,
@@ -345,14 +345,14 @@ describe("batches.list", () => {
         open: { ...open, repair: "t-repair" },
       }),
     ).toMatchObject({ fixJoins: true });
-    // An open review, or repair assessment, of the repair's task moves the batch.
+    // The open review, or repair assessment, of the repair's task, which the board reads.
     const reviewed = batchesView(
       sources([{ ...METER, batch: { ...RECORD, open: { ...open, repair: "t-repair" } } }], {
         approval: () => undefined,
         review: (taskId) => (taskId === "t-repair" ? "t-review" : undefined),
       }),
     ).repos[0]?.open;
-    expect(reviewed?.repair).toMatchObject({ taskId: "t-repair", reviewing: true });
+    expect(reviewed?.repair).toMatchObject({ taskId: "t-repair", review: { taskId: "t-review" } });
     // No hold, no repair.
     const { hold: _hold, ...checking } = open;
     expect(one({ ...RECORD, open: { ...checking, repair: "t-repair" } })?.repair).toBeNull();
