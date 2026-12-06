@@ -85,6 +85,7 @@ import {
   enqueue,
   fixWaits,
   forms,
+  hasJoinedFixRefusal,
   hasMemberRefusal,
   heldVersions,
   hold,
@@ -279,6 +280,7 @@ export type BatchesOptions = {
     taskId: string;
     head: string;
     reason: string;
+    base?: string;
     trial?: true;
   }) => void;
   /** A line for the Activity feed, as a fact so it follows the language. */
@@ -1120,14 +1122,14 @@ export class Batches {
       else if (held.record !== record) this.save(repo.id, held.record);
       return held.record;
     }
-    // N2: never release a checks hold on a declared pass or green rerun while a held member's
-    // approval ended (releasing would let the merge's last look withdraw it and push without it).
+    // N2 & T2: never release a checks hold on a declared pass or green rerun while a held
+    // member's approval ended or a joined fix holds an active combine refusal.
     if (open.hold) {
       if (open.hold.reason === "checks") {
         const checked = this.withCurrentApprovals(repo, record);
         if (checked !== record) record = this.save(repo.id, checked);
       }
-      if (hasMemberRefusal(record, "approval")) return record;
+      if (hasMemberRefusal(record, "approval") || hasJoinedFixRefusal(record)) return record;
     }
     // Checks that run again end a hold of failed checks: the repair judged a flake.
     if (open.hold?.reason === "checks") record = this.save(repo.id, release(record));
@@ -1535,12 +1537,15 @@ export class Batches {
     const current = this.withCurrentApprovals(repo, record);
     if (current !== record) record = this.save(repo.id, current);
     const wasHeld = Boolean(record.open?.hold);
+    const everHeld = Boolean(
+      record.open && (record.open.hold !== undefined || record.open.holds !== undefined),
+    );
     // Stop rule (INF-5323): a held batch with an unapproved member pushes nothing even on retry;
-    // an automatic pass also stops on a combine refusal so it does not spin and re-wake (R2).
+    // an automatic pass also stops on a combine refusal (member or joined fix) so it does not spin (R2, T2).
     if (
       wasHeld &&
       (hasMemberRefusal(record, "approval") ||
-        (join !== "retry" && hasMemberRefusal(record, "combine")))
+        (join !== "retry" && (hasMemberRefusal(record, "combine") || hasJoinedFixRefusal(record))))
     )
       return record;
     const { merged, unmergedBase, mergedBase } = this.options;
@@ -1578,10 +1583,10 @@ export class Batches {
       mergedWith: (taskId) =>
         record.receipts.find((entry) => entry.taskId === taskId)?.head ?? merged?.(taskId),
     });
-    // Stop rule (INF-5323): a combine carrying a declared fix that cannot carry it, or a
-    // combine of a held batch that cannot carry a held member, pushes nothing, keeps the
-    // batch at its version, records the refusal and wakes once.
-    if ((wasHeld || fixTasks.size > 0) && record.open) {
+    // Stop rule (INF-5323, T1, T2): a combine of a held batch that cannot carry a held member,
+    // or a combine of a batch that is or was held that cannot carry a declared fix, pushes nothing,
+    // holds the batch at its version, records the refusal and wakes once.
+    if ((wasHeld || (everHeld && fixTasks.size > 0)) && record.open) {
       const stopped = recordHeldRefusals(
         this.heldAnswers,
         repo,

@@ -238,6 +238,24 @@ export function hasMemberRefusal(record: BatchRecord, cause?: "approval" | "comb
 }
 
 /**
+ * Whether a declared fix that already joined `open.members` holds an active
+ * refusal at its joined version (T2): stops per-pass combines and keeps the
+ * batch held until Try again, a new fix version, send-back, or withdrawal.
+ */
+export function hasJoinedFixRefusal(record: BatchRecord): boolean {
+  const rs = record.repairSet;
+  const open = record.open;
+  if (!rs || !open) return false;
+  return rs.fixes.some(
+    (f) =>
+      f.refusal !== undefined &&
+      open.members.some(
+        (m) => (m.taskId === f.taskId || m.head === f.boundCommit) && m.head === f.refusal?.head,
+      ),
+  );
+}
+
+/**
  * Whether the held batch's wait for its repair's fix ends now: the awaited
  * change is approved (and not refused at its version), its task's own or
  * another task's that carries that same declaration (`declarationsOf`), or,

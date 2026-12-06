@@ -1027,6 +1027,7 @@ describe("a held batch", () => {
       taskId: FIX.taskId,
       head: rewritten.head,
       reason: LEFT_OUT_WORDS.fixBaseLost(held.head),
+      base: held.head,
     });
   });
 
@@ -1551,16 +1552,63 @@ describe("a held batch", () => {
 
     expect(home.heard.pushes).toHaveLength(pushesBefore);
     expect(home.open().head).toBe(headBefore);
+    expect(home.open().hold).toMatchObject({ reason: "checks", head: headBefore });
     expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
     expect(
       home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,
     ).toMatchObject({ head: FIX.head, cause: "combine" });
     expect(home.place(FIX)).toMatchObject({ state: "refused" });
     expect(home.heard.repairRefused).toHaveLength(1);
-    expect(home.heard.repairRefused[0]).toMatchObject({ kind: "fix", taskId: FIX.taskId });
+    expect(home.heard.repairRefused[0]).toMatchObject({
+      kind: "fix",
+      taskId: FIX.taskId,
+      base: held.head,
+    });
 
-    // A second pass must not wake again for the same refusal.
+    // A second pass must keep the hold, not combine again, and not wake again.
+    const combinesBefore = home.heard.combinedOn.length;
     await home.pass();
+    expect(home.open().hold).toMatchObject({ reason: "checks", head: headBefore });
+    expect(home.heard.combinedOn).toHaveLength(combinesBefore);
     expect(home.heard.repairRefused).toHaveLength(1);
+  });
+
+  // Intent: T1 — a fresh batch that never held, carrying a declared fix that outlived its
+  // merged held batch, still leaves the uncarriable fix out and pushes the rest.
+  it("leaves out a conflicting outliving declared fix on a fresh batch that never held", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+    const held = home.open();
+
+    // Declare FIX, then let the held batch merge on a green rerun without FIX.
+    home.builtOn.set(FIX.head, held.head);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.host.ready("clean");
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+
+    // A fresh batch forms with LEGEND and the outliving FIX, then main moves and FIX conflicts.
+    await Promise.all([home.approve(LEGEND), home.approve(FIX)]);
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().holds).toBeUndefined();
+    expect(home.open().members.map((m) => m.taskId)).toEqual([LEGEND.taskId, FIX.taskId]);
+
+    home.conflicting.add(FIX.taskId);
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    home.host.ready("behind");
+    await home.pass();
+
+    // Never held: FIX is left out and the fresh batch pushes LEGEND alone.
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().members.map((m) => m.taskId)).toEqual([LEGEND.taskId]);
+    expect(home.place(FIX)).toMatchObject({ state: "left-out" });
+    expect(home.heard.repairRefused).toEqual([]);
   });
 });

@@ -21,6 +21,7 @@ import {
   clearMemberRefusal,
   declarationOf,
   declared,
+  hold,
   type LinePlace,
   placeOf,
   repaired,
@@ -72,6 +73,7 @@ export interface HeldAnswersOwner {
     taskId: string;
     head: string;
     reason: string;
+    base?: string;
     trial?: true;
   }) => void;
 }
@@ -313,11 +315,12 @@ export async function answerHeldBatch(
 }
 
 /**
- * Stop rule (INF-5323): a combine carrying a declared fix that cannot carry it,
- * or a combine of a held batch (`includeMembers`) that cannot carry a held
- * member, pushes nothing, keeps the batch at its version, records the refusal
- * in `repairSet` and wakes each affected change's crewmate and the repair once.
- * Returns the saved record when the combine stopped, or `undefined` to push.
+ * Stop rule (INF-5323): a combine of a batch that is or was held that cannot
+ * carry a declared fix, or a combine of a held batch (`includeMembers`) that
+ * cannot carry a held member, pushes nothing, keeps the batch held at its
+ * version, records the refusal in `repairSet` and wakes each affected change's
+ * crewmate and the repair once. Returns the saved record when the combine
+ * stopped, or `undefined` to push.
  */
 export function recordHeldRefusals(
   owner: HeldAnswersOwner,
@@ -335,11 +338,19 @@ export function recordHeldRefusals(
   );
   if (refusedLeft.length === 0) return undefined;
   let stopped = withBases(owner.record(repo.id), result);
+  // T2: if the stop fires after a previous combine released the hold (e.g. a moved default
+  // branch), hold the batch at its version so Settings shows the hold box and answers work.
+  if (!stopped.open?.hold) {
+    stopped = hold(stopped, { at, head: open.head, reason: "checks", checks: [] }).record;
+  }
+  const heldOpen = stopped.open ?? open;
   const toSettle: string[] = [];
   for (const left of refusedLeft) {
     const isFix = fixTasks.has(left.change.taskId);
     if (isFix) {
       const repair = declarationOf(stopped, left.change) ?? left.change.taskId;
+      const fixBase =
+        stopped.repairSet?.fixes.find((f) => f.taskId === repair)?.base ?? left.change.heldBase;
       const res = setFixRefusal(stopped, repair, {
         head: left.change.head,
         reason: left.reason,
@@ -350,11 +361,12 @@ export function recordHeldRefusals(
       if (res.fresh) {
         owner.repairRefused?.({
           repo,
-          open,
+          open: heldOpen,
           kind: "fix",
           taskId: left.change.taskId,
           head: left.change.head,
           reason: left.reason,
+          ...(fixBase ? { base: fixBase } : {}),
         });
         toSettle.push(left.change.taskId);
       }
@@ -369,7 +381,7 @@ export function recordHeldRefusals(
       if (res.fresh) {
         owner.repairRefused?.({
           repo,
-          open,
+          open: heldOpen,
           kind: "member",
           taskId: left.change.taskId,
           head: left.change.head,

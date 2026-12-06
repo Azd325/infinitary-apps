@@ -363,7 +363,7 @@ export function createOwnBatches(owners: {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
         });
     },
-    repairRefused: ({ repo, open, kind, taskId, head, reason, trial }) => {
+    repairRefused: ({ repo, open, kind, taskId, head, reason, base, trial }) => {
       const label =
         open.number === undefined
           ? undefined
@@ -377,7 +377,7 @@ export function createOwnBatches(owners: {
         kind: "batch-repair-refused" as const,
         role: kind,
         head,
-        held: open.head,
+        held: base ?? open.head,
         reason,
         ...(label ? { change: label } : {}),
         ...(open.url ? { url: open.url } : {}),

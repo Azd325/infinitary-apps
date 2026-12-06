@@ -484,6 +484,7 @@ export function setup(
       taskId: string;
       head: string;
       reason: string;
+      base?: string;
       trial?: true;
     }[],
     notes: [] as Said[],
@@ -556,8 +557,15 @@ export function setup(
       held: (held) => heard.held.push(held),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
-      repairRefused: ({ kind, taskId, head, reason, trial }) =>
-        heard.repairRefused.push({ kind, taskId, head, reason, ...(trial ? { trial } : {}) }),
+      repairRefused: ({ kind, taskId, head, reason, base, trial }) =>
+        heard.repairRefused.push({
+          kind,
+          taskId,
+          head,
+          reason,
+          ...(base ? { base } : {}),
+          ...(trial ? { trial } : {}),
+        }),
       note: (fact) => heard.notes.push(fact),
       checksRead: (repoId) => heard.checksRead.push(repoId),
       taskNote: (taskId, text) => heard.taskNotes.push({ taskId, text }),
