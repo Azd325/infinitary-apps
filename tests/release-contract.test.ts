@@ -18,6 +18,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildFseventsdRestartHelper } from "../scripts/build-load-supervisor.ts";
 import { ARCHES, manifestEntry } from "../scripts/ensure-bundled-git.ts";
 import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { publishedAssetName } from "../src/core/devices/publishedBuilds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { BUNDLE_ID, HOMEPAGE, renderCask } from "../src/core/update/tapPublication";
 import {
@@ -1564,5 +1565,84 @@ describe("the Linux packages", () => {
     expect((linuxConfig.extraMetadata as { homepage?: string }).homepage).toBe(HOMEPAGE);
     expect(/^url="([^"]*)"$/m.exec(recipes.pkgbuild)?.[1]).toBe(HOMEPAGE);
     expect(/^ {4}homepage = "([^"]*)";$/m.exec(recipes.nix)?.[1]).toBe(HOMEPAGE);
+  });
+
+  // INF-9050 part arm64-publish: every alpha and stable release publishes
+  // the arm64 deb, rpm and AppImage beside x64, keyed by chip in manifest.json
+  // and publishedAssetName, and release.yml fetches both artifacts.
+  it("publishes x64 and arm64 Linux packages keyed by chip in linux-recipes, publishedBuilds and release.yml", async () => {
+    const { writeRelease } = await import("../scripts/linux-recipes.ts");
+    const dir = scratchDir("infinitary-linux-release-chips-");
+    const packages = join(dir, "packages");
+    const out = join(dir, "out");
+    mkdirSync(packages);
+    const version = "0.8.15";
+    const x64Deb = `infinitary-${version}-linux-amd64.deb`;
+    const x64Rpm = `infinitary-${version}-linux-x86_64.rpm`;
+    const x64AppImage = `infinitary-${version}-linux-x86_64.AppImage`;
+    const arm64Deb = `infinitary-${version}-linux-arm64.deb`;
+    const arm64Rpm = `infinitary-${version}-linux-aarch64.rpm`;
+    const arm64AppImage = `infinitary-${version}-linux-arm64.AppImage`;
+    for (const name of [x64Deb, x64Rpm, x64AppImage, arm64Deb, arm64Rpm, arm64AppImage]) {
+      writeFileSync(join(packages, name), `bytes:${name}`);
+    }
+    const assets = writeRelease({ version, packages, out });
+    expect(assets).toEqual(
+      expect.arrayContaining([
+        x64Deb,
+        x64Rpm,
+        x64AppImage,
+        arm64Deb,
+        arm64Rpm,
+        arm64AppImage,
+        "SHA256SUMS",
+      ]),
+    );
+    const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8")) as Record<
+      string,
+      Record<string, Record<string, { asset: string; sha256: string }>>
+    >;
+    for (const channel of ["stable", "alpha"]) {
+      expect(Object.keys(manifest[channel]?.x64 ?? {}).sort()).toEqual([
+        "appimage",
+        "arch",
+        "deb",
+        "nix",
+        "rpm",
+      ]);
+      expect(Object.keys(manifest[channel]?.arm64 ?? {}).sort()).toEqual([
+        "appimage",
+        "deb",
+        "rpm",
+      ]);
+      expect(manifest[channel]?.arm64?.deb?.asset).toBe(arm64Deb);
+      expect(manifest[channel]?.arm64?.rpm?.asset).toBe(arm64Rpm);
+      expect(manifest[channel]?.arm64?.appimage?.asset).toBe(arm64AppImage);
+    }
+    // Missing an arm64 package is refused so a release never silently drops arm64.
+    rmSync(join(packages, arm64Deb));
+    expect(() => writeRelease({ version, packages, out: join(dir, "out-missing") })).toThrow(
+      /-arm64\.deb/,
+    );
+    expect(publishedAssetName(version, { system: "linux", chip: "x64", kind: "deb" })).toBe(x64Deb);
+    expect(publishedAssetName(version, { system: "linux", chip: "x64", kind: "appimage" })).toBe(
+      x64AppImage,
+    );
+    expect(publishedAssetName(version, { system: "linux", chip: "arm64", kind: "deb" })).toBe(
+      arm64Deb,
+    );
+    expect(publishedAssetName(version, { system: "linux", chip: "arm64", kind: "appimage" })).toBe(
+      arm64AppImage,
+    );
+    const linuxPackagesWorkflow = loadYamlFile(".github/workflows/linux-packages.yml") as {
+      on: { workflow_call: { outputs: Record<string, { value: string }> } };
+    };
+    expect(linuxPackagesWorkflow.on.workflow_call.outputs.sums_arm64?.value).toBe(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub Actions expression syntax in workflow YAML.
+      "${{ jobs.build-arm64.outputs.sums }}",
+    );
+    const releaseText = read(".github/workflows/release.yml");
+    expect(releaseText).toContain("artifact-name: linux-packages-arm64");
+    expect(releaseText).toContain("needs.linux.outputs.sums_arm64");
   });
 });

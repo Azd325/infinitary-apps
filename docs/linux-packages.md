@@ -1,6 +1,6 @@
 # Linux packages
 
-Infinitary is packaged for Linux on x64 as one package for each supported system and an AppImage for every other Linux (captain's install answer on FI3-1432: "per-system packages plus AppImage").
+Infinitary is packaged for Linux on x64 and arm64 as one package for each supported system and an AppImage for every other Linux (captain's install answer on FI3-1432: "per-system packages plus AppImage"; widened to ARM64 on INF-9050).
 This page is how the packages are made and checked.
 Every alpha and stable publishes them at the configured public destination beside the Mac ZIP and disk image, with their checksums, and installed Linux apps update from them (`docs/alpha.md` "Builds by system and chip" and "Updates on Linux").
 
@@ -18,7 +18,7 @@ For x64, the packages are:
 | Any other Linux | `infinitary-<version>-linux-x86_64.AppImage` | electron-builder |
 
 For arm64, electron-builder builds `infinitary-<version>-linux-arm64.deb`, `infinitary-<version>-linux-aarch64.rpm` and `infinitary-<version>-linux-arm64.AppImage` (using electron-builder's static AppImage runtime `toolsets.appimage=1.0.3`, since its legacy FUSE 2 arm64 runtime links against unversioned `libz.so`), and `scripts/linux-recipes.ts` renders the Arch (`aarch64`) and Nix (`aarch64-linux`) recipes from the arm64 Ubuntu package.
-Only x64 packages are published by releases today; the arm64 packages are built and checked in `linux-packages.yml` and kept on the run's `linux-packages-arm64` artifact.
+Every alpha and stable release publishes the arm64 Ubuntu package, Fedora package and AppImage beside the x64 files and lists them under `linux` → `arm64` in the builds file, so installed arm64 copies update inside the app.
 
 The app installs to `/opt/infinitary` with the command `infinitary`.
 Every package names Infinitary's website, `https://getinfinitary.com/`, as its homepage: the Ubuntu package's `Homepage` and the Fedora package's `URL` come from `extraMetadata.homepage` in `electron-builder.linux.yml`, since electron-builder otherwise names the source repository instead of the website, and the Arch recipe's `url` and the Nix package's `meta.homepage` are in their templates.

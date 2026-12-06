@@ -15,14 +15,14 @@
  *   node scripts/linux-recipes.ts release --version <version>
  *       --packages <dir> --out <dir>
  *     The release's Linux files, flat, as they go on the tap's release
- *     (docs/alpha.md "Builds by system and chip"): the one Ubuntu package,
- *     Fedora package and AppImage in <packages>, each channel's Arch recipe
- *     and Nix package rendered from that Ubuntu package - a stable release
- *     renders alpha's too, for when it is handed to alpha - and SHA256SUMS
- *     over all of them. Beside them it writes manifest.json, each channel's
- *     builds by chip and kind as `scripts/tap-publication.ts advance --linux`
- *     reads them, and assets.txt, the files to publish in order. The same
- *     packages always give the same files.
+ *     (docs/alpha.md "Builds by system and chip"): the x64 and arm64 Ubuntu
+ *     packages, Fedora packages and AppImages in <packages>, each channel's
+ *     Arch recipe and Nix package rendered from the x64 Ubuntu package - a
+ *     stable release renders alpha's too, for when it is handed to alpha -
+ *     and SHA256SUMS over all of them. Beside them it writes manifest.json,
+ *     each channel's builds by chip and kind as `scripts/tap-publication.ts
+ *     advance --linux` reads them, and assets.txt, the files to publish in
+ *     order. The same packages always give the same files.
  *
  * Plain Node 24 type stripping, no imports from the app.
  */
@@ -158,37 +158,48 @@ function only(dir: string, ending: string): string {
 }
 
 type ManifestFile = { asset: string; sha256: string };
+type PackageKind = "deb" | "rpm" | "appimage";
+
+const LINUX_CHIPS: readonly LinuxChip[] = ["x64", "arm64"];
+
+const PACKAGE_ENDINGS: Record<LinuxChip, Record<PackageKind, string>> = {
+  x64: { deb: "-amd64.deb", rpm: "-x86_64.rpm", appimage: "-x86_64.AppImage" },
+  arm64: { deb: "-arm64.deb", rpm: "-aarch64.rpm", appimage: "-arm64.AppImage" },
+};
 
 /**
- * The release's Linux files in `out`, from the packages in `packages`, and
- * what the tap writer reads about them. Returns the asset names in the
- * order they publish: the packages, the recipes, then SHA256SUMS.
+ * The release's Linux files in `out`, from the x64 and arm64 packages in
+ * `packages`, and what the tap writer reads about them. Returns the asset
+ * names in the order they publish: the x64 packages, the arm64 packages,
+ * the recipes, then SHA256SUMS.
  */
 export function writeRelease(input: { version: string; packages: string; out: string }): string[] {
   const { version } = input;
   if (!VERSION.test(version)) throw new Error(`${version} is not X.Y.Z or X.Y.Z-alpha.N`);
   mkdirSync(input.out, { recursive: true });
-  const packages: Record<"deb" | "rpm" | "appimage", string> = {
-    deb: only(input.packages, ".deb"),
-    rpm: only(input.packages, ".rpm"),
-    appimage: only(input.packages, ".AppImage"),
-  };
   const assets: string[] = [];
-  const shared: Record<string, ManifestFile> = {};
-  for (const [kind, file] of Object.entries(packages)) {
-    const asset = basename(file);
-    if (resolve(dirname(file)) !== resolve(input.out)) copyFileSync(file, join(input.out, asset));
-    shared[kind] = { asset, sha256: sha256Of(join(input.out, asset)) };
-    assets.push(asset);
+  const shared: Record<LinuxChip, Record<string, ManifestFile>> = { x64: {}, arm64: {} };
+  const debs: Partial<Record<LinuxChip, string>> = {};
+  for (const chip of LINUX_CHIPS) {
+    const endings = PACKAGE_ENDINGS[chip];
+    for (const kind of ["deb", "rpm", "appimage"] as const) {
+      const file = only(input.packages, endings[kind]);
+      const asset = basename(file);
+      if (resolve(dirname(file)) !== resolve(input.out)) copyFileSync(file, join(input.out, asset));
+      shared[chip][kind] = { asset, sha256: sha256Of(join(input.out, asset)) };
+      assets.push(asset);
+      if (kind === "deb") debs[chip] = asset;
+    }
   }
-  const debName = basename(packages.deb);
-  const debSha = shared.deb?.sha256 as string;
+  const debName = debs.x64 as string;
+  const debSha = shared.x64.deb?.sha256 as string;
   const channels: Channel[] = channelOf(version) === "alpha" ? ["alpha"] : ["stable", "alpha"];
-  const manifest: Partial<Record<Channel, { x64: Record<string, ManifestFile> }>> = {};
+  const manifest: Partial<Record<Channel, Record<LinuxChip, Record<string, ManifestFile>>>> = {};
   for (const channel of channels) {
     const { pkgbuild, nix } = renderRecipes({
       version,
       channel,
+      chip: "x64",
       debName,
       sha256: debSha,
       url: tapUrl(version, debName),
@@ -202,7 +213,10 @@ export function writeRelease(input: { version: string; packages: string; out: st
       recipes[kind] = { asset, sha256: sha256Of(join(input.out, asset)) };
       assets.push(asset);
     }
-    manifest[channel] = { x64: { ...shared, ...recipes } };
+    manifest[channel] = {
+      x64: { ...shared.x64, ...recipes },
+      arm64: { ...shared.arm64 },
+    };
   }
   const sums = assets
     .toSorted()
