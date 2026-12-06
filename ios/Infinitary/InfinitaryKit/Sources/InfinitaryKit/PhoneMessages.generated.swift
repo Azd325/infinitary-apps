@@ -3769,6 +3769,7 @@ public enum PhoneMessages {
     public static func `settingsAppearanceThemeOwnRemove`() -> String { PhoneWords.format("settingsAppearanceThemeOwnRemove", []) }
     public static func `settingsAppearanceThemeOwnRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeOwnRemoveNamed", [`name`]) }
     public static func `settingsAppearanceThemeYours`() -> String { PhoneWords.format("settingsAppearanceThemeYours", []) }
+    public static func `settingsAppearanceThemeYoursNote`() -> String { PhoneWords.format("settingsAppearanceThemeYoursNote", []) }
     public static func `settingsAppearanceWash`() -> String { PhoneWords.format("settingsAppearanceWash", []) }
     public static func `settingsAppearanceWashDescription`() -> String { PhoneWords.format("settingsAppearanceWashDescription", []) }
     public static func `settingsAppearanceWashValue`(`percent`: String) -> String { PhoneWords.format("settingsAppearanceWashValue", [`percent`]) }
@@ -5098,6 +5099,7 @@ public enum PhoneMessages {
     public static func `settingsSoundOwnDescribe`() -> String { PhoneWords.format("settingsSoundOwnDescribe", []) }
     public static func `settingsSoundOwnDescription`() -> String { PhoneWords.format("settingsSoundOwnDescription", []) }
     public static func `settingsSoundOwnDraft`() -> String { PhoneWords.format("settingsSoundOwnDraft", []) }
+    public static func `settingsSoundOwnEveryComputer`() -> String { PhoneWords.format("settingsSoundOwnEveryComputer", []) }
     public static func `settingsSoundOwnNoWords`() -> String { PhoneWords.format("settingsSoundOwnNoWords", []) }
     public static func `settingsSoundOwnRemove`() -> String { PhoneWords.format("settingsSoundOwnRemove", []) }
     public static func `settingsSoundOwnRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsSoundOwnRemoveNamed", [`name`]) }
@@ -6033,6 +6035,7 @@ public enum PhoneMessages {
     public static func `viewHomeUpdateTryAgain`() -> String { PhoneWords.format("viewHomeUpdateTryAgain", []) }
     public static func `viewHomeUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("viewHomeUpdateWaitingFor", [`tasks`]) }
     public static func `viewModelCheckUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewModelCheckUpdateThere", [`mac`]) }
+    public static func `viewOwnListOutOfReach`(`mac`: String) -> String { PhoneWords.format("viewOwnListOutOfReach", [`mac`]) }
     public static func `viewPillNewer`(`name`: String) -> String { PhoneWords.format("viewPillNewer", [`name`]) }
     public static func `viewPillNewerHears`(`name`: String) -> String { PhoneWords.format("viewPillNewerHears", [`name`]) }
     public static func `viewPillOlderHears`(`name`: String) -> String { PhoneWords.format("viewPillOlderHears", [`name`]) }
@@ -9886,6 +9889,7 @@ extension PhoneWords {
         "settingsAppearanceThemeOwnRemove": [],
         "settingsAppearanceThemeOwnRemoveNamed": ["name"],
         "settingsAppearanceThemeYours": [],
+        "settingsAppearanceThemeYoursNote": [],
         "settingsAppearanceWash": [],
         "settingsAppearanceWashDescription": [],
         "settingsAppearanceWashValue": ["percent"],
@@ -11215,6 +11219,7 @@ extension PhoneWords {
         "settingsSoundOwnDescribe": [],
         "settingsSoundOwnDescription": [],
         "settingsSoundOwnDraft": [],
+        "settingsSoundOwnEveryComputer": [],
         "settingsSoundOwnNoWords": [],
         "settingsSoundOwnRemove": [],
         "settingsSoundOwnRemoveNamed": ["name"],
@@ -12150,6 +12155,7 @@ extension PhoneWords {
         "viewHomeUpdateTryAgain": [],
         "viewHomeUpdateWaitingFor": ["tasks"],
         "viewModelCheckUpdateThere": ["mac"],
+        "viewOwnListOutOfReach": ["mac"],
         "viewPillNewer": ["name"],
         "viewPillNewerHears": ["name"],
         "viewPillOlderHears": ["name"],
