@@ -4304,6 +4304,10 @@
                             "type": "string"
                           }
                         },
+                        "passed": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "generated": {
                           "type": "string"
                         }
@@ -4877,6 +4881,10 @@
                                 "items": {
                                   "type": "string"
                                 }
+                              },
+                              "passed": {
+                                "type": "boolean",
+                                "const": true
                               },
                               "generated": {
                                 "type": "string"
@@ -6501,6 +6509,10 @@
                               "type": "string"
                             }
                           },
+                          "passed": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "generated": {
                             "type": "string"
                           }
@@ -7074,6 +7086,10 @@
                                   "items": {
                                     "type": "string"
                                   }
+                                },
+                                "passed": {
+                                  "type": "boolean",
+                                  "const": true
                                 },
                                 "generated": {
                                   "type": "string"
@@ -9056,6 +9072,10 @@
                           "type": "string"
                         }
                       },
+                      "passed": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "generated": {
                         "type": "string"
                       }
@@ -9629,6 +9649,10 @@
                               "items": {
                                 "type": "string"
                               }
+                            },
+                            "passed": {
+                              "type": "boolean",
+                              "const": true
                             },
                             "generated": {
                               "type": "string"
@@ -11141,6 +11165,10 @@
                           "type": "string"
                         }
                       },
+                      "passed": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "generated": {
                         "type": "string"
                       }
@@ -11714,6 +11742,10 @@
                               "items": {
                                 "type": "string"
                               }
+                            },
+                            "passed": {
+                              "type": "boolean",
+                              "const": true
                             },
                             "generated": {
                               "type": "string"
@@ -20609,6 +20641,10 @@
                           "type": "string"
                         }
                       },
+                      "passed": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "generated": {
                         "type": "string"
                       }
@@ -21182,6 +21218,10 @@
                               "items": {
                                 "type": "string"
                               }
+                            },
+                            "passed": {
+                              "type": "boolean",
+                              "const": true
                             },
                             "generated": {
                               "type": "string"
