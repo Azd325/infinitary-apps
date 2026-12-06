@@ -179,6 +179,19 @@ struct PhoneView: View {
                             .buttonStyle(PhoneChoiceStyle(.primary))
                             .accessibilityIdentifier("join-turn-on-tailscale")
                             .phoneStop(Self.turnOnTailscaleStop, PhoneStopRing(at: firstScreenRing), outset: 4)
+                            .background {
+                                if model.connection != nil {
+                                    PhoneBrowsingKeys(active: !model.busy, returnOpens: true, keys: [.next, .open, .stop],
+                                                      yieldsToPresentations: true) { key in
+                                        switch key {
+                                        case .next: firstScreenRing = Self.turnOnTailscaleStop
+                                        case .open: if firstScreenRing == Self.turnOnTailscaleStop { model.turnOnTailscaleForFailedJoin() }
+                                        case .stop: firstScreenRing = nil
+                                        case .up, .down, .left, .right: break
+                                        }
+                                    }.frame(width: 0, height: 0).accessibilityHidden(true)
+                                }
+                            }
                         }
                     }
                     .padding().frame(maxWidth: .infinity).background(PhoneTheme.surface)

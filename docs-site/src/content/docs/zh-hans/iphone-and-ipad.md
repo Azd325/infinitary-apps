@@ -189,7 +189,7 @@ Infinitary 会在“快捷指令” App 中添加三个操作，你也可以通�
 
 如果你的 iPhone 或 iPad 已经在使用其他 VPN 应用，iOS 一次只允许运行一个 VPN 应用。在 Infinitary 中打开**设置 → 设备**并开启**应用内 Tailscale**（默认关闭），即可在不安装 Tailscale 应用、也不占用 iOS VPN 通道的情况下直接加入你的 Tailscale 网络。如果在 Tailscale 关闭时首次通过链接加入在电脑响应前失败，且链接包含 Tailscale 地址，错误栏会提供**开启应用内 Tailscale**，登录并在 Tailscale 启动后自动重试该链接。
 
-在应用内浏览器表单中登录 Tailscale 页面即可；需要免费的 Tailscale 账号，Infinitary 会以 `infinitary-` 加设备名加入并关闭 Tailscale 日志上传，但 Tailscale 协调服务器仍会获知设备名称、地址以及在线状态。Infinitary 会先尝试电脑保存的直连地址，并在同一轮连接中于 1.5 秒后启动 Tailscale 地址，先连上的生效，下次重连时仍优先直连。快捷指令、多台电脑和通过链接加入均可正常使用；**接管**保持直连。通过此方式连接时，状态栏显示**通过 Tailscale 实时连接**，密钥过期时会提示**重新登录**。
+在应用内浏览器表单中登录 Tailscale 页面即可；需要免费的 Tailscale 账号，Infinitary 会以 `infinitary-` 加设备名加入并关闭 Tailscale 日志上传，但 Tailscale 协调服务器仍会获知设备名称、地址以及在线状态。Infinitary 会先尝试电脑保存的直连地址，并在同一轮连接中于 1.5 秒后启动 Tailscale 地址，先连上的生效，下次重连时仍优先直连。快捷指令、多台电脑和通过链接加入均可正常使用；**接手**保持直连。通过此方式连接时，状态栏显示**已通过 Tailscale 连接**，密钥过期时会提示**重新登录**。
 ## 离开或移除 {#leave-or-remove}
 
 要让手机不再显示你的电脑，请打开手机的设置，轻点 **你的电脑**，然后选择 **离开** 加上你电脑的名称。

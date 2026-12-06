@@ -325,10 +325,17 @@ struct AddressJoin: Equatable {
     }
 
     /// Called when the in-app Tailscale sign-in sheet opened from the join error banner is dismissed.
-    /// If the person did not sign in and no computer is joined yet, undoes turning on Tailscale and forgets the link.
+    /// Waits briefly for `tsnet` to finish moving from NeedsLogin to Running after a completed sign-in;
+    /// if the device is still not running and no computer is joined yet, undoes turning on Tailscale and forgets the link.
     func dismissTailscaleJoinSignIn() async {
         tailscaleJoinSignInURL = nil
+        let deadline = ContinuousClock.now + .seconds(5)
         await tailscale.refreshStatus()
+        while !Task.isCancelled, tailscale.enabled, !tailscale.state.isRunning, kept.all.isEmpty,
+              ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(250))
+            await tailscale.refreshStatus()
+        }
         if !tailscale.state.isRunning, kept.all.isEmpty {
             tailscale.setEnabled(false)
             failedTailscaleJoinLink = nil

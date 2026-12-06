@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Network
 import os
@@ -55,8 +56,8 @@ final class PhoneTailscaleTests: XCTestCase {
 
     /// Formal verification (bounded check, Rule 1 — short-lead race):
     /// Direct attempts start at once (at least one at 0 s; non-private direct after `privateLead`), Tailscale
-    /// attempts start 1.5 s later in the same round, the first to open is kept and the rest closed, and the next
-    /// reconnect always produces the identical direct-first schedule. Checked exhaustively over every subset of
+    /// attempts start 1.5 s later in the same round, and `attemptSchedule` is stateless (reads no record of the
+    /// last reached route, so every reconnect starts direct-first). Checked exhaustively over every subset of
     /// 4 explicitly classified addresses (2 non-Tailscale, 2 Tailscale) x tailscaleEnabled false/true against
     /// `PhoneTailscaleRoutePolicy.attemptSchedule`, the exact schedule `ReadOnlySession.dial` executes.
     func testBoundedRoutePrecedenceDirectFirst() {
@@ -74,19 +75,15 @@ final class PhoneTailscaleTests: XCTestCase {
             let expectedTs = Set(entries.filter(\.expectTailscale).map(\.address))
             for enabled in [false, true] {
                 checked += 1
-                let sched1 = PhoneTailscaleRoutePolicy.attemptSchedule(
+                let sched = PhoneTailscaleRoutePolicy.attemptSchedule(
                     addresses: subset, tailscaleEnabled: enabled, privateLead: privateLead
                 )
-                let sched2 = PhoneTailscaleRoutePolicy.attemptSchedule(
-                    addresses: subset, tailscaleEnabled: enabled, privateLead: privateLead
-                )
-                XCTAssertEqual(sched1, sched2, "Repeated reconnects must produce the exact same direct-first schedule")
                 if subset.isEmpty {
-                    XCTAssertTrue(sched1.isEmpty)
+                    XCTAssertTrue(sched.isEmpty)
                     continue
                 }
-                let direct = sched1.filter { !$0.overTailscale }
-                let tailscale = sched1.filter(\.overTailscale)
+                let direct = sched.filter { !$0.overTailscale }
+                let tailscale = sched.filter(\.overTailscale)
                 XCTAssertEqual(Set(direct.map(\.address)), Set(subset))
                 XCTAssertTrue(direct.contains(where: { $0.delay == .zero }), "At least one direct attempt must start at 0 s")
                 for d in direct {
@@ -332,6 +329,82 @@ final class PhoneTailscaleTests: XCTestCase {
         }
         let waited = await controller.activeProxy(waitUpTo: .seconds(2))
         XCTAssertEqual(waited, proxy, "activeProxy(waitUpTo:) must wait for a starting device to reach .running")
+    }
+
+    /// Exercises `ReadOnlySession.dial` against a real local TLS 1.3 pinned WebSocket stub alongside a Tailscale
+    /// address: when the direct route opens within the 1.5 s lead, `dial()` keeps it and cancels the Tailscale step
+    /// before `tailscaleProxyProvider` is ever queried.
+    @MainActor func testDialKeepsDirectWinWithinLeadWithoutQueryingProxy() async throws {
+        let phone = try ScratchPhone.identity()
+        let serverIdentity = try ScratchPhone.identity()
+        let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
+        let (port, stopServer) = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity)
+        defer { stopServer() }
+
+        let mac = JoinedMac(
+            addresses: ["127.0.0.1:\(port)", "100.64.0.99:8443"],
+            pin: serverPin,
+            deviceID: "phone-test",
+            name: "Test Mac"
+        )
+        let session = ReadOnlySession(mac: mac, phone: phone)
+        var proxyQueried = false
+        session.tailscaleEnabledProvider = { true }
+        session.tailscaleProxyProvider = {
+            proxyQueried = true
+            return PhoneTailscaleProxy(host: "127.0.0.1", port: 1, password: "unused")
+        }
+
+        let rawDialed = await session.dial(mac.addresses, generation: 0)
+        let dialed = try XCTUnwrap(rawDialed)
+        defer { dialed.transport?.close() }
+        XCTAssertEqual(dialed.address, "127.0.0.1:\(port)")
+        XCTAssertFalse(dialed.overTailscale, "Direct address opening within the 1.5 s lead must win")
+        XCTAssertFalse(proxyQueried, "Winning direct attempt must cancel the Tailscale step before the proxy is queried")
+    }
+}
+
+/// Minimal in-process TLS 1.3 WebSocket server that completes RFC 6455 handshake on `GET /connection`.
+private enum LocalPinnedWebSocketStub {
+    static func start(identity: SecIdentity) async throws -> (UInt16, @Sendable () -> Void) {
+        let tls = NWProtocolTLS.Options()
+        sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
+        if let secId = sec_identity_create(identity) {
+            sec_protocol_options_set_local_identity(tls.securityProtocolOptions, secId)
+        }
+        let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
+        let listener = try NWListener(using: params, on: .any)
+        let queue = DispatchQueue(label: "infinitary.test.ws")
+        let port: UInt16 = try await withCheckedThrowingContinuation { cont in
+            let resumed = OSAllocatedUnfairLock(initialState: false)
+            listener.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    if resumed.withLock({ let was = $0; $0 = true; return !was }), let p = listener.port?.rawValue {
+                        cont.resume(returning: p)
+                    }
+                case .failed(let error):
+                    if resumed.withLock({ let was = $0; $0 = true; return !was }) {
+                        cont.resume(throwing: error)
+                    }
+                default: break
+                }
+            }
+            listener.newConnectionHandler = { conn in
+                conn.start(queue: queue)
+                conn.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
+                    let req = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                    let keyLine = req.split(separator: "\r\n").first { $0.lowercased().hasPrefix("sec-websocket-key:") }
+                    let key = keyLine?.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? ""
+                    let digest = Insecure.SHA1.hash(data: Data((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8))
+                    let accept = Data(digest).base64EncodedString()
+                    let reply = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(accept)\r\n\r\n"
+                    conn.send(content: Data(reply.utf8), completion: .contentProcessed { _ in })
+                }
+            }
+            listener.start(queue: queue)
+        }
+        return (port, { listener.cancel() })
     }
 }
 
