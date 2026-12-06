@@ -305,4 +305,25 @@ describe("the list of first mates a desktop keeps", () => {
     expect(firstMates.remove(studio)).toBe(air);
     expect(firstMates.remove(air)).toBe(OWN);
   });
+
+  // docs/reset.md, "Computers out of reach": a computer removed while it was
+  // closed hears it once it opens, and "is its own first mate again, saying
+  // so" (tests/e2e/reset-while-away.spec.ts), when that first mate was kept
+  // beside its own too.
+  it("notes a removal that shows its own first mate again, and none while another is shown", () => {
+    const dir = scratchDir("first-mates-left-note-");
+    const firstMates = new FirstMates(dir, () => {});
+    const studio = firstMates.add(grant(1, "view"), 1000, "Mac Studio");
+    const pro = firstMates.add(grant(2, "view"), 2000, "MacBook Pro");
+    const air = firstMates.add(grant(3, "view"), 2500, "MacBook Air");
+    firstMates.show(pro, 3000);
+    expect(firstMates.leave(pro, { name: "MacBook Pro", reason: "removed", at: 4000 })).toBe(air);
+    expect(new JoinedHome(dir).left()).toBeNull();
+    // The person's own Leave needs no telling.
+    expect(firstMates.leave(air, { name: "MacBook Air", reason: "left", at: 4500 })).toBe(studio);
+    expect(new JoinedHome(dir).left()).toBeNull();
+    expect(firstMates.leave(studio, { name: "Mac Studio", reason: "removed", at: 5000 })).toBe(OWN);
+    expect(new JoinedHome(dir).left()).toEqual({ name: "Mac Studio", reason: "removed", at: 5000 });
+    expect(firstMates.read().own).toBe(true);
+  });
 });

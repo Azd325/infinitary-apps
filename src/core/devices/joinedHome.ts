@@ -372,6 +372,14 @@ export class JoinedHome {
     });
   }
 
+  /**
+   * Notes that a first mate kept beside the top one removed this computer,
+   * while the top grant stays (`FirstMates.leave`).
+   */
+  noteLeft(note: LeftNote): void {
+    this.write(LEFT_FILE, { version: 1, ...note });
+  }
+
   /** Whether this computer's own list joined its home's (`OWN_LIST_JOINED_FILE`). */
   ownListJoined(): boolean {
     return existsSync(join(this.dir, OWN_LIST_JOINED_FILE));

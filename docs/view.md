@@ -176,6 +176,7 @@ Words typed in the message box stay with the first mate they were typed for, for
 **Leave and removal.**
 Each acts on one first mate, and every other kept one's grant stays as it was.
 The window then shows the most recently shown other, else this computer's own, else its own first launch for a computer that hosts none.
+After a removal there that falls back to this computer's own first mate, the left note says which one removed it (`thisMac().left`), as a computer removed while closed hears once it opens (`docs/reset.md`, "Computers out of reach"); Leave on this computer notes nothing unless it returns to the first launch.
 Leaving the top entry still stops the work this computer runs for it (below, "A Mac that runs work").
 A removal there reaches only the shown first mate, whose link is the one open.
 

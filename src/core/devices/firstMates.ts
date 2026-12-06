@@ -215,8 +215,9 @@ export class FirstMates {
    * what the window shows now. The top entry's own files go with Leave's
    * note, and so does the note alone when this computer, with no first mate
    * of its own, kept no other: it starts over at its first launch, saying
-   * which it left. Every other kept first mate's grant and the look they
-   * share stay as they were.
+   * which it left. A removal there of another, back on this computer's own
+   * first mate, notes it too. Every other kept first mate's grant and the look they share stay
+   * as they were.
    */
   leave(id: string, note: LeftNote): string {
     const before = this.read();
@@ -225,6 +226,10 @@ export class FirstMates {
     const firstLaunch = !before.own && next === OWN;
     if (id === PRIMARY || firstLaunch)
       this.primary().leave(note, undefined, id === PRIMARY ? deviceId : undefined, !firstLaunch);
+    // Back on its own first mate after a removal there, which the person did not see happen,
+    // this computer says which one removed it (docs/reset.md, "Computers out of reach");
+    // the top grant, if any, stays.
+    else if (next === OWN && note.reason === "removed") this.primary().noteLeft(note);
     return next;
   }
 
