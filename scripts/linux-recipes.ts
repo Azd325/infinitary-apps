@@ -28,7 +28,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, linkSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -151,10 +151,25 @@ function sha256Of(file: string): string {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-function only(dir: string, ending: string): string {
-  const found = readdirSync(dir).filter((name) => name.endsWith(ending));
-  if (found.length !== 1) throw new Error(`${dir} holds ${found.length} ${ending} files, not one`);
-  return join(dir, found[0] as string);
+function placeFile(from: string, to: string): void {
+  if (resolve(from) === resolve(to)) return;
+  try {
+    // Hard-link on the same filesystem so release staging does not duplicate ~700 MB per chip.
+    linkSync(from, to);
+  } catch {
+    copyFileSync(from, to);
+  }
+}
+
+function only(dirs: readonly string[], ending: string): string {
+  const found = dirs.flatMap((dir) =>
+    readdirSync(dir)
+      .filter((name) => name.endsWith(ending))
+      .map((name) => join(dir, name)),
+  );
+  if (found.length !== 1)
+    throw new Error(`${dirs.join(", ")} holds ${found.length} ${ending} files, not one`);
+  return found[0] as string;
 }
 
 type ManifestFile = { asset: string; sha256: string };
@@ -169,29 +184,33 @@ const PACKAGE_ENDINGS: Record<LinuxChip, Record<PackageKind, string>> = {
 
 /**
  * The release's Linux files in `out`, from the x64 and arm64 packages in
- * `packages`, and what the tap writer reads about them. Returns the asset
- * names in the order they publish: the x64 packages, the arm64 packages,
- * the recipes, then SHA256SUMS.
+ * `packages` (one combined folder or one folder per chip), and what the tap
+ * writer reads about them. Returns the asset names in the order they publish:
+ * the x64 packages, the arm64 packages, the recipes, then SHA256SUMS.
  */
-export function writeRelease(input: { version: string; packages: string; out: string }): string[] {
+export function writeRelease(input: {
+  version: string;
+  packages: string | string[];
+  out: string;
+}): string[] {
   const { version } = input;
   if (!VERSION.test(version)) throw new Error(`${version} is not X.Y.Z or X.Y.Z-alpha.N`);
+  const dirs = Array.isArray(input.packages) ? input.packages : [input.packages];
   mkdirSync(input.out, { recursive: true });
   const assets: string[] = [];
   const shared: Record<LinuxChip, Record<string, ManifestFile>> = { x64: {}, arm64: {} };
-  const debs: Partial<Record<LinuxChip, string>> = {};
   for (const chip of LINUX_CHIPS) {
     const endings = PACKAGE_ENDINGS[chip];
     for (const kind of ["deb", "rpm", "appimage"] as const) {
-      const file = only(input.packages, endings[kind]);
+      const file = only(dirs, endings[kind]);
       const asset = basename(file);
-      if (resolve(dirname(file)) !== resolve(input.out)) copyFileSync(file, join(input.out, asset));
-      shared[chip][kind] = { asset, sha256: sha256Of(join(input.out, asset)) };
+      const target = join(input.out, asset);
+      placeFile(file, target);
+      shared[chip][kind] = { asset, sha256: sha256Of(target) };
       assets.push(asset);
-      if (kind === "deb") debs[chip] = asset;
     }
   }
-  const debName = debs.x64 as string;
+  const debName = shared.x64.deb?.asset as string;
   const debSha = shared.x64.deb?.sha256 as string;
   const channels: Channel[] = channelOf(version) === "alpha" ? ["alpha"] : ["stable", "alpha"];
   const manifest: Partial<Record<Channel, Record<LinuxChip, Record<string, ManifestFile>>>> = {};
@@ -199,7 +218,6 @@ export function writeRelease(input: { version: string; packages: string; out: st
     const { pkgbuild, nix } = renderRecipes({
       version,
       channel,
-      chip: "x64",
       debName,
       sha256: debSha,
       url: tapUrl(version, debName),
@@ -234,13 +252,21 @@ function option(args: string[], name: string): string | undefined {
   return index === -1 ? undefined : args[index + 1];
 }
 
+function options(args: string[], name: string): string[] {
+  const found: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === name && args[i + 1] !== undefined) found.push(args[++i] as string);
+  }
+  return found;
+}
+
 function main(args: string[]): void {
   const [command, ...rest] = args;
   const version = option(rest, "--version");
   const deb = option(rest, "--deb");
   const out = option(rest, "--out");
-  const packages = option(rest, "--packages");
-  if (command === "release" && version && packages && out) {
+  const packages = options(rest, "--packages");
+  if (command === "release" && version && packages.length > 0 && out) {
     for (const asset of writeRelease({ version, packages, out })) console.log(join(out, asset));
     return;
   }

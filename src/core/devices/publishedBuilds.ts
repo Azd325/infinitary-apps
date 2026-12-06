@@ -82,8 +82,9 @@ const SHA256 = /^[0-9a-f]{64}$/;
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;
 const HEADERS = { "User-Agent": "infinitary" };
 
-const LINUX_ASSET_NAMES: Partial<
-  Record<DeviceChip, Partial<Record<PublishedWant["kind"], (version: string) => string>>>
+const LINUX_ASSET_NAMES: Record<
+  "x64" | "arm64",
+  Record<"appimage" | "deb", (version: string) => string>
 > = {
   x64: {
     appimage: (version) => `infinitary-${version}-linux-x86_64.AppImage`,
@@ -98,7 +99,13 @@ const LINUX_ASSET_NAMES: Partial<
 /** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`). */
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
   if (want.kind === "zip" && want.system === "macos") return `Infinitary-${version}-universal.zip`;
-  if (want.system === "linux") return LINUX_ASSET_NAMES[want.chip]?.[want.kind]?.(version) ?? null;
+  if (
+    want.system === "linux" &&
+    (want.chip === "x64" || want.chip === "arm64") &&
+    (want.kind === "appimage" || want.kind === "deb")
+  ) {
+    return LINUX_ASSET_NAMES[want.chip][want.kind](version);
+  }
   return null;
 }
 

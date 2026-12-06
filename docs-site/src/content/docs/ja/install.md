@@ -5,7 +5,7 @@ source:
   "#on-a-mac":
     "41e34bebe6aafab9"
   "#on-linux":
-    "ecca2a66dbe6c87a"
+    "1b2a1fa32e713126"
   "#on-windows":
     "58efc96df0345ded"
   "#on-iphone-and-ipad":
@@ -30,7 +30,7 @@ Apple シリコン搭載の Mac 用、または Intel 搭載の Mac 用の **デ
 ## Linux の場合 {#on-linux}
 
 Ubuntu または Debian では **.deb** パッケージを、Fedora では **.rpm** パッケージを選び、システムのソフトウェアインストーラーで開きます。
-Arch または Omarchy では Arch パッケージのレシピを、NixOS では Nix のレシピを使います。
+x64 では Arch または Omarchy に Arch パッケージのレシピ、NixOS に Nix のレシピを使います。ARM64 ではこれらのシステムで AppImage を使います。
 そのほかの x64 または ARM64 の Linux システムでは、**AppImage** をダウンロードし、ファイルのプロパティでプログラムとしての実行を許可してから開きます。
 AppImage ではコンピューターがあなた本人であることを確認できないため、そこでは乗組員のシークレットの使用を、使用を承認するスマートフォンや Mac からしか許可できません。.deb、.rpm、Arch のパッケージなら、コンピューター自体であなたを確認できます。
 

@@ -1794,7 +1794,8 @@ jobs:
     if: ${{ always() && !cancelled() && needs.resolve.result == 'success' && (needs.resolve.outputs.installer_source == '' || needs.signed-installer.result == 'success') && needs.notes.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.phone.result == 'success' && needs.release.result == 'success' && ((needs.resolve.outputs.verify_required == 'true' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && needs.update.result == 'success') || (needs.resolve.outputs.verify_required == 'false' && needs.verify.result == 'skipped' && needs.update.result == 'skipped')) }}
     # A release's Linux jobs run on GitHub's hosted machines (docs/testing.md, "A release's hosted machines").
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Run 129's Cloudflare upload took ~22 min for ~1.8 GB; ARM64 adds ~700 MB.
+    timeout-minutes: 50
     concurrency:
       group: ${{ format('release-upload-{0}-{1}', needs.resolve.outputs.version, needs.resolve.outputs.dry_run) }}
       cancel-in-progress: false
@@ -2054,14 +2055,11 @@ jobs:
           RECIPE_HOST: ${{ (needs.resolve.outputs.dry_run == 'true' || needs.release.outputs.direct == 'true') && 'downloads' || 'tap' }}
         run: |
           set -euo pipefail
-          PACKAGES="$RUNNER_TEMP/linux-packages"
-          rm -rf "$PACKAGES" "$RUNNER_TEMP/linux-release"
-          mkdir -p "$PACKAGES"
-          for CHIP_DIR in "$RUNNER_TEMP/linux-packages-x64" "$RUNNER_TEMP/linux-packages-arm64"; do
-            cp "$CHIP_DIR"/*.deb "$CHIP_DIR"/*.rpm "$CHIP_DIR"/*.AppImage "$PACKAGES/"
-          done
+          rm -rf "$RUNNER_TEMP/linux-release"
           node scripts/linux-recipes.ts release --version "$VERSION" \
-            --packages "$PACKAGES" --out "$RUNNER_TEMP/linux-release"
+            --packages "$RUNNER_TEMP/linux-packages-x64" \
+            --packages "$RUNNER_TEMP/linux-packages-arm64" \
+            --out "$RUNNER_TEMP/linux-release"
           cat "$RUNNER_TEMP/linux-release/SHA256SUMS"
 
       # Every place read before any write, the record's zip included, each
@@ -2708,14 +2706,11 @@ jobs:
           cp "$RUNNER_TEMP/handoff-download/zip/$ZIP_NAME" "$RUNNER_TEMP/handoff-download/dmg/$DMG_NAME" "$DIR/"
           [[ -z "$WINDOWS_NAME" ]] || cp "$RUNNER_TEMP/windows-download/$WINDOWS_NAME" "$DIR/"
           LINUX="$RUNNER_TEMP/linux-release"
-          PACKAGES="$RUNNER_TEMP/linux-packages"
-          rm -rf "$PACKAGES" "$LINUX"
-          mkdir -p "$PACKAGES"
-          for CHIP_DIR in "$RUNNER_TEMP/linux-packages-x64" "$RUNNER_TEMP/linux-packages-arm64"; do
-            cp "$CHIP_DIR"/*.deb "$CHIP_DIR"/*.rpm "$CHIP_DIR"/*.AppImage "$PACKAGES/"
-          done
+          rm -rf "$LINUX"
           node scripts/linux-recipes.ts release --version "$VERSION" \
-            --packages "$PACKAGES" --out "$LINUX" >/dev/null
+            --packages "$RUNNER_TEMP/linux-packages-x64" \
+            --packages "$RUNNER_TEMP/linux-packages-arm64" \
+            --out "$LINUX" >/dev/null
           diff "$LINUX/assets.txt" "$RUNNER_TEMP/expected/linux.txt"
           while IFS= read -r NAME; do cp "$LINUX/$NAME" "$DIR/"; done < "$LINUX/assets.txt"
           (cd "$DIR" && shasum -a 256 -c "$RUNNER_TEMP/expected/files.sha256")
