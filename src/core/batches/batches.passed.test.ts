@@ -117,6 +117,33 @@ describe("a held batch whose version passes on a rerun", () => {
     expect(home.open().hold).toMatchObject({ head: held.head, checks: ["journeys"] });
   });
 
+  it("keeps the checks an earlier declaration answered at the same version, so the batch merges once a second one answers the rest", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([passed("build"), failed("unit-tests"), running("journeys")]);
+    await home.pass();
+    const held = home.open();
+    expect(held.hold).toMatchObject({ head: held.head, checks: ["unit-tests"] });
+    expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+
+    home.host.report([passed("build"), failed("unit-tests"), failed("journeys")]);
+    await home.pass();
+    expect(home.open().hold).toMatchObject({ head: held.head, checks: ["journeys"] });
+    expect(home.heard.held).toHaveLength(2);
+    expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
+    expect(home.open().passed).toEqual({ head: held.head, checks: ["unit-tests", "journeys"] });
+
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.host.merges.map((merge) => merge.head)).toEqual([held.head]);
+    expect(home.place(PARSER)).toMatchObject({ state: "merged" });
+    expect(home.place(EXPORT)).toMatchObject({ state: "merged" });
+  });
+
   it("refuses a passed declaration for another version, a batch not held for its checks, or one waiting for its fix after a send-back", async () => {
     const home = await heldBatch();
     const held = home.open();

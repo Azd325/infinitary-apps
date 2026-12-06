@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "batch-second-rerun-pass-merges",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A held batch merges once a rerun passed each of its failed checks",
+      "body": "On a project that merges your approved changes in batches, a crewmate repairing a held batch can say a rerun passed its failed checks. When a second check failed after the first was answered this way, answering the second made the first count as failed again, so the batch stayed held with no one working on it. Each answer now adds to the earlier ones, and the batch merges once the rest of its checks pass.",
+      "noPicture": "No view changes; the difference is that the held batch merges instead of staying held.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1598,6 +1598,7 @@ A batch held for its checks reads them before an approved fix joins: a version w
 Its checks failing again take the approved fix at once, without waking a repair again.
 A repair may also judge that a rerun already passed the held version, such as a step of the batch's own run that runs the failed tests again while the host still reads the first attempt's jobs failed, and declare it with `check_change`'s `batch.passed`, naming that version (`Batches.declarePassed`, `OpenBatch.passed`).
 At that version the failed checks the hold named read as passed, any other check still counts, one that fails later included, and the batch merges once the rest passed.
+A later declaration at the same version, after a check that still ran failed and held the batch again, adds the checks that hold named to those answered before, so a version whose every failed check passed on a rerun merges.
 A fix declared beside it, or approved meanwhile, goes to the next batch, so the flaky test stays on the default branch until then (the captain's pick in the daily velocity review: "Merge a held batch once its version passes, even on a rerun, and send a test-only fix declared meanwhile to the next batch").
 The declaration is refused for another version, for a batch held for something other than its checks, and beside a send-back or while the batch waits for a fix after one, since its version still carries the changes sent back.
 A combine at a new version drops it.

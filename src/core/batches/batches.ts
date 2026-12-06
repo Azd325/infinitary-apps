@@ -586,12 +586,13 @@ export class Batches {
 
   /**
    * A repair judged that the held batch's version `head` passed on a rerun
-   * of its failed checks: those checks are answered at that version, and the
-   * batch merges once every other check passed, before any declared fix,
-   * which goes to the next batch; `fix` declares the repair's own change
-   * that fix in the same write. Refused, by why, when the batch is not
-   * held for its checks at that version, or when it waits for a fix after a
-   * send-back, since its version still carries the changes sent back.
+   * of its failed checks: those checks are answered at that version, beside
+   * any an earlier declaration answered there, and the batch merges once
+   * every other check passed, before any declared fix, which goes to the
+   * next batch; `fix` declares the repair's own change that fix in the same
+   * write. Refused, by why, when the batch is not held for its checks at
+   * that version, or when it waits for a fix after a send-back, since its
+   * version still carries the changes sent back.
    */
   async declarePassed(
     repoId: string,
@@ -611,7 +612,12 @@ export class Batches {
       else if (open.hold.reason !== "checks") refused = "not-checks";
       else if (open.awaits !== undefined) refused = "sent-back";
       if (refused || !open?.hold) return record;
-      const passed = { ...record, open: { ...open, passed: { head, checks: open.hold.checks } } };
+      // A check still running at an earlier declaration here that failed later holds the batch
+      // again for that check alone. The checks answered earlier stay answered: read red again,
+      // they would hold the batch at a version already held, which wakes no one.
+      const earlier = open.passed?.head === head ? open.passed.checks : [];
+      const checks = [...new Set([...earlier, ...open.hold.checks])];
+      const passed = { ...record, open: { ...open, passed: { head, checks } } };
       const next = by ? repaired(passed, by) : passed;
       return fix ? declared(next, fix, at) : next;
     });
