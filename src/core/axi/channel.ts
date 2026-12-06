@@ -55,7 +55,7 @@ import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import type { AppToolAnswer, AppToolOpInput, BridgeToolSpec } from "./appToolCommands";
 import { appCommandForTool, appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
-import { type AppToolWordsMode, appToolWordsMode } from "./appToolWords";
+import { type AppToolWordsMode, appToolWordsChosen, withAppToolWords } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
@@ -415,14 +415,16 @@ export class AxiChannel {
         keyFile,
         digest: digestOf(key),
         tools,
-        appToolWords: appToolWordsMode(),
+        appToolWords: appToolWordsChosen() ?? "tools",
         parked: new Map(),
       };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
     } else {
       grant.tools = tools;
-      grant.appToolWords = appToolWordsMode();
+      // A grant made outside any session's words, such as a browser's later
+      // start, keeps the words its session's open chose.
+      grant.appToolWords = appToolWordsChosen() ?? grant.appToolWords;
     }
     const bash =
       (this.options.platform ?? hostPlatform()) === "win32"
@@ -1319,7 +1321,8 @@ export class AxiChannel {
       return { text: checked.message, refused: "invalid" };
     }
     try {
-      const output = await target.run(checked.data);
+      // Its refusals speak in the words the task's conversation names the app's tools in.
+      const output = await withAppToolWords(grant.appToolWords, () => target.run(checked.data));
       return { text: output.text };
     } catch (error) {
       return {

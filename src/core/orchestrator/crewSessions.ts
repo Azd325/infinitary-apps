@@ -8,7 +8,6 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, HOME } from "@shared/deviceNames";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/personalSet";
-import { type PlacementWait, placementPremiumModelWait } from "@shared/placement";
 import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
@@ -19,8 +18,6 @@ import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../pa
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
 import { parseAccountKey } from "../placed/placedAccounts";
 import { sameModel } from "../placed/placedSpecs";
-import { namedPremiumUnasked, programCaptainModel } from "../program/programScript";
-import type { PiModelRef } from "../routing/routingEngine";
 import { crewRunbookText } from "../runbooks/runbooks";
 import { summaryCompaction } from "../session/compaction";
 import {
@@ -33,7 +30,9 @@ import {
   LOCAL_MACHINE_ID,
   type ModelSession,
   recordNameOf,
+  type SessionBinding,
   type SessionEvent,
+  type SessionFactory,
   type SessionSpec,
 } from "../session/session";
 import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
@@ -46,6 +45,7 @@ import {
 } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
+import { openInWords } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -59,6 +59,7 @@ import {
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
+import { premiumWaitAt } from "./premiumHold";
 import { reopenedOn } from "./reopenedOn";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -120,45 +121,6 @@ export class CrewSessions {
   }
 
   /**
-   * The model a part's script named that now sits at premium without its
-   * program's ask (`namedPremiumUnasked`), judged on `opens` when a session
-   * is about to open on that offering, otherwise on the name alone.
-   */
-  premiumUnasked(taskId: string, opens?: PiModelRef): string | undefined {
-    const record = this.core.options.tasks.get(taskId);
-    const shape = record?.shape;
-    const program = record?.parentId ? this.core.options.tasks.get(record.parentId) : undefined;
-    return namedPremiumUnasked(
-      this.core.options.router,
-      { model: shape?.program_part?.model, override_model_id: shape?.override_model_id?.trim() },
-      program,
-      programCaptainModel(this.core.options.tasks, program),
-      opens,
-    );
-  }
-
-  /**
-   * The wait a new conversation on `model` takes instead of opening, when
-   * it is a part's named model now at premium without its program's ask
-   * (INF-7694). Read at the factory's open, by a start and a fresh reopen.
-   * Without a model in the spec its backend picks one, so the name decides.
-   */
-  premiumWaitAt(taskId: string, model: PiModelRef | undefined): PlacementWait | undefined {
-    const premium = this.premiumUnasked(taskId, model);
-    return premium ? placementPremiumModelWait(premium) : undefined;
-  }
-
-  /**
-   * `premiumWaitAt` for the model routing serves the task now, read by a
-   * reopen on another computer before routing again: a reattach-only
-   * computer is asked to keep what it holds before this, and the ordinary
-   * resume holds the rest.
-   */
-  premiumWaitServed(taskId: string): PlacementWait | undefined {
-    return this.premiumWaitAt(taskId, this.core.options.router?.servedChoice(taskId)?.model);
-  }
-
-  /**
    * Open a crewmate's session: its account's binding, the crewmate preset on
    * it, and the factory of that binding's backend. A recorded conversation
    * its backend cannot reopen (a token of another backend's shape) starts
@@ -197,6 +159,19 @@ export class CrewSessions {
     if (!factory) {
       throw new Error(`No backend is registered to serve account "${accountId ?? ""}".`);
     }
+    return openInWords(this.core.options, task, binding.backend, crewmate, (served) =>
+      this.openBound(task, served, binding, factory, movedTo, beforeOpen),
+    );
+  }
+
+  private async openBound(
+    task: TaskRuntime,
+    crewmate: CrewmateSpec,
+    binding: SessionBinding,
+    factory: SessionFactory,
+    movedTo: string | undefined,
+    beforeOpen: ((model: SessionSpec["model"]) => void) | undefined,
+  ): Promise<ModelSession> {
     // Provision before the prompt is served, so a new folder is the app's.
     // A temp directory that already holds files is left on the old policy.
     if (crewmate.machineId === LOCAL_MACHINE_ID) {
@@ -1070,7 +1045,7 @@ export class CrewSessions {
         // on its lane instead. Only a reattach to what is held there opens.
         creation
           ? (model) => {
-              const wait = this.premiumWaitAt(record.id, model);
+              const wait = premiumWaitAt(this.core.options, record.id, model);
               if (wait) throw new ModelWaitError(wait.words, wait.said);
             }
           : undefined,

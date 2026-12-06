@@ -29,6 +29,11 @@ export function withAppToolWords<T>(mode: AppToolWordsMode, work: () => T): T {
   return currentMode.run(mode, work);
 }
 
+/** The words mode a caller chose for the current async call chain, or none. */
+export function appToolWordsChosen(): AppToolWordsMode | undefined {
+  return currentMode.getStore();
+}
+
 /** The active words mode for the current async call chain (`"tools"` when unset). */
 export function appToolWordsMode(): AppToolWordsMode {
   return currentMode.getStore() ?? "tools";
