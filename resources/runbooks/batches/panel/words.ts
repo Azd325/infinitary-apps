@@ -21,10 +21,12 @@ export function stateOf(open: Open): BatchState {
 
 /**
  * Who has a held batch's next step (docs/forge.md, "A held batch"): the crew
- * while its repair works or a rerun passed, the captain while that repair
- * waits on a card of theirs or a setting refuses the merge, a rule, or no
- * one. A copy of `batchHoldState` in src/shared/batches.ts, since a panel
- * imports only its own files; a test holds the two equal.
+ * while something moves it or a rerun declaration names every check the hold
+ * names now, the captain while its repair waits on a card of theirs or a
+ * setting refuses the merge, a rule, no one, or `stalled` while a repair is
+ * recorded but nothing moves it. A copy of `batchHoldState` in
+ * src/shared/batches.ts, since a panel imports only its own files; a test
+ * holds the two equal.
  */
 export type HoldState =
   | "repairing"
@@ -36,24 +38,40 @@ export type HoldState =
   | "card"
   | "setting"
   | "rule"
-  | "none";
+  | "none"
+  | "stalled";
 
 /** The facts `holdState` reads, as `BatchHoldFacts` names them. */
 export type HoldFacts = {
   reason: "checks" | "merge-way" | "rules";
+  checks: readonly string[];
   repair: { own: boolean; fixing: boolean } | null;
   awaitsFix: boolean;
-  passed: boolean;
-  task: { status: string; waitingCardId: string | null; waitingCardMerges?: boolean } | null;
+  passed: readonly string[] | null;
+  checksRun: boolean;
+  fixJoins: boolean;
+  task: {
+    status: string;
+    activity: string | null;
+    waiting: boolean;
+    waitingCardId: string | null;
+    waitingCardMerges?: boolean;
+  } | null;
 };
 
 export function holdState(facts: HoldFacts): HoldState {
   if (facts.reason === "merge-way") return "setting";
   if (facts.reason === "rules") return "rule";
-  if (facts.passed) return "passed";
+  const declared = facts.passed;
+  if (declared && facts.checks.every((check) => declared.includes(check))) return "passed";
   const { repair, task } = facts;
   if (!repair || task?.status === "done" || task?.status === "dropped") return "none";
   if (task?.waitingCardId) return task.waitingCardMerges ? "approve" : "card";
+  const works =
+    task === null ||
+    task.waiting ||
+    (task.status === "active" && (task.activity === "running" || task.activity === "starting"));
+  if (!works && !facts.checksRun && !facts.fixJoins) return "stalled";
   if (facts.awaitsFix) return "sent-back";
   if (repair.fixing) return "fixing";
   return repair.own ? "own" : "repairing";
@@ -70,34 +88,56 @@ export function crewHolds(state: HoldState): boolean {
   );
 }
 
-/** An open batch's hold state, reading its repair's row from the board; null while it is not held. */
+/**
+ * An open batch's hold state, reading its repair's row from the board; null
+ * while it is not held. Before the board is read (`rows` null) the repair's
+ * state is unknown; once read, a repair it does not list is closed, since
+ * the board lists every open task.
+ */
 export function holdOf(open: Open, rows: readonly PanelTaskRow[] | null): HoldState | null {
   if (!open.hold) return null;
   const repair = open.repair;
   const row = repair ? rows?.find((task) => task.id === repair.taskId) : undefined;
+  const checksRun = (open.checks?.running ?? 0) > 0 || open.checkingFix !== null;
   return holdState({
     reason: open.hold.reason,
+    checks: open.hold.checks,
     repair,
     awaitsFix: open.awaitsFix,
     passed: open.passed,
+    checksRun,
+    fixJoins: open.fixJoins,
     task: row
       ? {
           status: row.status,
+          activity: row.activity,
+          waiting: (row.waits ?? []).some(
+            (wait) => wait.kind !== "decision" && wait.kind !== "backlog",
+          ),
           waitingCardId: row.waitingCardId,
           ...(row.waitingCardMerges ? { waitingCardMerges: true } : {}),
         }
-      : null,
+      : rows && repair
+        ? { status: "done", activity: null, waiting: false, waitingCardId: null }
+        : null,
   });
 }
 
-/** Whether the captain's next step is in Settings: a setting, a rule or no repair. */
+/** Whether the captain's next step is in Settings: a setting, a rule, no repair or nothing moving it. */
 export function answersInSettings(state: HoldState | null): boolean {
-  return state === "setting" || state === "rule" || state === "none";
+  return state === "setting" || state === "rule" || state === "none" || state === "stalled";
+}
+
+/** Whether no one moves a held batch: no repair, or a repair with nothing moving the batch. Its failures are red. */
+export function noOneMoves(state: HoldState): boolean {
+  return state === "none" || state === "stalled";
 }
 
 /** Whether a hold's sentence names its repair by key. */
 export function namesRepair(state: HoldState): boolean {
-  return crewHolds(state) ? state !== "passed" : state === "approve" || state === "card";
+  return crewHolds(state)
+    ? state !== "passed"
+    : state === "approve" || state === "card" || state === "stalled";
 }
 
 /** The dot's tone for a state, and for a hold who has it. */
@@ -106,7 +146,7 @@ export function toneOf(open: Open, hold: HoldState | null = null): "busy" | "dan
   if (state === "held") {
     const held = hold ?? (open.hold?.reason === "checks" ? "none" : "rule");
     if (crewHolds(held)) return "busy";
-    return held === "none" ? "danger" : "warn";
+    return noOneMoves(held) ? "danger" : "warn";
   }
   if (state === "combining" || state === "opening") return "idle";
   return "busy";
@@ -140,6 +180,8 @@ export function holdSentence(open: Open, hold: HoldState): string {
       return m.batchesPanelWhoRule();
     case "none":
       return m.batchesPanelWhoNone();
+    case "stalled":
+      return m.batchesPanelWhoStalled({ key });
   }
 }
 

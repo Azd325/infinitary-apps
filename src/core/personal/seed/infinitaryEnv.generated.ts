@@ -583,8 +583,10 @@ declare module "@infinitary/contracts" {
       repair: (PanelBatchTask & { own: boolean; fixing: boolean }) | null;
       /** It waits for its repair's fix after changes were sent back. */
       awaitsFix: boolean;
-      /** Its repair declared that a rerun passed the failed checks at its version. */
-      passed: boolean;
+      /** The failed checks its repair declared passed on a rerun at its version, or null with none. */
+      passed: string[] | null;
+      /** A declared fix joins it at the next pass. */
+      fixJoins: boolean;
       checkingFix: PanelBatchTask | null; // the declared fix its checks run with before approval
     } | null;
     /** The changes left out: why, the change ahead each clashes with, and what says its next step. */

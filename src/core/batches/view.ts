@@ -10,6 +10,7 @@ import {
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import {
+  awaitedJoins,
   declarationsOf,
   finishedWithin,
   nextBatchAt,
@@ -163,7 +164,9 @@ function repoView(
           checks: reading ?? null,
           repair: repairView(batchRepairOf(open, fixIds), taskOf),
           awaitsFix: Boolean(record.repairSet?.awaits),
-          passed: record.repairSet?.passed?.head === open.head,
+          passed:
+            record.repairSet?.passed?.head === open.head ? record.repairSet.passed.checks : null,
+          fixJoins: Boolean(open.hold) && awaitedJoins(record),
           checkingFix:
             trial && !trial.failed ? taskOf(trial.task, trial.members.at(-1)?.title) : null,
         }
