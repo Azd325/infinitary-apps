@@ -7,8 +7,9 @@ import Observation
     public private(set) var reachedAddress: String?
     /// True when the current authenticated connection reached the computer through the phone's embedded Tailscale device.
     public private(set) var reachedOverTailscale = false
-    /// Supplies the active embedded Tailscale loopback proxy when direct saved addresses do not answer.
+    /// True when Tailscale in this app is enabled, so each dial round schedules Tailscale attempts 1.5 s after direct.
     @ObservationIgnored public var tailscaleEnabledProvider: (@MainActor () -> Bool)?
+    /// Supplies the embedded Tailscale loopback proxy when the Tailscale step starts (1.5 s into a round), waiting for a starting device within the round.
     @ObservationIgnored public var tailscaleProxyProvider: (@MainActor () async -> PhoneTailscaleProxy?)?
     public private(set) var mac: JoinedMac
     /// What the screens show: the home's last snapshot with the captain's pending intents folded over it (INF-2553).

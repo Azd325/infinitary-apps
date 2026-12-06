@@ -8,12 +8,13 @@ import XCTest
 extension PhoneJourney {
     /// Verifies:
     /// 1. First join with an unreachable direct address and a 100.64.x.x Tailscale address while Tailscale is off
-    ///    offers "Turn on Tailscale in this app" on the join error banner, retries the unspent link through the real
-    ///    authenticated SOCKS5 proxy once enabled, and reaches "Live over Tailscale" with confirmed proxy traffic.
+    ///    offers "Turn on Tailscale in this app" on the join error banner, is reachable from the keyboard, retries
+    ///    the unspent link through the real authenticated SOCKS5 proxy once enabled, and reaches "Live over Tailscale"
+    ///    with confirmed proxy traffic.
     /// 2. Settings -> Devices -> Tailscale in this app shows the signed-in device and IP when on, the free-account
     ///    sign-up link when toggled off, and "Sign in again" when the key expires.
-    /// 3. Joining a second computer whose direct route answers connects directly ("Live"), proving direct-first
-    ///    precedence and multi-computer support.
+    /// 3. Rejoining with both a reachable direct address and a forwarded 100.64.x.x Tailscale address connects
+    ///    directly ("Live") without touching the SOCKS5 proxy, proving direct-first precedence on reconnect.
     func testTailscaleInApp() async throws {
         let proxy = try await TailscaleJourneySocks5Proxy.start(password: "journey-socks-pass")
         defer { proxy.stop() }
@@ -86,9 +87,19 @@ extension PhoneJourney {
         )
         closeComputerDetails()
 
-        // Leg 3: Direct-first precedence when a direct route answers (also exercises a second computer).
-        try await submitLink()
+        // Leg 3: Direct-first precedence when a link carries BOTH a reachable direct address and a forwarded 100.64.x.x
+        // Tailscale address: direct wins before the 1.5 s lead, showing "Live" with zero new proxy connections.
+        let proxyCountBeforeDirect = proxy.forwardedCount
+        let directInvitation = try await home("link")
+        let directAndTailscaleLink = try rewriteWithDirectAndTailscale(try XCTUnwrap(directInvitation["link"] as? String))
+        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: directAndTailscaleLink)))
+        let confirmDirect = app.buttons["confirm-join"].firstMatch
+        XCTAssertTrue(confirmDirect.waitForPresence(timeout: 10), app.debugDescription)
+        waitUntilHittable(app.alerts.buttons["Cancel"].firstMatch)
+        tapOnPhone(confirmDirect)
         reach("Live", timeout: 20)
+        XCTAssertEqual(proxy.forwardedCount, proxyCountBeforeDirect,
+                       "Direct address answering within the 1.5 s lead must win without dialing the SOCKS5 proxy")
 
         // Leg 4: Relaunch with key-expired stand-in and confirm Sign in again shows.
         app.terminate()
@@ -113,6 +124,19 @@ extension PhoneJourney {
         let port = try XCTUnwrap(atValue.split(separator: ":").last).description
         items.removeAll { $0.name == "at" || $0.name == "also" }
         items.append(URLQueryItem(name: "at", value: "127.0.0.1:1"))
+        items.append(URLQueryItem(name: "also", value: "100.64.0.99:\(port)"))
+        components.queryItems = items
+        return try XCTUnwrap(components.url?.absoluteString)
+    }
+
+    /// Rewrites a test-home join link so it carries BOTH the reachable direct loopback address (`at=127.0.0.1:<port>`)
+    /// and a forwarded Tailscale address (`also=100.64.0.99:<port>`), to verify direct-first precedence.
+    private func rewriteWithDirectAndTailscale(_ link: String) throws -> String {
+        var components = try XCTUnwrap(URLComponents(string: link))
+        var items = components.queryItems ?? []
+        let atValue = try XCTUnwrap(items.first(where: { $0.name == "at" })?.value)
+        let port = try XCTUnwrap(atValue.split(separator: ":").last).description
+        items.removeAll { $0.name == "also" }
         items.append(URLQueryItem(name: "also", value: "100.64.0.99:\(port)"))
         components.queryItems = items
         return try XCTUnwrap(components.url?.absoluteString)

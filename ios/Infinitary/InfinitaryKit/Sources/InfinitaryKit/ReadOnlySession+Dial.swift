@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 extension ReadOnlySession {
     struct Dialed: @unchecked Sendable {
@@ -34,19 +35,20 @@ extension ReadOnlySession {
         _ addresses: [String],
         pin: String,
         phone: PhoneIdentity,
-        proxy: PhoneTailscaleProxy
+        proxy: PhoneTailscaleProxy,
+        register: @Sendable (PinnedTransport) -> Void
     ) async -> Dial {
-        let attempts = addresses.map {
-            Attempt(
-                address: $0,
-                transport: PinnedTransport(pin: pin, phone: phone, purpose: .connection, proxy: proxy),
+        let attempts = addresses.map { address -> Attempt in
+            let transport = PinnedTransport(pin: pin, phone: phone, purpose: .connection, proxy: proxy)
+            register(transport)
+            return Attempt(
+                address: address,
+                transport: transport,
                 delay: .zero,
                 overTailscale: true
             )
         }
         guard !attempts.isEmpty else { return .failed(status: nil) }
-        var kept: PinnedTransport?
-        defer { for attempt in attempts where attempt.transport !== kept { attempt.transport.close() } }
         return await withTaskGroup(of: Dial.self) { group in
             for attempt in attempts { group.addTask { await Self.open(attempt) } }
             var lastStatus: Int?
@@ -54,7 +56,6 @@ extension ReadOnlySession {
                 switch outcome {
                 case .opened(let dialed):
                     group.cancelAll()
-                    kept = dialed.transport
                     return .opened(dialed)
                 case .failed(let status):
                     if let status { lastStatus = status }
@@ -72,7 +73,7 @@ extension ReadOnlySession {
     /// the Tailscale step starts so a device still starting at t=0 still dials in the same round.
     func dial(_ addresses: [String], generation current: Int) async -> Dialed? {
         guard let phone = dialPhone else { return nil }
-        let tailscaleEnabled = tailscaleEnabledProvider?() ?? (tailscaleProxyProvider != nil)
+        let tailscaleEnabled = tailscaleEnabledProvider?() ?? false
         let schedule = PhoneTailscaleRoutePolicy.attemptSchedule(
             addresses: addresses,
             tailscaleEnabled: tailscaleEnabled,
@@ -93,15 +94,21 @@ extension ReadOnlySession {
         guard !directAttempts.isEmpty || !tailscaleSteps.isEmpty else { return nil }
         let pin = mac.pin
         let proxyProvider = tailscaleProxyProvider
+        let createdTailscale = Mutex<[PinnedTransport]>([])
         var kept: PinnedTransport?
-        defer { for attempt in directAttempts where attempt.transport !== kept { attempt.transport.close() } }
+        defer {
+            for attempt in directAttempts where attempt.transport !== kept { attempt.transport.close() }
+            for transport in createdTailscale.withLock({ $0 }) where transport !== kept { transport.close() }
+        }
         return await withTaskGroup(of: Dial.self) { group in
             for attempt in directAttempts { group.addTask { await Self.open(attempt) } }
             for (tsAddresses, delay) in tailscaleSteps {
                 group.addTask {
                     if delay > .zero { try? await Task.sleep(for: delay) }
                     guard !Task.isCancelled, let proxy = await proxyProvider?() else { return .failed(status: nil) }
-                    return await Self.openTailscale(tsAddresses, pin: pin, phone: phone, proxy: proxy)
+                    return await Self.openTailscale(tsAddresses, pin: pin, phone: phone, proxy: proxy) { transport in
+                        createdTailscale.withLock { $0.append(transport) }
+                    }
                 }
             }
             group.addTask { try? await Task.sleep(for: Self.dialLimit); return .timedOut }

@@ -305,6 +305,34 @@ final class PhoneTailscaleTests: XCTestCase {
         )
         XCTAssertEqual(needsEnable, .needsTailscaleEnabled)
     }
+
+    /// Verifies `PhoneTailscaleController.activeProxy(waitUpTo:)` returns `nil` immediately when `waitUpTo` is zero
+    /// while the device is still `.starting`, and waits to return the proxy once the device transitions to `.running`
+    /// within the wait limit.
+    @MainActor func testActiveProxyWaitsWhileStartingAndReturnsNilWithoutWait() async throws {
+        let defaults = makeDefaults()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("inf-ts-wait-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let proxy = PhoneTailscaleProxy(host: "127.0.0.1", port: 52345, password: "wait-pw")
+        let standIn = PhoneTailscaleStandIn(state: .starting, proxy: proxy)
+        let controller = PhoneTailscaleController(backend: standIn, hostname: "infinitary-iphone", defaults: defaults,
+                                                  stateDirProvider: { try PhoneTailscaleStore.stateDirURL(base: root) })
+        controller.setEnabled(true)
+        let opened = await waitUntil { await standIn.isOpen }
+        XCTAssertTrue(opened)
+
+        // With no wait, `.starting` immediately returns nil.
+        let immediate = await controller.activeProxy(waitUpTo: .zero)
+        XCTAssertNil(immediate)
+
+        // Transition to `.running` 150 ms into activeProxy(waitUpTo: .seconds(2)) -> returns proxy.
+        Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            await standIn.setState(.running(ip: "100.64.0.42", dnsName: "infinitary-iphone.tail.ts.net", keyExpiry: nil))
+        }
+        let waited = await controller.activeProxy(waitUpTo: .seconds(2))
+        XCTAssertEqual(waited, proxy, "activeProxy(waitUpTo:) must wait for a starting device to reach .running")
+    }
 }
 
 /// Minimal in-process TLS 1.3 server that answers HTTP 426 to `GET /connection` and closes on `POST /pair`.

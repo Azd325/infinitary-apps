@@ -402,16 +402,17 @@ jobs:
           path: ${{ runner.temp }}/swift-packages
           key: swift-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Application Support/firstmate/ios/Infinitary/InfinitaryKit/Package.resolved', 'Application Support/firstmate/ios/Infinitary/Infinitary.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: swift-packages-${{ runner.os }}-${{ runner.arch }}-
-      # INF-9620 part 2: compile and link the real INFINITARY_LIBTAILSCALE backend unsigned in CI whenever the
-      # tailscale part or a release phone check runs, so a breakage never waits for the signed TestFlight archive.
+      # INF-9620 part 2: compile and link the real INFINITARY_LIBTAILSCALE backend unsigned in CI on whichever dealt
+      # job owns the tailscale pass (or the single undealt job on a release call / explicit tailscale part), so a
+      # breakage never waits for the signed TestFlight archive.
       - name: Provision Go for the embedded Tailscale build
-        if: ${{ steps.scope.outputs.gate == 'true' && (inputs.source_commit != '' || contains(toJSON(matrix.passes), '"tailscale"') || contains(inputs.parts, 'tailscale')) && (!matrix.passes || matrix.key == 'job-1') }}
+        if: ${{ steps.scope.outputs.gate == 'true' && (contains(toJSON(matrix.passes), '"tailscale"') || (!matrix.passes && (inputs.source_commit != '' || contains(inputs.parts, 'tailscale')))) }}
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
           go-version: '1.27.4'
           cache: false
       - name: Build the phone app with embedded libtailscale (unsigned)
-        if: ${{ steps.scope.outputs.gate == 'true' && (inputs.source_commit != '' || contains(toJSON(matrix.passes), '"tailscale"') || contains(inputs.parts, 'tailscale')) && (!matrix.passes || matrix.key == 'job-1') }}
+        if: ${{ steps.scope.outputs.gate == 'true' && (contains(toJSON(matrix.passes), '"tailscale"') || (!matrix.passes && (inputs.source_commit != '' || contains(inputs.parts, 'tailscale')))) }}
         timeout-minutes: 15
         run: |
           ts_out="$RUNNER_TEMP/libtailscale-sim"

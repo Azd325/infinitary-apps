@@ -1255,3 +1255,27 @@ describe("the phone release's call", () => {
     ).toBe(false);
   });
 });
+
+describe("the unsigned embedded Tailscale CI build", () => {
+  const steps = (workflow.jobs[NATIVE_JOB].steps as Step[]).filter((step) =>
+    TAILSCALE_BUILD_STEPS.includes(step.name ?? ""),
+  );
+
+  it("runs on whichever dealt job holds the tailscale pass, even when dealt to job-2", () => {
+    expect(steps.map((s) => s.name)).toEqual(TAILSCALE_BUILD_STEPS);
+    const job1 = {
+      steps: { scope: { outputs: { gate: "true" } } },
+      inputs: { source_commit: "", parts: "" },
+      matrix: { key: "job-1", passes: [{ device: "iphone", parts: ["join-read"] }] },
+    };
+    const job2 = {
+      steps: { scope: { outputs: { gate: "true" } } },
+      inputs: { source_commit: "", parts: "" },
+      matrix: { key: "job-2", passes: [{ device: "iphone", parts: ["tailscale"] }] },
+    };
+    for (const step of steps) {
+      expect(holds(condition(step), job1)).toBe(false);
+      expect(holds(condition(step), job2)).toBe(true);
+    }
+  });
+});
