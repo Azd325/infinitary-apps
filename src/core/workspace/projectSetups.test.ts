@@ -826,6 +826,56 @@ describe("batch project-setup proposals", () => {
       expect(wakes).toHaveLength(1);
     });
 
+    it("clears a waiting clone landing when a second add on the same offer chooses the link landing", async () => {
+      const folder = scratchDir("inf-setup-link-");
+      const { setups, cards, wakes } = makeHarness(async () => ({
+        name: "alori",
+        origin: "https://github.com/octo/alori.git",
+        host: { kind: "github", name: "github.com" },
+        startsGit: false,
+      }));
+      await setups.propose({
+        kind: "adopt",
+        path: folder,
+        name: "alori",
+        work: "work on alori",
+      });
+      const addEffect = cards[0]?.actions[0]?.effect;
+      if (addEffect?.kind !== "host") throw new Error("expected host effect");
+
+      const setupKinds: string[] = [];
+      setups.bindDispatch((async (channel: string, args: unknown[]) => {
+        if (channel === "inf:repos:setup") {
+          const spec = args[0] as RepoSetupSpec;
+          setupKinds.push(spec.kind);
+          if (spec.kind === "clone") {
+            const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
+            throw new SignInRequiredError(refusal.text, refusal);
+          }
+          return {
+            created: true,
+            repo: repoView("r-alori", "alori", folder, "https://github.com/octo/alori.git"),
+          };
+        }
+        throw new Error(`unexpected ${channel}`);
+      }) as CoreDispatch);
+
+      // First add picks the clone landing and fails with Not signed in.
+      await setups.add(addEffect.arg, [{ name: "landing", values: ["clone"], changed: true }]);
+      expect(setupKinds).toEqual(["clone"]);
+      expect(wakes).toHaveLength(1);
+
+      // Second add on the same offer switches to the link landing.
+      await setups.add(addEffect.arg, [{ name: "landing", values: ["link"], changed: true }]);
+      expect(setupKinds).toEqual(["clone", "adopt"]);
+      expect(wakes).toHaveLength(2);
+
+      // Signing in later must not retry the superseded clone landing.
+      expect(await setups.resumeAfterSignIn("github.com")).toBe(0);
+      expect(setupKinds).toEqual(["clone", "adopt"]);
+      expect(wakes).toHaveLength(2);
+    });
+
     it("resumes multiple failed batch clones together into one batch wake carrying shared work", async () => {
       const { setups, cards, wakes } = makeHarness(async (spec) => ({
         name: spec.kind === "clone" ? (spec.name ?? "cloned") : "local",

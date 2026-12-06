@@ -13,6 +13,7 @@ import { rmSync } from "node:fs";
 import { SETUP_CARD_WORDS } from "@shared/projectSetup";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type GitHubStub, startGitHubStub } from "../../../tests/e2e/githubStub";
+import { GITLAB_STUB_KEY, type GitLabStub, startGitLabStub } from "../../../tests/e2e/gitlabStub";
 import { fakeHost, quotaFixture, waitFor } from "../../../tests/helpers/bootedCore";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type Core, startCore } from "../index";
@@ -25,11 +26,13 @@ describe("forge sign-in resume (#613)", () => {
   let userDataDir: string;
   let core: Core;
   let github: GitHubStub;
+  let gitlab: GitLabStub;
   const fmRows: { method: string; text: string }[] = [];
 
   beforeAll(async () => {
     github = await startGitHubStub();
-    for (const [k, v] of Object.entries(github.env)) vi.stubEnv(k, v);
+    gitlab = await startGitLabStub("gitlab.com");
+    for (const [k, v] of Object.entries({ ...github.env, ...gitlab.env })) vi.stubEnv(k, v);
     userDataDir = scratchDir("infinitary-613-");
     vi.stubEnv("PI_OFFLINE", "1");
     quotaFixture("infinitary-613-quota-", []);
@@ -55,7 +58,7 @@ describe("forge sign-in resume (#613)", () => {
   }, 60_000);
 
   beforeEach(() => {
-    for (const [k, v] of Object.entries(github.env)) vi.stubEnv(k, v);
+    for (const [k, v] of Object.entries({ ...github.env, ...gitlab.env })) vi.stubEnv(k, v);
     vi.stubEnv("PI_OFFLINE", "1");
   });
 
@@ -65,6 +68,7 @@ describe("forge sign-in resume (#613)", () => {
     await core?.services.workspace.deletionsSettled();
     await catalogRefreshesSettled();
     await github?.close();
+    await gitlab?.close();
     rmSync(userDataDir, { recursive: true, force: true });
   });
 
@@ -207,5 +211,55 @@ describe("forge sign-in resume (#613)", () => {
     expect(heardAfter).toEqual([
       `[fm-op] the captain finished signing in to GitHub (github.com) after choosing Sign in to GitHub on card "Sign in to GitHub to list repositories" (${cardId}). Continue from where that card left off.`,
     ]);
+  }, 60_000);
+
+  it("wakes the first mate and records Activity when a GitLab kind-name sign-in card completes sign-in", async () => {
+    const feed: string[] = [];
+    const unsubscribe = core.events.subscribe((channel, event) => {
+      if (channel !== "inf:event") return;
+      const e = event as { type: string; text?: string };
+      if (e.text) feed.push(`${e.type}: ${e.text}`);
+    });
+    try {
+      const cardId = core.services.supervisor.cards.addFirstmateCard({
+        id: "gitlab-sign-in",
+        title: "Sign in to GitLab to list projects",
+        body: "<p>Sign in to GitLab so I can list your projects.</p>",
+        actions: [
+          { id: "not-now", label: "Not now", declines: true },
+          {
+            id: "sign-in",
+            label: "Sign in to GitLab",
+            default: true,
+            effect: { kind: "open", target: "projects", signIn: "gitlab" },
+          },
+        ],
+      } as never);
+      core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+      const heardBeforeClick = fmRows.length;
+
+      await core.dispatch("inf:cards:act", [cardId, "sign-in", "chrome"]);
+      const signedIn = await core.dispatch("inf:forges:sign-in-key", [
+        { kind: "gitlab", address: "gitlab.com", key: GITLAB_STUB_KEY },
+      ]);
+      expect(signedIn).toEqual({ ok: true, host: "gitlab.com" });
+
+      await waitFor(
+        () =>
+          fmRows
+            .slice(heardBeforeClick)
+            .some((r) => r.text.includes("the captain finished signing in to GitLab (gitlab.com)")),
+        10_000,
+      );
+
+      const heardAfter = fmRows.slice(heardBeforeClick).map((r) => r.text);
+      expect(heardAfter).toEqual([
+        `[fm-op] the captain finished signing in to GitLab (gitlab.com) after choosing Sign in to GitLab on card "Sign in to GitLab to list projects" (${cardId}). Continue from where that card left off.`,
+      ]);
+      expect(feed).toContain("firstmate_note: Signed in to GitLab.");
+    } finally {
+      unsubscribe();
+      core.services.forges.signOut("gitlab.com");
+    }
   }, 60_000);
 });
