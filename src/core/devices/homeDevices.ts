@@ -467,18 +467,25 @@ export async function startHomeDevices(options: {
     // (docs/devices.md, "Joining by a command"); a development or
     // unpublished one gets it from here, with a link of the usual lifetime.
     const mac = farSystemNamed("macos");
-    const [download, ubuntuPackage] =
+    const [download, ubuntuX64, ubuntuArm64] =
       request.command === "another-mac" && mac
         ? await Promise.all([
             farBuilds.downloadFor(mac, Object.values(mac.chips)[0] ?? "arm64"),
-            farBuilds.linuxPackageDownload(),
+            farBuilds.linuxPackageDownload("x64", "deb"),
+            farBuilds.linuxPackageDownload("arm64", "deb"),
           ])
-        : [null, null];
+        : [null, null, null];
     const invite = devices.invite(
       request,
       download ? { lastsMs: DOWNLOAD_COMMAND_LINK_TTL_MS } : {},
     );
     if (!request.command) return invite;
+    const updateX64 = ubuntuX64
+      ? linuxUpdateCommand({ chip: "x64", package: "deb" }, ubuntuX64)
+      : null;
+    const updateArm64 = ubuntuArm64
+      ? linuxUpdateCommand({ chip: "arm64", package: "deb" }, ubuntuArm64)
+      : null;
     return {
       ...invite,
       command: {
@@ -494,11 +501,13 @@ export async function startHomeDevices(options: {
             : {}),
           ...(download ? { download: { ...download, expiresAt: invite.expiresAt } } : {}),
           version: host.app.version,
-          // The one line that updates an older Ubuntu package there (captain's pick on INF-1181).
-          ...(ubuntuPackage
+          // The one line that updates an older Ubuntu package there, by chip (captain's pick on INF-1181).
+          ...(updateX64 || updateArm64
             ? {
-                update:
-                  linuxUpdateCommand({ chip: "x64", package: "deb" }, ubuntuPackage) ?? undefined,
+                update: {
+                  ...(updateX64 ? { x64: updateX64 } : {}),
+                  ...(updateArm64 ? { arm64: updateArm64 } : {}),
+                },
               }
             : {}),
         }),
