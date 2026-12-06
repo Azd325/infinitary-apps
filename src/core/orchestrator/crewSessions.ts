@@ -415,14 +415,16 @@ export class CrewSessions {
     // restarted turn serves it current (`refreshReview`), so the wake keeps only
     // the sections after it - the basis, the reviewed plan, policies - and the
     // reviewer reads each once.
-    // Its kept prompt is compared in the words its brief was served in.
-    const words = this.core.tasks.get(taskId)?.appToolWords ?? "tools";
+    // Its kept prompt was served in the words of the conversation it opened
+    // in, which a restart can record before this one's runtime holds them.
     const prompt =
       record && this.core.reviewBuilderOf(record)
-        ? renderKeptAppToolMentions(record.prompt, words)
-        : "";
-    const review = Boolean(prompt) && served?.startsWith(prompt) === true;
-    const brief = review ? served?.slice(prompt.length).trimStart() : served;
+        ? (["tools", "commands"] as const)
+            .map((words) => renderKeptAppToolMentions(record.prompt, words))
+            .find((rendered) => served?.startsWith(rendered))
+        : undefined;
+    const review = prompt !== undefined;
+    const brief = prompt !== undefined ? served?.slice(prompt.length).trimStart() : served;
     const earlier = this.savedConversation(taskId, machine, restart.from);
     this.core.options.inbox.enqueueWake(
       taskId,
