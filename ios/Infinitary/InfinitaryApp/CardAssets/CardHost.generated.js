@@ -19118,6 +19118,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${to} 활성화`;
       case "pt-BR":
         return `Tornar ${to} ativa`;
+      case "vi":
+        return `Đặt ${to} làm tài khoản đang dùng`;
       case "zh-Hans":
         return `将 ${to} 设为当前账户`;
       case "zh-Hant":
@@ -19146,6 +19148,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${to}에 사용 가능한 한도가 있습니다. 대기 중인 작업이 거기서 계속됩니다.`;
       case "pt-BR":
         return `${to} tem cota disponível agora. O trabalho em espera continua lá.`;
+      case "vi":
+        return `${to} hiện còn hạn mức. Công việc đang chờ sẽ tiếp tục tại đó.`;
       case "zh-Hans":
         return `${to} 当前有可用额度，等待中的工作将在那里继续。`;
       case "zh-Hant":
@@ -19174,6 +19178,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${to}에는 지금 사용 한도가 남아 있어요. 옮긴 작업은 그곳에서 새 대화를 시작해요.`;
       case "pt-BR":
         return `${to} tem franquia agora. As tarefas movidas começam uma nova conversa lá.`;
+      case "vi":
+        return `${to} hiện còn hạn mức. Các tác vụ được chuyển sẽ bắt đầu một cuộc trò chuyện mới tại đó.`;
       case "zh-Hans":
         return `${to} 现在有额度。移过去的任务会在那里开始新对话。`;
       case "zh-Hant":
@@ -19203,6 +19209,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${to}을(를) 활성 ${provider} 계정으로 설정할까요?`;
       case "pt-BR":
         return `Tornar ${to} a conta ativa do ${provider}?`;
+      case "vi":
+        return `Đặt ${to} làm tài khoản ${provider} đang dùng?`;
       case "zh-Hans":
         return `要将 ${to} 设为当前 ${provider} 账户吗？`;
       case "zh-Hant":
@@ -19231,6 +19239,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `활성 ${provider} 계정이 없어 이 작업이 대기 중입니다:`;
       case "pt-BR":
         return `Nenhuma conta ${provider} está ativa, então este trabalho está aguardando:`;
+      case "vi":
+        return `Chưa có tài khoản ${provider} nào đang dùng, nên công việc này đang chờ:`;
       case "zh-Hans":
         return `当前没有活跃的 ${provider} 账户，因此以下工作正在等待：`;
       case "zh-Hant":
@@ -19259,6 +19269,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${from}이(가) 일시 중지되어 이 작업이 기다리고 있어요:`;
       case "pt-BR":
         return `${from} está em pausa, então este trabalho está aguardando:`;
+      case "vi":
+        return `${from} đang tạm dừng, nên công việc này đang chờ:`;
       case "zh-Hans":
         return `${from} 已暂停，因此这些工作正在等待：`;
       case "zh-Hant":
@@ -19287,6 +19299,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `활성 ${provider} 계정이 삭제되어 이 작업이 기다리고 있어요:`;
       case "pt-BR":
         return `A conta ativa do ${provider} foi removida, então este trabalho está aguardando:`;
+      case "vi":
+        return `Tài khoản ${provider} đang dùng đã bị xóa, nên công việc này đang chờ:`;
       case "zh-Hans":
         return `当前的 ${provider} 账户已被移除，因此这些工作正在等待：`;
       case "zh-Hant":
@@ -26518,6 +26532,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${account} 계정이 일등항해사를 다시 맡을 수 있습니다. 선택할 때까지 일등항해사는 ${current}에 머뭅니다.`;
       case "pt-BR":
         return `${account} já pode atender o seu imediato de novo. Seu imediato continua em ${current} até você escolher.`;
+      case "vi":
+        return `${account} có thể phục vụ thuyền phó của bạn trở lại. Thuyền phó của bạn sẽ ở lại trên ${current} cho đến khi bạn chọn.`;
       case "zh-Hans":
         return `${account} 又可以为你的大副服务了。在你选择之前，大副会继续留在 ${current}。`;
       case "zh-Hant":
@@ -26546,6 +26562,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${account} 계정이 일등항해사를 다시 맡을 수 있습니다.`;
       case "pt-BR":
         return `${account} já pode atender o seu imediato de novo.`;
+      case "vi":
+        return `${account} có thể phục vụ thuyền phó của bạn trở lại.`;
       case "zh-Hans":
         return `${account} 又可以为你的大副服务了。`;
       case "zh-Hant":
@@ -26574,6 +26592,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 ${provider}에 머뭅니다. 설정 → 지능에서 언제든 바꿀 수 있습니다.`;
       case "pt-BR":
         return `Seu imediato continua em ${provider}. Mude quando quiser em Ajustes → Inteligência.`;
+      case "vi":
+        return `Thuyền phó của bạn ở lại trên ${provider}. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt → Trí tuệ.`;
       case "zh-Hans":
         return `你的大副会继续留在 ${provider}。你随时可以在 设置 → 智能 中更改。`;
       case "zh-Hant":
@@ -26601,6 +26621,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 현재 자리에 머뭅니다. 설정 → 지능에서 언제든 바꿀 수 있습니다.`;
       case "pt-BR":
         return `Seu imediato continua onde está. Mude quando quiser em Ajustes → Inteligência.`;
+      case "vi":
+        return `Thuyền phó của bạn ở lại vị trí hiện tại. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt → Trí tuệ.`;
       case "zh-Hans":
         return `你的大副会继续留在当前提供方。你随时可以在 设置 → 智能 中更改。`;
       case "zh-Hant":
@@ -26629,6 +26651,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${provider}(으)로 돌아가기`;
       case "pt-BR":
         return `Voltar para ${provider}`;
+      case "vi":
+        return `Chuyển lại về ${provider}`;
       case "zh-Hans":
         return `移回 ${provider}`;
       case "zh-Hant":
@@ -26657,6 +26681,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${account} 계정이 일등항해사를 다시 맡을 수 있습니다.`;
       case "pt-BR":
         return `${account} já pode atender o seu imediato de novo.`;
+      case "vi":
+        return `${account} có thể phục vụ thuyền phó của bạn trở lại.`;
       case "zh-Hans":
         return `${account} 又可以为你的大副服务了。`;
       case "zh-Hant":
@@ -26685,6 +26711,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${provider}에 머물기`;
       case "pt-BR":
         return `Ficar em ${provider}`;
+      case "vi":
+        return `Ở lại trên ${provider}`;
       case "zh-Hans":
         return `留在 ${provider}`;
       case "zh-Hant":
@@ -26712,6 +26740,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `현재 제공자에 머물기`;
       case "pt-BR":
         return `Ficar no provedor atual`;
+      case "vi":
+        return `Ở lại trên nhà cung cấp hiện tại`;
       case "zh-Hans":
         return `留在当前提供方`;
       case "zh-Hant":
@@ -26740,6 +26770,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사를 ${provider}(으)로 되돌릴까요?`;
       case "pt-BR":
         return `Trazer seu imediato de volta para ${provider}?`;
+      case "vi":
+        return `Chuyển thuyền phó của bạn trở lại ${provider}?`;
       case "zh-Hans":
         return `把你的大副移回 ${provider}？`;
       case "zh-Hant":
@@ -40575,6 +40607,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 파일은 1 GB를 초과합니다. 크루메이트가 복사할 수 있는 최대 크기입니다.`;
       case "pt-BR":
         return `Esse arquivo passa de 1 GB, o máximo que um tripulante pode copiar.`;
+      case "vi":
+        return `Tệp đó lớn hơn 1 GB, mức tối đa mà một thủy thủ có thể sao chép.`;
       case "zh-Hans":
         return `该文件超过 1 GB，已超出船员可复制的上限。`;
       case "zh-Hant":
@@ -41669,6 +41703,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${task}의 계정을 전환하지 못했습니다: ${detail}`;
       case "pt-BR":
         return `Não foi possível trocar a conta de ${task}: ${detail}`;
+      case "vi":
+        return `${task} không thể chuyển tài khoản: ${detail}`;
       case "zh-Hans":
         return `无法切换 ${task} 的账户：${detail}`;
       case "zh-Hant":
@@ -41697,6 +41733,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업을 ${account}(으)로 옮겼어요. 그곳에서 새 대화를 시작해요.`;
       case "pt-BR":
         return `Você moveu esta tarefa para ${account}; ela começa uma nova conversa lá.`;
+      case "vi":
+        return `Bạn đã chuyển tác vụ này sang ${account}; nó sẽ bắt đầu một cuộc trò chuyện mới tại đó.`;
       case "zh-Hans":
         return `你已将此任务移到 ${account}；它会在那里开始新对话。`;
       case "zh-Hant":
@@ -43383,6 +43421,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${task}은(는) 차례가 끝나면 이동해요.`;
       case "pt-BR":
         return `${task} vai ser movida assim que o turno terminar.`;
+      case "vi":
+        return `${task} sẽ chuyển sau khi kết thúc lượt.`;
       case "zh-Hans":
         return `${task} 会在这一轮结束后移过去。`;
       case "zh-Hant":
@@ -43651,6 +43691,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${task}은(는) 다른 제공자에서 실행 중이므로 현재 계정을 유지합니다.`;
       case "pt-BR":
         return `${task} roda em outro provedor e por isso permanece na sua conta.`;
+      case "vi":
+        return `${task} chạy trên nhà cung cấp khác, nên nó vẫn ở tài khoản hiện tại.`;
       case "zh-Hans":
         return `${task} 正在另一个提供商上运行，因此保留在原账户上。`;
       case "zh-Hant":
@@ -56326,6 +56368,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에 유지됨`;
       case "pt-BR":
         return `Fica neste computador`;
+      case "vi":
+        return `Vẫn ở trên máy tính này`;
       case "zh-Hans":
         return `留在这台电脑上`;
       case "zh-Hant":
@@ -131578,6 +131622,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${label}은(는) 활성 ${provider} 계정이 아니에요.`;
       case "pt-BR":
         return `${label} não é a conta ativa do ${provider}.`;
+      case "vi":
+        return `${label} không phải là tài khoản ${provider} đang dùng.`;
       case "zh-Hans":
         return `${label} 不是当前的 ${provider} 账户。`;
       case "zh-Hant":
@@ -131605,6 +131651,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `활성`;
       case "pt-BR":
         return `Ativa`;
+      case "vi":
+        return `Đang dùng`;
       case "zh-Hans":
         return `当前`;
       case "zh-Hant":
@@ -131632,6 +131680,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 제공자의 활성 계정`;
       case "pt-BR":
         return `Conta ativa para este provedor`;
+      case "vi":
+        return `Tài khoản đang dùng cho nhà cung cấp này`;
       case "zh-Hans":
         return `此提供商的当前账户`;
       case "zh-Hant":
@@ -133242,6 +133292,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `활성화`;
       case "pt-BR":
         return `Tornar ativa`;
+      case "vi":
+        return `Đặt làm đang dùng`;
       case "zh-Hans":
         return `设为当前`;
       case "zh-Hant":
