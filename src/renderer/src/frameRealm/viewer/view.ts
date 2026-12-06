@@ -45,10 +45,8 @@ const keys: ReadonlySet<string> = new Set(FILE_VIEW_KEYS);
 window.addEventListener("keydown", (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (!keys.has(key)) return;
-  const meta = event.metaKey || event.ctrlKey;
-  if (key === "s" && !meta) return;
   event.preventDefault();
-  tell({ type: "key", key: key as (typeof FILE_VIEW_KEYS)[number], shift: event.shiftKey, meta });
+  tell({ type: "key", key: key as (typeof FILE_VIEW_KEYS)[number], shift: event.shiftKey });
 });
 
 const commands: ReadonlySet<string> = new Set(FILE_VIEW_COMMANDS);

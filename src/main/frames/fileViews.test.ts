@@ -144,25 +144,80 @@ describe("a view's file", () => {
     expectBytesEqual(new Uint8Array(await answer.arrayBuffer()), WALKTHROUGH.subarray(100, 300));
   });
 
-  it("joins a range across pieces, and asks each piece once while the view plays it", async () => {
+  it("answers a range at most to the end of the piece it starts in, asking each piece once", async () => {
     const long = longRecording();
     const at = cardFiles({ "long.mp4": long });
     const views = new FileViews(at.read, () => PINS, minted());
     const view = await views.open("card", "long.mp4");
     if ("refused" in view) throw new Error("the recording opened no view");
     const from = CARD_FILE_PIECE_BYTES - 10;
-    const range = `bytes=${from}-${from + 19}`;
     for (let round = 0; round < 2; round++) {
-      const answer = await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
+      const first = await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
         method: "GET",
-        range,
+        range: `bytes=${from}-${from + 19}`,
       });
-      expectBytesEqual(new Uint8Array(await answer.arrayBuffer()), long.subarray(from, from + 20));
+      expect(first.headers.get("content-range")).toBe(
+        `bytes ${from}-${CARD_FILE_PIECE_BYTES - 1}/${long.length}`,
+      );
+      expectBytesEqual(
+        new Uint8Array(await first.arrayBuffer()),
+        long.subarray(from, CARD_FILE_PIECE_BYTES),
+      );
+      const next = await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
+        method: "GET",
+        range: `bytes=${CARD_FILE_PIECE_BYTES}-${from + 19}`,
+      });
+      expectBytesEqual(
+        new Uint8Array(await next.arrayBuffer()),
+        long.subarray(CARD_FILE_PIECE_BYTES, from + 20),
+      );
     }
     expect(at.reads).toEqual([
       ["long.mp4", 0],
       ["long.mp4", CARD_FILE_PIECE_BYTES],
     ]);
+  });
+
+  it("answers a player's open-ended first ask with its first piece alone", async () => {
+    const long = longRecording();
+    const at = cardFiles({ "long.mp4": long });
+    const views = new FileViews(at.read, () => PINS, minted());
+    const view = await views.open("card", "long.mp4");
+    if ("refused" in view) throw new Error("the recording opened no view");
+    const answer = await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
+      method: "GET",
+      range: "bytes=0-",
+    });
+    expect(answer.status).toBe(206);
+    expect(answer.headers.get("content-range")).toBe(
+      `bytes 0-${CARD_FILE_PIECE_BYTES - 1}/${long.length}`,
+    );
+    expectBytesEqual(
+      new Uint8Array(await answer.arrayBuffer()),
+      long.subarray(0, CARD_FILE_PIECE_BYTES),
+    );
+    expect(at.reads).toEqual([["long.mp4", 0]]);
+  });
+
+  it("keeps a recording's first piece while it plays through, so Replay reads it once", async () => {
+    // Twelve pieces: past the eight a view keeps, so every other piece is let go.
+    const copies = Math.ceil((12 * CARD_FILE_PIECE_BYTES) / WALKTHROUGH.length);
+    const long = Buffer.concat(Array(copies).fill(WALKTHROUGH));
+    const at = cardFiles({ "long.mp4": long });
+    const views = new FileViews(at.read, () => PINS, minted());
+    const view = await views.open("card", "long.mp4");
+    if ("refused" in view) throw new Error("the recording opened no view");
+    for (let offset = 0; offset < long.length; offset += CARD_FILE_PIECE_BYTES) {
+      await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
+        method: "GET",
+        range: `bytes=${offset}-`,
+      });
+    }
+    await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
+      method: "GET",
+      range: "bytes=0-",
+    });
+    expect(at.reads.filter(([, offset]) => offset === 0)).toHaveLength(1);
   });
 
   it("serves nothing else: no other path, query, method, closed view or changed file", async () => {
@@ -176,7 +231,7 @@ describe("a view's file", () => {
       `${fileViewUrl(video.id)}other`,
       `${fileViewFileUrl(video.id)}?part=1`,
       `${fileViewFileUrl(video.id)}/more`,
-      // Found by the property check: empty path segments once folded this into the file.
+      // A trailing slash is another path, never the file: empty segments are not folded away.
       `${fileViewFileUrl(video.id)}/`,
       fileViewFileUrl(unopened),
       fileViewUrl(unopened),

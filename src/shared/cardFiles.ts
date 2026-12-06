@@ -8,7 +8,8 @@ import { CARD_FILE_KINDS } from "./viewableFiles.ts";
  * on. The card holds only a reference - its name, size, sha256 and where the
  * kept copy is - never the bytes. The bytes move only when the captain
  * clicks Save, into Downloads on the computer whose window was clicked, or
- * presses Open on a phone, which shows the file while its viewer is open.
+ * View, into the app's file viewer while it is open, or presses Open on a
+ * phone, which shows the file while its viewer is open.
  *
  * A file's id is SELF-LOCATING like a picture's: `<taskId>-<32 hex>`, the
  * hex the first half of its sha256, and its copy is `<id>.file` in the

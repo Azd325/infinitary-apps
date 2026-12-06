@@ -113,7 +113,6 @@ export const fileViewFromFrameSchema = z.discriminatedUnion("type", [
     type: z.literal("key"),
     key: z.enum(FILE_VIEW_KEYS),
     shift: z.boolean(),
-    meta: z.boolean(),
   }),
 ]);
 export type FileViewFromFrame = z.infer<typeof fileViewFromFrameSchema>;

@@ -32,7 +32,8 @@ export type FileViewToFrame =
 /**
  * The keys the frame hands back to the window when it holds focus, so the
  * viewer answers the same keys wherever focus is: Esc, paging, zoom,
- * play and seek, and Save's ⌘S.
+ * play and seek. Save is the window's own command alone, never a key the
+ * frame hands on, so the frame's script cannot save on its own.
  */
 export const FILE_VIEW_KEYS = [
   "Escape",
@@ -49,5 +50,4 @@ export const FILE_VIEW_KEYS = [
   "-",
   "0",
   " ",
-  "s",
 ] as const;

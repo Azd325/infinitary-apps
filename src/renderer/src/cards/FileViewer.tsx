@@ -242,14 +242,11 @@ export function FileViewer({ cardId, file, onSave, saving, saveLine, onClose }: 
       else if (message.type === "media") setMedia(message);
       else if (message.type === "picture") setPicture(message);
       else if (message.type === "failed") setFailed(true);
-      else if (message.type === "key") {
-        if (message.key === "s" && message.meta) onSave();
-        else onKey(message.key, message.shift, null);
-      }
+      else if (message.type === "key") onKey(message.key, message.shift, null);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [view, sendPdf, onKey, onSave]);
+  }, [view, sendPdf, onKey]);
 
   // ⌘S, from the window's command (`viewer.save-picture`).
   useEffect(() => {
