@@ -41,6 +41,13 @@ export const firstMatesViewSchema = z.strictObject({
   rows: z.array(firstMateRowSchema).max(65),
   /** Join by its address works from here (docs/view.md, "Joining by its address"). */
   joinsByAddress: z.boolean(),
+  /**
+   * A join from here keeps this computer's own first mate and every kept one,
+   * and only controls the new one; false where it replaces this computer's
+   * own first mate, at a first launch where nothing was done yet or beside a
+   * command, as joining always has (docs/view.md, "Several first mates").
+   */
+  keeps: z.boolean(),
 });
 export type FirstMatesView = z.infer<typeof firstMatesViewSchema>;
 

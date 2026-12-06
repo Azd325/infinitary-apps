@@ -3,7 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
-import { reachWords } from "../devices/FirstMateSwitcher";
+import { reachTone, reachWords } from "../devices/FirstMateSwitcher";
 import { JoinAnotherMac } from "../devices/JoinAnotherMac";
 import { isView, type ViewMac } from "../devices/viewWords";
 import "./devices.css";
@@ -107,8 +107,7 @@ function FirstMateRowView({
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const away = mac !== null && (mac.contact === "lost" || mac.contact === "closed");
-  const tone =
-    row.reach === "not-answering" || away ? "warn" : row.reach === "checking" ? undefined : "ok";
+  const tone = away ? "warn" : reachTone(row);
   const detail = [
     reachWords(row),
     row.runsWork ? m.settingsFirstMatesRunsWork() : null,

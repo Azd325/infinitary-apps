@@ -12,6 +12,7 @@ import { lockFolder } from "@core/helper/lock";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { CardNotifier } from "@core/notifications";
 import { upgradeCommandFor } from "@core/update/updateChannels";
+import type { CardDraft } from "@shared/cardDrafts";
 import type { Card } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import type { ThisMac } from "@shared/devices";
@@ -1389,8 +1390,8 @@ describe("notifications on a view of another Mac", () => {
 // never stops, and Leave acts on one.
 describe("several first mates on one computer", () => {
   /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
-  function used() {
-    const air = shell();
+  function used(work?: ShellOptions["work"]) {
+    const air = shell(undefined, work);
     // The stand-in core's own answers, but for a first mate that already did something.
     air.own.dispatch.mockImplementation(async (channel) =>
       channel === "inf:app:first-run"
@@ -1427,6 +1428,20 @@ describe("several first mates on one computer", () => {
     expect(await air.shell.dispatch("inf:app:healthcheck", [])).toMatchObject({
       platform: "other-os",
     });
+    // The window shows that one alone: its own first mate's pushes about its work stay out of it.
+    const ownDeck = ownCards();
+    const ownDraft: CardDraft = {
+      cardId: ownDeck[0]?.id ?? "",
+      revision: 1,
+      answers: [],
+      words: "Update it tonight",
+      notes: [],
+    };
+    air.own.core.events.emit("inf:cards", ownDeck);
+    air.own.core.events.emit("inf:cards:draft", ownDraft);
+    expect(air.pushes.filter(({ payload }) => payload === ownDeck || payload === ownDraft)).toEqual(
+      [],
+    );
 
     // Its own first mate's cards are notifications while another is shown; a click shows it.
     air.window.focused = true;
@@ -1439,6 +1454,9 @@ describe("several first mates on one computer", () => {
       ownCore: "inf:app:healthcheck",
     });
     expect(air.shell.ownNotifications.focused()).toBe(true);
+    // Shown again, its own pushes reach the window.
+    air.own.core.events.emit("inf:cards", ownDeck);
+    expect(air.pushes.at(-1)).toEqual({ channel: "inf:cards", payload: ownDeck });
 
     await expect(air.shell.show(id)).resolves.toBe(true);
     await air.until(() => air.view().contact === "in-reach");
@@ -1447,6 +1465,15 @@ describe("several first mates on one computer", () => {
     const again = shell(air.joined.folder());
     await again.shell.start();
     expect(again.shell.firstMatesView().shown).toBe(id);
+  });
+
+  it("says whether a join keeps the others, as the join then does: not at an untouched first launch, and once its own first mate was used", async () => {
+    const fresh = shell();
+    await fresh.shell.start();
+    await expect(fresh.shell.readFirstMates()).resolves.toMatchObject({ keeps: false });
+    const air = used();
+    await air.shell.start();
+    await expect(air.shell.readFirstMates()).resolves.toMatchObject({ keeps: true });
   });
 
   it("leaves one first mate and keeps every other's grant, showing the one shown before", async () => {
@@ -1499,7 +1526,14 @@ describe("several first mates on one computer", () => {
           }
         : claim(body, on);
     };
-    const air = used();
+    // This computer could run work: the background that would start it, and the work folder.
+    const dataDir = join(scratchDir("infinitary-shell-work-"), "work");
+    // The run the background starts takes the work folder, as a real one does.
+    const background = vi.fn(async () => {
+      lockFolder(dataDir);
+      return "running" as const;
+    });
+    const air = used({ dataDir, background });
     await air.shell.start();
     await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
     await air.until(() => air.view().contact === "in-reach");
@@ -1511,5 +1545,9 @@ describe("several first mates on one computer", () => {
     const row = air.shell.firstMatesView().rows.find((each) => !each.own);
     expect(row).toMatchObject({ runsWork: false, listedAsWork: true });
     expect(air.own.dispose).not.toHaveBeenCalled();
+    // Its work is never set up here: nothing starts it, and the work folder keeps no grant.
+    await air.shell.checkWork();
+    expect(background).not.toHaveBeenCalled();
+    expect(new JoinedHome(dataDir).read()).toBeNull();
   });
 });

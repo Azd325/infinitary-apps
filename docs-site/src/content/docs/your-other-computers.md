@@ -78,6 +78,8 @@ A computer that only controls your first mate needs a new link to come back.
 A computer can keep several first mates, such as its own and one on another computer, and its window shows one at a time.
 To add one, open Settings → **Devices** and, under **Add another first mate**, choose **Paste its link** or **Join by its address**.
 Your other first mates stay, and a first mate on this computer keeps running.
+At a first launch where nothing was set up yet, joining replaces this computer's own first mate instead, and the question before the join says which it does.
+On a computer with no first mate of its own, add one with **Paste its link**.
 A computer that has its own first mate, or runs work for one, only controls the first mates it adds, and their work does not run there.
 
 With more than one, the top left of the window names the first mate shown.

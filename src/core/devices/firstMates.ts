@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { z } from "zod";
 import { writePrivate } from "./identity";
-import { type Joined, JoinedHome } from "./joinedHome";
+import { type Joined, JoinedHome, type LeftNote } from "./joinedHome";
 
 /**
  * The first mates a desktop keeps, and which one its window shows
@@ -117,7 +117,9 @@ export class FirstMates {
     const entries = list.entries.filter(
       (entry) => entry.id === PRIMARY || this.store(entry.id).read() !== null,
     );
-    return { ...list, entries, shown: shownOf(list.own, list.shown, entries) };
+    // With none left to show, this computer starts its own first mate, as `remove` does.
+    const own = list.own || entries.length === 0;
+    return { ...list, own, entries, shown: shownOf(own, list.shown, entries) };
   }
 
   /** Each kept first mate with its saved record, in the list's order. */
@@ -164,6 +166,16 @@ export class FirstMates {
     });
   }
 
+  /**
+   * The top entry joined by one of the ways a computer with no first mate of
+   * its own begins: its grant as `home.json`, then the list (`adoptPrimary`).
+   */
+  joinAsTop(grant: DeviceGrant, at: number, name: string | null = null): Joined {
+    const joined = this.primary().join(grant, at, name);
+    this.adoptPrimary(at);
+    return joined;
+  }
+
   /** Shows a kept first mate, or this computer's own; false when it is neither. */
   show(id: string, at: number): boolean {
     const list = this.read();
@@ -198,9 +210,31 @@ export class FirstMates {
     return shown;
   }
 
+  /**
+   * Leave, or a removal there, of one kept first mate (`remove`), and answers
+   * what the window shows now. The top entry's own files go with Leave's
+   * note, and so does the note alone when this computer, with no first mate
+   * of its own, kept no other: it starts over at its first launch, saying
+   * which it left. Every other kept first mate's grant and the look they
+   * share stay as they were.
+   */
+  leave(id: string, note: LeftNote): string {
+    const before = this.read();
+    const deviceId = this.store(id).read()?.grant.deviceId;
+    const next = this.remove(id);
+    const firstLaunch = !before.own && next === OWN;
+    if (id === PRIMARY || firstLaunch)
+      this.primary().leave(note, undefined, id === PRIMARY ? deviceId : undefined, !firstLaunch);
+    return next;
+  }
+
   /** Deletes what a save cut short left: folders the list no longer names, and a top grant it left. */
   tidy(): void {
-    const left = this.readSaved()?.leftPrimary;
+    const saved = this.readSaved();
+    // A list there that cannot be read, such as a later version's, still names
+    // its folders: deleting them would lose those first mates' grants for good.
+    if (!saved && existsSync(join(this.dir, LIST_FILE))) return;
+    const left = saved?.leftPrimary;
     if (left && this.primary().read()?.grant.deviceId === left) this.primary().dropGrant();
     const kept = join(this.dir, KEPT_DIR);
     if (!existsSync(kept)) return;

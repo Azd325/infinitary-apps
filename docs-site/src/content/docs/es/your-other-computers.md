@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "85c513b620c3458f"
+    "d18fff39dae05fc9"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#a-computer-that-runs-work":
@@ -109,6 +109,8 @@ Una computadora que solo controla a tu primer oficial necesita un enlace nuevo p
 Una computadora puede mantener varios primeros oficiales, como el suyo y uno en otra computadora, y su ventana muestra uno a la vez.
 Para añadir uno, abre Configuración → **Dispositivos** y, en **Añadir otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
 Tus otros primeros oficiales se quedan, y un primer oficial en esta computadora sigue funcionando.
+En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial propio de esta computadora, y la pregunta antes de unirse dice cuál de las dos cosas hace.
+En una computadora sin primer oficial propio, añade uno con **Pegar su enlace**.
 Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
 
 Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.

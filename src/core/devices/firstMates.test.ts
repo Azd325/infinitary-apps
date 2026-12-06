@@ -106,9 +106,7 @@ function steps(dir: string): Step[] {
       out.push({
         name: `join first device-${unused}`,
         take: (folder, when) => {
-          const store = new FirstMates(folder, () => {});
-          store.primary().join(grant(unused, "mac"), when, `Mac ${unused}`);
-          store.adoptPrimary(when);
+          new FirstMates(folder, () => {}).joinAsTop(grant(unused, "mac"), when, `Mac ${unused}`);
         },
       });
   }
@@ -124,20 +122,7 @@ function steps(dir: string): Step[] {
       name: `leave ${entry.id}`,
       leaves: firstMates.store(entry.id).read()?.grant.deviceId,
       take: (folder, when) => {
-        const store = new FirstMates(folder, () => {});
-        const before = store.read();
-        const deviceId = store.store(entry.id).read()?.grant.deviceId;
-        const next = store.remove(entry.id);
-        const firstLaunch = !before.own && next === OWN;
-        if (entry.id === PRIMARY || firstLaunch)
-          store
-            .primary()
-            .leave(
-              { name: "Mac", reason: "left", at: when },
-              undefined,
-              entry.id === PRIMARY ? deviceId : undefined,
-              !firstLaunch,
-            );
+        new FirstMates(folder, () => {}).leave(entry.id, { name: "Mac", reason: "left", at: when });
       },
     });
   return out;

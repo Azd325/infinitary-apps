@@ -156,7 +156,7 @@ export function registerIpc(options: IpcOptions): void {
   // The first mates this computer keeps, checked again as the list opens (docs/view.md, "Several first mates").
   handleInvoke("inf:devices:first-mates", rendererSource, () => {
     void shell.checkReach();
-    return shell.firstMatesView();
+    return shell.readFirstMates();
   });
   handleInvoke("inf:devices:show-first-mate", rendererSource, async (_event, id) => ({
     shown: await shell.show(id),

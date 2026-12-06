@@ -56,7 +56,7 @@ Leaving returns this app to its own first launch (`JoinAnotherMac.prompt.md`), a
 **Several first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).
 A desktop keeps several first mates and shows one at a time; every first mate shows with this computer's own look.
 With one kept, the top line is the one above.
-With more than one, the line is a button, the switcher: the line it would show, then a 12 px chevron at `--fg-3`, with no frame, a `--radius-sm` hover wash and the focus ring.
+With more than one, the line is a button, the switcher: the line it would show, then a 12 px chevron at `--fg-2`, with no frame, a `--radius-s` hover wash and the focus ring.
 For this computer's own first mate the line reads an `ok` dot, "Your first mate on" at `--text-sm --fg-2` and this computer's name at `--text-base --fg-1` weight 500; for another, the Controlling line with its contact.
 Its name for a screen reader is "Switch first mate, showing MacBook Pro", and its tooltip "Switch first mate ⌘I".
 A press or ⌘I opens a `MenuPanel` in place, 4 px under the line and at least 240 px wide, named "Your first mates":

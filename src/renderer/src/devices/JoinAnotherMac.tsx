@@ -68,6 +68,11 @@ type Step =
       runsWork: boolean;
       alsoPrivate?: boolean;
       byAddress?: boolean;
+      /**
+       * The join keeps this computer's own first mate and the others, as the
+       * shell decides it as the question opens (`FirstMatesView.keeps`).
+       */
+      keeps?: boolean;
     }
   | { step: "reaching"; address: string }
   | {
@@ -286,6 +291,9 @@ export function JoinAnotherMac({
     setStep({ step: "closed" });
   };
   // One step of asking the computer for its link; each answer is the next step.
+  // The shell decides whether a join keeps the others; the question says what it will do.
+  const keepsNow = async () =>
+    (await window.infinitary.devices.firstMates().catch(() => null))?.keeps ?? another;
   const ask = async (at: string, options: JoinAtOptions = {}) => {
     asked.current = at;
     setStep({ step: "signing-in", address: at, ...(options.password ? { lettingIn: true } : {}) });
@@ -311,6 +319,7 @@ export function JoinAnotherMac({
       runsWork: answer.runsWork,
       alsoPrivate: answer.alsoPrivate,
       byAddress: true,
+      keeps: await keepsNow(),
     });
   };
   const toAddress = () => {
@@ -335,17 +344,20 @@ export function JoinAnotherMac({
       .catch(() => undefined);
     cancel();
   };
-  const toConfirm = () => {
+  const toConfirm = async () => {
     const read = linkAddress(value);
     if (!read) return setStep({ step: "paste", notALink: true });
     // A link for another user on that Mac is not for Firstmate here.
     if (read.kind === "work") return setStep({ step: "refused", refused: "kind", address: null });
+    const keeps = await keepsNow();
     setStep({
       step: "confirm",
       address: read.address,
-      // A computer whose system runs no work only controls, so its question says nothing of work.
-      runsWork: read.kind === "mac" && thisDesktop().runsWork && !another,
+      // A computer whose system runs no work only controls, and so does one that keeps its own
+      // first mate or others, so its question says nothing of work.
+      runsWork: read.kind === "mac" && thisDesktop().runsWork && !keeps,
       alsoPrivate: read.alsoPrivate,
+      keeps,
     });
   };
   const reach = async (address: string) => {
@@ -378,7 +390,7 @@ export function JoinAnotherMac({
       outside={outside}
       onOpenSetUp={() => setStep({ step: "set-up" })}
       onOpenSharing={() => void window.infinitary.devices.openSharing().catch(() => undefined)}
-      onContinue={toConfirm}
+      onContinue={() => void toConfirm()}
       onConfirm={(computer) => {
         if (step.step === "confirm" && step.byAddress) void joinHeld(computer);
         else void reach(computer);
@@ -616,7 +628,7 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
           </p>
           {step.runsWork && <p className="fm-join-sub">{JOIN_RUNS_WORK}</p>}
           <p className="fm-join-sub">
-            {props.another
+            {(step.keeps ?? props.another)
               ? m.devicesJoinKeepsOthers()
               : m.devicesJoinKeepHere({ here: HERE.this })}
           </p>

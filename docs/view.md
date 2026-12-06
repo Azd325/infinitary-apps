@@ -144,6 +144,8 @@ A `home.json` holding the grant the list says was left is a leave cut short, whi
 **Joining another.**
 At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.
 Anywhere else - its own first mate was used, it shows another first mate, or it is a view - a join by link or by address keeps every other first mate, and this computer's own keeps running.
+The list says which a join will do (`FirstMatesView.keeps`), read again as the join's question opens, so the question says the others stay, or that this computer's own first mate is replaced and its work runs here, as the join then does.
+A computer with no first mate of its own joins by link alone: Join by its address signs in with this computer's own first mate, which it does not have.
 It joins as a computer that only controls (`docs/devices.md`, "A computer that only controls"), the list keeps it, and the window shows it.
 An older first mate refuses that field before it spends the link, so the join claims it as before: that first mate lists this computer as one that runs work, nothing is set up here for it, and its row in Settings -> Devices says so.
 
@@ -155,17 +157,21 @@ Every first mate shows with this computer's own look and keys (`OwnLookOver`), a
 
 **The switcher.**
 With more than one kept, the top bar's left line names the shown first mate and is the switcher (`FirstMateLine`, `src/renderer/src/devices/FirstMateSwitcher.tsx`).
-A press or ⌘I (`first-mates.open`, `docs/keyboard.md`) opens a menu in place: each first mate with how it answers from here, the shown one checked, then Add another first mate and Manage first mates, which open Settings -> Devices.
+A press or ⌘I (`first-mates.open`, `docs/keyboard.md`) opens a menu in place: each first mate with its reach dot and how it answers from here, the shown one checked, then Add another first mate and Manage first mates, which open Settings -> Devices.
 The arrows move, Return or Space picks, and Escape closes it.
 With one kept, the line is the one above ("Live, catching up or out of reach").
 Command search lists each first mate as "Show your first mate on MacBook Pro", and the shown one refuses.
 
 **Whether each answers.**
 Each kept first mate the window does not show reads Answers now or Not answering from here, after one pinned TLS dial each (`probeHome`) that opens no session, at start, after a wake or a network change, and as the list or the menu opens.
-One reached only over SSH reads Not answering from here.
+One reached over its work's SSH route is dialed through that route, as its window dials it; one reached only over SSH with no route kept here reads Not answering from here.
 
 **Its own cards.**
-While another first mate is shown, this computer's own posts its cards as notifications, with the window in front too; a click shows its own first mate and opens the card.
+While another first mate is shown, the window shows only that one: what this computer's own first mate pushes about its work - its cards, tasks, streamed turns, drafts, devices and readings - stays out of the window, and only its look reaches it.
+It posts its cards as notifications instead, with the window in front too; a click shows its own first mate and opens the card.
+
+**Words in the message box.**
+Words typed in the message box stay with the first mate they were typed for, for the run: the window's session storage keeps each one's unsent words by its id across the start over a switch makes, and puts them back when that first mate is shown again (`src/renderer/src/app/firstMateWords.ts`).
 
 **Leave and removal.**
 Each acts on one first mate, and every other kept one's grant stays as it was.
@@ -684,7 +690,8 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `tests/e2e/view-home-moved.spec.ts`: the other Mac starts again at another address, which no address the window keeps names; the window refuses another computer announcing Infinitary with a key of its own, comes back by the other Mac's announcement, keeps its new address, and that Mac pairs nothing new.
 - `tests/e2e/view.spec.ts`, "a Mac joined at its first launch also runs that Mac's work": the home standing in another Mac for each app, a link pasted at first launch joins a Mac that controls and, its work started, is in reach to run work; a Mac a command added opens Infinitary there and controls with no first launch and no new link, and its Leave says it stops its work too.
 - `src/core/devices/firstMates.test.ts`: the list saved whole, `home.json` kept for an older version and none on a computer with its own first mate, an older version's join and leave followed, and the fallback after losing the shown one; its bounded check runs every sequence of up to four steps, each cut short at every write or delete, and holds that a cut-short save leaves the list as before or after, that leaving one never changes another's grant, that work runs for at most one, and that the shown one is always kept.
-- `src/main/shell.test.ts`, "several first mates on one computer": a join beside a used first mate keeps its core and joins as one that only controls, switching to and from it, its own card's notification showing it, the window opening on the last one shown, Leave of one keeping the other, and an older first mate's refusal of `controls` joining as before with no work set up; `src/core/devices/pairing.test.ts` the home's side of `controls`.
+- `src/main/shell.test.ts`, "several first mates on one computer": a join beside a used first mate keeps its core and joins as one that only controls, switching to and from it, its own card's notification showing it, the window opening on the last one shown, Leave of one keeping the other, an older first mate's refusal of `controls` joining as before with no work set up, its own first mate's pushes kept out of the window while another is shown, and whether a join keeps the others; `src/core/devices/pairing.test.ts` the home's side of `controls`; `src/renderer/src/app/firstMateWords.test.ts` the message box's words put back for the first mate they were typed for.
+- `tests/e2e/several-first-mates.spec.ts`: two apps in two homes - one whose own first mate was used joins the other's beside it, the other lists it as a computer that only controls, it switches to its own first mate and back by ⌘I and the arrows, and Leave of the shown one shows its own again and takes it off the other's list.
 - `src/core/devices/remoteLoginLink.test.ts`, "asking a computer for a link by its address", and `src/core/devices/phoneDoor.test.ts`, "the computer link command": the key line then a link, a port kept with its key line, not open, this app's own link, the password once, and the command under each login shell with each reason it makes no link.
 - `tests/e2e/join-by-address.spec.ts`: a fresh app, by keys only, joins another app on the same computer by its address over a local SSH server, answers the key line, controls it and is listed as a Mac.
   A second journey does the same from a first launch whose window started its first mate in a command: the command's first mate asks for the link, the window joins with it, and the command stops and is not started again.

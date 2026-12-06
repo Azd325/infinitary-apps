@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
-import { StatusDot } from "../design";
+import { StatusDot, type StatusDotTone } from "../design";
 import {
   EDGE,
   MENU_ITEMS,
@@ -38,7 +38,14 @@ export function reachWords(row: FirstMateRow): string {
   return m.devicesFirstMatesChecking();
 }
 
-/** The menu's items: each first mate, the shown one checked, then the two ways on. */
+/** The dot beside a first mate: answering or shown, not answering from here, or still checking. */
+export function reachTone(row: FirstMateRow): StatusDotTone {
+  if (row.reach === "not-answering") return "warn";
+  if (row.reach === "checking") return "ring";
+  return "ok";
+}
+
+/** The menu's items: each first mate with its reach, the shown one checked, then the two ways on. */
 export function switcherItems(
   view: FirstMatesView,
   actions: { show: (id: string) => void; add: () => void; manage: () => void },
@@ -49,6 +56,7 @@ export function switcherItems(
         id: `first-mate-${row.id}`,
         label: row.name,
         detail: reachWords(row),
+        leading: <StatusDot tone={reachTone(row)} label={reachWords(row)} nativeTitle={false} />,
         chosen: row.id === view.shown,
         onSelect: () => actions.show(row.id),
       }),
