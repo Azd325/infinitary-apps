@@ -171,7 +171,12 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       await launched.close();
       launched = await launch({ userDataDir, homeDir });
       const again = launched.page;
-      await expect(shownCard(again, FIRST_CREWMATE_CARD_TITLE)).toBeVisible({ timeout: 20_000 });
+      const firstCard = shownCard(again, FIRST_CREWMATE_CARD_TITLE);
+      await expect(firstCard).toBeVisible({ timeout: 20_000 });
+      // Captain's F2 choice: put the first card away so the second crewmate's
+      // open stage still checks the crew's Working state word end to end.
+      await firstCard.getByRole("button", { name: "Keep the fix" }).click();
+      await expectNoCard(again, FIRST_CREWMATE_CARD_TITLE);
       const second = `${FIRST_CREWMATE_ASK} again`;
       await promptInput(again).fill(`${SPAWN_PROMPT_MARKER} ${second}`);
       await promptInput(again).press("Enter");
@@ -180,6 +185,9 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       });
       // A note would commit in the same step that tells the window of the start.
       expect(await openTitles(again)).not.toContain(FIRST_CREWMATE_TITLE);
+      await expect(again.locator('[data-crew-state-word="working"][data-on="true"]')).toBeVisible({
+        timeout: 20_000,
+      });
       const record = await again.evaluate(() => window.infinitary.app.firstRun());
       expect(record.firstCrewmateNoteId).toBe(noteId);
     });
