@@ -25,9 +25,9 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `color-theme.json` | The color theme of that look and the base it was chosen on, beside it so an older version still reads `appearance.json` (`docs/themes.md`) |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of its list ("Your own styles and themes" below) |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
-| `left.json` | The Mac it last stopped controlling, and whether it left or was removed |
+| `left.json` | The Mac it last stopped controlling, and whether it left or was removed, with the device it left as; a later note about another first mate, or keeping another first mate, keeps that device and drops only the words, so the window never opens it again (below, "Leave and removal") |
 | `first-mates.json` | The first mates this computer keeps and the one its window shows (below, "Several first mates"), which `FirstMates` (`src/core/devices/firstMates.ts`) writes |
-| `kept/<id>/` | Each kept first mate but the top one: its grant, name and addresses, as `home.json` and `home-addresses.json` hold the top one's |
+| `kept/<id>/` | Each kept first mate but the top one: its grant, name and addresses, as `home.json` and `home-addresses.json` hold the top one's, and its own `own-list-joined.json` ("Your own styles and themes" below) |
 
 It keeps no record of the other Mac's work: a view never opens the app's database, and its cards, tasks, feed and threads live only in the window's memory and the shell's.
 Card pictures and project fonts it has shown are kept in memory for the run, up to 64 MB, by their name.
@@ -562,6 +562,8 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
   It follows each change by the `inf:shell:preferences` push, whose look carries the list; of the rest of that look it still takes only the panels switch.
 - **Joining once.**
   On its first connect after the update, once caught up, a view sends its own list with `inf:settings:own-list:join` and marks `own-list-joined.json` (`ViewBackend.followOwnList`).
+  Each kept first mate marks its own, in its `kept/<id>/` folder.
+  Since every first mate shows with this computer's one look (above, "Switching"), one shown for the first time joins the list that look holds: the copy of the first mate shown before it, or this computer's own.
   The first mate's computer keeps every item it holds as it is and adds each joining one under its own name, or, when that name holds different content, under the name and the lowest number from 2 that gives a free id (`joinOwnList`); nothing is dropped.
   A join the view never heard answered is sent again at the next welcome, and one already kept under a numbered form of its name with the same content is found there rather than added again.
   The view takes the joined list, and a pick of a renamed one follows its new id, so it keeps playing and wearing what it did (`ViewLook.joinedList`).

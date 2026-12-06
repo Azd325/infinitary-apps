@@ -150,6 +150,16 @@ const leftSchema = z.strictObject({
 });
 export type LeftNote = Omit<z.infer<typeof leftSchema>, "version" | "unfinished" | "deviceId">;
 
+/**
+ * `left.json` once its words no longer hold, such as after joining again
+ * beside this computer's own first mate, while the device it left must still
+ * never open again (`leftSchema`'s `deviceId`).
+ */
+const leftDeviceOnlySchema = z.strictObject({
+  version: z.literal(1),
+  deviceId: z.string().min(1).max(64),
+});
+
 export class JoinedHome {
   constructor(
     private readonly dir: string,
@@ -364,20 +374,33 @@ export class JoinedHome {
       rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     }
+    this.noteLeft(note, unfinished, deviceId);
+  }
+
+  /**
+   * Notes which first mate this computer left or was removed by, as `leave`
+   * does, while any top grant stays (`FirstMates.leave`). Without
+   * `deviceId`, the device an earlier note recorded stays: a note about
+   * another first mate must not let the window open the one it left again.
+   */
+  noteLeft(note: LeftNote, unfinished?: readonly string[], deviceId?: string): void {
+    const kept = deviceId ?? this.leftDeviceId();
     this.write(LEFT_FILE, {
       version: 1,
       ...note,
       ...(unfinished ? { unfinished } : {}),
-      ...(deviceId ? { deviceId } : {}),
+      ...(kept ? { deviceId: kept } : {}),
     });
   }
 
   /**
-   * Notes that a first mate kept beside the top one removed this computer,
-   * while the top grant stays (`FirstMates.leave`).
+   * Clears the note's words, which no longer hold once this computer keeps
+   * another first mate (`FirstMates.add`); the device it recorded stays.
    */
-  noteLeft(note: LeftNote): void {
-    this.write(LEFT_FILE, { version: 1, ...note });
+  clearLeftWords(): void {
+    const deviceId = this.leftDeviceId();
+    if (deviceId) this.write(LEFT_FILE, { version: 1, deviceId });
+    else rmSync(join(this.dir, LEFT_FILE), { force: true });
   }
 
   /** Whether this computer's own list joined its home's (`OWN_LIST_JOINED_FILE`). */
@@ -422,7 +445,12 @@ export class JoinedHome {
 
   /** The device this app last left or was removed as, when the note says. */
   leftDeviceId(): string | null {
-    return this.readLeft()?.deviceId ?? null;
+    const raw = this.readLeftFile();
+    return (
+      leftSchema.safeParse(raw).data?.deviceId ??
+      leftDeviceOnlySchema.safeParse(raw).data?.deviceId ??
+      null
+    );
   }
 
   /** A removal here that has not finished: what it could not remove yet, or null when none waits. */
@@ -555,10 +583,14 @@ export class JoinedHome {
   }
 
   private readLeft(): z.infer<typeof leftSchema> | null {
+    return leftSchema.safeParse(this.readLeftFile()).data ?? null;
+  }
+
+  private readLeftFile(): unknown {
     const path = join(this.dir, LEFT_FILE);
     if (!existsSync(path)) return null;
     try {
-      return leftSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+      return JSON.parse(readFileSync(path, "utf8"));
     } catch {
       return null;
     }

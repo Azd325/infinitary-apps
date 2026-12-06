@@ -325,5 +325,33 @@ describe("the list of first mates a desktop keeps", () => {
     expect(firstMates.leave(studio, { name: "Mac Studio", reason: "removed", at: 5000 })).toBe(OWN);
     expect(new JoinedHome(dir).left()).toEqual({ name: "Mac Studio", reason: "removed", at: 5000 });
     expect(firstMates.read().own).toBe(true);
+    // Joining again, as the note asks, makes it untrue.
+    firstMates.add(grant(4, "view"), 6000, "Mac mini");
+    expect(new JoinedHome(dir).left()).toBeNull();
+  });
+
+  // docs/view.md, "Leave and removal": after leaving the first mate its work
+  // runs for, "this window never opens that Mac again with it", whatever it
+  // notes or joins beside it later (Shell.waitingGrant reads leftDeviceId).
+  it("keeps the device it left through later notes and joins", () => {
+    const dir = scratchDir("first-mates-left-device-");
+    const firstMates = new FirstMates(dir, () => {});
+    firstMates.joinAsTop(grant(1, "mac"), 1000, "Mac Studio");
+    const pro = firstMates.add(grant(2, "view"), 2000, "MacBook Pro");
+    firstMates.show(PRIMARY, 2500);
+    expect(firstMates.leave(PRIMARY, { name: "Mac Studio", reason: "left", at: 3000 })).toBe(pro);
+    const joined = new JoinedHome(dir);
+    expect(joined.leftDeviceId()).toBe("device-1");
+    // The last one goes: the first launch, saying which.
+    expect(firstMates.leave(pro, { name: "MacBook Pro", reason: "removed", at: 4000 })).toBe(OWN);
+    expect(joined.left()).toEqual({ name: "MacBook Pro", reason: "removed", at: 4000 });
+    expect(joined.leftDeviceId()).toBe("device-1");
+    // Its own first mate now: a removal there of one kept beside it notes it too.
+    const air = firstMates.add(grant(3, "view"), 5000, "MacBook Air");
+    expect(joined.left()).toBeNull();
+    expect(joined.leftDeviceId()).toBe("device-1");
+    expect(firstMates.leave(air, { name: "MacBook Air", reason: "removed", at: 6000 })).toBe(OWN);
+    expect(joined.left()).toEqual({ name: "MacBook Air", reason: "removed", at: 6000 });
+    expect(joined.leftDeviceId()).toBe("device-1");
   });
 });

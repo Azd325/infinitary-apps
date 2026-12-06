@@ -146,6 +146,8 @@ export class FirstMates {
       shown: id,
       entries: [...list.entries, { id, addedAt: at, shownAt: at }],
     });
+    // A note of which first mate this computer left or was removed by no longer holds once it keeps another.
+    this.primary().clearLeftWords();
     return id;
   }
 
