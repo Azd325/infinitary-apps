@@ -237,12 +237,13 @@ function repairView(
   sources: BatchesViewSources,
   taskOf: (taskId: string) => { taskId: string; key: string | null; title: string },
 ): BatchRepairView | null {
+  const reviewOf = (taskId: string | undefined) => (taskId ? taskOf(taskId) : null);
   return repair
     ? {
         ...taskOf(repair.taskId),
         own: repair.own,
         fixing: repair.fixing,
-        reviewing: sources.review(repair.taskId) !== undefined,
+        review: reviewOf(sources.review(repair.taskId)),
       }
     : null;
 }
