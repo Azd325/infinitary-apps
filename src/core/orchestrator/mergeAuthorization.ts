@@ -893,7 +893,7 @@ export function declareMergeRepair(
     return {
       read: true,
       // i18n-exempt: served to the crewmate, never shown to a person
-      text: `Recorded: ${whoseApproval(authorization)} kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; ${holds ? "the captain decides again" : "this task merges on its own, so the app approves that card once its checks pass"}.`,
+      text: `Recorded: ${whoseApproval(authorization)} kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; ${holds ? "the captain decides again" : "this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first"}.`,
     };
   }
   const tip = candidateHead(authorization);
@@ -1213,7 +1213,7 @@ export function keptFeedSaid(
  * "Batches of your own"): its own crewmate repairs it.
  */
 export const FAILED_BATCH_NOTE =
-  "The change's batch failed its checks with it alone, or sent it back. Merge anyway could do nothing there, so never offer or ask for it: the crewmate reads the failed checks on the batch's pull request and fixes the cause in a new version: one it declares unchanged joins the next batch under the kept approval once its checks pass, and a changed one ends the approval and goes up on a new merge card, which the app approves once its checks pass when the task merges on its own and the captain decides otherwise.";
+  "The change's batch failed its checks with it alone, or sent it back. Merge anyway could do nothing there, so never offer or ask for it: the crewmate reads the failed checks on the batch's pull request and fixes the cause in a new version: one it declares unchanged joins the next batch under the kept approval once its checks pass, and a changed one ends the approval and goes up on a new merge card, which the app approves once its checks pass when the task merges on its own and the card does not ask the captain first, and the captain decides otherwise.";
 
 /**
  * The sentence every first mate message about a kept approval opens with:
@@ -1241,7 +1241,7 @@ export function keptNote(
   guidance: GuidanceHold = {},
 ): string {
   const kept = KEPT_APPROVAL_WORDS;
-  const declare = `When the crewmate pushes a new version - brought up to date, or a fix for what stopped the merge - it declares the repair with check_change conflictRepair from ${head}: impact none keeps the approval; changed-work ends it and it puts up a new merge card, which the app approves once its checks pass when the task merges on its own and the captain decides otherwise.`;
+  const declare = `When the crewmate pushes a new version - brought up to date, or a fix for what stopped the merge - it declares the repair with check_change conflictRepair from ${head}: impact none keeps the approval; changed-work ends it and it puts up a new merge card, which the app approves once its checks pass when the task merges on its own and the card does not ask the captain first, and the captain decides otherwise.`;
   switch (wait) {
     case "conflict":
       return `${kept} Steer the crewmate to bring the branch up to date with the default branch, rerun its validation, push, declare the repair, read the current check facts. ${declare}`;

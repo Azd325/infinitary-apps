@@ -771,7 +771,7 @@ function renderRepairAssessed(facts: Extract<WakeFacts, { kind: "repair-assessed
   const ended = `${approver}'s kept merge approval ended`;
   // i18n-exempt: served to the crewmate, never shown to a person
   const next = facts.selfMerging
-    ? `${ended}. This task merges on its own, so the app approves your new merge card once its checks pass`
+    ? `${ended}. This task merges on its own, so the app approves your new merge card once its checks pass, unless that card asks the captain first`
     : `${ended} and ${facts.app ? "the captain decides" : "they decide"} again`;
   // i18n-exempt: served to the crewmate, never shown to a person
   const changed = facts.app ? "the approved version" : "the version they approved";

@@ -1092,7 +1092,7 @@ What comes next is the crewmate's judgment, never a close the host schedules: th
 A changed head, a failed or unreadable check, or a draft or protected branch sends no merge.
 Every merge card click keeps the same head-bound approval, including for another branch's pull request (INF-1246), and an approval the app issued under autonomy is kept the same way.
 Its immutable review snapshot lives on `delivery.mergeAuthorization`, independently of the capped review list, and the existing repair declarations, guidance hold, revocation and restart reconciliation apply.
-A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer and click.
+A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer, which the captain clicks unless the task merges on its own and the offer does not ask the captain first ([delivery rigor](delivery-rigor.md), "A kept merge approval").
 Both merges read the change's saved story through one owner (`withPublishedStory`), so a kept approval on a story whose repair the host accepted refreshes the story to the repaired version before either merge goes.
 A confirmed continuing merge consumes the approval and wakes the crewmate once without closing its task or removing its working copy.
 A host merge result is not new captain guidance about that approval.

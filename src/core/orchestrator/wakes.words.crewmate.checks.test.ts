@@ -38,7 +38,7 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         },
       },
       words:
-        "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the app approved, so the app's kept merge approval ended. This task merges on its own, so the app approves your new merge card once its checks pass. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the approved version; do not declare the repair again.",
+        "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the app approved, so the app's kept merge approval ended. This task merges on its own, so the app approves your new merge card once its checks pass, unless that card asks the captain first. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the approved version; do not declare the repair again.",
     },
     {
       name: "unknown",

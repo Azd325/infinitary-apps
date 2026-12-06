@@ -778,7 +778,7 @@ describe("CrewSupervisor", () => {
       expect(harness.forge.merges).toEqual([]);
       await repairTurn(harness, async () => {
         expect(await harness.declare(repair("changed-work"))).toContain(
-          "Recorded: the captain's kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; this task merges on its own, so the app approves that card once its checks pass.",
+          "Recorded: the captain's kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first.",
         );
         expect(harness.authorization()).toMatchObject({ status: "invalidated", holds: false });
         await harness.emit("Ready to merge the changed fix");
@@ -1108,7 +1108,7 @@ describe("CrewSupervisor", () => {
         expect(harness.crewmate.promptCalls.length).toBeGreaterThan(builderPrompts),
       );
       expect(harness.crewmate.promptCalls.slice(builderPrompts).join("\n")).toContain(
-        "so the captain's kept merge approval ended. This task merges on its own, so the app approves your new merge card once its checks pass.",
+        "so the captain's kept merge approval ended. This task merges on its own, so the app approves your new merge card once its checks pass, unless that card asks the captain first.",
       );
       await harness.emit("Ready to merge the assessed fix");
       harness.crewmate.finishPrompt();
