@@ -2,13 +2,13 @@ import {
   type BatchAnswer,
   type BatchesRepoView,
   type BatchesView,
+  batchHoldFactsOf,
   type BatchRepairSet,
   batchHoldState,
   batchRepairOf,
   crewHolds,
   type OpenBatch,
   repairRefusalsOf,
-  waitsByItself,
 } from "@shared/batches";
 import { changeNumberLabel, forgePlace } from "@shared/forge";
 import { formatTime } from "@shared/i18n/format";
@@ -57,30 +57,24 @@ export function BatchHoldPanel({
   const declaredFixes = repairSet ? repairSet.fixes.map((fix) => fix.taskId) : fixes;
   const repair = batchRepairOf(batch, declaredFixes);
   const row = repair ? board?.find((task) => task.id === repair.taskId) : undefined;
-  // `batches.list` holds the checks reading and whether a fix joins next; until it and the
-  // board are read, the repair's state is unknown, never read as stopped.
-  const open = view?.open?.head === batch.head ? view.open : null;
-  const read = board !== null && view !== undefined;
-  const state = batchHoldState({
-    reason: hold.reason,
-    checks: hold.checks,
-    repair: repair ?? null,
-    awaitsFix: Boolean(repairSet?.awaits),
-    passed: repairSet?.passed?.head === batch.head ? repairSet.passed.checks : null,
-    checksRun: (open?.checks?.running ?? 0) > 0 || Boolean(open?.checkingFix),
-    fixJoins: open?.fixJoins ?? false,
-    task: row
-      ? {
-          status: row.status,
-          activity: row.activity,
-          waiting: waitsByItself(row.waits),
-          waitingCardId: row.waitingCardId,
-          ...(row.waitingCardMerges ? { waitingCardMerges: true } : {}),
-        }
-      : read && repair
-        ? { status: "done", activity: null, waiting: false, waitingCardId: null }
-        : null,
-  });
+  // `batches.list` holds the checks reading, the repair's open review and whether a fix
+  // joins next; until it is read the record stands in with its checks unread, so nothing
+  // reads as stopped before the app knows.
+  const listed = view?.open?.head === batch.head ? view.open : null;
+  const passed = repairSet?.passed?.head === batch.head ? repairSet.passed : undefined;
+  const state = batchHoldState(
+    batchHoldFactsOf(
+      listed ?? {
+        repair: repair ?? null,
+        awaitsFix: Boolean(repairSet?.awaits),
+        passed: passed !== undefined,
+        ...(passed ? { passedChecks: passed.checks } : {}),
+        checks: null,
+      },
+      hold,
+      board,
+    ),
+  );
   const key = row?.key ?? null;
   const activeTrial = repairSet?.fixes.find((fix) => fix.trial)?.trial;
   const trial = activeTrial && !activeTrial.failed ? activeTrial : undefined;

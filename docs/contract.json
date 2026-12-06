@@ -12789,6 +12789,9 @@
                                 },
                                 "fixing": {
                                   "type": "boolean"
+                                },
+                                "reviewing": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -12808,17 +12811,13 @@
                           "type": "boolean"
                         },
                         "passed": {
-                          "anyOf": [
-                            {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
+                          "type": "boolean"
+                        },
+                        "passedChecks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "fixJoins": {
                           "type": "boolean"
@@ -12870,7 +12869,6 @@
                         "repair",
                         "awaitsFix",
                         "passed",
-                        "fixJoins",
                         "checkingFix"
                       ]
                     },

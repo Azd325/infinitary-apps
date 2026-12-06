@@ -617,7 +617,10 @@ test("a held batch that nothing moves reads stuck and leads with Try again", asy
       const repair = body.locator('[data-batches-repair="t-repair"]');
       await expect(repair).toBeFocused();
       await pressKey(repair, "ArrowDown");
-      await expect(body.locator('[data-batches-stop="try-again:repo-meterlab"]')).toBeFocused();
+      const tryAgain = body.locator('[data-batches-stop="try-again:repo-meterlab"]');
+      await expect(tryAgain).toBeFocused();
+      await pressKey(tryAgain, "ArrowDown");
+      await expect(body.locator('[data-batches-stop="answer:repo-meterlab"]')).toBeFocused();
     });
 
     await test.step("Settings shows it stuck, in danger, with Try again and Send back unfolded", async () => {

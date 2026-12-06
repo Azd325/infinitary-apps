@@ -184023,16 +184023,23 @@ ${FRAME_KEYBOARD_SCRIPT}
            * `own` marks that change's own crewmate, `fixing` a repair that
            * declared its change the hold's fix.
            */
-          repair: batchTaskSchema.extend({ own: boolean(), fixing: boolean() }).nullable(),
+          repair: batchTaskSchema.extend({
+            own: boolean(),
+            fixing: boolean(),
+            /** A review, or repair assessment, of its task is open; absent from an older home. */
+            reviewing: boolean().optional()
+          }).nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: boolean(),
+          /** Its repair declared that a rerun passed the failed checks at its version. */
+          passed: boolean(),
           /**
-           * The failed checks its repair declared passed on a rerun at its
-           * version (`OpenBatch.passed`), or null with no declaration there.
+           * The failed checks that declaration names (`OpenBatch.passed`);
+           * absent with none, and from an older home, which names none.
            */
-          passed: array(string()).nullable(),
-          /** A declared fix joins it at the next pass (`awaitedJoins`). */
-          fixJoins: boolean(),
+          passedChecks: array(string()).optional(),
+          /** A declared fix joins it at the next pass (`awaitedJoins`); absent from an older home. */
+          fixJoins: boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable()
         }).nullable(),

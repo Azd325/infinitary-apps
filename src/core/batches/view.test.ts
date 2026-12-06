@@ -278,11 +278,12 @@ describe("batches.list", () => {
       batchesView(sources([{ ...METER, batch: record }])).repos[0]?.open;
     // A held batch of one: its own change's crewmate repairs it.
     expect(one(RECORD)).toMatchObject({
-      repair: { taskId: "t-parser", key: "MTR-12", own: true, fixing: false },
+      repair: { taskId: "t-parser", key: "MTR-12", own: true, fixing: false, reviewing: false },
       awaitsFix: false,
-      passed: null,
+      passed: false,
       fixJoins: false,
     });
+    expect(one(RECORD)).not.toHaveProperty("passedChecks");
     // A recorded repair that declared the fix, after it sent changes back.
     expect(
       one({
@@ -318,14 +319,14 @@ describe("batches.list", () => {
         },
         open: { ...open, repair: "t-repair" },
       }),
-    ).toMatchObject({ passed: ["lint"] });
+    ).toMatchObject({ passed: true, passedChecks: ["lint"] });
     // A declaration at an earlier version names nothing at this one.
     expect(
       one({
         ...RECORD,
         open: { ...open, repair: "t-repair", passed: { head: "0".repeat(40), checks: ["lint"] } },
       }),
-    ).toMatchObject({ passed: null });
+    ).toMatchObject({ passed: false });
     // An approved fix waiting in line joins the held batch at the next pass.
     const fixInLine = {
       taskId: "t-repair",
@@ -344,6 +345,14 @@ describe("batches.list", () => {
         open: { ...open, repair: "t-repair" },
       }),
     ).toMatchObject({ fixJoins: true });
+    // An open review, or repair assessment, of the repair's task moves the batch.
+    const reviewed = batchesView(
+      sources([{ ...METER, batch: { ...RECORD, open: { ...open, repair: "t-repair" } } }], {
+        approval: () => undefined,
+        review: (taskId) => (taskId === "t-repair" ? "t-review" : undefined),
+      }),
+    ).repos[0]?.open;
+    expect(reviewed?.repair).toMatchObject({ taskId: "t-repair", reviewing: true });
     // No hold, no repair.
     const { hold: _hold, ...checking } = open;
     expect(one({ ...RECORD, open: { ...checking, repair: "t-repair" } })?.repair).toBeNull();

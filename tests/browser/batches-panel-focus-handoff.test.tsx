@@ -81,7 +81,7 @@ function checking(read: number, paused: number | null): PanelBatchRepo {
       checks: { head: HEAD, at: read, passed: 1, failed: 0, running: 2, failedNames: [] },
       repair: null,
       awaitsFix: false,
-      passed: null,
+      passed: false,
       fixJoins: false,
       checkingFix: null,
     },
@@ -345,7 +345,8 @@ test("held batch states draw by who has the step and Review the fix brings its c
   // failed part stays grey since the host's reading still counts the first attempt.
   await draw(
     heldRepo({
-      passed: [fullCheck],
+      passed: true,
+      passedChecks: [fullCheck],
       checks: { head: HEAD, at: NOW, passed: 73, failed: 1, running: 5, failedNames: [fullCheck] },
     }),
   );
@@ -363,7 +364,8 @@ test("held batch states draw by who has the step and Review the fix brings its c
   // 3. Fix waits for approval: Review the fix leads and brings its card forward by keys.
   await draw(
     heldRepo({
-      passed: null,
+      passed: false,
+      passedChecks: undefined,
       repair: { taskId: "t-rep", key: "MTR-9", title: "Repair", own: false, fixing: true },
     }),
   );
@@ -384,7 +386,7 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(shownCards).toEqual(["card-fix-1"]);
 
   // 4. No repair: danger tone, Try again leads with its effect line.
-  await draw(heldRepo({ repair: null, passed: null }));
+  await draw(heldRepo({ repair: null, passed: false, passedChecks: undefined }));
   expect(
     host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
   ).toBe("danger");
@@ -398,7 +400,8 @@ test("held batch states draw by who has the step and Review the fix brings its c
   const idle = { id: "t-rep", status: "active", activity: "idle", waitingCardId: null };
   await draw(
     heldRepo({
-      passed: ["Batch checks / Desktop journeys (Mac; group 2/2)"],
+      passed: true,
+      passedChecks: ["Batch checks / Desktop journeys (Mac; group 2/2)"],
       repair: { taskId: "t-rep", key: "MTR-9", title: "Repair", own: false, fixing: false },
     }),
   );
@@ -429,5 +432,28 @@ test("held batch states draw by who has the step and Review the fix brings its c
   expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
     "repairing",
   );
+  expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
+
+  // 7. The same idle repair with nothing watched, but an open review of its work, is the crew's:
+  // the repair waits on that review.
+  await drawTasks([{ ...idle, outcomeSummary: null } as PanelTaskRow]);
+  await draw(
+    heldRepo({
+      repair: {
+        taskId: "t-rep",
+        key: "MTR-9",
+        title: "Repair",
+        own: false,
+        fixing: false,
+        reviewing: true,
+      },
+    }),
+  );
+  expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
+    "repairing",
+  );
+  expect(
+    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
+  ).toBe("quiet");
   expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
 });
