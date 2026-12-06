@@ -22,10 +22,7 @@ import {
   type TurnImage,
 } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
-import { computerForgeName } from "@shared/deviceSetup";
 import { isFeedbackRequest } from "@shared/feedback";
-import { hostOfServerIntegration } from "@shared/forgeKinds";
-import { isForgeHostName } from "@shared/forges";
 import { choiceWords } from "@shared/holds";
 import {
   FSEVENTSD_AUTO_OFF_OP,
@@ -33,12 +30,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import {
-  integrationHostArrival,
-  integrationSignIn,
-  notAllowedAsks,
-  unreadableRowAnswers,
-} from "@shared/integrations";
+import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
@@ -68,6 +60,7 @@ import { carriedText, type WakeChoice } from "./captainWakes";
 import { CardBrowserClicks } from "./cardBrowserClicks";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import type { CardInteractionEvidence } from "./cardEvidence";
+import { CardForgeSignIns } from "./cardForgeSignIns";
 import type { CardService } from "./cardService";
 import {
   chromeValue,
@@ -148,19 +141,13 @@ function mergeBehindRefusal(behind: MergeBehind | undefined): string {
  * request card's browser (`CardBrowserClicks`) and the held writes a card
  * answers (`CardWriteAsks`).
  */
+export { forgeHostOfSignIn } from "./cardForgeSignIns";
+
 export class CardActions {
   readonly merges: MergeCardActions;
   private readonly browsers: CardBrowserClicks;
+  private readonly forgeSignIns: CardForgeSignIns;
   private readonly writeAsks: CardWriteAsks;
-  /**
-   * First mate cards whose open-effect sign-in button the captain clicked
-   * (issue #613), keyed by forge host. Consumed once when that host's sign-in
-   * reaches `ok` or renews.
-   */
-  private readonly pendingForgeSignIns = new Map<
-    string,
-    { cardId: string; cardTitle: string; actionLabel: string }
-  >();
 
   constructor(private readonly core: CrewCore) {
     this.merges = new MergeCardActions(core);
@@ -169,33 +156,12 @@ export class CardActions {
       steerChoice: (taskId, card, source, choice, browserGone) =>
         this.steerChoice(taskId, card, source, choice, browserGone),
     });
+    this.forgeSignIns = new CardForgeSignIns(core);
     this.writeAsks = new CardWriteAsks(core);
   }
 
-  /**
-   * Consume a pending card-initiated forge sign-in once `host` reaches `ok`
-   * or renews, waking the first mate once unless a waiting project setup
-   * already resumed and will wake it with the setup outcome.
-   */
   finishForgeSignIn(host: string, name?: string, options?: { suppressWake?: boolean }): boolean {
-    const key = host.trim().toLowerCase();
-    const pending = this.pendingForgeSignIns.get(key);
-    if (!pending) return false;
-    this.pendingForgeSignIns.delete(key);
-    if (options?.suppressWake) return false;
-    this.core.hooks().notifyOp(
-      {
-        facts: {
-          kind: "forge-sign-in",
-          host: key,
-          name: name ?? computerForgeName(key),
-          card: { id: pending.cardId, title: pending.cardTitle },
-          actionLabel: pending.actionLabel,
-        },
-      },
-      "agent",
-    );
-    return true;
+    return this.forgeSignIns.finish(host, name, options);
   }
 
   /** A reply as a window or the phone sends it (`inf:cards:reply`), with the filter it came with. */
@@ -1178,14 +1144,11 @@ export class CardActions {
             : this.browsers.openBrowserFromCard(card, told);
         }
         if (card.author === "firstmate" && effect.signIn) {
-          const host = forgeHostOfSignIn(effect.signIn);
-          if (host) {
-            this.pendingForgeSignIns.set(host, {
-              cardId: card.id,
-              cardTitle: card.title,
-              actionLabel: chosen.label,
-            });
-          }
+          this.forgeSignIns.record(effect.signIn, {
+            cardId: card.id,
+            cardTitle: card.title,
+            actionLabel: chosen.label,
+          });
         }
         return {
           effect: {
@@ -1788,14 +1751,4 @@ export class CardActions {
         });
       });
   }
-}
-
-export function forgeHostOfSignIn(signIn: string): string | undefined {
-  const normalized = integrationSignIn(signIn).trim().toLowerCase();
-  const arrival = integrationHostArrival(normalized);
-  if (arrival) return arrival.host;
-  const server = hostOfServerIntegration(normalized);
-  if (server) return server.publicHostIsServerRow ? server.publicHost : undefined;
-  if (normalized.includes(".") && isForgeHostName(normalized)) return normalized;
-  return undefined;
 }
