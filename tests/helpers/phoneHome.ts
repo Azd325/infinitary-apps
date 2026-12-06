@@ -13,7 +13,6 @@ import { startCore } from "@core/index";
 import type { CardService } from "@core/orchestrator/cardService";
 import { sinceSeenSaid, sinceSeenSection } from "@core/orchestrator/sinceSeen";
 import { appPathsFor } from "@core/paths";
-import { resolveFirstmateCardId } from "@core/pi/cardTool";
 import { httpSecretBroker } from "@core/secrets/httpBroker";
 import { forkChildProcess } from "@core/sql/forkChildProcess";
 import { seedTask } from "@core/tasks/seedTask";

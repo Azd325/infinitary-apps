@@ -26,7 +26,7 @@ extension EnvironmentValues {
 
     /// Shows a card on Home: one on the stage comes forward, one put aside comes back first,
     /// and an ended one opens as a past card.
-    func openCard(_ id: String, in session: PhoneSession, beforeShow: (@MainActor () -> Void)? = nil) {
+    func openCard(_ id: String, in session: ReadOnlySession, beforeShow: (@MainActor () -> Void)? = nil) {
         if let target = session.cards.first(where: { $0.id == id }), target.awaiting == nil || target.sentBackAt != nil {
             if target.minimized {
                 guard session.canChange else { return }
