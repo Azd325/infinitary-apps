@@ -21293,6 +21293,117 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${items} go with your choice`;
     }
   }
+  function cardChosenAutomaticallyByProject(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختار إعداد بطاقات القرار لهذا المشروع «${label}».`;
+      case "de":
+        return `Die Einstellung Entscheidungskarten dieses Projekts hat „${label}“ gewählt.`;
+      case "es":
+        return `La opción Tarjetas de decisión de este proyecto eligió «${label}».`;
+      case "fr":
+        return `Le réglage Cartes de décision de ce projet a choisi « ${label} ».`;
+      case "ja":
+        return `このプロジェクトの判断カードの設定で「${label}」を選びました。`;
+      case "ko":
+        return `이 프로젝트의 결정 카드 설정이 “${label}”을(를) 골랐어요.`;
+      case "pt-BR":
+        return `A configuração Cartões de decisão deste projeto escolheu “${label}”.`;
+      case "zh-Hans":
+        return `此项目的决定卡片设置选择了“${label}”。`;
+      case "zh-Hant":
+        return `此專案的決定卡片設定選擇了「${label}」。`;
+      case "en-XA":
+        return `[Ţĥîš þŕöĵéçţ'š Ðéçîšîöñ çáŕðš šéţţîñĝ çĥöšé “${label}”. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This project's Decision cards setting chose “‬${label}‮”.‬`;
+    }
+    return `This project's Decision cards setting chose “${label}”.`;
+  }
+  function cardChosenAutomaticallyByTask(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختار إعداد بطاقات القرار لهذه المهمة «${label}».`;
+      case "de":
+        return `Die Einstellung Entscheidungskarten dieser Aufgabe hat „${label}“ gewählt.`;
+      case "es":
+        return `La opción Tarjetas de decisión de esta tarea eligió «${label}».`;
+      case "fr":
+        return `Le réglage Cartes de décision de cette tâche a choisi « ${label} ».`;
+      case "ja":
+        return `このタスクの判断カードの設定で「${label}」を選びました。`;
+      case "ko":
+        return `이 작업의 결정 카드 설정이 “${label}”을(를) 골랐어요.`;
+      case "pt-BR":
+        return `A configuração Cartões de decisão desta tarefa escolheu “${label}”.`;
+      case "zh-Hans":
+        return `此任务的决定卡片设置选择了“${label}”。`;
+      case "zh-Hant":
+        return `此任務的決定卡片設定選擇了「${label}」。`;
+      case "en-XA":
+        return `[Ţĥîš ţášķ'š Ðéçîšîöñ çáŕðš šéţţîñĝ çĥöšé “${label}”. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This task's Decision cards setting chose “‬${label}‮”.‬`;
+    }
+    return `This task's Decision cards setting chose “${label}”.`;
+  }
+  function cardChosenAutomaticallyReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.`;
+      case "de":
+        return `Antworte hier, um den Kurs zu ändern; bis dahin geht die Arbeit mit dieser Wahl weiter.`;
+      case "es":
+        return `Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.`;
+      case "fr":
+        return `Répondez ici pour changer de cap ; d’ici là, le travail continue avec ce choix.`;
+      case "ja":
+        return `方針を変えるにはここに返信してください。それまでは、この選択のまま作業が進みます。`;
+      case "ko":
+        return `방향을 바꾸려면 여기에 답장하세요. 그동안 작업은 이 선택대로 계속돼요.`;
+      case "pt-BR":
+        return `Responda aqui para mudar o rumo; enquanto isso, o trabalho segue com esta escolha.`;
+      case "zh-Hans":
+        return `在这里回复即可改变方向；在此之前，工作会按这个选择继续。`;
+      case "zh-Hant":
+        return `在這裡回覆即可改變方向；在那之前，工作會照這個選擇繼續。`;
+      case "en-XA":
+        return `[Ŕéþļý ĥéŕé ţö çĥáñĝé çöûŕšé; ŵöŕķ ĝöéš öñ ŵîţĥ ţĥîš çĥöîçé ɱéáñŵĥîļé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply here to change course; work goes on with this choice meanwhile.‬`;
+    }
+    return `Reply here to change course; work goes on with this choice meanwhile.`;
+  }
+  function cardChosenAutomaticallyTitle(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقرر تلقائيًا: ${title}`;
+      case "de":
+        return `Automatisch entschieden: ${title}`;
+      case "es":
+        return `Decidido automáticamente: ${title}`;
+      case "fr":
+        return `Décidé automatiquement : ${title}`;
+      case "ja":
+        return `自動で決定：${title}`;
+      case "ko":
+        return `자동으로 결정함: ${title}`;
+      case "pt-BR":
+        return `Decidido automaticamente: ${title}`;
+      case "zh-Hans":
+        return `已自动决定：${title}`;
+      case "zh-Hant":
+        return `已自動決定：${title}`;
+      case "en-XA":
+        return `[Ðéçîðéð áûţöɱáţîçáļļý: ${title} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Decided automatically: ‬${title}`;
+    }
+    return `Decided automatically: ${title}`;
+  }
   function cardClaudeAccountRemoved() {
     switch (currentLanguage()) {
       case "ar":
@@ -29248,6 +29359,535 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sound‬`;
     }
     return `Sound`;
+  }
+  function cardSpentStartAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعض العمل المتوقف غير مدرج هنا: ابدأه من جديد بعد أن تختار، وسيعمل على ذلك النموذج.`;
+      case "de":
+        return `Manche angehaltene Arbeit ist hier nicht aufgeführt: Starte sie nach deiner Wahl erneut, dann läuft sie mit diesem Modell.`;
+      case "es":
+        return `Parte del trabajo detenido no aparece aquí: inícialo de nuevo después de elegir y se ejecutará con ese modelo.`;
+      case "fr":
+        return `Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.`;
+      case "ja":
+        return `止まった作業の一部はここに挙がっていません。選んだあとでもう一度始めると、そのモデルで実行されます。`;
+      case "ko":
+        return `멈춘 작업 중 일부는 여기에 나열되지 않았어요. 선택한 뒤 다시 시작하면 그 모델로 실행돼요.`;
+      case "pt-BR":
+        return `Parte do trabalho parado não está listada aqui: inicie-a de novo depois de escolher, e ela roda nesse modelo.`;
+      case "zh-Hans":
+        return `有些停下的工作没有列在这里：选择之后请重新开始，它会在那个模型上运行。`;
+      case "zh-Hant":
+        return `有些停下的工作沒有列在這裡：選擇之後請重新開始，它會在那個模型上執行。`;
+      case "en-XA":
+        return `[Šöɱé šţöþþéð ŵöŕķ îš ñöţ ļîšţéð ĥéŕé: šţáŕţ îţ áĝáîñ áƒţéŕ ýöû çĥööšé, áñð îţ ŕûñš öñ ţĥáţ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Some stopped work is not listed here: start it again after you choose, and it runs on that model.‬`;
+    }
+    return `Some stopped work is not listed here: start it again after you choose, and it runs on that model.`;
+  }
+  function cardSpentStartBody(input2) {
+    const level = input2.level;
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصة ${provider} لمهام المستوى ${level} على ${where}، لذا لم تتمكن هذه المهام من البدء:`;
+      case "de":
+        return `${provider} hat sein Kontingent für Aufgaben der Stufe ${level} auf ${where} aufgebraucht, daher konnten diese Aufgaben nicht starten:`;
+      case "es":
+        return `${provider} agotó su asignación para tareas de nivel ${level} en ${where}, así que estas tareas no pudieron empezar:`;
+      case "fr":
+        return `${provider} a épuisé son allocation pour les tâches de niveau ${level} sur ${where}, ces tâches n’ont donc pas pu démarrer :`;
+      case "ja":
+        return `${where} の ${provider} が ${level} のタスク向けの利用枠を使い切ったため、これらのタスクは始められませんでした：`;
+      case "ko":
+        return `${where}의 ${provider}가 ${level} 작업용 사용 한도를 다 써서 이 작업들을 시작하지 못했어요:`;
+      case "pt-BR":
+        return `${provider} esgotou a franquia para tarefas de nível ${level} em ${where}, então estas tarefas não puderam começar:`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已用完 ${level} 任务的额度，所以这些任务没能开始：`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已用完 ${level} 任務的額度，所以這些任務沒能開始：`;
+      case "en-XA":
+        return `[${provider} ĥáš ûšéð ûþ îţš áļļöŵáñçé ƒöŕ ${level} ţášķš öñ ${where}, šö ţĥéšé ţášķš çöûļð ñöţ šţáŕţ: ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ has used up its allowance for ‬${level}‮ tasks on ‬${where}‮, so these tasks could not start:‬`;
+    }
+    return `${provider} has used up its allowance for ${level} tasks on ${where}, so these tasks could not start:`;
+  }
+  function cardSpentStartBodyNone(input2) {
+    const level = input2.level;
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصة ${provider} لمهام المستوى ${level} على ${where}، لذا لم يتمكن العمل من البدء هناك.`;
+      case "de":
+        return `${provider} hat sein Kontingent für Aufgaben der Stufe ${level} auf ${where} aufgebraucht, daher konnte dort keine Arbeit starten.`;
+      case "es":
+        return `${provider} agotó su asignación para tareas de nivel ${level} en ${where}, así que el trabajo no pudo empezar allí.`;
+      case "fr":
+        return `${provider} a épuisé son allocation pour les tâches de niveau ${level} sur ${where}, le travail n’a donc pas pu démarrer là-bas.`;
+      case "ja":
+        return `${where} の ${provider} が ${level} のタスク向けの利用枠を使い切ったため、そこで作業を始められませんでした。`;
+      case "ko":
+        return `${where}의 ${provider}가 ${level} 작업용 사용 한도를 다 써서 그곳에서 작업을 시작하지 못했어요.`;
+      case "pt-BR":
+        return `${provider} esgotou a franquia para tarefas de nível ${level} em ${where}, então o trabalho não pôde começar lá.`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已用完 ${level} 任务的额度，所以那里的工作没能开始。`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已用完 ${level} 任務的額度，所以那裡的工作沒能開始。`;
+      case "en-XA":
+        return `[${provider} ĥáš ûšéð ûþ îţš áļļöŵáñçé ƒöŕ ${level} ţášķš öñ ${where}, šö ŵöŕķ çöûļð ñöţ šţáŕţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ has used up its allowance for ‬${level}‮ tasks on ‬${where}‮, so work could not start there.‬`;
+    }
+    return `${provider} has used up its allowance for ${level} tasks on ${where}, so work could not start there.`;
+  }
+  function cardSpentStartHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الكمبيوتر`;
+      case "de":
+        return `diesem Computer`;
+      case "es":
+        return `esta computadora`;
+      case "fr":
+        return `cet ordinateur`;
+      case "ja":
+        return `このコンピュータ`;
+      case "ko":
+        return `이 컴퓨터`;
+      case "pt-BR":
+        return `este computador`;
+      case "zh-Hans":
+        return `这台电脑`;
+      case "zh-Hant":
+        return `這台電腦`;
+      case "en-XA":
+        return `[ţĥîš çöɱþûţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮this computer‬`;
+    }
+    return `this computer`;
+  }
+  function cardSpentStartLeave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تركها كما هي`;
+      case "de":
+        return `So lassen`;
+      case "es":
+        return `Dejarlas así`;
+      case "fr":
+        return `Les laisser`;
+      case "ja":
+        return `そのままにする`;
+      case "ko":
+        return `그대로 두기`;
+      case "pt-BR":
+        return `Deixar assim`;
+      case "zh-Hans":
+        return `保持原样`;
+      case "zh-Hant":
+        return `保持原樣`;
+      case "en-XA":
+        return `[Ļéáṽé ţĥéɱ ~~~~]`;
+      case "ar-XB":
+        return `‮Leave them‬`;
+    }
+    return `Leave them`;
+  }
+  function cardSpentStartMeta() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمل الطاقم`;
+      case "de":
+        return `Crew-Arbeit`;
+      case "es":
+        return `Trabajo de la tripulación`;
+      case "fr":
+        return `Travail de l’équipage`;
+      case "ja":
+        return `乗組員の作業`;
+      case "ko":
+        return `선원들의 작업`;
+      case "pt-BR":
+        return `Trabalho da tripulação`;
+      case "zh-Hans":
+        return `船员的工作`;
+      case "zh-Hant":
+        return `船員的工作`;
+      case "en-XA":
+        return `[Çŕéŵ ŵöŕķ ~~~]`;
+      case "ar-XB":
+        return `‮Crew work‬`;
+    }
+    return `Crew work`;
+  }
+  function cardSpentStartNoRoom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك أي نموذج آخر مسجّل الدخول هناك حصة. يعلم نائب القبطان عند إعادة تعيينها.`;
+      case "de":
+        return `Kein anderes dort angemeldetes Modell hat Kontingent. Dein Erster Offizier erfährt, wann es zurückgesetzt wird.`;
+      case "es":
+        return `Ningún otro modelo con sesión iniciada allí tiene asignación. Tu primer oficial se entera cuando se restablezca.`;
+      case "fr":
+        return `Aucun autre modèle connecté là-bas n’a d’allocation. Votre second est prévenu à la réinitialisation.`;
+      case "ja":
+        return `そこでサインイン済みのほかのモデルにも利用枠がありません。リセットされると航海士に伝わります。`;
+      case "ko":
+        return `그곳에 로그인된 다른 모델에도 한도가 남아 있지 않아요. 재설정되면 일등항해사가 알게 돼요.`;
+      case "pt-BR":
+        return `Nenhum outro modelo conectado lá tem franquia. Seu imediato fica sabendo quando ela renovar.`;
+      case "zh-Hans":
+        return `在那里已登录的其他模型也没有额度。额度重置时你的大副会收到通知。`;
+      case "zh-Hant":
+        return `在那裡已登入的其他模型也沒有額度。額度重設時你的大副會收到通知。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ ɱöðéļ šîĝñéð îñ ţĥéŕé ĥáš ŕööɱ. Ýöûŕ ƒîŕšţ ɱáţé ĥéáŕš ŵĥéñ îţ ŕéšéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other model signed in there has room. Your first mate hears when it resets.‬`;
+    }
+    return `No other model signed in there has room. Your first mate hears when it resets.`;
+  }
+  function cardSpentStartNoRoomUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك أي نموذج آخر مسجّل الدخول هناك حصة، ولا توجد قراءة تحدد موعد إعادة تعيينها.`;
+      case "de":
+        return `Kein anderes dort angemeldetes Modell hat Kontingent, und keine Messung sagt, wann es zurückgesetzt wird.`;
+      case "es":
+        return `Ningún otro modelo con sesión iniciada allí tiene asignación, y ninguna lectura indica cuándo se restablece.`;
+      case "fr":
+        return `Aucun autre modèle connecté là-bas n’a d’allocation, et aucune mesure n’indique quand elle se réinitialise.`;
+      case "ja":
+        return `そこでサインイン済みのほかのモデルにも利用枠がなく、リセットの時刻もわかりません。`;
+      case "ko":
+        return `그곳에 로그인된 다른 모델에도 한도가 남아 있지 않고, 언제 재설정되는지도 알 수 없어요.`;
+      case "pt-BR":
+        return `Nenhum outro modelo conectado lá tem franquia, e nenhuma leitura diz quando ela renova.`;
+      case "zh-Hans":
+        return `在那里已登录的其他模型也没有额度，也没有读数说明额度何时重置。`;
+      case "zh-Hant":
+        return `在那裡已登入的其他模型也沒有額度，也沒有讀數說明額度何時重設。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ ɱöðéļ šîĝñéð îñ ţĥéŕé ĥáš ŕööɱ, áñð ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other model signed in there has room, and no reading says when it resets.‬`;
+    }
+    return `No other model signed in there has room, and no reading says when it resets.`;
+  }
+  function cardSpentStartReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعيد تعيين حصتها`;
+      case "de":
+        return `Sein Kontingent wurde zurückgesetzt`;
+      case "es":
+        return `Su asignación se restableció`;
+      case "fr":
+        return `Son allocation s’est réinitialisée`;
+      case "ja":
+        return `利用枠がリセットされました`;
+      case "ko":
+        return `사용 한도가 재설정되었어요`;
+      case "pt-BR":
+        return `A franquia renovou`;
+      case "zh-Hans":
+        return `额度已重置`;
+      case "zh-Hant":
+        return `額度已重設`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé ŕéšéţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance reset‬`;
+    }
+    return `Its allowance reset`;
+  }
+  function cardSpentStartResets(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُعاد تعيينها في ${time2}.`;
+      case "de":
+        return `Es wird um ${time2} zurückgesetzt.`;
+      case "es":
+        return `Se restablece a las ${time2}.`;
+      case "fr":
+        return `Elle se réinitialise à ${time2}.`;
+      case "ja":
+        return `${time2} にリセットされます。`;
+      case "ko":
+        return `${time2}에 재설정돼요.`;
+      case "pt-BR":
+        return `Ela renova às ${time2}.`;
+      case "zh-Hans":
+        return `额度将在 ${time2} 重置。`;
+      case "zh-Hant":
+        return `額度將在 ${time2} 重設。`;
+      case "en-XA":
+        return `[Îţ ŕéšéţš áţ ${time2}. ~~~~~]`;
+      case "ar-XB":
+        return `‮It resets at ‬${time2}‮.‬`;
+    }
+    return `It resets at ${time2}.`;
+  }
+  function cardSpentStartRestarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعيد تشغيل التطبيق؛ سيُسأل مجددًا عند توقف البدء التالي`;
+      case "de":
+        return `Die App wurde neu gestartet; der nächste angehaltene Start fragt erneut`;
+      case "es":
+        return `La app se reinició; el próximo inicio detenido volverá a preguntar`;
+      case "fr":
+        return `L’app a redémarré ; le prochain démarrage bloqué redemandera`;
+      case "ja":
+        return `アプリが再起動しました。次に止まった開始で改めて確認します`;
+      case "ko":
+        return `앱이 다시 시작되었어요. 다음에 멈춘 시작에서 다시 물어봐요`;
+      case "pt-BR":
+        return `O app reiniciou; o próximo início interrompido pergunta de novo`;
+      case "zh-Hans":
+        return `应用已重启；下次启动受阻时会再次询问`;
+      case "zh-Hant":
+        return `App 已重新啟動；下次啟動受阻時會再次詢問`;
+      case "en-XA":
+        return `[Ţĥé áþþ ŕéšţáŕţéð; ţĥé ñéẋţ šţöþþéð šţáŕţ ášķš áĝáîñ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app restarted; the next stopped start asks again‬`;
+    }
+    return `The app restarted; the next stopped start asks again`;
+  }
+  function cardSpentStartRoom(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. يشمل اختيارك أيضًا العمل اللاحق الذي توقفه هناك، حتى إعادة التعيين.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Deine Wahl gilt bis zum Zurücksetzen auch für spätere Arbeit, die es dort anhält.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Tu elección también cubre el trabajo posterior que se detenga allí, hasta el restablecimiento.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Votre choix couvre aussi le travail qu’elle arrête là-bas ensuite, jusqu’à la réinitialisation.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。あなたの選択は、リセットまでそこで止まる後の作業にも適用されます。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 선택한 내용은 재설정될 때까지 그곳에서 멈추는 이후 작업에도 적용돼요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Sua escolha também vale para trabalho que ela parar lá depois, até a renovação.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。在重置之前，你的选择也适用于之后在那里因此停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。在重設之前，你的選擇也適用於之後在那裡因此停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ýöûŕ çĥöîçé áļšö çöṽéŕš ļáţéŕ ŵöŕķ îţ šţöþš ţĥéŕé, ûñţîļ ţĥé ŕéšéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. Your choice also covers later work it stops there, until the reset.‬`;
+    }
+    return `Signed in there with room: ${models}. Your choice also covers later work it stops there, until the reset.`;
+  }
+  function cardSpentStartRoomAsk(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا اطلب من نائب القبطان أن يبدأ العمل المتوقف على أحدها.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, also bitte deinen Ersten Offizier, die angehaltene Arbeit auf einem davon zu starten.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que pide a tu primer oficial que inicie el trabajo detenido en uno de ellos.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, alors demandez à votre second de lancer le travail arrêté sur l’un d’eux.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、止まった作業をそのいずれかで始めるよう航海士に頼んでください。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없으니, 멈춘 작업을 그중 하나로 시작해 달라고 일등항해사에게 요청하세요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então peça ao seu imediato para iniciar o trabalho parado em um deles.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以请让你的大副在其中一个模型上开始停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以請讓你的大副在其中一個模型上開始停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ášķ ýöûŕ ƒîŕšţ ɱáţé ţö šţáŕţ ţĥé šţöþþéð ŵöŕķ öñ öñé öƒ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so ask your first mate to start the stopped work on one of them.‬`;
+    }
+    return `Signed in there with room: ${models}. No reading says when it resets, so ask your first mate to start the stopped work on one of them.`;
+  }
+  function cardSpentStartRoomNext(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. يشمل اختيارك العمل الذي توقفه هناك من الآن حتى إعادة التعيين، لذا ابدأ العمل المتوقف من جديد بعد أن تختار.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Deine Wahl gilt von jetzt bis zum Zurücksetzen für Arbeit, die es dort anhält, also starte die angehaltene Arbeit nach deiner Wahl erneut.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Tu elección cubre el trabajo que se detenga allí desde ahora hasta el restablecimiento, así que inicia de nuevo el trabajo detenido después de elegir.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Votre choix couvre le travail qu’elle arrête là-bas d’ici la réinitialisation, alors relancez le travail arrêté après avoir choisi.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。あなたの選択は、今からリセットまでそこで止まる作業に適用されます。選んだあとで、止まった作業をもう一度始めてください。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 선택한 내용은 지금부터 재설정될 때까지 그곳에서 멈추는 작업에 적용되니, 선택한 뒤 멈춘 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Sua escolha vale para o trabalho que ela parar lá de agora até a renovação, então inicie de novo o trabalho parado depois de escolher.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。你的选择适用于从现在到重置之前在那里因此停下的工作，所以选择之后请重新开始停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。你的選擇適用於從現在到重設之前在那裡因此停下的工作，所以選擇之後請重新開始停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ýöûŕ çĥöîçé çöṽéŕš ŵöŕķ îţ šţöþš ţĥéŕé ƒŕöɱ ñöŵ ûñţîļ ţĥé ŕéšéţ, šö šţáŕţ ţĥé šţöþþéð ŵöŕķ áĝáîñ áƒţéŕ ýöû çĥööšé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.‬`;
+    }
+    return `Signed in there with room: ${models}. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.`;
+  }
+  function cardSpentStartRoomUnread(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا يشمل اختيارك المهام المدرجة هنا فقط.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, daher gilt deine Wahl nur für die hier aufgeführten Aufgaben.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, votre choix couvre donc seulement les tâches listées ici.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、あなたの選択はここに挙げたタスクだけに適用されます。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없어서, 선택한 내용은 여기 나열된 작업에만 적용돼요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então sua escolha vale só para as tarefas listadas aqui.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以你的选择只适用于这里列出的任务。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以你的選擇只適用於這裡列出的任務。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ýöûŕ çĥöîçé çöṽéŕš öñļý ţĥé ţášķš ļîšţéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so your choice covers only the tasks listed here.‬`;
+    }
+    return `Signed in there with room: ${models}. No reading says when it resets, so your choice covers only the tasks listed here.`;
+  }
+  function cardSpentStartRun(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل على ${model}`;
+      case "de":
+        return `Auf ${model} ausführen`;
+      case "es":
+        return `Ejecutar en ${model}`;
+      case "fr":
+        return `Exécuter sur ${model}`;
+      case "ja":
+        return `${model} で実行`;
+      case "ko":
+        return `${model}에서 실행`;
+      case "pt-BR":
+        return `Executar em ${model}`;
+      case "zh-Hans":
+        return `改用 ${model} 运行`;
+      case "zh-Hant":
+        return `改用 ${model} 執行`;
+      case "en-XA":
+        return `[Ŕûñ öñ ${model} ~~~]`;
+      case "ar-XB":
+        return `‮Run on ‬${model}`;
+    }
+    return `Run on ${model}`;
+  }
+  function cardSpentStartTitle(input2) {
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تبدأ العمل المتوقف على ${where} بنموذج آخر؟`;
+      case "de":
+        return `Die angehaltene Arbeit auf ${where} mit einem anderen Modell starten?`;
+      case "es":
+        return `¿Iniciar el trabajo detenido en ${where} con otro modelo?`;
+      case "fr":
+        return `Démarrer le travail arrêté sur ${where} avec un autre modèle ?`;
+      case "ja":
+        return `${where} で止まった作業を別のモデルで始めますか？`;
+      case "ko":
+        return `${where}에서 멈춘 작업을 다른 모델로 시작할까요?`;
+      case "pt-BR":
+        return `Iniciar o trabalho parado em ${where} com outro modelo?`;
+      case "zh-Hans":
+        return `用另一个模型开始 ${where} 上停下的工作？`;
+      case "zh-Hant":
+        return `用另一個模型開始 ${where} 上停下的工作？`;
+      case "en-XA":
+        return `[Šţáŕţ ţĥé šţöþþéð ŵöŕķ öñ ${where} öñ áñöţĥéŕ ɱöðéļ? ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start the stopped work on ‬${where}‮ on another model?‬`;
+    }
+    return `Start the stopped work on ${where} on another model?`;
+  }
+  function cardSpentStartTitleNext(input2) {
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تشغّل العمل التالي على ${where} بنموذج آخر؟`;
+      case "de":
+        return `Die nächste Arbeit auf ${where} mit einem anderen Modell ausführen?`;
+      case "es":
+        return `¿Ejecutar el siguiente trabajo en ${where} con otro modelo?`;
+      case "fr":
+        return `Exécuter le prochain travail sur ${where} avec un autre modèle ?`;
+      case "ja":
+        return `${where} の次の作業を別のモデルで実行しますか？`;
+      case "ko":
+        return `${where}의 다음 작업을 다른 모델로 실행할까요?`;
+      case "pt-BR":
+        return `Executar o próximo trabalho em ${where} com outro modelo?`;
+      case "zh-Hans":
+        return `用另一个模型运行 ${where} 上接下来的工作？`;
+      case "zh-Hant":
+        return `用另一個模型執行 ${where} 上接下來的工作？`;
+      case "en-XA":
+        return `[Ŕûñ ţĥé ñéẋţ ŵöŕķ öñ ${where} öñ áñöţĥéŕ ɱöðéļ? ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run the next work on ‬${where}‮ on another model?‬`;
+    }
+    return `Run the next work on ${where} on another model?`;
+  }
+  function cardSpentStartTitleNoRoom(input2) {
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد لدى ${provider} على ${where} حصة لهذا العمل`;
+      case "de":
+        return `${provider} auf ${where} hat kein Kontingent mehr für diese Arbeit`;
+      case "es":
+        return `${provider} en ${where} ya no tiene asignación para este trabajo`;
+      case "fr":
+        return `${provider} sur ${where} n’a plus d’allocation pour ce travail`;
+      case "ja":
+        return `${where} の ${provider} にはこの作業に使える利用枠が残っていません`;
+      case "ko":
+        return `${where}의 ${provider}에 이 작업에 쓸 사용 한도가 남아 있지 않아요`;
+      case "pt-BR":
+        return `${provider} em ${where} não tem mais franquia para este trabalho`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已没有可用于这些工作的额度`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已沒有可用於這些工作的額度`;
+      case "en-XA":
+        return `[${provider} öñ ${where} ĥáš ñö áļļöŵáñçé ļéƒţ ƒöŕ ţĥîš ŵöŕķ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ on ‬${where}‮ has no allowance left for this work‬`;
+    }
+    return `${provider} on ${where} has no allowance left for this work`;
   }
   function cardSpentTryOnce(input2) {
     const provider = input2.provider;
@@ -59887,6 +60527,146 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merges on its own`;
   }
+  function modelChoiceReviewAway(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ذهبت المراجعة إلى مزوّد غير مزوّد من بنى التغيير، وتُرك ${model} مع أن رصيده المتبقي كان أكبر.`;
+      case "de":
+        return `Das Review ging an einen anderen Anbieter als den des Erstellers; ${model} wurde übergangen, obwohl es mehr Kontingent übrig hatte.`;
+      case "es":
+        return `La revisión fue a un proveedor distinto del de quien construyó el cambio, dejando de lado ${model}, que tenía más asignación de sobra.`;
+      case "fr":
+        return `La revue est allée à un autre fournisseur que celui du constructeur, en écartant ${model}, qui avait plus d’allocation disponible.`;
+      case "ja":
+        return `レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある ${model} は選んでいません。`;
+      case "ko":
+        return `검토는 빌더와 다른 제공자에게 맡겼어요. 사용 한도가 더 남은 ${model}은(는) 고르지 않았어요.`;
+      case "pt-BR":
+        return `A revisão foi para um provedor diferente do de quem construiu a mudança, deixando de lado ${model}, que tinha mais franquia sobrando.`;
+      case "zh-Hans":
+        return `审查交给了构建者以外的服务商，没有选 ${model}，尽管它的剩余额度更多。`;
+      case "zh-Hant":
+        return `審查交給了建置者以外的供應商，沒有選 ${model}，儘管它剩餘的額度更多。`;
+      case "en-XA":
+        return `[Ţĥé ŕéṽîéŵ ŵéñţ ţö á þŕöṽîðéŕ öţĥéŕ ţĥáñ ţĥé ƀûîļðéŕ'š, þáššîñĝ öṽéŕ ${model}, ŵĥîçĥ ĥáð ɱöŕé áļļöŵáñçé ţö šþáŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The review went to a provider other than the builder's, passing over ‬${model}‮, which had more allowance to spare.‬`;
+    }
+    return `The review went to a provider other than the builder's, passing over ${model}, which had more allowance to spare.`;
+  }
+  function modelChoiceReviewKept(input2) {
+    const floor = input2.floor;
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبقَ لـ ${model}، نموذج المزوّد الآخر في هذا المستوى، إلا ${floor}% أو أقل، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.`;
+      case "de":
+        return `${model}, das Modell des anderen Anbieters auf dieser Stufe, hatte noch ${floor} % oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.`;
+      case "es":
+        return `A ${model}, el modelo del otro proveedor en este nivel, le quedaba un ${floor}% o menos, así que la revisión se quedó en el proveedor de quien construyó el cambio.`;
+      case "fr":
+        return `Il restait ${floor} % ou moins à ${model}, le modèle de l’autre fournisseur à ce niveau, donc la revue est restée chez le fournisseur du constructeur.`;
+      case "ja":
+        return `このレベルにあるもう一方のプロバイダーのモデル ${model} は残りが ${floor}% 以下だったため、レビューはビルダーのプロバイダーのままにしました。`;
+      case "ko":
+        return `이 수준에 있는 다른 제공자의 모델 ${model}은(는) 남은 한도가 ${floor}% 이하라서, 검토는 빌더의 제공자에 남았어요.`;
+      case "pt-BR":
+        return `${model}, o modelo do outro provedor neste nível, tinha ${floor}% ou menos restante, então a revisão ficou no provedor de quem construiu a mudança.`;
+      case "zh-Hans":
+        return `${model} 是这个级别上另一家服务商的模型，剩余额度只有 ${floor}% 或更少，所以审查留在了构建者的服务商。`;
+      case "zh-Hant":
+        return `${model} 是這個等級上另一家供應商的模型，剩餘額度只有 ${floor}% 或更少，所以審查留在建置者的供應商。`;
+      case "en-XA":
+        return `[${model}, ţĥé öţĥéŕ þŕöṽîðéŕ'š ɱöðéļ áţ ţĥîš ļéṽéļ, ĥáð ${floor}% öŕ ļéšš ļéƒţ, šö ţĥé ŕéṽîéŵ šţáýéð öñ ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮, the other provider's model at this level, had ‬${floor}‮% or less left, so the review stayed on the builder's provider.‬`;
+    }
+    return `${model}, the other provider's model at this level, had ${floor}% or less left, so the review stayed on the builder's provider.`;
+  }
+  function modelChoiceReviewKeptCredits(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استنفد ${model}، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.`;
+      case "de":
+        return `${model}, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.`;
+      case "es":
+        return `${model}, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que la revisión se quedó en el proveedor de quien construyó el cambio.`;
+      case "fr":
+        return `${model}, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc la revue est restée chez le fournisseur du constructeur.`;
+      case "ja":
+        return `このレベルにあるもう一方のプロバイダーのモデル ${model} は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。`;
+      case "ko":
+        return `이 수준에 있는 다른 제공자의 모델 ${model}은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 검토는 빌더의 제공자에 남았어요.`;
+      case "pt-BR":
+        return `${model}, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então a revisão ficou no provedor de quem construiu a mudança.`;
+      case "zh-Hans":
+        return `${model} 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以审查留在了构建者的服务商。`;
+      case "zh-Hant":
+        return `${model} 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。`;
+      case "en-XA":
+        return `[${model}, ţĥé öţĥéŕ þŕöṽîðéŕ'š ɱöðéļ áţ ţĥîš ļéṽéļ, ĥáð ûšéð ûþ îţš áļļöŵáñçé áñð ŵöûļð ĥáṽé šþéñţ çŕéðîţš, šö ţĥé ŕéṽîéŵ šţáýéð öñ ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.‬`;
+    }
+    return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.`;
+  }
+  function modelReasonReviewKept(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة ${task} لدى مزوّد من بنى التغيير`;
+      case "de":
+        return `Review von ${task} beim Anbieter des Erstellers`;
+      case "es":
+        return `Revisando ${task} en el proveedor de quien construyó el cambio`;
+      case "fr":
+        return `Revue de ${task} chez le fournisseur du constructeur`;
+      case "ja":
+        return `ビルダーのプロバイダーで ${task} をレビュー`;
+      case "ko":
+        return `빌더의 제공자에서 ${task} 검토`;
+      case "pt-BR":
+        return `Revisando ${task} no provedor de quem construiu a mudança`;
+      case "zh-Hans":
+        return `在构建者的服务商上审查 ${task}`;
+      case "zh-Hant":
+        return `在建置者的供應商上審查 ${task}`;
+      case "en-XA":
+        return `[Ŕéṽîéŵîñĝ ${task} öñ ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reviewing ‬${task}‮ on the builder's provider‬`;
+    }
+    return `Reviewing ${task} on the builder's provider`;
+  }
+  function modelReasonReviewKeptUnnamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المراجعة لدى مزوّد من بنى التغيير`;
+      case "de":
+        return `Review beim Anbieter des Erstellers`;
+      case "es":
+        return `Revisando en el proveedor de quien construyó el cambio`;
+      case "fr":
+        return `Revue chez le fournisseur du constructeur`;
+      case "ja":
+        return `ビルダーのプロバイダーでレビュー`;
+      case "ko":
+        return `빌더의 제공자에서 검토`;
+      case "pt-BR":
+        return `Revisando no provedor de quem construiu a mudança`;
+      case "zh-Hans":
+        return `在构建者的服务商上审查`;
+      case "zh-Hant":
+        return `在建置者的供應商上審查`;
+      case "en-XA":
+        return `[Ŕéṽîéŵîñĝ öñ ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reviewing on the builder's provider‬`;
+    }
+    return `Reviewing on the builder's provider`;
+  }
   function noticeAskInProject(input2) {
     const ask2 = input2.ask;
     const project = input2.project;
@@ -64077,6 +64857,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Withdrawn by its author‬`;
     }
     return `Withdrawn by its author`;
+  }
+  function pastEndingChosenAutomatically(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقرر تلقائيًا: ${label}`;
+      case "de":
+        return `Automatisch entschieden: ${label}`;
+      case "es":
+        return `Decidido automáticamente: ${label}`;
+      case "fr":
+        return `Décidé automatiquement : ${label}`;
+      case "ja":
+        return `自動で「${label}」に決定`;
+      case "ko":
+        return `자동으로 “${label}”(으)로 결정함`;
+      case "pt-BR":
+        return `Decidido automaticamente: ${label}`;
+      case "zh-Hans":
+        return `已自动决定“${label}”`;
+      case "zh-Hant":
+        return `已自動決定「${label}」`;
+      case "en-XA":
+        return `[Ðéçîðéð áûţöɱáţîçáļļý: ${label} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Decided automatically: ‬${label}`;
+    }
+    return `Decided automatically: ${label}`;
   }
   function pastEndingCrewmateChose(input2) {
     const label = input2.label;
@@ -80067,6 +80875,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add project`;
   }
+  function settingsAddProjectLimitedAccounts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحسابات المقيّدة التي يمكن لهذا المشروع استخدامها`;
+      case "de":
+        return `Beschränkte Konten für dieses Projekt`;
+      case "es":
+        return `Cuentas limitadas que este proyecto puede usar`;
+      case "fr":
+        return `Comptes limités que ce projet peut utiliser`;
+      case "ja":
+        return `このプロジェクトで使用できる制限付きアカウント`;
+      case "ko":
+        return `이 프로젝트에서 사용할 수 있는 제한된 계정`;
+      case "pt-BR":
+        return `Contas limitadas que este projeto pode usar`;
+      case "zh-Hans":
+        return `此项目可使用的受限账户`;
+      case "zh-Hant":
+        return `此專案可使用的受限帳號`;
+      case "en-XA":
+        return `[Ļîɱîţéð áççöûñţš ţĥîš þŕöĵéçţ ɱáý ûšé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Limited accounts this project may use‬`;
+    }
+    return `Limited accounts this project may use`;
+  }
   function settingsAddProjectName() {
     switch (currentLanguage()) {
       case "ar":
@@ -80342,6 +81177,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sign in to ‬${host}`;
     }
     return `Sign in to ${host}`;
+  }
+  function settingsAddProjectSomeAccountsUnconfirmed(input2) {
+    const accounts = input2.accounts;
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُضيف ${project}. تعذّر تأكيد الوصول للحسابات ${accounts}. تحقّق من «الاستخدام في» ضمن الإعدادات ← الذكاء.`;
+      case "de":
+        return `${project} wurde hinzugefügt. Der Zugriff für ${accounts} konnte nicht bestätigt werden. Prüfe „Verwenden für“ unter Einstellungen → Intelligenz.`;
+      case "es":
+        return `Se añadió ${project}. No se pudo confirmar el acceso de ${accounts}. Revisa «Usar en» en Configuración → Inteligencia.`;
+      case "fr":
+        return `${project} a été ajouté. Impossible de confirmer l’accès pour ${accounts}. Vérifiez « Utiliser pour » dans Réglages → Intelligence.`;
+      case "ja":
+        return `${project} を追加しました。${accounts} のアクセスを確認できませんでした。設定 → インテリジェンスで使用先を確認してください。`;
+      case "ko":
+        return `${project}을(를) 추가했습니다. ${accounts}의 액세스를 확인하지 못했습니다. 설정 → 지능에서 사용 범위를 확인하세요.`;
+      case "pt-BR":
+        return `${project} foi adicionado. Não foi possível confirmar o acesso de ${accounts}. Confira “Usar em” em Ajustes → Inteligência.`;
+      case "zh-Hans":
+        return `已添加 ${project}。无法确认 ${accounts} 的访问权限。请在设置 → 智能中检查“用于”。`;
+      case "zh-Hant":
+        return `已新增 ${project}。無法確認 ${accounts} 的存取權限。請在設定 → 智慧等級中查看「用於」。`;
+      case "en-XA":
+        return `[Åððéð ${project}. Åççéšš çöûļð ñöţ ƀé çöñƒîŕɱéð ƒöŕ ${accounts}. Çĥéçķ Ûšé öñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Added ‬${project}‮. Access could not be confirmed for ‬${accounts}‮. Check Use on in Settings → Intelligence.‬`;
+    }
+    return `Added ${project}. Access could not be confirmed for ${accounts}. Check Use on in Settings → Intelligence.`;
   }
   function settingsAddProjectStart() {
     switch (currentLanguage()) {
@@ -110033,6 +110897,222 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} projects`;
     }
   }
+  function settingsProjectsDecisionCards() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقات القرار`;
+      case "de":
+        return `Entscheidungskarten`;
+      case "es":
+        return `Tarjetas de decisión`;
+      case "fr":
+        return `Cartes de décision`;
+      case "ja":
+        return `判断カード`;
+      case "ko":
+        return `결정 카드`;
+      case "pt-BR":
+        return `Cartões de decisão`;
+      case "zh-Hans":
+        return `决定卡片`;
+      case "zh-Hant":
+        return `決定卡片`;
+      case "en-XA":
+        return `[Ðéçîšîöñ çáŕðš ~~~~~]`;
+      case "ar-XB":
+        return `‮Decision cards‬`;
+    }
+    return `Decision cards`;
+  }
+  function settingsProjectsDecisionCardsAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسألني`;
+      case "de":
+        return `Mich fragen`;
+      case "es":
+        return `Preguntarme`;
+      case "fr":
+        return `Me demander`;
+      case "ja":
+        return `毎回たずねる`;
+      case "ko":
+        return `나에게 묻기`;
+      case "pt-BR":
+        return `Me perguntar`;
+      case "zh-Hans":
+        return `问我`;
+      case "zh-Hant":
+        return `問我`;
+      case "en-XA":
+        return `[Åšķ ɱé ~~]`;
+      case "ar-XB":
+        return `‮Ask me‬`;
+    }
+    return `Ask me`;
+  }
+  function settingsProjectsDecisionCardsAskDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل قرار يطلبه فرد الطاقم ينتظر اختيارك.`;
+      case "de":
+        return `Jede Entscheidung, die ein Crewmitglied erfragt, wartet auf deine Wahl.`;
+      case "es":
+        return `Cada decisión que pide un tripulante espera tu elección.`;
+      case "fr":
+        return `Chaque décision demandée par un équipier attend votre choix.`;
+      case "ja":
+        return `乗組員が求める判断は、すべてあなたの選択を待ちます。`;
+      case "ko":
+        return `선원이 묻는 모든 결정은 선장님의 선택을 기다려요.`;
+      case "pt-BR":
+        return `Cada decisão que um tripulante pede espera sua escolha.`;
+      case "zh-Hans":
+        return `船员提出的每个决定都等你来选。`;
+      case "zh-Hant":
+        return `船員提出的每個決定都等你來選。`;
+      case "en-XA":
+        return `[Éṽéŕý ðéçîšîöñ á çŕéŵɱáţé ášķš ŵáîţš ƒöŕ ýöûŕ þîçķ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every decision a crewmate asks waits for your pick.‬`;
+    }
+    return `Every decision a crewmate asks waits for your pick.`;
+  }
+  function settingsProjectsDecisionCardsChoose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القرار تلقائيًا`;
+      case "de":
+        return `Automatisch entscheiden`;
+      case "es":
+        return `Decidir automáticamente`;
+      case "fr":
+        return `Décider automatiquement`;
+      case "ja":
+        return `自動で決める`;
+      case "ko":
+        return `자동으로 결정`;
+      case "pt-BR":
+        return `Decidir automaticamente`;
+      case "zh-Hans":
+        return `自动决定`;
+      case "zh-Hant":
+        return `自動決定`;
+      case "en-XA":
+        return `[Ðéçîðé áûţöɱáţîçáļļý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Decide automatically‬`;
+    }
+    return `Decide automatically`;
+  }
+  function settingsProjectsDecisionCardsChooseDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يأخذ التطبيق فورًا الخيار الافتراضي والإجابات الموصى بها من فرد الطاقم، وتعرض ملاحظة كل اختيار.`;
+      case "de":
+        return `Die App übernimmt sofort die Standardwahl und die empfohlenen Antworten des Crewmitglieds, und ein Hinweis zeigt jede Wahl.`;
+      case "es":
+        return `La app toma al instante la opción por defecto y las respuestas recomendadas del tripulante, y una nota muestra cada elección.`;
+      case "fr":
+        return `L’app prend aussitôt l’option par défaut et les réponses recommandées de l’équipier, et une note montre chaque choix.`;
+      case "ja":
+        return `アプリが乗組員の既定の選択と推奨の回答をすぐに選び、選んだ内容をお知らせで伝えます。`;
+      case "ko":
+        return `앱이 선원의 기본 선택과 추천 답을 바로 고르고, 각 선택을 알림으로 보여 줘요.`;
+      case "pt-BR":
+        return `O app aceita na hora a opção padrão e as respostas recomendadas do tripulante, e uma nota mostra cada escolha.`;
+      case "zh-Hans":
+        return `应用会立刻采用船员的默认选项和推荐答案，并用便笺告诉你每次的选择。`;
+      case "zh-Hant":
+        return `應用程式會立刻採用船員的預設選項和推薦答案，並用便箋告訴你每次的選擇。`;
+      case "en-XA":
+        return `[Ţĥé áþþ ţáķéš ţĥé çŕéŵɱáţé'š ðéƒáûļţ áñð ŕéçöɱɱéñðéð áñšŵéŕš áţ öñçé, áñð á ñöţé šĥöŵš éáçĥ çĥöîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app takes the crewmate's default and recommended answers at once, and a note shows each choice.‬`;
+    }
+    return `The app takes the crewmate's default and recommended answers at once, and a note shows each choice.`;
+  }
+  function settingsProjectsDecisionCardsConsents() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج والأسرار والإنفاق وتسجيلات الدخول وغيرها من الموافقات تُطلب منك دائمًا.`;
+      case "de":
+        return `Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.`;
+      case "es":
+        return `Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.`;
+      case "fr":
+        return `La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.`;
+      case "ja":
+        return `マージ、シークレット、支出、サインインなどの同意は、必ずあなたに確認します。`;
+      case "ko":
+        return `병합, 시크릿, 지출, 로그인 같은 동의는 언제나 선장님께 물어요.`;
+      case "pt-BR":
+        return `Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.`;
+      case "zh-Hans":
+        return `合并、密钥、花费、登录等需要你同意的事，始终会问你。`;
+      case "zh-Hant":
+        return `合併、密鑰、花費、登入等需要你同意的事，一律會問你。`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ, šéçŕéţš, šþéñðîñĝ, šîĝñ-îñš áñð öţĥéŕ çöñšéñţš áļŵáýš ášķ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merging, secrets, spending, sign-ins and other consents always ask you.‬`;
+    }
+    return `Merging, secrets, spending, sign-ins and other consents always ask you.`;
+  }
+  function settingsProjectsDecisionCardsRecommend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اقتراح الافتراضيات`;
+      case "de":
+        return `Standards vorschlagen`;
+      case "es":
+        return `Recomendar por defecto`;
+      case "fr":
+        return `Proposer les choix par défaut`;
+      case "ja":
+        return `既定をおすすめ`;
+      case "ko":
+        return `기본값 추천`;
+      case "pt-BR":
+        return `Recomendar padrões`;
+      case "zh-Hans":
+        return `推荐默认`;
+      case "zh-Hant":
+        return `推薦預設`;
+      case "en-XA":
+        return `[Ŕéçöɱɱéñð ðéƒáûļţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Recommend defaults‬`;
+    }
+    return `Recommend defaults`;
+  }
+  function settingsProjectsDecisionCardsRecommendDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل قرار ما زال ينتظرك، مع تحديد الخيار الافتراضي والإجابات الموصى بها من فرد الطاقم مسبقًا، فتكفي ضغطة واحدة لقبولها.`;
+      case "de":
+        return `Jede Entscheidung wartet weiter auf dich, mit der Standardwahl und den empfohlenen Antworten des Crewmitglieds schon ausgewählt, sodass ein Klick sie übernimmt.`;
+      case "es":
+        return `Cada decisión sigue esperándote, con la opción por defecto y las respuestas recomendadas del tripulante ya marcadas, así que un toque las acepta.`;
+      case "fr":
+        return `Chaque décision vous attend toujours, avec l’option par défaut et les réponses recommandées de l’équipier déjà cochées : un seul clic les accepte.`;
+      case "ja":
+        return `判断はこれまでどおりあなたを待ちますが、乗組員の既定の選択と推奨の回答があらかじめ選ばれていて、ワンタップで受け入れられます。`;
+      case "ko":
+        return `결정은 여전히 선장님을 기다리지만, 선원의 기본 선택과 추천 답이 미리 골라져 있어 한 번 누르면 받아들여져요.`;
+      case "pt-BR":
+        return `Cada decisão continua esperando por você, com a opção padrão e as respostas recomendadas do tripulante já marcadas, então um toque as aceita.`;
+      case "zh-Hans":
+        return `每个决定仍然等你来选，船员的默认选项和推荐答案已预先选好，点一下即可接受。`;
+      case "zh-Hant":
+        return `每個決定仍然等你來選，船員的預設選項和推薦答案已預先選好，點一下即可接受。`;
+      case "en-XA":
+        return `[Éáçĥ ðéçîšîöñ šţîļļ ŵáîţš ƒöŕ ýöû, ŵîţĥ ţĥé çŕéŵɱáţé'š ðéƒáûļţ áñð ŕéçöɱɱéñðéð áñšŵéŕš áļŕéáðý þîçķéð, šö öñé þŕéšš áççéþţš ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each decision still waits for you, with the crewmate's default and recommended answers already picked, so one press accepts them.‬`;
+    }
+    return `Each decision still waits for you, with the crewmate's default and recommended answers already picked, so one press accepts them.`;
+  }
   function settingsProjectsDelivery() {
     switch (currentLanguage()) {
       case "ar":
@@ -111788,6 +112868,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${care} rigor`;
   }
+  function settingsProjectsRowChooses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقرر تلقائيًا`;
+      case "de":
+        return `entscheidet automatisch`;
+      case "es":
+        return `decide automáticamente`;
+      case "fr":
+        return `décide automatiquement`;
+      case "ja":
+        return `自動で決める`;
+      case "ko":
+        return `자동으로 결정`;
+      case "pt-BR":
+        return `decide automaticamente`;
+      case "zh-Hans":
+        return `自动决定`;
+      case "zh-Hant":
+        return `自動決定`;
+      case "en-XA":
+        return `[ðéçîðéš áûţöɱáţîçáļļý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮decides automatically‬`;
+    }
+    return `decides automatically`;
+  }
   function settingsProjectsRowCollapsed(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -111924,6 +113031,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮builds in place‬`;
     }
     return `builds in place`;
+  }
+  function settingsProjectsRowRecommends() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقترح الافتراضيات`;
+      case "de":
+        return `schlägt Standards vor`;
+      case "es":
+        return `recomienda por defecto`;
+      case "fr":
+        return `propose les choix par défaut`;
+      case "ja":
+        return `既定をおすすめ`;
+      case "ko":
+        return `기본값 추천`;
+      case "pt-BR":
+        return `recomenda padrões`;
+      case "zh-Hans":
+        return `推荐默认`;
+      case "zh-Hant":
+        return `推薦預設`;
+      case "en-XA":
+        return `[ŕéçöɱɱéñðš ðéƒáûļţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮recommends defaults‬`;
+    }
+    return `recommends defaults`;
   }
   function settingsProjectsRowRuns(input2) {
     const where = input2.where;
@@ -124230,6 +125364,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Used only on ‬${projects}`;
     }
     return `Used only on ${projects}`;
+  }
+  function settingsSubscriptionsUseThisAccountOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام هذا الحساب في`;
+      case "de":
+        return `Dieses Konto verwenden für`;
+      case "es":
+        return `Usar esta cuenta en`;
+      case "fr":
+        return `Utiliser ce compte pour`;
+      case "ja":
+        return `このアカウントの使用先`;
+      case "ko":
+        return `이 계정을 사용할 프로젝트`;
+      case "pt-BR":
+        return `Usar esta conta em`;
+      case "zh-Hans":
+        return `此账户用于`;
+      case "zh-Hant":
+        return `此帳號用於`;
+      case "en-XA":
+        return `[Ûšé ţĥîš áççöûñţ öñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use this account on‬`;
+    }
+    return `Use this account on`;
   }
   function settingsSummaryPointAutomatic() {
     switch (currentLanguage()) {
@@ -136722,34 +137883,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `More projects`;
   }
   function shellProjectPillWords(input2) {
+    const idle = input2.idle;
     const name = input2.name;
     const waiting = input2.waiting;
     const working = input2.working;
     switch (currentLanguage()) {
       case "ar":
-        return `${name} · ${waiting} بانتظارك · ${working} قيد العمل`;
+        return `${name} · ${waiting} بانتظارك · ${working} قيد العمل · ${idle} خامل`;
       case "de":
-        return `${name} · ${waiting} warten auf dich · ${working} in Arbeit`;
+        return `${name} · ${waiting} warten auf dich · ${working} in Arbeit · ${idle} im Leerlauf`;
       case "es":
-        return `${name} · ${waiting} esperándote · ${working} trabajando`;
+        return `${name} · ${waiting} esperándote · ${working} trabajando · ${idle} en reposo`;
       case "fr":
-        return `${name} · ${waiting} en attente de vous · ${working} en cours`;
+        return `${name} · ${waiting} en attente de vous · ${working} en cours · ${idle} au repos`;
       case "ja":
-        return `${name} · ${waiting}件があなた待ち · ${working}件が作業中`;
+        return `${name} · ${waiting}件があなた待ち · ${working}件が作業中 · ${idle}件がアイドル`;
       case "ko":
-        return `${name} · 내 응답 대기 ${waiting} · 작업 중 ${working}`;
+        return `${name} · 내 응답 대기 ${waiting} · 작업 중 ${working} · 유휴 ${idle}`;
       case "pt-BR":
-        return `${name} · ${waiting} esperando por você · ${working} trabalhando`;
+        return `${name} · ${waiting} esperando por você · ${working} trabalhando · ${idle} ociosas`;
       case "zh-Hans":
-        return `${name} · ${waiting} 个等你处理 · ${working} 个进行中`;
+        return `${name} · ${waiting} 个等你处理 · ${working} 个进行中 · ${idle} 个空闲`;
       case "zh-Hant":
-        return `${name} · ${waiting} 項等你處理 · ${working} 項進行中`;
+        return `${name} · ${waiting} 項等你處理 · ${working} 項進行中 · ${idle} 項閒置`;
       case "en-XA":
-        return `[${name} · ${waiting} ŵáîţîñĝ öñ ýöû · ${working} ŵöŕķîñĝ ~~~~~~~~~~]`;
+        return `[${name} · ${waiting} ŵáîţîñĝ öñ ýöû · ${working} ŵöŕķîñĝ · ${idle} îðļé ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${name}‮ · ‬${waiting}‮ waiting on you · ‬${working}‮ working‬`;
+        return `${name}‮ · ‬${waiting}‮ waiting on you · ‬${working}‮ working · ‬${idle}‮ idle‬`;
     }
-    return `${name} · ${waiting} waiting on you · ${working} working`;
+    return `${name} · ${waiting} waiting on you · ${working} working · ${idle} idle`;
   }
   function shellProjectShowAll() {
     switch (currentLanguage()) {
@@ -141701,6 +142863,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Stack‬`;
     }
     return `Stack`;
+  }
+  function uiCardListWorking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فرد الطاقم يعمل`;
+      case "de":
+        return `Crewmitglied arbeitet`;
+      case "es":
+        return `Tripulante trabajando`;
+      case "fr":
+        return `Équipier au travail`;
+      case "ja":
+        return `乗組員が作業中`;
+      case "ko":
+        return `선원이 작업 중`;
+      case "pt-BR":
+        return `Tripulante trabalhando`;
+      case "zh-Hans":
+        return `船员正在工作`;
+      case "zh-Hant":
+        return `船員正在工作`;
+      case "en-XA":
+        return `[Çŕéŵɱáţé ŵöŕķîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmate working‬`;
+    }
+    return `Crewmate working`;
   }
   function uiCardMaximize() {
     switch (currentLanguage()) {
@@ -149497,6 +150686,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCarriedNotes,
     cardCarriedPictures,
     cardCarriedWithChoice,
+    cardChosenAutomaticallyByProject,
+    cardChosenAutomaticallyByTask,
+    cardChosenAutomaticallyReply,
+    cardChosenAutomaticallyTitle,
     cardClaudeAccountRemoved,
     cardClaudeBypassBody,
     cardClaudeBypassBodyThere,
@@ -149741,6 +150934,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSinceSeenSaw,
     cardSoundUnplayable,
     cardSoundWord,
+    cardSpentStartAgain,
+    cardSpentStartBody,
+    cardSpentStartBodyNone,
+    cardSpentStartHere,
+    cardSpentStartLeave,
+    cardSpentStartMeta,
+    cardSpentStartNoRoom,
+    cardSpentStartNoRoomUnread,
+    cardSpentStartReset,
+    cardSpentStartResets,
+    cardSpentStartRestarted,
+    cardSpentStartRoom,
+    cardSpentStartRoomAsk,
+    cardSpentStartRoomNext,
+    cardSpentStartRoomUnread,
+    cardSpentStartRun,
+    cardSpentStartTitle,
+    cardSpentStartTitleNext,
+    cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
     cardStandingStripLead,
     cardStandingStripNote,
@@ -150804,6 +152016,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergedWithBatchWhereItLives,
     mergesNext,
     mergesOnItsOwn,
+    modelChoiceReviewAway,
+    modelChoiceReviewKept,
+    modelChoiceReviewKeptCredits,
+    modelReasonReviewKept,
+    modelReasonReviewKeptUnnamed,
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
@@ -150953,6 +152170,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelUnresponsiveLine,
     pastEndingAnOption,
     pastEndingAuthorWithdrawal,
+    pastEndingChosenAutomatically,
     pastEndingCrewmateChose,
     pastEndingDismissed,
     pastEndingDuplicate,
@@ -151459,6 +152677,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddProjectGoesInto,
     settingsAddProjectHostRepo,
     settingsAddProjectLabel,
+    settingsAddProjectLimitedAccounts,
     settingsAddProjectName,
     settingsAddProjectNew,
     settingsAddProjectNewProject,
@@ -151469,6 +152688,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddProjectPrivate,
     settingsAddProjectReading,
     settingsAddProjectSignIn,
+    settingsAddProjectSomeAccountsUnconfirmed,
     settingsAddProjectStart,
     settingsAddProjectStartedGit,
     settingsAddProjectTaskKey,
@@ -152492,6 +153712,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsCostOwn,
     settingsProjectsCostTitle,
     settingsProjectsCount,
+    settingsProjectsDecisionCards,
+    settingsProjectsDecisionCardsAsk,
+    settingsProjectsDecisionCardsAskDescription,
+    settingsProjectsDecisionCardsChoose,
+    settingsProjectsDecisionCardsChooseDescription,
+    settingsProjectsDecisionCardsConsents,
+    settingsProjectsDecisionCardsRecommend,
+    settingsProjectsDecisionCardsRecommendDescription,
     settingsProjectsDelivery,
     settingsProjectsDeliveryNoBatch,
     settingsProjectsDeliveryTitle,
@@ -152554,11 +153782,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsReviewGateRules,
     settingsProjectsRigorDescription,
     settingsProjectsRowCare,
+    settingsProjectsRowChooses,
     settingsProjectsRowCollapsed,
     settingsProjectsRowExpanded,
     settingsProjectsRowLinked,
     settingsProjectsRowNoChecks,
     settingsProjectsRowPersonal,
+    settingsProjectsRowRecommends,
     settingsProjectsRowRuns,
     settingsProjectsSaveDetails,
     settingsProjectsScope,
@@ -152994,6 +154224,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsUseOnSave,
     settingsSubscriptionsUseOnSelected,
     settingsSubscriptionsUseOnTagTitle,
+    settingsSubscriptionsUseThisAccountOn,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
     settingsSummaryPointDescriptionModelLimit,
@@ -153599,6 +154830,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardListLabel,
     uiCardListShow,
     uiCardListStack,
+    uiCardListWorking,
     uiCardMaximize,
     uiCardNextQuestion,
     uiCardPreviousQuestion,
@@ -154335,6 +155567,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCarriedNotes": ["count"],
     "cardCarriedPictures": ["count"],
     "cardCarriedWithChoice": ["count", "items"],
+    "cardChosenAutomaticallyByProject": ["label"],
+    "cardChosenAutomaticallyByTask": ["label"],
+    "cardChosenAutomaticallyReply": [],
+    "cardChosenAutomaticallyTitle": ["title"],
     "cardClaudeAccountRemoved": [],
     "cardClaudeBypassBody": [],
     "cardClaudeBypassBodyThere": ["computer"],
@@ -154579,6 +155815,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSinceSeenSaw": ["when"],
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
+    "cardSpentStartAgain": [],
+    "cardSpentStartBody": ["level", "provider", "where"],
+    "cardSpentStartBodyNone": ["level", "provider", "where"],
+    "cardSpentStartHere": [],
+    "cardSpentStartLeave": [],
+    "cardSpentStartMeta": [],
+    "cardSpentStartNoRoom": [],
+    "cardSpentStartNoRoomUnread": [],
+    "cardSpentStartReset": [],
+    "cardSpentStartResets": ["time"],
+    "cardSpentStartRestarted": [],
+    "cardSpentStartRoom": ["models"],
+    "cardSpentStartRoomAsk": ["models"],
+    "cardSpentStartRoomNext": ["models"],
+    "cardSpentStartRoomUnread": ["models"],
+    "cardSpentStartRun": ["model"],
+    "cardSpentStartTitle": ["where"],
+    "cardSpentStartTitleNext": ["where"],
+    "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
@@ -155642,6 +156897,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergedWithBatchWhereItLives": ["change"],
     "mergesNext": [],
     "mergesOnItsOwn": [],
+    "modelChoiceReviewAway": ["model"],
+    "modelChoiceReviewKept": ["floor", "model"],
+    "modelChoiceReviewKeptCredits": ["model"],
+    "modelReasonReviewKept": ["task"],
+    "modelReasonReviewKeptUnnamed": [],
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
@@ -155791,6 +157051,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelUnresponsiveLine": [],
     "pastEndingAnOption": [],
     "pastEndingAuthorWithdrawal": [],
+    "pastEndingChosenAutomatically": ["label"],
     "pastEndingCrewmateChose": ["label"],
     "pastEndingDismissed": [],
     "pastEndingDuplicate": [],
@@ -156297,6 +157558,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddProjectGoesInto": ["folder"],
     "settingsAddProjectHostRepo": ["host"],
     "settingsAddProjectLabel": [],
+    "settingsAddProjectLimitedAccounts": [],
     "settingsAddProjectName": [],
     "settingsAddProjectNew": [],
     "settingsAddProjectNewProject": ["folder", "place"],
@@ -156307,6 +157569,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddProjectPrivate": [],
     "settingsAddProjectReading": [],
     "settingsAddProjectSignIn": ["host"],
+    "settingsAddProjectSomeAccountsUnconfirmed": ["accounts", "project"],
     "settingsAddProjectStart": [],
     "settingsAddProjectStartedGit": [],
     "settingsAddProjectTaskKey": [],
@@ -157330,6 +158593,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsCostOwn": [],
     "settingsProjectsCostTitle": [],
     "settingsProjectsCount": ["count"],
+    "settingsProjectsDecisionCards": [],
+    "settingsProjectsDecisionCardsAsk": [],
+    "settingsProjectsDecisionCardsAskDescription": [],
+    "settingsProjectsDecisionCardsChoose": [],
+    "settingsProjectsDecisionCardsChooseDescription": [],
+    "settingsProjectsDecisionCardsConsents": [],
+    "settingsProjectsDecisionCardsRecommend": [],
+    "settingsProjectsDecisionCardsRecommendDescription": [],
     "settingsProjectsDelivery": [],
     "settingsProjectsDeliveryNoBatch": [],
     "settingsProjectsDeliveryTitle": [],
@@ -157392,11 +158663,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsReviewGateRules": ["date"],
     "settingsProjectsRigorDescription": [],
     "settingsProjectsRowCare": ["care"],
+    "settingsProjectsRowChooses": [],
     "settingsProjectsRowCollapsed": ["name"],
     "settingsProjectsRowExpanded": ["name"],
     "settingsProjectsRowLinked": [],
     "settingsProjectsRowNoChecks": [],
     "settingsProjectsRowPersonal": [],
+    "settingsProjectsRowRecommends": [],
     "settingsProjectsRowRuns": ["where"],
     "settingsProjectsSaveDetails": [],
     "settingsProjectsScope": [],
@@ -157832,6 +159105,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnSave": [],
     "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
+    "settingsSubscriptionsUseThisAccountOn": [],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
@@ -158265,7 +159539,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellProjectFocusRow": [],
     "shellProjectMoreCount": ["count"],
     "shellProjectMoreMenu": [],
-    "shellProjectPillWords": ["name", "waiting", "working"],
+    "shellProjectPillWords": ["idle", "name", "waiting", "working"],
     "shellProjectShowAll": [],
     "shellPromptMessageFirstMate": [],
     "shellPromptReturnToMessage": ["key"],
@@ -158437,6 +159711,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardListLabel": [],
     "uiCardListShow": [],
     "uiCardListStack": [],
+    "uiCardListWorking": [],
     "uiCardMaximize": [],
     "uiCardNextQuestion": [],
     "uiCardPreviousQuestion": [],
@@ -166778,7 +168053,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-L1pvxdl2it6Q55jNfVKHxZSIBA0BbJmUpXK8U8Q3i18=";
+  const FRAME_BRIDGE_SHA256 = "sha256-hnpsu823Gnaom6oi7E72r5VVyngMWa7TbNS7Uug+NnM=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";
