@@ -101,6 +101,7 @@ extension PhoneJourney {
         tapOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
         XCTAssertTrue(deferRow.waitForAbsence(timeout: 10), "Outside tap must close the menu")
         XCTAssertTrue(cardHeading(menu).waitForPresence(timeout: 10), "Closing the menu must keep the card on Home")
+        waitForSteadyTarget(cardHeading(menu))
         let afterMenuDismiss = try await swipeHomeState()
         XCTAssertNil(afterMenuDismiss.pastActions["swipe-menu"], "Dismissing the menu must send nothing")
 
@@ -125,6 +126,7 @@ extension PhoneJourney {
         tapOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
         XCTAssertTrue(discardRow.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(cardHeading(red).waitForPresence(timeout: 10), "Dismissing red menu must keep the card")
+        waitForSteadyTarget(cardHeading(red))
         let afterRedDismiss = try await swipeHomeState()
         XCTAssertNil(afterRedDismiss.pastActions["swipe-red"], "Red throw alone and dismissed red menu must send nothing")
 
@@ -151,6 +153,7 @@ extension PhoneJourney {
         let option = app.webViews.matching(identifier: "card-body").firstMatch.staticTexts["Every 15 minutes"].firstMatch
         XCTAssertTrue(option.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(option)
+        waitForAnsweredPhoneForm(in: app)
         throwCard(right: true, from: cardHeading(question))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Answered required question must allow right throw")
         try await waitForHomeAction("swipe-question", expectedActionID: "apply-interval")
