@@ -429,6 +429,7 @@ export class CorrectionCases {
     const actual = this.options.direction(offer.directionId);
     const expectedNext = offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1;
     if (
+      !offer.savedRevision &&
       actual &&
       actual.retired !== true &&
       actual.text === offer.text &&

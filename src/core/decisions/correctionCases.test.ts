@@ -652,4 +652,44 @@ describe("independent correction offers", () => {
     expect(h.cardStore.messages(h.originalCard)[0]?.text).toContain(h.offer.text);
     expect(h.tasks.capture.openCardTaskFor(h.offer.cardId)).toBeUndefined();
   });
+
+  it("keeps a pre-existing confirmed case kept without reopening or queuing a retry", async () => {
+    // Intent: INF-9679 finding f-recover-reopens-kept-cases - a case confirmed
+    // before heard readback existed already has savedRevision and must stay kept
+    // through recover, sweep and guide.
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      scope: h.offer.projectId,
+      text: h.offer.text,
+      reason: "Saved before heard readback existed.",
+    });
+    const current = h.consumer.input(h.inputId);
+    if (!current?.offer) throw new Error("Missing offer.");
+    h.inbox.revise(h.inputId, {
+      facts: { ...current, offer: { ...current.offer, savedRevision: 1 } },
+    });
+    h.inbox.ack(
+      h.inbox
+        .allFor(FIRSTMATE_RECIPIENT)
+        .filter((row) => row.facts?.kind === "correction-review")
+        .map((row) => row.id),
+    );
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { revision: 1 },
+    });
+    h.cases.sweep();
+    expect(
+      h.inbox
+        .allFor(FIRSTMATE_RECIPIENT)
+        .filter((row) => row.facts?.kind === "correction-review" && row.facts.selected === true),
+    ).toEqual([]);
+    expect(await h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: [] })).toEqual({
+      status: "complete",
+      told: [],
+    });
+  });
 });

@@ -1130,13 +1130,14 @@ const actionLines = {
       const shown = text.length > 120 ? `${cutText(text, 119)}…` : text;
       const base = `${DIRECTION_DONE[v.op as keyof typeof DIRECTION_DONE]} the standing direction "${shown}"`;
       if (v.op === "add" && v.heard === false)
-        return `${base} (${m.knowledgeDirectionActivityNotHeard()})`;
+        return `${base} (${englishOf(said("knowledgeDirectionActivityNotHeard"))})`;
       if (v.op === "revise") {
         if (v.wasHeard === true && v.heard === false)
-          return `${base} (${m.knowledgeDirectionActivityNoLongerHeard()})`;
+          return `${base} (${englishOf(said("knowledgeDirectionActivityNoLongerHeard"))})`;
         if (v.wasHeard === false && v.heard === true)
-          return `${base} (${m.knowledgeDirectionActivityNowHeard()})`;
-        if (v.heard === false) return `${base} (${m.knowledgeDirectionActivityNotHeard()})`;
+          return `${base} (${englishOf(said("knowledgeDirectionActivityNowHeard"))})`;
+        if (v.heard === false)
+          return `${base} (${englishOf(said("knowledgeDirectionActivityNotHeard"))})`;
       }
       return base;
     },
