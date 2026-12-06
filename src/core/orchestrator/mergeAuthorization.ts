@@ -1,6 +1,7 @@
 import type { BatchRecord } from "@shared/batches";
 import type { ChangeRecord } from "@shared/change";
 import {
+  isRepairAssessment,
   MERGE_GUIDANCE_IMPACTS,
   type MergeGuidanceDeclaration,
   type MergeRepairDeclaration,
@@ -324,14 +325,65 @@ export function waitingInLine(
  * on its own, so its idle crewmate is not stalled: in a line
  * (`waitingInLine`), or with every standing approval waiting at its current
  * version on the review its host requires (INF-8759), which the host reads
- * again on its own and the first mate hears of.
+ * again on its own and the first mate hears of. `current` is what the
+ * record names as the task's current version (`currentVersions`): once any
+ * of it is a version no standing approval covers, the builder has moved past
+ * the approved one, and the wait on that newer version is its own
+ * (INF-9867, the Dec 6 stall of INF-9808, whose approval in line hid an
+ * idle review holding findings at a newer commit). A version an approval
+ * covered before an accepted repair is older, not newer: a review kept open
+ * at the approved head does not end the rest once a rebase is accepted.
  */
-export function keptMergeRests(delivery: TaskDelivery | null | undefined): boolean {
-  if (waitingInLine(delivery)) return true;
+export function keptMergeRests(
+  delivery: TaskDelivery | null | undefined,
+  current: readonly string[] = [],
+): boolean {
   const all = standingApprovals(delivery);
+  const approved = new Set(
+    all.flatMap((kept) => [kept.approvedHead, ...kept.lineage.map((step) => step.toHead)]),
+  );
+  if (current.some((head) => !approved.has(head))) return false;
+  if (waitingInLine(delivery)) return true;
   return (
     all.length > 0 &&
     all.every((kept) => kept.waiting?.on === "review" && kept.waiting.head === candidateHead(kept))
+  );
+}
+
+/** `keptMergeRests` against what the record and its open children name as current. */
+export function keptMergeRestsNow(
+  record: TaskRecord,
+  graph: { openChildren(id: string): readonly TaskRecord[] },
+): boolean {
+  return keptMergeRests(record.delivery, currentVersions(record, graph.openChildren(record.id)));
+}
+
+/**
+ * The versions a task's record names as its current one (INF-9867): the
+ * checked-out tip the host read ahead of the pushed head (`unpushed`), and
+ * the head each open review of the change last read - its kept verdict on
+ * the builder's record or, before its first verdict, its assignment. A
+ * repair assessment reads one repair of the approved change, whose own
+ * declaration settles it, so it names none.
+ */
+export function currentVersions(
+  record: Pick<TaskRecord, "delivery">,
+  children: readonly Pick<TaskRecord, "id" | "shape" | "status" | "delivery">[],
+): string[] {
+  const reviews = children.filter(
+    (child) =>
+      child.shape?.kind === "review" &&
+      !isRepairAssessment(child.shape) &&
+      child.status !== "done" &&
+      child.status !== "dropped",
+  );
+  const kept = record.delivery?.liveValidation?.reviews ?? [];
+  const read = reviews.map(
+    (review) =>
+      kept.findLast((entry) => entry.reviewer === review.id)?.head ?? review.delivery?.headSha,
+  );
+  return [record.delivery?.unpushed?.head, ...read].filter(
+    (head): head is string => head !== undefined,
   );
 }
 
