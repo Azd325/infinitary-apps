@@ -1274,8 +1274,9 @@ export type BatchHoldRow = {
  * The facts `batchHoldState` reads, from a held open batch as `batches.list`
  * gives it and the board's open rows, or null before the board is read. A
  * declaration from an older home names no checks: it answers the hold's. The
- * repair's open review moves it only while at work or with a card up: an idle
- * review kept for proof, or one the board does not list, moves nothing. The
+ * repair's open review moves it only while at work, waiting on something that
+ * ends by itself, or with a card up: an idle review kept for proof, or one the
+ * board does not list, moves nothing. The
  * Batches panel keeps a copy (`holdFactsOf` in its `words.ts`); a test holds
  * the two equal.
  */
@@ -1299,6 +1300,7 @@ export function batchHoldFactsOf(
     reviewing:
       reviewRow !== undefined &&
       (reviewRow.waitingCardId !== null ||
+        waitsByItself(reviewRow.waits) ||
         (reviewRow.status === "active" &&
           (reviewRow.activity === "running" || reviewRow.activity === "starting"))),
     task: row
