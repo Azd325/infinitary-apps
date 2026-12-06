@@ -1558,7 +1558,7 @@ function assignedValidationLines(validation: LiveValidation | undefined): string
   const latest = reviews.at(-1);
   const served = { ...current, reviews: latest ? [latest] : [] };
   const counted = (count: number, what: string) =>
-    count ? [`${count} earlier ${what}${count === 1 ? "" : "s"}`] : [];
+    count > 0 ? [`${count} earlier ${what}${count === 1 ? "" : "s"}`] : [];
   // i18n-exempt: served to the reviewer crewmate in its brief, stays English
   const left = [
     ...counted(

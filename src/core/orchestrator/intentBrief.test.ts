@@ -638,7 +638,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       );
     });
 
-    it("adds no count for a record with no history, and serves null with no record", () => {
+    it("adds no count for a record with no history or no review yet, and serves null with no record", () => {
       const fresh = {
         ...record,
         scenarioRevision: 1,
@@ -648,6 +648,13 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       const brief = renderReviewBrief(intent, "queue-pr", { ...facts, validation: fresh });
       expect(served(brief).reviews).toEqual([latest]);
       expect(brief).not.toContain("left out here");
+      // A record planned but not yet reviewed, as most are before their first review round.
+      const unreviewed = renderReviewBrief(intent, "queue-pr", {
+        ...facts,
+        validation: { ...fresh, reviews: [] },
+      });
+      expect(served(unreviewed).reviews).toEqual([]);
+      expect(unreviewed).not.toContain("left out here");
       const none = renderReviewBrief(intent, "queue-pr", facts);
       expect(none).toContain("Assigned live-validation record: null");
       expect(none).not.toContain("left out here");
