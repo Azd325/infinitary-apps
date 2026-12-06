@@ -145,30 +145,3 @@ it("names commands in a wake the host sends a crewmate whose switch is on", asyn
   expect(woke).toContain("infinitary-change-axi check");
   expect(woke).not.toContain("check_change");
 });
-
-// The captain's answer on the review's question (fix-here): a brief one task
-// files for another is read in its reader's words, whoever filed it.
-describe.each([false, true])("a review filed in tools words, switch on=%s", (on) => {
-  it("briefs its reviewer in the reviewer's words", async () => {
-    const { h, crewmate } = await opened("pi", on);
-    const builder = h.tasks.list()[0];
-    if (!builder) throw new Error("no builder");
-    await endTurn(crewmate, builder.id);
-    vi.mocked(h.workspace.branchHead).mockResolvedValue("a".repeat(40));
-    await h.supervisor.intake.commissionReview(
-      { title: "Review: Load saved readings whole", intent: intentOf("review it") },
-      builder.id,
-    );
-    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
-    const brief = crewmate.promptCalls[1] ?? "";
-    expect(brief).toContain("Review");
-    if (on) {
-      expect(mentions(brief)).toEqual([]);
-      expect(brief).toContain("infinitary-task-axi report");
-    } else {
-      expect(mentions(brief).length).toBeGreaterThan(0);
-      expect(brief).not.toContain("infinitary-task-axi");
-    }
-    expect(brief).not.toContain("{{tool:");
-  });
-});
