@@ -57,6 +57,8 @@ export type ClaudeProjectResources = {
   toolsPlugin?: string;
   /** Every staged skill as `<plugin>:<skill>`, for the client SDK's `skills` kept list. */
   stagedSkills?: string[];
+  /** True when a staged skill has no SDK-acceptable alias, so the attach omits `skills`. */
+  keepAllSkills?: boolean;
   /** Whether a staged skill declared hooks at this attach: such a session keeps every hook off. */
   skillHooks?: boolean;
 };
@@ -257,8 +259,16 @@ export async function claudeProjectResources(
     }
   }
   const skillPlugins = stagedSkillPlugins(project);
-  const skills = stagedSkillNames(skillPlugins);
-  if (skills.length > 0) project.stagedSkills = skills;
+  const { kept, unkept } = stagedSkillNames(skillPlugins);
+  if (unkept.length > 0) {
+    project.keepAllSkills = true;
+    // i18n-exempt: a line in the session's own log, for a developer.
+    note(
+      `the skill kept list was omitted because the client SDK refuses staged skill name(s): ${unkept.join(", ")}`,
+    );
+  } else if (kept.length > 0) {
+    project.stagedSkills = kept;
+  }
   try {
     project.toolsPlugin = await stageClaudeToolsPlugin(join(staged, CLAUDE_TOOLS_PLUGIN_DIR));
     project.skillHooks = stagedSkillsDeclareHooks(skillPlugins);

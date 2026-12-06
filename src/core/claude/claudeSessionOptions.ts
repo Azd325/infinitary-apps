@@ -350,8 +350,12 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
             disallowedTools: [...CLAUDE_REMOVED_CLIENT_TOOLS],
             // Every staged project, personal, plugin and runbook skill plus the
             // two bundled client skills crewmates use, so every other bundled
-            // skill and any new one stays off (`claudeClientTools.ts`).
-            skills: claudeKeptClientSkills(project?.stagedSkills),
+            // skill and any new one stays off (`claudeClientTools.ts`); omitted
+            // when a staged skill has no SDK-acceptable alias so the session
+            // still starts and keeps its staged skills.
+            ...(project?.keepAllSkills
+              ? {}
+              : { skills: claudeKeptClientSkills(project?.stagedSkills) }),
           }
         : {}),
       // The spec's tools, served always-load, when it has any; the seat's

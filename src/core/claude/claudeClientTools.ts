@@ -59,7 +59,38 @@ export const CLAUDE_KEPT_BUNDLED_SKILLS = ["dataviz", "claude-api"] as const;
  * two bundled client skills crewmates use.
  */
 export function claudeKeptClientSkills(staged: readonly string[] = []): string[] {
-  return [...new Set([...staged, ...CLAUDE_KEPT_BUNDLED_SKILLS])];
+  return [...staged, ...CLAUDE_KEPT_BUNDLED_SKILLS];
+}
+
+// biome-ignore lint/suspicious/noControlCharactersInRegex: mirrors the Claude SDK's skill-name validator
+const SDK_FORBIDDEN_SKILL_CHARS = /[(),\u0000-\u001f\u007f-\u009f]/;
+
+function hasLoneSurrogate(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      i++;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Whether the Claude Agent SDK accepts `name` in `Options.skills` without
+ * throwing inside `query()`: non-empty, well-formed UTF-16, no surrounding
+ * white space, no parentheses, commas or control characters, no wildcard
+ * suffix, no leading slash, no doubled backslash and no trailing backslash.
+ */
+export function isSdkSkillName(name: string): boolean {
+  if (name.trim() === "" || name !== name.trim() || hasLoneSurrogate(name)) return false;
+  if (SDK_FORBIDDEN_SKILL_CHARS.test(name)) return false;
+  if (name === "*" || name.endsWith(":*") || name.endsWith(" *")) return false;
+  if (name.startsWith("/") || name.includes("\\\\") || name.endsWith("\\")) return false;
+  return true;
 }
 
 /** The name the app's own tools plugin is loaded under. */
@@ -192,13 +223,24 @@ function stagedSkills(plugins: readonly string[]): StagedSkill[] {
  * Every staged skill qualified with its plugin's name (`<plugin>:<skill>`),
  * for the client SDK's `skills` kept list. Plugin-qualified names match only
  * the staged plugin's own skill and never enable a bundled skill of the same
- * bare name.
+ * bare name. Aliases the SDK would refuse are dropped; any staged skill left
+ * with no acceptable alias is returned in `unkept` so the attach omits
+ * `skills` rather than failing to start or hiding that skill.
  */
-export function stagedSkillNames(plugins: readonly string[]): string[] {
-  const names = stagedSkills(plugins).flatMap((skill) =>
-    skill.plugin ? skill.names.map((name) => `${skill.plugin}:${name}`) : [],
-  );
-  return [...new Set(names)];
+export function stagedSkillNames(plugins: readonly string[]): {
+  kept: string[];
+  unkept: string[];
+} {
+  const kept: string[] = [];
+  const unkept: string[] = [];
+  for (const skill of stagedSkills(plugins)) {
+    if (!skill.plugin) continue;
+    const qualified = skill.names.map((name) => `${skill.plugin}:${name}`);
+    const accepted = qualified.filter(isSdkSkillName);
+    if (accepted.length > 0) kept.push(...accepted);
+    else if (qualified[0]) unkept.push(qualified[0]);
+  }
+  return { kept: [...new Set(kept)], unkept: [...new Set(unkept)] };
 }
 
 /**

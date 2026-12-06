@@ -1009,7 +1009,7 @@ function listedSkills(request: StubRequest): string[] {
     : tail;
   const names: string[] = [];
   for (const line of section.split("\n")) {
-    const match = /^- ([A-Za-z0-9_.:-]+):/.exec(line.trim());
+    const match = /^- ([^\s:]+(?::[^\s:(]+)?)/.exec(line.trim());
     if (match?.[1]) names.push(match[1]);
   }
   return names;
@@ -1039,6 +1039,11 @@ describe("which client skills a Claude crewmate is sent", () => {
       writeFileSync(
         join(cwd, ".claude", "skills", "rivets", "SKILL.md"),
         "---\nname: rivets\ndescription: Counts rivets.\n---\nCount them.\n",
+      );
+      mkdirSync(join(cwd, ".claude", "skills", "rivet_guide"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivet_guide", "SKILL.md"),
+        "---\nname: rivet-guide\ndescription: Guides rivet counts.\n---\nFollow the guide.\n",
       );
       mkdirSync(join(home, ".claude", "skills", "bench-notes"), { recursive: true });
       writeFileSync(
@@ -1088,27 +1093,13 @@ describe("which client skills a Claude crewmate is sent", () => {
       const listed = opening ? listedSkills(opening) : [];
       const expectedStaged = [
         "project:rivets",
+        "project:rivet_guide",
         "personal:bench-notes",
         "acme-tools:acme-tools",
         "runbooks:careful-check",
       ];
       console.info("INF-9559 client skills", JSON.stringify({ client, listed }));
       expect(new Set(listed)).toEqual(new Set([...expectedStaged, ...CLAUDE_KEPT_BUNDLED_SKILLS]));
-      for (const dropped of [
-        "code-review",
-        "security-review",
-        "simplify",
-        "init",
-        "loop",
-        "schedule",
-        "update-config",
-        "keybindings-help",
-        "fewer-permission-prompts",
-        "plugin-authoring",
-        "workflow-authoring",
-      ]) {
-        expect(listed, `dropped bundled skill ${dropped} was still listed`).not.toContain(dropped);
-      }
     } finally {
       vi.unstubAllEnvs();
       await api.close();
@@ -1144,6 +1135,11 @@ describe("which client tools a Claude crewmate is sent", () => {
       writeFileSync(
         join(cwd, ".claude", "skills", "rivets", "SKILL.md"),
         "---\nname: rivets\ndescription: Counts rivets.\n---\nCount them.\n",
+      );
+      mkdirSync(join(cwd, ".claude", "skills", "rivet_guide"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivet_guide", "SKILL.md"),
+        "---\nname: rivet-guide\ndescription: Guides rivet counts.\n---\nFollow the guide.\n",
       );
       const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
       const factory = createClaudeSessionFactory({
