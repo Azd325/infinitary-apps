@@ -52,8 +52,10 @@ export const FIRSTMATE_PROMISED_CONVERSATION = WINDOW_AFTER_RESERVE - FIRSTMATE_
 const HARD_LINE_FACTOR = 1.5;
 
 /**
- * A raised budget's hard line sits a quarter over it, as the approved plan's
- * raise said, so the smallest local window keeps room for a conversation.
+ * The first mate's raised budget's hard line sits a quarter over it, as the
+ * approved plan's raise said, so the smallest local window keeps room for a
+ * conversation. A crewmate's raised budget keeps the one-and-a-half hard line
+ * the captain's raise stated.
  */
 export const RAISED_HARD_LINE_FACTOR = 1.25;
 
