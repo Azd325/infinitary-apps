@@ -153,6 +153,8 @@ export type AntigravityAllowanceDeps = {
   activeAccountId?: () => string | undefined;
   /** Keeps one window's reading for the account (`PushedQuotaStore.record`). */
   record: (accountId: string, window: PushedWindow) => void;
+  /** Called once per successful reading after its windows are recorded, so a hold can end when room returns. */
+  onReading?: (accountId: string, windows: readonly PushedWindow[]) => void;
   /** A background read (working turn or active run-out) kept a new reading, so the shown allowance can move. */
   onWorkingRead?: () => void;
   /** Called when a folder account's token file is missing before a usage read starts. */
@@ -355,6 +357,7 @@ export class AntigravityAllowance {
     );
     if (read.status !== "ok") return false;
     for (const window of read.windows) this.deps.record(account.id, window);
+    this.deps.onReading?.(account.id, read.windows);
     return true;
   }
 }

@@ -177,11 +177,12 @@ describe("bounded formal verification: Antigravity multi-account read isolation"
 
           const offerChecked: string[] = [];
           const usageRead: string[] = [];
+          let readUtilization = 0.5;
           const home = new AntigravityHome({
             now: () => NOW_MS,
             readUsage: async (account) => {
               if (account) usageRead.push(account.id);
-              return { status: "ok", windows: [WEEKLY] };
+              return { status: "ok", windows: [{ ...WEEKLY, utilization: readUtilization }] };
             },
           });
           home.backend.checkOffers = async (ref) => {
@@ -250,10 +251,20 @@ describe("bounded formal verification: Antigravity multi-account read isolation"
             await new Promise<void>((resolve) => setImmediate(resolve));
             expect(usageRead).toEqual([]);
 
-            // Clearing the cut-off via a moved allowance reading starts a fresh
-            // episode that reads each other account once.
-            vault.noteReading(activeRow.id, 100);
+            // A Recheck reading with unchanged room (50% left) keeps the hold.
+            readUtilization = 0.5;
+            await home.press();
             await new Promise<void>((resolve) => setImmediate(resolve));
+            expect(vault.cutOff(activeRow.id)?.class).toBe("no_headroom");
+
+            // A Recheck reading showing more room (100% left) passes through
+            // AntigravityHome -> vault.noteReading, ending the hold early and
+            // starting a fresh episode that reads each other account once.
+            readUtilization = 0;
+            await home.press();
+            await new Promise<void>((resolve) => setImmediate(resolve));
+            expect(vault.cutOff(activeRow.id)).toBeUndefined();
+            usageRead.length = 0;
             recordRefusal();
             await new Promise<void>((resolve) => setImmediate(resolve));
             expect(usageRead).toEqual(expectedOthers);

@@ -117,6 +117,15 @@ export class AntigravityHome {
       ),
       activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
       record: (accountId, window) => pushed.record(accountId, window),
+      onReading: (accountId, windows) => {
+        let lowest: number | undefined;
+        for (const window of windows) {
+          if (window.utilization === undefined) continue;
+          const left = Math.max(0, Math.min(100, 100 * (1 - window.utilization)));
+          if (lowest === undefined || left < lowest) lowest = left;
+        }
+        if (lowest !== undefined) vault.noteReading(accountId, lowest);
+      },
       onWorkingRead: () => void quota.refresh("pushed"),
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
