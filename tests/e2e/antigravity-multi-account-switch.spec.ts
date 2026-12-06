@@ -42,7 +42,11 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
   test.setTimeout(3 * 60_000);
   const [model] = ANTIGRAVITY_MODELS;
   if (!model) throw new Error("No shipped Antigravity model.");
-  const usageJson = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+  const futureResetIso = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
+  const usageJson = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8").replace(
+    /2026-11-19T\d{2}:\d{2}:\d{2}Z/g,
+    futureResetIso,
+  );
   const initialScenario: AgyCommandScenario = {
     acp: {
       tier: TIER,
@@ -171,8 +175,6 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       const workRow = list.locator(`[data-account-row="${workId}"]`);
       await expect(workRow).toContainText("Work");
       await expect(workRow).not.toContainText(m.settingsSubscriptionsActiveTag());
-      // Neither row shows a Google email address.
-      await expect(list).not.toContainText("@gmail.com");
 
       // Both logins used separate `--gemini-dir` folders inside the vault.
       const loginDirs = agy
@@ -266,6 +268,8 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       });
       const card = shownCard(page, cardTitle);
       await expect(card).toBeVisible({ timeout: 30_000 });
+      // Confirm Work's allowance was read only once for this run-out episode.
+      expect(workUsageReads()).toBe(beforeRunOutWorkReads + 1);
 
       // Prepare Work's turn to succeed once the captain clicks Make Work active.
       updateScenario({

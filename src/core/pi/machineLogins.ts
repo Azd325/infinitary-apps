@@ -11,28 +11,14 @@ import type { AccountLoginRequest, AccountRef } from "../accounts/accountBackend
  * and runs one sign-in at a time.
  */
 // i18n-exempt: product names, and the start of an Error the sign-in throws, as main's Claude one
-const MACHINE_LOGINS: Readonly<
-  Record<string, { name: string; aSignIn: string; oneAccount: boolean }>
-> = {
-  [CLAUDE_PROVIDER_ID]: { name: "Claude", aSignIn: "A Claude sign-in", oneAccount: false },
-  [ANTIGRAVITY_PROVIDER_ID]: {
-    name: "Antigravity",
-    aSignIn: "An Antigravity sign-in",
-    oneAccount: false,
-  },
+const MACHINE_LOGINS: Readonly<Record<string, { aSignIn: string }>> = {
+  [CLAUDE_PROVIDER_ID]: { aSignIn: "A Claude sign-in" },
+  [ANTIGRAVITY_PROVIDER_ID]: { aSignIn: "An Antigravity sign-in" },
 };
 
 /** The one sign-in each machine-login provider may run at a time (`AccountVault`). */
 export class MachineLogins {
   private readonly running = new Set<string>();
-
-  /** Refuses connecting a second account to a provider that keeps one login. */
-  refuseSecond(providerId: string, connected: number): void {
-    const machine = MACHINE_LOGINS[providerId];
-    if (machine?.oneAccount && connected > 0) {
-      throw new Error(`${machine.name} uses the login already on ${HERE.this}.`);
-    }
-  }
 
   /**
    * Holds the provider's one sign-in, or refuses a second while it runs.

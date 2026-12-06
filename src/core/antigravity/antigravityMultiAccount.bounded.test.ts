@@ -1,10 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createAccountStore } from "../models/accountStore";
 import type { PushedWindow } from "../quota/pushedQuota";
+import { recordCutOff } from "../quota/spentAllowance";
 import { AntigravityHome } from "./antigravityHome";
 import { AntigravityAllowance, antigravityAccounts } from "./antigravityUsage";
 
@@ -13,16 +15,20 @@ import { AntigravityAllowance, antigravityAccounts } from "./antigravityUsage";
  * Rule: "For every combination of up to three Antigravity accounts (each
  * enabled or paused, signed in or signed out) and every choice of active
  * account (including none), background working reads and background offer
- * checks never touch an inactive account, and an active account's run-out
- * reads each other enabled signed-in account at most once per run-out episode."
+ * checks never touch an inactive account, and recording a spent refusal on the
+ * active account reads each other enabled signed-in account exactly once per
+ * run-out episode."
  */
+
+const FUTURE_RESET_MS = 1_900_000_000_000;
+const NOW_MS = 1_800_000_000_000;
 
 const WEEKLY: PushedWindow = {
   windowId: "seven_day",
   status: "allowed",
   utilization: 0.2,
-  resetsAt: 1_800_000_000_000,
-  at: 1_799_000_000_000,
+  resetsAt: FUTURE_RESET_MS,
+  at: NOW_MS,
 };
 
 type AccountState = { id: string; enabled: boolean; signedOut: boolean };
@@ -47,8 +53,32 @@ function allAccountStates(ids: readonly string[]): AccountState[][] {
   return results;
 }
 
+function snapshotWithWeekly(accounts: readonly AccountState[]): QuotaSnapshotView {
+  return {
+    generatedAt: new Date(NOW_MS).toISOString(),
+    fetchedAt: NOW_MS,
+    providers: accounts.map((a) => ({
+      provider: "antigravity",
+      accountId: a.id,
+      accountLabel: a.id,
+      label: "Antigravity",
+      status: "ok",
+      stale: false,
+      measuredAt: NOW_MS,
+      windows: [
+        {
+          id: "seven_day",
+          label: "Weekly",
+          percentRemaining: 80,
+          resetsAtMs: FUTURE_RESET_MS,
+        },
+      ],
+    })),
+  };
+}
+
 describe("bounded formal verification: Antigravity multi-account read isolation", () => {
-  it("never reads an inactive account during working turns, and reads others at most once per run-out episode (exhaustive over all 304 2- and 3-account states)", async () => {
+  it("never reads an inactive account during working turns, and press reads all enabled signed-in accounts sequentially (exhaustive over all 304 2- and 3-account states)", async () => {
     let cases = 0;
     for (const ids of [
       ["acct_1", "acct_2"],
@@ -90,37 +120,16 @@ describe("bounded formal verification: Antigravity multi-account read isolation"
             every: () => () => {},
           });
 
-          // 1. Working turn read: must touch ONLY activePin (when enabled and signed-in), never an inactive account.
+          // 1. Working turn read: touches ONLY activePin (when enabled and signed-in).
           const activeRow = accounts.find((a) => a.id === activePin);
           const expectedWorking = activeRow?.enabled && !activeRow.signedOut ? [activeRow.id] : [];
           allowance.onTurn(true);
-          // Let the queued working read and its onWorkingRead callback settle.
           await new Promise<void>((resolve) => setImmediate(resolve));
           allowance.onTurn(false);
           expect(readLog).toEqual(expectedWorking);
           expect(workingCallbackCount).toBe(expectedWorking.length);
 
-          // 2. Active run-out: reads each other enabled signed-in account at most once per episode.
-          if (activePin !== undefined) {
-            readLog.length = 0;
-            const expectedOthers = accounts
-              .filter((a) => a.id !== activePin && a.enabled && !a.signedOut)
-              .map((a) => a.id);
-            await allowance.onActiveRunOut(activePin);
-            expect(readLog).toEqual(expectedOthers);
-
-            // Second run-out call in the same episode must read nothing.
-            readLog.length = 0;
-            await allowance.onActiveRunOut(activePin);
-            expect(readLog).toEqual([]);
-
-            // After clearing the episode, a new run-out reads each other eligible account once.
-            allowance.clearRunOut(activePin);
-            await allowance.onActiveRunOut(activePin);
-            expect(readLog).toEqual(expectedOthers);
-          }
-
-          // 3. Person's press: reads every enabled signed-in account once, active first, never concurrently.
+          // 2. Person's press: reads every enabled signed-in account once, active first, never concurrently.
           readLog.length = 0;
           const eligible = accounts.filter((a) => a.enabled && !a.signedOut).map((a) => a.id);
           const expectedPress =
@@ -136,69 +145,122 @@ describe("bounded formal verification: Antigravity multi-account read isolation"
     expect(cases).toBe(304);
   });
 
-  it("background offer checks touch only the active account across all 48 2-account states", async () => {
-    const ids = ["acct_1", "acct_2"];
-    const states = allAccountStates(ids);
-    const pins: (string | undefined)[] = [undefined, ...ids];
+  it("background offer checks touch only the active account and recording a spent refusal on the active account reads each other enabled signed-in account exactly once per episode (exhaustive over all 304 2- and 3-account states)", async () => {
     let cases = 0;
+    for (const ids of [
+      ["acct_1", "acct_2"],
+      ["acct_1", "acct_2", "acct_3"],
+    ]) {
+      const states = allAccountStates(ids);
+      const pins: (string | undefined)[] = [undefined, ...ids];
+      for (const accounts of states) {
+        for (const activePin of pins) {
+          cases += 1;
+          const accountsDir = join(scratchDir("infinitary-fv-home-"), "accounts");
+          mkdirSync(accountsDir, { recursive: true });
+          writeFileSync(
+            join(accountsDir, "registry.json"),
+            JSON.stringify({
+              version: 1,
+              accounts: accounts.map((a, idx) => ({
+                id: a.id,
+                providerId: ANTIGRAVITY_PROVIDER_ID,
+                kind: "subscription_oauth",
+                label: `Account ${idx + 1}`,
+                enabled: a.enabled,
+                createdAt: idx + 1,
+              })),
+              pins: activePin ? { [ANTIGRAVITY_PROVIDER_ID]: activePin } : {},
+              oneActiveMigrated: [ANTIGRAVITY_PROVIDER_ID],
+            }),
+          );
 
-    for (const accounts of states) {
-      for (const activePin of pins) {
-        cases += 1;
-        const accountsDir = join(scratchDir("infinitary-fv-offers-"), "accounts");
-        mkdirSync(accountsDir, { recursive: true });
-        writeFileSync(
-          join(accountsDir, "registry.json"),
-          JSON.stringify({
-            version: 1,
-            accounts: accounts.map((a, idx) => ({
-              id: a.id,
-              providerId: ANTIGRAVITY_PROVIDER_ID,
-              kind: "subscription_oauth",
-              label: `Account ${idx + 1}`,
-              enabled: a.enabled,
-              createdAt: idx + 1,
-            })),
-            pins: activePin ? { [ANTIGRAVITY_PROVIDER_ID]: activePin } : {},
-            oneActiveMigrated: [ANTIGRAVITY_PROVIDER_ID],
-          }),
-        );
-        const checked: string[] = [];
-        const home = new AntigravityHome({
-          readUsage: async () => ({ status: "missing" }),
-        });
-        // Intercept backend.checkOffers directly so all 48 cases run deterministically in milliseconds.
-        home.backend.checkOffers = async (ref) => {
-          checked.push(ref.accountId);
-          return { outcome: "opened", offered: [], tierChanged: false };
-        };
-        const { vault, served } = createAccountStore(
-          { accountsDir },
-          {
-            backends: [home.backend],
-            antigravityOffers: home.offers,
-            packaged: false,
-            claudeConfigDir: () => join(accountsDir, "no-claude"),
-            rail: { protectedIds: () => [] },
-          },
-        );
-        for (const a of accounts) {
-          if (a.signedOut) vault.noteCutOff(a.id, { class: "signed_out" });
+          const offerChecked: string[] = [];
+          const usageRead: string[] = [];
+          const home = new AntigravityHome({
+            now: () => NOW_MS,
+            readUsage: async (account) => {
+              if (account) usageRead.push(account.id);
+              return { status: "ok", windows: [WEEKLY] };
+            },
+          });
+          home.backend.checkOffers = async (ref) => {
+            offerChecked.push(ref.accountId);
+            return { outcome: "opened", offered: [], tierChanged: false };
+          };
+          const { vault, served } = createAccountStore(
+            { accountsDir },
+            {
+              backends: [home.backend],
+              antigravityOffers: home.offers,
+              packaged: false,
+              claudeConfigDir: () => join(accountsDir, "no-claude"),
+              rail: { protectedIds: () => [] },
+              now: () => NOW_MS,
+            },
+          );
+          for (const a of accounts) {
+            if (a.signedOut) vault.noteCutOff(a.id, { class: "signed_out" });
+          }
+          const snap = snapshotWithWeekly(accounts);
+          home.connect(
+            vault,
+            { record: () => {} },
+            { latest: () => snap, refresh: async () => snap },
+            (accountId, cutOff) => vault.noteCutOff(accountId, cutOff),
+            { served, accountsDir },
+          );
+
+          // 1. Background offer check: touches only the active account (if enabled and signed-in).
+          await home.checkOffers();
+          const activeRow = accounts.find((a) => a.id === activePin);
+          const expectedOffer = activeRow?.enabled && !activeRow.signedOut ? [activeRow.id] : [];
+          expect(offerChecked).toEqual(expectedOffer);
+
+          // 2. Real vault + recordCutOff wiring for active account's no-reset refusal.
+          if (activeRow?.enabled && !activeRow.signedOut) {
+            const expectedOthers = accounts
+              .filter((a) => a.id !== activeRow.id && a.enabled && !a.signedOut)
+              .map((a) => a.id);
+
+            const recordRefusal = () =>
+              recordCutOff(
+                {
+                  providerOf: (id) => vault.get(id)?.providerId,
+                  latest: () => snap,
+                  sensedLeft: () => undefined,
+                  hold: (id, cutOff, seen) => vault.noteCutOff(id, cutOff, seen),
+                  holding: (id) => vault.cutOff(id)?.class === "no_headroom",
+                  refuse: () => {},
+                  refresh: () => {},
+                },
+                activeRow.id,
+                { class: "no_headroom" },
+                NOW_MS,
+              );
+
+            recordRefusal();
+            await new Promise<void>((resolve) => setImmediate(resolve));
+            expect(vault.cutOff(activeRow.id)?.class).toBe("no_headroom");
+            expect(usageRead).toEqual(expectedOthers);
+
+            // Second refusal in the same episode must not re-read other accounts.
+            usageRead.length = 0;
+            recordRefusal();
+            await new Promise<void>((resolve) => setImmediate(resolve));
+            expect(usageRead).toEqual([]);
+
+            // Clearing the cut-off via a moved allowance reading starts a fresh
+            // episode that reads each other account once.
+            vault.noteReading(activeRow.id, 100);
+            await new Promise<void>((resolve) => setImmediate(resolve));
+            recordRefusal();
+            await new Promise<void>((resolve) => setImmediate(resolve));
+            expect(usageRead).toEqual(expectedOthers);
+          }
         }
-        home.connect(
-          vault,
-          { record: () => {} },
-          { latest: () => undefined, refresh: async () => undefined },
-          (accountId, cutOff) => vault.noteCutOff(accountId, cutOff),
-          { served, accountsDir },
-        );
-
-        await home.checkOffers();
-        const activeRow = accounts.find((a) => a.id === activePin);
-        const expected = activeRow?.enabled && !activeRow.signedOut ? [activeRow.id] : [];
-        expect(checked).toEqual(expected);
       }
     }
-    expect(cases).toBe(48);
+    expect(cases).toBe(304);
   });
 });

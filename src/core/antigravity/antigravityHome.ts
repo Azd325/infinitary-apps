@@ -31,7 +31,7 @@ export const OFFERS_FRESH_MS = 10 * 60_000;
  * work runs and on the person's press (`sessions`, `press`, `opened`; "The
  * allowance"). `connect` wires the allowance once the quota service exists.
  * The background offer check (`checkOffers`) asks the program what it
- * offers each account with no conversation ("The model list").
+ * offers the active account with no conversation ("The model list").
  */
 export class AntigravityHome {
   readonly offers: AntigravityOffers;
@@ -169,8 +169,9 @@ export class AntigravityHome {
   }
 
   /**
-   * Recheck allowance, or a finished sign-in: read the allowance once.
-   * True when a new reading was kept.
+   * Recheck allowance, opening Subscriptions, or a finished sign-in: read
+   * every enabled signed-in Antigravity account sequentially, active first.
+   * True when at least one new reading was kept.
    */
   press(): Promise<boolean> {
     return this.allowance?.onPress() ?? Promise.resolve(false);
