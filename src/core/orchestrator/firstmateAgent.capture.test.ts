@@ -390,11 +390,9 @@ describe("FirstmateAgent capture", () => {
     await tick();
   });
 
-  // INF-9547's approved plan (question 1: wake): on Dec 5 the captain typed
-  // these words beside Merge on a crewmate's merge card while a report's turn
-  // ran; they woke no turn, so the next turn met them only in its context
-  // and refused the card as the start's origin. Now the Merge wakes the
-  // first mate with the choice, so the start names the card and keeps the
+  // INF-9547's approved plan (question 1: wake): words typed beside Merge on
+  // a crewmate's merge card while a report's turn runs wake the first mate
+  // with the choice, so a start from them names the card and keeps the
   // choice and the words.
   it("starts work naming a merge card whose Merge carried only typed words, after a report's turn", async () => {
     const words =
