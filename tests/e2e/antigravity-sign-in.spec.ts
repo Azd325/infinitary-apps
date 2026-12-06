@@ -322,6 +322,7 @@ test("a folder Antigravity account checks offers with no Google page, and its ro
       await expect(another).toBeVisible();
       await expect(another).toContainText(m.settingsSubscriptionsMenuSignInAnotherDetail());
       await regionShot(page.getByRole("menu"), picture("antigravity-row-menu"));
+      const beforeAnother = started(agy.log()).length;
       await focusOn(another);
       await pressKey(another, "Enter");
       await expect.poll(opened).toEqual([SIGN_IN_LINK, SIGN_IN_LINK]);
@@ -330,7 +331,7 @@ test("a folder Antigravity account checks offers with no Google page, and its ro
       await code.fill(CODE);
       await pressKey(code, "Enter");
       await expect
-        .poll(() => started(agy.log()).slice(-2))
+        .poll(() => started(agy.log()).slice(beforeAnother))
         .toEqual([["acp", "--login"], { code: CODE }]);
       // The tier the check read named the earlier sign-in, so the row forgets it.
       await expect(row).not.toContainText(TIER);
