@@ -102,6 +102,19 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
       await expect(filesView(page)).toBeVisible();
     });
 
+    // docs/keyboard.md, "Selecting words by keys": the words commands are
+    // refused where the shown entry draws no body, and the Files tab draws none.
+    await test.step("on the Files tab, Move a cursor and Select words refuse", async () => {
+      const search = commandSearch(page);
+      await pressWindowKey(app, "k", ["meta"]);
+      for (const id of ["cards.cursor", "cards.select-words"])
+        await expect(search.row(id).locator("[data-command-refusal]")).toHaveText(
+          m.refuseThisCardHasNoBodyToSelect(),
+        );
+      await page.keyboard.press("Escape");
+      await expect(search.dialog).toHaveCount(0);
+    });
+
     const groups = filesView(page).locator("[data-task-files-card]");
     await test.step("each item once, newest card first, under a link to its card", async () => {
       await expect(groups).toHaveCount(2);
@@ -250,6 +263,9 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
       await expect(search.row("cards.show-files").locator("[data-command-refusal]")).toHaveText(
         m.refuseThisCardHasNoSuchTab(),
       );
+      // Info draws the record's page, a body the words commands reach.
+      for (const id of ["cards.cursor", "cards.select-words"])
+        await expect(search.row(id).locator("[data-command-refusal]")).toHaveCount(0);
       await page.keyboard.press("Escape");
       await expect(search.dialog).toHaveCount(0);
     });

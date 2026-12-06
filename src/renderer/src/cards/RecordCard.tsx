@@ -525,6 +525,9 @@ export function RecordCard({
         <div
           ref={recordBody}
           data-record-body=""
+          // Unseen on Files, the frame takes no focus, Tab stop or word cursor.
+          inert={view === "files"}
+          aria-hidden={view === "files" || undefined}
           style={{
             margin: `0 -${RECORD_ROW_BLEED_PX}px`,
             // On Files the frame keeps its place in the record, unseen, so Info,
