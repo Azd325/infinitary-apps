@@ -10,7 +10,6 @@
  *    forge-sign-in wake naming the card and host.
  */
 import { rmSync } from "node:fs";
-import { SETUP_CARD_WORDS } from "@shared/projectSetup";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type GitHubStub, startGitHubStub } from "../../../tests/e2e/githubStub";
 import { GITLAB_STUB_KEY, type GitLabStub, startGitLabStub } from "../../../tests/e2e/gitlabStub";
@@ -118,7 +117,7 @@ describe("forge sign-in resume (#613)", () => {
       });
       const setupCard = core.services.supervisor.cards
         .snapshot()
-        .find((c) => c.title === SETUP_CARD_WORDS.title("alori"));
+        .find((c) => c.id.startsWith("card-project-setup-"));
       await core.dispatch("inf:cards:act", [
         setupCard?.id ?? "",
         "add",
