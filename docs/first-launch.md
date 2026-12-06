@@ -271,7 +271,7 @@ It promises no system notification, and follows the standing notification rule l
 - **Other cards.**
   No new rule for the stage: if another card is shown, the note waits as new like any note.
 
-`firstRun.test.ts` pins the record's rule and its bounded arrival check, and `tests/e2e/first-crewmate-note.spec.ts` walks a new profile from the gate through the note, the crewmate's first card taking the stage while the note is up, and a second crewmate after a restart with no second note.
+`firstRun.test.ts` pins the record's rule and its bounded arrival check, and `tests/e2e/first-crewmate-note.spec.ts` walks a new profile from the gate through the note, the crewmate's first card taking the stage while the note is up, and after a restart putting that card away and starting a second crewmate with no second note and the working crewmate's state word on the open stage.
 A journey that signs a new profile in through the gate and starts a crewmate puts the note away with `putAwayFirstCrewmateNote` (`tests/e2e/firstLaunch.ts`).
 
 ## The create-your-own-panel slot
