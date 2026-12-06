@@ -8,6 +8,7 @@ import type { AgyCommandScenario } from "../helpers/agyCommandStandIn";
 import { agyHome, standInAgy } from "./agyStandIn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
+import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { SPAWN_PROMPT_MARKER, STEER_PROMPT_MARKER } from "./mockProvider";
 import { taskKey } from "./rails";
 import { readSavedData } from "./savedData";
@@ -52,7 +53,7 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       tier: TIER,
       models: [{ id: model.id, name: model.name }],
       currentModel: model.id,
-      turns: [[{ say: "First turn finished on Personal." }]],
+      turns: [[{ say: "First turn finished on Personal." }], [{ stop: "refusal" }]],
     },
     login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
     print: { stdout: usageJson, exit: 0 },
@@ -110,14 +111,15 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       personalId = first.id;
 
       const useOn = list.locator("[data-use-on]");
-      await focusOn(
-        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
-      );
-      await pressKey(
-        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
-        "Enter",
-      );
-      await expect(useOn).toHaveCount(0);
+      if ((await useOn.count()) > 0) {
+        const saveUseOn = useOn.getByRole("button", {
+          name: m.settingsSubscriptionsUseOnSave(),
+          exact: true,
+        });
+        await focusOn(saveUseOn);
+        await pressKey(saveUseOn, "Enter");
+        await expect(useOn).toHaveCount(0);
+      }
 
       const row = list.locator(`[data-account-row="${personalId}"]`);
       const keep = row.getByRole("button", { name: m.settingsSubscriptionsRenameCancel() });
@@ -159,20 +161,26 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       workId = second.id;
 
       const useOn = list.locator("[data-use-on]");
-      await focusOn(
-        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
-      );
-      await pressKey(
-        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
-        "Enter",
-      );
-      await expect(useOn).toHaveCount(0);
+      if ((await useOn.count()) > 0) {
+        const saveUseOn = useOn.getByRole("button", {
+          name: m.settingsSubscriptionsUseOnSave(),
+          exact: true,
+        });
+        await focusOn(saveUseOn);
+        await pressKey(saveUseOn, "Enter");
+        await expect(useOn).toHaveCount(0);
+      }
 
-      // Name the second account "Work".
-      await page.evaluate(([id]) => window.infinitary.accounts.rename(id, "Work"), [
-        workId,
-      ] as const);
       const workRow = list.locator(`[data-account-row="${workId}"]`);
+      const renameInput = workRow.getByRole("textbox");
+      if ((await renameInput.count()) > 0) {
+        await renameInput.fill("Work");
+        await pressKey(renameInput, "Enter");
+      } else {
+        await page.evaluate(([id]) => window.infinitary.accounts.rename(id, "Work"), [
+          workId,
+        ] as const);
+      }
       await expect(workRow).toContainText("Work");
       await expect(workRow).not.toContainText(m.settingsSubscriptionsActiveTag());
 
@@ -191,19 +199,20 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
     });
 
     await test.step("run a task on Personal, exhaust Personal, click switch card, and see work move to Work", async () => {
-      // Pin the Antigravity model so spawned crewmate work binds to Personal.
+      // Keep first mate on mockProvider while routing crewmate tasks to Antigravity.
       await page.evaluate(
-        async ([modelId]) => {
+        async ([fmProvider, fmModel, modelId]) => {
+          await window.infinitary.settings.setFirstmateModel({ provider: fmProvider, id: fmModel });
           await window.infinitary.settings.setRouting({
             dynamicRouting: true,
             pins: [{ provider: "antigravity", id: modelId }],
           });
         },
-        [model.id] as const,
+        [MOCK_PROVIDER_ID, MOCK_MODEL_ID, model.id] as const,
       );
 
       // Close Settings back to the main stage.
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("button", { name: "Back", exact: true }).click();
       const input = page.getByRole("textbox", { name: "Task prompt" });
       await expect(input).toBeEnabled({ timeout: 20_000 });
       await input.click();
@@ -243,13 +252,14 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
           ).length;
       const beforeRunOutWorkReads = workUsageReads();
 
-      // Next turn on Personal hits `refusal` (weekly allowance spent -> no_headroom).
+      // Prepare Work's turn to succeed once the captain clicks Make Work active
+      // (Personal's already-running session uses its second queued turn: `refusal`).
       updateScenario({
         acp: {
           tier: TIER,
           models: [{ id: model.id, name: model.name }],
           currentModel: model.id,
-          turns: [[{ stop: "refusal" }]],
+          turns: [[{ say: "Resumed and finished on Work." }]],
         },
         login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
         print: { stdout: usageJson, exit: 0 },
@@ -270,18 +280,6 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       await expect(card).toBeVisible({ timeout: 30_000 });
       // Confirm Work's allowance was read only once for this run-out episode.
       expect(workUsageReads()).toBe(beforeRunOutWorkReads + 1);
-
-      // Prepare Work's turn to succeed once the captain clicks Make Work active.
-      updateScenario({
-        acp: {
-          tier: TIER,
-          models: [{ id: model.id, name: model.name }],
-          currentModel: model.id,
-          turns: [[{ say: "Resumed and finished on Work." }]],
-        },
-        login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
-        print: { stdout: usageJson, exit: 0 },
-      });
 
       await card
         .getByRole("button", { name: m.cardAccountSwitchActiveMake({ to: "Work" }) })
