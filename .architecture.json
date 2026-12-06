@@ -129,6 +129,10 @@
     {
       "name": "usage collectors",
       "about": "The OpenTelemetry collectors a company or a person points the usage report at"
+    },
+    {
+      "name": "Tailscale",
+      "about": "Tailscale's coordination server, relays and certificate authority, reached only while built-in Tailscale is on"
     }
   ],
   "links": [
