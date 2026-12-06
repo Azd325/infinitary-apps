@@ -180038,8 +180038,11 @@ ${FRAME_TAG_SCRIPT}
       var element = node.parentElement;
       if (!element || !node.data) continue;
       var ok = shown.get(element);
-      if (ok === undefined) { ok = findShown(element) && element.getClientRects().length > 0; shown.set(element, ok); }
+      // A charted option's label sits in a clipped 1 px box; its words on the chart stand for it.
+      if (ok === undefined) { ok = findShown(element) && element.getClientRects().length > 0 && !element.closest("[data-inf-tradeoff-charted]"); shown.set(element, ok); }
       if (!ok) continue;
+      // The line break between two blocks lays out at no size, and a cursor drawn there is a 0 px block at the body's top-left.
+      if (!/\\S/.test(node.data)) { var drawn = document.createRange(); drawn.selectNodeContents(node); if (!drawn.getClientRects().length) continue; }
       var at = element.closest(FIND_BLOCK);
       if (nodes.length && at !== block) text += "\\n";
       block = at;
@@ -180136,7 +180139,8 @@ ${FRAME_TAG_SCRIPT}
           : visualChar(words, moved, 1);
       if (cand !== null && cand !== c) {
         var cBox = visualCharBox(words, cand);
-        if (!here || !cBox || (dir > 0 ? cBox.top >= here.top + 4 : cBox.top <= here.top - 4)) target = cand;
+        // An empty box reads top 0, which always passes going up.
+        if (cBox && cBox.height && (!here || (dir > 0 ? cBox.top >= here.top + 4 : cBox.top <= here.top - 4))) target = cand;
       }
     }
     if (target === null && here) {
@@ -180225,6 +180229,10 @@ ${FRAME_TAG_SCRIPT}
     var label = el.closest("label");
     var ctrl = label && label.control ? label.control : null;
     if (!ctrl) {
+      var mark = el.closest("[data-inf-tradeoff-pick]");
+      if (mark) ctrl = tradeoffChoice(mark);
+    }
+    if (!ctrl) {
       var part = el.closest("[data-inf-plan-part]");
       if (part) ctrl = part.querySelector('input[type="checkbox"], input[type="radio"]');
     }
@@ -180273,8 +180281,16 @@ ${FRAME_TAG_SCRIPT}
     if (!el) return null;
     return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], summary");
   }
+  // The words a tradeoff chart draws for a charted option, where the cursor lands in its place.
+  function chartMarkOf(control) {
+    if (!control.hasAttribute("data-inf-tradeoff-charted")) return null;
+    var scope = control.closest("fieldset") || document;
+    var marks = scope.querySelectorAll("[data-inf-tradeoff-pick]");
+    for (var i = 0; i < marks.length; i++) if (tradeoffChoice(marks[i]) === control) return marks[i].querySelector("[data-inf-tradeoff-words]") || marks[i];
+    return null;
+  }
   function cursorControlStart(words, control) {
-    var target = (control.labels && control.labels[0]) || holderOf(control) || control;
+    var target = chartMarkOf(control) || (control.labels && control.labels[0]) || holderOf(control) || control;
     var range = document.createRange();
     range.selectNodeContents(target);
     var idx = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
@@ -181578,7 +181594,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-+bdwNxT7iCBYGeuNsUaMvmiSEgwM+EbU6EnXCtEXoMc=";
+  const FRAME_BRIDGE_SHA256 = "sha256-lOjOJoRJrqxiisoIII63PVJ6FwI+yAlt3QxYDs7AneY=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";
