@@ -235,7 +235,7 @@ describe("what a change that cites none of the turn's words is told first", () =
       { op: "revise", id: "d:squash", text: "Squash-merge every pull request and branch." },
       "The first mate widened it.",
     );
-    expect(answer.split("\n")[0]).toBe(
+    expect(JSON.parse(answer).notice).toBe(
       "Not heard: this change cited no words of the captain's, though this turn carries words the captain typed. " +
         "Revision 2 of d:squash is saved on your judgment alone, so no crewmate can use it as the captain's yes. " +
         "It replaced revision 1, heard from words the captain typed, so the yes that revision gave has ended. " +
@@ -259,7 +259,7 @@ describe("what a change that cites none of the turn's words is told first", () =
       { op: "add", id: "runners", scope: "captain", text },
       "The captain chose Keep it.",
     );
-    expect(answer.split("\n")[0]).toBe(
+    expect(JSON.parse(answer).notice).toBe(
       `Not heard: this change cited no words of the captain's, though this turn carries the captain's click on card "Allow hosted runners too?". ` +
         "Revision 1 of d:runners is saved on your judgment alone, so no crewmate can use it as the captain's yes. " +
         `To save it heard, revise d:runners again with the same text and from "${runners}".`,

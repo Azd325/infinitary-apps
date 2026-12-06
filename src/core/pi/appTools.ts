@@ -442,16 +442,18 @@ export function createAppTools(delegate: AppToolsDelegate) {
             window || action === "integration-settings"
               ? answer
               : await asked(line.current as CoreInvokeChannel, []);
-          const json = JSON.stringify({
-            action,
-            ...(line.answers ? { answer: line.answers(answer) } : {}),
-            ...(action === "integration-settings" && (result as IntegrationsView).refreshPending
-              ? {}
-              : { current: actionValue(action, result) }),
-          });
-          // Said first, before the long list of every direction, so it is not lost there.
+          // The notice is the answer's first field, before the long list of
+          // every direction, so it is read first and the answer stays JSON.
+          const notice = unheard?.(answer as KnowledgeDirectionChanged);
           return {
-            text: unheard ? `${unheard(answer as KnowledgeDirectionChanged)}\n${json}` : json,
+            text: JSON.stringify({
+              ...(notice ? { notice } : {}),
+              action,
+              ...(line.answers ? { answer: line.answers(answer) } : {}),
+              ...(action === "integration-settings" && (result as IntegrationsView).refreshPending
+                ? {}
+                : { current: actionValue(action, result) }),
+            }),
           };
         } catch (error) {
           if (error instanceof SignInRequiredError)
