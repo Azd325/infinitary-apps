@@ -132,7 +132,8 @@ export async function putAwayFirstCrewmateNote(page: Page): Promise<void> {
       .catch(async (error) => {
         // The crewmate's first card may have arrived mid-click and let the note step aside.
         const stillOpen = await page.evaluate(
-          (title) => window.infinitary.cards.list().some((card) => card.title === title),
+          async (title) =>
+            (await window.infinitary.cards.list()).some((card) => card.title === title),
           FIRST_CREWMATE_TITLE,
         );
         if (stillOpen) throw error;
