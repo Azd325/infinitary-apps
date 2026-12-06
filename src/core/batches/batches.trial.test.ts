@@ -494,7 +494,7 @@ describe("a held batch's early run with its declared fix", () => {
     });
   });
 
-  // Intent: P1 — when a held member's approval ends while an early run is running, a passing
+  // When a held member's approval ends while an early run is running, a passing
   // run with the fix approved must not promote and silently drop that member.
   it("keeps the batch held without promoting when a held member's approval ended during an early run", async () => {
     const { home, held } = await heldWithFix();
@@ -525,7 +525,7 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
   });
 
-  // Intent: U1 — when a joined fix holds an active combine refusal (batch held after a moved
+  // When a joined fix holds an active combine refusal (batch held after a moved
   // default branch), confirming a new fix version must not start an early run (which would
   // combine the old and new fix versions together and move the refusal, causing a second wake).
   it("skips an early run and keeps the hold when a new fix version is confirmed while a joined fix refusal stands", async () => {

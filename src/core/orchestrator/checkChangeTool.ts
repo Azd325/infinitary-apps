@@ -453,7 +453,7 @@ export class CheckChangeTool {
     const at = batch.fix === true ? await this.context.ownCommit(record) : undefined;
     if (passed) {
       if (back.length) return BATCH_DECLARATION_WORDS.passedSentBack;
-      // R6/N4: when withdrawing beside `passed`, check the withdrawal precondition before mutating
+      // When withdrawing beside `passed`, check the withdrawal precondition before mutating
       // and withdraw only once `declarePassed` is accepted, reusing `withdrawFix`'s refusal words.
       if (
         batch.fix === false &&

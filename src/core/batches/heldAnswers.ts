@@ -106,7 +106,7 @@ export const NO_DECLARED_FIX_REFUSAL =
 /**
  * Remove `taskId`'s fix declaration from `record` and restore the held version
  * on the batch branch if its early run sat there (shared by `withdrawFixAnswer`
- * and `answerHeldBatch`, P2).
+ * and `answerHeldBatch`).
  */
 async function applyFixWithdrawal(
   owner: HeldAnswersOwner,
@@ -267,7 +267,7 @@ export async function answerHeldBatch(
         answer.changes.findIndex((each) => each.taskId === change.taskId) !== index,
     );
     if (twice) return BATCH_WORDS.namedTwice(twice.taskId);
-    // N4: validate and withdraw `batch.fix` false atomically only once hold, membership and
+    // Validate and withdraw `batch.fix` false atomically only once hold, membership and
     // duplicate checks all passed, so a refused send-back changes nothing.
     let next = by ? repaired(record, by) : record;
     if (withdrawFix) {
@@ -338,7 +338,7 @@ export function recordHeldRefusals(
   );
   if (refusedLeft.length === 0) return undefined;
   let stopped = withBases(owner.record(repo.id), result);
-  // T2 & U2: if the stop fires after a previous combine released the hold (e.g. a moved default
+  // If the stop fires after a previous combine released the hold (e.g. a moved default
   // branch), hold the batch at its version with the refusal detail so Settings and batch checks
   // say a change could not be carried (not that checks failed) and answers work.
   if (!stopped.open?.hold) {
@@ -409,7 +409,7 @@ export function recordHeldRefusals(
  * checks-held members whose approval ended stay held with an `"approval"`
  * refusal instead of triggering a silent push dropping them (INF-5323), while a
  * stale line entry for a checks-held member at another version leaves only the
- * line (R1), and a still-approved member clears only an `"approval"` refusal (R2).
+ * line, and a still-approved member clears only an `"approval"` refusal.
  */
 export function reconcileCurrentApprovals(
   owner: Pick<HeldAnswersOwner, "now" | "taskNote" | "settle" | "repairRefused"> & {
@@ -429,7 +429,7 @@ export function reconcileCurrentApprovals(
       heldOpen?.members.some((m) => m.taskId === entry.taskId && m.head === entry.head) &&
       !next.repairSet?.sentBack.includes(entry.taskId);
     if (approved === true) {
-      // R2: clear only an approval-ended refusal here; a combine refusal stays until a combine or answer ends it.
+      // Clear only an approval-ended refusal here; a combine refusal stays until a combine or answer ends it.
       if (isHeldMember) next = clearMemberRefusal(next, entry.taskId, "approval");
       continue;
     }
@@ -459,7 +459,7 @@ export function reconcileCurrentApprovals(
       continue;
     }
     // A stale waiting line entry for a task that also stands as a held member at another version
-    // leaves the line alone without withdrawing the held member from the held batch (R1).
+    // leaves the line alone without withdrawing the held member from the held batch.
     if (
       !isHeldMember &&
       approved === false &&

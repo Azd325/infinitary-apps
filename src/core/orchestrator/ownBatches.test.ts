@@ -640,7 +640,7 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
   });
 
-  // Intent: U3 — when a joined fix cannot be carried on a later combine (e.g. behind a moved
+  // When a joined fix cannot be carried on a later combine (e.g. behind a moved
   // default branch), the batch-repair-refused wake keeps `held` as the hold's version and
   // names the fix's verified base in its own `base` fact.
   it("names both the held batch version and the fix's base separately in batch-repair-refused", async () => {

@@ -339,7 +339,7 @@ export type DeliveryFacts =
       role: "fix" | "member";
       head: string;
       held: string;
-      /** The fix's verified base to rebuild on, when it differs from `held` (U3). */
+      /** The fix's verified base to rebuild on, when known. */
       base?: string;
       reason: string;
       change?: string;

@@ -79,7 +79,7 @@ export type Standing =
       place: "line" | "batch" | "held";
       /** Why its batch holds, where it does. */
       hold?: BatchHold["reason"];
-      /** True when a checks-kind hold was recorded because a change could not be carried (U2). */
+      /** True when a checks-kind hold was recorded because a change could not be carried. */
       notCarried?: true;
       number?: number;
       url?: string | null;
@@ -333,7 +333,7 @@ export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRec
     };
   }
   // If a held member whose approval ended is re-approved at the same version, clear only its
-  // approval-ended refusal (keep any combine refusal until a combine or answer ends it, R2).
+  // approval-ended refusal (keep any combine refusal until a combine or answer ends it).
   if (
     bound.repairSet?.members.some(
       (entry) => entry.taskId === approved.taskId && entry.refusal?.head === approved.head,
@@ -362,7 +362,7 @@ export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRec
       return heldBase ? { ...marked, line: marked.line.map(based) } : marked;
     }
   }
-  // R1/N5: a non-fix held member re-approved at a new version stays in the held batch so
+  // A non-fix held member re-approved at a new version stays in the held batch so
   // held members change only on answers (send-back can still answer it); the new version waits in line.
   const heldMember =
     !isFix &&
@@ -389,7 +389,7 @@ export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRec
  * Take a task's change out of the line and the open batch: its approval was
  * withdrawn, or it was sent back. An open batch that carried it combines
  * again without it (`stale`). Any refusal on a member that leaves the open
- * batch is dropped so no orphan refusal can lock the batch (R1).
+ * batch is dropped so no orphan refusal can lock the batch.
  */
 export function withdraw(record: BatchRecord, taskId: string): BatchRecord {
   const open = record.open;
@@ -459,7 +459,9 @@ export function placeOf(record: BatchRecord, taskId: string): LinePlace | undefi
  * already in line or in the open batch keeps its place and takes the story's
  * title and words; an open batch whose member's words changed combines again
  * so that change's commit says them (`stale`). Any other version of the task
- * leaves, as a withdrawn one does: only the approved version is carried.
+ * leaves the line and any unheld batch, as a withdrawn one does; a held member
+ * under a failed-checks hold, a member holding a combine refusal, or a refused
+ * joined fix stays in the held batch so its refusal remains answerable.
  */
 export function reworded(
   record: BatchRecord,
@@ -469,22 +471,19 @@ export function reworded(
     entry.taskId === change.taskId && entry.head === change.head;
   const open = record.open;
   if (!record.line.some(waits) && !open?.members.some(waits)) {
-    // U1: confirming a new version of a refused joined fix while held keeps the hold intact
-    // instead of withdrawing the fix and triggering a silent push without it.
-    if (
-      open?.hold &&
-      record.repairSet?.fixes.some(
-        (f) =>
-          f.refusal !== undefined &&
-          open.members.some(
-            (m) =>
-              m.taskId === change.taskId &&
-              (m.taskId === f.taskId || m.head === f.boundCommit) &&
-              m.head === f.refusal?.head,
-          ),
-      )
-    )
-      return record;
+    const keepInOpen =
+      open?.hold !== undefined &&
+      open.members.some((entry) => entry.taskId === change.taskId) &&
+      (open.hold.reason === "checks" ||
+        hasMemberRefusal(record, "combine", change.taskId) ||
+        hasJoinedFixRefusal(record, change.taskId));
+    if (keepInOpen) {
+      const line = record.line.filter((entry) => entry.taskId !== change.taskId);
+      const leftOut = record.leftOut.filter((entry) => entry.taskId !== change.taskId);
+      return line.length === record.line.length && leftOut.length === record.leftOut.length
+        ? record
+        : { ...record, line, leftOut };
+    }
     return withdraw(record, change.taskId);
   }
   const says = (entry: BatchChange) =>

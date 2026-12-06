@@ -444,7 +444,7 @@ async function runHeldCase(seed: number) {
         if (member) {
           home.conflicting.add(member.taskId);
           await home.pass();
-          // A second pass must not re-wake on the same combine refusal (R2).
+          // A second pass must not re-wake on the same combine refusal.
           await home.pass();
           home.conflicting.delete(member.taskId);
         }
@@ -475,7 +475,7 @@ async function runHeldCase(seed: number) {
     const pushedNow = home.heard.pushes.length > pushesBefore;
     const sameBatch = after.open?.branch === heldBranch;
 
-    // R2: a combine refusal for the same (kind, taskId, head, reason) must not wake twice
+    // A combine refusal for the same (kind, taskId, head, reason) must not wake twice
     // while the held batch has not pushed a new version carrying it.
     if (pushedNow) seenCombineRefusals.clear();
     for (const ev of home.heard.repairRefused.slice(refusedBefore)) {
@@ -488,7 +488,7 @@ async function runHeldCase(seed: number) {
       }
     }
 
-    // R1: no member with an active refusal in repairSet may be absent from open.members.
+    // No member with an active refusal in repairSet may be absent from open.members.
     if (sameBatch && after.open && after.repairSet) {
       const openIds = new Set(after.open.members.map((m) => m.taskId));
       for (const m of after.repairSet.members) {
@@ -508,7 +508,7 @@ async function runHeldCase(seed: number) {
       for (const waiting of CHANGES.slice(2)) {
         expect(carriedIds, where).not.toContain(waiting.taskId);
       }
-      // N5: sent-back members and approval-refused members must never appear in a push.
+      // Sent-back members and approval-refused members must never appear in a push.
       const sentBackNow = new Set(after.repairSet?.sentBack ?? []);
       const sentBackStep =
         step.kind === "send-back" ? before.open.members[step.memberIndex]?.taskId : undefined;
@@ -560,8 +560,8 @@ async function runHeldCase(seed: number) {
       }
     }
 
-    // N5: while a checks-held batch stays open on a non-answer step without an approved fix joining,
-    // its member list changes only on answers (catches N2 silent drop on green rerun / passed).
+    // While a checks-held batch stays open on a non-answer step without an approved fix joining,
+    // its member list changes only on answers (prevents silent drop on green rerun / passed).
     if (!isAnswer && sameBatch && after.open && before.open.hold?.reason === "checks") {
       const beforeFixJoining = step.kind === "approve-fix";
       if (!beforeFixJoining) {
@@ -573,7 +573,7 @@ async function runHeldCase(seed: number) {
     }
 
     // Only an answer changes the repair set's fixes, sentBack, members or declared pass
-    // while the same batch stays held at the same version (R3, R4).
+    // while the same batch stays held at the same version.
     if (!isAnswer && sameBatch && after.open?.hold) {
       expect(repairFixesOf(after), where).toEqual(repairFixesOf(before));
       if (before.open.hold && after.open.hold.head === before.open.hold.head) {

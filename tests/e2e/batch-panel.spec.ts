@@ -69,6 +69,10 @@ const FAILED = [
   { name: "build", status: "completed", conclusion: "success" },
   { name: "unit-tests", status: "completed", conclusion: "failure" },
 ];
+const PASSED = [
+  { name: "build", status: "completed", conclusion: "success" },
+  { name: "unit-tests", status: "completed", conclusion: "success" },
+];
 
 const CHANGES = {
   parser: "fix(parser): read dates with a time zone",
@@ -115,7 +119,7 @@ async function launchHeld({
 }: {
   repair: boolean;
   trial?: boolean;
-  refusal?: { kind: "fix" | "member"; reason: string };
+  refusal?: { kind: "fix" | "member"; reason: string; notCarried?: boolean };
 }) {
   const userDataDir = scratchDir("infinitary-batch-panel-");
   const { repoDir } = seedRepo(userDataDir);
@@ -126,7 +130,7 @@ async function launchHeld({
     title: "Batch of 2 changes",
     headSha: trial ? TRIAL_HEAD : HEAD,
   });
-  github.setChecks(trial ? RUNNING : FAILED);
+  github.setChecks(trial ? RUNNING : refusal?.notCarried ? PASSED : FAILED);
   seedGitHubSignIn(userDataDir);
 
   const db = openDatabase(userDataDir);
@@ -181,7 +185,7 @@ async function launchHeld({
         },
       });
   }
-  if (repair)
+  if (repair) {
     keys.repair = seedTask(tasks, {
       id: "t-repair",
       title: "Repair the held batch",
@@ -192,6 +196,31 @@ async function launchHeld({
       startPolicy: "on-request",
       outcome: REPAIR_REPORT,
     }).key;
+    if (refusal?.notCarried)
+      seedDelivery(tasks, "t-repair", {
+        mergeAuthorization: {
+          version: 1,
+          id: "approval-repair",
+          generation: 1,
+          issuer: "captain",
+          at: now - 2 * 60_000,
+          card: { id: "card-repair", offerId: "offer-repair", actionId: "merge" },
+          target: {
+            repoId: REPO,
+            host: "github.com",
+            owner: "o",
+            name: "meterlab",
+            branch: "inf/repair",
+            delivery: "direct-pr",
+            method: "squash",
+          },
+          approvedHead: FIX_HEAD,
+          lineage: [],
+          proceedWithOpen: false,
+          status: "standing",
+        },
+      });
+  }
   const change = (id: Change) => ({
     taskId: `t-${id}`,
     branch: `inf/${id}`,
@@ -212,8 +241,24 @@ async function launchHeld({
       members: [
         { ...change("parser"), commit: "a".repeat(40) },
         { ...change("export"), commit: HEAD },
+        ...(refusal?.notCarried
+          ? [
+              {
+                taskId: "t-repair",
+                branch: "inf/repair",
+                head: FIX_HEAD,
+                title: "Repair the held batch",
+                body: "",
+                at: now - 2 * 60_000,
+                heldBase: HEAD,
+                commit: HEAD,
+              },
+            ]
+          : []),
       ],
-      hold: { reason: "checks", head: HEAD, checks: ["unit-tests"], at: now - 4 * 60_000 },
+      hold: refusal?.notCarried
+        ? { reason: "checks", head: HEAD, checks: [], detail: refusal.reason, at: now - 4 * 60_000 }
+        : { reason: "checks", head: HEAD, checks: ["unit-tests"], at: now - 4 * 60_000 },
       holds: 1,
       ...(repair ? { repair: "t-repair" } : {}),
     },
@@ -1195,7 +1240,7 @@ test("Settings hold box shows a repair-set refusal line when a fix could not be 
   const reason = "it conflicts with the held batch";
   const { launched, github, keys } = await launchHeld({
     repair: true,
-    refusal: { kind: "fix", reason },
+    refusal: { kind: "fix", reason, notCarried: true },
   });
   const { page } = launched;
   try {
@@ -1209,7 +1254,11 @@ test("Settings hold box shows a repair-set refusal line when a fix could not be 
     );
     const held = settingsSection(page, "projects").locator(`[data-batch-hold="${REPO}"]`);
     await expect(held).toBeVisible();
+    await expect(held).toContainText("a change could not be carried, so 3 approved changes wait");
+    await expect(held).not.toContainText("checks failed");
+    await expect(held).not.toContainText("unit-tests failed");
     const refusalLine = held.locator('[data-batch-hold-refusal="t-repair"]');
+    await expect(refusalLine).toHaveCount(1);
     await expect(refusalLine).toBeVisible();
     await expect(refusalLine).toHaveText(
       BATCH_HOLD_WORDS.fixRefused(keys.repair as string, reason),

@@ -775,7 +775,7 @@ describe("a repair's answer to its project's held batch", () => {
     );
   });
 
-  // Intent: R6 — batch.fix false beside a refused passed or sendBack declaration does not
+  // batch.fix false beside a refused passed or sendBack declaration does not
   // withdraw the fix, and returns the withdrawal refusal when no fix was declared.
   it("does not withdraw a declared fix when batch.fix false is sent beside a refused passed or sendBack", async () => {
     const at = await held();

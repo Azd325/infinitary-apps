@@ -224,12 +224,17 @@ export function isRefusedFix(
  * batch and not sent back. When `cause` is given, matches only refusals with
  * that cause (defaulting unlabelled refusals to `"combine"`).
  */
-export function hasMemberRefusal(record: BatchRecord, cause?: "approval" | "combine"): boolean {
+export function hasMemberRefusal(
+  record: BatchRecord,
+  cause?: "approval" | "combine",
+  taskId?: string,
+): boolean {
   const rs = record.repairSet;
   const open = record.open;
   if (!rs || !open) return false;
   return rs.members.some(
     (m) =>
+      (taskId === undefined || m.taskId === taskId) &&
       m.refusal !== undefined &&
       !rs.sentBack.includes(m.taskId) &&
       open.members.some((member) => member.taskId === m.taskId) &&
@@ -239,10 +244,10 @@ export function hasMemberRefusal(record: BatchRecord, cause?: "approval" | "comb
 
 /**
  * Whether a declared fix that already joined `open.members` holds an active
- * refusal at its joined version (T2): stops per-pass combines and keeps the
- * batch held until Try again, a new fix version, send-back, or withdrawal.
+ * refusal at its joined version: stops per-pass combines and keeps the
+ * batch held until Try again, an approved new fix version, send-back, or withdrawal.
  */
-export function hasJoinedFixRefusal(record: BatchRecord): boolean {
+export function hasJoinedFixRefusal(record: BatchRecord, taskId?: string): boolean {
   const rs = record.repairSet;
   const open = record.open;
   if (!rs || !open) return false;
@@ -250,7 +255,10 @@ export function hasJoinedFixRefusal(record: BatchRecord): boolean {
     (f) =>
       f.refusal !== undefined &&
       open.members.some(
-        (m) => (m.taskId === f.taskId || m.head === f.boundCommit) && m.head === f.refusal?.head,
+        (m) =>
+          (taskId === undefined || m.taskId === taskId) &&
+          (m.taskId === f.taskId || m.head === f.boundCommit) &&
+          m.head === f.refusal?.head,
       ),
   );
 }
@@ -385,7 +393,7 @@ export function setMemberRefusal(
 /**
  * Clear a refusal on a held member `taskId` in `repairSet`. When `cause` is
  * given, clears only a refusal of that cause so an approval check never clears
- * a combine refusal (R2).
+ * a combine refusal.
  */
 export function clearMemberRefusal(
   record: BatchRecord,

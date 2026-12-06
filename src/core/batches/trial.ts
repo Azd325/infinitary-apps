@@ -79,7 +79,7 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
   if (hold.reason !== "checks" || hold.head !== open.head || !owner.atBatchAddress(repo, open))
     return;
   if (rs?.passed?.head === open.head || open.unconfirmed || open.queued) return;
-  // R2 & U1: do not start an early run while a held member or joined fix holds an active refusal.
+  // Do not start an early run while a held member or joined fix holds an active refusal.
   if (hasMemberRefusal(record) || hasJoinedFixRefusal(record)) return;
   const repair = declarationOf(record, fix);
   if (!repair || !options.live(fix.taskId)) return;
@@ -321,7 +321,7 @@ export async function followTrial(
     record = owner.save(repo.id, setTrial(record, repair, run));
   }
   if (!approved) return record;
-  // P1: never promote or recombine while a held member's approval ended (promoting would
+  // Never promote or recombine while a held member's approval ended (promoting would
   // strip the hold and member refusals, letting the merge's last look drop the member).
   if (hasMemberRefusal(record, "approval")) return record;
   // The approved words are the commit's: a story revised since the run combines again, as
