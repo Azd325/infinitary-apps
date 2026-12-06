@@ -105,7 +105,7 @@ struct PhoneCards<Content: View>: View {
         .sensoryFeedback(.selection, trigger: deck.tickCount)
         .onAppear {
             deckBridge.flushBeforeTap = { flushHeld() }
-            deckBridge.tapFlyOff = { playTapFlyOff($0) }
+            deckBridge.tapFlyOff = { await playTapFlyOff($0) }
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
         .onChange(of: scenePhase) { _, phase in

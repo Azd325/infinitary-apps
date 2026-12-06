@@ -14,7 +14,7 @@ public enum PhoneSwipeToDecide {
     }
 }
 
-/// The motion and timing constants from INF-9611's submitted `swipe-settings` beyond those shared with `PhoneCardRowMotion`.
+/// The motion and timing constants from INF-9611's submitted `swipe-settings`.
 public enum PhoneSwipeDecideMotion {
     public static let leanDeg: Double = 8
     public static let decidePercent: Double = 0.40

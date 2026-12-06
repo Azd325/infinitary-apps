@@ -44,7 +44,7 @@ struct PhoneCardDeckSlot: Identifiable {
     var prepareSend: ((PhoneSwipeThrowTarget) async -> PhoneSwipePreparedSend?)?
     var runDirectAction: ((PhoneJSON) -> Void)?
     var flushBeforeTap: (() -> Void)?
-    var tapFlyOff: ((PhoneSwipeTapDirection) -> Void)?
+    var tapFlyOff: ((PhoneSwipeTapDirection) async -> Void)?
 }
 
 /// Observable state for Swipe to decide on Home: drag position, tap fly-off, stamp, haptic tick, popover menu, and 4s Undo hold.
@@ -564,9 +564,9 @@ extension PhoneCards {
         }
     }
 
-    /// Flies the shown card off the deck when a footer button is tapped while Swipe to decide is on:
+    /// Flies the shown card off the deck before a tapped footer button removes it from the stack:
     /// main choice toward the main side, no toward the other side, any other choice downward.
-    func playTapFlyOff(_ direction: PhoneSwipeTapDirection) {
+    func playTapFlyOff(_ direction: PhoneSwipeTapDirection) async {
         guard swipeToDecide, !deck.inFlight else { return }
         deck.inFlight = true
         let duration = reduceMotion ? PhoneSwipeDecideMotion.fadeSeconds : PhoneSwipeDecideMotion.flySeconds
@@ -590,10 +590,8 @@ extension PhoneCards {
                 }
             }
         }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(Int(duration * 1000)))
-            deck.resetDrag()
-        }
+        try? await Task.sleep(for: .milliseconds(Int(duration * 1000)))
+        deck.resetDrag()
     }
 
     private func deckStampWords(for outcome: PhoneSwipeOutcome, on card: PhoneCard) -> String {

@@ -139,6 +139,9 @@ extension PhoneCardPane {
     func putAside() {
         deckBridge?.flushBeforeTap?()
         if card.isPast { onHide(); return }
+        // An ended card's minus is Close, like its button: words in the field go with it rather than be lost.
+        // INF-5608 piece 2: so do the photos and notes in it, to a computer that takes them.
+        if card.value["ended"] != .null && (!replyWords.isEmpty || carry != .nothing && !carry.holds) { pressNote(); return }
         let label = card.value["corner"]["label"].text ?? PhoneMessages.cardLeaveAside()
         perform {
             let prepared = try await buildSwipeRequest(.putAside(label: label))
@@ -147,14 +150,15 @@ extension PhoneCardPane {
         }
     }
 
-    /// Clears the card's draft (when the request carries it), plays deck fly-off if active, and sends through `session.change`.
+    /// Plays deck fly-off while the tapped card is still on stage, clears its draft (when carried), and sends through `session.change`.
     private func dispatchPrepared(_ prepared: PhoneSwipePreparedSend, flyOff: PhoneSwipeTapDirection) async -> Bool {
+        await deckBridge?.tapFlyOff?(flyOff)
         let held = PhoneCardHeld(photos: prepared.photos, notes: prepared.notes)
+        // INF-2553: the card leaves at the tap with its words; a refusal brings it back to its place with them.
         if prepared.clearsDraft {
             if replyWords == prepared.words { reply = "" }
             held.take(from: $photos, $notes)
         }
-        deckBridge?.tapFlyOff?(flyOff)
         return await send(prepared.intent, prepared.channel, prepared.args,
                           restore: prepared.clearsDraft ? held.restoring(words: prepared.words, $reply, $photos, $notes) : nil)
     }

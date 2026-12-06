@@ -25,7 +25,7 @@ extension PhoneJourney {
         let afterRowSwipe = try await swipeHomeState()
         XCTAssertTrue(afterRowSwipe.pastActions.isEmpty, "Switch off: row swipe must answer no card: \(afterRowSwipe.pastActions)")
 
-        // 2. Settings -> Appearance: Swipe to decide starts off; turn it on and verify persistence across relaunch.
+        // 2. Settings -> Appearance: Swipe to decide starts off; turn it on via tap, verify keyboard toggle, and verify persistence across relaunch.
         tapOnPhone(app.buttons["phone-settings"])
         let appearanceRow = app.buttons["phone-settings-appearance"]
         XCTAssertTrue(appearanceRow.waitForPresence(timeout: 10), app.debugDescription)
@@ -34,6 +34,16 @@ extension PhoneJourney {
         XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(toggle.value as? String, "0", "Swipe to decide must start off by default")
         picture("swipe-settings-off")
+        waitForSteadyTarget(phoneThemeTiles)
+        // Down past Language reaches Swipe to decide; Space turns it on, Return turns it off, Space turns it back on.
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey(" ", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: toggle, timeout: 10),
+                       .completed, "Space must turn Swipe to decide on from keyboard focus")
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: toggle, timeout: 10),
+                       .completed, "Return must turn Swipe to decide off from keyboard focus")
         tapOnPhone(toggle)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: toggle, timeout: 10),
                        .completed, "Swipe to decide did not turn on")
@@ -51,7 +61,7 @@ extension PhoneJourney {
         XCTAssertEqual(toggle.value as? String, "1", "Swipe to decide must persist locally across relaunch")
         closeComputerDetails()
 
-        // 3. Deck on Home: throw right on `direct`, see Undo capsule, tap Undo -> card returns and home received nothing.
+        // 3. Deck on Home: throw right on `direct`, see Undo capsule, tap Undo -> wait past the 4s hold window and verify home received nothing.
         showCard(direct)
         waitForShownBodyRevealed()
         picture("swipe-deck")
@@ -61,24 +71,26 @@ extension PhoneJourney {
         picture("swipe-undo-capsule")
         tapOnPhone(undo)
         XCTAssertTrue(cardHeading(direct).waitForPresence(timeout: 10), "Undo must return the card to the deck")
+        try await Task.sleep(for: .milliseconds(4500))
         let afterUndo = try await swipeHomeState()
-        XCTAssertTrue(afterUndo.openIds.contains("swipe-direct"), "Undone card must remain open on the home")
-        XCTAssertNil(afterUndo.pastActions["swipe-direct"], "Undo must send nothing to the home")
+        XCTAssertTrue(afterUndo.openIds.contains("swipe-direct"), "Undone card must remain open on the home after hold window")
+        XCTAssertNil(afterUndo.pastActions["swipe-direct"], "Undo must send nothing to the home even after 4 seconds")
 
-        // 4. Throw left on `direct`: single non-danger other button (`not-now`) is pressed directly; let 4s hold expire.
+        // 4. Throw left on `direct` (`not-now`) -> enters Undo hold; immediately throw left on `menu` to open its menu,
+        //    which flushes the held `swipe-direct` choice at once without waiting 4 seconds.
         waitForShownBodyRevealed()
         throwCard(right: false, from: cardHeading(direct))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Direct left throw must enter Undo hold")
-        try await waitForHomeAction("swipe-direct", expectedActionID: "not-now")
 
-        // 5. Multi-button card (`menu`): throw left opens popover menu; tap elsewhere closes without sending;
-        //    throw left again and pick `defer` -> enters Undo hold and home receives `defer`.
+        // 5. Multi-button card (`menu`): throw left opens popover menu (and flushes `swipe-direct`);
+        //    tap elsewhere closes without sending `menu`; throw left again and pick `defer` -> let 4s hold expire.
         showCard(menu)
         waitForShownBodyRevealed()
         throwCard(right: false, from: cardHeading(menu))
         let deferRow = app.buttons["swipe-menu-row-defer"].firstMatch
         let abandonRow = app.buttons["swipe-menu-row-abandon"].firstMatch
         XCTAssertTrue(deferRow.waitForPresence(timeout: 10), "Multi-button left throw must open the popover menu: \(app.debugDescription)")
+        try await waitForHomeAction("swipe-direct", expectedActionID: "not-now")
         XCTAssertTrue(abandonRow.exists, "Menu must include the card's no row")
         XCTAssertLessThan(deferRow.frame.minY, abandonRow.frame.minY, "Card's no must sit lowest, nearest the thumb")
         picture("swipe-menu-open")
