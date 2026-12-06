@@ -103350,6 +103350,9 @@
           "firstCrewmateNoteId": {
             "type": "string"
           },
+          "firstCrewmateTaskId": {
+            "type": "string"
+          },
           "gateOpen": {
             "type": "boolean"
           },
@@ -103477,6 +103480,9 @@
             ]
           },
           "firstCrewmateNoteId": {
+            "type": "string"
+          },
+          "firstCrewmateTaskId": {
             "type": "string"
           },
           "gateOpen": {
