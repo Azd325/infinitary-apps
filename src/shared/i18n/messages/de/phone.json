@@ -697,6 +697,7 @@
   "phoneTailscaleSignUp": "Kostenloses Tailscale-Konto erstellen",
   "phoneTailscaleSignedIn": "Angemeldet als {device}.",
   "phoneTailscaleSignedInWithIP": "Angemeldet als {device} ({ip}).",
+  "phoneTailscaleStartFailed": "Tailscale konnte in dieser App nicht gestartet werden.",
   "phoneTailscaleStarting": "Tailscale wird gestartet…",
   "phoneTailscaleToggle": "Tailscale in dieser App",
   "phoneTailscaleTurnOnForJoin": "Tailscale in dieser App einschalten",

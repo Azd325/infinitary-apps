@@ -98,11 +98,9 @@ actor LibtailscaleBackend: PhoneTailscaleBackend {
 
 /// Fallback backend for simulator builds that do not link `libtailscale` and do not set `INFINITARY_TEST_TAILSCALE`.
 private actor UnavailableTailscaleBackend: PhoneTailscaleBackend {
-    func start(stateDir: URL, hostname: String) async throws {
-        throw PhoneError.refused(PhoneMessages.phoneTailscaleUnavailable())
-    }
+    func start(stateDir: URL, hostname: String) async throws {}
     func stop() async {}
-    func status() async throws -> PhoneTailscaleState { .failed(PhoneMessages.phoneTailscaleUnavailable()) }
+    func status() async throws -> PhoneTailscaleState { .unavailable }
     func loopbackProxy() async throws -> PhoneTailscaleProxy { throw PhoneError.unavailable }
 }
 

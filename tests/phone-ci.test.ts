@@ -189,9 +189,13 @@ const FETCH_BUILD = "Fetch the build this check's first job shared";
 const SHARED_BUILD_STEPS = [BUILD_ONCE, SHARE_BUILD, FETCH_BUILD];
 // INF-7175: only a dealt job keeps its passes' times for the joined part times; a call's job keeps its own record.
 const PASS_TIMES = "Keep the passes' times for the joined part times";
-// The steps a plain branch request skips: none since INF-2582, whose edited-part passes ride the
-// ordinary gate and its evidence.
-const SKIPPED_STEPS: string[] = [];
+// INF-9620 part 2: the unsigned libtailscale compile runs only when the tailscale part or a release call runs.
+const TAILSCALE_BUILD_STEPS = [
+  "Provision Go for the embedded Tailscale build",
+  "Build the phone app with embedded libtailscale (unsigned)",
+];
+// The steps a plain branch request skips when the tailscale part is not selected.
+const SKIPPED_STEPS: string[] = [...TAILSCALE_BUILD_STEPS];
 const names = (steps: Step[]) => steps.map((step) => step.name ?? step.uses ?? "");
 const isGate = (step: Step) => step.name === BOTH;
 

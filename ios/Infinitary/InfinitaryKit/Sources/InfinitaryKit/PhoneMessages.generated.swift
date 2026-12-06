@@ -3189,6 +3189,7 @@ public enum PhoneMessages {
     public static func `phoneTailscaleSignUp`() -> String { PhoneWords.format("phoneTailscaleSignUp", []) }
     public static func `phoneTailscaleSignedIn`(`device`: String) -> String { PhoneWords.format("phoneTailscaleSignedIn", [`device`]) }
     public static func `phoneTailscaleSignedInWithIP`(`device`: String, `ip`: String) -> String { PhoneWords.format("phoneTailscaleSignedInWithIP", [`device`, `ip`]) }
+    public static func `phoneTailscaleStartFailed`() -> String { PhoneWords.format("phoneTailscaleStartFailed", []) }
     public static func `phoneTailscaleStarting`() -> String { PhoneWords.format("phoneTailscaleStarting", []) }
     public static func `phoneTailscaleToggle`() -> String { PhoneWords.format("phoneTailscaleToggle", []) }
     public static func `phoneTailscaleTurnOnForJoin`() -> String { PhoneWords.format("phoneTailscaleTurnOnForJoin", []) }
@@ -9472,6 +9473,7 @@ extension PhoneWords {
         "phoneTailscaleSignUp": [],
         "phoneTailscaleSignedIn": ["device"],
         "phoneTailscaleSignedInWithIP": ["device", "ip"],
+        "phoneTailscaleStartFailed": [],
         "phoneTailscaleStarting": [],
         "phoneTailscaleToggle": [],
         "phoneTailscaleTurnOnForJoin": [],

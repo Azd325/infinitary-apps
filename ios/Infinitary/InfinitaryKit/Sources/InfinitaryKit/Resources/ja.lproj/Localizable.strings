@@ -3058,6 +3058,7 @@
 "phoneTailscaleSignUp" = "無料のTailscaleアカウントを作成";
 "phoneTailscaleSignedIn" = "%1$@としてサインイン済みです。";
 "phoneTailscaleSignedInWithIP" = "%1$@（%2$@）としてサインイン済みです。";
+"phoneTailscaleStartFailed" = "このアプリで Tailscale を開始できませんでした。";
 "phoneTailscaleStarting" = "Tailscaleを起動中…";
 "phoneTailscaleToggle" = "このアプリ内のTailscale";
 "phoneTailscaleTurnOnForJoin" = "このアプリ内のTailscaleをオンにする";

@@ -265,19 +265,25 @@ struct AddressJoin: Equatable {
             defer { transport.close() }
             do {
                 let name = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
-                let mac: JoinedMac
-                do {
-                    mac = try await transport.pair(link, name: name)
-                } catch PhoneError.unavailable where !transport.preflightAnswered {
-                    let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes)
-                    if let proxy = await tailscale.activeProxy(), !tsRoutes.isEmpty {
+                let outcome = try await PhoneTailscaleJoin.pair(
+                    link,
+                    direct: { try await transport.pair(link, name: name) },
+                    directPreflightAnswered: { transport.preflightAnswered },
+                    tailscaleEnabled: { tailscale.enabled },
+                    tailscaleProxy: { await tailscale.activeProxy() },
+                    tailscalePair: { tsRoutes, proxy in
                         let tsTransport = PinnedTransport(pin: link.pin, phone: identity, purpose: .pairing, proxy: proxy)
                         defer { tsTransport.close() }
-                        mac = try await tsTransport.pair(link, name: name, routes: tsRoutes)
-                    } else {
-                        if !tailscale.enabled, !tsRoutes.isEmpty { failedTailscaleJoinLink = link }
-                        throw PhoneError.unavailable
+                        return try await tsTransport.pair(link, name: name, routes: tsRoutes)
                     }
+                )
+                let mac: JoinedMac
+                switch outcome {
+                case .joined(let joined):
+                    mac = joined
+                case .needsTailscaleEnabled:
+                    failedTailscaleJoinLink = link
+                    throw PhoneError.unavailable
                 }
                 var next = kept; next.joined(mac)
                 try files.save(next)
@@ -577,7 +583,8 @@ struct AddressJoin: Equatable {
         guard let identity else { return }
         leaveSample()
         let session = ReadOnlySession(mac: mac, phone: identity)
-        session.tailscaleProxyProvider = { [weak self] in await self?.tailscale.activeProxy() }
+        session.tailscaleEnabledProvider = { [weak self] in self?.tailscale.enabled ?? false }
+        session.tailscaleProxyProvider = { [weak self] in await self?.tailscale.activeProxy(waitUpTo: .seconds(10)) }
         tailscale.onReady = { [weak self] in
             self?.connection?.start()
             self?.lookAtOthers()

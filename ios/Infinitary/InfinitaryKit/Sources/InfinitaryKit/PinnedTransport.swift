@@ -28,7 +28,7 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         config.urlCache = nil
         if let proxy, let port = NWEndpoint.Port(rawValue: proxy.port) {
             let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(proxy.host), port: port)
-            var socks = ProxyConfiguration(socksv5Proxy: endpoint)
+            let socks = ProxyConfiguration(socksv5Proxy: endpoint)
             socks.applyCredential(username: "tsnet", password: proxy.password)
             config.proxyConfigurations = [socks]
         } else {

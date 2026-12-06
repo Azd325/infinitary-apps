@@ -8,6 +8,7 @@ import Observation
     /// True when the current authenticated connection reached the computer through the phone's embedded Tailscale device.
     public private(set) var reachedOverTailscale = false
     /// Supplies the active embedded Tailscale loopback proxy when direct saved addresses do not answer.
+    @ObservationIgnored public var tailscaleEnabledProvider: (@MainActor () -> Bool)?
     @ObservationIgnored public var tailscaleProxyProvider: (@MainActor () async -> PhoneTailscaleProxy?)?
     public private(set) var mac: JoinedMac
     /// What the screens show: the home's last snapshot with the captain's pending intents folded over it (INF-2553).

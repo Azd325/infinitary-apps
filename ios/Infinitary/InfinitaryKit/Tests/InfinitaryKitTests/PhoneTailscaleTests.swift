@@ -1,12 +1,13 @@
 import Foundation
 import Network
 import os
+import Security
 import XCTest
 @testable import InfinitaryKit
 @testable import PhoneTestIdentity
 
 /// INF-9620 part 2: unit tests and bounded formal verification checks for embedded Tailscale routing, store,
-/// lifecycle serialization, and PinnedTransport over a SOCKS5 loopback proxy.
+/// lifecycle serialization, one-POST join fallback, and PinnedTransport over a SOCKS5 loopback proxy.
 final class PhoneTailscaleTests: XCTestCase {
     private func makeDefaults() -> UserDefaults {
         let suite = "com.getinfinitary.tests.tailscale.\(UUID().uuidString)"
@@ -55,8 +56,8 @@ final class PhoneTailscaleTests: XCTestCase {
     /// Formal verification (bounded check, Rule 1):
     /// Direct saved addresses are always tried before the Tailscale proxy route, and a Tailscale fallback never
     /// alters direct-first order on the next reconnect. Checked exhaustively over every subset of 4 explicitly
-    /// classified addresses (2 non-Tailscale, 2 Tailscale) x proxy nil/present against `PhoneTailscaleRoutePolicy.dialPlan`,
-    /// the exact function `ReadOnlySession.dial` executes.
+    /// classified addresses (2 non-Tailscale, 2 Tailscale) x tailscaleEnabled false/true against
+    /// `PhoneTailscaleRoutePolicy.dialPlan`, the exact function `ReadOnlySession.dial` executes.
     func testBoundedRoutePrecedenceDirectFirst() {
         let pool: [(address: String, expectTailscale: Bool)] = [
             ("192.168.1.10:8443", false),
@@ -64,16 +65,15 @@ final class PhoneTailscaleTests: XCTestCase {
             ("100.99.161.42:8443", true),
             ("infinitary-mac.tail1234.ts.net:8443", true),
         ]
-        let proxy = PhoneTailscaleProxy(host: "127.0.0.1", port: 54321, password: "secret")
         var checked = 0
         for mask in 0..<(1 << pool.count) {
             let entries = pool.enumerated().compactMap { (idx, entry) in (mask & (1 << idx)) != 0 ? entry : nil }
             let subset = entries.map(\.address)
             let expectedTs = Set(entries.filter(\.expectTailscale).map(\.address))
-            for maybeProxy in [nil, proxy] as [PhoneTailscaleProxy?] {
+            for enabled in [false, true] {
                 checked += 1
-                let plan1 = PhoneTailscaleRoutePolicy.dialPlan(addresses: subset, tailscaleProxy: maybeProxy)
-                let plan2 = PhoneTailscaleRoutePolicy.dialPlan(addresses: subset, tailscaleProxy: maybeProxy)
+                let plan1 = PhoneTailscaleRoutePolicy.dialPlan(addresses: subset, tailscaleEnabled: enabled)
+                let plan2 = PhoneTailscaleRoutePolicy.dialPlan(addresses: subset, tailscaleEnabled: enabled)
                 XCTAssertEqual(plan1, plan2, "Repeated reconnects must produce the exact same direct-first plan")
                 if subset.isEmpty {
                     XCTAssertTrue(plan1.isEmpty)
@@ -84,13 +84,12 @@ final class PhoneTailscaleTests: XCTestCase {
                     return
                 }
                 XCTAssertEqual(Set(directAddrs), Set(subset))
-                if maybeProxy != nil && !expectedTs.isEmpty {
+                if enabled && !expectedTs.isEmpty {
                     XCTAssertEqual(plan1.count, 2)
-                    guard case .tailscale(let tsAddrs, let stepProxy, let delay) = plan1[1] else {
+                    guard case .tailscale(let tsAddrs, let delay) = plan1[1] else {
                         XCTFail("Second step must be Tailscale fallback for subset \(subset)")
                         return
                     }
-                    XCTAssertEqual(stepProxy, proxy)
                     XCTAssertEqual(Set(tsAddrs), expectedTs)
                     XCTAssertEqual(delay, PhoneTailscaleRoutePolicy.tailscaleLead)
                     XCTAssertGreaterThan(delay, .zero, "Tailscale must start after direct attempts")
@@ -102,12 +101,18 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertEqual(checked, 32)
     }
 
+    /// Verifies lifecycle serialization when backgrounding and foregrounding rapidly, recovery when the device
+    /// becomes stopped mid-session, and restarting on sign-in-again.
     @MainActor func testControllerLifecycleStopStartSerializationAndSignInAgain() async throws {
         let defaults = makeDefaults()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("inf-ts-ctrl-\(UUID().uuidString)", isDirectory: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: root) }
         let proxy = PhoneTailscaleProxy(host: "127.0.0.1", port: 51234, password: "pw")
-        let standIn = PhoneTailscaleStandIn(state: .running(ip: "100.64.0.42", dnsName: "infinitary-iphone.tail.ts.net", keyExpiry: nil), proxy: proxy)
+        let standIn = PhoneTailscaleStandIn(
+            state: .running(ip: "100.64.0.42", dnsName: "infinitary-iphone.tail.ts.net", keyExpiry: nil),
+            proxy: proxy,
+            stopDelay: .milliseconds(40)
+        )
         let controller = PhoneTailscaleController(backend: standIn, hostname: "infinitary-iphone", defaults: defaults,
                                                   stateDirProvider: { try PhoneTailscaleStore.stateDirURL(base: root) })
 
@@ -116,30 +121,67 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertNil(nilProxy)
 
         controller.setEnabled(true)
-        let started = await waitUntil { await standIn.startCount == 1 && controller.state.isRunning }
+        let started = await waitUntil { await standIn.callLog == ["start"] && controller.state.isRunning }
         XCTAssertTrue(started)
         let active = await controller.activeProxy()
         XCTAssertEqual(active, proxy)
 
-        // Rapid background-then-foreground must serialize stop before the next start (f9).
+        // Rapid background-then-foreground must finish stop before the next start so the device is not left closed.
         controller.deactivateForBackground()
         controller.activate()
         let restarted = await waitUntil {
-            let stops = await standIn.stopCount
-            let starts = await standIn.startCount
-            return stops == 1 && starts == 2 && controller.state.isRunning
+            let log = await standIn.callLog
+            let open = await standIn.isOpen
+            return log == ["start", "stop", "start"] && open && controller.state.isRunning
         }
-        XCTAssertTrue(restarted)
+        XCTAssertTrue(restarted, "Stop must complete before the next start and leave the device open and running")
 
-        // Sign in again restarts the device to obtain a fresh AuthURL (f10).
+        // If the device becomes stopped while the session is active, refreshStatus must restart it.
+        await standIn.forceClose()
+        await controller.refreshStatus()
+        await controller.refreshStatus()
+        let recoveredLog = await standIn.callLog
+        let recoveredOpen = await standIn.isOpen
+        XCTAssertEqual(recoveredLog, ["start", "stop", "start", "start"])
+        XCTAssertTrue(recoveredOpen)
+        XCTAssertTrue(controller.state.isRunning)
+
+        // Sign in again restarts the device to obtain a fresh AuthURL.
         await standIn.setState(.needsLogin(url: "https://login.tailscale.com/a/reauth"))
         controller.signInAgain()
         let reauthReady = await waitUntil {
-            let stops = await standIn.stopCount
-            let starts = await standIn.startCount
-            return stops == 2 && starts == 3 && controller.state == .needsLogin(url: "https://login.tailscale.com/a/reauth")
+            let log = await standIn.callLog
+            return log == ["start", "stop", "start", "start", "stop", "start"]
+                && controller.state == .needsLogin(url: "https://login.tailscale.com/a/reauth")
         }
         XCTAssertTrue(reauthReady)
+    }
+
+    /// Verifies `ReadOnlySession.dial` queries `tailscaleProxyProvider` when the Tailscale step starts (after
+    /// `tailscaleLead`), not before the direct step, so a Tailscale device that finishes starting during the
+    /// direct step still dials in the first round.
+    @MainActor func testDialQueriesProxyWhenTailscaleStepStarts() async throws {
+        let (socksPort, receivedHost) = try await LocalSocks5Stub.start(expectedPassword: "late-ready-pass")
+        let phone = try ScratchPhone.identity()
+        let mac = JoinedMac(
+            addresses: ["127.0.0.1:1", "100.64.0.99:8443"],
+            pin: String(repeating: "0", count: 64),
+            deviceID: "phone-test",
+            name: "Test Mac"
+        )
+        let session = ReadOnlySession(mac: mac, phone: phone)
+        let startedAt = ContinuousClock.now
+        let readyProxy = PhoneTailscaleProxy(host: "127.0.0.1", port: socksPort, password: "late-ready-pass")
+        session.tailscaleEnabledProvider = { true }
+        session.tailscaleProxyProvider = {
+            // Unavailable at t=0 (simulating activate() just started the device); ready once direct step is underway.
+            if ContinuousClock.now - startedAt < .milliseconds(250) { return nil }
+            return readyProxy
+        }
+
+        _ = await session.dial(mac.addresses, generation: 0)
+        let host = await receivedHost()
+        XCTAssertEqual(host, "100.64.0.99:8443", "dial() must query tailscaleProxyProvider when the Tailscale step starts, not at t=0")
     }
 
     /// Exercises `PinnedTransport` through a real in-process SOCKS5 loopback proxy with `tsnet` credentials:
@@ -156,6 +198,147 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertFalse(transport.preflightAnswered)
         let host = await receivedHost()
         XCTAssertEqual(host, "100.64.0.99:8443", "PinnedTransport must dial the Tailscale target through the authenticated SOCKS5 proxy")
+    }
+
+    /// Verifies `PinnedTransport.preflightAnswered` is false when no route answers and true once a pinned route
+    /// answers `426` on `GET /connection` even when the subsequent one-use `POST /pair` fails.
+    @MainActor func testPinnedTransportPreflightAnsweredMatchesServerResponse() async throws {
+        let phone = try ScratchPhone.identity()
+        let serverIdentity = try ScratchPhone.identity()
+        let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
+
+        // 1. No route answers -> preflightAnswered stays false.
+        let unreachableLink = try JoinLink(
+            "infinitary://join?as=mac&at=127.0.0.1:1&key=\(serverPin)&code=\(String(repeating: "c", count: 43))"
+        )
+        let unreachableTransport = PinnedTransport(pin: serverPin, phone: phone, purpose: .pairing)
+        defer { unreachableTransport.close() }
+        do {
+            _ = try await unreachableTransport.pair(unreachableLink, name: "iPhone")
+            XCTFail("Expected pair to fail on closed port")
+        } catch {
+            XCTAssertFalse(unreachableTransport.preflightAnswered, "preflightAnswered must remain false when no route answered")
+        }
+
+        // 2. Pinned TLS 1.3 server answers 426 to GET /connection, then drops POST /pair -> preflightAnswered is true.
+        let (port, stopServer) = try await LocalPinnedPreflightStub.start(identity: serverIdentity.identity)
+        defer { stopServer() }
+        let answeredLink = try JoinLink(
+            "infinitary://join?as=mac&at=127.0.0.1:\(port)&key=\(serverPin)&code=\(String(repeating: "c", count: 43))"
+        )
+        let answeredTransport = PinnedTransport(pin: serverPin, phone: phone, purpose: .pairing)
+        defer { answeredTransport.close() }
+        do {
+            _ = try await answeredTransport.pair(answeredLink, name: "iPhone")
+            XCTFail("Expected pair to fail when POST /pair drops")
+        } catch {
+            XCTAssertTrue(answeredTransport.preflightAnswered, "preflightAnswered must be true once a pinned route answered 426")
+        }
+    }
+
+    /// Verifies the one-POST join rule across direct and Tailscale transports:
+    /// - If direct failed before preflight answered and Tailscale is running, fall back to Tailscale.
+    /// - If direct already answered preflight, NEVER retry the invitation POST over Tailscale.
+    /// - If direct failed before preflight answered and Tailscale is off, signal `.needsTailscaleEnabled`.
+    func testJoinFallbackRespectsOnePostRule() async throws {
+        let pin = String(repeating: "a", count: 43)
+        let link = try JoinLink(
+            "infinitary://join?as=mac&at=192.168.1.20:8443&also=100.64.0.99:8443&key=\(pin)&code=\(String(repeating: "c", count: 43))"
+        )
+        let expectedMac = JoinedMac(addresses: link.routes, pin: pin, deviceID: "dev-1", name: "Test Mac")
+        let proxy = PhoneTailscaleProxy(host: "127.0.0.1", port: 51234, password: "pw")
+
+        // Case 1: preflight did not answer + Tailscale running -> falls back to Tailscale.
+        var tsCalls = 0
+        let fallback = try await PhoneTailscaleJoin.pair(
+            link,
+            direct: { throw PhoneError.unavailable },
+            directPreflightAnswered: { false },
+            tailscaleEnabled: { true },
+            tailscaleProxy: { proxy },
+            tailscalePair: { routes, usedProxy in
+                tsCalls += 1
+                XCTAssertEqual(routes, ["100.64.0.99:8443"])
+                XCTAssertEqual(usedProxy, proxy)
+                return expectedMac
+            }
+        )
+        XCTAssertEqual(fallback, .joined(expectedMac))
+        XCTAssertEqual(tsCalls, 1)
+
+        // Case 2: preflight already answered -> MUST NOT retry invitation POST over Tailscale.
+        var forbiddenTsCalls = 0
+        do {
+            _ = try await PhoneTailscaleJoin.pair(
+                link,
+                direct: { throw PhoneError.unavailable },
+                directPreflightAnswered: { true },
+                tailscaleEnabled: { true },
+                tailscaleProxy: { proxy },
+                tailscalePair: { _, _ in
+                    forbiddenTsCalls += 1
+                    return expectedMac
+                }
+            )
+            XCTFail("Expected PhoneError.unavailable when direct preflight already answered")
+        } catch PhoneError.unavailable {
+            XCTAssertEqual(forbiddenTsCalls, 0, "One-use invitation POST must never retry over Tailscale after direct preflight answered")
+        }
+
+        // Case 3: preflight did not answer + Tailscale off -> offers turning on Tailscale.
+        let needsEnable = try await PhoneTailscaleJoin.pair(
+            link,
+            direct: { throw PhoneError.unavailable },
+            directPreflightAnswered: { false },
+            tailscaleEnabled: { false },
+            tailscaleProxy: { nil },
+            tailscalePair: { _, _ in expectedMac }
+        )
+        XCTAssertEqual(needsEnable, .needsTailscaleEnabled)
+    }
+}
+
+/// Minimal in-process TLS 1.3 server that answers HTTP 426 to `GET /connection` and closes on `POST /pair`.
+private enum LocalPinnedPreflightStub {
+    static func start(identity: SecIdentity) async throws -> (UInt16, @Sendable () -> Void) {
+        let tls = NWProtocolTLS.Options()
+        sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
+        if let secId = sec_identity_create(identity) {
+            sec_protocol_options_set_local_identity(tls.securityProtocolOptions, secId)
+        }
+        let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
+        let listener = try NWListener(using: params, on: .any)
+        let queue = DispatchQueue(label: "infinitary.test.preflight")
+        let port: UInt16 = try await withCheckedThrowingContinuation { cont in
+            let resumed = OSAllocatedUnfairLock(initialState: false)
+            listener.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    if resumed.withLock({ let was = $0; $0 = true; return !was }), let p = listener.port?.rawValue {
+                        cont.resume(returning: p)
+                    }
+                case .failed(let error):
+                    if resumed.withLock({ let was = $0; $0 = true; return !was }) {
+                        cont.resume(throwing: error)
+                    }
+                default: break
+                }
+            }
+            listener.newConnectionHandler = { conn in
+                conn.start(queue: queue)
+                conn.receive(minimumIncompleteLength: 1, maximumLength: 4096) { data, _, _, _ in
+                    let req = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                    if req.hasPrefix("GET /connection") {
+                        let reply = "HTTP/1.1 426 Upgrade Required\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                        conn.send(content: Data(reply.utf8), completion: .contentProcessed { _ in conn.cancel() })
+                    } else {
+                        conn.cancel()
+                    }
+                }
+            }
+            listener.start(queue: queue)
+        }
+        return (port, { listener.cancel() })
     }
 }
 
@@ -200,7 +383,6 @@ private actor LocalSocks5Stub {
     private static func handle(_ conn: NWConnection, expectedPassword: String, stub: LocalSocks5Stub) {
         conn.receive(minimumIncompleteLength: 2, maximumLength: 256) { data, _, _, _ in
             guard let data, data.count >= 2, data[0] == 0x05 else { conn.cancel(); return }
-            // Require username/password auth (method 0x02)
             conn.send(content: Data([0x05, 0x02]), completion: .contentProcessed { _ in
                 conn.receive(minimumIncompleteLength: 4, maximumLength: 512) { auth, _, _, _ in
                     guard let auth, auth.count >= 4, auth[0] == 0x01 else { conn.cancel(); return }
@@ -223,7 +405,6 @@ private actor LocalSocks5Stub {
                             let port = (UInt16(req[8]) << 8) | UInt16(req[9])
                             Task {
                                 await stub.record("\(ip):\(port)")
-                                // Reply with connection refused (0x05) so URLSession fails cleanly after proving proxy traversal.
                                 conn.send(content: Data([0x05, 0x05, 0x00, 0x01, 0, 0, 0, 0, 0, 0]), completion: .contentProcessed { _ in
                                     conn.cancel()
                                 })

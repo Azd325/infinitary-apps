@@ -3058,6 +3058,7 @@
 "phoneTailscaleSignUp" = "创建免费的 Tailscale 账号";
 "phoneTailscaleSignedIn" = "已作为 %1$@ 登录。";
 "phoneTailscaleSignedInWithIP" = "已作为 %1$@（%2$@）登录。";
+"phoneTailscaleStartFailed" = "无法在此 App 中启动 Tailscale。";
 "phoneTailscaleStarting" = "正在启动 Tailscale…";
 "phoneTailscaleToggle" = "应用内 Tailscale";
 "phoneTailscaleTurnOnForJoin" = "开启应用内 Tailscale";

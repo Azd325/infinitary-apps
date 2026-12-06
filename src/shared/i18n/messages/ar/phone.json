@@ -789,6 +789,7 @@
   "phoneTailscaleSignUp": "إنشاء حساب Tailscale مجاني",
   "phoneTailscaleSignedIn": "تم تسجيل الدخول باسم {device}.",
   "phoneTailscaleSignedInWithIP": "تم تسجيل الدخول باسم {device} ({ip}).",
+  "phoneTailscaleStartFailed": "تعذر بدء Tailscale في هذا التطبيق.",
   "phoneTailscaleStarting": "جارٍ تشغيل Tailscale…",
   "phoneTailscaleToggle": "Tailscale في هذا التطبيق",
   "phoneTailscaleTurnOnForJoin": "تشغيل Tailscale في هذا التطبيق",

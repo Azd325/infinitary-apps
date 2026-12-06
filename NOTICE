@@ -80,7 +80,8 @@ SOFTWARE.
 libtailscale / TailscaleKit (https://github.com/tailscale/libtailscale)
 Pinned to da5e102031f151a30e3534766ac23a903cc6f79d (tailscale.com v1.106.3).
 Statically links tailscale.com (BSD-3-Clause), wireguard-go (MIT), gVisor (Apache-2.0),
-the Go runtime (BSD-3-Clause), and indirect modules listed in
+the Go runtime (BSD-3-Clause), and the other Go modules linked into the iOS archive
+(-tags ios,ts_omit_logtail); their full copyright and license texts ship in
 ios/Infinitary/InfinitaryApp/Notices/libtailscale-NOTICE.txt.
 
 BSD 3-Clause License

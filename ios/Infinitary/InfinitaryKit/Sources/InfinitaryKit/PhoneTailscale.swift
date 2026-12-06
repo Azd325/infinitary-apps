@@ -21,6 +21,7 @@ public enum PhoneTailscaleState: Equatable, Sendable {
     case needsLogin(url: String)
     case running(ip: String?, dnsName: String?, keyExpiry: Date?)
     case keyExpired(url: String?)
+    case unavailable
     case failed(String)
 
     public var isRunning: Bool {
@@ -108,7 +109,7 @@ public enum PhoneTailscaleRoutePolicy {
 
     public enum Step: Equatable, Sendable {
         case direct([String])
-        case tailscale([String], PhoneTailscaleProxy, delay: Duration)
+        case tailscale([String], delay: Duration)
     }
 
     /// True when `address` is a Tailscale CGNAT IPv4 (`100.64.0.0/10`) or a MagicDNS `.ts.net` host.
@@ -131,15 +132,48 @@ public enum PhoneTailscaleRoutePolicy {
     /// Ordered dial plan for one connection round: saved direct addresses start immediately; Tailscale attempts
     /// join the same round after `tailscaleLead` (1.5 s) so whichever opens first wins, and the next reconnect
     /// always starts with direct addresses first again.
-    public static func dialPlan(addresses: [String], tailscaleProxy: PhoneTailscaleProxy?) -> [Step] {
+    public static func dialPlan(addresses: [String], tailscaleEnabled: Bool) -> [Step] {
         let direct = PhoneAddresses.preferred(addresses)
         var steps: [Step] = []
         if !direct.isEmpty { steps.append(.direct(direct)) }
-        if let proxy = tailscaleProxy {
+        if tailscaleEnabled {
             let ts = tailscaleAddresses(from: addresses)
-            if !ts.isEmpty { steps.append(.tailscale(ts, proxy, delay: tailscaleLead)) }
+            if !ts.isEmpty { steps.append(.tailscale(ts, delay: tailscaleLead)) }
         }
         return steps
+    }
+}
+
+/// Enforces the single-invitation-POST rule across direct and Tailscale transports:
+/// once any direct route answers preflight (`426`) and the one-use pairing POST starts,
+/// the invitation is never retried over Tailscale.
+public enum PhoneTailscaleJoin {
+    public enum Outcome: Equatable, Sendable {
+        case joined(JoinedMac)
+        case needsTailscaleEnabled
+    }
+
+    public static func pair(
+        _ link: JoinLink,
+        isolation: isolated (any Actor)? = #isolation,
+        direct: () async throws -> JoinedMac,
+        directPreflightAnswered: () -> Bool,
+        tailscaleEnabled: () -> Bool,
+        tailscaleProxy: () async -> PhoneTailscaleProxy?,
+        tailscalePair: ([String], PhoneTailscaleProxy) async throws -> JoinedMac
+    ) async throws -> Outcome {
+        do {
+            return .joined(try await direct())
+        } catch PhoneError.unavailable where !directPreflightAnswered() {
+            let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes)
+            if let proxy = await tailscaleProxy(), !tsRoutes.isEmpty {
+                return .joined(try await tailscalePair(tsRoutes, proxy))
+            }
+            if !tailscaleEnabled(), !tsRoutes.isEmpty {
+                return .needsTailscaleEnabled
+            }
+            throw PhoneError.unavailable
+        }
     }
 }
 
@@ -158,6 +192,7 @@ public enum PhoneTailscaleRoutePolicy {
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var stopTask: Task<Void, Never>?
     @ObservationIgnored private var runningSession = false
+    @ObservationIgnored private var consecutiveStatusFailures = 0
 
     public init(
         backend: any PhoneTailscaleBackend,
@@ -199,10 +234,20 @@ public enum PhoneTailscaleRoutePolicy {
     }
 
     /// Returns the active loopback SOCKS5 proxy when Tailscale in this app is enabled and running.
-    public func activeProxy() async -> PhoneTailscaleProxy? {
+    /// When `waitUpTo` is positive and the device is still starting, waits until it becomes ready, fails, or the
+    /// limit elapses so a connection round started right after `activate()` still dials Tailscale in the same round.
+    public func activeProxy(waitUpTo limit: Duration = .zero) async -> PhoneTailscaleProxy? {
         guard enabled else { return nil }
         if !runningSession { startIfNeeded() }
         if !state.isRunning { await refreshStatus() }
+        if limit > .zero, !state.isRunning {
+            let deadline = ContinuousClock.now + limit
+            while !Task.isCancelled, enabled, (state == .stopped || state == .starting), ContinuousClock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard !Task.isCancelled, enabled else { return nil }
+                await refreshStatus()
+            }
+        }
         guard state.isRunning else { return nil }
         return try? await backend.loopbackProxy()
     }
@@ -213,6 +258,12 @@ public enum PhoneTailscaleRoutePolicy {
         do {
             let next = try await backend.status()
             guard enabled, runningSession else { return }
+            consecutiveStatusFailures = 0
+            if next == .unavailable {
+                state = .unavailable
+                runningSession = false
+                return
+            }
             if next == .stopped {
                 // Recover if an earlier stop completed after status polling began.
                 let dir = try stateDirProvider()
@@ -228,7 +279,10 @@ public enum PhoneTailscaleRoutePolicy {
             }
         } catch {
             guard enabled, runningSession else { return }
-            state = .failed(error.localizedDescription)
+            consecutiveStatusFailures += 1
+            if consecutiveStatusFailures >= 3 {
+                state = .failed(error.localizedDescription)
+            }
         }
     }
 
@@ -275,34 +329,50 @@ public enum PhoneTailscaleRoutePolicy {
 }
 
 /// Stand-in Tailscale backend for unit tests and `phone.yml` simulator journeys.
+/// Models an open/closed device (`start` is a no-op while open; `stop` closes it; `status` reads `.stopped` while
+/// closed) and records call order so lifecycle serialization and stop-recovery tests verify real behavior.
 public actor PhoneTailscaleStandIn: PhoneTailscaleBackend {
     public var currentState: PhoneTailscaleState
     public let proxy: PhoneTailscaleProxy?
+    public var stopDelay: Duration
+    public private(set) var isOpen = false
     public private(set) var startCount = 0
     public private(set) var stopCount = 0
+    public private(set) var callLog: [String] = []
 
     public init(state: PhoneTailscaleState = .running(ip: "100.64.0.42", dnsName: "infinitary-iphone.tail.ts.net", keyExpiry: nil),
-                proxy: PhoneTailscaleProxy? = nil) {
+                proxy: PhoneTailscaleProxy? = nil,
+                stopDelay: Duration = .zero) {
         self.currentState = state
         self.proxy = proxy
+        self.stopDelay = stopDelay
     }
 
     public func setState(_ state: PhoneTailscaleState) { currentState = state }
+    public func setStopDelay(_ delay: Duration) { stopDelay = delay }
+    public func forceClose() { isOpen = false }
 
     public func start(stateDir: URL, hostname: String) async throws {
+        guard !isOpen else { return }
+        isOpen = true
         startCount += 1
+        callLog.append("start")
     }
 
     public func stop() async {
+        if stopDelay > .zero { try? await Task.sleep(for: stopDelay) }
+        isOpen = false
         stopCount += 1
+        callLog.append("stop")
     }
 
     public func status() async throws -> PhoneTailscaleState {
-        currentState
+        guard isOpen else { return .stopped }
+        return currentState
     }
 
     public func loopbackProxy() async throws -> PhoneTailscaleProxy {
-        guard let proxy else { throw PhoneError.unavailable }
+        guard isOpen, let proxy else { throw PhoneError.unavailable }
         return proxy
     }
 }

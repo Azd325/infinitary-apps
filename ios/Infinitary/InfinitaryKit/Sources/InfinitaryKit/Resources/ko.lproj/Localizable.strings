@@ -3058,6 +3058,7 @@
 "phoneTailscaleSignUp" = "무료 Tailscale 계정 만들기";
 "phoneTailscaleSignedIn" = "%1$@(으)로 로그인됨.";
 "phoneTailscaleSignedInWithIP" = "%1$@(%2$@)(으)로 로그인됨.";
+"phoneTailscaleStartFailed" = "이 앱에서 Tailscale을 시작할 수 없습니다.";
 "phoneTailscaleStarting" = "Tailscale 시작 중…";
 "phoneTailscaleToggle" = "이 앱의 Tailscale";
 "phoneTailscaleTurnOnForJoin" = "이 앱의 Tailscale 켜기";

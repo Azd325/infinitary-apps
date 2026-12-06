@@ -3058,6 +3058,7 @@
 "phoneTailscaleSignUp" = "Criar uma conta gratuita do Tailscale";
 "phoneTailscaleSignedIn" = "Conectado como %1$@.";
 "phoneTailscaleSignedInWithIP" = "Conectado como %1$@ (%2$@).";
+"phoneTailscaleStartFailed" = "Não foi possível iniciar o Tailscale neste app.";
 "phoneTailscaleStarting" = "Iniciando o Tailscale…";
 "phoneTailscaleToggle" = "Tailscale neste app";
 "phoneTailscaleTurnOnForJoin" = "Ativar Tailscale neste app";

@@ -674,6 +674,7 @@
   "phoneTailscaleSignUp": "無料のTailscaleアカウントを作成",
   "phoneTailscaleSignedIn": "{device}としてサインイン済みです。",
   "phoneTailscaleSignedInWithIP": "{device}（{ip}）としてサインイン済みです。",
+  "phoneTailscaleStartFailed": "このアプリで Tailscale を開始できませんでした。",
   "phoneTailscaleStarting": "Tailscaleを起動中…",
   "phoneTailscaleToggle": "このアプリ内のTailscale",
   "phoneTailscaleTurnOnForJoin": "このアプリ内のTailscaleをオンにする",

@@ -112,8 +112,10 @@ struct PhoneTailscaleSection: View {
             return PhoneMessages.phoneTailscaleSignedIn(device: tailscale.hostname)
         case .keyExpired:
             return PhoneMessages.phoneTailscaleKeyExpired()
-        case .failed:
+        case .unavailable:
             return PhoneMessages.phoneTailscaleUnavailable()
+        case .failed:
+            return PhoneMessages.phoneTailscaleStartFailed()
         }
     }
 }

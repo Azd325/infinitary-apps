@@ -4,18 +4,45 @@ import os
 import XCTest
 
 /// INF-9620 part 2: embedded Tailscale in this app on the phone, using the stand-in Tailscale backend and a real
-/// local SOCKS5 proxy forwarding to the test home when direct addresses are bypassed.
+/// local SOCKS5 proxy forwarding a 100.64.x.x address to the test home when the direct route cannot answer.
 extension PhoneJourney {
-    /// Verifies Settings -> Devices -> Tailscale in this app: off by default with the free-account sign-up link,
-    /// toggling on shows the signed-in device name and IP under the running stand-in with a real SOCKS5 proxy,
-    /// and expired key shows Sign in again.
+    /// Verifies:
+    /// 1. First join with an unreachable direct address and a 100.64.x.x Tailscale address while Tailscale is off
+    ///    offers "Turn on Tailscale in this app" on the join error banner, retries the unspent link through the real
+    ///    authenticated SOCKS5 proxy once enabled, and reaches "Live over Tailscale" with confirmed proxy traffic.
+    /// 2. Settings -> Devices -> Tailscale in this app shows the signed-in device and IP when on, the free-account
+    ///    sign-up link when toggled off, and "Sign in again" when the key expires.
+    /// 3. Joining a second computer whose direct route answers connects directly ("Live"), proving direct-first
+    ///    precedence and multi-computer support.
     func testTailscaleInApp() async throws {
-        let proxyPort = try await TailscaleJourneySocks5Proxy.start(password: "journey-socks-pass")
+        let proxy = try await TailscaleJourneySocks5Proxy.start(password: "journey-socks-pass")
+        defer { proxy.stop() }
         app.launchEnvironment["INFINITARY_TEST_TAILSCALE"] = "running"
-        app.launchEnvironment["INFINITARY_TEST_TAILSCALE_PROXY"] = "127.0.0.1:\(proxyPort):journey-socks-pass"
+        app.launchEnvironment["INFINITARY_TEST_TAILSCALE_PROXY"] = "127.0.0.1:\(proxy.port):journey-socks-pass"
         try await launchFresh()
-        try await join()
 
+        // Leg 1: Direct route cannot answer (127.0.0.1:1); Tailscale address (100.64.0.99:<homePort>) is served only
+        // through the authenticated SOCKS5 proxy. With Tailscale off by default, the join error banner offers turning
+        // on Tailscale in this app and retries the unspent invitation automatically once running.
+        let invitation = try await home("link")
+        let directLink = try XCTUnwrap(invitation["link"] as? String)
+        let tailscaleOnlyLink = try rewriteForTailscaleOnly(directLink)
+        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: tailscaleOnlyLink)))
+        let confirm = app.buttons["confirm-join"].firstMatch
+        XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
+        waitUntilHittable(app.alerts.buttons["Cancel"].firstMatch)
+        tapOnPhone(confirm)
+
+        let turnOnForJoin = app.buttons["join-turn-on-tailscale"]
+        XCTAssertTrue(turnOnForJoin.waitForPresence(timeout: 15),
+                      "Failed join with a Tailscale address while Tailscale is off must offer Turn on Tailscale in this app: \(app.debugDescription)")
+        picture("tailscale-join-error")
+        tapOnPhone(turnOnForJoin)
+
+        reach("Live over Tailscale", timeout: 25)
+        XCTAssertGreaterThan(proxy.forwardedCount, 0, "Connection must have traversed the authenticated SOCKS5 proxy")
+
+        // Leg 2: Settings -> Devices -> Tailscale in this app (on -> off -> on).
         let settings = app.buttons["phone-settings"]
         XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(settings)
@@ -27,11 +54,7 @@ extension PhoneJourney {
         XCTAssertTrue(section.waitForPresence(timeout: 10), app.debugDescription)
         let toggle = app.switches["tailscale-toggle"]
         XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(toggle.value as? String, "0", "Tailscale in this app must start off by default")
-        XCTAssertTrue(app.links["tailscale-signup"].exists, "Free Tailscale account sign-up link must show while off")
-        picture("tailscale-settings-off")
-
-        tapOnPhone(toggle)
+        XCTAssertEqual(toggle.value as? String, "1", "Tailscale in this app must be on after join-banner enable")
         let state = app.staticTexts["tailscale-state"]
         XCTAssertTrue(state.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(
@@ -41,7 +64,29 @@ extension PhoneJourney {
         )
         picture("tailscale-settings-on")
 
-        // Relaunch with key-expired stand-in and confirm Sign in again shows.
+        tapOnPhone(toggle)
+        XCTAssertEqual(
+            waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: toggle, timeout: 10),
+            .completed,
+            "Toggling off Tailscale in this app must switch it off"
+        )
+        XCTAssertTrue(app.links["tailscale-signup"].waitForPresence(timeout: 10),
+                      "Free Tailscale account sign-up link must show while off")
+        picture("tailscale-settings-off")
+
+        tapOnPhone(toggle)
+        XCTAssertEqual(
+            waitForPhonePredicate(NSPredicate(format: "label CONTAINS '100.64.0.42'"), object: state, timeout: 10),
+            .completed,
+            "Re-enabling Tailscale in this app must return to signed-in state: \(state.label)"
+        )
+        closeComputerDetails()
+
+        // Leg 3: Direct-first precedence when a direct route answers (also exercises a second computer).
+        try await submitLink()
+        reach("Live", timeout: 20)
+
+        // Leg 4: Relaunch with key-expired stand-in and confirm Sign in again shows.
         app.terminate()
         app.launchEnvironment["INFINITARY_TEST_TAILSCALE"] = "key-expired"
         app.launch()
@@ -54,14 +99,42 @@ extension PhoneJourney {
         picture("tailscale-settings-expired")
         closeComputerDetails()
     }
+
+    /// Rewrites a test-home join link (`at=127.0.0.1:<port>`) so its direct address is unreachable (`127.0.0.1:1`)
+    /// and its `also` address is a Tailscale CGNAT address (`100.64.0.99:<port>`) reachable only through the proxy.
+    private func rewriteForTailscaleOnly(_ link: String) throws -> String {
+        var components = try XCTUnwrap(URLComponents(string: link))
+        var items = components.queryItems ?? []
+        let atValue = try XCTUnwrap(items.first(where: { $0.name == "at" })?.value)
+        let port = try XCTUnwrap(atValue.split(separator: ":").last).description
+        items.removeAll { $0.name == "at" || $0.name == "also" }
+        items.append(URLQueryItem(name: "at", value: "127.0.0.1:1"))
+        items.append(URLQueryItem(name: "also", value: "100.64.0.99:\(port)"))
+        components.queryItems = items
+        return try XCTUnwrap(components.url?.absoluteString)
+    }
 }
 
 /// Minimal authenticated RFC 1928/1929 SOCKS5 proxy on 127.0.0.1 for the Tailscale stand-in journey.
-private enum TailscaleJourneySocks5Proxy {
-    static func start(password: String) async throws -> UInt16 {
+private final class TailscaleJourneySocks5Proxy: @unchecked Sendable {
+    let port: UInt16
+    private let listener: NWListener
+    private let forwarded = OSAllocatedUnfairLock(initialState: 0)
+
+    var forwardedCount: Int { forwarded.withLock { $0 } }
+
+    private init(port: UInt16, listener: NWListener) {
+        self.port = port
+        self.listener = listener
+    }
+
+    func stop() { listener.cancel() }
+
+    static func start(password: String) async throws -> TailscaleJourneySocks5Proxy {
         let listener = try NWListener(using: .tcp, on: .any)
         let queue = DispatchQueue(label: "infinitary.journey.socks5")
-        return try await withCheckedThrowingContinuation { cont in
+        let forwarded = OSAllocatedUnfairLock(initialState: 0)
+        let readyPort: UInt16 = try await withCheckedThrowingContinuation { cont in
             let resumed = OSAllocatedUnfairLock(initialState: false)
             listener.stateUpdateHandler = { state in
                 switch state {
@@ -78,13 +151,19 @@ private enum TailscaleJourneySocks5Proxy {
             }
             listener.newConnectionHandler = { client in
                 client.start(queue: queue)
-                handle(client, password: password, queue: queue)
+                handle(client, password: password, queue: queue, forwarded: forwarded)
             }
             listener.start(queue: queue)
         }
+        let proxy = TailscaleJourneySocks5Proxy(port: readyPort, listener: listener)
+        listener.newConnectionHandler = { client in
+            client.start(queue: queue)
+            handle(client, password: password, queue: queue, forwarded: proxy.forwarded)
+        }
+        return proxy
     }
 
-    private static func handle(_ client: NWConnection, password: String, queue: DispatchQueue) {
+    private static func handle(_ client: NWConnection, password: String, queue: DispatchQueue, forwarded: OSAllocatedUnfairLock<Int>) {
         client.receive(minimumIncompleteLength: 2, maximumLength: 256) { data, _, _, _ in
             guard let data, data.count >= 2, data[0] == 0x05 else { client.cancel(); return }
             client.send(content: Data([0x05, 0x02]), completion: .contentProcessed { _ in
@@ -110,6 +189,7 @@ private enum TailscaleJourneySocks5Proxy {
                             upstream.stateUpdateHandler = { state in
                                 switch state {
                                 case .ready:
+                                    forwarded.withLock { $0 += 1 }
                                     client.send(content: Data([0x05, 0x00, 0x00, 0x01, 127, 0, 0, 1, req[8], req[9]]), completion: .contentProcessed { _ in
                                         pipe(from: client, to: upstream)
                                         pipe(from: upstream, to: client)
