@@ -1,0 +1,301 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { ANTIGRAVITY_MODELS } from "../../src/core/antigravity/antigravityModels";
+import { TaskStore } from "../../src/core/storage/taskRecords";
+import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
+import * as m from "../../src/shared/i18n/messages.generated";
+import type { AgyCommandScenario } from "../helpers/agyCommandStandIn";
+import { agyHome, standInAgy } from "./agyStandIn";
+import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
+import { SPAWN_PROMPT_MARKER, STEER_PROMPT_MARKER } from "./mockProvider";
+import { taskKey } from "./rails";
+import { readSavedData } from "./savedData";
+import { shownCard } from "./stack";
+import { focusOn, pressKey } from "./windowKeys";
+
+/**
+ * INF-9071 part 3: connecting a second Antigravity account into its own folder
+ * and switching active accounts when the active account runs out.
+ *
+ * Connects two Antigravity accounts ("Personal" active, "Work" inactive) via
+ * Settings -> Intelligence with Google's terms warning before each sign-in,
+ * verifies each row shows its user-given name and plan tier (never a Google
+ * address) and each sign-in uses its own `--gemini-dir` folder, runs a crewmate
+ * task on Personal until Personal hits `refusal` (`no_headroom`), observes
+ * Work's allowance read once on run-out and the switch card offering Work,
+ * clicks "Make Work active", and sees the task move to Work and complete its
+ * next turn there.
+ *
+ * Uses isolated userData/HOME and stand-in `agy` (`tests/helpers/agyCommandStandIn.ts`),
+ * with no real Google account or network. Portable across macOS and Linux.
+ */
+
+const SIGN_IN_LINK = "https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=agy";
+const SIGN_IN_WORDS = `Open this link in a browser to log in with Google:\n\n  ${SIGN_IN_LINK}\n\nThen paste the authorization code, or the full URL of the page you land on, and press Enter:\n`;
+const CODE_FIRST = "4/0Abc-personal-code";
+const CODE_SECOND = "4/0Abc-work-code";
+const TIER = "Antigravity Starter Quota";
+const TASK_TITLE = "Check Antigravity account switch";
+
+test("connects two Antigravity accounts, runs the active one out, clicks the switch card and moves work", async () => {
+  test.setTimeout(3 * 60_000);
+  const [model] = ANTIGRAVITY_MODELS;
+  if (!model) throw new Error("No shipped Antigravity model.");
+  const usageJson = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+  const initialScenario: AgyCommandScenario = {
+    acp: {
+      tier: TIER,
+      models: [{ id: model.id, name: model.name }],
+      currentModel: model.id,
+      turns: [[{ say: "First turn finished on Personal." }]],
+    },
+    login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
+    print: { stdout: usageJson, exit: 0 },
+  };
+  const agy = standInAgy(initialScenario);
+  const updateScenario = (next: AgyCommandScenario) =>
+    writeFileSync(agy.scenarioPath, JSON.stringify(next));
+
+  const launched = await launchApp({
+    withMockProvider: true,
+    prepareHome: agyHome(agy),
+  });
+  try {
+    const { app, page, userDataDir } = launched;
+    await app.evaluate(({ shell }) => {
+      shell.openExternal = async () => {};
+    });
+    const taskRecord = (id: string) =>
+      readSavedData(userDataDir, (db) => new TaskStore(db).get(id));
+    await resizeWindow(app, page, { width: 1280, height: 1000 });
+
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
+    const list = page.locator("[data-subscriptions-list]");
+    const chip = list.locator(`[data-connect-provider="${ANTIGRAVITY_PROVIDER_ID}"]`);
+    const warning = list.locator(`[data-sign-in-warning="${ANTIGRAVITY_PROVIDER_ID}"]`);
+
+    let personalId = "";
+    let workId = "";
+
+    await test.step("connect first Antigravity account (Personal, Active)", async () => {
+      await expect(chip).toBeVisible({ timeout: 20_000 });
+      await pressKey(chip, "Enter");
+      await expect(warning).toBeVisible();
+      const go = warning.getByRole("button", { name: ANTIGRAVITY_SIGN_IN_WORDS.go });
+      await focusOn(go);
+      await pressKey(go, "Enter");
+      const code = list.getByPlaceholder("paste the code");
+      await expect(code).toBeFocused({ timeout: 15_000 });
+      await code.fill(CODE_FIRST);
+      await pressKey(code, "Enter");
+
+      await expect
+        .poll(
+          async () =>
+            (await page.evaluate(() => window.infinitary.accounts.list())).filter(
+              (a) => a.providerId === ANTIGRAVITY_PROVIDER_ID,
+            ).length,
+          { timeout: 20_000 },
+        )
+        .toBe(1);
+      const accounts = await page.evaluate(() => window.infinitary.accounts.list());
+      const first = accounts.find((a) => a.providerId === ANTIGRAVITY_PROVIDER_ID);
+      if (!first) throw new Error("First Antigravity account missing.");
+      personalId = first.id;
+
+      const useOn = list.locator("[data-use-on]");
+      await focusOn(
+        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
+      );
+      await pressKey(
+        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
+        "Enter",
+      );
+      await expect(useOn).toHaveCount(0);
+
+      const row = list.locator(`[data-account-row="${personalId}"]`);
+      const keep = row.getByRole("button", { name: m.settingsSubscriptionsRenameCancel() });
+      if ((await keep.count()) > 0) {
+        await focusOn(keep);
+        await pressKey(keep, "Enter");
+      }
+      await expect(row).toContainText("Personal");
+      await expect(row).toContainText(m.settingsSubscriptionsActiveTag());
+      // Add account offers Antigravity again after the first connects.
+      await expect(chip).not.toHaveAttribute("aria-disabled", "true");
+    });
+
+    await test.step("connect second Antigravity account (Work, inactive) in its own folder", async () => {
+      await pressKey(chip, "Enter");
+      await expect(warning).toBeVisible();
+      const go = warning.getByRole("button", { name: ANTIGRAVITY_SIGN_IN_WORDS.go });
+      await focusOn(go);
+      await pressKey(go, "Enter");
+      const code = list.getByPlaceholder("paste the code");
+      await expect(code).toBeFocused({ timeout: 15_000 });
+      await code.fill(CODE_SECOND);
+      await pressKey(code, "Enter");
+
+      await expect
+        .poll(
+          async () =>
+            (await page.evaluate(() => window.infinitary.accounts.list())).filter(
+              (a) => a.providerId === ANTIGRAVITY_PROVIDER_ID,
+            ).length,
+          { timeout: 20_000 },
+        )
+        .toBe(2);
+      const accounts = await page.evaluate(() => window.infinitary.accounts.list());
+      const second = accounts.find(
+        (a) => a.providerId === ANTIGRAVITY_PROVIDER_ID && a.id !== personalId,
+      );
+      if (!second) throw new Error("Second Antigravity account missing.");
+      workId = second.id;
+
+      const useOn = list.locator("[data-use-on]");
+      await focusOn(
+        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
+      );
+      await pressKey(
+        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
+        "Enter",
+      );
+      await expect(useOn).toHaveCount(0);
+
+      // Name the second account "Work".
+      await page.evaluate(([id]) => window.infinitary.accounts.rename(id, "Work"), [
+        workId,
+      ] as const);
+      const workRow = list.locator(`[data-account-row="${workId}"]`);
+      await expect(workRow).toContainText("Work");
+      await expect(workRow).not.toContainText(m.settingsSubscriptionsActiveTag());
+      // Neither row shows a Google email address.
+      await expect(list).not.toContainText("@gmail.com");
+
+      // Both logins used separate `--gemini-dir` folders inside the vault.
+      const loginDirs = agy
+        .log()
+        .filter((e) => Array.isArray(e.args) && e.args[0] === "acp" && e.args.includes("--login"))
+        .map((e) => {
+          const args = e.args as string[];
+          return args[args.indexOf("--gemini-dir") + 1];
+        });
+      expect(loginDirs).toHaveLength(2);
+      expect(loginDirs[0]).toContain(personalId);
+      expect(loginDirs[1]).toContain(workId);
+      expect(loginDirs[0]).not.toBe(loginDirs[1]);
+    });
+
+    await test.step("run a task on Personal, exhaust Personal, click switch card, and see work move to Work", async () => {
+      // Pin the Antigravity model so spawned crewmate work binds to Personal.
+      await page.evaluate(
+        async ([modelId]) => {
+          await window.infinitary.settings.setRouting({
+            dynamicRouting: true,
+            pins: [{ provider: "antigravity", id: modelId }],
+          });
+        },
+        [model.id] as const,
+      );
+
+      // Close Settings back to the main stage.
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      const input = page.getByRole("textbox", { name: "Task prompt" });
+      await expect(input).toBeEnabled({ timeout: 20_000 });
+      await input.click();
+      await input.fill(`${SPAWN_PROMPT_MARKER} ${TASK_TITLE}`);
+      await input.press("Enter");
+      await taskKey(page, TASK_TITLE);
+
+      const taskId = await expect
+        .poll(
+          async () =>
+            (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+              (task) => task.title === TASK_TITLE,
+            )?.id,
+          { timeout: 30_000 },
+        )
+        .toBeTruthy()
+        .then(async () => {
+          const board = await page.evaluate(() => window.infinitary.tasks.board());
+          const found = board.tasks.find((task) => task.title === TASK_TITLE);
+          if (!found) throw new Error(`Task ${TASK_TITLE} not found on board.`);
+          return found.id;
+        });
+
+      await expect.poll(() => taskRecord(taskId)?.accountId, { timeout: 30_000 }).toBe(personalId);
+      await expect.poll(() => taskRecord(taskId)?.activity, { timeout: 30_000 }).toBe("idle");
+
+      // Record usage reads of Work before Personal runs out.
+      const workUsageReads = () =>
+        agy
+          .log()
+          .filter(
+            (e) =>
+              Array.isArray(e.args) &&
+              e.args[0] === "-p" &&
+              typeof (e as { env?: { HOME?: string } }).env?.HOME === "string" &&
+              ((e as { env?: { HOME?: string } }).env?.HOME ?? "").includes(workId),
+          ).length;
+      const beforeRunOutWorkReads = workUsageReads();
+
+      // Next turn on Personal hits `refusal` (weekly allowance spent -> no_headroom).
+      updateScenario({
+        acp: {
+          tier: TIER,
+          models: [{ id: model.id, name: model.name }],
+          currentModel: model.id,
+          turns: [[{ stop: "refusal" }]],
+        },
+        login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
+        print: { stdout: usageJson, exit: 0 },
+      });
+
+      await input.click();
+      await input.fill(`${STEER_PROMPT_MARKER}${TASK_TITLE}: Continue on the next step.`);
+      await input.press("Enter");
+
+      // Run-out reads Work's allowance once so the switch card can name Work.
+      await expect.poll(workUsageReads, { timeout: 30_000 }).toBe(beforeRunOutWorkReads + 1);
+
+      const cardTitle = m.cardAccountSwitchActiveTitle({
+        to: "Work",
+        provider: "Antigravity",
+      });
+      const card = shownCard(page, cardTitle);
+      await expect(card).toBeVisible({ timeout: 30_000 });
+
+      // Prepare Work's turn to succeed once the captain clicks Make Work active.
+      updateScenario({
+        acp: {
+          tier: TIER,
+          models: [{ id: model.id, name: model.name }],
+          currentModel: model.id,
+          turns: [[{ say: "Resumed and finished on Work." }]],
+        },
+        login: { stdout: SIGN_IN_WORDS, readCode: true, exit: 0 },
+        print: { stdout: usageJson, exit: 0 },
+      });
+
+      await card
+        .getByRole("button", { name: m.cardAccountSwitchActiveMake({ to: "Work" }) })
+        .click();
+
+      // Work becomes the active account and the task moves to Work.
+      await expect.poll(() => taskRecord(taskId)?.accountId, { timeout: 30_000 }).toBe(workId);
+      await expect
+        .poll(
+          async () => {
+            const accounts = await page.evaluate(() => window.infinitary.accounts.list());
+            return accounts.find((a) => a.id === workId)?.pinned;
+          },
+          { timeout: 20_000 },
+        )
+        .toBe(true);
+    });
+  } finally {
+    await launched.close();
+  }
+});

@@ -46,7 +46,13 @@ export class AntigravityHome {
     | undefined;
   private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
   private kept: Pick<IntegrationsService, "kept"> | undefined;
-  private vault: Pick<AccountVault, "list" | "get" | "cutOff" | "health" | "binding"> | undefined;
+  private vault:
+    | Pick<
+        AccountVault,
+        "list" | "get" | "cutOff" | "health" | "binding" | "pinnedAccount" | "onCutOffChange"
+      >
+    | undefined;
+  private stopCutOffWatch: (() => void) | undefined;
   private served: Pick<ServedModels, "refresh"> | undefined;
   /** The vault's folder of account folders, each account's at `<provider>/<account id>`. */
   private accountsDir: string | undefined;
@@ -67,7 +73,7 @@ export class AntigravityHome {
     private readonly standIns: {
       launch?: AgyLaunch;
       home?: AntigravitySessionDeps["home"];
-      readUsage?: () => Promise<UsageRead>;
+      readUsage?: (account?: { id: string; geminiDir?: string }) => Promise<UsageRead>;
       program?: AgyProgram;
       checkTimeoutMs?: number;
       now?: () => number;
@@ -109,10 +115,22 @@ export class AntigravityHome {
         (accountId) => vault.cutOff(accountId)?.class === "signed_out",
         (accountId) => this.folderOf(accountId),
       ),
+      activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
       record: (accountId, window) => pushed.record(accountId, window),
       onWorkingRead: () => void quota.refresh("pushed"),
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
+    });
+    this.stopCutOffWatch?.();
+    this.stopCutOffWatch = vault.onCutOffChange((accountId) => {
+      if (vault.get(accountId)?.providerId !== ANTIGRAVITY_PROVIDER_ID) return;
+      if (vault.cutOff(accountId)?.class === "no_headroom") {
+        if (vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID) === accountId) {
+          void this.allowance?.onActiveRunOut(accountId);
+        }
+      } else {
+        this.allowance?.clearRunOut(accountId);
+      }
     });
   }
 
@@ -171,8 +189,9 @@ export class AntigravityHome {
   }
 
   /**
-   * Asks the program what it offers each Antigravity account, one account
-   * at a time and with no conversation (`AntigravityAuthBackend.checkOffers`).
+   * Asks the program what it offers the active Antigravity account, with no
+   * conversation (`AntigravityAuthBackend.checkOffers`). Inactive accounts are
+   * left alone until the person presses Check for new models (`checkAccount`).
    * A paused account and one a session found signed out are left alone.
    * A changed list re-reads that account's served models; a new plan tier
    * re-reads its row. Any other answer keeps the offers in hand and logs
@@ -226,11 +245,10 @@ export class AntigravityHome {
   }
 
   private async runChecks(staleOnly: boolean): Promise<void> {
-    for (const { id } of this.vault?.list(ANTIGRAVITY_PROVIDER_ID) ?? []) {
-      if (staleOnly && this.fresh(id)) continue;
-      const checked = await this.checkOne(id);
-      if (checked !== "left" && checked.outcome === "skipped") return;
-    }
+    const activeId = this.vault?.pinnedAccount(ANTIGRAVITY_PROVIDER_ID);
+    if (!activeId) return;
+    if (staleOnly && this.fresh(activeId)) return;
+    await this.checkOne(activeId);
   }
 
   /** One account's check, or `left` when the account is not one to check now. */
