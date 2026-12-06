@@ -224,6 +224,7 @@ Es gibt keine Gesamtnote.
 Eine Änderung kann dir Dateien zum Behalten mitbringen, etwa ein Dokument, das sie bearbeitet, oder ein daraus erstelltes Bild.
 Jede hat eine Zeile mit **Sichern**, und nichts erreicht deinen Computer, bevor du darauf drückst.
 Brauchen die Worte der Karte den Platz, klappen zwei oder mehr Dateien zu einer Zeile ein, die sie nennt, mit **Alle anzeigen** und **Alle sichern**.
+Ein PDF, eine Aufnahme, ein Bild oder ein Ton hat außerdem **Ansehen**, das die Datei im eigenen Betrachter der App über dem Fenster öffnet: Blättere oder zoome in einem PDF mit den Pfeiltasten und + oder -, spiel eine Aufnahme mit der Leertaste ab, sichere sie von dort und drück Esc zum Schließen.
 Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sagt, wenn eine Datei aus einer früheren Version erstellt wurde.
 
 **Die Schaltflächen.**
@@ -257,4 +258,5 @@ Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl 
 Eine Karte, die du beantwortet hast, bleibt erhalten.
 Öffne ihre Aufgabe und wähl den Tab **Karten**, um sie noch einmal zu lesen, zusammen mit dem, was du gewählt hast.
 Wenn die Karte Dateien enthielt, erscheinen sie wieder darunter mit **Sichern** (oder **Öffnen**, sobald gesichert) und **Alle sichern**, wenn sie eingeklappt sind, jeweils aus der neuesten Version der Karte; nichts wird kopiert, bis du darauf drückst.
+Ein PDF, eine Aufnahme, ein Bild oder ein Ton hat dort auch **Ansehen**.
 Auch [die ganze Unterhaltung](/de/the-first-mate/#the-whole-conversation) listet in ihrer Ansicht **Karten** die Karten, die du beantwortet hast.

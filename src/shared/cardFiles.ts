@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CARD_FILE_KINDS } from "./viewableFiles.ts";
 
 /**
  * Files for the captain on a card (docs/card-authoring.md, "Files for the
@@ -57,6 +58,13 @@ export const cardFileSchema = z.strictObject({
    * without it (`legacyCardSnapshot`).
    */
   origin: z.enum(["change", "made", "earlier"]).optional(),
+  /**
+   * What the file's own bytes said when the host kept it (`viewableType`):
+   * a PDF, a video, a picture or a sound, which the row offers View for, or
+   * `other`. A view whose hello lacks `card-file-kind` gets the file
+   * without it (`withoutFileKinds`); a file kept before has none.
+   */
+  kind: z.enum(CARD_FILE_KINDS).optional(),
 });
 export type CardFile = z.infer<typeof cardFileSchema>;
 export type CardFileOrigin = NonNullable<CardFile["origin"]>;
