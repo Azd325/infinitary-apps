@@ -950,26 +950,38 @@ export class CardActions {
     };
     // Where no author hears the choice - the app carried it out, or nobody
     // reads it - the first mate is told once, with what went with it, the
-    // words typed in the field alone included: on Dec 5 words typed beside
-    // a crewmate's Merge reached no turn, so the first mate could not name
-    // that card as the source of the work they asked for (INF-9547). An
-    // answer task's own close carries it on the first mate's closing notice.
-    // On the app's own card for a crewmate's ask, what the captain wrote
-    // with a button goes to that crewmate instead, beside the outcome its
-    // ask hears on its own (`Card.answeredBy`). The browser-gone button's
-    // crewmate already hears the answers and words with its outcome
-    // (`withoutCarried`), so the first mate hears only what else went with it.
+    // words typed in the field alone included, so work it files from them
+    // can name this card as its source (INF-9547). An answer task's own
+    // close carries it on the first mate's closing notice. On the app's own
+    // card for a crewmate's ask, what the captain wrote with a button goes
+    // to that crewmate instead, beside the outcome its ask hears on its own
+    // (`Card.answeredBy`). Two buttons already carry the words to a reader,
+    // so the first mate hears only what else went with them: an open-browser
+    // or saved sign-in button whose browser is gone at the press tells its
+    // crewmate (`withoutCarried`), and a standing yes wakes the first mate
+    // with the whole choice once its write is sent (`standingYes`).
     const asker =
       card.author === "host" && card.taskId && cardAnswerer(card) === "crewmate"
         ? card.taskId
         : undefined;
     const written = anythingElseOf(answers) !== undefined;
-    const crewmateHearsWords = effect?.kind === "open" && effect.target === "browser";
+    const wordsHeardElsewhere =
+      (effect?.kind === "open" &&
+        effect.target === "browser" &&
+        card.taskId !== undefined &&
+        card.attachment?.kind === "browser" &&
+        card.attachment.taskId === card.taskId &&
+        this.browsers.cardBrowserGone(card.taskId, card.attachment) !== undefined) ||
+      (effect?.kind === "request_write" &&
+        !effect.integration &&
+        card.author === "crewmate" &&
+        effect.standing !== undefined &&
+        source === "chrome");
     const tellFirstmate = () => {
       if (closedAnswer) return;
       if (asker && source === "chrome" && (kept || written))
         this.steerChoice(asker, card, source, choice, undefined, kept, true);
-      else if (crewmateHearsWords) {
+      else if (wordsHeardElsewhere) {
         if (!kept) return;
         const { answers: _heard, ...carried } = choice;
         this.carriedOut(card, carried, decisionTaskId);
