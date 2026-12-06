@@ -469,6 +469,24 @@ test("held batch states draw by who has the step and Review the fix brings its c
   ).toBe("danger");
   expect(host.querySelector('[data-batches-control="try-again"]')).not.toBeNull();
 
+  // 10. The idle review waiting on its model's allowance reset is waiting, not stopped: the
+  // batch stays the crew's, grey, with no Try again.
+  await drawTasks([
+    { ...idle, outcomeSummary: null } as PanelTaskRow,
+    {
+      ...reviewRow,
+      activity: "idle",
+      waits: [{ id: "allowance:claude", kind: "allowance", label: "Claude" }],
+    } as PanelTaskRow,
+  ]);
+  expect(host.querySelector("[data-batches-who]")?.getAttribute("data-batches-who")).toBe(
+    "repairing",
+  );
+  expect(
+    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
+  ).toBe("quiet");
+  expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
+
   // 9. The idle review with a card up waits on its reader: the batch is not read as stuck.
   await drawTasks([
     { ...idle, outcomeSummary: null } as PanelTaskRow,

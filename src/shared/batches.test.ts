@@ -359,6 +359,18 @@ describe("who has a held batch's next step", () => {
       for (const activity of [null, "starting", "running", "idle", "interrupted"] as const)
         for (const waitingCardId of [null, "c-review"])
           boards.push([row({}), row({ id: "t-review", status, activity, waitingCardId })]);
+    // The idle review beside it waiting on each kind of wait.
+    for (const kind of [
+      "dependency",
+      "checks",
+      "run",
+      "job",
+      "allowance",
+      "start",
+      "decision",
+      "backlog",
+    ])
+      boards.push([row({}), row({ id: "t-review", waits: [{ kind }] as PanelTaskRow["waits"] })]);
     for (const open of opens)
       for (const rows of boards) {
         const shared = batchHoldFactsOf(open, hold, rows);
@@ -388,6 +400,14 @@ describe("who has a held batch's next step", () => {
     expect(beside({ activity: "starting" })).toBe(true);
     expect(beside({ activity: "idle", waitingCardId: "c-review" })).toBe(true);
     expect(beside({ activity: "idle" })).toBe(false);
+    // A review waiting on something that ends by itself, such as its model's allowance reset,
+    // is waiting, not stopped; one waiting on the captain's decision or Start is not.
+    expect(
+      beside({ waits: [{ id: "w", kind: "allowance", label: "reset" }] as PanelTaskRow["waits"] }),
+    ).toBe(true);
+    expect(
+      beside({ waits: [{ id: "w", kind: "decision", label: "answer" }] as PanelTaskRow["waits"] }),
+    ).toBe(false);
     expect(beside({ status: "open", activity: null })).toBe(false);
     expect(batchHoldFactsOf(reviewed, hold, [row({})]).reviewing).toBe(false);
   });

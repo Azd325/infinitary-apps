@@ -100,8 +100,9 @@ export function waitsByItself(waits: readonly { kind: string }[] | undefined): b
  * or null rows before the board is read: then the repair's state is unknown;
  * once read, a repair the board does not list is closed, since it lists every
  * open task. Checks not read yet are unknown, never none running. The
- * repair's open review moves it only while at work or with a card up: an idle
- * review kept for proof moves nothing. A copy of
+ * repair's open review moves it only while at work, waiting on something that
+ * ends by itself, or with a card up: an idle review kept for proof moves
+ * nothing. A copy of
  * `batchHoldFactsOf` in src/shared/batches.ts; a test holds the two equal.
  */
 export function holdFactsOf(
@@ -124,6 +125,7 @@ export function holdFactsOf(
     reviewing:
       reviewRow !== undefined &&
       (reviewRow.waitingCardId !== null ||
+        waitsByItself(reviewRow.waits) ||
         (reviewRow.status === "active" &&
           (reviewRow.activity === "running" || reviewRow.activity === "starting"))),
     task: row
