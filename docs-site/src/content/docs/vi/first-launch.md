@@ -11,7 +11,7 @@ source:
   "#with-commands":
     "786a954212f936e8"
   "#if-your-first-mate-already-lives-on-another-computer":
-    "a92cf625979f9165"
+    "999b1884e79f89f8"
   "#the-diagnostics-notice":
     "1391c90b9f61dd6d"
   "#the-welcome-card":

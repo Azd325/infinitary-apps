@@ -5,7 +5,7 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "8957e4e89d89c750"
+    "672695e1ba6e8f81"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#rename-a-computer":
