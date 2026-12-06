@@ -170,6 +170,10 @@ export function AccountGroup({
   const switching = listed.find(
     (account) => account.id === switchTo && account.enabled && !account.pinned,
   );
+  // Gone means answered: unpausing the account later must not bring the question back.
+  useEffect(() => {
+    if (switchTo !== null && !switching) setSwitchTo(null);
+  }, [switchTo, switching]);
   const inUse = (providerId: string) =>
     listed.find(
       (account) => account.providerId === providerId && account.pinned && account.enabled,
@@ -366,6 +370,8 @@ export function AccountGroup({
             {flows.filter((flow) => flow.accountId === account.id).map(step)}
             {switching && switching.providerId === account.providerId && lastOf(account) ? (
               <OneActiveConfirm
+                // A question about another account is a new one, so focus moves to its Make.
+                key={switching.id}
                 provider={providerName(account.providerId)}
                 to={switching.label}
                 {...(inUse(account.providerId) ? { from: inUse(account.providerId)?.label } : {})}
@@ -373,12 +379,18 @@ export function AccountGroup({
                   const to = switching;
                   setSwitchTo(null);
                   litNext.current = to.id;
-                  void edit(to, () => actions.pin(to));
+                  void edit(to, () =>
+                    actions.pin(to).catch((caught: unknown) => {
+                      // A refused switch lights nothing, now or on a later pin by any hand.
+                      if (litNext.current === to.id) litNext.current = null;
+                      throw caught;
+                    }),
+                  );
                 }}
                 onCancel={() => {
                   const to = switching.id;
                   setSwitchTo(null);
-                  // Focus goes back where the question came from: the stop, else the row's menu.
+                  // Focus goes to the row's stop, else its menu where it has no stop.
                   requestAnimationFrame(() => {
                     if (!focusIn(to, "button[data-one-active-stop]"))
                       focusIn(to, ".fm-subs-menu button");
