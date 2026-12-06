@@ -155,7 +155,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer goal is named in omitted with its character size and read whole via tasks --key <KEY> --field goal",
     ),
     TASK_CARD_BODY_LIMIT: physical(
-      "closed card bodies are omitted with body_chars and read whole via tasks --card <id> or --field card_words",
+      "card bodies past it are omitted with their size and read whole via tasks --card <id>, --field card_words, --field card, or --field resolution",
     ),
     RATE_LIMIT_LOW_WATERMARK: physical(
       "only hides plentiful rateLimit metadata on command output; remaining below it is always shown and direct tools keep the full header",

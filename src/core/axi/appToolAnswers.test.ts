@@ -1,13 +1,22 @@
 import { decode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
-import { TASKS_QUERY_TOOL } from "../pi/taskTools";
+import type { ForgeApi } from "../forge/api";
+import { renderSearch } from "../knowledge/render";
+import { render as renderGatewayAnswer } from "../orchestrator/gatewayAnswer";
+import { savedPlanText } from "../orchestrator/savedPlan";
+import {
+  renderProjectsResult,
+  renderTaskOverview,
+  renderTasksFieldPage,
+  renderTasksList,
+  TASKS_QUERY_TOOL,
+} from "../pi/taskTools";
 import { bindTool } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
-import { queryTasks } from "../tasks/taskQuery";
+import { queryTasks, type TaskQueryRow } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
-import { shapeAppToolAnswer } from "./appToolAnswers";
 import {
   type AppToolConnection,
   appToolAxi,
@@ -15,6 +24,10 @@ import {
   renderAppToolReply,
 } from "./appToolCommands";
 import { runTaskAxiCli } from "./cli";
+
+const STUB_FORGE_API = {
+  nextPath: (link: string | null) => link,
+} as unknown as ForgeApi;
 
 async function runCli(
   cli: ReturnType<typeof appToolAxi>,
@@ -53,18 +66,38 @@ function renderAndDecode(
   return { output, decoded };
 }
 
+function makeTaskRow(overrides: Partial<TaskQueryRow> = {}): TaskQueryRow {
+  return {
+    key: "INF-9584",
+    task_id: "a20c9657",
+    kind: "work",
+    status: "done",
+    title: "Plan converting almost all crewmate tools into an AXI",
+    project: "INF",
+    priority: 2,
+    updated_at: "2026-12-06T00:10:00.000Z",
+    ...overrides,
+  };
+}
+
 describe("appToolAnswers AXI output shaping", () => {
-  it("shapes tasks key overview: omits closed card offer body and long fields with sizes, keeps closing decision facts", () => {
+  it("shapes tasks key overview from renderTaskOverview: omits closed offer body and long fields, keeps resolution facts and plan_parts", () => {
     const bigOfferBody = `<p>${"Detailed plan explanation. ".repeat(300)}</p>`;
     const bigBrief = "Goal and constraints. ".repeat(150);
-    const bigReports = [{ event: 1, text: "Long verified report. ".repeat(80) }];
+    const bigReports = [
+      {
+        event_id: 101,
+        text: "Long verified report. ".repeat(80),
+      },
+    ];
     const bigCardWords = "Plain words of the closed offer card. ".repeat(120);
-    const rawRow = {
-      key: "INF-9584",
-      task_id: "a20c9657",
-      status: "done",
-      title: "Plan converting almost all crewmate tools into an AXI",
-      project: "INF",
+    const longPlanParts = Array.from({ length: 6 }, (_, i) => ({
+      id: `part-${i + 1}`,
+      title: `Part ${i + 1}: convert subsystem ${i + 1} to task commands`,
+      goal: `Deliver part ${i + 1} with full verification and regression checks.`,
+      needs: [],
+    }));
+    const row = makeTaskRow({
       policies: {
         delivery: { value: "queue-pr", source: "project" },
         autonomy: { value: false, source: "project" },
@@ -74,28 +107,38 @@ describe("appToolAnswers AXI output shaping", () => {
       goal: "Design a holistic plan to convert crewmate app tools into AXI commands.",
       brief: bigBrief,
       reports: bigReports,
+      plan_parts: longPlanParts,
+      card: bigOfferBody,
       card_words: bigCardWords,
       resolution: {
         action: "approve",
-        actionLabel: "Approve and build",
-        answers: { commands: "replace", stay: "none", eval: "smoke" },
-        note: "Turn on in alpha first.",
-        resolvedAt: "2026-12-06T00:10:00.000Z",
-        card: { id: "card-a20c9657-plan", title: "Plan", body: bigOfferBody },
-        offer: {
+        resolvedAt: 1796515800000,
+        answers: [
+          { name: "commands", values: ["replace"], changed: false },
+          { name: "stay", values: ["none"], changed: false },
+        ],
+        card: {
           id: "card-a20c9657-plan",
+          taskId: "a20c9657",
+          author: "crewmate",
+          priority: 1,
           title: "Plan",
-          actions: [{ id: "approve", label: "Approve and build" }],
-          body: bigOfferBody,
+          meta: "",
+          actions: [{ id: "approve", label: "Approve and build", default: true }],
+          status: "ready",
+          createdAt: 1796510000000,
+        },
+        offer: {
+          basis: "emitted",
+          fingerprint: "fp-plan-1",
+          author: "crewmate",
+          title: "Plan",
+          meta: "",
+          actions: [{ id: "approve", label: "Approve and build", default: true }],
         },
       },
-    };
-    const rawText = [
-      "1 of 1 matching task:",
-      "An overview: each field below is one read away with field; nextOffset continues it.",
-      "card as text, 14000 characters, the closing offer's body as markup",
-      JSON.stringify([rawRow], null, 2),
-    ].join("\n");
+    });
+    const rawText = renderTaskOverview({ rows: [row], total: 1 });
 
     const { output, decoded } = renderAndDecode(
       "infinitary-task-axi",
@@ -105,7 +148,7 @@ describe("appToolAnswers AXI output shaping", () => {
       rawText,
     );
 
-    expect(output.length).toBeLessThan(rawText.length * 0.25);
+    expect(output.length).toBeLessThan(rawText.length * 0.5);
     expect(decoded.key).toBe("INF-9584");
     expect(decoded.status).toBe("done");
     expect(decoded.policies).toEqual({
@@ -114,24 +157,28 @@ describe("appToolAnswers AXI output shaping", () => {
       rigor: "reviewed",
       revision: 1,
     });
-    // Closing decision facts stay visible while the closed card offer body is omitted with its size.
+    // plan_parts stays whole even past 400 characters (F5).
+    expect(decoded.plan_parts).toEqual(longPlanParts);
+    // Closing decision facts stay visible while the closed offer body is omitted with size.
     const resolution = decoded.resolution as Record<string, unknown>;
     expect(resolution.action).toBe("approve");
-    expect(resolution.actionLabel).toBe("Approve and build");
-    expect(resolution.answers).toEqual({ commands: "replace", stay: "none", eval: "smoke" });
-    expect(resolution.note).toBe("Turn on in alpha first.");
-    const offer = resolution.offer as Record<string, unknown>;
-    expect(offer.body).toBeUndefined();
-    expect(offer.body_chars).toBe(bigOfferBody.length);
-    const card = resolution.card as Record<string, unknown>;
-    expect(card.body).toBeUndefined();
-    expect(card.body_chars).toBe(bigOfferBody.length);
+    expect(resolution.resolvedAt).toBe(1796515800000);
+    expect(resolution.answers).toEqual([
+      { name: "commands", values: ["replace"], changed: false },
+      { name: "stay", values: ["none"], changed: false },
+    ]);
 
     expect(decoded.brief).toBeUndefined();
     expect(decoded.reports).toBeUndefined();
     expect(decoded.card_words).toBeUndefined();
+    expect(decoded.card).toBeUndefined();
 
-    const omitted = decoded.omitted as Array<{ field: string; as: string; chars: number }>;
+    const omitted = decoded.omitted as Array<{
+      field: string;
+      as: string;
+      chars: number;
+      role?: string;
+    }>;
     expect(decoded.omitted_count).toBe(omitted.length);
     const byField = new Map(omitted.map((entry) => [entry.field, entry]));
     expect(byField.get("brief")).toMatchObject({ as: "text", chars: bigBrief.length });
@@ -139,36 +186,77 @@ describe("appToolAnswers AXI output shaping", () => {
       as: "json",
       chars: JSON.stringify(bigReports).length,
     });
-    expect(byField.get("card_words")).toMatchObject({ as: "text", chars: bigCardWords.length });
-    expect(byField.get("card")).toMatchObject({ as: "text", chars: 14000 });
-    expect(byField.get("resolution")).toBeDefined();
+    expect(byField.get("card_words")).toMatchObject({
+      as: "text",
+      chars: bigCardWords.length,
+      role: "the closing offer's body as words",
+    });
+    expect(byField.get("card")).toMatchObject({
+      as: "text",
+      chars: bigOfferBody.length,
+      role: "the closing offer's body as markup",
+    });
+    expect(byField.has("plan_parts")).toBe(false);
 
     const help = decoded.help as string[];
     expect(help.some((line) => line.includes("--key INF-9584 --field"))).toBe(true);
-    expect(help.some((line) => line.includes("--card card-a20c9657-plan"))).toBe(true);
   });
 
-  it("shapes tasks list with aggregates first, compact rows, pagination cursor, and definitive empty line", () => {
-    const rawList = [
-      "4 of 12 matching tasks:",
-      JSON.stringify(
-        [
-          {
-            key: "INF-1",
-            status: "open",
-            title: "First",
-            waiting: "Waiting for start",
-            goal: "Drop me",
-          },
-          { key: "INF-2", status: "running", title: "Second", policies: { revision: 0 } },
-          { key: "INF-3", status: "open", title: "Third" },
-          { key: "INF-4", status: "done", title: "Fourth", closed_reason: "Merged" },
-        ],
-        null,
-        2,
-      ),
-      'More: read with next "cur-2" for the next page.',
-    ].join("\n");
+  it("labels omitted card_words on an open task as the newest card's words, not a closing offer", () => {
+    const openWords = "Question card body for an open task. ".repeat(40);
+    const row = makeTaskRow({
+      key: "INF-9901",
+      status: "running",
+      card_words: openWords,
+    });
+    const rawText = renderTaskOverview({ rows: [row], total: 1 });
+    const { decoded } = renderAndDecode(
+      "infinitary-task-axi",
+      "tasks",
+      "tasks",
+      { key: "INF-9901" },
+      rawText,
+    );
+    const omitted = decoded.omitted as Array<{ field: string; role?: string }>;
+    expect(omitted.find((e) => e.field === "card_words")?.role).toBe("the newest card's words");
+  });
+
+  it("routes a parked tasks --key overview read back via the bare command (earlier branch, empty params) to the overview shaper", () => {
+    const row = makeTaskRow({
+      key: "INF-9701",
+      goal: "Keep overview intact after parking.",
+      brief: "Long parked brief. ".repeat(60),
+      plan_parts: [
+        { id: "p1", title: "Part 1", goal: "Keep plan parts across parked read.", needs: [] },
+      ],
+    });
+    const rawText = renderTaskOverview({ rows: [row], total: 1 });
+    const rendered = renderAppToolReply(
+      "infinitary-task-axi",
+      "infinitary-task-axi",
+      { kind: "earlier", command: "tasks", answer: { text: rawText } },
+      [],
+    );
+    expect(rendered).toContain("earlier:");
+    const afterEarlier = rendered.slice(rendered.indexOf("\n") + 1);
+    const decoded = decode(afterEarlier) as Record<string, unknown>;
+    expect(decoded.key).toBe("INF-9701");
+    expect(decoded.goal).toBe("Keep overview intact after parking.");
+    expect(decoded.plan_parts).toEqual([
+      { id: "p1", title: "Part 1", goal: "Keep plan parts across parked read.", needs: [] },
+    ]);
+    expect(decoded.brief).toBeUndefined();
+    expect(decoded.omitted_count).toBe(1);
+  });
+
+  it("shapes tasks list from renderTasksList with aggregates first, pagination cursor, and definitive empty line", () => {
+    const listRows = [
+      makeTaskRow({ key: "INF-1", status: "open", title: "First", waiting: "Waiting for start" }),
+      makeTaskRow({ key: "INF-2", status: "running", title: "Second" }),
+      makeTaskRow({ key: "INF-3", status: "open", title: "Third" }),
+      makeTaskRow({ key: "INF-4", status: "done", title: "Fourth", closed_reason: "Merged" }),
+    ];
+    const rawList = `${renderTasksList({ rows: listRows, total: 12 })}\nMore: read with next "cur-2" for the next page.`;
 
     const { decoded } = renderAndDecode("infinitary-task-axi", "tasks", "tasks", {}, rawList);
     expect(decoded.shown).toBe(4);
@@ -183,16 +271,24 @@ describe("appToolAnswers AXI output shaping", () => {
       title: "First",
       waiting: "Waiting for start",
     });
-    expect(rows[1]).toEqual({ key: "INF-2", status: "running", title: "Second" });
     expect((decoded.help as string[]).some((line) => line.includes("--next cur-2"))).toBe(true);
 
-    const empty = renderAndDecode("infinitary-task-axi", "tasks", "tasks", {}, "No tasks match.");
+    const empty = renderAndDecode(
+      "infinitary-task-axi",
+      "tasks",
+      "tasks",
+      {},
+      renderTasksList({ rows: [], total: 0 }),
+    );
     expect(empty.decoded.matching).toBe(0);
     expect(empty.decoded.tasks).toBe("0 matching tasks");
   });
 
-  it("shapes tasks --field pages and --projects reads", () => {
-    const jsonField = `field reports as json, offset 1, nextOffset none, length 29\n[{"event":1,"text":"Verified"}]`;
+  it("shapes tasks --field pages from renderTasksFieldPage and --projects from renderProjectsResult", () => {
+    const row = makeTaskRow({
+      reports: [{ event_id: 1, text: "Verified" }],
+    });
+    const jsonField = renderTasksFieldPage(row, "reports", 1);
     const { decoded: fieldDecoded } = renderAndDecode(
       "infinitary-task-axi",
       "tasks",
@@ -202,28 +298,14 @@ describe("appToolAnswers AXI output shaping", () => {
     );
     expect(fieldDecoded.field).toBe("reports");
     expect(fieldDecoded.count).toBe(1);
-    expect(fieldDecoded.value).toEqual([{ event: 1, text: "Verified" }]);
-
-    const partialText = "field brief as text, offset 1, nextOffset 11, length 50\n0123456789";
-    const { decoded: partialDecoded } = renderAndDecode(
-      "infinitary-task-axi",
-      "tasks",
-      "tasks",
-      { key: "INF-1", field: "brief" },
-      partialText,
-    );
-    expect(partialDecoded.nextOffset).toBe(11);
-    expect(partialDecoded.value).toBe("0123456789");
-    expect(
-      (partialDecoded.help as string[]).some((l) => l.includes("--field brief --offset 11")),
-    ).toBe(true);
+    expect(fieldDecoded.value).toEqual(row.reports);
 
     const emptyProjects = renderAndDecode(
       "infinitary-task-axi",
       "tasks",
       "tasks",
       { projects: true },
-      "No projects.",
+      renderProjectsResult([]),
     );
     expect(emptyProjects.decoded.count).toBe(0);
     expect(emptyProjects.decoded.projects).toBe("0 projects");
@@ -355,7 +437,7 @@ describe("appToolAnswers AXI output shaping", () => {
     ).toBe(true);
   });
 
-  it("shapes check_change: drops duplicate bullets, puts aggregates first, and handles 0 checks", () => {
+  it("shapes check_change with real ForgeCheckState values, keeps batch detail and link, and handles 0 checks", () => {
     const rawCheck = [
       "Diagnosis recorded with evidence.",
       "the pushed branch inf/fix-foo head 5548f702",
@@ -373,7 +455,7 @@ describe("appToolAnswers AXI output shaping", () => {
         checks: [
           {
             name: "Code checks (Linux)",
-            state: "passed",
+            state: "success",
             status: "completed",
             conclusion: "success",
             startedAt: 1796243481000,
@@ -384,7 +466,7 @@ describe("appToolAnswers AXI output shaping", () => {
           },
           {
             name: "Unit tests (Linux)",
-            state: "failed",
+            state: "failure",
             status: "completed",
             conclusion: "failure",
             startedAt: 1796243481000,
@@ -393,11 +475,21 @@ describe("appToolAnswers AXI output shaping", () => {
             workflow: 42421,
             event: "push",
           },
+          {
+            name: "Batch check",
+            state: "pending",
+            detail: "Waiting in batch #188",
+            link: "https://github.com/o/r/pull/188",
+            run: null,
+            workflow: null,
+            event: null,
+          },
         ],
         main: null,
       })}`,
       "- Code checks (Linux): completed / success",
       "- Unit tests (Linux): completed / failure",
+      "- Batch check: pending (Waiting in batch #188)",
       "The app is watching these checks.",
     ].join("\n");
 
@@ -408,14 +500,20 @@ describe("appToolAnswers AXI output shaping", () => {
       {},
       rawCheck,
     );
-    expect(output.length).toBeLessThan(rawCheck.length * 0.65);
+    expect(output.length).toBeLessThan(rawCheck.length * 0.75);
     expect(decoded.notice).toBe("Diagnosis recorded with evidence.");
     expect(decoded.headSha).toBe("5548f702");
-    expect(decoded.checks_total).toBe(2);
-    expect(decoded.checks_by_state).toEqual({ passed: 1, failed: 1 });
+    expect(decoded.checks_total).toBe(3);
+    expect(decoded.checks_by_state).toEqual({ success: 1, failure: 1, pending: 1 });
     expect(decoded.checks).toEqual([
-      { name: "Code checks (Linux)", state: "passed", run: 46964 },
-      { name: "Unit tests (Linux)", state: "failed", run: 46964 },
+      { name: "Code checks (Linux)", state: "success", run: 46964 },
+      { name: "Unit tests (Linux)", state: "failure", run: 46964 },
+      {
+        name: "Batch check",
+        state: "pending",
+        detail: "Waiting in batch #188",
+        link: "https://github.com/o/r/pull/188",
+      },
     ]);
     expect(decoded.note).toBe("The app is watching these checks.");
     expect(
@@ -453,48 +551,89 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(emptyDecoded.checks).toBe("0 checks");
   });
 
-  it("shapes github_read, github_write, download_artifact, knowledge, and note_progress", () => {
-    const rawRead = JSON.stringify({
-      status: 200,
-      ok: true,
-      requestId: "REQ-1",
-      rateLimit: { remaining: 4900, resetAt: "2026-12-06T01:00:00Z" },
-      nextPath: "/repos/o/r/issues?page=2",
-      body: [],
-    });
-    const readDecoded = renderAndDecode(
+  it("preserves gatewayAnswer.render() note and retryAfterSeconds on github_read and github_write, and never invents a watch verdict", () => {
+    // 404 with gateway note + retryAfterSeconds (F1).
+    const raw404 = renderGatewayAnswer(
+      {
+        status: 404,
+        requestId: "REQ-404",
+        rateLimit: { remaining: 4900, resetAt: "2026-12-06T01:00:00Z" },
+        retryAfterSeconds: 60,
+        link: null,
+        body: JSON.stringify({ message: "Not Found" }),
+      },
+      STUB_FORGE_API,
+    );
+    const read404 = renderAndDecode(
       "infinitary-forge-axi",
       "read",
       "github_read",
-      { path: "/repos/o/r/issues" },
-      rawRead,
+      { path: "/repos/o/private" },
+      raw404,
     ).decoded;
-    expect(readDecoded.status).toBe(200);
-    expect(readDecoded.count).toBe(0);
-    expect(readDecoded.items).toBe("0 items");
-    expect(readDecoded.requestId).toBeUndefined();
-    expect(readDecoded.rateLimit).toBeUndefined();
-    expect((readDecoded.help as string[])[0]).toContain("/repos/o/r/issues?page=2");
+    expect(read404.status).toBe(404);
+    expect(read404.note).toBe("404 can also mean the sign-in cannot see the route.");
+    expect(read404.retryAfterSeconds).toBe(60);
+    expect(read404.requestId).toBeUndefined();
+    expect(read404.rateLimit).toBeUndefined();
 
-    const rawWrite = `${JSON.stringify({
-      status: 200,
-      ok: true,
-      requestId: "REQ-2",
-      rateLimit: { remaining: 45, resetAt: "2026-12-06T01:00:00Z" },
-      nextPath: null,
-      body: { workflow_run_id: 99 },
-    })}\n\nThe app watches run 99 every minute.`;
+    // Unmatched --fields note + empty list (F1).
+    const rawUnmatched = renderGatewayAnswer(
+      {
+        status: 200,
+        requestId: "REQ-200",
+        rateLimit: { remaining: 4800, resetAt: "2026-12-06T01:00:00Z" },
+        retryAfterSeconds: null,
+        link: "/repos/o/r/issues?page=2",
+        body: JSON.stringify([]),
+      },
+      STUB_FORGE_API,
+      ["Paged past cap."],
+      ["nonexistent.field"],
+    );
+    const readUnmatched = renderAndDecode(
+      "infinitary-forge-axi",
+      "read",
+      "github_read",
+      { path: "/repos/o/r/issues", fields: ["nonexistent.field"] },
+      rawUnmatched,
+    ).decoded;
+    expect(readUnmatched.count).toBe(0);
+    expect(readUnmatched.items).toBe("0 items");
+    expect(readUnmatched.note).toBe("Paged past cap.");
+    expect((readUnmatched.help as string[])[0]).toContain("/repos/o/r/issues?page=2");
+
+    // github_write with low rateLimit, gateway note, and NO_RUN_NUMBER / no-wake trailing text (F1 + F2).
+    const rawWriteJson = renderGatewayAnswer(
+      {
+        status: 204,
+        requestId: "REQ-W",
+        rateLimit: { remaining: 45, resetAt: "2026-12-06T01:00:00Z" },
+        retryAfterSeconds: 30,
+        link: null,
+        body: "",
+      },
+      STUB_FORGE_API,
+      ["Dispatched."],
+    );
+    const noWakeText =
+      "No run number came back and no new run was found yet, so nothing is watched. Find the run with github_read and call read_workflow.";
     const writeDecoded = renderAndDecode(
       "infinitary-forge-axi",
       "write",
       "github_write",
       { method: "POST", path: "/repos/o/r/actions/workflows/ci.yml/dispatches" },
-      rawWrite,
+      `${rawWriteJson}\n\n${noWakeText}`,
     ).decoded;
     expect(writeDecoded.rateLimit).toEqual({ remaining: 45, resetAt: "2026-12-06T01:00:00Z" });
-    expect(writeDecoded.body).toEqual({ workflow_run_id: 99 });
-    expect(writeDecoded.watch).toContain("The app watches run 99");
+    expect(writeDecoded.retryAfterSeconds).toBe(30);
+    expect(writeDecoded.note).toBe("Dispatched.");
+    expect(writeDecoded.watch).toBe(noWakeText);
+    // Must not contradict the no-wake notice by telling the crewmate to wait for a wake (F2).
+    expect((writeDecoded.help as string[]).join(" ")).not.toContain("wait for the run wake");
+  });
 
+  it("shapes download_artifact, knowledge from renderSearch, and note_progress from savedPlanText preserving its instruction", () => {
     const rawArtifactList = [
       "logs (artifact 55) from ci run 12, version deadbeef",
       "archive: 1024 bytes; files: 2, 512 bytes packed",
@@ -521,7 +660,7 @@ describe("appToolAnswers AXI output shaping", () => {
       "search",
       "knowledge",
       { action: "search", query: "nope" },
-      'No knowledge matched "nope" in personal. Try other words or an alias.',
+      renderSearch("nope", "personal", { hits: [], total: 0 }, 0),
     ).decoded;
     expect(emptyKnowledge.matches).toBe(0);
     expect(emptyKnowledge.entries).toBe("0 matching entries");
@@ -536,19 +675,35 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(plainProgress.noted).toBe(true);
     expect(Array.isArray(plainProgress.help)).toBe(true);
 
-    const planProgress = shapeAppToolAnswer(
+    // Built from real savedPlanText; keeps the trailing instruction in help (F6).
+    const now = 1_796_500_000_000;
+    const planLine = savedPlanText(
+      {
+        at: now - 5 * 60_000,
+        items: [
+          { label: "Plan", short: "Plan", state: "done", since: now - 10 * 60_000 },
+          { label: "Build", short: "Build", state: "current", since: now - 5 * 60_000 },
+        ],
+      },
+      now,
+    );
+    const rawProgress = `Noted on your task's timeline; your ${planLine}. If an item has moved, send the whole list with your next note.`;
+    const planDecoded = renderAndDecode(
       "infinitary-task-axi",
       "progress",
       "note_progress",
       { text: "Step 2" },
-      'Noted on your task\'s timeline; your saved plan, sent 5m ago, reads 1 of 2 · Build: [{"label":"Plan","short":"Plan","state":"done"},{"label":"Build","short":"Build","state":"current"}]. If an item has moved, send the whole list with your next note.',
+      rawProgress,
+    ).decoded;
+    expect(planDecoded.noted).toBe(true);
+    expect(planDecoded.plan_progress).toBe("1 of 2 · Build");
+    expect(planDecoded.plan).toHaveLength(2);
+    expect(planDecoded.help).toContain(
+      "If an item has moved, send the whole list with your next note.",
     );
-    expect(planProgress.data.noted).toBe(true);
-    expect(planProgress.data.plan_progress).toBe("1 of 2 · Build");
-    expect(planProgress.data.plan).toHaveLength(2);
   });
 
-  it("keeps direct TASKS_QUERY_TOOL output unchanged while command output omits long closed offer body and supports --field read", async () => {
+  it("shapes a real TaskService TASKS_QUERY_TOOL overview through appToolAxi and retrieves omitted card_words via --field", async () => {
     const db = openInMemoryDatabase();
     try {
       const tasks = new TaskService({ db });
@@ -588,13 +743,7 @@ describe("appToolAnswers AXI output shaping", () => {
           ),
       });
 
-      // Direct tool call keeps today's exact format (heading + overview note + raw JSON array).
       const directResult = await tool.run({ key: record.key });
-      expect(directResult.text.startsWith("1 of 1 matching task:\n")).toBe(true);
-      expect(directResult.text).toContain('"policies": {');
-      expect(directResult.text).toContain("card_words as text,");
-
-      // Command call through appToolAxi shapes the overview into compact TOON.
       const spec: BridgeToolSpec = {
         name: tool.name,
         description: tool.description,

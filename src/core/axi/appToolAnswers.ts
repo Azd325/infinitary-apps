@@ -61,7 +61,21 @@ const TASK_IDENTITY_KEYS = new Set([
   "side_effect",
   "pinned",
   "policies",
+  // Kept whole as in TASKS_QUERY_TOOL's OVERVIEW_KEEPS: builders and start_plan read it directly.
+  "plan_parts",
 ]);
+
+const RED_CHECK_STATES = new Set([
+  "failure",
+  "error",
+  "cancelled",
+  "timed_out",
+  "action_required",
+  "startup_failure",
+  "stale",
+]);
+
+const TASK_LIST_ONLY_KEYS = new Set(["key", "status", "title", "waiting", "closed_reason"]);
 
 const GITHUB_LIST_KEYS = [
   "artifacts",
@@ -207,6 +221,19 @@ function shapeTasksKeyOverview(
 
   const kept: Record<string, unknown> = {};
   const strippedCardIds: string[] = [];
+  const resOffer =
+    isRecord(row.resolution) && isRecord(row.resolution.offer) ? row.resolution.offer : undefined;
+  const offerInCard =
+    resOffer !== undefined &&
+    !Object.hasOwn(resOffer, "body") &&
+    (row.card !== undefined || omitted.has("card"));
+  const omittedCardWords = omitted.get("card_words");
+  if (omittedCardWords && !omittedCardWords.role) {
+    // i18n-exempt: served to the crew in English
+    omittedCardWords.role = offerInCard
+      ? "the closing offer's body as words"
+      : "the newest card's words";
+  }
 
   for (const [field, value] of Object.entries(row)) {
     if (value === undefined) continue;
@@ -227,8 +254,18 @@ function shapeTasksKeyOverview(
           field,
           as,
           chars,
-          // i18n-exempt: served to the crew in English
-          role: field === "card_words" ? "closing offer body as words" : "newest card markup",
+          role:
+            field === "card_words"
+              ? offerInCard
+                ? // i18n-exempt: served to the crew in English
+                  "the closing offer's body as words"
+                : // i18n-exempt: served to the crew in English
+                  "the newest card's words"
+              : offerInCard
+                ? // i18n-exempt: served to the crew in English
+                  "the closing offer's body as markup"
+                : // i18n-exempt: served to the crew in English
+                  "the newest card's markup",
         });
         continue;
       }
@@ -303,15 +340,11 @@ function shapeTasksList(commandName: string, rawText: string): ShapedAppAnswer |
   const parsed = tryParseJson(jsonSlice);
   if (!parsed.ok || !Array.isArray(parsed.value)) return undefined;
 
-  const compactRows = parsed.value.filter(isRecord).map((row) => ({
-    key: row.key,
-    status: row.status,
-    title: row.title,
-    ...(row.waiting ? { waiting: row.waiting } : {}),
-    ...(row.closed_reason ? { closed_reason: row.closed_reason } : {}),
-  }));
+  // taskListRow already emits only the five list fields; keep rows as produced so
+  // nothing unexpected is silently dropped.
+  const rows = parsed.value.filter(isRecord);
 
-  if (compactRows.length === 0) {
+  if (rows.length === 0) {
     return {
       // i18n-exempt: served to the crew in English
       data: { shown: 0, total: totalCount, tasks: "0 matching tasks" },
@@ -321,16 +354,14 @@ function shapeTasksList(commandName: string, rawText: string): ShapedAppAnswer |
   }
 
   const statusCounts =
-    compactRows.length > 3
-      ? countBy(compactRows.map((row) => String(row.status ?? "unknown")))
-      : undefined;
+    rows.length > 3 ? countBy(rows.map((row) => String(row.status ?? "unknown"))) : undefined;
 
   const data: Record<string, unknown> = {
     shown: shownCount,
     total: totalCount,
     ...(nextCursor ? { next: nextCursor } : {}),
     ...(statusCounts ? { by_status: statusCounts } : {}),
-    tasks: compactRows,
+    tasks: rows,
   };
 
   const help: string[] = [
@@ -457,7 +488,27 @@ function shapeTasksAnswer(
   if (typeof params.key === "string" && !params.field) {
     return shapeTasksKeyOverview(commandName, params, rawText);
   }
+  // A parked `tasks --key` answer read back via the bare command arrives with
+  // empty params; detect a single-row key overview by its overview note or
+  // non-list fields so it is never flattened by the list shaper.
+  if (looksLikeTasksKeyOverview(rawText)) {
+    return shapeTasksKeyOverview(commandName, params, rawText);
+  }
   return shapeTasksList(commandName, rawText);
+}
+
+function looksLikeTasksKeyOverview(rawText: string): boolean {
+  const heading = TASKS_LIST_HEADING.exec(rawText);
+  if (!heading || Number(heading[1]) !== 1) return false;
+  const jsonAt = rawText.indexOf("\n[");
+  if (jsonAt < 0) return false;
+  const headerSlice = rawText.slice(heading[0].length, jsonAt);
+  if (headerSlice.includes(TASKS_OVERVIEW_NOTE)) return true;
+  const parsed = tryParseJson(rawText.slice(jsonAt + 1));
+  if (!parsed.ok || !Array.isArray(parsed.value) || parsed.value.length !== 1) return false;
+  const row = parsed.value[0];
+  if (!isRecord(row)) return false;
+  return Object.keys(row).some((k) => !TASK_LIST_ONLY_KEYS.has(k));
 }
 
 // ---------------------------------------------------------------------------
@@ -654,6 +705,8 @@ function shapeCheckChangeAnswer(commandName: string, rawText: string): ShapedApp
     name: c.name,
     state: c.state,
     ...(c.run !== undefined && c.run !== null ? { run: c.run } : {}),
+    ...(typeof c.detail === "string" && c.detail.length > 0 ? { detail: c.detail } : {}),
+    ...(typeof c.link === "string" && c.link.length > 0 ? { link: c.link } : {}),
     ...(c.summary === true ? { summary: true } : {}),
     ...(c.manual === true ? { manual: true } : {}),
     ...(c.failureAllowed === true ? { failureAllowed: true } : {}),
@@ -695,7 +748,7 @@ function shapeCheckChangeAnswer(commandName: string, rawText: string): ShapedApp
   };
 
   const failedWithRun = compactChecks.find(
-    (c) => (c.state === "failed" || c.state === "failure") && c.run !== undefined,
+    (c) => typeof c.state === "string" && RED_CHECK_STATES.has(c.state) && c.run !== undefined,
   );
   const help: string[] = [];
   if (failedWithRun) {
@@ -743,6 +796,10 @@ function shapeGithubReadAnswer(
     ok: o.ok,
     ...(nextPath ? { nextPath } : {}),
     ...(lowRate ? { rateLimit: lowRate } : {}),
+    ...(o.retryAfterSeconds !== undefined && o.retryAfterSeconds !== null
+      ? { retryAfterSeconds: o.retryAfterSeconds }
+      : {}),
+    ...(typeof o.note === "string" && o.note.length > 0 ? { note: o.note } : {}),
   };
 
   const body = o.body;
@@ -805,14 +862,14 @@ function shapeGithubWriteAnswer(commandName: string, rawText: string): ShapedApp
     status: o.status,
     ok: o.ok,
     ...(lowRate ? { rateLimit: lowRate } : {}),
+    ...(o.retryAfterSeconds !== undefined && o.retryAfterSeconds !== null
+      ? { retryAfterSeconds: o.retryAfterSeconds }
+      : {}),
+    ...(typeof o.note === "string" && o.note.length > 0 ? { note: o.note } : {}),
     ...(o.body !== undefined ? { body: o.body } : {}),
     ...(trailing ? { watch: trailing } : {}),
   };
-  const help = trailing
-    ? // i18n-exempt: served to the crew in English
-      ["End your turn and wait for the run wake"]
-    : defaultHelp(commandName, "write");
-  return { data, help };
+  return { data, help: defaultHelp(commandName, "write") };
 }
 
 // ---------------------------------------------------------------------------
@@ -974,6 +1031,8 @@ function shapeNoteProgressAnswer(
   if (!match?.[3]) return undefined;
   const parsed = tryParseJson(match[3]);
   if (!parsed.ok || !Array.isArray(parsed.value)) return undefined;
+  const afterPlan = rawText.slice(match[0].length).trim();
+  const help = afterPlan ? [afterPlan] : defaultHelp(commandName, "progress");
   return {
     data: {
       noted: true,
@@ -981,7 +1040,7 @@ function shapeNoteProgressAnswer(
       plan_progress: match[2],
       plan: parsed.value,
     },
-    help: defaultHelp(commandName, "progress"),
+    help,
   };
 }
 
