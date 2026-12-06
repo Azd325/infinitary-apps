@@ -2,7 +2,7 @@ import { HERE } from "@shared/deviceNames";
 import type { TaskBrowserBlock } from "@shared/taskBrowser";
 import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
 import { cutText } from "@shared/textCut";
-import { appTool } from "../axi/appToolWords";
+import { renderAppToolMentions } from "../axi/appToolWords";
 import type { HostBrowserRefusal } from "../host";
 import { type AddressKind, neverReachable } from "./addresses";
 import { quoted, siteOf } from "./browserRecord";
@@ -124,6 +124,11 @@ export function blockedPageWords(
   }
 }
 
+/**
+ * A refusal as it is kept until the crewmate next reads the page: a tool it
+ * names stays a placeholder, which `drain` renders in the words of the call
+ * that reads it out, not of the page event that kept it.
+ */
 export function refusalWords(refusal: HostBrowserRefusal): string {
   const site = siteOf(refusal.url);
   switch (refusal.kind) {
@@ -134,7 +139,7 @@ export function refusalWords(refusal: HostBrowserRefusal): string {
     case "client-certificate":
       return `${site}: it asked for a client certificate, which this browser never offers.`;
     case "passkey":
-      return `${site}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available. Look on the page for another way, such as a password or a code; a sign-in is still the captain's to make (${appTool("emit_card")} browser_handoff).`;
+      return `${site}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available. Look on the page for another way, such as a password or a code; a sign-in is still the captain's to make ({{tool:emit_card}} browser_handoff).`;
   }
 }
 
@@ -337,7 +342,7 @@ export class PageNotices {
     }
     const listed = (label: string, list: string[]): void => {
       if (list.length === 0) return;
-      const shown = list.slice(0, NOTICES_SHOWN).map((item) => `- ${item}`);
+      const shown = list.slice(0, NOTICES_SHOWN).map((item) => `- ${renderAppToolMentions(item)}`);
       const more = list.length > NOTICES_SHOWN ? [`- and ${list.length - NOTICES_SHOWN} more`] : [];
       lines.push(label, ...shown, ...more);
       list.length = 0;

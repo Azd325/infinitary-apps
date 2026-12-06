@@ -132,9 +132,9 @@ export class FirstmateLane {
    * of crew reports or escalations is one interruption, not one each. The
    * window is anchored to the oldest pending row's `createdAt` and read from
    * the clock, so a stranded row from a past session (long aged) drains at
-   * once and a replay's frozen clock coalesces identically.
+   * once and a replay's frozen clock coalesces identically. The first mate's
+   * text always names the app's tools as tools, whatever call chain drains it.
    */
-  /** The first mate's text always names the app's tools as tools. */
   drainInbox(): Promise<void> {
     return withAppToolWords("tools", () => this.drainInWords());
   }
