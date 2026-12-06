@@ -220,6 +220,30 @@ describe("a view's file", () => {
     expect(at.reads.filter(([, offset]) => offset === 0)).toHaveLength(1);
   });
 
+  it("answers a picture asked whole a piece at a time, never holding it whole", async () => {
+    // An img asks with no range. A real JPEG, padded past two pieces as a
+    // large picture's later bytes would run.
+    const jpeg = readFileSync("tests/fixtures/viewable/moving-box.jpg");
+    const large = Buffer.concat([jpeg, Buffer.alloc(2 * CARD_FILE_PIECE_BYTES + 5)]);
+    const at = cardFiles({ "large.jpg": large });
+    const views = new FileViews(at.read, () => PINS, minted());
+    const view = await views.open("card", "large.jpg");
+    if ("refused" in view) throw new Error("the picture opened no view");
+    const answer = await answerFrameRequest(fileViewFileUrl(view.id), hosts(views), undefined, {
+      method: "GET",
+      range: null,
+    });
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("content-length")).toBe(String(large.length));
+    expect(at.reads).toEqual([["large.jpg", 0]]);
+    expectBytesEqual(new Uint8Array(await answer.arrayBuffer()), large);
+    expect(at.reads).toEqual([
+      ["large.jpg", 0],
+      ["large.jpg", CARD_FILE_PIECE_BYTES],
+      ["large.jpg", 2 * CARD_FILE_PIECE_BYTES],
+    ]);
+  });
+
   it("serves nothing else: no other path, query, method, closed view or changed file", async () => {
     const at = cardFiles({ "w.mp4": WALKTHROUGH, "report.pdf": REPORT });
     const views = new FileViews(at.read, () => PINS, minted());
