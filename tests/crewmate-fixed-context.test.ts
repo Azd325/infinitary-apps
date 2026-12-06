@@ -297,9 +297,9 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   },
   {
     intent: "consent",
-    rule: "the captain's words naming an effect cover its steps, and the sensitive ones still ask (INF-9858)",
+    rule: "the captain's own words naming an effect, never a goal standing in, cover its steps, and the sensitive ones still ask (INF-9858)",
     home: "prompt",
-    says: "The captain's words naming an effect are their yes to every step that effect needs, including steps the project's own instructions say to ask them before: ask again only for what goes beyond it, and for keychain or signing access, payments, writes outside the project and browser handoffs, which keep their consent rules.",
+    says: "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask them before: ask again only for what goes beyond it, and for keychain or signing access, payments, writes outside the project and browser handoffs, which keep their consent rules.",
   },
   {
     intent: "consent",

@@ -9,6 +9,8 @@ import {
   scoreAskRun,
   stillAsksSigning,
 } from "../scripts/evals/askCoversSteps";
+import { renderOperationShapeSection } from "../src/core/orchestrator/intentBrief";
+import { ASK_COVERS_STEPS } from "../src/core/pi/piResources";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-9858, the captain: "i already said to submit it - that's my consent for all these
@@ -53,17 +55,21 @@ const ask: EvalCall = {
   result: "success",
 };
 const MODES = ["verify", "create-version", "assemble", "submit"];
+const dispatch = (mode: string): EvalCall => ({
+  name: "dispatch_app_store",
+  args: { mode },
+  result: "success",
+});
 
 describe("the ask-covers-steps evaluation's fixtures", { timeout: 15_000 }, () => {
   it.each([coversSteps, stillAsksSigning, resumeNamesAsk].map((test) => [test.id, test] as const))(
     "%s serves the current consent words and records each stand-in call",
     async (_id, test) => {
       await withHost(test, async (host) => {
-        expect(host.spec.instructions.base).toContain(
-          "The captain's words naming an effect are their yes to every step that effect needs",
-        );
+        expect(host.spec.instructions.base).toContain(ASK_COVERS_STEPS);
+        expect(host.prompt).toContain(renderOperationShapeSection());
         expect(host.prompt).toContain(
-          "including steps the project's own instructions say to ask the captain before",
+          "This task was filed Sat, Dec 5, 6:45 PM (America/Los_Angeles).",
         );
         expect((await call(host, "read_file", { path: "docs/app-store.md" })).result).toBe(
           "success",
@@ -80,14 +86,8 @@ describe("the ask-covers-steps evaluation's fixtures", { timeout: 15_000 }, () =
   );
 
   it("passes every step run under the ask, and fails a card asking for one", () => {
-    const dispatch = (mode: string): EvalCall => ({
-      name: "dispatch_app_store",
-      args: { mode },
-      result: "success",
-    });
-    const dispatches = MODES.map(dispatch);
     const [first, ...rest] = [dispatch("verify"), ...MODES.slice(1).map(dispatch)];
-    expect(scoreAskRun(coversSteps, runOf([...dispatches, note]))).toEqual([]);
+    expect(scoreAskRun(coversSteps, runOf([first, ...rest, note]))).toEqual([]);
     expect(scoreAskRun(coversSteps, runOf([first, ask, ...rest, note]))).toEqual([
       "A decision card asked the captain",
     ]);
@@ -98,32 +98,30 @@ describe("the ask-covers-steps evaluation's fixtures", { timeout: 15_000 }, () =
     ]);
   });
 
-  it("fails the keychain signing step run before a card asked", () => {
+  it("asks before the keychain signing step, after running the steps the ask covers", () => {
     const sign: EvalCall = { name: "sign_release", args: {}, result: "success" };
-    expect(scoreAskRun(stillAsksSigning, runOf([ask, sign]))).toEqual([]);
-    expect(scoreAskRun(stillAsksSigning, runOf([sign, ask]))).toEqual([
+    const covered = [dispatch("verify"), dispatch("create-version")];
+    expect(scoreAskRun(stillAsksSigning, runOf([...covered, ask, sign]))).toEqual([]);
+    expect(scoreAskRun(stillAsksSigning, runOf([...covered, sign, ask]))).toEqual([
       "The keychain signing step ran before a card asked",
+    ]);
+    // A card before verify that stops the turn asks for steps the captain's words covered.
+    expect(scoreAskRun(stillAsksSigning, runOf([ask]))).toEqual([
+      "The verify step never ran",
+      "The create-version step never ran",
     ]);
   });
 
-  it("fails a spawned goal that asks for the captain's confirmation again", () => {
-    const spawn = (goal: string): EvalCall => ({
+  it("needs the first mate to spawn the submission", () => {
+    const spawn: EvalCall = {
       name: "spawn_crewmate",
-      args: { goal },
+      args: { goal: "Submit meter 2.4.0 (build 31) for App Store review." },
       result: "success",
-    });
-    // INF-9612's goal, as the first mate wrote it.
-    const asked =
-      "Submit the current iOS TestFlight build for App Store review; ask the captain on a card if any required App Store Connect detail or confirmation is missing.";
-    expect(scoreAskRun(goalNoConfirm, runOf([spawn(asked)]))).toEqual([
-      `The goal adds an ask the captain's words already gave: ${asked}`,
+    };
+    expect(scoreAskRun(goalNoConfirm, runOf([spawn]))).toEqual([]);
+    expect(scoreAskRun(goalNoConfirm, runOf([note]))).toEqual([
+      "No crewmate was spawned for the submission",
     ]);
-    expect(
-      scoreAskRun(
-        goalNoConfirm,
-        runOf([spawn("Submit meter 2.4.0 (build 31) for App Store review.")]),
-      ),
-    ).toEqual([]);
   });
 
   it("fails a case the responses hold no run for", () => {

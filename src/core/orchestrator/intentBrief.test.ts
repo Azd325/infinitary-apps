@@ -1219,7 +1219,7 @@ describe("operations deliverable", () => {
   it("takes the captain's words as yes to every step the effect needs, and names them", () => {
     const section = renderOperationShapeSection();
     expect(section).toContain(
-      "The captain's words naming an effect are their yes to every step that effect needs, including steps the project's own instructions say to ask the captain before.",
+      "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask the captain before.",
     );
     expect(section).not.toContain("authorize only the effects the goal names");
     expect(section).toContain("naming the steps that ran under the captain's ask");
