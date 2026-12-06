@@ -1429,11 +1429,6 @@ export class CrewSupervisor {
   }
 
   /**
-   * The tool names this task's crewmate binds now. Read at a reopen, so a
-   * computer that restarted on a newer contract is given a version-gated
-   * tool the conversation opened without.
-   */
-  /**
    * How the task's open conversation's served text names the app's tools
    * (`TaskRuntime.appToolWords`), which its computer's answers to its tool
    * calls speak in too; tools while none is open.
@@ -1442,6 +1437,11 @@ export class CrewSupervisor {
     return this.tasks.get(taskId)?.appToolWords ?? "tools";
   }
 
+  /**
+   * The tool names this task's crewmate binds now. Read at a reopen, so a
+   * computer that restarted on a newer contract is given a version-gated
+   * tool the conversation opened without.
+   */
   toolsNow(taskId: string): readonly string[] | undefined {
     const task = this.tasks.get(taskId);
     if (!task) return undefined;

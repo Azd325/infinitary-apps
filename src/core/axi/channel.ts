@@ -803,7 +803,8 @@ export class AxiChannel {
       if (grant.parked.get(parkedKey) === parked) grant.parked.delete(parkedKey);
       return { kind: "earlier", command: parked.command, answer: settled };
     }
-    const work: Promise<OpAnswer> =
+    // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
+    const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
       tool === LOAD_COMMAND
         ? this.load(grant, message, signal)
         : tool === INTEGRATIONS_COMMAND
@@ -826,7 +827,8 @@ export class AxiChannel {
                     ? this.feedback(grant, message, command.cwd)
                     : isAppToolCommand(tool)
                       ? this.appTool(grant, tool, message)
-                      : this.operate(grant, message, command.cwd);
+                      : this.operate(grant, message, command.cwd),
+    );
     // A copy or bridged app-tool verb may outlast the command's process: park it
     // before the 60-second process bound even on shells with no cap (such as
     // Claude's) so a slow write never loses its answer while its effect lands.
@@ -1321,8 +1323,7 @@ export class AxiChannel {
       return { text: checked.message, refused: "invalid" };
     }
     try {
-      // Its refusals speak in the words the task's conversation names the app's tools in.
-      const output = await withAppToolWords(grant.appToolWords, () => target.run(checked.data));
+      const output = await target.run(checked.data);
       return { text: output.text };
     } catch (error) {
       return {

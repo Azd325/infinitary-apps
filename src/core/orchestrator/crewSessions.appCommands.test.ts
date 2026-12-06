@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
   setup,
+  tick,
 } from "../../../tests/helpers/crewHarness";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -13,6 +15,7 @@ import { DISTINCTIVE_BRIDGED_APP_TOOLS } from "../axi/appToolWords";
 import type { SessionBinding } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import { seedProject } from "../workspace/seedProject";
+import { SUPERVISOR_STEER } from "./crewRuntime";
 
 // Intent: INF-9584's approved plan, part 6 (`switch`): each runtime's switch,
 // left off, serves a crewmate exactly the tools it had; on, a crewmate with a
@@ -60,7 +63,7 @@ async function opened(backend: Backend, on: boolean, reader = false) {
   await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   const spec = h.sessionSpecs.at(-1);
   if (!spec) throw new Error("no session opened");
-  return { spec, granted, brief: crewmate.promptCalls[0] ?? "" };
+  return { spec, granted, brief: crewmate.promptCalls[0] ?? "", h, crewmate };
 }
 
 const served = (tools: readonly BoundTool[]) => tools.map((tool) => tool.name);
@@ -116,4 +119,29 @@ it("keeps an unsafe data reader on its tools whatever the switch", async () => {
   expect(served(on.spec.tools)).toEqual(expect.arrayContaining(["report", "emit_card"]));
   expect(on.spec.appCommands).toBeUndefined();
   expect(on.spec.instructions.base).not.toContain("infinitary-task-axi");
+});
+
+// Review finding on part 6: a wake the host sends a crewmate later, outside
+// its open, still names the app's tools in the words its conversation holds.
+it("names commands in a wake the host sends a crewmate whose switch is on", async () => {
+  const { h, crewmate } = await opened("pi", true);
+  const taskId = h.tasks.list()[0]?.id ?? "";
+  await endTurn(crewmate, taskId);
+  await h.supervisor.steer.steerInternal(
+    taskId,
+    {
+      facts: {
+        kind: "checks-settled",
+        outcome: "first-failure",
+        change: "PR #23",
+        checks: [{ name: "unit", state: "failure" }],
+      },
+    },
+    SUPERVISOR_STEER,
+  );
+  await tick();
+  const woke = crewmate.promptCalls.at(-1) ?? "";
+  expect(woke).toContain("The first failed check on PR #23");
+  expect(woke).toContain("infinitary-change-axi check");
+  expect(woke).not.toContain("check_change");
 });
