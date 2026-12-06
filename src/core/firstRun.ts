@@ -130,7 +130,6 @@ export const FIRST_CREWMATE_CARD_ARRIVED = "first-crewmate-card-arrived";
 /** Durable once-only delivery, independent of the derived setup gate. */
 export class FirstRunService {
   private lastOpen: boolean | undefined;
-  private firstCrewmateCardSeen = false;
 
   constructor(private readonly options: FirstRunOptions) {}
 
@@ -284,10 +283,11 @@ export class FirstRunService {
   /**
    * A card reached the stage (docs/first-launch.md "The first crewmate's
    * note"): when the first crewmate's note is open and that crewmate's first
-   * on-stage card arrives, take the note down with a typed resolution so the
-   * card takes the open stage, unless the person is typing in the note's reply
-   * field or waiting on a reply on the note. Cards held off stage and cards
-   * from other tasks leave the note in place.
+   * on-stage card arrives, persist the decision by clearing
+   * `firstCrewmateTaskId` and take the note down with a typed resolution so
+   * the card takes the open stage, unless the person is typing in the note's
+   * reply field or waiting on a reply on the note. Cards held off stage and
+   * cards from other tasks leave the note in place.
    */
   noteCardArrived(card: Pick<Card, "id" | "taskId" | "awaiting">): void {
     if (!onStage(card)) return;
@@ -296,12 +296,21 @@ export class FirstRunService {
     const taskId = record.firstCrewmateTaskId;
     if (!noteId || !taskId) return;
     if (card.id === noteId || card.taskId !== taskId) return;
-    if (this.firstCrewmateCardSeen) return;
+    const { firstCrewmateTaskId: _decided, ...rest } = record;
+    this.options.settings.setFirstRun(rest);
     const note = this.options.getCard?.(noteId);
     if (!note) return;
-    this.firstCrewmateCardSeen = true;
     if (note.awaiting === "answer" || this.options.isTypingInCard?.(noteId)) return;
     this.options.takeDownCard?.(noteId, FIRST_CREWMATE_CARD_ARRIVED);
+  }
+
+  /**
+   * Startup catch-up: a first card still held at close-out when the app
+   * stopped is released inside `CardService`'s constructor before live
+   * `cardPlaced` hooks bind, so inspect open cards once at startup.
+   */
+  reconcileFirstCrewmateArrival(cards: readonly Pick<Card, "id" | "taskId" | "awaiting">[]): void {
+    for (const card of cards) this.noteCardArrived(card);
   }
 
   /** A state word was shown in full: recorded once, never overwritten. */

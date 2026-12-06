@@ -126,17 +126,27 @@ export async function putAwayFirstCrewmateNote(page: Page): Promise<void> {
     )
     .toBeTruthy();
   const note = shownCard(page, FIRST_CREWMATE_TITLE);
-  if (await note.isVisible()) {
+  const noteStillOpen = () =>
+    page.evaluate(
+      async (title) => (await window.infinitary.cards.list()).some((card) => card.title === title),
+      FIRST_CREWMATE_TITLE,
+    );
+  // Wait until the broadcast draws the note or the crewmate's first card has already taken it down.
+  let state: "visible" | "gone" | "pending" = "pending";
+  await expect
+    .poll(async () => {
+      if (await note.isVisible()) state = "visible";
+      else if (!(await noteStillOpen())) state = "gone";
+      else state = "pending";
+      return state;
+    })
+    .not.toBe("pending");
+  if (state === "visible") {
     await noteDone(page, note)
-      .click()
+      .click({ timeout: 5_000 })
       .catch(async (error) => {
         // The crewmate's first card may have arrived mid-click and let the note step aside.
-        const stillOpen = await page.evaluate(
-          async (title) =>
-            (await window.infinitary.cards.list()).some((card) => card.title === title),
-          FIRST_CREWMATE_TITLE,
-        );
-        if (stillOpen) throw error;
+        if (await noteStillOpen()) throw error;
       });
   }
   await expectNoCard(page, FIRST_CREWMATE_TITLE);

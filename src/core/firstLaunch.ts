@@ -73,7 +73,10 @@ export function startFirstLaunch(options: {
   /** A project host's sign-in, another integration or a paired device is saved here, read without any value. */
   hasConnections: () => boolean;
   supervisor: {
-    cards: Pick<CrewSupervisor["cards"], "addRecordedFirstmateNote" | "has" | "get" | "takeDown">;
+    cards: Pick<
+      CrewSupervisor["cards"],
+      "addRecordedFirstmateNote" | "has" | "get" | "takeDown" | "values"
+    >;
   };
   cardDrafts: Pick<CardDrafts, "hasReplyDraft">;
   sharing: Pick<SharingService, "record">;
@@ -214,6 +217,7 @@ export function startFirstLaunch(options: {
     firstRun,
     begin: () => {
       firstRun.reconcile();
+      firstRun.reconcileFirstCrewmateArrival([...supervisor.cards.values()]);
       reconcileReleaseNotes();
     },
     reconcile: () => {

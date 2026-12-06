@@ -34,6 +34,7 @@ function setup(initialOpen = true) {
   const published: string[][] = [];
   /** Each gate close the service said, with the welcome's state at that moment. */
   const closed: (string | undefined)[] = [];
+  let onCardPlaced: ((card: import("@shared/cards").Card) => void) | undefined;
   const makeCards = () =>
     new CardService({
       now: () => clock,
@@ -46,7 +47,7 @@ function setup(initialOpen = true) {
       broadcastCrewCounts: () => {},
       broadcastEvent: () => {},
       broadcastCards: (cards) => published.push(cards.map((card) => card.id)),
-      cardPlaced: (card) => service?.noteCardArrived(card),
+      cardPlaced: (card) => onCardPlaced?.(card),
     });
   let cards = makeCards();
   const makeService = () =>
@@ -74,6 +75,7 @@ function setup(initialOpen = true) {
       now: () => clock,
     });
   let service = makeService();
+  onCardPlaced = (card) => service.noteCardArrived(card);
   const close = () => {
     cards.dispose();
     db.close();
@@ -111,8 +113,13 @@ function setup(initialOpen = true) {
     },
     restart: () => {
       cards.dispose();
+      // Mirror production startup: CardService's constructor runs before
+      // services.ts binds onCardPlaced, then firstLaunch.begin() catches up.
+      onCardPlaced = undefined;
       cards = makeCards();
       service = makeService();
+      onCardPlaced = (card) => service.noteCardArrived(card);
+      service.reconcileFirstCrewmateArrival([...cards.values()]);
     },
   };
 }
@@ -545,13 +552,13 @@ describe("the first crewmate's note", () => {
       title: FIRST_CREWMATE_TITLE,
       ending: { how: "host-withdrawal", by: "host" },
     });
-    // Once-only delivery is unchanged across a restart.
+    // Once-only delivery is unchanged across a restart; firstCrewmateTaskId is cleared once decided.
     f.restart();
     f.service().noteCrewmateStarted("second");
     expect(f.settings.getFirstRun()).toMatchObject({
       firstCrewmateNoteId: noteId,
-      firstCrewmateTaskId: "first",
     });
+    expect(f.settings.getFirstRun().firstCrewmateTaskId).toBeUndefined();
     expect(openTitles(f)).toEqual(["First answer"]);
     f.close();
   });
@@ -622,13 +629,14 @@ describe("the first crewmate's note", () => {
     f.close();
   });
 
-  // Formal verification (bounded check over all 72 combinations of note state, arriving card task, stage state and restart).
+  // Formal verification (bounded check over all 108 combinations of note state, arriving card task, stage state and
+  // restart order, including restart while a card is held at close-out and restart after a kept first arrival).
   // Rule: when the first crewmate's note is open and that crewmate's first on-stage card arrives, the host takes the note
   // down (leaving it in past cards and keeping once-only delivery) if and only if the person is not typing in the note's
   // reply field and has not sent a reply awaiting an answer; cards held off stage, cards from other tasks, and later
-  // arrivals after a kept note leave the note in place.
-  it("satisfies the note-arrival rule across all 72 combinations of state, task, stage and restart", {
-    timeout: 60_000,
+  // arrivals after a kept note leave the note in place, across restarts.
+  it("satisfies the note-arrival rule across all 108 combinations of state, task, stage and restart order", {
+    timeout: 90_000,
   }, () => {
     const noteStates = [
       "open-idle",
@@ -640,13 +648,13 @@ describe("the first crewmate's note", () => {
     ] as const;
     const cardTasks = ["first-crewmate", "other-task", "no-task"] as const;
     const stageStates = ["on-stage", "awaiting-close-out"] as const;
-    const restarts = [false, true] as const;
+    const restartOrders = ["none", "before-arrival", "while-held-at-close-out"] as const;
     let checked = 0;
 
     for (const noteState of noteStates) {
       for (const cardTask of cardTasks) {
         for (const stageState of stageStates) {
-          for (const restarted of restarts) {
+          for (const restartOrder of restartOrders) {
             const f = setup();
             f.service().view();
             f.ready();
@@ -691,7 +699,7 @@ describe("the first crewmate's note", () => {
               f.cards().takeDown(noteId, "read");
             }
 
-            if (restarted) f.restart();
+            if (restartOrder === "before-arrival") f.restart();
 
             if (cardTask === "no-task") {
               f.cards().put({
@@ -706,6 +714,7 @@ describe("the first crewmate's note", () => {
                 createdAt: 1002,
                 ...(stageState === "awaiting-close-out" ? { awaiting: "close-out" as const } : {}),
               });
+              if (restartOrder === "while-held-at-close-out") f.restart();
             } else {
               const targetTask = cardTask === "first-crewmate" ? "first" : "other";
               f.cards().emitCrewmateCard(
@@ -717,15 +726,22 @@ describe("the first crewmate's note", () => {
                 },
                 "worker",
               );
-              if (stageState === "on-stage") {
+              if (restartOrder === "while-held-at-close-out") {
+                // Restart releases awaiting:"close-out" cards inside CardService's constructor
+                // before onCardPlaced binds, then firstLaunch.begin() reconciles open cards.
+                f.restart();
+              } else if (stageState === "on-stage") {
                 f.cards().closeOut({ kind: "crewmate", taskId: targetTask }, "report");
               }
             }
 
+            // Restarting while a card is awaiting close-out releases it onto the stage.
+            const cardReachedStage =
+              stageState === "on-stage" || restartOrder === "while-held-at-close-out";
             const shouldTakeDown =
               (noteState === "open-idle" || noteState === "open-whitespace-only") &&
               cardTask === "first-crewmate" &&
-              stageState === "on-stage";
+              cardReachedStage;
 
             const expectedOpen = noteState !== "already-closed" && !shouldTakeDown;
             expect(f.cards().has(noteId)).toBe(expectedOpen);
@@ -740,21 +756,21 @@ describe("the first crewmate's note", () => {
               expect(f.cards().chosenAction(noteId)).toBeUndefined();
             }
 
-            // Once-only delivery record stays intact in every case.
+            // Once-only delivery record stays intact; firstCrewmateTaskId clears once decided.
+            const decided = cardTask === "first-crewmate" && cardReachedStage;
             expect(f.settings.getFirstRun()).toMatchObject({
               firstCrewmateAt: 1000,
               firstCrewmateNoteId: noteId,
-              firstCrewmateTaskId: "first",
             });
+            expect(f.settings.getFirstRun().firstCrewmateTaskId).toBe(
+              decided ? undefined : "first",
+            );
 
-            // After a kept first arrival (typing/awaiting-answer), clearing the draft and receiving
-            // a later card from the same task still leaves the note in place.
-            if (
-              cardTask === "first-crewmate" &&
-              stageState === "on-stage" &&
-              !shouldTakeDown &&
-              noteState !== "already-closed"
-            ) {
+            // After a kept first arrival (typing/awaiting-answer), even across a restart,
+            // clearing the draft and receiving a later card from the same task still leaves
+            // the note in place.
+            if (decided && !shouldTakeDown && noteState !== "already-closed") {
+              f.restart();
               if (noteState === "open-typing-words" || noteState === "open-typing-notes") {
                 f.cardDrafts.change(noteId, {
                   since: 1,
@@ -782,7 +798,7 @@ describe("the first crewmate's note", () => {
         }
       }
     }
-    expect(checked).toBe(72);
+    expect(checked).toBe(108);
   });
 });
 
