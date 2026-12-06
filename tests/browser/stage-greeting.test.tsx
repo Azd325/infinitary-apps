@@ -8,6 +8,7 @@ import {
 import { WELCOME_FIRSTMATE_STARTER } from "@shared/welcome";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { intersects } from "./layout";
@@ -31,12 +32,18 @@ test("stage greeting renders, drafts outcome and migration starters, fits smalle
     gateOpen: false,
   };
   let chosenFolder: string | null = "/tmp/my-app";
+  let pickerCalls = 0;
+  let refuseSetup: string | null = null;
   const addedPaths: string[] = [];
   const bridge = fakeBridge({
     ...home,
     "inf:converse": () => ({ ok: true }),
-    "inf:app:choose-folder": () => chosenFolder,
+    "inf:app:choose-folder": () => {
+      pickerCalls += 1;
+      return chosenFolder;
+    },
     "inf:repos:setup": (req) => {
+      if (refuseSetup) throw new Error(refuseSetup);
       if (req.kind === "adopt") addedPaths.push(req.path);
       return {
         repo: {
@@ -118,6 +125,50 @@ test("stage greeting renders, drafts outcome and migration starters, fits smalle
   await expect
     .poll(() => input.value)
     .toBe("Move my projects over from the kunchenguid/firstmate folder at /tmp/old-firstmate");
+
+  // Picker refusal shows its error while keeping the greeting visible and leaving the box unchanged.
+  await userEvent.clear(messageBoxLocator());
+  chosenFolder = "/tmp/unreadable";
+  refuseSetup = "Folder is not readable";
+  await userEvent.click(greeting.querySelector('[data-stage-starter="folder"]') as HTMLElement);
+  await expect
+    .poll(() => greeting.querySelector("[data-stage-greeting-error]")?.textContent)
+    .toContain("Folder is not readable");
+  expect(document.querySelector("[data-stage-greeting]")).not.toBeNull();
+  expect(input.value).toBe("");
+  expect(bridge.requests("inf:converse")).toHaveLength(0);
+  refuseSetup = null;
+
+  // On a view of another computer, folder and firstmate starters draft words alone without opening the picker.
+  pickerCalls = 0;
+  bridge.push("inf:devices:this-mac", {
+    role: "view",
+    name: "Mac mini",
+    address: "192.168.1.30",
+    joinedAt: 0,
+    contact: "in-reach",
+    readOnly: null,
+    heardAt: null,
+    caughtUp: 1,
+  });
+  await userEvent.click(greeting.querySelector('[data-stage-starter="folder"]') as HTMLElement);
+  await expect.poll(() => input.value).toBe("Work in the folder ");
+  expect(pickerCalls).toBe(0);
+  await userEvent.click(greeting.querySelector('[data-stage-starter="firstmate"]') as HTMLElement);
+  await expect.poll(() => input.value).toBe(WELCOME_FIRSTMATE_STARTER.words);
+  expect(pickerCalls).toBe(0);
+  expect(bridge.requests("inf:converse")).toHaveLength(0);
+
+  // While the message box is held (mainMessageRefusal), starter presses do nothing.
+  await userEvent.clear(messageBoxLocator());
+  useShellStore.setState({ recording: true });
+  await userEvent.click(greeting.querySelector('[data-stage-starter="build"]') as HTMLElement);
+  await userEvent.click(greeting.querySelector('[data-stage-starter="firstmate"]') as HTMLElement);
+  expect(input.value).toBe("");
+  expect(bridge.requests("inf:converse")).toHaveLength(0);
+  useShellStore.setState({ recording: false });
+  await userEvent.click(greeting.querySelector('[data-stage-starter="build"]') as HTMLElement);
+  expect(input.value).toBe("Build me ");
 
   // First accepted turn clears the stage greeting immediately.
   await userEvent.click(messageBoxLocator());
