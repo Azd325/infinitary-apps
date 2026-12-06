@@ -17,7 +17,7 @@ source:
   "#the-welcome-card":
     "34932e8bd0992a07"
   "#your-first-crewmate":
-    "0473b70610543764"
+    "85583fbe60968b92"
   "#add-your-first-project":
     "aaad39535b001b2d"
   "#later-launches":

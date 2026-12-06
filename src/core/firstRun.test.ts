@@ -627,10 +627,9 @@ describe("the first crewmate's note", () => {
   // down (leaving it in past cards and keeping once-only delivery) if and only if the person is not typing in the note's
   // reply field and has not sent a reply awaiting an answer; cards held off stage, cards from other tasks, and later
   // arrivals after a kept note leave the note in place.
-  it(
-    "satisfies the note-arrival rule across all 72 combinations of state, task, stage and restart",
-    { timeout: 60_000 },
-    () => {
+  it("satisfies the note-arrival rule across all 72 combinations of state, task, stage and restart", {
+    timeout: 60_000,
+  }, () => {
     const noteStates = [
       "open-idle",
       "open-typing-words",
@@ -671,12 +670,12 @@ describe("the first crewmate's note", () => {
                 ...(lifecycle ? { lifecycle } : {}),
                 notes: [
                   {
-                    id: "n1",
                     kind: "text",
-                    quote: "A crewmate works",
-                    text: "Question about this",
+                    key: "p0",
                     start: 0,
-                    end: 16,
+                    excerpt: "A crewmate works",
+                    comment: "Question about this",
+                    line: 1,
                   },
                 ],
               });
@@ -784,8 +783,7 @@ describe("the first crewmate's note", () => {
       }
     }
     expect(checked).toBe(72);
-    },
-  );
+  });
 });
 
 describe("the first finished task (kept for a view on an older version)", () => {
