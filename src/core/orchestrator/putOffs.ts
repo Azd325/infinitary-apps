@@ -144,23 +144,45 @@ export class PutOffs {
   }
 
   /**
-   * How the task's put-offs wait, as its witness reads it: `word` when only
-   * the captain's word brings each back, `wait` when a rule raises one.
+   * The task's put-offs that still hold it as the captain's (outside report
+   * #346): each until the task moves on its own after its click. A move of
+   * its own is a check-back its crewmate reported, a steer that did not
+   * carry this card's own choice (the first mate's, the captain's on another
+   * card, a check-back's time coming), or a job of the task's that started
+   * since. The turn that hears the choice itself moves nothing, so a
+   * crewmate that only answers it leaves the put-off holding. A put-off
+   * that stops holding is still kept: its card comes back at its moment.
    */
-  witness(taskId: string): "wait" | "word" | undefined {
-    const entries = this.forTask(taskId);
+  private holding(
+    taskId: string,
+    jobStartedAt: number | undefined,
+  ): { card: Card; putOff: KeptPutOff }[] {
+    return this.forTask(taskId).filter(({ card, putOff }) => {
+      const moves = this.host.tasks.ownMovesAt(taskId, card.id);
+      const latest = Math.max(moves.checkBack ?? -1, moves.steer ?? -1, jobStartedAt ?? -1);
+      return latest <= putOff.at;
+    });
+  }
+
+  /**
+   * How the put-offs still holding the task wait, as its witness reads it:
+   * `word` when only the captain's word brings each back, `wait` when a rule
+   * raises one. `jobStartedAt` is when the task's oldest running job started.
+   */
+  witness(taskId: string, jobStartedAt?: number): "wait" | "word" | undefined {
+    const entries = this.holding(taskId, jobStartedAt);
     if (entries.length === 0) return undefined;
     return entries.every(({ putOff }) => putOff.until.kind === "word") ? "word" : "wait";
   }
 
   /**
-   * What the task's put-offs wait for, as its posture reads them: the one
-   * nearest to coming back by itself - another task's close, then a time,
-   * then an event something connected tells - and the captain's word only
-   * when every one waits for it (INF-7344's plan, "Put-offs by kind").
+   * What the put-offs still holding the task wait for, as its posture reads
+   * them: the one nearest to coming back by itself - another task's close,
+   * then a time, then an event something connected tells - and the
+   * captain's word only when every one waits for it (INF-7344's plan, "Put-offs by kind").
    */
-  postureOf(taskId: string): PutOffWait | undefined {
-    const kinds = this.forTask(taskId).map(({ putOff }) => putOff.until);
+  postureOf(taskId: string, jobStartedAt?: number): PutOffWait | undefined {
+    const kinds = this.holding(taskId, jobStartedAt).map(({ putOff }) => putOff.until);
     if (kinds.length === 0) return undefined;
     // An event the app tells itself, such as a task closing or shipping,
     // waits on another task, never on someone outside.
