@@ -205,6 +205,13 @@ export type JoinAnotherMacProps = {
   address?: string;
   /** Infinitary is not open there: the welcome screen offers to set it up from here with this. */
   onSetUpFrom?: (address: string) => void;
+  /**
+   * Joins one more first mate, which this computer only controls, keeping
+   * every other (docs/view.md, "Several first mates"): the chips' line reads
+   * Add another first mate, Set up from your first mate's computer is not
+   * offered, and the question says no work runs here and the others stay.
+   */
+  another?: boolean;
 };
 
 /**
@@ -242,6 +249,7 @@ export function JoinAnotherMac({
   opens,
   address: opensAddress,
   onSetUpFrom,
+  another = false,
   followStatus: { afterAdd, joins, pastes, outside },
 }: JoinAnotherMacProps) {
   const [step, setStepState] = useState<Step>(
@@ -336,7 +344,7 @@ export function JoinAnotherMac({
       step: "confirm",
       address: read.address,
       // A computer whose system runs no work only controls, so its question says nothing of work.
-      runsWork: read.kind === "mac" && thisDesktop().runsWork,
+      runsWork: read.kind === "mac" && thisDesktop().runsWork && !another,
       alsoPrivate: read.alsoPrivate,
     });
   };
@@ -362,7 +370,8 @@ export function JoinAnotherMac({
       onOpen={() => setStep({ step: "paste", notALink: false })}
       here={here}
       unread={unread}
-      setUpOffered={setUpOffered}
+      setUpOffered={setUpOffered && !another}
+      another={another}
       afterAdd={afterAdd}
       joins={joins}
       pastes={pastes}
@@ -446,6 +455,8 @@ export type JoinAnotherMacViewProps = {
   onPassword: (password: string) => void;
   /** Infinitary is not open there: Set it up from here, with the address as asked. */
   onSetUpFrom?: (address: string) => void;
+  /** Joins one more first mate and keeps the others (`JoinAnotherMacProps.another`). */
+  another?: boolean;
 };
 
 /** A sentence with the address it names in mono, where the address is the thing itself. */
@@ -475,7 +486,11 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
     return (
       <div className="fm-join-group" data-join-another-mac="closed">
         <div className="fm-join-row" data-join-chips-alone={setUp ? "" : undefined}>
-          <MicroLabel>{m.devicesJoinElsewhere({ computer: COMPUTER.one })}</MicroLabel>
+          <MicroLabel>
+            {props.another
+              ? m.devicesFirstMatesAdd()
+              : m.devicesJoinElsewhere({ computer: COMPUTER.one })}
+          </MicroLabel>
           <div className="fm-connect-chips" data-connect-chips="stage">
             {setUp && (
               <button
@@ -600,7 +615,11 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
             {m.devicesJoinShows({ here: HERE.This, computer: COMPUTER.one })}
           </p>
           {step.runsWork && <p className="fm-join-sub">{JOIN_RUNS_WORK}</p>}
-          <p className="fm-join-sub">{m.devicesJoinKeepHere({ here: HERE.this })}</p>
+          <p className="fm-join-sub">
+            {props.another
+              ? m.devicesJoinKeepsOthers()
+              : m.devicesJoinKeepHere({ here: HERE.this })}
+          </p>
           <div className="fm-join-buttons">
             <Button
               variant="primary"

@@ -2,6 +2,7 @@ import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
+import type { FirstMatesView } from "@shared/firstMates";
 import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
@@ -182,6 +183,14 @@ type ShellCore = {
    */
   devicesShown: boolean;
   /**
+   * The first mates this computer keeps and which one the window shows
+   * (docs/view.md, "Several first mates"); null until read. The top line is
+   * their switcher while more than one is kept.
+   */
+  firstMates: FirstMatesView | null;
+  /** The switcher's menu is open, from a press on the top line or its key. */
+  firstMatesOpen: boolean;
+  /**
    * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
    * docs/secrets.md): a build without protected storage has no tab and its
    * command is not listed. False until read, and on a Mac that controls another.
@@ -343,6 +352,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   rereadThrough: -1,
   linkReturns: 0,
   devicesShown: false,
+  firstMates: null,
+  firstMatesOpen: false,
   secretsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
@@ -422,6 +433,14 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         set({ thisMac });
         // The window's own first reads cover what the first answer counts.
         if (get().rereadThrough < 0 && isView(thisMac)) set({ rereadThrough: thisMac.caughtUp });
+      })
+      .catch(() => {});
+    // The first mates this computer keeps, whole after every change and check.
+    window.infinitary.devices.onFirstMates((firstMates) => set({ firstMates }));
+    void window.infinitary.devices
+      .firstMates()
+      .then((firstMates) => {
+        if (!get().firstMates) set({ firstMates });
       })
       .catch(() => {});
     // Asked once: a build offers Devices or not for as long as it runs. A

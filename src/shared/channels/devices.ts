@@ -25,6 +25,7 @@ import {
   PAIRING_LINK_ALSO_MAX,
   thisMacSchema,
 } from "../devices";
+import { firstMatesViewSchema } from "../firstMates";
 import {
   forgeBrowserSignInSchema,
   forgeCliSignInResultSchema,
@@ -664,6 +665,23 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([]),
     response: thisMacSchema,
+  },
+  // The first mates this computer keeps and which one its window shows
+  // (docs/view.md, "Several first mates"); a read also checks again
+  // whether each kept one answers from here, as the list opens.
+  "inf:devices:first-mates": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: firstMatesViewSchema,
+  },
+  // Shows another kept first mate, or this computer's own: the window starts
+  // over on it, and this computer's own first mate keeps running.
+  "inf:devices:show-first-mate": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: z.object({ shown: z.boolean() }),
   },
   // Joins Firstmate on another Mac with a link its person pasted at this
   // app's first launch, after they confirmed it. On success the shell stops

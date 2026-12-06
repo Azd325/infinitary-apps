@@ -15,6 +15,7 @@ import { upgradeCommandFor } from "@core/update/updateChannels";
 import type { Card } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import type { ThisMac } from "@shared/devices";
+import { OWN_FIRST_MATE } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap } from "@shared/keymap";
@@ -1380,5 +1381,135 @@ describe("notifications on a view of another Mac", () => {
       "Born while away",
       "After the restart",
     ]);
+  });
+});
+
+// The several first mates plan (docs/view.md, "Several first mates"): a
+// desktop keeps several first mates and shows one at a time, its own core
+// never stops, and Leave acts on one.
+describe("several first mates on one computer", () => {
+  /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
+  function used() {
+    const air = shell();
+    // The stand-in core's own answers, but for a first mate that already did something.
+    air.own.dispatch.mockImplementation(async (channel) =>
+      channel === "inf:app:first-run"
+        ? { gateOpen: true, firstTurnAt: Date.UTC(2026, 10, 2), untouched: false }
+        : { ownCore: channel },
+    );
+    return air;
+  }
+
+  it("joins another first mate beside its own, which keeps running, and switches between them", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const air = used();
+    await air.shell.start();
+    await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.view().contact === "in-reach");
+    // Its own core keeps running, and the other first mate lists it as a computer that only controls.
+    expect(air.own.dispose).not.toHaveBeenCalled();
+    expect(air.shell.core()).toBe(air.own.core);
+    expect(pro.pairing.list().map(({ name, kind }) => ({ name, kind }))).toEqual([
+      { name: "MacBook Air", kind: "view" },
+    ]);
+    const kept = air.shell.firstMatesView();
+    const id = kept.shown;
+    expect(kept.rows).toEqual([
+      expect.objectContaining({ id: OWN_FIRST_MATE, name: "MacBook Air", own: true }),
+      expect.objectContaining({
+        id,
+        name: "MacBook Pro",
+        reach: "shown",
+        runsWork: false,
+        listedAsWork: false,
+      }),
+    ]);
+    expect(await air.shell.dispatch("inf:app:healthcheck", [])).toMatchObject({
+      platform: "other-os",
+    });
+
+    // Its own first mate's cards are notifications while another is shown; a click shows it.
+    air.window.focused = true;
+    expect(air.shell.ownNotifications.focused()).toBe(false);
+    air.shell.ownNotifications.show({ title: "Own card", body: "Ready", cardId: "c1" });
+    const posted = air.notified.at(-1) as { opening?: () => Promise<boolean> };
+    await expect(posted.opening?.()).resolves.toBe(true);
+    expect(air.shell.thisMac()).toMatchObject({ role: "home" });
+    expect(await air.shell.dispatch("inf:app:healthcheck", [])).toEqual({
+      ownCore: "inf:app:healthcheck",
+    });
+    expect(air.shell.ownNotifications.focused()).toBe(true);
+
+    await expect(air.shell.show(id)).resolves.toBe(true);
+    await air.until(() => air.view().contact === "in-reach");
+    expect(air.own.dispose).not.toHaveBeenCalled();
+    // The window opens on the first mate it showed last.
+    const again = shell(air.joined.folder());
+    await again.shell.start();
+    expect(again.shell.firstMatesView().shown).toBe(id);
+  });
+
+  it("leaves one first mate and keeps every other's grant, showing the one shown before", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const air = used();
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.shell.firstMatesView().shown !== proId);
+    await air.until(() => air.view().contact === "in-reach");
+    const proGrant = air.shell.firstMatesView().rows.find((row) => row.id === proId);
+    expect(proGrant).toBeDefined();
+
+    await air.shell.leave();
+    expect(studio.pairing.list()).toEqual([]);
+    expect(pro.pairing.list().map((device) => device.name)).toEqual(["MacBook Air"]);
+    expect(air.shell.firstMatesView()).toMatchObject({
+      shown: proId,
+      rows: [{ id: OWN_FIRST_MATE }, { id: proId }],
+    });
+    await air.until(() => air.view().contact === "in-reach");
+    expect(air.own.dispose).not.toHaveBeenCalled();
+
+    // Leaving the last one shows its own again, with no first launch.
+    await air.shell.leave();
+    expect(pro.pairing.list()).toEqual([]);
+    expect(air.shell.thisMac()).toMatchObject({ role: "home", left: null });
+    expect(air.shell.firstMatesView().rows).toEqual([
+      expect.objectContaining({ id: OWN_FIRST_MATE }),
+    ]);
+    expect(air.own.dispose).not.toHaveBeenCalled();
+  });
+
+  it("joins a first mate from before that refuses to hear it only controls as before, and sets no work up here", async () => {
+    // From another Mac, where a link for a Mac joins as one that runs work too.
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const claim = pro.pairing.claim.bind(pro.pairing);
+    const heard: unknown[] = [];
+    // An older first mate's strict request knows no `controls`.
+    pro.pairing.claim = (body, on) => {
+      heard.push(body);
+      return typeof body === "object" && body !== null && "controls" in body
+        ? {
+            ok: false,
+            refused: "malformed",
+            reason: "That request is not one this first mate reads.",
+          }
+        : claim(body, on);
+    };
+    const air = used();
+    await air.shell.start();
+    await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.view().contact === "in-reach");
+    expect(heard).toEqual([
+      expect.objectContaining({ controls: true }),
+      expect.not.objectContaining({ controls: true }),
+    ]);
+    expect(pro.pairing.list().map(({ kind }) => kind)).toEqual(["mac"]);
+    const row = air.shell.firstMatesView().rows.find((each) => !each.own);
+    expect(row).toMatchObject({ runsWork: false, listedAsWork: true });
+    expect(air.own.dispose).not.toHaveBeenCalled();
   });
 });

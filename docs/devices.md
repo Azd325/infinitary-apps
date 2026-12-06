@@ -100,7 +100,7 @@ A device never joins because a page or a document opened a link.
 | Answer | When |
 | --- | --- |
 | 201 `{ "deviceId", "kind" }` | The code is open, its kind matches (a phone is paired as a `view` whichever link it used), and the device showed a key not yet on the list. The link is spent before the answer is written, and the device is on the list with its key's pin. |
-| 400 `malformed` | The body is not the shape above, or a computer that runs work sent no user. An older home also answers it to a phone's `system`. |
+| 400 `malformed` | The body is not the shape above, or a computer that runs work sent no user. An older home also answers it to a phone's `system` and to `controls` (below, "A computer that only controls"). |
 | 401 `unknown` | No open link has that code |
 | 401 `unproven` | The device showed no key of its own |
 | 409 `kind` | The link was made for another kind, or Infinitary at its first launch, or a phone, used a link for another user |
@@ -123,6 +123,13 @@ Answers carry `Cache-Control: no-store`.
    It runs work only, and has no sign-ins yet." for another user on this Mac, and "MacBook Air joined.
    It can control your first mate." for a second app here.
 7. A device that may run work then gets its setup card (below, "Finishing its setup"); one that only controls needs nothing more, and a computer that found this Mac again runs work as before.
+
+### A computer that only controls
+
+A desktop that already hosts its own first mate, or runs work for another, keeps every first mate it joins beside the others (`docs/view.md`, "Several first mates"), so it joins a link for a Mac with `"controls": true` and the home pairs it as a `view` (`joinedKind`, `src/core/devices/pairingRules.ts`).
+It still says its `user` and `window`, as any Mac at its first launch does.
+An older home's strict request refuses the field as `malformed` before it reads the code, so the link stays open: the desktop claims it again without the field, the older home lists it as a Mac that runs work, and nothing is set up for work there.
+Its row in Settings -> Devices says so (`listedAsWork`), and Remove at that home still takes it off the list.
 
 ## Finishing its setup
 

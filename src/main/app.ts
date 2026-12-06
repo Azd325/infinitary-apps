@@ -1203,6 +1203,10 @@ export async function startApp(
       if (!windowless) void voicePlace();
       const voiceHost = {
         ...host,
+        // The shell is made below, before any core starts.
+        get notifications() {
+          return shell.ownNotifications;
+        },
         voice: {
           modelReady: () => voiceModel.modelReady(),
           ensureModel: (progress: Parameters<VoiceModelService["ensureModel"]>[0]) =>
