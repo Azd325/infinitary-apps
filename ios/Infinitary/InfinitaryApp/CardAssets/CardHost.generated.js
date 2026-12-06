@@ -182501,8 +182501,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "=",
     "-",
     "0",
-    " ",
-    "s"
+    " "
   ];
   const FILE_VIEW_ID = /^[0-9a-f]{32}$/;
   const fileViewSchema = strictObject({
@@ -182548,8 +182547,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     strictObject({
       type: literal("key"),
       key: _enum(FILE_VIEW_KEYS),
-      shift: boolean(),
-      meta: boolean()
+      shift: boolean()
     })
   ]);
   function searchWords(words2) {
@@ -183230,7 +183228,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       }
     },
     // The picture viewer's Save to Downloads, on the picture it shows (the
-    // design skill's PictureViewer, "The picture's menu").
+    // design skill's PictureViewer, "The picture's menu"), and the file
+    // viewer's, on the file it shows (FileViewer).
     "viewer.save-picture": {
       get label() {
         return commandViewerSavePicture();

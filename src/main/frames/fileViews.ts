@@ -19,7 +19,7 @@ import {
   withinViewLimit,
 } from "@shared/viewableFiles";
 import { type ServedFrameDocument, scriptHash, servedDocument } from "./frameMounts";
-import { mediaResponse } from "./mediaResponse";
+import { mediaResponse, requestedRange } from "./mediaResponse";
 
 /**
  * The window's side of the app's own file viewer (docs/live-prototype-security.md,
@@ -198,8 +198,16 @@ export class FileViews {
     if (path !== FILE_VIEW_FILE_PATH || view.kind === "pdf")
       return new Response(null, { status: 404 });
     if (method !== "GET") return new Response(null, { status: 405 });
+    // A player's first ask is open-ended (bytes=0-), so each answer stops at
+    // the end of the piece its range starts in, as a recording kept on
+    // another computer does; the player asks for the next piece itself.
+    const asked = requestedRange(range, view.bytes);
+    const header =
+      asked && asked !== "unsatisfiable"
+        ? `bytes=${asked.start}-${Math.min(asked.end, asked.start - (asked.start % CARD_FILE_PIECE_BYTES) + CARD_FILE_PIECE_BYTES - 1)}`
+        : range;
     try {
-      return await mediaResponse(range, view.bytes, view.type, async ({ start, end }) => {
+      return await mediaResponse(header, view.bytes, view.type, async ({ start, end }) => {
         const parts: Uint8Array[] = [];
         let at = start;
         while (at <= end) {
@@ -234,8 +242,11 @@ export class FileViews {
     if (data.byteLength === 0 || data.byteLength > CARD_FILE_PIECE_BYTES)
       throw new Error("a piece of the wrong size");
     view.pieces.set(offset, data);
-    while (view.pieces.size > KEPT_PIECES) {
-      view.pieces.delete(view.pieces.keys().next().value as number);
+    // Piece 0 stays for the view's life: a copy on another computer sets its
+    // whole file aside again whenever offset 0 is asked, and Replay asks it.
+    for (const kept of view.pieces.keys()) {
+      if (view.pieces.size <= KEPT_PIECES) break;
+      if (kept !== 0) view.pieces.delete(kept);
     }
     return data;
   }
