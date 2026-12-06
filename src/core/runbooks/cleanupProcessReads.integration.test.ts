@@ -31,7 +31,11 @@ const SEED = 0x2026_1206;
 /** The shortest piece of a token whose appearance counts as printing it, so a cut-off column still counts. */
 const LEAK_WINDOW = 8;
 
-/** The system's short name for the planted programs: the executable's file name, which Linux cuts at 15 characters. */
+/**
+ * The planted programs' executable's file name: a Mac's short name for them,
+ * and the end of the program file a look reads on Linux, where the short name
+ * is the program's main thread's, which Node names MainThread.
+ */
 const SHORT_NAME = basename(process.execPath).slice(0, 15);
 /** `ps -o lstart` with LC_ALL=C, such as "Sun Dec  6 14:31:38 2026", in the computer's own time zone. */
 const START_STAMP = /[A-Z][a-z]{2} [A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d \d{4}/;
@@ -230,7 +234,7 @@ describe("the cleanup looks' process reads", () => {
     expect(leaks).toEqual([]);
   });
 
-  it("list every planted program by its number and short name", () => {
+  it("list every planted program by its number, parent and start time", () => {
     const tables = outputs.filter((output) => output.pid === undefined);
     expect(tables.length).toBeGreaterThan(0);
     for (const table of tables)
@@ -239,9 +243,12 @@ describe("the cleanup looks' process reads", () => {
           table.text
             .split("\n")
             .some(
-              (line) => new RegExp(`\\b${program.pid}\\b`).test(line) && line.includes(SHORT_NAME),
+              (line) =>
+                new RegExp(`\\b${program.pid}\\b`).test(line) &&
+                new RegExp(`\\b${process.pid}\\b`).test(line) &&
+                START_STAMP.test(line),
             ),
-          `${table.span} lists ${program.pid} as ${SHORT_NAME}`,
+          `${table.span} lists ${program.pid} under ${process.pid} with its start time`,
         ).toBe(true);
   });
 
