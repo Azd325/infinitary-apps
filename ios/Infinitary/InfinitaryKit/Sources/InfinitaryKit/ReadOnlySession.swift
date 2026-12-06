@@ -1188,8 +1188,9 @@ import Observation
         return true
     }
 
-    /// Each round dials every saved and nearby address together, keeps the first whose WebSocket opens and greets
-    /// only that one. "Out of reach" is said once a whole round failed; until then the words say it is reaching.
+    /// Each round dials every saved and nearby address directly first, then, if none answers and Tailscale in this
+    /// app is running, tries Tailscale addresses in a second `dialLimit`-bounded step through the phone's own device.
+    /// "Out of reach" is said once a whole round failed; until then the words say it is reaching.
     private func run(generation current: Int) async {
         var attempt = 0
         while alive(current) {

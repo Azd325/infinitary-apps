@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "20d973a584aae941"
+    "53bad49b1a889508"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone et iPad
@@ -187,9 +187,9 @@ Chaque ordinateur continue de les envoyer pendant que vous en affichez un autre�
 
 ## Tailscale dans cette app {#tailscale-in-this-app}
 
-Si votre iPhone ou iPad utilise déjà une autre app VPN, iOS n’autorise qu’une seule app VPN à la fois. Ouvrez **Settings → Devices** dans Infinitary et activez **Tailscale dans cette app** (désactivé par défaut) pour rejoindre votre réseau Tailscale directement depuis Infinitary, sans installer l’app Tailscale ni occuper l’emplacement VPN d’iOS.
+Si votre iPhone ou iPad utilise déjà une autre app VPN, iOS n’autorise qu’une seule app VPN à la fois. Ouvrez **Réglages → Appareils** dans Infinitary et activez **Tailscale dans cette app** (désactivé par défaut) pour rejoindre votre réseau Tailscale directement depuis Infinitary, sans installer l’app Tailscale ni occuper l’emplacement VPN d’iOS.
 
-Connectez-vous sur la page Tailscale dans la feuille de navigateur intégrée ; un compte Tailscale gratuit est nécessaire, et Infinitary rejoint le réseau sous le nom `infinitary-` suivi du nom de votre appareil avec l’envoi des journaux Tailscale désactivé. Infinitary essaie toujours d’abord les adresses directes enregistrées et bascule sur Tailscale uniquement si aucune ne répond, puis réessaie en direct à la reconnexion suivante. Les Raccourcis, plusieurs ordinateurs et la connexion par lien fonctionnent ainsi ; **Take over** reste direct.
+Connectez-vous sur la page Tailscale dans la feuille de navigateur intégrée ; un compte Tailscale gratuit est nécessaire, et Infinitary rejoint le réseau sous le nom `infinitary-` suivi du nom de votre appareil avec l’envoi des journaux Tailscale désactivé ; le serveur de coordination de Tailscale connaît tout de même les noms des appareils, leurs adresses et leurs périodes de connexion. Infinitary essaie toujours d’abord les adresses directes enregistrées et bascule sur Tailscale uniquement si aucune ne répond, puis réessaie en direct à la reconnexion suivante. Les Raccourcis, plusieurs ordinateurs et la connexion par lien fonctionnent ainsi ; **Prendre le relais** reste direct. Lorsqu’il est connecté ainsi, la ligne d’état affiche **En direct via Tailscale**, et une clé expirée affiche **Se reconnecter**.
 
 ## Quitter ou retirer {#leave-or-remove}
 

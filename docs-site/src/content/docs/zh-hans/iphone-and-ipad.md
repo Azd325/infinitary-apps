@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "20d973a584aae941"
+    "53bad49b1a889508"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone 和 iPad
@@ -187,9 +187,9 @@ Infinitary 会在“快捷指令” App 中添加三个操作，你也可以通�
 
 ## 应用内 Tailscale {#tailscale-in-this-app}
 
-如果你的 iPhone 或 iPad 已在运行其他 VPN 应用，iOS 一次只允许一个 VPN 应用。在 Infinitary 中打开 **Settings → Devices** 并开启 **应用内 Tailscale**（默认关闭），即可在 Infinitary 内直接加入你的 Tailscale 网络，无需安装 Tailscale 应用，也不会占用 iOS 的 VPN 位置。
+如果你的 iPhone 或 iPad 已在运行其他 VPN 应用，iOS 一次只允许一个 VPN 应用。在 Infinitary 中打开 **设置 → 设备** 并开启 **应用内 Tailscale**（默认关闭），即可在 Infinitary 内直接加入你的 Tailscale 网络，无需安装 Tailscale 应用，也不会占用 iOS 的 VPN 位置。
 
-在应用内浏览器表单中登录 Tailscale 页面；需要一个免费的 Tailscale 账号，Infinitary 会以 `infinitary-` 加设备名加入，且关闭 Tailscale 日志上传。Infinitary 始终优先尝试已保存的直连地址，仅在无响应时回退到 Tailscale，下次重连时再次优先直连。快捷指令、多台电脑和通过链接加入均支持；**Take over** 保持直连。
+在应用内浏览器表单中登录 Tailscale 页面；需要一个免费的 Tailscale 账号，Infinitary 会以 `infinitary-` 加设备名加入，且关闭 Tailscale 日志上传；Tailscale 的协调服务器仍会获知设备名称、地址和在线时间。Infinitary 始终优先尝试已保存的直连地址，仅在无响应时回退到 Tailscale，下次重连时再次优先直连。快捷指令、多台电脑和通过链接加入均支持；**接手** 保持直连。通过此方式连接时，状态行会显示 **已通过 Tailscale 连接**，密钥过期时会提示 **重新登录**。
 
 ## 离开或移除 {#leave-or-remove}
 

@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "20d973a584aae941"
+    "53bad49b1a889508"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone と iPad
@@ -187,9 +187,9 @@ Infinitary はショートカット App に 3 つのアクションを追加し�
 
 ## このアプリ内のTailscale {#tailscale-in-this-app}
 
-iPhoneやiPadですでに別のVPNアプリを使っている場合、iOSでは同時に1つのVPNアプリしか動作しません。Infinitaryの **Settings → Devices** を開き、**このアプリ内のTailscale**（デフォルトはオフ）をオンにすると、Tailscaleアプリをインストールせず、iOSのVPN枠を使わずにInfinitary内からTailscaleネットワークに参加できます。
+iPhoneやiPadですでに別のVPNアプリを使っている場合、iOSでは同時に1つのVPNアプリしか動作しません。Infinitaryの **設定 → デバイス** を開き、**このアプリ内のTailscale**（デフォルトはオフ）をオンにすると、Tailscaleアプリをインストールせず、iOSのVPN枠を使わずにInfinitary内からTailscaleネットワークに参加できます。
 
-アプリ内ブラウザシートでTailscaleページにサインインします（無料のTailscaleアカウントが必要です）。InfinitaryはTailscaleのログ送信をオフにした状態で、`infinitary-` とデバイス名で参加します。常に保存済みの直接アドレスを先に試し、応答がない場合のみTailscale経由に切り替え、次回再接続時は再び直接アドレスを優先します。ショートカット、複数コンピューター、リンク参加に対応し、**Take over** は直接接続のままです。
+アプリ内ブラウザシートでTailscaleページにサインインします（無料のTailscaleアカウントが必要です）。InfinitaryはTailscaleのログ送信をオフにした状態で、`infinitary-` とデバイス名で参加しますが、Tailscaleのコーディネーションサーバーにはデバイス名、アドレス、オンライン時刻が通知されます。常に保存済みの直接アドレスを先に試し、応答がない場合のみTailscale経由に切り替え、次回再接続時は再び直接アドレスを優先します。ショートカット、複数コンピューター、リンク参加に対応し、**引き継ぐ** は直接接続のままです。この経路で接続中はステータス行に **Tailscale経由で接続中** と表示され、キーの有効期限が切れると **再サインイン** が表示されます。
 
 ## 離脱または削除 {#leave-or-remove}
 

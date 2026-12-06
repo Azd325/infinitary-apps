@@ -52,6 +52,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/Notices/swift-certificates-NOTICE.txt",
     "ios/Infinitary/InfinitaryApp/Notices/swift-crypto-LICENSE.txt",
     "ios/Infinitary/InfinitaryApp/Notices/swift-crypto-NOTICE.txt",
+    "ios/Infinitary/InfinitaryApp/Notices/libtailscale-LICENSE.txt",
+    "ios/Infinitary/InfinitaryApp/Notices/libtailscale-NOTICE.txt",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTailscale.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Dial.swift",
+    "ios/Infinitary/InfinitaryApp/LibtailscaleBackend.swift",
     "ios/Infinitary/InfinitaryApp/PhoneAppearance.swift",
     // INF-6888's part 3: the chosen color theme every part's window carries, and the Theme tiles in Settings.
     "ios/Infinitary/InfinitaryApp/PhoneColorTheme.swift",
@@ -163,11 +168,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.
   { parts: ["sample"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSample.swift"] },
-  // INF-9620 part 2: embedded Tailscale in the phone app and its stand-in journey.
+  // INF-9620 part 2: embedded Tailscale UI section, tests, and stand-in journey.
   { parts: ["tailscale"], files: [
-    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTailscale.swift",
-    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Dial.swift",
-    "ios/Infinitary/InfinitaryApp/LibtailscaleBackend.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTailscaleSection.swift",
     "ios/Infinitary/InfinitaryUITests/PhoneJourney+Tailscale.swift",
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/PhoneTailscaleTests.swift",

@@ -161,7 +161,7 @@ URLSession's WebSocket reports no bytes before a whole message arrives, so silen
 The phone works out its preferred address order once a connection first reaches its address, not on every frame (INF-2773).
 Each round dials every saved and nearby address together (INF-2157): private IPv4 candidates first and the rest a quarter second later (`ReadOnlySession.privateLead`, RFC 8305's attempt delay), so the private network wins when both answer.
 The first attempt whose WebSocket opens (`PinnedTransport.opened`, after the pinned TLS, the phone's key and the upgrade) is kept and greeted; the others are closed before any hello, so each round makes one welcomed connection.
-A round fails once every attempt failed or none opened within `ReadOnlySession.dialLimit`, which cancels the transport too, so a stalled TLS handshake does not inherit the socket's longer lifetime.
+A round dials saved and nearby addresses directly first, and when none answers and Tailscale in this app is running, tries Tailscale addresses in a second `ReadOnlySession.dialLimit`-bounded step through the phone's own embedded device; the round fails once every step failed or timed out, cancelling its transports so a stalled TLS handshake does not inherit the socket's longer lifetime.
 Failed rounds wait 2, 4 and 8 s and so on, each up to a quarter longer at random, never past `ReadOnlySession.longestWait`, so a computer that comes back is found within 15 s.
 A welcome that replays brings every push the phone missed, so once the phone has read everything since its last reload, the board included, it says In reach at once and sends only the scene's two small reads and any read a cut left unanswered; a reload, or a change whose result was lost, reads everything first.
 `contact` is where the connection is and gates reads and changes; `reach` is what the reach line and the Settings button's value say.
@@ -1823,6 +1823,7 @@ Turning it on joins the person's Tailscale network from inside Infinitary using 
 A phone kept on another VPN app can then reach its paired computer without installing the Tailscale app and without taking iOS's single VPN slot.
 Sign-in opens Tailscale's own page in an in-app browser sheet (`SFSafariViewController`), never a typed key, and names the device `infinitary-` plus the phone's name (`PhoneTailscaleStore.deviceHostname`).
 Its state lives in `Application Support/InfinitaryTailscale`, excluded from backups (`isExcludedFromBackup = true`) and protected after first unlock (`completeUntilFirstUserAuthentication`).
+Tailscale's coordination server still learns device names, addresses, and when devices are online.
 Saved addresses are always tried directly first; only when none answers and Tailscale in this app is running does the phone dial the computer's Tailscale address (`100.64.0.0/10` or `.ts.net`) through its own loopback SOCKS5 proxy (`ProxyConfiguration(socksv5Proxy:)`) inside `PinnedTransport`, keeping TLS 1.3, the phone's client key, and the computer's pinned SPKI key unchanged (`PhoneTailscaleRoutePolicy`).
 The next reconnect always tries direct saved addresses first again.
 Joining by link, several kept computers (`Stay on my choice`), and Shortcuts all use this fallback; **Take over** stays direct and never routes through Tailscale.
@@ -1832,7 +1833,7 @@ An expired key prompts **Sign in again** in the in-app sheet, and a person witho
 Simulator journeys exercise this surface through `PhoneTailscaleStandIn` (`INFINITARY_TEST_TAILSCALE`).
 
 App Review and export compliance notes:
-- **App Review**: Embedded userspace `libtailscale` (`tsnet`) uses no `NEPacketTunnelProvider` and no VPN entitlement; it opens outbound connections only to reach the person's own paired computer when another VPN app holds iOS's VPN slot.
+- **App Review**: Embedded userspace `libtailscale` (`tsnet`) uses no `NEPacketTunnelProvider` and no VPN entitlement; when turned on, it runs while Infinitary is in front or a Shortcut runs, reaching Tailscale's coordination server, its relays, and the person's own paired computer so the phone can still connect when another VPN app holds iOS's VPN slot.
   `NSAllowsArbitraryLoads` remains required because iOS treats `100.64.0.0/10` as non-local even after `PinnedTransport` verifies the computer's pinned SPKI key over TLS 1.3.
 - **Export compliance**: WireGuard encryption in `libtailscale` and TLS 1.3 in `PinnedTransport` are standard, publicly available open-source encryption used solely for authenticated private device connectivity; `ITSAppUsesNonExemptEncryption` remains `false`, and App Store Connect's first submission with `libtailscale` should confirm standard encryption if prompted.
 

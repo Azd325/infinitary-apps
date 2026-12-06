@@ -20,6 +20,7 @@ private struct TailscaleSafariSheet: UIViewControllerRepresentable {
 struct PhoneTailscaleSection: View {
     let tailscale: PhoneTailscaleController
     @State private var signInSheet: TailscaleSignInURL?
+    @State private var awaitingReauth = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -51,8 +52,12 @@ struct PhoneTailscaleSection: View {
                 case .keyExpired(let urlString):
                     PhoneChoiceRow {
                         Button(PhoneMessages.phoneTailscaleSignInAgain()) {
-                            let target = urlString.flatMap(URL.init(string:)) ?? PhoneTailscaleStore.signUpURL
-                            signInSheet = TailscaleSignInURL(url: target)
+                            if let url = urlString.flatMap(URL.init(string:)) {
+                                signInSheet = TailscaleSignInURL(url: url)
+                            } else {
+                                awaitingReauth = true
+                                tailscale.signInAgain()
+                            }
                         }
                         .buttonStyle(PhoneChoiceStyle(.primary))
                         .accessibilityIdentifier("tailscale-sign-in-again")
@@ -66,6 +71,12 @@ struct PhoneTailscaleSection: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tailscale-section")
+        .onChange(of: tailscale.state) { _, next in
+            if awaitingReauth, case .needsLogin(let urlString) = next, let url = URL(string: urlString) {
+                awaitingReauth = false
+                signInSheet = TailscaleSignInURL(url: url)
+            }
+        }
         .sheet(item: $signInSheet, onDismiss: {
             Task { await tailscale.refreshStatus() }
         }) { item in
@@ -101,8 +112,8 @@ struct PhoneTailscaleSection: View {
             return PhoneMessages.phoneTailscaleSignedIn(device: tailscale.hostname)
         case .keyExpired:
             return PhoneMessages.phoneTailscaleKeyExpired()
-        case .failed(let message):
-            return message
+        case .failed:
+            return PhoneMessages.phoneTailscaleUnavailable()
         }
     }
 }

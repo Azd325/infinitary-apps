@@ -263,9 +263,9 @@ struct AddressJoin: Equatable {
                 let mac: JoinedMac
                 do {
                     mac = try await transport.pair(link, name: name)
-                } catch PhoneError.unavailable {
+                } catch PhoneError.unavailable where !transport.preflightAnswered {
                     if let proxy = await tailscale.activeProxy() {
-                        let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes, allowTailscale: true, forTakeOver: false)
+                        let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes)
                         if !tsRoutes.isEmpty {
                             let tsTransport = PinnedTransport(pin: link.pin, phone: identity, purpose: .pairing, proxy: proxy)
                             defer { tsTransport.close() }
@@ -487,7 +487,7 @@ struct AddressJoin: Equatable {
         defer { transport.close() }
         if await transport.answers(at: PhoneAddresses.preferred(mac.addresses)) { return true }
         guard let tailscaleProxy else { return false }
-        let tsAddresses = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: mac.addresses, allowTailscale: true, forTakeOver: false)
+        let tsAddresses = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: mac.addresses)
         guard !tsAddresses.isEmpty else { return false }
         let tsTransport = PinnedTransport(pin: mac.pin, phone: phone, purpose: .pairing, proxy: tailscaleProxy)
         defer { tsTransport.close() }
@@ -555,7 +555,10 @@ struct AddressJoin: Equatable {
         leaveSample()
         let session = ReadOnlySession(mac: mac, phone: identity)
         session.tailscaleProxyProvider = { [weak self] in await self?.tailscale.activeProxy() }
-        tailscale.onReady = { [weak self] in self?.connection?.start() }
+        tailscale.onReady = { [weak self] in
+            self?.connection?.start()
+            self?.lookAtOthers()
+        }
         session.usage = Self.usage
         session.onMacChanged = { [weak self] mac in
             guard let self, kept.shown?.pin == mac.pin else { return }

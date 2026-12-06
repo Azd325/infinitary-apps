@@ -122,9 +122,7 @@ public enum PhoneTailscaleRoutePolicy {
     }
 
     /// Addresses eligible to be dialed through the phone's embedded Tailscale device.
-    /// Take over always stays direct, even when Tailscale is on and running.
-    public static func tailscaleAddresses(from addresses: [String], allowTailscale: Bool, forTakeOver: Bool = false) -> [String] {
-        guard allowTailscale, !forTakeOver else { return [] }
+    public static func tailscaleAddresses(from addresses: [String]) -> [String] {
         var seen: Set<String> = []
         var result: [String] = []
         for address in PhoneAddresses.preferred(addresses) where isTailscaleAddress(address) {
@@ -134,13 +132,13 @@ public enum PhoneTailscaleRoutePolicy {
     }
 
     /// Ordered dial plan for one connection round: saved direct addresses always come first; Tailscale is tried
-    /// only after direct addresses fail, never for Take over, and never reverses direct-first on the next reconnect.
-    public static func dialPlan(addresses: [String], tailscaleProxy: PhoneTailscaleProxy?, forTakeOver: Bool = false) -> [Step] {
+    /// only after direct addresses fail and never reverses direct-first on the next reconnect.
+    public static func dialPlan(addresses: [String], tailscaleProxy: PhoneTailscaleProxy?) -> [Step] {
         let direct = PhoneAddresses.preferred(addresses)
         var steps: [Step] = []
         if !direct.isEmpty { steps.append(.direct(direct)) }
         if let proxy = tailscaleProxy {
-            let ts = tailscaleAddresses(from: addresses, allowTailscale: true, forTakeOver: forTakeOver)
+            let ts = tailscaleAddresses(from: addresses)
             if !ts.isEmpty { steps.append(.tailscale(ts, proxy)) }
         }
         return steps
@@ -159,6 +157,7 @@ public enum PhoneTailscaleRoutePolicy {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let stateDirProvider: () throws -> URL
     @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private var stopTask: Task<Void, Never>?
     @ObservationIgnored private var runningSession = false
     @ObservationIgnored private var cachedProxy: PhoneTailscaleProxy?
 
@@ -199,6 +198,13 @@ public enum PhoneTailscaleRoutePolicy {
         stopNow()
     }
 
+    /// Restarts the embedded Tailscale device so `tsnet` starts a fresh interactive login and produces a new `AuthURL`.
+    public func signInAgain() {
+        guard enabled else { return }
+        stopNow()
+        startIfNeeded()
+    }
+
     /// Returns the active loopback SOCKS5 proxy when Tailscale in this app is enabled and running.
     public func activeProxy() async -> PhoneTailscaleProxy? {
         guard enabled else { return nil }
@@ -219,6 +225,13 @@ public enum PhoneTailscaleRoutePolicy {
         do {
             let next = try await backend.status()
             guard enabled, runningSession else { return }
+            if next == .stopped {
+                // Recover if an earlier stop completed after status polling began.
+                let dir = try stateDirProvider()
+                try await backend.start(stateDir: dir, hostname: hostname)
+                state = .starting
+                return
+            }
             state = next
             if next.isRunning {
                 if cachedProxy == nil { cachedProxy = try? await backend.loopbackProxy() }
@@ -241,6 +254,10 @@ public enum PhoneTailscaleRoutePolicy {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
             guard let self else { return }
+            if let pendingStop = self.stopTask {
+                await pendingStop.value
+            }
+            guard !Task.isCancelled, self.enabled, self.runningSession else { return }
             do {
                 let dir = try self.stateDirProvider()
                 try await self.backend.start(stateDir: dir, hostname: self.hostname)
@@ -265,7 +282,11 @@ public enum PhoneTailscaleRoutePolicy {
         cachedProxy = nil
         state = .stopped
         let backend = self.backend
-        Task { await backend.stop() }
+        let previous = stopTask
+        stopTask = Task {
+            await previous?.value
+            await backend.stop()
+        }
     }
 }
 

@@ -10,6 +10,9 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
     private let phone: PhoneIdentity
     private var session: URLSession!
     private let rejectedPin = Mutex(false)
+    private let answeredPreflight = Mutex(false)
+    /// True once a candidate answered the non-mutating preflight and the one-use pairing POST started on it.
+    public var preflightAnswered: Bool { answeredPreflight.withLock { $0 } }
     private enum Opening { case waiting([CheckedContinuation<Void, Error>]), opened, failed }
     private let opening = Mutex(Opening.waiting([]))
 
@@ -89,6 +92,7 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
                 if Task.isCancelled { throw CancellationError() }
                 continue
             }
+            answeredPreflight.withLock { $0 = true }
             do { return try await pair(link, at: address, name: name) }
             catch {
                 if rejectedPin.withLock({ $0 }) { throw PhoneError.wrongMac }

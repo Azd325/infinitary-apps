@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "20d973a584aae941"
+    "53bad49b1a889508"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone e iPad
@@ -187,9 +187,9 @@ Cada computador continua enviando as notificações enquanto você mostra outro:
 
 ## Tailscale neste app {#tailscale-in-this-app}
 
-Se o seu iPhone ou iPad já usa outro app de VPN, o iOS permite apenas um app de VPN por vez. Abra **Settings → Devices** no Infinitary e ative **Tailscale neste app** (desativado por padrão) para entrar na sua rede Tailscale diretamente no Infinitary, sem instalar o app do Tailscale e sem ocupar o espaço de VPN do iOS.
+Se o seu iPhone ou iPad já usa outro app de VPN, o iOS permite apenas um app de VPN por vez. Abra **Ajustes → Dispositivos** no Infinitary e ative **Tailscale neste app** (desativado por padrão) para entrar na sua rede Tailscale diretamente no Infinitary, sem instalar o app do Tailscale e sem ocupar o espaço de VPN do iOS.
 
-Entre na página do Tailscale na folha do navegador no app; é necessária uma conta gratuita do Tailscale, e o Infinitary entra como `infinitary-` mais o nome do dispositivo com o envio de logs do Tailscale desativado. O Infinitary sempre tenta primeiro os endereços diretos salvos e só usa o Tailscale quando nenhum responde, voltando a tentar direto primeiro na próxima reconexão. Atalhos, vários computadores e entrar por link funcionam por ele; **Take over** permanece direto.
+Entre na página do Tailscale na folha do navegador no app; é necessária uma conta gratuita do Tailscale, e o Infinitary entra como `infinitary-` mais o nome do dispositivo com o envio de logs do Tailscale desativado; o servidor de coordenação do Tailscale ainda recebe os nomes dos dispositivos, endereços e horários em que ficam online. O Infinitary sempre tenta primeiro os endereços diretos salvos e só usa o Tailscale quando nenhum responde, voltando a tentar direto primeiro na próxima reconexão. Atalhos, vários computadores e entrar por link funcionam por ele; **Assumir** permanece direto. Quando conectado assim, a linha de alcance mostra **Ao vivo pelo Tailscale**, e uma chave expirada mostra **Entrar novamente**.
 
 ## Sair ou remover {#leave-or-remove}
 

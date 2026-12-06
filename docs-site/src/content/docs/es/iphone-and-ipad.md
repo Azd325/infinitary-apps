@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "20d973a584aae941"
+    "53bad49b1a889508"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone y iPad
@@ -187,9 +187,9 @@ Cada computadora sigue enviándolas mientras muestras otra: tu teléfono le deja
 
 ## Tailscale en esta app {#tailscale-in-this-app}
 
-Si tu iPhone o iPad ya usa otra app de VPN, iOS solo permite una app de VPN a la vez. Abre **Settings → Devices** en Infinitary y activa **Tailscale en esta app** (desactivado por defecto) para unirte a tu red de Tailscale dentro de Infinitary sin instalar la app de Tailscale ni ocupar el espacio de VPN de iOS.
+Si tu iPhone o iPad ya usa otra app de VPN, iOS solo permite una app de VPN a la vez. Abre **Configuración → Dispositivos** en Infinitary y activa **Tailscale en esta app** (desactivado por defecto) para unirte a tu red de Tailscale dentro de Infinitary sin instalar la app de Tailscale ni ocupar el espacio de VPN de iOS.
 
-Inicia sesión en la página de Tailscale dentro del navegador integrado; se necesita una cuenta gratuita de Tailscale, e Infinitary se une como `infinitary-` más el nombre de tu dispositivo con el envío de registros de Tailscale desactivado. Infinitary siempre prueba primero las direcciones directas guardadas y recurre a Tailscale solo si ninguna responde, volviendo a probar directo primero al reconectar. Los Atajos, varios equipos y unirse por enlace funcionan por esta vía; **Take over** permanece directo.
+Inicia sesión en la página de Tailscale dentro del navegador integrado; se necesita una cuenta gratuita de Tailscale, e Infinitary se une como `infinitary-` más el nombre de tu dispositivo con el envío de registros de Tailscale desactivado; el servidor de coordinación de Tailscale sigue conociendo los nombres de los dispositivos, sus direcciones y cuándo están en línea. Infinitary siempre prueba primero las direcciones directas guardadas y recurre a Tailscale solo si ninguna responde, volviendo a probar directo primero al reconectar. Los Atajos, varios equipos y unirse por enlace funcionan por esta vía; **Tomar el relevo** permanece directo. Al conectarse así, la línea de estado muestra **En línea por Tailscale**, y si la clave vence aparece **Volver a iniciar sesión**.
 
 ## Salir o quitar {#leave-or-remove}
 

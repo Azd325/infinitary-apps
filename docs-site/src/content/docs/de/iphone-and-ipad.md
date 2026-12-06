@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "20d973a584aae941"
+    "53bad49b1a889508"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone und iPad
@@ -187,9 +187,9 @@ Jeder Computer sendet sie weiter, während du einen anderen anzeigst: Dein Telef
 
 ## Tailscale in dieser App {#tailscale-in-this-app}
 
-Wenn dein iPhone oder iPad bereits eine andere VPN-App nutzt, erlaubt iOS nur eine VPN-App gleichzeitig. Öffne **Settings → Devices** in Infinitary und aktiviere **Tailscale in dieser App** (standardmäßig aus), um deinem Tailscale-Netzwerk direkt in Infinitary beizutreten — ohne installierte Tailscale-App und ohne den VPN-Platz von iOS zu belegen.
+Wenn dein iPhone oder iPad bereits eine andere VPN-App nutzt, erlaubt iOS nur eine VPN-App gleichzeitig. Öffne **Einstellungen → Geräte** in Infinitary und aktiviere **Tailscale in dieser App** (standardmäßig aus), um deinem Tailscale-Netzwerk direkt in Infinitary beizutreten — ohne installierte Tailscale-App und ohne den VPN-Platz von iOS zu belegen.
 
-Melde dich auf der Tailscale-Seite im In-App-Browser an; ein kostenloses Tailscale-Konto ist erforderlich, und Infinitary tritt als `infinitary-` plus Gerätename mit deaktiviertem Tailscale-Protokoll-Upload bei. Infinitary probiert immer zuerst direkte gespeicherte Adressen und wechselt nur bei Bedarf auf Tailscale; beim nächsten Neuverbinden wieder zuerst direkt. Kurzbefehle, mehrere Computer und der Beitritt per Link funktionieren darüber; **Take over** bleibt direkt.
+Melde dich auf der Tailscale-Seite im In-App-Browser an; ein kostenloses Tailscale-Konto ist erforderlich, und Infinitary tritt als `infinitary-` plus Gerätename mit deaktiviertem Tailscale-Protokoll-Upload bei; der Koordinationsserver von Tailscale erfährt dennoch Gerätenamen, Adressen und Online-Zeiten. Infinitary probiert immer zuerst direkte gespeicherte Adressen und wechselt nur bei Bedarf auf Tailscale; beim nächsten Neuverbinden wieder zuerst direkt. Kurzbefehle, mehrere Computer und der Beitritt per Link funktionieren darüber; **Übernehmen** bleibt direkt. Bei dieser Verbindung zeigt die Statuszeile **Live über Tailscale**, und bei abgelaufenem Schlüssel erscheint **Erneut anmelden**.
 
 ## Verlassen oder entfernen {#leave-or-remove}
 

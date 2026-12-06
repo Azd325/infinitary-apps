@@ -30,17 +30,25 @@ extension ReadOnlySession {
         }
     }
 
-    /// Saved direct addresses always dial first; if none answers and embedded Tailscale is running, Tailscale
-    /// addresses dial through the phone's own Tailscale device. Next reconnect always tries direct first again.
+    /// Executes `PhoneTailscaleRoutePolicy.dialPlan` in order: saved direct addresses always dial first; only if
+    /// none answers does the round try Tailscale addresses through the phone's own Tailscale device.
     func dial(_ addresses: [String], generation current: Int) async -> Dialed? {
         guard let phone = dialPhone else { return nil }
-        if let direct = await dialStep(addresses, phone: phone, proxy: nil, generation: current) {
-            return direct
+        let proxy = await tailscaleProxyProvider?()
+        for step in PhoneTailscaleRoutePolicy.dialPlan(addresses: addresses, tailscaleProxy: proxy) {
+            guard alive(current) else { return nil }
+            switch step {
+            case .direct(let directAddresses):
+                if let dialed = await dialStep(directAddresses, phone: phone, proxy: nil, generation: current) {
+                    return dialed
+                }
+            case .tailscale(let tsAddresses, let stepProxy):
+                if let dialed = await dialStep(tsAddresses, phone: phone, proxy: stepProxy, generation: current) {
+                    return dialed
+                }
+            }
         }
-        guard alive(current), let proxy = await tailscaleProxyProvider?() else { return nil }
-        let tsAddresses = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: addresses, allowTailscale: true, forTakeOver: false)
-        guard !tsAddresses.isEmpty else { return nil }
-        return await dialStep(tsAddresses, phone: phone, proxy: proxy, generation: current)
+        return nil
     }
 
     private func dialStep(_ addresses: [String], phone: PhoneIdentity, proxy: PhoneTailscaleProxy?, generation current: Int) async -> Dialed? {

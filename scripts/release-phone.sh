@@ -31,14 +31,12 @@ archive="$work/Infinitary.xcarchive"
 export_path="$work/export"
 
 # Build embedded libtailscale (BSD-3-Clause) for iOS with Tailscale log upload compiled out (INF-9620 part 2).
-tailscale_args=()
-if [[ -x scripts/build-phone-tailscale.sh ]]; then
-  bash scripts/build-phone-tailscale.sh --out "$work/libtailscale" --target ios
-  tailscale_args=(
-    "OTHER_LDFLAGS=\$(inherited) -L$work/libtailscale -ltailscale_ios -lresolv"
-    "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) INFINITARY_LIBTAILSCALE"
-  )
-fi
+bash scripts/build-phone-tailscale.sh --out "$work/libtailscale" --target ios
+tailscale_args=(
+  "LIBRARY_SEARCH_PATHS=\$(inherited) \"$work/libtailscale\""
+  "OTHER_LDFLAGS=\$(inherited) -ltailscale_ios -lresolv"
+  "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) INFINITARY_LIBTAILSCALE"
+)
 
 # Use the runner's selected Xcode, shared with the simulator gate; never change xcode-select.
 xcodebuild -version
