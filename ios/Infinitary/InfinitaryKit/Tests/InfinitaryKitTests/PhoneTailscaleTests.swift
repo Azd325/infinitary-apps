@@ -227,10 +227,10 @@ final class PhoneTailscaleTests: XCTestCase {
         }
 
         // 2. Pinned TLS 1.3 server answers 426 to GET /connection, then drops POST /pair -> preflightAnswered is true.
-        let (port, stopServer) = try await LocalPinnedPreflightStub.start(identity: serverIdentity.identity)
-        defer { stopServer() }
+        let stub = try await LocalPinnedPreflightStub.start(identity: serverIdentity.identity)
+        defer { stub.stop() }
         let answeredLink = try JoinLink(
-            "infinitary://join?as=mac&at=127.0.0.1:\(port)&key=\(serverPin)&code=\(String(repeating: "c", count: 43))"
+            "infinitary://join?as=mac&at=127.0.0.1:\(stub.port)&key=\(serverPin)&code=\(String(repeating: "c", count: 43))"
         )
         let answeredTransport = PinnedTransport(pin: serverPin, phone: phone, purpose: .pairing)
         defer { answeredTransport.close() }
@@ -338,8 +338,9 @@ final class PhoneTailscaleTests: XCTestCase {
         let phone = try ScratchPhone.identity()
         let serverIdentity = try ScratchPhone.identity()
         let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
-        let (port, stopServer) = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity)
-        defer { stopServer() }
+        let wsStub = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity)
+        defer { wsStub.stop() }
+        let port = wsStub.port
 
         let mac = JoinedMac(
             addresses: ["127.0.0.1:\(port)", "100.64.0.99:8443"],
@@ -362,11 +363,81 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertFalse(dialed.overTailscale, "Direct address opening within the 1.5 s lead must win")
         XCTAssertFalse(proxyQueried, "Winning direct attempt must cancel the Tailscale step before the proxy is queried")
     }
+
+    /// Exercises Rule 1's "rest closed" clause in `ReadOnlySession.dial`: when two routes race and both open,
+    /// the losing route's transport is closed by `dial()` rather than left open.
+    @MainActor func testDialClosesLosingOpenedTransport() async throws {
+        let phone = try ScratchPhone.identity()
+        let serverIdentity = try ScratchPhone.identity()
+        let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
+        let stubA = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity)
+        defer { stubA.stop() }
+        let stubB = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity)
+        defer { stubB.stop() }
+
+        let mac = JoinedMac(
+            addresses: ["127.0.0.1:\(stubA.port)", "127.0.0.1:\(stubB.port)"],
+            pin: serverPin,
+            deviceID: "phone-test",
+            name: "Test Mac"
+        )
+        let session = ReadOnlySession(mac: mac, phone: phone)
+        let rawDialed = await session.dial(mac.addresses, generation: 0)
+        let dialed = try XCTUnwrap(rawDialed)
+        defer { dialed.transport?.close() }
+        let loser = dialed.address == "127.0.0.1:\(stubA.port)" ? stubB : stubA
+        let loserClosed = await waitUntil(timeout: .seconds(3)) { loser.openConnections() == 0 }
+        XCTAssertTrue(loserClosed, "dial() must close every losing transport it does not keep")
+    }
+
+    /// Verifies that a mismatched SPKI pin is rejected over the authenticated SOCKS5 proxy before any HTTP request
+    /// or invitation POST reaches the server, and that a matching pin answers 426 over the same proxy (the exact
+    /// check `PhoneModel.lookAtOthers()` uses for Stay on my choice).
+    @MainActor func testPinnedTransportPinCheckAndAnswersOverSocks5Proxy() async throws {
+        let phone = try ScratchPhone.identity()
+        let serverIdentity = try ScratchPhone.identity()
+        let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
+        let wrongPin = String(repeating: serverPin.hasPrefix("a") ? "b" : "a", count: 43)
+
+        let stub = try await LocalPinnedPreflightStub.start(identity: serverIdentity.identity)
+        defer { stub.stop() }
+        let proxyServer = try await LocalForwardingSocks5Proxy.start(expectedPassword: "pin-check-pw")
+        defer { proxyServer.stop() }
+        let proxy = PhoneTailscaleProxy(host: "127.0.0.1", port: proxyServer.port, password: "pin-check-pw")
+
+        // 1. Mismatched pin over SOCKS5 -> rejected with wrongMac before any HTTP request reaches the server.
+        let wrongLink = try JoinLink(
+            "infinitary://join?as=mac&at=100.64.0.99:\(stub.port)&key=\(wrongPin)&code=\(String(repeating: "c", count: 43))"
+        )
+        let wrongTransport = PinnedTransport(pin: wrongPin, phone: phone, purpose: .pairing, proxy: proxy)
+        defer { wrongTransport.close() }
+        do {
+            _ = try await wrongTransport.pair(wrongLink, name: "iPhone")
+            XCTFail("Expected PhoneError.wrongMac for mismatched pin over SOCKS5")
+        } catch PhoneError.wrongMac {
+            XCTAssertFalse(wrongTransport.preflightAnswered)
+            XCTAssertEqual(stub.receivedRequests(), 0, "Mismatched pin must be rejected during TLS before any HTTP request is sent")
+        }
+
+        // 2. Matching pin over SOCKS5 -> answers(at:) returns true (Stay on my choice lookAtOthers path).
+        let rightTransport = PinnedTransport(pin: serverPin, phone: phone, purpose: .pairing, proxy: proxy)
+        defer { rightTransport.close() }
+        let answered = await rightTransport.answers(at: ["100.64.0.99:\(stub.port)"])
+        XCTAssertTrue(answered, "Matching pinned server must answer 426 over the authenticated SOCKS5 proxy")
+        XCTAssertGreaterThan(stub.receivedRequests(), 0)
+    }
 }
 
-/// Minimal in-process TLS 1.3 WebSocket server that completes RFC 6455 handshake on `GET /connection`.
+/// Minimal in-process TLS 1.3 WebSocket server that completes RFC 6455 handshake on `GET /connection` and tracks
+/// currently open client connections.
 private enum LocalPinnedWebSocketStub {
-    static func start(identity: SecIdentity) async throws -> (UInt16, @Sendable () -> Void) {
+    struct Handle: Sendable {
+        let port: UInt16
+        let openConnections: @Sendable () -> Int
+        let stop: @Sendable () -> Void
+    }
+
+    static func start(identity: SecIdentity, replyDelay: Duration = .zero) async throws -> Handle {
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         if let secId = sec_identity_create(identity) {
@@ -375,6 +446,7 @@ private enum LocalPinnedWebSocketStub {
         let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         let listener = try NWListener(using: params, on: .any)
         let queue = DispatchQueue(label: "infinitary.test.ws")
+        let openCount = OSAllocatedUnfairLock(initialState: 0)
         let port: UInt16 = try await withCheckedThrowingContinuation { cont in
             let resumed = OSAllocatedUnfairLock(initialState: false)
             listener.stateUpdateHandler = { state in
@@ -391,26 +463,161 @@ private enum LocalPinnedWebSocketStub {
                 }
             }
             listener.newConnectionHandler = { conn in
+                let trackedClosed = OSAllocatedUnfairLock(initialState: false)
+                let markClosed: @Sendable () -> Void = {
+                    if trackedClosed.withLock({ let was = $0; $0 = true; return !was }) {
+                        openCount.withLock { $0 -= 1 }
+                    }
+                }
+                openCount.withLock { $0 += 1 }
+                conn.stateUpdateHandler = { state in
+                    if case .failed = state { markClosed() }
+                    if case .cancelled = state { markClosed() }
+                }
                 conn.start(queue: queue)
-                conn.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
-                    let req = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                conn.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, isComplete, error in
+                    guard let data, !data.isEmpty, error == nil else {
+                        markClosed(); conn.cancel(); return
+                    }
+                    let req = String(data: data, encoding: .utf8) ?? ""
                     let keyLine = req.split(separator: "\r\n").first { $0.lowercased().hasPrefix("sec-websocket-key:") }
                     let key = keyLine?.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? ""
                     let digest = Insecure.SHA1.hash(data: Data((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8))
                     let accept = Data(digest).base64EncodedString()
                     let reply = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(accept)\r\n\r\n"
-                    conn.send(content: Data(reply.utf8), completion: .contentProcessed { _ in })
+                    let finish: @Sendable () -> Void = {
+                        conn.send(content: Data(reply.utf8), completion: .contentProcessed { sendErr in
+                            if sendErr != nil { markClosed(); conn.cancel(); return }
+                            drainUntilClose(conn, markClosed: markClosed)
+                        })
+                    }
+                    if isComplete {
+                        markClosed(); conn.cancel()
+                    } else if replyDelay > .zero {
+                        Task { try? await Task.sleep(for: replyDelay); finish() }
+                    } else {
+                        finish()
+                    }
                 }
             }
             listener.start(queue: queue)
         }
-        return (port, { listener.cancel() })
+        return Handle(port: port, openConnections: { openCount.withLock { $0 } }, stop: { listener.cancel() })
+    }
+
+    private static func drainUntilClose(_ conn: NWConnection, markClosed: @escaping @Sendable () -> Void) {
+        conn.receive(minimumIncompleteLength: 1, maximumLength: 1024) { _, _, done, err in
+            if done || err != nil {
+                markClosed()
+                conn.cancel()
+            } else {
+                drainUntilClose(conn, markClosed: markClosed)
+            }
+        }
     }
 }
 
-/// Minimal in-process TLS 1.3 server that answers HTTP 426 to `GET /connection` and closes on `POST /pair`.
+/// Minimal authenticated RFC 1928/1929 SOCKS5 proxy forwarding any target port to 127.0.0.1:<port> for unit tests.
+private enum LocalForwardingSocks5Proxy {
+    struct Handle: Sendable {
+        let port: UInt16
+        let stop: @Sendable () -> Void
+    }
+
+    static func start(expectedPassword: String) async throws -> Handle {
+        let listener = try NWListener(using: .tcp, on: .any)
+        let queue = DispatchQueue(label: "infinitary.test.socks5.fwd")
+        let port: UInt16 = try await withCheckedThrowingContinuation { cont in
+            let resumed = OSAllocatedUnfairLock(initialState: false)
+            listener.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    if resumed.withLock({ let was = $0; $0 = true; return !was }), let p = listener.port?.rawValue {
+                        cont.resume(returning: p)
+                    }
+                case .failed(let error):
+                    if resumed.withLock({ let was = $0; $0 = true; return !was }) {
+                        cont.resume(throwing: error)
+                    }
+                default: break
+                }
+            }
+            listener.newConnectionHandler = { client in
+                client.start(queue: queue)
+                handle(client, expectedPassword: expectedPassword, queue: queue)
+            }
+            listener.start(queue: queue)
+        }
+        return Handle(port: port, stop: { listener.cancel() })
+    }
+
+    private static func handle(_ client: NWConnection, expectedPassword: String, queue: DispatchQueue) {
+        client.receive(minimumIncompleteLength: 2, maximumLength: 256) { data, _, _, _ in
+            guard let data, data.count >= 2, data[0] == 0x05 else { client.cancel(); return }
+            client.send(content: Data([0x05, 0x02]), completion: .contentProcessed { _ in
+                client.receive(minimumIncompleteLength: 4, maximumLength: 512) { auth, _, _, _ in
+                    guard let auth, auth.count >= 4, auth[0] == 0x01 else { client.cancel(); return }
+                    let ulen = Int(auth[1])
+                    guard auth.count >= 3 + ulen else { client.cancel(); return }
+                    let user = String(data: auth.subdata(in: 2..<(2 + ulen)), encoding: .utf8)
+                    let plen = Int(auth[2 + ulen])
+                    guard auth.count >= 3 + ulen + plen else { client.cancel(); return }
+                    let pass = String(data: auth.subdata(in: (3 + ulen)..<(3 + ulen + plen)), encoding: .utf8)
+                    guard user == "tsnet", pass == expectedPassword else {
+                        client.send(content: Data([0x01, 0x01]), completion: .contentProcessed { _ in client.cancel() })
+                        return
+                    }
+                    client.send(content: Data([0x01, 0x00]), completion: .contentProcessed { _ in
+                        client.receive(minimumIncompleteLength: 10, maximumLength: 512) { req, _, _, _ in
+                            guard let req, req.count >= 10, req[0] == 0x05, req[1] == 0x01, req[3] == 0x01 else {
+                                client.cancel(); return
+                            }
+                            let targetPort = (UInt16(req[8]) << 8) | UInt16(req[9])
+                            let upstream = NWConnection(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: targetPort)!, using: .tcp)
+                            upstream.stateUpdateHandler = { state in
+                                switch state {
+                                case .ready:
+                                    client.send(content: Data([0x05, 0x00, 0x00, 0x01, 127, 0, 0, 1, req[8], req[9]]), completion: .contentProcessed { _ in
+                                        pipe(from: client, to: upstream)
+                                        pipe(from: upstream, to: client)
+                                    })
+                                case .failed:
+                                    client.cancel()
+                                default: break
+                                }
+                            }
+                            upstream.start(queue: queue)
+                        }
+                    })
+                }
+            })
+        }
+    }
+
+    private static func pipe(from src: NWConnection, to dst: NWConnection) {
+        src.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, isComplete, error in
+            if let data, !data.isEmpty {
+                dst.send(content: data, completion: .contentProcessed { sendErr in
+                    if sendErr != nil { src.cancel(); dst.cancel(); return }
+                    if isComplete || error != nil { dst.cancel() } else { pipe(from: src, to: dst) }
+                })
+            } else {
+                src.cancel(); dst.cancel()
+            }
+        }
+    }
+}
+
+/// Minimal in-process TLS 1.3 server that answers HTTP 426 to `GET /connection`, closes on `POST /pair`, and counts
+/// HTTP requests received after TLS handshake.
 private enum LocalPinnedPreflightStub {
-    static func start(identity: SecIdentity) async throws -> (UInt16, @Sendable () -> Void) {
+    struct Handle: Sendable {
+        let port: UInt16
+        let receivedRequests: @Sendable () -> Int
+        let stop: @Sendable () -> Void
+    }
+
+    static func start(identity: SecIdentity) async throws -> Handle {
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         if let secId = sec_identity_create(identity) {
@@ -419,6 +626,7 @@ private enum LocalPinnedPreflightStub {
         let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         let listener = try NWListener(using: params, on: .any)
         let queue = DispatchQueue(label: "infinitary.test.preflight")
+        let requests = OSAllocatedUnfairLock(initialState: 0)
         let port: UInt16 = try await withCheckedThrowingContinuation { cont in
             let resumed = OSAllocatedUnfairLock(initialState: false)
             listener.stateUpdateHandler = { state in
@@ -437,7 +645,10 @@ private enum LocalPinnedPreflightStub {
             listener.newConnectionHandler = { conn in
                 conn.start(queue: queue)
                 conn.receive(minimumIncompleteLength: 1, maximumLength: 4096) { data, _, _, _ in
-                    let req = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                    guard let data, !data.isEmpty, let req = String(data: data, encoding: .utf8) else {
+                        conn.cancel(); return
+                    }
+                    requests.withLock { $0 += 1 }
                     if req.hasPrefix("GET /connection") {
                         let reply = "HTTP/1.1 426 Upgrade Required\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                         conn.send(content: Data(reply.utf8), completion: .contentProcessed { _ in conn.cancel() })
@@ -448,7 +659,7 @@ private enum LocalPinnedPreflightStub {
             }
             listener.start(queue: queue)
         }
-        return (port, { listener.cancel() })
+        return Handle(port: port, receivedRequests: { requests.withLock { $0 } }, stop: { listener.cancel() })
     }
 }
 

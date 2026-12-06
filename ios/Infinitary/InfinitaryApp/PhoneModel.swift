@@ -47,6 +47,7 @@ struct AddressJoin: Equatable {
     private var failedTailscaleJoinLink: JoinLink?
     /// In-app Tailscale sign-in URL presented from the first-join failure banner when turning on Tailscale.
     var tailscaleJoinSignInURL: URL?
+    @ObservationIgnored private var dismissTailscaleTask: Task<Void, Never>?
     var canOfferTailscaleForJoin: Bool { failedTailscaleJoinLink != nil && !tailscale.state.isRunning }
     /// The computer's row rules and words for those pages, built from its own code and carried in the app.
     private static let settingsScript = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
@@ -299,6 +300,8 @@ struct AddressJoin: Equatable {
     /// retrying the unspent join link once the embedded Tailscale device is running.
     func turnOnTailscaleForFailedJoin() {
         guard failedTailscaleJoinLink != nil else { return }
+        dismissTailscaleTask?.cancel()
+        dismissTailscaleTask = nil
         tailscale.onNeedsLogin = { [weak self] url in
             guard let self, self.failedTailscaleJoinLink != nil else { return }
             self.tailscaleJoinSignInURL = url
@@ -326,20 +329,28 @@ struct AddressJoin: Equatable {
 
     /// Called when the in-app Tailscale sign-in sheet opened from the join error banner is dismissed.
     /// Waits briefly for `tsnet` to finish moving from NeedsLogin to Running after a completed sign-in;
-    /// if the device is still not running and no computer is joined yet, undoes turning on Tailscale and forgets the link.
+    /// cancels immediately if the sheet is reopened, and undoes turning on Tailscale only if still not running.
     func dismissTailscaleJoinSignIn() async {
         tailscaleJoinSignInURL = nil
-        let deadline = ContinuousClock.now + .seconds(5)
-        await tailscale.refreshStatus()
-        while !Task.isCancelled, tailscale.enabled, !tailscale.state.isRunning, kept.all.isEmpty,
-              ContinuousClock.now < deadline {
-            try? await Task.sleep(for: .milliseconds(250))
-            await tailscale.refreshStatus()
+        dismissTailscaleTask?.cancel()
+        let task = Task { [weak self] in
+            guard let self else { return }
+            let deadline = ContinuousClock.now + .seconds(5)
+            await self.tailscale.refreshStatus()
+            while !Task.isCancelled, self.tailscaleJoinSignInURL == nil, self.tailscale.enabled,
+                  !self.tailscale.state.isRunning, self.kept.all.isEmpty, ContinuousClock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled, self.tailscaleJoinSignInURL == nil else { return }
+                await self.tailscale.refreshStatus()
+            }
+            guard !Task.isCancelled, self.tailscaleJoinSignInURL == nil else { return }
+            if !self.tailscale.state.isRunning, self.kept.all.isEmpty {
+                self.tailscale.setEnabled(false)
+                self.failedTailscaleJoinLink = nil
+            }
         }
-        if !tailscale.state.isRunning, kept.all.isEmpty {
-            tailscale.setEnabled(false)
-            failedTailscaleJoinLink = nil
-        }
+        dismissTailscaleTask = task
+        await task.value
     }
 
     /// The phone's own key line, as the home's `authorized_keys` holds it.

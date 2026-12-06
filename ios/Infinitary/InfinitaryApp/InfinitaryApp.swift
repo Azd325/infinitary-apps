@@ -179,19 +179,6 @@ struct PhoneView: View {
                             .buttonStyle(PhoneChoiceStyle(.primary))
                             .accessibilityIdentifier("join-turn-on-tailscale")
                             .phoneStop(Self.turnOnTailscaleStop, PhoneStopRing(at: firstScreenRing), outset: 4)
-                            .background {
-                                if model.connection != nil {
-                                    PhoneBrowsingKeys(active: !model.busy, returnOpens: true, keys: [.next, .open, .stop],
-                                                      yieldsToPresentations: true) { key in
-                                        switch key {
-                                        case .next: firstScreenRing = Self.turnOnTailscaleStop
-                                        case .open: if firstScreenRing == Self.turnOnTailscaleStop { model.turnOnTailscaleForFailedJoin() }
-                                        case .stop: firstScreenRing = nil
-                                        case .up, .down, .left, .right: break
-                                        }
-                                    }.frame(width: 0, height: 0).accessibilityHidden(true)
-                                }
-                            }
                         }
                     }
                     .padding().frame(maxWidth: .infinity).background(PhoneTheme.surface)
@@ -378,8 +365,19 @@ struct PhoneView: View {
     private func connected(_ session: ReadOnlySession) -> some View {
         // The sample hands no computer this phone's notifications, so every push site reads none for it.
         let pushes = session.isSample ? nil : model.pushes
-        return PhoneWorkspace(session: session,
+        let tailscaleOffer: (@MainActor () -> Void)? = model.canOfferTailscaleForJoin ? { @MainActor in model.turnOnTailscaleForFailedJoin() } : nil
+        let tailscaleRing = Binding<Bool>(
+            get: { firstScreenRing == Self.turnOnTailscaleStop },
+            set: { on in
+                if on { firstScreenRing = Self.turnOnTailscaleStop }
+                else if firstScreenRing == Self.turnOnTailscaleStop { firstScreenRing = nil }
+            }
+        )
+        let workspace = PhoneWorkspace(session: session,
             tasks: PhoneTasks(session: session), composer: MessageComposer(session: session))
+            .environment(\.phoneTailscaleJoinOffer, tailscaleOffer)
+            .environment(\.phoneTailscaleJoinRing, tailscaleRing)
+        return workspace
             .environment(model.secrets)
             .environment(\.phoneOpenSettings) { place in settings = PhoneSettingsOpening(place: place) }
             .environment(\.phoneOpenComputer) { settings = PhoneSettingsOpening(place: nil, computer: true) }
