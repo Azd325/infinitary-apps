@@ -378,8 +378,9 @@ export class JoinedHome {
   }
 
   /**
-   * Notes which first mate this computer left or was removed by, as `leave`
-   * does, while any top grant stays (`FirstMates.leave`). Without
+   * Writes the note of which first mate this computer left or was removed
+   * by: for `leave` once the top grant is gone, and for `FirstMates.leave`
+   * when another first mate goes while any top grant stays. Without
    * `deviceId`, the device an earlier note recorded stays: a note about
    * another first mate must not let the window open the one it left again.
    */
