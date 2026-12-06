@@ -304,7 +304,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                 }
             }
         }
-        // The card replaces the crew scene, so their browsing responders never own the keys together.
+        // The panel toggle runs when a card replaces the crew scene, and on Home with no card the Tailscale offer's
+        // keys step aside while `messageContext.crewBrowsing` holds them, so the two responders never own the keys together.
         .background {
             PhoneBrowsingKeys(active: takesWorkspaceKeys, returnOpens: true, keys: [.next, .open, .stop],
                               yieldsToPresentations: true, yieldsToTextInput: true) { key in
