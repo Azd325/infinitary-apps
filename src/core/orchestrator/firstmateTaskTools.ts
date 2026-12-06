@@ -59,7 +59,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             : [],
         ),
     captainWords: host.turn.typed,
-    captainPressedStart: supervisor.hostOps.pendingStarts.has(taskId),
+    captainPressedStart: supervisor.hostOps.captainStartPending(taskId),
   });
   /**
    * The open parts under a task whose override changed (INF-1939 friction 5):
