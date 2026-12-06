@@ -173,8 +173,9 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       const again = launched.page;
       const firstCard = shownCard(again, FIRST_CREWMATE_CARD_TITLE);
       await expect(firstCard).toBeVisible({ timeout: 20_000 });
-      // Captain's F2 choice: put the first card away so the second crewmate's
-      // open stage still checks the crew's Working state word end to end.
+      // The captain's choice on INF-9608's review: put the first card away so
+      // the second crewmate's open stage still checks the crew's Working state
+      // word end to end.
       await firstCard.getByRole("button", { name: "Keep the fix" }).click();
       await expectNoCard(again, FIRST_CREWMATE_CARD_TITLE);
       const second = `${FIRST_CREWMATE_ASK} again`;
