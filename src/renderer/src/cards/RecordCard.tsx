@@ -34,10 +34,10 @@ import {
   useKnowledgeHere,
 } from "../plugins/point/openKnowledge";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import type { HtmlCardBody } from "./PrototypeBody";
-import { CardRefusedLink } from "./CardRefusedLink";
 import { RecordCost } from "./RecordCost";
 import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
 import { RecordPaneChrome, RecordPaneFooter } from "./RecordPaneChrome";
@@ -335,20 +335,18 @@ export function RecordCard({
     const reason = start?.reason ?? (partsSentenceSpeaks(shown) ? "" : base.status.reason);
     return reason === base.status.reason ? base : { ...base, status: { ...base.status, reason } };
   }, [shown, start, modelName, clock, minute]);
-  const [refusedLink, setRefusedLink] = useState<string | null>(null);
-  useEffect(() => {
-    setRefusedLink(null);
-  }, [taskId]);
+  const [refusedState, setRefusedState] = useState<{ taskId: string; href: string } | null>(null);
+  const refusedLink = refusedState?.taskId === taskId ? refusedState.href : null;
   const openLink = (href: string) => {
     if (!isSafeCardHref(href)) {
-      setRefusedLink(href);
+      setRefusedState({ taskId, href });
       return;
     }
     void window.infinitary.app
       .openExternal(href)
       .then((result) => {
-        if (!result.ok && result.refused) setRefusedLink(href);
-        else setRefusedLink(null);
+        if (!result.ok && result.refused) setRefusedState({ taskId, href });
+        else setRefusedState(null);
       })
       .catch(() => {});
   };
@@ -384,7 +382,7 @@ export function RecordCard({
       bodyRef={bodyRef}
       attachment={
         refusedLink !== null ? (
-          <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedLink(null)} />
+          <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedState(null)} />
         ) : undefined
       }
       recordTaskId={taskId}

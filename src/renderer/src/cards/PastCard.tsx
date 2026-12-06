@@ -146,10 +146,10 @@ export function PastCardColumn({
   const sentWords = anythingElseOf(past.answers);
   const carried = past.carried;
   const bodyRef = useCardReadingPlace(pastReadingPlaceId(past.id));
-  const [refusedLink, setRefusedLink] = useState<string | null>(null);
-  useEffect(() => {
-    setRefusedLink(null);
-  }, [past.id]);
+  const [refusedState, setRefusedState] = useState<{ pastId: string; href: string } | null>(null);
+  const refusedLink = refusedState?.pastId === past.id ? refusedState.href : null;
+  const noteRefusedLink = (href: string) => setRefusedState({ pastId: past.id, href });
+  const clearRefusedLink = () => setRefusedState(null);
   // A card the app wrote itself is titled in the window's language (docs/i18n.md).
   const shownTitle = wordedTitle(past.title, past.body);
   return (
@@ -226,7 +226,7 @@ export function PastCardColumn({
         refusedLink !== null || past.files?.length ? (
           <>
             {refusedLink !== null && (
-              <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedLink(null)} />
+              <CardRefusedLink href={refusedLink} onDismiss={clearRefusedLink} />
             )}
             {past.files?.length ? <PastCardFiles past={past} /> : null}
           </>
@@ -341,8 +341,8 @@ export function PastCardColumn({
             ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
             : {})}
           onAction={noAction}
-          onRefusedLink={setRefusedLink}
-          onOpenedLink={() => setRefusedLink(null)}
+          onRefusedLink={noteRefusedLink}
+          onOpenedLink={clearRefusedLink}
           onPicture={
             onPicture as
               | ((

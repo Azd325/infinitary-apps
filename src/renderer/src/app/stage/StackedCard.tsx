@@ -199,10 +199,10 @@ export function StackedCard({
   style,
 }: StackedCardProps) {
   const pending = useShellStore((s) => s.pendingCardActions[card.id]);
-  const [refusedLink, setRefusedLink] = useState<string | null>(null);
-  useEffect(() => {
-    setRefusedLink(null);
-  }, [card.id]);
+  const [refusedState, setRefusedState] = useState<{ cardId: string; href: string } | null>(null);
+  const refusedLink = refusedState?.cardId === card.id ? refusedState.href : null;
+  const noteRefusedLink = (href: string) => setRefusedState({ cardId: card.id, href });
+  const clearRefusedLink = () => setRefusedState(null);
   // Infinitary's own ask to keep a secret draws its masked fields here (docs/secrets.md).
   const secretAsk = useMemo(() => secretKeepFields(card), [card]);
   // Its bring card draws one tick box per secret the source named (docs/secrets.md).
@@ -720,7 +720,7 @@ export function StackedCard({
             secretBring) ? (
             <>
               {refusedLink !== null && (
-                <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedLink(null)} />
+                <CardRefusedLink href={refusedLink} onDismiss={clearRefusedLink} />
               )}
               {sound && <CardSound key={sound.press} sound={sound} />}
               {card.answerDone && !card.noteDone && <AnswerDone done={card.answerDone} />}
@@ -762,8 +762,8 @@ export function StackedCard({
               theme={theme}
               title={card.title}
               width={size}
-              onRefusedLink={setRefusedLink}
-              onOpenedLink={() => setRefusedLink(null)}
+              onRefusedLink={noteRefusedLink}
+              onOpenedLink={clearRefusedLink}
             />
           ) : undefined
         }
@@ -821,8 +821,8 @@ export function StackedCard({
               ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
               : {})}
             onAction={(actionId, value) => onAction(actionId, "frame", value, undefined, card)}
-            onRefusedLink={setRefusedLink}
-            onOpenedLink={() => setRefusedLink(null)}
+            onRefusedLink={noteRefusedLink}
+            onOpenedLink={clearRefusedLink}
             onPicture={onPicture}
             onSound={(clip) => playCardSound(card.id, clip)}
             // A starter's words go to the main message box without sending;

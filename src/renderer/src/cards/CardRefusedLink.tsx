@@ -12,16 +12,9 @@ const COPIED_MS = 1_500;
  * refusal never fails silently to the console.
  */
 export function CardRefusedLink({ href, onDismiss }: { href: string; onDismiss: () => void }) {
-  const [copied, setCopied] = useState(false);
+  const [copiedHref, setCopiedHref] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setCopied(false);
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, [href]);
+  const copied = copiedHref === href;
 
   useEffect(
     () => () => {
@@ -34,11 +27,11 @@ export function CardRefusedLink({ href, onDismiss }: { href: string; onDismiss: 
     void navigator.clipboard
       .writeText(href)
       .then(() => {
-        setCopied(true);
+        setCopiedHref(href);
         if (timerRef.current !== null) clearTimeout(timerRef.current);
         timerRef.current = window.setTimeout(() => {
           timerRef.current = null;
-          setCopied(false);
+          setCopiedHref(null);
         }, COPIED_MS);
       })
       .catch(() => {});
