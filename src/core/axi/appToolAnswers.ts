@@ -1,3 +1,5 @@
+import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
+
 /**
  * AXI output shaping for the six bridged crewmate app-tool commands
  * (INF-9584 part 2, `answer-shapes`). Runs in the isolated command process
@@ -65,17 +67,16 @@ const TASK_IDENTITY_KEYS = new Set([
   "plan_parts",
 ]);
 
-const RED_CHECK_STATES = new Set([
-  "failure",
-  "error",
-  "cancelled",
-  "timed_out",
-  "action_required",
-  "startup_failure",
-  "stale",
-]);
-
 const TASK_LIST_ONLY_KEYS = new Set(["key", "status", "title", "waiting", "closed_reason"]);
+
+function cardFieldRole(field: "card" | "card_words", offerInCard: boolean): string {
+  if (field === "card_words") {
+    // i18n-exempt: served to the crew in English
+    return offerInCard ? "the closing offer's body as words" : "the newest card's words";
+  }
+  // i18n-exempt: served to the crew in English
+  return offerInCard ? "the closing offer's body as markup" : "the newest card's markup";
+}
 
 const GITHUB_LIST_KEYS = [
   "artifacts",
@@ -229,10 +230,7 @@ function shapeTasksKeyOverview(
     (row.card !== undefined || omitted.has("card"));
   const omittedCardWords = omitted.get("card_words");
   if (omittedCardWords && !omittedCardWords.role) {
-    // i18n-exempt: served to the crew in English
-    omittedCardWords.role = offerInCard
-      ? "the closing offer's body as words"
-      : "the newest card's words";
+    omittedCardWords.role = cardFieldRole("card_words", false);
   }
 
   for (const [field, value] of Object.entries(row)) {
@@ -254,18 +252,7 @@ function shapeTasksKeyOverview(
           field,
           as,
           chars,
-          role:
-            field === "card_words"
-              ? offerInCard
-                ? // i18n-exempt: served to the crew in English
-                  "the closing offer's body as words"
-                : // i18n-exempt: served to the crew in English
-                  "the newest card's words"
-              : offerInCard
-                ? // i18n-exempt: served to the crew in English
-                  "the closing offer's body as markup"
-                : // i18n-exempt: served to the crew in English
-                  "the newest card's markup",
+          role: cardFieldRole(field, offerInCard),
         });
         continue;
       }
@@ -748,7 +735,10 @@ function shapeCheckChangeAnswer(commandName: string, rawText: string): ShapedApp
   };
 
   const failedWithRun = compactChecks.find(
-    (c) => typeof c.state === "string" && RED_CHECK_STATES.has(c.state) && c.run !== undefined,
+    (c) =>
+      typeof c.state === "string" &&
+      isRedCheckState(c.state as ForgeCheckState) &&
+      c.run !== undefined,
   );
   const help: string[] = [];
   if (failedWithRun) {

@@ -577,7 +577,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(read404.requestId).toBeUndefined();
     expect(read404.rateLimit).toBeUndefined();
 
-    // Unmatched --fields note + empty list (F1).
+    // Unmatched --fields note on a non-empty body (F1).
     const rawUnmatched = renderGatewayAnswer(
       {
         status: 200,
@@ -585,7 +585,7 @@ describe("appToolAnswers AXI output shaping", () => {
         rateLimit: { remaining: 4800, resetAt: "2026-12-06T01:00:00Z" },
         retryAfterSeconds: null,
         link: "/repos/o/r/issues?page=2",
-        body: JSON.stringify([]),
+        body: JSON.stringify([{ id: 1 }]),
       },
       STUB_FORGE_API,
       ["Paged past cap."],
@@ -598,12 +598,34 @@ describe("appToolAnswers AXI output shaping", () => {
       { path: "/repos/o/r/issues", fields: ["nonexistent.field"] },
       rawUnmatched,
     ).decoded;
-    expect(readUnmatched.count).toBe(0);
-    expect(readUnmatched.items).toBe("0 items");
-    expect(readUnmatched.note).toBe("Paged past cap.");
+    expect(readUnmatched.note).toBe(
+      "Paged past cap. Nothing in the answer matched nonexistent.field.",
+    );
     expect((readUnmatched.help as string[])[0]).toContain("/repos/o/r/issues?page=2");
 
-    // github_write with low rateLimit, gateway note, and NO_RUN_NUMBER / no-wake trailing text (F1 + F2).
+    // Empty list emits a definitive empty line.
+    const rawEmptyList = renderGatewayAnswer(
+      {
+        status: 200,
+        requestId: "REQ-201",
+        rateLimit: { remaining: 4800, resetAt: "2026-12-06T01:00:00Z" },
+        retryAfterSeconds: null,
+        link: null,
+        body: JSON.stringify([]),
+      },
+      STUB_FORGE_API,
+    );
+    const readEmpty = renderAndDecode(
+      "infinitary-forge-axi",
+      "read",
+      "github_read",
+      { path: "/repos/o/r/issues" },
+      rawEmptyList,
+    ).decoded;
+    expect(readEmpty.count).toBe(0);
+    expect(readEmpty.items).toBe("0 items");
+
+    // github_write with low rateLimit, gateway note, and unwatched-run trailing text (F1 + F2).
     const rawWriteJson = renderGatewayAnswer(
       {
         status: 204,
