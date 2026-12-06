@@ -68,8 +68,11 @@ extension PhoneJourney {
         throwCard(right: true, from: cardHeading(direct))
         let undo = app.buttons["swipe-undo"].firstMatch
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Throw right must show the Undo capsule: \(app.debugDescription)")
+        XCTAssertTrue(waitForPhonePress(undo, timeout: 10), "Undo capsule must be hittable: \(app.debugDescription)")
+        try await Task.sleep(for: .milliseconds(250))
         picture("swipe-undo-capsule")
-        tapOnPhone(undo)
+        // PhoneSwipeUndoCapsule's draining ring animates on TimelineView for the 4s hold, so skip steady-pixel wait.
+        tapOnPhone(undo, orbiting: true)
         XCTAssertTrue(cardHeading(direct).waitForPresence(timeout: 10), "Undo must return the card to the deck")
         try await Task.sleep(for: .milliseconds(4500))
         let afterUndo = try await swipeHomeState()
