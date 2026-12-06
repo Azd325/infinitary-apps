@@ -1082,6 +1082,10 @@
     "other": "自 {since} 起暂缓：检查未通过，因此有 {count} 个已批准的改动在等待。这期间你批准的改动会排在它后面。"
   },
   "settingsProjectsBatchHeldNoWay": "自 {since} 起暂缓：这个项目不允许任何能为每个改动保留一个提交的合并方式。请在项目托管处允许变基合并或合并提交，然后重试。",
+  "settingsProjectsBatchHeldNotCarried": {
+    "plural": "count",
+    "other": "自 {since} 起暂缓：有改动无法纳入，因此有 {count} 个已批准的改动在等待。这期间你批准的改动会排在它后面。"
+  },
   "settingsProjectsBatchHeldRefused": "自 {since} 起暂缓：合并在项目托管处被拒绝：{detail}",
   "settingsProjectsBatchHeldRules": "自 {since} 起暂缓：检查已通过，但项目托管处的一条规则暂缓了它，例如必需的审查。等这条规则放行后，它会自行合并。",
   "settingsProjectsBatchHeldTitleApprove": "这批改动已暂缓：它的修正在等你批准",

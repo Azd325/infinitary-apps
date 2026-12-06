@@ -118547,6 +118547,101 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Held since ${since}: this project allows no merge that keeps one commit for each change. Allow rebase merges or merge commits where the project lives, then try again.`;
   }
+  function settingsProjectsBatchHeldNotCarried(input2) {
+    const count = formatNumber(input2.count);
+    const since = input2.since;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `معلّقة منذ ${since}: تعذّر تضمين أحد التغييرات، لذا ينتظر ${count} تغيير موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.`;
+          case "one":
+            return `معلّقة منذ ${since}: تعذّر تضمين أحد التغييرات، لذا ينتظر تغيير واحد موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.`;
+          case "two":
+            return `معلّقة منذ ${since}: تعذّر تضمين أحد التغييرات، لذا ينتظر تغييران موافق عليهما. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.`;
+          case "few":
+            return `معلّقة منذ ${since}: تعذّر تضمين أحد التغييرات، لذا تنتظر ${count} تغييرات موافق عليها. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.`;
+          case "many":
+            return `معلّقة منذ ${since}: تعذّر تضمين أحد التغييرات، لذا ينتظر ${count} تغييرًا موافقًا عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.`;
+          default:
+            return `معلّقة منذ ${since}: تعذّر تضمين أحد التغييرات، لذا ينتظر ${count} تغيير موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Seit ${since} angehalten: Eine Änderung konnte nicht übernommen werden, deshalb wartet eine bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.`;
+          default:
+            return `Seit ${since} angehalten: Eine Änderung konnte nicht übernommen werden, deshalb warten ${count} bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Retenido desde las ${since}: no se pudo incluir un cambio, así que un cambio aprobado espera. Los cambios que apruebes mientras tanto esperan en fila detrás de él.`;
+          case "many":
+            return `Retenido desde las ${since}: no se pudo incluir un cambio, así que ${count} de cambios aprobados esperan. Los cambios que apruebes mientras tanto esperan en fila detrás de él.`;
+          default:
+            return `Retenido desde las ${since}: no se pudo incluir un cambio, así que ${count} cambios aprobados esperan. Los cambios que apruebes mientras tanto esperan en fila detrás de él.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Retenu depuis ${since} : une modification n’a pas pu être reprise, donc une modification approuvée attend. Les modifications que vous approuvez entre-temps attendent à la suite.`;
+          case "many":
+            return `Retenu depuis ${since} : une modification n’a pas pu être reprise, donc ${count} modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.`;
+          default:
+            return `Retenu depuis ${since} : une modification n’a pas pu être reprise, donc ${count} modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${since} から保留中：変更を取り込めなかったため、承認済みの変更${count}件が待機しています。その間に承認した変更は、その後ろに並びます。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${since}부터 보류 중: 변경을 함께 담지 못해서 승인된 변경 ${count}개가 기다려요. 그동안 승인한 변경은 그 뒤에 줄을 서요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Retido desde as ${since}: não foi possível incluir uma alteração, então uma alteração aprovada aguarda. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.`;
+          case "many":
+            return `Retido desde as ${since}: não foi possível incluir uma alteração, então ${count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.`;
+          default:
+            return `Retido desde as ${since}: não foi possível incluir uma alteração, então ${count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自 ${since} 起暂缓：有改动无法纳入，因此有 ${count} 个已批准的改动在等待。这期间你批准的改动会排在它后面。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `從 ${since} 起暫緩：有變更無法納入，所以有 ${count} 項已核准的變更在等待。這段期間你核准的變更會排在它後面。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ĥéļð šîñçé ${since}: á çĥáñĝé çöûļð ñöţ ƀé çáŕŕîéð, šö öñé áþþŕöṽéð çĥáñĝé ŵáîţš. Çĥáñĝéš ýöû áþþŕöṽé ɱéáñŵĥîļé ŵáîţ îñ ļîñé ƀéĥîñð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ĥéļð šîñçé ${since}: á çĥáñĝé çöûļð ñöţ ƀé çáŕŕîéð, šö ${count} áþþŕöṽéð çĥáñĝéš ŵáîţ. Çĥáñĝéš ýöû áþþŕöṽé ɱéáñŵĥîļé ŵáîţ îñ ļîñé ƀéĥîñð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Held since ‬${since}‮: a change could not be carried, so one approved change waits. Changes you approve meanwhile wait in line behind it.‬`;
+          default:
+            return `‮Held since ‬${since}‮: a change could not be carried, so ‬${count}‮ approved changes wait. Changes you approve meanwhile wait in line behind it.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Held since ${since}: a change could not be carried, so one approved change waits. Changes you approve meanwhile wait in line behind it.`;
+      default:
+        return `Held since ${since}: a change could not be carried, so ${count} approved changes wait. Changes you approve meanwhile wait in line behind it.`;
+    }
+  }
   function settingsProjectsBatchHeldRefused(input2) {
     const detail = input2.detail;
     const since = input2.since;
@@ -166329,6 +166424,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldChecks,
     settingsProjectsBatchHeldChecksUnnamed,
     settingsProjectsBatchHeldNoWay,
+    settingsProjectsBatchHeldNotCarried,
     settingsProjectsBatchHeldRefused,
     settingsProjectsBatchHeldRules,
     settingsProjectsBatchHeldTitleApprove,
@@ -171289,6 +171385,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldChecks": ["checks", "count", "since"],
     "settingsProjectsBatchHeldChecksUnnamed": ["count", "since"],
     "settingsProjectsBatchHeldNoWay": ["since"],
+    "settingsProjectsBatchHeldNotCarried": ["count", "since"],
     "settingsProjectsBatchHeldRefused": ["detail", "since"],
     "settingsProjectsBatchHeldRules": ["since"],
     "settingsProjectsBatchHeldTitleApprove": [],

@@ -14,6 +14,7 @@ import {
   asChange,
   declarationOf,
   declarationsOf,
+  hasJoinedFixRefusal,
   hasMemberRefusal,
   heldVersions,
   promoted,
@@ -78,8 +79,8 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
   if (hold.reason !== "checks" || hold.head !== open.head || !owner.atBatchAddress(repo, open))
     return;
   if (rs?.passed?.head === open.head || open.unconfirmed || open.queued) return;
-  // R2: do not re-run early combine while a held member already holds an active refusal.
-  if (hasMemberRefusal(record)) return;
+  // R2 & U1: do not start an early run while a held member or joined fix holds an active refusal.
+  if (hasMemberRefusal(record) || hasJoinedFixRefusal(record)) return;
   const repair = declarationOf(record, fix);
   if (!repair || !options.live(fix.taskId)) return;
   if (rs?.awaits && !declarationsOf(record, fix).includes(rs.awaits)) return;

@@ -524,4 +524,41 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.record().open).toBeUndefined();
     expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
   });
+
+  // Intent: U1 — when a joined fix holds an active combine refusal (batch held after a moved
+  // default branch), confirming a new fix version must not start an early run (which would
+  // combine the old and new fix versions together and move the refusal, causing a second wake).
+  it("skips an early run and keeps the hold when a new fix version is confirmed while a joined fix refusal stands", async () => {
+    const { home, held } = await heldWithFix();
+    // Approve FIX so it joins and releases the hold, then main moves and FIX conflicts.
+    await home.approve(FIX);
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+    const headWithFix = home.open().head;
+
+    home.conflicting.add(FIX.taskId);
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("behind");
+    await home.pass();
+    expect(home.open().hold?.head).toBe(headWithFix);
+    expect(home.heard.repairRefused).toHaveLength(1);
+    const pushesAfterStop = home.heard.pushes.length;
+
+    // Confirm a rebuilt version of FIX on the original held base: startTrial must do nothing.
+    const rebuilt: BatchChange = {
+      ...FIX,
+      head: "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432",
+    };
+    home.builtOn.set(rebuilt.head, held.head);
+    await confirm(home, rebuilt);
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesAfterStop);
+    expect(repairTrialOf(home.record())).toBeUndefined();
+    expect(home.open().hold?.head).toBe(headWithFix);
+    expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal?.head).toBe(
+      FIX.head,
+    );
+    expect(home.heard.repairRefused).toHaveLength(1);
+  });
 });

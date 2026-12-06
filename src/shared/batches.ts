@@ -845,12 +845,15 @@ export const BATCH_STATUS_WORDS = {
   /** A change in line while the project's batch gap runs: the time its next batch starts. */
   waitingUntil: (time: string) => `${BATCH_WAITING_WORDS}; the next batch starts at ${time}`,
   batch: "In a batch; its checks are running",
-  held: (reason: BatchHold["reason"]) =>
+  held: (reason: BatchHold["reason"], notCarried?: boolean) =>
     reason === "rules"
       ? "Its batch is held by a rule where the project lives, such as a required review"
       : reason === "merge-way"
         ? "Its batch is held because it could not be merged where the project lives"
-        : "Its batch is held because the batch's checks failed",
+        : notCarried
+          ? // i18n-exempt: a batch check's status words are served to models, which read English.
+            "Its batch is held because a change could not be carried"
+          : "Its batch is held because the batch's checks failed",
   failed: (checks: readonly string[]) =>
     checks.length ? `Its batch's checks failed: ${checks.join(", ")}` : "Its batch's checks failed",
   leftOut: (reason: string) => `Left out of its batch: ${reason}`,

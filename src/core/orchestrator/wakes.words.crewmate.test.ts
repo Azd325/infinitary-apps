@@ -1065,6 +1065,23 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your declared fix at 1111111111111111111111111111111111111111 could not be carried in the held batch PR #12 (https://example.test/pull/12): conflicts with the held batch. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Rebuild your fix on 2222222222222222222222222222222222222222, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.",
     },
     {
+      name: "declared fix refused with a verified base distinct from the held batch version",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "fix",
+          head: "1111111111111111111111111111111111111111",
+          held: "4444444444444444444444444444444444444444",
+          base: "2222222222222222222222222222222222222222",
+          reason: "conflicts with the moved default branch",
+          change: "PR #12",
+          url: "https://example.test/pull/12",
+        },
+      },
+      words:
+        "Your declared fix at 1111111111111111111111111111111111111111 could not be carried in the held batch PR #12 (https://example.test/pull/12): conflicts with the moved default branch. Nothing was pushed and the batch stays held at 4444444444444444444444444444444444444444. Rebuild your fix on 2222222222222222222222222222222222222222, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.",
+    },
+    {
       name: "held member approval ended, told to the batch's repair",
       wake: {
         facts: {

@@ -338,10 +338,18 @@ export function recordHeldRefusals(
   );
   if (refusedLeft.length === 0) return undefined;
   let stopped = withBases(owner.record(repo.id), result);
-  // T2: if the stop fires after a previous combine released the hold (e.g. a moved default
-  // branch), hold the batch at its version so Settings shows the hold box and answers work.
+  // T2 & U2: if the stop fires after a previous combine released the hold (e.g. a moved default
+  // branch), hold the batch at its version with the refusal detail so Settings and batch checks
+  // say a change could not be carried (not that checks failed) and answers work.
   if (!stopped.open?.hold) {
-    stopped = hold(stopped, { at, head: open.head, reason: "checks", checks: [] }).record;
+    const first = refusedLeft[0] as Combined["leftOut"][number];
+    stopped = hold(stopped, {
+      at,
+      head: open.head,
+      reason: "checks",
+      checks: [],
+      detail: first.reason,
+    }).record;
   }
   const heldOpen = stopped.open ?? open;
   const toSettle: string[] = [];

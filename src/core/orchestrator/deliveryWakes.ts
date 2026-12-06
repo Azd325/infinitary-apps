@@ -339,6 +339,8 @@ export type DeliveryFacts =
       role: "fix" | "member";
       head: string;
       held: string;
+      /** The fix's verified base to rebuild on, when it differs from `held` (U3). */
+      base?: string;
       reason: string;
       change?: string;
       url?: string;
@@ -567,12 +569,13 @@ function renderBatchRepairRefused(
       : facts.other
         ? `Held batch member ${facts.other}`
         : "Your change in the held batch";
+  const rebuildBase = facts.base ?? facts.held;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   const answers =
     facts.role === "fix"
       ? facts.other
-        ? `${facts.other}'s crewmate can rebuild the fix on ${facts.held} and confirm or approve a new version, or you can withdraw the declaration with check_change batch.fix false or answer the hold another way.`
-        : `Rebuild your fix on ${facts.held}, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.`
+        ? `${facts.other}'s crewmate can rebuild the fix on ${rebuildBase} and confirm or approve a new version, or you can withdraw the declaration with check_change batch.fix false or answer the hold another way.`
+        : `Rebuild your fix on ${rebuildBase}, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.`
       : facts.other
         ? `${facts.other}'s crewmate can re-approve the held version ${facts.head}, or you can send ${facts.other} back from the held batch with check_change batch.sendBack.`
         : `Re-approve the held version ${facts.head} with show_merge_card, or let the batch's repair send your change back from the held batch (approving a new version waits in line for the next batch).`;

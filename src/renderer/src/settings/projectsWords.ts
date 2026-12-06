@@ -134,6 +134,8 @@ export const BATCH_HOLD_WORDS = {
     checks.length
       ? m.settingsProjectsBatchHeldChecks({ since, checks: formatList(checks), count: changes })
       : m.settingsProjectsBatchHeldChecksUnnamed({ since, count: changes }),
+  notCarried: (since: string, changes: number) =>
+    m.settingsProjectsBatchHeldNotCarried({ since, count: changes }),
   noWay: (since: string) => m.settingsProjectsBatchHeldNoWay({ since }),
   refused: (since: string, detail: string) => m.settingsProjectsBatchHeldRefused({ since, detail }),
   rules: (since: string) => m.settingsProjectsBatchHeldRules({ since }),

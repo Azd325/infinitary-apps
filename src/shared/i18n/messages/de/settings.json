@@ -1107,6 +1107,11 @@
     "other": "Seit {since} angehalten: Die Überprüfungen sind fehlgeschlagen, deshalb warten {count} bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe."
   },
   "settingsProjectsBatchHeldNoWay": "Seit {since} angehalten: Dieses Projekt erlaubt kein Zusammenführen, das einen Commit je Änderung behält. Erlaube dort, wo das Projekt liegt, Rebase-Merges oder Merge-Commits, und versuch es dann noch einmal.",
+  "settingsProjectsBatchHeldNotCarried": {
+    "plural": "count",
+    "one": "Seit {since} angehalten: Eine Änderung konnte nicht übernommen werden, deshalb wartet eine bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.",
+    "other": "Seit {since} angehalten: Eine Änderung konnte nicht übernommen werden, deshalb warten {count} bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe."
+  },
   "settingsProjectsBatchHeldRefused": "Seit {since} angehalten: Das Zusammenführen wurde dort, wo das Projekt liegt, abgelehnt: {detail}",
   "settingsProjectsBatchHeldRules": "Seit {since} angehalten: Die Überprüfungen waren erfolgreich, aber eine Regel dort, wo das Projekt liegt, hält das Bündel zurück, zum Beispiel ein erforderliches Review. Es wird von selbst zusammengeführt, sobald diese Regel es durchlässt.",
   "settingsProjectsBatchHeldTitleApprove": "Bündel angehalten: Die Korrektur wartet auf deine Bestätigung",

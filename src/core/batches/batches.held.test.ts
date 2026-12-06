@@ -1552,7 +1552,16 @@ describe("a held batch", () => {
 
     expect(home.heard.pushes).toHaveLength(pushesBefore);
     expect(home.open().head).toBe(headBefore);
-    expect(home.open().hold).toMatchObject({ reason: "checks", head: headBefore });
+    expect(home.open().hold).toMatchObject({
+      reason: "checks",
+      head: headBefore,
+      checks: [],
+      detail: expect.any(String),
+    });
+    expect(home.batches.status(REPO, PARSER.taskId, PARSER.head)).toMatchObject({
+      kind: "paused",
+      words: BATCH_STATUS_WORDS.held("checks", true),
+    });
     expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
     expect(
       home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,

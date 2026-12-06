@@ -1082,6 +1082,10 @@
     "other": "從 {since} 起暫緩：檢查未通過，所以有 {count} 項已核准的變更在等待。這段期間你核准的變更會排在它後面。"
   },
   "settingsProjectsBatchHeldNoWay": "從 {since} 起暫緩：這個專案不允許任何能為每項變更保留一個提交的合併方式。請在專案所在處允許 rebase 合併或合併提交，然後再試一次。",
+  "settingsProjectsBatchHeldNotCarried": {
+    "plural": "count",
+    "other": "從 {since} 起暫緩：有變更無法納入，所以有 {count} 項已核准的變更在等待。這段期間你核准的變更會排在它後面。"
+  },
   "settingsProjectsBatchHeldRefused": "從 {since} 起暫緩：合併在專案所在處遭到拒絕：{detail}",
   "settingsProjectsBatchHeldRules": "從 {since} 起暫緩：檢查已通過，但專案所在處有一條規則擋下它，例如必要的審查。等這條規則放行後，它就會自行合併。",
   "settingsProjectsBatchHeldTitleApprove": "批次已暫緩：它的修正在等你核准",

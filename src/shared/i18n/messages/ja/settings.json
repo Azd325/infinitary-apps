@@ -1082,6 +1082,10 @@
     "other": "{since} から保留中：チェックに失敗したため、承認済みの変更{count}件が待機しています。その間に承認した変更は、その後ろに並びます。"
   },
   "settingsProjectsBatchHeldNoWay": "{since} から保留中：このプロジェクトでは、変更ごとに1つのコミットを残すマージが許可されていません。プロジェクトの保管先でリベースマージかマージコミットを許可してから、もう一度お試しください。",
+  "settingsProjectsBatchHeldNotCarried": {
+    "plural": "count",
+    "other": "{since} から保留中：変更を取り込めなかったため、承認済みの変更{count}件が待機しています。その間に承認した変更は、その後ろに並びます。"
+  },
   "settingsProjectsBatchHeldRefused": "{since} から保留中：プロジェクトの保管先でマージが拒否されました：{detail}",
   "settingsProjectsBatchHeldRules": "{since} から保留中：チェックには合格しましたが、プロジェクトの保管先のルール（必須のレビューなど）により保留されています。そのルールが許可すると、自動でマージされます。",
   "settingsProjectsBatchHeldTitleApprove": "一括プルリクエストを保留中：修正があなたの承認を待っています",

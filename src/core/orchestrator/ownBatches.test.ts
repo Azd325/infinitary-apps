@@ -640,6 +640,83 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
   });
 
+  // Intent: U3 — when a joined fix cannot be carried on a later combine (e.g. behind a moved
+  // default branch), the batch-repair-refused wake keeps `held` as the hold's version and
+  // names the fix's verified base in its own `base` fact.
+  it("names both the held batch version and the fix's base separately in batch-repair-refused", async () => {
+    let conflictFix = false;
+    const at = home((forge) => {
+      const plain = standInGit(forge);
+      return {
+        ...plain,
+        push: async (input) => {
+          forge.batchHead = input.head;
+        },
+        combine: async (input: CombineInput) => {
+          if (conflictFix) {
+            const fix = input.changes.find((c) => input.fixTasks?.has(c.taskId));
+            if (fix) {
+              const rest = await plain.combine({
+                ...input,
+                changes: input.changes.filter((c) => c.taskId !== fix.taskId),
+              });
+              return {
+                ...rest,
+                leftOut: [...rest.leftOut, { change: fix, reason: "conflicts with moved main" }],
+              };
+            }
+          }
+          return plain.combine({
+            ...input,
+            changes: input.changes.map((change) =>
+              input.fixTasks?.has(change.taskId)
+                ? { ...change, heldBase: input.held?.at(-1) as string }
+                : change,
+            ),
+          });
+        },
+      };
+    });
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    const held = at.forge.batchHead;
+    // Approve LEGEND (inserting its live task) and declare it the fix so it joins and releases the hold.
+    at.approve(LEGEND);
+    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+    await at.pass();
+    await at.pass();
+    const headWithFix = at.forge.batchHead;
+    expect(headWithFix).not.toBe(held);
+    const steered = at.heard.steered.length;
+
+    // Default branch moves while checks pass; LEGEND now conflicts on the recombine.
+    conflictFix = true;
+    at.forge.report([{ name: "unit-tests", state: "success" }]);
+    if (at.forge.batch) at.forge.batch.readiness = "behind";
+    await at.pass();
+
+    expect(at.heard.steered.slice(steered)).toEqual([
+      {
+        taskId: LEGEND.id,
+        wake: {
+          facts: {
+            kind: "batch-repair-refused",
+            role: "fix",
+            head: LEGEND.head,
+            held: headWithFix,
+            base: held,
+            reason: "conflicts with moved main",
+            change: "#31",
+            url: expect.any(String),
+          },
+        },
+      },
+    ]);
+  });
+
   it("reads its open batch from the host on the first pass after a start", async () => {
     const at = home();
     at.approve(PARSER);

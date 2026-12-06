@@ -1132,6 +1132,12 @@
     "other": "Retido desde as {since}: as verificações falharam, então {count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele."
   },
   "settingsProjectsBatchHeldNoWay": "Retido desde as {since}: este projeto não permite nenhuma mesclagem que mantenha um commit para cada alteração. Permita mesclagens com rebase ou commits de mesclagem onde o projeto fica e tente de novo.",
+  "settingsProjectsBatchHeldNotCarried": {
+    "plural": "count",
+    "one": "Retido desde as {since}: não foi possível incluir uma alteração, então uma alteração aprovada aguarda. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.",
+    "many": "Retido desde as {since}: não foi possível incluir uma alteração, então {count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.",
+    "other": "Retido desde as {since}: não foi possível incluir uma alteração, então {count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele."
+  },
   "settingsProjectsBatchHeldRefused": "Retido desde as {since}: a mesclagem foi recusada onde o projeto fica: {detail}",
   "settingsProjectsBatchHeldRules": "Retido desde as {since}: as verificações passaram, mas uma regra onde o projeto fica o retém, como uma revisão obrigatória. Ele é mesclado sozinho assim que essa regra permitir.",
   "settingsProjectsBatchHeldTitleApprove": "Lote retido: a correção aguarda sua aprovação",

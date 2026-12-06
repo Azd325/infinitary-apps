@@ -89,7 +89,9 @@ export function BatchHoldPanel({
   const since = formatTime(hold.at, { hour: "numeric", minute: "2-digit" });
   const summary =
     hold.reason === "checks"
-      ? BATCH_HOLD_WORDS.checks(since, hold.checks, batch.members.length)
+      ? hold.checks.length === 0 && hold.detail
+        ? BATCH_HOLD_WORDS.notCarried(since, batch.members.length)
+        : BATCH_HOLD_WORDS.checks(since, hold.checks, batch.members.length)
       : hold.reason === "rules"
         ? BATCH_HOLD_WORDS.rules(since)
         : hold.detail

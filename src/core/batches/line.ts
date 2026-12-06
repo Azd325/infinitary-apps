@@ -79,6 +79,8 @@ export type Standing =
       place: "line" | "batch" | "held";
       /** Why its batch holds, where it does. */
       hold?: BatchHold["reason"];
+      /** True when a checks-kind hold was recorded because a change could not be carried (U2). */
+      notCarried?: true;
       number?: number;
       url?: string | null;
     }
@@ -146,7 +148,15 @@ export function standing(record: BatchRecord, taskId: string, head: string): Sta
     return hold?.reason === "checks" && record.open.members.length === 1
       ? { state: "failed", checks: hold.checks, ...request }
       : hold
-        ? { state: "waiting", place: "held", hold: hold.reason, ...request }
+        ? {
+            state: "waiting",
+            place: "held",
+            hold: hold.reason,
+            ...(hold.reason === "checks" && hold.checks.length === 0 && hold.detail
+              ? { notCarried: true as const }
+              : {}),
+            ...request,
+          }
         : { state: "waiting", place: "batch", ...request };
   }
   // A held batch's fix whose early run failed at this version, approved or not: its crewmate
@@ -276,7 +286,7 @@ export function batchStatus(place: Standing): BatchStatus {
         : place.place === "held"
           ? {
               kind: "paused",
-              words: BATCH_STATUS_WORDS.held(place.hold ?? "checks"),
+              words: BATCH_STATUS_WORDS.held(place.hold ?? "checks", place.notCarried),
               ...link(place.url),
             }
           : { kind: "in-batch", words: BATCH_STATUS_WORDS.batch, ...link(place.url) };
@@ -458,8 +468,25 @@ export function reworded(
   const waits = (entry: BatchChange) =>
     entry.taskId === change.taskId && entry.head === change.head;
   const open = record.open;
-  if (!record.line.some(waits) && !open?.members.some(waits))
+  if (!record.line.some(waits) && !open?.members.some(waits)) {
+    // U1: confirming a new version of a refused joined fix while held keeps the hold intact
+    // instead of withdrawing the fix and triggering a silent push without it.
+    if (
+      open?.hold &&
+      record.repairSet?.fixes.some(
+        (f) =>
+          f.refusal !== undefined &&
+          open.members.some(
+            (m) =>
+              m.taskId === change.taskId &&
+              (m.taskId === f.taskId || m.head === f.boundCommit) &&
+              m.head === f.refusal?.head,
+          ),
+      )
+    )
+      return record;
     return withdraw(record, change.taskId);
+  }
   const says = (entry: BatchChange) =>
     !waits(entry) || (entry.title === change.title && entry.body === change.body);
   const worded = <Entry extends BatchChange>(entry: Entry): Entry =>
