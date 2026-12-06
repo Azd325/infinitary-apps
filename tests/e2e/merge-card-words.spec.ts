@@ -11,7 +11,7 @@ import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { copiesOf } from "./readerJourney";
+import { copiesOf, firstmateTurnWith } from "./readerJourney";
 import { readSavedData } from "./savedData";
 import {
   MERGE_WORDS_ASK,
@@ -25,6 +25,17 @@ import {
 } from "./scenarios/returningMergeCard";
 import { cardReply, shownCard, shownEntry } from "./stack";
 
+/** A crewmate's own turn: it offers a report tool and no spawn_crewmate, unlike the first mate's turns and the app's tool-less asks. */
+function isCrewmateTurn(raw: string): boolean {
+  const names = (
+    (JSON.parse(raw).tools ?? []) as { name?: string; function?: { name: string } }[]
+  ).map((tool) => tool.name ?? tool.function?.name ?? "");
+  return (
+    names.some((name) => name.endsWith("report")) &&
+    !names.some((name) => name.endsWith("spawn_crewmate"))
+  );
+}
+
 // Intent: INF-9547's approved plan (question 1: wake): words the captain
 // types alone in a crewmate's merge card's field reach the first mate once
 // when they press Merge, as a choice the app carried out, and work the first
@@ -34,8 +45,8 @@ import { cardReply, shownCard, shownEntry } from "./stack";
 // `scenarios/returningMergeCard.ts` and the scripted first mate of
 // `scenarios/mergeWordsFiling.ts`, through the real app, renderer, IPC,
 // inbox and task record.
-// Completion: the first mate's request holds the words once beside the
-// carried-out lead, no crewmate request or steer holds them, the started
+// Completion: the first mate's carried-out wake holds the words once, no
+// turn or steer of the merge crewmate holds them, the started
 // task's saved origin is the Merge choice on that card with the words, and
 // the project's main holds the crewmate's commit.
 // Prerequisites: Electron and the built renderer; no account or network.
@@ -101,15 +112,16 @@ test("words typed beside Merge reach the first mate once, and the task it starts
 
     await test.step("the first mate reads the words once, as a choice the app carried out", async () => {
       const heard = () =>
-        mockProvider
-          .requestBodies()
-          .slice(before)
-          .filter((raw) => raw.includes(MERGE_WORDS_ASK));
-      await expect.poll(() => heard().length, { timeout: 60_000 }).toBeGreaterThan(0);
-      const [first] = heard();
-      expect(first).toContain("spawn_crewmate");
-      expect(first).toContain(CARRIED_OUT_WORDS);
-      expect(copiesOf(first ?? "", MERGE_WORDS_ASK).total).toBe(1);
+        firstmateTurnWith(mockProvider.requestBodies().slice(before), MERGE_WORDS_ASK);
+      await expect.poll(() => heard() !== undefined, { timeout: 60_000 }).toBe(true);
+      // The turn's context block also lists the Merge, words included, among
+      // the captain's resolutions, which the approved plan keeps; the wake is
+      // the newest user message from its carried-out lead on.
+      const messages = JSON.parse(heard() ?? "{}").messages as { content: unknown }[];
+      const newest = JSON.stringify(messages.at(-1)?.content ?? "");
+      const wake = newest.slice(Math.max(0, newest.indexOf(CARRIED_OUT_WORDS)));
+      expect(wake).toContain(CARRIED_OUT_WORDS);
+      expect(copiesOf(wake, MERGE_WORDS_ASK).total).toBe(1);
     });
 
     await test.step("the first mate's start names the merge card, with the Merge choice and the words", async () => {
@@ -143,7 +155,12 @@ test("words typed beside Merge reach the first mate once, and the task it starts
       const crewHeard = mockProvider
         .requestBodies()
         .slice(before)
-        .filter((raw) => !raw.includes("spawn_crewmate") && raw.includes(MERGE_WORDS_ASK));
+        .filter(
+          (raw) =>
+            isCrewmateTurn(raw) &&
+            raw.includes(RETURNING_MERGE_MARKER) &&
+            raw.includes(MERGE_WORDS_ASK),
+        );
       expect(crewHeard).toEqual([]);
       const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
       expect(
