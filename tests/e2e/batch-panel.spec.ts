@@ -1254,9 +1254,14 @@ test("Settings hold box shows a repair-set refusal line when a fix could not be 
     );
     const held = settingsSection(page, "projects").locator(`[data-batch-hold="${REPO}"]`);
     await expect(held).toBeVisible();
-    await expect(held).toContainText("a change could not be carried, so 3 approved changes wait");
-    await expect(held).not.toContainText("checks failed");
-    await expect(held).not.toContainText("unit-tests failed");
+    const notCarriedTail = BATCH_HOLD_WORDS.notCarried("SINCE", 3).split("SINCE: ")[1] as string;
+    const checksFailedTail = BATCH_HOLD_WORDS.checks("SINCE", [], 3).split("SINCE: ")[1] as string;
+    const unitTestsFailedTail = BATCH_HOLD_WORDS.checks("SINCE", ["unit-tests"], 3).split(
+      "SINCE: ",
+    )[1] as string;
+    await expect(held).toContainText(notCarriedTail);
+    await expect(held).not.toContainText(checksFailedTail);
+    await expect(held).not.toContainText(unitTestsFailedTail);
     const refusalLine = held.locator('[data-batch-hold-refusal="t-repair"]');
     await expect(refusalLine).toHaveCount(1);
     await expect(refusalLine).toBeVisible();

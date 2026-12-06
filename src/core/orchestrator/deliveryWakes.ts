@@ -583,8 +583,8 @@ function renderBatchRepairRefused(
           ? `${facts.other}'s crewmate can re-approve the held version ${facts.head}, or you can send ${facts.other} back from the held batch with check_change batch.sendBack.`
           : `Re-approve the held version ${facts.head} with show_merge_card, or let the batch's repair send your change back from the held batch (approving a new version waits in line for the next batch).`
         : facts.other
-          ? `Send ${facts.other} back from the held batch with check_change batch.sendBack, or use Try again if the cause can clear.`
-          : `Let the batch's repair send your change back from the held batch, or ask the captain to use Try again if the cause can clear (approving a new version waits in line for the next batch).`;
+          ? `Send ${facts.other} back from the held batch with check_change batch.sendBack, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear.`
+          : `Let the batch's repair send your change back from the held batch, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear (approving a new version waits in line for the next batch).`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   return `${subject} at ${facts.head} could not be carried in ${what}the held batch${batch}: ${facts.reason}. Nothing was pushed and the batch stays held at ${facts.held}. ${answers}`;
 }
