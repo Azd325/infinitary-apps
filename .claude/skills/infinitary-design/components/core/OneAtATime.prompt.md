@@ -15,6 +15,7 @@ With none in use the caption reads "one at a time · none active".
 A 2px `--line-2` line joins one 14px stop per item, drawn before the item's name; it starts at the first stop's middle and ends at the last's, crossing the rows' hairlines between them.
 The stop in use is filled `--accent` with a 3px `--accent-dim` halo; every other stop is hollow, a 2px `--fg-3` ring on the row's fill, `--accent` on hover.
 In a cramped column the rail keeps its place before the name.
+A short line under an item's row, such as its last model check, starts at the item's name, past its stop, and the rail runs on through it to the next stop; a full-width panel under a row, such as a sign-in step, ends the rail at that row.
 
 **The others.**
 A row not in use is dimmed (its name and facts at 0.62 opacity) and says "not active" in `--fg-3` mono where its verdict goes.
