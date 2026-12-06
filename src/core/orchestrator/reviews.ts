@@ -600,8 +600,9 @@ export class Reviews {
   /**
    * An independent assessment's verdict on its builder's undecided repair
    * (FI3-663). Accepted, the kept merge runs again under every gate; any
-   * other verdict ended the approval with a hold, and the builder is told
-   * so once, to put up a new completion card - the captain decides again.
+   * other verdict ended the approval, and the builder is told so once, to
+   * put up a new completion card: the captain decides again unless the task
+   * merges on its own (INF-9847).
    */
   private repairDecided(
     builderId: string,
@@ -636,6 +637,8 @@ export class Reviews {
         kind: "repair-assessed",
         head: decided.head,
         verdict,
+        ...(decided.app ? { app: true as const } : {}),
+        ...(decided.holds ? {} : { selfMerging: true as const }),
         ...(excerpt ? { excerpt } : {}),
       },
       once: `repair-assessed:${assessorId}`,
