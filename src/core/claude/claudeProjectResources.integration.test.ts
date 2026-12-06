@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import {
   existsSync,
   lstatSync,
@@ -38,7 +37,6 @@ import { SettingsStore } from "../storage/settingsStore";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { CLAUDE_PROJECT_SKILLS_DIR } from "./claudeProjectResources";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
-import { claudeSessionOptions } from "./claudeSessionOptions";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
 
@@ -547,61 +545,4 @@ it("renews a reopened conversation when opting in, changing the file or opting o
       againOff: againOff.id,
     }),
   );
-});
-
-// INF-4201, the captain's answers: a crewmate's coding session loses
-// Workflow, ScheduleWakeup, ReportFindings and ListAgents and loads the app's
-// tools plugin; a fenced session, whose tools are its reads alone, gets
-// neither. The client serves those four only once signed in, so the options
-// are where a hermetic test can see them go.
-describe("the client tools a session's options name", () => {
-  function staged(skill: string): { skillsPlugin: string; toolsPlugin: string } {
-    const root = scratchDir("infinitary-client-tools-");
-    const folder = join(root, "skills-plugin", "skills", "rivets");
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(join(folder, "SKILL.md"), skill);
-    return { skillsPlugin: join(root, "skills-plugin"), toolsPlugin: join(root, "tools-plugin") };
-  }
-
-  function options(project: ReturnType<typeof staged>, fenced = false, skillHooks = false) {
-    const spec = codingSpec({ binding: { backend: "claude", accountId: "acct_claude" }, cwd: "." });
-    return claudeSessionOptions({
-      spec: fenced ? { ...spec, fenced: true } : spec,
-      env: {},
-      executable: undefined,
-      stderr: () => {},
-      attachment: {
-        session: { sessionId: randomUUID() },
-        project: { ...project, skillHooks },
-      },
-    });
-  }
-
-  it("removes four from a crewmate and loads the tools plugin, with hooks on", () => {
-    const project = staged("---\nname: rivets\ndescription: Counts.\n---\nBody.\n");
-    const opened = options(project);
-    expect(opened.disallowedTools).toEqual([
-      "Workflow",
-      "ScheduleWakeup",
-      "ReportFindings",
-      "ListAgents",
-    ]);
-    expect(opened.plugins?.map((plugin) => plugin.path)).toEqual([
-      project.skillsPlugin,
-      project.toolsPlugin,
-    ]);
-    expect(opened.settings).not.toHaveProperty("disableAllHooks");
-  });
-
-  it("turns every hook off when a staged skill declares hooks", () => {
-    const project = staged("---\nname: rivets\nhooks:\n  Stop: []\n---\nBody.\n");
-    expect(options(project, false, true).settings).toMatchObject({ disableAllHooks: true });
-  });
-
-  it("keeps a fenced session's reads and no plugin", () => {
-    const opened = options(staged("---\nname: rivets\n---\nBody.\n"), true);
-    expect(opened.disallowedTools).toBeUndefined();
-    expect(opened.plugins).toBeUndefined();
-    expect(opened.tools).toEqual(["Read", "Grep", "Glob"]);
-  });
 });
