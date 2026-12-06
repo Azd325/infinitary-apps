@@ -313,8 +313,9 @@ export async function answerHeldBatch(
 }
 
 /**
- * Stop rule (INF-5323): a combine of a held batch that cannot carry an approved
- * fix or held member pushes nothing, keeps the batch held, records the refusal
+ * Stop rule (INF-5323): a combine carrying a declared fix that cannot carry it,
+ * or a combine of a held batch (`includeMembers`) that cannot carry a held
+ * member, pushes nothing, keeps the batch at its version, records the refusal
  * in `repairSet` and wakes each affected change's crewmate and the repair once.
  * Returns the saved record when the combine stopped, or `undefined` to push.
  */
@@ -325,10 +326,12 @@ export function recordHeldRefusals(
   result: Combined,
   fixTasks: ReadonlySet<string>,
   at: number,
+  includeMembers = true,
 ): BatchRecord | undefined {
   const refusedLeft = result.leftOut.filter(
     (left) =>
-      fixTasks.has(left.change.taskId) || open.members.some((m) => m.taskId === left.change.taskId),
+      fixTasks.has(left.change.taskId) ||
+      (includeMembers && open.members.some((m) => m.taskId === left.change.taskId)),
   );
   if (refusedLeft.length === 0) return undefined;
   let stopped = withBases(owner.record(repo.id), result);
@@ -383,10 +386,10 @@ export function recordHeldRefusals(
 
 /**
  * Check every waiting and open-batch change against its current approval:
- * held members whose approval ended stay held with an `"approval"` refusal
- * instead of triggering a silent push dropping them (INF-5323), while a
- * stale line entry for a held member at another version leaves only the line
- * (R1), and a still-approved member clears only an `"approval"` refusal (R2).
+ * checks-held members whose approval ended stay held with an `"approval"`
+ * refusal instead of triggering a silent push dropping them (INF-5323), while a
+ * stale line entry for a checks-held member at another version leaves only the
+ * line (R1), and a still-approved member clears only an `"approval"` refusal (R2).
  */
 export function reconcileCurrentApprovals(
   owner: Pick<HeldAnswersOwner, "now" | "taskNote" | "settle" | "repairRefused"> & {
@@ -410,7 +413,7 @@ export function reconcileCurrentApprovals(
       if (isHeldMember) next = clearMemberRefusal(next, entry.taskId, "approval");
       continue;
     }
-    // Stop rule (INF-5323): a held batch's member whose approval ended while held does not
+    // Stop rule (INF-5323): a checks-held batch's member whose approval ended while held does not
     // trigger a silent push dropping it. Keep the batch held, record the refusal and wake once.
     if (isHeldMember && approved === false && heldOpen) {
       // i18n-exempt: batch refusal reason shared with host check, crewmate wake, and Settings hold-box detail (like host refusal detail)

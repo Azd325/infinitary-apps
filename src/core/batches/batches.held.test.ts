@@ -1519,4 +1519,48 @@ describe("a held batch", () => {
     expect(home.heard.tried.filter((t) => t.head === FIX.head)).toEqual([]);
     expect(home.heard.rebuilds.filter((r) => r.taskId === FIX.taskId)).toEqual([]);
   });
+
+  // Intent: S1 — once a declared fix has joined a held batch and released the hold, a later
+  // combine (such as behind a moved default branch) that can no longer carry that fix still
+  // obeys the stop rule: pushes nothing, keeps the fix in the batch, records the refusal and
+  // wakes once instead of silently dropping the fix.
+  it("stops and records a fix refusal when a batch whose fix already joined recombines behind a moved default branch", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+    const held = home.open();
+
+    // Declare and approve FIX so it joins the batch and releases the hold.
+    home.builtOn.set(FIX.head, held.head);
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    await home.approve(FIX);
+    await home.pass();
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
+    const pushesBefore = home.heard.pushes.length;
+    const headBefore = home.open().head;
+
+    // Default branch moves while checks are green; FIX now conflicts on the recombine.
+    home.conflicting.add(FIX.taskId);
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    home.host.ready("behind");
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(headBefore);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
+    expect(
+      home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.refusal,
+    ).toMatchObject({ head: FIX.head, cause: "combine" });
+    expect(home.place(FIX)).toMatchObject({ state: "refused" });
+    expect(home.heard.repairRefused).toHaveLength(1);
+    expect(home.heard.repairRefused[0]).toMatchObject({ kind: "fix", taskId: FIX.taskId });
+
+    // A second pass must not wake again for the same refusal.
+    await home.pass();
+    expect(home.heard.repairRefused).toHaveLength(1);
+  });
 });

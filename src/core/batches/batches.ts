@@ -1120,8 +1120,8 @@ export class Batches {
       else if (held.record !== record) this.save(repo.id, held.record);
       return held.record;
     }
-    // N2: never release a hold on a declared pass, green rerun or cleared rules hold while
-    // a held member's approval ended (releasing would let the merge's last look withdraw it).
+    // N2: never release a checks hold on a declared pass or green rerun while a held member's
+    // approval ended (releasing would let the merge's last look withdraw it and push without it).
     if (open.hold) {
       if (open.hold.reason === "checks") {
         const checked = this.withCurrentApprovals(repo, record);
@@ -1578,10 +1578,19 @@ export class Batches {
       mergedWith: (taskId) =>
         record.receipts.find((entry) => entry.taskId === taskId)?.head ?? merged?.(taskId),
     });
-    // Stop rule (INF-5323): a combine of a held batch that cannot carry an approved fix or
-    // held member pushes nothing, keeps the batch held, records the refusal and wakes once.
-    if (wasHeld && record.open) {
-      const stopped = recordHeldRefusals(this.heldAnswers, repo, record.open, result, fixTasks, at);
+    // Stop rule (INF-5323): a combine carrying a declared fix that cannot carry it, or a
+    // combine of a held batch that cannot carry a held member, pushes nothing, keeps the
+    // batch at its version, records the refusal and wakes once.
+    if ((wasHeld || fixTasks.size > 0) && record.open) {
+      const stopped = recordHeldRefusals(
+        this.heldAnswers,
+        repo,
+        record.open,
+        result,
+        fixTasks,
+        at,
+        wasHeld,
+      );
       if (stopped) return stopped;
     }
     const branch =
