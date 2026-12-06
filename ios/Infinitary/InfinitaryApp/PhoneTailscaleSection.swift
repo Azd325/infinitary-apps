@@ -25,11 +25,14 @@ struct PhoneTailscaleSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            Toggle(isOn: Binding(get: { tailscale.enabled }, set: { tailscale.setEnabled($0) })) {
+            HStack(spacing: PhoneTheme.space3) {
                 Text(PhoneMessages.phoneTailscaleToggle()).font(PhoneFont.headline)
+                Spacer(minLength: 0)
+                Toggle(PhoneMessages.phoneTailscaleToggle(), isOn: Binding(get: { tailscale.enabled }, set: { tailscale.setEnabled($0) }))
+                    .labelsHidden()
+                    .tint(PhoneTheme.accent)
+                    .accessibilityIdentifier("tailscale-toggle")
             }
-            .tint(PhoneTheme.accent)
-            .accessibilityIdentifier("tailscale-toggle")
 
             Text(statusLine)
                 .font(PhoneFont.callout)

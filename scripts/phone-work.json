@@ -395,7 +395,7 @@
   },
   "tailscale": {
     "iphone": {
-      "reads": 600,
+      "reads": 1000,
       "launches": 2
     }
   }
