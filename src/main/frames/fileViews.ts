@@ -209,9 +209,10 @@ export class FileViews {
     try {
       return await mediaResponse(header, view.bytes, view.type, async ({ start, end }) => {
         // One piece per pull, so a picture asked whole (an img sends no
-        // range) is never held whole here. The first piece is read before
-        // answering, so a copy that changed under its view is refused, not
-        // cut off mid-answer.
+        // range) is never held whole here. The answer's first piece is read
+        // before answering, so one that fails the copy's check is refused
+        // with a 404; a later piece that fails ends the stream, so no byte of
+        // another copy goes out.
         let at = start;
         const next = async (): Promise<Uint8Array> => {
           const base = at - (at % CARD_FILE_PIECE_BYTES);
