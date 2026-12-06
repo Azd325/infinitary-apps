@@ -7,7 +7,7 @@ import {
   NOTE_GOT_IT_LABEL,
   noteDoneOf,
 } from "@shared/cardLeave";
-import type { CardRevisionLinks, ChoiceCarriedRecord, TaskFactsPart } from "@shared/cards";
+import type { CardRevisionLinks, ChoiceCarriedRecord } from "@shared/cards";
 import {
   type Card,
   type CardAnswer,
