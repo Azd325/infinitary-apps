@@ -264,6 +264,9 @@ Mit **Modellstandard · nichts gesendet** überspringst du die Suche. Bei dieser
 Die **Modelltafel** zeigt seinen Denkaufwand dann als **Modellstandard**: Ob und wie viel das Modell denkt, entscheidet sein Server.
 Sieht **Speichern** das Modell trotzdem denken, zeigt seine Zeile **Denkt von sich aus**.
 
+**Cache-Aufbewahrung** bietet nur die Optionen an, die das Protokoll des Modells und sein **Denkaufwand-Profil** erlauben, und eine Zeile darunter sagt, warum die übrigen aus sind.
+Auf Chat Completions oder Responses brauchen **Kurz** und **Lang** ein Profil, das dort zwischenspeichert, wobei der Server trotzdem von sich aus zwischenspeichern kann; auf Anthropic Messages braucht **Lang** ein Profil mit einem Cache von einer Stunde; ein gewähltes Profil, dem eine Option fehlt, sagt das.
+
 ### Das Kontingent einer eigenen API {#a-custom-apis-allowance}
 
 Wenn sich eine eigene API über **Verbinden mit → Token-Befehl** verbindet, kann sie auch einen **Kontingent-Leser** haben: einen Befehl, der den Server fragt, wie viel Kontingent übrig ist, und es im selben JSON ausgibt wie [ein Leser für den Claude-Code-Zugang](#claude-code-access-through-a-hub).

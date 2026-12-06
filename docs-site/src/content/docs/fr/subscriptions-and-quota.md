@@ -264,6 +264,9 @@ Choisissez **Celui du modèle · rien n’est envoyé** pour ignorer la détecti
 Le tableau **Modèles** affiche alors son raisonnement comme **Celui du modèle** : le modèle raisonne, ou non, selon son serveur.
 Si **Enregistrer** voit le modèle raisonner malgré tout, sa ligne affiche **Raisonne de lui-même**.
 
+**Conservation du cache** ne propose que les options que permettent le protocole du modèle et son **Profil de raisonnement**, et une ligne en dessous dit pourquoi les autres sont désactivées.
+Sur Chat Completions ou Responses, **Courte** et **Longue** demandent un profil qui y met en cache, même si le serveur peut mettre en cache de lui-même ; sur Anthropic Messages, **Longue** demande un profil avec un cache d’une heure ; un profil choisi auquel manque une option le dit.
+
 ### L’allocation d’une API personnalisée {#a-custom-apis-allowance}
 
 Quand une API personnalisée se connecte avec **Se connecter avec → Commande de jeton**, elle peut aussi avoir un **Lecteur d’allocation** : une commande qui demande au serveur combien d’allocation il reste et l’affiche dans le même JSON qu’[un lecteur pour l’accès Claude Code](#claude-code-access-through-a-hub).

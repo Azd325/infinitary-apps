@@ -264,6 +264,9 @@ Elige **El del modelo · no se envía nada** para saltar la detección. Si lo el
 El tablero **Modelos** muestra entonces su razonamiento como **El del modelo**: el modelo razona, o no, según decida su servidor.
 Si **Guardar** ve que el modelo razona de todos modos, su línea muestra **Razona por su cuenta**.
 
+**Retención de caché** ofrece solo las opciones que permiten el protocolo del modelo y su **Perfil de razonamiento**, y una línea debajo dice por qué las demás están desactivadas.
+En Chat Completions o Responses, **Corta** y **Larga** necesitan un perfil que use caché ahí, aunque el servidor puede usar caché por su cuenta; en Anthropic Messages, **Larga** necesita un perfil con caché de una hora; un perfil elegido al que le falta una opción lo dice.
+
 ### La asignación de una API personalizada {#a-custom-apis-allowance}
 
 Cuando una API personalizada se conecta con **Conectar con → Comando de token**, también puede tener un **Lector de asignación**: un comando que pregunta al servidor cuánta asignación queda y la muestra en el mismo JSON que [un lector del acceso de Claude Code](#claude-code-access-through-a-hub).

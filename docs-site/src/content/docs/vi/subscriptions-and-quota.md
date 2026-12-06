@@ -264,6 +264,9 @@ Chọn **Của riêng mô hình · không gửi gì** để bỏ qua việc dò 
 Khi đó bảng **Mô hình** hiển thị suy luận của mô hình là **Mặc định của mô hình**: mô hình suy luận hay không là do máy chủ của nó quyết định.
 Nếu **Lưu** thấy mô hình vẫn suy luận, dòng của nó hiển thị **Tự suy luận**.
 
+**Lưu giữ bộ nhớ đệm** chỉ đưa ra những tùy chọn mà giao thức của mô hình và **Cấu hình suy luận** của nó cho phép, và một dòng bên dưới cho biết vì sao các tùy chọn còn lại bị tắt.
+Trên Chat Completions hoặc Responses, **Ngắn** và **Dài** cần một cấu hình có lưu bộ nhớ đệm ở đó, dù máy chủ vẫn có thể tự lưu bộ nhớ đệm; trên Anthropic Messages, **Dài** cần một cấu hình có bộ nhớ đệm một giờ; một cấu hình đã chọn thiếu tùy chọn nào thì sẽ nói rõ.
+
 ### Hạn mức của một API tùy chỉnh {#a-custom-apis-allowance}
 
 Khi một API tùy chỉnh kết nối bằng **Kết nối bằng → Lệnh lấy mã thông báo**, nó cũng có thể có một **Trình đọc hạn mức**: một lệnh hỏi máy chủ xem còn lại bao nhiêu hạn mức và in ra dưới cùng dạng JSON như [trình đọc cho quyền truy cập Claude Code](#claude-code-access-through-a-hub).
