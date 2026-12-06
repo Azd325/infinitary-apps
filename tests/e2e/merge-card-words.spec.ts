@@ -11,6 +11,7 @@ import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { isTaskRequest } from "./providerRequest";
 import { copiesOf, firstmateTurnWith } from "./readerJourney";
 import { readSavedData } from "./savedData";
 import {
@@ -24,17 +25,6 @@ import {
   returningMergeCard,
 } from "./scenarios/returningMergeCard";
 import { cardReply, shownCard, shownEntry } from "./stack";
-
-/** A crewmate's own turn: it offers a report tool and no spawn_crewmate, unlike the first mate's turns and the app's tool-less asks. */
-function isCrewmateTurn(raw: string): boolean {
-  const names = (
-    (JSON.parse(raw).tools ?? []) as { name?: string; function?: { name: string } }[]
-  ).map((tool) => tool.name ?? tool.function?.name ?? "");
-  return (
-    names.some((name) => name.endsWith("report")) &&
-    !names.some((name) => name.endsWith("spawn_crewmate"))
-  );
-}
 
 // Intent: INF-9547's approved plan (question 1: wake): words the captain
 // types alone in a crewmate's merge card's field reach the first mate once
@@ -157,8 +147,7 @@ test("words typed beside Merge reach the first mate once, and the task it starts
         .slice(before)
         .filter(
           (raw) =>
-            isCrewmateTurn(raw) &&
-            raw.includes(RETURNING_MERGE_MARKER) &&
+            isTaskRequest(raw, `meterlab ${RETURNING_MERGE_MARKER}`) &&
             raw.includes(MERGE_WORDS_ASK),
         );
       expect(crewHeard).toEqual([]);
