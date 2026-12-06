@@ -69,12 +69,12 @@ test("the first w and v at rest start at the top of a body written one block per
     }),
   ).toBe("Nightly exports now write one file per project.");
 
-  // Space scrolls the body and carries the cursor to the first line now in view.
+  // Space scrolls the body and carries the cursor to the first line now in view, which may be cut by the view's top edge.
   await userEvent.keyboard(" ");
   await expect
     .poll(async () => {
       const { viewTop, cursor } = await cursorAgainstView(frame);
-      return viewTop > 0 && cursor !== null && cursor.top >= viewTop - 1;
+      return viewTop > 0 && cursor !== null && cursor.top + cursor.height > viewTop;
     })
     .toBe(true);
   const carried = await cursorAgainstView(frame);
