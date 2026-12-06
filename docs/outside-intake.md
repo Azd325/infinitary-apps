@@ -181,11 +181,11 @@ An item is listed by the fenced reader when GitHub shows one of these:
 - it is an outside pull request labeled `accepted` and not `edits checks` whose newest version waits on `main`, once `main` passes ("Once main passes");
 - it is a closed item whose newest crew reply carried a mark that closes it, and that its author or any other account that cannot write commented on after that reply.
 
-Issues owed a reply or offer from the task record alone (a finished reproduce or evaluation step, or an open promised issue with no waiting task) are checked by the proposer, never the fenced reader ("The proposals").
+Issues owed a reply or offer from the task record alone (a finished reproduce or evaluation step, or an open promised issue with no waiting task) are checked by the proposer, never the fenced reader, and only in a round that lists that issue for another reason ("The proposals").
 
 A version the crew pushed itself, the `to` of a crew-update mark ("Carrying it to the merge"), is not the author's push.
 Comments from the crew and from GitHub's bot account never move the clock: the check-file flag, the agreement and Careful review checks and the timer's reminder all leave it where it was.
-A bug's first reply carries the crewmate line, so the bug stays off the list while its reproduce step runs, and comes back when that step finishes; an idea's first reply under "Measure first" does the same while its evaluation runs.
+A bug's first reply carries the crewmate line, so the bug stays off the reader's list while its reproduce step runs and is checked for a finished step only in a round that lists it for another reason; an idea's first reply under "Measure first" does the same while its evaluation runs.
 A reply the maintainer leaves unticked never reached GitHub, so the item comes back next round and its reply is drafted again.
 
 Never listed:
