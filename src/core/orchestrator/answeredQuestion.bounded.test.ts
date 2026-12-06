@@ -1,8 +1,13 @@
 /**
  * Formal verification (bounded check, INF-9684 part 3 / #597):
- * Rule: "After the captain declines or chooses on a card, a card with the same
- * question name and options from the same task or review chain is shown only
- * with asks_again naming the newest such card."
+ * Rule: "After the captain declines a card or makes a choice whose answers
+ * name the question, a card with the same question name and options from the
+ * same task or review chain is shown only with asks_again naming the newest
+ * such card."
+ * Conditions: a non-Decline choice settles only a question named in its
+ * answers; an author's own declining choice (`declines: true`) and any put-off
+ * (`until`) do not settle it (`docs/card-threads.md`, "A question already
+ * answered").
  *
  * Part 1 exhaustively checks every sequence of 1 to 4 closed cards across all
  * 7 closing outcomes (2,800 sequences, ~16,400 asks_again probes) against the

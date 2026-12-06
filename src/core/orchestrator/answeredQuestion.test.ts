@@ -139,7 +139,7 @@ describe("a question the captain already answered", () => {
     expect(cards.get(other)).toBeDefined();
   });
 
-  it("lets a question through when the captain declined or put off the earlier card", () => {
+  it("lets a question through when the captain chose the author's own declining choice or a put-off", () => {
     for (const close of ["not-now", "later"] as const) {
       const { cards } = world();
       const putOff = { id: "later", label: "Not until I ask", until: { kind: "word" as const } };
