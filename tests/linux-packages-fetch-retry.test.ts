@@ -23,7 +23,11 @@ const linuxPackages = loadYamlFile(".github/workflows/linux-packages.yml") as Wo
 const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
 
 const FETCHERS = [
-  { name: "linux-packages.yml's check job", steps: linuxPackages.jobs.check?.steps ?? [], chips: 1 },
+  {
+    name: "linux-packages.yml's check job",
+    steps: linuxPackages.jobs.check?.steps ?? [],
+    chips: 1,
+  },
   {
     name: "linux-packages.yml's check-arm64 job",
     steps: linuxPackages.jobs["check-arm64"]?.steps ?? [],
