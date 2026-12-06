@@ -5,6 +5,7 @@ When a single-project `project-setup` proposal carries `work`, the host's setup 
 A proposal without `work`, and a batch proposal of 2 to 24 projects, keep their existing cards; a batch with only one project not already on the list falls back to the single card and leads with `work` when present.
 `ACTIONS["project-setup"].line` (`src/shared/actions.ts`) now tells the first mate to pass `work` whenever the captain's ask names work, and names Start beside Add project; the first mate's fixed prompt is unchanged (0 tokens added to the fixed context).
 `ProjectSetups.raise` (`src/core/workspace/projectSetups.ts`) names Start in the tool answer when `work` is present.
+The single-project `already` and `failed` `project-setup` wakes (`src/core/orchestrator/captainWakes.ts`) now say the captain "confirmed its setup card" / "confirmed the setup card" instead of "clicked Add project on its setup card", since work-first cards label the button Start.
 
 The ledger entry that comes with it:
 

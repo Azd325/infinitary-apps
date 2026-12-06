@@ -57,7 +57,7 @@ import type { RepoRegistry } from "./repoRegistry";
  * INF-9424 part 1): `app_change project-setup`, from any wake, reaches
  * `propose`, which checks every request without writing anything and puts up
  * one card the app writes from what it checked. Only the captain's click on
- * its Add project / Add projects button (a host effect, which no body script
+ * its Start / Add project / Add projects button (a host effect, which no body script
  * or agent can run) sets up each ticked project, through the same dispatcher
  * Settings uses, as the captain: the setup, then its settings, all before the
  * Firstmate hears once. Explicit Not now declines and tells the Firstmate
@@ -367,7 +367,7 @@ export class ProjectSetups {
     };
   }
 
-  /** The captain's Add project / Add projects: sets up each ticked row, then the Firstmate hears once. */
+  /** The captain's Start / Add project / Add projects: sets up each ticked row, then the Firstmate hears once. */
   async add(arg: string | undefined, answers?: readonly CardAnswer[]): Promise<void> {
     const parsed = readOffer(arg);
     if (!parsed) return;

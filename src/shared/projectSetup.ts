@@ -23,7 +23,7 @@ import {
  * design skill `components/projects/SetupCard`): Firstmate proposes a
  * project at any time, the app checks the request without changing
  * anything and writes the card from what it checked, and only the
- * captain's click on its Add project adds it, with the settings he chose
+ * captain's click on its Start or Add project button adds it, with the settings they chose
  * there. Settings' own Add project adds at once and never shows it.
  */
 
@@ -123,7 +123,7 @@ export type SingleProjectSetupProposal = Exclude<ProjectSetupProposal, { kind: "
 export type BatchProjectSetupProposal = Extract<ProjectSetupProposal, { kind: "batch" }>;
 
 /**
- * What the card's Add project does, carried on its own host effect: the
+ * What the card's Start or Add project does, carried on its own host effect: the
  * setup it runs, the clone it runs instead when the captain picks one, and
  * what the card showed selected, which an answer that did not arrive keeps.
  */

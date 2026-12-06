@@ -11,7 +11,7 @@
         "light": "setup-work-first-light.webp",
         "alt": "The setup card titled Build a habit tracker web app in a new project? showing the Start lead sentence, From and On this computer facts, a folded Suggested settings · Local merge · Asks first · Default row, and the Not now and Start buttons"
       },
-      "noDocsSite": "The Projects docs page already explains that asking your first mate brings a setup card where nothing is added until you confirm it, and the first-run guide update covers the new flow.",
+      "docsSite": ["what-you-can-ask-for", "projects"],
       "provenance": { "origin": "change" }
     }
   ],
