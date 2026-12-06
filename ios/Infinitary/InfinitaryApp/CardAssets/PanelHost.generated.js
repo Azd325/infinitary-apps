@@ -117967,6 +117967,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}의 수정을 포함할 수 없었어요: ${reason}. 아무것도 보내지 않았고, 일괄 끌어오기 요청은 보류 상태로 유지돼요.`;
       case "pt-BR":
         return `A correção de ${key} não pôde ser incluída: ${reason}. Nada foi enviado e o lote continua retido.`;
+      case "vi":
+        return `Không thể đưa bản sửa của ${key} vào lô: ${reason}. Không có gì được đẩy lên và lô vẫn đang tạm giữ.`;
       case "zh-Hans":
         return `无法带入 ${key} 的修正：${reason}。未推送任何内容，这批改动保持暂缓。`;
       case "zh-Hant":
@@ -118610,6 +118612,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `Retido desde as ${since}: não foi possível incluir uma alteração, então ${count} alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.`;
         }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tạm giữ từ ${since}: một thay đổi không thể đưa vào lô nên ${count} thay đổi đã duyệt đang chờ. Các thay đổi bạn duyệt trong lúc này sẽ xếp hàng phía sau.`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -119251,6 +119258,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}을(를) 포함할 수 없었어요: ${reason}. 아무것도 보내지 않았고, 일괄 끌어오기 요청은 보류 상태로 유지돼요.`;
       case "pt-BR":
         return `${key} não pôde ser incluído: ${reason}. Nada foi enviado e o lote continua retido.`;
+      case "vi":
+        return `Không thể đưa ${key} vào lô: ${reason}. Không có gì được đẩy lên và lô vẫn đang tạm giữ.`;
       case "zh-Hans":
         return `无法带入 ${key}：${reason}。未推送任何内容，这批改动保持暂缓。`;
       case "zh-Hant":
