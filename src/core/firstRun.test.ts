@@ -639,8 +639,8 @@ describe("the first crewmate's note", () => {
     timeout: 90_000,
   }, () => {
     const noteStates = [
-      "open-idle",
       "open-typing-words",
+      "open-idle",
       "open-typing-notes",
       "open-whitespace-only",
       "open-awaiting-answer",
@@ -756,21 +756,11 @@ describe("the first crewmate's note", () => {
               expect(f.cards().chosenAction(noteId)).toBeUndefined();
             }
 
-            // Once-only delivery record stays intact; firstCrewmateTaskId clears once decided.
-            const decided = cardTask === "first-crewmate" && cardReachedStage;
-            expect(f.settings.getFirstRun()).toMatchObject({
-              firstCrewmateAt: 1000,
-              firstCrewmateNoteId: noteId,
-            });
-            expect(f.settings.getFirstRun().firstCrewmateTaskId).toBe(
-              decided ? undefined : "first",
-            );
-
             // After a kept first arrival (typing/awaiting-answer), even across a restart,
             // clearing the draft and receiving a later card from the same task still leaves
             // the note in place.
+            const decided = cardTask === "first-crewmate" && cardReachedStage;
             if (decided && !shouldTakeDown && noteState !== "already-closed") {
-              f.restart();
               if (noteState === "open-typing-words" || noteState === "open-typing-notes") {
                 f.cardDrafts.change(noteId, {
                   since: 1,
@@ -779,6 +769,7 @@ describe("the first crewmate's note", () => {
                   notes: [],
                 });
               }
+              f.restart();
               f.cards().emitCrewmateCard(
                 "first",
                 {
@@ -791,6 +782,15 @@ describe("the first crewmate's note", () => {
               f.cards().closeOut({ kind: "crewmate", taskId: "first" }, "report");
               expect(f.cards().has(noteId)).toBe(true);
             }
+
+            // Once-only delivery record stays intact; firstCrewmateTaskId clears once decided.
+            expect(f.settings.getFirstRun()).toMatchObject({
+              firstCrewmateAt: 1000,
+              firstCrewmateNoteId: noteId,
+            });
+            expect(f.settings.getFirstRun().firstCrewmateTaskId).toBe(
+              decided ? undefined : "first",
+            );
 
             f.close();
             checked++;
