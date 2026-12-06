@@ -31,9 +31,26 @@ test("cursor answers decisions with {/}, Space, Enter, 1-9, Something else typin
   if (!entry) throw new Error("missing shown card");
   entry.focus();
 
-  // } steps to question 1, landing on Recommended ("Every week") with answer keys first in strip.
+  // At rest (before any move key shows the cursor), cards.next-question (} / Cmd+J)
+  // keeps focusing the question's own input without entering cursor mode.
   command(bridge, "cards.next-question");
+  await expect.poll(() => document.activeElement === frame).toBe(true);
+  await expect
+    .poll(() =>
+      inCardBody(
+        CURSOR_ANSWERS_TITLE,
+        () => (document.activeElement as HTMLInputElement | null)?.value ?? "",
+      ),
+    )
+    .toBe("week");
+  expect(await cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(false);
+
+  // Return to the card and show the cursor at the top with a move key, then } steps to
+  // question 1, landing on Recommended ("Every week") with answer keys first in strip.
+  entry.focus();
+  await userEvent.keyboard("w");
   await expect.poll(() => cursorDrawn(CURSOR_ANSWERS_TITLE)).toBe(true);
+  command(bridge, "cards.next-question");
   await expect.poll(() => strip()?.textContent).toContain("Pick and next");
   expect(strip()?.textContent).toContain("1–3");
 

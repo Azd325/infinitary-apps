@@ -373,8 +373,10 @@ export function endCardVisual(): void {
 
 /**
  * Steps between questions in cursor mode (used by `{` and `}` when the
- * cursor is on, under Vim/tmux default when focus is on the card/body, or
- * from the card's footer buttons to return to the last/first question).
+ * cursor is on, or from the card's footer buttons when the cursor stepped
+ * there past the last question to return to the last/first question).
+ * At rest, `cards.next-question` / `cards.previous-question` keep focusing
+ * the question's own input via `askQuestionStep`.
  */
 export function stepCardCursorQuestion(step: 1 | -1): boolean {
   const entry = shownStageEntry();
@@ -385,17 +387,11 @@ export function stepCardCursorQuestion(step: 1 | -1): boolean {
   const active = document.activeElement;
   const onButtons =
     active instanceof HTMLElement && entry.querySelector("[data-card-actions]")?.contains(active);
-  const bodyEl = entry.querySelector<HTMLElement>("[data-card-body]");
-  const onCardOrBody = active === entry || active === bodyEl;
   const inCursor = state.frame === frame && state.mode === "cursor";
-  const defaultCursor = isVimCursorDefault();
-  if (
-    !inCursor &&
-    !(defaultCursor && (onCardOrBody || onButtons)) &&
-    !(onButtons && buttonsFromCursor === frame)
-  ) {
+  if (!inCursor && !(onButtons && buttonsFromCursor === frame)) {
     return false;
   }
+  const defaultCursor = isVimCursorDefault();
   const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
   const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
