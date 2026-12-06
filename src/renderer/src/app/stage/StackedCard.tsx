@@ -45,7 +45,7 @@ import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThr
 import { useCardReadingPlace } from "../../cards/cardReadingPlace";
 import { useCardTask } from "../../cards/cardTask";
 import { choiceOrder, footerGroups, footerVariant } from "../../cards/footerGroups";
-import { useFooterLift } from "../../cards/footerLift";
+import { CARD_BUTTONS, useFooterLift } from "../../cards/footerLift";
 import {
   CardFactsFrame,
   type CollectAnswers,
@@ -341,8 +341,8 @@ export function StackedCard({
     const within = choicesIn ?? bodyElement.current?.closest("[data-response-card]");
     const button =
       within?.querySelector<HTMLElement>(
-        "[data-card-actions] button[data-card-action-default]:enabled",
-      ) ?? within?.querySelector<HTMLElement>("[data-card-actions] button:enabled");
+        `${CARD_BUTTONS} button[data-card-action-default]:enabled`,
+      ) ?? within?.querySelector<HTMLElement>(`${CARD_BUTTONS} button:enabled`);
     if (button) focusWithRing(button);
   }, [choicesIn]);
   const stepQuestions = useCallback(
@@ -362,7 +362,7 @@ export function StackedCard({
       // question, previous at the last.
       const fromButtons =
         document.activeElement instanceof HTMLElement &&
-        document.activeElement.closest("[data-card-actions]") !== null &&
+        document.activeElement.closest(CARD_BUTTONS) !== null &&
         (choicesIn?.contains(document.activeElement) ||
           body.closest("[data-response-card]")?.contains(document.activeElement));
       void stepQuestions({

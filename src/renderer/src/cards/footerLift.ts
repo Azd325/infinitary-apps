@@ -1,5 +1,17 @@
 import { type RefObject, useLayoutEffect, useState } from "react";
 
+/**
+ * Where a card's buttons stand: its buttons' row, and beside its field the
+ * count and Decline once `useFooterLift` moves them there. A key that finds
+ * or recognizes the card's buttons reads both.
+ */
+export const CARD_BUTTONS = ":is([data-card-actions], [data-card-lifted])";
+
+/** Whether `node` is one of the card's buttons inside `entry`, wherever they stand. */
+export function onCardButtons(entry: Element, node: unknown): boolean {
+  return node instanceof Element && entry.contains(node) && node.closest(CARD_BUTTONS) !== null;
+}
+
 /** The least the card's field keeps beside the count and Decline (INF-9039's room for words). */
 export const FIELD_KEEPS = 280;
 

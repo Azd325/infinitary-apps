@@ -21,6 +21,8 @@ type Input = {
   body: string;
   files: { name: string; bytes: number }[];
   actions: { id: string; label: string; default?: boolean }[];
+  /** The captain's reply and the crewmate's answer under the card, which open its thread beside it. */
+  thread?: [string, string];
 };
 
 /**
@@ -44,7 +46,8 @@ export default function seed(userDataDir: string, input: Input): void {
     });
     tasks.capture.attachAsk("ask-intake-round", TASK_ID, "tool:spawn_crewmate", true);
     tasks.capture.closeAsk("ask-intake-round", "closed");
-    new CardStore(db).upsert({
+    const cards = new CardStore(db);
+    cards.upsert({
       id: CARD_ID,
       taskId: TASK_ID,
       author: "crewmate",
@@ -63,6 +66,10 @@ export default function seed(userDataDir: string, input: Input): void {
         return { id, name, bytes, sha256, path: `/kept/${cardFileStoredName(id)}` };
       }),
     });
+    if (input.thread) {
+      cards.appendMessage({ cardId: CARD_ID, who: "captain", text: input.thread[0] });
+      cards.appendMessage({ cardId: CARD_ID, who: "crewmate", text: input.thread[1] });
+    }
   } finally {
     db.close();
   }

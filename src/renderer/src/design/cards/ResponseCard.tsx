@@ -627,16 +627,14 @@ export function ResponseCard({
             padding: "var(--space-3) 16px",
           }}
         >
-          {commentEnd ? (
-            <div
-              style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", minWidth: 0 }}
-            >
-              <div style={{ flex: 1, minWidth: 0 }}>{comment}</div>
-              {commentEnd}
-            </div>
-          ) : (
-            comment
-          )}
+          {/* One tree whether or not `commentEnd` stands beside the field, so
+              a lift never remounts the field and loses its caret. */}
+          <div
+            style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", minWidth: 0 }}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>{comment}</div>
+            {commentEnd}
+          </div>
         </div>
       )}
       {!bare && (actions || facts) && (
