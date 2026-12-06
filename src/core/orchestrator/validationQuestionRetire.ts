@@ -1,5 +1,6 @@
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { appTool } from "../axi/appToolWords";
 import type { RetiredCheckAsk } from "../tasks/liveValidation";
 import { escapeCardText } from "./cardText";
 
@@ -51,7 +52,7 @@ export function retireCheckQuestions(
   });
   const revise = retired.some((ask) => ask.card)
     ? // i18n-exempt: served only to the crewmate in the report tool's receipt
-      " and revise that same card through emit_card.validation_request"
+      ` and revise that same card through ${appTool("emit_card")}.validation_request`
     : "";
   // i18n-exempt: served only to the crewmate in the report tool's receipt
   return `. ${lines.join(" ")} To run a check that still needs approval, record a new check request with a new id${revise}; a change to a field a card did not show keeps its question`;
