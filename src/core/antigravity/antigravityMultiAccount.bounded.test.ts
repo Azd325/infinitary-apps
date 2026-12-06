@@ -15,9 +15,11 @@ import { AntigravityAllowance, antigravityAccounts } from "./antigravityUsage";
  * Rule: "For every combination of up to three Antigravity accounts (each
  * enabled or paused, signed in or signed out) and every choice of active
  * account (including none), background working reads and background offer
- * checks never touch an inactive account, and recording a spent refusal on the
+ * checks never touch an inactive account, recording a spent refusal on the
  * active account reads each other enabled signed-in account exactly once per
- * run-out episode."
+ * run-out episode, an unchanged allowance reading keeps the standing spent
+ * hold, and a reading showing more room ends the hold early and starts a fresh
+ * episode."
  */
 
 const FUTURE_RESET_MS = 1_900_000_000_000;
@@ -177,7 +179,7 @@ describe("bounded formal verification: Antigravity multi-account read isolation"
 
           const offerChecked: string[] = [];
           const usageRead: string[] = [];
-          let readUtilization = 0.5;
+          let readUtilization = 0.2;
           const home = new AntigravityHome({
             now: () => NOW_MS,
             readUsage: async (account) => {
@@ -251,8 +253,8 @@ describe("bounded formal verification: Antigravity multi-account read isolation"
             await new Promise<void>((resolve) => setImmediate(resolve));
             expect(usageRead).toEqual([]);
 
-            // A Recheck reading with unchanged room (50% left) keeps the hold.
-            readUtilization = 0.5;
+            // A Recheck reading with unchanged room (80% left) keeps the hold.
+            readUtilization = 0.2;
             await home.press();
             await new Promise<void>((resolve) => setImmediate(resolve));
             expect(vault.cutOff(activeRow.id)?.class).toBe("no_headroom");
