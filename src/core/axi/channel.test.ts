@@ -1640,7 +1640,7 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(malformed.stdout).toContain("code: VALIDATION_ERROR");
     expect(malformed.stdout).toContain("--text");
 
-    // Host-side validateToolArgs enforces minLength / minItems (F1) and exits 2 without running the tool.
+    // Host-side validateToolArgs enforces minLength and minItems, exiting 2 without running the tool.
     calls.length = 0;
     const emptyFile = await shell(
       granted,
