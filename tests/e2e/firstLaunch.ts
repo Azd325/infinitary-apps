@@ -132,16 +132,8 @@ export async function putAwayFirstCrewmateNote(page: Page): Promise<void> {
       FIRST_CREWMATE_TITLE,
     );
   // Wait until the broadcast draws the note or the crewmate's first card has already taken it down.
-  let state: "visible" | "gone" | "pending" = "pending";
-  await expect
-    .poll(async () => {
-      if (await note.isVisible()) state = "visible";
-      else if (!(await noteStillOpen())) state = "gone";
-      else state = "pending";
-      return state;
-    })
-    .not.toBe("pending");
-  if (state === "visible") {
+  await expect.poll(async () => (await note.isVisible()) || !(await noteStillOpen())).toBe(true);
+  if (await note.isVisible()) {
     await noteDone(page, note)
       .click({ timeout: 5_000 })
       .catch(async (error) => {
