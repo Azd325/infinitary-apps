@@ -36217,6 +36217,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `파일 보기`;
       case "pt-BR":
         return `Mostrar Arquivos`;
+      case "vi":
+        return `Hiện Tệp`;
       case "zh-Hans":
         return `显示文件`;
       case "zh-Hant":
@@ -36244,6 +36246,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업, 기록, 탭, 파일, 사진, 녹화, 다운로드`;
       case "pt-BR":
         return `tarefa, registro, aba, arquivos, imagens, gravações, downloads`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, tệp, ảnh, bản ghi, tải xuống`;
       case "zh-Hans":
         return `任务, 记录, 标签页, 文件, 图片, 录屏, 下载`;
       case "zh-Hant":
@@ -152030,6 +152034,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `듣기`;
       case "pt-BR":
         return `Ouvir`;
+      case "vi":
+        return `Nghe`;
       case "zh-Hans":
         return `收听`;
       case "zh-Hant":
@@ -152057,6 +152063,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.`;
       case "pt-BR":
         return `Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.`;
+      case "vi":
+        return `Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.`;
       case "zh-Hans":
         return `这个任务的卡片还没有文件、图片、录屏或声音片段。`;
       case "zh-Hant":
@@ -152085,6 +152093,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `사진 열기: ${alt}`;
       case "pt-BR":
         return `Abrir imagem: ${alt}`;
+      case "vi":
+        return `Mở ảnh: ${alt}`;
       case "zh-Hans":
         return `打开图片：${alt}`;
       case "zh-Hant":
@@ -152113,6 +152123,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `녹화 재생: ${caption}`;
       case "pt-BR":
         return `Reproduzir gravação: ${caption}`;
+      case "vi":
+        return `Phát bản ghi: ${caption}`;
       case "zh-Hans":
         return `播放录屏：${caption}`;
       case "zh-Hant":
@@ -154146,6 +154158,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `파일`;
       case "pt-BR":
         return `Arquivos`;
+      case "vi":
+        return `Tệp`;
       case "zh-Hans":
         return `文件`;
       case "zh-Hant":
