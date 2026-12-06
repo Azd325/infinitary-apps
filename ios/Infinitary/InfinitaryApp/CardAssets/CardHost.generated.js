@@ -188297,8 +188297,11 @@ ${startersHtml()}`;
           repair: batchTaskSchema.extend({
             own: boolean(),
             fixing: boolean(),
-            /** A review, or repair assessment, of its task is open; absent from an older home. */
-            reviewing: boolean().optional()
+            /**
+             * The open review, or repair assessment, of its task, read on the board for
+             * whether it moves the batch; absent from an older home.
+             */
+            review: batchTaskSchema.nullable().optional()
           }).nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: boolean(),

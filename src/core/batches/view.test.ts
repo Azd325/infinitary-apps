@@ -324,7 +324,14 @@ describe("batches.list", () => {
     expect(
       one({
         ...RECORD,
-        open: { ...open, repair: "t-repair", passed: { head: "0".repeat(40), checks: ["lint"] } },
+        repairSet: {
+          held: [HEAD],
+          members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+          sentBack: [],
+          fixes: [],
+          passed: { head: "0".repeat(40), checks: ["lint"] },
+        },
+        open: { ...open, repair: "t-repair" },
       }),
     ).toMatchObject({ passed: false });
     // An approved fix waiting in line joins the held batch at the next pass.
@@ -335,12 +342,16 @@ describe("batches.list", () => {
       title: "test(chart): wait for the legend to draw",
       body: "",
       at: NOW - 60_000,
-      fix: true as const,
     };
     expect(
       one({
         ...RECORD,
-        fixes: ["t-repair"],
+        repairSet: {
+          held: [HEAD],
+          members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+          sentBack: [],
+          fixes: [{ taskId: "t-repair" }],
+        },
         line: [fixInLine],
         open: { ...open, repair: "t-repair" },
       }),

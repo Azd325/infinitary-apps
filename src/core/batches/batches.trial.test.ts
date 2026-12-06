@@ -277,7 +277,7 @@ describe("a held batch's early run with its declared fix", () => {
     // Its checks are still read (INF-9564 part 2: "a check still runs" holds only while one
     // does): the run's last check finished after the fix's task closed.
     expect(home.batches.checksReading(REPO)).toMatchObject({
-      head: home.open().trial?.head,
+      head: repairTrialOf(home.record())?.head,
       running: 0,
     });
     expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
