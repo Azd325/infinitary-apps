@@ -36,7 +36,6 @@ import { overrideCellWords, overrideWords, standingOverride } from "@shared/hold
 import { formatList } from "@shared/i18n/format";
 import { type Said, said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
-import type { MergeReview } from "@shared/mergeReview";
 import {
   type ProjectFileChange,
   type ProjectSettingChange,
@@ -351,11 +350,12 @@ export type SettleFactsTarget = {
   branch?: string;
   headSha?: string;
   reviewId?: string;
+  prUrl?: string;
 };
 
 /** Extract the strip target from a card's offer or merge review effect. */
 export function settleFactsTargetOf(
-  card: Pick<Card, "actions"> & { id?: string; offerId?: string; body?: string },
+  card: Pick<Card, "actions"> & { id?: string; offerId?: string },
   record: TaskRecord | undefined,
 ): SettleFactsTarget | undefined {
   const delivery = record?.delivery;
@@ -365,8 +365,7 @@ export function settleFactsTargetOf(
           (entry) => entry.cardId === card.id && entry.offerId === card.offerId,
         )
       : undefined;
-  const actions = card.body ? [...card.actions, ...(heldMerges(card.body) ?? [])] : card.actions;
-  const reviewId = actions.map(mergeEffectOf).find((effect) => effect?.review)?.review;
+  const reviewId = card.actions.map(mergeEffectOf).find((effect) => effect?.review)?.review;
   if (!offer && !reviewId) return undefined;
   const review = reviewId
     ? delivery?.checkTarget?.id === reviewId
@@ -377,17 +376,21 @@ export function settleFactsTargetOf(
   const repoId = offer?.destination?.repoId ?? review?.repoId;
   const branch = offer?.destination?.branch ?? review?.branch;
   const headSha = offer?.headSha ?? review?.headSha;
+  const prUrl = review
+    ? changePageUrl(review.kind, review.host, `${review.owner}/${review.name}`, review.number)
+    : undefined;
   return {
     ...(prNumber !== undefined ? { prNumber } : {}),
     ...(repoId !== undefined ? { repoId } : {}),
     ...(branch !== undefined ? { branch } : {}),
     ...(headSha !== undefined ? { headSha } : {}),
     ...(reviewId !== undefined ? { reviewId } : {}),
+    ...(prUrl ? { prUrl } : {}),
   };
 }
 
 /** Stable cache key for a strip target within a projection pass. */
-export function settleFactsTargetKey(target: SettleFactsTarget | undefined): string {
+function settleFactsTargetKey(target: SettleFactsTarget | undefined): string {
   if (!target) return "";
   return `${target.prNumber ?? ""}\0${target.repoId ?? ""}\0${target.branch ?? ""}\0${target.headSha ?? ""}\0${target.reviewId ?? ""}`;
 }
@@ -796,15 +799,10 @@ export class SettleFacts {
     const delivery = record.delivery;
     const current = currentChange(delivery, record.branch);
     const currentRepoId = delivery?.checkTarget?.repoId ?? record.repoId ?? undefined;
-    const review = target.reviewId
-      ? delivery?.checkTarget?.id === target.reviewId
-        ? delivery.checkTarget
-        : delivery?.mergeReviews?.find((entry) => entry.id === target.reviewId)
-      : undefined;
-    const prNumber = target.prNumber ?? review?.number;
-    const branch = target.branch ?? review?.branch;
-    const repoId = target.repoId ?? review?.repoId ?? record.repoId ?? undefined;
-    const headSha = target.headSha ?? review?.headSha;
+    const prNumber = target.prNumber;
+    const branch = target.branch;
+    const repoId = target.repoId ?? record.repoId ?? undefined;
+    const headSha = target.headSha;
     const nonCurrent =
       (prNumber !== undefined && prNumber !== current.number) ||
       (branch !== undefined && branch !== current.branch) ||
@@ -826,7 +824,13 @@ export class SettleFacts {
               (repoId === undefined || item.repoId === repoId) && item.handle?.number === prNumber,
           )
         : undefined);
-    return nonCurrentDelivery(record, change, { prNumber, repoId, branch, headSha, review });
+    return nonCurrentDelivery(record, change, {
+      prNumber,
+      repoId,
+      branch,
+      headSha,
+      prUrl: target.prUrl,
+    });
   }
 
   /** One sentence per rule or file the change reaches under `.infinitary/`, or nothing. */
@@ -993,7 +997,7 @@ function nonCurrentDelivery(
     repoId?: string;
     branch?: string;
     headSha?: string;
-    review?: MergeReview;
+    prUrl?: string;
   },
 ): {
   delivery: TaskDelivery;
@@ -1013,16 +1017,7 @@ function nonCurrentDelivery(
       : undefined;
   const review = reviewedVersion?.review ?? undefined;
   const prNumber = change?.handle?.number ?? target.prNumber;
-  const prUrl =
-    change?.handle?.url ??
-    (target.review
-      ? changePageUrl(
-          target.review.kind,
-          target.review.host,
-          `${target.review.owner}/${target.review.name}`,
-          target.review.number,
-        )
-      : undefined);
+  const prUrl = change?.handle?.url ?? target.prUrl;
   const changeLabel =
     change?.handle?.label ?? (prNumber !== undefined ? `#${prNumber}` : undefined);
   const override = version?.consent?.override ?? change?.override ?? undefined;

@@ -1087,13 +1087,6 @@ describe("SettleFacts.strip per-target facts (issue #619)", () => {
     expect(strip7).not.toContain('data-fact="lines"');
     expect(strip7).not.toContain("+240");
 
-    const strip8 = facts.strip("t1", "whole", { reviewId: "rev-8" }) ?? "";
-    expect(strip8).toContain('href="https://github.com/o/r/pull/8"');
-    expect(strip8).toContain(CHECK_WORDS.red);
-    expect(strip8).toContain(REVIEW_WORDS.findings);
-    expect(strip8).toContain('data-fact="lines"');
-    expect(strip8).toContain("+240");
-
     // Extract target from a card whose merge action names only a review id.
     const reviewTarget = settleFactsTargetOf(
       {
@@ -1113,7 +1106,15 @@ describe("SettleFacts.strip per-target facts (issue #619)", () => {
       branch: "inf/label-8",
       headSha: HEAD_8,
       reviewId: "rev-8",
+      prUrl: "https://github.com/o/r/pull/8",
     });
+
+    const strip8 = facts.strip("t1", "whole", reviewTarget) ?? "";
+    expect(strip8).toContain('href="https://github.com/o/r/pull/8"');
+    expect(strip8).toContain(CHECK_WORDS.red);
+    expect(strip8).toContain(REVIEW_WORDS.findings);
+    expect(strip8).toContain('data-fact="lines"');
+    expect(strip8).toContain("+240");
   });
 
   // Bounded formal verification check (method: bounded):

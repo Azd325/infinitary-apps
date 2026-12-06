@@ -626,9 +626,10 @@ export function otherChangeNumbers(record: TaskRecord): number[] {
  * The slot's facts about one other pull request the task names (INF-2490):
  * each fact that names that number, by the same stamps `ownFacts` reads -
  * its reviews, the approval that targets it, the offers and the override
- * given for it, the reading stamped with its number, and the story published
- * on it. A reading or an override saved before its writer stamped it names
- * no number, so it is never another change's.
+ * given for it, the reading stamped with its number, the review verdict
+ * recorded while that pull request is named, and the story published on it.
+ * A reading or an override saved before its writer stamped it names no
+ * number, so it is never another change's.
  */
 function factsFor(
   delivery: TaskDelivery,
