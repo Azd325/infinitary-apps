@@ -180376,8 +180376,8 @@ ${FRAME_TAG_SCRIPT}
     range.selectNodeContents(node);
     return range.getBoundingClientRect();
   }
-  // Scan in document order, not by halving: the whitespace between blocks reads as an all-zero box, and
-  // side-by-side columns or SVG labels put later nodes higher, so box edges are not sorted by node order.
+  // Scan in document order, not by halving: side-by-side columns or SVG labels put later nodes higher,
+  // so box edges are not sorted by node order.
   // visualWords already reads every element's box, so one more box per node keeps the same order of cost.
   function visualFirstInView(words, top) {
     for (var k = 0; k < words.nodes.length; k++) {
@@ -181594,7 +181594,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-lOjOJoRJrqxiisoIII63PVJ6FwI+yAlt3QxYDs7AneY=";
+  const FRAME_BRIDGE_SHA256 = "sha256-KNybGP0SjisXTf8AGM2mbg9QXZSATZaldNCgp1H2t0c=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";

@@ -3,7 +3,7 @@ import { keymapSnapshot, presetKeymap } from "@shared/keymap";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
-import { command, cursorDrawn, strip } from "./cardVisual";
+import { command, cursorChar, cursorDrawn, strip } from "./cardVisual";
 import { seededHome } from "./freshHome";
 import { bodyDrawn, inCardBody, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
@@ -14,7 +14,8 @@ import { openSize, openWindow } from "./window";
  * counter-intuitive." Under Vim keys the cursor sat on a chart option's
  * words, and Space scrolled the card instead of picking it. On a chart,
  * } lands on an option's chart words, and Space, a digit and Enter pick the
- * option as they do on a labelled one. The seed
+ * option as they do on a labelled one, and the options' labels the chart
+ * moves out of view take no cursor. The seed
  * (tests/helpers/browserHomes/card-cursor-chart.ts) asks two charted
  * questions: "cover" (nothing, words) and "when" (alpha, stable).
  */
@@ -75,6 +76,18 @@ test("on a tradeoff chart under Vim keys, }, Space, a digit and Enter pick the o
   // 2 picks the second option and carries the cursor to its words on the chart.
   await userEvent.keyboard("2");
   await expect.poll(() => checked("cover")).toBe("words");
+  await expect.poll(async () => (await underCursor())?.mark).toBe("words");
+
+  // w past the chart's last words steps through "Only the What's New words, once", the
+  // "User experience" axis, then the visible Something else row, never into the
+  // options' labels the chart moved out of view.
+  const steps: string[] = [];
+  for (let presses = 0; presses < 9; presses++) {
+    await userEvent.keyboard("w");
+    steps.push(await cursorChar(TITLE));
+  }
+  expect(steps).toEqual(["t", "W", "N", "w", ",", "o", "U", "e", "S"]);
+  await userEvent.keyboard("2");
   await expect.poll(async () => (await underCursor())?.mark).toBe("words");
 
   // Enter keeps that pick and goes to the next question's recommended option on its chart.

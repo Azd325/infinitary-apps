@@ -365,8 +365,8 @@ export const FRAME_VISUAL_SCRIPT = `
     range.selectNodeContents(node);
     return range.getBoundingClientRect();
   }
-  // Scan in document order, not by halving: the whitespace between blocks reads as an all-zero box, and
-  // side-by-side columns or SVG labels put later nodes higher, so box edges are not sorted by node order.
+  // Scan in document order, not by halving: side-by-side columns or SVG labels put later nodes higher,
+  // so box edges are not sorted by node order.
   // visualWords already reads every element's box, so one more box per node keeps the same order of cost.
   function visualFirstInView(words, top) {
     for (var k = 0; k < words.nodes.length; k++) {
