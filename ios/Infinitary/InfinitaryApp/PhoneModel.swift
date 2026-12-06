@@ -47,7 +47,7 @@ struct AddressJoin: Equatable {
     private var failedTailscaleJoinLink: JoinLink?
     /// In-app Tailscale sign-in URL presented from the first-join failure banner when turning on Tailscale.
     var tailscaleJoinSignInURL: URL?
-    var canOfferTailscaleForJoin: Bool { failedTailscaleJoinLink != nil && !tailscale.enabled }
+    var canOfferTailscaleForJoin: Bool { failedTailscaleJoinLink != nil && !tailscale.state.isRunning }
     /// The computer's row rules and words for those pages, built from its own code and carried in the app.
     private static let settingsScript = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
@@ -313,7 +313,26 @@ struct AddressJoin: Equatable {
                 self.join(pending)
             }
         }
-        tailscale.setEnabled(true)
+        if tailscale.enabled {
+            if case .needsLogin(let urlString) = tailscale.state, let url = URL(string: urlString) {
+                tailscaleJoinSignInURL = url
+            } else {
+                tailscale.signInAgain()
+            }
+        } else {
+            tailscale.setEnabled(true)
+        }
+    }
+
+    /// Called when the in-app Tailscale sign-in sheet opened from the join error banner is dismissed.
+    /// If the person did not sign in and no computer is joined yet, undoes turning on Tailscale and forgets the link.
+    func dismissTailscaleJoinSignIn() async {
+        tailscaleJoinSignInURL = nil
+        await tailscale.refreshStatus()
+        if !tailscale.state.isRunning, kept.all.isEmpty {
+            tailscale.setEnabled(false)
+            failedTailscaleJoinLink = nil
+        }
     }
 
     /// The phone's own key line, as the home's `authorized_keys` holds it.

@@ -178,16 +178,17 @@ struct PhoneView: View {
                             }
                             .buttonStyle(PhoneChoiceStyle(.primary))
                             .accessibilityIdentifier("join-turn-on-tailscale")
+                            .phoneStop(Self.turnOnTailscaleStop, PhoneStopRing(at: firstScreenRing), outset: 4)
                         }
                     }
                     .padding().frame(maxWidth: .infinity).background(PhoneTheme.surface)
                 }
             }
             .sheet(item: Binding(
-                get: { model.tailscaleJoinSignInURL.map { TailscaleSignInURL(url: $0) } },
+                get: { model.tailscaleJoinSignInURL.map(TailscaleSignInURL.init(url:)) },
                 set: { if $0 == nil { model.tailscaleJoinSignInURL = nil } }
             ), onDismiss: {
-                Task { await model.tailscale.refreshStatus() }
+                Task { await model.dismissTailscaleJoinSignIn() }
             }) { item in
                 TailscaleSafariSheet(url: item.url)
             }
@@ -333,6 +334,7 @@ struct PhoneView: View {
             PhoneBrowsingKeys(active: !model.busy, returnOpens: true, keys: [.up, .down, .next, .open, .stop],
                               yieldsToPresentations: true) { key in
                 let stops = [Self.getInfinitaryStop, Self.openSampleStop]
+                    + (model.canOfferTailscaleForJoin ? [Self.turnOnTailscaleStop] : [])
                 let at = firstScreenRing.flatMap { stops.firstIndex(of: $0) }
                 switch key {
                 case .up: firstScreenRing = stops[max((at ?? 1) - 1, 0)]
@@ -348,11 +350,13 @@ struct PhoneView: View {
 
     private static let getInfinitaryStop = "get-infinitary" // i18n-exempt: a keyboard stop's name, not shown
     private static let openSampleStop = "open-sample" // i18n-exempt: a keyboard stop's name, not shown
+    private static let turnOnTailscaleStop = "turn-on-tailscale" // i18n-exempt: a keyboard stop's name, not shown
 
     private func pressFirstScreen(_ stop: String?) {
         switch stop {
         case Self.getInfinitaryStop: if let downloads = URL(string: PhoneContract.downloadsPage) { openURL(downloads) }
         case Self.openSampleStop: model.openSample()
+        case Self.turnOnTailscaleStop: model.turnOnTailscaleForFailedJoin()
         default: break
         }
     }

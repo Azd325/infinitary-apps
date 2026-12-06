@@ -66,32 +66,30 @@ extension ReadOnlySession {
         }
     }
 
-    /// Executes `PhoneTailscaleRoutePolicy.dialPlan` in a single round bounded by `ReadOnlySession.dialLimit`:
+    /// Executes `PhoneTailscaleRoutePolicy.attemptSchedule` in a single round bounded by `ReadOnlySession.dialLimit`:
     /// saved direct addresses start immediately (private first, rest after `privateLead`), and Tailscale proxy
     /// attempts join after `PhoneTailscaleRoutePolicy.tailscaleLead` (1.5 s) — asking for the proxy only when
     /// the Tailscale step starts so a device still starting at t=0 still dials in the same round.
     func dial(_ addresses: [String], generation current: Int) async -> Dialed? {
         guard let phone = dialPhone else { return nil }
         let tailscaleEnabled = tailscaleEnabledProvider?() ?? (tailscaleProxyProvider != nil)
-        let steps = PhoneTailscaleRoutePolicy.dialPlan(addresses: addresses, tailscaleEnabled: tailscaleEnabled)
-        var directAttempts: [Attempt] = []
-        var tailscaleSteps: [([String], Duration)] = []
-        for step in steps {
-            switch step {
-            case .direct(let directAddresses):
-                let lead = directAddresses.contains(where: PhoneAddresses.isPrivate) ? Self.privateLead : .zero
-                for address in directAddresses {
-                    directAttempts.append(Attempt(
-                        address: address,
-                        transport: PinnedTransport(pin: mac.pin, phone: phone, purpose: .connection, proxy: nil),
-                        delay: PhoneAddresses.isPrivate(address) ? .zero : lead,
-                        overTailscale: false
-                    ))
-                }
-            case .tailscale(let tsAddresses, let delay):
-                tailscaleSteps.append((tsAddresses, delay))
-            }
+        let schedule = PhoneTailscaleRoutePolicy.attemptSchedule(
+            addresses: addresses,
+            tailscaleEnabled: tailscaleEnabled,
+            privateLead: Self.privateLead
+        )
+        let directAttempts = schedule.filter { !$0.overTailscale }.map {
+            Attempt(
+                address: $0.address,
+                transport: PinnedTransport(pin: mac.pin, phone: phone, purpose: .connection, proxy: nil),
+                delay: $0.delay,
+                overTailscale: false
+            )
         }
+        let tailscaleEntries = schedule.filter(\.overTailscale)
+        let tailscaleSteps: [([String], Duration)] = tailscaleEntries.isEmpty
+            ? []
+            : [(tailscaleEntries.map(\.address), tailscaleEntries[0].delay)]
         guard !directAttempts.isEmpty || !tailscaleSteps.isEmpty else { return nil }
         let pin = mac.pin
         let proxyProvider = tailscaleProxyProvider

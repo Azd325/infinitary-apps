@@ -142,6 +142,51 @@ public enum PhoneTailscaleRoutePolicy {
         }
         return steps
     }
+    public struct ScheduledAttempt: Equatable, Sendable {
+        public let address: String
+        public let delay: Duration
+        public let overTailscale: Bool
+
+        public init(address: String, delay: Duration, overTailscale: Bool) {
+            self.address = address
+            self.delay = delay
+            self.overTailscale = overTailscale
+        }
+    }
+
+    /// Concrete attempt schedule executed by `ReadOnlySession.dial` in a single round:
+    /// direct attempts start at once (private addresses at 0 s, the rest after `privateLead`),
+    /// Tailscale attempts start 1.5 s (`tailscaleLead`) later in the same round, and the first
+    /// connection to open is kept while all others are closed.
+    public static func attemptSchedule(
+        addresses: [String],
+        tailscaleEnabled: Bool,
+        privateLead: Duration
+    ) -> [ScheduledAttempt] {
+        var schedule: [ScheduledAttempt] = []
+        for step in dialPlan(addresses: addresses, tailscaleEnabled: tailscaleEnabled) {
+            switch step {
+            case .direct(let directAddresses):
+                let lead = directAddresses.contains(where: PhoneAddresses.isPrivate) ? privateLead : .zero
+                for address in directAddresses {
+                    schedule.append(ScheduledAttempt(
+                        address: address,
+                        delay: PhoneAddresses.isPrivate(address) ? .zero : lead,
+                        overTailscale: false
+                    ))
+                }
+            case .tailscale(let tsAddresses, let delay):
+                for address in tsAddresses {
+                    schedule.append(ScheduledAttempt(
+                        address: address,
+                        delay: delay,
+                        overTailscale: true
+                    ))
+                }
+            }
+        }
+        return schedule
+    }
 }
 
 /// Enforces the single-invitation-POST rule across direct and Tailscale transports:

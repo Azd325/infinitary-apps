@@ -37,7 +37,11 @@ extension PhoneJourney {
         XCTAssertTrue(turnOnForJoin.waitForPresence(timeout: 15),
                       "Failed join with a Tailscale address while Tailscale is off must offer Turn on Tailscale in this app: \(app.debugDescription)")
         picture("tailscale-join-error")
-        tapOnPhone(turnOnForJoin)
+        // Reach the join-error Tailscale button from the keyboard (Tab x 3: get-infinitary -> open-sample -> turn-on-tailscale, then Return).
+        try await pressKeyThroughHome("tab")
+        try await pressKeyThroughHome("tab")
+        try await pressKeyThroughHome("tab")
+        try await pressKeyThroughHome("return")
 
         reach("Live over Tailscale", timeout: 25)
         XCTAssertGreaterThan(proxy.forwardedCount, 0, "Connection must have traversed the authenticated SOCKS5 proxy")

@@ -2,9 +2,9 @@ import InfinitaryKit
 import SafariServices
 import SwiftUI
 
-struct TailscaleSignInURL: Identifiable {
-    let id = UUID()
+struct TailscaleSignInURL: Identifiable, Equatable {
     let url: URL
+    var id: String { url.absoluteString }
 }
 
 struct TailscaleSafariSheet: UIViewControllerRepresentable {

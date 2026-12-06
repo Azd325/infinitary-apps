@@ -53,11 +53,12 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertTrue(host.hasPrefix("infinitary-"))
     }
 
-    /// Formal verification (bounded check, Rule 1):
-    /// Direct saved addresses are always tried before the Tailscale proxy route, and a Tailscale fallback never
-    /// alters direct-first order on the next reconnect. Checked exhaustively over every subset of 4 explicitly
-    /// classified addresses (2 non-Tailscale, 2 Tailscale) x tailscaleEnabled false/true against
-    /// `PhoneTailscaleRoutePolicy.dialPlan`, the exact function `ReadOnlySession.dial` executes.
+    /// Formal verification (bounded check, Rule 1 — short-lead race):
+    /// Direct attempts start at once (at least one at 0 s; non-private direct after `privateLead`), Tailscale
+    /// attempts start 1.5 s later in the same round, the first to open is kept and the rest closed, and the next
+    /// reconnect always produces the identical direct-first schedule. Checked exhaustively over every subset of
+    /// 4 explicitly classified addresses (2 non-Tailscale, 2 Tailscale) x tailscaleEnabled false/true against
+    /// `PhoneTailscaleRoutePolicy.attemptSchedule`, the exact schedule `ReadOnlySession.dial` executes.
     func testBoundedRoutePrecedenceDirectFirst() {
         let pool: [(address: String, expectTailscale: Bool)] = [
             ("192.168.1.10:8443", false),
@@ -65,6 +66,7 @@ final class PhoneTailscaleTests: XCTestCase {
             ("100.99.161.42:8443", true),
             ("infinitary-mac.tail1234.ts.net:8443", true),
         ]
+        let privateLead: Duration = .milliseconds(500)
         var checked = 0
         for mask in 0..<(1 << pool.count) {
             let entries = pool.enumerated().compactMap { (idx, entry) in (mask & (1 << idx)) != 0 ? entry : nil }
@@ -72,29 +74,31 @@ final class PhoneTailscaleTests: XCTestCase {
             let expectedTs = Set(entries.filter(\.expectTailscale).map(\.address))
             for enabled in [false, true] {
                 checked += 1
-                let plan1 = PhoneTailscaleRoutePolicy.dialPlan(addresses: subset, tailscaleEnabled: enabled)
-                let plan2 = PhoneTailscaleRoutePolicy.dialPlan(addresses: subset, tailscaleEnabled: enabled)
-                XCTAssertEqual(plan1, plan2, "Repeated reconnects must produce the exact same direct-first plan")
+                let sched1 = PhoneTailscaleRoutePolicy.attemptSchedule(
+                    addresses: subset, tailscaleEnabled: enabled, privateLead: privateLead
+                )
+                let sched2 = PhoneTailscaleRoutePolicy.attemptSchedule(
+                    addresses: subset, tailscaleEnabled: enabled, privateLead: privateLead
+                )
+                XCTAssertEqual(sched1, sched2, "Repeated reconnects must produce the exact same direct-first schedule")
                 if subset.isEmpty {
-                    XCTAssertTrue(plan1.isEmpty)
+                    XCTAssertTrue(sched1.isEmpty)
                     continue
                 }
-                guard case .direct(let directAddrs) = plan1.first else {
-                    XCTFail("First step must always be direct for subset \(subset)")
-                    return
+                let direct = sched1.filter { !$0.overTailscale }
+                let tailscale = sched1.filter(\.overTailscale)
+                XCTAssertEqual(Set(direct.map(\.address)), Set(subset))
+                XCTAssertTrue(direct.contains(where: { $0.delay == .zero }), "At least one direct attempt must start at 0 s")
+                for d in direct {
+                    XCTAssertLessThan(d.delay, .milliseconds(1500), "Every direct attempt must start before the 1.5 s Tailscale lead")
                 }
-                XCTAssertEqual(Set(directAddrs), Set(subset))
                 if enabled && !expectedTs.isEmpty {
-                    XCTAssertEqual(plan1.count, 2)
-                    guard case .tailscale(let tsAddrs, let delay) = plan1[1] else {
-                        XCTFail("Second step must be Tailscale fallback for subset \(subset)")
-                        return
+                    XCTAssertEqual(Set(tailscale.map(\.address)), expectedTs)
+                    for t in tailscale {
+                        XCTAssertEqual(t.delay, .milliseconds(1500), "Tailscale attempts must start 1.5 s after direct attempts")
                     }
-                    XCTAssertEqual(Set(tsAddrs), expectedTs)
-                    XCTAssertEqual(delay, PhoneTailscaleRoutePolicy.tailscaleLead)
-                    XCTAssertGreaterThan(delay, .zero, "Tailscale must start after direct attempts")
                 } else {
-                    XCTAssertEqual(plan1.count, 1)
+                    XCTAssertTrue(tailscale.isEmpty)
                 }
             }
         }
@@ -171,17 +175,22 @@ final class PhoneTailscaleTests: XCTestCase {
         )
         let session = ReadOnlySession(mac: mac, phone: phone)
         let startedAt = ContinuousClock.now
+        var proxyQueriedAfter: Duration?
         let readyProxy = PhoneTailscaleProxy(host: "127.0.0.1", port: socksPort, password: "late-ready-pass")
         session.tailscaleEnabledProvider = { true }
         session.tailscaleProxyProvider = {
+            let elapsed = ContinuousClock.now - startedAt
+            proxyQueriedAfter = elapsed
             // Unavailable at t=0 (simulating activate() just started the device); ready once direct step is underway.
-            if ContinuousClock.now - startedAt < .milliseconds(250) { return nil }
+            if elapsed < .milliseconds(250) { return nil }
             return readyProxy
         }
 
         _ = await session.dial(mac.addresses, generation: 0)
         let host = await receivedHost()
         XCTAssertEqual(host, "100.64.0.99:8443", "dial() must query tailscaleProxyProvider when the Tailscale step starts, not at t=0")
+        let waited = try XCTUnwrap(proxyQueriedAfter)
+        XCTAssertGreaterThanOrEqual(waited, .milliseconds(1400), "dial() must honor the 1.5 s short lead before starting Tailscale")
     }
 
     /// Exercises `PinnedTransport` through a real in-process SOCKS5 loopback proxy with `tsnet` credentials:

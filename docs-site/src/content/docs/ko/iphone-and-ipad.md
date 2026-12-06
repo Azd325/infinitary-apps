@@ -29,7 +29,7 @@ source:
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
   "#tailscale-in-this-app":
-    "53bad49b1a889508"
+    "92123e0341046ac6"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone과 iPad
@@ -187,10 +187,9 @@ Infinitary는 단축어 앱에 세 가지 동작을 추가해요. Siri나 Spotli
 
 ## 이 앱의 Tailscale {#tailscale-in-this-app}
 
-iPhone이나 iPad에서 이미 다른 VPN 앱을 사용 중이라면 iOS는 한 번에 하나의 VPN 앱만 허용합니다. Infinitary의 **설정 → 기기**에서 **이 앱의 Tailscale**(기본값 꺼짐)을 켜면 Tailscale 앱을 설치하거나 iOS의 VPN 자리를 차지하지 않고 Infinitary 안에서 직접 Tailscale 네트워크에 연결할 수 있습니다.
+iPhone이나 iPad에서 이미 다른 VPN 앱을 사용 중이라면 iOS는 한 번에 하나의 VPN 앱만 실행할 수 있습니다. Infinitary의 **설정 → 기기**에서 **이 앱의 Tailscale**(기본값 꺼짐)을 켜면 Tailscale 앱을 설치하거나 iOS VPN 슬롯을 차지하지 않고 Infinitary 안에서 직접 Tailscale 네트워크에 연결할 수 있습니다. Tailscale이 꺼진 상태에서 첫 링크 연결이 컴퓨터 응답 전에 실패하고 링크에 Tailscale 주소가 포함되어 있으면, 오류 배너에 **이 앱의 Tailscale 켜기**가 표시되어 로그인 후 Tailscale이 켜지면 링크를 다시 시도합니다.
 
-앱 내 브라우저 시트에서 Tailscale 페이지에 로그인합니다(무료 Tailscale 계정이 필요합니다). Infinitary는 Tailscale 로그 업로드를 끈 상태로 `infinitary-`와 기기 이름으로 참여하지만, Tailscale 조정 서버는 기기 이름, 주소 및 온라인 시간을 계속 파악합니다. 항상 저장된 직접 주소를 먼저 시도하고 응답이 없을 때만 Tailscale로 전환하며, 다음 재연결 시 다시 직접 주소를 우선합니다. 단축어, 여러 컴퓨터, 링크 참여가 모두 동작하며 **이어받기**는 직접 연결을 유지합니다. 이 경로로 연결되면 상태 줄에 **Tailscale로 연결됨**이(가) 표시되고 키가 만료되면 **다시 로그인**이(가) 표시됩니다.
-
+앱 내 브라우저 시트에서 Tailscale 페이지로 로그인하세요. 무료 Tailscale 계정이 필요하며, Infinitary는 Tailscale 로그 업로드를 끈 채 `infinitary-`와 기기 이름으로 참여합니다. 다만 Tailscale 조정 서버는 기기 이름, 주소 및 온라인 상태를 계속 확인합니다. Infinitary는 저장된 직접 주소를 먼저 시도하고 같은 라운드에서 1.5초 뒤에 Tailscale 주소를 시작해 먼저 열린 연결을 사용하며, 다음 재연결 시 다시 직접 연결을 우선합니다. 단축어, 여러 컴퓨터, 링크로 연결하기가 모두 동작하며 **이어받기**는 직접 연결을 유지합니다. 이 방식으로 연결되면 상태 표시줄에 **Tailscale로 실시간 연결됨**이 표시되고, 키가 만료되면 **다시 로그인**이 표시됩니다.
 ## 나가기 또는 제거 {#leave-or-remove}
 
 컴퓨터를 그만 보여 주려면, 휴대폰의 설정을 열고 **내 컴퓨터**를 탭한 다음 컴퓨터 이름이 붙은 **나가기**를 고르세요.
