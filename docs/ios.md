@@ -1816,6 +1816,26 @@ Other workflows' operator-controlled overrides must never point at either phone 
 The disposable guests have no captain signing material; the ordinary GitHub job token permits checkout and result uploads.
 Every run and attempt has its own concurrency group, so the places may check independently without a shared one-at-a-time line.
 
+### Tailscale in this app
+
+Settings → Devices includes **Tailscale in this app**, off by default (`PhoneTailscaleSection`, `PhoneTailscaleController` in `InfinitaryKit`).
+Turning it on joins the person's Tailscale network from inside Infinitary using embedded `libtailscale` (`tsnet`, BSD-3-Clause, built by `scripts/build-phone-tailscale.sh` with `-tags ios,ts_omit_logtail` so Tailscale log upload is compiled out).
+A phone kept on another VPN app can then reach its paired computer without installing the Tailscale app and without taking iOS's single VPN slot.
+Sign-in opens Tailscale's own page in an in-app browser sheet (`SFSafariViewController`), never a typed key, and names the device `infinitary-` plus the phone's name (`PhoneTailscaleStore.deviceHostname`).
+Its state lives in `Application Support/InfinitaryTailscale`, excluded from backups (`isExcludedFromBackup = true`) and protected after first unlock (`completeUntilFirstUserAuthentication`).
+Saved addresses are always tried directly first; only when none answers and Tailscale in this app is running does the phone dial the computer's Tailscale address (`100.64.0.0/10` or `.ts.net`) through its own loopback SOCKS5 proxy (`ProxyConfiguration(socksv5Proxy:)`) inside `PinnedTransport`, keeping TLS 1.3, the phone's client key, and the computer's pinned SPKI key unchanged (`PhoneTailscaleRoutePolicy`).
+The next reconnect always tries direct saved addresses first again.
+Joining by link, several kept computers (`Stay on my choice`), and Shortcuts all use this fallback; **Take over** stays direct and never routes through Tailscale.
+The embedded Tailscale device runs while Infinitary is in front or a Shortcut runs, and stops with the connection when background time ends.
+When connected through the embedded Tailscale device, the reach line reads **Live over Tailscale** (`phoneReachLiveTailscale`).
+An expired key prompts **Sign in again** in the in-app sheet, and a person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`.
+Simulator journeys exercise this surface through `PhoneTailscaleStandIn` (`INFINITARY_TEST_TAILSCALE`).
+
+App Review and export compliance notes:
+- **App Review**: Embedded userspace `libtailscale` (`tsnet`) uses no `NEPacketTunnelProvider` and no VPN entitlement; it opens outbound connections only to reach the person's own paired computer when another VPN app holds iOS's VPN slot.
+  `NSAllowsArbitraryLoads` remains required because iOS treats `100.64.0.0/10` as non-local even after `PinnedTransport` verifies the computer's pinned SPKI key over TLS 1.3.
+- **Export compliance**: WireGuard encryption in `libtailscale` and TLS 1.3 in `PinnedTransport` are standard, publicly available open-source encryption used solely for authenticated private device connectivity; `ITSAppUsesNonExemptEncryption` remains `false`, and App Store Connect's first submission with `libtailscale` should confirm standard encryption if prompted.
+
 ## Generated and bundled assets
 
 The phone's `Assets.xcassets/AppIcon.appiconset` contains a flat, opaque 1024-pixel render of the existing design asset `.claude/skills/infinitary-design/assets/app-icon.svg`.
@@ -1825,7 +1845,7 @@ To regenerate it, create an empty temporary folder outside the project, set `HOM
 The renderer never launches the product or reads its saved data.
 The app bundles BoringSSL as a dependency of `swift-certificates`, which builds the phone's self-signed sign-in certificate using a CryptoKit P-256 key.
 Connections use iOS `URLSession` TLS in `PinnedTransport`; bundled BoringSSL does not provide the app's TLS transport.
-`ITSAppUsesNonExemptEncryption` remains false for this sign-in and secure-connection use; revisit the declaration whenever the cryptography or its uses change.
+`ITSAppUsesNonExemptEncryption` remains false for this sign-in, TLS 1.3, and standard WireGuard (`libtailscale`) private-connection use; revisit the declaration whenever the cryptography or its uses change.
 The release-tool tests exercise version validation, Apple readiness and processing reads, the workflow's actual conditions, and archive/export/upload through disposable stand-in commands.
 They run in the existing Linux PR cohorts; no secret or signing access is needed.
 Set `INFINITARY_PHONE_RELEASE_EVIDENCE` to a folder outside the project to retain their non-secret command transcripts; the stand-in uploader's success is never proof of a real Apple upload.

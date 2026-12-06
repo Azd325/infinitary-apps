@@ -152,6 +152,12 @@ While you are at a computer that shows your first mate, your phone stays quiet; 
 With more than one computer kept, each one sends its own, and the notification names the computer it came from; tapping it shows that computer and opens the card.
 Each computer keeps sending them while you show another one: your phone leaves it a sealed note through Infinitary's relay whenever its notification permission renews, which only that computer can read.
 
+## Tailscale in this app
+
+If your iPhone or iPad already uses another VPN app, iOS lets only one VPN app run at a time. Open **Settings → Devices** in Infinitary and turn on **Tailscale in this app** (off by default) to join your Tailscale network directly inside Infinitary, with no Tailscale app installed and without taking iOS's VPN slot.
+
+Sign in on Tailscale's page in the in-app browser sheet; a free Tailscale account is needed, and Infinitary joins as `infinitary-` plus your device's name with Tailscale log upload turned off. Infinitary always tries your computer's direct saved addresses first and falls back to its Tailscale address only when none answers, returning to direct first on the next reconnect. Shortcuts, multiple computers, and joining by link work through it; **Take over** stays direct. When connected this way, the reach line reads **Live over Tailscale**, and an expired key prompts **Sign in again**.
+
 ## Leave or remove
 
 To stop showing your computer, open the phone's Settings, tap **Your computer** and choose **Leave** with your computer's name.

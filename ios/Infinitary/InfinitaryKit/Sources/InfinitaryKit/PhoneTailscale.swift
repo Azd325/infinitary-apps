@@ -1,0 +1,308 @@
+import Foundation
+import Observation
+
+/// Loopback SOCKS5 proxy endpoint exposed by the embedded Tailscale device (`libtailscale`).
+public struct PhoneTailscaleProxy: Equatable, Hashable, Sendable {
+    public let host: String
+    public let port: UInt16
+    public let password: String
+
+    public init(host: String, port: UInt16, password: String) {
+        self.host = host
+        self.port = port
+        self.password = password
+    }
+}
+
+/// Current state of the phone's own embedded Tailscale device.
+public enum PhoneTailscaleState: Equatable, Sendable {
+    case stopped
+    case starting
+    case needsLogin(url: String)
+    case running(ip: String?, dnsName: String?, keyExpiry: Date?)
+    case keyExpired(url: String?)
+    case failed(String)
+
+    public var isRunning: Bool {
+        if case .running = self { return true }
+        return false
+    }
+
+    public var authURL: URL? {
+        switch self {
+        case .needsLogin(let url): return URL(string: url)
+        case .keyExpired(let url): return url.flatMap(URL.init(string:))
+        default: return nil
+        }
+    }
+}
+
+/// Seam implemented by the real `libtailscale` bridge in `InfinitaryApp` and by stand-ins in tests and journeys.
+public protocol PhoneTailscaleBackend: Sendable {
+    func start(stateDir: URL, hostname: String) async throws
+    func stop() async
+    func status() async throws -> PhoneTailscaleState
+    func loopbackProxy() async throws -> PhoneTailscaleProxy
+}
+
+/// Persisted settings, state directory, and device naming for Tailscale in this app (INF-9620 part 2).
+/// Off by default; state lives in Application Support excluded from backups, with log upload off.
+public enum PhoneTailscaleStore {
+    static let enabledKey = "phone-tailscale-enabled"
+    public static let signUpURL = URL(string: "https://login.tailscale.com/start")!
+
+    public static func enabled(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: enabledKey)
+    }
+
+    public static func saveEnabled(_ on: Bool, in defaults: UserDefaults = .standard) {
+        defaults.set(on, forKey: enabledKey)
+    }
+
+    /// Creates `Application Support/InfinitaryTailscale` excluded from backups and readable after first unlock so
+    /// background Shortcuts can start the device while unlocked.
+    public static func stateDirURL(base: URL? = nil, fileManager: FileManager = .default) throws -> URL {
+        let root: URL
+        if let base {
+            root = base
+        } else {
+            root = try fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                       appropriateFor: nil, create: true)
+        }
+        var dir = root.appendingPathComponent("InfinitaryTailscale", isDirectory: true)
+        if !fileManager.fileExists(atPath: dir.path) {
+            try fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try dir.setResourceValues(values)
+        #if os(iOS)
+        try? fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                                       ofItemAtPath: dir.path)
+        #endif
+        return dir
+    }
+
+    /// Names the phone's Tailscale device `infinitary-` plus a sanitized DNS label derived from the device's name.
+    public static func deviceHostname(from deviceName: String) -> String {
+        let lowered = deviceName.lowercased()
+        var slug = ""
+        var lastDash = false
+        for scalar in lowered.unicodeScalars {
+            if (scalar.value >= 97 && scalar.value <= 122) || (scalar.value >= 48 && scalar.value <= 57) {
+                slug.unicodeScalars.append(scalar)
+                lastDash = false
+            } else if !slug.isEmpty && !lastDash {
+                slug.append("-")
+                lastDash = true
+            }
+        }
+        while slug.hasSuffix("-") { slug.removeLast() }
+        let maxSuffix = 63 - "infinitary-".count
+        if slug.count > maxSuffix {
+            slug = String(slug.prefix(maxSuffix))
+            while slug.hasSuffix("-") { slug.removeLast() }
+        }
+        return slug.isEmpty ? "infinitary-iphone" : "infinitary-\(slug)"
+    }
+}
+
+/// Pure, deterministic routing policy for direct vs embedded Tailscale attempts.
+public enum PhoneTailscaleRoutePolicy {
+    public enum Step: Equatable, Sendable {
+        case direct([String])
+        case tailscale([String], PhoneTailscaleProxy)
+    }
+
+    /// True when `address` is a Tailscale CGNAT IPv4 (`100.64.0.0/10`) or a MagicDNS `.ts.net` host.
+    public static func isTailscaleAddress(_ address: String) -> Bool {
+        if PhoneAddresses.isPrivate(address) { return true }
+        guard let host = (try? JoinLink.url(address, path: "/"))?.host?.lowercased() else { return false }
+        return host.hasSuffix(".ts.net") || host.hasSuffix(".ts.net.")
+    }
+
+    /// Addresses eligible to be dialed through the phone's embedded Tailscale device.
+    /// Take over always stays direct, even when Tailscale is on and running.
+    public static func tailscaleAddresses(from addresses: [String], allowTailscale: Bool, forTakeOver: Bool = false) -> [String] {
+        guard allowTailscale, !forTakeOver else { return [] }
+        var seen: Set<String> = []
+        var result: [String] = []
+        for address in PhoneAddresses.preferred(addresses) where isTailscaleAddress(address) {
+            if seen.insert(address).inserted { result.append(address) }
+        }
+        return result
+    }
+
+    /// Ordered dial plan for one connection round: saved direct addresses always come first; Tailscale is tried
+    /// only after direct addresses fail, never for Take over, and never reverses direct-first on the next reconnect.
+    public static func dialPlan(addresses: [String], tailscaleProxy: PhoneTailscaleProxy?, forTakeOver: Bool = false) -> [Step] {
+        let direct = PhoneAddresses.preferred(addresses)
+        var steps: [Step] = []
+        if !direct.isEmpty { steps.append(.direct(direct)) }
+        if let proxy = tailscaleProxy {
+            let ts = tailscaleAddresses(from: addresses, allowTailscale: true, forTakeOver: forTakeOver)
+            if !ts.isEmpty { steps.append(.tailscale(ts, proxy)) }
+        }
+        return steps
+    }
+}
+
+/// Manages the phone's embedded Tailscale device lifecycle: runs while the app is in front or a Shortcut runs,
+/// and stops with the connection in the background.
+@MainActor @Observable public final class PhoneTailscaleController {
+    public private(set) var enabled: Bool
+    public private(set) var state: PhoneTailscaleState = .stopped
+    public let hostname: String
+    public var onReady: (@MainActor () -> Void)?
+
+    @ObservationIgnored private let backend: any PhoneTailscaleBackend
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let stateDirProvider: () throws -> URL
+    @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private var runningSession = false
+    @ObservationIgnored private var cachedProxy: PhoneTailscaleProxy?
+
+    public init(
+        backend: any PhoneTailscaleBackend,
+        hostname: String,
+        defaults: UserDefaults = .standard,
+        stateDirProvider: @escaping () throws -> URL = { try PhoneTailscaleStore.stateDirURL() }
+    ) {
+        self.backend = backend
+        self.hostname = hostname
+        self.defaults = defaults
+        self.stateDirProvider = stateDirProvider
+        self.enabled = PhoneTailscaleStore.enabled(in: defaults)
+    }
+
+    public func setEnabled(_ on: Bool) {
+        enabled = on
+        PhoneTailscaleStore.saveEnabled(on, in: defaults)
+        if on {
+            startIfNeeded()
+        } else {
+            stopNow()
+        }
+    }
+
+    public func activateForForeground() {
+        guard enabled else { return }
+        startIfNeeded()
+    }
+
+    public func activateForShortcut() {
+        guard enabled else { return }
+        startIfNeeded()
+    }
+
+    public func deactivateForBackground() {
+        stopNow()
+    }
+
+    /// Returns the active loopback SOCKS5 proxy when Tailscale in this app is enabled and running.
+    public func activeProxy() async -> PhoneTailscaleProxy? {
+        guard enabled else { return nil }
+        if !runningSession { startIfNeeded() }
+        if let cachedProxy, state.isRunning { return cachedProxy }
+        await refreshStatus()
+        guard state.isRunning else { return nil }
+        if let proxy = try? await backend.loopbackProxy() {
+            cachedProxy = proxy
+            return proxy
+        }
+        return nil
+    }
+
+    public func refreshStatus() async {
+        guard enabled, runningSession else { return }
+        let wasRunning = state.isRunning
+        do {
+            let next = try await backend.status()
+            guard enabled, runningSession else { return }
+            state = next
+            if next.isRunning {
+                if cachedProxy == nil { cachedProxy = try? await backend.loopbackProxy() }
+                if !wasRunning { onReady?() }
+            } else {
+                cachedProxy = nil
+            }
+        } catch {
+            guard enabled, runningSession else { return }
+            cachedProxy = nil
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    private func startIfNeeded() {
+        guard enabled, !runningSession else { return }
+        runningSession = true
+        cachedProxy = nil
+        state = .starting
+        pollTask?.cancel()
+        pollTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let dir = try self.stateDirProvider()
+                try await self.backend.start(stateDir: dir, hostname: self.hostname)
+            } catch {
+                guard self.enabled, self.runningSession else { return }
+                self.state = .failed(error.localizedDescription)
+                self.runningSession = false
+                return
+            }
+            while !Task.isCancelled, self.enabled, self.runningSession {
+                await self.refreshStatus()
+                let interval: Duration = self.state.isRunning ? .seconds(30) : .milliseconds(500)
+                try? await Task.sleep(for: interval)
+            }
+        }
+    }
+
+    private func stopNow() {
+        pollTask?.cancel()
+        pollTask = nil
+        runningSession = false
+        cachedProxy = nil
+        state = .stopped
+        let backend = self.backend
+        Task { await backend.stop() }
+    }
+}
+
+/// Stand-in Tailscale backend for unit tests and `phone.yml` simulator journeys.
+public actor PhoneTailscaleStandIn: PhoneTailscaleBackend {
+    public var currentState: PhoneTailscaleState
+    public var proxy: PhoneTailscaleProxy?
+    public private(set) var startCount = 0
+    public private(set) var stopCount = 0
+    public private(set) var lastHostname: String?
+    public private(set) var lastStateDir: URL?
+
+    public init(state: PhoneTailscaleState = .running(ip: "100.64.0.42", dnsName: "infinitary-iphone.tail.ts.net", keyExpiry: nil),
+                proxy: PhoneTailscaleProxy? = nil) {
+        self.currentState = state
+        self.proxy = proxy
+    }
+
+    public func setState(_ state: PhoneTailscaleState) { currentState = state }
+    public func setProxy(_ proxy: PhoneTailscaleProxy?) { self.proxy = proxy }
+
+    public func start(stateDir: URL, hostname: String) async throws {
+        startCount += 1
+        lastStateDir = stateDir
+        lastHostname = hostname
+    }
+
+    public func stop() async {
+        stopCount += 1
+    }
+
+    public func status() async throws -> PhoneTailscaleState {
+        currentState
+    }
+
+    public func loopbackProxy() async throws -> PhoneTailscaleProxy {
+        guard let proxy else { throw PhoneError.unavailable }
+        return proxy
+    }
+}

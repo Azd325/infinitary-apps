@@ -28,6 +28,8 @@ source:
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
+  "#tailscale-in-this-app":
+    "20d973a584aae941"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone und iPad
@@ -182,6 +184,12 @@ Mit eingeschalteten Mitteilungen zeigt dein Telefon für jede neue Karte eine Mi
 Während du an einem Computer bist, der deinen ersten Offizier zeigt, bleibt dein Telefon still; die Karten, die inzwischen kamen, erreichen es, sobald du gehst, nach fünf Minuten ohne Tastatur oder Maus oder sobald sich der Bildschirm sperrt, und eine Karte, die du dort schon gesehen hast, nie.
 Wenn du mehr als einen Computer behältst, sendet jeder seine eigenen, und die Mitteilung nennt den Computer, von dem sie kommt; tippst du darauf, zeigt das Telefon diesen Computer und öffnet die Karte.
 Jeder Computer sendet sie weiter, während du einen anderen anzeigst: Dein Telefon hinterlässt ihm über das Relay von Infinitary eine versiegelte Nachricht, sobald seine Mitteilungsberechtigung erneuert wird, und nur dieser Computer kann sie lesen.
+
+## Tailscale in dieser App {#tailscale-in-this-app}
+
+Wenn dein iPhone oder iPad bereits eine andere VPN-App nutzt, erlaubt iOS nur eine VPN-App gleichzeitig. Öffne **Settings → Devices** in Infinitary und aktiviere **Tailscale in dieser App** (standardmäßig aus), um deinem Tailscale-Netzwerk direkt in Infinitary beizutreten — ohne installierte Tailscale-App und ohne den VPN-Platz von iOS zu belegen.
+
+Melde dich auf der Tailscale-Seite im In-App-Browser an; ein kostenloses Tailscale-Konto ist erforderlich, und Infinitary tritt als `infinitary-` plus Gerätename mit deaktiviertem Tailscale-Protokoll-Upload bei. Infinitary probiert immer zuerst direkte gespeicherte Adressen und wechselt nur bei Bedarf auf Tailscale; beim nächsten Neuverbinden wieder zuerst direkt. Kurzbefehle, mehrere Computer und der Beitritt per Link funktionieren darüber; **Take over** bleibt direkt.
 
 ## Verlassen oder entfernen {#leave-or-remove}
 

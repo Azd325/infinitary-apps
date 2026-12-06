@@ -28,6 +28,8 @@ source:
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
+  "#tailscale-in-this-app":
+    "20d973a584aae941"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone e iPad
@@ -182,6 +184,12 @@ Com as notificações ativadas, seu celular mostra uma notificação para cada n
 Enquanto você está em um computador que mostra seu imediato, seu celular fica em silêncio; os cartões que chegaram nesse meio-tempo chegam a ele assim que você sai, depois de cinco minutos sem teclado ou mouse ou assim que a tela bloqueia, e um cartão que você já viu lá nunca chega.
 Com mais de um computador mantido, cada um envia as próprias notificações, e a notificação diz o nome do computador de onde veio; tocar nela mostra esse computador e abre o cartão.
 Cada computador continua enviando as notificações enquanto você mostra outro: seu celular deixa para ele um bilhete lacrado pelo retransmissor do Infinitary sempre que a permissão de notificações dele é renovada, e só esse computador consegue ler.
+
+## Tailscale neste app {#tailscale-in-this-app}
+
+Se o seu iPhone ou iPad já usa outro app de VPN, o iOS permite apenas um app de VPN por vez. Abra **Settings → Devices** no Infinitary e ative **Tailscale neste app** (desativado por padrão) para entrar na sua rede Tailscale diretamente no Infinitary, sem instalar o app do Tailscale e sem ocupar o espaço de VPN do iOS.
+
+Entre na página do Tailscale na folha do navegador no app; é necessária uma conta gratuita do Tailscale, e o Infinitary entra como `infinitary-` mais o nome do dispositivo com o envio de logs do Tailscale desativado. O Infinitary sempre tenta primeiro os endereços diretos salvos e só usa o Tailscale quando nenhum responde, voltando a tentar direto primeiro na próxima reconexão. Atalhos, vários computadores e entrar por link funcionam por ele; **Take over** permanece direto.
 
 ## Sair ou remover {#leave-or-remove}
 

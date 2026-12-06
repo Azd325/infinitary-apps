@@ -308,6 +308,11 @@
       "why": "asks for a grant so its computer's cards reach this phone"
     },
     {
+      "from": "ios",
+      "to": "Tailscale",
+      "why": "joins the person's Tailscale network when Tailscale in this app is turned on"
+    },
+    {
       "from": "core",
       "to": "push relay",
       "why": "posts each new card sealed for a paired phone"

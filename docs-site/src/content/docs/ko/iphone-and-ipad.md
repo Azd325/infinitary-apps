@@ -28,6 +28,8 @@ source:
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
+  "#tailscale-in-this-app":
+    "20d973a584aae941"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone과 iPad
@@ -182,6 +184,12 @@ Infinitary는 단축어 앱에 세 가지 동작을 추가해요. Siri나 Spotli
 일등항해사를 보여 주는 컴퓨터 앞에 있는 동안에는 휴대폰이 조용해요. 그사이 온 카드는 자리를 떠나면 휴대폰에 와요. 키보드나 마우스를 5분 동안 쓰지 않거나 화면이 잠기면 떠난 거예요. 컴퓨터에서 이미 본 카드는 오지 않아요.
 둘 이상의 컴퓨터를 유지하고 있으면 컴퓨터마다 따로 알림을 보내고, 알림에는 보낸 컴퓨터의 이름이 나와요. 알림을 탭하면 그 컴퓨터가 보이고 카드가 열려요.
 다른 컴퓨터를 보여 주는 동안에도 각 컴퓨터는 알림을 계속 보내요: 알림 권한이 갱신될 때마다 휴대폰이 Infinitary 중계 서버를 거쳐 그 컴퓨터에 봉인된 메모를 남기고, 그 메모는 그 컴퓨터만 읽을 수 있어요.
+
+## 이 앱의 Tailscale {#tailscale-in-this-app}
+
+iPhone이나 iPad에서 이미 다른 VPN 앱을 사용 중이라면 iOS는 한 번에 하나의 VPN 앱만 허용합니다. Infinitary의 **Settings → Devices**에서 **이 앱의 Tailscale**(기본값 꺼짐)을 켜면 Tailscale 앱을 설치하거나 iOS의 VPN 자리를 차지하지 않고 Infinitary 안에서 직접 Tailscale 네트워크에 연결할 수 있습니다.
+
+앱 내 브라우저 시트에서 Tailscale 페이지에 로그인합니다(무료 Tailscale 계정이 필요합니다). Infinitary는 Tailscale 로그 업로드를 끈 상태로 `infinitary-`와 기기 이름으로 참여합니다. 항상 저장된 직접 주소를 먼저 시도하고 응답이 없을 때만 Tailscale로 전환하며, 다음 재연결 시 다시 직접 주소를 우선합니다. 단축어, 여러 컴퓨터, 링크 참여가 모두 동작하며 **Take over**는 직접 연결을 유지합니다.
 
 ## 나가기 또는 제거 {#leave-or-remove}
 

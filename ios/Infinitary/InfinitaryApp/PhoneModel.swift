@@ -41,6 +41,8 @@ struct AddressJoin: Equatable {
     var pushes: PhonePushes? { didSet { keptPushes() } }
     /// INF-7417: the app's slot of the Home Screen widget's record.
     let glance = PhoneGlanceWriter()
+    /// INF-9620 part 2: embedded Tailscale device for reaching the computer when direct saved addresses do not answer.
+    let tailscale = PhoneTailscaleRuntime.makeController()
     /// The computer's row rules and words for those pages, built from its own code and carried in the app.
     private static let settingsScript = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
@@ -258,7 +260,23 @@ struct AddressJoin: Equatable {
             defer { transport.close() }
             do {
                 let name = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
-                let mac = try await transport.pair(link, name: name)
+                let mac: JoinedMac
+                do {
+                    mac = try await transport.pair(link, name: name)
+                } catch PhoneError.unavailable {
+                    if let proxy = await tailscale.activeProxy() {
+                        let tsRoutes = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: link.routes, allowTailscale: true, forTakeOver: false)
+                        if !tsRoutes.isEmpty {
+                            let tsTransport = PinnedTransport(pin: link.pin, phone: identity, purpose: .pairing, proxy: proxy)
+                            defer { tsTransport.close() }
+                            mac = try await tsTransport.pair(link, name: name, routes: tsRoutes)
+                        } else {
+                            throw PhoneError.unavailable
+                        }
+                    } else {
+                        throw PhoneError.unavailable
+                    }
+                }
                 var next = kept; next.joined(mac)
                 try files.save(next)
                 kept = next
@@ -453,8 +471,9 @@ struct AddressJoin: Equatable {
         guard let identity, foreground || connection == nil, !others.isEmpty else { looking = nil; return }
         for mac in others { answering[mac.pin] = nil }
         looking = Task { [weak self] in
+            let tsProxy = await self?.tailscale.activeProxy()
             await withTaskGroup(of: (String, Bool).self) { group in
-                for mac in others { group.addTask { (mac.pin, await Self.answers(mac, phone: identity)) } }
+                for mac in others { group.addTask { (mac.pin, await Self.answers(mac, phone: identity, tailscaleProxy: tsProxy)) } }
                 for await (pin, answers) in group {
                     guard !Task.isCancelled else { return }
                     self?.answering[pin] = answers
@@ -463,17 +482,23 @@ struct AddressJoin: Equatable {
         }
     }
 
-    nonisolated private static func answers(_ mac: JoinedMac, phone: PhoneIdentity) async -> Bool {
+    nonisolated private static func answers(_ mac: JoinedMac, phone: PhoneIdentity, tailscaleProxy: PhoneTailscaleProxy?) async -> Bool {
         let transport = PinnedTransport(pin: mac.pin, phone: phone, purpose: .pairing)
         defer { transport.close() }
-        return await transport.answers(at: PhoneAddresses.preferred(mac.addresses))
+        if await transport.answers(at: PhoneAddresses.preferred(mac.addresses)) { return true }
+        guard let tailscaleProxy else { return false }
+        let tsAddresses = PhoneTailscaleRoutePolicy.tailscaleAddresses(from: mac.addresses, allowTailscale: true, forTakeOver: false)
+        guard !tsAddresses.isEmpty else { return false }
+        let tsTransport = PinnedTransport(pin: mac.pin, phone: phone, purpose: .pairing, proxy: tailscaleProxy)
+        defer { tsTransport.close() }
+        return await tsTransport.answers(at: tsAddresses)
     }
 
     func active(_ active: Bool) {
         foreground = active
         if active {
             // The list is handed to the push record on each open, connected or not, so a refused write is tried again.
-            endBackgroundTime(); _ = restore(); keptPushes(); nearby.start(); connection?.start(); lookAtOthers()
+            endBackgroundTime(); _ = restore(); keptPushes(); tailscale.activateForForeground(); nearby.start(); connection?.start(); lookAtOthers()
             // INF-2631: the app's start and each time it comes to the front, handed to the computer.
             if !launched { launched = true; connection?.noteUsage(.launch) }
             connection?.noteUsage(.opened)
@@ -490,7 +515,7 @@ struct AddressJoin: Equatable {
         backgroundTime = UIApplication.shared.beginBackgroundTask(withName: "Stay in reach") { [weak self] in
             MainActor.assumeIsolated { self?.backgroundTimeEnded() }
         }
-        if backgroundTime == .invalid { connection?.stop(); return }
+        if backgroundTime == .invalid { connection?.stop(); tailscale.deactivateForBackground(); return }
         // The simulator never ends a background task, so the journey stands in for iOS with its own end.
         if let seconds = ProcessInfo.processInfo.environment["INFINITARY_TEST_BACKGROUND_TIME"].flatMap(Double.init) {
             let task = backgroundTime
@@ -502,7 +527,7 @@ struct AddressJoin: Equatable {
     }
 
     private func backgroundTimeEnded() {
-        if !foreground { connection?.stop() }
+        if !foreground { connection?.stop(); tailscale.deactivateForBackground() }
         endBackgroundTime()
     }
 
@@ -529,6 +554,8 @@ struct AddressJoin: Equatable {
         guard let identity else { return }
         leaveSample()
         let session = ReadOnlySession(mac: mac, phone: identity)
+        session.tailscaleProxyProvider = { [weak self] in await self?.tailscale.activeProxy() }
+        tailscale.onReady = { [weak self] in self?.connection?.start() }
         session.usage = Self.usage
         session.onMacChanged = { [weak self] mac in
             guard let self, kept.shown?.pin == mac.pin else { return }
@@ -639,7 +666,7 @@ struct AddressJoin: Equatable {
     func shortcutSession() -> ReadOnlySession? {
         _ = restore()
         guard let session = connection, !removed else { return nil }
-        if !foreground { session.start(); keepThroughBackgroundTime() }
+        if !foreground { tailscale.activateForShortcut(); session.start(); keepThroughBackgroundTime() }
         return session
     }
 

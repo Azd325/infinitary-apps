@@ -28,6 +28,8 @@ source:
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
+  "#tailscale-in-this-app":
+    "20d973a584aae941"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone et iPad
@@ -182,6 +184,12 @@ Avec les notifications activées, votre téléphone affiche une notification pou
 Tant que vous êtes devant un ordinateur qui affiche votre second, votre téléphone reste silencieux ; les cartes arrivées entre-temps lui parviennent dès que vous partez, après cinq minutes sans clavier ni souris ou dès que l'écran se verrouille, et une carte déjà vue là ne lui parvient jamais.
 Avec plus d’un ordinateur gardé, chacun envoie les siennes, et la notification nomme l’ordinateur d’où elle vient ; la toucher affiche cet ordinateur et ouvre la carte.
 Chaque ordinateur continue de les envoyer pendant que vous en affichez un autre : votre téléphone lui laisse une note scellée par le relais d’Infinitary chaque fois que son autorisation de notifications se renouvelle, et seul cet ordinateur peut la lire.
+
+## Tailscale dans cette app {#tailscale-in-this-app}
+
+Si votre iPhone ou iPad utilise déjà une autre app VPN, iOS n’autorise qu’une seule app VPN à la fois. Ouvrez **Settings → Devices** dans Infinitary et activez **Tailscale dans cette app** (désactivé par défaut) pour rejoindre votre réseau Tailscale directement depuis Infinitary, sans installer l’app Tailscale ni occuper l’emplacement VPN d’iOS.
+
+Connectez-vous sur la page Tailscale dans la feuille de navigateur intégrée ; un compte Tailscale gratuit est nécessaire, et Infinitary rejoint le réseau sous le nom `infinitary-` suivi du nom de votre appareil avec l’envoi des journaux Tailscale désactivé. Infinitary essaie toujours d’abord les adresses directes enregistrées et bascule sur Tailscale uniquement si aucune ne répond, puis réessaie en direct à la reconnexion suivante. Les Raccourcis, plusieurs ordinateurs et la connexion par lien fonctionnent ainsi ; **Take over** reste direct.
 
 ## Quitter ou retirer {#leave-or-remove}
 

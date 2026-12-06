@@ -28,6 +28,8 @@ source:
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
     "a7f9c33d0dd52724"
+  "#tailscale-in-this-app":
+    "20d973a584aae941"
   "#leave-or-remove":
     "059e1311ef9c76b1"
 title: iPhone 和 iPad
@@ -182,6 +184,12 @@ Infinitary 會在「捷徑」App 中加入三個動作，你也可以透過 Siri
 當你在顯示大副的電腦前時，手機保持安靜；期間到來的卡片會在你離開後送達手機：五分鐘沒有使用鍵盤或滑鼠，或螢幕一鎖定即算離開。你已在電腦上看過的卡片不會送達。
 保留多台電腦時，每台電腦都會送出自己的通知，通知會標出它來自哪台電腦；點一下通知就會顯示那台電腦並打開卡片。
 在你顯示另一台電腦時，每台電腦仍會繼續送出通知：每當通知權限更新時，你的手機都會透過 Infinitary 的中繼服務留給它一封封好的信，只有那台電腦讀得到。
+
+## App 內建 Tailscale {#tailscale-in-this-app}
+
+如果你的 iPhone 或 iPad 已在執行其他 VPN App，iOS 一次只允許一個 VPN App。在 Infinitary 中開啟 **Settings → Devices** 並打開 **App 內建 Tailscale**（預設關閉），即可在 Infinitary 內直接加入你的 Tailscale 網路，無須安裝 Tailscale App，也不會佔用 iOS 的 VPN 位置。
+
+在 App 內瀏覽器工作表中登入 Tailscale 頁面；需要一個免費的 Tailscale 帳號，Infinitary 會以 `infinitary-` 加上裝置名稱加入，且關閉 Tailscale 日誌上傳。Infinitary 一律先嘗試已儲存的直連位址，僅在無回應時改走 Tailscale，下次重新連線時再次優先直連。捷徑、多台電腦與透過連結加入皆適用；**Take over** 保持直連。
 
 ## 退出或移除 {#leave-or-remove}
 

@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Security
 import Synchronization
 
@@ -14,7 +15,7 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
 
     public enum Purpose { case pairing, connection }
 
-    public init(pin: String, phone: PhoneIdentity, purpose: Purpose) {
+    public init(pin: String, phone: PhoneIdentity, purpose: Purpose, proxy: PhoneTailscaleProxy? = nil) {
         self.pin = pin; self.phone = phone
         super.init()
         let config = URLSessionConfiguration.ephemeral
@@ -22,7 +23,14 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         config.urlCredentialStorage = nil
         config.httpCookieStorage = nil
         config.urlCache = nil
-        config.connectionProxyDictionary = [:]
+        if let proxy, let port = NWEndpoint.Port(rawValue: proxy.port) {
+            let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(proxy.host), port: port)
+            var socks = ProxyConfiguration(socksv5Proxy: endpoint)
+            socks.applyCredential(username: "tsnet", password: proxy.password)
+            config.proxyConfigurations = [socks]
+        } else {
+            config.connectionProxyDictionary = [:]
+        }
         // A one-use pairing POST is bounded; a socket lives across many heartbeats. INF-2668: on a socket this timer
         // also cut a message still arriving after 60 s, as a slow link's catch-up does, so the session's own silence
         // watch (ReadOnlySession) and its dial limit own a connection's deadlines instead.
@@ -68,10 +76,10 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         settle(opened: false)
     }
 
-    public func pair(_ link: JoinLink, name: String) async throws -> JoinedMac {
+    public func pair(_ link: JoinLink, name: String, routes: [String]? = nil) async throws -> JoinedMac {
         // Preflight is non-mutating: even a timeout here cannot spend the invitation.
         // Once a pinned route answers, the one-use POST is never retried on another route.
-        for address in link.routes {
+        for address in routes ?? link.routes {
             do {
                 let request = URLRequest(url: try JoinLink.url(address, path: PhoneContract.connectionPath))
                 let (_, response) = try await session.data(for: request)
