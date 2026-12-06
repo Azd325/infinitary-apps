@@ -291,7 +291,7 @@ describe("a repair's answer to its project's held batch", () => {
       expect(await tool.checkForCrew(TASK, input)).toBe(
         `Batch declaration refused: send batch on its own, not beside ${beside}.`,
       );
-      expect(at.batches.record(REPO).fixes).toBeUndefined();
+      expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
       expect(at.open()?.hold).toBeDefined();
       expect(at.tasks.get(TASK)?.delivery?.checkTarget).toBeUndefined();
       expect(at.tasks.get(TASK)?.delivery?.mergeReviews).toBeUndefined();
@@ -315,7 +315,7 @@ describe("a repair's answer to its project's held batch", () => {
         change: "not-a-change",
       }),
     ).toBe("Batch declaration refused: send batch on its own, not beside change.");
-    expect(at.batches.record(REPO).fixes).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
 
     // Seed the task's own change and select the held batch's PR as the current change.
     await tool.checkForCrew(TASK);
@@ -336,7 +336,7 @@ describe("a repair's answer to its project's held batch", () => {
         change: ownId,
       }),
     ).toBe("Batch declaration refused: send batch on its own, not beside change.");
-    expect(at.batches.record(REPO).fixes).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
     expect(at.tasks.get(TASK)?.delivery?.checkTarget).toMatchObject({ number: batchNumber });
 
     // Naming the currently selected batch PR change is accepted.
@@ -346,7 +346,7 @@ describe("a repair's answer to its project's held batch", () => {
         change: batchChangeId,
       }),
     ).toBe(BATCH_DECLARATION_WORDS.fix);
-    expect(at.batches.record(REPO).fixes).toEqual([TASK]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
     expect(at.tasks.get(TASK)?.delivery?.checkTarget).toMatchObject({ number: batchNumber });
 
     // On a fresh held batch where the task's own change is current (and the batch PR's review
@@ -370,7 +370,7 @@ describe("a repair's answer to its project's held batch", () => {
         change: evictedBatchId,
       }),
     ).toBe("Batch declaration refused: send batch on its own, not beside change.");
-    expect(ownCurrent.batches.record(REPO).fixes).toBeUndefined();
+    expect(repairFixesOf(ownCurrent.batches.record(REPO))).toEqual([]);
     expect(ownCurrent.tasks.get(TASK)?.delivery?.checkTarget).toBeUndefined();
     expect(ownCurrent.forge.calls).toEqual([]);
 
@@ -381,7 +381,7 @@ describe("a repair's answer to its project's held batch", () => {
         change: ownChangeId,
       }),
     ).toBe(BATCH_DECLARATION_WORDS.fix);
-    expect(ownCurrent.batches.record(REPO).fixes).toEqual([TASK]);
+    expect(repairFixesOf(ownCurrent.batches.record(REPO))).toEqual([TASK]);
     expect(ownCurrent.tasks.get(TASK)?.delivery?.checkTarget).toBeUndefined();
   });
 
