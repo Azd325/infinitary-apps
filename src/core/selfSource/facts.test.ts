@@ -308,8 +308,8 @@ describe("each computer's installed source", () => {
     },
   );
 
-  // INF-9559 piece E (captain approved): build-comparison steps move verbatim
-  // into the top of self-map.json, leaving the index pointer in sourceContext.
+  // INF-9559 piece E (captain approved): self-map.json carries the build-comparison
+  // steps verbatim, and sourceContext points to the index.
   it("moves build-comparison steps out of sourceContext while keeping them verbatim in SOURCE_INDEX_COMPARING_BUILDS", () => {
     const movedSentences = [
       "A mutable checkout is not a frozen installed build.",

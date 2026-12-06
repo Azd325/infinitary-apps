@@ -401,9 +401,9 @@ export const CREWMATE_LOAD_LINE =
  * INF-3447's approved plan): register a stop in the same command that
  * starts anything that outlives it, keep its files in the temporary folder
  * where the tool allows, delete what the task created and only stop what
- * it borrowed, and never leave cleanup for after the captain's click. The
- * keep-a-job paragraph moved to `infinitary-stops-axi keep --help`
- * (INF-9559 piece E), leaving a pointer sentence here.
+ * it borrowed, and never leave cleanup for after the captain's click. A job
+ * the captain asked to keep gets one pointer to `infinitary-stops-axi keep --help`,
+ * which holds how to set it up (INF-4381, INF-9559 piece E).
  */
 export const CREWMATE_STOPS_LINE = `Anything you start that outlives the command that started it - a virtual machine, a simulator, a container, a server or a background program - is yours to stop. In the same command that starts it, register how to stop it with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`; when the task closes, the app runs each stop you registered, newest first, then ends any program still holding your working copy or temporary folder. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Keep a machine's disks, process-number files and logs in your temporary folder where the tool allows. Never leave cleanup for after the captain's click: a merge, an answer or a discard closes the task, and you get no turn after it. Before you wait on the captain, stop what a likely rework will not need, run its stop yourself and drop it with \`${STOPS_COMMAND} drop <id>\`. The bare command lists your stops. A server you save with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop: Infinitary stops what it starts with the task's browser. For a job the captain's words ask to keep running after the task, register no stop for it and run \`${STOPS_COMMAND} keep --help\` before you set it up.`;
 

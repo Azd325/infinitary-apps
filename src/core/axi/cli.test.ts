@@ -130,8 +130,8 @@ describe("the isolated task AXI runtime", () => {
     });
   });
 
-  // INF-9559 piece E (captain approved): the keep-a-job paragraph moves verbatim
-  // into infinitary-stops-axi help, leaving a pointer sentence in CREWMATE_STOPS_LINE.
+  // INF-9559 piece E (captain approved): infinitary-stops-axi help carries the
+  // keep-a-job rules verbatim alongside its existing description, and CREWMATE_STOPS_LINE points to it.
   it("carries the moved keep-a-job sentences verbatim in stops command help", async () => {
     const movedSentences = [
       "A job the captain's words ask to keep running after the task, such as a scheduled backup, is theirs, not scaffolding: register no stop for it.",
@@ -165,6 +165,9 @@ describe("the isolated task AXI runtime", () => {
       for (const sentence of movedSentences) {
         expect(description, `${argv.join(" ")} missing: ${sentence}`).toContain(sentence);
       }
+      expect(description).toContain(
+        "A merge or an answer leaves it running; a discard, cancel or failure runs its remove once, after the stops.",
+      );
     }
     expect(CREWMATE_STOPS_LINE).toContain("`infinitary-stops-axi keep --help`");
     for (const sentence of movedSentences) {
@@ -172,8 +175,8 @@ describe("the isolated task AXI runtime", () => {
     }
   });
 
-  // INF-9559 piece E (captain approved): the secrets ask, --how and place details
-  // move verbatim into infinitary-secrets-axi help, leaving a pointer sentence.
+  // INF-9559 piece E (captain approved): infinitary-secrets-axi help carries the
+  // ask, place and --how details verbatim alongside its existing description, and CREWMATE_SECRETS_LINE points to it.
   it("carries the moved secrets ask, place and --how sentences verbatim in secrets command help", async () => {
     const movedSentences = [
       "When the work needs a secret the captain has not kept, run `ask` with a short name and your reason, or `--replace` with the reference of one that stopped working: Infinitary draws its own field for the captain, and you hear once which reference was kept, never the value.",
@@ -203,6 +206,9 @@ describe("the isolated task AXI runtime", () => {
       for (const sentence of movedSentences) {
         expect(description, `${argv.join(" ")} missing: ${sentence}`).toContain(sentence);
       }
+      expect(description).toContain(
+        "Ask the captain to keep a secret, by name and reason, never a value: Infinitary draws its own field for them.",
+      );
     }
     expect(CREWMATE_SECRETS_LINE).toContain("`infinitary-secrets-axi ask --help`");
     for (const sentence of movedSentences) {
