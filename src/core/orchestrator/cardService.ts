@@ -960,7 +960,7 @@ export class CardService {
       // putting it away never resolves it. Words about someone else's card
       // are a steer to that author, not permission to withdraw it.
       throw new Error(
-        `Card "${id}" is not yours to close: only its author withdraws it, and only the captain dismisses a card they are looking at. To change what it says, revise it yourself under its full id with expected_revision, or write on its thread with reply.`,
+        `Card "${id}" is not yours to close: only its author withdraws it, and the captain ends a card with Decline or a choice. To pass the captain's words to its author, write on its thread with reply, or revise it under its full id with expected_revision; once its task has closed, tell the captain that Decline ends it.`,
       );
     }
     if (actor.kind === "crewmate" && card.taskId !== actor.taskId) {

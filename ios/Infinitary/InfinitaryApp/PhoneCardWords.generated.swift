@@ -20,7 +20,7 @@ enum PhoneCardWords {
     }
     static let decline = PhoneMessages.`cardDecline`()
     static let putAside = PhoneMessages.`cardLeaveAside`()
-    static let putAsideRest = PhoneMessages.`cardLeaveAsideRest`()
+    static let putAsideRest = PhoneMessages.`cardLeaveAsideDecisionRest`()
     static let requiredActionsLead = PhoneMessages.`cardRequiredActionsLead`()
     static let captainStepsLead = PhoneMessages.`cardCaptainStepsLead`()
     static let afterMergeLead = PhoneMessages.`cardAfterMergeLead`()
