@@ -33,15 +33,15 @@ import { START_AGAIN_KEY, TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
 
-/** Who gave a task's first start its go (`TaskStarts.recordGo`). */
-export type StartGo = "captain" | "firstmate" | "as-is";
-/** The folded go lines of a first start that waited on no one (`TaskStarts.recordGo`). */
-export const GO_LINES = {
-  captain: saidLine(said("recordGoCaptain")),
-  queued: saidLine(said("recordGoQueued")),
-  firstmate: saidLine(said("recordGoFirstmate")),
-} as const;
-/** The ref every go line carries, so one indexed read finds it. */
+/** Who gave a task's first start a go that outlasts a wait (`TaskStarts.recordGo`). */
+export type StartGo = "captain" | "as-is";
+/** The folded line of the captain's queue, whose go waits for the task's waits to end. */
+export const QUEUED_GO_LINE = saidLine(said("recordGoQueued"));
+/**
+ * The ref every go carries, so one indexed read finds it: the captain's
+ * queue's line, the start as is, and a claim's starting line, since a claim
+ * follows only a go.
+ */
 const START_GO_REF = "start-go";
 
 /** The record's status line when a start whose outcome is unknown goes back to the queue. */
@@ -532,7 +532,11 @@ export class TaskStarts {
 
   /** Whether a go for the task's first start is on its timeline (`recordGo`). */
   hadGo(id: string): boolean {
-    return this.writer.events.latestAtForRef(id, "note", START_GO_REF) !== undefined;
+    const events = this.writer.events;
+    return (
+      events.latestAtForRef(id, "note", START_GO_REF) !== undefined ||
+      events.latestAtForRef(id, "status", START_GO_REF) !== undefined
+    );
   }
 
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
@@ -740,6 +744,7 @@ export class TaskStarts {
         actor: from ? "captain" : "host",
         kind: "status",
         text: "starting",
+        ref: START_GO_REF,
         ...(from ? { data: { via: from, ...(panel ? { panel } : {}) } } : {}),
       });
       return true;

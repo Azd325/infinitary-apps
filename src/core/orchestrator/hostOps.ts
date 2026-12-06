@@ -38,12 +38,14 @@ import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
-import { GO_LINES } from "../tasks/taskStarts";
+import { QUEUED_GO_LINE } from "../tasks/taskStarts";
 import { CardChoiceUnavailableError } from "./cardActions";
+import { cardQuestionHolds, unreadFirstmateChoices } from "./cardHeldStart";
 import type { CrewCore } from "./crewCore";
 import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
 import { stallCardId } from "./idleLadder";
+import { awaitsGo } from "./readyGo";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 
@@ -108,9 +110,10 @@ export class HostOps {
       /**
        * The ready sweep's first start, not the captain's press
        * (`askFirstmateForGo`): the first mate may hold it, and its start
-       * is the crew's.
+       * is the crew's. `waits` are its unfinished waits when it asked, so a
+       * wait the first mate adds is told apart from one an approval answers.
        */
-      ready?: true;
+      ready?: { waits: string[] };
     }
   >();
   private pendingStartsResumed = false;
@@ -753,7 +756,7 @@ export class HostOps {
     if (!record) return null;
     // Queuing is the captain's go: the sweep that starts it asks no one again.
     if (move === "queue")
-      this.core.options.tasks.starts.recordGo(taskId, "captain", GO_LINES.queued, false);
+      this.core.options.tasks.starts.recordGo(taskId, "captain", QUEUED_GO_LINE, false);
     const savedPlan = move === "start" ? this.unfiledPlanOf(record) : undefined;
     const id = this.core.hooks().notifyOp(
       {
@@ -790,11 +793,21 @@ export class HostOps {
     // After a quit, a saved row is this start's wake: it is not sent twice.
     this.restoreSavedStarts();
     if (this.pendingStarts.has(record.id)) return true;
+    // The captain's pick on its review: while the first mate's own card asks
+    // about the task, or the answer is unread, it stays queued, asked nothing.
+    if (this.cardQuestionHolds(record.id)) return true;
     const cannot = hooks.firstmateCannotAnswer();
     if (cannot) {
       this.sayStartedAsIs(record.id, cannot);
       return false;
     }
+    // An opened gate - a set start time, a quota reset - is spent by this
+    // ask, and the task follows the ready query from here, as start_now's
+    // start does: the sweep's gate cases start it whatever its policy or
+    // waits say, so a hold would never hold and the ask would repeat.
+    if (record.gate) this.core.options.tasks.placement.setGate(record.id, null);
+    if (record.startPolicy !== "when-ready")
+      this.core.options.tasks.updateFields(record.id, { startPolicy: "when-ready" }, "host");
     const id = this.core.hooks().notifyOp(
       {
         facts: {
@@ -807,9 +820,26 @@ export class HostOps {
       record.id,
     );
     if (typeof id !== "number") return false;
-    this.pendingStarts.set(record.id, { rowId: id, ready: true });
+    this.pendingStarts.set(record.id, {
+      rowId: id,
+      ready: { waits: this.unfinishedWaits(record.id) },
+    });
     this.core.options.tasks.starts.beginStartAttempt(record.id);
     return true;
+  }
+
+  /**
+   * Whether the ready sweep's first start of this task will wait for the
+   * Firstmate's go, so the answer that filed it says so (`awaitsGo`).
+   */
+  readyStartAsks(record: TaskRecord): boolean {
+    const cannotAnswer = this.core.hooks().firstmateCannotAnswer;
+    return (
+      cannotAnswer !== undefined &&
+      cannotAnswer() === undefined &&
+      awaitsGo(this.core, record) &&
+      !this.cardQuestionHolds(record.id)
+    );
   }
 
   /** Whether the captain's own Start waits for the Firstmate on this task. */
@@ -819,18 +849,35 @@ export class HostOps {
   }
 
   /**
-   * Whether the ready sweep would still start this task: the Firstmate
-   * left it as it found it. A move to on-request, a new wait or a hold is
-   * its hold, and a close or a start already ended it.
+   * Whether the ready sweep's start still stands: the Firstmate left the
+   * task as it found it. A move to on-request, a wait it added or a hold is
+   * its hold, an open question card about it holds it for the captain, and
+   * a close or a start already ended it.
    */
-  private stillReady(taskId: string): boolean {
+  private stillReady(taskId: string, asked: { waits: string[] }): boolean {
     const record = this.core.options.tasks.get(taskId);
     if (record?.status !== "open" || record.kind !== "work") return false;
-    if (record.startPolicy !== "when-ready") return false;
-    const gate = record.gate;
-    if (gate)
-      return gate.kind === "at-time" && gate.until !== undefined && gate.until <= this.core.now();
-    return this.core.options.tasks.graph.listReady().some((ready) => ready.id === taskId);
+    if (record.startPolicy !== "when-ready" || record.gate) return false;
+    if (this.unfinishedWaits(taskId).some((wait) => !asked.waits.includes(wait))) return false;
+    return !this.cardQuestionHolds(taskId);
+  }
+
+  /** The tasks a task still waits on: its `blocks` links from work not done. */
+  private unfinishedWaits(taskId: string): string[] {
+    return this.core.options.tasks.graph
+      .blockers(taskId)
+      .filter((blocker) => blocker.status !== "done")
+      .map((blocker) => blocker.id);
+  }
+
+  /** The card-question hold, read for a start nobody pressed (`cardQuestionHolds`). */
+  private cardQuestionHolds(taskId: string): boolean {
+    return cardQuestionHolds(
+      taskId,
+      this.core.cards,
+      this.core.options.tasks,
+      unreadFirstmateChoices(this.core.options.inbox),
+    );
   }
 
   /**
@@ -901,7 +948,7 @@ export class HostOps {
     this.core.options.tasks.starts.clearStartAttempt(taskId);
     if (pending.ready) {
       // The Firstmate's hold stands; anything else starts as the sweep would have.
-      if (!this.stillReady(taskId)) return;
+      if (!this.stillReady(taskId, pending.ready)) return;
       this.sayStartedAsIs(taskId, why);
       void this.core.starts.dispatchQueuedTask(taskId).catch((caught: unknown) => {
         console.warn("[crew] a queued start without its go failed:", caught);
@@ -1004,7 +1051,7 @@ export class HostOps {
         rowId: row.id,
         ...(facts.from === TASK_CARD_VIA ? { from: TASK_CARD_VIA } : {}),
         ...(facts.panel ? { panel: facts.panel } : {}),
-        ...(ready ? { ready: true as const } : {}),
+        ...(ready ? { ready: { waits: this.unfinishedWaits(record.id) } } : {}),
       });
       this.core.options.tasks.starts.beginStartAttempt(record.id);
     }

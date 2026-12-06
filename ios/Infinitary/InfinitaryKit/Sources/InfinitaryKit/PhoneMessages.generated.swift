@@ -3377,8 +3377,6 @@ public enum PhoneMessages {
     public static func `recordFactTags`() -> String { PhoneWords.format("recordFactTags", []) }
     public static func `recordFoldedMore`(`count`: Int) -> String { PhoneWords.format("recordFoldedMore", [`count`]) }
     public static func `recordFromTask`(`key`: String) -> String { PhoneWords.format("recordFromTask", [`key`]) }
-    public static func `recordGoCaptain`() -> String { PhoneWords.format("recordGoCaptain", []) }
-    public static func `recordGoFirstmate`() -> String { PhoneWords.format("recordGoFirstmate", []) }
     public static func `recordGoQueued`() -> String { PhoneWords.format("recordGoQueued", []) }
     public static func `recordHelperAskFirstMate`() -> String { PhoneWords.format("recordHelperAskFirstMate", []) }
     public static func `recordHelperClosed`() -> String { PhoneWords.format("recordHelperClosed", []) }
@@ -9483,8 +9481,6 @@ extension PhoneWords {
         "recordFactTags": [],
         "recordFoldedMore": ["count"],
         "recordFromTask": ["key"],
-        "recordGoCaptain": [],
-        "recordGoFirstmate": [],
         "recordGoQueued": [],
         "recordHelperAskFirstMate": [],
         "recordHelperClosed": [],

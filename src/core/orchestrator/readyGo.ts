@@ -1,6 +1,5 @@
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
-import { GO_LINES } from "../tasks/taskStarts";
 import type { CrewCore } from "./crewCore";
 
 /**
@@ -23,17 +22,16 @@ export function awaitsGo(core: CrewCore, record: TaskRecord): boolean {
 
 /**
  * A first start reaches placement only on a go. One someone asked for is
- * that go, recorded as theirs; the ready sweep's waits for the first mate's
- * (`HostOps.askFirstmateForGo`), which a start as is stands in for when the
- * first mate cannot answer. True when this start waits for the first mate.
+ * that go, which its claim's starting line keeps; the ready sweep's waits
+ * for the first mate's (`HostOps.askFirstmateForGo`), which a start as is
+ * stands in for when the first mate cannot answer. True when this start
+ * waits for the first mate.
  */
 export function heldForGo(
   core: CrewCore,
   record: TaskRecord,
   requested: { by: "captain" | "firstmate" } | undefined,
 ): boolean {
-  if (!awaitsGo(core, record)) return false;
-  if (!requested) return core.hostOps.askFirstmateForGo(record);
-  core.options.tasks.starts.recordGo(record.id, requested.by, GO_LINES[requested.by], false);
-  return false;
+  if (!awaitsGo(core, record) || requested) return false;
+  return core.hostOps.askFirstmateForGo(record);
 }

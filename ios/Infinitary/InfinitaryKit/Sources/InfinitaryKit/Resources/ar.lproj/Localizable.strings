@@ -3232,8 +3232,6 @@
 "recordFactRunsOn" = "تعمل على";
 "recordFactTags" = "الوسوم";
 "recordFromTask" = "من %1$@";
-"recordGoCaptain" = "أعطاه ضغطك على بدء الإذن بالبدء";
-"recordGoFirstmate" = "أعطاه نائب القبطان الإذن بالبدء";
 "recordGoQueued" = "وضعته في قائمة الانتظار، وهذا يمنحه الإذن بالبدء عند انتهاء ما ينتظره";
 "recordHelperAskFirstMate" = "اطلب من نائب القبطان تغيير هذه الإعدادات لهذه المهمة.";
 "recordHelperClosed" = "هذه المهمة مغلقة. تبقى سياساتها محفوظة كسجل.";

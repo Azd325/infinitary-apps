@@ -3232,8 +3232,6 @@
 "recordFactRunsOn" = "Roda em";
 "recordFactTags" = "Etiquetas";
 "recordFromTask" = "de %1$@";
-"recordGoCaptain" = "seu Iniciar deu sinal verde";
-"recordGoFirstmate" = "seu imediato deu sinal verde";
 "recordGoQueued" = "você a colocou na fila, o que dá sinal verde quando as esperas terminarem";
 "recordHelperAskFirstMate" = "Peça ao seu imediato para mudar isso nesta tarefa.";
 "recordHelperClosed" = "Esta tarefa está fechada. Suas políticas ficam guardadas como histórico.";
