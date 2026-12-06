@@ -1090,16 +1090,25 @@ export const batchesViewSchema = z.object({
            * `own` marks that change's own crewmate, `fixing` a repair that
            * declared its change the hold's fix.
            */
-          repair: batchTaskSchema.extend({ own: z.boolean(), fixing: z.boolean() }).nullable(),
+          repair: batchTaskSchema
+            .extend({
+              own: z.boolean(),
+              fixing: z.boolean(),
+              /** A review, or repair assessment, of its task is open; absent from an older home. */
+              reviewing: z.boolean().optional(),
+            })
+            .nullable(),
           /** It waits for its repair's fix after changes were sent back (`OpenBatch.awaits`). */
           awaitsFix: z.boolean(),
+          /** Its repair declared that a rerun passed the failed checks at its version. */
+          passed: z.boolean(),
           /**
-           * The failed checks its repair declared passed on a rerun at its
-           * version (`OpenBatch.passed`), or null with no declaration there.
+           * The failed checks that declaration names (`OpenBatch.passed`);
+           * absent with none, and from an older home, which names none.
            */
-          passed: z.array(z.string()).nullable(),
-          /** A declared fix joins it at the next pass (`awaitedJoins`). */
-          fixJoins: z.boolean(),
+          passedChecks: z.array(z.string()).optional(),
+          /** A declared fix joins it at the next pass (`awaitedJoins`); absent from an older home. */
+          fixJoins: z.boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable(),
         })
@@ -1176,10 +1185,16 @@ export type BatchHoldFacts = {
   awaitsFix: boolean;
   /** The checks its repair's rerun declaration names at its version (`OpenBatch.passed`), or null. */
   passed: readonly string[] | null;
-  /** A check of its version still runs, or its declared fix's early run does. */
+  /**
+   * A check still runs at its version or its declared fix's early run's
+   * commit, the one the app reads (`checksReading`), or the app has not read
+   * them yet, as after a restart, when it cannot say none runs.
+   */
   checksRun: boolean;
   /** A declared fix joins it at the next pass (`awaitedJoins`). */
   fixJoins: boolean;
+  /** A review, or repair assessment, of the repair's task is open: the repair waits on it. */
+  reviewing: boolean;
   /**
    * The repair's task as the board lists it, or null before the board was
    * read, when the app cannot say it stopped: its status, its crewmate's
@@ -1211,6 +1226,7 @@ export function batchHoldState(facts: BatchHoldFacts): BatchHoldState {
   const works =
     task === null ||
     task.waiting ||
+    facts.reviewing ||
     (task.status === "active" && (task.activity === "running" || task.activity === "starting"));
   if (!works && !facts.checksRun && !facts.fixJoins) return "stalled";
   if (facts.awaitsFix) return "sent-back";
@@ -1221,6 +1237,63 @@ export function batchHoldState(facts: BatchHoldFacts): BatchHoldState {
 /** The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not stopped. */
 export function waitsByItself(waits: readonly { kind: string }[] | undefined): boolean {
   return (waits ?? []).some((wait) => wait.kind !== "decision" && wait.kind !== "backlog");
+}
+
+/** What `batchHoldFactsOf` reads of an open batch in `batches.list`; `checks` null while unread. */
+export type BatchHoldOpen = {
+  repair: { taskId: string; own: boolean; fixing: boolean; reviewing?: boolean } | null;
+  awaitsFix: boolean;
+  passed: boolean;
+  passedChecks?: readonly string[];
+  fixJoins?: boolean;
+  checks: { running: number } | null;
+};
+
+/** The board row facts `batchHoldFactsOf` reads of a held batch's repair. */
+export type BatchHoldRow = {
+  id: string;
+  status: string;
+  activity: string | null;
+  waits?: readonly { kind: string }[];
+  waitingCardId: string | null;
+  waitingCardMerges?: true;
+};
+
+/**
+ * The facts `batchHoldState` reads, from a held open batch as `batches.list`
+ * gives it and the board's open rows, or null before the board is read. A
+ * declaration from an older home names no checks: it answers the hold's. The
+ * Batches panel keeps a copy (`holdFactsOf` in its `words.ts`); a test holds
+ * the two equal.
+ */
+export function batchHoldFactsOf(
+  open: BatchHoldOpen,
+  hold: { reason: BatchHoldFacts["reason"]; checks: readonly string[] },
+  rows: readonly BatchHoldRow[] | null,
+): BatchHoldFacts {
+  const repair = open.repair;
+  const row = repair ? rows?.find((task) => task.id === repair.taskId) : undefined;
+  return {
+    reason: hold.reason,
+    checks: hold.checks,
+    repair: repair ? { own: repair.own, fixing: repair.fixing } : null,
+    awaitsFix: open.awaitsFix,
+    passed: open.passed ? (open.passedChecks ?? hold.checks) : null,
+    checksRun: open.checks === null || open.checks.running > 0,
+    fixJoins: open.fixJoins === true,
+    reviewing: repair?.reviewing === true,
+    task: row
+      ? {
+          status: row.status,
+          activity: row.activity,
+          waiting: waitsByItself(row.waits),
+          waitingCardId: row.waitingCardId,
+          ...(row.waitingCardMerges ? { waitingCardMerges: true } : {}),
+        }
+      : rows && repair
+        ? { status: "done", activity: null, waiting: false, waitingCardId: null }
+        : null,
+  };
 }
 
 /** Whether the crew has a held batch's next step: nothing is asked of the captain. */

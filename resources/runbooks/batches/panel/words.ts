@@ -50,6 +50,7 @@ export type HoldFacts = {
   passed: readonly string[] | null;
   checksRun: boolean;
   fixJoins: boolean;
+  reviewing: boolean;
   task: {
     status: string;
     activity: string | null;
@@ -70,6 +71,7 @@ export function holdState(facts: HoldFacts): HoldState {
   const works =
     task === null ||
     task.waiting ||
+    facts.reviewing ||
     (task.status === "active" && (task.activity === "running" || task.activity === "starting"));
   if (!works && !facts.checksRun && !facts.fixJoins) return "stalled";
   if (facts.awaitsFix) return "sent-back";
@@ -88,39 +90,51 @@ export function crewHolds(state: HoldState): boolean {
   );
 }
 
+/** The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not stopped. */
+export function waitsByItself(waits: readonly { kind: string }[] | undefined): boolean {
+  return (waits ?? []).some((wait) => wait.kind !== "decision" && wait.kind !== "backlog");
+}
+
 /**
- * An open batch's hold state, reading its repair's row from the board; null
- * while it is not held. Before the board is read (`rows` null) the repair's
- * state is unknown; once read, a repair it does not list is closed, since
- * the board lists every open task.
+ * The facts `holdState` reads of a held open batch and the board's open rows,
+ * or null rows before the board is read: then the repair's state is unknown;
+ * once read, a repair the board does not list is closed, since it lists every
+ * open task. Checks not read yet are unknown, never none running. A copy of
+ * `batchHoldFactsOf` in src/shared/batches.ts; a test holds the two equal.
  */
-export function holdOf(open: Open, rows: readonly PanelTaskRow[] | null): HoldState | null {
-  if (!open.hold) return null;
+export function holdFactsOf(
+  open: Open,
+  hold: NonNullable<Open["hold"]>,
+  rows: readonly PanelTaskRow[] | null,
+): HoldFacts {
   const repair = open.repair;
   const row = repair ? rows?.find((task) => task.id === repair.taskId) : undefined;
-  const checksRun = (open.checks?.running ?? 0) > 0 || open.checkingFix !== null;
-  return holdState({
-    reason: open.hold.reason,
-    checks: open.hold.checks,
-    repair,
+  return {
+    reason: hold.reason,
+    checks: hold.checks,
+    repair: repair ? { own: repair.own, fixing: repair.fixing } : null,
     awaitsFix: open.awaitsFix,
-    passed: open.passed,
-    checksRun,
-    fixJoins: open.fixJoins,
+    passed: open.passed ? (open.passedChecks ?? hold.checks) : null,
+    checksRun: open.checks === null || open.checks.running > 0,
+    fixJoins: open.fixJoins === true,
+    reviewing: repair?.reviewing === true,
     task: row
       ? {
           status: row.status,
           activity: row.activity,
-          waiting: (row.waits ?? []).some(
-            (wait) => wait.kind !== "decision" && wait.kind !== "backlog",
-          ),
+          waiting: waitsByItself(row.waits),
           waitingCardId: row.waitingCardId,
           ...(row.waitingCardMerges ? { waitingCardMerges: true } : {}),
         }
       : rows && repair
         ? { status: "done", activity: null, waiting: false, waitingCardId: null }
         : null,
-  });
+  };
+}
+
+/** An open batch's hold state from the board's open rows; null while it is not held. */
+export function holdOf(open: Open, rows: readonly PanelTaskRow[] | null): HoldState | null {
+  return open.hold ? holdState(holdFactsOf(open, open.hold, rows)) : null;
 }
 
 /** Whether the captain's next step is in Settings: a setting, a rule, no repair or nothing moving it. */
