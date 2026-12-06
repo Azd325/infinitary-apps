@@ -72,6 +72,7 @@ import { followWindowMenu } from "./browserMenu";
 import { type CardOverlayHost, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter } from "./commandStarter";
+import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
@@ -1596,6 +1597,7 @@ export async function startApp(
           panelLibrary: (version) => shell.panelLibrary(version),
         },
       });
+      const fileViews = windowFileViews(shell, frameLib.pins);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));
@@ -1626,6 +1628,7 @@ export async function startApp(
         cardOverlay,
         host,
         frameMounts,
+        fileViews,
         voice: { place: voicePlace, helper: voiceHelper },
         reset: resets.inApp(shell, secrets?.authentication),
       });
@@ -1635,6 +1638,7 @@ export async function startApp(
         fonts: frameFontFiles,
         pictures: () => shell.pictures(),
         lib: frameLib,
+        views: fileViews,
       });
       // A 5-minute setInterval fires once late after a sleep and then drifts,
       // which is exactly when a reading is most likely to be both wrong and

@@ -432,6 +432,19 @@ describe("electron-builder configuration", () => {
     expect(readFileSync(join(root, from), "utf8")).toMatch(/Anthropic/);
   });
 
+  /**
+   * PDF.js is bundled into the file viewer's scripts with its license text
+   * stripped, so the Apache License's own copy rides beside the app's.
+   */
+  it("ships PDF.js's license beside the app's licenses", () => {
+    const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
+      (entry) => ({ from: entry.from, to: entry.to }),
+    );
+    const from = "node_modules/pdfjs-dist/LICENSE";
+    expect(entries).toContainEqual({ from, to: "licenses/pdfjs-LICENSE.txt" });
+    expect(readFileSync(join(root, from), "utf8")).toMatch(/Apache License\s+Version 2\.0/);
+  });
+
   it("ships the offline release-notes catalog and its hero pictures beside the self-source tree", () => {
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
       (entry) => ({ from: entry.from, to: entry.to }),
