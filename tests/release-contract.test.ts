@@ -1644,9 +1644,9 @@ describe("the Linux packages", () => {
     const releaseText = read(".github/workflows/release.yml");
     expect(releaseText).toContain("artifact-name: linux-packages-arm64");
     expect(releaseText).toContain("needs.linux.outputs.sums_arm64");
+  });
 
-    // F2 (captain's choice on INF-9099): refuse an older alpha predating ARM64
-    // Linux release publication early in resolve, before signing runs.
+  it("refuses an older source predating ARM64 Linux release publication early in resolve", () => {
     const releaseWorkflow = loadYamlFile(".github/workflows/release.yml") as {
       jobs: { resolve: { steps: Array<{ id?: string; if?: string; run?: string }> } };
     };
@@ -1656,18 +1656,18 @@ describe("the Linux packages", () => {
     expect(capStep?.if).toBe("steps.gate.outputs.skip != 'true'");
     expect(capStep?.run).toBeTruthy();
     const repoDir = scratchDir("infinitary-older-alpha-cap-");
+    const isolatedEnv: NodeJS.ProcessEnv = {
+      PATH: process.env.PATH,
+      HOME: repoDir,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_AUTHOR_NAME: "Test",
+      GIT_AUTHOR_EMAIL: "test@example.com",
+      GIT_COMMITTER_NAME: "Test",
+      GIT_COMMITTER_EMAIL: "test@example.com",
+    };
     const git = (...args: string[]) =>
-      execFileSync("git", args, {
-        cwd: repoDir,
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          GIT_AUTHOR_NAME: "Test",
-          GIT_AUTHOR_EMAIL: "test@example.com",
-          GIT_COMMITTER_NAME: "Test",
-          GIT_COMMITTER_EMAIL: "test@example.com",
-        },
-      }).trim();
+      execFileSync("git", args, { cwd: repoDir, encoding: "utf8", env: isolatedEnv }).trim();
     git("init", "--quiet");
     mkdirSync(join(repoDir, "scripts"), { recursive: true });
     writeFileSync(join(repoDir, "scripts", "linux-recipes.ts"), "export const x64Only = true;\n");
@@ -1682,7 +1682,7 @@ describe("the Linux packages", () => {
       spawnSync("bash", ["-euo", "pipefail", "-c", capStep?.run ?? ""], {
         cwd: repoDir,
         encoding: "utf8",
-        env: { ...process.env, SOURCE_COMMIT: sha },
+        env: { ...isolatedEnv, SOURCE_COMMIT: sha },
       });
     const oldResult = runCap(oldSha);
     expect(oldResult.status).not.toBe(0);
