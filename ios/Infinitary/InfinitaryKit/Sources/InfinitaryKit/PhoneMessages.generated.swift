@@ -1801,6 +1801,7 @@ public enum PhoneMessages {
     public static func `integrationsConnectOfferNotNow`() -> String { PhoneWords.format("integrationsConnectOfferNotNow", []) }
     public static func `integrationsConnectOfferOpen`(`name`: String) -> String { PhoneWords.format("integrationsConnectOfferOpen", [`name`]) }
     public static func `integrationsConnectOfferTitle`(`name`: String) -> String { PhoneWords.format("integrationsConnectOfferTitle", [`name`]) }
+    public static func `integrationsForgeSignedIn`(`name`: String) -> String { PhoneWords.format("integrationsForgeSignedIn", [`name`]) }
     public static func `integrationsGoogleAgentOn`() -> String { PhoneWords.format("integrationsGoogleAgentOn", []) }
     public static func `integrationsGoogleAgentRefused`() -> String { PhoneWords.format("integrationsGoogleAgentRefused", []) }
     public static func `integrationsGoogleAgentRefusedDetail`() -> String { PhoneWords.format("integrationsGoogleAgentRefusedDetail", []) }
@@ -7954,6 +7955,7 @@ extension PhoneWords {
         "integrationsConnectOfferNotNow": [],
         "integrationsConnectOfferOpen": ["name"],
         "integrationsConnectOfferTitle": ["name"],
+        "integrationsForgeSignedIn": ["name"],
         "integrationsGoogleAgentOn": [],
         "integrationsGoogleAgentRefused": [],
         "integrationsGoogleAgentRefusedDetail": [],

@@ -702,6 +702,226 @@ describe("batch project-setup proposals", () => {
     }
     expect(checkedCases).toBe(36);
   });
+
+  // Issue #613: a project-setup clone that fails with Not signed in to a forge
+  // resumes once with the captain's chosen settings and work when that host's
+  // sign-in becomes ready.
+  describe("resuming project-setup clones after forge sign-in", () => {
+    it("keeps chosen settings and work on a sign-in refusal and retries once when that host signs in", async () => {
+      const { setups, cards, wakes } = makeHarness(async (spec) => ({
+        name: spec.kind === "clone" ? (spec.name ?? "alori") : "alori",
+        origin: spec.kind === "clone" ? spec.origin : null,
+        host: { kind: "github", name: "github.com" },
+        startsGit: false,
+      }));
+      await setups.propose({
+        kind: "clone",
+        origin: "https://github.com/octo/alori.git",
+        name: "alori",
+        work: "work on alori",
+      });
+      const addEffect = cards[0]?.actions[0]?.effect;
+      if (addEffect?.kind !== "host") throw new Error("expected host effect");
+
+      let setupCalls = 0;
+      let configuredPatch: Record<string, unknown> | undefined;
+      setups.bindDispatch((async (channel: string, args: unknown[]) => {
+        if (channel === "inf:repos:setup") {
+          setupCalls++;
+          if (setupCalls === 1) {
+            const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
+            throw new SignInRequiredError(refusal.text, refusal);
+          }
+          return {
+            created: true,
+            repo: repoView("r-alori", "alori", "/tmp/alori", "https://github.com/octo/alori.git"),
+          };
+        }
+        if (channel === "inf:repos:configure") {
+          configuredPatch = args[1] as Record<string, unknown>;
+          return {
+            ...repoView("r-alori", "alori", "/tmp/alori", "https://github.com/octo/alori.git"),
+            ...configuredPatch,
+          };
+        }
+        throw new Error(`unexpected ${channel}`);
+      }) as CoreDispatch);
+
+      await setups.add(addEffect.arg, [
+        { name: "autonomy", values: ["merges"], changed: true },
+        { name: "care", values: ["reviewed"], changed: true },
+      ]);
+      expect(setupCalls).toBe(1);
+      expect(wakes).toHaveLength(1);
+      expect(wakes[0]).toMatchObject({ kind: "project-setup", outcome: "failed", name: "alori" });
+
+      // Another host signing in does not retry a github.com setup.
+      expect(await setups.resumeAfterSignIn("gitlab.com")).toBe(0);
+      expect(setupCalls).toBe(1);
+
+      // github.com signing in retries once with the captain's chosen settings and work.
+      expect(await setups.resumeAfterSignIn("github.com")).toBe(1);
+      expect(setupCalls).toBe(2);
+      expect(configuredPatch).toEqual({ autonomy: true, rigor: "reviewed" });
+      expect(wakes).toHaveLength(2);
+      expect(wakes[1]).toMatchObject({
+        kind: "project-setup",
+        outcome: "added",
+        name: "alori",
+        repoId: "r-alori",
+        work: "work on alori",
+      });
+
+      // A later renewal or health event never retries a second time.
+      expect(await setups.resumeAfterSignIn("github.com")).toBe(0);
+      expect(setupCalls).toBe(2);
+    });
+
+    /**
+     * Formal verification (bounded check, 2 * 3 * 2 * 2 * 2 = 48 cases):
+     * Rule: A project-setup clone that fails because the host is not signed in
+     * is retried at most once when that host's sign-in becomes ready, keeping
+     * its chosen settings and work, and is never retried if declined,
+     * superseded, or for another host or a non-sign-in failure.
+     */
+    it("bounded check: sign-in resume retries at most once and respects decline, supersede, host, and failure kind across all 48 cases", async () => {
+      const failures = ["sign-in", "other"] as const;
+      const intervenings = ["none", "decline", "second-add"] as const;
+      const hostMatches = ["same", "other"] as const;
+      const retryOutcomes = ["succeeds", "sign-in-again"] as const;
+      const secondTriggers = [false, true] as const;
+
+      let checkedCases = 0;
+      for (const failure of failures) {
+        for (const intervening of intervenings) {
+          for (const hostMatch of hostMatches) {
+            for (const retryOutcome of retryOutcomes) {
+              for (const secondTrigger of secondTriggers) {
+                checkedCases++;
+                const { setups, cards, wakes } = makeHarness(async () => ({
+                  name: "alori",
+                  origin: "https://github.com/octo/alori.git",
+                  host: { kind: "github", name: "github.com" },
+                  startsGit: false,
+                }));
+                await setups.propose({
+                  kind: "clone",
+                  origin: "https://github.com/octo/alori.git",
+                  name: "alori",
+                  work: "work on alori",
+                });
+                const addEffect = cards[0]?.actions[0]?.effect;
+                const declineEffect = cards[0]?.actions[1]?.effect;
+                if (addEffect?.kind !== "host" || declineEffect?.kind !== "host") {
+                  throw new Error("expected host effects");
+                }
+
+                let setupCalls = 0;
+                let phase: "first" | "second-add" | "resume" = "first";
+                let lastPatch: Record<string, unknown> | undefined;
+                setups.bindDispatch((async (channel: string, args: unknown[]) => {
+                  if (channel === "inf:repos:setup") {
+                    setupCalls++;
+                    if (phase === "first") {
+                      if (failure === "sign-in") {
+                        const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
+                        throw new SignInRequiredError(refusal.text, refusal);
+                      }
+                      throw new Error("network timeout");
+                    }
+                    if (phase === "second-add") {
+                      return {
+                        created: true,
+                        repo: repoView(
+                          "r-alori",
+                          "alori",
+                          "/tmp/alori",
+                          "https://github.com/octo/alori.git",
+                        ),
+                      };
+                    }
+                    if (retryOutcome === "sign-in-again") {
+                      const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
+                      throw new SignInRequiredError(refusal.text, refusal);
+                    }
+                    return {
+                      created: true,
+                      repo: repoView(
+                        "r-alori",
+                        "alori",
+                        "/tmp/alori",
+                        "https://github.com/octo/alori.git",
+                      ),
+                    };
+                  }
+                  if (channel === "inf:repos:configure") {
+                    lastPatch = args[1] as Record<string, unknown>;
+                    return {
+                      ...repoView(
+                        "r-alori",
+                        "alori",
+                        "/tmp/alori",
+                        "https://github.com/octo/alori.git",
+                      ),
+                      ...lastPatch,
+                    };
+                  }
+                  throw new Error(`unexpected ${channel}`);
+                }) as CoreDispatch);
+
+                await setups.add(addEffect.arg, [
+                  { name: "care", values: ["reviewed"], changed: true },
+                ]);
+                if (intervening === "decline") {
+                  setups.decline(declineEffect.arg);
+                } else if (intervening === "second-add") {
+                  phase = "second-add";
+                  await setups.add(addEffect.arg);
+                }
+
+                phase = "resume";
+                const callsBeforeResume = setupCalls;
+                const wakesBeforeResume = wakes.length;
+                const triggerHost = hostMatch === "same" ? "github.com" : "gitlab.com";
+                const resumed = await setups.resumeAfterSignIn(triggerHost);
+                const shouldResume =
+                  failure === "sign-in" && intervening === "none" && hostMatch === "same";
+
+                expect(resumed).toBe(shouldResume ? 1 : 0);
+                expect(setupCalls - callsBeforeResume).toBe(shouldResume ? 1 : 0);
+                if (shouldResume) {
+                  expect(wakes.length - wakesBeforeResume).toBe(1);
+                  if (retryOutcome === "succeeds") {
+                    expect(lastPatch).toEqual({ rigor: "reviewed" });
+                    expect(wakes.at(-1)).toMatchObject({
+                      kind: "project-setup",
+                      outcome: "added",
+                      work: "work on alori",
+                    });
+                  } else {
+                    expect(wakes.at(-1)).toMatchObject({
+                      kind: "project-setup",
+                      outcome: "failed",
+                    });
+                  }
+                } else {
+                  expect(wakes.length - wakesBeforeResume).toBe(0);
+                }
+
+                if (secondTrigger) {
+                  const callsBeforeSecond = setupCalls;
+                  const resumedAgain = await setups.resumeAfterSignIn(triggerHost);
+                  expect(resumedAgain).toBe(0);
+                  expect(setupCalls).toBe(callsBeforeSecond);
+                }
+              }
+            }
+          }
+        }
+      }
+      expect(checkedCases).toBe(48);
+    });
+  });
 });
 
 /**

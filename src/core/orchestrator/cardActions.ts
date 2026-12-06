@@ -22,7 +22,10 @@ import {
   type TurnImage,
 } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
+import { computerForgeName } from "@shared/deviceSetup";
 import { isFeedbackRequest } from "@shared/feedback";
+import { hostOfServerIntegration } from "@shared/forgeKinds";
+import { isForgeHostName } from "@shared/forges";
 import { choiceWords } from "@shared/holds";
 import {
   FSEVENTSD_AUTO_OFF_OP,
@@ -30,7 +33,12 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
+import {
+  integrationHostArrival,
+  integrationSignIn,
+  notAllowedAsks,
+  unreadableRowAnswers,
+} from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
@@ -144,6 +152,15 @@ export class CardActions {
   readonly merges: MergeCardActions;
   private readonly browsers: CardBrowserClicks;
   private readonly writeAsks: CardWriteAsks;
+  /**
+   * First mate cards whose open-effect sign-in button the captain clicked
+   * (issue #613), keyed by forge host. Consumed once when that host's sign-in
+   * reaches `ok` or renews.
+   */
+  private readonly pendingForgeSignIns = new Map<
+    string,
+    { cardId: string; cardTitle: string; actionLabel: string }
+  >();
 
   constructor(private readonly core: CrewCore) {
     this.merges = new MergeCardActions(core);
@@ -153,6 +170,32 @@ export class CardActions {
         this.steerChoice(taskId, card, source, choice, browserGone),
     });
     this.writeAsks = new CardWriteAsks(core);
+  }
+
+  /**
+   * Consume a pending card-initiated forge sign-in once `host` reaches `ok`
+   * or renews, waking the first mate once unless a waiting project setup
+   * already resumed and will wake it with the setup outcome.
+   */
+  finishForgeSignIn(host: string, name?: string, options?: { suppressWake?: boolean }): boolean {
+    const key = host.trim().toLowerCase();
+    const pending = this.pendingForgeSignIns.get(key);
+    if (!pending) return false;
+    this.pendingForgeSignIns.delete(key);
+    if (options?.suppressWake) return false;
+    this.core.hooks().notifyOp(
+      {
+        facts: {
+          kind: "forge-sign-in",
+          host: key,
+          name: name ?? computerForgeName(key),
+          card: { id: pending.cardId, title: pending.cardTitle },
+          actionLabel: pending.actionLabel,
+        },
+      },
+      "agent",
+    );
+    return true;
   }
 
   /** A reply as a window or the phone sends it (`inf:cards:reply`), with the filter it came with. */
@@ -1134,6 +1177,16 @@ export class CardActions {
             ? this.browsers.grantSavedSignInFromCard(card, told)
             : this.browsers.openBrowserFromCard(card, told);
         }
+        if (card.author === "firstmate" && effect.signIn) {
+          const host = forgeHostOfSignIn(effect.signIn);
+          if (host) {
+            this.pendingForgeSignIns.set(host, {
+              cardId: card.id,
+              cardTitle: card.title,
+              actionLabel: chosen.label,
+            });
+          }
+        }
         return {
           effect: {
             kind: "open",
@@ -1735,4 +1788,14 @@ export class CardActions {
         });
       });
   }
+}
+
+function forgeHostOfSignIn(signIn: string): string | undefined {
+  const normalized = integrationSignIn(signIn).trim().toLowerCase();
+  if (isForgeHostName(normalized)) return normalized;
+  const arrival = integrationHostArrival(normalized);
+  if (arrival) return arrival.host;
+  const server = hostOfServerIntegration(normalized);
+  if (server?.publicHostIsServerRow && server.publicHost) return server.publicHost;
+  return undefined;
 }
