@@ -100,7 +100,7 @@ describe("TimeBalancedSequencer", () => {
     } as ConstructorParameters<typeof TimeBalancedSequencer>[0]).shard(
       browserFiles.map((file) => ({
         moduleId: join(root, file),
-        project: { name: "browser" },
+        project: { name: "browser (chromium)", config: { browser: { enabled: true } } },
       })) as unknown as TestSpecification[],
     );
 

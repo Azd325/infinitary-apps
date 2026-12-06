@@ -19,7 +19,9 @@ import {
  */
 export default class TimeBalancedSequencer extends BaseSequencer {
   override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
-    const browser = files.length > 0 && files.every((spec) => spec.project.name === "browser");
+    // A browser project's files carry its instance's name, such as
+    // "browser (chromium)", so the project is read from its config.
+    const browser = files.length > 0 && files.every((spec) => spec.project.config.browser.enabled);
     const timings = readShardTimings(browser ? REACH_TIMINGS_FILE : undefined);
     const root = this.ctx.config.root;
     const pathOf = (spec: TestSpecification) => relative(root, spec.moduleId);
