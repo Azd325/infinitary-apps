@@ -61,8 +61,7 @@ extension PhoneJourney {
         let waiting = try await copies()
         XCTAssertTrue(waiting.contains { $0.hasSuffix("/.part") }, "The first piece waits in its part file")
         reveal(strip)
-        // Both appearances: the release note's hero pair is cut from them.
-        try await appearances("panel-file-reading", showing: strip)
+        picture("panel-file-reading")
         tapOnPhone(cancel)
         XCTAssertTrue(strip.waitForAbsence(timeout: 10), "Cancelled, the strip goes\n\(app.debugDescription)")
         try await noCopies("Cancel left the report's first piece while its second was held")
@@ -104,14 +103,24 @@ extension PhoneJourney {
         try await noCopies("The viewer closed and left its copy")
         XCTAssertFalse(strip.exists, "A file that opened leaves no strip\n\(app.debugDescription)")
 
-        // The panel's own card on Home shows the same file the same way.
+        // The panel's own card on Home shows the same file the same way: its strip while the second piece is held, then
+        // the viewer once it is released.
         let shelfButton = app.buttons["panel-button-phone-reports-shelf"]
         XCTAssertTrue(shelfButton.waitForPresence(timeout: 20), app.debugDescription)
         tapOnPhone(shelfButton, repeatDiscarded: false)
-        XCTAssertTrue(app.otherElements["panel-card-phone-reports-shelf"].waitForPresence(timeout: 20), app.debugDescription)
+        let shelf = app.otherElements["panel-card-phone-reports-shelf"]
+        XCTAssertTrue(shelf.waitForPresence(timeout: 20), app.debugDescription)
         let cardShow = app.webViews.buttons["Show \(name)"]
         XCTAssertTrue(cardShow.waitForPresence(timeout: 60), app.debugDescription)
+        _ = try await home("hold-card-action", body: #"{"channel":"inf:plugins:kept-file","from":1048576}"#)
         tapOnPhone(cardShow, repeatDiscarded: false)
+        _ = try await home("card-action-held")
+        XCTAssertTrue(cancel.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(line.label, "\(name) · 1.0 MB of 1.2 MB")
+        reveal(shelf)
+        // Both appearances: the release note's hero pair is cut from them, a card whose page holds only its Show.
+        try await appearances("panel-card-file-reading", showing: shelf)
+        _ = try await home("release-card-action")
         XCTAssertTrue(viewerClose.waitForPresence(timeout: 45), app.debugDescription)
         XCTAssertTrue(title.waitForPresence(timeout: 20), "The card's viewer does not show the report's page\n\(app.debugDescription)")
         picture("panel-card-file-viewer")
