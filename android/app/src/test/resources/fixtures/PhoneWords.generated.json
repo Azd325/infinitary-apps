@@ -5077,7 +5077,7 @@
   {"said":{"m":"settingsRunbookCasualProjectsName"},"words":"Casual projects"},
   {"said":{"m":"settingsRunbookComputerCleanupDescription"},"words":"A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac's file change service."},
   {"said":{"m":"settingsRunbookComputerCleanupName"},"words":"Computer cleanup"},
-  {"said":{"m":"settingsRunbookDeliveryDescription"},"words":"How crewmates judge checks, repairs and readiness to merge."},
+  {"said":{"m":"settingsRunbookDeliveryDescription"},"words":"How crewmates judge checks, repairs, merge readiness and pull request descriptions."},
   {"said":{"m":"settingsRunbookDeliveryName"},"words":"Delivery judgment"},
   {"said":{"m":"settingsRunbookFeedbackDescription"},"words":"Turns /feedback into an issue for Infinitary's maker that you review before it is published."},
   {"said":{"m":"settingsRunbookFeedbackName"},"words":"Feedback"},

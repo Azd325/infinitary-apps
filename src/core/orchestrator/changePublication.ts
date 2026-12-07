@@ -1388,7 +1388,14 @@ async function templateFiles(dir: string, base: string, kind: ForgeKind): Promis
         folders.map((folder) =>
           git(
             dir,
-            ["ls-tree", "--full-tree", "--name-only", "-z", base, ...(folder ? [`${folder}/`] : [])],
+            [
+              "ls-tree",
+              "--full-tree",
+              "--name-only",
+              "-z",
+              base,
+              ...(folder ? [`${folder}/`] : []),
+            ],
             { trim: false },
           ),
         ),

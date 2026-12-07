@@ -6613,7 +6613,7 @@
     <string name="settingsRunbookCasualProjectsName">Casual projects</string>
     <string name="settingsRunbookComputerCleanupDescription">A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac\'s file change service.</string>
     <string name="settingsRunbookComputerCleanupName">Computer cleanup</string>
-    <string name="settingsRunbookDeliveryDescription">How crewmates judge checks, repairs and readiness to merge.</string>
+    <string name="settingsRunbookDeliveryDescription">How crewmates judge checks, repairs, merge readiness and pull request descriptions.</string>
     <string name="settingsRunbookDeliveryName">Delivery judgment</string>
     <string name="settingsRunbookFeedbackDescription">Turns /feedback into an issue for Infinitary\'s maker that you review before it is published.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>

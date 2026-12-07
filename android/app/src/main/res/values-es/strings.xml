@@ -6832,7 +6832,7 @@
     <string name="settingsRunbookCasualProjectsName">Proyectos informales</string>
     <string name="settingsRunbookComputerCleanupDescription">Una revisión de solo lectura tras tu permiso, una tarjeta para elegir qué restos detener o eliminar, y la vigilancia del servicio de cambios de archivos en cada Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Limpieza de la computadora</string>
-    <string name="settingsRunbookDeliveryDescription">Cómo juzgan los tripulantes las comprobaciones, las reparaciones y si algo está listo para fusionarse.</string>
+    <string name="settingsRunbookDeliveryDescription">Cómo juzgan los tripulantes las comprobaciones, las reparaciones, si algo está listo para fusionarse y las descripciones de las solicitudes de incorporación de cambios.</string>
     <string name="settingsRunbookDeliveryName">Criterio de entrega</string>
     <string name="settingsRunbookFeedbackDescription">Convierte /feedback en una incidencia para quien hace Infinitary, que revisas antes de que se publique.</string>
     <string name="settingsRunbookFeedbackName">Comentarios</string>

@@ -6394,7 +6394,7 @@
     <string name="settingsRunbookCasualProjectsName">休闲项目</string>
     <string name="settingsRunbookComputerCleanupDescription">获得许可后进行只读查看，用一张卡片选择要停止或删除哪些残留，并留意每台 Mac 的文件变更服务。</string>
     <string name="settingsRunbookComputerCleanupName">电脑清理</string>
-    <string name="settingsRunbookDeliveryDescription">船员如何判断检查、修复以及是否可以合并。</string>
+    <string name="settingsRunbookDeliveryDescription">船员如何判断检查、修复、是否可以合并以及拉取请求的说明。</string>
     <string name="settingsRunbookDeliveryName">交付判断</string>
     <string name="settingsRunbookFeedbackDescription">把 /feedback 变成发给 Infinitary 制作者的议题，发布前由你审阅。</string>
     <string name="settingsRunbookFeedbackName">反馈</string>

@@ -7489,7 +7489,7 @@
     <string name="settingsRunbookCasualProjectsName">المشاريع الخفيفة</string>
     <string name="settingsRunbookComputerCleanupDescription">نظرة للقراءة فقط بعد الإذن، وبطاقة لاختيار ما يُوقف أو يُحذف من البقايا، ومراقبة خدمة تغييرات الملفات على كل Mac.</string>
     <string name="settingsRunbookComputerCleanupName">تنظيف الحاسوب</string>
-    <string name="settingsRunbookDeliveryDescription">كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج.</string>
+    <string name="settingsRunbookDeliveryDescription">كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج وأوصاف طلبات السحب.</string>
     <string name="settingsRunbookDeliveryName">تقدير التسليم</string>
     <string name="settingsRunbookFeedbackDescription">يحوّل /feedback إلى بلاغ لصانع Infinitary تراجعه قبل نشره.</string>
     <string name="settingsRunbookFeedbackName">الملاحظات</string>

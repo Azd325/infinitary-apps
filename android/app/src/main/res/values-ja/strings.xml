@@ -6394,7 +6394,7 @@
     <string name="settingsRunbookCasualProjectsName">気軽なプロジェクト</string>
     <string name="settingsRunbookComputerCleanupDescription">許可を得てから読み取りだけで確認し、止めるか削除する残りものをカードで選び、各 Mac のファイル変更サービスを見守ります。</string>
     <string name="settingsRunbookComputerCleanupName">コンピューターの片付け</string>
-    <string name="settingsRunbookDeliveryDescription">乗組員がチェック、修復、マージの準備ができたかをどう判断するか。</string>
+    <string name="settingsRunbookDeliveryDescription">乗組員がチェック、修復、マージの準備ができたか、プルリクエストの説明をどう判断するか。</string>
     <string name="settingsRunbookDeliveryName">届け方の判断</string>
     <string name="settingsRunbookFeedbackDescription">/feedback を Infinitary の作り手への Issue にし、公開前にあなたが確認します。</string>
     <string name="settingsRunbookFeedbackName">フィードバック</string>

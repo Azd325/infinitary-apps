@@ -6394,7 +6394,7 @@
     <string name="settingsRunbookCasualProjectsName">Dự án cá nhân nhỏ</string>
     <string name="settingsRunbookComputerCleanupDescription">Kiểm tra chỉ đọc sau khi được phép, một thẻ để chọn phần dư thừa cần dừng hoặc xóa, và theo dõi dịch vụ thay đổi tệp trên từng máy Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Dọn dẹp máy tính</string>
-    <string name="settingsRunbookDeliveryDescription">Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.</string>
+    <string name="settingsRunbookDeliveryDescription">Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa, mức độ sẵn sàng để gộp và phần mô tả pull request.</string>
     <string name="settingsRunbookDeliveryName">Đánh giá bàn giao</string>
     <string name="settingsRunbookFeedbackDescription">Chuyển /feedback thành một issue gửi tới người tạo ra Infinitary để bạn rà soát trước khi đăng.</string>
     <string name="settingsRunbookFeedbackName">Phản hồi</string>

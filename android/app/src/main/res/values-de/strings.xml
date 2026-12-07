@@ -6613,7 +6613,7 @@
     <string name="settingsRunbookCasualProjectsName">Kleine Projekte</string>
     <string name="settingsRunbookComputerCleanupDescription">Ein reiner Lese-Blick nach deiner Erlaubnis, eine Karte, um zu wählen, welche Reste gestoppt oder gelöscht werden, und die Beobachtung des Dateiänderungsdienstes auf jedem Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Computer aufräumen</string>
-    <string name="settingsRunbookDeliveryDescription">Wie Crewmitglieder Prüfungen, Reparaturen und die Bereitschaft zum Mergen beurteilen.</string>
+    <string name="settingsRunbookDeliveryDescription">Wie Crewmitglieder Prüfungen, Reparaturen, Merge-Bereitschaft und Pull-Request-Beschreibungen beurteilen.</string>
     <string name="settingsRunbookDeliveryName">Lieferurteil</string>
     <string name="settingsRunbookFeedbackDescription">Macht aus /feedback ein Issue für den Hersteller von Infinitary, das du prüfst, bevor es veröffentlicht wird.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>

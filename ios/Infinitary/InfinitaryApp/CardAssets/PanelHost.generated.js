@@ -164134,33 +164134,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunbookDeliveryDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج.`;
+        return `كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج وأوصاف طلبات السحب.`;
       case "de":
-        return `Wie Crewmitglieder Prüfungen, Reparaturen und die Bereitschaft zum Mergen beurteilen.`;
+        return `Wie Crewmitglieder Prüfungen, Reparaturen, Merge-Bereitschaft und Pull-Request-Beschreibungen beurteilen.`;
       case "es":
-        return `Cómo juzgan los tripulantes las comprobaciones, las reparaciones y si algo está listo para fusionarse.`;
+        return `Cómo juzgan los tripulantes las comprobaciones, las reparaciones, si algo está listo para fusionarse y las descripciones de las solicitudes de incorporación de cambios.`;
       case "fr":
-        return `Comment les équipiers jugent les vérifications, les réparations et si un changement est prêt à fusionner.`;
+        return `Comment les équipiers jugent les vérifications, les réparations, si un changement est prêt à fusionner et les descriptions des demandes de tirage.`;
       case "ja":
-        return `乗組員がチェック、修復、マージの準備ができたかをどう判断するか。`;
+        return `乗組員がチェック、修復、マージの準備ができたか、プルリクエストの説明をどう判断するか。`;
       case "ko":
-        return `선원이 검사, 수리, 병합 준비 여부를 어떻게 판단하는지.`;
+        return `선원이 검사, 수리, 병합 준비 여부, 끌어오기 요청 설명을 어떻게 판단하는지.`;
       case "pt-BR":
-        return `Como os tripulantes julgam verificações, reparos e se algo está pronto para o merge.`;
+        return `Como os tripulantes julgam verificações, reparos, se algo está pronto para o merge e as descrições das solicitações de pull.`;
       case "ru":
         return `Как члены экипажа оценивают проверки, исправления и готовность к слиянию.`;
       case "vi":
-        return `Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.`;
+        return `Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa, mức độ sẵn sàng để gộp và phần mô tả pull request.`;
       case "zh-Hans":
-        return `船员如何判断检查、修复以及是否可以合并。`;
+        return `船员如何判断检查、修复、是否可以合并以及拉取请求的说明。`;
       case "zh-Hant":
-        return `船員如何判斷檢查、修正以及是否可以合併。`;
+        return `船員如何判斷檢查、修正、是否可以合併以及 pull request 的說明。`;
       case "en-XA":
-        return `[Ĥöŵ çŕéŵɱáţéš ĵûðĝé çĥéçķš, ŕéþáîŕš áñð ŕéáðîñéšš ţö ɱéŕĝé. ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥöŵ çŕéŵɱáţéš ĵûðĝé çĥéçķš, ŕéþáîŕš, ɱéŕĝé ŕéáðîñéšš áñð þûļļ ŕéǫûéšţ ðéšçŕîþţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮How crewmates judge checks, repairs and readiness to merge.‬`;
+        return `‮How crewmates judge checks, repairs, merge readiness and pull request descriptions.‬`;
     }
-    return `How crewmates judge checks, repairs and readiness to merge.`;
+    return `How crewmates judge checks, repairs, merge readiness and pull request descriptions.`;
   }
   function settingsRunbookDeliveryName() {
     switch (currentLanguage()) {
