@@ -337,7 +337,7 @@ import SwiftUI
             replyHandler(onPoint?(payload) ?? false, nil)
         case "files":
             // The page asks only after the captain's own tap; native code reads the file, so no byte reaches the page.
-            guard payload["op"].text == "show", let id = payload["id"].text, panel.source == "personal", panel.server != nil else {
+            guard payload["op"].text == "show", let id = payload["id"].text, panel.filesSource == "yours", panel.server != nil else {
                 replyHandler(false, nil); return
             }
             let panelID = panel.id
