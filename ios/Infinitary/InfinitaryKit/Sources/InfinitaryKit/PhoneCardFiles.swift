@@ -89,7 +89,8 @@ public struct PhoneCardFileStore: Sendable {
 
 /// Why an open stopped before the file arrived whole.
 public enum PhoneCardFileRefusal: LocalizedError, Equatable, Sendable {
-    /// A piece or the whole file did not match the card's reference.
+    /// A piece or the whole file did not match the card's reference, or, for a panel's kept file, what its first piece
+    /// named.
     case mismatch
     /// Larger than the most a card may carry (`CARD_FILES_PARAM`'s 1 GB, src/core/pi/cardTool.ts).
     case tooLarge
@@ -108,7 +109,9 @@ public enum PhoneCardFileRefusal: LocalizedError, Equatable, Sendable {
 
 /// Opening a card's file: it is read from the computer a piece of 1 MB at a time (`inf:cards:file`, the read the
 /// desktop's Save makes), each piece checked against the card's reference, into a part file in a folder of its own;
-/// only once its sha256 matches does it take its name. A refusal, a mismatch or Cancel leaves nothing behind.
+/// only once its sha256 matches does it take its name. A refusal, a mismatch or Cancel leaves nothing behind. A panel's
+/// kept file comes the same way through `inf:plugins:kept-file`, checked against the size and sha256 its first piece
+/// names.
 public enum PhoneCardFileFetch {
     /// `CARD_FILE_PIECE_BYTES` (src/shared/cardFiles.ts): the most one answer carries.
     public static let pieceBytes = 1024 * 1024
@@ -173,9 +176,10 @@ public enum PhoneCardFileFetch {
     }
 }
 
-/// The one open a card's rows run at a time, why each file last failed, and the copy the viewer shows (docs/ios.md,
-/// "Files on a card"). The copy goes when the viewer closes (`shown` set to nil) and, with the read, when the rows that
-/// own this go: a card revised, answered or removed takes its rows away without its viewer closing.
+/// The one open a card's rows, or a panel's page through `startKept`, run at a time, why each file last failed, and the
+/// copy the viewer shows (docs/ios.md, "Files on a card" and "Files a panel shows"). The copy goes when the viewer
+/// closes (`shown` set to nil) and, with the read, when the rows or page that own this go: a card revised, answered or
+/// removed takes its rows away without its viewer closing.
 @MainActor @Observable public final class PhoneCardFileOpening {
     public private(set) var reading: (id: String, received: Int)?
     public private(set) var failures: [String: String] = [:]
