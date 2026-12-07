@@ -197,3 +197,21 @@ it("ends the turn with the provider's own failure, not the context limit, when t
     expect.objectContaining({ error: expect.stringContaining("Overloaded") }),
   );
 });
+
+it("ends the turn as the context limit when the provider refuses the shortening request as too long", async () => {
+  const w = await world();
+  const { session, events } = await nearlyFull(w);
+  w.stub.answer((request, res) => {
+    if (isSummary(request.raw))
+      writeAnthropicError(res, 400, {
+        type: "invalid_request_error",
+        message: "prompt is too long: 52000 tokens > 48000 maximum",
+      });
+    else answerText(request, res, "Aye.");
+  });
+  await session.prompt(words("NEXT", 3_000));
+  expect(w.stub.requests.filter((request) => request.raw.includes("NEXT:"))).toEqual([]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({ type: "turn_failed", contextOverflow: true }),
+  ]);
+});
