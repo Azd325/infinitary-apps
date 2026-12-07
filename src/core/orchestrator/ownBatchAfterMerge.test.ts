@@ -238,8 +238,8 @@ describe("the after-merge steps of a change that merges with its batch", () => {
     );
   });
 
-  // The review's G1: a merge with no kept approval (a local branch, or a host with no
-  // checks) that leaves its task open closes nothing, so who merged comes from the settle.
+  // A merge with no kept approval (a local branch, or a host with no checks) that leaves
+  // its task open closes nothing, so who merged comes from the settle.
   it("records and names the steps of the captain's own click on a merge that keeps the task open", async () => {
     const at = home();
     const kept = keptMerge(at);
