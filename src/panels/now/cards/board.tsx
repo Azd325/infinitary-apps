@@ -1129,6 +1129,17 @@ export default function TaskBoardCard({
               {task.queueWait.line}
             </span>
           )}
+        {task.crewFiling?.verdict && (
+          // The first mate's verdict on a crew filing left for Start, cut to one
+          // line here and whole on the tile's hover and in its record.
+          <span
+            className="fm-board-tile-verdict"
+            data-board-filing-verdict=""
+            title={task.crewFiling.verdict}
+          >
+            {m.nowPanelBoardTileVerdict({ verdict: task.crewFiling.verdict })}
+          </span>
+        )}
         {!wait && reading.since !== undefined && (
           // When the one wait was recorded, never when work stopped (INF-38).
           <span className="fm-board-tile-since" data-board-wait-since="">

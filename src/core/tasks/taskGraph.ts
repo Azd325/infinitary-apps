@@ -411,6 +411,16 @@ export class TaskGraph {
   }
 
   /**
+   * Whether a crewmate filed this task: a crewmate-authored discovered-from
+   * edge to an origin that still exists, the edge the board's `foundOn` reads.
+   */
+  crewFiled(id: string): boolean {
+    return this.writer.links
+      .listFrom(id, "discovered-from")
+      .some((link) => link.actor === "crewmate" && this.writer.store.get(link.toId) !== undefined);
+  }
+
+  /**
    * The tasks this one's title was written in: its discovered-from origins,
    * and those of the dropped task Start again copied the title from, which
    * links the fresh row by `replaced-by` alone (`TaskStarts.startAgain`).

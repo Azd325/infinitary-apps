@@ -452,6 +452,20 @@
   color: var(--fg-3);
 }
 
+/* A verdict of any length never widens its lane: it takes the tile's width
+   and adds nothing to the tile's intrinsic minimum. */
+.fm-board-tile-verdict {
+  display: block;
+  inline-size: 0;
+  min-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .fm-board-tile-status[data-board-failed] {
   color: var(--warn);
 }

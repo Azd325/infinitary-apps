@@ -65837,6 +65837,24 @@
                 "filingNew": {
                   "type": "boolean"
                 },
+                "crewFiling": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unread",
+                        "yours"
+                      ]
+                    },
+                    "verdict": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
                 "startAttempt": {
                   "type": "object",
                   "properties": {
@@ -67806,6 +67824,24 @@
           "filingNew": {
             "type": "boolean"
           },
+          "crewFiling": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "unread",
+                  "yours"
+                ]
+              },
+              "verdict": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
           "startAttempt": {
             "type": "object",
             "properties": {
@@ -69690,6 +69726,24 @@
                 },
                 "filingNew": {
                   "type": "boolean"
+                },
+                "crewFiling": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unread",
+                        "yours"
+                      ]
+                    },
+                    "verdict": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
                 },
                 "startAttempt": {
                   "type": "object",
@@ -75601,6 +75655,24 @@
             "filingNew": {
               "type": "boolean"
             },
+            "crewFiling": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "unread",
+                    "yours"
+                  ]
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
             "startAttempt": {
               "type": "object",
               "properties": {
@@ -77483,6 +77555,24 @@
             },
             "filingNew": {
               "type": "boolean"
+            },
+            "crewFiling": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "unread",
+                    "yours"
+                  ]
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "state"
+              ]
             },
             "startAttempt": {
               "type": "object",
@@ -141707,6 +141797,24 @@
                 "filingNew": {
                   "type": "boolean"
                 },
+                "crewFiling": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unread",
+                        "yours"
+                      ]
+                    },
+                    "verdict": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
                 "startAttempt": {
                   "type": "object",
                   "properties": {
@@ -143638,6 +143746,24 @@
                 },
                 "filingNew": {
                   "type": "boolean"
+                },
+                "crewFiling": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unread",
+                        "yours"
+                      ]
+                    },
+                    "verdict": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
                 },
                 "startAttempt": {
                   "type": "object",

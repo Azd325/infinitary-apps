@@ -1184,6 +1184,7 @@
 "crewStateWorking" = "Working";
 "crewSummaryAnotherTask" = "another task";
 "crewSummaryBlockedBy" = "Blocked by";
+"crewSummaryFirstmate" = "First mate";
 "crewSummaryPartOf" = "Part of";
 "crewSummaryParts" = "Parts";
 "crewSummaryReviewing" = "Reviewing";
@@ -2247,6 +2248,7 @@
 "nowPanelBoardTileActions" = "%1$@ actions";
 "nowPanelBoardTileFoundOn" = "found on %1$@";
 "nowPanelBoardTilePartOf" = "part of %1$@";
+"nowPanelBoardTileVerdict" = "First mate: %1$@";
 "nowPanelBoardUnpinDetail" = "Lists it under its state in Tasks again · at once";
 "nowPanelBoardUnqueueLabel" = "Back to backlog";
 "nowPanelBoardViewBacklog" = "Backlog";
@@ -5695,6 +5697,8 @@
 "taskPostureReviewUnnamed" = "Waiting for a required review";
 "taskPostureWaitingFor" = "Waiting for %1$@";
 "taskQueueWaitEvent" = "Waiting for %1$@";
+"taskQueueWaitFilingUnread" = "Your first mate has not looked at it yet";
+"taskQueueWaitFilingYours" = "Waits for your Start";
 "taskQueueWaitPlanParts" = "Waiting for the plan's parts to be filed";
 "taskQueueWaitSince" = "%2$@ · since %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · start of wait not recorded";
