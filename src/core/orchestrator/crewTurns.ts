@@ -26,7 +26,7 @@ import { installText } from "../workspace/installText";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
 import type { CrewCore } from "./crewCore";
-import { handedDirections } from "./crewDirections";
+import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
 import { handedFold } from "./crewFolds";
 import { CrewRenewals } from "./crewRenewals";
@@ -240,6 +240,7 @@ export class CrewTurns {
     let laneImages = images;
     if (options.rows?.some((row) => held.has(row.id)))
       ({ text: laneText, images: laneImages } = laneOf(options.rows));
+    const foldsHeard = this.core.facts.foldsHeard(task.id);
     const compose = (directions?: string, assignment?: string) =>
       composePrompt(this.core, task.id, {
         label: task.key || task.id,
@@ -251,6 +252,8 @@ export class CrewTurns {
         ids,
         directions,
         assignment,
+        holdsPending: (snapshot) =>
+          !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
       });
     try {
       // The one place a crewmate is told its project's directions: the
@@ -259,11 +262,16 @@ export class CrewTurns {
       // turn carries them only when its conversation does not hold the
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
-      const assignment = await this.core.refreshReview(task, ids);
+      const current = await this.core.refreshReview(task, ids);
+      const assignment =
+        current &&
+        servesDirections(task.heldAssignment, task.session?.sessionId, current, foldsHeard)
+          ? current
+          : undefined;
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
-      let { served, lane } = compose(directions, assignment);
+      let { served, lane, pending } = compose(directions, assignment);
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
@@ -281,7 +289,7 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
-        ({ served, lane } = compose(directions, assignment));
+        ({ served, lane, pending } = compose(directions, assignment));
         order = laneOrder(ids);
       }
       // This computer is being updated: the turn never reaches its model,
@@ -294,6 +302,10 @@ export class CrewTurns {
       const conversation = task.session?.sessionId;
       if (directions && conversation)
         task.directions = handedDirections(conversation, directions, served);
+      if (assignment && conversation)
+        task.heldAssignment = handedDirections(conversation, assignment, served);
+      if (pending && conversation)
+        task.heldPending = handedDirections(conversation, pending, served);
       if (fold && task.fold) task.fold = handedFold(task.fold, served);
       task.turnedIn = conversation;
       // Kept guidance is noted delivered once the session took it. A session on another computer

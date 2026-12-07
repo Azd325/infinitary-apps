@@ -311,6 +311,7 @@ function requestClock(session: AgentSession): PiRequestClock {
 const ONE_QUESTION_TEXT = "A one-shot session answers one question.";
 const ENDED_SESSION_TEXT = "This conversation has ended.";
 /** A crewmate prompt that would not fit its model's context window, even after shortening. */
+// i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line for it (`crewProblem`)
 export const PAST_WINDOW_TEXT =
   "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
 

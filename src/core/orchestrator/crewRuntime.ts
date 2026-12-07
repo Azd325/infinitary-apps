@@ -313,6 +313,13 @@ export type TaskRuntime = {
    * current set. Kept in memory, so a restart of this app sends them once.
    */
   directions?: HeldDirections;
+  /**
+   * The review assignment and the pending-requests snapshot this conversation holds, held the same
+   * way: a turn sends each again only when it changed, or the conversation never read it, started
+   * over or folded (issue #703: every retry re-added both).
+   */
+  heldAssignment?: HeldDirections;
+  heldPending?: HeldDirections;
   /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
   fold?: FoldToTell;
   /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */

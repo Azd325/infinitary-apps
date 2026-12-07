@@ -440,6 +440,7 @@ export const RESTART_REPLAY_NOTE =
  * honest retry", `HeldWords`): sending them again would only add a second
  * copy to the conversation on every retry.
  */
+// i18n-exempt: served to the crewmate's model
 export const PROVIDER_FAILED_RETRY_LINE =
   "Your provider failed an earlier turn before it finished, so the app is sending its message again. That message is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
 

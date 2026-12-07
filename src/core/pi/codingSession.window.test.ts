@@ -193,5 +193,7 @@ it("ends the turn with the provider's own failure, not the context limit, when t
   const failed = failures(events);
   expect(failed).toHaveLength(1);
   expect(failed[0]).not.toHaveProperty("contextOverflow");
-  expect(failed[0]).toEqual(expect.objectContaining({ error: expect.stringContaining("Overloaded") }));
+  expect(failed[0]).toEqual(
+    expect.objectContaining({ error: expect.stringContaining("Overloaded") }),
+  );
 });
