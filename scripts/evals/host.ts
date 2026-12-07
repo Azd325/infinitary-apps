@@ -22,7 +22,7 @@ import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
-import type { ToolOutput } from "../../src/core/session/tools.ts";
+import type { BoundTool, ToolOutput } from "../../src/core/session/tools.ts";
 import type { PlanPart } from "../../src/shared/planParts.ts";
 import type { RequiredAction } from "../../src/shared/requiredActions.ts";
 import type {
@@ -45,6 +45,8 @@ import { RepoRegistry } from "../../src/core/workspace/repoRegistry.ts";
 import { WorkspaceService } from "../../src/core/workspace/workspaceService.ts";
 import { isolatedWorkspace, unplayedProgram, wireIsolatedHost } from "../replay/isolatedHost.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
+import { commandShell } from "./commandShell.ts";
+import { armSwitch, toolArm } from "./toolArm.ts";
 
 /**
  * The Programs skill's body, as a crewmate reads it when it opens the skill: this seat serves only
@@ -325,9 +327,25 @@ export async function approvalHost(
       return session;
     },
   };
+  // The arm this case runs in (docs/account-evaluation.md, "Tools or commands"): in commands the
+  // real switch is on for every runtime, and the shell a crewmate is granted keeps its home view.
+  const arm = toolArm();
+  let appHome: ((command: string) => Record<string, unknown> | Promise<Record<string, unknown>>) | undefined;
   const host = wireIsolatedHost(
     {
       sessions: { pi: crewFactory },
+      appToolCommands: armSwitch(arm),
+      ...(arm === "commands"
+        ? {
+            taskCommands: {
+              grant: () => ({ env: {}, path: [] }),
+              grantAppTools: (_taskId: string, _tools: unknown, home?: typeof appHome) => {
+                appHome = home;
+                return { env: {}, path: [] };
+              },
+            },
+          }
+        : {}),
       bind: async () => stubBinding,
       sessionSpec: (spec) => {
         // Task folders sit under the scratch directory, which differs per
@@ -658,17 +676,27 @@ export async function approvalHost(
     );
     return { text: JSON.stringify(lines) };
   };
-  const tools = spec.tools
-    .filter((tool) => allowed.includes(tool.name))
-    .map((tool) => ({
-      ...tool,
-      run: async (args: unknown) => {
-        if (tool.name === "app_state" && appActions.length) return connectedAppState(args);
-        const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
-        await settled();
-        return answer;
-      },
-    }));
+  const caseTool = (tool: BoundTool): BoundTool => ({
+    ...tool,
+    run: async (args: unknown) => {
+      if (tool.name === "app_state" && appActions.length) return connectedAppState(args);
+      const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
+      await settled();
+      return answer;
+    },
+  });
+  const tools = spec.tools.filter((tool) => allowed.includes(tool.name)).map(caseTool);
+  // A builder served commands holds its app tools in its shell; this seat has none, so it is
+  // served the stand-in that runs only those commands, over the same case tools.
+  const held = test.role === "builder" ? spec.appCommands : undefined;
+  if (held)
+    tools.push(
+      commandShell({
+        appTools: held.filter((tool) => allowed.includes(tool.name)).map(caseTool),
+        ...(appHome ? { appHome } : {}),
+      }),
+    );
+  const { appCommands: _held, ...seat } = spec;
   if (test.role === "firstmate" && spec.shape.turns === "rolling")
     spec.shape.record.stamp = firstmateContractStamp(tools);
   let observedStarts = starts.length;
@@ -761,7 +789,7 @@ export async function approvalHost(
       }
       return "success";
     },
-    spec: { ...spec, tools, builtins: "none" } satisfies SessionSpec as SessionSpec,
+    spec: { ...seat, tools, builtins: "none" } satisfies SessionSpec as SessionSpec,
     prompt,
     ids: names,
     starts,
