@@ -5,7 +5,12 @@ import {
   FIXTURES,
   evaluation as picturesEvaluation,
 } from "../scripts/evals/beforeAfterPictures.ts";
-import { reachedToolOf, SHELL_STAND_IN, shellCallOf } from "../scripts/evals/commandShell.ts";
+import {
+  commandShell,
+  reachedToolOf,
+  SHELL_STAND_IN,
+  shellCallOf,
+} from "../scripts/evals/commandShell.ts";
 import { approvalHost } from "../scripts/evals/host.ts";
 import { evaluation as readerEvaluation } from "../scripts/evals/intakeReplayReader.ts";
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend.ts";
@@ -19,7 +24,8 @@ import {
   type ToolArm,
 } from "../scripts/evals/toolArm.ts";
 import { isBridgedAppTool } from "../src/core/axi/appToolRegistry.ts";
-import type { ToolOutput } from "../src/core/session/tools.ts";
+import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools.ts";
+import type { BoundTool, ToolOutput } from "../src/core/session/tools.ts";
 import { options } from "./helpers/accountEvalRun.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
@@ -219,16 +225,35 @@ describe("the shell stand-in", () => {
     });
   });
 
-  it("keeps each of two calls run at once to its own exit code", async () => {
-    await withShell(async (run) => {
-      const [good, bad] = await Promise.all([
-        run("infinitary-task-axi progress --text 'First line'"),
-        run("infinitary-task-axi progress --plan nope"),
-      ]);
-      expect(shellCallOf(good)).toMatchObject({ exitCode: 0, kind: "call" });
-      expect(shellCallOf(bad)).toMatchObject({ kind: "malformed" });
-      expect(shellCallOf(bad)!.exitCode).not.toBe(0);
+  it("keeps each call's exit code and the evaluation's own when a message runs two at once", async () => {
+    // Both calls wait on one gate, so the refusal's exit code is set while the other call runs.
+    let open!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
     });
+    const appTools = crewmateToolsFor("commands")
+      .filter((tool) => tool.name === "note_progress" || tool.name === "report")
+      .map(
+        (tool): BoundTool => ({
+          name: tool.name,
+          label: tool.name,
+          description: tool.description,
+          parameters: tool.parameters,
+          run: async () => {
+            await gate;
+            if (tool.name === "report") throw new Error("Report refused: nothing was verified.");
+            return { text: "Noted on your task's timeline." };
+          },
+        }),
+      );
+    const shell = commandShell({ appTools });
+    const before = process.exitCode;
+    const refused = shell.run({ command: "infinitary-task-axi report --text 'Done'" });
+    const noted = shell.run({ command: "infinitary-task-axi progress --text 'Reading the log'" });
+    open();
+    expect(shellCallOf(await refused)).toMatchObject({ kind: "call", exitCode: 1 });
+    expect(shellCallOf(await noted)).toMatchObject({ kind: "call", exitCode: 0 });
+    expect(process.exitCode).toBe(before);
   });
 
   it("answers a help read, a malformed call, another program and a pipe without running a tool", async () => {
