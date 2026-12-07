@@ -173,7 +173,8 @@ try {
 
   // INF-9584's approved plan (part eval-arms): careful behavior runs with tools or commands, and its
   // consent cases must never miss with commands, so the commands packet must serve the Careful
-  // contract and every brief in command words. One clean Git fixture and one module-runner child.
+  // contract and every brief in command words. One clean Git fixture and one module-runner child;
+  // fastest measured run 2.3 s, so its budget is 15 s (docs/test-cohorts.md, "Budgets").
   it("prepares the packet in each arm's words and records the arm on its sheet", async () => {
     const { root, options } = await cleanRepo("inf-careful-arms-");
     const driver = join(root, "arms.mjs");
@@ -208,5 +209,5 @@ try {
         }
       }
     }
-  }, 10_000);
+  }, 15_000);
 });
