@@ -51,8 +51,8 @@ export function applyToolArm(arm: ToolArm, env: NodeJS.ProcessEnv = process.env)
 const current = new AsyncLocalStorage<ToolArm>();
 
 /**
- * Prepare a case's host in `arm`. A module's own host wraps the shared isolated host
- * (`approvalHost`), which reads the arm from here, so every module runs in either arm unchanged.
+ * Prepare a case's host in `arm`: the shared isolated host (`approvalHost`) reads the arm from
+ * here, and the runner then serves each prepared host in its arm (`servedInArm`).
  */
 export function inToolArm<T>(arm: ToolArm, work: () => T): T {
   return current.run(arm, work);
