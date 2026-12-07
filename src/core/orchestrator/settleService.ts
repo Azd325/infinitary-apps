@@ -1347,7 +1347,7 @@ export class SettleService {
     );
     // Only the captain's own click leaves them with no card to read (INF-2913).
     const clicked = actor === "captain" && authorization?.issuer !== "autonomy";
-    this.reportOutcome(taskId, title, mode, confirm, result, kept?.wait, clicked);
+    this.reportOutcome(taskId, title, mode, confirm, result, kept?.wait, clicked, actor);
     return result;
   }
 
@@ -1431,6 +1431,7 @@ export class SettleService {
     result: SettleOutcome,
     kept: MergeWait | undefined,
     clicked = true,
+    actor?: MergeActor,
   ): void {
     // The persistent feed is always a receipt of the outcome; the wake below
     // is what makes a refusal actionable. The card that triggered this
@@ -1483,7 +1484,7 @@ export class SettleService {
     // A clicked card's steps the merge filed none of wake it too, naming them.
     const unfiled =
       wentThrough && afterMerge.length === 0 && firstmateSteps.length === 0
-        ? this.unfiledShownSteps(taskId)
+        ? this.unfiledShownSteps(taskId, actor)
         : [];
     if (
       wentThrough &&
@@ -1510,16 +1511,18 @@ export class SettleService {
    * merge that went through filed none of them: the click trusted they
    * follow, so the task's record says so, once. Read from the clicked offer
    * as recorded, never from the story the merge read, which is what missed
-   * them. The click is the one the filing read, which weighs who closed
-   * the task (`captainMergeCard`). Empty when no click of the captain's
-   * merged it or the card showed no step.
+   * them. The click is the one the filing read (`captainMergeCard`), which
+   * weighs who merged: the close's actor when the merge closed the task,
+   * else this settle's `actor`, as a merge that keeps the task open hands
+   * it to the filing (`finishContinued`). Empty when no click of the
+   * captain's merged it or the card showed no step.
    */
-  private unfiledShownSteps(taskId: string): AfterMergeShown[] {
+  private unfiledShownSteps(taskId: string, actor: MergeActor | undefined): AfterMergeShown[] {
     const record = this.host.tasks.get(taskId);
     const closing = record?.closedReason ? CLOSE_EVENT_KIND[record.closedReason] : undefined;
     const closedBy = closing
       ? this.host.tasks.timeline(taskId).findLast((event) => event.kind === closing)?.actor
-      : undefined;
+      : actor && closeActor(actor);
     const card = record && captainMergeCard(record, closedBy);
     if (!card) return [];
     const shown = this.host.offeredAfterMerge?.(card.id, card.offerId) ?? [];

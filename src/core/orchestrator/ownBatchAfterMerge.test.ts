@@ -237,4 +237,48 @@ describe("the after-merge steps of a change that merges with its batch", () => {
       `"${RULE_STEP.title}" (yours, a change in the app): ${RULE_STEP.goal}`,
     );
   });
+
+  // The review's G1: a merge with no kept approval (a local branch, or a host with no
+  // checks) that leaves its task open closes nothing, so who merged comes from the settle.
+  it("records and names the steps of the captain's own click on a merge that keeps the task open", async () => {
+    const at = home();
+    const kept = keptMerge(at);
+    kept.stack.put({
+      id: CARD,
+      taskId: TASK,
+      author: "crewmate",
+      priority: 30,
+      title: STORY.title,
+      meta: TASK,
+      body: "<h3>Why</h3><p>A date with a time zone was read an hour off.</p>",
+      actions: [{ id: "merge", label: "Merge", default: true }],
+      afterMerge: SHOWN,
+      status: "ready",
+      createdAt: 1_000,
+    });
+    const offerId = kept.stack.get(CARD)?.offerId as string;
+    seedDelivery(at.tasks, TASK, { mergeClick: { cardId: CARD, offerId, at: 1_001 } });
+    const merged = (actor: "captain" | "app") =>
+      kept.settle.reportOutcome(
+        TASK,
+        STORY.title,
+        "merge-pr",
+        undefined,
+        { ok: true, continued: true, text: "Merged" },
+        undefined,
+        actor === "captain",
+        actor,
+      );
+
+    merged("app");
+    expect(settledWakes(kept).flatMap((wake) => wake.unfiledSteps ?? [])).toEqual([]);
+
+    merged("captain");
+    expect(at.tasks.get(TASK)?.status).not.toBe("done");
+    const [wake] = settledWakes(kept).filter((facts) => facts.unfiledSteps);
+    expect(wake?.unfiledSteps).toEqual(SHOWN);
+    expect(
+      at.tasks.timeline(TASK).filter((event) => event.data && "afterMergeUnfiled" in event.data),
+    ).toHaveLength(1);
+  });
 });
