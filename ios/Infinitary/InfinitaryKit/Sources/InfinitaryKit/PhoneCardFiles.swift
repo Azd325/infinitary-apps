@@ -183,7 +183,9 @@ public enum PhoneCardFileFetch {
 @MainActor @Observable public final class PhoneCardFileOpening {
     public private(set) var reading: (id: String, received: Int)?
     public private(set) var failures: [String: String] = [:]
-    /// The panel's kept file last asked for (`startKept`), which the strip under the panel names; nil on a card's rows.
+    /// The id of the panel's kept file last asked for (`startKept`), whose strip shows under the panel from the press.
+    public private(set) var keptID: String?
+    /// That file once its first piece named it; nil while the first piece is on its way, and on a card's rows.
     public private(set) var kept: PhoneCardFile?
     /// The viewer's binding: its close sets nil, which removes the copy it showed.
     public var shown: URL? {
@@ -195,8 +197,6 @@ public enum PhoneCardFileFetch {
     }
     @ObservationIgnored private let store: PhoneCardFileStore
     @ObservationIgnored private let leftovers: PhoneCardFileLeftovers
-    /// A panel's first piece is on its way: a second show waits for nothing and answers no.
-    @ObservationIgnored private var asking = false
 
     public init(store: PhoneCardFileStore = .shared) {
         self.store = store
@@ -208,30 +208,42 @@ public enum PhoneCardFileFetch {
 
     /// `read` asks the computer for the piece of `file` at an offset (`inf:cards:file`).
     public func start(_ file: PhoneCardFile, read: @escaping @Sendable (Int) async throws -> PhoneJSON) {
-        begin(file, read: read, words: { $0.localizedDescription })
+        begin(file.id, words: { $0.localizedDescription }) { (file, read) }
     }
 
     /// A panel's `files.show` (docs/ios.md, "Files a panel shows"): `read` asks the computer for the piece of the kept
-    /// file `id` at an offset (`inf:plugins:kept-file`). The first piece names the file, and the read goes on from it as
-    /// a card's does. True once that piece names the file asked for and the read goes on; false, with nothing read
-    /// further and nothing kept, when one already reads or shows, the computer refuses, or the piece is not that file.
-    public func startKept(_ id: String, read: @escaping @Sendable (Int) async throws -> PhoneJSON) async -> Bool {
-        guard !asking, reading == nil, shown == nil, PhonePanelKeptFile.isID(id) else { return false }
-        asking = true
-        defer { asking = false }
-        guard let first = try? await read(0), let file = PhonePanelKeptFile.file(id, first: first) else { return false }
-        kept = file
-        begin(file, read: { offset in offset == 0 ? first : try await read(offset) }, words: PhoneCardFileRefusal.panelWords)
-        return true
+    /// file `id` at an offset (`inf:plugins:kept-file`). From the press the strip waits with Cancel, since a read waits
+    /// for the computer to be in reach; the first piece names the file, and the read goes on from it as a card's does.
+    /// `answer` hears true once that piece names the file asked for, and false when one already reads or shows, or
+    /// Cancel, the page going, a refusal or a piece that is not that file stopped it first. It is a callback, never an
+    /// await, so a page that goes while the computer is out of reach takes this, and the read, with it.
+    public func startKept(_ id: String, read: @escaping @Sendable (Int) async throws -> PhoneJSON,
+                          answer: @escaping @MainActor (Bool) -> Void) {
+        guard reading == nil, shown == nil, PhonePanelKeptFile.isID(id) else { answer(false); return }
+        keptID = id; kept = nil
+        begin(id, words: PhoneCardFileRefusal.panelWords, named: answer) { [weak self] in
+            let first = try await read(0)
+            guard let file = PhonePanelKeptFile.file(id, first: first) else { throw PhoneCardFileRefusal.mismatch }
+            await self?.named(file)
+            return (file, { offset in offset == 0 ? first : try await read(offset) })
+        }
     }
 
-    private func begin(_ file: PhoneCardFile, read: @escaping @Sendable (Int) async throws -> PhoneJSON,
-                       words: @escaping @Sendable (Error) -> String) {
+    /// `name` finds the file and how to read it; `named` hears, once, whether it did. The whole of it runs in the one
+    /// read Cancel and the owner's going stop.
+    private func begin(_ id: String, words: @escaping @Sendable (Error) -> String,
+                       named: @escaping @MainActor (Bool) -> Void = { _ in },
+                       name: @escaping @Sendable () async throws -> (PhoneCardFile, @Sendable (Int) async throws -> PhoneJSON)) {
         let store = store
-        failures[file.id] = nil
-        reading = (file.id, 0)
+        failures[id] = nil
+        reading = (id, 0)
         leftovers.fetch = Task { [weak self] in
+            var answered = false
+            defer { if !answered { named(false) } }
             do {
+                let (file, read) = try await name()
+                try Task.checkCancellation()
+                answered = true; named(true)
                 let copy = try await PhoneCardFileFetch.fetch(file, into: store, read: read, progress: { [weak self] received in
                     await self?.heard(file.id, received)
                 })
@@ -243,9 +255,13 @@ public enum PhoneCardFileFetch {
             } catch {
                 guard !Task.isCancelled, let self else { return }
                 reading = nil; leftovers.fetch = nil
-                failures[file.id] = words(error)
+                failures[id] = words(error)
             }
         }
+    }
+
+    private func named(_ file: PhoneCardFile) {
+        if keptID == file.id { kept = file }
     }
 
     public func cancel() {

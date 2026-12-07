@@ -342,12 +342,9 @@ import SwiftUI
             }
             let panelID = panel.id
             let session = session
-            Task {
-                let shown = await files.startKept(id) { offset in
-                    try await session.panelAsk(.pluginsKeptFile, [.string(panelID), .string(id), .number(Double(offset))])
-                }
-                replyHandler(shown, nil)
-            }
+            files.startKept(id, read: { offset in
+                try await session.panelAsk(.pluginsKeptFile, [.string(panelID), .string(id), .number(Double(offset))])
+            }, answer: { replyHandler($0, nil) })
         case "ask":
             guard let name = payload["channel"].text, let channel = PhonePanelRequest(rawValue: name), Self.pageAsks.contains(channel),
                   owns(channel, payload["args"].list) else {

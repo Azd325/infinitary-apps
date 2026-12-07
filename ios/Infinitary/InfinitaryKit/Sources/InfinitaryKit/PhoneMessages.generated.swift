@@ -2837,6 +2837,7 @@ public enum PhoneMessages {
     public static func `phonePairRefused`() -> String { PhoneWords.format("phonePairRefused", []) }
     public static func `phonePairUpdateMac`() -> String { PhoneWords.format("phonePairUpdateMac", []) }
     public static func `phonePanelFileMismatch`() -> String { PhoneWords.format("phonePanelFileMismatch", []) }
+    public static func `phonePanelFileWaiting`() -> String { PhoneWords.format("phonePanelFileWaiting", []) }
     public static func `phonePanelIntegrity`() -> String { PhoneWords.format("phonePanelIntegrity", []) }
     public static func `phonePanelNotServed`() -> String { PhoneWords.format("phonePanelNotServed", []) }
     public static func `phonePanelUnreadable`() -> String { PhoneWords.format("phonePanelUnreadable", []) }
@@ -9163,6 +9164,7 @@ extension PhoneWords {
         "phonePairRefused": [],
         "phonePairUpdateMac": [],
         "phonePanelFileMismatch": [],
+        "phonePanelFileWaiting": [],
         "phonePanelIntegrity": [],
         "phonePanelNotServed": [],
         "phonePanelUnreadable": [],

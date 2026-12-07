@@ -45,6 +45,12 @@ struct PhonePanelKeptFileTests {
         (try? FileManager.default.contentsOfDirectory(atPath: store.root.path)) ?? []
     }
 
+    /// The page's `files.show`: what `startKept` answers it.
+    @MainActor private func show(_ opening: PhoneCardFileOpening, _ id: String = Self.id,
+                                 read: @escaping @Sendable (Int) async throws -> PhoneJSON) async -> Bool {
+        await withCheckedContinuation { answered in opening.startKept(id, read: read) { answered.resume(returning: $0) } }
+    }
+
     private actor Asked {
         var offsets: [Int] = []
         func add(_ offset: Int) { offsets.append(offset) }
@@ -55,7 +61,7 @@ struct PhonePanelKeptFileTests {
         defer { store.sweep() }
         let asked = Asked()
         let opening = PhoneCardFileOpening(store: store)
-        let started = await opening.startKept(Self.id) { offset in
+        let started = await show(opening) { offset in
             await asked.add(offset)
             return Self.piece(Self.report, at: offset)
         }
@@ -77,30 +83,81 @@ struct PhonePanelKeptFileTests {
         let other = Data("%PDF-1.4\n% another report\n".utf8)
         let asked = Asked()
         let opening = PhoneCardFileOpening(store: store)
-        let started = await opening.startKept(Self.id) { offset in
+        let started = await show(opening) { offset in
             await asked.add(offset)
             return Self.piece(other, at: offset)
         }
         #expect(!started)
         #expect(await asked.offsets == [0])
         #expect(opening.kept == nil && opening.reading == nil && opening.shown == nil)
+        #expect(opening.failures[Self.id] == PhoneMessages.phonePanelFileMismatch())
         #expect(leftovers(store).isEmpty)
     }
 
-    @Test @MainActor func aRefusedFirstPieceOpensNothing() async throws {
+    /// The strip showed from the press, so a refused first piece leaves the computer's words under it.
+    @Test @MainActor func aRefusedFirstPieceSaysWhyAndOpensNothing() async throws {
         let store = scratchStore()
         defer { store.sweep() }
         let opening = PhoneCardFileOpening(store: store)
-        let started = await opening.startKept(Self.id) { _ in throw PhoneError.refused("This panel keeps no such file.") }
+        let started = await show(opening) { _ in throw PhoneError.refused("This panel keeps no such file.") }
         #expect(!started)
-        #expect(opening.kept == nil && opening.failures.isEmpty)
+        #expect(opening.kept == nil && opening.reading == nil && opening.shown == nil)
+        #expect(opening.failures[Self.id] == "This panel keeps no such file.")
+        #expect(leftovers(store).isEmpty)
+    }
+
+    /// The captain's answer to the review of this part: with the computer out of reach, the strip shows from the press
+    /// with Cancel, and Cancel stops the wait and answers the page no.
+    @Test(.timeLimit(.minutes(1))) @MainActor func aShowWhileTheComputerIsOutOfReachWaitsWithCancel() async throws {
+        let store = scratchStore()
+        defer { store.sweep() }
+        let (answers, answer) = AsyncStream<Bool>.makeStream()
+        let (asked, ask) = AsyncStream<Void>.makeStream()
+        let opening = PhoneCardFileOpening(store: store)
+        opening.startKept(Self.id, read: { _ in
+            ask.yield()
+            // Out of reach for longer than the test may run: only Cancel or the page going ends the wait.
+            try await Task.sleep(for: .seconds(3600))
+            return .null
+        }, answer: { answer.yield($0) })
+        #expect(opening.keptID == Self.id && opening.kept == nil)
+        #expect(opening.reading?.id == Self.id && opening.reading?.received == 0)
+        for await _ in asked { break }
+        opening.cancel()
+        var heard: [Bool] = []
+        for await started in answers { heard.append(started); break }
+        #expect(heard == [false])
+        #expect(opening.reading == nil && opening.shown == nil && opening.failures.isEmpty)
+        #expect(leftovers(store).isEmpty)
+    }
+
+    /// A page that goes while its show waits takes the read with it, and the page hears no.
+    @Test(.timeLimit(.minutes(1))) @MainActor func aPageThatGoesWhileItsShowWaitsStopsTheRead() async throws {
+        let store = scratchStore()
+        defer { store.sweep() }
+        let (answers, answer) = AsyncStream<Bool>.makeStream()
+        let (asked, ask) = AsyncStream<Void>.makeStream()
+        var opening: PhoneCardFileOpening? = PhoneCardFileOpening(store: store)
+        weak var gone = opening
+        opening?.startKept(Self.id, read: { _ in
+            ask.yield()
+            // Out of reach for longer than the test may run: only Cancel or the page going ends the wait.
+            try await Task.sleep(for: .seconds(3600))
+            return .null
+        }, answer: { answer.yield($0) })
+        for await _ in asked { break }
+        opening = nil
+        var heard: [Bool] = []
+        for await started in answers { heard.append(started); break }
+        #expect(heard == [false])
+        #expect(gone == nil)
         #expect(leftovers(store).isEmpty)
     }
 
     @Test @MainActor func anIdThatIsNotAKeptFilesIsNeverAsked() async throws {
         let opening = PhoneCardFileOpening(store: scratchStore())
         for id in ["", "../reports", Self.id.uppercased(), String(Self.id.dropLast()), Self.sha256(Self.report)] {
-            let started = await opening.startKept(id) { _ in
+            let started = await show(opening, id) { _ in
                 Issue.record("\(id) was asked for")
                 return .null
             }
@@ -113,14 +170,14 @@ struct PhonePanelKeptFileTests {
         defer { store.sweep() }
         let (held, hold) = AsyncStream<Void>.makeStream()
         let opening = PhoneCardFileOpening(store: store)
-        let started = await opening.startKept(Self.id) { offset in
+        let started = await show(opening) { offset in
             if offset > 0 { hold.yield(); try await Task.sleep(for: .seconds(60)) }
             return Self.piece(Self.report, at: offset)
         }
         #expect(started)
         let read = try #require(opening.pending)
         for await _ in held { break }
-        let second = await opening.startKept(Self.id) { offset in Self.piece(Self.report, at: offset) }
+        let second = await show(opening) { offset in Self.piece(Self.report, at: offset) }
         #expect(!second)
         #expect(opening.reading?.received == 1_048_576)
         opening.cancel()
@@ -136,7 +193,7 @@ struct PhonePanelKeptFileTests {
         changed[changed.count - 10] = UInt8(ascii: "9")
         let sent = changed
         let opening = PhoneCardFileOpening(store: store)
-        let started = await opening.startKept(Self.id) { offset in Self.piece(sent, at: offset, sha256: Self.sha256(Self.report)) }
+        let started = await show(opening) { offset in Self.piece(sent, at: offset, sha256: Self.sha256(Self.report)) }
         #expect(started)
         await opening.pending?.value
         #expect(opening.failures[Self.id] == PhoneMessages.phonePanelFileMismatch())
@@ -179,21 +236,16 @@ struct PhonePanelKeptFileTests {
                 let store = scratchStore()
                 defer { store.sweep() }
                 let opening = PhoneCardFileOpening(store: store)
-                let started = await opening.startKept(Self.id) { offset in
+                let started = await show(opening) { offset in
                     let answer = Self.piece(report, at: offset, sha256: sha)
                     return offset == faultAt ? Self.faulted(fault, answer, at: offset) : answer
                 }
                 await opening.pending?.value
                 #expect(opening.shown == nil, "\(fault) at \(faultAt) showed a copy")
-                // A first piece at another offset names no file, so nothing opens; every other fault stops the read
-                // with the panel's own words, the first piece's included, since later pieces and the whole file are
-                // checked against what it named.
-                if faultAt == 0 && fault == .offset {
-                    #expect(!started, "\(fault) at the first piece opened")
-                } else {
-                    #expect(started, "\(fault) at \(faultAt) did not start")
-                    #expect(opening.failures[Self.id] == PhoneMessages.phonePanelFileMismatch(), "\(fault) at \(faultAt)")
-                }
+                // A first piece at another offset names no file; every other fault stops the read after it named one,
+                // since later pieces and the whole file are checked against what it named. Each says the panel's words.
+                #expect(started == !(faultAt == 0 && fault == .offset), "\(fault) at \(faultAt) answered \(started)")
+                #expect(opening.failures[Self.id] == PhoneMessages.phonePanelFileMismatch(), "\(fault) at \(faultAt)")
                 #expect(leftovers(store).isEmpty, "\(fault) at \(faultAt) left a copy")
                 cases += 1
             }
