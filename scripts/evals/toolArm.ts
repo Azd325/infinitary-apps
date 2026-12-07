@@ -102,10 +102,10 @@ export function inCommandWords(text: string): string {
 
 /** What `servedInArm` reads and rewrites of a prepared case host. */
 type ArmSeat = {
-  spec: { tools: BoundTool[]; instructions: { base: string } & Record<string, unknown> };
+  spec: { tools: readonly BoundTool[]; instructions: { base: string } };
   prompt: string;
   fenced?: boolean;
-  commands?: { home?: AppToolGrant["appHome"]; note?: string };
+  commands?: { home?: AppToolGrant["appHome"] | undefined; note?: string | undefined } | undefined;
 };
 
 /**
@@ -123,7 +123,7 @@ export function servedInArm<H extends ArmSeat>(arm: ToolArm, role: "firstmate" |
   const note = appCommandsNote(held) ?? "";
   const rendered = (text: string) => inCommandWords(text);
   const instructions = Object.fromEntries(
-    Object.entries(host.spec.instructions).map(([key, value]) => [
+    Object.entries(host.spec.instructions as Record<string, unknown>).map(([key, value]) => [
       key,
       typeof value === "string" ? rendered(value) : value,
     ]),

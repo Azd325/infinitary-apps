@@ -125,7 +125,7 @@ function carried(entries: readonly Entry[], callId: string): boolean {
  * The forked session's id for a case, the same on every run, so the sheet's hash of a fork names
  * the same fork when the captain's approved run reads it again.
  */
-export function caseSessionId(caseId: string): string {
+export function caseSessionId(caseId: string): `${string}-${string}-${string}-${string}-${string}` {
   const h = createHash("sha256").update(`next-call:${caseId}`).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
