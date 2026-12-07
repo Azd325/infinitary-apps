@@ -10,7 +10,7 @@ import {
   startStrictMessages,
 } from "../../../tests/helpers/strictClaudeMessages";
 import { type CustomConnectionCandidate, checkCustomApiModel } from "./customApiCheck";
-import { customCapabilities } from "./customApiModels";
+import { customCapabilities, customCapabilityProfiles } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
 
 /**
@@ -115,20 +115,15 @@ describe("INF-9830 lab: a Claude reasoning profile on Anthropic Messages", () =>
       }
     });
 
-  it("saves each Anthropic profile in Pi's bundled catalog", async () => {
+  it("saves each Anthropic profile the form offers", async () => {
     const saved: Record<string, boolean> = {};
-    for (const id of [
-      "claude-opus-5-5",
-      "claude-sonnet-5-5",
-      "claude-haiku-5-5",
-      "claude-opus-5",
-      "claude-fable-5-1",
-      "claude-fable-5-2",
-      "claude-fable-5",
-      "claude-opus-4-8",
-      "claude-opus-4-7",
-      "claude-sonnet-5",
-    ]) {
+    const ids = customCapabilityProfiles()
+      .filter(
+        ({ protocol, id }) => protocol === "anthropic-messages" && id.startsWith("anthropic/"),
+      )
+      .map(({ id }) => id.slice("anthropic/".length));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) {
       const server = await messagesServer();
       saved[id] = await checkCustomApiModel(
         profiled("anthropic-messages", server.baseUrl, id, `anthropic/${id}`, "short"),

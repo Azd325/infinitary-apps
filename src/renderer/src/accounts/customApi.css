@@ -53,6 +53,7 @@
   overflow-wrap: anywhere;
 }
 .fm-custom-field-error[data-custom-reasoning-refused] {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
