@@ -531,6 +531,22 @@ describe("renderWake", () => {
     expect(REVIEW_NEW_HEAD_NEXT.returned).toContain("not to repeat the handoff.");
     expect(REVIEW_NEW_HEAD_NEXT.spent).toContain("did not return this report");
     expect(REVIEW_NEW_HEAD_NEXT.none).toContain("steer the reviewer");
+    // INF-9867, the captain's loop-bound choice: the card turn never settles
+    // back to the builder a finding its same-version answer disputes.
+    expect(
+      renderWake({
+        facts: {
+          kind: "review-handoff",
+          from: "FI3-8",
+          head: "0123456789ab",
+          stage: "card",
+          excerpt: "Your review holds a finding for the captain.",
+          findings: ["F1 warning src/x.ts:12 the builder disputes this - ask-user"],
+        },
+      }),
+    ).toContain(
+      "Never settle that way a finding the builder's answer at the same version disputes, or says it cannot make: it stays on the card for the captain.",
+    );
     expect(report({ key: "FI3-9", verdict: "blocked" })).toContain(
       "Its open review FI3-9 last returned blocked at an unrecorded head.",
     );
