@@ -202,11 +202,12 @@ test("a connection's block says its month and Add prices opens the model's Name 
     // the home's own reading, checked here to be at least one.
     const spend = async (label: string) => {
       const accountId = await block(label).getAttribute("data-account-spend");
-      // Opening Intelligence refreshes the snapshot; the one read before it may hold no month yet.
+      // The month is stamped when the snapshot is, and a reply's usage is
+      // booked after its answer shows, so each read refreshes it.
       let row: AccountSpend | undefined;
       await expect
         .poll(async () => {
-          row = (await page.evaluate(() => window.infinitary.quota.snapshot()))?.spend?.find(
+          row = (await page.evaluate(() => window.infinitary.quota.refresh()))?.spend?.find(
             (entry) => entry.accountId === accountId,
           );
           return row?.records ?? 0;
