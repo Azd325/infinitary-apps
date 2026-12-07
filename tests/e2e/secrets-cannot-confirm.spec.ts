@@ -285,13 +285,22 @@ test("Secrets needing recovery on a computer that cannot confirm the person says
       });
     const before = await read();
     expect(["lost", "tampered"]).toContain(before.availability);
+    // The way out follows how this computer installed the app, which differs by platform.
+    const install = await home.app.evaluate(
+      async () =>
+        (
+          (await (
+            globalThis as SecretsJourneyGlobal
+          ).secretsJourney.core.services.secrets.view()) as SecretsView
+        ).install,
+    );
 
     const offered = async (page: Page, there: string | null, note: string) => {
       await openSecretsPage(page);
       const section = settingsSection(page, "secrets");
       const notice = section.locator("[data-secrets-recovery-cannot-confirm]");
       await expect(notice).toContainText(SECRETS_RECOVERY_WORDS.cannotConfirm(there));
-      await expect(notice).toContainText(SECRETS_CREW_OFF_WORDS.wayOut(undefined));
+      await expect(notice).toContainText(SECRETS_CREW_OFF_WORDS.wayOut(install));
       await expect(section.getByText(SECRETS_RECOVERY_WORDS.needed(there))).toHaveCount(0);
       const startOver = section.getByRole("button", {
         name: SECRETS_RECOVERY_WORDS.startOverButton,
