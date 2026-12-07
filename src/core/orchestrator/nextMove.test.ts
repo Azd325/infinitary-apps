@@ -842,64 +842,71 @@ describe("the next-move check (INF-3846 piece 2)", () => {
     // before the end of the turn that filed it was handled, and every filing
     // one turn's end names comes due in the same pass. Every case on the grid
     // below runs on the real check, minute by minute, and a later reporting
-    // turn of the origin follows each, which must not wake it again.
-    it("wakes once per filing, never before its turn's end was handled, and every filing one turn made in the same pass: every case of two filings up to 9 minutes apart, a report or a provider failure up to 2 minutes later, handling up to 12 minutes after it and a later report", async () => {
-      const filingMinutes = [0, 3, 6, 9];
-      const stall = STALL_WAKE_MS / minutes(1);
-      const handle = async (h: ReturnType<typeof harness>, minute: number) => {
-        const waiting = h.inbox.pending(FIRSTMATE_RECIPIENT, Number.POSITIVE_INFINITY);
-        h.inbox.markDelivered(waiting.map((row) => row.id));
-        h.inbox.ack(waiting.map((row) => row.id));
-        h.supervisor.watch.reconcileIdle(h.start + minutes(minute));
-        await settle();
-      };
-      const report = async (h: ReturnType<typeof harness>, taskId: string) => {
-        h.crewmate.emit({ type: "assistant_delta", taskId, text: "Filed two." });
-        h.crewmate.emit({ type: "turn_end", taskId });
-        h.crewmate.finishPrompt();
-        await settle();
-      };
-      for (const first of filingMinutes)
-        for (const second of filingMinutes.filter((minute) => minute >= first))
-          for (const ending of ["report", "failure"] as const)
-            for (const endDelay of [0, 2])
-              for (const handlingDelay of [0, 5, 12]) {
-                const name = `filed at ${first} and ${second}, a ${ending} ${endDelay} later, handled ${handlingDelay} after`;
-                const h = harness("paused");
-                const { origin, filings } = await filed(h, ["First of two", "Second of two"], {
-                  reported: false,
-                  at: [first, second],
-                });
-                if (!origin) throw new Error(name);
-                const ended = second + endDelay;
-                const handled = ended + handlingDelay;
-                // The first settle time after both the turn's end and its handling.
-                const due = Math.max(ended + stall, handled);
-                const later = due + 5;
-                for (let minute = second; minute <= due + 20; minute++) {
-                  if (minute > second) await h.at(minutes(minute));
-                  if (minute === ended) {
-                    if (ending === "report") await report(h, origin.id);
-                    else await failTurn(h.crewmate, origin.id);
-                  }
-                  if (minute === handled) await handle(h, minute);
-                  if (minute === later) {
-                    await h.supervisor.steer.steerCrewmate(origin.id, "Go on with the fix.");
-                    await settle();
-                    await report(h, origin.id);
-                    expect(
-                      h.tasks.turns.firstTurnEndAtSince(origin.id, h.start + minutes(later)),
-                      `${name}: the later turn reported`,
-                    ).toBeDefined();
-                    await handle(h, minute);
-                  }
-                  const expected = minute >= due ? 1 : 0;
-                  for (const filing of filings)
-                    expect(filingTold(h, filing.id), `${name}, minute ${minute}`).toHaveLength(
-                      expected,
-                    );
-                }
+    // turn of the origin follows each, which must not wake it again. One test
+    // per way the turn ends and per delay, each running every pair of filing
+    // minutes, keeps each well inside a slow runner's per-test limit.
+    const endings = (["report", "failure"] as const).flatMap((ending) =>
+      [0, 2].flatMap((endDelay) =>
+        [0, 5, 12].map((handlingDelay) => [ending, endDelay, handlingDelay] as const),
+      ),
+    );
+    it.each(endings)(
+      "wakes once per filing, never before its turn's end was handled, and every filing one turn made in the same pass: every pair of filings up to 9 minutes apart, a %s %i minutes later, handled %i minutes after it, and a later report",
+      async (ending, endDelay, handlingDelay) => {
+        const filingMinutes = [0, 3, 6, 9];
+        const stall = STALL_WAKE_MS / minutes(1);
+        const handle = async (h: ReturnType<typeof harness>, minute: number) => {
+          const waiting = h.inbox.pending(FIRSTMATE_RECIPIENT, Number.POSITIVE_INFINITY);
+          h.inbox.markDelivered(waiting.map((row) => row.id));
+          h.inbox.ack(waiting.map((row) => row.id));
+          h.supervisor.watch.reconcileIdle(h.start + minutes(minute));
+          await settle();
+        };
+        const report = async (h: ReturnType<typeof harness>, taskId: string) => {
+          h.crewmate.emit({ type: "assistant_delta", taskId, text: "Filed two." });
+          h.crewmate.emit({ type: "turn_end", taskId });
+          h.crewmate.finishPrompt();
+          await settle();
+        };
+        for (const first of filingMinutes)
+          for (const second of filingMinutes.filter((minute) => minute >= first)) {
+            const name = `filed at ${first} and ${second}, a ${ending} ${endDelay} later, handled ${handlingDelay} after`;
+            const h = harness("paused");
+            const { origin, filings } = await filed(h, ["First of two", "Second of two"], {
+              reported: false,
+              at: [first, second],
+            });
+            if (!origin) throw new Error(name);
+            const ended = second + endDelay;
+            const handled = ended + handlingDelay;
+            // The first settle time after both the turn's end and its handling.
+            const due = Math.max(ended + stall, handled);
+            const later = due + 5;
+            for (let minute = second; minute <= due + 20; minute++) {
+              if (minute > second) await h.at(minutes(minute));
+              if (minute === ended) {
+                if (ending === "report") await report(h, origin.id);
+                else await failTurn(h.crewmate, origin.id);
               }
-    });
+              if (minute === handled) await handle(h, minute);
+              if (minute === later) {
+                await h.supervisor.steer.steerCrewmate(origin.id, "Go on with the fix.");
+                await settle();
+                await report(h, origin.id);
+                expect(
+                  h.tasks.turns.firstTurnEndAtSince(origin.id, h.start + minutes(later)),
+                  `${name}: the later turn reported`,
+                ).toBeDefined();
+                await handle(h, minute);
+              }
+              const expected = minute >= due ? 1 : 0;
+              for (const filing of filings)
+                expect(filingTold(h, filing.id), `${name}, minute ${minute}`).toHaveLength(
+                  expected,
+                );
+            }
+          }
+      },
+    );
   });
 });
