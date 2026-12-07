@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { settingFrom } from "@shared/envSettings";
 import { hostEnv } from "../hostEnv";
-import { findOnPath } from "../userBin";
+import { keptProgramLookup } from "../userBin";
 
 /**
  * GitHub CLI's own sign-in, for a person whose organization blocks
@@ -93,6 +93,7 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
   const override = options.packaged
     ? undefined
     : settingFrom(options.env ?? process.env, "GITHUB_CLI")?.trim();
+  const lookup = keptProgramLookup(GITHUB_CLI_NAME);
   return {
     find: () => {
       const found =
@@ -100,7 +101,7 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
           ? override === "none" || override === ""
             ? undefined
             : override
-          : findOnPath(GITHUB_CLI_NAME, hostEnv());
+          : lookup(hostEnv());
       return found && isGitHubCliPath(found) ? found : undefined;
     },
     token: (program, host) => readGitHubCliToken(program, host),

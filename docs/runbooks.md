@@ -114,7 +114,8 @@ The copy starts off, so copying alone changes no served guidance.
 Existing ids and folders are never overwritten, and a linked personal runbooks root is refused.
 
 Edit the copy's files in the personal workspace, directly or through a crewmate working there.
-The global reader validates these plain folders on every read, through the same guidance-only boundary used for installed runbooks.
+The global reader validates these plain folders through the same guidance-only boundary used for installed runbooks.
+Every read walks them afresh, except the offers and the naming rule, which are asked on the core's main thread for every project list and every child's git environment: those answer from the last walk, which is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change.
 Unlike an installer snapshot, the personal folder is the served source: edits reach the next idle boundary or new crew conversation without reinstalling.
 The app never rewrites personal copies on startup or update.
 
