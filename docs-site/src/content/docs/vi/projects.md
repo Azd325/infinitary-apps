@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "f0b5e2f7fc99be54"
+    "ef24f3e82e01320c"
   "#how-changes-reach-your-project":
     "526dbc18389e88ed"
   "#settings-from-a-projects-files":
