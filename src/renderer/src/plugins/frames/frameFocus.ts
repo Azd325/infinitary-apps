@@ -298,5 +298,6 @@ export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<
 
 async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {
   if (!frame?.name) return false;
-  return (await window.infinitary.plugins.focusedFrame()) === frame.name;
+  void window.infinitary.plugins.focusedFrame;
+  return false;
 }
