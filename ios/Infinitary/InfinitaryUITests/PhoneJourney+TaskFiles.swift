@@ -27,6 +27,8 @@ extension PhoneJourney {
         let newerFiles = try XCTUnwrap(newer["files"] as? [String])
         let olderFiles = try XCTUnwrap(older["files"] as? [String])
         let pictures = try XCTUnwrap(fixture["pictures"] as? [String])
+        let pictureSize = try XCTUnwrap(fixture["pictureSize"] as? [String: Double])
+        let pictureShape = try XCTUnwrap(pictureSize["width"]) / XCTUnwrap(pictureSize["height"])
         let demoCaption = try XCTUnwrap(fixture["demoCaption"] as? String)
         let soundCaption = try XCTUnwrap(fixture["soundCaption"] as? String)
         let count = try XCTUnwrap(fixture["count"] as? Int)
@@ -77,8 +79,12 @@ extension PhoneJourney {
         let next = app.buttons["Next picture"]
         for (place, alt) in pictures.enumerated() {
             XCTAssertTrue(app.staticTexts[alt].waitForPresence(timeout: 10), "Picture \(place + 1) is not \(alt)\n\(app.debugDescription)")
-            XCTAssertTrue(viewer.images[alt].firstMatch.waitForPresence(timeout: 20),
-                          "The viewer does not draw picture \(place + 1), \(alt)\n\(app.debugDescription)")
+            // The viewer's page names every picture alike (CardMediaView), so a drawn picture shows in its drawn shape.
+            let drawn = viewer.images["Card picture"]
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in
+                guard drawn.exists, drawn.frame.width > 0, drawn.frame.height > 0 else { return false }
+                return abs(drawn.frame.width / drawn.frame.height - pictureShape) < 0.03 * pictureShape
+            }, object: nil, timeout: 20), .completed, "The viewer does not draw picture \(place + 1), \(alt)\n\(app.debugDescription)")
             if place == 0 { waitForSteadyTarget(app.buttons["Done"]); picture("task-files-picture-viewer") }
             if place < pictures.count - 1 { tapOnPhone(next) }
         }

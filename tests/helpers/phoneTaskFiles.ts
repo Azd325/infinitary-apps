@@ -31,6 +31,7 @@ const GAUGE = [
 ] as const;
 
 /** Each picture's pixels: the gauge on both cards, the valve on the older one, the label on the newer one. */
+const PICTURE_SIZE = { width: 640, height: 360 };
 const PICTURES = {
   gauge: { path: "shots/gauge.png", alt: "The pressure gauge reading zero", fill: [200, 60, 50] },
   valve: { path: "shots/valve.png", alt: "The radiator valve, closed", fill: [40, 110, 190] },
@@ -87,7 +88,7 @@ export async function raiseTaskFiles(core: Core, clear: (core: Core) => Promise<
   for (const { path, fill } of Object.values(PICTURES))
     writeFileSync(
       join(worktree, path),
-      encodePng(640, 360, (x, y) =>
+      encodePng(PICTURE_SIZE.width, PICTURE_SIZE.height, (x, y) =>
         x > 220 && x < 420 && y > 80 && y < 280 ? [240, 240, 240] : [...fill],
       ),
     );
@@ -152,6 +153,7 @@ export async function raiseTaskFiles(core: Core, clear: (core: Core) => Promise<
     newer: { id: newerId, title: TASK_FILES_NEWER_TITLE, files: newerFiles.map(line) },
     // The viewer's pictures in the list's order: the newer card's, then the older card's own.
     pictures: [PICTURES.gauge.alt, PICTURES.label.alt, PICTURES.valve.alt],
+    pictureSize: PICTURE_SIZE,
     demoCaption: DEMO_CAPTION,
     soundCaption: SOUND_CAPTION,
     // Three files, three pictures, one recording and one clip.
