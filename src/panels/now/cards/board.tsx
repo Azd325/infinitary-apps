@@ -1129,13 +1129,15 @@ export default function TaskBoardCard({
               {task.queueWait.line}
             </span>
           )}
-        {task.crewFiling?.verdict && (
-          // The first mate's verdict on a crew filing left for Start, cut to one
-          // line here and whole on the tile's hover and in its record.
+        {!row && task.crewFiling?.verdict && (
+          // The first mate's verdict on a crew filing left for Start: a kanban
+          // tile only, so list rows stay one line. Cut to one line here, it reads
+          // whole in the tile's summary and its record, and rides the tile's
+          // description for assistive technology.
           <span
+            id={`verdict-${task.id}`}
             className="fm-board-tile-verdict"
             data-board-filing-verdict=""
-            title={task.crewFiling.verdict}
           >
             {m.nowPanelBoardTileVerdict({ verdict: task.crewFiling.verdict })}
           </span>
@@ -1185,7 +1187,14 @@ export default function TaskBoardCard({
           data-board-movable={movable ? "" : undefined}
           tabIndex={stop === task.id ? 0 : -1}
           aria-label={`${task.key} · ${task.title} · ${project} · ${showsKanbanWait(task, row) ? reading.word : label}`}
-          aria-describedby={showsKanbanWait(task, row) ? `wait-${task.id}` : undefined}
+          aria-describedby={
+            [
+              showsKanbanWait(task, row) ? `wait-${task.id}` : "",
+              !row && task.crewFiling?.verdict ? `verdict-${task.id}` : "",
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           aria-keyshortcuts={items.length > 0 ? "Space" : undefined}
           onClick={() => {
             if (drag.swallowsClick() || asking) return;

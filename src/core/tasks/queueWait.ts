@@ -23,7 +23,7 @@ export function eventStartWait(record: Pick<TaskRecord, "status" | "gate">): str
 
 /**
  * A crew filing's state: open, unstarted work on request that a crewmate
- * filed (`crewFiled`, its crewmate-authored discovered-from edge), which the
+ * filed (`TaskService.crewFilingOrigin`), which the
  * captain did not stop, the first mate was not assigned and no merge waits
  * on as a side-effect task. Any other row has none and keeps its own wait.
  * `stoppedByCaptain` reads the timeline, so it runs only once the record's

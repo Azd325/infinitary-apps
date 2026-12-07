@@ -656,8 +656,10 @@ export class CrewFacts {
                 this.core.options.tasks.graph.children(record.id),
                 this.core.options.tasks.graph.awaitsFirstmateGo(record),
                 this.core.options.tasks.graph.awaitingTag(record),
-                crewFilingStateOf(record, this.core.options.tasks.graph.crewFiled(record.id), () =>
-                  this.core.options.tasks.starts.stoppedByCaptain(record),
+                crewFilingStateOf(
+                  record,
+                  this.core.options.tasks.crewFilingOrigin(record.id) !== undefined,
+                  () => this.core.options.tasks.starts.stoppedByCaptain(record),
                 ),
               ),
             );
