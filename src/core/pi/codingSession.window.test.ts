@@ -14,7 +14,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { type StubApi, startStubApi } from "../../../tests/helpers/anthropicDialect";
+import {
+  answerText,
+  type StubApi,
+  startStubApi,
+  writeAnthropicError,
+} from "../../../tests/helpers/anthropicDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ModelSession, SessionEvent } from "../session/session";
@@ -26,6 +31,8 @@ const PROVIDER = "fm-window";
 /** A model with a small window, and one with room enough to grow a conversation past it. */
 const SMALL = { provider: PROVIDER, id: "small", window: 40_000 };
 const LARGE = { provider: PROVIDER, id: "large", window: 1_000_000 };
+/** Room for more than Pi keeps unfolded (20,000 tokens) beside a prompt, so shortening can make room. */
+const MEDIUM = { provider: PROVIDER, id: "medium", window: 48_000 };
 
 let api: StubApi | undefined;
 const sessions: ModelSession[] = [];
@@ -56,7 +63,7 @@ async function world(): Promise<{ runtime: ModelRuntime; root: string; stub: Stu
           baseUrl: stub.url,
           api: "anthropic-messages",
           apiKey: "stub-key",
-          models: [SMALL, LARGE].map((model) => ({
+          models: [SMALL, LARGE, MEDIUM].map((model) => ({
             id: model.id,
             name: model.id,
             input: ["text"],
@@ -142,4 +149,49 @@ it("ends the turn with no request at all when the conversation alone is past the
   expect(failures(events)).toEqual([
     expect.objectContaining({ type: "turn_failed", contextOverflow: true }),
   ]);
+});
+
+/** Pi's summary request wraps the old conversation in these tags. */
+const isSummary = (raw: string) => raw.includes("<conversation>");
+
+/** A conversation with older turns to fold, and a next prompt that only fits once they are folded. */
+async function nearlyFull(w: { runtime: ModelRuntime; root: string; stub: StubApi }) {
+  const grown = await open(w, LARGE);
+  for (let turn = 0; turn < 4; turn++) await grown.session.prompt(words(`TURN${turn}`, 8_000));
+  expect(failures(grown.events)).toEqual([]);
+  const record = grown.session.recordPath();
+  expect(record).toBeTruthy();
+  grown.session.dispose();
+  await grown.session.closed();
+  return open(w, MEDIUM, record);
+}
+
+it("shortens a conversation that is too long for the next prompt, then sends it", async () => {
+  const w = await world();
+  const { session, events } = await nearlyFull(w);
+  w.stub.answer((request, res) =>
+    answerText(request, res, isSummary(request.raw) ? "The crew read three log parts." : "Aye."),
+  );
+  await session.prompt(words("NEXT", 3_000));
+  expect(w.stub.requests.filter((request) => isSummary(request.raw))).toHaveLength(1);
+  const sent = w.stub.requests.filter((request) => request.raw.includes("NEXT:"));
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.raw).not.toContain("TURN0:");
+  expect(failures(events)).toEqual([]);
+});
+
+it("ends the turn with the provider's own failure, not the context limit, when the shortening request fails", async () => {
+  const w = await world();
+  const { session, events } = await nearlyFull(w);
+  w.stub.answer((request, res) => {
+    if (isSummary(request.raw))
+      writeAnthropicError(res, 529, { type: "overloaded_error", message: "Overloaded" });
+    else answerText(request, res, "Aye.");
+  });
+  await session.prompt(words("NEXT", 3_000));
+  expect(w.stub.requests.filter((request) => request.raw.includes("NEXT:"))).toEqual([]);
+  const failed = failures(events);
+  expect(failed).toHaveLength(1);
+  expect(failed[0]).not.toHaveProperty("contextOverflow");
+  expect(failed[0]).toEqual(expect.objectContaining({ error: expect.stringContaining("Overloaded") }));
 });

@@ -652,14 +652,14 @@ class PiRollingSession implements ModelSession {
         }
       }
       const fits =
-        !this.options.measured || this.options.local || (await this.fitsWindow(text, parts));
+        !this.options.measured || this.options.local ? true : await this.fitsWindow(text, parts);
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
       // and its input goes again.
       if (this.stop?.cut) throw new StoppedBeforeStartError();
-      if (!fits) {
-        this.failPastWindow();
+      if (fits !== true) {
+        this.failUnsent(fits);
         return;
       }
       await this.session.prompt(text, parts ? { source: "rpc", images: parts } : { source: "rpc" });
@@ -717,9 +717,14 @@ class PiRollingSession implements ModelSession {
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,
    * as large as the request it replaces. A model with no known window is
-   * not measured.
+   * not measured. True when it fits; otherwise the turn's failure: the
+   * context limit, or the summary request's own error when the provider
+   * failed it, which says nothing about the window.
    */
-  private async fitsWindow(text: string, parts: PromptParts): Promise<boolean> {
+  private async fitsWindow(
+    text: string,
+    parts: PromptParts,
+  ): Promise<true | { error: string; contextOverflow?: true }> {
     const window = this.session.model?.contextWindow ?? 0;
     if (window <= 0) return true;
     const room = window - DEFAULT_COMPACTION_SETTINGS.reserveTokens;
@@ -729,26 +734,32 @@ class PiRollingSession implements ModelSession {
       const prompt = input.messages.at(-1);
       return { total, conversation: total - (prompt ? estimateTokens(prompt) : 0) };
     };
+    const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
     const first = await measure();
     if (first.total <= room) return true;
-    if (first.conversation > window) return false;
+    if (first.conversation > window) return pastWindow;
     try {
       await this.session.compact();
-    } catch {
-      return false;
+    } catch (caught) {
+      const error = caught instanceof Error ? caught.message : String(caught);
+      // Pi's two refusals before any request: nothing older to fold, so no shortening can help.
+      if (error === "Nothing to compact (session too small)" || error === "Already compacted")
+        return pastWindow;
+      return { error };
     }
-    return (await measure()).total <= room;
+    return (await measure()).total <= room ? true : pastWindow;
   }
 
   /**
-   * The turn ends as the model's context limit, as a provider's overflow
-   * does, with no request sent: its owner opens a fresh conversation
-   * (`CrewTurns.endTurn`).
+   * The turn ends with no request sent, as a provider's failure would end
+   * it: past the window it is the context limit and its owner opens a fresh
+   * conversation (`CrewTurns.endTurn`); a failed summary request goes to the
+   * same retry as any other provider failure.
    */
-  private failPastWindow(): void {
+  private failUnsent(failure: { error: string; contextOverflow?: true }): void {
     const taskId = this.options.owner;
     for (const listener of [...this.readListeners]) {
-      listener({ type: "turn_failed", taskId, error: PAST_WINDOW_TEXT, contextOverflow: true });
+      listener({ type: "turn_failed", taskId, ...failure });
       listener({ type: "turn_end", taskId });
     }
   }
