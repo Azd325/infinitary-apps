@@ -271,29 +271,32 @@ test("a task key in a card body opens its task's summary on a rest and the task 
         () =>
           (window as unknown as { bodyDocument: { fm: number; document: string } }).bodyDocument,
       );
-      await keyLink(seeded.ledger).evaluate(
-        (key, { fm, document: doc, whole }) => {
-          const { top, right, bottom, left } = key.getBoundingClientRect();
-          parent.postMessage(
-            {
-              fm,
-              document: doc,
-              type: "task",
-              gesture: "rest",
-              key: whole,
-              box: { top, right, bottom, left },
-            },
-            "*",
-          );
-        },
-        { ...named, whole: seeded.ledger },
-      );
+      // This bridge never saw that rest, so the earlier frame posts its own leave too.
+      const postFromEarlierFrame = (gesture: "rest" | "leave") =>
+        keyLink(seeded.ledger).evaluate(
+          (key, { fm, document: doc, whole, gesture }) => {
+            const { top, right, bottom, left } = key.getBoundingClientRect();
+            parent.postMessage(
+              {
+                fm,
+                document: doc,
+                type: "task",
+                gesture,
+                key: whole,
+                ...(gesture === "rest" ? { box: { top, right, bottom, left } } : {}),
+              },
+              "*",
+            );
+          },
+          { ...named, whole: seeded.ledger, gesture },
+        );
+      await postFromEarlierFrame("rest");
       await expect(keySummary(page)).toHaveAttribute(
         "data-key-summary",
         seeded.ids[seeded.ledger] ?? "",
       );
       await expect(projectSummary(page)).toHaveCount(0);
-      await body.getByText("name no task").dispatchEvent("pointerover");
+      await postFromEarlierFrame("leave");
       await expect(keySummary(page)).toHaveCount(0);
     });
 
