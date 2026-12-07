@@ -1156,7 +1156,7 @@ function unfiledStepsWords(steps: readonly AfterMergeShown[]): string {
   return `The merge card the captain clicked listed these after-merge steps, and the merge filed none of them, so nothing will do them unless you act: ${steps
     .map(
       (step) =>
-        `"${step.title}"${step.doer === "firstmate" ? " (yours, a change in the app)" : ""}${step.goal ? `: ${step.goal}` : ""}${step.key ? ` (names ${step.key})` : ""}`,
+        `"${step.title}"${step.doer === "firstmate" ? " (yours, a change in the app)" : ""}${step.goal ? `: ${step.goal.replace(/\.+$/, "")}` : ""}${step.key ? ` (names ${step.key})` : ""}`,
     )
     .join(
       "; ",

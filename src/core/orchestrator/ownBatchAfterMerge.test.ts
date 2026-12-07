@@ -233,8 +233,9 @@ describe("the after-merge steps of a change that merges with its batch", () => {
     expect(note?.data?.afterMergeUnfiled).toMatchObject({ card: CARD, steps: SHOWN });
     const [wake] = settledWakes(kept);
     expect(wake?.unfiledSteps).toEqual(SHOWN);
+    // The step's goal is a sentence of its own: its period is not doubled before the ask.
     expect(renderWake({ facts: wake })).toContain(
-      `"${RULE_STEP.title}" (yours, a change in the app): ${RULE_STEP.goal}`,
+      `"${RULE_STEP.title}" (yours, a change in the app): Save the Outside intake thank-yous rule on GitHub release_published with the prompt in the method page, and turn it on. Do or file each one`,
     );
   });
 
