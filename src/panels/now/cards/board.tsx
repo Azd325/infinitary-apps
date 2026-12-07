@@ -1689,7 +1689,12 @@ function KanbanWait({ task, word }: { task: PanelTaskRow; word: string }) {
   const stops = waitStopsOf(task);
   const chain = stops ? waitChainWords(stops.line, now) : undefined;
   return (
-    <span className="fm-board-wait" data-board-wait="" id={`wait-${task.id}`}>
+    <span
+      className="fm-board-wait"
+      data-board-wait=""
+      data-board-filing-wait={task.crewFiling ? "" : undefined}
+      id={`wait-${task.id}`}
+    >
       <span className="fm-board-wait-head">
         <span className="fm-board-tile-word-status">
           {word}

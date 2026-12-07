@@ -735,6 +735,14 @@
   min-width: 0;
   flex: 1;
 }
+/* A crew filing's wait is the reason it sits in Backlog, so it reads whole
+   at a glance, wrapping onto the status area's free second line from its start. */
+.fm-board-wait[data-board-filing-wait] .fm-board-wait-head {
+  display: block;
+}
+.fm-board-wait[data-board-filing-wait] .fm-board-wait-names {
+  white-space: normal;
+}
 .fm-board-wait-event {
   display: block;
   white-space: nowrap;

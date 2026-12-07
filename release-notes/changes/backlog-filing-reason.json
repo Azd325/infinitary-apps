@@ -9,7 +9,7 @@
       "picture": {
         "dark": "backlog-filing-reason-dark.webp",
         "light": "backlog-filing-reason-light.webp",
-        "alt": "Backlog tiles on the task board: a filed follow-up reads Waits for your Start with the first mate's reason under it, and another reads Your first mate has not looked at it yet"
+        "alt": "Backlog tiles on the task board: a filed follow-up reads Waits for your Start with the start of the first mate's reason under it, and another reads Your first mate has not looked at it yet, wrapped onto two lines"
       },
       "docsSite": ["tasks-and-crewmates"],
       "provenance": { "origin": "change" }
