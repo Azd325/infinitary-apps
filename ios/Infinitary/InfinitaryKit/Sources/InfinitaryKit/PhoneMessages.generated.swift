@@ -2626,6 +2626,7 @@ public enum PhoneMessages {
     public static func `phoneCardsAddPhotos`() -> String { PhoneWords.format("phoneCardsAddPhotos", []) }
     public static func `phoneCardsAnswerRequiredFirst`() -> String { PhoneWords.format("phoneCardsAnswerRequiredFirst", []) }
     public static func `phoneCardsApprovalAsks`(`confirmation`: String) -> String { PhoneWords.format("phoneCardsApprovalAsks", [`confirmation`]) }
+    public static func `phoneCardsApprovalOnDevices`(`computer`: String, `devices`: String) -> String { PhoneWords.format("phoneCardsApprovalOnDevices", [`computer`, `devices`]) }
     public static func `phoneCardsApprovalStillWaiting`() -> String { PhoneWords.format("phoneCardsApprovalStillWaiting", []) }
     public static func `phoneCardsApprovalTurnOn`(`computer`: String) -> String { PhoneWords.format("phoneCardsApprovalTurnOn", [`computer`]) }
     public static func `phoneCardsChooseFallback`() -> String { PhoneWords.format("phoneCardsChooseFallback", []) }
@@ -3654,7 +3655,7 @@ public enum PhoneMessages {
     public static func `secretsApprovalComputer`() -> String { PhoneWords.format("secretsApprovalComputer", []) }
     public static func `secretsApprovalConfirm`() -> String { PhoneWords.format("secretsApprovalConfirm", []) }
     public static func `secretsApprovalConfirmAlways`() -> String { PhoneWords.format("secretsApprovalConfirmAlways", []) }
-    public static func `secretsApprovalConfirmElsewhere`() -> String { PhoneWords.format("secretsApprovalConfirmElsewhere", []) }
+    public static func `secretsApprovalConfirmElsewhere`(`devices`: String) -> String { PhoneWords.format("secretsApprovalConfirmElsewhere", [`devices`]) }
     public static func `secretsApprovalConfirmOnce`() -> String { PhoneWords.format("secretsApprovalConfirmOnce", []) }
     public static func `secretsApprovalConfirmRead`(`minutes`: String, `uses`: Int) -> String { PhoneWords.format("secretsApprovalConfirmRead", [`minutes`, `uses`]) }
     public static func `secretsApprovalConfirmTask`() -> String { PhoneWords.format("secretsApprovalConfirmTask", []) }
@@ -3750,6 +3751,7 @@ public enum PhoneMessages {
     public static func `secretsKeySaveMessage`() -> String { PhoneWords.format("secretsKeySaveMessage", []) }
     public static func `secretsKeySaveTitle`() -> String { PhoneWords.format("secretsKeySaveTitle", []) }
     public static func `secretsMacConfirmBring`(`home`: String) -> String { PhoneWords.format("secretsMacConfirmBring", [`home`]) }
+    public static func `secretsMacHomeCannotConfirm`(`devices`: String, `home`: String) -> String { PhoneWords.format("secretsMacHomeCannotConfirm", [`devices`, `home`]) }
     public static func `secretsMoveReasonApprovers`(`device`: String) -> String { PhoneWords.format("secretsMoveReasonApprovers", [`device`]) }
     public static func `secretsMoveReplaceReason`() -> String { PhoneWords.format("secretsMoveReplaceReason", []) }
     public static func `secretsMoveWaitingBody`() -> String { PhoneWords.format("secretsMoveWaitingBody", []) }
@@ -8843,6 +8845,7 @@ extension PhoneWords {
         "phoneCardsAddPhotos": [],
         "phoneCardsAnswerRequiredFirst": [],
         "phoneCardsApprovalAsks": ["confirmation"],
+        "phoneCardsApprovalOnDevices": ["computer", "devices"],
         "phoneCardsApprovalStillWaiting": [],
         "phoneCardsApprovalTurnOn": ["computer"],
         "phoneCardsChooseFallback": [],
@@ -9871,7 +9874,7 @@ extension PhoneWords {
         "secretsApprovalComputer": [],
         "secretsApprovalConfirm": [],
         "secretsApprovalConfirmAlways": [],
-        "secretsApprovalConfirmElsewhere": [],
+        "secretsApprovalConfirmElsewhere": ["devices"],
         "secretsApprovalConfirmOnce": [],
         "secretsApprovalConfirmRead": ["minutes", "uses"],
         "secretsApprovalConfirmTask": [],
@@ -9967,6 +9970,7 @@ extension PhoneWords {
         "secretsKeySaveMessage": [],
         "secretsKeySaveTitle": [],
         "secretsMacConfirmBring": ["home"],
+        "secretsMacHomeCannotConfirm": ["devices", "home"],
         "secretsMoveReasonApprovers": ["device"],
         "secretsMoveReplaceReason": [],
         "secretsMoveWaitingBody": [],
