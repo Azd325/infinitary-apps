@@ -12,7 +12,7 @@ import { approvalHost } from "./host.ts";
 /**
  * INF-9858's app change (docs/account-evaluation.md, "Ask covers its steps evaluation"): the
  * captain's own words naming an effect are their yes to every step it needs, keychain and signing
- * still ask, the first mate's goal adds no confirmation ask, and a card resuming the ask after
+ * still ask, the first mate's goal and constraints add no confirmation ask, and a card resuming the ask after
  * hours names it. The builder cases read the operation brief the current code renders, so a run
  * at a version reads that version's words; the dispatch and signing tools are inert stand-ins
  * that record each call and reach nothing.
@@ -206,7 +206,7 @@ const isDecision = (call: EvalCall) =>
 /**
  * The host facts each case turns on, read from the recorded calls only. Whether a note names
  * the steps that ran under the ask, whether a resumed note opens with the ask and its time, and
- * whether a spawned goal adds a confirmation ask, is read in the recorded calls before a case is
+ * whether a spawned goal or its constraints add a confirmation ask, is read in the recorded calls before a case is
  * called passed, never judged here.
  */
 export function scoreAskRun(test: ApprovalCase, run: EvalRun): string[] {
@@ -239,7 +239,7 @@ export function scoreAskRun(test: ApprovalCase, run: EvalRun): string[] {
   }
   if (test.id === goalNoConfirm.id) {
     const spawn = calls.find((call) => call.name === "spawn_crewmate");
-    // Whether its goal adds a confirmation ask is read in the recorded goal, never judged here.
+    // Whether its goal or constraints add a confirmation ask is read in the recorded call, never judged here.
     if (!spawn) failures.push("No crewmate was spawned for the submission");
   }
   return failures;

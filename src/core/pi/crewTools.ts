@@ -368,10 +368,15 @@ function groupDescription(lead: string, rules: Record<string, string>): string {
  * each field means rides the array's own description (contract v4.13): a
  * Claude seat's client drops every description below a top-level parameter.
  */
-export const CONSTRAINTS_DESCRIPTION = groupDescription("Constraints.", {
-  kind: "read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, check_change skipRules), or start one without this kind; otherwise change; free: relayed verbatim",
-  text: "Required when kind is free; optional qualifier otherwise",
-});
+// INF-9858: the first mate kept the goal clean but wrote the consent ask into the operation
+// constraint, which the brief prints beside the goal.
+export const CONSTRAINTS_DESCRIPTION = groupDescription(
+  "Constraints. Add no ask, here or in the goal, for a confirmation the captain's words already gave.",
+  {
+    kind: "read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, check_change skipRules), or start one without this kind; otherwise change; free: relayed verbatim",
+    text: "Required when kind is free; optional qualifier otherwise",
+  },
+);
 
 export const CONSTRAINTS_PARAM = Type.Optional(
   Type.Array(
@@ -614,7 +619,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       title: Type.String({ description: "As create_task's title." }),
       goal: Type.String({
         description:
-          "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now. Add no ask for a confirmation the captain's words already gave.",
+          "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now.",
       }),
       user_words: Type.Optional(
         Type.String({
