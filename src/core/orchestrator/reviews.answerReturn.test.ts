@@ -10,6 +10,9 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { CLOSE_CARD_TOOL, EMIT_CARD_TOOL } from "../pi/cardTool";
+import { bindTool } from "../session/tools";
+import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -40,16 +43,19 @@ const HAND_OVER =
   "F1 needs the other repair steered, which only the first mate can do; nothing to commit here.";
 const AGAIN = "Still waiting on the code pass before the live proof; nothing new to commit.";
 
-type Event = "call" | "ask" | "closing" | "reverdict";
+type Event = "call" | "ask" | "closing" | "checkBack" | "reverdict";
 
 /** A Careful builder whose open review returned F1 at its committed head. */
-async function reviewedBuilder() {
+async function reviewedBuilder(options: { card?: boolean } = {}) {
   const repo = gitRepo();
   const builder = fakeCrewmate();
   const reviewer = fakeCrewmate();
+  // A background job of the builder's, as the job registry reports it.
+  const job = { running: false };
   const env = setup(builder, {
     routedModel: { provider: "openai-codex", id: "gpt-5.5" },
     crewmates: [reviewer],
+    hasRunningJobs: () => job.running,
   });
   const { supervisor, tasks, repos, workspace, specs } = env;
   const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
@@ -72,6 +78,16 @@ async function reviewedBuilder() {
     shape: { review_of: taskId },
   });
   await tick();
+  // The reviewer's own Review finding card, put up in its verdict's turn.
+  if (options.card)
+    await bindTool(EMIT_CARD_TOOL, specs[1] as CrewmateSpec).run({
+      title: "Review of the repair set",
+      body: "<p>Who coordinates the other repair?</p>",
+      actions: [
+        { id: "first-mate", label: "The first mate", default: true },
+        { id: "builder", label: "This change" },
+      ],
+    });
   await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 needs a hand-over.", {
     code: "findings",
     findings: [F1],
@@ -93,6 +109,10 @@ async function reviewedBuilder() {
     inTurn = false;
     if (kind === "call") await specs[0]?.onReport?.(text);
     if (kind === "ask") await specs[0]?.onReport?.(text, undefined, { needsFirstmate: text });
+    if (kind === "checkBack")
+      await specs[0]?.onReport?.(text, undefined, {
+        checkBack: { minutes: 20, waitingFor: "the other repair's checks" },
+      });
     await reportTurn(builder, taskId, text);
     await tick();
   };
@@ -114,6 +134,13 @@ async function reviewedBuilder() {
     fixes: () => handoffs(builder, "Auto-fix findings"),
     builderReports,
     reverdict,
+    job,
+    closeReviewCard: async () => {
+      const card = env.cardStore.listOpen().find((entry) => entry.taskId === reviewId);
+      if (!card) throw new Error("no review card is up");
+      await bindTool(CLOSE_CARD_TOOL, specs[1] as CrewmateSpec).run({ card_id: card.id });
+      await tick();
+    },
   };
 }
 
@@ -142,6 +169,42 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       expect(env.rereads()).toHaveLength(1);
       expect(sorts.at(-1)?.rule).toBe("review-reread");
       expect(ops.slice(second)).toEqual([expect.stringContaining(REVIEW_NEW_HEAD_NEXT.spent)]);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // A report naming a check-back says its work still runs (its gate keeps the
+  // builder moving), as do a turn's closing words while a job runs: neither is
+  // the answer, so the verdict's one return waits for a report that is.
+  it("returns no check-back report, nor closing words while its work moves, and returns the next report", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await env.builderReports("checkBack", "F1's hand-over waits on the other repair's checks.");
+      expect(env.rereads()).toHaveLength(0);
+      env.job.running = true;
+      await env.builderReports("closing", "Still waiting on the other repair's checks.");
+      expect(env.rereads()).toHaveLength(0);
+      env.job.running = false;
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(1);
+      expect(env.rereads()[0]).toContain(HAND_OVER);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // While the reviewer's own question card is up it is the captain's turn:
+  // a report then is not returned, and once the card is gone the next is.
+  it("returns no report while the reviewer's own card is up, and the next one once it is closed", async () => {
+    const env = await reviewedBuilder({ card: true });
+    try {
+      await env.builderReports("call", AGAIN);
+      expect(env.rereads()).toHaveLength(0);
+      await env.closeReviewCard();
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(1);
+      expect(env.rereads()[0]).toContain(HAND_OVER);
     } finally {
       env.repo.dispose();
     }

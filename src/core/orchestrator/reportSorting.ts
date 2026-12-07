@@ -138,14 +138,17 @@ export class ReportSorting {
    * Whether a report answers its review's findings: every report but one
    * that names a check-back, or a turn's closing text, while a witness
    * still moves - row 0c's own exception, so the report row 0c would wake
-   * the first mate about goes to the reviewer instead (INF-9867).
+   * the first mate about goes to the reviewer instead (INF-9867). A
+   * check-back sets the task's at-time gate, a moving witness, so a report
+   * naming one never answers.
    */
   private answers(
     taskId: string,
     declared: ReportDeclaration | undefined,
     closingText: boolean,
   ): boolean {
-    if (!declared?.checkBack && !closingText) return true;
+    if (declared?.checkBack) return false;
+    if (!closingText) return true;
     return !this.core.options.tasks.readProjection(() =>
       stillMoving(this.core.ladder.witnesses(taskId, this.core.now())),
     );
