@@ -502,7 +502,12 @@ describe("renderWake", () => {
     expect(verdict({ verdict: "blocked" }).endsWith(reviewFindingsNext())).toBe(true);
     // No brief carries the rules any more: every findings steer does.
     expect(reviewFindingsNext()).toContain("The host owns auto-fix handoffs to the builder.");
-    const report = (open?: { key: string; verdict: "findings" | "blocked"; head?: string }) =>
+    const report = (open?: {
+      key: string;
+      verdict: "findings" | "blocked";
+      head?: string;
+      returned?: "returned" | "due" | "spent" | "none";
+    }) =>
       renderWake({
         facts: {
           kind: "report",
@@ -514,15 +519,39 @@ describe("renderWake", () => {
           ...(open ? { review: open } : {}),
         },
       });
+    // INF-9867: the wake says what the host did with this report, never that
+    // it owns the handoff when it returned nothing.
     expect(report({ key: "FI3-9", verdict: "findings", head: "0123456789ab" })).toContain(
-      `Its open review FI3-9 last returned findings at 0123456. ${REVIEW_NEW_HEAD_NEXT}`,
+      `Its open review FI3-9 last returned findings at 0123456. ${REVIEW_NEW_HEAD_NEXT.none}`,
     );
-    expect(REVIEW_NEW_HEAD_NEXT).toContain("not to repeat a handoff.");
+    for (const returned of ["returned", "due", "spent", "none"] as const)
+      expect(
+        report({ key: "FI3-9", verdict: "findings", head: "0123456789ab", returned }),
+      ).toContain(REVIEW_NEW_HEAD_NEXT[returned]);
+    expect(REVIEW_NEW_HEAD_NEXT.returned).toContain("not to repeat the handoff.");
+    expect(REVIEW_NEW_HEAD_NEXT.spent).toContain("did not return this report");
+    expect(REVIEW_NEW_HEAD_NEXT.none).toContain("steer the reviewer");
+    // INF-9867, the captain's loop-bound choice: the card turn never settles
+    // back to the builder a finding its same-version answer disputes.
+    expect(
+      renderWake({
+        facts: {
+          kind: "review-handoff",
+          from: "FI3-8",
+          head: "0123456789ab",
+          stage: "card",
+          excerpt: "Your review holds a finding for the captain.",
+          findings: ["F1 warning src/x.ts:12 the builder disputes this - ask-user"],
+        },
+      }),
+    ).toContain(
+      "Never settle that way a finding the builder's answer at the same version disputes, or says it cannot make: it stays on the card for the captain.",
+    );
     expect(report({ key: "FI3-9", verdict: "blocked" })).toContain(
       "Its open review FI3-9 last returned blocked at an unrecorded head.",
     );
     expect(report()).not.toContain("open review");
-    expect(report()).not.toContain(REVIEW_NEW_HEAD_NEXT);
+    expect(report()).not.toContain(REVIEW_NEW_HEAD_NEXT.none);
     // A reviewer's acknowledgment asks for no stand-by steer.
     expect(
       renderWake({
