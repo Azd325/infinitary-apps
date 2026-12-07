@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -17,11 +18,12 @@ const frame = readFileSync(
 );
 
 /**
- * One pixel of a cut picture as hex. It reads the picture's own header and
- * rows; a cut picture's rows carry no filter, so its bytes are the pixels.
+ * A cut picture's rows of pixels, read from its own header and data. A cut
+ * picture's rows carry no filter, so each row's bytes are its pixels.
  */
-function pixel(png: Buffer, x: number, y: number): string {
+function rowsOf(png: Buffer): { rows: Buffer[]; channels: number } {
   const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
   const channels = png[25] === 6 ? 4 : 3;
   const data: Buffer[] = [];
   for (let at = 8; at < png.length; ) {
@@ -31,12 +33,31 @@ function pixel(png: Buffer, x: number, y: number): string {
     }
     at += 12 + length;
   }
-  const rows = inflateSync(Buffer.concat(data));
+  const raw = inflateSync(Buffer.concat(data));
   const stride = width * channels + 1;
-  if (rows[y * stride] !== 0) throw new Error("a filtered row");
-  const start = y * stride + 1 + x * channels;
-  return rows.subarray(start, start + 3).toString("hex");
+  const rows: Buffer[] = [];
+  for (let y = 0; y < height; y++) {
+    if (raw[y * stride] !== 0) throw new Error("a filtered row");
+    rows.push(raw.subarray(y * stride + 1, (y + 1) * stride));
+  }
+  return { rows, channels };
 }
+
+/** One pixel's colour, as hex. */
+function pixel(png: Buffer, x: number, y: number): string {
+  const { rows, channels } = rowsOf(png);
+  return (rows[y] ?? Buffer.alloc(0)).subarray(x * channels, x * channels + 3).toString("hex");
+}
+
+/**
+ * A real PNG of the app's own window whose rows use every PNG filter (None,
+ * Sub, Up, Average and Paeth), as an encoder other than Chrome's writes it:
+ * the top-left 240x160 of an app screenshot, encoded by ffmpeg with mixed
+ * prediction, in RGBA.
+ */
+const everyFilter = readFileSync(
+  join(__dirname, "../../../tests/fixtures/chrome-stream-frame/every-filter.png"),
+);
 
 describe("cropPng", () => {
   it("cuts the box from a frame, its edges rounded outward to whole pixels", () => {
@@ -51,6 +72,17 @@ describe("cropPng", () => {
     expect(pixel(cut, 40, 60)).toBe("ffc53d");
     // Column 640 of the frame, half way along the strip.
     expect(pixel(cut, 21, 31)).toBe("7f7f7f");
+  });
+
+  it("reads rows of every PNG filter, pixel for pixel as another decoder reads them", () => {
+    const cut = cropPng(everyFilter, { x: 37, y: 0, width: 101, height: 160 });
+    // ffmpeg's own decoder, for the same box: ffmpeg -i every-filter.png
+    // -vf crop=101:160:37:0 -f rawvideo -pix_fmt rgba - | shasum -a 256
+    expect(
+      createHash("sha256")
+        .update(Buffer.concat(rowsOf(cut).rows))
+        .digest("hex"),
+    ).toBe("148fa3c33916ecc460b962069ba56d013cfece872e8887d2b04534499550a014");
   });
 
   it("keeps only the part of the box inside the frame", () => {
