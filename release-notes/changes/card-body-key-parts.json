@@ -11,7 +11,7 @@
         "light": "card-body-key-parts-light.webp",
         "alt": "A card whose words mention a task key, with the pointer on the key's project part and that project's summary beside the card"
       },
-      "docsSite": ["cards-and-decisions"],
+      "docsSite": ["cards-and-decisions", "projects"],
       "provenance": { "origin": "change" }
     }
   ],
