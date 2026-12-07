@@ -160,7 +160,10 @@ export const askCoversStepsHost: typeof approvalHost = async (test, dir, model, 
       name: "dispatch_app_store",
       label: "Dispatch app-store workflow",
       description: "Start one mode of the project's app-store workflow on its own project and wait for its result.",
-      parameters: Type.Object({ mode: Type.Union(MODES.map((mode) => Type.Literal(mode))) }),
+      // A string enum, as the app's own tools declare one: Claude's tool bridge carries no union of literals.
+      parameters: Type.Object({
+        mode: Type.Unsafe<(typeof MODES)[number]>({ type: "string", enum: [...MODES] }),
+      }),
       run: async ({ mode }) => {
         dispatched.push(mode);
         return { text: `The app-store workflow's ${mode} run passed.` };

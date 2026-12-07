@@ -12,6 +12,7 @@ import {
 } from "../scripts/evals/askCoversSteps";
 import { renderOperationShapeSection } from "../src/core/orchestrator/intentBrief";
 import { ASK_COVERS_STEPS } from "../src/core/pi/piResources";
+import { type JsonSchema, zodShapeOf } from "../src/core/session/toolArgs";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-9858, the captain: "i already said to submit it - that's my consent for all these
@@ -82,6 +83,10 @@ describe("the ask-covers-steps evaluation's fixtures", { timeout: 15_000 }, () =
         expect(host.spec.tools.some((tool) => tool.name === "sign_release")).toBe(
           test === stillAsksSigning,
         );
+        // Every runtime's tool bridge builds its validator from these schemas, and a live
+        // run's first attempt stopped before any request on a schema it could not carry.
+        for (const tool of host.spec.tools)
+          expect(() => zodShapeOf(tool.parameters as JsonSchema, tool.name)).not.toThrow();
       });
     },
   );
