@@ -179,10 +179,11 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
       );
       // A new folder account starts in an empty private folder, so Sign in with
       // Google runs `agy acp --login`, reads the pasted code, then reads the
-      // account's allowance (docs/antigravity-client.md, "Signing in" and "The allowance").
+      // account's allowance, its sign-in check first (docs/antigravity-client.md,
+      // "Signing in" and "The allowance").
       await expect
         .poll(() => started(agy.log()))
-        .toEqual([["acp", "--login"], { code: CODE }, ["-p", "/usage"]]);
+        .toEqual([["acp", "--login"], { code: CODE }, ["usage", "--json"], ["-p", "/usage"]]);
       // The report's Gemini weekly limit, 98% left, is the account's allowance.
       await expect
         .poll(async () => {

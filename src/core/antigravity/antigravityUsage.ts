@@ -1,9 +1,18 @@
 import { spawn } from "node:child_process";
+import { homedir } from "node:os";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { hostEnv } from "../hostEnv";
+import { killGroup } from "../jobs/jobManager";
+import { hostPlatform } from "../platform";
 import type { PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
-import { buildAgyFolderLaunch, hasAntigravityTokenFile, usageEnv } from "./antigravityFolder";
+import {
+  buildAgyFolderLaunch,
+  hasAntigravityTokenFile,
+  prepareAntigravityReadHome,
+  removeAntigravityReadHome,
+  usageEnv,
+} from "./antigravityFolder";
 import { parseUsageReport } from "./usageReport";
 
 export { usageEnv };
@@ -16,13 +25,23 @@ export { usageEnv };
  * conversation behind, so it is the one read: it runs every five minutes
  * while a crewmate's turn runs on the program and whenever the person opens
  * Subscriptions or presses Recheck allowance, never while the account is
- * signed out (a signed-out program opens a browser to sign in) and with
- * the program's own automatic update switched off for the run. Nothing
- * here reads the program's saved sign-in or calls Google.
+ * signed out and with the program's own automatic update switched off for
+ * the run. Nothing here reads the program's saved sign-in or calls Google.
+ *
+ * A read starts nothing of the person's (#716, INF-10041's lab): the
+ * program starts every tool server named in its home's `~/.gemini`, so it
+ * runs in a home of the app's own; a signed-out print-mode run opens
+ * Google's sign-in in the browser, so the program's `agy usage` subcommand,
+ * which exits at once when signed out and opens nothing, goes first; and
+ * the program never stops the servers it starts, so each run gets a process
+ * group of its own, stopped whole when the run ends.
  */
 
 /** How long the program may take to answer; its own limit, `--print-timeout`, is shorter. */
 const REPORT_WAIT_MS = 30_000;
+
+/** How long the sign-in check may take; a signed-out program answers within a second or two. */
+const CHECK_WAIT_MS = 15_000;
 
 /** The program's own limit on the report, passed as `--print-timeout`. */
 const PRINT_TIMEOUT = "20s";
@@ -33,19 +52,29 @@ export const STOP_GRACE_MS = 2_000;
 /** More output than a usage report ever prints: the read stops there. */
 const REPORT_OUTPUT_MAX_BYTES = 1024 * 1024;
 
-/** How the read starts the program; a stand-in replaces it in tests. */
+/** The sign-in check: exits non-zero with no browser when the program has no usable sign-in. */
+export const USAGE_CHECK_ARGS = ["usage", "--json"] as const;
+
+export const USAGE_REPORT_ARGS = [
+  "-p",
+  "/usage",
+  "--output-format",
+  "json",
+  "--print-timeout",
+  PRINT_TIMEOUT,
+] as const;
+
+/**
+ * The program a read starts, found in the person's own environment; the read
+ * adds its arguments. A stand-in replaces it in tests.
+ */
 export type AgyUsageLaunch = (
   env: NodeJS.ProcessEnv,
 ) => { command: string; args: string[] } | undefined;
 
 export const defaultAgyUsageLaunch: AgyUsageLaunch = (env) => {
   const command = resolveAgyExecutable(env);
-  return command
-    ? {
-        command,
-        args: ["-p", "/usage", "--output-format", "json", "--print-timeout", PRINT_TIMEOUT],
-      }
-    : undefined;
+  return command ? { command, args: [] } : undefined;
 };
 
 /** What one read found: the plan's windows, or why there are none. */
@@ -54,40 +83,115 @@ export type UsageRead =
   | { status: "missing" }
   | { status: "unreadable"; detail: string };
 
-/** Runs the program's usage report once and reads its windows. */
+/**
+ * Runs the program's sign-in check and then its usage report once, in a
+ * home of the app's own, and reads the report's windows.
+ */
 export async function readUsageReport(options: {
   launch?: AgyUsageLaunch;
   env?: NodeJS.ProcessEnv;
   /** The folder account's `.gemini` directory (`<account>/home/.gemini`); sets HOME/USERPROFILE and file-token storage. */
   geminiDir?: string;
+  /** A Terminal-sign-in account's read home (`<account>/usage-home`), made afresh for the read and removed after it. */
+  readHome?: string;
   platform?: NodeJS.Platform;
   waitMs?: number;
   now?: () => number;
 }): Promise<UsageRead> {
   const baseEnv = options.env ?? hostEnv();
-  const folderLaunch = options.geminiDir
-    ? buildAgyFolderLaunch({
-        kind: "usage",
-        baseArgs: [],
-        geminiDir: options.geminiDir,
-        printTimeout: PRINT_TIMEOUT,
-        env: baseEnv,
-        platform: options.platform,
-      })
-    : undefined;
-  const env = folderLaunch ? folderLaunch.env : usageEnv(baseEnv);
-  // Resolve the installed `agy` binary from the host's own environment rather
-  // than `folderLaunch.env`, whose `HOME` points at `<account>/home` so
-  // `agy -p /usage` finds the account's token file without losing `~/.local/bin/agy`.
-  const launch = options.launch ? options.launch(env) : defaultAgyUsageLaunch(baseEnv);
-  if (!launch) return { status: "missing" };
-  const now = options.now ?? Date.now;
-  const output = await new Promise<{ code: number | null; stdout: string } | Error>((resolve) => {
-    const child = spawn(launch.command, launch.args, {
+  const platform = options.platform ?? hostPlatform();
+  const program = (options.launch ?? defaultAgyUsageLaunch)(baseEnv);
+  if (!program) return { status: "missing" };
+  let env: NodeJS.ProcessEnv;
+  if (options.geminiDir) {
+    env = buildAgyFolderLaunch({
+      kind: "usage",
+      baseArgs: [],
+      geminiDir: options.geminiDir,
+      printTimeout: PRINT_TIMEOUT,
+      env: baseEnv,
+      platform,
+    }).env;
+  } else if (options.readHome) {
+    try {
+      prepareAntigravityReadHome(options.readHome, baseEnv.HOME ?? homedir(), platform);
+    } catch (caught) {
+      // i18n-exempt: a log detail for developers
+      return { status: "unreadable", detail: `read home: ${(caught as Error).message}` };
+    }
+    env = {
+      ...usageEnv(baseEnv),
+      HOME: options.readHome,
+      ...(platform === "win32" ? { USERPROFILE: options.readHome } : {}),
+    };
+  } else {
+    // i18n-exempt: a log detail for developers
+    return { status: "unreadable", detail: "no home of the app's own to read in" };
+  }
+  try {
+    const checked = await runAgy(
+      program.command,
+      [...program.args, ...USAGE_CHECK_ARGS],
       env,
-      stdio: ["ignore", "pipe", "ignore"],
-      windowsHide: true,
-    });
+      CHECK_WAIT_MS,
+    );
+    if (checked instanceof Error) return { status: "unreadable", detail: checked.message };
+    if (checked.code !== 0) {
+      // i18n-exempt: a log detail for developers
+      return { status: "unreadable", detail: `sign-in check exit ${checked.code ?? "signal"}` };
+    }
+    const output = await runAgy(
+      program.command,
+      [...program.args, ...USAGE_REPORT_ARGS],
+      env,
+      options.waitMs ?? REPORT_WAIT_MS,
+    );
+    if (output instanceof Error) return { status: "unreadable", detail: output.message };
+    // i18n-exempt: a log detail for developers
+    if (output.code !== 0)
+      return { status: "unreadable", detail: `exit ${output.code ?? "signal"}` };
+    const windows = parseUsageReport(output.stdout, (options.now ?? Date.now)());
+    // i18n-exempt: a log detail for developers
+    return windows
+      ? { status: "ok", windows }
+      : { status: "unreadable", detail: "no plan windows" };
+  } finally {
+    if (!options.geminiDir && options.readHome) {
+      try {
+        removeAntigravityReadHome(options.readHome);
+      } catch {
+        // The next read makes the home afresh.
+      }
+    }
+  }
+}
+
+/**
+ * Runs the program once in a process group of its own (on Windows, its
+ * process tree) and answers its exit code and output. When the run ends, by
+ * its answer, its time limit or its output limit, the group is stopped whole.
+ */
+function runAgy(
+  command: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  waitMs: number,
+): Promise<{ code: number | null; stdout: string } | Error> {
+  const windows = hostPlatform() === "win32";
+  return new Promise((resolve) => {
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(command, args, {
+        env,
+        stdio: ["ignore", "pipe", "ignore"],
+        detached: !windows,
+        windowsHide: true,
+      });
+    } catch (caught) {
+      resolve(caught as Error);
+      return;
+    }
+    const group = { child, windows };
     let stdout = "";
     let bytes = 0;
     // A program that ignores SIGTERM is killed, and the read ends then even
@@ -95,15 +199,15 @@ export async function readUsageReport(options: {
     // for every holder of the pipe, so the pipe is let go here.
     let hard: NodeJS.Timeout | undefined;
     const stop = () => {
-      child.kill("SIGTERM");
+      killGroup(group, "SIGTERM");
       hard ??= setTimeout(() => {
-        child.kill("SIGKILL");
+        killGroup(group, "SIGKILL");
         child.stdout?.destroy();
         resolve({ code: null, stdout });
       }, STOP_GRACE_MS);
       hard.unref?.();
     };
-    const timer = setTimeout(stop, options.waitMs ?? REPORT_WAIT_MS);
+    const timer = setTimeout(stop, waitMs);
     timer.unref?.();
     child.stdout?.on("data", (chunk: Buffer) => {
       bytes += chunk.length;
@@ -121,15 +225,23 @@ export async function readUsageReport(options: {
     child.once("close", (code) => {
       clearTimeout(timer);
       clearTimeout(hard);
+      endLeftovers(group);
       resolve({ code, stdout });
     });
   });
-  if (output instanceof Error) return { status: "unreadable", detail: output.message };
-  // i18n-exempt: a log detail for developers
-  if (output.code !== 0) return { status: "unreadable", detail: `exit ${output.code ?? "signal"}` };
-  const windows = parseUsageReport(output.stdout, now());
-  // i18n-exempt: a log detail for developers
-  return windows ? { status: "ok", windows } : { status: "unreadable", detail: "no plan windows" };
+}
+
+/**
+ * The program never stops the tool servers it started, even when it exits
+ * on its own, and one that ignores its closed input outlives it, so what is
+ * left in its group is stopped as the run ends, and killed if it lingers.
+ * On Windows a tree under a program that has exited cannot be found, so
+ * only a stopped run's tree is ended there (`stop`).
+ */
+function endLeftovers(group: { child: ReturnType<typeof spawn>; windows: boolean }): void {
+  if (group.windows) return;
+  killGroup(group, "SIGTERM");
+  setTimeout(() => killGroup(group, "SIGKILL"), STOP_GRACE_MS).unref?.();
 }
 
 /** How often the allowance is read while work runs on the program. */
@@ -140,10 +252,15 @@ export type AntigravityAccount = {
   enabled: boolean;
   signedOut: boolean;
   geminiDir?: string;
+  readHome?: string;
 };
 
 export type AntigravityAllowanceDeps = {
-  /** The connected Antigravity accounts, each with whether a session found it signed out and its folder when own-folder. */
+  /**
+   * The connected Antigravity accounts, each with whether a session found it
+   * signed out, its folder when own-folder and the home a Terminal-sign-in
+   * account's read runs in.
+   */
   accounts: () => AntigravityAccount[];
   /**
    * The active Antigravity account's id (`AccountVault.pin`), or undefined when
@@ -161,7 +278,7 @@ export type AntigravityAllowanceDeps = {
   onSignedOut?: (accountId: string) => void;
   /** Optional stand-in launcher passed to the default `readUsageReport` when `read` is omitted. */
   launch?: AgyUsageLaunch;
-  read?: (account?: { id: string; geminiDir?: string }) => Promise<UsageRead>;
+  read?: (account?: AntigravityAccount) => Promise<UsageRead>;
   now?: () => number;
   /** Starts a repeating timer and answers how to stop it; a stand-in replaces it in tests. */
   every?: (run: () => void, ms: number) => () => void;
@@ -349,6 +466,7 @@ export class AntigravityAllowance {
       (() =>
         readUsageReport({
           geminiDir: account.geminiDir,
+          readHome: account.readHome,
           ...(this.deps.launch ? { launch: this.deps.launch } : {}),
         }))
     )(account).catch(
@@ -367,17 +485,20 @@ export function antigravityAccounts(
   list: () => { id: string; providerId: string; enabled: boolean }[],
   signedOut: (accountId: string) => boolean,
   geminiDir?: (accountId: string) => string | undefined,
-): () => { id: string; enabled: boolean; signedOut: boolean; geminiDir?: string }[] {
+  readHome?: (accountId: string) => string | undefined,
+): () => AntigravityAccount[] {
   return () =>
     list()
       .filter((account) => account.providerId === ANTIGRAVITY_PROVIDER_ID)
       .map((account) => {
         const dir = geminiDir?.(account.id);
+        const home = dir ? undefined : readHome?.(account.id);
         return {
           id: account.id,
           enabled: account.enabled,
           signedOut: signedOut(account.id),
           ...(dir ? { geminiDir: dir } : {}),
+          ...(home ? { readHome: home } : {}),
         };
       });
 }

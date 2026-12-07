@@ -127,6 +127,54 @@ export function usageEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "true", AGY_CLI_HIDE_ACCOUNT_INFO: "true" };
 }
 
+/**
+ * The folder inside a Terminal-sign-in account's vault folder that its
+ * allowance read takes as its home, so the program finds none of the
+ * person's own Antigravity settings or tool servers (`~/.gemini`).
+ */
+export const ANTIGRAVITY_READ_HOME = "usage-home";
+
+// i18n-exempt: macOS folder names under a home folder
+const LIBRARY = "Library";
+// i18n-exempt: macOS folder names under a home folder
+const KEYCHAINS = "Keychains";
+
+/**
+ * Makes a Terminal-sign-in account's read home afresh. That sign-in lives in
+ * the person's login keychain, which macOS finds under the home folder's
+ * `Library/Keychains`, so on macOS the home links that one folder to the
+ * person's own; Windows and Linux keep the sign-in outside the home folder.
+ */
+export function prepareAntigravityReadHome(
+  readHome: string,
+  personHome: string,
+  platform: NodeJS.Platform = hostPlatform(),
+): void {
+  removeAntigravityReadHome(readHome);
+  mkdirSync(readHome, { recursive: true, mode: 0o700 });
+  if (platform === "win32") return;
+  chmodSync(readHome, 0o700);
+  if (platform !== "darwin") return;
+  const library = join(readHome, LIBRARY);
+  mkdirSync(library, { mode: 0o700 });
+  symlinkSync(join(personHome, LIBRARY, KEYCHAINS), join(library, KEYCHAINS), "dir");
+}
+
+/**
+ * Removes a read home and whatever the program wrote in it. The keychain
+ * link goes first, by itself, so nothing can reach the person's keychains
+ * through it.
+ */
+export function removeAntigravityReadHome(readHome: string): void {
+  try {
+    const link = join(readHome, LIBRARY, KEYCHAINS);
+    if (lstatSync(link).isSymbolicLink()) unlinkSync(link);
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+  }
+  rmSync(readHome, { recursive: true, force: true });
+}
+
 function isNotFound(error: unknown): boolean {
   return (error as NodeJS.ErrnoException | undefined)?.code === "ENOENT";
 }

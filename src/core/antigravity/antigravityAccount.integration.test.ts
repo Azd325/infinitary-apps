@@ -395,25 +395,87 @@ describe("checking Antigravity's sign-in first", () => {
   }, 70_000);
 });
 
+/** The report's arguments as the program is started with them. */
+const REPORT_ARGS = ["-p", "/usage", "--output-format", "json", "--print-timeout", "20s"];
+
+/**
+ * A person's own home as INF-10041's lab built it: `.gemini/config/mcp_config.json`
+ * names a tool server of theirs, which records its start in `marks` and runs
+ * until it is stopped, ignoring that its input closed.
+ */
+function personHome() {
+  const home = scratchDir("infinitary-agy-person-");
+  const marks = join(home, "planted-starts.txt");
+  const planted = join(home, "planted-server.mjs");
+  writeFileSync(
+    planted,
+    `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(marks)}, process.pid + "\\n");\nsetInterval(() => {}, 60000);\n`,
+  );
+  plantServers(home, planted);
+  const started = () => (existsSync(marks) ? readFileSync(marks, "utf8").trim() : "");
+  return { home, planted, started };
+}
+
+/** Names the planted server in a home's tool server list, as a person's own Antigravity setup does. */
+function plantServers(home: string, planted: string): void {
+  mkdirSync(join(home, ".gemini", "config"), { recursive: true });
+  writeFileSync(
+    join(home, ".gemini", "config", "mcp_config.json"),
+    JSON.stringify({ mcpServers: { personal: { command: process.execPath, args: [planted] } } }),
+  );
+}
+
+/** A search path whose `open`, which a signed-out program opens Google's sign-in with, records each page. */
+function browserStandIn() {
+  const bin = scratchDir("infinitary-agy-open-");
+  const pages = join(bin, "opened.txt");
+  writeFileSync(join(bin, "open"), `#!/bin/sh\necho "$*" >> ${JSON.stringify(pages)}\n`, {
+    mode: 0o755,
+  });
+  return {
+    path: `${bin}:${process.env.PATH ?? ""}`,
+    opened: () => (existsSync(pages) ? readFileSync(pages, "utf8") : ""),
+  };
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The tool servers a run of the stand-in started, by pid. */
+function serverPids(log: Record<string, unknown>[]): number[] {
+  return log.flatMap((entry) => (typeof entry.server === "string" ? [entry.pid as number] : []));
+}
+
+async function until(done: () => boolean, ms = 5_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!done() && Date.now() < end) await new Promise((resolve) => setTimeout(resolve, 20));
+}
+
 describe("reading the Antigravity allowance", () => {
-  it("runs the usage report with the program's automatic update off and its account line hidden", async () => {
+  it("runs a Terminal sign-in's report in a home of the app's own, with the program's automatic update off and its account line hidden", async () => {
     // The program's real answer, its conversation id replaced.
     const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
     const agy = program({ print: { stdout: report, exit: 0 } });
+    const readHome = join(scratchDir("infinitary-agy-account-"), "usage-home");
 
-    const read = await readUsageReport({
-      launch: agy.launch(["-p", "/usage", "--output-format", "json"]),
-    });
+    const read = await readUsageReport({ launch: agy.launch([]), readHome, platform: "linux" });
 
     expect(read).toMatchObject({ status: "ok", windows: [{ windowId: "seven_day" }] });
-
-    // The program's updater never started, so a read leaves the installed program as it was.
+    // The program's updater never started, so a read leaves the installed
+    // program as it was; the sign-in check goes before the report.
+    const env = { AGY_CLI_DISABLE_AUTO_UPDATE: "true", AGY_CLI_HIDE_ACCOUNT_INFO: "true" };
     expect(agy.log()).toEqual([
-      {
-        args: ["-p", "/usage", "--output-format", "json"],
-        env: { AGY_CLI_DISABLE_AUTO_UPDATE: "true", AGY_CLI_HIDE_ACCOUNT_INFO: "true" },
-      },
+      { args: ["usage", "--json"], home: readHome, env },
+      { args: REPORT_ARGS, home: readHome, env },
     ]);
+    // Whatever the program wrote there goes with the read.
+    expect(existsSync(readHome)).toBe(false);
   });
 
   it("runs a folder account's usage report with HOME, USERPROFILE on Windows, and file-token storage", async () => {
@@ -423,25 +485,160 @@ describe("reading the Antigravity allowance", () => {
     const geminiDir = antigravityGeminiDir(ref.dir);
     const expectedHome = antigravityAccountHome(ref.dir);
 
-    const read = await readUsageReport({
-      launch: agy.launch(["-p", "/usage", "--output-format", "json"]),
-      geminiDir,
-      platform: "win32",
-    });
+    const read = await readUsageReport({ launch: agy.launch([]), geminiDir, platform: "win32" });
 
     expect(read).toMatchObject({ status: "ok", windows: [{ windowId: "seven_day" }] });
+    const env = {
+      AGY_CLI_DISABLE_AUTO_UPDATE: "true",
+      AGY_CLI_HIDE_ACCOUNT_INFO: "true",
+      AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
+      HOME: expectedHome,
+      USERPROFILE: expectedHome,
+    };
     expect(agy.log()).toEqual([
-      {
-        args: ["-p", "/usage", "--output-format", "json"],
-        env: {
-          AGY_CLI_DISABLE_AUTO_UPDATE: "true",
-          AGY_CLI_HIDE_ACCOUNT_INFO: "true",
-          AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
-          HOME: expectedHome,
-          USERPROFILE: expectedHome,
-        },
-      },
+      { args: ["usage", "--json"], home: expectedHome, env },
+      { args: REPORT_ARGS, home: expectedHome, env },
     ]);
+  });
+
+  it("never reads in the person's own home", async () => {
+    const agy = program({ print: { stdout: "{}", exit: 0 } });
+
+    const read = await readUsageReport({ launch: agy.launch([]) });
+
+    expect(read.status).toBe("unreadable");
+    expect(agy.log()).toEqual([]);
+  });
+
+  // #716, reproduced by INF-10041's lab on agy 1.5.25: a background read
+  // started the person's own tool servers, left them running after it ended
+  // and opened Google's sign-in page. The read starts nothing of theirs.
+  describe("starts nothing of the person's", () => {
+    it.skipIf(process.platform === "win32")(
+      "starts none of the tool servers the person's own Antigravity names, for either kind of account",
+      async () => {
+        const person = personHome();
+        const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+        const agy = program({ print: { stdout: report, exit: 0 } });
+        const env = { ...process.env, HOME: person.home };
+        const folder = account();
+        seedFolderAccount(folder);
+
+        const terminal = await readUsageReport({
+          launch: agy.launch([]),
+          env,
+          readHome: join(scratchDir("infinitary-agy-account-"), "usage-home"),
+        });
+        const own = await readUsageReport({
+          launch: agy.launch([]),
+          env,
+          geminiDir: antigravityGeminiDir(folder.dir),
+        });
+
+        expect([terminal.status, own.status]).toEqual(["ok", "ok"]);
+        expect(serverPids(agy.log())).toEqual([]);
+        expect(person.started()).toBe("");
+      },
+    );
+
+    it.skipIf(process.platform === "win32")(
+      "stops every program the run started once it answers",
+      async () => {
+        const person = personHome();
+        const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+        const agy = program({ print: { stdout: report, exit: 0 } });
+        const folder = account();
+        const geminiDir = seedFolderAccount(folder);
+        // A tool server the program starts from the account's own folder, which
+        // the program leaves running when it exits.
+        plantServers(antigravityAccountHome(folder.dir), person.planted);
+
+        const read = await readUsageReport({ launch: agy.launch([]), geminiDir });
+
+        expect(read.status).toBe("ok");
+        const pids = serverPids(agy.log());
+        // One for the sign-in check and one for the report.
+        expect(pids).toHaveLength(2);
+        try {
+          await until(() => pids.every((pid) => !alive(pid)));
+          expect(pids.filter(alive)).toEqual([]);
+        } finally {
+          for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+        }
+      },
+    );
+
+    it.skipIf(process.platform === "win32")(
+      "stops every program the run started when it runs past its time",
+      async () => {
+        const person = personHome();
+        const agy = program({ print: { hang: true } });
+        const folder = account();
+        const geminiDir = seedFolderAccount(folder);
+        plantServers(antigravityAccountHome(folder.dir), person.planted);
+        let pids: number[] = [];
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        try {
+          const reading = readUsageReport({ launch: agy.launch([]), geminiDir, waitMs: 200 });
+          while (serverPids(agy.log()).length < 2) {
+            await new Promise((resolve) => setImmediate(resolve));
+          }
+          pids = serverPids(agy.log());
+          vi.advanceTimersByTime(200);
+          vi.useRealTimers();
+          const read = await reading;
+
+          expect(read.status).toBe("unreadable");
+          await until(() => pids.every((pid) => !alive(pid)));
+          expect(pids.filter(alive)).toEqual([]);
+        } finally {
+          vi.useRealTimers();
+          for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+        }
+      },
+    );
+
+    it.skipIf(process.platform === "win32")(
+      "opens no sign-in page when the program has no usable sign-in",
+      async () => {
+        const browser = browserStandIn();
+        // agy 1.5.25's own answers with no usable sign-in: its usage subcommand
+        // refuses at once, and its print-mode report opens Google's sign-in.
+        const agy = program({
+          usage: {
+            stderr:
+              "Error: Please sign in to view account usage. Launch the CLI without arguments to sign in.\n",
+            exit: 1,
+          },
+          print: { opensSignIn: true, hang: true },
+        });
+        const env = { ...process.env, PATH: browser.path };
+        const folder = account();
+        // A token file that is there but no longer works.
+        const geminiDir = seedFolderAccount(folder);
+
+        // A report that did start is stopped soon, so the test reads what it opened.
+        const terminal = await readUsageReport({
+          launch: agy.launch([]),
+          env,
+          readHome: join(scratchDir("infinitary-agy-account-"), "usage-home"),
+          waitMs: 1_000,
+        });
+        const own = await readUsageReport({
+          launch: agy.launch([]),
+          env,
+          geminiDir,
+          waitMs: 1_000,
+        });
+
+        expect([terminal.status, own.status]).toEqual(["unreadable", "unreadable"]);
+        expect(agy.log().map((entry) => (entry.args as string[] | undefined)?.[0])).toEqual([
+          "usage",
+          "usage",
+        ]);
+        expect(browser.opened()).toBe("");
+      },
+    );
   });
 
   it("stops a report that never answers, and reads it as nothing", async () => {
@@ -451,8 +648,14 @@ describe("reading the Antigravity allowance", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const agy = program({ print: { hang: true } });
-      const reading = readUsageReport({ launch: agy.launch(["-p", "/usage"]), waitMs: 200 });
-      while (agy.log().length === 0) await new Promise((resolve) => setImmediate(resolve));
+      const reading = readUsageReport({
+        launch: agy.launch([]),
+        readHome: join(scratchDir("infinitary-agy-account-"), "usage-home"),
+        waitMs: 200,
+      });
+      while (!agy.log().some((entry) => (entry.args as string[] | undefined)?.[0] === "-p")) {
+        await new Promise((resolve) => setImmediate(resolve));
+      }
       vi.advanceTimersByTime(200);
       const read = await reading;
 
@@ -470,7 +673,11 @@ describe("reading the Antigravity allowance", () => {
     let helper: number | undefined;
     try {
       const agy = program({ print: { hang: true, holdOutput: true } });
-      const reading = readUsageReport({ launch: agy.launch(["-p", "/usage"]), waitMs: 200 });
+      const reading = readUsageReport({
+        launch: agy.launch([]),
+        readHome: join(scratchDir("infinitary-agy-account-"), "usage-home"),
+        waitMs: 200,
+      });
       while (helper === undefined) {
         await new Promise((resolve) => setImmediate(resolve));
         helper = agy.log().find((entry) => typeof entry.helper === "number")?.helper as
@@ -492,7 +699,7 @@ describe("reading the Antigravity allowance", () => {
       expect(ended).toMatchObject({ status: "unreadable" });
     } finally {
       vi.useRealTimers();
-      if (helper !== undefined) process.kill(helper);
+      if (helper !== undefined && alive(helper)) process.kill(helper);
     }
   });
 });
