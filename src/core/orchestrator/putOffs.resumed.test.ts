@@ -25,6 +25,7 @@ import {
   minutes,
   settle,
 } from "../../../tests/helpers/idleLadderHarness";
+import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { stallCardId } from "./idleLadder";
 import { standingWork } from "./standingWork";
@@ -52,12 +53,14 @@ describe("a put-off card after its task moves on its own (#346)", () => {
    * A stopped crewmate with one heavy job slot, whose card the captain put
    * off until tomorrow, its turn hearing the choice ended. `choiceTurn` runs
    * inside that turn, before it ends. `watch` false leaves the watchdog off,
-   * so no stall card stands before the Heartbeat reads.
+   * so no stall card stands before the Heartbeat reads. `beforeClick` runs
+   * once the card is up, before its turn ends and the captain clicks.
    */
   async function withPutOff(
     watch: boolean,
     choiceTurn?: (h: Awaited<ReturnType<typeof stopped>>, job: Job) => void,
     until?: (h: Awaited<ReturnType<typeof stopped>>) => PutOffUntil,
+    beforeClick?: (jobFails: () => Promise<void>, job: Job) => Promise<void>,
   ) {
     const job: Job = { running: false, startedAt: 0 };
     const h = await stopped({
@@ -103,6 +106,7 @@ describe("a put-off card after its task moves on its own (#346)", () => {
       ],
     });
     await settle();
+    await beforeClick?.(jobFails, job);
     await endTurn(h.crewmate, h.taskId, "Asked the captain.");
     const card = h.cards().find((entry) => entry.title === "Ship the settings change now?") as Card;
     clock.now += minutes(5);
@@ -284,5 +288,48 @@ describe("a put-off card after its task moves on its own (#346)", () => {
     const witnesses = h.supervisor.waits.witnesses(h.taskId, clock.now);
     expect(witnesses.putOff).toBeUndefined();
     expect(witnesses.waitsOnUnderway).toBe(false);
+  }, 120_000);
+
+  it("wakes the first mate after news no steer sent, such as a batch's, reaches the task", async () => {
+    const { h } = await withPutOff(true);
+    clock.now += minutes(20);
+    const after = from(h);
+    h.supervisor.watch.deliverJobResult(
+      h.taskId,
+      "Your change went back from its merge batch: its unit check failed there.",
+    );
+    await settle();
+    const words = "The batch sent my change back; I am reading its failed check.";
+    h.specs[0]?.onReport?.(words, undefined, {});
+    await endTurn(h.crewmate, h.taskId);
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBeUndefined();
+    expect(after.rules()).not.toContain("put-off");
+    expect(after.ops().some((op) => op.includes(words))).toBe(true);
+  }, 120_000);
+
+  it("keeps holding when a job's end the task heard before the click is told again", async () => {
+    // As after a lost answer or a restart: the lane keeps each end once by its job.
+    const { h, jobFails } = await withPutOff(true, undefined, undefined, async (fails, slot) => {
+      slot.running = true;
+      slot.startedAt = clock.now;
+      await fails();
+    });
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBe("wait");
+    clock.now += minutes(12);
+    await jobFails();
+    expect(h.tasks.get(h.taskId)?.activity).not.toBe("running");
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBe("wait");
+  }, 120_000);
+
+  it("leaves put off by you once the task moves on its own", async () => {
+    const { h } = await withPutOff(true);
+    const posture = () => h.supervisor.postures.workPosture(h.tasks.get(h.taskId) as TaskRecord);
+    expect(posture()).toMatchObject({ putOff: "date" });
+    clock.now += minutes(20);
+    await h.supervisor.steer.steerCrewmate(h.taskId, "Write the migration's test meanwhile.");
+    await settle();
+    h.specs[0]?.onReport?.("I wrote the migration's test.", undefined, {});
+    await endTurn(h.crewmate, h.taskId);
+    expect(posture()).not.toHaveProperty("putOff");
   }, 120_000);
 });

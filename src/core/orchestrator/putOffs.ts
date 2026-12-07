@@ -3,11 +3,16 @@ import type { KeptPutOff, PutOffUntil } from "@shared/putOff";
 import { cutText } from "@shared/textCut";
 import { appEventSource } from "../integrations/appEvents";
 import type { CardStore } from "../storage/cardStore";
+import type { InboxRow } from "../storage/inboxStore";
 import type { ScheduleRecord, ScheduleSpec } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closedIn } from "../tasks/taskCloses";
 import type { TaskService } from "../tasks/taskService";
 import { lookOnClose, TASK_CLOSED_EVENT, TASK_EVENTS_ID } from "./taskEvents";
+
+/** Lane rows that carry on an earlier turn or conversation rather than start new work. */
+const CARRIES_ON_KINDS: ReadonlySet<string> = new Set(["conversation-restart", "turn-resumed"]);
+
 import type { PutOffWait } from "./workPosture";
 
 /**
@@ -149,7 +154,8 @@ export class PutOffs {
    * its own is a check-back its crewmate reported, a steer that did not
    * carry this card's own choice (the first mate's, the captain's on another
    * card, a check-back's time coming, a turn that ended with its job still
-   * running), or a job's end that reached the task since (`moved`).
+   * running), or a lane row no steer sent - a job's end, a batch's or a pull
+   * request's news - that reached the task since (`moved`).
    * The turn that hears the choice itself moves nothing, so a crewmate that
    * only answers it leaves the put-off holding. A put-off that stops
    * holding is still kept: its card comes back at its moment.
@@ -162,12 +168,21 @@ export class PutOffs {
   }
 
   /**
-   * A move of the task's own that the record keeps no line for reached it: a
-   * job's end, which its lane hears as a wake rather than a steer, whenever
-   * the job started. Kept on each of its put-offs clicked before now, since
-   * nothing left on the record says so once the job is gone.
+   * Lane rows go out to the task (`CrewTurns.deliverRows`). One no steer
+   * sent - a job's end, a batch's or a pull request's news - is a move of
+   * the task's own the record keeps no steer for, so it is kept on each of
+   * the task's put-offs clicked before now. A steer's row its steer counts,
+   * and a row carrying on an earlier turn or conversation moves nothing.
    */
-  noteOwnMove(taskId: string): void {
+  noteRowsOut(taskId: string, rows: readonly InboxRow[]): void {
+    if (this.forTask(taskId).length === 0) return;
+    const steers = this.host.tasks.turns.queuedSteersAmong(
+      taskId,
+      rows.map((row) => row.id),
+    );
+    const own = (row: InboxRow) =>
+      !steers.includes(row.id) && !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
+    if (!rows.some(own)) return;
     const now = this.host.now();
     for (const { card, putOff } of this.forTask(taskId))
       if (putOff.moved === undefined && now > putOff.at)

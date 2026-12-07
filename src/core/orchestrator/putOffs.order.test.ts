@@ -1,30 +1,42 @@
 /**
  * The rule outside report #346 asks for, as one sentence: a card the captain
- * put off holds its task as theirs until the first move of the task's own
- * after the click - a check-back its crewmate reports, a steer that did not
- * carry that card's choice, or a job's end reaching the task - and never
- * again after that while the card stays kept; the choice reaching the task
- * again and the crewmate's plain reports move nothing, and nothing before
- * the click counts.
+ * put off holds its task as theirs until the first turn of the task's own
+ * after the click - one a check-back its crewmate reports, a steer that did
+ * not carry that card's choice, or news no steer sent (a job's end, a
+ * batch's word) starts - and never again after that while the card stays
+ * kept; the choice reaching the task again, the crewmate's plain reports
+ * and a turn the host only resumes move nothing, and nothing before the
+ * click counts.
  *
  * A bounded check: every order of up to three events after the click, from
- * six kinds, each with and without a steer and a check-back before the
- * click, run on the real put-off store, task record and card store. The
+ * eight kinds, each with and without a steer and a check-back before the
+ * click, run on the real put-off store, task record, lane and card store;
+ * every lane row goes out the way a turn takes it (`PutOffs.noteRowsOut`). The
  * expected answer is worked out from the event kinds alone, never from the
  * code; it is read after every event, so a hold that came back fails too.
  */
 import { describe, expect, it } from "vitest";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
+import { InboxStore } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { PutOffs } from "./putOffs";
 
-const KINDS = ["choice", "steer", "other-card", "check-back", "report", "job-end"] as const;
+const KINDS = [
+  "choice",
+  "steer",
+  "other-card",
+  "check-back",
+  "report",
+  "job-end",
+  "batch",
+  "resumed",
+] as const;
 type Kind = (typeof KINDS)[number];
 
 /** The kinds that are a move of the task's own. */
-const OWN: ReadonlySet<Kind> = new Set(["steer", "other-card", "check-back", "job-end"]);
+const OWN: ReadonlySet<Kind> = new Set(["steer", "other-card", "check-back", "job-end", "batch"]);
 
 const BOUND = 3;
 
@@ -39,11 +51,18 @@ describe("a put-off holds its task until the task's first move of its own (#346)
     let now = 1_000;
     const tasks = new TaskService({ db, strict: true, now: () => now });
     const cardStore = new CardStore(db);
+    const inbox = new InboxStore(db, { now: () => now });
     const putOffs = new PutOffs({ now: () => now, tasks, cardStore, raise: () => {} });
     let n = 0;
     let cases = 0;
 
-    const steer = (taskId: string, cardId: string | null, actor: "firstmate" | "captain") =>
+    /** The lane's rows go out as one turn takes them. */
+    const turn = (taskId: string) => {
+      const rows = inbox.pending(taskId, now);
+      putOffs.noteRowsOut(taskId, rows);
+      inbox.markDelivered(rows.map((row) => row.id));
+    };
+    const steer = (taskId: string, cardId: string | null, actor: "firstmate" | "captain") => {
       tasks.turns.recordSteer(taskId, {
         text: "Go on.",
         actor,
@@ -51,8 +70,14 @@ describe("a put-off holds its task until the task's first move of its own (#346)
         via: cardId ? "card" : "tool",
         decision: null,
         cardId,
-        inboxId: null,
+        inboxId: inbox.enqueue(taskId, "Go on."),
       });
+      turn(taskId);
+    };
+    const wake = (taskId: string, body: Parameters<InboxStore["enqueue"]>[1]) => {
+      inbox.enqueue(taskId, body);
+      turn(taskId);
+    };
     const report = (taskId: string, checkBack: boolean) =>
       tasks.turns.recordReport(taskId, {
         text: "Here is where it stands.",
@@ -103,7 +128,21 @@ describe("a put-off holds its task until the task's first move of its own (#346)
             if (kind === "other-card") steer(task.id, `other-${n}`, "captain");
             if (kind === "check-back") report(task.id, true);
             if (kind === "report") report(task.id, false);
-            if (kind === "job-end") putOffs.noteOwnMove(task.id);
+            if (kind === "job-end")
+              wake(task.id, {
+                facts: {
+                  kind: "job-exit",
+                  to: "crewmate",
+                  jobId: `job-${n}`,
+                  command: "pnpm test:unit",
+                  exitCode: 1,
+                  durationMs: 60_000,
+                  tail: "FAIL",
+                },
+              });
+            if (kind === "batch") wake(task.id, "Your change went back from its batch.");
+            if (kind === "resumed")
+              wake(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
             moved ||= OWN.has(kind);
             const read = putOffs.witness(task.id);
             if (read !== (moved ? undefined : "word"))
@@ -115,7 +154,7 @@ describe("a put-off holds its task until the task's first move of its own (#346)
           expect(putOffs.forTask(task.id)).toHaveLength(1);
           cases += 1;
         }
-    // 1 + 6 + 36 + 216 orders, with and without the moves before the click.
-    expect(cases).toBe(2 * 259);
+    // 1 + 8 + 64 + 512 orders, with and without the moves before the click.
+    expect(cases).toBe(2 * 585);
   }, 120_000);
 });
