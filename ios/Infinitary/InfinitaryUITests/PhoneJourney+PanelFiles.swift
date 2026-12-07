@@ -33,9 +33,10 @@ extension PhoneJourney {
         let viewerClose = app.buttons.matching(NSPredicate(format: "identifier == 'close' OR label == 'close'")).firstMatch
 
         // The computer holds the first piece: from the press the strip waits for it with Cancel, naming no file yet, and
-        // Cancel takes the strip away while the piece is still held.
+        // Cancel takes the strip away while the piece is still held and the page hears no. "Show later" is the button
+        // whose answer the page prints; on the phone its show still counts as the tap's.
         _ = try await home("hold-card-action", body: #"{"channel":"inf:plugins:kept-file","from":0}"#)
-        tapOnPhone(show, repeatDiscarded: false)
+        tapOnPhone(app.webViews.buttons["Show later"], repeatDiscarded: false)
         _ = try await home("card-action-held")
         let waitingLine = strip.staticTexts["panel-file-waiting"]
         XCTAssertTrue(waitingLine.waitForPresence(timeout: 20), app.debugDescription)
@@ -45,7 +46,9 @@ extension PhoneJourney {
         picture("panel-file-waiting")
         tapOnPhone(cancel)
         XCTAssertTrue(strip.waitForAbsence(timeout: 10), "Cancelled, the waiting strip goes\n\(app.debugDescription)")
+        XCTAssertTrue(app.webViews.staticTexts["false"].waitForPresence(timeout: 10), "Cancelled, the page heard no answer")
         _ = try await home("release-card-action")
+        XCTAssertFalse(viewerClose.waitForPresence(timeout: 3), "A cancelled show opened once the piece came")
 
         // The computer holds the second piece: the strip shows what arrived, a progress bar and Cancel, and the first
         // piece waits in its part file; Cancel removes it while the piece is still held.

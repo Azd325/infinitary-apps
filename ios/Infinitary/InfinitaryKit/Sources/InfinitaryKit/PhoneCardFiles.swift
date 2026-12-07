@@ -221,7 +221,7 @@ public enum PhoneCardFileFetch {
                           answer: @escaping @MainActor (Bool) -> Void) {
         guard reading == nil, shown == nil, PhonePanelKeptFile.isID(id) else { answer(false); return }
         keptID = id; kept = nil
-        begin(id, words: PhoneCardFileRefusal.panelWords, named: answer) { [weak self] in
+        begin(id, words: PhoneCardFileRefusal.panelWords, answer: answer) { [weak self] in
             let first = try await read(0)
             guard let file = PhonePanelKeptFile.file(id, first: first) else { throw PhoneCardFileRefusal.mismatch }
             await self?.named(file)
@@ -229,21 +229,21 @@ public enum PhoneCardFileFetch {
         }
     }
 
-    /// `name` finds the file and how to read it; `named` hears, once, whether it did. The whole of it runs in the one
+    /// `name` finds the file and how to read it; `answer` hears, once, whether it did. The whole of it runs in the one
     /// read Cancel and the owner's going stop.
     private func begin(_ id: String, words: @escaping @Sendable (Error) -> String,
-                       named: @escaping @MainActor (Bool) -> Void = { _ in },
+                       answer: @escaping @MainActor (Bool) -> Void = { _ in },
                        name: @escaping @Sendable () async throws -> (PhoneCardFile, @Sendable (Int) async throws -> PhoneJSON)) {
         let store = store
         failures[id] = nil
         reading = (id, 0)
         leftovers.fetch = Task { [weak self] in
             var answered = false
-            defer { if !answered { named(false) } }
+            defer { if !answered { answer(false) } }
             do {
                 let (file, read) = try await name()
                 try Task.checkCancellation()
-                answered = true; named(true)
+                answered = true; answer(true)
                 let copy = try await PhoneCardFileFetch.fetch(file, into: store, read: read, progress: { [weak self] received in
                     await self?.heard(file.id, received)
                 })
