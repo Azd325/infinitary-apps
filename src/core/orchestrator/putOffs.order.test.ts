@@ -1,20 +1,21 @@
 /**
  * The rule outside report #346 asks for, as one sentence: a card the captain
  * put off holds its task as theirs until the first turn of the task's own
- * after the click - one a check-back its crewmate reports, a steer that did
- * not carry that card's choice, or news no steer sent (a job's end, a
- * batch's word) starts - and never again after that while the card stays
- * kept; the choice reaching the task again, the crewmate's plain reports,
- * a standing notice and a turn the host only resumes move nothing, and
- * nothing before the click counts.
+ * after the click - one a check-back its crewmate reports, a steer that
+ * carried no put-off card's choice or reply, or news no steer sent (a job's
+ * end, a batch's word) starts - and never again after that while the card
+ * stays kept; the put-off choices reaching the task, a reply under such a
+ * card, the crewmate's plain reports, a standing notice and a turn the host
+ * only resumes move nothing, and nothing before the click counts.
  *
- * A bounded check: every order of up to three events after the click, from
- * nine kinds, each with and without a steer and a check-back before the
- * click, run on the real put-off store, task record, lane and card store;
- * every lane row goes out the way a turn takes it (`PutOffs.noteRowsOut`),
- * and each steer is recorded as the app records one reaching an idle task.
- * The expected answer is worked out from the event kinds alone, never from the
- * code; it is read after every event, so a hold that came back fails too.
+ * A bounded check: every order of up to three events after the clicks, from
+ * eleven kinds, each with and without a steer and a check-back before the
+ * clicks, for a task with two cards put off together, run on the real
+ * put-off store, task record, lane and card store; every lane row goes out
+ * the way a turn takes it (`PutOffs.noteRowsOut`), and each steer is
+ * recorded as the app records one reaching an idle task. The expected
+ * answer is worked out from the event kinds alone, never from the code; it
+ * is read after every event, so a hold that came back fails too.
  */
 import { describe, expect, it } from "vitest";
 import { CardStore } from "../storage/cardStore";
@@ -34,6 +35,8 @@ const KINDS = [
   "batch",
   "resumed",
   "notice",
+  "second-choice",
+  "reply",
 ] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -49,12 +52,17 @@ function orders(length: number): Kind[][] {
 
 describe("a put-off holds its task until the task's first move of its own (#346)", () => {
   it(`holds exactly until an own move, for every order of up to ${BOUND} events`, () => {
-    const db = openInMemoryDatabase();
     let now = 1_000;
-    const tasks = new TaskService({ db, strict: true, now: () => now });
-    const cardStore = new CardStore(db);
-    const inbox = new InboxStore(db, { now: () => now });
-    const putOffs = new PutOffs({ now: () => now, tasks, cardStore, raise: () => {} });
+    const open = () => {
+      const db = openInMemoryDatabase();
+      const tasks = new TaskService({ db, strict: true, now: () => now });
+      const cardStore = new CardStore(db);
+      const inbox = new InboxStore(db, { now: () => now });
+      const putOffs = new PutOffs({ now: () => now, tasks, cardStore, raise: () => {} });
+      return { tasks, cardStore, inbox, putOffs };
+    };
+    // A fresh record every few hundred cases keeps each read as cheap as on a real one.
+    let { tasks, cardStore, inbox, putOffs } = open();
     let n = 0;
     let cases = 0;
 
@@ -64,29 +72,42 @@ describe("a put-off holds its task until the task's first move of its own (#346)
       putOffs.noteRowsOut(taskId, rows);
       inbox.markDelivered(rows.map((row) => row.id));
     };
-    /** A steer reaching the idle task, recorded as the app records it; a card's carries its choice. */
-    const steer = (taskId: string, cardId: string | null, actor: "firstmate" | "captain") => {
-      const body: Parameters<InboxStore["enqueue"]>[1] = cardId
-        ? {
-            facts: {
-              kind: "card-choice",
-              to: "crewmate",
-              card: { title: "Ship it now?", id: cardId },
-              choice: { id: "later", label: "Not until I say" },
-            },
-          }
-        : "Go on.";
-      tasks.turns.recordSteer(taskId, {
-        text: "Go on.",
-        actor,
-        outcome: "mid-turn",
-        via: cardId ? "card" : "tool",
-        decision: null,
-        cardId,
-        inboxId: inbox.enqueue(taskId, body),
-      });
+    /**
+     * Steers reaching the idle task, recorded as the app records them and taken
+     * by one turn: a card's carries its choice, a reply the captain's words under it.
+     */
+    const steers = (
+      taskId: string,
+      sent: { cardId: string | null; actor: "firstmate" | "captain"; reply?: true }[],
+    ) => {
+      for (const { cardId, actor, reply } of sent) {
+        const card = { title: "Ship it now?", id: cardId ?? "" };
+        const body: Parameters<InboxStore["enqueue"]>[1] = !cardId
+          ? "Go on."
+          : reply
+            ? { facts: { kind: "thread-reply", card, words: "Leave it for now." } }
+            : {
+                facts: {
+                  kind: "card-choice",
+                  to: "crewmate",
+                  card,
+                  choice: { id: "later", label: "Not until I say" },
+                },
+              };
+        tasks.turns.recordSteer(taskId, {
+          text: "Go on.",
+          actor,
+          outcome: "mid-turn",
+          via: !cardId ? "tool" : reply ? "thread" : "card",
+          decision: null,
+          cardId,
+          inboxId: inbox.enqueue(taskId, body),
+        });
+      }
       turn(taskId);
     };
+    const steer = (taskId: string, cardId: string | null, actor: "firstmate" | "captain") =>
+      steers(taskId, [{ cardId, actor }]);
     const wake = (taskId: string, body: Parameters<InboxStore["enqueue"]>[1]) => {
       inbox.enqueue(taskId, body);
       turn(taskId);
@@ -101,43 +122,54 @@ describe("a put-off holds its task until the task's first move of its own (#346)
       for (let length = 0; length <= BOUND; length += 1)
         for (const order of orders(length)) {
           n += 1;
+          if (n % 200 === 0) ({ tasks, cardStore, inbox, putOffs } = open());
           const task = seedTask(tasks, { id: `t${n}`, title: "Ship it", status: "running" });
           const cardId = `card-${n}`;
+          // A second card of the task the captain puts off in the same moment.
+          const secondId = `second-${n}`;
           now += 1;
           if (before) {
             steer(task.id, null, "firstmate");
             report(task.id, true);
           }
           now += 1;
-          cardStore.upsert({
-            id: cardId,
-            taskId: task.id,
-            author: "crewmate",
-            priority: 0,
-            title: "Ship it now?",
-            meta: "crewmate",
-            body: "<p>It can wait.</p>",
-            actions: [],
-            status: "ready",
-            createdAt: now,
-          });
+          for (const id of [cardId, secondId])
+            cardStore.upsert({
+              id,
+              taskId: task.id,
+              author: "crewmate",
+              priority: 0,
+              title: "Ship it now?",
+              meta: "crewmate",
+              body: "<p>It can wait.</p>",
+              actions: [],
+              status: "ready",
+              createdAt: now,
+            });
           now += 1;
-          cardStore.resolve(cardId, "later");
-          cardStore.keepPutOff(cardId, {
-            action: "later",
-            until: { kind: "word" },
-            at: now,
-            task: task.id,
-          });
-          // The choice reaches the task a moment after the click.
+          for (const id of [cardId, secondId]) {
+            cardStore.resolve(id, "later");
+            cardStore.keepPutOff(id, {
+              action: "later",
+              until: { kind: "word" },
+              at: now,
+              task: task.id,
+            });
+          }
+          // Both choices reach the task a moment after the clicks, in one turn.
           now += 1;
-          steer(task.id, cardId, "captain");
+          steers(task.id, [
+            { cardId, actor: "captain" },
+            { cardId: secondId, actor: "captain" },
+          ]);
           expect(putOffs.witness(task.id)).toBe("word");
 
           let moved = false;
           for (const kind of order) {
             now += 60_000;
             if (kind === "choice") steer(task.id, cardId, "captain");
+            if (kind === "second-choice") steer(task.id, secondId, "captain");
+            if (kind === "reply") steers(task.id, [{ cardId, actor: "captain", reply: true }]);
             if (kind === "steer") steer(task.id, null, "firstmate");
             if (kind === "other-card") steer(task.id, `other-${n}`, "captain");
             if (kind === "check-back") report(task.id, true);
@@ -171,11 +203,11 @@ describe("a put-off holds its task until the task's first move of its own (#346)
                 `before=${before} order=${order.join(",")}: after ${kind}, witness ${read}`,
               );
           }
-          // The card stays kept either way, so it still comes back at its moment.
-          expect(putOffs.forTask(task.id)).toHaveLength(1);
+          // The cards stay kept either way, so they still come back at their moment.
+          expect(putOffs.forTask(task.id)).toHaveLength(2);
           cases += 1;
         }
-    // 1 + 9 + 81 + 729 orders, with and without the moves before the click.
-    expect(cases).toBe(2 * 820);
+    // 1 + 11 + 121 + 1331 orders, with and without the moves before the click.
+    expect(cases).toBe(2 * 1464);
   }, 120_000);
 });

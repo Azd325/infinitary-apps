@@ -160,40 +160,44 @@ export class PutOffs {
   /**
    * The task's put-offs that still hold it as the captain's (outside report
    * #346): each until the task moves on its own after its click. A move of
-   * its own is a check-back its crewmate reported, a steer that did not
-   * carry this card's own choice (the first mate's, the captain's on another
-   * card, a check-back's time coming, a turn that ended with its job still
-   * running), or a lane row no steer sent - a job's end, a batch's or a pull
-   * request's news - that reached the task since (`moved`).
-   * The turn that hears the choice itself moves nothing, so a crewmate that
-   * only answers it leaves the put-off holding. A put-off that stops
-   * holding is still kept: its card comes back at its moment.
+   * its own is a check-back its crewmate reported, a steer that carried no
+   * put-off card's choice or reply (the first mate's, the captain's on a
+   * card not put off, a check-back's time coming, a turn that ended with its
+   * job still running), or another lane row that reached the task since
+   * (`moved`). The turns that hear the put-off choices themselves move
+   * nothing, so a crewmate that only answers them leaves the put-offs
+   * holding. A put-off that stops holding is still kept: its card comes
+   * back at its moment.
    */
   private holding(taskId: string): { card: Card; putOff: KeptPutOff }[] {
-    return this.forTask(taskId).filter(({ card, putOff }) => {
+    const entries = this.forTask(taskId);
+    const cards = entries.map(({ card }) => card.id);
+    return entries.filter(({ putOff }) => {
       if (putOff.moved !== undefined) return false;
-      return (this.host.tasks.ownMovedAt(taskId, card.id) ?? -1) <= putOff.at;
+      return (this.host.tasks.ownMovedAt(taskId, cards) ?? -1) <= putOff.at;
     });
   }
 
   /**
-   * Lane rows go out to the task (`CrewTurns.deliverRows`): any but this
-   * card's own choice or a thread reply under it - a job's end, a batch's or
-   * a pull request's news, another's steer - is a move of the task's own,
-   * kept on each of the task's put-offs clicked before now, since a row no
-   * steer sent leaves nothing else on the record. A standing notice and a
-   * row carrying on an earlier turn or conversation move nothing.
+   * Lane rows go out to the task (`CrewTurns.deliverRows`): any but a put-off
+   * card's own choice or a thread reply under one, a standing notice, or a
+   * row carrying on an earlier turn or conversation - so a job's end, a
+   * batch's or a pull request's news, another's steer - is a move of the
+   * task's own, kept on each of the task's put-offs clicked before now,
+   * since a row no steer sent leaves nothing else on the record.
    */
   noteRowsOut(taskId: string, rows: readonly InboxRow[]): void {
     const now = this.host.now();
-    for (const { card, putOff } of this.forTask(taskId)) {
-      if (putOff.moved !== undefined || now <= putOff.at) continue;
-      const moves = (row: InboxRow) =>
-        rowCardId(row) !== card.id &&
-        !isStandingNotice(row) &&
-        !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
-      if (rows.some(moves)) this.host.cardStore.keepPutOff(card.id, { ...putOff, moved: now });
-    }
+    const entries = this.forTask(taskId);
+    const cards = new Set(entries.map(({ card }) => card.id));
+    const moves = (row: InboxRow) =>
+      !cards.has(rowCardId(row) ?? "") &&
+      !isStandingNotice(row) &&
+      !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
+    if (!rows.some(moves)) return;
+    for (const { card, putOff } of entries)
+      if (putOff.moved === undefined && now > putOff.at)
+        this.host.cardStore.keepPutOff(card.id, { ...putOff, moved: now });
   }
 
   /**
