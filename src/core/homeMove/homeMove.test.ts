@@ -1286,9 +1286,16 @@ describe("the record crossing in packs", () => {
     let unanswered = 0;
     const abandonedWith: number[] = [];
     const held: (() => void)[] = [];
+    let everHeld = 0;
+    const releaseRest = () => {
+      for (const each of held.splice(0)) each();
+    };
     const { outgoing, progress } = move(old, to, {
       ask: async (_id, channel, args) => {
-        if (channel === HOME_ABANDON_ORDER) abandonedWith.push(unanswered);
+        if (channel === HOME_ABANDON_ORDER) {
+          abandonedWith.push(unanswered);
+          releaseRest();
+        }
         const pack = channel === HOME_PACK_ORDER && !!(args as [{ files?: RecordFile[] }])[0].files;
         if (pack) unanswered += 1;
         if (pack) {
@@ -1296,13 +1303,14 @@ describe("the record crossing in packs", () => {
           onTheirWay += 1;
           await new Promise<void>((release) => {
             held.push(release);
+            everHeld += 1;
             if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
             cancelled = true;
             outgoing.cancel();
-            // The held packs land well after the cancel, once the abandon could have run.
-            setTimeout(() => {
-              for (const each of held) each();
-            }, 200);
+            // One pack is answered at once, which frees a place; the rest stay on
+            // their way a while, or until the destination is told to drop the move.
+            held.shift()?.();
+            setTimeout(releaseRest, 300);
           });
         }
         try {
@@ -1318,7 +1326,7 @@ describe("the record crossing in packs", () => {
     });
     await outgoing.start("mini");
     expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
-    expect(held.length).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
+    expect(everHeld).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
     expect(startedAfter).toBe(0);
     // The destination is told to drop the move only once every pack on its way was answered.
     await vi.waitFor(() => expect(abandonedWith.length).toBeGreaterThan(0));
