@@ -229,10 +229,7 @@ test("a task key in a card body opens its task's summary on a rest and the task 
 
     await test.step("resting on a key's project part opens its project's summary beside the card", async () => {
       await restOnKey(seeded.ledger, "project");
-      await expect(projectSummary(page)).toHaveAttribute(
-        "data-project-summary",
-        seeded.projectId,
-      );
+      await expect(projectSummary(page)).toHaveAttribute("data-project-summary", seeded.projectId);
       await expect(projectSummary(page).locator("[data-project-summary-key]")).toHaveText(
         projectPartOf(seeded.ledger),
       );
@@ -271,13 +268,21 @@ test("a task key in a card body opens its task's summary on a rest and the task 
       await body.getByText("name no task").dispatchEvent("pointerover");
       await expect(projectSummary(page)).toHaveCount(0);
       const named = await page.evaluate(
-        () => (window as unknown as { bodyDocument: { fm: number; document: string } }).bodyDocument,
+        () =>
+          (window as unknown as { bodyDocument: { fm: number; document: string } }).bodyDocument,
       );
       await keyLink(seeded.ledger).evaluate(
         (key, { fm, document: doc, whole }) => {
           const { top, right, bottom, left } = key.getBoundingClientRect();
           parent.postMessage(
-            { fm, document: doc, type: "task", gesture: "rest", key: whole, box: { top, right, bottom, left } },
+            {
+              fm,
+              document: doc,
+              type: "task",
+              gesture: "rest",
+              key: whole,
+              box: { top, right, bottom, left },
+            },
             "*",
           );
         },
@@ -317,7 +322,12 @@ test("a task key in a card body opens its task's summary on a rest and the task 
       await expect(summary.locator("[data-crew-summary-key]")).toHaveText(seeded.ledger);
       await expect(taskFact(summary, "task")).toHaveText(LEDGER_TITLE);
       await expect.poll(() => shownTaskFacts(summary)).toEqual(fromRow);
-      await expectClearOf(page, summary, keyLink(seeded.ledger), page.locator("[data-prompt-dock]"));
+      await expectClearOf(
+        page,
+        summary,
+        keyLink(seeded.ledger),
+        page.locator("[data-prompt-dock]"),
+      );
       await page.screenshot({ path: test.info().outputPath("key-summary-under.png") });
     });
 
@@ -1058,7 +1068,9 @@ test("a task key in a choice's label opens its task and leaves the choice as it 
     });
 
     await test.step("a click on the key opens its task and leaves the checkbox unpicked", async () => {
-      await clickInBody(framedKeyPart(linkedTaskKeys(body).filter({ hasText: ledgerKey }), "number"));
+      await clickInBody(
+        framedKeyPart(linkedTaskKeys(body).filter({ hasText: ledgerKey }), "number"),
+      );
       await expect(recordCard(page)).toHaveAttribute("data-task-record", ids.ledger);
       await page.mouse.move(4, 400);
       await hideRecord(page).click();
@@ -1067,7 +1079,10 @@ test("a task key in a choice's label opens its task and leaves the choice as it 
     });
 
     await test.step("Enter on a radio's key opens its task and leaves the radio unpicked", async () => {
-      await pressKey(framedKeyPart(linkedTaskKeys(body).filter({ hasText: formatKey }), "number"), "Enter");
+      await pressKey(
+        framedKeyPart(linkedTaskKeys(body).filter({ hasText: formatKey }), "number"),
+        "Enter",
+      );
       await expect(recordCard(page)).toHaveAttribute("data-task-record", ids.format);
       await hideRecord(page).click();
       await expect(shownCard(page, CHOICE_CARD)).toBeVisible();

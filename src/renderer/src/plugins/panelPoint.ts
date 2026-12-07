@@ -168,7 +168,9 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       need("peekTask");
       const parsed = peekSchema.safeParse(peek);
       if (!parsed.success)
-        throw new Error("point.peekTask: a task's id, its box and the key part it rests on, or null");
+        throw new Error(
+          "point.peekTask: a task's id, its box and the key part it rests on, or null",
+        );
       const where = pageOf(panel, page.card);
       if (!parsed.data || !listed(parsed.data.taskId) || !where) {
         if (where) taskPeek.release(where);
