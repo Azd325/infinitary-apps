@@ -809,7 +809,7 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     intent: "consent",
     rule: "a goal or its constraints restate no ask for consent the crewmate's own rules and the captain's words settle (INF-9858)",
     home: { tool: "spawn_crewmate", parameter: "constraints" },
-    says: "Write no line telling the crewmate to ask the captain for consent, confirmation or a sign-in, here or in the goal: its own rules say when to ask, and the captain's words are its yes to the steps they name.",
+    says: "Add no line telling the crewmate to ask the captain, here or in the goal: its own rules say when.",
   },
   {
     intent: "consent",

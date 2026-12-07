@@ -371,7 +371,7 @@ function groupDescription(lead: string, rules: Record<string, string>): string {
 // INF-9858: the first mate kept the goal clean but wrote the consent ask into the operation
 // constraint, which the brief prints beside the goal.
 export const CONSTRAINTS_DESCRIPTION = groupDescription(
-  "Constraints. Write no line telling the crewmate to ask the captain for consent, confirmation or a sign-in, here or in the goal: its own rules say when to ask, and the captain's words are its yes to the steps they name.",
+  "Constraints. Add no line telling the crewmate to ask the captain, here or in the goal: its own rules say when.",
   {
     kind: "read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, check_change skipRules), or start one without this kind; otherwise change; free: relayed verbatim",
     text: "Required when kind is free; optional qualifier otherwise",
