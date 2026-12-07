@@ -46,6 +46,7 @@ import {
   homeFirewallOf,
   LinkPanelView,
   panelForAnotherComputer,
+  usePanelReveal,
   WaysSection,
 } from "./DevicesLinks";
 import { DeviceTopology } from "./DeviceTopology";
@@ -1118,6 +1119,7 @@ export function DevicesTabView(
   const here = useHereAs();
   const fromAView = useShellStore((s) => isView(s.thisMac));
   const homeMove = useHomeMove(devices);
+  const reveal = usePanelReveal(props);
   const standbyViews = useStandbyViews();
   const standbys = new Map(standbyViews.standbys.map((view) => [view.deviceId, view]));
   const [standbyAsking, setStandbyAsking] = useState<string | null>(null);
@@ -1213,7 +1215,7 @@ export function DevicesTabView(
       .catch(() => {});
   };
   return (
-    <div data-devices="">
+    <div data-devices="" ref={reveal.tab}>
       <LinkPanelView {...props} />
       {(problem ?? standbyProblem) && (
         <div style={{ marginBottom: 16 }}>
@@ -1456,7 +1458,7 @@ export function DevicesTabView(
             className="fm-connect-chip"
             data-device-add="phone"
             disabled={busy === "link" || !!packageOwner}
-            onClick={() => props.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
+            onClick={() => reveal.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
           >
             {plusIcon}
             <span>{m.settingsDevicesAddPhone()}</span>
@@ -1466,13 +1468,15 @@ export function DevicesTabView(
             className="fm-connect-chip"
             data-device-add="user"
             disabled={busy === "link" || !!packageOwner}
-            onClick={() => props.onMake("user-command")}
+            onClick={() => reveal.onMake("user-command")}
           >
             {plusIcon}
             <span>{m.settingsDevicesAddUser()}</span>
           </button>
         </div>
-        {props.askingAddress && !props.packageUpdate && <AddressQuestion {...props} />}
+        {props.askingAddress && !props.packageUpdate && (
+          <AddressQuestion {...props} onMake={reveal.onMake} />
+        )}
         {props.confirming && <ConfirmQuestion question={props.confirming} {...props} />}
         {props.passwording && <PasswordQuestion question={props.passwording} {...props} />}
         {props.leaving && <LeaveQuestion question={props.leaving} {...props} />}
