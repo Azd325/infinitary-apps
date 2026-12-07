@@ -51,7 +51,7 @@ import {
   parseRepairAssessment,
   standingAuthorization,
 } from "./mergeAuthorization";
-import type { ReviewVerdictFacts } from "./reportWakes";
+import type { ReviewReturn, ReviewVerdictFacts } from "./reportWakes";
 import { readingBasesOf, reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import { earlierHistory, isCaptainAnswer, reviewHistory } from "./reviewHistory";
 import { type ReviewPick, reviewPick, reviewPickLine } from "./reviewPick";
@@ -1090,11 +1090,7 @@ export class Reviews {
    * that never heard it). `spent` says an answer against this verdict
    * already went and nothing changed since.
    */
-  async returnToReview(
-    builder: TaskRecord,
-    excerpt: string,
-    answer = true,
-  ): Promise<"returned" | "spent" | "none"> {
+  async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
     const facts = await this.reviewFacts(builder);

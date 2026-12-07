@@ -7,7 +7,7 @@ import { ciFactOf } from "./ciFact";
 import type { CrewCore } from "./crewCore";
 import type { RelayWoken, TaskRuntime } from "./crewRuntime";
 import { type IdleRule, type ReportSortRule, sortReport, stillMoving } from "./reportSort";
-import { type ReviewReturn, returnAtTurnEnd, wakeBuiltOn } from "./reportWakes";
+import { type ReviewReturn, wakeBuiltOn } from "./reportWakes";
 import { earlierPassOf } from "./reviewCarry";
 import { renderWake, type TypedWake } from "./wakes";
 
@@ -206,12 +206,10 @@ export class ReportSorting {
       returned:
         returned ??
         (pending && record
-          ? returnAtTurnEnd(
-              this.core.reviews.answerReturn(
-                record,
-                this.answers(task.id, declared, closingText === true),
-              ),
-            )
+          ? (this.core.reviews.answerReturn(
+              record,
+              this.answers(task.id, declared, closingText === true),
+            ) ?? "none")
           : "none"),
     };
     // A pass that does not cover the version now on offer is named, so an

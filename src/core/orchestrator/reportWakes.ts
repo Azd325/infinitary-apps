@@ -255,11 +255,6 @@ export const REVIEW_CARD_RULES = reviewCardRules("tools");
 export type ReviewReturn = "returned" | "spent" | "none";
 export type WakeReviewReturn = ReviewReturn | "due";
 
-/** A mid-turn relay's return, as the turn's end will make it (`Reviews.answerReturn`). */
-export function returnAtTurnEnd(answer: "due" | "spent" | undefined): WakeReviewReturn {
-  return answer ?? "none";
-}
-
 /** What a builder's report asks of its open review, which last returned findings or blocked. */
 export const REVIEW_NEW_HEAD_NEXT: Record<WakeReviewReturn, string> = {
   // i18n-exempt: served to the first mate in a report wake, stays English
@@ -526,7 +521,7 @@ export const REVIEW_HANDOFF_NEXT = {
     "The code passed. Run live proof once after this code review, then report without pushing. The host returns the proof to this reviewer. If this reviewer already read it and found it short, repair the reported gap and rerun only affected proof. If the only missing proof requires a pushed branch, push and finish it beside the checks before the merge card. Resource consent and every captain decision still apply.",
   ship: `The review passed. Follow your brief's delivery for the reviewed version, then show its completion card. A local-only change needs no push or pull request. Do not bring it up to date merely because the default branch moved. Passing review grants no merge consent. ${SETTLED_FINDINGS_RULES}`,
   reread:
-    "Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete.",
+    "Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A finding you keep that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete.",
   get card() {
     return reviewCardRules();
   },
