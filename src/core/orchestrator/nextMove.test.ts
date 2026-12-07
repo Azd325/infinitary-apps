@@ -18,6 +18,8 @@ import {
   settle,
   wakesThroughInbox,
 } from "../../../tests/helpers/idleLadderHarness";
+import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { STALL_WAKE_MS } from "./idleLadder";
 import { nextMoveCardId, nextMoveCardTitle } from "./nextMove";
@@ -702,14 +704,25 @@ describe("the next-move check (INF-3846 piece 2)", () => {
         line.includes(`"${h.tasks.get(taskId)?.title}", a crewmate's filing from`),
       );
 
-    /** The origin's turn files each title, and its report ends the turn unless `reported` is false. */
-    async function filed(h: ReturnType<typeof harness>, titles: string[], reported = true) {
+    /**
+     * The origin's turn files each title at its minute from the commission
+     * (all at once by default), and its report ends the turn unless
+     * `reported` is false.
+     */
+    async function filed(
+      h: ReturnType<typeof harness>,
+      titles: string[],
+      { reported = true, at = [] }: { reported?: boolean; at?: number[] } = {},
+    ) {
       const { taskId } = await h.supervisor.intake.commission({
         title: "Fix the settle card's follow-up rows",
         intent: intentOf("Fix the settle card's follow-up rows"),
       });
       await settle();
-      const filings = titles.map((title) => {
+      const filings: TaskRecord[] = [];
+      for (const [index, title] of titles.entries()) {
+        const minute = at[index];
+        if (minute) await h.at(minutes(minute));
         h.specs[0]?.onFollowup?.({
           title,
           goal: `${title}, shown on the current main line.`,
@@ -717,8 +730,8 @@ describe("the next-move check (INF-3846 piece 2)", () => {
         });
         const record = h.tasks.listOpen().find((open) => open.title === title);
         if (!record) throw new Error(`${title} was not filed`);
-        return record;
-      });
+        filings.push(record);
+      }
       if (reported) {
         h.crewmate.emit({ type: "assistant_delta", taskId, text: "Fixed; filed two follow-ups." });
         h.crewmate.emit({ type: "turn_end", taskId });
@@ -757,11 +770,9 @@ describe("the next-move check (INF-3846 piece 2)", () => {
 
     it("waits for the origin's turn to report it and for the first mate to handle that report", async () => {
       const h = harness("paused");
-      const { origin, filings } = await filed(
-        h,
-        ["Show deferred follow-ups without a start"],
-        false,
-      );
+      const { origin, filings } = await filed(h, ["Show deferred follow-ups without a start"], {
+        reported: false,
+      });
       const [filing] = filings;
       if (!origin || !filing) throw new Error("nothing was filed");
       // The origin's turn still runs: its report naming the filing is not made.
@@ -809,18 +820,71 @@ describe("the next-move check (INF-3846 piece 2)", () => {
       expect(filingTold(h, unjudged ?? "")).toHaveLength(1);
     });
 
-    it("wakes the first mate about every filing that stands in the same pass, so its drain serves them as one turn", async () => {
+    it("wakes the first mate about every filing one turn made in the same pass, however far apart they were filed, so its drain serves them as one turn", async () => {
       const h = harness();
       const titles = ["First stray filing", "Second stray filing", "Third stray filing"];
-      const { filings } = await filed(h, titles);
-      await h.at(STALL_WAKE_MS - minutes(1));
+      // Filed at minutes 0, 4 and 8; the turn's report follows at minute 8.
+      const { filings } = await filed(h, titles, { at: [0, 4, 8] });
+      await h.at(minutes(8) + STALL_WAKE_MS - minutes(1));
+      expect(h.ops.filter((line) => line.includes("a crewmate's filing"))).toEqual([]);
       const before = h.ops.length;
-      await h.at(STALL_WAKE_MS);
+      await h.at(minutes(8) + STALL_WAKE_MS);
       const pass = h.ops.slice(before);
       for (const filing of filings)
         expect(
           pass.filter((line) => line.includes(`"${filing.title}", a crewmate's filing`)),
         ).toHaveLength(1);
+    });
+
+    // Formal verification, bounded check. The rule, from #690's plan: an
+    // unjudged crew filing gets exactly one next-move wake per stay, never
+    // before the report naming it was handled, and every filing one report
+    // names comes due in the same pass. Every case on the grid below runs on
+    // the real check, minute by minute.
+    it("wakes once per filing, never before its report was handled, and every filing one report names in the same pass: every case of two filings up to 9 minutes apart, a report up to 2 minutes later and handling up to 12 minutes after it", async () => {
+      const filingMinutes = [0, 3, 6, 9];
+      const stall = STALL_WAKE_MS / minutes(1);
+      for (const first of filingMinutes)
+        for (const second of filingMinutes.filter((minute) => minute >= first))
+          for (const reportDelay of [0, 2])
+            for (const handlingDelay of [0, 5, 12]) {
+              const name = `filed at ${first} and ${second}, reported ${reportDelay} later, handled ${handlingDelay} after`;
+              const h = harness("paused");
+              const { origin, filings } = await filed(h, ["First of two", "Second of two"], {
+                reported: false,
+                at: [first, second],
+              });
+              if (!origin) throw new Error(name);
+              const reported = second + reportDelay;
+              const handled = reported + handlingDelay;
+              // The report's minute, its handling's, and the first settle time after both.
+              const due = Math.max(reported + stall, handled);
+              for (let minute = second; minute <= due + 20; minute++) {
+                if (minute > second) await h.at(minutes(minute));
+                if (minute === reported) {
+                  h.crewmate.emit({
+                    type: "assistant_delta",
+                    taskId: origin.id,
+                    text: "Filed two.",
+                  });
+                  h.crewmate.emit({ type: "turn_end", taskId: origin.id });
+                  h.crewmate.finishPrompt();
+                  await settle();
+                }
+                if (minute === handled) {
+                  const waiting = h.inbox.pending(FIRSTMATE_RECIPIENT, Number.POSITIVE_INFINITY);
+                  h.inbox.markDelivered(waiting.map((row) => row.id));
+                  h.inbox.ack(waiting.map((row) => row.id));
+                  h.supervisor.watch.reconcileIdle(h.start + minutes(minute));
+                  await settle();
+                }
+                const expected = minute >= due ? 1 : 0;
+                for (const filing of filings)
+                  expect(filingTold(h, filing.id), `${name}, minute ${minute}`).toHaveLength(
+                    expected,
+                  );
+              }
+            }
     });
   });
 });

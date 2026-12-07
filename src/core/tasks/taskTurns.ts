@@ -185,6 +185,11 @@ export class TaskTurns {
     private readonly tasks: TaskService,
   ) {}
 
+  /** When the task's crewmate first reported at or after a moment, such as a follow-up it filed. */
+  firstReportAtSince(id: string, since: number): number | undefined {
+    return this.writer.events.firstAtSince(id, "report", since);
+  }
+
   setActivity(id: string, activity: TaskActivity): void {
     const run = this.writer.write(() =>
       this.writer.patch(id, { activity, updatedAt: this.writer.now() }),

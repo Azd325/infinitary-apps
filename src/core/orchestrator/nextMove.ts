@@ -189,6 +189,12 @@ export class NextMove {
    * origin closed, or the origin's turn that filed it ended, which made the
    * report naming it, and no row from the origin still waits on the first
    * mate's lane, so that report was handled.
+   *
+   * Its stay begins at that report, or at the origin's close when none came
+   * first, never at its own filing: every filing one turn made then comes
+   * due in the same pass, so their wakes fold into one first mate turn
+   * however far apart in the turn they were filed. A turn that failed makes
+   * no report, so its filings begin at their own filing.
    */
   private unjudgedFiling(record: TaskRecord): { begun: NextMoveBegun; at: number } | undefined {
     if (record.startedAt != null || record.verdict?.trim()) return undefined;
@@ -203,7 +209,13 @@ export class NextMove {
       if (unreported) return undefined;
       if (this.host.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, origin.id)) return undefined;
     }
-    return { begun: { why: "filed", task: named(origin) }, at: record.createdAt };
+    const reported = tasks.turns.firstReportAtSince(origin.id, record.createdAt);
+    const closed = TaskService.isClosed(origin) ? origin.closedAt : undefined;
+    const at = Math.min(reported ?? Infinity, closed ?? Infinity);
+    return {
+      begun: { why: "filed", task: named(origin) },
+      at: Number.isFinite(at) ? at : record.createdAt,
+    };
   }
 
   /**
