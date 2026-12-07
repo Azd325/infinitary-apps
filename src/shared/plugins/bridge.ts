@@ -323,6 +323,25 @@ export type FrameEntryRef = { id: string; label: string; tone: "ok" | "warn" | "
 export const FRAME_TASK_GESTURES = ["rest", "leave", "open"] as const;
 export type FrameTaskGesture = (typeof FRAME_TASK_GESTURES)[number];
 
+/**
+ * Which part of a linked key a gesture was on (#311): its project part,
+ * `INF` of `INF-9854`, or its number part. A closed value beside the key:
+ * the window resolves the task and its project from the key itself.
+ */
+export const FRAME_TASK_KEY_PARTS = ["project", "number"] as const;
+export type FrameTaskKeyPart = (typeof FRAME_TASK_KEY_PARTS)[number];
+
+/**
+ * A gesture on a linked key, as the window hears it: `rest` with the key's
+ * box in the frame's viewport, `leave`, or `open`, and the part it was on.
+ */
+export type FrameTaskPoint = {
+  gesture: FrameTaskGesture;
+  key: string;
+  part: FrameTaskKeyPart;
+  box?: FrameBox;
+};
+
 /** A box in a frame's own viewport, as the frame measured it. */
 export const frameBoxSchema = z.object({
   top: z.number().finite(),
@@ -537,6 +556,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     document: z.string(),
     gesture: z.enum(FRAME_TASK_GESTURES),
     key: z.string().regex(TASK_KEY_EXACT),
+    /** The part the gesture was on; a frame from a build before #311 sends none, read as `number`. */
+    part: z.enum(FRAME_TASK_KEY_PARTS).optional(),
     /** Where the key sits in the frame's viewport; only a `rest` carries it. */
     box: frameBoxSchema.optional(),
   }),

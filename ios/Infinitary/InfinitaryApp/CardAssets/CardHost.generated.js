@@ -179111,6 +179111,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     answers: array(frameAnswerSchema).max(CARD_MAX_ANSWERS)
   });
   const FRAME_TASK_GESTURES = ["rest", "leave", "open"];
+  const FRAME_TASK_KEY_PARTS = ["project", "number"];
   const frameBoxSchema = object({
     top: number().finite(),
     right: number().finite(),
@@ -179311,6 +179312,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       document: string(),
       gesture: _enum(FRAME_TASK_GESTURES),
       key: string().regex(TASK_KEY_EXACT),
+      /** The part the gesture was on; a frame from a build before #311 sends none, read as `number`. */
+      part: _enum(FRAME_TASK_KEY_PARTS).optional(),
       /** Where the key sits in the frame's viewport; only a `rest` carries it. */
       box: frameBoxSchema.optional()
     }),
@@ -180886,10 +180889,13 @@ ${FRAME_TAG_SCRIPT}
       if (!task && !entry) continue;
       parts = parts || document.createDocumentFragment();
       if (match.index > at) parts.appendChild(document.createTextNode(text.slice(at, match.index)));
-      var link = document.createElement("a");
       if (task) {
-        link.setAttribute("data-inf-task", match[0]);
-      } else {
+        parts.appendChild(keyParts(match[0]));
+        at = match.index + match[0].length;
+        continue;
+      }
+      var link = document.createElement("a");
+      {
         link.setAttribute("data-inf-entry", match[0]);
         link.setAttribute("data-inf-standing", entry.tone);
         link.setAttribute("aria-label", entry.label);
@@ -180905,6 +180911,24 @@ ${FRAME_TAG_SCRIPT}
     if (at < text.length) parts.appendChild(document.createTextNode(text.slice(at)));
     node.parentNode.replaceChild(parts, node);
     return true;
+  }
+  // A key as its two links (#311), each named by the whole key, so either
+  // Tab stop reads as the key; the span keeps the parts on one line.
+  function keyParts(key) {
+    var whole = document.createElement("span");
+    whole.setAttribute("data-inf-key", key);
+    var cut = key.indexOf("-");
+    [["project", key.slice(0, cut)], ["number", key.slice(cut)]].forEach(function (pair) {
+      var part = document.createElement("a");
+      part.setAttribute("data-inf-task", key);
+      part.setAttribute("data-inf-part", pair[0]);
+      part.setAttribute("role", "link");
+      part.setAttribute("tabindex", "0");
+      part.setAttribute("aria-label", key);
+      part.textContent = pair[1];
+      whole.appendChild(part);
+    });
+    return whole;
   }
   // A reference already linked takes its entry's words and mark as they stand now.
   function refreshEntries() {
@@ -180927,10 +180951,11 @@ ${FRAME_TAG_SCRIPT}
     // The same words in the same place: a mark is not the body changing.
     if (changed) sizeWatch.takeRecords();
   }
-  // The key lit by a rest elsewhere in the window (INF-237) takes the hover mark, on every link to it.
+  // The key lit by a rest elsewhere in the window (INF-237) takes the hover mark,
+  // everywhere it is written: a split key, or an author's own link to it.
   function markLit() {
-    document.querySelectorAll("a[data-inf-task]").forEach(function (link) {
-      var on = keys.lit !== null && link.getAttribute("data-inf-task") === keys.lit;
+    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-part])").forEach(function (link) {
+      var on = keys.lit !== null && (link.getAttribute("data-inf-key") || link.getAttribute("data-inf-task")) === keys.lit;
       if (on === link.hasAttribute("data-inf-lit")) return;
       if (on) link.setAttribute("data-inf-lit", "");
       else link.removeAttribute("data-inf-lit");
@@ -180976,8 +181001,15 @@ ${FRAME_TAG_SCRIPT}
   function keyOf(link) {
     return link.getAttribute("data-inf-task");
   }
+  // Only the two parts the window knows; an author's own link is the number part.
+  function partOf(link) {
+    return link.getAttribute("data-inf-part") === "project" ? "project" : "number";
+  }
+  function sameKey(one, other) {
+    return !!one && !!other && one !== other && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;
+  }
   function openKey(link) {
-    post({ type: "task", gesture: "open", key: keyOf(link) });
+    post({ type: "task", gesture: "open", key: keyOf(link), part: partOf(link) });
   }
   function openEntry(link) {
     post({ type: "entry", id: link.getAttribute("data-inf-entry") });
@@ -180991,7 +181023,7 @@ ${FRAME_TAG_SCRIPT}
   function restKey(link) {
     keys.rested = link;
     var box = link.getBoundingClientRect();
-    post({ type: "task", gesture: "rest", key: keyOf(link), box: { top: box.top, right: box.right, bottom: box.bottom, left: box.left } });
+    post({ type: "task", gesture: "rest", key: keyOf(link), part: partOf(link), box: { top: box.top, right: box.right, bottom: box.bottom, left: box.left } });
   }
   function quietKey() {
     if (!keys.rested) return false;
@@ -181004,7 +181036,8 @@ ${FRAME_TAG_SCRIPT}
     // Coming in from outside the frame: the host has let go of whatever
     // rested, and the pointer has left any key it was asked to keep quiet.
     if (!event.relatedTarget) keys.quiet = null;
-    if (link !== keys.rested) leaveKey();
+    // From one part of a key to its other part: the next rest replaces this one.
+    if (link !== keys.rested && !(sameKey(link, keys.rested) && link !== keys.quiet)) leaveKey();
     if (!link || link === keys.quiet) return;
     restKey(link);
   });
@@ -181012,6 +181045,8 @@ ${FRAME_TAG_SCRIPT}
     var link = keyLink(event.target);
     if (!link || (event.relatedTarget && link.contains(event.relatedTarget))) return;
     if (link === keys.quiet) keys.quiet = null;
+    // Onto the key's other part, whose pointerover rests there instead.
+    if (link === keys.rested && sameKey(link, keyLink(event.relatedTarget))) return;
     if (link === keys.rested) leaveKey();
   });
   document.addEventListener("pointerdown", function (event) {
@@ -183055,7 +183090,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-KNybGP0SjisXTf8AGM2mbg9QXZSATZaldNCgp1H2t0c=";
+  const FRAME_BRIDGE_SHA256 = "sha256-O3nWq16tVaznnGXnOCQqdVONWUDBKDNiAmAW1E1NBPA=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -189062,11 +189097,14 @@ a:hover {
   ul, ol { padding-left: var(--space-4); }
   li + li { margin-top: var(--space-1); }
   a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-  /* A task key the bridge linked (FI3-594) reads as a link in the words around it;
-     resting on it marks it with a row's hover surface while its summary is open,
-     and so does a rest on the same task elsewhere in the window (data-inf-lit, INF-237). */
-  a[data-inf-task] { cursor: pointer; border-radius: var(--radius-s); white-space: nowrap; }
-  a[data-inf-task]:hover, a[data-inf-task][data-inf-lit] { background: var(--bg-3); }
+  /* A task key the bridge linked (FI3-594) reads as a link in the words around it, in
+     its two parts on one line (#311); resting on a part marks only that part with a
+     row's hover surface while its summary is open, and a rest on the same task
+     elsewhere in the window marks the number part, the task's (data-inf-lit, INF-237). */
+  [data-inf-key], a[data-inf-task] { white-space: nowrap; }
+  a[data-inf-task] { cursor: pointer; border-radius: var(--radius-s); }
+  a[data-inf-task]:hover, a[data-inf-task]:not([data-inf-part])[data-inf-lit],
+  [data-inf-key][data-inf-lit] > a[data-inf-part="number"] { background: var(--bg-3); }
   /* An address the bridge linked from the words (INF-7045) breaks anywhere,
      so a long one wraps inside the narrowest phone's card instead of widening it. */
   a[data-inf-address] { overflow-wrap: anywhere; }
