@@ -8,10 +8,19 @@ import type { ScheduleRecord, ScheduleSpec } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closedIn } from "../tasks/taskCloses";
 import type { TaskService } from "../tasks/taskService";
+import { isStandingNotice } from "./crewFacts";
 import { lookOnClose, TASK_CLOSED_EVENT, TASK_EVENTS_ID } from "./taskEvents";
 
 /** Lane rows that carry on an earlier turn or conversation rather than start new work. */
 const CARRIES_ON_KINDS: ReadonlySet<string> = new Set(["conversation-restart", "turn-resumed"]);
+
+/** The card a captain's choice or thread reply row answers. */
+function rowCardId(row: InboxRow): string | undefined {
+  const facts = row.facts;
+  return facts?.kind === "card-choice" || facts?.kind === "thread-reply"
+    ? facts.card.id
+    : undefined;
+}
 
 import type { PutOffWait } from "./workPosture";
 
@@ -168,25 +177,23 @@ export class PutOffs {
   }
 
   /**
-   * Lane rows go out to the task (`CrewTurns.deliverRows`). One no steer
-   * sent - a job's end, a batch's or a pull request's news - is a move of
-   * the task's own the record keeps no steer for, so it is kept on each of
-   * the task's put-offs clicked before now. A steer's row its steer counts,
-   * and a row carrying on an earlier turn or conversation moves nothing.
+   * Lane rows go out to the task (`CrewTurns.deliverRows`): any but this
+   * card's own choice or a thread reply under it - a job's end, a batch's or
+   * a pull request's news, another's steer - is a move of the task's own,
+   * kept on each of the task's put-offs clicked before now, since a row no
+   * steer sent leaves nothing else on the record. A standing notice and a
+   * row carrying on an earlier turn or conversation move nothing.
    */
   noteRowsOut(taskId: string, rows: readonly InboxRow[]): void {
-    if (this.forTask(taskId).length === 0) return;
-    const steers = this.host.tasks.turns.queuedSteersAmong(
-      taskId,
-      rows.map((row) => row.id),
-    );
-    const own = (row: InboxRow) =>
-      !steers.includes(row.id) && !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
-    if (!rows.some(own)) return;
     const now = this.host.now();
-    for (const { card, putOff } of this.forTask(taskId))
-      if (putOff.moved === undefined && now > putOff.at)
-        this.host.cardStore.keepPutOff(card.id, { ...putOff, moved: now });
+    for (const { card, putOff } of this.forTask(taskId)) {
+      if (putOff.moved !== undefined || now <= putOff.at) continue;
+      const moves = (row: InboxRow) =>
+        rowCardId(row) !== card.id &&
+        !isStandingNotice(row) &&
+        !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
+      if (rows.some(moves)) this.host.cardStore.keepPutOff(card.id, { ...putOff, moved: now });
+    }
   }
 
   /**

@@ -110,8 +110,23 @@ describe("a put-off card after its task moves on its own (#346)", () => {
     await endTurn(h.crewmate, h.taskId, "Asked the captain.");
     const card = h.cards().find((entry) => entry.title === "Ship the settings change now?") as Card;
     clock.now += minutes(5);
+    // The host's real clock moves while the click is carried out, so the
+    // choice reaches the task after the click's millisecond; here each read
+    // of the clock during the click is a millisecond later.
+    const clickAt = clock.now;
+    let reads = 0;
+    Object.defineProperty(clock, "now", {
+      configurable: true,
+      get: () => clickAt + reads++,
+    });
     h.supervisor.cardActions.act(card.id, "later");
     await settle();
+    Object.defineProperty(clock, "now", {
+      configurable: true,
+      enumerable: true,
+      writable: true,
+      value: clock.now,
+    });
     expect(h.tasks.get(h.taskId)?.activity).toBe("running");
     // The turn hearing the choice takes a minute, so what it does comes after the click.
     clock.now += minutes(1);

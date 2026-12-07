@@ -41,10 +41,10 @@ export const keptPutOffSchema = z.object({
    */
   task: z.string().min(1).optional(),
   /**
-   * When a move of the task's own that leaves no record of its own reached
-   * it after the click (`PutOffs.noteRowsOut`, outside report #346): a lane
-   * row no steer sent, such as a job's end. A put-off with it no longer holds
-   * the task.
+   * When a move of the task's own reached it after the click, as a lane row
+   * other than the card's own choice, such as a job's end
+   * (`PutOffs.noteRowsOut`, outside report #346). A put-off with it no
+   * longer holds the task.
    */
   moved: z.number().int().nonnegative().optional(),
 });
