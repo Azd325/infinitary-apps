@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import {
   FILES_PER_ORDER,
+  HOME_ABANDON_ORDER,
   HOME_ARRIVE_ORDER,
   HOME_MOVE_MANIFEST_LINES,
   HOME_MOVE_ORDERS_IN_FLIGHT,
@@ -1266,7 +1267,8 @@ describe("the record crossing in packs", () => {
     const before = open();
     for (let n = 0; n < 5; n++)
       expect(readManifest(lines, join(folder, "absent.json"))?.head.name).toBe("MacBook Pro");
-    expect(open()).toBe(before);
+    // An earlier test's database may close as it is collected meanwhile; a leak still adds five.
+    expect(open()).toBeLessThanOrEqual(before);
   });
 
   it("lets the packs on their way end before the destination's folder goes when the move is cancelled during the record copy", async () => {
@@ -1281,10 +1283,15 @@ describe("the record crossing in packs", () => {
     let onTheirWay = 0;
     let cancelled = false;
     let startedAfter = 0;
+    let unanswered = 0;
+    const abandonedWith: number[] = [];
     const held: (() => void)[] = [];
     const { outgoing, progress } = move(old, to, {
       ask: async (_id, channel, args) => {
-        if (channel === HOME_PACK_ORDER && (args as [{ files?: RecordFile[] }])[0].files) {
+        if (channel === HOME_ABANDON_ORDER) abandonedWith.push(unanswered);
+        const pack = channel === HOME_PACK_ORDER && !!(args as [{ files?: RecordFile[] }])[0].files;
+        if (pack) unanswered += 1;
+        if (pack) {
           if (cancelled) startedAfter += 1;
           onTheirWay += 1;
           await new Promise<void>((release) => {
@@ -1298,17 +1305,24 @@ describe("the record crossing in packs", () => {
             }, 200);
           });
         }
-        const answer = await to.incoming.answer(
-          channel as HomeMoveOrderChannel,
-          JSON.parse(JSON.stringify(args)),
-        );
-        return JSON.parse(JSON.stringify(answer));
+        try {
+          const answer = await to.incoming.answer(
+            channel as HomeMoveOrderChannel,
+            JSON.parse(JSON.stringify(args)),
+          );
+          return JSON.parse(JSON.stringify(answer));
+        } finally {
+          if (pack) unanswered -= 1;
+        }
       },
     });
     await outgoing.start("mini");
     expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
     expect(held.length).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
     expect(startedAfter).toBe(0);
+    // The destination is told to drop the move only once every pack on its way was answered.
+    await vi.waitFor(() => expect(abandonedWith.length).toBeGreaterThan(0));
+    expect(abandonedWith).toEqual(abandonedWith.map(() => 0));
     await vi.waitFor(() => expect(filesUnder(arriving)).toEqual([]));
     // Nothing lands later either.
     await new Promise((resolve) => setTimeout(resolve, 300));
