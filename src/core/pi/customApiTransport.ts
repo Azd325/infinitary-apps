@@ -226,7 +226,9 @@ export function createCustomApiTransport(
     requestKey = key,
   ): Promise<Response> {
     if (closed) throw new CustomApiError("closed");
-    if (!["models", "model/info", "chat/completions", "responses", "messages"].includes(operation)) {
+    if (
+      !["models", "model/info", "chat/completions", "responses", "messages"].includes(operation)
+    ) {
       throw new CustomApiError("address");
     }
     const listing = LISTINGS.includes(operation);
@@ -447,7 +449,15 @@ export function createCustomApiTransport(
     // Model info is optional: its refusal neither renews the token nor marks
     // the token command broken, since the model list just took the same token.
     if (operation === "model/info")
-      return requestOnce(operation, body, signal, context, pictureBytes, session, await token.get(signal));
+      return requestOnce(
+        operation,
+        body,
+        signal,
+        context,
+        pictureBytes,
+        session,
+        await token.get(signal),
+      );
     try {
       const first = await token.get(signal);
       let result: Response;
