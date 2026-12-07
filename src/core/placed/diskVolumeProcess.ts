@@ -1,7 +1,7 @@
 import { Worker } from "node:worker_threads";
 import { hostEnv } from "../hostEnv";
-import { DISCOVERY_DONE } from "./diskVolumes";
 import { READ_VOLUME } from "./diskVolumeProbe";
+import { DISCOVERY_DONE } from "./diskVolumes";
 
 const port = (
   process as typeof process & {

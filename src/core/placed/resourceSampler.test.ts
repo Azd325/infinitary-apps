@@ -240,10 +240,7 @@ describe("which computers check writers at the disk floor", () => {
   });
 
   /** The volume reads the brake makes by its own clock, with no reading asked of the sampler. */
-  async function readsAfterOneScan(
-    on: NodeJS.Platform,
-    watchFirst = false,
-  ): Promise<string[]> {
+  async function readsAfterOneScan(on: NodeJS.Platform, watchFirst = false): Promise<string[]> {
     vi.spyOn(platform, "hostPlatform").mockReturnValue(on);
     vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     dataDir = mkdtempSync(join(tmpdir(), "inf-sampler-brake-"));
