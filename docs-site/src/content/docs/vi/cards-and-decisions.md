@@ -62,6 +62,8 @@ Phần dự án của mã, `WEB`, sáng hơn phần số, nên bạn nhận ra n
 Chỉ vào phần dự án, hoặc chuyển tới nó bằng Tab, để xem tên dự án, số tác vụ của dự án đang chờ bạn, đang làm hoặc đang nghỉ, và các kho lưu trữ của dự án khi nó có nhiều hơn một kho.
 Chỉ vào phần số để xem tóm tắt của tác vụ.
 Nhấp vào một trong hai phần, hoặc nhấn Enter trên phần đó, sẽ mở tác vụ.
+Thẻ do thuyền phó của bạn viết không ghi tác vụ nào ở dòng trên cùng. Thay vào đó, thẻ ghi các dự án của những tác vụ mà nó tác động hoặc nhắc đến, chẳng hạn `APP · WEB · first mate`, và một con số như `+1` cho các dự án sau hai dự án đầu.
+Chỉ vào một dự án, hoặc chuyển tới nó bằng Tab, để xem tóm tắt của dự án; nhấp vào nó sẽ mở tác vụ thuộc dự án đó.
 
 ## Danh sách {#the-list}
 
