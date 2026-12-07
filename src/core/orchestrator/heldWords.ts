@@ -3,7 +3,7 @@
  * its provider failed (docs/inbox.md, "The honest retry"). A conversation
  * keeps a failed turn's input - Pi drops only the failed reply when it next
  * sends - so the retry leaves those words out and says the provider failed
- * the last turn instead (`PROVIDER_FAILED_RETRY_LINE`); rows that arrived
+ * an earlier turn instead (`PROVIDER_FAILED_RETRY_LINE`); rows that arrived
  * since go as usual.
  *
  * Held only for the conversation that heard them, by its session id: a

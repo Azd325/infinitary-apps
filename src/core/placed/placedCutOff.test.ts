@@ -764,20 +764,10 @@ function signInCards(at: World): string[] {
     .map((card) => card.id);
 }
 
-/**
- * The task each answered turn served. A turn the provider failed after its
- * conversation read the footer's brief goes again as the retry line alone,
- * since that conversation already holds the brief (docs/inbox.md, "The
- * honest retry").
- */
 function answered(at: World): string[] {
   return at.claude.turns
     .filter((turn) => turn.kind === "ok")
-    .map((turn) =>
-      turn.text.includes("Fix the footer.") || turn.text === PROVIDER_FAILED_RETRY_LINE
-        ? "Fix the footer."
-        : "Fix the header.",
-    );
+    .map((turn) => (turn.text.includes("Fix the footer.") ? "Fix the footer." : "Fix the header."));
 }
 
 function postureOf(at: World, taskId: string) {
@@ -955,9 +945,12 @@ describe("a task on another Mac while that Mac's own sign-in is cut off", () => 
     expect(at.claude.turns).toHaveLength(1);
     expect(home.tasks.get("t2")?.status).toBe("open");
     await at.ticks(2 * MINUTE);
-    await expect.poll(() => answered(at)).toEqual(["Fix the footer.", "Fix the header."]);
+    // Its conversation read the footer's brief on the refused turn, so the footer goes on with the
+    // retry line alone and the brief went there once (docs/inbox.md, "The honest retry").
+    await expect
+      .poll(() => at.claude.turns.filter((turn) => turn.kind === "ok").map((turn) => turn.text))
+      .toEqual([PROVIDER_FAILED_RETRY_LINE, expect.stringContaining("Fix the header.")]);
     await at.settle();
-    // Its conversation read the footer's brief on the refused turn, so the brief went there once.
     expect(at.claude.turns.filter((turn) => turn.text.includes("Fix the footer."))).toHaveLength(1);
     expect(postureOf(at, "t1").state).not.toBe("paused");
     expect(kinds(at).filter((kind) => kind.startsWith("provider-"))).toEqual([
