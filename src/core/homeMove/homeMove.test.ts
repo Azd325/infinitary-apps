@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import {
@@ -34,7 +34,7 @@ import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
 import { HOME_ARRIVING_DIR } from "./arriving";
 import { movePending, START_HERE_OFFER_MS } from "./outgoing";
-import { PACK_BYTES, packBytes } from "./packs";
+import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
   askSignInsAgain,
@@ -1211,12 +1211,15 @@ describe("the record crossing in packs", () => {
         kept: 2,
       },
     );
-    // The conversation is sent again and cut short: what was kept of it no longer counts.
+    // The conversation is sent again and cut short at its old length: its bytes
+    // on disk changed, so the note kept of it no longer counts.
+    const resent = Buffer.from('{"a":9}\n');
+    expect(resent.length).toBe(turns.bytes.length);
     await to.incoming.answer(HOME_PACK_ORDER, [
       {
         move,
         piece: { path: turns.path, size: PACK_BYTES + 1, offset: 0 },
-        ...(await packBytes(Buffer.from('{"a":9'))),
+        ...(await packBytes(resent)),
       },
     ]);
     const manifest = [
@@ -1236,6 +1239,80 @@ describe("the record crossing in packs", () => {
       ]),
     ).rejects.toThrow(`${turns.path} did not arrive whole.`);
     expect(to.started).toEqual([]);
+  });
+
+  it("reads back a manifest's lines whole when a character of several bytes falls across a megabyte read, and leaves no file open", () => {
+    const folder = destination().homeData;
+    const file = join(folder, "lines.jsonl");
+    // The first line ends so that the "é" of the second begins one byte before the first megabyte ends.
+    const second = '{"path":"knowledge/café.md"}';
+    const first = "m".repeat(1024 * 1024 - 1 - 1 - second.indexOf("é"));
+    writeFileSync(file, `${first}\n${second}\n`);
+    expect(readFileSync(file).indexOf(Buffer.from("é"))).toBe(1024 * 1024 - 1);
+    expect([...readLines(file)]).toEqual([first, second]);
+    // Reading only a manifest's head closes it, so its folder may go after.
+    const lines = join(folder, HOME_MOVE_MANIFEST_LINES);
+    const head = {
+      version: 1,
+      projects: [],
+      from: { userData: "/old", homeDir: "/home" },
+      name: "MacBook Pro",
+    };
+    writeFileSync(
+      lines,
+      `${JSON.stringify(head)}\n${JSON.stringify({ path: "knowledge/café.md", size: 5, sha256: sha256(Buffer.from("café")) })}\n`,
+    );
+    const open = () => readdirSync("/dev/fd").length;
+    const before = open();
+    for (let n = 0; n < 5; n++)
+      expect(readManifest(lines, join(folder, "absent.json"))?.head.name).toBe("MacBook Pro");
+    expect(open()).toBe(before);
+  });
+
+  it("lets the packs on their way end before the destination's folder goes when the move is cancelled during the record copy", async () => {
+    const old = oldHome();
+    // Forty files of a quarter order each: more packs than may be on their way at once.
+    const evidence = join(old.userData, "crewmates", "task-1", "evidence");
+    mkdirSync(evidence, { recursive: true });
+    for (let n = 0; n < 40; n++)
+      writeFileSync(join(evidence, `run-${n}.log`), randomBytes(PACK_BYTES / 4 - 1));
+    const to = destination();
+    const arriving = join(to.homeData, "work", HOME_ARRIVING_DIR);
+    let onTheirWay = 0;
+    let cancelled = false;
+    let startedAfter = 0;
+    const held: (() => void)[] = [];
+    const { outgoing, progress } = move(old, to, {
+      ask: async (_id, channel, args) => {
+        if (channel === HOME_PACK_ORDER && (args as [{ files?: RecordFile[] }])[0].files) {
+          if (cancelled) startedAfter += 1;
+          onTheirWay += 1;
+          await new Promise<void>((release) => {
+            held.push(release);
+            if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
+            cancelled = true;
+            outgoing.cancel();
+            // The held packs land well after the cancel, once the abandon could have run.
+            setTimeout(() => {
+              for (const each of held) each();
+            }, 200);
+          });
+        }
+        const answer = await to.incoming.answer(
+          channel as HomeMoveOrderChannel,
+          JSON.parse(JSON.stringify(args)),
+        );
+        return JSON.parse(JSON.stringify(answer));
+      },
+    });
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
+    expect(held.length).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
+    expect(startedAfter).toBe(0);
+    await vi.waitFor(() => expect(filesUnder(arriving)).toEqual([]));
+    // Nothing lands later either.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(filesUnder(arriving)).toEqual([]);
   });
 
   // Formal verification, property test: reading back a pack gives exactly the

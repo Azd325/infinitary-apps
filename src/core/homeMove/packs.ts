@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, readSync } from "node:fs";
+import { StringDecoder } from "node:string_decoder";
 import { promisify } from "node:util";
 import { deflate, inflate } from "node:zlib";
 import {
@@ -126,15 +127,18 @@ export function* readLines(file: string): Generator<string> {
   const fd = openSync(file, "r");
   try {
     const buffer = Buffer.alloc(1024 * 1024);
+    // A character of several bytes may straddle two reads; the decoder holds its first bytes back until the rest arrive.
+    const decoder = new StringDecoder("utf8");
     let rest = "";
     for (;;) {
       const read = readSync(fd, buffer, 0, buffer.length, null);
       if (read === 0) break;
-      const text = rest + buffer.toString("utf8", 0, read);
+      const text = rest + decoder.write(buffer.subarray(0, read));
       const lines = text.split("\n");
       rest = lines.pop() ?? "";
       for (const line of lines) if (line) yield line;
     }
+    rest += decoder.end();
     if (rest) yield rest;
   } finally {
     closeSync(fd);
@@ -153,7 +157,14 @@ export type ManifestReader = {
  */
 export function readManifest(linesFile: string, wholeFile: string): ManifestReader | null {
   if (existsSync(linesFile)) {
-    const first = readLines(linesFile).next();
+    const lines = readLines(linesFile);
+    let first: IteratorResult<string>;
+    try {
+      first = lines.next();
+    } finally {
+      // Ends the read here, so the manifest's descriptor closes before its folder may be removed.
+      lines.return(undefined);
+    }
     if (first.done) throw new Error("The move's list of files did not arrive whole.");
     const head = homeMoveManifestHeadSchema.parse(JSON.parse(first.value));
     return {
