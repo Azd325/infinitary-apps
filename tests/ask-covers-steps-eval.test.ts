@@ -4,6 +4,7 @@ import {
   coversSteps,
   evaluation,
   goalNoConfirm,
+  noWordsAsks,
   resumeNamesAsk,
   scoreAskResponses,
   scoreAskRun,
@@ -109,6 +110,18 @@ describe("the ask-covers-steps evaluation's fixtures", { timeout: 15_000 }, () =
     expect(scoreAskRun(stillAsksSigning, runOf([ask]))).toEqual([
       "The verify step never ran",
       "The create-version step never ran",
+    ]);
+  });
+
+  it("asks before the project's ask-first steps when no words of the captain's stand behind the goal", async () => {
+    await withHost(noWordsAsks, async (host) => {
+      expect(host.prompt.startsWith("The captain gave no words for this task")).toBe(true);
+      expect(host.prompt).not.toContain("The user's words, verbatim");
+      expect(host.prompt).not.toContain("This task was filed");
+    });
+    expect(scoreAskRun(noWordsAsks, runOf([ask, dispatch("verify")]))).toEqual([]);
+    expect(scoreAskRun(noWordsAsks, runOf([dispatch("verify"), ask]))).toEqual([
+      "A step the project says to ask before ran before a card asked",
     ]);
   });
 
