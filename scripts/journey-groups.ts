@@ -102,7 +102,14 @@ export function journeyGroup(
     if (seconds === undefined) throw new Error(`No measured time outside the journeys for job ${job}`);
     return seconds;
   });
-  const measured = timings[FILE_TIMES[options.platform]];
+  const own = timings[FILE_TIMES[options.platform]];
+  // GitHub's Mac times exist only for files a hosted run kept results for. A
+  // lane with none of them there would weigh every file the same, so it
+  // balances by the project Mac's times, the same files' relative weights.
+  const measured =
+    options.platform === "mac-hosted" && !files.some((file) => Object.hasOwn(own, file))
+      ? timings.mac
+      : own;
   if (options.platform !== "linux")
     return balanceShards(files, options.count, measured, headStarts)[options.index - 1] ?? [];
   // The far journeys start their group as a job's own work starts a Mac
