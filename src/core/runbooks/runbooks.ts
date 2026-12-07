@@ -209,12 +209,9 @@ export class Runbooks {
     if (kept && this.scanned?.installed === key) return this.scanned.scan;
     const watched = this.watchPersonal();
     const scan = this.scanFolders(installed);
-    if (
-      this.personalWatch?.on === "folder" &&
-      this.personalRoot &&
-      !existsSync(this.personalRoot)
-    ) {
-      // A removed folder's watch never hears it made again; the parent's does, from the next read.
+    const root = this.personalRoot;
+    if (root && this.personalWatch && existsSync(root) !== (this.personalWatch.on === "folder")) {
+      // The folder was made or removed since its watch began: the next read watches it the other way.
       this.personalWatch.watcher.close();
       this.personalWatch = undefined;
       return scan;
@@ -233,6 +230,8 @@ export class Runbooks {
       this.personalWatch = undefined;
       this.scanned = undefined;
     };
+    // A watch starts listening a moment after it returns; an edit in that moment
+    // is missed until the next fresh read, which every read but offers and naming is.
     try {
       const watcher = watch(root, { recursive: true }, () => {
         this.scanned = undefined;
@@ -242,12 +241,12 @@ export class Runbooks {
       this.personalWatch = { watcher, on: "folder" };
       return true;
     } catch {
-      // No personal folder yet: its parent hears it made, and the folder's own watch follows.
+      // No personal folder yet: its parent hears it made, and the folder's own watch follows at the next read.
     }
     try {
-      const name = basename(root);
-      const watcher = watch(dirname(root), (_event, changed) => {
-        if (changed === null || changed === name) dropped();
+      // Any event: macOS can report a child's making under the watched folder's own name.
+      const watcher = watch(dirname(root), () => {
+        this.scanned = undefined;
       });
       watcher.on("error", dropped);
       watcher.unref();

@@ -39,8 +39,8 @@ function namingBookAt(dir: string, id: string, words: string): string {
 }
 
 /** Runbooks with the built-in naming rule off, so an added or personal one decides. */
-function runbooksWith(installed: () => string[], personal: string): Runbooks {
-  mkdirSync(personal, { recursive: true });
+function runbooksWith(installed: () => string[], personal: string, made = true): Runbooks {
+  if (made) mkdirSync(personal, { recursive: true });
   const settings = new SettingsStore(openInMemoryDatabase());
   settings.setRunbookStates({ naming: false });
   return new Runbooks(root, settings, installed, personal);
@@ -49,6 +49,30 @@ function runbooksWith(installed: () => string[], personal: string): Runbooks {
 function lstatsUnder(folder: string): number {
   return vi.mocked(fs.lstatSync).mock.calls.filter(([path]) => String(path).startsWith(folder))
     .length;
+}
+
+/**
+ * Waits until a watch is listening: a watch starts a moment after it returns,
+ * so each poll changes `touch` and asks whether the kept scan was dropped,
+ * which the next naming read shows by walking the folders again.
+ */
+async function listening(books: Runbooks, home: string, touch: string): Promise<void> {
+  let poll = 0;
+  await vi.waitFor(
+    () => {
+      poll += 1;
+      writeFileSync(touch, `${poll}\n`);
+      // With no personal folder yet, a walk only asks whether it exists.
+      const looks = () =>
+        lstatsUnder(home) +
+        vi.mocked(fs.existsSync).mock.calls.filter(([path]) => String(path).startsWith(home))
+          .length;
+      const walked = looks();
+      books.naming();
+      expect(looks()).toBeGreaterThan(walked);
+    },
+    { timeout: 4_000 },
+  );
 }
 
 afterEach(() => {
@@ -83,11 +107,31 @@ describe("the kept runbook scan", () => {
     books.reread();
     expect(books.naming()?.message).toBe("Team names two");
     // A person edits their own folder in place, and the watch hears it.
-    const own = runbooksWith(() => [], join(home, "own-runbooks"));
+    const ownRoot = join(home, "own-runbooks");
+    const own = runbooksWith(() => [], ownRoot);
     expect(own.naming()).toBeNull();
-    namingBookAt(join(home, "own-runbooks", "my-names"), "my-names", "My names");
+    await listening(own, home, join(ownRoot, "probe.txt"));
+    namingBookAt(join(ownRoot, "my-names"), "my-names", "My names");
     expect(own.naming()).toBeNull();
     // The watch hears the edit after the disk does, which a loaded computer delays past waitFor's default second.
     await vi.waitFor(() => expect(own.naming()?.message).toBe("My names"), { timeout: 4_000 });
+  });
+
+  it("hears a person's runbooks folder made by hand when it did not exist yet", async () => {
+    const home = scratchDir("inf-runbook-reads-");
+    const personal = join(home, "runbooks");
+    const books = runbooksWith(() => [], personal, false);
+    expect(books.naming()).toBeNull();
+    await listening(books, home, join(home, "probe.txt"));
+    namingBookAt(join(personal, "my-names"), "my-names", "My names");
+    expect(books.naming()).toBeNull();
+    // The parent's watch hears the folder made, after the disk does, which a loaded computer delays past waitFor's default second.
+    await vi.waitFor(() => expect(books.naming()?.message).toBe("My names"), { timeout: 4_000 });
+    // From then on the folder's own watch hears edits inside it.
+    await listening(books, home, join(personal, "probe.txt"));
+    namingBookAt(join(personal, "my-names"), "my-names", "My names two");
+    await vi.waitFor(() => expect(books.naming()?.message).toBe("My names two"), {
+      timeout: 4_000,
+    });
   });
 });

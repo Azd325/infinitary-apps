@@ -44,7 +44,7 @@ describe("keptProgramLookup", () => {
     mkdirSync(empty);
     mkdirSync(bin);
     const gh = installGh(bin);
-    const lookup = keptProgramLookup("gh", () => 0);
+    const lookup = keptProgramLookup("gh", { now: () => 0 });
     const env = { PATH: [empty, bin].join(delimiter) };
     for (let read = 0; read < 5; read += 1) expect(lookup(env)).toBe(gh);
     // One look: the empty folder, then the folder holding it.
@@ -53,11 +53,17 @@ describe("keptProgramLookup", () => {
     expect(checksIn([empty, bin])).toBe(3);
   });
 
-  it("keeps a miss without checking again, and sees a later install after the background check", async () => {
+  it("keeps a miss without checking again, and sees and tells of a later install after the background check", async () => {
     const bin = join(scratchDir("inf-kept-lookup-"), "bin");
     mkdirSync(bin);
     let now = 0;
-    const lookup = keptProgramLookup("gh", () => now);
+    let changes = 0;
+    const lookup = keptProgramLookup("gh", {
+      now: () => now,
+      changed: () => {
+        changes += 1;
+      },
+    });
     const env = { PATH: bin };
     expect(lookup(env)).toBeUndefined();
     const gh = installGh(bin);
@@ -69,5 +75,7 @@ describe("keptProgramLookup", () => {
     // The check runs on the file system's worker threads, which a loaded computer can hold past waitFor's default second.
     await vi.waitFor(() => expect(lookup(env)).toBe(gh), { timeout: 4_000 });
     expect(checksIn([bin])).toBe(1);
+    // The view that asked hears the new answer once, so it can show the program without another read.
+    expect(changes).toBe(1);
   });
 });

@@ -38,6 +38,8 @@ export type GitHubCliToken =
 export type GitHubCli = {
   find: () => string | undefined;
   token: (program: string, host: string) => Promise<GitHubCliToken>;
+  /** Hears `find`'s answer change without a call to it, as when GitHub CLI is installed while the app runs. */
+  onFound?: (listener: () => void) => void;
 };
 
 /** A path the git helper can read back from the one-line sign-in file with a line tool. */
@@ -93,7 +95,12 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
   const override = options.packaged
     ? undefined
     : settingFrom(options.env ?? process.env, "GITHUB_CLI")?.trim();
-  const lookup = keptProgramLookup(GITHUB_CLI_NAME);
+  const listeners = new Set<() => void>();
+  const lookup = keptProgramLookup(GITHUB_CLI_NAME, {
+    changed: () => {
+      for (const listener of listeners) listener();
+    },
+  });
   return {
     find: () => {
       const found =
@@ -105,5 +112,6 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
       return found && isGitHubCliPath(found) ? found : undefined;
     },
     token: (program, host) => readGitHubCliToken(program, host),
+    onFound: (listener) => listeners.add(listener),
   };
 }

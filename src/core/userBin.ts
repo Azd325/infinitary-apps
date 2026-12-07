@@ -100,12 +100,14 @@ export const PROGRAM_LOOKUP_KEPT_MS = 60_000;
  * them for seconds, so the answer is kept: looked up again at once only
  * when PATH changes, and otherwise checked again off the thread once it is
  * `PROGRAM_LOOKUP_KEPT_MS` old, so a program installed or removed later is
- * seen by a read after that check ends.
+ * seen by a read after that check ends; `changed` hears when that check
+ * answers differently, so a view that asked can be drawn again.
  */
 export function keptProgramLookup(
   name: string,
-  now: () => number = Date.now,
+  options: { now?: () => number; changed?: () => void } = {},
 ): (env: NodeJS.ProcessEnv) => string | undefined {
+  const now = options.now ?? Date.now;
   let kept: { path: string; found: string | undefined; at: number } | undefined;
   let checking = false;
   return (env) => {
@@ -119,7 +121,10 @@ export function keptProgramLookup(
       const asked = now();
       void findOnPathLater(name, env)
         .then((found) => {
-          if (kept?.path === path) kept = { path, found, at: asked };
+          if (kept?.path !== path) return;
+          const before = kept.found;
+          kept = { path, found, at: asked };
+          if (found !== before) options.changed?.();
         })
         .finally(() => {
           checking = false;
