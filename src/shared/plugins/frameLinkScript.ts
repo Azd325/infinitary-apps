@@ -15,7 +15,7 @@
  * styles and drawings - but inside a choice's label, whose click on the key
  * opens the task and leaves the choice as it was (INF-3945) - in
  * `<span data-inf-key>` holding its two parts (#311), each an
- * `<a data-inf-task data-inf-part>` (role link, in the tab order, named by
+ * `<a data-inf-task data-inf-key-part>` (role link, in the tab order, named by
  * the whole key): the project part, `INF` of `INF-9854`, and the number
  * part, `-9854` - again whenever the document changes. It posts the one-way
  * `task` message with the key and the part: `rest` with that part's box when
@@ -131,12 +131,10 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
         continue;
       }
       var link = document.createElement("a");
-      {
-        link.setAttribute("data-inf-entry", match[0]);
-        link.setAttribute("data-inf-standing", entry.tone);
-        link.setAttribute("aria-label", entry.label);
-        link.setAttribute("title", entry.label);
-      }
+      link.setAttribute("data-inf-entry", match[0]);
+      link.setAttribute("data-inf-standing", entry.tone);
+      link.setAttribute("aria-label", entry.label);
+      link.setAttribute("title", entry.label);
       link.setAttribute("role", "link");
       link.setAttribute("tabindex", "0");
       link.textContent = match[0];
@@ -157,7 +155,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     [["project", key.slice(0, cut)], ["number", key.slice(cut)]].forEach(function (pair) {
       var part = document.createElement("a");
       part.setAttribute("data-inf-task", key);
-      part.setAttribute("data-inf-part", pair[0]);
+      part.setAttribute("data-inf-key-part", pair[0]);
       part.setAttribute("role", "link");
       part.setAttribute("tabindex", "0");
       part.setAttribute("aria-label", key);
@@ -190,7 +188,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
   // The key lit by a rest elsewhere in the window (INF-237) takes the hover mark,
   // everywhere it is written: a split key, or an author's own link to it.
   function markLit() {
-    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-part])").forEach(function (link) {
+    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-key-part])").forEach(function (link) {
       var on = keys.lit !== null && (link.getAttribute("data-inf-key") || link.getAttribute("data-inf-task")) === keys.lit;
       if (on === link.hasAttribute("data-inf-lit")) return;
       if (on) link.setAttribute("data-inf-lit", "");
@@ -239,7 +237,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
   }
   // Only the two parts the window knows; an author's own link is the number part.
   function partOf(link) {
-    return link.getAttribute("data-inf-part") === "project" ? "project" : "number";
+    return link.getAttribute("data-inf-key-part") === "project" ? "project" : "number";
   }
   function sameKey(one, other) {
     return !!one && !!other && one !== other && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;

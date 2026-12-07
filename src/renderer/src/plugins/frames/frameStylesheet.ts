@@ -204,8 +204,8 @@ export const FRAME_BASE_STYLE = `
      elsewhere in the window marks the number part, the task's (data-inf-lit, INF-237). */
   [data-inf-key], a[data-inf-task] { white-space: nowrap; }
   a[data-inf-task] { cursor: pointer; border-radius: var(--radius-s); }
-  a[data-inf-task]:hover, a[data-inf-task]:not([data-inf-part])[data-inf-lit],
-  [data-inf-key][data-inf-lit] > a[data-inf-part="number"] { background: var(--bg-3); }
+  a[data-inf-task]:hover, a[data-inf-task]:not([data-inf-key-part])[data-inf-lit],
+  [data-inf-key][data-inf-lit] > a[data-inf-key-part="number"] { background: var(--bg-3); }
   /* An address the bridge linked from the words (INF-7045) breaks anywhere,
      so a long one wraps inside the narrowest phone's card instead of widening it. */
   a[data-inf-address] { overflow-wrap: anywhere; }

@@ -465,7 +465,7 @@ export function linkedTaskKeys(scope: FrameLocator | Locator): Locator {
  * task's. Each is a Tab stop of its own.
  */
 export function framedKeyPart(key: Locator, part: "project" | "number"): Locator {
-  return key.locator(`a[data-inf-task][data-inf-part="${part}"]`);
+  return key.locator(`a[data-inf-task][data-inf-key-part="${part}"]`);
 }
 
 /**

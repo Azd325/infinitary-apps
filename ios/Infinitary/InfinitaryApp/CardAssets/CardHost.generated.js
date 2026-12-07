@@ -180895,12 +180895,10 @@ ${FRAME_TAG_SCRIPT}
         continue;
       }
       var link = document.createElement("a");
-      {
-        link.setAttribute("data-inf-entry", match[0]);
-        link.setAttribute("data-inf-standing", entry.tone);
-        link.setAttribute("aria-label", entry.label);
-        link.setAttribute("title", entry.label);
-      }
+      link.setAttribute("data-inf-entry", match[0]);
+      link.setAttribute("data-inf-standing", entry.tone);
+      link.setAttribute("aria-label", entry.label);
+      link.setAttribute("title", entry.label);
       link.setAttribute("role", "link");
       link.setAttribute("tabindex", "0");
       link.textContent = match[0];
@@ -180921,7 +180919,7 @@ ${FRAME_TAG_SCRIPT}
     [["project", key.slice(0, cut)], ["number", key.slice(cut)]].forEach(function (pair) {
       var part = document.createElement("a");
       part.setAttribute("data-inf-task", key);
-      part.setAttribute("data-inf-part", pair[0]);
+      part.setAttribute("data-inf-key-part", pair[0]);
       part.setAttribute("role", "link");
       part.setAttribute("tabindex", "0");
       part.setAttribute("aria-label", key);
@@ -180954,7 +180952,7 @@ ${FRAME_TAG_SCRIPT}
   // The key lit by a rest elsewhere in the window (INF-237) takes the hover mark,
   // everywhere it is written: a split key, or an author's own link to it.
   function markLit() {
-    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-part])").forEach(function (link) {
+    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-key-part])").forEach(function (link) {
       var on = keys.lit !== null && (link.getAttribute("data-inf-key") || link.getAttribute("data-inf-task")) === keys.lit;
       if (on === link.hasAttribute("data-inf-lit")) return;
       if (on) link.setAttribute("data-inf-lit", "");
@@ -181003,7 +181001,7 @@ ${FRAME_TAG_SCRIPT}
   }
   // Only the two parts the window knows; an author's own link is the number part.
   function partOf(link) {
-    return link.getAttribute("data-inf-part") === "project" ? "project" : "number";
+    return link.getAttribute("data-inf-key-part") === "project" ? "project" : "number";
   }
   function sameKey(one, other) {
     return !!one && !!other && one !== other && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;
@@ -183090,7 +183088,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-O3nWq16tVaznnGXnOCQqdVONWUDBKDNiAmAW1E1NBPA=";
+  const FRAME_BRIDGE_SHA256 = "sha256-fxPPQkb5J4bIArsTg6Xe4xRw8NOFVvtgstLJwQmLjcc=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -189103,8 +189101,8 @@ a:hover {
      elsewhere in the window marks the number part, the task's (data-inf-lit, INF-237). */
   [data-inf-key], a[data-inf-task] { white-space: nowrap; }
   a[data-inf-task] { cursor: pointer; border-radius: var(--radius-s); }
-  a[data-inf-task]:hover, a[data-inf-task]:not([data-inf-part])[data-inf-lit],
-  [data-inf-key][data-inf-lit] > a[data-inf-part="number"] { background: var(--bg-3); }
+  a[data-inf-task]:hover, a[data-inf-task]:not([data-inf-key-part])[data-inf-lit],
+  [data-inf-key][data-inf-lit] > a[data-inf-key-part="number"] { background: var(--bg-3); }
   /* An address the bridge linked from the words (INF-7045) breaks anywhere,
      so a long one wraps inside the narrowest phone's card instead of widening it. */
   a[data-inf-address] { overflow-wrap: anywhere; }
