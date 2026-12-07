@@ -183,12 +183,7 @@ export type IdleLadderHost = Pick<
   servesTurn(taskId: string, now: number): boolean;
   runtime(
     taskId: string,
-  ):
-    | Pick<
-        TaskRuntime,
-        "turn" | "crewmate" | "answeredAt" | "failedAt" | "committed" | "filedThisTurn"
-      >
-    | undefined;
+  ): Pick<TaskRuntime, "turn" | "crewmate" | "answeredAt" | "failedAt" | "committed"> | undefined;
   hasRunningJobs?: (taskId: string) => boolean;
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
   oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;

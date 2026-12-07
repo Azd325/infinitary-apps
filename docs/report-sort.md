@@ -475,10 +475,9 @@ The same pass reads it (`unjudgedFiling` in `nextMove.ts`) when it is not begun 
 - it is a crewmate's filing (`TaskService.crewFilingOrigin`, a `discovered-from` edge a crewmate wrote), open on request and never started;
 - it has no verdict (`update_task verdict`), no gate and no uncleared wait, and is neither a task assigned to the first mate nor a side-effect task;
 - the captain holds it in none of the ways above and did not stop it; and
-- its first mate could have judged it: its origin closed, or the origin's turn that filed it ended (the filing is no longer in its `filedThisTurn`), which made the report naming it, and no row from the origin waits on the first mate's lane, so that report was handled.
+- its first mate could have judged it: its origin closed, or the origin's turn that filed it ended, recording the report naming it or a provider-failed turn's failure, and no row from the origin waits on the first mate's lane, so that news was handled; a running turn, or one a restart cut, has recorded neither, so its filings wait for its next end.
 
-Its stay begins as any part's does, except that the filing itself is read at the origin's first report at or after it (`TaskTurns.firstReportAtSince`), or at the origin's close when the close came first, so every filing one turn made, however far apart, comes due at the same pass.
-A turn that failed makes no report, so its filings begin at their own filing.
+Its stay begins as any part's does, except that the filing itself is read at the origin's first turn end at or after it, a report or a failure (`TaskTurns.firstTurnEndAtSince`), or at the origin's close when the close came first, so every filing one turn made, however far apart, comes due at the same pass, and a later turn's end never moves the stay.
 Once it has stood for `STALL_WAKE_MS` and no news about it waits on the first mate's lane, the first mate gets one typed `next-move` wake (`stands` `filing`, `begun` `filed` naming its origin, `rule:next-move-wake`), once per stay, naming the four outcomes: start it now, queue it when-ready behind the work it waits on (`blocked_by`), leave it for the captain's Start with a verdict and priority, or drop it.
 Filings that come due at the same pass wake together, and the first mate's drain serves them as one turn (`docs/inbox.md`, the wake diet).
 No card follows: leaving a filing for the captain is one of the outcomes, so the host decides nothing and drops nothing, with no queue, timer or count of its own.

@@ -185,9 +185,13 @@ export class TaskTurns {
     private readonly tasks: TaskService,
   ) {}
 
-  /** When the task's crewmate first reported at or after a moment, such as a follow-up it filed. */
-  firstReportAtSince(id: string, since: number): number | undefined {
-    return this.writer.events.firstAtSince(id, "report", since);
+  /**
+   * When the task's turn first ended at or after a moment, such as a
+   * follow-up it filed: its report, or the failure a provider-failed turn
+   * records instead.
+   */
+  firstTurnEndAtSince(id: string, since: number): number | undefined {
+    return this.writer.events.firstAtSince(id, ["report", "failed"], since);
   }
 
   setActivity(id: string, activity: TaskActivity): void {

@@ -186,15 +186,18 @@ export class NextMove {
    * neither the first mate's own task nor a side-effect task, which waits on
    * merges. The caller already read that no gate, wait, card, put-off or stop
    * holds it. It counts only once its first mate could have judged it: the
-   * origin closed, or the origin's turn that filed it ended, which made the
-   * report naming it, and no row from the origin still waits on the first
-   * mate's lane, so that report was handled.
+   * origin closed, or the origin's turn that filed it ended, recording the
+   * report naming it or the failure of a provider-failed turn, and no row
+   * from the origin still waits on the first mate's lane, so that news was
+   * handled. A running turn, or one a restart cut, has recorded neither, so
+   * its filings wait for its next end.
    *
-   * Its stay begins at that report, or at the origin's close when none came
-   * first, never at its own filing: every filing one turn made then comes
-   * due in the same pass, so their wakes fold into one first mate turn
-   * however far apart in the turn they were filed. A turn that failed makes
-   * no report, so its filings begin at their own filing.
+   * Its stay begins at that first end at or after its filing, or at the
+   * origin's close when none came first, never at its own filing: every
+   * filing one turn made then comes due in the same pass, so their wakes
+   * fold into one first mate turn however far apart in the turn they were
+   * filed, and a later turn's end, being later, never moves the stay or
+   * its once-name.
    */
   private unjudgedFiling(record: TaskRecord): { begun: NextMoveBegun; at: number } | undefined {
     if (record.startedAt != null || record.verdict?.trim()) return undefined;
@@ -202,20 +205,12 @@ export class NextMove {
     const tasks = this.host.tasks;
     const origin = tasks.crewFilingOrigin(record.id);
     if (!origin) return undefined;
-    if (!TaskService.isClosed(origin)) {
-      const unreported = this.host
-        .runtime(origin.id)
-        ?.filedThisTurn.some((filed) => filed.key === record.key);
-      if (unreported) return undefined;
-      if (this.host.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, origin.id)) return undefined;
-    }
-    const reported = tasks.turns.firstReportAtSince(origin.id, record.createdAt);
-    const closed = TaskService.isClosed(origin) ? origin.closedAt : undefined;
-    const at = Math.min(reported ?? Infinity, closed ?? Infinity);
-    return {
-      begun: { why: "filed", task: named(origin) },
-      at: Number.isFinite(at) ? at : record.createdAt,
-    };
+    const closed = TaskService.isClosed(origin);
+    if (!closed && this.host.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, origin.id)) return undefined;
+    const ended = tasks.turns.firstTurnEndAtSince(origin.id, record.createdAt);
+    const at = Math.min(ended ?? Infinity, closed ? (origin.closedAt ?? Infinity) : Infinity);
+    if (!Number.isFinite(at)) return undefined;
+    return { begun: { why: "filed", task: named(origin) }, at };
   }
 
   /**
