@@ -23,7 +23,13 @@ describe("UsageStore", () => {
     const store = new UsageStore(openInMemoryDatabase());
     const now = new Date(2026, 10, 18).getTime();
     const model = { provider: "amazon-bedrock", id: "test-claude" };
-    const record = (accountId: string, at: number, cost?: number, counted = true) =>
+    const record = (
+      accountId: string,
+      at: number,
+      cost?: number,
+      counted = true,
+      costSource: "listed-prices" | "reported" = "listed-prices",
+    ) =>
       store.record({
         taskId: "bedrock-estimate",
         accountId,
@@ -31,7 +37,7 @@ describe("UsageStore", () => {
         at,
         usage: {
           ...(counted ? { input: 5 } : {}),
-          ...(cost !== undefined ? { cost, costSource: "listed-prices" as const } : {}),
+          ...(cost !== undefined ? { cost, costSource } : {}),
         },
       });
     const month = () => store.monthlySpend(now).find((row) => row.accountId === "bedrock");
@@ -39,11 +45,14 @@ describe("UsageStore", () => {
     record("bedrock", new Date(2026, 9, 31).getTime(), 2);
     expect(month()).toBeUndefined();
     record("bedrock", now);
+    // A zero a reply reported, not one listed prices worked out, is no price
+    // (`PRICED_RECORD`), as Usage reads it.
+    record("bedrock", now, 0, true, "reported");
     expect(month()).toEqual({
       accountId: "bedrock",
       cost: null,
-      records: 1,
-      unpriced: 1,
+      records: 2,
+      unpriced: 2,
       uncounted: 0,
     });
     record("bedrock", now, 0.17);
@@ -51,8 +60,8 @@ describe("UsageStore", () => {
     expect(month()).toEqual({
       accountId: "bedrock",
       cost: 0.17,
-      records: 3,
-      unpriced: 1,
+      records: 4,
+      unpriced: 2,
       uncounted: 1,
     });
     expect(store.monthlySpend(now).find((row) => row.accountId === "other-bedrock")?.cost).toBe(1);

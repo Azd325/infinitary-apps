@@ -266,8 +266,9 @@ export class UsageStore {
 
   /**
    * Each account's spend this calendar month, local time, up to `now`
-   * (`AccountSpend`): the priced records' sum, null when none is priced, and
-   * how many records had no price or no token counts, never read as free.
+   * (`AccountSpend`): the priced records' sum (`PRICED_RECORD`, as Usage
+   * reads it), null when none is priced, and how many records had no price or
+   * no token counts, never read as free.
    */
   monthlySpend(now: number): AccountSpend[] {
     const date = new Date(now);
@@ -278,9 +279,10 @@ export class UsageStore {
     return (
       this.db
         .prepare(`
-      SELECT account_id AS accountId, SUM(cost) AS cost, COUNT(*) AS records,
-        SUM(CASE WHEN cost IS NULL AND NOT (${uncounted}) THEN 1 ELSE 0 END) AS unpriced,
-        SUM(CASE WHEN cost IS NULL AND ${uncounted} THEN 1 ELSE 0 END) AS uncounted
+      SELECT account_id AS accountId, SUM(CASE WHEN ${PRICED_RECORD} THEN cost END) AS cost,
+        COUNT(*) AS records,
+        SUM(CASE WHEN NOT COALESCE(${PRICED_RECORD}, 0) AND NOT (${uncounted}) THEN 1 ELSE 0 END) AS unpriced,
+        SUM(CASE WHEN NOT COALESCE(${PRICED_RECORD}, 0) AND ${uncounted} THEN 1 ELSE 0 END) AS uncounted
       FROM usage_events WHERE account_id IS NOT NULL AND at >= ? AND at <= ?
       GROUP BY account_id ORDER BY account_id
     `)

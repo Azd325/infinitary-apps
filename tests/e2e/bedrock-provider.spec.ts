@@ -8,6 +8,7 @@ import {
 } from "../../src/core/orchestrator/seat";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { classifyBedrockCode } from "../../src/shared/authFailure";
+import { formatUsd } from "../../src/shared/i18n/format";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { placementNamedModelWait } from "../../src/shared/placement";
 import {
@@ -21,6 +22,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { chooseWhereFirstMateLives } from "./firstLaunch";
 import { cardBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { bubbleWords, mateBubble } from "./lastTurn";
 import { launchApp } from "./launch";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
@@ -49,8 +51,9 @@ import {
   seedSharedBedrockRows,
   startBedrockStandIn,
 } from "./scenarios/bedrock";
+import { settingsSection } from "./settings";
 import { closeOpenCards, showCard } from "./stack";
-import { pressKey } from "./windowKeys";
+import { pressKey, runFromSearch } from "./windowKeys";
 
 const name = catalogEntry(BEDROCK_PROVIDER_ID)?.name ?? BEDROCK_PROVIDER_ID;
 
@@ -256,6 +259,23 @@ test("a connected Bedrock account serves checked Claude models and shows a refus
         },
         outcome: BEDROCK_CREW_RESULT,
       });
+    await waitForFirstmateIdle(page);
+    // INF-9941's plan, part 1: the row in Intelligence draws that month. Each
+    // reply costs $0.0165 at the listed prices, so the amount has cents.
+    // Opening Settings can serve one more check, so the amount is read again.
+    await runFromSearch(launched.app, page, "settings.open");
+    await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
+    const drawn = settingsSection(page, "subscriptions").locator(
+      `[data-account-row="${account.id}"] [data-account-spend="${account.id}"]`,
+    );
+    await expect(async () => {
+      await page.evaluate(() => window.infinitary.quota.refresh());
+      const cost = (aws.servedInference() * (inputTokens * 2.2 + outputTokens * 11)) / 1_000_000;
+      await expect(drawn).toHaveText(m.settingsSpendMonth({ amount: formatUsd(cost, 2) }), {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 10_000 });
+    await leaveSettings(page);
     await waitForFirstmateIdle(page);
     const beforeExpiry = await expectSpend("not_measured");
     aws.refuse("ExpiredTokenException");
