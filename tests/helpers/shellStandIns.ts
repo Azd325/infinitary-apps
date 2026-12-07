@@ -9,6 +9,7 @@ import type { Core } from "@core/index";
 import { SomeoneHere } from "@core/someoneHere";
 import { buildUpdateTarget } from "@core/update/updateChannels";
 import { createUpdateChecker, type UpdateChecker } from "@core/update/updateChecker";
+import { APP_UPDATE_LIVE } from "@shared/appFollow";
 import type { Card } from "@shared/cards";
 import type { DeviceKind } from "@shared/devices";
 import { HOME_CAPABILITIES } from "@shared/ipc";
@@ -92,8 +93,15 @@ export async function otherMac(
   const returns: unknown[] = [];
   /** What each Mac's window said of its work half, by the Mac the connection named. */
   const workSetups: { view: string | undefined; report: unknown }[] = [];
+  /** What each computer's window said of itself, newest last: whether it is in front and whether someone is there. */
+  const windowSaid: { channel: "inf:window:front" | "inf:window:someone-here"; said: unknown }[] =
+    [];
   const dispatch = (async (channel, args, actor, viewer) => {
     asked.push(channel);
+    if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
+      windowSaid.push({ channel, said: (args as unknown[])[0] });
+      return { ok: true };
+    }
     if (channel === "inf:devices:work-setup") {
       workSetups.push({
         view: actor?.kind === "captain" ? actor.view : undefined,
@@ -167,12 +175,19 @@ export async function otherMac(
     pages,
     returns,
     workSetups,
+    windowSaid,
+    /** The newest word a window said on `channel`, or undefined while none has. */
+    lastSaid: (channel: "inf:window:front" | "inf:window:someone-here") =>
+      windowSaid.filter((each) => each.channel === channel).at(-1)?.said,
     events,
     pairing,
     at,
     /** Fix it on a Mac's row: that Mac's window, connected now, checks its work again. */
     fixWork: (deviceId: string) =>
       connection?.liveToView(deviceId, WORK_SETUP_LIVE, { deviceId }) ?? false,
+    /** Update app on a Mac's row: that Mac's window, connected now, catches up to this one's version. */
+    updateApp: (deviceId: string) =>
+      connection?.liveToView(deviceId, APP_UPDATE_LIVE, { deviceId }) ?? false,
     show: (cards: Card[]) => {
       stage.cards = cards;
       events.emit("inf:cards", cards);
