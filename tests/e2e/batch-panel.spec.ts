@@ -1268,7 +1268,8 @@ test("a Stop the app cannot finish says why, pauses new batches and keeps the ke
 // focus back into a card's frame itself, closing command search, the window's page went on naming
 // that card while Chromium had moved focus into the panel. Start now and Resume share one path, so
 // both are pressed from that state; a script's click there still changes nothing.
-test("a mouse press on Resume or Start now counts after command search closes back into a card", async () => {
+for (const proofCopy of [1, 2, 3, 4, 5, 6, 7, 8])
+test(`a mouse press on Resume or Start now counts after command search closes back into a card (copy ${proofCopy})`, async () => {
   test.setTimeout(3 * 60_000);
   const { launched, github } = await launchChecking({ paused: true });
   const { page, app } = launched;
