@@ -151,7 +151,10 @@ The registered soft hold `load-line` passes only through the existing recorded c
 
 When a disk reading is ready, the resource sampler adds free and total space on the distinct volumes that hold the app's data, work and task folders.
 While the crew and resource views are idle, the home asks for disk facts alone every five seconds, including on paired computers that support the disk-only order.
-The disk watch terminates stalled discovery processes and reuses their slots after they exit; previously readable roots retain separate slots.
+The disk watch reads each volume once per reading: the first listed folder on a volume is read on a thread of its own, and every other folder its last reading placed on that volume reuses that reading with no process or thread.
+A folder not yet placed on a volume goes to one discovery process per reading, a separate process the watch terminates after two seconds when a folder blocks it; a folder that blocked goes last in the next discovery, so it holds back no other.
+A missing folder is remembered as missing and, like every folder another folder's reading stands for, read again by discovery every 30 seconds; a volume's first folder that vanishes, moves or stops answering has its volume's other folders read again at the next reading.
+On a Mac, the floor pause below reads through the same reader, and a scan and a warning reading at the same moment share one reading.
 A volume is filling when both the five-minute and one-minute rates would fill it within two hours and at least 1 GiB disappeared in five minutes.
 A volume under 20 GiB is low even when it is steady.
 A missing reading is unknown, not clear.
