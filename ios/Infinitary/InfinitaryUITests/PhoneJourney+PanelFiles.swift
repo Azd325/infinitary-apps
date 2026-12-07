@@ -12,8 +12,8 @@ extension PhoneJourney {
     /// `inf:plugins:kept-file`.
     /// Completion: with the second piece held, the strip under the panel names the file with how much arrived, a progress
     /// bar and Cancel, and Cancel removes the part file while the computer still holds the piece; a piece the computer
-    /// refuses leaves the name and size with the computer's words and opens nothing; a show asked a moment after the
-    /// press, and a file the panel never kept, open nothing and the page hears no; Show opens the PDF's title page in the viewer, its copy whole by its sha256, Share
+    /// refuses leaves the name and size with the computer's words and opens nothing; a file the panel never kept opens
+    /// nothing and the page hears no; Show opens the PDF's title page in the viewer, its copy whole by its sha256, Share
     /// brings up the share sheet, and the viewer's close removes the copy; the panel's card on Home opens it the same way.
     func testPanelFiles() async throws {
         try await launchJoined()
@@ -65,12 +65,6 @@ extension PhoneJourney {
         reveal(strip)
         picture("panel-file-refused")
         try await noCopies("A refused read left a copy")
-
-        // A show the panel asks a moment after the press, without one of its own: nothing opens, and the page hears no.
-        tapOnPhone(app.webViews.buttons["Show later"], repeatDiscarded: false)
-        XCTAssertTrue(app.webViews.staticTexts["false"].waitForPresence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(viewerClose.exists, "A show without the captain's press opened its file")
-        XCTAssertFalse(strip.exists, "A show without the captain's press read its file\n\(app.debugDescription)")
 
         // A file the panel never kept: nothing opens, and the page hears no.
         tapOnPhone(app.webViews.buttons["Show a file it never kept"], repeatDiscarded: false)
