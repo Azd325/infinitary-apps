@@ -1,7 +1,7 @@
 {
   "id": "delivery",
   "name": "Delivery judgment",
-  "description": "How crewmates judge checks, repairs and readiness to merge.",
+  "description": "How crewmates judge checks, repairs, merge readiness and pull request descriptions.",
   "crew": {
     "file": "crew.md",
     "when": {
