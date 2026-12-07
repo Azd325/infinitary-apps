@@ -217,10 +217,11 @@ it("public material can restart under the same approval, removal/replacement cha
 });
 
 // Outside issue #352, claim 1 (reproduced in INF-9893, built as part
-// certificate-refusals of INF-9929's plan): a company's CA file is refused
-// with one sentence whatever the cause, and the files people export - DER,
-// OpenSSL's attribute lines, a bundle holding the server's own certificate
-// or an old CA - are refused outright. make-certs.sh writes the lab's files.
+// certificate-refusals of INF-9929's plan): a refused CA file comes back with
+// why as a closed reason; the files people export - DER, UTF-16, OpenSSL's
+// attribute lines, comments - give their CA; and a bundle's server
+// certificate, old CA or second copy is left out, named, and never trusted.
+// make-certs.sh writes the lab's files.
 describe("an organization's certificate file", () => {
   const file = (name: string) => readFileSync(join(exports, name), "utf8");
   /** The file's bytes as the form reads them, so a binary DER export goes through as PEM. */
@@ -271,6 +272,7 @@ describe("an organization's certificate file", () => {
       "root-crlf.pem",
       "root-bom.pem",
       "root.der",
+      "root-utf16.pem",
       "root-bag.pem",
       "root-comment.pem",
     ]) {

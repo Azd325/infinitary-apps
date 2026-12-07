@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Synthetic certificate files in the shapes an organization or a Windows
-# export takes, for customApiCertificates.integration.test.ts and the custom
-# API journey. Every key is made here, in the given folder, for those tests
-# alone; only the gateway's server key is kept, so a test can serve TLS.
+# export takes, for customApiCertificates.integration.test.ts. Every key is
+# made here, in the given folder, for that test alone; only the gateway's
+# server key is kept, so the test can serve TLS.
 #
 # Usage: make-certs.sh <dir> [server name]
 #
@@ -91,6 +91,11 @@ sed 's/$/\r/' root.pem >root-crlf.pem
   printf '\xef\xbb\xbf'
   cat root.pem
 } >root-bom.pem
+# Windows tools save text as UTF-16 little-endian behind its byte order mark.
+{
+  printf '\xff\xfe'
+  iconv -f UTF-8 -t UTF-16LE root.pem
+} >root-utf16.pem
 cat leaf.pem root.pem >chain-with-leaf.pem
 cat root.pem expired.pem >with-expired.pem
 cat root.pem root.pem >duplicate.pem
