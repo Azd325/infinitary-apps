@@ -26,6 +26,15 @@ describe("where a project keeps its pull request template", () => {
     });
   });
 
+  it("takes only the documented file names as GitHub's default", () => {
+    expect(
+      pullRequestTemplates("github", [
+        ".github/pull_request_template.example.md",
+        ".github/pull_request_template.md",
+      ]),
+    ).toEqual({ byDefault: ".github/pull_request_template.md", choices: [] });
+  });
+
   it("offers the files of a GitHub template folder as choices, with .txt counted", () => {
     expect(
       pullRequestTemplates("github", [

@@ -50,7 +50,7 @@ export function pullRequestTemplates(kind: ForgeKind, files: string[]): PullRequ
   const text = sorted.filter((path) => /\.(md|txt)$/.test(nameOf(path)));
   const byDefault = GITHUB_FOLDERS.flatMap((folder) =>
     text.filter(
-      (path) => folderOf(path) === folder && /^pull_request_template\./.test(nameOf(path)),
+      (path) => folderOf(path) === folder && /^pull_request_template\.(md|txt)$/.test(nameOf(path)),
     ),
   )[0];
   return {
