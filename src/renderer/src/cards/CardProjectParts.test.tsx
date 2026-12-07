@@ -97,7 +97,7 @@ describe("a first mate card's row in the Cards list", () => {
       const row = html.slice(html.indexOf(`data-list-row-id="${id}"`));
       const cell = row.slice(row.indexOf("data-list-row-key"));
       return words(cell.slice(cell.indexOf(">") + 1, cell.indexOf("data-list-row-title")))
-        .replace(/<span[^]*$/, "")
+        .replace(/<span[\s\S]*$/, "")
         .trim();
     };
     expect(key("fm-two")).toBe("APP · WEB · First mate");
