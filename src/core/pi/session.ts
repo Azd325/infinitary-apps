@@ -7,6 +7,7 @@ export { clampThinkingLevel } from "./reasoning";
 import { createHash } from "node:crypto";
 import {
   type AssistantMessage,
+  type Context,
   getCurrentSystemPrompt,
   getCurrentTools,
   isContextOverflow,
@@ -66,7 +67,7 @@ export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import { fencedPiReadTools } from "./fencedTools";
-import { LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
+import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import {
   measuredCounts,
   type ObservedRequest,
@@ -197,6 +198,8 @@ export function toImageContents(
   return images.map((image) => ({ type: "image", data: image.data, mimeType: image.mimeType }));
 }
 
+type PromptParts = ReturnType<typeof toImageContents>;
+
 /**
  * A model that says it takes no pictures refuses them by name: the words
  * and the picture stay with the message, never sent as words alone. A model
@@ -307,6 +310,9 @@ function requestClock(session: AgentSession): PiRequestClock {
 /** What a second prompt, a steer, or a prompt after dispose is told. */
 const ONE_QUESTION_TEXT = "A one-shot session answers one question.";
 const ENDED_SESSION_TEXT = "This conversation has ended.";
+/** A crewmate prompt that would not fit its model's context window, even after shortening. */
+export const PAST_WINDOW_TEXT =
+  "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
 
 class PiOneShotSession implements ModelSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
@@ -476,6 +482,8 @@ class PiRollingSession implements ModelSession {
       local: boolean;
       perTurn: boolean;
       compaction: SessionSpec["compaction"];
+      /** Measure each prompt against the model's context window before it is sent (`fitsWindow`). */
+      measured?: true;
       /** Drop a failed turn's thinking from the live state (the runaway hardening). */
       stripFailed: boolean;
       stamp: ContractStamp | undefined;
@@ -624,30 +632,8 @@ class PiRollingSession implements ModelSession {
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
       );
       if (this.options.local) {
-        const fits = async () => {
-          const messages = await this.session.agent.convertToLlm([
-            ...this.session.messages,
-            {
-              role: "user",
-              content: [{ type: "text", text }, ...(parts ?? [])],
-              timestamp: Date.now(),
-            },
-          ]);
-          // Pi 0.87 keeps the prompt and the tool list on transcript system
-          // messages. The estimator's prefix already counts those, so leaving
-          // the system messages in the chat list counts them twice: a short
-          // retry then looks too big to send and too small for Pi to compact.
-          const prompt = getCurrentSystemPrompt(messages) || this.session.systemPrompt;
-          const tools = getCurrentTools(messages);
-          return localInputFits(
-            {
-              systemPrompt: prompt,
-              tools: tools.length > 0 ? tools : this.session.agent.state.tools,
-              messages: messages.filter((message) => message.role !== "system"),
-            },
-            this.session.model?.contextWindow ?? 0,
-          );
-        };
+        const fits = async () =>
+          localInputFits(await this.nextInput(text, parts), this.session.model?.contextWindow ?? 0);
         // Pi's built-in pre-prompt check excludes the incoming user message.
         // Include it here, use Pi's real compactor, and recheck before sending.
         if (!(await fits())) {
@@ -665,11 +651,17 @@ class PiRollingSession implements ModelSession {
             );
         }
       }
+      const fits =
+        !this.options.measured || this.options.local || (await this.fitsWindow(text, parts));
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
       // and its input goes again.
       if (this.stop?.cut) throw new StoppedBeforeStartError();
+      if (!fits) {
+        this.failPastWindow();
+        return;
+      }
       await this.session.prompt(text, parts ? { source: "rpc", images: parts } : { source: "rpc" });
       if (this.options.local) {
         if (this.failure !== undefined) throw new Error(this.failure);
@@ -697,6 +689,67 @@ class PiRollingSession implements ModelSession {
       this.inToolBatch = false;
       this.promptFinishes.delete(promptFinished);
       finished();
+    }
+  }
+
+  /** The request the next prompt would send, as Pi's compactor counts it. */
+  private async nextInput(text: string, parts: PromptParts): Promise<Context> {
+    const messages = await this.session.agent.convertToLlm([
+      ...this.session.messages,
+      { role: "user", content: [{ type: "text", text }, ...(parts ?? [])], timestamp: Date.now() },
+    ]);
+    // Pi 0.87 keeps the prompt and the tool list on transcript system
+    // messages. The estimator's prefix already counts those, so leaving
+    // the system messages in the chat list counts them twice: a short
+    // retry then looks too big to send and too small for Pi to compact.
+    const prompt = getCurrentSystemPrompt(messages) || this.session.systemPrompt;
+    const tools = getCurrentTools(messages);
+    return {
+      systemPrompt: prompt,
+      tools: tools.length > 0 ? tools : this.session.agent.state.tools,
+      messages: messages.filter((message) => message.role !== "system"),
+    };
+  }
+
+  /**
+   * Whether the conversation and this prompt fit the model's context window
+   * (docs/inbox.md, "The honest retry"), shortened first by Pi's own
+   * compactor when they do not. A conversation that alone already passes the
+   * window is never compacted: the summary request would carry all of it,
+   * as large as the request it replaces. A model with no known window is
+   * not measured.
+   */
+  private async fitsWindow(text: string, parts: PromptParts): Promise<boolean> {
+    const window = this.session.model?.contextWindow ?? 0;
+    if (window <= 0) return true;
+    const room = window - DEFAULT_COMPACTION_SETTINGS.reserveTokens;
+    const measure = async () => {
+      const input = await this.nextInput(text, parts);
+      const total = inputTokens(input);
+      const prompt = input.messages.at(-1);
+      return { total, conversation: total - (prompt ? estimateTokens(prompt) : 0) };
+    };
+    const first = await measure();
+    if (first.total <= room) return true;
+    if (first.conversation > window) return false;
+    try {
+      await this.session.compact();
+    } catch {
+      return false;
+    }
+    return (await measure()).total <= room;
+  }
+
+  /**
+   * The turn ends as the model's context limit, as a provider's overflow
+   * does, with no request sent: its owner opens a fresh conversation
+   * (`CrewTurns.endTurn`).
+   */
+  private failPastWindow(): void {
+    const taskId = this.options.owner;
+    for (const listener of [...this.readListeners]) {
+      listener({ type: "turn_failed", taskId, error: PAST_WINDOW_TEXT, contextOverflow: true });
+      listener({ type: "turn_end", taskId });
     }
   }
 
@@ -1500,6 +1553,9 @@ async function openCoding(
     local: false,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    // A crewmate's conversation (the coding session's only owner) is never
+    // sent past its model's window; the first mate's seat keeps Pi's own.
+    measured: true,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },

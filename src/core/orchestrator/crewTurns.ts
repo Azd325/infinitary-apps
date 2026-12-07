@@ -35,6 +35,7 @@ import { CrewServing } from "./crewServing";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
+import { HeldWords } from "./heldWords";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce } from "./jobWakes";
@@ -45,7 +46,13 @@ import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
 import { boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
-import { batchWakeKind, keptReportNote, laneTurnText, type TypedWake } from "./wakes";
+import {
+  batchWakeKind,
+  keptReportNote,
+  laneTurnText,
+  PROVIDER_FAILED_RETRY_LINE,
+  type TypedWake,
+} from "./wakes";
 
 /**
  * The task timeline's line for a turn whose end never arrived, ended once
@@ -97,6 +104,8 @@ export class CrewTurns {
   private readonly turnWaiters = new Map<string, Set<() => void>>();
   /** One wake per account for the same provider refusal. */
   private readonly accountRefusals = new AccountRefusals();
+  /** Lane rows a conversation already holds from a turn its provider failed. */
+  readonly held = new HeldWords();
 
   private readonly sorting: ReportSorting;
   private readonly renewals: CrewRenewals;
@@ -212,8 +221,25 @@ export class CrewTurns {
     const kept = this.keptReportToTell(task);
     // A fold since the last input is told ahead of the words that came after it.
     const fold = this.core.sessions.foldToTell(task);
+    // A retry leaves out the words its conversation already holds from the
+    // turn its provider failed, and says so (`HeldWords`).
+    const held = options.rows ? this.held.of(task.id, task.session?.sessionId) : new Set<number>();
+    const laneOf = (rows: readonly InboxRow[]) => {
+      const fresh = rows.filter((row) => !held.has(row.id));
+      const parts = [
+        options.lead,
+        fresh.length < rows.length ? PROVIDER_FAILED_RETRY_LINE : undefined,
+        fresh.length > 0 ? laneTurnText(fresh) : undefined,
+      ];
+      return {
+        text: parts.filter((part) => part !== undefined).join("\n\n"),
+        images: this.core.facts.rowPictures(task.id, fresh).images,
+      };
+    };
     let laneText = text;
     let laneImages = images;
+    if (options.rows?.some((row) => held.has(row.id)))
+      ({ text: laneText, images: laneImages } = laneOf(options.rows));
     const compose = (directions?: string, assignment?: string) =>
       composePrompt(this.core, task.id, {
         label: task.key || task.id,
@@ -254,9 +280,7 @@ export class CrewTurns {
         task.turn.leave([left.id]);
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
-        const lines = laneTurnText(rows);
-        laneText = options.lead ? `${options.lead}\n\n${lines}` : lines;
-        laneImages = this.core.facts.rowPictures(task.id, rows).images;
+        ({ text: laneText, images: laneImages } = laneOf(rows));
         ({ served, lane } = compose(directions, assignment));
         order = laneOrder(ids);
       }
@@ -362,6 +386,7 @@ export class CrewTurns {
     task.lastTurnContextOverflow = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnRefused = undefined;
+    task.heardRows = undefined;
     task.lastEventAt = this.core.now();
     task.clientLetGo = undefined;
     task.turnStartedAt = this.core.now();
@@ -788,6 +813,9 @@ export class CrewTurns {
     // provider failure counts, never a sign-in, a cut-off or a full
     // conversation, each of which has its own way back.
     let released: { failures: number; refusals: number } | undefined;
+    // Only the honest retry below keeps a row held; every other end lets it go.
+    if (recoverContext || overflowed || !providerError || signInFailure || tooLong)
+      this.held.release(task.id, inFlight);
     if (inFlight.length > 0) {
       if (recoverContext) {
         // Its words never reached a conversation that goes on: they go
@@ -805,6 +833,12 @@ export class CrewTurns {
         // into it again only fails again: the first mate hears below.
         this.core.options.inbox.ack(inFlight);
       } else if (providerError && !signInFailure && !tooLong) {
+        this.held.afterFailure(
+          task.id,
+          task.session?.sessionId,
+          inFlight,
+          task.heardRows ?? new Set(),
+        );
         // A spent allowance is not asked again before its reset.
         released = this.core.options.inbox.releaseAfterProviderFailure(
           inFlight,

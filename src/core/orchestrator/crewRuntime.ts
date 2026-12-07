@@ -286,6 +286,8 @@ export type TaskRuntime = {
    * (`CrewSteer.readInput`), oldest first.
    */
   handedInputs?: HandedInput[];
+  /** The lane rows of this turn's inputs its session said it read (`CrewSteer.readInput`). */
+  heardRows?: Set<number>;
   /** How many prompts its session was handed (`CrewSteer.handPrompt`). */
   handedTurns?: number;
   /**
