@@ -77,7 +77,7 @@ export async function startLitellmGateway(
       if (message.role !== "assistant" || !message.tool_calls?.length) continue;
       const blocks = message.thinking_blocks ?? [];
       const first = blocks[0];
-      if (!first || first.type !== "thinking" || !first.signature) return index;
+      if (first?.type !== "thinking" || !first.signature) return index;
       for (const block of blocks) {
         if (block.type === "thinking") {
           if (!block.signature || signed.get(block.signature) !== block.thinking) return index;
