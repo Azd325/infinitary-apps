@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { chatFrame } from "./customApiDialect";
 
 /**
  * A LiteLLM-style Chat Completions gateway in front of Claude with thinking on
@@ -116,9 +117,7 @@ export async function startLitellmGateway(
       }
       res.writeHead(200, { "content-type": "text/event-stream" });
       const frame = (delta: object, finish: string | null = null) =>
-        res.write(
-          `data: ${JSON.stringify({ id: `chatcmpl-${id}`, object: "chat.completion.chunk", model: body.model, choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`,
-        );
+        res.write(chatFrame(delta, finish));
       if (thinks) {
         const signature = `sig-${id}-${"x".repeat(24)}`;
         const thought = THOUGHT_PIECES.join("");

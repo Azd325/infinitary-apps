@@ -6,6 +6,7 @@ import {
 } from "@earendil-works/pi-ai";
 import { stream as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { describe, expect, it } from "vitest";
+import { chatFrame } from "../../../tests/helpers/customApiDialect";
 
 /**
  * Outside issue #352: a LiteLLM gateway in front of Claude returns Claude's
@@ -39,13 +40,7 @@ const model: Model<"openai-completions"> = {
 const user = { role: "user" as const, content: "Echo the check text.", timestamp: 0 };
 
 function sse(deltas: object[]): string {
-  return [
-    ...deltas.map((delta) => ({ choices: [{ index: 0, delta, finish_reason: null }] })),
-    { choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] },
-  ]
-    .map((chunk) => `data: ${JSON.stringify({ id: "chatcmpl-1", model: model.id, ...chunk })}\n\n`)
-    .join("")
-    .concat("data: [DONE]\n\n");
+  return `${deltas.map((delta) => chatFrame(delta)).join("")}${chatFrame({}, "tool_calls")}data: [DONE]\n\n`;
 }
 
 const toolCall = {
