@@ -13,8 +13,11 @@ type Retention = "none" | "short" | "long";
 
 /** The API protocols' own names, as the form's protocol field shows them. */
 const PROTOCOL_NAMES: Record<CustomApiView["protocol"], string> = {
+  // i18n-exempt: the API protocols' own names
   "openai-completions": "Chat Completions",
+  // i18n-exempt: the API protocols' own names
   "openai-responses": "Responses",
+  // i18n-exempt: the API protocols' own names
   "anthropic-messages": "Anthropic Messages",
 };
 
