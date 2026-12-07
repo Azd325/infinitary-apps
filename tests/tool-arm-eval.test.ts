@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { approvalCases } from "../scripts/evals/approvalHandoff.ts";
+import {
+  caseFor,
+  FIXTURES,
+  evaluation as picturesEvaluation,
+} from "../scripts/evals/beforeAfterPictures.ts";
 import { reachedToolOf, SHELL_STAND_IN, shellCallOf } from "../scripts/evals/commandShell.ts";
 import { approvalHost } from "../scripts/evals/host.ts";
-import { approvalEvaluation, runEvaluation } from "../scripts/evals/runner.ts";
+import { evaluation as readerEvaluation } from "../scripts/evals/intakeReplayReader.ts";
+import { sendTaskCases } from "../scripts/evals/intakeReplaySend.ts";
+import { approvalEvaluation, prepareHost, runEvaluation } from "../scripts/evals/runner.ts";
 import {
   applyToolArm,
   armMismatch,
   armSwitch,
   inToolArm,
+  servedInArm,
   type ToolArm,
 } from "../scripts/evals/toolArm.ts";
 import { isBridgedAppTool } from "../src/core/axi/appToolRegistry.ts";
@@ -25,7 +33,10 @@ const firstmateCase = approvalCases.find(({ role }) => role === "firstmate")!;
 const COMMANDS_NOTE = "The app's tools for this task are commands in your shell";
 
 async function hostIn(arm: ToolArm, test = builderCase) {
-  return inToolArm(arm, () => approvalHost(test, scratchDir(`eval-arm-${arm}-`), model, []));
+  const host = await inToolArm(arm, () =>
+    approvalHost(test, scratchDir(`eval-arm-${arm}-`), model, []),
+  );
+  return servedInArm(arm, test.role, host);
 }
 
 describe("what each arm serves", () => {
@@ -58,6 +69,22 @@ describe("what each arm serves", () => {
     }
   });
 
+  it("lists in the commands note only the verbs whose tools the case serves", async () => {
+    const host = await hostIn("commands");
+    try {
+      const note = host.spec.instructions.base.slice(
+        host.spec.instructions.base.indexOf(COMMANDS_NOTE),
+      );
+      const taskLine = note.split("\n").find((line) => line.includes("infinitary-task-axi"))!;
+      expect(taskLine).toContain("report");
+      expect(taskLine).toContain("progress");
+      expect(taskLine).not.toContain("followup");
+      expect(host.spec.instructions.base.split(COMMANDS_NOTE)).toHaveLength(2);
+    } finally {
+      await host.close();
+    }
+  });
+
   it("keeps a first mate's tools the same in both arms", async () => {
     const tools = await hostIn("tools", firstmateCase);
     const commands = await hostIn("commands", firstmateCase);
@@ -82,6 +109,49 @@ describe("what each arm serves", () => {
     expect(armMismatch("tools", "builder", [{ name: SHELL_STAND_IN }])).toBe(
       "A builder seat in the tools arm was served the shell stand-in",
     );
+  });
+
+  it("serves the pictures and outside-intake modules in the run's arm, and keeps a reader typed", async () => {
+    const run = { ...options(scratchDir("eval-arm-modules-")), arm: "commands" as const };
+    const pictures = await prepareHost(
+      picturesEvaluation,
+      caseFor("a0", FIXTURES[0]!, 1),
+      scratchDir("eval-arm-pictures-"),
+      run,
+      [],
+    );
+    const send = await prepareHost(
+      { ...readerEvaluation, name: "intake-replay-send" },
+      sendTaskCases[0]!,
+      scratchDir("eval-arm-send-"),
+      run,
+      [],
+    );
+    const reader = await prepareHost(
+      readerEvaluation,
+      readerEvaluation.cases[0]!,
+      scratchDir("eval-arm-reader-"),
+      run,
+      [],
+    );
+    try {
+      for (const host of [pictures, send]) {
+        const names = host.spec.tools.map((tool) => tool.name);
+        expect(names).toContain(SHELL_STAND_IN);
+        expect(names.filter((name) => isBridgedAppTool(name))).toEqual([]);
+        expect(host.spec.instructions.base).toContain(COMMANDS_NOTE);
+        expect(JSON.stringify(host.spec.instructions)).not.toContain("mcp__infinitary__report");
+      }
+      expect(pictures.spec.instructions.base).toContain("infinitary-task-axi report");
+      const readerNames = reader.spec.tools.map((tool) => tool.name);
+      expect(readerNames).toEqual(expect.arrayContaining(["github_read", "report"]));
+      expect(readerNames).not.toContain(SHELL_STAND_IN);
+      expect(reader.spec.instructions.base).not.toContain(COMMANDS_NOTE);
+    } finally {
+      await pictures.close();
+      await send.close();
+      await reader.close();
+    }
   });
 
   it("records the arm on the run sheet, so an approval names one arm", async () => {
@@ -146,6 +216,18 @@ describe("the shell stand-in", () => {
       } finally {
         await tools.close();
       }
+    });
+  });
+
+  it("keeps each of two calls run at once to its own exit code", async () => {
+    await withShell(async (run) => {
+      const [good, bad] = await Promise.all([
+        run("infinitary-task-axi progress --text 'First line'"),
+        run("infinitary-task-axi progress --plan nope"),
+      ]);
+      expect(shellCallOf(good)).toMatchObject({ exitCode: 0, kind: "call" });
+      expect(shellCallOf(bad)).toMatchObject({ kind: "malformed" });
+      expect(shellCallOf(bad)!.exitCode).not.toBe(0);
     });
   });
 

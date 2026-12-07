@@ -127,11 +127,22 @@ function answer(text: string, shell: ShellCall): ToolOutput {
   return { text: `${text}\nCommand exited with code ${shell.exitCode}`, details: { shell } };
 }
 
+/** The run of the command before this one; the next waits for it (see `runCli`). */
+let running: Promise<unknown> = Promise.resolve();
+
 /**
  * The launcher's own run of one command, its words and exit code captured: axi-sdk-js writes
- * `process.exitCode`, which is put back so the evaluation's own process keeps its own.
+ * `process.exitCode`, which is put back so the evaluation's own process keeps its own. That code
+ * is the whole process's, so commands run one at a time: a runtime that runs a message's calls
+ * side by side would otherwise read one command's exit code on another's answer.
  */
-async function runCli(
+function runCli(cli: ReturnType<typeof appToolAxi>, argv: string[]): Promise<{ stdout: string; exitCode: number }> {
+  const run = running.then(() => runOne(cli, argv));
+  running = run.catch(() => undefined);
+  return run;
+}
+
+async function runOne(
   cli: ReturnType<typeof appToolAxi>,
   argv: string[],
 ): Promise<{ stdout: string; exitCode: number }> {

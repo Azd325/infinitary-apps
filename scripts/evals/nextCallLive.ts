@@ -10,6 +10,7 @@ import type { BoundTool } from "../../src/core/session/tools.ts";
 import { commandShell } from "./commandShell.ts";
 import {
   CLAUDE_SHELL,
+  commandAnswer,
   equivalent,
   type NextCallFork,
   type ObservedCall,
@@ -72,6 +73,12 @@ export function decide(
   if (!recorded) return { allow: false, stop: true, reason: STOP };
   if (call.name.startsWith("mcp__infinitary__")) return { allow: true };
   if (call.name !== CLAUDE_SHELL) return { allow: false, stop: true, reason: STOP };
+  // A command the session made as a typed app call prints that call's recorded answer as the
+  // command would; a shell command prints its own.
+  if (reading.kind === "app") {
+    const answer = commandAnswer(reading.tool, reading.params, recorded.result);
+    return printed(answer.text, answer.failed ? 1 : 0);
+  }
   return printed(resultText(recorded.result), recorded.result.is_error ? 1 : 0);
 }
 

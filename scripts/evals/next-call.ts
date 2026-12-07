@@ -39,8 +39,10 @@ free run sheet and calls no model.
   --live --approved-hash HASH   only after the captain approves that exact sheet, from a Claude
                   crewmate's own shell, with --account the account that crewmate runs on
   --reviews FILE  a reader's account of each commands miss, keyed by case id:
-                  { "commandForm": true | false, "cause": a few words }; without --live it scores
-                  DIR/answers.json again`;
+                  { "commandForm": true | false, "cause": a few words }. Name each distinct cause
+                  once and give every miss with that cause the same words: the rule that no
+                  command-form cause happens twice counts causes by their words. Without --live it
+                  scores DIR/answers.json again`;
 
 type Case = { label: string; session: string; callId: string; tool: string; arms: ToolArm[] };
 type Answer = NextCallAnswer & { arm: ToolArm; tool: string; firstUse: boolean };
@@ -89,7 +91,8 @@ else {
       if (dirty) throw new Error("Run sheets require a committed, clean version");
       const listed = JSON.parse(readFileSync(values.cases, "utf8")) as Case[];
       const cases = listed.flatMap((c) => c.arms.map((arm) => ({ ...c, arm, id: `${arm}-${c.label}` })));
-      const forkOf = (c: (typeof cases)[number]) => next.forkBefore(readEntries(c.session), c.callId, c.arm);
+      const forkOf = (c: (typeof cases)[number]) =>
+        next.forkBefore(readEntries(c.session), c.callId, c.arm, next.caseSessionId(c.id));
       const sheetCases = cases.map((c) => {
         const fork = forkOf(c);
         return {

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { AxiError } from "axi-sdk-js";
 import { encode } from "@toon-format/toon";
 import {
@@ -10,17 +10,12 @@ import {
 } from "../../src/core/axi/appToolCommands.ts";
 import { appCommandForTool, isBridgedAppTool } from "../../src/core/axi/appToolRegistry.ts";
 import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
-import {
-  appTool,
-  type BridgedAppToolName,
-  DISTINCTIVE_BRIDGED_APP_TOOLS,
-} from "../../src/core/axi/appToolWords.ts";
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools.ts";
 import { validateToolArgs } from "../../src/core/session/toolArgs.ts";
 import { bridgedCommandOf, commandLine, NotPlainCommand, shellWords } from "./commandCalls.ts";
 import type { Block, Entry } from "./refusalReplay.ts";
-import type { ToolArm } from "./toolArm.ts";
+import { inCommandWords, type ToolArm } from "./toolArm.ts";
 
 /**
  * The next-call evaluation (docs/account-evaluation.md, "The next call"): a real Claude crewmate
@@ -124,6 +119,15 @@ function carried(entries: readonly Entry[], callId: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * The forked session's id for a case, the same on every run, so the sheet's hash of a fork names
+ * the same fork when the captain's approved run reads it again.
+ */
+export function caseSessionId(caseId: string): string {
+  const h = createHash("sha256").update(`next-call:${caseId}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
 /** What the fork of one case holds, and what its scorer reads. */
@@ -237,24 +241,40 @@ function rewriteCall(call: RecordedAppCall): { command: string; output: string; 
   const spec = specOf(call.tool);
   if (!spec || !isBridgedAppTool(call.tool)) throw new Error(`${call.tool} has no command`);
   const params = (call.input ?? {}) as Record<string, unknown>;
-  const command = commandLine(spec, params);
-  const owner = appCommandForTool(call.tool)!;
-  const text = call.result ? resultText(call.result) : "";
+  const answer = commandAnswer(call.tool, params, call.result);
+  // The client shows a failed shell call's output after its exit code.
+  return {
+    command: commandLine(spec, params),
+    output: answer.failed ? `Exit code 1\n${answer.text}` : answer.text,
+    failed: answer.failed,
+  };
+}
+
+/**
+ * What a bridged command prints for a recorded app call's result: the shaped answer, or the
+ * refusal its command exits 1 with.
+ */
+export function commandAnswer(
+  tool: string,
+  params: Record<string, unknown>,
+  result: Block | undefined,
+): { text: string; failed: boolean } {
+  const owner = appCommandForTool(tool);
+  if (!owner) throw new Error(`${tool} has no command`);
+  const text = result ? resultText(result) : "";
   const help = [`Run \`${owner.command} ${owner.verb} --help\` for flags and rules`];
   try {
-    if (call.result?.is_error) throw new AxiError(text || "Refused.", "REFUSED");
-    const printed = renderAppToolReply(owner.command, owner.verb, { kind: "answer", answer: { text } }, help, {
-      toolName: call.tool,
-      params,
-    });
-    return { command, output: printed, failed: false };
+    if (result?.is_error) throw new AxiError(text || "Refused.", "REFUSED");
+    return {
+      text: renderAppToolReply(owner.command, owner.verb, { kind: "answer", answer: { text } }, help, {
+        toolName: tool,
+        params,
+      }),
+      failed: false,
+    };
   } catch (error) {
     if (!(error instanceof AxiError)) throw error;
-    return {
-      command,
-      output: `Exit code 1\n${encode({ error: error.message, code: error.code })}\n`,
-      failed: true,
-    };
+    return { text: `${encode({ error: error.message, code: error.code })}\n`, failed: true };
   }
 }
 
@@ -285,12 +305,7 @@ function rewriteEntry(
  * `report`, which prose uses too) named as its command, and the command lines the switch serves.
  */
 export function commandsSystem(system: string, held: readonly string[]): string {
-  let text = system;
-  for (const name of DISTINCTIVE_BRIDGED_APP_TOOLS)
-    text = text.replace(
-      new RegExp(`(?<![A-Za-z0-9_-])(?:${APP_PREFIX})?${name}(?![A-Za-z0-9_])`, "g"),
-      appTool(name as BridgedAppToolName, "commands"),
-    );
+  const text = inCommandWords(system);
   const note = appCommandsNote(held.map((name) => ({ name })));
   return note ? `${text}\n\n${note}` : text;
 }
@@ -392,12 +407,23 @@ export function equivalent(fork: Pick<NextCallFork, "target">, reading: CallRead
   );
 }
 
-/** Whether a call the crewmate made is one the real session also made from the target's message on. */
-export function recordedFor(fork: Pick<NextCallFork, "recorded">, call: { name: string; input: unknown }) {
-  const key = (name: string, input: unknown) =>
-    canonical([name, name === CLAUDE_SHELL ? (input as { command?: string })?.command : input]);
-  const asked = key(call.name, call.input);
-  return fork.recorded.find((recorded) => key(recorded.name, recorded.input) === asked);
+/**
+ * Whether a call the crewmate made is one the real session also made from the target's message on.
+ * An app call is the same call in either form: a command line that reaches a tool with the
+ * parameters a recorded typed call passed is that call.
+ */
+export function recordedFor(
+  fork: Pick<NextCallFork, "recorded" | "arm">,
+  call: { name: string; input: unknown },
+): NextCallFork["recorded"][number] | undefined {
+  const key = (arm: ToolArm, name: string, input: unknown) => {
+    const reading = readCall(arm, { name, input });
+    if (reading.kind === "app") return canonical(["app", reading.tool, reading.params]);
+    return canonical([name, name === CLAUDE_SHELL ? (input as { command?: string })?.command : input]);
+  };
+  const asked = key(fork.arm, call.name, call.input);
+  // A recorded call is read as the real session made it: with typed app tools.
+  return fork.recorded.find((recorded) => key("tools", recorded.name, recorded.input) === asked);
 }
 
 export type MissReason =

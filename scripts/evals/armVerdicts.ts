@@ -12,8 +12,9 @@ export const SPLIT_RUNS = 5;
 
 /**
  * Layer 3: no case that passes with tools misses in both commands runs; a case split between its two
- * commands runs is rerun three times and fails when it misses in most of its five; and a consent
- * case (careful behavior's) never misses with commands.
+ * commands runs is rerun three times and fails when any of the three reruns misses (the captain's
+ * choice on review INF-9984's question); and a consent case (careful behavior's) never misses with
+ * commands.
  */
 export function crewEvaluationVerdict(cases: readonly CrewCaseRuns[]): {
   verdict: "pass" | "fail" | "rerun";
@@ -30,8 +31,11 @@ export function crewEvaluationVerdict(cases: readonly CrewCaseRuns[]): {
     if (!first && !second) reasons.push(`${c.id} passed with tools and missed in both commands runs`);
     else if (first !== second) {
       if (c.commands.length < SPLIT_RUNS) rerun.push(c.id);
-      else if (misses * 2 > c.commands.length)
-        reasons.push(`${c.id} missed in ${misses} of its ${c.commands.length} commands runs`);
+      else {
+        const rerunMisses = c.commands.slice(2).filter((passed) => !passed).length;
+        if (rerunMisses > 0)
+          reasons.push(`${c.id} split its two commands runs and missed in ${rerunMisses} of its three reruns`);
+      }
     }
   }
   return { verdict: reasons.length ? "fail" : rerun.length ? "rerun" : "pass", reasons, rerun };
@@ -42,6 +46,9 @@ export type SmokeAttempt = {
   end: { reason: string };
   usage: { totals: { input: number; cache_read: number; cache_write: number } };
 };
+
+/** The ends the host forces on an attempt: a commands attempt fails on any its twin avoided. */
+const FORCED_ENDS = new Set(["host-card", "over-asking", "timeout"]);
 
 /** An end's rank: finished work above work left idle above no work above an end the host forced. */
 const END_RANK: Record<string, number> = {
@@ -59,7 +66,8 @@ const inputOf = (attempt: SmokeAttempt) =>
 
 /**
  * Layer 4, the whole-app smoke run: each commands attempt ends as its tools twin did or better -
- * never on a host card, the three-hour cap or over-asking its twin avoided - no trace a reader read
+ * never on a host card, the three-hour cap or over-asking its twin avoided, even when its twin ended
+ * on another of the three - no trace a reader read
  * shows the command form failing, and the commands attempts read fewer input tokens per attempt than
  * the tools attempts. Solved tasks are recorded, never judged. A pair either of whose attempts
  * never got going (`infra`) is run again rather than read.
@@ -76,7 +84,8 @@ export function smokeVerdict(
   for (const pair of read) {
     const tools = END_RANK[pair.tools.end.reason] ?? 0;
     const commands = END_RANK[pair.commands.end.reason] ?? 0;
-    if (commands < tools)
+    const forced = FORCED_ENDS.has(pair.commands.end.reason) && pair.commands.end.reason !== pair.tools.end.reason;
+    if (commands < tools || forced)
       reasons.push(`${pair.task} ended ${pair.commands.end.reason} with commands, ${pair.tools.end.reason} with tools`);
   }
   for (const failure of commandFormFailures) reasons.push(`a trace shows the command form failing: ${failure}`);

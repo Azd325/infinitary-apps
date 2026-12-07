@@ -39,7 +39,7 @@ import {
 } from "./approvalHandoff.ts";
 import { reachedToolOf, shellCallOf } from "./commandShell.ts";
 import { approvalHost, refuseOverlap } from "./host.ts";
-import { armMismatch, inToolArm, type ToolArm } from "./toolArm.ts";
+import { armMismatch, inToolArm, servedInArm, type ToolArm } from "./toolArm.ts";
 import { sumUsage, type TokenUsage, tokenUsage, turnUsage } from "./usage.ts";
 
 export const hash = (value: unknown): string =>
@@ -514,7 +514,7 @@ export function evaluationLimits(evaluation: EvaluationModule): Limits {
  * One case's isolated host, prepared in the run's arm. A seat that does not serve its arm (a module
  * whose host ignores it) is refused before any model is called.
  */
-async function prepareHost(
+export async function prepareHost(
   evaluation: EvaluationModule,
   test: ApprovalCase,
   dir: string,
@@ -530,12 +530,13 @@ async function prepareHost(
       protectedDirs,
     ),
   );
-  const mismatch = armMismatch(arm, test.role, host.spec.tools);
+  const served = servedInArm(arm, test.role, host);
+  const mismatch = armMismatch(arm, test.role, served.spec.tools, served.fenced);
   if (mismatch) {
     await host.close();
     throw new Error(mismatch);
   }
-  return host;
+  return served;
 }
 
 export async function runEvaluation(

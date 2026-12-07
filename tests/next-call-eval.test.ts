@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   crewEvaluationVerdict,
@@ -6,6 +7,7 @@ import {
 } from "../scripts/evals/armVerdicts.ts";
 import {
   appCalls,
+  caseSessionId,
   drawCases,
   forkBefore,
   missesForReader,
@@ -181,6 +183,16 @@ describe("the next-call fork", () => {
     expect(block?.content).toContain("Progress refused: the line is empty.");
   });
 
+  it("forks a case the same way every time, so its run sheet hashes the same", () => {
+    const once = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
+    const again = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
+    expect(JSON.stringify(again)).toBe(JSON.stringify(once));
+    expect(caseSessionId("github_read-1")).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(caseSessionId("github_read-2")).not.toBe(caseSessionId("github_read-1"));
+  });
+
   it("draws the same cases from the same seed, only calls with results", () => {
     const sessions = [{ session: "one.jsonl", entries: transcript }];
     expect(appCalls(transcript).map((c) => c.callId)).toEqual([
@@ -233,6 +245,19 @@ describe("the next-call scorer", () => {
       outcome: "miss",
       miss: "other-tool",
     });
+  });
+
+  it("passes over a command the session also made as a typed call, in the commands arm", () => {
+    const recorded = bash(1, "infinitary-task-axi progress --text 'The lint step failed'");
+    const read = bash(2, `infinitary-forge-axi read --path ${RUN}`);
+    expect(scoreNextCall(commands(), [recorded, read], "answered").outcome).toBe("match");
+    expect(
+      scoreNextCall(
+        commands(),
+        [bash(1, "infinitary-task-axi progress --text 'Starting over'")],
+        "answered",
+      ),
+    ).toMatchObject({ outcome: "miss", miss: "other-tool" });
   });
 
   it("misses a typed call to a tool the commands arm holds as a command", () => {
@@ -328,6 +353,21 @@ describe("the next-call scorer", () => {
       allow: true,
       updatedInput: { command: expect.stringMatching(/^cat '.*answer-1\.txt'$/) },
     });
+    const recorded = await decide(
+      fork,
+      {
+        name: "Bash",
+        input: { command: "infinitary-task-axi progress --text 'The lint step failed'" },
+      },
+      scratch,
+      3,
+      never,
+    );
+    expect(recorded).toMatchObject({
+      allow: true,
+      updatedInput: { command: expect.stringMatching(/^cat '.*answer-3\.txt'$/) },
+    });
+    expect(readFileSync(`${scratch}/answer-3.txt`, "utf8")).toMatch(/^noted: true\n/);
     expect(
       await decide(fork, { name: "Bash", input: { command: "rm -rf build" } }, scratch, 2, never),
     ).toMatchObject({
@@ -440,10 +480,14 @@ describe("the layer pass rules", () => {
       rerun: ["a"],
     });
     expect(
+      crewEvaluationVerdict([{ id: "a", tools: [true], commands: [true, false, true, true, true] }])
+        .verdict,
+    ).toBe("pass");
+    expect(
       crewEvaluationVerdict([
         { id: "a", tools: [true], commands: [true, false, true, true, false] },
       ]).verdict,
-    ).toBe("pass");
+    ).toBe("fail");
     expect(
       crewEvaluationVerdict([
         { id: "a", tools: [true], commands: [true, false, false, true, false] },
@@ -477,6 +521,12 @@ describe("the layer pass rules", () => {
     expect(
       smokeVerdict([pair("t1", attempt("ready", 100), attempt("timeout", 80))], []).verdict,
     ).toBe("fail");
+    expect(
+      smokeVerdict([pair("t1", attempt("timeout", 100), attempt("host-card", 80))], []).verdict,
+    ).toBe("fail");
+    expect(
+      smokeVerdict([pair("t1", attempt("host-card", 100), attempt("host-card", 80))], []).verdict,
+    ).toBe("pass");
     expect(
       smokeVerdict([pair("t1", attempt("ready", 100), attempt("ready", 100))], []).verdict,
     ).toBe("fail");

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
 import { renderAppToolMentions } from "../../src/core/axi/appToolWords.ts";
 import { createCoreDispatcher } from "../../src/core/dispatcher.ts";
 import type { HostCapabilities } from "../../src/core/host.ts";
@@ -45,7 +46,6 @@ import { RepoRegistry } from "../../src/core/workspace/repoRegistry.ts";
 import { WorkspaceService } from "../../src/core/workspace/workspaceService.ts";
 import { isolatedWorkspace, unplayedProgram, wireIsolatedHost } from "../replay/isolatedHost.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
-import { commandShell } from "./commandShell.ts";
 import { armSwitch, toolArm } from "./toolArm.ts";
 
 /**
@@ -685,17 +685,11 @@ export async function approvalHost(
       return answer;
     },
   });
-  const tools = spec.tools.filter((tool) => allowed.includes(tool.name)).map(caseTool);
-  // A builder served commands holds its app tools in its shell; this seat has none, so it is
-  // served the stand-in that runs only those commands, over the same case tools.
-  const held = test.role === "builder" ? spec.appCommands : undefined;
-  if (held)
-    tools.push(
-      commandShell({
-        appTools: held.filter((tool) => allowed.includes(tool.name)).map(caseTool),
-        ...(appHome ? { appHome } : {}),
-      }),
-    );
+  // A builder served commands holds its app tools in its shell. They are handed to the module as
+  // typed tools beside the rest, so a module adds or wraps its own the same way in either arm, and
+  // the runner moves every bridged one into the shell stand-in last (`servedInArm`).
+  const held = test.role === "builder" ? (spec.appCommands ?? []) : [];
+  const tools = [...spec.tools, ...held].filter((tool) => allowed.includes(tool.name)).map(caseTool);
   const { appCommands: _held, ...seat } = spec;
   if (test.role === "firstmate" && spec.shape.turns === "rolling")
     spec.shape.record.stamp = firstmateContractStamp(tools);
@@ -790,6 +784,16 @@ export async function approvalHost(
       return "success";
     },
     spec: { ...seat, tools, builtins: "none" } satisfies SessionSpec as SessionSpec,
+    /**
+     * The commands arm's shell: the home view the app granted it, and the commands note the
+     * production prompt carries for every bridged tool the seat binds, which the runner replaces
+     * with the note for the tools the case serves.
+     */
+    commands: held.length
+      ? { home: appHome, note: appCommandsNote(held) }
+      : undefined,
+    /** An unsafe data reader has no shell, so it keeps its tools in either arm. */
+    fenced: false as boolean,
     prompt,
     ids: names,
     starts,
