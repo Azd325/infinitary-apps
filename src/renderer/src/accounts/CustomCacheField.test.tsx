@@ -4,10 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CustomCacheField } from "./CustomCacheField";
 
-const field = (
-  protocol: "openai-completions" | "anthropic-messages",
-  reasoningProfile?: string,
-) =>
+const field = (protocol: "openai-completions" | "anthropic-messages", reasoningProfile?: string) =>
   renderToStaticMarkup(
     <CustomCacheField
       name="gateway-model"
