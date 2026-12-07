@@ -17,13 +17,16 @@ import {
 import { diskPaths } from "./diskWatch";
 
 /**
- * INF-9323's approved plan, part disk-once-per-volume: the 2-second disk reading started a discovery
- * process for every task folder it had not proven and for every missing one, each sample. These
- * cases read a real folder tree. Discovery is the app's killable process in production; here it
- * is the same probe in a worker, which counts each batch it is asked for and its paths.
+ * INF-9323's approved plan, part disk-once-per-volume: free space is read once per volume, a
+ * missing folder is remembered, and only a folder not yet placed on a volume starts discovery.
+ * These cases read a real folder tree. Discovery is the app's killable process in production;
+ * here it is the same probe in a worker, which counts each batch it is asked for and its paths.
+ * `blockAt` stands for a folder whose read never returns: the batch's answers stop before it, as
+ * the app's process is ended at its time limit.
  */
 function countedDiscovery() {
   const batches: string[][] = [];
+  const control: { blockAt?: string } = {};
   let pending: Promise<unknown> = Promise.resolve();
   const discover = (paths: readonly string[]) => {
     batches.push([...paths]);
@@ -34,12 +37,17 @@ function countedDiscovery() {
         const answer = pathAnswer(message);
         if (answer) answers.set(answer[0], answer[1]);
       });
-      worker.once("exit", () => resolve(answers));
+      worker.once("exit", () => {
+        const stop = control.blockAt === undefined ? -1 : paths.indexOf(control.blockAt);
+        resolve(
+          stop < 0 ? answers : new Map([...answers].filter(([path]) => paths.indexOf(path) < stop)),
+        );
+      });
     });
     pending = answered;
     return answered;
   };
-  return { discover, batches, settled: () => pending };
+  return { discover, batches, control, settled: () => pending };
 }
 
 /** Counts the threads a round starts besides discovery's own. */
@@ -190,6 +198,45 @@ describe("reading free space once per volume", () => {
         other.location,
       ]);
       expect(discovery.batches).toHaveLength(2);
+    },
+  );
+
+  // Review finding on this change: a folder that blocks discovery held back every folder after it.
+  it.skipIf(process.platform !== "darwin" && process.platform !== "linux")(
+    "holds back only the folder that blocks discovery and reads the folders after it",
+    async () => {
+      const home = scratchDir("infinitary-disk-blocked-");
+      const tasks = taskTree(home, 2, ["root", "temp", "evidence", "work"]);
+      const stuck: DiskPath = { path: join(home, "stuck"), location: { kind: "work-area" } };
+      mkdirSync(stuck.path);
+      const other: DiskPath = { path: "/dev", location: { kind: "app-data" } };
+      const later = diskPaths([], tasks);
+      const paths = [stuck, ...later, other];
+      const discovery = countedDiscovery();
+      discovery.control.blockAt = stuck.path;
+      const reader = new DiskVolumeReader(discovery.discover);
+      await reader.read(paths);
+      await discovery.settled();
+      vi.advanceTimersByTime(2_000);
+      await reader.read(paths);
+      await discovery.settled();
+      expect(discovery.batches[1]).toEqual([...later, other].map(({ path }) => path));
+      vi.advanceTimersByTime(2_000);
+      let reading = await reader.read(paths);
+      for (let round = 0; round < 20 && reading.volumes.length < 2; round++)
+        reading = await reader.read(paths);
+      // The volume reached only through a folder listed after the blocked one is watched.
+      expect(reading.volumes.map(({ location }) => location)).toEqual([
+        later[0]?.location,
+        other.location,
+      ]);
+      // A reading stays unknown while a listed folder blocks.
+      expect(reading.incomplete).toBe(true);
+      expect(discovery.batches).toHaveLength(2);
+      vi.advanceTimersByTime(DISK_RECHECK_MS);
+      await reader.read(paths);
+      await discovery.settled();
+      expect(discovery.batches[2]?.at(-1)).toBe(stuck.path);
     },
   );
 

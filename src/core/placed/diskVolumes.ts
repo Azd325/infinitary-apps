@@ -18,7 +18,10 @@ const DISK_READ_BUDGET_MS = 150;
 
 /** A volume, `null` for a path that does not exist, `undefined` for no answer. */
 export type PathReading = Omit<VolumeSpace, "location"> | null | undefined;
-/** Reads paths whose volume is not known yet; a path left out of the answer went unanswered. */
+/**
+ * Reads paths whose volume is not known yet, answering them in the order given within
+ * `DISCOVERY_TIME_LIMIT_MS`; a path left out of the answer went unanswered.
+ */
 export type DiskDiscovery = (paths: readonly string[]) => Promise<ReadonlyMap<string, PathReading>>;
 
 /** The discovery process's last message, after every path it could answer. */
@@ -26,6 +29,9 @@ export const DISCOVERY_DONE = "done";
 /** How often missing folders, and folders that share another folder's volume, are read again. */
 export const DISK_RECHECK_MS = 30_000;
 const VOLUME_PROVEN_LIMIT = 32;
+export const DISCOVERY_TIME_LIMIT_MS = 2_000;
+/** A probe stuck in a read outlives its time limit; past this many, discovery waits for one to exit. */
+export const DISCOVERY_STRANDED_LIMIT = 4;
 
 export function pathAnswer(message: unknown): [string, PathReading] | undefined {
   if (!Array.isArray(message) || message.length !== 2 || typeof message[0] !== "string") return;
@@ -46,17 +52,27 @@ function readPath(path: string): Promise<PathReading> {
   });
 }
 
-/** Without Electron, one worker reads the list; a blocked path holds it, and no other starts. */
+let strandedWorkers = 0;
+
+/** Without Electron, a worker reads the list; one blocked past the time limit cannot be stopped. */
 function readPaths(paths: readonly string[]): Promise<ReadonlyMap<string, PathReading>> {
   return new Promise((resolve) => {
     const answers = new Map<string, PathReading>();
+    if (strandedWorkers >= DISCOVERY_STRANDED_LIMIT) return resolve(answers);
+    strandedWorkers++;
     const worker = new Worker(READ_VOLUME, { eval: true, workerData: paths, env: hostEnv() });
     worker.unref();
+    const timer = setTimeout(() => resolve(new Map(answers)), DISCOVERY_TIME_LIMIT_MS);
+    timer.unref();
     worker.on("message", (message: unknown) => {
       const answer = pathAnswer(message);
       if (answer) answers.set(answer[0], answer[1]);
     });
-    worker.once("exit", () => resolve(answers));
+    worker.once("exit", () => {
+      strandedWorkers--;
+      clearTimeout(timer);
+      resolve(answers);
+    });
   });
 }
 
@@ -65,9 +81,9 @@ type Placed = { device: bigint; mountIdentity: string };
 /**
  * Reads free space once per volume. A folder another folder's reading placed on a volume reuses
  * that volume's reading; only one folder per volume, its first in the listed order, is read on a
- * thread each round. A folder not yet placed, a missing one and, every `DISK_RECHECK_MS`, every
- * folder that is not read itself go through the discovery seam, which the app gives a killable
- * process, in one batch at a time.
+ * thread each round. A folder not yet placed goes through the discovery seam, which the app gives
+ * a killable process, in one batch at a time. A missing folder is remembered as missing; it and
+ * every folder that is not read itself go through discovery again every `DISK_RECHECK_MS`.
  */
 export class DiskVolumeReader {
   /** Each listed folder's volume, as its own last reading gave it. */
@@ -75,8 +91,11 @@ export class DiskVolumeReader {
   private readonly missing = new Set<string>();
   /** Folders sent to discovery since the last recheck; an unanswered one waits for the next. */
   private readonly tried = new Set<string>();
-  /** Folders a discovery left unanswered go last in the next, so one that blocks holds back no other. */
-  private readonly unanswered = new Set<string>();
+  /**
+   * Discovery answers in order, so its first unanswered folder is the one that blocked it. That
+   * folder waits for the recheck and goes last in it; the folders after it go again at once.
+   */
+  private readonly blocked = new Set<string>();
   /** Folders read on a thread, still running; a blocked one keeps its slot. */
   private readonly reading = new Set<string>();
   /** Answers, each usable by the next round within the budget, so a late answer still counts. */
@@ -87,15 +106,21 @@ export class DiskVolumeReader {
 
   constructor(private readonly discover: DiskDiscovery = readPaths) {}
 
+  /** One folder read now on a thread of its own, unanswered past the round budget. */
   async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
     if (this.reading.has(entry.path)) return;
     this.reading.add(entry.path);
-    const result = await (this.placed.has(entry.path)
-      ? readPath(entry.path)
-      : this.discover([entry.path]).then((answers) => answers.get(entry.path))
-    )
+    const answer = readPath(entry.path)
       .catch(() => undefined)
       .finally(() => this.reading.delete(entry.path));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const result = await Promise.race([
+      answer,
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(resolve, DISK_READ_BUDGET_MS);
+      }),
+    ]);
+    clearTimeout(timer);
     return result ? { ...result, location: entry.location } : undefined;
   }
 
@@ -148,12 +173,15 @@ export class DiskVolumeReader {
     return this.discover(paths)
       .catch((): ReadonlyMap<string, PathReading> => new Map())
       .then((answers) => {
+        let blocking = true;
         for (const path of paths) {
-          if (!answers.has(path)) this.unanswered.add(path);
-          else {
-            this.unanswered.delete(path);
+          if (answers.has(path)) {
+            this.blocked.delete(path);
             this.answer(path, answers.get(path));
-          }
+          } else if (blocking) {
+            blocking = false;
+            this.blocked.add(path);
+          } else this.tried.delete(path);
         }
       })
       .finally(() => {
@@ -165,7 +193,7 @@ export class DiskVolumeReader {
     const unique = new Map<string, DiskPath>();
     for (const entry of paths) if (!unique.has(entry.path)) unique.set(entry.path, entry);
     const ordered = [...unique.values()];
-    for (const state of [this.placed, this.missing, this.tried, this.unanswered])
+    for (const state of [this.placed, this.missing, this.tried, this.blocked])
       for (const path of state.keys()) if (!unique.has(path)) state.delete(path);
     const at = performance.now();
     for (const [path, reading] of this.completed)
@@ -197,7 +225,7 @@ export class DiskVolumeReader {
             ? !own.has(path) && !this.completed.has(path)
             : !this.placed.has(path) && !this.missing.has(path) && !this.tried.has(path),
         );
-      lookup.sort((a, b) => Number(this.unanswered.has(a)) - Number(this.unanswered.has(b)));
+      lookup.sort((a, b) => Number(this.blocked.has(a)) - Number(this.blocked.has(b)));
       if (lookup.length) started.push(this.runDiscovery(lookup));
     }
     if (started.length) {
