@@ -552,8 +552,8 @@ export function protocolMessage(
     // Acknowledged at once, so the stream never stalls on a slow window:
     // the window keeps only the newest picture it has not drawn yet.
     void sendTo("Page.screencastFrameAck", { sessionId: params.sessionId }).catch(() => undefined);
-    // While a picture waits, every frame is the picture's to judge; a
-    // watched page's stream starts again for the watcher once it is taken.
+    // Every frame is the picture's until its stream has stopped; streamCapture
+    // starts the watcher's stream again once the page is back at its own size.
     if (state.picture) {
       state.picture(Buffer.from(String(params.data ?? ""), "base64"));
       return true;
@@ -762,9 +762,6 @@ async function streamPicture(
   signal: AbortSignal,
 ): Promise<Buffer> {
   const size = { ...state.size };
-  // The stream starts with the last frame Chrome drew, so a scroll just
-  // asked for is drawn first.
-  await pageDrawn(send);
   let taken = false;
   try {
     return await new Promise<Buffer>((resolve, reject) => {
@@ -821,9 +818,18 @@ export async function streamCapture(
     if (options.target !== undefined) {
       const at = await box(options.target);
       if (!at) return null;
+      // The stream starts with the last frame Chrome drew, so the scroll
+      // that brought the element into view is drawn first.
+      await pageDrawn(send);
       return answer(cropPng(await streamPicture(send, state, signal), at));
     }
-    if (!options.fullPage) return answer(await streamPicture(send, state, signal));
+    if (!options.fullPage) {
+      // As above, for a scroll asked for just before the picture.
+      await pageDrawn(send);
+      return answer(await streamPicture(send, state, signal));
+    }
+    // A whole page waits for no drawing: it is scrolled before it takes the
+    // picture's size, and only a frame at that size is taken.
     return answer(await wholePage(send, state, signal));
   } finally {
     if (state.watcher) screencast(send, state);
