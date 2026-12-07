@@ -328,7 +328,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("pick"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneMenuTapProbe.swift",
   ] },
-  { parts: family("task"), files: ["tests/helpers/phoneTaskFixtures.ts"] },
+  // The Files tab journey reads its own fixture, never the task list's.
+  { parts: family("task").filter((part) => part !== "task-files"), files: ["tests/helpers/phoneTaskFixtures.ts"] },
   // INF-9315 part files-place-phone: a task record's Files tab and the list it draws.
   { parts: ["task-files"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskFiles.swift",
