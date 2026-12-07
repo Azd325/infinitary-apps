@@ -136,11 +136,15 @@ This is a transport lifetime, not the account Pause policy.
 4. Listing (`GET {base}/models`) runs only on Fetch from server or Save, which are approvals to send to the address.
    It is bounded and keeps each listed ID with the context and output limits the server states (FI3-412, captain: "most expose all model info via /v1/models including limits and names").
    The limit fields read are `context_length`, `context_window`, `max_context_length`, `max_model_len` and `max_input_tokens` for context, and `max_completion_tokens` and `max_output_tokens` for output.
-   They are read on the entry itself or under its `top_provider` or `metadata` object.
+   They are read on the entry itself or under its `top_provider`, `metadata` or `model_info` object (LiteLLM).
    When none of them states a size, the entry's nested `limit` object (OpenCode's list) gives it: `context`, or `input` when no `context` is stated, and `output`.
    A `{ data: [...] }` reply and a bare list are both accepted.
    A limit that is not a positive whole number is unknown, and so is an output limit that is not below the stated context.
    A bare `max_tokens` is not read; beside `max_input_tokens` (Anthropic's list) it is the output limit.
+   When the list answered and states no size for any model, as LiteLLM's `/v1/models` does, the owner asks the same approved address once for `GET {base}/model/info`, LiteLLM's model info, with the list's bounds, key and headers (outside issue #352).
+   Each `data[]` entry whose `model_name` is a listed ID gives that model the sizes its `model_info` object states, read by the same fields and rules as a list entry's own; the first entry of a name that states a size wins.
+   Only those sizes are read: `litellm_params` and every other field stay unread, and a name the list does not hold adds nothing.
+   A missing, refused or unreadable answer leaves the list as it was and never fails Fetch or Save; it neither renews a token command's token nor marks it failing.
    A model typed without limits takes the listed ones; a typed number always stands.
    An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, by itself or by **Add N shown**, since every first mate and crew turn calls tools and its check could never pass.
    Typing its ID by hand still adds it, and Save's check decides.
