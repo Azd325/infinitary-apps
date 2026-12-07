@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-follows-pull-request-template",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Crewmates follow your project's pull request template",
+      "body": "When a project on GitHub or GitLab keeps a pull request template in its files, preparing a change now names it, and the Delivery judgment runbook has the crewmate fill it in above the change's story. Before, a crewmate's pull request ignored the template. Templates kept only in a GitHub owner's shared repository or in GitLab's group, instance or project settings are not read. If you edited a copy of Delivery judgment, it keeps your words.",
+      "noPicture": "The change is in what a crewmate writes where the project lives; in the app only one runbook description in Settings gains a few words.",
+      "docsSite": ["projects", "runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

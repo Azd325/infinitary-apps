@@ -1,0 +1,91 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { StagedChangePresentation } from "@shared/changePresentation";
+import { describe, expect, it, vi } from "vitest";
+import { FakeForge, insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { storyFixture } from "../../../tests/helpers/savedStory";
+
+// Integration cohort (docs/test-cohorts.md): real git, each case well under
+// vitest's 5 s default, so the file sets no budget.
+
+// This file chains real git and is not about the utility-QoS clamp, so what
+// the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+// Outside request #694: prepare_change's answer names the project's pull request
+// template as it stands at the story's base.
+describe("a prepared story names the project's pull request template", () => {
+  async function project(files: string[]) {
+    const forge = Object.assign(new FakeForge(), {
+      storyDestination: async () => storyFixture().destination,
+    });
+    forge.change = null;
+    const at = setup({ forge });
+    const { repo } = await at.repos.setup({ kind: "init", name: "story-template" });
+    at.repos.configure(repo.id, { delivery: "direct-pr" });
+    insertTask(at.tasks, { repoId: repo.id, repoDir: repo.path, worktreeDir: repo.path });
+    const run = (...args: string[]) =>
+      execFileSync("git", ["-C", repo.path, ...args])
+        .toString()
+        .trim();
+    run("config", "user.email", "test@example.com");
+    run("config", "user.name", "Test");
+    const commit = (path: string) => {
+      mkdirSync(join(repo.path, path, ".."), { recursive: true });
+      writeFileSync(join(repo.path, path), "## Related issue\n");
+      run("add", path);
+      run("commit", "-m", `docs: add ${path}`);
+    };
+    for (const path of files) commit(path);
+    const base = run("rev-parse", "HEAD");
+    run("checkout", "-b", "fm/task-ab12cd34");
+    // Added by the change itself, so not the project's template at its base.
+    commit("docs/pull_request_template.md");
+    const head = run("rev-parse", "HEAD");
+    at.readHead.mockResolvedValue(head);
+    const { taskId, revision, destination, ...rest } = storyFixture();
+    const story: StagedChangePresentation = {
+      ...rest,
+      title: "fix: make the change",
+      base,
+      head,
+    };
+    const prepare = () => at.service.publication.prepareStory("ab12cd34", story);
+    return { run, base, repo, prepare };
+  }
+
+  it("names the default template and the choices at the story's base", async () => {
+    const { prepare } = await project([
+      ".github/pull_request_template.md",
+      ".github/PULL_REQUEST_TEMPLATE/release.md",
+    ]);
+    const { said, revision } = await prepare();
+    expect(revision).toBe(1);
+    expect(said).toContain(
+      'The project has a pull request template at the story\'s base, filled in by default: ".github/pull_request_template.md". Others to choose from: ".github/PULL_REQUEST_TEMPLATE/release.md". Its words go in the story\'s projectText before the first publication',
+    );
+    expect(said).not.toContain("docs/pull_request_template.md");
+  });
+
+  it("says nothing of a template where the base holds none", async () => {
+    const { prepare } = await project([".github/CODEOWNERS"]);
+    const { said, revision } = await prepare();
+    expect(revision).toBe(1);
+    expect(said).not.toContain("template");
+  });
+
+  it("says the files could not be read rather than that there is no template", async () => {
+    const { run, base, repo, prepare } = await project([".github/pull_request_template.md"]);
+    // A damaged project: the folder's listing at the base is gone, its commits are not.
+    const tree = run("rev-parse", `${base}:.github`);
+    rmSync(join(repo.path, ".git", "objects", tree.slice(0, 2), tree.slice(2)));
+    const { said, revision } = await prepare();
+    expect(revision).toBe(1);
+    expect(said).toContain(
+      "Could not read the project's files at the story's base to look for a pull request template (",
+    );
+  });
+});
