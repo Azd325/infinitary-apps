@@ -16,12 +16,25 @@ export type VolumeRead = { volumes: VolumeSpace[]; incomplete: boolean };
 export type DiskPath = { path: string; location: DiskLocation };
 const DISK_READ_BUDGET_MS = 150;
 
+/** A volume, `null` for a path that does not exist, `undefined` for no answer. */
 export type PathReading = Omit<VolumeSpace, "location"> | null | undefined;
-export type DiskDiscovery = (path: string) => Promise<PathReading>;
+/** Reads paths whose volume is not known yet; a path left out of the answer went unanswered. */
+export type DiskDiscovery = (paths: readonly string[]) => Promise<ReadonlyMap<string, PathReading>>;
 
-const VOLUME_WORKER_LIMIT = 8;
-const VOLUME_STRANDED_LIMIT = 32;
+/** The discovery process's last message, after every path it could answer. */
+export const DISCOVERY_DONE = "done";
+/** How often missing folders, and folders that share another folder's volume, are read again. */
+export const DISK_RECHECK_MS = 30_000;
 const VOLUME_PROVEN_LIMIT = 32;
+
+export function pathAnswer(message: unknown): [string, PathReading] | undefined {
+  if (!Array.isArray(message) || message.length !== 2 || typeof message[0] !== "string") return;
+  const reading: unknown = message[1];
+  if (reading === null || reading === undefined) return [message[0], reading];
+  if (typeof reading !== "object" || typeof (reading as { device?: unknown }).device !== "bigint")
+    return;
+  return [message[0], reading as PathReading];
+}
 
 function readPath(path: string): Promise<PathReading> {
   return new Promise((resolve) => {
@@ -33,92 +46,186 @@ function readPath(path: string): Promise<PathReading> {
   });
 }
 
+/** Without Electron, one worker reads the list; a blocked path holds it, and no other starts. */
+function readPaths(paths: readonly string[]): Promise<ReadonlyMap<string, PathReading>> {
+  return new Promise((resolve) => {
+    const answers = new Map<string, PathReading>();
+    const worker = new Worker(READ_VOLUME, { eval: true, workerData: paths, env: hostEnv() });
+    worker.unref();
+    worker.on("message", (message: unknown) => {
+      const answer = pathAnswer(message);
+      if (answer) answers.set(answer[0], answer[1]);
+    });
+    worker.once("exit", () => resolve(answers));
+  });
+}
+
+type Placed = { device: bigint; mountIdentity: string };
+
+/**
+ * Reads free space once per volume. A folder another folder's reading placed on a volume reuses
+ * that volume's reading; only one folder per volume, its first in the listed order, is read on a
+ * thread each round. A folder not yet placed, a missing one and, every `DISK_RECHECK_MS`, every
+ * folder that is not read itself go through the discovery seam, which the app gives a killable
+ * process, in one batch at a time.
+ */
 export class DiskVolumeReader {
-  private readonly pending = new Map<string, "known" | "unknown">();
-  private readonly known = new Set<string>();
+  /** Each listed folder's volume, as its own last reading gave it. */
+  private readonly placed = new Map<string, Placed>();
+  private readonly missing = new Set<string>();
+  /** Folders sent to discovery since the last recheck; an unanswered one waits for the next. */
+  private readonly tried = new Set<string>();
+  /** Folders a discovery left unanswered go last in the next, so one that blocks holds back no other. */
+  private readonly unanswered = new Set<string>();
+  /** Folders read on a thread, still running; a blocked one keeps its slot. */
+  private readonly reading = new Set<string>();
+  /** Answers, each usable by the next round within the budget, so a late answer still counts. */
   private readonly completed = new Map<string, { at: number; result: PathReading }>();
-  private changed?: () => void;
-  private next = 0;
+  private discovering = false;
+  private checkedAt = Number.NEGATIVE_INFINITY;
+  private round?: { key: string; promise: Promise<VolumeRead> };
 
-  constructor(private readonly discover: DiskDiscovery = readPath) {}
+  constructor(private readonly discover: DiskDiscovery = readPaths) {}
 
-  private start(path: string): void {
-    this.pending.set(path, this.known.has(path) ? "known" : "unknown");
-    void (this.known.has(path) ? readPath(path) : this.discover(path))
+  async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
+    if (this.reading.has(entry.path)) return;
+    this.reading.add(entry.path);
+    const result = await (this.placed.has(entry.path)
+      ? readPath(entry.path)
+      : this.discover([entry.path]).then((answers) => answers.get(entry.path))
+    )
+      .catch(() => undefined)
+      .finally(() => this.reading.delete(entry.path));
+    return result ? { ...result, location: entry.location } : undefined;
+  }
+
+  /** Readers asking at the same moment for the same folders share one round. */
+  async read(paths: readonly DiskPath[]): Promise<VolumeRead> {
+    const key = JSON.stringify(paths);
+    for (;;) {
+      const round = this.round;
+      if (!round) break;
+      if (round.key === key) return round.promise;
+      await round.promise.catch(() => undefined);
+    }
+    const promise = this.readRound(paths).finally(() => {
+      if (this.round?.promise === promise) this.round = undefined;
+    });
+    this.round = { key, promise };
+    return promise;
+  }
+
+  private answer(path: string, result: PathReading): void {
+    this.completed.set(path, { at: performance.now(), result });
+    if (result) {
+      this.placed.set(path, { device: result.device, mountIdentity: result.mountIdentity });
+      this.missing.delete(path);
+    } else if (result === null) {
+      this.placed.delete(path);
+      this.missing.add(path);
+    } else {
+      this.placed.delete(path);
+      this.missing.delete(path);
+    }
+  }
+
+  private readOwn(path: string, expected: Placed): Promise<void> {
+    this.reading.add(path);
+    return readPath(path)
       .catch(() => undefined)
       .then((result) => {
-        this.pending.delete(path);
-        if (result && this.known.size < VOLUME_PROVEN_LIMIT) this.known.add(path);
-        this.completed.set(path, { at: performance.now(), result });
-        this.changed?.();
+        this.reading.delete(path);
+        // A volume's first folder that moved, vanished or stopped answering leaves its
+        // other folders' places unconfirmed until discovery reads them again.
+        if (result?.mountIdentity !== expected.mountIdentity) this.checkedAt = -Infinity;
+        this.answer(path, result);
       });
   }
 
-  async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
-    if (this.pending.has(entry.path)) return;
-    this.completed.delete(entry.path);
-    return (await this.read([entry])).volumes[0];
+  private runDiscovery(paths: readonly string[]): Promise<void> {
+    this.discovering = true;
+    for (const path of paths) this.tried.add(path);
+    return this.discover(paths)
+      .catch((): ReadonlyMap<string, PathReading> => new Map())
+      .then((answers) => {
+        for (const path of paths) {
+          if (!answers.has(path)) this.unanswered.add(path);
+          else {
+            this.unanswered.delete(path);
+            this.answer(path, answers.get(path));
+          }
+        }
+      })
+      .finally(() => {
+        this.discovering = false;
+      });
   }
 
-  async read(paths: readonly DiskPath[]): Promise<VolumeRead> {
+  private async readRound(paths: readonly DiskPath[]): Promise<VolumeRead> {
     const unique = new Map<string, DiskPath>();
     for (const entry of paths) if (!unique.has(entry.path)) unique.set(entry.path, entry);
-    for (const path of this.known) {
-      if (!unique.has(path) && !this.pending.has(path)) this.known.delete(path);
-    }
     const ordered = [...unique.values()];
+    for (const state of [this.placed, this.missing, this.tried, this.unanswered])
+      for (const path of state.keys()) if (!unique.has(path)) state.delete(path);
     const at = performance.now();
     for (const [path, reading] of this.completed)
       if (!unique.has(path) || at - reading.at > DISK_READ_BUDGET_MS) this.completed.delete(path);
-    await new Promise<void>((resolve) => {
-      let cursor = this.next % (ordered.length || 1);
-      let remaining = ordered.length;
-      let outstanding = 0;
-      const started = new Set<string>();
-      const finish = () => {
-        clearTimeout(timer);
-        this.changed = undefined;
-        resolve();
-      };
-      const advance = () => {
-        for (const path of started) {
-          if (this.pending.has(path)) continue;
-          outstanding--;
-          started.delete(path);
-        }
-        while (remaining > 0 && outstanding < VOLUME_WORKER_LIMIT) {
-          const entry = ordered[cursor];
-          cursor = (cursor + 1) % ordered.length;
-          this.next = cursor;
-          remaining--;
-          if (!entry || this.pending.has(entry.path) || this.completed.has(entry.path)) continue;
-          // An admitted path keeps its own slot; unidentified mounts cannot occupy it.
-          if (
-            !this.known.has(entry.path) &&
-            [...this.pending.values()].filter((status) => status === "unknown").length >=
-              VOLUME_STRANDED_LIMIT
-          )
-            continue;
-          this.start(entry.path);
-          started.add(entry.path);
-          outstanding++;
-        }
-        if (!outstanding) finish();
-      };
-      const timer = setTimeout(finish, DISK_READ_BUDGET_MS);
-      // Each worker owns one completion; timed-out rounds never subscribe to it again.
-      this.changed = advance;
-      advance();
-    });
+
+    const first = new Map<string, string>();
+    for (const { path } of ordered) {
+      const placed = this.placed.get(path);
+      if (placed && !first.has(placed.mountIdentity)) first.set(placed.mountIdentity, path);
+    }
+    const started: Promise<void>[] = [];
+    for (const path of first.values()) {
+      const placed = this.placed.get(path);
+      if (!placed || this.completed.has(path) || this.reading.has(path)) continue;
+      if (this.reading.size >= VOLUME_PROVEN_LIMIT) continue;
+      started.push(this.readOwn(path, placed));
+    }
+    if (!this.discovering) {
+      const due = at - this.checkedAt >= DISK_RECHECK_MS;
+      if (due) {
+        this.checkedAt = at;
+        this.tried.clear();
+      }
+      const own = new Set(first.values());
+      const lookup = ordered
+        .map(({ path }) => path)
+        .filter((path) =>
+          due
+            ? !own.has(path) && !this.completed.has(path)
+            : !this.placed.has(path) && !this.missing.has(path) && !this.tried.has(path),
+        );
+      lookup.sort((a, b) => Number(this.unanswered.has(a)) - Number(this.unanswered.has(b)));
+      if (lookup.length) started.push(this.runDiscovery(lookup));
+    }
+    if (started.length) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        Promise.allSettled(started),
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, DISK_READ_BUDGET_MS);
+        }),
+      ]);
+      clearTimeout(timer);
+    }
+
     const volumes = new Map<string, VolumeSpace>();
     let incomplete = false;
     for (const { path, location } of ordered) {
-      const result = this.completed.get(path)?.result;
-      this.completed.delete(path);
+      let result = this.completed.get(path)?.result;
+      if (result === undefined) {
+        const placed = this.placed.get(path);
+        const shared = placed && this.completed.get(first.get(placed.mountIdentity) ?? "")?.result;
+        if (shared && shared.mountIdentity === placed.mountIdentity) result = shared;
+        else if (this.missing.has(path)) result = null;
+      }
       if (result === undefined) incomplete = true;
       else if (result && !volumes.has(result.mountIdentity))
         volumes.set(result.mountIdentity, { ...result, location });
     }
+    for (const { path } of ordered) this.completed.delete(path);
     return { incomplete: incomplete || !volumes.size, volumes: [...volumes.values()] };
   }
 }

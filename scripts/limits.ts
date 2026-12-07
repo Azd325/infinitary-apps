@@ -113,12 +113,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_SAMPLE_GAP: record("a gap longer than ordinary fresh resource observations restarts the confirmed quiet stretch"),
   },
   "src/main/host/diskDiscovery.ts": {
-    DISCOVERY_TIME_LIMIT_MS: physical("ask a stalled discovery process to exit before recycling its slot"),
+    DISCOVERY_TIME_LIMIT_MS: physical("ask a stalled discovery process to exit before the next discovery starts"),
   },
   "src/core/placed/diskVolumes.ts": {
-    VOLUME_PROVEN_LIMIT: physical("reserve independent probe slots for previously readable work paths"),
-    VOLUME_STRANDED_LIMIT: physical("bound outstanding native probes even if many mounts do not respond"),
-    VOLUME_WORKER_LIMIT: physical("isolate blocked filesystem reads without unbounded worker growth"),
+    VOLUME_PROVEN_LIMIT: physical("bound the threads blocked volumes can hold; one thread reads each volume"),
     DISK_READ_BUDGET_MS: physical("leave disk availability unknown on a slow filesystem; other resource facts and placement do not wait for it"),
   },
   "src/core/claude/claudeCostReports.ts": {
