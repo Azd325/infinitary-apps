@@ -107,7 +107,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   ),
   "A card leads with its answer: one sentence in the open.",
   // INF-9858: a submission resumed the next afternoon read as another version.
-  "A card resuming the captain's ask after hours of waiting opens by naming that ask and when they made it.",
+  "A card that finishes or resumes the captain's ask on a later turn than the one it started in, after a wake, check-back or wait, opens by naming that ask and when they made it.",
   "An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.",
   // INF-4574 change 1: what the crew decided is told, never asked.
   crewOnly(
