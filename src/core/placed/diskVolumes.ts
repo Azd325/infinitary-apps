@@ -117,7 +117,7 @@ export class DiskVolumeReader {
     const result = await Promise.race([
       answer,
       new Promise<undefined>((resolve) => {
-        timer = setTimeout(resolve, DISK_READ_BUDGET_MS);
+        timer = setTimeout(() => resolve(undefined), DISK_READ_BUDGET_MS);
       }),
     ]);
     clearTimeout(timer);
@@ -233,7 +233,7 @@ export class DiskVolumeReader {
       await Promise.race([
         Promise.allSettled(started),
         new Promise<void>((resolve) => {
-          timer = setTimeout(resolve, DISK_READ_BUDGET_MS);
+          timer = setTimeout(() => resolve(undefined), DISK_READ_BUDGET_MS);
         }),
       ]);
       clearTimeout(timer);
