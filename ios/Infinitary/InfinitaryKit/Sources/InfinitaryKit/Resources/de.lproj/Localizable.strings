@@ -5735,7 +5735,7 @@
 "settingsRunbookCasualProjectsName" = "Kleine Projekte";
 "settingsRunbookComputerCleanupDescription" = "Ein reiner Lese-Blick nach deiner Erlaubnis, eine Karte, um zu wählen, welche Reste gestoppt oder gelöscht werden, und die Beobachtung des Dateiänderungsdienstes auf jedem Mac.";
 "settingsRunbookComputerCleanupName" = "Computer aufräumen";
-"settingsRunbookDeliveryDescription" = "Wie Crewmitglieder Prüfungen, Reparaturen und die Bereitschaft zum Mergen beurteilen.";
+"settingsRunbookDeliveryDescription" = "Wie Crewmitglieder Prüfungen, Reparaturen, Merge-Bereitschaft und Pull-Request-Beschreibungen beurteilen.";
 "settingsRunbookDeliveryName" = "Lieferurteil";
 "settingsRunbookFeedbackDescription" = "Macht aus /feedback ein Issue für den Hersteller von Infinitary, das du prüfst, bevor es veröffentlicht wird.";
 "settingsRunbookFeedbackName" = "Feedback";

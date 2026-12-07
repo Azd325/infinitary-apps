@@ -5735,7 +5735,7 @@
 "settingsRunbookCasualProjectsName" = "気軽なプロジェクト";
 "settingsRunbookComputerCleanupDescription" = "許可を得てから読み取りだけで確認し、止めるか削除する残りものをカードで選び、各 Mac のファイル変更サービスを見守ります。";
 "settingsRunbookComputerCleanupName" = "コンピューターの片付け";
-"settingsRunbookDeliveryDescription" = "乗組員がチェック、修復、マージの準備ができたかをどう判断するか。";
+"settingsRunbookDeliveryDescription" = "乗組員がチェック、修復、マージの準備ができたか、プルリクエストの説明をどう判断するか。";
 "settingsRunbookDeliveryName" = "届け方の判断";
 "settingsRunbookFeedbackDescription" = "/feedback を Infinitary の作り手への Issue にし、公開前にあなたが確認します。";
 "settingsRunbookFeedbackName" = "フィードバック";

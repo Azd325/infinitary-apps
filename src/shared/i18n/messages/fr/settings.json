@@ -1771,7 +1771,7 @@
   "settingsRunbookCasualProjectsName": "Projets de loisir",
   "settingsRunbookComputerCleanupDescription": "Un examen en lecture seule après autorisation, une carte pour choisir les restes à arrêter ou supprimer, et la surveillance du service de suivi des fichiers sur chaque Mac.",
   "settingsRunbookComputerCleanupName": "Nettoyage de l’ordinateur",
-  "settingsRunbookDeliveryDescription": "Comment les équipiers jugent les vérifications, les réparations et si un changement est prêt à fusionner.",
+  "settingsRunbookDeliveryDescription": "Comment les équipiers jugent les vérifications, les réparations, si un changement est prêt à fusionner et les descriptions des demandes de tirage.",
   "settingsRunbookDeliveryName": "Jugement de livraison",
   "settingsRunbookFeedbackDescription": "Transforme /feedback en un ticket pour l’auteur d’Infinitary, que vous relisez avant sa publication.",
   "settingsRunbookFeedbackName": "Avis",

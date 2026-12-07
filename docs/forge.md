@@ -2303,6 +2303,9 @@ Version-1 stories retain the author's optional adjacent grouping within each sta
 The author judges relevance, safe publication and continued applicability; the host checks the typed relationships and byte identity, never natural-language intent.
 Meaningful drawn figures need inspected raster exports; arbitrary card HTML, interactive controls, host chrome and private threads are not exported.
 Public project-template text and issue references are supplied as `projectText` outside the generated region on the first publication; after it, `around` changes those words (below).
+On GitHub and GitLab, prepare_change's answer names the project's pull request templates as they stand at the story's base, where the host documents them (`src/core/forge/pullRequestTemplates.ts`): `pull_request_template.md` or `.txt` in `.github`, the top or `docs`, the first found filled in by default; the files of a `PULL_REQUEST_TEMPLATE` folder in those three, to choose from; and the Markdown files of `.gitlab/merge_request_templates`, `Default.md` filled in by default.
+The answer reads only the project's files, so an owner's shared `.github` repository and GitLab's group, instance and settings templates are not found, and a failed read is said as failed, never as no template.
+What to write from a template is the Delivery judgment runbook's, and the app checks none of it.
 A saved story's squash commit message is its plain `whatChanged` summary, followed by each footer the naming runbook's `footer` pattern finds in the current surrounding project text; the built-in's finds a `BREAKING CHANGE:` (or `BREAKING-CHANGE:`) footer and its continuation lines.
 That text begins as `projectText`; the merge preserves a footer the person later adds outside the verified story region too.
 Both ordinary and rules-skipping merges use that summary, never the rendered story's record, escapes, tables, evidence URLs or risk chart; legacy descriptions keep their existing delivery.

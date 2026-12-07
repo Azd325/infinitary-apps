@@ -1703,7 +1703,7 @@
   "settingsRunbookCasualProjectsName": "休闲项目",
   "settingsRunbookComputerCleanupDescription": "获得许可后进行只读查看，用一张卡片选择要停止或删除哪些残留，并留意每台 Mac 的文件变更服务。",
   "settingsRunbookComputerCleanupName": "电脑清理",
-  "settingsRunbookDeliveryDescription": "船员如何判断检查、修复以及是否可以合并。",
+  "settingsRunbookDeliveryDescription": "船员如何判断检查、修复、是否可以合并以及拉取请求的说明。",
   "settingsRunbookDeliveryName": "交付判断",
   "settingsRunbookFeedbackDescription": "把 /feedback 变成发给 Infinitary 制作者的议题，发布前由你审阅。",
   "settingsRunbookFeedbackName": "反馈",

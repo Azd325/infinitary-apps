@@ -61,7 +61,7 @@ Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật 
 **Dọn dẹp máy tính** chỉ bắt đầu ở trạng thái tắt khi cài mới: nếu bạn đã dùng Infinitary trước đây, nó giữ cài đặt bạn đã có.
 
 - **Quy trình làm việc thường gặp**: cách thuyền phó tiếp cận việc lập kế hoạch, xây dựng, sửa lỗi và nghiên cứu.
-- **Đánh giá bàn giao**: cách các thủy thủ đánh giá các kiểm tra, các bản sửa và khi nào một thay đổi sẵn sàng để gộp, cho công việc đi qua pull request.
+- **Đánh giá bàn giao**: cách các thủy thủ đánh giá các kiểm tra, các bản sửa và khi nào một thay đổi sẵn sàng để gộp và cách phần mô tả theo mẫu pull request của dự án, cho công việc đi qua pull request.
 - **Quy tắc kiểm thử**: cần kiểm thử gì khi một thủy thủ lập kế hoạch hoặc thay đổi một dự án.
 - **Các mức độ kỹ lưỡng**: mỗi mức đòi hỏi gì ở một thay đổi: **Nhanh**, **Mặc định** và **Cẩn thận**.
   Xem [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor).

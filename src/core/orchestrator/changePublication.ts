@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import type { OpenChangeInput, StagedChangePresentation } from "@shared/changePresentation";
 import { contributesUpstream } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { forgeOf, hasChangeRequests } from "@shared/forge";
+import { type ForgeKind, forgeOf, hasChangeRequests } from "@shared/forge";
+import { changeHostOf } from "@shared/forgeKinds";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import {
   hostedPresentation,
@@ -27,6 +28,7 @@ import {
   PresentationAroundError,
   presentationLines,
 } from "../forge";
+import { pullRequestTemplates, templateFolders } from "../forge/pullRequestTemplates";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
@@ -205,10 +207,11 @@ export class ChangePublication {
           .changePresentation(taskId, branch)
           ?.revisions.find((saved) => saved.revision === revision)?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
+        const template = await this.templateWords(located.record, located.forge, staged.base);
         return {
           revision,
           ...(fallback ? { fallback } : {}),
-          said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${fallback ? ` ${fallback}` : ""}`,
+          said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}${template ? `${template} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${fallback ? ` ${fallback}` : ""}`,
         };
       } catch (caught) {
         if (isSignInForgeFailure(caught))
@@ -297,6 +300,33 @@ export class ChangePublication {
       () => "descends" as const,
       () => "unrelated" as const,
     );
+  }
+
+  /**
+   * What prepare_change says of the project's pull request template at the
+   * story's base, read in the project's own folder as `startingCommit` is.
+   * Empty when there is none; a failed read says so, never that there is none.
+   */
+  private async templateWords(record: TaskRecord, forge: Forge, base: string): Promise<string> {
+    const change = changeHostOf(forge.kind).changeWord;
+    let found: ReturnType<typeof pullRequestTemplates>;
+    try {
+      const dir = this.context.projectDir(record.repoId, record.repoDir);
+      found = pullRequestTemplates(forge.kind, await templateFiles(dir, base, forge.kind));
+    } catch (caught) {
+      // i18n-exempt: served to the crewmate in prepare_change's answer
+      return `Could not read the project's files at the story's base to look for a ${change} template (${gitFailure(caught)}): look for one yourself before the first publication.`;
+    }
+    const { byDefault, choices } = found;
+    if (!byDefault && !choices.length) return "";
+    // Quoted, so a file's name cannot add a line of its own to the answer.
+    const named = choices.map((path) => JSON.stringify(path)).join(", ");
+    // i18n-exempt: served to the crewmate in prepare_change's answer
+    const which = byDefault
+      ? `The project has a ${change} template at the story's base, filled in by default: ${JSON.stringify(byDefault)}.${named ? ` Others to choose from: ${named}.` : ""}`
+      : `The project has ${change} templates at the story's base to choose from, none filled in by default: ${named}.`;
+    // i18n-exempt: served to the crewmate in prepare_change's answer
+    return `${which} Its words go in the story's projectText before the first publication; after it, change them with ${appTool("open_change")} around.`;
   }
 
   /**
@@ -1348,6 +1378,25 @@ function keepsNoDescription(forge: Forge): string {
 function sameDescription(held: string | undefined, body: string): boolean {
   const plain = (text: string) => text.replace(/\r\n?/g, "\n").trimEnd();
   return plain(held ?? "") === plain(body);
+}
+
+/** The files of the folders a host reads templates from, as they stood at `base`. */
+async function templateFiles(dir: string, base: string, kind: ForgeKind): Promise<string[]> {
+  const list = async (folders: string[]) =>
+    (
+      await Promise.all(
+        folders.map((folder) =>
+          git(
+            dir,
+            ["ls-tree", "--full-tree", "--name-only", "-z", base, ...(folder ? [`${folder}/`] : [])],
+            { trim: false },
+          ),
+        ),
+      )
+    ).flatMap((listing) => listing.split("\0").filter(Boolean));
+  const first = templateFolders(kind);
+  const listed = await list(first);
+  return [...listed, ...(await list(templateFolders(kind, listed).slice(first.length)))];
 }
 
 /**

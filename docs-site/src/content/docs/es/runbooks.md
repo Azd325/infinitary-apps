@@ -61,7 +61,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
 **Computer cleanup** empieza desactivado solo en una instalación nueva: si ya usabas Infinitary, conserva el ajuste que tenías.
 
 - **Common workflows**: cómo aborda tu primer oficial la planificación, la construcción, las correcciones y la investigación.
-- **Delivery judgment**: cómo juzgan los tripulantes las comprobaciones, las reparaciones y cuándo un cambio está listo para fusionarse, en el trabajo que pasa por una solicitud de incorporación de cambios.
+- **Delivery judgment**: cómo juzgan los tripulantes las comprobaciones, las reparaciones y cuándo un cambio está listo para fusionarse y cómo su descripción sigue la plantilla de solicitudes del proyecto, en el trabajo que pasa por una solicitud de incorporación de cambios.
 - **Testing rules**: qué probar cuando un tripulante planea o cambia un proyecto.
 - **Rigor levels**: lo que cada nivel pide de un cambio: **Rápido**, **Predeterminado** y **Cuidadoso**.
   Consulta [Cuidado](/es/tasks-and-crewmates/#rigor).

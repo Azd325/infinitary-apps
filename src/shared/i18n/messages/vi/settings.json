@@ -1703,7 +1703,7 @@
   "settingsRunbookCasualProjectsName": "Dự án cá nhân nhỏ",
   "settingsRunbookComputerCleanupDescription": "Kiểm tra chỉ đọc sau khi được phép, một thẻ để chọn phần dư thừa cần dừng hoặc xóa, và theo dõi dịch vụ thay đổi tệp trên từng máy Mac.",
   "settingsRunbookComputerCleanupName": "Dọn dẹp máy tính",
-  "settingsRunbookDeliveryDescription": "Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.",
+  "settingsRunbookDeliveryDescription": "Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa, mức độ sẵn sàng để gộp và phần mô tả pull request.",
   "settingsRunbookDeliveryName": "Đánh giá bàn giao",
   "settingsRunbookFeedbackDescription": "Chuyển /feedback thành một issue gửi tới người tạo ra Infinitary để bạn rà soát trước khi đăng.",
   "settingsRunbookFeedbackName": "Phản hồi",

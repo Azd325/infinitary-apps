@@ -40,7 +40,7 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
 **Computer cleanup** starts off only on a new install: if you used Infinitary before, it keeps the setting you had.
 
 - **Common workflows**: how your first mate approaches planning, building, fixing and research.
-- **Delivery judgment**: how crewmates judge checks, repairs and when a change is ready to merge, for work that goes through a pull request.
+- **Delivery judgment**: how crewmates judge checks, repairs, when a change is ready to merge and how its description follows the project's pull request template, for work that goes through a pull request.
 - **Testing rules**: what to test when a crewmate plans or changes a project.
 - **Rigor levels**: what each level asks of a change: **Quick**, **Default** and **Careful**.
   See [Rigor](/tasks-and-crewmates/#rigor).

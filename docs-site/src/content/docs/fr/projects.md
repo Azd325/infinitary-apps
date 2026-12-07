@@ -248,6 +248,9 @@ Pour le régler sur une seule tâche, demandez à votre second.
 La description d’une demande de tirage contient l’histoire du changement, sans lignes cachées.
 Sur GitHub, un changement **Minutieux** la termine par une fiche de revue, masquée sur la page, seulement quand les vérifications du projet en lisent une.
 
+Quand un projet sur GitHub ou GitLab garde dans ses fichiers un modèle de demande de tirage, un équipier le remplit au-dessus de l’histoire.
+Il omet les questions auxquelles l’histoire répond déjà et ne coche que les cases qui sont vraies.
+
 **Signaler l’aide de l’IA** est activé pour un projet dont les changements passent par des demandes de tirage.
 Quand un équipier relit la demande de tirage d’une autre personne, le commentaire qu’il publie commence par une ligne qui dit qu’un équipier d’Infinitary l’a écrit.
 Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteur pour ne pas l’ajouter.

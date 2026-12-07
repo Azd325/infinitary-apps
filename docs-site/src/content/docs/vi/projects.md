@@ -248,6 +248,9 @@ Việc gộp, bí mật, chi tiêu, đăng nhập và những sự đồng ý kh
 Phần mô tả của một pull request chứa bản mô tả của thay đổi, không có dòng ẩn nào.
 Trên GitHub, một thay đổi **Cẩn thận** kết thúc phần mô tả bằng một bản ghi rà soát, được ẩn khỏi trang, chỉ khi các kiểm tra của dự án có đọc bản ghi đó.
 
+Khi một dự án trên GitHub hoặc GitLab có mẫu pull request trong các tệp của mình, một thủy thủ điền mẫu đó ở phía trên bản mô tả của thay đổi.
+Thủy thủ bỏ qua những câu hỏi mà bản mô tả đã trả lời và chỉ đánh dấu những ô đúng.
+
 **Công khai sự hỗ trợ của AI** được bật cho một dự án có các thay đổi đi qua pull request.
 Khi một thủy thủ rà soát pull request của người khác, bình luận nó đăng sẽ mở đầu bằng một dòng cho biết một thủy thủ của Infinitary đã viết bình luận đó.
 Hãy sửa dòng đó và nhấn **Lưu**, hoặc tắt công tắc để bỏ dòng đó đi.

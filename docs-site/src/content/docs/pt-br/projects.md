@@ -248,6 +248,9 @@ Para definir só em uma tarefa, peça ao seu imediato.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.
 No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de revisão, oculto na página, só quando as verificações do projeto leem um.
 
+Quando um projeto no GitHub ou no GitLab guarda nos arquivos um modelo de solicitação de pull, um tripulante o preenche acima da história.
+Ele deixa de fora as perguntas que a história já responde e marca só as caixas que valem.
+
 **Informar a ajuda de IA** fica ligado em um projeto cujas mudanças passam por solicitações de pull.
 Quando um tripulante revisa a solicitação de pull de outra pessoa, o comentário que ele publica começa com uma linha dizendo que um tripulante do Infinitary o escreveu.
 Mude a linha e pressione **Salvar**, ou desligue a chave para deixá-la de fora.

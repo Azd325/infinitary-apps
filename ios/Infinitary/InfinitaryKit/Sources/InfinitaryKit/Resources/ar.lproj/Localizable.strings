@@ -5735,7 +5735,7 @@
 "settingsRunbookCasualProjectsName" = "المشاريع الخفيفة";
 "settingsRunbookComputerCleanupDescription" = "نظرة للقراءة فقط بعد الإذن، وبطاقة لاختيار ما يُوقف أو يُحذف من البقايا، ومراقبة خدمة تغييرات الملفات على كل Mac.";
 "settingsRunbookComputerCleanupName" = "تنظيف الحاسوب";
-"settingsRunbookDeliveryDescription" = "كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج.";
+"settingsRunbookDeliveryDescription" = "كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج وأوصاف طلبات السحب.";
 "settingsRunbookDeliveryName" = "تقدير التسليم";
 "settingsRunbookFeedbackDescription" = "يحوّل /feedback إلى بلاغ لصانع Infinitary تراجعه قبل نشره.";
 "settingsRunbookFeedbackName" = "الملاحظات";

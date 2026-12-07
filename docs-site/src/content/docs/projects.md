@@ -221,6 +221,9 @@ To set it for one task alone, ask your first mate.
 A pull request's description holds the change's story with no hidden lines.
 On GitHub, a **Careful** change ends it with a review record, hidden from the page, only when the project's checks read one.
 
+When a project on GitHub or GitLab keeps a pull request template in its files, a crewmate fills it in above the story.
+It leaves out the questions the story already answers and ticks only the boxes that hold.
+
 **Disclose AI assistance** is on for a project whose changes go through pull requests.
 When a crewmate reviews someone else's pull request, the comment it posts opens with a line saying an Infinitary crewmate wrote it.
 Change the line and press **Save**, or turn the switch off to leave it out.
