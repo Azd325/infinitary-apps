@@ -1235,12 +1235,12 @@ export async function startPhoneHome(
         // docs/runbooks.md, "Panels": a runbook of the captain's own shows its panel while it is on.
         case "POST panel-runbook-on":
         case "POST panel-runbook-off":
-          result = await (command.endsWith("-on") ? panels.runbookOn() : panels.runbookOff());
+          result = await (command === "panel-runbook-on" ? panels.runbookOn() : panels.runbookOff());
           break;
         // The app's own Automation panel, which shows on the phone while a rule is saved.
         case "POST panel-automation-on":
         case "POST panel-automation-off":
-          result = await (command.endsWith("-on") ? panels.automationOn() : panels.automationOff());
+          result = await (command === "panel-automation-on" ? panels.automationOn() : panels.automationOff());
           break;
         case "POST panel-write":
           result = await panels.write(41);
