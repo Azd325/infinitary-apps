@@ -138,7 +138,11 @@ export class DiskVolumeReader {
   /** Each listed folder's volume, as its own last reading gave it. */
   private readonly placed = new Map<string, Placed>();
   private readonly missing = new Set<string>();
-  /** Folders sent to discovery since the last recheck; an unanswered one waits for the next. */
+  /**
+   * Folders sent to discovery since the last recheck. Only the first one a discovery left
+   * unanswered stays here until the recheck; the folders after it, and every folder of a discovery
+   * that ran no probe, leave it and go again at the next reading.
+   */
   private readonly tried = new Set<string>();
   /**
    * Discovery answers in order, so its first unanswered folder is the one that blocked it. That
