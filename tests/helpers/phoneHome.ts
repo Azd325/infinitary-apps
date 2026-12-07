@@ -1217,9 +1217,7 @@ export async function startPhoneHome(
         // The phone's panels-files part: a panel of the captain's own and the report its server kept.
         case "POST panel-reports-seed":
         case "POST panel-reports-remove":
-          result = await (command === "panel-reports-seed"
-            ? panels.seedReports()
-            : panels.removeReports());
+          result = await panels.reports(command === "panel-reports-seed");
           break;
         case "POST panel-shy-seed":
           result = await panels.seedShy();
@@ -1237,16 +1235,12 @@ export async function startPhoneHome(
         // docs/runbooks.md, "Panels": a runbook of the captain's own shows its panel while it is on.
         case "POST panel-runbook-on":
         case "POST panel-runbook-off":
-          result = await (command === "panel-runbook-on"
-            ? panels.runbookOn()
-            : panels.runbookOff());
+          result = await (command.endsWith("-on") ? panels.runbookOn() : panels.runbookOff());
           break;
         // The app's own Automation panel, which shows on the phone while a rule is saved.
         case "POST panel-automation-on":
         case "POST panel-automation-off":
-          result = await (command === "panel-automation-on"
-            ? panels.automationOn()
-            : panels.automationOff());
+          result = await (command.endsWith("-on") ? panels.automationOn() : panels.automationOff());
           break;
         case "POST panel-write":
           result = await panels.write(41);

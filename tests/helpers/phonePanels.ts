@@ -169,9 +169,11 @@ export function phonePanelControls(
     },
     /**
      * The panel-files fixture, and the tide report its server keeps through `context.files.keep` from a folder beside
-     * the workspace, as a panel keeps a file its own work made; answers the kept file and its sha256.
+     * the workspace, as a panel keeps a file its own work made; answers the kept file and its sha256. Unseeded, the
+     * panel and its made file go.
      */
-    async seedReports() {
+    async reports(seed: boolean) {
+      if (!seed) return this.removeReports();
       await library();
       cpSync(join(process.cwd(), "tests", "fixtures", "panel-files", "reports"), reports, {
         recursive: true,
