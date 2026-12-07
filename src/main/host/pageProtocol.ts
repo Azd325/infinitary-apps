@@ -23,6 +23,7 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { cropPng } from "./pngCrop";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -383,6 +384,8 @@ export type ProtocolState = {
   /** The captain's last input to reach the page, which the next one waits for. */
   inputs: Promise<void>;
   frames: PageFrames;
+  /** A picture waiting for its frame of the stream (`streamPicture`): true takes the frame. */
+  picture?: (png: Buffer) => boolean;
 };
 
 /**
@@ -549,6 +552,13 @@ export function protocolMessage(
     // Acknowledged at once, so the stream never stalls on a slow window:
     // the window keeps only the newest picture it has not drawn yet.
     void sendTo("Page.screencastFrameAck", { sessionId: params.sessionId }).catch(() => undefined);
+    // While a picture waits, every frame is the picture's to judge; a
+    // watched page's stream starts again for the watcher once it is taken.
+    if (state.picture) {
+      if (state.picture(Buffer.from(String(params.data ?? ""), "base64")))
+        state.picture = undefined;
+      return true;
+    }
     const metadata = params.metadata as { deviceWidth?: number; deviceHeight?: number };
     state.watcher?.({
       data: String(params.data ?? ""),
@@ -720,6 +730,136 @@ export function screencast(send: ProtocolSend, state: ProtocolState): void {
     maxWidth: state.size.width,
     maxHeight: state.size.height,
   }).catch(() => undefined);
+}
+
+/** How long a wait for the page to draw lasts before it goes on anyway, since a page Chrome stopped drawing never answers. */
+const FRAME_WAIT_MS = 1_000;
+
+/** Two frames: the one in flight, then one drawn with the document as it is now. */
+export function pageDrawn(send: ProtocolSend): Promise<unknown> {
+  return Promise.race([
+    send("Runtime.evaluate", {
+      // i18n-exempt: a script the page runs
+      expression:
+        "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))",
+      awaitPromise: true,
+    }).catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MS)),
+  ]);
+}
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/**
+ * One PNG of the page as it is laid out now, from its picture stream. The
+ * first PNG frame at the page's size is the picture: a watched page's
+ * JPEG frame still on its way, or one drawn before the page took its new
+ * size, is passed over. Afterwards a watched page's stream goes back to
+ * the watcher's pictures, and an unwatched one stops.
+ */
+export async function streamPicture(
+  send: ProtocolSend,
+  state: ProtocolState,
+  signal: AbortSignal,
+  resized = false,
+): Promise<Buffer> {
+  const size = { ...state.size };
+  // The stream starts with the last frame Chrome drew, so a scroll just
+  // asked for is drawn first. A page just laid out at a new size needs no
+  // wait: only a frame drawn after it has that size, and a minimized
+  // window draws nothing new until the stream starts.
+  if (!resized) await pageDrawn(send);
+  try {
+    return await new Promise<Buffer>((resolve, reject) => {
+      const abandon = (): void => reject(new Error("the page sent no picture"));
+      if (signal.aborted) {
+        abandon();
+        return;
+      }
+      signal.addEventListener("abort", abandon, { once: true });
+      state.picture = (png) => {
+        if (!png.subarray(0, 8).equals(PNG_SIGNATURE)) return false;
+        const drawn = pngSize(png);
+        if (drawn.width !== size.width || drawn.height !== size.height) return false;
+        signal.removeEventListener("abort", abandon);
+        resolve(png);
+        return true;
+      };
+      // Chrome refuses a second stream while one runs, so a watched page's stops first.
+      void send("Page.stopScreencast")
+        .catch(() => undefined)
+        .then(() =>
+          send("Page.startScreencast", {
+            format: "png",
+            maxWidth: size.width,
+            maxHeight: size.height,
+          }),
+        )
+        .catch(reject);
+    });
+  } finally {
+    state.picture = undefined;
+    await watchAgain(send, state);
+  }
+}
+
+/** A watched page's stream starts again at the page's size now; an unwatched page's stops. */
+async function watchAgain(send: ProtocolSend, state: ProtocolState): Promise<void> {
+  await send("Page.stopScreencast").catch(() => undefined);
+  if (state.watcher) screencast(send, state);
+}
+
+/**
+ * A picture taken from the page's picture stream rather than the browser's
+ * screenshot, which Chrome on Linux never answers for a minimized window
+ * (docs/task-browser.md, "Installed browser engines"). The visible page is
+ * one frame; an element is cut from one; a whole page is laid out at its
+ * picture's size for one frame, from its top, then put back at its own size
+ * and scroll position. Nothing brings the window onto the screen.
+ */
+export async function streamCapture(
+  send: ProtocolSend,
+  state: ProtocolState,
+  box: (target: number) => Promise<HostBrowserBox | null>,
+  options: { fullPage: boolean; target?: number },
+  signal: AbortSignal,
+): Promise<{ png: Buffer; width: number; height: number } | null> {
+  const answer = (png: Buffer) => ({ png, ...pngSize(png) });
+  if (options.target !== undefined) {
+    const at = await box(options.target);
+    if (!at) return null;
+    return answer(cropPng(await streamPicture(send, state, signal), at));
+  }
+  if (!options.fullPage) return answer(await streamPicture(send, state, signal));
+  const own = { ...state.size };
+  const metrics = await send<{
+    cssContentSize?: { width: number; height: number };
+    cssVisualViewport: { pageX: number; pageY: number };
+  }>("Page.getLayoutMetrics");
+  const scrolled = { x: metrics.cssVisualViewport.pageX, y: metrics.cssVisualViewport.pageY };
+  const whole = fullPageClip(own, metrics.cssContentSize ?? own, FULL_PAGE_MAX_HEIGHT);
+  state.size = whole;
+  try {
+    await layOut(send, state);
+    // A page taller than the picture's cap keeps its scroll inside the larger
+    // layout, and a whole-page picture starts at the top.
+    if (scrolled.x !== 0 || scrolled.y !== 0) {
+      await send("Runtime.evaluate", {
+        expression: 'window.scrollTo({ left: 0, top: 0, behavior: "instant" })',
+      });
+    }
+    return answer(await streamPicture(send, state, signal, true));
+  } finally {
+    // A resize the core asked for meanwhile is the page's size now.
+    if (state.size === whole) state.size = own;
+    await layOut(send, state).catch(() => undefined);
+    if (scrolled.x !== 0 || scrolled.y !== 0) {
+      await send("Runtime.evaluate", {
+        expression: `window.scrollTo({ left: ${scrolled.x}, top: ${scrolled.y}, behavior: "instant" })`,
+      }).catch(() => undefined);
+    }
+    await watchAgain(send, state);
+  }
 }
 
 /** The commands a task page answers the same way on every engine. */
