@@ -29,7 +29,7 @@ source:
   "#custom-api":
     "2e1518e1d11daa32"
   "#reasoning-on-your-own-server":
-    "702798c5e936302b"
+    "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
   "#connections-from-a-file":
