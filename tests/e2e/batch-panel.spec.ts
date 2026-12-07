@@ -18,6 +18,7 @@ import { panelCommandId } from "../../src/shared/keyboard";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
 import { panelBody } from "./frames";
+import { diagDump, diagStart } from "./zzDiagFocus";
 import { seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
 import { leaveSettings } from "./handoverCards";
 import { launchApp, SHORT_TICK } from "./launch";
@@ -1268,7 +1269,8 @@ test("a Stop the app cannot finish says why, pauses new batches and keeps the ke
 // focus back into a card's frame itself, closing command search, the window's page went on naming
 // that card while Chromium had moved focus into the panel. Start now and Resume share one path, so
 // both are pressed from that state; a script's click there still changes nothing.
-test("a mouse press on Resume or Start now counts after command search closes back into a card", async () => {
+for (const diagRound of [1, 2, 3, 4, 5, 6, 7, 8])
+test(`a mouse press on Resume or Start now counts after command search closes back into a card (diag ${diagRound})`, async () => {
   test.setTimeout(3 * 60_000);
   const { launched, github } = await launchChecking({ paused: true });
   const { page, app } = launched;
@@ -1332,9 +1334,19 @@ test("a mouse press on Resume or Start now counts after command search closes ba
     });
 
     await test.step("the captain's own press on Resume lets new batches form", async () => {
+      await diagStart(app, page, body, details);
       await closeSearchIntoCard();
       await pressPointer(page, at("resume"));
-      await expect(paused).toHaveCount(0);
+      let diagFailed: unknown = null;
+      try {
+        await expect(paused).toHaveCount(0);
+      } catch (caught) {
+        diagFailed = caught;
+      }
+      const diagLog = await diagDump(app, page, body, details);
+      writeFileSync(test.info().outputPath(`diag-${diagFailed ? "FAILED" : "passed"}.txt`), diagLog);
+      console.log(`DIAG ${diagFailed ? "FAILED" : "passed"}\n${diagLog}`);
+      if (diagFailed) throw diagFailed;
       await expect(refused).toHaveCount(0);
       // The details card's page hears the batches apart from the panel's, and may drop its paused
       // heading after the panel has.
