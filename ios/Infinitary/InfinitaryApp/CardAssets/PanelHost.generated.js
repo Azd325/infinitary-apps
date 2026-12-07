@@ -176089,7 +176089,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * task, else the decision or host-card row the click left open. Absent
      * for a card with neither.
      */
-    task: string().min(1).optional()
+    task: string().min(1).optional(),
+    /**
+     * When a move of the task's own that leaves no record of its own reached
+     * it after the click (`PutOffs.noteOwnMove`, outside report #346): a job's
+     * end. A put-off with it no longer holds the task.
+     */
+    moved: number().int().nonnegative().optional()
   });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
   const requiredActionSchema = object({

@@ -40,5 +40,11 @@ export const keptPutOffSchema = z.object({
    * for a card with neither.
    */
   task: z.string().min(1).optional(),
+  /**
+   * When a move of the task's own that leaves no record of its own reached
+   * it after the click (`PutOffs.noteOwnMove`, outside report #346): a job's
+   * end. A put-off with it no longer holds the task.
+   */
+  moved: z.number().int().nonnegative().optional(),
 });
 export type KeptPutOff = z.infer<typeof keptPutOffSchema>;

@@ -290,7 +290,9 @@ export class CrewWatch {
       end.interrupted === "quit" || end.interrupted === "crash"
         ? interruptedJobNote(end, (id) => this.core.options.tasks.get(id)?.title)
         : undefined;
-    return this.deliverJobResult(end.ownerId, crewmateJobEndWake(end), ended);
+    const told = this.deliverJobResult(end.ownerId, crewmateJobEndWake(end), ended);
+    if (told === "kept") this.core.cards.putOffs.noteOwnMove(end.ownerId);
+    return told;
   }
 
   /**

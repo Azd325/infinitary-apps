@@ -858,11 +858,11 @@ export class TaskService {
     return this.writer.events.latestAt(id, "report");
   }
 
-  /** When the task last reported a check-back, and was last steered other than by this card's choice. */
-  ownMovesAt(id: string, cardId: string): { checkBack?: number; steer?: number } {
-    const checkBack = this.writer.events.latestWithObject(id, "report", "checkBack")?.at;
-    const steer = this.writer.events.latestSteerAtNotFromCard(id, cardId);
-    return { ...(checkBack ? { checkBack } : {}), ...(steer ? { steer } : {}) };
+  /** The newer of the task's last check-back report and its last steer not carrying this card's choice. */
+  ownMovedAt(id: string, cardId: string): number | undefined {
+    const checkBack = this.writer.events.latestWithObject(id, "report", "checkBack")?.at ?? -1;
+    const steer = this.writer.events.latestSteerAtNotFromCard(id, cardId) ?? -1;
+    return Math.max(checkBack, steer) < 0 ? undefined : Math.max(checkBack, steer);
   }
 
   /** When a turn of the task last failed at its provider (`TaskTurns.recordTurnFailure`). */

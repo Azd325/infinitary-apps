@@ -808,8 +808,7 @@ export class CrewSupervisor {
       remindUnfiledPlans: () => this.remindUnfiledPlans(),
       completeContainers: () => this.intake.completeContainers(),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
-      putOff: (taskId) =>
-        this.cards.putOffs.witness(taskId, this.starts.oldestJob(taskId)?.startedAt),
+      putOff: (taskId) => this.cards.putOffs.witness(taskId),
       putOffAwaits: (taskId) => this.cards.putOffs.awaits(taskId),
       cardPutOff: (cardId) => this.cards.putOffs.kept(cardId) !== undefined,
       putOffsOnTasks: () => this.cards.putOffs.onTasks(),
@@ -830,8 +829,7 @@ export class CrewSupervisor {
       witnesses: (taskId, at) => this.ladder.witnesses(taskId, at),
       heldBy: (record) => this.ladder.heldBy(record),
       runtime: (taskId) => this.tasks.get(taskId),
-      putOffWait: (taskId) =>
-        this.cards.putOffs.postureOf(taskId, this.starts.oldestJob(taskId)?.startedAt),
+      putOffWait: (taskId) => this.cards.putOffs.postureOf(taskId),
       outsideOwner: (record) => this.ladder.declaredOutside(record),
     });
     this.holdReadable = true;

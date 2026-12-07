@@ -16,6 +16,7 @@
  * minutes, by one of the three ways the reproduction found silent.
  */
 import type { Card } from "@shared/cards";
+import type { PutOffUntil } from "@shared/putOff";
 import { describe, expect, it } from "vitest";
 import { endTurn, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import {
@@ -24,6 +25,7 @@ import {
   minutes,
   settle,
 } from "../../../tests/helpers/idleLadderHarness";
+import { seedTask } from "../tasks/seedTask";
 import { stallCardId } from "./idleLadder";
 import { standingWork } from "./standingWork";
 import { Ticker } from "./ticker";
@@ -40,21 +42,48 @@ const HEAVY = "infinitary-load-axi run --processors 8 --memory-mib 12000 -- pnpm
  */
 type Path = "timer" | "job-exit" | "job-exit-then-report";
 
+/** The task's one heavy job, as the host's job reads see it. */
+type Job = { running: boolean; startedAt: number };
+
 describe("a put-off card after its task moves on its own (#346)", () => {
   const { clock, hostClock, stopped } = idleLadderHarness();
 
   /**
-   * A stopped crewmate whose card the captain put off until tomorrow, its
-   * turn hearing the choice ended. `watch` false leaves the watchdog off, so
-   * no stall card stands before the Heartbeat reads.
+   * A stopped crewmate with one heavy job slot, whose card the captain put
+   * off until tomorrow, its turn hearing the choice ended. `choiceTurn` runs
+   * inside that turn, before it ends. `watch` false leaves the watchdog off,
+   * so no stall card stands before the Heartbeat reads.
    */
-  async function withPutOff(extras: Parameters<typeof stopped>[0], watch: boolean) {
-    const h = await stopped(extras);
+  async function withPutOff(
+    watch: boolean,
+    choiceTurn?: (h: Awaited<ReturnType<typeof stopped>>, job: Job) => void,
+    until?: (h: Awaited<ReturnType<typeof stopped>>) => PutOffUntil,
+  ) {
+    const job: Job = { running: false, startedAt: 0 };
+    const h = await stopped({
+      hasRunningJobs: () => job.running,
+      oldestRunningJob: () =>
+        job.running ? { jobId: "heavy-1", command: HEAVY, startedAt: job.startedAt } : undefined,
+    });
     const ticker = new Ticker({ now: hostClock, timers: { repeat: () => 0, cancel: () => {} } });
     if (watch) h.supervisor.watch.startWatchdog(ticker);
     const tickAt = async (at: number) => {
       clock.now = at;
       ticker.tick();
+      await settle();
+      await settle();
+    };
+    /** The job fails and its exit reaches the task's lane, starting a turn. */
+    const jobFails = async () => {
+      job.running = false;
+      h.supervisor.watch.deliverJobEnd({
+        jobId: "heavy-1",
+        ownerId: h.taskId,
+        command: HEAVY,
+        exitCode: 1,
+        durationMs: clock.now - job.startedAt,
+        tail: "FAIL  12 tests failed",
+      });
       await settle();
       await settle();
     };
@@ -69,7 +98,7 @@ describe("a put-off card after its task moves on its own (#346)", () => {
         {
           id: "later",
           label: "Not until tomorrow",
-          until: { kind: "date", at: clock.now + minutes(24 * 60) },
+          until: until?.(h) ?? { kind: "date", at: clock.now + minutes(24 * 60) },
         },
       ],
     });
@@ -79,55 +108,52 @@ describe("a put-off card after its task moves on its own (#346)", () => {
     clock.now += minutes(5);
     h.supervisor.cardActions.act(card.id, "later");
     await settle();
-    if (h.tasks.get(h.taskId)?.activity === "running")
-      await endTurn(h.crewmate, h.taskId, "Understood, the card waits until tomorrow.");
+    expect(h.tasks.get(h.taskId)?.activity).toBe("running");
+    // The turn hearing the choice takes a minute, so what it does comes after the click.
+    clock.now += minutes(1);
+    choiceTurn?.(h, job);
+    await endTurn(h.crewmate, h.taskId, "Understood, the card waits until tomorrow.");
     expect(h.supervisor.cards.putOffs.forTask(h.taskId)).toHaveLength(1);
-    // Only the choice's own turn so far: the put-off still holds the task.
-    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBe("wait");
-    return { h, tickAt };
+    return { h, job, tickAt, jobFails };
+  }
+
+  /** The sort rules and first mate wakes from here on, for the task. */
+  function from(h: Awaited<ReturnType<typeof stopped>>) {
+    const sorts = h.sorts.length;
+    const ops = h.ops.length;
+    return {
+      rules: () =>
+        h.sorts
+          .slice(sorts)
+          .filter((row) => row.taskId === h.taskId)
+          .map((row) => row.rule),
+      ops: () => h.ops.slice(ops),
+    };
   }
 
   async function putOffThenOwnWork(path: Path, watch = true) {
-    let running = false;
-    let jobStart = 0;
-    const { h, tickAt } = await withPutOff(
-      {
-        hasRunningJobs: () => running,
-        oldestRunningJob: () =>
-          running ? { jobId: "heavy-1", command: HEAVY, startedAt: jobStart } : undefined,
-      },
-      watch,
-    );
+    const { h, job, tickAt, jobFails } = await withPutOff(watch);
+    // Only the choice's own turn so far: the put-off still holds the task.
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBe("wait");
 
     clock.now += minutes(20);
     await h.supervisor.steer.steerCrewmate(h.taskId, "Run the heavy unit suite next.");
     await settle();
-    running = true;
-    jobStart = clock.now;
-    const sortsBefore = h.sorts.length;
+    job.running = true;
+    job.startedAt = clock.now;
+    const after = from(h);
     h.specs[0]?.onReport?.("The heavy unit suite is queued in the load line.", undefined, {
       checkBack: { minutes: 30, waitingFor: "the heavy unit suite queued in the load line" },
     });
     await endTurn(h.crewmate, h.taskId);
     const reportedAt = clock.now;
-    const opsBefore = h.ops.length;
 
     if (path === "timer") {
       clock.now = reportedAt + minutes(12);
-      running = false;
+      job.running = false;
     } else {
       await tickAt(reportedAt + minutes(12));
-      running = false;
-      h.supervisor.watch.deliverJobEnd({
-        jobId: "heavy-1",
-        ownerId: h.taskId,
-        command: HEAVY,
-        exitCode: 1,
-        durationMs: minutes(12),
-        tail: "FAIL  12 tests failed",
-      });
-      await settle();
-      await settle();
+      await jobFails();
       if (path === "job-exit-then-report")
         h.specs[0]?.onReport?.(
           "The heavy suite failed; I will look at the failures.",
@@ -153,11 +179,8 @@ describe("a put-off card after its task moves on its own (#346)", () => {
     return {
       putOff: h.supervisor.waits.witnesses(h.taskId, clock.now).putOff,
       kept: h.supervisor.cards.putOffs.forTask(h.taskId).length,
-      rules: h.sorts
-        .slice(sortsBefore)
-        .filter((row) => row.taskId === h.taskId)
-        .map((row) => row.rule),
-      idleWakes: idleWakes(h.ops.slice(opsBefore)).length,
+      rules: after.rules(),
+      idleWakes: idleWakes(after.ops()).length,
       stallCard: h.cards().some((shown) => shown.id === stallCardId(h.taskId)),
     };
   }
@@ -176,23 +199,90 @@ describe("a put-off card after its task moves on its own (#346)", () => {
   it("lists the task on the Heartbeat once it sits idle past the idle row's two hours", async () => {
     // The job's end cleared the check-back, so no wait of its own stands.
     const result = await putOffThenOwnWork("job-exit", false);
-    expect(result.listed).toBe(true);
+    expect(result).toEqual({ listed: true });
   }, 120_000);
 
   it("wakes the first mate on a plain report after the first mate steered the task on", async () => {
-    const { h } = await withPutOff({}, true);
+    const { h } = await withPutOff(true);
     clock.now += minutes(20);
     await h.supervisor.steer.steerCrewmate(h.taskId, "Write the migration's test meanwhile.");
     await settle();
-    const sortsBefore = h.sorts.length;
-    h.specs[0]?.onReport?.(
-      "I wrote the migration's test; nothing else is left to do now.",
-      undefined,
-      {},
-    );
+    const after = from(h);
+    const words = "I wrote the migration's test; nothing else is left to do now.";
+    h.specs[0]?.onReport?.(words, undefined, {});
     await endTurn(h.crewmate, h.taskId);
     expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBeUndefined();
-    const rules = h.sorts.slice(sortsBefore).filter((row) => row.taskId === h.taskId);
-    expect(rules.map((row) => row.rule)).not.toContain("put-off");
+    expect(after.rules()).not.toContain("put-off");
+    expect(after.ops().some((op) => op.includes(words))).toBe(true);
+  }, 120_000);
+
+  it("stops holding once the choice's own turn reports a check-back", async () => {
+    const { h } = await withPutOff(true, (lane) => {
+      lane.specs[0]?.onReport?.(
+        "The unit suite still runs; I look again in 30 minutes.",
+        undefined,
+        {
+          checkBack: { minutes: 30, waitingFor: "the unit suite already running" },
+        },
+      );
+    });
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBeUndefined();
+  }, 120_000);
+
+  it("stops holding for good once a job the choice's own turn started has ended", async () => {
+    const { h, job, jobFails } = await withPutOff(true, (_lane, slot) => {
+      slot.running = true;
+      slot.startedAt = clock.now;
+    });
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBeUndefined();
+    clock.now += minutes(12);
+    await jobFails();
+    await endTurn(h.crewmate, h.taskId, "The heavy suite failed.");
+    expect(job.running).toBe(false);
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBeUndefined();
+  }, 120_000);
+
+  it("wakes the first mate when a job's end the host never saw running reaches the task", async () => {
+    // Such as a Claude client's background task, whose end arrives with no
+    // running job the host watched and no steer of its own.
+    const { h, tickAt, jobFails } = await withPutOff(true);
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBe("wait");
+    clock.now += minutes(12);
+    const after = from(h);
+    await jobFails();
+    h.specs[0]?.onReport?.("The heavy suite failed; I will look at the failures.", undefined, {});
+    await endTurn(h.crewmate, h.taskId);
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now).putOff).toBeUndefined();
+    const failedAt = clock.now;
+    for (let minute = 1; minute <= 3 * 60; minute += 1) {
+      await tickAt(failedAt + minutes(minute));
+      if (h.tasks.get(h.taskId)?.activity === "running") await endTurn(h.crewmate, h.taskId);
+    }
+    expect(after.rules()).not.toContain("put-off");
+    expect(idleWakes(after.ops()).length).toBeGreaterThan(0);
+  }, 120_000);
+
+  it("stops counting the task a close put-off awaits once the task moves on its own", async () => {
+    const { h } = await withPutOff(true, undefined, (lane) => {
+      const settings = seedTask(lane.tasks, {
+        id: "settings",
+        title: "Secrets settings",
+        status: "running",
+      });
+      return { kind: "close", task: settings.key };
+    });
+    // While the put-off holds, the task waits on that work underway.
+    expect(h.supervisor.waits.witnesses(h.taskId, clock.now)).toMatchObject({
+      putOff: "wait",
+      waitsOnUnderway: true,
+    });
+    clock.now += minutes(20);
+    await h.supervisor.steer.steerCrewmate(h.taskId, "Write the migration's test meanwhile.");
+    await settle();
+    h.specs[0]?.onReport?.("I wrote the migration's test.", undefined, {});
+    await endTurn(h.crewmate, h.taskId);
+    const witnesses = h.supervisor.waits.witnesses(h.taskId, clock.now);
+    expect(witnesses.putOff).toBeUndefined();
+    expect(witnesses.waitsOnUnderway).toBe(false);
   }, 120_000);
 });

@@ -148,29 +148,39 @@ export class PutOffs {
    * #346): each until the task moves on its own after its click. A move of
    * its own is a check-back its crewmate reported, a steer that did not
    * carry this card's own choice (the first mate's, the captain's on another
-   * card, a check-back's time coming), or a job of the task's that started
-   * since. The turn that hears the choice itself moves nothing, so a
-   * crewmate that only answers it leaves the put-off holding. A put-off
-   * that stops holding is still kept: its card comes back at its moment.
+   * card, a check-back's time coming, a turn that ended with its job still
+   * running), or a job's end that reached the task since (`moved`).
+   * The turn that hears the choice itself moves nothing, so a crewmate that
+   * only answers it leaves the put-off holding. A put-off that stops
+   * holding is still kept: its card comes back at its moment.
    */
-  private holding(
-    taskId: string,
-    jobStartedAt: number | undefined,
-  ): { card: Card; putOff: KeptPutOff }[] {
+  private holding(taskId: string): { card: Card; putOff: KeptPutOff }[] {
     return this.forTask(taskId).filter(({ card, putOff }) => {
-      const moves = this.host.tasks.ownMovesAt(taskId, card.id);
-      const latest = Math.max(moves.checkBack ?? -1, moves.steer ?? -1, jobStartedAt ?? -1);
-      return latest <= putOff.at;
+      if (putOff.moved !== undefined) return false;
+      return (this.host.tasks.ownMovedAt(taskId, card.id) ?? -1) <= putOff.at;
     });
+  }
+
+  /**
+   * A move of the task's own that the record keeps no line for reached it: a
+   * job's end, which its lane hears as a wake rather than a steer, whenever
+   * the job started. Kept on each of its put-offs clicked before now, since
+   * nothing left on the record says so once the job is gone.
+   */
+  noteOwnMove(taskId: string): void {
+    const now = this.host.now();
+    for (const { card, putOff } of this.forTask(taskId))
+      if (putOff.moved === undefined && now > putOff.at)
+        this.host.cardStore.keepPutOff(card.id, { ...putOff, moved: now });
   }
 
   /**
    * How the put-offs still holding the task wait, as its witness reads it:
    * `word` when only the captain's word brings each back, `wait` when a rule
-   * raises one. `jobStartedAt` is when the task's oldest running job started.
+   * raises one.
    */
-  witness(taskId: string, jobStartedAt?: number): "wait" | "word" | undefined {
-    const entries = this.holding(taskId, jobStartedAt);
+  witness(taskId: string): "wait" | "word" | undefined {
+    const entries = this.holding(taskId);
     if (entries.length === 0) return undefined;
     return entries.every(({ putOff }) => putOff.until.kind === "word") ? "word" : "wait";
   }
@@ -179,10 +189,11 @@ export class PutOffs {
    * What the put-offs still holding the task wait for, as its posture reads
    * them: the one nearest to coming back by itself - another task's close,
    * then a time, then an event something connected tells - and the
-   * captain's word only when every one waits for it (INF-7344's plan, "Put-offs by kind").
+   * captain's word only when every one waits for it (INF-7344's plan,
+   * "Put-offs by kind").
    */
-  postureOf(taskId: string, jobStartedAt?: number): PutOffWait | undefined {
-    const kinds = this.holding(taskId, jobStartedAt).map(({ putOff }) => putOff.until);
+  postureOf(taskId: string): PutOffWait | undefined {
+    const kinds = this.holding(taskId).map(({ putOff }) => putOff.until);
     if (kinds.length === 0) return undefined;
     // An event the app tells itself, such as a task closing or shipping,
     // waits on another task, never on someone outside.
@@ -196,9 +207,13 @@ export class PutOffs {
       : { kind: "word" };
   }
 
-  /** The tasks the task's close put-offs wait to close, which count as its waits. */
+  /**
+   * The tasks the close put-offs still holding the task wait to close, which
+   * count as its waits: once the task moves on its own, the wait goes with
+   * the hold, so that work underway no longer reads as the task's.
+   */
   awaits(taskId: string): TaskRecord[] {
-    return this.forTask(taskId).flatMap(({ putOff }) => {
+    return this.holding(taskId).flatMap(({ putOff }) => {
       if (putOff.until.kind !== "close") return [];
       const task = this.host.tasks.resolve(putOff.until.task);
       return task ? [task] : [];

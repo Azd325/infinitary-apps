@@ -293,8 +293,8 @@ The order is the rule's own:
    Such a task gets no nudge, no wake and no timer however long it stays (FI3-81 "Leave as is").
    So does a wait its crewmate declared while any card of the task, a note included, is up (FI3-435), and work its crewmate declared finished while a card of its own is up (INF-731), or with none once the first mate acted on it (INF-1428): a nudge would ask a crewmate with nothing left to do.
    So does a task with a card the captain put off until a task closes, a time, an Automation event or their word (`putOff`, INF-3846): an Automation rule raises the card again then, so the task is stopped by the captain and nothing nudges or wakes for it, unless the task a close put-off awaits is one nobody has started, which counts as a wait on unstarted work (`waitsOnUnstarted`).
-   The witness lasts only until the task moves on its own after the click (`PutOffs.witness`): a check-back its crewmate reports, a steer that did not carry that card's own choice, or a job of the task's that started since.
-   From then the ladder, its job and check-back bounds and the report's sort read the task as if nothing were put off, while the card still comes back at its moment; the turn that only hears the choice moves nothing.
+   The witness lasts only until the task moves on its own after the click (`PutOffs.witness`): a check-back its crewmate reports, a steer that did not carry that card's own choice (the host's steer after a turn that ended with its job still running included), or a job's end reaching the task, which the put-off keeps (`PutOffs.noteOwnMove`).
+   From then the ladder, its job and check-back bounds and the report's sort read the task as if nothing were put off, a close put-off's awaited task no longer counting among its waits, while the card still comes back at its moment; the turn that only hears the choice moves nothing.
    So does a task whose waits end only in work the captain stopped (`waitsOnStopped`, INF-6853), unless the first mate owes the captain a card for it (`captainGateOwed`).
    So does a task whose own browser is in the captain's hands - paused for the captain's help, being taken, or the captain's (`browserWithCaptain`, counted in `decisionCardOpen`; `docs/task-browser.md`, "Taking control"): the captain's Return control is the crewmate's one wake, so the card behind it may already be answered.
 5. Moving, nothing: guidance a turn will serve (including a row waiting out its backoff, `CrewFacts.servesTurn`), a background job inside its bound, a captured settle, a timed wait on its gate (a due one is the sweep's, on the same tick).
@@ -386,7 +386,7 @@ An act of the first mate's ends all of it: the next reconcile restarts the clock
 An act that is not the close ends the reminders, and nothing else would say again that the work is finished and open.
 So an hour after its crewmate declared it finished (`FINISHED_OPEN_MS`), a task still open gets one wake to the first mate, `finished-open`, once per finish even across a restart (`docs/inbox.md`, "Once per fact").
 It names how long the task has stood finished and each message still waiting for its crewmate, which holds the first mate's close, with the `drop_waiting` way to drop one (`docs/task-record.md`, "One close as done").
-It does not go while a reminder is still owed (step 3), a card with actions or the crewmate's own card is up, a settle is under way, a card is put off, or the task waits in the backlog: each is someone's turn already.
+It does not go while a reminder is still owed (step 3), a card with actions or the crewmate's own card is up, a settle is under way, a put-off still holds the task, or the task waits in the backlog: each is someone's turn already.
 It nudges no crewmate and raises no card.
 
 **Every captain turn sees it.**
