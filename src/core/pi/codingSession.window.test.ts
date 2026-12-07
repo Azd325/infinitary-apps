@@ -184,8 +184,13 @@ it("ends the turn with the provider's own failure, not the context limit, when t
   const w = await world();
   const { session, events } = await nearlyFull(w);
   w.stub.answer((request, res) => {
+    // A refusal the provider client sends straight back: an overloaded answer would be retried
+    // with backoff first, past the unit time limit, and end the same way.
     if (isSummary(request.raw))
-      writeAnthropicError(res, 529, { type: "overloaded_error", message: "Overloaded" });
+      writeAnthropicError(res, 404, {
+        type: "not_found_error",
+        message: "model: medium is not available on this plan",
+      });
     else answerText(request, res, "Aye.");
   });
   await session.prompt(words("NEXT", 3_000));
@@ -194,7 +199,7 @@ it("ends the turn with the provider's own failure, not the context limit, when t
   expect(failed).toHaveLength(1);
   expect(failed[0]).not.toHaveProperty("contextOverflow");
   expect(failed[0]).toEqual(
-    expect.objectContaining({ error: expect.stringContaining("Overloaded") }),
+    expect.objectContaining({ error: expect.stringContaining("not available on this plan") }),
   );
 });
 
