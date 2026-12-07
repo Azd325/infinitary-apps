@@ -36,7 +36,9 @@ export class HeldWords {
     heard: ReadonlySet<number>,
   ): void {
     const before = this.of(taskId, conversation);
-    const rows = new Set(inFlight.filter((id) => before.has(id) || heard.has(id)));
+    // A row held from an earlier failure stays held even when this turn did not carry it: its own
+    // backoff can keep it off a newer row's turn, and the conversation still holds its words.
+    const rows = new Set([...before, ...inFlight.filter((id) => heard.has(id))]);
     if (conversation === undefined || rows.size === 0) this.held.delete(taskId);
     else this.held.set(taskId, { conversation, rows });
   }

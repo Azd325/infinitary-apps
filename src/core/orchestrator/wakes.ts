@@ -441,7 +441,7 @@ export const RESTART_REPLAY_NOTE =
  * copy to the conversation on every retry.
  */
 export const PROVIDER_FAILED_RETRY_LINE =
-  "Your provider failed your last turn before it finished, so the app is sending it again. The message that turn carried is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
+  "Your provider failed an earlier turn before it finished, so the app is sending its message again. That message is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
 
 /**
  * How a crewmate's turn opens when its last turn called report and then

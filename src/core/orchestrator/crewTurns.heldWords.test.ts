@@ -136,3 +136,32 @@ it("gives a fresh conversation the words its full one held", async () => {
   expect(fresh.promptCalls[0]).toContain(GOAL);
   expect(fresh.promptCalls[0]).not.toContain(PROVIDER_FAILED_RETRY_LINE);
 });
+
+it("keeps the brief's words held when the guidance's own turn fails during the brief's backoff", async () => {
+  const crewmate = fakeCrewmate();
+  const { supervisor } = setup(crewmate);
+  const { taskId } = await supervisor.intake.commission({
+    title: "Read the big logs",
+    intent: intentOf(GOAL),
+  });
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+  readPrompt(crewmate);
+  await failAtProvider(crewmate, taskId);
+  // The brief now waits out its own backoff; the guidance is due at once and runs alone.
+  await supervisor.steer.steerCrewmate(taskId, GUIDANCE);
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+  expect(crewmate.promptCalls[1]).toContain(GUIDANCE);
+  expect(crewmate.promptCalls[1]).not.toContain(GOAL);
+  readPrompt(crewmate);
+  // The brief comes due while the guidance's turn runs: its words are held, so no steer carries them.
+  await vi.advanceTimersByTimeAsync(5 * 60_000);
+  await supervisor.watch.sweepInbox(Date.now());
+  await tick();
+  expect(crewmate.steers.filter((steer) => steer.text.includes(GOAL))).toEqual([]);
+  await failAtProvider(crewmate, taskId);
+  await waitOutRetry(supervisor);
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(3));
+  expect(crewmate.promptCalls[2]).toContain(PROVIDER_FAILED_RETRY_LINE);
+  expect(crewmate.promptCalls[2]).not.toContain(GOAL);
+  expect(crewmate.promptCalls[2]).not.toContain(GUIDANCE);
+});
