@@ -1,4 +1,4 @@
-import type { CustomCapabilityProfile } from "@shared/customApi";
+import type { CustomCapabilityProfile, CustomListedModel } from "@shared/customApi";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
@@ -31,10 +31,19 @@ const UNSIZED: CustomCapabilityProfile = {
   cacheRetentions: ["none"],
 };
 
-type Line = { context: number; output: number; reasoningProfile?: string };
+type Line = { id: string; context: number; output: number; reasoningProfile?: string };
+type Asked = { listed?: CustomListedModel[]; sizesUnknown?: boolean };
+/** LiteLLM's model list as it answers: IDs with no sizes. */
+const LITELLM_LIST: CustomListedModel[] = [{ id: "claude-fable-5-2" }];
+const blank = (reasoningProfile?: string): Line => ({
+  id: "claude-fable-5-2",
+  context: 0,
+  output: 0,
+  reasoningProfile,
+});
 
 /** One model line's size fields and the offer under them, holding the line as the form does. */
-function SizedLine({ start, serverAsked }: { start: Line; serverAsked: boolean }) {
+function SizedLine({ start, asked }: { start: Line; asked: Asked }) {
   const [line, setLine] = useState(start);
   return (
     <div data-line>
@@ -51,18 +60,19 @@ function SizedLine({ start, serverAsked }: { start: Line; serverAsked: boolean }
         name="claude-fable-5-2"
         line={line}
         profiles={[FABLE, UNSIZED]}
-        serverAsked={serverAsked}
+        listed={asked.listed}
+        sizesUnknown={asked.sizesUnknown ?? false}
         onUse={(sizes) => setLine((current) => ({ ...current, ...sizes }))}
       />
     </div>
   );
 }
 
-function mount(start: Line, serverAsked = true) {
+function mount(start: Line, asked: Asked) {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
-  root.render(<SizedLine start={start} serverAsked={serverAsked} />);
+  root.render(<SizedLine start={start} asked={asked} />);
   return { host, root };
 }
 const field = (host: HTMLElement, label: RegExp) =>
@@ -72,7 +82,7 @@ const field = (host: HTMLElement, label: RegExp) =>
 const offer = (host: HTMLElement) => host.querySelector<HTMLElement>("[data-custom-profile-sizes]");
 
 test("a line with no sizes offers its profile's catalog sizes, and one press fills both as numbers the person can change", async () => {
-  const { host, root } = mount({ context: 0, output: 0, reasoningProfile: FABLE.id });
+  const { host, root } = mount(blank(FABLE.id), { listed: LITELLM_LIST });
   try {
     await expect.poll(() => offer(host)).not.toBeNull();
     const shown = offer(host) as HTMLElement;
@@ -104,18 +114,27 @@ test("a line with no sizes offers its profile's catalog sizes, and one press fil
   }
 });
 
-test("no offer before the server was asked, on a line with a size, or for a profile with no catalog sizes", async () => {
-  const cases: [Line, boolean][] = [
-    [{ context: 0, output: 0, reasoningProfile: FABLE.id }, false],
-    [{ context: 200000, output: 0, reasoningProfile: FABLE.id }, true],
-    [{ context: 0, output: 0, reasoningProfile: UNSIZED.id }, true],
-    [{ context: 0, output: 0 }, true],
+test("the offer shows only once the server was asked and stated no size for the line", async () => {
+  const cases: [string, Line, Asked, boolean][] = [
+    ["Save marked the sizes unknown", blank(FABLE.id), { sizesUnknown: true }, true],
+    ["before the server was asked", blank(FABLE.id), {}, false],
+    // Typed by hand after Fetch from server, or its listed sizes cleared: the server's
+    // own sizes fill it at Save, so the catalog's never cover them.
+    [
+      "the list sizes the line's ID",
+      blank(FABLE.id),
+      { listed: [{ id: "claude-fable-5-2", context: 200000, output: 64000 }] },
+      false,
+    ],
+    ["a size is typed", { ...blank(FABLE.id), context: 200000 }, { listed: LITELLM_LIST }, false],
+    ["the profile states no sizes", blank(UNSIZED.id), { listed: LITELLM_LIST }, false],
+    ["no profile is picked", blank(), { listed: LITELLM_LIST }, false],
   ];
-  for (const [start, serverAsked] of cases) {
-    const { host, root } = mount(start, serverAsked);
+  for (const [what, start, asked, offers] of cases) {
+    const { host, root } = mount(start, asked);
     try {
       await expect.poll(() => host.querySelectorAll("input").length).toBe(2);
-      expect(offer(host)).toBeNull();
+      expect(Boolean(offer(host)), what).toBe(offers);
       expect(field(host, /^Context tokens/).value).toBe(start.context ? String(start.context) : "");
     } finally {
       root.unmount();

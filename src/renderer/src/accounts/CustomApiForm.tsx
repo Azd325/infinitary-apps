@@ -1577,16 +1577,15 @@ export function CustomApiForm({
                           </svg>
                         </IconButton>
                       )}
-                      {!locked && (
-                        <CustomProfileSizes
-                          contextId={`${id}-model-${index}-context`}
-                          name={name}
-                          line={model}
-                          profiles={profiles}
-                          serverAsked={Boolean(listed) || sizesFailed}
-                          onUse={(sizes) => changeModel(model.uiId, sizes)}
-                        />
-                      )}
+                      <CustomProfileSizes
+                        contextId={`${id}-model-${index}-context`}
+                        name={name}
+                        line={model}
+                        profiles={profiles}
+                        listed={listed}
+                        sizesUnknown={sizesFailed}
+                        onUse={(sizes) => changeModel(model.uiId, sizes)}
+                      />
                       <div className="fm-custom-capabilities">
                         <CustomReasoningPicker
                           name={name}
