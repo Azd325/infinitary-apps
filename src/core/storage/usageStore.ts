@@ -4,6 +4,7 @@ import {
   type ObserveRequests,
   type ObserveUsageModel,
 } from "@shared/observe";
+import type { AccountSpend } from "@shared/quota";
 import {
   addUsageAmounts,
   COST_WINDOW_DAYS,
@@ -263,21 +264,28 @@ export class UsageStore {
     if (this.options.folds) foldUsageDays(this.db);
   }
 
-  /** This calendar month's estimate from this account alone; missing prices are not free. */
-  monthlyAccountEstimate(
-    accountId: string,
-    provider: string,
-    now: number,
-  ): { cost: number | null; partial: boolean } {
+  /**
+   * Each account's spend this calendar month, local time, up to `now`
+   * (`AccountSpend`): the priced records' sum, null when none is priced, and
+   * how many records had no price or no token counts, never read as free.
+   */
+  monthlySpend(now: number): AccountSpend[] {
     const date = new Date(now);
     const first = new Date(date.getFullYear(), date.getMonth(), 1).getTime();
-    const row = this.db
-      .prepare(`
-      SELECT SUM(cost) AS cost, COUNT(*) > COUNT(cost) AS incomplete
-      FROM usage_events WHERE account_id = ? AND at >= ? AND at <= ? AND provider = ?
+    const uncounted = ["input", "output", "cache_read", "cache_write"]
+      .map((column) => `${column} IS NULL`)
+      .join(" AND ");
+    return (
+      this.db
+        .prepare(`
+      SELECT account_id AS accountId, SUM(cost) AS cost, COUNT(*) AS records,
+        SUM(CASE WHEN cost IS NULL AND NOT (${uncounted}) THEN 1 ELSE 0 END) AS unpriced,
+        SUM(CASE WHEN cost IS NULL AND ${uncounted} THEN 1 ELSE 0 END) AS uncounted
+      FROM usage_events WHERE account_id IS NOT NULL AND at >= ? AND at <= ?
+      GROUP BY account_id ORDER BY account_id
     `)
-      .get(accountId, first, now, provider) as { cost: number | null; incomplete: number };
-    return { cost: row.cost, partial: row.incomplete === 1 };
+        .all(first, now) as AccountSpend[]
+    ).map((row) => ({ ...row, cost: row.cost ?? null }));
   }
 
   /** Writes one response's usage and answers the rows it wrote, one per served model. */

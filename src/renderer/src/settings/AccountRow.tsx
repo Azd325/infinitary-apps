@@ -5,6 +5,7 @@ import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { allowanceProviderOf, type QuotaProviderView, savedResetsNow } from "@shared/quota";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { PAY_PER_USE_PROVIDERS, SpendLine } from "../accounts/AccountSpend";
 import { menuItemForUseOn, type UseOnOffer, UseOnPanel, UseOnTag } from "../accounts/UseOnPanel";
 import type { RowMenuItem } from "../design";
 import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
@@ -561,6 +562,9 @@ export function AccountRow({
               {view.stateText}
             </span>
           ) : null}
+          {PAY_PER_USE_PROVIDERS.includes(account.providerId) && !account.allowanceReader && (
+            <SpendLine className="fm-subs-credits" accountId={account.id} />
+          )}
           {view.signIn && (
             <Button
               variant="secondary"

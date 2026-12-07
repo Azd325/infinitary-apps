@@ -22241,6 +22241,49 @@
                                   "windows"
                                 ]
                               }
+                            },
+                            "spend": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "cost": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "records": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "unpriced": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "uncounted": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "cost",
+                                  "records",
+                                  "unpriced",
+                                  "uncounted"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -22780,6 +22823,9 @@
                                   "type": "boolean"
                                 },
                                 "checkedOnHome": {
+                                  "type": "boolean"
+                                },
+                                "unpriced": {
                                   "type": "boolean"
                                 },
                                 "state": {
@@ -24906,6 +24952,9 @@
                     "checkedOnHome": {
                       "type": "boolean"
                     },
+                    "unpriced": {
+                      "type": "boolean"
+                    },
                     "state": {
                       "type": "string",
                       "enum": [
@@ -25467,6 +25516,9 @@
                   "type": "boolean"
                 },
                 "checkedOnHome": {
+                  "type": "boolean"
+                },
+                "unpriced": {
                   "type": "boolean"
                 },
                 "state": {
@@ -26038,6 +26090,9 @@
                 "checkedOnHome": {
                   "type": "boolean"
                 },
+                "unpriced": {
+                  "type": "boolean"
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -26500,6 +26555,9 @@
                   "type": "boolean"
                 },
                 "checkedOnHome": {
+                  "type": "boolean"
+                },
+                "unpriced": {
                   "type": "boolean"
                 },
                 "state": {
@@ -38866,6 +38924,9 @@
                     "checkedOnHome": {
                       "type": "boolean"
                     },
+                    "unpriced": {
+                      "type": "boolean"
+                    },
                     "state": {
                       "type": "string",
                       "enum": [
@@ -39767,6 +39828,9 @@
                 "checkedOnHome": {
                   "type": "boolean"
                 },
+                "unpriced": {
+                  "type": "boolean"
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -40230,6 +40294,9 @@
                   "type": "boolean"
                 },
                 "checkedOnHome": {
+                  "type": "boolean"
+                },
+                "unpriced": {
                   "type": "boolean"
                 },
                 "state": {
@@ -40795,6 +40862,9 @@
                 "checkedOnHome": {
                   "type": "boolean"
                 },
+                "unpriced": {
+                  "type": "boolean"
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -41255,6 +41325,9 @@
                   "type": "boolean"
                 },
                 "checkedOnHome": {
+                  "type": "boolean"
+                },
+                "unpriced": {
                   "type": "boolean"
                 },
                 "state": {
@@ -42405,6 +42478,9 @@
                     "type": "boolean"
                   },
                   "checkedOnHome": {
+                    "type": "boolean"
+                  },
+                  "unpriced": {
                     "type": "boolean"
                   },
                   "state": {
@@ -53964,6 +54040,49 @@
                     "windows"
                   ]
                 }
+              },
+              "spend": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "cost": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "unpriced": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "uncounted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "cost",
+                    "records",
+                    "unpriced",
+                    "uncounted"
+                  ]
+                }
               }
             },
             "required": [
@@ -54148,6 +54267,49 @@
                     "windows"
                   ]
                 }
+              },
+              "spend": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "cost": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "unpriced": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "uncounted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "cost",
+                    "records",
+                    "unpriced",
+                    "uncounted"
+                  ]
+                }
               }
             },
             "required": [
@@ -54330,6 +54492,49 @@
                     "status",
                     "stale",
                     "windows"
+                  ]
+                }
+              },
+              "spend": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "cost": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "unpriced": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "uncounted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "cost",
+                    "records",
+                    "unpriced",
+                    "uncounted"
                   ]
                 }
               }
@@ -133600,6 +133805,49 @@
                             "windows"
                           ]
                         }
+                      },
+                      "spend": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "accountId": {
+                              "type": "string"
+                            },
+                            "cost": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "records": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "unpriced": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "uncounted": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "accountId",
+                            "cost",
+                            "records",
+                            "unpriced",
+                            "uncounted"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -134142,6 +134390,9 @@
                             "type": "boolean"
                           },
                           "checkedOnHome": {
+                            "type": "boolean"
+                          },
+                          "unpriced": {
                             "type": "boolean"
                           },
                           "state": {
@@ -139821,6 +140072,49 @@
                 "status",
                 "stale",
                 "windows"
+              ]
+            }
+          },
+          "spend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string"
+                },
+                "cost": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "records": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unpriced": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "uncounted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "accountId",
+                "cost",
+                "records",
+                "unpriced",
+                "uncounted"
               ]
             }
           }
@@ -151181,6 +151475,49 @@
                                   "windows"
                                 ]
                               }
+                            },
+                            "spend": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "cost": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "records": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "unpriced": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "uncounted": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "cost",
+                                  "records",
+                                  "unpriced",
+                                  "uncounted"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -151720,6 +152057,9 @@
                                   "type": "boolean"
                                 },
                                 "checkedOnHome": {
+                                  "type": "boolean"
+                                },
+                                "unpriced": {
                                   "type": "boolean"
                                 },
                                 "state": {
@@ -153154,6 +153494,49 @@
                                   "windows"
                                 ]
                               }
+                            },
+                            "spend": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "cost": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "records": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "unpriced": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "uncounted": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "cost",
+                                  "records",
+                                  "unpriced",
+                                  "uncounted"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -153696,6 +154079,9 @@
                                   "type": "boolean"
                                 },
                                 "checkedOnHome": {
+                                  "type": "boolean"
+                                },
+                                "unpriced": {
                                   "type": "boolean"
                                 },
                                 "state": {
@@ -157870,6 +158256,49 @@
                           "windows"
                         ]
                       }
+                    },
+                    "spend": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "cost": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "records": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "unpriced": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "uncounted": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "cost",
+                          "records",
+                          "unpriced",
+                          "uncounted"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -158412,6 +158841,9 @@
                           "type": "boolean"
                         },
                         "checkedOnHome": {
+                          "type": "boolean"
+                        },
+                        "unpriced": {
                           "type": "boolean"
                         },
                         "state": {
@@ -160222,6 +160654,9 @@
                       "checkedOnHome": {
                         "type": "boolean"
                       },
+                      "unpriced": {
+                        "type": "boolean"
+                      },
                       "state": {
                         "type": "string",
                         "enum": [
@@ -160778,6 +161213,9 @@
                   "checkedOnHome": {
                     "type": "boolean"
                   },
+                  "unpriced": {
+                    "type": "boolean"
+                  },
                   "state": {
                     "type": "string",
                     "enum": [
@@ -161328,6 +161766,9 @@
                   "checkedOnHome": {
                     "type": "boolean"
                   },
+                  "unpriced": {
+                    "type": "boolean"
+                  },
                   "state": {
                     "type": "string",
                     "enum": [
@@ -161783,6 +162224,9 @@
                     "type": "boolean"
                   },
                   "checkedOnHome": {
+                    "type": "boolean"
+                  },
+                  "unpriced": {
                     "type": "boolean"
                   },
                   "state": {

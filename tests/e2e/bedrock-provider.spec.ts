@@ -16,7 +16,7 @@ import {
   BEDROCK_SIGN_IN,
   catalogEntry,
 } from "../../src/shared/providers";
-import { formatBedrockSpend } from "../../src/shared/quota";
+import { BEDROCK_BILLED } from "../../src/shared/quota";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { chooseWhereFirstMateLives } from "./firstLaunch";
@@ -117,9 +117,12 @@ test("a connected Bedrock account serves checked Claude models and shows a refus
     ) => {
       let served = 0;
       await expect(async () => {
-        const row = await page.evaluate(async (id) => {
+        const { row, spend } = await page.evaluate(async (id) => {
           const snapshot = await window.infinitary.quota.refresh();
-          return snapshot?.providers.find((entry) => entry.accountId === id);
+          return {
+            row: snapshot?.providers.find((entry) => entry.accountId === id),
+            spend: snapshot?.spend?.find((entry) => entry.accountId === id),
+          };
         }, account.id);
         served = aws.servedInference();
         expect(served).toBeGreaterThan(0);
@@ -140,10 +143,13 @@ test("a connected Bedrock account serves checked Claude models and shows a refus
           output: served * outputTokens,
           cost: expect.closeTo(expectedCost, 8),
         });
-        expect(row).toMatchObject({
-          status,
-          windows: [],
-          detail: formatBedrockSpend(expectedCost, false),
+        expect(row).toMatchObject({ status, windows: [], detail: BEDROCK_BILLED });
+        expect(spend).toEqual({
+          accountId: account.id,
+          cost: expect.closeTo(expectedCost, 8),
+          records: served,
+          unpriced: 0,
+          uncounted: 0,
         });
       })
         .toPass({ timeout: 5_000 })
