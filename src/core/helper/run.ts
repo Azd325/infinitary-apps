@@ -500,11 +500,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
   });
-  // What this computer's finished tasks left (docs/leftover-programs.md,
-  // "What a close leaves"), which the home lists and a cleanup look acts on.
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).
   const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
+  // What this computer's finished tasks left (docs/leftover-programs.md,
+  // "What a close leaves"), which the home lists and a cleanup look acts on.
   const leftBehind = leftBehindHere({
     tasksDir: placedTasks.tasksDir,
     closed: (task) => placedTasks.has(task) && placedTasks.state(task).closed,

@@ -667,9 +667,6 @@ Each process contributes once; a nested explicit root owns its subtree.
 A process outside those trees belongs to the open task whose working copy or temporary folder it, or the nearest process above it, works in (`src/core/placed/workingFolders.ts`), so a test program a task's shell left behind, reparented out of its tree, still counts as that task's.
 A registered root or group decides before any folder does.
 The working folders come from `lsof -d cwd` on a Mac and `/proc/<pid>/cwd` on Linux, are read only when a task here is open, and never cross the connection; an unreadable listing attributes nothing by folder.
-The open tasks come from memory: `PlacedTasks` scans every task folder's `state.json` once, at its first read after a start, and keeps the set current as it makes a task's folder, saves its state or removes it, so a sample reads no task's state.
-A closed task opens no more, so its state is never read again for the set; the folders themselves stay (`docs/task-retention.md`).
-The helper's run and its conversations share the one `PlacedTasks`, so a close the conversations save leaves the set at once.
 Every other process, including simulators started by launchd, remains in everything else.
 Processor use comes from cumulative process-time deltas across the sample, not macOS’s lifetime-average percentage.
 A process missing from the first reading, or reborn under the same number, counts all its processor time when its birth stamp is not earlier than the first reading's wall-clock time, since all that work happened inside the window; the comparison allows the whole second a Mac's `lstart` stamp truncates.
@@ -682,6 +679,10 @@ Those asynchronous reads run serially so a large process table cannot exhaust op
 The birth tick reaches the wall clock through `/proc/uptime`.
 The Mac adapter adds swap occupancy from `vm.swapusage`, independently of installed memory; Linux reads SwapTotal minus SwapFree from `/proc/meminfo`.
 None of these additions changes placement, its margins, sampling cadence or process priority.
+
+The open tasks come from memory: `PlacedTasks` scans every task folder's `state.json` once, at its first read after a start, and keeps the set current as it makes a task's folder, saves its state or removes it, so a sample reads no task's state.
+A closed task opens no more, so its state is never read again for the set; the folders themselves stay (`docs/task-retention.md`).
+The helper's run and its conversations share the one `PlacedTasks`, so a close the conversations save leaves the set at once.
 
 The home tells each memory warning on a computer once: one Activity line naming the computer and what holds the most memory, and one durable first-mate wake, when the warning begins.
 Later readings in the same warning tell nothing more, except a first turn to critical; a missing reading does not establish recovery.
