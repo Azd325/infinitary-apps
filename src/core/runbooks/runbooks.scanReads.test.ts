@@ -127,7 +127,10 @@ describe("the kept runbook scan", () => {
     expect(books.naming()).toBeNull();
     // The parent's watch hears the folder made, after the disk does, which a loaded computer delays past waitFor's default second.
     await vi.waitFor(() => expect(books.naming()?.message).toBe("My names"), { timeout: 4_000 });
-    // From then on the folder's own watch hears edits inside it.
+    // From then on the folder's own watch hears edits inside it. The read that
+    // found the folder kept nothing; this one starts the folder's watch, so the
+    // wait below polls a watch that already exists.
+    books.naming();
     await listening(books, home, join(personal, "probe.txt"));
     namingBookAt(join(personal, "my-names"), "my-names", "My names two");
     await vi.waitFor(() => expect(books.naming()?.message).toBe("My names two"), {
