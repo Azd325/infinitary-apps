@@ -523,6 +523,8 @@ export async function world(
     tools: readonly CrewmateTool[] | undefined = options.tools,
     version = protocolVersion,
   ) => {
+    // A new run hands its conversations a PlacedTasks of its own, later; until then none is read.
+    runTasks = undefined;
     const started = startHelper({
       dataDir,
       say: () => {},
