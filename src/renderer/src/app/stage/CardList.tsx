@@ -201,7 +201,13 @@ export function CardList({
       aria-hidden={resting ? undefined : true}
       // The stage's depth wrapper moves the list (`CardLayer`); this only
       // keeps the keyboard and readers off it while an entry is open.
-      style={{ width, maxWidth: "100%" }}
+      style={
+        {
+          width,
+          maxWidth: "100%",
+          "--card-list-key": listKeyWidth([...entries, ...aside]),
+        } as React.CSSProperties
+      }
     >
       <div
         style={{
@@ -333,7 +339,6 @@ function useCardRow(card: Card): RowFacts {
 function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
   if (!facts.projects) return <TaskKeyText>{facts.key}</TaskKeyText>;
   const shown = facts.projects.slice(0, HEAD_PROJECTS_SHOWN);
-  const more = facts.projects.length - shown.length;
   const strong = { color: "var(--fg-1)", fontWeight: 500 } as const;
   return (
     <span data-card-list-projects="">
@@ -345,10 +350,43 @@ function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
           </span>
         </span>
       ))}
-      {more > 0 && ` · ${m.cardHeadMoreProjects({ count: String(more) })}`}
+      {projectsLead(facts.projects).slice(projectsLead(shown).length)}
       {` · ${facts.key}`}
     </span>
   );
+}
+
+/** The key column's width when every key is a task's: `INF-9854` and First mate fit it. */
+const KEY_WIDTH = 72;
+
+/** The words a first mate card's row puts before First mate, as its head does (#311). */
+function projectsLead(projects: readonly string[]): string {
+  const shown = projects.slice(0, HEAD_PROJECTS_SHOWN);
+  const more = projects.length - shown.length;
+  return [...shown, ...(more > 0 ? [m.cardHeadMoreProjects({ count: String(more) })] : [])].join(
+    " · ",
+  );
+}
+
+/**
+ * The key column's width for these cards: wide enough for the longest first
+ * mate row's projects and First mate, so First mate is never cut off, and
+ * shared by every row, so their titles still line up. The key is mono, so
+ * one character is one `ch`.
+ */
+export function listKeyWidth(cards: readonly { projects?: Card["projects"] }[]): string {
+  const longest = Math.max(
+    0,
+    ...cards.flatMap((card) =>
+      card.projects
+        ? [
+            `${projectsLead(card.projects.map((project) => project.key))} · ${m.crewmateFirstmate()}`
+              .length,
+          ]
+        : [],
+    ),
+  );
+  return longest === 0 ? `${KEY_WIDTH}px` : `max(${KEY_WIDTH}px, ${longest}ch)`;
 }
 
 /** The kind chip's column fits the widest chip, so every row's key and title line up. */
@@ -356,7 +394,7 @@ const CHIP_WIDTH = 104;
 
 const rowGrid: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: `6px ${CHIP_WIDTH}px 72px minmax(0, 1fr) ${QUICK_WIDTH}px`,
+  gridTemplateColumns: `6px ${CHIP_WIDTH}px var(--card-list-key, ${KEY_WIDTH}px) minmax(0, 1fr) ${QUICK_WIDTH}px`,
   alignItems: "center",
   columnGap: "var(--space-3)",
   height: ROW_HEIGHT,
