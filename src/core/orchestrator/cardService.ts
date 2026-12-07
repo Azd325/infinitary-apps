@@ -40,8 +40,7 @@ import type { TaskOriginLine } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
 import { CardRelease } from "./cardRelease";
-import { type CardProjectReads, firstmateCardProjects } from "./cardProjects";
-import { cardShapeMarks } from "./cardShapeMarks";
+import { cardHostMarks } from "./cardProjects";
 import type { CardAuthorRef, CardServiceHost, CardStack, CloseOut } from "./cardStackTypes";
 import { CardStage } from "./cardStage";
 import {
@@ -682,28 +681,13 @@ export class CardService {
           : false,
       };
       const about = this.askedAbout(shown, asked);
-      const projects = firstmateCardProjects(this.projectReads, shown);
       return {
         ...shown,
         ...(about ? { asked: about } : {}),
-        ...cardShapeMarks(this.host.tasks, shown),
-        ...(projects ? { projects } : {}),
+        ...cardHostMarks(this.host.tasks, shown),
       };
     });
   }
-
-  /** What a first mate card's projects are read from (`firstmateCardProjects`). */
-  private readonly projectReads: CardProjectReads = {
-    resolve: (ref) => this.host.tasks.resolve(ref),
-    taskForCard: (cardId) => this.host.tasks.capture.taskForCard(cardId),
-    relatedOf: (recordId) =>
-      this.host.tasks.graph
-        .linksFrom(recordId)
-        // Only the links a card's `related` made (`linkRelated`); the host's own
-        // related links, such as a required action's, name nothing the card did.
-        .filter((link) => link.type === "related" && link.actor === "firstmate")
-        .map((link) => link.toId),
-  };
 
   /** Accept only the released update actually drawn, never an old lifecycle or prepared successor. */
   seenUpdate(cardId: string, lifecycleId: string, updateId: string): void {
