@@ -20,9 +20,12 @@ const DISK_READ_BUDGET_MS = 150;
 export type PathReading = Omit<VolumeSpace, "location"> | null | undefined;
 /**
  * Reads paths whose volume is not known yet, answering them in the order given within
- * `DISCOVERY_TIME_LIMIT_MS`; a path left out of the answer went unanswered.
+ * `DISCOVERY_TIME_LIMIT_MS`; a path left out of the answer went unanswered. `undefined` means
+ * no probe ran, so no path was tried.
  */
-export type DiskDiscovery = (paths: readonly string[]) => Promise<ReadonlyMap<string, PathReading>>;
+export type DiskDiscovery = (
+  paths: readonly string[],
+) => Promise<ReadonlyMap<string, PathReading> | undefined>;
 
 /** The discovery process's last message, after every path it could answer. */
 export const DISCOVERY_DONE = "done";
@@ -52,28 +55,74 @@ function readPath(path: string): Promise<PathReading> {
   });
 }
 
-let strandedWorkers = 0;
+/** Starts one probe of `paths`, passing on each message and its exit; the answer stops it. */
+export type DiscoveryStart = (
+  paths: readonly string[],
+  message: (message: unknown) => void,
+  exited: () => void,
+) => () => void;
 
-/** Without Electron, a worker reads the list; one blocked past the time limit cannot be stopped. */
-function readPaths(paths: readonly string[]): Promise<ReadonlyMap<string, PathReading>> {
-  return new Promise((resolve) => {
-    const answers = new Map<string, PathReading>();
-    if (strandedWorkers >= DISCOVERY_STRANDED_LIMIT) return resolve(answers);
-    strandedWorkers++;
+/**
+ * The discovery probes still alive. A probe past its time limit is asked to stop, and the path it
+ * was stuck on goes to no other probe until it exits, so only different stuck paths take slots.
+ */
+export class DiscoveryProbes {
+  private running = 0;
+  private readonly held = new Set<string>();
+
+  constructor(private readonly start: DiscoveryStart) {}
+
+  readonly discover: DiskDiscovery = (paths) => {
+    if (this.running >= DISCOVERY_STRANDED_LIMIT) return Promise.resolve(undefined);
+    const sent = paths.filter((path) => !this.held.has(path));
+    if (!sent.length) return Promise.resolve(new Map());
+    this.running++;
+    return new Promise((resolve) => {
+      const answers = new Map<string, PathReading>();
+      let stuck: string | undefined;
+      let stop = () => {};
+      const timer = setTimeout(() => {
+        stuck = sent.find((path) => !answers.has(path));
+        if (stuck) this.held.add(stuck);
+        stop();
+        resolve(new Map(answers));
+      }, DISCOVERY_TIME_LIMIT_MS);
+      timer.unref();
+      const exited = () => {
+        this.running--;
+        if (stuck) this.held.delete(stuck);
+        clearTimeout(timer);
+        resolve(answers);
+      };
+      try {
+        stop = this.start(
+          sent,
+          (message) => {
+            const answer = pathAnswer(message);
+            if (answer) answers.set(answer[0], answer[1]);
+            if (message === DISCOVERY_DONE || answers.size >= sent.length) stop();
+          },
+          exited,
+        );
+      } catch {
+        // No probe started, so no path was tried.
+        this.running--;
+        clearTimeout(timer);
+        resolve(undefined);
+      }
+    });
+  };
+}
+
+/** Without Electron, a worker reads the list; one blocked in a read cannot be stopped. */
+function workerProbes(): DiskDiscovery {
+  return new DiscoveryProbes((paths, message, exited) => {
     const worker = new Worker(READ_VOLUME, { eval: true, workerData: paths, env: hostEnv() });
     worker.unref();
-    const timer = setTimeout(() => resolve(new Map(answers)), DISCOVERY_TIME_LIMIT_MS);
-    timer.unref();
-    worker.on("message", (message: unknown) => {
-      const answer = pathAnswer(message);
-      if (answer) answers.set(answer[0], answer[1]);
-    });
-    worker.once("exit", () => {
-      strandedWorkers--;
-      clearTimeout(timer);
-      resolve(answers);
-    });
-  });
+    worker.on("message", message);
+    worker.once("exit", exited);
+    return () => void worker.terminate();
+  }).discover;
 }
 
 type Placed = { device: bigint; mountIdentity: string };
@@ -104,7 +153,7 @@ export class DiskVolumeReader {
   private checkedAt = Number.NEGATIVE_INFINITY;
   private round?: { key: string; promise: Promise<VolumeRead> };
 
-  constructor(private readonly discover: DiskDiscovery = readPaths) {}
+  constructor(private readonly discover: DiskDiscovery = workerProbes()) {}
 
   /** One folder read now on a thread of its own, unanswered past the round budget. */
   async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
@@ -171,8 +220,12 @@ export class DiskVolumeReader {
     this.discovering = true;
     for (const path of paths) this.tried.add(path);
     return this.discover(paths)
-      .catch((): ReadonlyMap<string, PathReading> => new Map())
+      .catch(() => undefined)
       .then((answers) => {
+        if (!answers) {
+          for (const path of paths) this.tried.delete(path);
+          return;
+        }
         let blocking = true;
         for (const path of paths) {
           if (answers.has(path)) {

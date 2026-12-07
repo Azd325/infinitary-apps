@@ -8,7 +8,9 @@ import { hostEnv } from "../hostEnv";
 import type { DiskTaskFolders } from "./diskFolders";
 import { READ_VOLUME } from "./diskVolumeProbe";
 import {
+  DISCOVERY_STRANDED_LIMIT,
   DISK_RECHECK_MS,
+  DiscoveryProbes,
   type DiskPath,
   DiskVolumeReader,
   type PathReading,
@@ -18,7 +20,8 @@ import { diskPaths } from "./diskWatch";
 
 /**
  * INF-9323's approved plan, part disk-once-per-volume: free space is read once per volume, a
- * missing folder is remembered, and only a folder not yet placed on a volume starts discovery.
+ * missing folder is remembered, and between 30-second rechecks only a folder not yet placed on a
+ * volume starts discovery.
  * These cases read a real folder tree. Discovery is the app's killable process in production;
  * here it is the same probe in a worker, which counts each batch it is asked for and its paths.
  * `blockAt` stands for a folder whose read never returns: the batch's answers stop before it, as
@@ -201,7 +204,7 @@ describe("reading free space once per volume", () => {
     },
   );
 
-  // Review finding on this change: a folder that blocks discovery held back every folder after it.
+  // A folder whose read never returns holds back only itself, never the folders listed after it.
   it.skipIf(process.platform !== "darwin" && process.platform !== "linux")(
     "holds back only the folder that blocks discovery and reads the folders after it",
     async () => {
@@ -248,5 +251,34 @@ describe("reading free space once per volume", () => {
     const [watch, pause] = await Promise.all([reader.read(paths), reader.read(paths)]);
     expect(pause).toBe(watch);
     expect(discovery.batches).toHaveLength(1);
+  });
+});
+
+describe("discovery probes stuck in a read", () => {
+  // A folder whose read never returns keeps its probe alive past the kill; sending it again would
+  // strand one more probe at every recheck until no discovery could start.
+  it("send a stuck folder to no new probe while the one stuck on it lives", async () => {
+    const home = scratchDir("infinitary-disk-stuck-");
+    const stuck = join(home, "stuck");
+    mkdirSync(stuck);
+    const sent: string[][] = [];
+    const probes = new DiscoveryProbes((paths, message, exited) => {
+      sent.push([...paths]);
+      const stop = paths.indexOf(stuck);
+      const read = stop < 0 ? paths : paths.slice(0, stop);
+      const worker = new Worker(READ_VOLUME, { eval: true, workerData: read, env: hostEnv() });
+      worker.on("message", message);
+      // A probe holding the stuck folder never exits, whatever it is asked.
+      if (stop < 0) worker.once("exit", exited);
+      return () => {};
+    });
+    expect(await probes.discover([stuck])).toEqual(new Map());
+    for (let recheck = 0; recheck <= DISCOVERY_STRANDED_LIMIT; recheck++) {
+      const folder = join(home, `task-${recheck}`);
+      mkdirSync(folder);
+      const answers = await probes.discover([stuck, folder]);
+      expect(answers?.get(folder)).toMatchObject({ freeBytes: expect.any(Number) });
+    }
+    expect(sent.slice(1).every((paths) => !paths.includes(stuck))).toBe(true);
   });
 });
