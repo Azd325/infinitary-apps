@@ -324,7 +324,7 @@ A page may open another window - a sign-in, a bank's check - and it opens inside
 A browser holds at most two pages (`TASK_BROWSER_PAGES_MAX`); a window a page opens past that, or at an address a page may not reach, is refused and named in the next answer.
 The new page becomes the current one: the crewmate's next answer says the page opened a second page and at which site, and its commands act on it.
 With two pages every answer says which page it reads (`page: 2 of 2`) and names the other; `infinitary-browser-axi selectpage` switches, and each page keeps its own refs, refused on the other page with words saying to switch.
-A second page that closes itself, as a bank's check does once answered, goes, and the crewmate's commands return to the first; `infinitary-browser-axi closepage 2` closes it, and the first page goes only with the browser.
+A second page that closes itself, as a bank's check does once answered, or stops working, goes, and the crewmate's commands return to the first; `infinitary-browser-axi closepage 2` closes it, and the first page goes only with the browser.
 A page another page opened is its own hidden window, made the same way as the first (`drivePage`, `src/main/host/taskBrowser.ts`).
 
 The captain's view watches the current page, and the card's tab strip names each page Browser and its title ("The view").
