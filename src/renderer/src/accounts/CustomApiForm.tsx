@@ -45,7 +45,9 @@ import {
 import {
   CustomListedLevels,
   CustomReasoningDetail,
+  CustomReasoningHint,
   CustomReasoningPicker,
+  CustomReasoningRefused,
   canFindCustomReasoning,
 } from "./CustomReasoningStatus";
 import { type CustomApiClient, hereClient } from "./customApiClient";
@@ -115,7 +117,7 @@ type Field =
   | "models"
   | "save";
 type Errors = Partial<Record<Field, string>>;
-type RowError = { text: string; at: "id" | "sizes" | "model" | "price" };
+type RowError = { text: string; at: "id" | "sizes" | "model" | "price" | "reasoning" };
 /** An approval holds for the address it was given for, and returns with that address. */
 type Approvals = { http?: string; storage?: string; certificates?: string; exception?: string };
 
@@ -809,6 +811,7 @@ export function CustomApiForm({
           ...answered(read),
           listed: Boolean(result.listed),
           ...(result.view?.mode || network ? { network: result.view?.mode ?? network } : {}),
+          profiles,
         };
         // A server with no model list still saves: its models' checks tell.
         let noListHint: PlacedFailure | undefined;
@@ -889,7 +892,7 @@ export function CustomApiForm({
               if (placed.at === "row")
                 rows[row.uiId] = {
                   text: placed.text,
-                  at: category === "limits" ? "sizes" : "model",
+                  at: placed.reasoning ? "reasoning" : category === "limits" ? "sizes" : "model",
                 };
               // Checks still in flight when one stops may fail the same way; the first says why.
               else if (!stopped) {
@@ -1506,8 +1509,9 @@ export function CustomApiForm({
                 {models.map((model, index) => {
                   const dot = ROW_DOT[model.state ?? "none"];
                   const name = model.id.trim() || m.accountsCustomApiThisModelLower();
+                  const rowError = rowErrors[model.uiId];
                   const stated = defined?.models.find((entry) => entry.id === model.id.trim());
-                  const sizesFailed = rowErrors[model.uiId]?.at === "sizes";
+                  const sizesFailed = rowError?.at === "sizes";
                   return (
                     <div
                       className="fm-custom-row"
@@ -1528,7 +1532,7 @@ export function CustomApiForm({
                         spellCheck={false}
                         autoComplete="off"
                         aria-label={m.accountsCustomApiModelId()}
-                        invalid={rowErrors[model.uiId]?.at === "id"}
+                        invalid={rowError?.at === "id"}
                         disabled={locked}
                         value={model.id}
                         onChange={(event) => changeModel(model.uiId, { id: event.target.value })}
@@ -1593,14 +1597,7 @@ export function CustomApiForm({
                           profiles={profiles}
                           protocol={protocol}
                           locked={locked}
-                          onPick={(choice) =>
-                            changeModel(model.uiId, {
-                              ...choice,
-                              profileChosen: true,
-                              statedReasoning: undefined,
-                              cacheRetention: customDefaultCacheRetention(protocol),
-                            })
-                          }
+                          onPick={(change) => changeModel(model.uiId, change)}
                         />
                         <CustomCacheField
                           name={name}
@@ -1611,15 +1608,12 @@ export function CustomApiForm({
                           locked={locked}
                           onChange={(cacheRetention) => changeModel(model.uiId, { cacheRetention })}
                         />
-                        <p className="fm-custom-hint">
-                          {!defined &&
-                          !model.reasoningProfile &&
-                          model.reasoningChoice !== "own" &&
-                          (model.statedReasoning?.discovered ||
-                            canFindCustomReasoning(model, profiles, protocol))
-                            ? m.accountsCustomApiFindReasoningHint()
-                            : m.accountsCustomApiCapabilityHint()}
-                        </p>
+                        <CustomReasoningRefused
+                          text={rowError?.at === "reasoning" ? rowError.text : undefined}
+                          locked={locked}
+                          onFind={(change) => changeModel(model.uiId, change)}
+                        />
+                        <CustomReasoningHint {...{ model, profiles, protocol }} defined={locked} />
                         {!defined && (
                           <CustomListedLevels
                             model={model}
@@ -1645,13 +1639,13 @@ export function CustomApiForm({
                           idPrefix={`${id}-model-${index}`}
                           name={model.name ?? ""}
                           prices={model.prices}
-                          invalid={rowErrors[model.uiId]?.at === "price"}
+                          invalid={rowError?.at === "price"}
                           onChange={(change) => describeModel(model.uiId, change)}
                         />
                       </fieldset>
-                      {rowErrors[model.uiId] && (
+                      {rowError && rowError.at !== "reasoning" && (
                         <p role="alert" className="fm-custom-field-error fm-custom-row-error">
-                          {rowErrors[model.uiId]?.text}
+                          {rowError.text}
                         </p>
                       )}
                     </div>
