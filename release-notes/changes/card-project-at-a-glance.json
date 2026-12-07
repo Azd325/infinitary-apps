@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "cards",
       "title": "See which project a card is about at a glance",
-      "body": "Every task key in a card's head, its title and thread, a task's record and Settings is now two links: its project part, such as INF, and its number. The project part reads brighter than the number, so cards from several projects are easy to tell apart. Point at the project part, or reach it with Tab, to see the project's name, how many of its tasks wait on you, work or sit idle, and its repositories when it has more than one. The number still shows the task's summary, and a click on either part opens the task.",
+      "body": "Every task key in a card's head, its title and thread, a task's record and Settings is now two links: its project part, such as INF, and its number. The project part reads brighter than the number, so cards from several projects are easy to tell apart. Point at the project part, or reach it with Tab, to see the project's name, how many of its tasks wait on you, work or sit idle, and its repositories when it has more than one. The number still shows the task's summary, and a click on either part opens the task. A card your first mate writes now names the projects of the tasks it acts on or mentions before first mate, such as APP · WEB, each with the same summary.",
       "picture": {
         "dark": "card-project-at-a-glance-dark.webp",
         "light": "card-project-at-a-glance-light.webp",

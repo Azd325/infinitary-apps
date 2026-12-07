@@ -62,6 +62,8 @@ Su parte de proyecto, `WEB`, es más brillante que su número, así que ves de u
 Señala la parte de proyecto, o llega a ella con Tab, para ver el nombre del proyecto, cuántas de sus tareas te esperan, trabajan ahora o están inactivas, y sus repositorios cuando tiene más de uno.
 Señala el número para ver el resumen de la tarea.
 Hacer clic en cualquiera de las dos partes, o pulsar Enter sobre ella, abre la tarea.
+Una tarjeta que escribe tu primer oficial no nombra ninguna tarea en su línea superior. En su lugar nombra los proyectos de las tareas sobre las que actúa o que menciona, como `APP · WEB · first mate`, y una cuenta como `+1` para los proyectos después de los dos primeros.
+Señala un proyecto, o llega a él con Tab, para ver su resumen; hacer clic en él abre la tarea de ese proyecto.
 
 ## La lista {#the-list}
 

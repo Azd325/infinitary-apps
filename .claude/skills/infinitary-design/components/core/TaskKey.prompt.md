@@ -11,7 +11,7 @@ One rule, one summary and one way of opening serve every place; a card body's ke
   Both parts are named by the whole key, so a screen reader hears `INF-9854` on either one, never a fragment.
   In a dense list the project part reads at full strength, `--fg-1` at weight 500, and the number keeps the list's dim mono, so a card's project reads at a glance; in words both parts are the body's links.
   On a task's own record the number part stays text and the project part links; a click on it leaves the record as it is.
-  A row that is itself one control, such as a Cards list row, draws its key in the same look as text.
+  A row that is itself one control, such as a Cards list row, draws its key in the same look as text, and a first mate card's row its projects before First mate, as its head does.
   A card body's keys and a panel's keys are still one link each.
 
 - **Which words.**
@@ -23,6 +23,9 @@ One rule, one summary and one way of opening serve every place; a card body's ke
   A card about a task leads its head's meta line with that task's key, in the quiet look and its two parts, then a middle dot and the meta words: `INF-358 · Open the waiting decision from the Tasks panel`.
   Every card about a task has it the same way - a crewmate's card and the app's own cards about a task, the stuck-task card, a required action, a closing note and a sign-in asked for a task.
   A card the first mate writes is its own and draws no key in its head, even a decision whose buttons act on a task: it names its tasks in its words, where each key is a link.
+  Its head names their projects instead (#311), before the meta words: the project of the task its buttons act on, then those of the tasks it names, one each, as project parts alone - `INF · first mate`, `INF · DOP · first mate`, and past two `INF · DOP · +1 · first mate`.
+  Each is a Tab stop in the project part's look, named "Project INF": its rest opens the project's summary and lights its crew, and a click or Enter opens the record of the task that brought it in, in front of the card. `+1` is text.
+  A first mate card about no task keeps its head as it was: `first mate`.
   A card about no task - a provider's or a forge's sign-in - draws no key either.
   The meta words never repeat the key: the stuck-task card, whose title already names its task, has none, so its head reads the key alone (INF-418).
   The key keeps its whole width; the meta words beside it give way.

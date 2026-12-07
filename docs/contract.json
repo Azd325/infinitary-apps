@@ -28199,6 +28199,28 @@
               "type": "boolean",
               "const": true
             },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "key",
+                  "taskId"
+                ]
+              }
+            },
             "seen": {
               "type": "boolean"
             },
@@ -29749,6 +29771,28 @@
               "unsafeData": {
                 "type": "boolean",
                 "const": true
+              },
+              "projects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "taskId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "projectId",
+                    "key",
+                    "taskId"
+                  ]
+                }
               },
               "seen": {
                 "type": "boolean"
@@ -139352,6 +139396,28 @@
             "unsafeData": {
               "type": "boolean",
               "const": true
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "key",
+                  "taskId"
+                ]
+              }
             },
             "seen": {
               "type": "boolean"

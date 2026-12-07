@@ -62,6 +62,8 @@ A parte do projeto, `WEB`, fica mais clara que o número, então você vê de re
 Aponte para a parte do projeto, ou chegue a ela com Tab, para ver o nome do projeto, quantas tarefas dele aguardam você, trabalham agora ou estão ociosas, e seus repositórios quando ele tem mais de um.
 Aponte para o número para ver o resumo da tarefa.
 Clicar em qualquer uma das partes, ou pressionar Enter nela, abre a tarefa.
+Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP · WEB · first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
+Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele abre a tarefa daquele projeto.
 
 ## A lista {#the-list}
 

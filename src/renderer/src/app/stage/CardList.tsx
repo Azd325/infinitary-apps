@@ -4,6 +4,7 @@ import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useCardTask } from "../../cards/cardTask";
+import { HEAD_PROJECTS_SHOWN } from "../../cards/TaskKey";
 import { taskKeyIndex } from "../../cards/taskLinks";
 import { cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
@@ -300,19 +301,54 @@ export function CardList({
 type RowFacts = {
   chip: { label: string; tone: BadgeTone };
   key: string;
+  /** A first mate card's projects' keys, read before its key (#311). */
+  projects?: readonly string[];
   title: string;
   task: string;
 };
 
-/** What a card's row says: its kind, its task's key or the first mate, its title and its task's. */
+/**
+ * What a card's row says: its kind, its task's key or the first mate after
+ * the projects it is about, its title and its task's.
+ */
 function useCardRow(card: Card): RowFacts {
   const task = useCardTask(card);
+  const firstmate = firstmateOwnCard(card);
   return {
     chip: cardKindChip(card.ended ? "ended" : cardPresentation(card)),
-    key: firstmateOwnCard(card) ? m.crewmateFirstmate() : (task?.key ?? ""),
+    key: firstmate ? m.crewmateFirstmate() : (task?.key ?? ""),
+    ...(firstmate && card.projects
+      ? { projects: card.projects.map((project) => project.key) }
+      : {}),
     title: card.title,
     task: task?.title ?? "",
   };
+}
+
+/**
+ * A row's key as text (a row is one control): a task's key in its split
+ * look, or a first mate card's projects in the project part's look, as its
+ * head reads them (`CardProjectParts`), then First mate.
+ */
+function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
+  if (!facts.projects) return <TaskKeyText>{facts.key}</TaskKeyText>;
+  const shown = facts.projects.slice(0, HEAD_PROJECTS_SHOWN);
+  const more = facts.projects.length - shown.length;
+  const strong = { color: "var(--fg-1)", fontWeight: 500 } as const;
+  return (
+    <span data-card-list-projects="">
+      {shown.map((key, index) => (
+        <span key={key}>
+          {index > 0 && " · "}
+          <span data-project-key-part={key} style={strong}>
+            {key}
+          </span>
+        </span>
+      ))}
+      {more > 0 && ` · ${m.cardHeadMoreProjects({ count: String(more) })}`}
+      {` · ${facts.key}`}
+    </span>
+  );
 }
 
 /** The kind chip's column fits the widest chip, so every row's key and title line up. */
@@ -472,6 +508,7 @@ function ListRow({
         )}
       </span>
       <span
+        data-list-row-key=""
         style={{
           ...ellipsis,
           fontFamily: "var(--font-mono)",
@@ -479,7 +516,7 @@ function ListRow({
           color: "var(--fg-3)",
         }}
       >
-        <TaskKeyText>{facts.key}</TaskKeyText>
+        <RowKey facts={facts} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)" }}>
         <span
@@ -597,6 +634,7 @@ function AsideRow({
         </Badge>
       </span>
       <span
+        data-list-row-key=""
         style={{
           ...ellipsis,
           fontFamily: "var(--font-mono)",
@@ -604,7 +642,7 @@ function AsideRow({
           color: "var(--fg-3)",
         }}
       >
-        <TaskKeyText>{row.key}</TaskKeyText>
+        <RowKey facts={row} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
         {row.title}

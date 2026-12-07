@@ -62,6 +62,8 @@ Sa partie projet, `WEB`, est plus vive que son numéro : vous voyez d’un coup 
 Pointez la partie projet, ou rejoignez-la avec Tab, pour voir le nom du projet, combien de ses tâches vous attendent, travaillent ou sont inactives, et ses dépôts s’il en a plusieurs.
 Pointez le numéro pour voir le résumé de la tâche.
 Un clic sur l’une ou l’autre partie, ou Entrée dessus, ouvre la tâche.
+Une carte écrite par votre second ne nomme aucune tâche dans sa ligne du haut. Elle nomme à la place les projets des tâches sur lesquelles elle agit ou qu’elle mentionne, comme `APP · WEB · first mate`, et un nombre comme `+1` pour les projets au-delà des deux premiers.
+Pointez un projet, ou rejoignez-le avec Tab, pour voir son résumé ; un clic dessus ouvre la tâche de ce projet.
 
 ## La liste {#the-list}
 
