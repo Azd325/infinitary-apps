@@ -343,6 +343,7 @@
         "!src/core/antigravity/antigravityAccount.integration.test.ts",
         "!src/core/antigravity/antigravityHelper.integration.test.ts",
         "!src/core/antigravity/antigravityHome.integration.test.ts",
+        "!src/core/routing/workComputerModels.integration.test.ts",
         "!src/core/antigravity/antigravityOffers.integration.test.ts",
         "!src/core/antigravity/antigravityPlaced.integration.test.ts",
         "!src/core/antigravity/antigravitySeat.integration.test.ts",
