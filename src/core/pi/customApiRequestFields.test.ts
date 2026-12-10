@@ -168,8 +168,20 @@ describe("the import check and the request fields", () => {
     expect(replayed.every((message) => message.tool_call_id === signed)).toBe(true);
   });
 
+  it("passes a signed tool call id whose signature is 6,700 characters, as a long crewmate session returns", async () => {
+    const signed = `call_1514954686452964344__thought__${"AY89a1/Ccpp30me8mb+S0Wb7Lsdt36FkK5b4otJI1p4lMsQ".repeat(139)}A=`;
+    expect(signed.length - "call_1514954686452964344__thought__".length).toBeGreaterThan(6000);
+    const { requests, makeTransport } = gateway(signed);
+    await checkCustomApiModel(candidate(), undefined, makeTransport);
+    const replayed = requests
+      .flatMap((body) => body.messages as { role: string; tool_call_id?: string }[])
+      .filter((message) => message.role === "tool");
+    expect(replayed.length).toBeGreaterThan(0);
+    expect(replayed.every((message) => message.tool_call_id === signed)).toBe(true);
+  });
+
   it.each([
-    ["longer than 2048 characters", `call_1__thought__${"A".repeat(2049)}`],
+    ["longer than 65536 characters", `call_1__thought__${"A".repeat(65537)}`],
     ["holding a space", "call_1__thought__AAAA BBBB"],
     ["holding a quote", 'call_1__thought__AAAA"BBBB'],
   ])("still refuses a thought-signed tool call id %s", async (_name, bad) => {
