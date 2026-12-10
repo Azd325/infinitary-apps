@@ -241,7 +241,6 @@ export const CUSTOM_RESERVED_REQUEST_KEYS = [
   "metadata",
   "prompt_cache_key",
 ] as const;
-const REQUEST_PARAMS_MAX_JSON = 8192;
 const customRequestParamsSchema = z
   .record(z.string().min(1).max(64), z.json())
   .refine(
@@ -249,11 +248,7 @@ const customRequestParamsSchema = z
       !Object.keys(params).some((key) =>
         (CUSTOM_RESERVED_REQUEST_KEYS as readonly string[]).includes(key),
       ),
-    { message: "reserved request key" },
-  )
-  .refine((params) => JSON.stringify(params).length <= REQUEST_PARAMS_MAX_JSON, {
-    message: "request fields too large",
-  });
+  );
 /**
  * Pi's own per-model request settings a connection file may keep: the output
  * limit's field name (`compat.maxTokensField`, Chat only) and the fields

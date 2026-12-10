@@ -474,9 +474,12 @@ A model's check sends a picture only when its `input` names `image`.
 
 A model keeps three of Pi's own request settings, saved on the model as `requestFields` (`customRequestFieldsSchema`, `src/shared/customApi.ts`):
 
-- `compat.maxTokensField`, `max_tokens` or `max_completion_tokens`, on `openai-completions` only, with or without reasoning. It names the body field that carries the output limit; on Responses and Messages the key is listed as not used, since those protocols have their own field. Any other value refuses the connection.
+- `compat.maxTokensField`, `max_tokens` or `max_completion_tokens`, on `openai-completions` only, with or without reasoning.
+  It names the body field that carries the output limit; on Responses and Messages the key is listed as not used, since those protocols have their own field.
+  Any other value refuses the connection.
 - `samplingParams`, fields merged into every request body, on `openai-completions` and `openai-responses`.
-- `samplingParamsByThinkingLevel`, fields merged for the reasoning level the request sends, on the same two protocols. Pi merges them after `samplingParams`, last of all.
+- `samplingParamsByThinkingLevel`, fields merged for the reasoning level the request sends, on the same two protocols.
+  Pi merges them after `samplingParams`, last of all.
 
 A LiteLLM proxy in front of Vertex AI that refuses `reasoning_effort` for a Gemini model takes the level in `thinking_config`: the entry sets `compat.supportsReasoningEffort` to `false` and gives each level its own `{ "thinking_config": { "thinking_level": "high" } }` block.
 `customPiModel` applies the fields on the Pi model, so the import check and every real request send the same body.
@@ -486,7 +489,6 @@ On `anthropic-messages`, Pi ignores sampling settings and they stay listed as no
 
 A key the request policy owns is dropped and listed as not used, named with its path, such as `samplingParams.messages`: `model`, `stream`, `stream_options`, `messages`, `input`, `instructions`, `tools`, `tool_choice`, `max_tokens`, `max_completion_tokens`, `max_output_tokens`, `store`, `previous_response_id`, `conversation`, `background`, `service_tier`, `metadata` and `prompt_cache_key` (`CUSTOM_RESERVED_REQUEST_KEYS`).
 Pi merges sampling fields over the named request fields, so without this a file could replace the conversation or the output limit.
-The fields are bounded to 8 KiB of JSON per block.
 
 The account owner (`CustomApiAccountOwner.applyDefinition`) compares each good reading with what was approved:
 

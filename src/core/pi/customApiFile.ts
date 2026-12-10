@@ -309,7 +309,9 @@ function requestFieldsOf(
       for (const [level, value] of Object.entries(raw.samplingParamsByThinkingLevel)) {
         if (!(CUSTOM_THINKING_LEVELS as readonly string[]).includes(level)) throw new Invalid();
         const kept = unreserved(value, `samplingParamsByThinkingLevel.${level}`);
-        if (kept) levels[level as (typeof CUSTOM_THINKING_LEVELS)[number]] = kept;
+        if (kept)
+          levels[level as (typeof CUSTOM_THINKING_LEVELS)[number]] =
+            kept as CustomRequestFields["samplingParams"];
       }
       if (Object.keys(levels).length) fields.samplingParamsByThinkingLevel = levels;
     }
