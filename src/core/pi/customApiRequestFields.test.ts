@@ -123,7 +123,7 @@ describe("the import check and the request fields", () => {
     } as const;
   }
 
-  function gateway() {
+  function gateway(callId?: string) {
     const requests: Record<string, unknown>[] = [];
     const makeTransport = (): CustomApiTransport => ({
       async request(operation, raw) {
@@ -134,7 +134,7 @@ describe("the import check and the request fields", () => {
           return new Response("reasoning_effort is not supported", { status: 400 });
         const reply = JSON.stringify(body.messages).includes('"role":"tool"')
           ? customChatText(token)
-          : customChatCall("firstmate_echo", JSON.stringify({ text: token }));
+          : customChatCall("firstmate_echo", JSON.stringify({ text: token }), callId);
         return new Response(chatFrame({ reasoning_content: "thinking" }) + reply, {
           headers: { "Content-Type": "text/event-stream" },
         });
@@ -155,6 +155,17 @@ describe("the import check and the request fields", () => {
     );
     expect(requests.every((body) => typeof body.max_completion_tokens === "number")).toBe(true);
     expect(requests.some((body) => body.max_tokens !== undefined)).toBe(false);
+  });
+
+  it("passes when the gateway signs the tool call id, and replays that id unchanged", async () => {
+    const signed = `call_1514954686452964344__thought__${"AY89a1/Ccpp30me8mb+S0Wb7Lsdt36FkK5b4otJI1p4lMsQ".repeat(14)}A=`;
+    const { requests, makeTransport } = gateway(signed);
+    await checkCustomApiModel(candidate(), undefined, makeTransport);
+    const replayed = requests
+      .flatMap((body) => body.messages as { role: string; tool_call_id?: string }[])
+      .filter((message) => message.role === "tool");
+    expect(replayed.length).toBeGreaterThan(0);
+    expect(replayed.every((message) => message.tool_call_id === signed)).toBe(true);
   });
 
   it("changes the fingerprint when a request field changes", () => {

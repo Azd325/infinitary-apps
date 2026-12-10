@@ -99,7 +99,14 @@ function assertCustomGeneration(input: CustomGeneration): void {
 }
 
 export const customToolName = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
-export const customCallId = /^[A-Za-z0-9_-]{1,128}(?:\|[A-Za-z0-9_+/=.-]{1,512})?$/;
+/**
+ * A call id is a short name, then optionally Pi's `|` item part or LiteLLM's
+ * `__thought__` signature: a LiteLLM proxy in front of Vertex AI writes a
+ * Gemini thought signature into the id, base64 of up to about 2 KiB, and
+ * needs the id back unchanged to read it.
+ */
+export const customCallId =
+  /^[A-Za-z0-9_-]{1,128}(?:\|[A-Za-z0-9_+/=.-]{1,512}|__thought__[A-Za-z0-9_+/=.-]{1,2048})?$/;
 const toolName = customToolName;
 
 function assertPairedHistory(messages: readonly Message[]): void {

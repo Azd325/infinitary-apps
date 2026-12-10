@@ -568,3 +568,6 @@ A local HTTPS peer must verify under those normal roots; local HTTP remains expl
 Public/loopback HTTPS desktop fixtures emulate a normally trusted HTTPS peer at the connector while asserting the original strict TLS options and validated class.
 Private desktop TLS and packaged CA fixtures retain actual verification.
 No production policy is loosened or test seam exposed by the UI.
+
+A LiteLLM proxy in front of Vertex AI writes the model's signed thinking into each tool call id, as `<name>__thought__<base64>` up to about 2 KiB.
+The check and the session accept such an id and send it back unchanged.
