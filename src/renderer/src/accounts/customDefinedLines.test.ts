@@ -1,29 +1,20 @@
+import { customFileDefinitionSchema } from "@shared/customApiFile";
 import { describe, expect, it } from "vitest";
-import { readCustomApiFile } from "../../../core/pi/customApiFile";
 import { checkedFromSource, fileModelFacts } from "./customDefinedLines";
 
-const fileText = JSON.stringify({
-  providers: {
-    litellm: {
-      baseUrl: "https://proxy.example.com/v1",
-      api: "openai-completions",
-      models: [
-        {
-          id: "gemini-model",
-          compat: { maxTokensField: "max_completion_tokens" },
-          samplingParamsByThinkingLevel: { high: { thinking_config: { thinking_level: "high" } } },
-        },
-      ],
-    },
-  },
-});
-const definition = readCustomApiFile(fileText).connections[0]?.definition;
-const line = definition?.models[0];
-if (!line) throw new Error("Expected the file's model");
 const requestFields = {
   maxTokensField: "max_completion_tokens",
   samplingParamsByThinkingLevel: { high: { thinking_config: { thinking_level: "high" } } },
-};
+} as const;
+const definition = customFileDefinitionSchema.parse({
+  label: "litellm",
+  baseUrl: "https://proxy.example.com/v1",
+  protocol: "openai-completions",
+  headers: [],
+  models: [{ id: "gemini-model", context: 0, output: 0, input: ["text"], requestFields }],
+});
+const line = definition.models[0];
+if (!line) throw new Error("Expected the file's model");
 
 describe("a model line approved from the connection file", () => {
   it("carries the file's request fields into the saved model", () => {
