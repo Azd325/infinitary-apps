@@ -1,0 +1,170 @@
+import { describe, expect, it } from "vitest";
+import { chatFrame, customChatCall, customChatText } from "../../../tests/helpers/customApiDialect";
+import { checkCustomApiModel, customModelFingerprint } from "./customApiCheck";
+import { readCustomApiFile } from "./customApiFile";
+import { customStatedCapabilities } from "./customApiModels";
+import type { CustomApiTransport } from "./customApiTransport";
+
+const token = "FIRSTMATE_CUSTOM_API_OK";
+const levels = {
+  off: null,
+  minimal: null,
+  low: "low",
+  medium: "medium",
+  high: "high",
+  xhigh: null,
+  max: null,
+};
+const perLevel = Object.fromEntries(
+  ["low", "medium", "high"].map((level) => [level, { thinking_config: { thinking_level: level } }]),
+);
+const gemini = {
+  id: "gemini-model",
+  reasoning: true,
+  thinkingLevelMap: levels,
+  compat: { supportsReasoningEffort: false, maxTokensField: "max_completion_tokens" },
+  samplingParamsByThinkingLevel: perLevel,
+};
+const read = (api: string, model: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+  readCustomApiFile(
+    JSON.stringify({
+      providers: {
+        litellm: { baseUrl: "https://proxy.example.com/v1", api, models: [model], ...extra },
+      },
+    }),
+  ).connections[0];
+
+describe("a connection file's maxTokensField and sampling parameters", () => {
+  it("keeps Pi's maxTokensField and per-level fields on a Chat model that reasons", () => {
+    const connection = read("openai-completions", gemini);
+    expect(connection?.warnings).toEqual([]);
+    expect(connection?.definition?.models[0]).toMatchObject({
+      statedReasoning: { compat: { supportsReasoningEffort: false } },
+      requestFields: {
+        maxTokensField: "max_completion_tokens",
+        samplingParamsByThinkingLevel: perLevel,
+      },
+    });
+  });
+
+  it("keeps maxTokensField and samplingParams on a Chat model with no reasoning", () => {
+    const connection = read("openai-completions", {
+      id: "plain",
+      compat: { maxTokensField: "max_completion_tokens" },
+      samplingParams: { top_p: 0.9 },
+    });
+    expect(connection?.warnings).toEqual([]);
+    expect(connection?.definition?.models[0]?.requestFields).toEqual({
+      maxTokensField: "max_completion_tokens",
+      samplingParams: { top_p: 0.9 },
+    });
+  });
+
+  it("keeps samplingParams on Responses but says maxTokensField is unused there", () => {
+    const connection = read("openai-responses", {
+      id: "r",
+      compat: { maxTokensField: "max_tokens" },
+      samplingParams: { top_p: 0.9 },
+    });
+    expect(connection?.warnings).toEqual([
+      { kind: "unused", key: "compat.maxTokensField", model: "r" },
+    ]);
+    expect(connection?.definition?.models[0]?.requestFields).toEqual({
+      samplingParams: { top_p: 0.9 },
+    });
+  });
+
+  it("still says Messages ignores sampling parameters", () => {
+    const connection = read("anthropic-messages", { id: "m", samplingParams: { top_p: 0.9 } });
+    expect(connection?.warnings).toEqual([{ kind: "sampling", key: "samplingParams", model: "m" }]);
+    expect(connection?.definition?.models[0]?.requestFields).toBeUndefined();
+  });
+
+  it("drops the keys the request policy owns and names each one", () => {
+    const connection = read("openai-completions", {
+      id: "c",
+      samplingParams: { messages: [], top_p: 0.5, max_tokens: 1 },
+      samplingParamsByThinkingLevel: { high: { tools: [], top_k: 4 } },
+    });
+    expect(connection?.warnings).toEqual([
+      { kind: "unused", key: "samplingParams.messages", model: "c" },
+      { kind: "unused", key: "samplingParams.max_tokens", model: "c" },
+      { kind: "unused", key: "samplingParamsByThinkingLevel.high.tools", model: "c" },
+    ]);
+    expect(connection?.definition?.models[0]?.requestFields).toEqual({
+      samplingParams: { top_p: 0.5 },
+      samplingParamsByThinkingLevel: { high: { top_k: 4 } },
+    });
+  });
+
+  it("refuses a maxTokensField Pi does not know", () => {
+    expect(
+      read("openai-completions", { id: "c", compat: { maxTokensField: "limit" } })?.refused,
+    ).toBe("invalid");
+  });
+});
+
+describe("the import check and the request fields", () => {
+  function candidate() {
+    const stated = read("openai-completions", gemini)?.definition?.models[0];
+    if (!stated?.statedReasoning || !stated.requestFields) throw new Error("Expected the model");
+    return {
+      protocol: "openai-completions",
+      model: stated.id,
+      baseUrl: "https://proxy.example.com/v1",
+      mode: "public",
+      credential: { kind: "bearer", key: "synthetic-key" },
+      credentialRevision: "test-revision",
+      limits: { context: 32_768, output: 4_096 },
+      storage: { kind: "no-store" },
+      textOnly: true,
+      capabilities: customStatedCapabilities("openai-completions", stated.statedReasoning),
+      requestFields: stated.requestFields,
+    } as const;
+  }
+
+  function gateway() {
+    const requests: Record<string, unknown>[] = [];
+    const makeTransport = (): CustomApiTransport => ({
+      async request(operation, raw) {
+        if (operation !== "chat/completions" || !raw) throw new Error("Expected Chat request");
+        const body = JSON.parse(raw);
+        requests.push(body);
+        if (body.reasoning_effort !== undefined)
+          return new Response("reasoning_effort is not supported", { status: 400 });
+        const reply = JSON.stringify(body.messages).includes('"role":"tool"')
+          ? customChatText(token)
+          : customChatCall("firstmate_echo", JSON.stringify({ text: token }));
+        return new Response(chatFrame({ reasoning_content: "thinking" }) + reply, {
+          headers: { "Content-Type": "text/event-stream" },
+        });
+      },
+      assertSafeOutput() {},
+      close() {},
+    });
+    return { requests, makeTransport };
+  }
+
+  it("passes a gateway that refuses reasoning_effort, sending each level's own field and the named limit", async () => {
+    const { requests, makeTransport } = gateway();
+    const proof = await checkCustomApiModel(candidate(), undefined, makeTransport);
+    expect(proof.fingerprint).toBe(customModelFingerprint(candidate()));
+    expect(requests.every((body) => body.reasoning_effort === undefined)).toBe(true);
+    expect(new Set(requests.map((body) => JSON.stringify(body.thinking_config)))).toEqual(
+      new Set(Object.values(perLevel).map((fields) => JSON.stringify(fields.thinking_config))),
+    );
+    expect(requests.every((body) => typeof body.max_completion_tokens === "number")).toBe(true);
+    expect(requests.some((body) => body.max_tokens !== undefined)).toBe(false);
+  });
+
+  it("changes the fingerprint when a request field changes", () => {
+    const kept = candidate();
+    const changed = {
+      ...kept,
+      requestFields: { ...kept.requestFields, maxTokensField: "max_tokens" as const },
+    };
+    expect(customModelFingerprint(changed)).not.toBe(customModelFingerprint(kept));
+    const { requestFields: _none, ...bare } = kept;
+    expect(customModelFingerprint(bare)).not.toBe(customModelFingerprint(kept));
+  });
+});

@@ -174,7 +174,12 @@ function sendsReasoning(
 ): boolean {
   const budget = (model.compat as { thinkingTokenBudgetField?: string } | undefined)
     ?.thinkingTokenBudgetField;
-  return [...REASONING_FIELDS, ...(budget ? [budget] : [])].some((key) => body[key] !== undefined);
+  const perLevel = Object.values(model.samplingParamsByThinkingLevel ?? {}).flatMap((params) =>
+    Object.keys(params),
+  );
+  return [...REASONING_FIELDS, ...(budget ? [budget] : []), ...perLevel].some(
+    (key) => body[key] !== undefined,
+  );
 }
 
 /** Narrow transport/storage policy, not a second request serializer. */

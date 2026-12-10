@@ -453,7 +453,7 @@ Neither policy prevents implicit server logging/caching.
 ## Connection file
 
 A team can define its custom connections once, in a file in Pi's `models.json` format that each computer reads (`src/core/pi/customApiFile.ts`).
-Each entry under `providers` is one connection: `name`, `baseUrl`, `api` (`openai-completions`, `openai-responses` or `anthropic-messages`), visible `headers`, `compat`, and `models[]` with `id`, `name`, `contextWindow`, `maxTokens`, `input`, `cost`, `reasoning` and `thinkingLevelMap`.
+Each entry under `providers` is one connection: `name`, `baseUrl`, `api` (`openai-completions`, `openai-responses` or `anthropic-messages`), visible `headers`, `compat`, and `models[]` with `id`, `name`, `contextWindow`, `maxTokens`, `input`, `cost`, `reasoning`, `thinkingLevelMap`, `samplingParams` and `samplingParamsByThinkingLevel`.
 Infinitary's own keys sit in an `infinitary` object: on the provider, `secretHeaders` (header names each computer types a value for) and `compaction`; on a model, `cacheRetention`, `reasoningProfile` and `compaction`.
 Pi's own reader ignores that object, so one file serves both.
 Comments and trailing commas are read as Pi reads them.
@@ -470,6 +470,24 @@ A size typed here stands until the file states one.
 The key and secret values stay on this computer; each computer approves for itself.
 A model's check sends a picture only when its `input` names `image`.
 
+### Request fields
+
+A model keeps three of Pi's own request settings, saved on the model as `requestFields` (`customRequestFieldsSchema`, `src/shared/customApi.ts`):
+
+- `compat.maxTokensField`, `max_tokens` or `max_completion_tokens`, on `openai-completions` only, with or without reasoning. It names the body field that carries the output limit; on Responses and Messages the key is listed as not used, since those protocols have their own field. Any other value refuses the connection.
+- `samplingParams`, fields merged into every request body, on `openai-completions` and `openai-responses`.
+- `samplingParamsByThinkingLevel`, fields merged for the reasoning level the request sends, on the same two protocols. Pi merges them after `samplingParams`, last of all.
+
+A LiteLLM proxy in front of Vertex AI that refuses `reasoning_effort` for a Gemini model takes the level in `thinking_config`: the entry sets `compat.supportsReasoningEffort` to `false` and gives each level its own `{ "thinking_config": { "thinking_level": "high" } }` block.
+`customPiModel` applies the fields on the Pi model, so the import check and every real request send the same body.
+They are part of the model's check fingerprint (`customModelFingerprint`) and of the line `checkedLine` compares, so changing one checks only that model again; a model with none keeps its earlier fingerprint and proof.
+A per-level field counts as reasoning sent (`sendsReasoning`, `src/core/pi/customApiPi.ts`), so a reply that reasons after one is not marked as reasoning on its own.
+On `anthropic-messages`, Pi ignores sampling settings and they stay listed as not used.
+
+A key the request policy owns is dropped and listed as not used, named with its path, such as `samplingParams.messages`: `model`, `stream`, `stream_options`, `messages`, `input`, `instructions`, `tools`, `tool_choice`, `max_tokens`, `max_completion_tokens`, `max_output_tokens`, `store`, `previous_response_id`, `conversation`, `background`, `service_tier`, `metadata` and `prompt_cache_key` (`CUSTOM_RESERVED_REQUEST_KEYS`).
+Pi merges sampling fields over the named request fields, so without this a file could replace the conversation or the output limit.
+The fields are bounded to 8 KiB of JSON per block.
+
 The account owner (`CustomApiAccountOwner.applyDefinition`) compares each good reading with what was approved:
 
 - A new name, price or compaction applies at once, with no request to the server.
@@ -481,7 +499,7 @@ A paused connection keeps its key and its checks and offers no model to the crew
 Approving at a new address saves a separate connection, as an edit does ("Lifecycle" below).
 
 The file never supplies a credential.
-Each of these is listed as not used on the connection: `apiKey`, a header value Pi would fill from an environment variable or a command (a `$NAME` or `${NAME}` anywhere, or a leading `!`; `$$` and `$!` are a plain `$` and `!`), `oauth`, `authHeader`, `modelOverrides`, sampling settings, a model's own `baseUrl`, `api` or `headers`, cost tiers and any key Infinitary does not read.
+Each of these is listed as not used on the connection: `apiKey`, a header value Pi would fill from an environment variable or a command (a `$NAME` or `${NAME}` anywhere, or a leading `!`; `$$` and `$!` are a plain `$` and `!`), `oauth`, `authHeader`, `modelOverrides`, a model's own `baseUrl`, `api` or `headers`, cost tiers and any key Infinitary does not read.
 A provider named like one of Pi's built-in providers is refused.
 Stated compaction values replace Pi's own (20,000 tokens kept, 16,384 reserved), bounded by the model's window, with kept turns bounded by what the reserve the session gives Pi leaves of it; a model whose window cannot hold them is warned of.
 

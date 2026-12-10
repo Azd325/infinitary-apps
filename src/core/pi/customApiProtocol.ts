@@ -8,7 +8,7 @@ import {
   type SimpleStreamOptions,
   type TranscriptContext,
 } from "@earendil-works/pi-ai";
-import { customDefaultCacheRetention } from "@shared/customApi";
+import { type CustomRequestFields, customDefaultCacheRetention } from "@shared/customApi";
 import { type CustomCapabilities, customCacheRetentions } from "./customApiModels";
 import { readCustomApiWithPi } from "./customApiPi";
 import { CustomApiError } from "./customApiPolicy";
@@ -33,6 +33,7 @@ export type CustomGeneration = {
   maxOutput?: number;
   readsPictures?: boolean;
   capabilities?: CustomCapabilities;
+  requestFields?: CustomRequestFields;
   cacheRetention?: SimpleStreamOptions["cacheRetention"];
   reasoning?: SimpleStreamOptions["reasoning"];
   sessionId?: string;

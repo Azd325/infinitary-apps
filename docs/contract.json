@@ -26902,6 +26902,55 @@
                                     }
                                   }
                                 },
+                                "requestFields": {
+                                  "type": "object",
+                                  "properties": {
+                                    "maxTokensField": {
+                                      "type": "string",
+                                      "enum": [
+                                        "max_tokens",
+                                        "max_completion_tokens"
+                                      ]
+                                    },
+                                    "samplingParams": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "additionalProperties": {
+                                        "$ref": "#/$defs/__schema0"
+                                      }
+                                    },
+                                    "samplingParamsByThinkingLevel": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "minimal",
+                                          "low",
+                                          "medium",
+                                          "high",
+                                          "xhigh",
+                                          "max"
+                                        ]
+                                      },
+                                      "additionalProperties": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 64
+                                        },
+                                        "additionalProperties": {
+                                          "$ref": "#/$defs/__schema0"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
                                 "compaction": {
                                   "type": "object",
                                   "properties": {
@@ -27485,6 +27534,39 @@
             "reach",
             "signIns"
           ]
+        },
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -28513,6 +28595,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -28734,6 +28865,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -28782,7 +28962,40 @@
         ],
         "items": false,
         "minItems": 2,
-        "maxItems": 2
+        "maxItems": 2,
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       },
       "response": {
         "type": "object",
@@ -29122,6 +29335,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -29357,6 +29619,39 @@
             "required": [
               "category",
               "stage"
+            ]
+          }
+        },
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
             ]
           }
         }
@@ -29723,6 +30018,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -29866,7 +30210,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:devices:custom:discover": {
@@ -30330,6 +30707,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -30473,7 +30899,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:devices:custom:recheck": {
@@ -30832,6 +31291,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -30975,7 +31483,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:devices:link-at": {
@@ -43054,6 +43595,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -43275,6 +43865,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -43328,7 +43967,40 @@
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 2
+        "maxItems": 2,
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       },
       "response": {
         "type": "object",
@@ -43668,6 +44340,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -43903,6 +44624,39 @@
             "required": [
               "category",
               "stage"
+            ]
+          }
+        },
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
             ]
           }
         }
@@ -44191,6 +44945,55 @@
                         }
                       }
                     },
+                    "requestFields": {
+                      "type": "object",
+                      "properties": {
+                        "maxTokensField": {
+                          "type": "string",
+                          "enum": [
+                            "max_tokens",
+                            "max_completion_tokens"
+                          ]
+                        },
+                        "samplingParams": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        "samplingParamsByThinkingLevel": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "minimal",
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          }
+                        }
+                      }
+                    },
                     "compaction": {
                       "type": "object",
                       "properties": {
@@ -44270,7 +45073,40 @@
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 1,
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       },
       "response": {
         "type": "object",
@@ -44607,6 +45443,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -44750,7 +45635,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:accounts:custom:check": {
@@ -45110,6 +46028,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -45253,7 +46220,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:accounts:custom:discover": {
@@ -45711,6 +46711,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -45854,7 +46903,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:accounts:custom:recheck": {
@@ -46211,6 +47293,55 @@
                     }
                   }
                 },
+                "requestFields": {
+                  "type": "object",
+                  "properties": {
+                    "maxTokensField": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "samplingParams": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "samplingParamsByThinkingLevel": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "minimal",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    }
+                  }
+                },
                 "compaction": {
                   "type": "object",
                   "properties": {
@@ -46354,7 +47485,40 @@
           "allowStorageDefault",
           "certificates",
           "models"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:accounts:custom:file": {
@@ -46652,6 +47816,55 @@
                               }
                             }
                           },
+                          "requestFields": {
+                            "type": "object",
+                            "properties": {
+                              "maxTokensField": {
+                                "type": "string",
+                                "enum": [
+                                  "max_tokens",
+                                  "max_completion_tokens"
+                                ]
+                              },
+                              "samplingParams": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "additionalProperties": {
+                                  "$ref": "#/$defs/__schema0"
+                                }
+                              },
+                              "samplingParamsByThinkingLevel": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "enum": [
+                                    "off",
+                                    "minimal",
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "xhigh",
+                                    "max"
+                                  ]
+                                },
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "additionalProperties": {
+                                    "$ref": "#/$defs/__schema0"
+                                  }
+                                }
+                              }
+                            }
+                          },
                           "compaction": {
                             "type": "object",
                             "properties": {
@@ -46695,7 +47908,40 @@
         "required": [
           "path",
           "connections"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:accounts:custom:file:set": {
@@ -47008,6 +48254,55 @@
                               }
                             }
                           },
+                          "requestFields": {
+                            "type": "object",
+                            "properties": {
+                              "maxTokensField": {
+                                "type": "string",
+                                "enum": [
+                                  "max_tokens",
+                                  "max_completion_tokens"
+                                ]
+                              },
+                              "samplingParams": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "additionalProperties": {
+                                  "$ref": "#/$defs/__schema0"
+                                }
+                              },
+                              "samplingParamsByThinkingLevel": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "enum": [
+                                    "off",
+                                    "minimal",
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "xhigh",
+                                    "max"
+                                  ]
+                                },
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "additionalProperties": {
+                                    "$ref": "#/$defs/__schema0"
+                                  }
+                                }
+                              }
+                            }
+                          },
                           "compaction": {
                             "type": "object",
                             "properties": {
@@ -47051,7 +48346,40 @@
         "required": [
           "path",
           "connections"
-        ]
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "inf:accounts:custom:list": {
@@ -47399,6 +48727,55 @@
                       }
                     }
                   },
+                  "requestFields": {
+                    "type": "object",
+                    "properties": {
+                      "maxTokensField": {
+                        "type": "string",
+                        "enum": [
+                          "max_tokens",
+                          "max_completion_tokens"
+                        ]
+                      },
+                      "samplingParams": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "samplingParamsByThinkingLevel": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        }
+                      }
+                    }
+                  },
                   "compaction": {
                     "type": "object",
                     "properties": {
@@ -47543,6 +48920,39 @@
             "certificates",
             "models"
           ]
+        },
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -145135,6 +146545,55 @@
                               }
                             }
                           },
+                          "requestFields": {
+                            "type": "object",
+                            "properties": {
+                              "maxTokensField": {
+                                "type": "string",
+                                "enum": [
+                                  "max_tokens",
+                                  "max_completion_tokens"
+                                ]
+                              },
+                              "samplingParams": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "additionalProperties": {
+                                  "$ref": "#/$defs/__schema0"
+                                }
+                              },
+                              "samplingParamsByThinkingLevel": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "enum": [
+                                    "off",
+                                    "minimal",
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "xhigh",
+                                    "max"
+                                  ]
+                                },
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "additionalProperties": {
+                                    "$ref": "#/$defs/__schema0"
+                                  }
+                                }
+                              }
+                            }
+                          },
                           "compaction": {
                             "type": "object",
                             "properties": {
@@ -145388,7 +146847,40 @@
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 1,
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       },
       "response": {
         "type": "object",
@@ -164335,6 +165827,55 @@
                                     }
                                   }
                                 },
+                                "requestFields": {
+                                  "type": "object",
+                                  "properties": {
+                                    "maxTokensField": {
+                                      "type": "string",
+                                      "enum": [
+                                        "max_tokens",
+                                        "max_completion_tokens"
+                                      ]
+                                    },
+                                    "samplingParams": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "additionalProperties": {
+                                        "$ref": "#/$defs/__schema0"
+                                      }
+                                    },
+                                    "samplingParamsByThinkingLevel": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "minimal",
+                                          "low",
+                                          "medium",
+                                          "high",
+                                          "xhigh",
+                                          "max"
+                                        ]
+                                      },
+                                      "additionalProperties": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 64
+                                        },
+                                        "additionalProperties": {
+                                          "$ref": "#/$defs/__schema0"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
                                 "compaction": {
                                   "type": "object",
                                   "properties": {
@@ -164918,6 +166459,39 @@
             "reach",
             "signIns"
           ]
+        },
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -166529,6 +168103,55 @@
                                     }
                                   }
                                 },
+                                "requestFields": {
+                                  "type": "object",
+                                  "properties": {
+                                    "maxTokensField": {
+                                      "type": "string",
+                                      "enum": [
+                                        "max_tokens",
+                                        "max_completion_tokens"
+                                      ]
+                                    },
+                                    "samplingParams": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "additionalProperties": {
+                                        "$ref": "#/$defs/__schema0"
+                                      }
+                                    },
+                                    "samplingParamsByThinkingLevel": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "enum": [
+                                          "off",
+                                          "minimal",
+                                          "low",
+                                          "medium",
+                                          "high",
+                                          "xhigh",
+                                          "max"
+                                        ]
+                                      },
+                                      "additionalProperties": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 64
+                                        },
+                                        "additionalProperties": {
+                                          "$ref": "#/$defs/__schema0"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
                                 "compaction": {
                                   "type": "object",
                                   "properties": {
@@ -166790,7 +168413,40 @@
             "tools",
             "projectAccess",
             "signIns"
-          ]
+          ],
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "inf:session:source-file": {
@@ -171601,6 +173257,55 @@
                             }
                           }
                         },
+                        "requestFields": {
+                          "type": "object",
+                          "properties": {
+                            "maxTokensField": {
+                              "type": "string",
+                              "enum": [
+                                "max_tokens",
+                                "max_completion_tokens"
+                              ]
+                            },
+                            "samplingParams": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "additionalProperties": {
+                                "$ref": "#/$defs/__schema0"
+                              }
+                            },
+                            "samplingParamsByThinkingLevel": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "minimal",
+                                  "low",
+                                  "medium",
+                                  "high",
+                                  "xhigh",
+                                  "max"
+                                ]
+                              },
+                              "additionalProperties": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "additionalProperties": {
+                                  "$ref": "#/$defs/__schema0"
+                                }
+                              }
+                            }
+                          }
+                        },
                         "compaction": {
                           "type": "object",
                           "properties": {
@@ -171849,7 +173554,40 @@
             "providers",
             "accounts",
             "quota"
-          ]
+          ],
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "inf:sign-ins:start": {
@@ -172961,6 +174699,55 @@
                           }
                         }
                       },
+                      "requestFields": {
+                        "type": "object",
+                        "properties": {
+                          "maxTokensField": {
+                            "type": "string",
+                            "enum": [
+                              "max_tokens",
+                              "max_completion_tokens"
+                            ]
+                          },
+                          "samplingParams": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          },
+                          "samplingParamsByThinkingLevel": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "minimal",
+                                "low",
+                                "medium",
+                                "high",
+                                "xhigh",
+                                "max"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "additionalProperties": {
+                                "$ref": "#/$defs/__schema0"
+                              }
+                            }
+                          }
+                        }
+                      },
                       "compaction": {
                         "type": "object",
                         "properties": {
@@ -173182,6 +174969,55 @@
                           }
                         }
                       },
+                      "requestFields": {
+                        "type": "object",
+                        "properties": {
+                          "maxTokensField": {
+                            "type": "string",
+                            "enum": [
+                              "max_tokens",
+                              "max_completion_tokens"
+                            ]
+                          },
+                          "samplingParams": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          },
+                          "samplingParamsByThinkingLevel": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "minimal",
+                                "low",
+                                "medium",
+                                "high",
+                                "xhigh",
+                                "max"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "additionalProperties": {
+                                "$ref": "#/$defs/__schema0"
+                              }
+                            }
+                          }
+                        }
+                      },
                       "compaction": {
                         "type": "object",
                         "properties": {
@@ -173231,7 +175067,40 @@
           ],
           "items": false,
           "minItems": 1,
-          "maxItems": 1
+          "maxItems": 1,
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         },
         "response": {
           "type": "object",
@@ -173571,6 +175440,55 @@
                           }
                         }
                       },
+                      "requestFields": {
+                        "type": "object",
+                        "properties": {
+                          "maxTokensField": {
+                            "type": "string",
+                            "enum": [
+                              "max_tokens",
+                              "max_completion_tokens"
+                            ]
+                          },
+                          "samplingParams": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "additionalProperties": {
+                              "$ref": "#/$defs/__schema0"
+                            }
+                          },
+                          "samplingParamsByThinkingLevel": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "minimal",
+                                "low",
+                                "medium",
+                                "high",
+                                "xhigh",
+                                "max"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "additionalProperties": {
+                                "$ref": "#/$defs/__schema0"
+                              }
+                            }
+                          }
+                        }
+                      },
                       "compaction": {
                         "type": "object",
                         "properties": {
@@ -173805,6 +175723,39 @@
               "required": [
                 "category",
                 "stage"
+              ]
+            }
+          },
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
               ]
             }
           }
@@ -174165,6 +176116,55 @@
                       }
                     }
                   },
+                  "requestFields": {
+                    "type": "object",
+                    "properties": {
+                      "maxTokensField": {
+                        "type": "string",
+                        "enum": [
+                          "max_tokens",
+                          "max_completion_tokens"
+                        ]
+                      },
+                      "samplingParams": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "samplingParamsByThinkingLevel": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        }
+                      }
+                    }
+                  },
                   "compaction": {
                     "type": "object",
                     "properties": {
@@ -174307,7 +176307,40 @@
             "allowStorageDefault",
             "certificates",
             "models"
-          ]
+          ],
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "inf:sign-ins:custom-discover": {
@@ -174753,6 +176786,55 @@
                       }
                     }
                   },
+                  "requestFields": {
+                    "type": "object",
+                    "properties": {
+                      "maxTokensField": {
+                        "type": "string",
+                        "enum": [
+                          "max_tokens",
+                          "max_completion_tokens"
+                        ]
+                      },
+                      "samplingParams": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "samplingParamsByThinkingLevel": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        }
+                      }
+                    }
+                  },
                   "compaction": {
                     "type": "object",
                     "properties": {
@@ -174895,7 +176977,40 @@
             "allowStorageDefault",
             "certificates",
             "models"
-          ]
+          ],
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "inf:sign-ins:custom-recheck": {
@@ -175248,6 +177363,55 @@
                       }
                     }
                   },
+                  "requestFields": {
+                    "type": "object",
+                    "properties": {
+                      "maxTokensField": {
+                        "type": "string",
+                        "enum": [
+                          "max_tokens",
+                          "max_completion_tokens"
+                        ]
+                      },
+                      "samplingParams": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "samplingParamsByThinkingLevel": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "minimal",
+                            "low",
+                            "medium",
+                            "high",
+                            "xhigh",
+                            "max"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        }
+                      }
+                    }
+                  },
                   "compaction": {
                     "type": "object",
                     "properties": {
@@ -175390,7 +177554,40 @@
             "allowStorageDefault",
             "certificates",
             "models"
-          ]
+          ],
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "inf:sign-ins:custom-definitions": {
@@ -175625,6 +177822,55 @@
                                 }
                               }
                             },
+                            "requestFields": {
+                              "type": "object",
+                              "properties": {
+                                "maxTokensField": {
+                                  "type": "string",
+                                  "enum": [
+                                    "max_tokens",
+                                    "max_completion_tokens"
+                                  ]
+                                },
+                                "samplingParams": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "additionalProperties": {
+                                    "$ref": "#/$defs/__schema0"
+                                  }
+                                },
+                                "samplingParamsByThinkingLevel": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "enum": [
+                                      "off",
+                                      "minimal",
+                                      "low",
+                                      "medium",
+                                      "high",
+                                      "xhigh",
+                                      "max"
+                                    ]
+                                  },
+                                  "additionalProperties": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "additionalProperties": {
+                                      "$ref": "#/$defs/__schema0"
+                                    }
+                                  }
+                                }
+                              }
+                            },
                             "compaction": {
                               "type": "object",
                               "properties": {
@@ -175686,7 +177932,40 @@
           ],
           "items": false,
           "minItems": 1,
-          "maxItems": 1
+          "maxItems": 1,
+          "$defs": {
+            "__schema0": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              ]
+            }
+          }
         },
         "response": {
           "type": "object",

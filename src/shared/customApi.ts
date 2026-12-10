@@ -216,6 +216,59 @@ export const customStatedReasoningSchema = z.object({
   unseen: z.literal(true).optional(),
 });
 export type CustomStatedReasoning = z.infer<typeof customStatedReasoningSchema>;
+/**
+ * The request keys the app's own request policy owns: a connection file may
+ * not set them through `samplingParams`, since Pi merges those over the body
+ * last and they would replace the conversation, the tools or the output limit.
+ */
+export const CUSTOM_RESERVED_REQUEST_KEYS = [
+  "model",
+  "stream",
+  "stream_options",
+  "messages",
+  "input",
+  "instructions",
+  "tools",
+  "tool_choice",
+  "max_tokens",
+  "max_completion_tokens",
+  "max_output_tokens",
+  "store",
+  "previous_response_id",
+  "conversation",
+  "background",
+  "service_tier",
+  "metadata",
+  "prompt_cache_key",
+] as const;
+const REQUEST_PARAMS_MAX_JSON = 8192;
+const customRequestParamsSchema = z
+  .record(z.string().min(1).max(64), z.json())
+  .refine(
+    (params) =>
+      !Object.keys(params).some((key) =>
+        (CUSTOM_RESERVED_REQUEST_KEYS as readonly string[]).includes(key),
+      ),
+    { message: "reserved request key" },
+  )
+  .refine((params) => JSON.stringify(params).length <= REQUEST_PARAMS_MAX_JSON, {
+    message: "request fields too large",
+  });
+/**
+ * Pi's own per-model request settings a connection file may keep: the output
+ * limit's field name (`compat.maxTokensField`, Chat only) and the fields
+ * merged into the request body (`samplingParams`, and
+ * `samplingParamsByThinkingLevel` for the level the request sends), Chat and
+ * Responses. The check and every real request send the same ones.
+ */
+export const customRequestFieldsSchema = z.object({
+  maxTokensField: z.enum(["max_tokens", "max_completion_tokens"]).optional(),
+  samplingParams: customRequestParamsSchema.optional(),
+  samplingParamsByThinkingLevel: z
+    .partialRecord(z.enum(CUSTOM_THINKING_LEVELS), customRequestParamsSchema)
+    .optional(),
+});
+export type CustomRequestFields = z.infer<typeof customRequestFieldsSchema>;
 export const customModelInputSchema = z.object({
   id: z.string().min(1).max(256),
   context: z.number().int().nonnegative(),
@@ -241,6 +294,8 @@ export const customModelInputSchema = z.object({
     .optional(),
   /** A connection file's own reasoning for a model with no profile. */
   statedReasoning: customStatedReasoningSchema.optional(),
+  /** A connection file's `compat.maxTokensField` and sampling parameters, as Pi sends them. */
+  requestFields: customRequestFieldsSchema.optional(),
   /** Wins over the connection's, one value at a time. */
   compaction: customCompactionSchema.optional(),
 });
