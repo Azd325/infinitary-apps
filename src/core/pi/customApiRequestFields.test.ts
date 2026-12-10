@@ -168,6 +168,17 @@ describe("the import check and the request fields", () => {
     expect(replayed.every((message) => message.tool_call_id === signed)).toBe(true);
   });
 
+  it.each([
+    ["longer than 2048 characters", `call_1__thought__${"A".repeat(2049)}`],
+    ["holding a space", "call_1__thought__AAAA BBBB"],
+    ["holding a quote", 'call_1__thought__AAAA"BBBB'],
+  ])("still refuses a thought-signed tool call id %s", async (_name, bad) => {
+    const { makeTransport } = gateway(bad);
+    await expect(checkCustomApiModel(candidate(), undefined, makeTransport)).rejects.toMatchObject({
+      category: "incompatible",
+    });
+  });
+
   it("changes the fingerprint when a request field changes", () => {
     const kept = candidate();
     const changed = {

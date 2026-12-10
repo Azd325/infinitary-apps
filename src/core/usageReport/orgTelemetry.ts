@@ -118,6 +118,17 @@ export type OrgTelemetryOptions = {
  * `createOrgTelemetry`, which the home's `homeOrgTelemetry` and the work
  * mode's `startHelper` both call.
  */
+/**
+ * The audit schema caps a call id at 256 characters, but a LiteLLM proxy in
+ * front of Vertex AI signs about 700 into each tool call's id. A longer id
+ * becomes its first 128 characters, a colon and the SHA-256 of the whole id,
+ * so a command and its job end, cut the same way, still share one id.
+ */
+export function auditCallId(callId: string): string {
+  if (callId.length <= 256) return callId;
+  return `${callId.slice(0, 128)}:${createHash("sha256").update(callId).digest("hex")}`;
+}
+
 export class OrgTelemetry {
   readonly spool: ManagedSpool;
   private readonly connections: CollectorConnections;
@@ -225,6 +236,7 @@ export class OrgTelemetry {
         ? { description: cutText(body.description, AUDIT_FILE_MAX) }
         : {}),
       ...("folder" in body ? { folder: cutText(body.folder, AUDIT_FILE_MAX) } : {}),
+      ...("callId" in body ? { callId: auditCallId(body.callId) } : {}),
       id: randomUUID(),
       at: this.now(),
       task: this.taskOf(owner),
