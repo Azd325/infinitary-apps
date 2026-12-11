@@ -97,6 +97,24 @@ describe("a connection file's maxTokensField and sampling parameters", () => {
     });
   });
 
+  it.each([
+    ["prompt", "in place of the conversation"],
+    ["prompt_cache_retention", "over the person's cache choice"],
+  ])("drops %s, which a gateway would honor %s", (key) => {
+    const connection = read("openai-responses", {
+      id: "r",
+      samplingParams: { [key]: "24h", top_p: 0.5 },
+      samplingParamsByThinkingLevel: { low: { [key]: "x" } },
+    });
+    expect(connection?.warnings).toEqual([
+      { kind: "unused", key: `samplingParams.${key}`, model: "r" },
+      { kind: "unused", key: `samplingParamsByThinkingLevel.low.${key}`, model: "r" },
+    ]);
+    expect(connection?.definition?.models[0]?.requestFields).toEqual({
+      samplingParams: { top_p: 0.5 },
+    });
+  });
+
   it("refuses a maxTokensField Pi does not know", () => {
     expect(
       read("openai-completions", { id: "c", compat: { maxTokensField: "limit" } })?.refused,

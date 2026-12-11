@@ -228,6 +228,7 @@ export const CUSTOM_RESERVED_REQUEST_KEYS = [
   "messages",
   "input",
   "instructions",
+  "prompt",
   "tools",
   "tool_choice",
   "max_tokens",
@@ -240,6 +241,7 @@ export const CUSTOM_RESERVED_REQUEST_KEYS = [
   "service_tier",
   "metadata",
   "prompt_cache_key",
+  "prompt_cache_retention",
 ] as const;
 const customRequestParamsSchema = z
   .record(z.string().min(1).max(64), z.json())

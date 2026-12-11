@@ -488,7 +488,7 @@ They are part of the model's check fingerprint (`customModelFingerprint`) and of
 A per-level field counts as reasoning sent (`sendsReasoning`, `src/core/pi/customApiPi.ts`), so a reply that reasons after one is not marked as reasoning on its own.
 On `anthropic-messages`, Pi ignores sampling settings and they stay listed as not used.
 
-A key the request policy owns is dropped and listed as not used, named with its path, such as `samplingParams.messages`: `model`, `stream`, `stream_options`, `messages`, `input`, `instructions`, `tools`, `tool_choice`, `max_tokens`, `max_completion_tokens`, `max_output_tokens`, `store`, `previous_response_id`, `conversation`, `background`, `service_tier`, `metadata` and `prompt_cache_key` (`CUSTOM_RESERVED_REQUEST_KEYS`).
+A key the request policy owns is dropped and listed as not used, named with its path, such as `samplingParams.messages`: `model`, `stream`, `stream_options`, `messages`, `input`, `instructions`, `prompt`, `tools`, `tool_choice`, `max_tokens`, `max_completion_tokens`, `max_output_tokens`, `store`, `previous_response_id`, `conversation`, `background`, `service_tier`, `metadata`, `prompt_cache_key` and `prompt_cache_retention` (`CUSTOM_RESERVED_REQUEST_KEYS`).
 Pi merges sampling fields over the named request fields, so without this a file could replace the conversation or the output limit.
 
 The account owner (`CustomApiAccountOwner.applyDefinition`) compares each good reading with what was approved:
