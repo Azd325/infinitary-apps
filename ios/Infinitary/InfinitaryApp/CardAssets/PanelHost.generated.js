@@ -220725,6 +220725,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "messages",
     "input",
     "instructions",
+    "prompt",
     "tools",
     "tool_choice",
     "max_tokens",
@@ -220736,7 +220737,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "background",
     "service_tier",
     "metadata",
-    "prompt_cache_key"
+    "prompt_cache_key",
+    "prompt_cache_retention"
   ];
   const customRequestParamsSchema = record(string().min(1).max(64), json()).refine(
     (params) => !Object.keys(params).some(

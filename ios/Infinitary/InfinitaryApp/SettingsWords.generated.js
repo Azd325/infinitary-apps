@@ -19749,6 +19749,7 @@ ${events}` : prompt;
     "messages",
     "input",
     "instructions",
+    "prompt",
     "tools",
     "tool_choice",
     "max_tokens",
@@ -19760,7 +19761,8 @@ ${events}` : prompt;
     "background",
     "service_tier",
     "metadata",
-    "prompt_cache_key"
+    "prompt_cache_key",
+    "prompt_cache_retention"
   ];
   const customRequestParamsSchema = record(string().min(1).max(64), json()).refine(
     (params) => !Object.keys(params).some(
