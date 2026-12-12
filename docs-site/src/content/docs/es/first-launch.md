@@ -58,7 +58,7 @@ Cuando falta una opción o esa frase, la línea de tu organización nombra los t
 ## Conectar una suscripción {#connect-a-subscription}
 
 Elige **Esta computadora** para que tu primer oficial se quede en la computadora que estás usando.
-Aparece un botón para cada proveedor que tu primer oficial puede usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock y API personalizada.
+Aparece un botón para cada proveedor que tu primer oficial puede usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral y API personalizada.
 
 1. Elige el botón de tu proveedor.
 2. Inicia sesión como te lo pida ese proveedor.

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">لم يُسجَّل الدخول إلى %2$s على %1$s بعد.</string>
     <string name="accountsConnectOpenFailed">تعذّر فتح متصفح لهذا الرابط.</string>
     <string name="accountsConnectOpenSignIn">فتح صفحة تسجيل الدخول</string>
+    <string name="accountsConnectPasteKey">الصق مفتاح API الخاص بـ %1$s.</string>
     <string name="accountsConnectProvider">ربط %1$s</string>
     <string name="accountsConnectSubmit">إرسال</string>
     <string name="accountsConnectUpdateThere">حدّث Infinitary هناك أولًا</string>

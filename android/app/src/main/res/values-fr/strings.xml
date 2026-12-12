@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s n’est pas encore connecté sur %1$s.</string>
     <string name="accountsConnectOpenFailed">Impossible d’ouvrir un navigateur pour ce lien.</string>
     <string name="accountsConnectOpenSignIn">Ouvrir la page de connexion</string>
+    <string name="accountsConnectPasteKey">Collez votre clé API %1$s.</string>
     <string name="accountsConnectProvider">Connecter %1$s</string>
     <string name="accountsConnectSubmit">Envoyer</string>
     <string name="accountsConnectUpdateThere">mettez d’abord Infinitary à jour là-bas</string>

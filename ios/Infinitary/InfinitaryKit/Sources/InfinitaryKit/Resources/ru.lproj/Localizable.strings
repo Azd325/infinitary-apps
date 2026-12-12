@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "На %1$@ ещё не выполнен вход в %2$@.";
 "accountsConnectOpenFailed" = "Не удалось открыть браузер для этой ссылки.";
 "accountsConnectOpenSignIn" = "Открыть страницу входа";
+"accountsConnectPasteKey" = "Вставьте ключ API %1$@.";
 "accountsConnectProvider" = "Подключить %1$@";
 "accountsConnectSubmit" = "Отправить";
 "accountsConnectUpdateThere" = "сначала обновите там Infinitary";

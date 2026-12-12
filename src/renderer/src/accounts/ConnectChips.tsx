@@ -13,6 +13,7 @@ import {
   CODEX_PROVIDER_ID,
   catalogEntry,
   catalogServesRole,
+  MISTRAL_PROVIDER_ID,
   providerSignInNote,
 } from "@shared/providers";
 import type React from "react";
@@ -611,12 +612,17 @@ export function AuthPromptPanel({
 }) {
   const entry = catalogEntry(prompt.providerId);
   const keyWhere = prompt.kind === "secret" ? entry?.keySignIn : undefined;
+  // Pi words its key prompt in English; Mistral's has the app's own words,
+  // in the person's language (issue #692).
+  const pastedKey = prompt.kind === "secret" && entry?.id === MISTRAL_PROVIDER_ID;
   return (
     <div
       className="fm-connect-aside"
       style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}
     >
-      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>{prompt.message}</div>
+      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
+        {pastedKey && entry ? m.accountsConnectPasteKey({ provider: entry.name }) : prompt.message}
+      </div>
       {keyWhere && entry && (
         <div data-connect-key-where="" style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
           {m.accountsConnectKeyWhere({ site: keyWhere.site, provider: entry.name })}

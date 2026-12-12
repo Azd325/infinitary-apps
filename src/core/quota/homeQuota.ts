@@ -317,7 +317,7 @@ export function startHomeQuota(options: {
           });
     return [...byKey.values()];
   };
-  // The home knows every enabled OpenRouter and Amazon Bedrock account, so
+  // The home knows every enabled pay-per-use account (`takesBudget`), so
   // the catalog measures such a provider only while each has a budget
   // reading (`buildModelsCatalog`).
   const payPerUseAccounts = (provider: string): readonly string[] | undefined =>

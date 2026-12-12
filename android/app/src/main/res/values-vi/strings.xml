@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s chưa đăng nhập trên %1$s.</string>
     <string name="accountsConnectOpenFailed">Không thể mở trình duyệt cho liên kết này.</string>
     <string name="accountsConnectOpenSignIn">Mở trang đăng nhập</string>
+    <string name="accountsConnectPasteKey">Dán khóa API %1$s của bạn.</string>
     <string name="accountsConnectProvider">Kết nối %1$s</string>
     <string name="accountsConnectSubmit">Gửi</string>
     <string name="accountsConnectUpdateThere">hãy cập nhật Infinitary ở đó trước</string>

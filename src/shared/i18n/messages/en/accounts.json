@@ -88,6 +88,7 @@
   "accountsConnectNotSignedInYet": "{provider} is not signed in on {here} yet.",
   "accountsConnectOpenFailed": "Could not open a browser for this link.",
   "accountsConnectOpenSignIn": "Open the sign-in page",
+  "accountsConnectPasteKey": "Paste your {provider} API key.",
   "accountsConnectProvider": "Connect {provider}",
   "accountsConnectSubmit": "Submit",
   "accountsConnectUpdateThere": "update Infinitary there first",

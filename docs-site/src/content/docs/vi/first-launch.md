@@ -58,7 +58,7 @@ Khi thiếu một lựa chọn hoặc dòng đó, dòng của tổ chức bạn 
 ## Kết nối gói đăng ký {#connect-a-subscription}
 
 Chọn **Máy tính này** để giữ thuyền phó của bạn trên máy tính bạn đang dùng.
-Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể dùng: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock và API tùy chỉnh.
+Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể dùng: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral và API tùy chỉnh.
 
 1. Chọn nút của nhà cung cấp của bạn.
 2. Đăng nhập theo cách nhà cung cấp đó yêu cầu.

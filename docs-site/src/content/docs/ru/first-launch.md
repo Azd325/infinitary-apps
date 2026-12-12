@@ -58,7 +58,7 @@ description: Что Infinitary показывает при первом откр
 ## Подключение подписки {#connect-a-subscription}
 
 Выберите **Этот компьютер**, чтобы старпом жил на компьютере, за которым вы сейчас.
-Появится кнопка для каждого провайдера, которым может пользоваться старпом: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock и «Свой API».
+Появится кнопка для каждого провайдера, которым может пользоваться старпом: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral и «Свой API».
 
 1. Нажмите кнопку своего провайдера.
 2. Войдите так, как требует этот провайдер.

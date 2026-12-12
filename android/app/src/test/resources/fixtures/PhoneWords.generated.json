@@ -88,6 +88,7 @@
   {"said":{"m":"accountsConnectNotSignedInYet","a":{"here":"‹here›","provider":"‹provider›"}},"words":"‹provider› is not signed in on ‹here› yet."},
   {"said":{"m":"accountsConnectOpenFailed"},"words":"Could not open a browser for this link."},
   {"said":{"m":"accountsConnectOpenSignIn"},"words":"Open the sign-in page"},
+  {"said":{"m":"accountsConnectPasteKey","a":{"provider":"‹provider›"}},"words":"Paste your ‹provider› API key."},
   {"said":{"m":"accountsConnectProvider","a":{"provider":"‹provider›"}},"words":"Connect ‹provider›"},
   {"said":{"m":"accountsConnectSubmit"},"words":"Submit"},
   {"said":{"m":"accountsConnectUpdateThere"},"words":"update Infinitary there first"},

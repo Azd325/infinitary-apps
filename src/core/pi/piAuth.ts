@@ -5,6 +5,7 @@ import {
   BEDROCK_PROVIDER_ID,
   isOfferedProvider,
   isPiProvider,
+  MISTRAL_PROVIDER_ID,
   PROVIDER_CATALOG,
 } from "@shared/providers";
 import type { AppPaths } from "../paths";
@@ -42,11 +43,13 @@ export class PiAuthService {
 
   static async create(
     paths: Pick<AppPaths, "authDir" | "authPath" | "modelsPath">,
+    onCatalogRefreshed?: () => void,
   ): Promise<PiAuthService> {
     mkdirSync(paths.authDir, { recursive: true, mode: 0o700 });
     const modelRuntime = await createModelRuntime({
       authPath: paths.authPath,
       modelsPath: paths.modelsPath,
+      ...(onCatalogRefreshed ? { onCatalogRefreshed } : {}),
     });
     const service = new PiAuthService(modelRuntime, paths);
     service.enforceAuthFileMode();
@@ -85,7 +88,11 @@ export class PiAuthService {
       .filter(
         (model) =>
           model.provider !== "anthropic" &&
-          !isOfferedProvider(model.provider) &&
+          // Mistral became an offered provider after people could define it
+          // in models.json; their own route keeps serving accountless
+          // sessions (issue #692).
+          (!isOfferedProvider(model.provider) ||
+            (model.provider === MISTRAL_PROVIDER_ID && defined.has(model.provider))) &&
           counts(model.provider),
       )
       .map((model) => ({ provider: model.provider, id: model.id }));
@@ -108,23 +115,7 @@ export class PiAuthService {
       return new Set();
     }
     if (this.modelsJsonRead?.stamp === stamp) return this.modelsJsonRead.providers;
-    let providers: ReadonlySet<string> = new Set();
-    try {
-      const parsed: unknown = JSON.parse(
-        readFileSync(this.paths.modelsPath, "utf8")
-          .replace(/^\uFEFF/, "")
-          .replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*/g, (match) => (match[0] === '"' ? match : ""))
-          .replace(
-            /"(?:\\.|[^"\\])*"|,(\s*[}\]])/g,
-            (match, tail?: string) => tail ?? (match[0] === '"' ? match : ""),
-          ),
-      );
-      const list =
-        parsed && typeof parsed === "object"
-          ? (parsed as { providers?: unknown }).providers
-          : undefined;
-      if (list && typeof list === "object") providers = new Set(Object.keys(list));
-    } catch {}
+    const providers = readModelsJsonProviders(this.paths.modelsPath);
     this.modelsJsonRead = { stamp, providers };
     return providers;
   }
@@ -285,3 +276,28 @@ export type QuotaCatalogModel = {
   id: string;
   name: string;
 };
+
+/**
+ * The provider ids a models.json defines. Pi's own loader is not exported,
+ * so this parses as it does: `//` line comments and trailing commas
+ * allowed. A file Pi could not load defines nothing for it either.
+ */
+export function readModelsJsonProviders(modelsPath: string): ReadonlySet<string> {
+  try {
+    const parsed: unknown = JSON.parse(
+      readFileSync(modelsPath, "utf8")
+        .replace(/^\uFEFF/, "")
+        .replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*/g, (match) => (match[0] === '"' ? match : ""))
+        .replace(
+          /"(?:\\.|[^"\\])*"|,(\s*[}\]])/g,
+          (match, tail?: string) => tail ?? (match[0] === '"' ? match : ""),
+        ),
+    );
+    const list =
+      parsed && typeof parsed === "object"
+        ? (parsed as { providers?: unknown }).providers
+        : undefined;
+    if (list && typeof list === "object") return new Set(Object.keys(list));
+  } catch {}
+  return new Set();
+}

@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ n’est pas encore connecté sur %1$@.";
 "accountsConnectOpenFailed" = "Impossible d’ouvrir un navigateur pour ce lien.";
 "accountsConnectOpenSignIn" = "Ouvrir la page de connexion";
+"accountsConnectPasteKey" = "Collez votre clé API %1$@.";
 "accountsConnectProvider" = "Connecter %1$@";
 "accountsConnectSubmit" = "Envoyer";
 "accountsConnectUpdateThere" = "mettez d’abord Infinitary à jour là-bas";

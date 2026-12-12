@@ -58,7 +58,7 @@ When a choice or that line is left out, your organization's line names the allow
 ## Connect a subscription
 
 Choose **This computer** to keep your first mate on the computer you are using.
-A button appears for each provider your first mate can use: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock and Custom API.
+A button appears for each provider your first mate can use: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral and Custom API.
 
 1. Pick your provider's button.
 2. Sign in the way that provider asks.

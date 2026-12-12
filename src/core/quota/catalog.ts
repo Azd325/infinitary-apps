@@ -352,7 +352,7 @@ export function markCredits(
 /**
  * The allowance row id a served provider's rows carry: its quota provider's,
  * or the provider's own id for one Infinitary reads no allowance for - a
- * custom connection, OpenRouter or Amazon Bedrock - whose only rows with
+ * custom connection or a pay-per-use provider (`takesBudget`) - whose only rows with
  * windows are an allowance reader's or a spending budget's (docs/quota.md,
  * "A spending budget").
  */

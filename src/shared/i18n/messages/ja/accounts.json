@@ -88,6 +88,7 @@
   "accountsConnectNotSignedInYet": "{here} ではまだ {provider} にサインインしていません。",
   "accountsConnectOpenFailed": "このリンクをブラウザーで開けませんでした。",
   "accountsConnectOpenSignIn": "サインインページを開く",
+  "accountsConnectPasteKey": "{provider} の API キーを貼り付けてください。",
   "accountsConnectProvider": "{provider} に接続",
   "accountsConnectSubmit": "送信",
   "accountsConnectUpdateThere": "先にそちらの Infinitary をアップデートしてください",

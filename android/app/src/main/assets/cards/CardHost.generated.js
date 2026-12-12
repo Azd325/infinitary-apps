@@ -9658,6 +9658,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open the sign-in page`;
   }
+  function accountsConnectPasteKey(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق مفتاح API الخاص بـ ${provider}.`;
+      case "de":
+        return `Füge deinen ${provider}-API-Schlüssel ein.`;
+      case "es":
+        return `Pega tu clave de API de ${provider}.`;
+      case "fr":
+        return `Collez votre clé API ${provider}.`;
+      case "ja":
+        return `${provider} の API キーを貼り付けてください。`;
+      case "ko":
+        return `${provider} API 키를 붙여 넣으세요.`;
+      case "pt-BR":
+        return `Cole sua chave de API do ${provider}.`;
+      case "ru":
+        return `Вставьте ключ API ${provider}.`;
+      case "vi":
+        return `Dán khóa API ${provider} của bạn.`;
+      case "zh-Hans":
+        return `粘贴你的 ${provider} API 密钥。`;
+      case "zh-Hant":
+        return `貼上你的 ${provider} API 金鑰。`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ ${provider} ÅÞÎ ķéý. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your ‬${provider}‮ API key.‬`;
+    }
+    return `Paste your ${provider} API key.`;
+  }
   function accountsConnectProvider(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -328178,6 +328210,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectNotSignedInYet,
     accountsConnectOpenFailed,
     accountsConnectOpenSignIn,
+    accountsConnectPasteKey,
     accountsConnectProvider,
     accountsConnectSubmit,
     accountsConnectUpdateThere,
@@ -336538,6 +336571,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectNotSignedInYet": ["here", "provider"],
     "accountsConnectOpenFailed": [],
     "accountsConnectOpenSignIn": [],
+    "accountsConnectPasteKey": ["provider"],
     "accountsConnectProvider": ["provider"],
     "accountsConnectSubmit": [],
     "accountsConnectUpdateThere": [],

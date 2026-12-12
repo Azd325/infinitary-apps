@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { getBuiltinModelDataGeneratedAt } from "@earendil-works/pi-ai/providers/all";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { isCustomApiProvider } from "@shared/customApi";
-import { BEDROCK_PROVIDER_ID } from "@shared/providers";
+import { BEDROCK_PROVIDER_ID, MISTRAL_PROVIDER_ID } from "@shared/providers";
 import {
   type AccountBackend,
   type AccountBinding,
@@ -28,6 +28,7 @@ import { COPILOT_PROVIDER_ID, copilotEnterpriseHost, copilotGitHubLogin } from "
 import { CustomApiAccountOwner } from "./customApiAccounts";
 import { CustomApiCatalog, customCatalog } from "./customApiModels";
 import { createModelRuntime, refreshCatalogInBackground } from "./modelRuntime";
+import { readModelsJsonProviders } from "./piAuth";
 import { buildAuthInteraction } from "./piAuthInteraction";
 
 /**
@@ -145,6 +146,18 @@ export class PiAccountBackend implements AccountBackend {
 
   async login(request: AccountLoginRequest): Promise<void> {
     const bedrock = request.providerId === BEDROCK_PROVIDER_ID;
+    // A models.json that already defines Mistral keeps its own destination
+    // for every account, so a managed key could reach an origin that is not
+    // Mistral's. The person's route stays; the managed sign-in waits until
+    // they remove it (issue #692).
+    if (
+      request.providerId === MISTRAL_PROVIDER_ID &&
+      this.modelsPath &&
+      readModelsJsonProviders(this.modelsPath).has(MISTRAL_PROVIDER_ID)
+    )
+      throw new Error(
+        "Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.",
+      );
     if (bedrock && this.activeBedrockLogin)
       throw new Error("Amazon Bedrock sign-in is already in progress.");
     if (bedrock) this.activeBedrockLogin = true;
@@ -172,13 +185,19 @@ export class PiAccountBackend implements AccountBackend {
       request.providerId === COPILOT_PROVIDER_ID
         ? (request.enterpriseHost ?? copilotEnterpriseHost(authPathIn(request.dir)) ?? "")
         : undefined;
+    const pastedKeyOnly = request.providerId === MISTRAL_PROVIDER_ID;
     const interaction = buildAuthInteraction(
       request.providerId,
       request.accountId,
       {
         prompt: async (prompt) => {
           mark();
-          return request.bridge.prompt(prompt);
+          const answer = await request.bridge.prompt(prompt);
+          // Pi's key login keeps a blank answer and the vault would save the
+          // row, so Mistral refuses it here.
+          if (prompt.kind === "secret" && pastedKeyOnly && !answer.trim())
+            throw new Error("Enter an API key.");
+          return answer;
         },
         notify: (notice) => {
           mark();

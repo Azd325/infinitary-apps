@@ -216,6 +216,69 @@ describe("PiAccountBackend login hang", () => {
     expect(v.list()).toEqual([]);
   });
 
+  // Intent: issue #692 - a Mistral key pasted blank or as spaces is refused,
+  // and no account is saved; a real key still signs in.
+  it.each(["", "   "])(
+    "refuses a Mistral key pasted as %j and saves no account",
+    async (pasted) => {
+      fakes.login = async (providerId, _type, interaction) => {
+        const key = await interaction.prompt({ type: "secret", message: "Enter Mistral API key" });
+        writeFileSync(
+          fakes.lastCreate?.authPath ?? "",
+          JSON.stringify({ [providerId]: { type: "api_key", key } }),
+        );
+      };
+      const capture = bridge();
+      capture.prompt = async () => pasted;
+      const v = vault();
+      await expect(v.add("mistral", "api_key", capture)).rejects.toThrow(/enter an api key/i);
+      expect(v.list()).toEqual([]);
+    },
+  );
+
+  // Intent: issue #692 - a models.json that defines Mistral keeps its own
+  // destination, so the managed sign-in is refused while it stays.
+  it("refuses a Mistral sign-in while models.json defines Mistral, and allows it after", async () => {
+    fakes.login = async (providerId, _type, interaction) => {
+      const key = await interaction.prompt({ type: "secret", message: "Enter Mistral API key" });
+      writeFileSync(
+        fakes.lastCreate?.authPath ?? "",
+        JSON.stringify({ [providerId]: { type: "api_key", key } }),
+      );
+    };
+    const dir = scratchDir("infinitary-pi-legacy-");
+    const modelsPath = join(dir, "models.json");
+    writeFileSync(
+      modelsPath,
+      '{ // the person\'s own route\n "providers": { "mistral": { "baseUrl": "https://llm.example.test/v1" } } }',
+    );
+    const capture = bridge();
+    capture.prompt = async () => "mistral-test-key";
+    const v = AccountVault.create(appPathsFor(scratchDir("infinitary-pi-login-")), {
+      pi: new PiAccountBackend({ modelsPath }),
+    });
+    await expect(v.add("mistral", "api_key", capture)).rejects.toThrow(/already defines Mistral/);
+    expect(v.list()).toEqual([]);
+    writeFileSync(modelsPath, '{ "providers": {} }');
+    await v.add("mistral", "api_key", capture);
+    expect(v.list().map((account) => account.providerId)).toEqual(["mistral"]);
+  });
+
+  it("signs a Mistral account in with a real pasted key", async () => {
+    fakes.login = async (providerId, _type, interaction) => {
+      const key = await interaction.prompt({ type: "secret", message: "Enter Mistral API key" });
+      writeFileSync(
+        fakes.lastCreate?.authPath ?? "",
+        JSON.stringify({ [providerId]: { type: "api_key", key } }),
+      );
+    };
+    const capture = bridge();
+    capture.prompt = async () => "mistral-test-key";
+    const v = vault();
+    await v.add("mistral", "api_key", capture);
+    expect(v.list().map((account) => account.providerId)).toEqual(["mistral"]);
+  });
+
   // Intent: issue #616 (INF-9630) - when opening the Codex authorize URL fails,
   // keep the login alive and notify openFailed so the person can copy the URL
   // or cancel and switch to Device code login (headless).

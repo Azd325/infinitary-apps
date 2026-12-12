@@ -58,7 +58,7 @@ description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副�
 ## 連結訂閱方案 {#connect-a-subscription}
 
 選擇 **這台電腦**，讓大副留在你正在使用的電腦上。
-接著會出現大副可以使用的每個供應商的按鈕：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral、Amazon Bedrock 和自訂 API。
+接著會出現大副可以使用的每個供應商的按鈕：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、Mistral 和自訂 API。
 
 1. 選擇你的供應商按鈕。
 2. 依照那個供應商的要求登入。

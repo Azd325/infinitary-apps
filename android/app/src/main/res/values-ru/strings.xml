@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">На %1$s ещё не выполнен вход в %2$s.</string>
     <string name="accountsConnectOpenFailed">Не удалось открыть браузер для этой ссылки.</string>
     <string name="accountsConnectOpenSignIn">Открыть страницу входа</string>
+    <string name="accountsConnectPasteKey">Вставьте ключ API %1$s.</string>
     <string name="accountsConnectProvider">Подключить %1$s</string>
     <string name="accountsConnectSubmit">Отправить</string>
     <string name="accountsConnectUpdateThere">сначала обновите там Infinitary</string>

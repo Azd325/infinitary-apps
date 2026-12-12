@@ -58,7 +58,7 @@ Quand un choix ou cette ligne manque, la ligne de votre organisation nomme les t
 ## Connecter un abonnement {#connect-a-subscription}
 
 Choisissez **Cet ordinateur** pour garder votre second sur l’ordinateur que vous utilisez.
-Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock et API personnalisée.
+Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral et API personnalisée.
 
 1. Choisissez le bouton de votre fournisseur.
 2. Connectez-vous de la façon que demande ce fournisseur.

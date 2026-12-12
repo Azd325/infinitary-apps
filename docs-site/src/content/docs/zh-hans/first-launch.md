@@ -58,7 +58,7 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 ## 连接订阅 {#connect-a-subscription}
 
 选择“**这台电脑**”，让大副留在你正在使用的电脑上。
-随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral、Amazon Bedrock 和自定义 API。
+随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、Mistral 和自定义 API。
 
 1. 点击你的服务商的按钮。
 2. 按该服务商的要求登录。

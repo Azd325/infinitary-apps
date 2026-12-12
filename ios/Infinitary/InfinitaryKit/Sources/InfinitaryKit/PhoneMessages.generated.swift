@@ -93,6 +93,7 @@ public enum PhoneMessages {
     public static func `accountsConnectNotSignedInYet`(`here`: String, `provider`: String) -> String { PhoneWords.format("accountsConnectNotSignedInYet", [`here`, `provider`]) }
     public static func `accountsConnectOpenFailed`() -> String { PhoneWords.format("accountsConnectOpenFailed", []) }
     public static func `accountsConnectOpenSignIn`() -> String { PhoneWords.format("accountsConnectOpenSignIn", []) }
+    public static func `accountsConnectPasteKey`(`provider`: String) -> String { PhoneWords.format("accountsConnectPasteKey", [`provider`]) }
     public static func `accountsConnectProvider`(`provider`: String) -> String { PhoneWords.format("accountsConnectProvider", [`provider`]) }
     public static func `accountsConnectSubmit`() -> String { PhoneWords.format("accountsConnectSubmit", []) }
     public static func `accountsConnectUpdateThere`() -> String { PhoneWords.format("accountsConnectUpdateThere", []) }
@@ -9856,6 +9857,7 @@ extension PhoneWords {
         "accountsConnectNotSignedInYet": ["here", "provider"],
         "accountsConnectOpenFailed": [],
         "accountsConnectOpenSignIn": [],
+        "accountsConnectPasteKey": ["provider"],
         "accountsConnectProvider": ["provider"],
         "accountsConnectSubmit": [],
         "accountsConnectUpdateThere": [],

@@ -58,7 +58,7 @@ Quando falta uma escolha ou essa linha, a linha da sua organização mostra os t
 ## Conectar uma assinatura {#connect-a-subscription}
 
 Escolha **Este computador** para manter seu imediato no computador que você está usando.
-Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock e API personalizada.
+Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral e API personalizada.
 
 1. Escolha o botão do seu provedor.
 2. Faça login do jeito que esse provedor pedir.

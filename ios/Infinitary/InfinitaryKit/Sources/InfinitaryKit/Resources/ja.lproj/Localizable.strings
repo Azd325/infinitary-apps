@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "%1$@ ではまだ %2$@ にサインインしていません。";
 "accountsConnectOpenFailed" = "このリンクをブラウザーで開けませんでした。";
 "accountsConnectOpenSignIn" = "サインインページを開く";
+"accountsConnectPasteKey" = "%1$@ の API キーを貼り付けてください。";
 "accountsConnectProvider" = "%1$@ に接続";
 "accountsConnectSubmit" = "送信";
 "accountsConnectUpdateThere" = "先にそちらの Infinitary をアップデートしてください";

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s ist auf %1$s noch nicht angemeldet.</string>
     <string name="accountsConnectOpenFailed">Für diesen Link konnte kein Browser geöffnet werden.</string>
     <string name="accountsConnectOpenSignIn">Anmeldeseite öffnen</string>
+    <string name="accountsConnectPasteKey">Füge deinen %1$s-API-Schlüssel ein.</string>
     <string name="accountsConnectProvider">%1$s verbinden</string>
     <string name="accountsConnectSubmit">Senden</string>
     <string name="accountsConnectUpdateThere">dort zuerst Infinitary aktualisieren</string>
