@@ -240,6 +240,13 @@ An older app drops the list when it reads the file, and its proofs no longer mat
 A public connection whose headers stand in for its key is refused by older policy.
 The format revision stays at 1.
 
+## Custom model request fields
+
+A custom connection's model may carry an optional `requestFields` object (`maxTokensField`, `samplingParams`, `samplingParamsByThinkingLevel`) in `custom-auth.json` and in a connection file's definition.
+A model saved before has none, reads as having none and keeps its proofs: the check fingerprint adds the field only when it is present.
+An older app drops the object when it reads the file, so the model's fingerprint no longer matches and it sends nothing until the person checks it again.
+The format revision stays at 1.
+
 ## Integration name repairs
 
 An automatic GitHub name repair saves the distinct name in the existing `integrations/settings.json` shape, preserving paused state and disabled actions.

@@ -174,7 +174,12 @@ function sendsReasoning(
 ): boolean {
   const budget = (model.compat as { thinkingTokenBudgetField?: string } | undefined)
     ?.thinkingTokenBudgetField;
-  return [...REASONING_FIELDS, ...(budget ? [budget] : [])].some((key) => body[key] !== undefined);
+  const perLevel = Object.values(model.samplingParamsByThinkingLevel ?? {}).flatMap((params) =>
+    Object.keys(params),
+  );
+  return [...REASONING_FIELDS, ...(budget ? [budget] : []), ...perLevel].some(
+    (key) => body[key] !== undefined,
+  );
 }
 
 /** Narrow transport/storage policy, not a second request serializer. */
@@ -242,8 +247,11 @@ function validateReply(message: AssistantMessage, input: CustomGeneration): void
   const said = message.content.some(
     (block) => (block.type === "text" && block.text.trim()) || block.type === "thinking",
   );
+  // A model may end its turn with nothing to add once its tool results are
+  // answered; a LiteLLM proxy in front of Vertex AI sends that as blank text.
+  const answered = input.context.messages.at(-1)?.role === "toolResult";
   if (
-    (message.stopReason !== "length" && !said && calls.length === 0) ||
+    (message.stopReason !== "length" && !said && !answered && calls.length === 0) ||
     new Set(calls.map((call) => call.id)).size !== calls.length
   )
     throw new CustomApiError("incompatible");
