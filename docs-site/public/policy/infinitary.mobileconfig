@@ -64,6 +64,31 @@
 					<string>Uploading files from a working copy to a file-sharing site or a personal cloud drive.</string>
 				</array>
 			</dict>
+			<!-- Organization hooks: to run your organization's hooks, delete this line and the line that ends this note, then put in the absolute path of the program you installed. allowManagedHooksOnly keeps only these hooks; delete it to keep each person's own hooks too.
+			<key>hooks</key>
+			<dict>
+				<key>PreToolUse</key>
+				<array>
+					<dict>
+						<key>matcher</key>
+						<string>Bash</string>
+						<key>hooks</key>
+						<array>
+							<dict>
+								<key>type</key>
+								<string>command</string>
+								<key>command</key>
+								<string>/opt/example-org/bin/command-guard</string>
+								<key>timeout</key>
+								<integer>30</integer>
+							</dict>
+						</array>
+					</dict>
+				</array>
+			</dict>
+			<key>allowManagedHooksOnly</key>
+			<true/>
+			End of the organization hooks note. -->
 			<!-- Policy address: to serve the policy from your own HTTPS address, delete this line and the line that ends this note, then put in your address and your own public key.
 			<key>policyAddress</key>
 			<string>https://policy.example.com/infinitary/policy.json</string>

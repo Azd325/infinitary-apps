@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "fe1fe9169fc1f98c"
+    "bbf3e56dc9f5cee8"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
@@ -12,18 +12,20 @@ source:
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
+  "#run-your-organizations-hooks":
+    "b8d462f8e5666041"
   "#download-the-samples":
-    "fa3a47d931e6acec"
+    "056a924464d3f6ae"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "268959eea5ce0034"
+    "645ff194b2de3ae1"
   "#on-windows":
-    "cc08a05494671571"
+    "c23dbab501f94316"
   "#on-linux-or-as-a-file-on-any-computer":
-    "80a77d1f8206a809"
+    "eaa7155044bb5e4b"
   "#the-strictest-value-wins":
-    "65aaced47c9ada57"
+    "1318ffac50392861"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
@@ -31,7 +33,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "eb879657a89466bf"
+    "98a4862b3e42bdd3"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -53,11 +55,11 @@ source:
   "#infinitary-is-its-own-harness":
     "d9d106eb6360d399"
   "#carry-over-a-claude-code-or-codex-policy":
-    "dd00fae4fb2db494"
+    "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "69a757b7c5b15024"
+    "b094e23cbe728d2f"
 title: 組織で Infinitary を管理する
-description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにし、ほかのデバイスがコンピューターを操作する前に許可を求め、乗組員が自分だけで行える範囲を制限し、使用量、エラー、監査ログを自分のコレクターに送ります。
+description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにし、ほかのデバイスがコンピューターを操作する前に許可を求め、乗組員が自分だけで行える範囲を制限し、乗組員の各操作の前に自分のフックを実行し、使用量、エラー、監査ログを自分のコレクターに送ります。
 ---
 
 このページは、Infinitary が動くコンピューターの管理者向けです。
@@ -161,14 +163,59 @@ Windows では、このポリシーを **無効** にしても、行を入れず
 すべての場所のルールが結合されます。
 各リストは最大 64 個のルール、すべてのリストを合わせて最大 16,000 文字までで、それを超えると、ルールが途中で切られることはないため、**自動レビュー** は許可されません。
 
+## 組織のフックを実行する {#run-your-organizations-hooks}
+
+フックは、乗組員が行う各操作を、実行の前または後に確認し、止めることができるコマンドです。
+`hooks` は組織のフックを設定します。形は Claude Code 自身の `hooks` 設定と同じなので、組織がすでに Claude Code に設定しているフックを写せます。
+組織のフックは、各自のフックより先に、対象となるすべての操作で、乗組員が使うどのモデルでも実行されます。本人が **フック** をオンにしているかどうかは問いません。
+`allowManagedHooksOnly` を `true` にすると、組織のフックだけが残ります。各自のフックとそのプロジェクトのフックは実行されなくなり、設定の **フック** は **オフ** と表示され、このキーがなくなるまで変更できません。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+各イベントにはフックのグループが入り、各グループの `matcher` が、どのモデルでも対象とする操作を指定します。たとえば、シェルコマンドには `Bash`、編集と新しいファイルには `Edit|Write` を使います。
+Infinitary は、操作の前の `PreToolUse` と、操作の後の `PostToolUse` で `command` フックを実行します。ほかのイベントや種類のフックは、設定に実行されないものとして表示されます。
+フックは Claude Code と同じように答えます。操作の前では、終了コード 2 または `deny` で操作を止め、`ask` で本人の許可まで保留します。操作の後では、終了コード 2 または `block` でその結果を失敗にします。
+起動できないフックや、秒単位の `timeout`（省略時は 60）を超えて動くフックは、操作を止めるか、操作の後ならその結果を失敗にします。
+
+フックが実行するプログラムは、管理者だけが書き込めるフォルダーに、絶対パスでインストールしてください。プログラムを変更できる人が、フックの動作を決められるからです。
+Infinitary が書かれたとおりに実行できないフックは、対象となるすべての操作を止めるので、間違いがあっても操作が素通りすることはありません。たとえば、絶対パスなしで指定したプログラムやスクリプト、プロジェクトのフォルダー内のファイル、正規表現になっていない `matcher`、1 から 600 秒の範囲外の `timeout` です。
+Infinitary は Claude Code の `if` フィルターを読まないため、これを持つフックは、`matcher` が対象とするすべての操作で実行されます。
+
+すべての場所のフックは結合され、いくつの場所が同じフックを挙げても、各フックは 1 回だけ実行されます。
+読み取れない場所はフックを追加せず、`allowManagedHooksOnly` をオンにします。
+タスクがその人のほかのコンピューターで動くときは、そのコンピューター自身のポリシーのフックもそこで実行されます。
+Claude では、Claude Code 自身の管理対象設定にもあるフックは Claude Code に任され、Claude Code が自身のルールで 1 回実行します。その場合、本人のフックより先ではなく、並んで実行されます。
+
+各サンプルに両方のキーが含まれています。Mac のプロファイルでは、それらを囲むコメントの 2 行を削除します。Windows では **Run your organization's hooks**（組織のフックを実行する）を有効にしてフックを 1 行の JSON テキストとして入力し、**Run only your organization's hooks**（組織のフックだけを実行する）も有効にします。ファイルの場合は `hooks.json` を `managed-policy.d` に追加します。
+サンプルのコマンドは、インストールしたプログラムのパスに置き換えてください。そこにプログラムが置かれるまで、サンプルのフックはすべてのシェルコマンドを止めます。
+
 ## サンプルをダウンロードする {#download-the-samples}
 
 各サンプルは 5 つのスイッチをすべて `true` にし、**自動レビュー** と **先に確認** だけを許可し、各レビューリストに例のルールを 1 つずつ入れています。
 その部分をオンのままにするにはキーを削除するかスイッチを `false` にし、例のルールは自分のルールに置き換えてください。
+各サンプルには組織のフックの例も入っていますが、それが実行するプログラムをインストールするまでは、ほかの部分と切り離されています（[組織のフックを実行する](#run-your-organizations-hooks)）。
 
 - [Mac の構成プロファイル](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows の管理用テンプレート](/policy/Infinitary.admx)（`Infinitary.admx`）と[その英語の言語ファイル](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
-- [ポリシーファイル](/policy/managed-policy.json)（`managed-policy.json`）と、その `managed-policy.d` フォルダー用の[ポリシーのアドレスのファイル](/policy/managed-policy.d/policy-address.json)、およびスマートフォンとほかのコンピューターでの作業を許可する[リモートアクセスの一覧のファイル](/policy/managed-policy.d/remote-access.json)
+- [ポリシーファイル](/policy/managed-policy.json)（`managed-policy.json`）と、その `managed-policy.d` フォルダー用の[フックのファイル](/policy/managed-policy.d/hooks.json)、[ポリシーのアドレスのファイル](/policy/managed-policy.d/policy-address.json)、およびスマートフォンとほかのコンピューターでの作業を許可する[リモートアクセスの一覧のファイル](/policy/managed-policy.d/remote-access.json)
 
 ## ポリシーの置き場所 {#where-the-policy-lives}
 
@@ -188,7 +235,7 @@ Infinitary は、以下のうちポリシーがある場所をすべて、起動
 ### Mac の場合 {#on-a-mac}
 
 `infinitary.mobileconfig` をカスタムプロファイルとしてデバイス管理サービスにアップロードし、管理する Mac に割り当てます。
-プロファイルの設定ペイロードのタイプは `com.getinfinitary.infinitary` で、キーは上記のもの、各スイッチは `<true/>` か `<false/>`、`allowedApprovalModes` はモードの `<string>` からなる `<array>`、`autoReview` はリスト名をキーとする `<dict>` で、その値はそれぞれルールの `<string>` からなる `<array>` です。
+プロファイルの設定ペイロードのタイプは `com.getinfinitary.infinitary` で、キーは上記のもの、各スイッチは `<true/>` か `<false/>`、`allowedApprovalModes` はモードの `<string>` からなる `<array>`、`autoReview` はリスト名をキーとする `<dict>` で、その値はそれぞれルールの `<string>` からなる `<array>`、`hooks` はイベントをキーとする `<dict>` で、その値はそれぞれグループの `<dict>` からなる `<array>` です。
 1 台の Mac で試すには、ファイルを開き、システム設定 → **一般** → **デバイス管理** で管理者のパスワードを入力して承認します。
 1 つのアカウントにインストールしたプロファイルは、そのアカウントにだけ適用されます。
 
@@ -197,8 +244,8 @@ Infinitary は、以下のうちポリシーがある場所をすべて、起動
 `Infinitary.admx` を `C:\Windows\PolicyDefinitions` に、`Infinitary.adml` を `C:\Windows\PolicyDefinitions\en-US` にコピーするか、ドメインのセントラル ストアにコピーします。
 するとポリシーが、コンピューターの構成とユーザーの構成の両方で **管理用テンプレート** → **Infinitary** の下に表示されます。
 **有効** は値 `1` を書き込み、その部分をオフにします。**無効** は `0` を書き込み、何もオフにしません。
-**Limit the crew's approval modes**（乗組員の承認モードを制限する）には許可するモードを 1 行に 1 つ、**Automatic review rules**（自動レビューのルール）には各リストのルールを 1 行に 1 つ入力します。
-テンプレートを使わない場合は、どちらかのポリシーキーの下に、各スイッチを値 `1` の `REG_DWORD` として、`allowedApprovalModes` をモードの `REG_MULTI_SZ` として、`autoReview` を、リストごとにリスト名を付けたルールの `REG_MULTI_SZ` を 1 つずつ持つサブキーとして、自分で設定します。
+**Limit the crew's approval modes**（乗組員の承認モードを制限する）には許可するモードを 1 行に 1 つ、**Automatic review rules**（自動レビューのルール）には各リストのルールを 1 行に 1 つ、**Run your organization's hooks**（組織のフックを実行する）にはその説明にあるとおりフックを 1 行の JSON テキストとして入力します。
+テンプレートを使わない場合は、どちらかのポリシーキーの下に、各スイッチを値 `1` の `REG_DWORD` として、`allowedApprovalModes` をモードの `REG_MULTI_SZ` として、`autoReview` を、リストごとにリスト名を付けたルールの `REG_MULTI_SZ` を 1 つずつ持つサブキーとして、`hooks` をフックの JSON テキストを入れた `REG_SZ` として、自分で設定します。
 
 ### Linux の場合、または任意のコンピューターでファイルとして置く場合 {#on-linux-or-as-a-file-on-any-computer}
 
@@ -209,7 +256,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-ファイルは上記のキーからなる JSON オブジェクトで、各スイッチは `true` か `false`、`allowedApprovalModes` はモードの配列、`autoReview` は 4 つのリストからなるオブジェクトで、各リストはルールの配列です。
+ファイルは上記のキーからなる JSON オブジェクトで、各スイッチは `true` か `false`、`allowedApprovalModes` はモードの配列、`autoReview` は 4 つのリストからなるオブジェクトで、各リストはルールの配列、`hooks` は Claude Code の設定と同じ書き方のイベントのオブジェクトです。
 ポリシーファイルを削除できる人はそのポリシーを解除できるので、フォルダーとそのファイルは管理者だけが書き込めるようにしてください。
 Windows では `C:\ProgramData\Infinitary` を自分で作成し、標準ユーザーには読み取りだけを許可してください。そうしないと、どのアカウントでもそのフォルダーを作成し、中身を所有できてしまいます。
 
@@ -217,7 +264,7 @@ Windows では `C:\ProgramData\Infinitary` を自分で作成し、標準ユー�
 
 複数の場所が同じキーを設定している場合は、最も厳しい値が優先されます。いずれかの場所がオフにすれば、その部分はオフです。
 キーを `false` にした場所が、別の場所がオフにしたものをオンに戻すことはないので、設定を解除するには、それを設定しているすべての場所から削除するしかありません。
-`allowedApprovalModes` では、そのキーを設定しているすべての場所が挙げるモードだけが許可されたままになり、`autoReview` はすべての場所のルールを結合します。
+`allowedApprovalModes` では、そのキーを設定しているすべての場所が挙げるモードだけが許可されたままになり、`autoReview` はすべての場所のルールを、`hooks` はすべての場所のフックを結合します。
 
 ポリシーがあるのに全体を読み取れない場所、たとえば正しい JSON ではないファイルや型の違う値は、すべての部分をオフにし、**先に確認** だけを許可したものとして扱われます。
 設定にその場所が表示されるので、どこを直せばよいかがわかります。
@@ -290,6 +337,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 許可が必須のときは、その行にルールが表示され、有効な許可がそれぞれ一覧になり、横に **すべての許可を終了** が表示されます。
 - 承認モードが制限されているときは、設定 → **一般** の **乗組員の操作** にすべてのモードが表示されますが、選べるのは許可されたモードだけで、選んだモードが許可されていない場合は、乗組員がどのモードで動くかが表示されます。
   **組織による設定** には、許可されたモードと、各レビューリストにあるルールの数が表示されます。
+- フックが設定されているときは、設定 → **一般** の **フック** の **組織による設定** に、組織のフックが読み取り専用で一覧表示され、それぞれのコマンド、制限時間、設定元の場所、実行されるかどうかが示されます。
+  組織のフックだけが許可されているときは、**フック** に **オフ** と、それを設定した場所が表示され、本人のフックはオンにすることも変更することもできません。
 
 一般のそのほかの項目は[設定](/ja/settings/#general)を、各部分が送るものは[コンピューターから送られるもの](/ja/what-leaves-your-computer/)を参照してください。
 
@@ -491,6 +540,10 @@ Infinitary はほかのプログラム（Infinitary 内の Pi と、その人が
   - Infinitary：すべてのモデルで操作のたびに先に行う 1 つのチェックで、乗組員自身のコピー内での読み取りと編集は実行され、それ以外は承認モードが決めます。
   - Claude Code：`PreToolUse` フックと権限ルール（`permissions.allow`、`ask`、`deny`）。
   - Codex：承認ポリシーとサンドボックス。
+- **各操作を確認するフック**
+  - Infinitary：Claude Code の形の `hooks` と `allowManagedHooksOnly`。どのモデルにも適用されます。
+  - Claude Code：管理対象設定の `hooks` と `allowManagedHooksOnly`。
+  - Codex：相当するものはありません。
 - **乗組員が触れられる範囲**
   - Infinitary：各乗組員はプロジェクトの自分専用のコピーで作業し、Infinitary 自体にはサンドボックスがありません。
   - Claude Code：`sandbox` と権限ルール。
@@ -519,7 +572,7 @@ Codex の requirements は読み取られません。Codex のモデルは Pi �
 Infinitary がモデルを動かすプログラムのうち 2 つは、独自の会社向けポリシーを持つ完全なプログラムで、Infinitary が何を求めても、すべての会話の中でそのポリシーを適用します。
 どちらかで動くモデルは、このページのポリシーとそのプログラムのポリシーの 2 つに従い、Pi を通るモデルは、このページのポリシーだけに従います。
 
-- **Claude Code** は、すべての会話で管理対象設定を読み取ります。対象は、`deny` と `ask` のルール、サンドボックス、MCP サーバーのリスト、オートモードの `autoMode` ルール、受け付ける権限モードです。
+- **Claude Code** は、すべての会話で管理対象設定を読み取ります。対象は、`deny` と `ask` のルール、フック、サンドボックス、MCP サーバーのリスト、オートモードの `autoMode` ルール、受け付ける権限モードです。
   Infinitary は、それらの設定が許可するモードだけを求めます。許可されていれば権限のバイパス、なければオートモード、それもなければ先に確認するモードで、このモードでは、読み取りと乗組員自身のコピー内での編集を除くすべての操作が、カードでのその人の承認を待ちます。
   Claude Code が人の判断を待つ操作は、カードでその人が承認した後にだけ実行されます。
   Claude Code のポリシーがオートモードを強制している場合は、Claude 自身のレビュー担当が各操作を判断し、`autoReview` のルールはその `autoMode` 設定として渡され、Infinitary のレビュー担当には重ねて尋ねないので、2 つのレビューが重なることはありません。

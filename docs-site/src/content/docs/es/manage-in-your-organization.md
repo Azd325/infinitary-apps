@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "fe1fe9169fc1f98c"
+    "bbf3e56dc9f5cee8"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
@@ -12,18 +12,20 @@ source:
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
+  "#run-your-organizations-hooks":
+    "b8d462f8e5666041"
   "#download-the-samples":
-    "fa3a47d931e6acec"
+    "056a924464d3f6ae"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "268959eea5ce0034"
+    "645ff194b2de3ae1"
   "#on-windows":
-    "cc08a05494671571"
+    "c23dbab501f94316"
   "#on-linux-or-as-a-file-on-any-computer":
-    "80a77d1f8206a809"
+    "eaa7155044bb5e4b"
   "#the-strictest-value-wins":
-    "65aaced47c9ada57"
+    "1318ffac50392861"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
@@ -31,7 +33,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "eb879657a89466bf"
+    "98a4862b3e42bdd3"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -53,11 +55,11 @@ source:
   "#infinitary-is-its-own-harness":
     "d9d106eb6360d399"
   "#carry-over-a-claude-code-or-codex-policy":
-    "dd00fae4fb2db494"
+    "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "69a757b7c5b15024"
+    "b094e23cbe728d2f"
 title: Administrar Infinitary en tu organización
-description: Para administradores. Desactiva el navegador de la tripulación, el acceso remoto, los Diagnósticos y los informes de uso propios de una persona, pide un permiso antes de que otro dispositivo controle una computadora, y limita cuánto hace la tripulación por su cuenta, en las computadoras que administras, con un perfil de Mac, una directiva de grupo de Windows o un archivo de directiva, y envía el uso, los errores y un registro de auditoría a tu propio recopilador.
+description: Para administradores. Desactiva el navegador de la tripulación, el acceso remoto, los Diagnósticos y los informes de uso propios de una persona, pide un permiso antes de que otro dispositivo controle una computadora, limita cuánto hace la tripulación por su cuenta y ejecuta tus propios hooks antes de cada acción de la tripulación, en las computadoras que administras, con un perfil de Mac, una directiva de grupo de Windows o un archivo de directiva, y envía el uso, los errores y un registro de auditoría a tu propio recopilador.
 ---
 
 Esta página es para quien administra computadoras que ejecutan Infinitary.
@@ -160,14 +162,59 @@ El revisor es el modelo de decisión que la persona eligió en Configuración; c
 Las reglas de todos los lugares se unen.
 Cada lista contiene como máximo 64 reglas, y todas las listas juntas como máximo 16.000 caracteres; por encima de eso, **Revisión automática** no está permitida, porque una regla nunca se recorta.
 
+## Ejecutar los hooks de tu organización {#run-your-organizations-hooks}
+
+Un hook es un comando que revisa cada acción que realiza un tripulante, antes o después de que se ejecute, y puede detenerla.
+`hooks` establece los hooks de tu organización, con la misma forma que el ajuste `hooks` propio de Claude Code, así que puedes copiar los hooks que tu organización ya le da a Claude Code.
+Se ejecutan antes que los hooks propios de cada persona, en cada acción que cubren, con cada modelo que usa la tripulación, tenga la persona **Hooks** activado o no.
+`allowManagedHooksOnly` en `true` conserva solo los hooks de tu organización: los hooks propios de cada persona y los de sus proyectos dejan de ejecutarse, y **Hooks** en Configuración muestra **Desactivado** y no se puede cambiar hasta que la clave desaparezca.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+Cada evento contiene grupos de hooks, y el `matcher` de cada grupo nombra las acciones que cubre con cada modelo, como `Bash` para los comandos de shell o `Edit|Write` para las ediciones y los archivos nuevos.
+Infinitary ejecuta hooks `command` en `PreToolUse`, antes de una acción, y en `PostToolUse`, después de ella; Configuración muestra un hook de cualquier otro evento o tipo como no ejecutado.
+Un hook responde como en Claude Code: antes de una acción, el código de salida 2 o `deny` la detiene, y `ask` la retiene hasta el sí de la persona; después de una acción, el código de salida 2 o `block` hace fallar su resultado.
+Un hook que no puede iniciarse, o que se ejecuta más allá de su `timeout` en segundos (60 si se omite), detiene la acción, o hace fallar su resultado después de ella.
+
+Instala cada programa que ejecuta un hook en una ruta absoluta, en una carpeta en la que solo los administradores puedan escribir, ya que quien puede cambiar el programa decide lo que hace el hook.
+Un hook que Infinitary no puede ejecutar tal como está escrito detiene cada acción que cubre, para que un error nunca deje pasar una acción: un programa o script nombrado sin su ruta absoluta, un archivo de la carpeta del proyecto, un `matcher` que no es una expresión regular, o un `timeout` que no está entre 1 y 600 segundos.
+Infinitary no lee el filtro `if` de Claude Code, así que un hook que lo tiene se ejecuta en cada acción que cubre su `matcher`.
+
+Los hooks de todos los lugares se unen, y cada hook se ejecuta una sola vez, sin importar cuántos lugares lo nombren.
+Un lugar que no se puede leer no agrega ningún hook y activa `allowManagedHooksOnly`.
+Cuando una tarea se ejecuta en otra de las computadoras de la persona, allí también se ejecutan los hooks de la directiva propia de esa computadora.
+Con Claude, un hook que también contienen los ajustes administrados propios de Claude Code se deja a Claude Code, que lo ejecuta una vez según sus propias reglas, junto a los hooks de la persona en lugar de antes que ellos.
+
+Cada ejemplo incluye ambas claves: en el perfil de Mac, elimina las dos líneas del comentario que las rodea; en Windows, habilita **Run your organization's hooks**, con los hooks como texto JSON en una sola línea, y **Run only your organization's hooks**; con archivos, agrega `hooks.json` a `managed-policy.d`.
+Reemplaza el comando del ejemplo por la ruta del programa que instalaste, ya que hasta que haya un programa allí, el hook de ejemplo detiene cada comando de shell.
+
 ## Descargar los ejemplos {#download-the-samples}
 
 Cada ejemplo pone los cinco interruptores en `true`, permite solo **Revisión automática** y **Preguntar antes**, y da una regla de ejemplo en cada lista de revisión.
 Elimina una clave, o pon un interruptor en `false`, para dejar esa parte activada, y reemplaza las reglas de ejemplo por las tuyas.
+Cada uno incluye además un ejemplo de los hooks de tu organización, separado del resto hasta que instales el programa que ejecuta ([Ejecutar los hooks de tu organización](#run-your-organizations-hooks)).
 
 - [Perfil de configuración de Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Plantilla administrativa de Windows](/policy/Infinitary.admx) (`Infinitary.admx`) y [su archivo de idioma en inglés](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Archivo de directiva](/policy/managed-policy.json) (`managed-policy.json`), y para su carpeta `managed-policy.d` un [archivo de dirección de directiva](/policy/managed-policy.d/policy-address.json) y un [archivo de lista de acceso remoto](/policy/managed-policy.d/remote-access.json) que permite los teléfonos y el trabajo en otras computadoras
+- [Archivo de directiva](/policy/managed-policy.json) (`managed-policy.json`), y para su carpeta `managed-policy.d` un [archivo de hooks](/policy/managed-policy.d/hooks.json), un [archivo de dirección de directiva](/policy/managed-policy.d/policy-address.json) y un [archivo de lista de acceso remoto](/policy/managed-policy.d/remote-access.json) que permite los teléfonos y el trabajo en otras computadoras
 
 ## Dónde está la directiva {#where-the-policy-lives}
 
@@ -187,7 +234,7 @@ Junto a `managed-policy.json`, también se lee cada archivo `.json` de una carpe
 ### En una Mac {#on-a-mac}
 
 Sube `infinitary.mobileconfig` a tu servicio de administración de dispositivos como perfil personalizado, y asígnalo a las Mac que administras.
-La carga de ajustes del perfil tiene el tipo `com.getinfinitary.infinitary`, y sus claves son las de arriba: cada interruptor `<true/>` o `<false/>`, `allowedApprovalModes` un `<array>` de modos en `<string>`, y `autoReview` un `<dict>` cuyas claves son los nombres de las listas, cada una un `<array>` de reglas en `<string>`.
+La carga de ajustes del perfil tiene el tipo `com.getinfinitary.infinitary`, y sus claves son las de arriba: cada interruptor `<true/>` o `<false/>`, `allowedApprovalModes` un `<array>` de modos en `<string>`, `autoReview` un `<dict>` cuyas claves son los nombres de las listas, cada una un `<array>` de reglas en `<string>`, y `hooks` un `<dict>` cuyas claves son los eventos, cada uno un `<array>` de grupos en `<dict>`.
 Para probarlo en una sola Mac, abre el archivo y luego apruébalo en Ajustes del Sistema → **General** → **Gestión de dispositivos** con la contraseña de un administrador.
 Un perfil instalado para una cuenta se aplica solo a esa cuenta.
 
@@ -196,8 +243,8 @@ Un perfil instalado para una cuenta se aplica solo a esa cuenta.
 Copia `Infinitary.admx` en `C:\Windows\PolicyDefinitions` e `Infinitary.adml` en `C:\Windows\PolicyDefinitions\en-US`, o en el almacén central de tu dominio.
 Las directivas aparecen entonces en **Plantillas administrativas** → **Infinitary**, tanto en Configuración del equipo como en Configuración de usuario.
 **Habilitada** escribe el valor `1`, que desactiva su parte, y **Deshabilitada** escribe `0`, que no desactiva nada.
-**Limit the crew's approval modes** recibe los modos permitidos, uno por línea, y **Automatic review rules** recibe las reglas de cada lista, una por línea.
-Sin las plantillas, establece tú mismo cada interruptor como un `REG_DWORD` de `1` bajo cualquiera de las dos claves de directiva, `allowedApprovalModes` como un `REG_MULTI_SZ` de modos, y `autoReview` como una subclave que contiene, por cada lista, un `REG_MULTI_SZ` de reglas con el nombre de la lista.
+**Limit the crew's approval modes** recibe los modos permitidos, uno por línea, **Automatic review rules** recibe las reglas de cada lista, una por línea, y **Run your organization's hooks** recibe los hooks como texto JSON en una sola línea, como muestra su explicación.
+Sin las plantillas, establece tú mismo cada interruptor como un `REG_DWORD` de `1` bajo cualquiera de las dos claves de directiva, `allowedApprovalModes` como un `REG_MULTI_SZ` de modos, `autoReview` como una subclave que contiene, por cada lista, un `REG_MULTI_SZ` de reglas con el nombre de la lista, y `hooks` como un `REG_SZ` que contiene el texto JSON de los hooks.
 
 ### En Linux, o como archivo en cualquier computadora {#on-linux-or-as-a-file-on-any-computer}
 
@@ -208,7 +255,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-El archivo es un objeto JSON con las claves de arriba: cada interruptor `true` o `false`, `allowedApprovalModes` un arreglo de modos, y `autoReview` un objeto con las cuatro listas, cada una un arreglo de reglas.
+El archivo es un objeto JSON con las claves de arriba: cada interruptor `true` o `false`, `allowedApprovalModes` un arreglo de modos, `autoReview` un objeto con las cuatro listas, cada una un arreglo de reglas, y `hooks` un objeto de eventos, como lo escriben los ajustes de Claude Code.
 Deja que solo los administradores puedan escribir en la carpeta y sus archivos, porque cualquiera que pueda eliminar un archivo de directiva puede levantarla.
 En Windows, crea tú mismo `C:\ProgramData\Infinitary` y da a los usuarios estándar solo acceso de lectura, ya que de lo contrario cualquier cuenta puede crear esa carpeta y ser dueña de lo que contiene.
 
@@ -216,7 +263,7 @@ En Windows, crea tú mismo `C:\ProgramData\Infinitary` y da a los usuarios está
 
 Cuando más de un lugar establece una clave, gana el valor más estricto: una parte está desactivada cuando cualquier lugar la desactiva.
 Un lugar que pone una clave en `false` nunca vuelve a activar lo que otro lugar desactivó, así que la única forma de levantar un ajuste es eliminarlo de cada lugar que lo establece.
-Para `allowedApprovalModes`, un modo sigue permitido solo cuando cada lugar que establece la clave lo incluye, y `autoReview` une las reglas de todos los lugares.
+Para `allowedApprovalModes`, un modo sigue permitido solo cuando cada lugar que establece la clave lo incluye, `autoReview` une las reglas de todos los lugares, y `hooks` une los hooks de todos los lugares.
 
 Un lugar que contiene una directiva pero no se puede leer entera, como un archivo que no es JSON válido o un valor del tipo equivocado, cuenta como si desactivara todas las partes y permite solo **Preguntar antes**.
 Configuración lo nombra, para que veas qué lugar corregir.
@@ -289,6 +336,8 @@ Un lugar que no se puede leer, y las claves o valores que esta versión no conoc
 - Con un permiso obligatorio, su fila nombra la regla, y cada permiso vigente aparece en la lista con **Retirar todos los permisos** al lado.
 - Con los modos de aprobación limitados, **Acciones de la tripulación** en Configuración → **General** ofrece todos los modos pero deja que la persona elija solo uno permitido, y dice en qué modo trabaja la tripulación cuando su elección no está permitida.
   **Establecido por tu organización** muestra los modos permitidos y cuántas reglas contiene cada lista de revisión.
+- Con hooks establecidos, **Hooks** en Configuración → **General** muestra los hooks de tu organización en **Establecido por tu organización**, de solo lectura, cada uno con su comando, su límite de tiempo, el lugar del que viene y si se ejecuta.
+  Con solo los hooks de tu organización permitidos, **Hooks** muestra **Desactivado** con el lugar que lo establece, y los hooks propios de la persona no se pueden activar ni cambiar.
 
 Consulta [Configuración](/es/settings/#general) para el resto de General, y [Lo que sale de tu computadora](/es/what-leaves-your-computer/) para lo que envía cada parte.
 
@@ -490,6 +539,10 @@ Cada control de abajo equivale al ajuste de Claude Code o Codex que tiene al lad
   - Infinitary: una comprobación antes de cada acción en cada modelo, donde las lecturas y ediciones dentro de la copia del proyecto propia del tripulante se ejecutan y el modo de aprobación decide el resto.
   - Claude Code: los hooks `PreToolUse` y las reglas de permisos (`permissions.allow`, `ask` y `deny`).
   - Codex: la política de aprobación y el sandbox.
+- **Hooks que revisan cada acción**
+  - Infinitary: `hooks`, con la forma de Claude Code, y `allowManagedHooksOnly`, con cada modelo.
+  - Claude Code: `hooks` y `allowManagedHooksOnly` en los ajustes administrados.
+  - Codex: sin equivalente.
 - **Qué puede tocar la tripulación**
   - Infinitary: cada tripulante trabaja en su propia copia del proyecto, e Infinitary no tiene un sandbox propio.
   - Claude Code: `sandbox` y las reglas de permisos.
@@ -518,7 +571,7 @@ Vuelve a escribir aquí una directiva de Codex existente; hasta que lo hagas, un
 Dos de los programas a través de los que Infinitary ejecuta modelos son programas completos con una directiva de empresa propia, que aplican en cada sesión pida lo que pida Infinitary.
 Un modelo en cualquiera de los dos responde a dos directivas, la de esta página y la de su programa; un modelo a través de Pi responde solo a la de esta página.
 
-- **Claude Code** lee sus ajustes administrados en cada sesión: sus reglas `deny` y `ask`, su sandbox, sus listas de servidores MCP, las reglas `autoMode` de su modo automático y los modos de permisos que acepta.
+- **Claude Code** lee sus ajustes administrados en cada sesión: sus reglas `deny` y `ask`, sus hooks, su sandbox, sus listas de servidores MCP, las reglas `autoMode` de su modo automático y los modos de permisos que acepta.
   Infinitary le pide solo un modo que esos ajustes permitan: omitir permisos cuando se permite, si no el modo automático, si no el modo que pregunta antes, en el que cada acción, salvo una lectura o una edición dentro de la copia del proyecto propia del tripulante, espera el sí de la persona en una tarjeta.
   Una acción que Claude Code retiene para una persona se ejecuta solo después del sí de la persona en una tarjeta.
   Cuando tu directiva de Claude Code impone el modo automático, el propio revisor de Claude decide cada acción, con tus reglas `autoReview` pasadas como su ajuste `autoMode`, y no se consulta además al revisor de Infinitary, así que nunca se acumulan dos revisiones.

@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "fe1fe9169fc1f98c"
+    "bbf3e56dc9f5cee8"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
@@ -12,18 +12,20 @@ source:
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
+  "#run-your-organizations-hooks":
+    "b8d462f8e5666041"
   "#download-the-samples":
-    "fa3a47d931e6acec"
+    "056a924464d3f6ae"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "268959eea5ce0034"
+    "645ff194b2de3ae1"
   "#on-windows":
-    "cc08a05494671571"
+    "c23dbab501f94316"
   "#on-linux-or-as-a-file-on-any-computer":
-    "80a77d1f8206a809"
+    "eaa7155044bb5e4b"
   "#the-strictest-value-wins":
-    "65aaced47c9ada57"
+    "1318ffac50392861"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
@@ -31,7 +33,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "eb879657a89466bf"
+    "98a4862b3e42bdd3"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -53,11 +55,11 @@ source:
   "#infinitary-is-its-own-harness":
     "d9d106eb6360d399"
   "#carry-over-a-claude-code-or-codex-policy":
-    "dd00fae4fb2db494"
+    "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "69a757b7c5b15024"
+    "b094e23cbe728d2f"
 title: 在你的组织中管理 Infinitary
-description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，在其他设备操作某台电脑之前先征得许可，限制船员自行处理的范围，并把用量、错误和审计日志发送到你自己的收集器。
+description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，在其他设备操作某台电脑之前先征得许可，限制船员自行处理的范围，在船员的每项操作之前运行你自己的钩子，并把用量、错误和审计日志发送到你自己的收集器。
 ---
 
 本页面向运行 Infinitary 的电脑的管理员。
@@ -160,14 +162,59 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 所有位置的规则会合并在一起。
 每个列表最多 64 条规则，所有列表加起来最多 16,000 个字符；超出时就不允许使用“**自动审查**”，因为规则永远不会被截断。
 
+## 运行你的组织的钩子 {#run-your-organizations-hooks}
+
+钩子是一条命令，它会在船员的每项操作运行之前或之后检查这项操作，并且可以停止它。
+`hooks` 设置你的组织的钩子，格式与 Claude Code 自己的 `hooks` 设置相同，所以你可以直接照搬你的组织已经给 Claude Code 的钩子。
+它们会先于每个人自己的钩子运行，在它们涵盖的每项操作上运行，也在船员使用的每个模型上运行，无论这个人是否打开了“**钩子**”。
+把 `allowManagedHooksOnly` 设为 `true` 就只保留你的组织的钩子：每个人自己的钩子和其项目中的钩子都不再运行，设置中的“**钩子**”显示“**关闭**”，在这个键被删除之前无法更改。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+每个事件包含若干钩子组，每组的 `matcher` 指明它在每个模型上涵盖的操作，例如 `Bash` 表示 shell 命令，`Edit|Write` 表示编辑和新文件。
+Infinitary 在操作之前的 `PreToolUse` 和操作之后的 `PostToolUse` 运行 `command` 钩子；其他事件或类型的钩子，设置会列为不运行。
+钩子的回答方式与 Claude Code 中相同：在操作之前，退出代码 2 或 `deny` 会停止操作，`ask` 会让它等待这个人的许可；在操作之后，退出代码 2 或 `block` 会把它的结果判为失败。
+无法启动的钩子，或运行时间超过其 `timeout` 秒数（省略时为 60）的钩子，会停止这项操作，或在操作之后把它的结果判为失败。
+
+请把钩子运行的每个程序安装在绝对路径下、只有管理员可以写入的文件夹中，因为谁能更改这个程序，谁就能决定钩子做什么。
+Infinitary 无法按所写内容运行的钩子会停止它涵盖的每项操作，因此出错时绝不会放过任何操作：没有写出绝对路径的程序或脚本、来自项目文件夹的文件、不是正则表达式的 `matcher`，或不在 1 到 600 秒之间的 `timeout`。
+Infinitary 不读取 Claude Code 的 `if` 过滤条件，所以带有这种条件的钩子会在其 `matcher` 涵盖的每项操作上运行。
+
+所有位置的钩子会合并在一起，无论有多少个位置列出同一个钩子，它都只运行一次。
+无法读取的位置不会添加任何钩子，并会打开 `allowManagedHooksOnly`。
+当任务在这个人的另一台电脑上运行时，那台电脑自己的策略中的钩子也会在那里运行。
+在 Claude 上，如果 Claude Code 自己的托管设置中也有某个钩子，这个钩子就交给 Claude Code，由它按自己的规则运行一次，与这个人的钩子并列运行，而不是先于它们。
+
+每个示例都带有这两个键：在 Mac 描述文件中，删除它们前后那两行注释；在 Windows 上，启用“**Run your organization's hooks**”，把钩子写成一行 JSON 文本，并启用“**Run only your organization's hooks**”；使用文件时，把 `hooks.json` 添加到 `managed-policy.d`。
+请把示例中的命令换成你所安装程序的路径，因为在那里有程序之前，示例钩子会停止每条 shell 命令。
+
 ## 下载示例 {#download-the-samples}
 
 每个示例都把五个开关设为 `true`，只允许“**自动审查**”和“**先询问**”，并在每个审查列表中给出一条示例规则。
 删除某个键，或把某个开关设为 `false`，就会让对应的部分保持开启；请把示例规则换成你自己的规则。
+每个示例还带有一个你的组织的钩子示例，在你安装它运行的程序之前，它与其余部分分开（[运行你的组织的钩子](#run-your-organizations-hooks)）。
 
 - [Mac 配置描述文件](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows 管理模板](/policy/Infinitary.admx)（`Infinitary.admx`）及[其英文语言文件](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
-- [策略文件](/policy/managed-policy.json)（`managed-policy.json`），以及放在其 `managed-policy.d` 文件夹中的[策略地址文件](/policy/managed-policy.d/policy-address.json)和允许手机及其他电脑上工作的[远程访问列表文件](/policy/managed-policy.d/remote-access.json)
+- [策略文件](/policy/managed-policy.json)（`managed-policy.json`），以及放在其 `managed-policy.d` 文件夹中的[钩子文件](/policy/managed-policy.d/hooks.json)、[策略地址文件](/policy/managed-policy.d/policy-address.json)和允许手机及其他电脑上工作的[远程访问列表文件](/policy/managed-policy.d/remote-access.json)
 
 ## 策略存放的位置 {#where-the-policy-lives}
 
@@ -187,7 +234,7 @@ Infinitary 会读取下面每个存有策略的位置，每次启动时读取一
 ### 在 Mac 上 {#on-a-mac}
 
 把 `infinitary.mobileconfig` 作为自定义描述文件上传到你的设备管理服务，并把它分配给你管理的 Mac。
-描述文件的设置负载类型为 `com.getinfinitary.infinitary`，其中的键就是上面那些：每个开关是 `<true/>` 或 `<false/>`，`allowedApprovalModes` 是一个 `<array>`，其中每个模式是一个 `<string>`，`autoReview` 是一个 `<dict>`，它的键是列表名称，每个键的值是一个 `<array>`，其中每条规则是一个 `<string>`。
+描述文件的设置负载类型为 `com.getinfinitary.infinitary`，其中的键就是上面那些：每个开关是 `<true/>` 或 `<false/>`，`allowedApprovalModes` 是一个 `<array>`，其中每个模式是一个 `<string>`，`autoReview` 是一个 `<dict>`，它的键是列表名称，每个键的值是一个 `<array>`，其中每条规则是一个 `<string>`，`hooks` 是一个 `<dict>`，它的键是事件，每个键的值是一个 `<array>`，其中每个组是一个 `<dict>`。
 要在一台 Mac 上试用，请打开该文件，然后在“系统设置”→“**通用**”→“**设备管理**”中用管理员密码批准它。
 为某个账户安装的描述文件只对该账户生效。
 
@@ -196,8 +243,8 @@ Infinitary 会读取下面每个存有策略的位置，每次启动时读取一
 把 `Infinitary.admx` 复制到 `C:\Windows\PolicyDefinitions`，把 `Infinitary.adml` 复制到 `C:\Windows\PolicyDefinitions\en-US`，或者复制到你所在域的中央存储。
 这些策略随后会出现在“**管理模板**”→“**Infinitary**”下，“计算机配置”和“用户配置”中都有。
 “**已启用**”会写入值 `1`，关闭对应的部分；“**已禁用**”会写入 `0`，不关闭任何内容。
-“**Limit the crew's approval modes**”每行填写一个允许的模式，“**Automatic review rules**”每行填写各列表的一条规则。
-如果不用这些模板，也可以在任一策略注册表项下，自己把每个开关设为值为 `1` 的 `REG_DWORD`，把 `allowedApprovalModes` 设为由模式组成的 `REG_MULTI_SZ`，并把 `autoReview` 设为一个子项，其中每个列表各有一个以列表命名、由规则组成的 `REG_MULTI_SZ`。
+“**Limit the crew's approval modes**”每行填写一个允许的模式，“**Automatic review rules**”每行填写各列表的一条规则，“**Run your organization's hooks**”按其说明把钩子写成一行 JSON 文本。
+如果不用这些模板，也可以在任一策略注册表项下，自己把每个开关设为值为 `1` 的 `REG_DWORD`，把 `allowedApprovalModes` 设为由模式组成的 `REG_MULTI_SZ`，把 `autoReview` 设为一个子项，其中每个列表各有一个以列表命名、由规则组成的 `REG_MULTI_SZ`，并把 `hooks` 设为包含钩子 JSON 文本的 `REG_SZ`。
 
 ### 在 Linux 上，或在任何电脑上用文件设置 {#on-linux-or-as-a-file-on-any-computer}
 
@@ -208,7 +255,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-这个文件是一个由上述键组成的 JSON 对象：每个开关的值为 `true` 或 `false`，`allowedApprovalModes` 是由模式组成的数组，`autoReview` 是由四个列表组成的对象，每个列表都是由规则组成的数组。
+这个文件是一个由上述键组成的 JSON 对象：每个开关的值为 `true` 或 `false`，`allowedApprovalModes` 是由模式组成的数组，`autoReview` 是由四个列表组成的对象，每个列表都是由规则组成的数组，`hooks` 是由事件组成的对象，写法与 Claude Code 的设置相同。
 请让这个文件夹及其中的文件只有管理员可以写入，因为任何能删除策略文件的人都能解除它。
 在 Windows 上，请自己创建 `C:\ProgramData\Infinitary`，并只给标准用户读取权限，否则任何账户都可能创建这个文件夹，并拥有其中的内容。
 
@@ -216,7 +263,7 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 
 当多个位置设置了同一个键时，最严格的值生效：只要有一个位置关闭了某个部分，它就是关闭的。
 把某个键设为 `false` 的位置，永远不会重新开启另一个位置关闭的内容，所以解除一项设置的唯一办法，是从每个设置了它的位置删除它。
-对于 `allowedApprovalModes`，只有每个设置了这个键的位置都列出的模式才保持允许；`autoReview` 则会合并所有位置的规则。
+对于 `allowedApprovalModes`，只有每个设置了这个键的位置都列出的模式才保持允许；`autoReview` 则会合并所有位置的规则，`hooks` 会合并所有位置的钩子。
 
 一个存有策略却无法完整读取的位置，例如不是有效 JSON 的文件，或类型不对的值，会被视为关闭了每个部分，并且只允许“**先询问**”。
 设置会指出这个位置，方便你看清要修正哪里。
@@ -289,6 +336,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 需要许可时，它的那一行会写明这条规则，并列出每个仍然有效的许可，旁边有“**结束全部许可**”。
 - 审批模式受到限制后，设置 → “**通用**”中的“**船员操作**”会列出每种模式，但只让这个人选择允许的模式；如果所选模式不被允许，它会说明船员按哪种模式运行。
   “**由你的组织设置**”会列出允许的模式，以及每个审查列表中有多少条规则。
+- 设置了钩子后，设置 → “**通用**”中的“**钩子**”会在“**由你的组织设置**”下以只读方式列出你的组织的钩子，每个都附有它的命令、时间限制、来自哪个位置以及是否运行。
+  只允许你的组织的钩子时，“**钩子**”显示“**关闭**”以及设置它的位置，这个人自己的钩子既不能打开也不能更改。
 
 “通用”的其余内容请参阅[设置](/zh-hans/settings/#general)，每个部分发送什么请参阅[哪些内容会离开你的电脑](/zh-hans/what-leaves-your-computer/)。
 
@@ -490,6 +539,10 @@ Infinitary 是它的大副和船员运行所在的运行环境。
   - Infinitary：在每个模型上，每项操作前都有一次检查，船员自己副本中的读取和编辑会运行，其余由审批模式决定。
   - Claude Code：`PreToolUse` 钩子和权限规则（`permissions.allow`、`ask` 和 `deny`）。
   - Codex：审批策略和沙盒。
+- **检查每项操作的钩子**
+  - Infinitary：Claude Code 格式的 `hooks`，以及 `allowManagedHooksOnly`，适用于每个模型。
+  - Claude Code：托管设置中的 `hooks` 和 `allowManagedHooksOnly`。
+  - Codex：没有对应的设置。
 - **船员可以触及什么**
   - Infinitary：每个船员都在自己的项目副本中工作，Infinitary 没有自己的沙盒。
   - Claude Code：`sandbox` 和权限规则。
@@ -518,7 +571,7 @@ Codex 的要求不会被读取：Codex 模型通过 Pi 在 Infinitary 中运行�
 Infinitary 用来运行模型的程序中，有两个是完整的程序，带有自己的公司策略，无论 Infinitary 提出什么要求，它们都会在每个会话中执行这些策略。
 在这两个程序上运行的模型要遵循两份策略，即本页的策略和它所在程序的策略；通过 Pi 运行的模型只遵循本页的策略。
 
-- **Claude Code** 在每个会话中都会读取它的托管设置：它的 `deny` 和 `ask` 规则、沙盒、MCP 服务器列表、自动模式的 `autoMode` 规则，以及它接受的权限模式。
+- **Claude Code** 在每个会话中都会读取它的托管设置：它的 `deny` 和 `ask` 规则、钩子、沙盒、MCP 服务器列表、自动模式的 `autoMode` 规则，以及它接受的权限模式。
   Infinitary 只会向它请求这些设置允许的模式：允许时使用权限绕过，否则使用自动模式，再否则使用先询问模式；在先询问模式下，除了在船员自己副本中的读取或编辑，每项操作都要等这个人在卡片上同意。
   Claude Code 留给人决定的操作，只有在这个人在卡片上同意后才会运行。
   当你的 Claude Code 策略强制使用自动模式时，由 Claude 自己的审查者决定每项操作，你的 `autoReview` 规则会作为它的 `autoMode` 设置传给它，Infinitary 的审查者不会再被询问，所以两次审查永远不会叠加。

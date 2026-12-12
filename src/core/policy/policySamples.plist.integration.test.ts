@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SAMPLE_ADDRESS,
+  SAMPLE_HOOKS,
   SAMPLE_SIGNING_KEY,
   SAMPLE_VALUES,
   SAMPLES,
@@ -15,21 +16,27 @@ import { POLICY_DOMAIN, policyPlacesFor, readLocalPolicy, systemPolicyIo } from 
 // configuration profile the docs site serves, read through the policy
 // reader as macOS leaves it once installed - its settings payload's keys in
 // the domain's managed preferences file - with the Mac's own plutil, as
-// shipped and with its policy address note opened as the guide tells an
-// administrator to. Listed in scripts/mac-unit-tests.ts: only a Mac has plutil.
+// shipped and with its policy address note, or its organization hooks note,
+// opened as the guide tells an administrator to. Listed in
+// scripts/mac-unit-tests.ts: only a Mac has plutil.
 
 const PROFILE = join(SAMPLES, "infinitary.mobileconfig");
 
-/** The profile with its policy address note's opening and closing lines deleted. */
-function withAddress(text: string): string {
+/** The profile with one note's opening and closing lines deleted, as the guide says. */
+function withNoteOpened(text: string, opening: string, closing: string): string {
   const lines = text.split("\n");
   const kept = lines.filter(
-    (line) =>
-      !line.trimStart().startsWith("<!-- Policy address:") &&
-      line.trim() !== "End of the policy address note. -->",
+    (line) => !line.trimStart().startsWith(`<!-- ${opening}:`) && line.trim() !== closing,
   );
   expect(lines.length - kept.length).toBe(2);
   return kept.join("\n");
+}
+
+/** Writes the profile with one note opened, ready to read as installed. */
+function openedProfile(opening: string, closing: string): string {
+  const opened = join(scratchDir("policy-sample-opened-"), "infinitary.mobileconfig");
+  writeFileSync(opened, withNoteOpened(readFileSync(PROFILE, "utf8"), opening, closing));
+  return opened;
 }
 
 /** Reads a profile as installed: its first payload's keys in the domain's managed preferences file. */
@@ -71,9 +78,9 @@ describe.runIf(process.platform === "darwin")("the sample Mac configuration prof
   });
 
   it("names the sample policy address once its note is opened", async () => {
-    const opened = join(scratchDir("policy-sample-opened-"), "infinitary.mobileconfig");
-    writeFileSync(opened, withAddress(readFileSync(PROFILE, "utf8")));
-    const { sources, addresses } = await readInstalled(opened);
+    const { sources, addresses } = await readInstalled(
+      openedProfile("Policy address", "End of the policy address note. -->"),
+    );
     expect(
       sources.map(({ state, values, unknownKeys }) => ({ state, values, unknownKeys })),
     ).toEqual([{ state: "read", values: SAMPLE_VALUES, unknownKeys: [] }]);
@@ -84,5 +91,15 @@ describe.runIf(process.platform === "darwin")("the sample Mac configuration prof
         refreshMinutes,
       })),
     ).toEqual([{ ...SAMPLE_ADDRESS, keys: [SAMPLE_SIGNING_KEY] }]);
+  });
+
+  it("sets the organization's hooks and keeps only them once its hooks note is opened", async () => {
+    const { sources, addresses } = await readInstalled(
+      openedProfile("Organization hooks", "End of the organization hooks note. -->"),
+    );
+    expect(
+      sources.map(({ state, values, unknownKeys }) => ({ state, values, unknownKeys })),
+    ).toEqual([{ state: "read", values: { ...SAMPLE_VALUES, ...SAMPLE_HOOKS }, unknownKeys: [] }]);
+    expect(addresses).toEqual([]);
   });
 });

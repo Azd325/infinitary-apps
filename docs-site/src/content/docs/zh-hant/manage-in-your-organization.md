@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "fe1fe9169fc1f98c"
+    "bbf3e56dc9f5cee8"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
@@ -12,18 +12,20 @@ source:
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
+  "#run-your-organizations-hooks":
+    "b8d462f8e5666041"
   "#download-the-samples":
-    "fa3a47d931e6acec"
+    "056a924464d3f6ae"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "268959eea5ce0034"
+    "645ff194b2de3ae1"
   "#on-windows":
-    "cc08a05494671571"
+    "c23dbab501f94316"
   "#on-linux-or-as-a-file-on-any-computer":
-    "80a77d1f8206a809"
+    "eaa7155044bb5e4b"
   "#the-strictest-value-wins":
-    "65aaced47c9ada57"
+    "1318ffac50392861"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
@@ -31,7 +33,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "eb879657a89466bf"
+    "98a4862b3e42bdd3"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -53,11 +55,11 @@ source:
   "#infinitary-is-its-own-harness":
     "d9d106eb6360d399"
   "#carry-over-a-claude-code-or-codex-policy":
-    "dd00fae4fb2db494"
+    "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "69a757b7c5b15024"
+    "b094e23cbe728d2f"
 title: 在你的組織中管理 Infinitary
-description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原則或原則檔案，在你管理的電腦上關閉船員的瀏覽器、遠端存取、診斷，以及個人自己的用量回報，在其他裝置操作某台電腦之前先取得許可，限制船員自行處理的範圍，並把用量、錯誤和稽核日誌傳送到你自己的收集器。
+description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原則或原則檔案，在你管理的電腦上關閉船員的瀏覽器、遠端存取、診斷，以及個人自己的用量回報，在其他裝置操作某台電腦之前先取得許可，限制船員自行處理的範圍，在船員的每項操作之前執行你自己的 Hook，並把用量、錯誤和稽核日誌傳送到你自己的收集器。
 ---
 
 這一頁寫給執行 Infinitary 的電腦的管理員。
@@ -160,14 +162,59 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 所有位置的規則會合併在一起。
 每個清單最多 64 條規則，所有清單加起來最多 16,000 個字元；超過時就不允許使用 **自動審查**，因為規則永遠不會被截斷。
 
+## 執行你的組織的 Hook {#run-your-organizations-hooks}
+
+Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這項操作，並且可以停止它。
+`hooks` 設定你的組織的 Hook，格式和 Claude Code 自己的 `hooks` 設定相同，所以你可以直接沿用你的組織已經給 Claude Code 的 Hook。
+它們會先於每個人自己的 Hook 執行，在它們涵蓋的每項操作上執行，也在船員使用的每個模型上執行，無論這個人是否開啟了 **Hook**。
+把 `allowManagedHooksOnly` 設為 `true` 就只保留你的組織的 Hook：每個人自己的 Hook 和其專案中的 Hook 都不再執行，設定中的 **Hook** 顯示 **關閉**，在這個鍵被刪除之前無法變更。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+每個事件包含若干 Hook 群組，每個群組的 `matcher` 指出它在每個模型上涵蓋的操作，例如 `Bash` 代表 shell 指令，`Edit|Write` 代表編輯和新檔案。
+Infinitary 在操作之前的 `PreToolUse` 和操作之後的 `PostToolUse` 執行 `command` Hook；其他事件或類型的 Hook，設定會列為不執行。
+Hook 的回答方式和 Claude Code 中相同：在操作之前，結束代碼 2 或 `deny` 會停止操作，`ask` 會讓它等待這個人的許可；在操作之後，結束代碼 2 或 `block` 會把它的結果判為失敗。
+無法啟動的 Hook，或執行時間超過其 `timeout` 秒數（省略時為 60）的 Hook，會停止這項操作，或在操作之後把它的結果判為失敗。
+
+請把 Hook 執行的每個程式安裝在絕對路徑下、只有管理員可以寫入的資料夾中，因為誰能變更這個程式，誰就能決定 Hook 做什麼。
+Infinitary 無法依所寫內容執行的 Hook 會停止它涵蓋的每項操作，因此出錯時絕不會放過任何操作：沒有寫出絕對路徑的程式或指令碼、來自專案資料夾的檔案、不是規則運算式的 `matcher`，或不在 1 到 600 秒之間的 `timeout`。
+Infinitary 不讀取 Claude Code 的 `if` 篩選條件，所以帶有這種條件的 Hook 會在其 `matcher` 涵蓋的每項操作上執行。
+
+所有位置的 Hook 會合併在一起，無論有多少個位置列出同一個 Hook，它都只執行一次。
+無法讀取的位置不會新增任何 Hook，並會開啟 `allowManagedHooksOnly`。
+當任務在這個人的另一台電腦上執行時，那台電腦自己的原則中的 Hook 也會在那裡執行。
+在 Claude 上，如果 Claude Code 自己的受管理設定中也有某個 Hook，這個 Hook 就交給 Claude Code，由它依自己的規則執行一次，和這個人的 Hook 並列執行，而不是先於它們。
+
+每個範例都帶有這兩個鍵：在 Mac 描述檔中，刪除它們前後那兩行註解；在 Windows 上，啟用 **Run your organization's hooks**，把 Hook 寫成一行 JSON 文字，並啟用 **Run only your organization's hooks**；使用檔案時，把 `hooks.json` 加到 `managed-policy.d`。
+請把範例中的指令換成你所安裝程式的路徑，因為在那裡有程式之前，範例 Hook 會停止每條 shell 指令。
+
 ## 下載範例 {#download-the-samples}
 
 每個範例都把五個開關設為 `true`，只允許 **自動審查** 和 **先問過你**，並在每個審查清單中提供一條範例規則。
 刪除某個鍵，或把某個開關設為 `false`，對應的部分就會保持開啟；請把範例規則換成你自己的規則。
+每個範例也帶有一個你的組織的 Hook 範例，在你安裝它執行的程式之前，它和其餘部分分開（[執行你的組織的 Hook](#run-your-organizations-hooks)）。
 
 - [Mac 設定描述檔](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows 系統管理範本](/policy/Infinitary.admx)（`Infinitary.admx`）和[它的英文語言檔](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
-- [原則檔案](/policy/managed-policy.json)（`managed-policy.json`），以及放在它的 `managed-policy.d` 資料夾裡的[原則位址檔案](/policy/managed-policy.d/policy-address.json)和允許手機及其他電腦上工作的[遠端存取清單檔案](/policy/managed-policy.d/remote-access.json)
+- [原則檔案](/policy/managed-policy.json)（`managed-policy.json`），以及放在它的 `managed-policy.d` 資料夾裡的[Hook 檔案](/policy/managed-policy.d/hooks.json)、[原則位址檔案](/policy/managed-policy.d/policy-address.json)和允許手機及其他電腦上工作的[遠端存取清單檔案](/policy/managed-policy.d/remote-access.json)
 
 ## 原則存放的位置 {#where-the-policy-lives}
 
@@ -187,7 +234,7 @@ Infinitary 會讀取下面每個存有原則的位置，每次啟動時讀取一
 ### 在 Mac 上 {#on-a-mac}
 
 把 `infinitary.mobileconfig` 當作自訂描述檔上傳到你的裝置管理服務，並把它指派給你管理的 Mac。
-描述檔的設定承載資料類型是 `com.getinfinitary.infinitary`，其中的鍵就是上面那些：每個開關是 `<true/>` 或 `<false/>`，`allowedApprovalModes` 是一個 `<array>`，其中每個模式是一個 `<string>`，`autoReview` 是一個 `<dict>`，它的鍵是清單名稱，每個鍵的值是一個 `<array>`，其中每條規則是一個 `<string>`。
+描述檔的設定承載資料類型是 `com.getinfinitary.infinitary`，其中的鍵就是上面那些：每個開關是 `<true/>` 或 `<false/>`，`allowedApprovalModes` 是一個 `<array>`，其中每個模式是一個 `<string>`，`autoReview` 是一個 `<dict>`，它的鍵是清單名稱，每個鍵的值是一個 `<array>`，其中每條規則是一個 `<string>`，`hooks` 是一個 `<dict>`，它的鍵是事件，每個鍵的值是一個 `<array>`，其中每個群組是一個 `<dict>`。
 要在一台 Mac 上試用，請打開這個檔案，然後在「系統設定」→ **一般** → **裝置管理** 中用管理員密碼核准它。
 為某個帳號安裝的描述檔只對那個帳號生效。
 
@@ -196,8 +243,8 @@ Infinitary 會讀取下面每個存有原則的位置，每次啟動時讀取一
 把 `Infinitary.admx` 複製到 `C:\Windows\PolicyDefinitions`，把 `Infinitary.adml` 複製到 `C:\Windows\PolicyDefinitions\en-US`，或是複製到你網域的中央存放區。
 這些原則接著會出現在 **系統管理範本** → **Infinitary** 底下，「電腦設定」和「使用者設定」裡都有。
 **已啟用** 會寫入值 `1`，關閉對應的部分；**已停用** 會寫入 `0`，不會關閉任何東西。
-**Limit the crew's approval modes** 每行填入一個允許的模式，**Automatic review rules** 每行填入各清單的一條規則。
-如果不用這些範本，也可以在任一原則登錄機碼底下，自己把每個開關設成值為 `1` 的 `REG_DWORD`，把 `allowedApprovalModes` 設成由模式組成的 `REG_MULTI_SZ`，並把 `autoReview` 設成一個子機碼，其中每個清單各有一個以清單命名、由規則組成的 `REG_MULTI_SZ`。
+**Limit the crew's approval modes** 每行填入一個允許的模式，**Automatic review rules** 每行填入各清單的一條規則，**Run your organization's hooks** 依其說明把 Hook 寫成一行 JSON 文字。
+如果不用這些範本，也可以在任一原則登錄機碼底下，自己把每個開關設成值為 `1` 的 `REG_DWORD`，把 `allowedApprovalModes` 設成由模式組成的 `REG_MULTI_SZ`，把 `autoReview` 設成一個子機碼，其中每個清單各有一個以清單命名、由規則組成的 `REG_MULTI_SZ`，並把 `hooks` 設成包含 Hook JSON 文字的 `REG_SZ`。
 
 ### 在 Linux 上，或在任何電腦上用檔案設定 {#on-linux-or-as-a-file-on-any-computer}
 
@@ -208,7 +255,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-這個檔案是一個由上述鍵組成的 JSON 物件：每個開關的值都是 `true` 或 `false`，`allowedApprovalModes` 是由模式組成的陣列，`autoReview` 是由四個清單組成的物件，每個清單都是由規則組成的陣列。
+這個檔案是一個由上述鍵組成的 JSON 物件：每個開關的值都是 `true` 或 `false`，`allowedApprovalModes` 是由模式組成的陣列，`autoReview` 是由四個清單組成的物件，每個清單都是由規則組成的陣列，`hooks` 是由事件組成的物件，寫法和 Claude Code 的設定相同。
 請讓這個資料夾和裡面的檔案只有管理員能寫入，因為任何能刪除原則檔案的人都能解除它。
 在 Windows 上，請自己建立 `C:\ProgramData\Infinitary`，並只給標準使用者讀取權限，否則任何帳號都可能建立這個資料夾，並擁有裡面的內容。
 
@@ -216,7 +263,7 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 
 當多個位置設定了同一個鍵時，最嚴格的值優先：只要有一個位置關閉了某個部分，它就是關閉的。
 把某個鍵設為 `false` 的位置，永遠不會重新打開另一個位置關閉的東西，所以解除一項設定的唯一方法，是從每個設定了它的位置刪除它。
-對於 `allowedApprovalModes`，只有每個設定了這個鍵的位置都列出的模式才會保持允許；`autoReview` 則會合併所有位置的規則。
+對於 `allowedApprovalModes`，只有每個設定了這個鍵的位置都列出的模式才會保持允許；`autoReview` 則會合併所有位置的規則，`hooks` 會合併所有位置的 Hook。
 
 一個存有原則卻無法完整讀取的位置，例如不是有效 JSON 的檔案，或類型不對的值，會被當成關閉了每個部分，並且只允許 **先問過你**。
 設定會指出這個位置，讓你知道要修正哪裡。
@@ -289,6 +336,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 需要許可時，它的那一列會寫明這條規則，並列出每個仍然有效的許可，旁邊有 **結束全部許可**。
 - 核准模式受到限制後，設定 → **一般** 中的 **船員操作** 會列出每種模式，但只讓這個人選擇允許的模式；如果所選模式不被允許，它會說明船員依照哪種模式執行。
   **由你的組織設定** 會列出允許的模式，以及每個審查清單中有多少條規則。
+- 設定了 Hook 後，設定 → **一般** 中的 **Hook** 會在 **由你的組織設定** 下以唯讀方式列出你的組織的 Hook，每個都附有它的指令、時間限制、來自哪個位置以及是否執行。
+  只允許你的組織的 Hook 時，**Hook** 顯示 **關閉** 以及設定它的位置，這個人自己的 Hook 既不能開啟也不能變更。
 
 「一般」的其他內容請看 [設定](/zh-hant/settings/#general)，每個部分會傳送什麼請看 [哪些東西會離開你的電腦](/zh-hant/what-leaves-your-computer/)。
 
@@ -490,6 +539,10 @@ Infinitary 是它的大副和船員執行時所在的執行環境。
   - Infinitary：在每個模型上，每項操作前都有一次檢查，船員自己副本中的讀取和編輯會執行，其餘由核准模式決定。
   - Claude Code：`PreToolUse` 掛鉤和權限規則（`permissions.allow`、`ask` 和 `deny`）。
   - Codex：核准原則和沙盒。
+- **檢查每項操作的 Hook**
+  - Infinitary：Claude Code 格式的 `hooks`，以及 `allowManagedHooksOnly`，適用於每個模型。
+  - Claude Code：受管理設定中的 `hooks` 和 `allowManagedHooksOnly`。
+  - Codex：沒有對應的設定。
 - **船員可以碰觸什麼**
   - Infinitary：每位船員都在自己的專案副本中工作，Infinitary 沒有自己的沙盒。
   - Claude Code：`sandbox` 和權限規則。
@@ -518,7 +571,7 @@ Codex 的需求不會被讀取：Codex 模型透過 Pi 在 Infinitary 中執行�
 Infinitary 用來執行模型的程式中，有兩個是完整的程式，帶有自己的公司原則，不論 Infinitary 提出什麼要求，它們都會在每個對話中執行這些原則。
 在這兩個程式上執行的模型要遵循兩份原則，也就是本頁的原則和它所在程式的原則；透過 Pi 執行的模型只遵循本頁的原則。
 
-- **Claude Code** 在每個對話中都會讀取它的受管理設定：它的 `deny` 和 `ask` 規則、沙盒、MCP 伺服器清單、自動模式的 `autoMode` 規則，以及它接受的權限模式。
+- **Claude Code** 在每個對話中都會讀取它的受管理設定：它的 `deny` 和 `ask` 規則、Hook、沙盒、MCP 伺服器清單、自動模式的 `autoMode` 規則，以及它接受的權限模式。
   Infinitary 只會向它要求這些設定允許的模式：允許時使用略過權限，否則使用自動模式，再不然就使用先詢問模式；在先詢問模式下，除了在船員自己副本中的讀取或編輯，每項操作都要等這個人在卡片上同意。
   Claude Code 留給人決定的操作，只有在這個人在卡片上同意後才會執行。
   當你的 Claude Code 原則強制使用自動模式時，由 Claude 自己的審查者決定每項操作，你的 `autoReview` 規則會當作它的 `autoMode` 設定傳給它，Infinitary 的審查者不會再被詢問，所以兩次審查永遠不會疊加。

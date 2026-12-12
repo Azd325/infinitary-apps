@@ -1,6 +1,6 @@
 ---
 title: Manage Infinitary in your organization
-description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting, ask for a yes before another device drives a computer, and limit how much the crew does on its own, on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
+description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting, ask for a yes before another device drives a computer, limit how much the crew does on its own and run your own hooks before each crew action, on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
 ---
 
 This page is for the administrator of computers that run Infinitary.
@@ -103,14 +103,59 @@ The reviewer is the decision model the person picked in Settings; when none answ
 The rules of every place are joined.
 Each list holds at most 64 rules, and all the lists together at most 16,000 characters; past that, **Automatic review** is not allowed, because a rule is never cut.
 
+## Run your organization's hooks
+
+A hook is a command that checks each action a crewmate takes, before or after it runs, and can stop it.
+`hooks` sets your organization's hooks, in the same shape as Claude Code's own `hooks` setting, so you can copy over the hooks your organization already gives Claude Code.
+They run before each person's own hooks, at every action they cover, on every model the crew uses, whether or not the person turned **Hooks** on.
+`allowManagedHooksOnly` set to `true` keeps only your organization's hooks: each person's own hooks and their projects' hooks stop running, and **Hooks** in Settings reads **Off** and cannot be changed until the key goes.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+Each event holds groups of hooks, and each group's `matcher` names the actions it covers on every model, such as `Bash` for shell commands or `Edit|Write` for edits and new files.
+Infinitary runs `command` hooks at `PreToolUse`, before an action, and at `PostToolUse`, after it; Settings lists a hook of any other event or type as not run.
+A hook answers as it does in Claude Code: before an action, exit code 2 or `deny` stops it, and `ask` holds it for the person's yes; after an action, exit code 2 or `block` fails its result.
+A hook that cannot start, or runs past its `timeout` in seconds (60 when left out), stops the action, or fails its result after it.
+
+Install each program a hook runs at an absolute path, in a folder only administrators can write, since whoever can change the program decides what the hook does.
+A hook Infinitary cannot run as written stops every action it covers, so a mistake never lets an action through: a program or script named without its absolute path, a file from the project's folder, a `matcher` that is not a regular expression, or a `timeout` that is not between 1 and 600 seconds.
+Infinitary does not read Claude Code's `if` filter, so a hook with one runs at every action its `matcher` covers.
+
+The hooks of every place are joined, each hook running once however many places name it.
+A place that cannot be read adds no hook and turns `allowManagedHooksOnly` on.
+When a task runs on another of the person's computers, that computer's own policy's hooks run there too.
+On Claude, a hook that Claude Code's own managed settings also hold is left to Claude Code, which runs it once by its own rules, beside the person's hooks rather than before them.
+
+Each sample carries both keys: in the Mac profile, delete the two lines of the comment around them; on Windows, enable **Run your organization's hooks**, with the hooks as JSON text on one line, and **Run only your organization's hooks**; with files, add `hooks.json` to `managed-policy.d`.
+Replace the sample's command with the path of the program you installed, since until a program is there the sample hook stops every shell command.
+
 ## Download the samples
 
 Each sample sets all five switches to `true`, allows only **Automatic review** and **Ask first**, and gives one example rule in each review list.
 Delete a key, or set a switch to `false`, to leave that part on, and replace the example rules with your own.
+Each also carries an example of your organization's hooks, set apart from the rest until you install the program it runs ([Run your organization's hooks](#run-your-organizations-hooks)).
 
 - [Mac configuration profile](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Windows administrative template](/policy/Infinitary.admx) (`Infinitary.admx`) and [its English language file](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Policy file](/policy/managed-policy.json) (`managed-policy.json`), and for its `managed-policy.d` folder a [policy address file](/policy/managed-policy.d/policy-address.json) and a [remote access list file](/policy/managed-policy.d/remote-access.json) that allows phones and work on other computers
+- [Policy file](/policy/managed-policy.json) (`managed-policy.json`), and for its `managed-policy.d` folder a [hooks file](/policy/managed-policy.d/hooks.json), a [policy address file](/policy/managed-policy.d/policy-address.json) and a [remote access list file](/policy/managed-policy.d/remote-access.json) that allows phones and work on other computers
 
 ## Where the policy lives
 
@@ -130,7 +175,7 @@ Beside `managed-policy.json`, every `.json` file in a `managed-policy.d` folder 
 ### On a Mac
 
 Upload `infinitary.mobileconfig` to your device management service as a custom profile, and assign it to the Macs you manage.
-The profile's settings payload has the type `com.getinfinitary.infinitary`, and its keys are the ones above: each switch `<true/>` or `<false/>`, `allowedApprovalModes` an `<array>` of `<string>` modes, and `autoReview` a `<dict>` whose keys are the list names, each an `<array>` of `<string>` rules.
+The profile's settings payload has the type `com.getinfinitary.infinitary`, and its keys are the ones above: each switch `<true/>` or `<false/>`, `allowedApprovalModes` an `<array>` of `<string>` modes, `autoReview` a `<dict>` whose keys are the list names, each an `<array>` of `<string>` rules, and `hooks` a `<dict>` whose keys are the events, each an `<array>` of `<dict>` groups.
 To try it on one Mac, open the file, then approve it in System Settings → **General** → **Device Management** with an administrator's password.
 A profile installed for one account applies to that account only.
 
@@ -139,8 +184,8 @@ A profile installed for one account applies to that account only.
 Copy `Infinitary.admx` into `C:\Windows\PolicyDefinitions` and `Infinitary.adml` into `C:\Windows\PolicyDefinitions\en-US`, or into your domain's central store.
 The policies then appear under **Administrative Templates** → **Infinitary**, under both Computer Configuration and User Configuration.
 **Enabled** writes the value `1`, which turns its part off, and **Disabled** writes `0`, which turns nothing off.
-**Limit the crew's approval modes** takes the allowed modes one a line, and **Automatic review rules** takes each list's rules one a line.
-Without the templates, set each switch yourself as a `REG_DWORD` of `1` under either policy key, `allowedApprovalModes` as a `REG_MULTI_SZ` of modes, and `autoReview` as a subkey holding one `REG_MULTI_SZ` of rules for each list, named for the list.
+**Limit the crew's approval modes** takes the allowed modes one a line, **Automatic review rules** takes each list's rules one a line, and **Run your organization's hooks** takes the hooks as JSON text on one line, as its explanation shows.
+Without the templates, set each switch yourself as a `REG_DWORD` of `1` under either policy key, `allowedApprovalModes` as a `REG_MULTI_SZ` of modes, `autoReview` as a subkey holding one `REG_MULTI_SZ` of rules for each list, named for the list, and `hooks` as a `REG_SZ` holding the hooks' JSON text.
 
 ### On Linux, or as a file on any computer
 
@@ -151,7 +196,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-The file is a JSON object of the keys above: each switch `true` or `false`, `allowedApprovalModes` an array of modes, and `autoReview` an object of the four lists, each an array of rules.
+The file is a JSON object of the keys above: each switch `true` or `false`, `allowedApprovalModes` an array of modes, `autoReview` an object of the four lists, each an array of rules, and `hooks` an object of events, as Claude Code's settings write it.
 Keep the folder and its files writable by administrators only, because anyone who can delete a policy file can lift it.
 On Windows, create `C:\ProgramData\Infinitary` yourself and give standard users read access only, since any account may otherwise create that folder and own what is in it.
 
@@ -159,7 +204,7 @@ On Windows, create `C:\ProgramData\Infinitary` yourself and give standard users 
 
 When more than one place sets a key, the strictest value wins: a part is off when any place turns it off.
 A place that sets a key to `false` never turns back on what another place turned off, so the only way to lift a setting is to delete it from every place that sets it.
-For `allowedApprovalModes`, a mode stays allowed only when every place that sets the key lists it, and `autoReview` joins the rules of every place.
+For `allowedApprovalModes`, a mode stays allowed only when every place that sets the key lists it, `autoReview` joins the rules of every place, and `hooks` joins the hooks of every place.
 
 A place that holds a policy but cannot be read whole, such as a file that is not valid JSON or a value of the wrong type, counts as turning every part off and allows only **Ask first**.
 Settings names it, so you can see which place to fix.
@@ -232,6 +277,8 @@ A place that cannot be read, and keys or values this version does not know, each
 - With a yes required, its row names the rule, and each yes standing is listed with **End every yes** beside it.
 - With approval modes limited, **Crew actions** in Settings → **General** offers every mode but lets the person pick only an allowed one, and says which mode the crew runs under when their pick is not allowed.
   **Set by your organization** lists the allowed modes and how many rules each review list holds.
+- With hooks set, **Hooks** in Settings → **General** lists your organization's hooks under **Set by your organization**, read-only, each with its command, time limit, the place it comes from and whether it runs.
+  With only your organization's hooks allowed, **Hooks** reads **Off** with the place that sets it, and the person's own hooks cannot be turned on or changed.
 
 See [Settings](/settings/#general) for the rest of General, and [What leaves your computer](/what-leaves-your-computer/) for what each part sends.
 
@@ -433,6 +480,10 @@ Each control below stands for the Claude Code or Codex setting beside it, so an 
   - Infinitary: one check before every action on every model, where reads and edits inside the crewmate's own copy run and the approval mode decides the rest.
   - Claude Code: `PreToolUse` hooks and permission rules (`permissions.allow`, `ask` and `deny`).
   - Codex: the approval policy and the sandbox.
+- **Hooks that check each action**
+  - Infinitary: `hooks`, in Claude Code's shape, and `allowManagedHooksOnly`, on every model.
+  - Claude Code: `hooks` and `allowManagedHooksOnly` in managed settings.
+  - Codex: no equivalent.
 - **What the crew may touch**
   - Infinitary: each crewmate works in its own copy of the project, and Infinitary has no sandbox of its own.
   - Claude Code: `sandbox` and permission rules.
@@ -461,7 +512,7 @@ Write an existing Codex policy again here; until you do, a Codex model follows o
 Two of the programs Infinitary runs models through are whole programs with a company policy of their own, which they enforce inside every session whatever Infinitary asks.
 A model on either answers to two policies, this page's and its program's; a model through Pi answers to this page's alone.
 
-- **Claude Code** reads its managed settings in every session: its `deny` and `ask` rules, its sandbox, its MCP server lists, its auto mode's `autoMode` rules and the permission modes it accepts.
+- **Claude Code** reads its managed settings in every session: its `deny` and `ask` rules, its hooks, its sandbox, its MCP server lists, its auto mode's `autoMode` rules and the permission modes it accepts.
   Infinitary asks it only for a mode those settings allow: permission bypass when allowed, otherwise auto mode, otherwise ask-first mode, where every action but a read or an edit inside the crewmate's own copy waits for the person's yes on a card.
   An action Claude Code holds for a person runs only after the person's yes on a card.
   When your Claude Code policy forces auto mode, Claude's own reviewer decides each action, with your `autoReview` rules passed to it as its `autoMode` setting, and Infinitary's reviewer is not asked as well, so two reviews never stack.

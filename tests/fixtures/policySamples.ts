@@ -45,6 +45,41 @@ export const SAMPLE_APPROVAL = {
 export const SAMPLE_VALUES = { ...SAMPLE_SWITCHES, ...SAMPLE_APPROVAL };
 
 /**
+ * The organization's hooks the samples offer apart from the rest (the Mac
+ * profile's note, `managed-policy.d/hooks.json`), as the guide's "Run your
+ * organization's hooks" shows them: one hook before every shell command,
+ * running a program the administrator installs, and only the
+ * organization's hooks kept.
+ */
+export const SAMPLE_HOOKS = {
+  hooks: {
+    PreToolUse: [
+      {
+        matcher: "Bash",
+        hooks: [{ type: "command", command: "/opt/example-org/bin/command-guard", timeout: 30 }],
+      },
+    ],
+  },
+  allowManagedHooksOnly: true,
+};
+
+/** The same hook as the Windows template's example names it, under Program Files. */
+export const SAMPLE_WINDOWS_HOOKS = {
+  PreToolUse: [
+    {
+      matcher: "Bash",
+      hooks: [
+        {
+          type: "command",
+          command: '"C:\\Program Files\\ExampleOrg\\command-guard.exe"',
+          timeout: 30,
+        },
+      ],
+    },
+  ],
+};
+
+/**
  * The placeholder policy address the samples name. Its key is an Ed25519
  * public key whose private key was thrown away, so a sample deployed
  * unchanged applies no copy and fails closed.
