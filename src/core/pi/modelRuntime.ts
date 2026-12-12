@@ -270,6 +270,7 @@ function piLoadedRoute(runtime: ModelRuntime, providerId: string): boolean {
   const error = runtime.getError() ?? "";
   return (
     !/^(Failed to (load|parse)|Invalid) models\.json/m.test(error) &&
+    // i18n-exempt: Pi's own error format, matched and never shown
     !error.includes(`Provider "${providerId}":`)
   );
 }
