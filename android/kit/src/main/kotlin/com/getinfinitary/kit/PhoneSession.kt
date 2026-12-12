@@ -247,6 +247,13 @@ class PhoneSession(
     private var caughtUp = false
     private var missed = false
     private var reaches = 0
+    private val _reachCount = MutableStateFlow(0)
+
+    /**
+     * How many times contact came In reach, a redial the words never showed included: what the iPhone's rows key their
+     * reads again on (`session.contact`), since the words stay In reach through a quick reconnect.
+     */
+    val reachCount: StateFlow<Int> = _reachCount.asStateFlow()
     private val reachWaiters = mutableListOf<CompletableDeferred<Unit>>()
     private var helloSent: Long? = null
     private var held: HeldCatchUp? = null
@@ -773,6 +780,7 @@ class PhoneSession(
         if (missed) { missed = false; _taps.tryEmit(Unit) }
         if (reached) {
             reaches += 1
+            _reachCount.value = reaches
             wakeReachWaiters()
             readDrafts()
             handUsage()
@@ -868,13 +876,28 @@ class PhoneSession(
      * (INF-1059): Home draws a card from the first cards read while the other first reads are still out, and a reconnect
      * fails every read in flight. Only a removed phone or the caller's cancellation ends the wait.
      */
-    suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement {
+    suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement = readAcrossReaches(channel.raw, args)
+
+    private suspend fun readAcrossReaches(channel: String, args: List<JsonElement>): JsonElement {
         var asked = -1
         while (true) {
             inReach(after = asked)
             asked = reaches
-            try { return invoke(channel.raw, changes = false, args) } catch (_: PhoneError.Unavailable) {}
+            try { return invoke(channel, changes = false, args) } catch (_: PhoneError.Unavailable) {}
         }
+    }
+
+    /**
+     * One picture the captain sent, by its record and number from 1 (`inf:pictures:sent`), waiting like a card's file:
+     * a reconnect inside `PATIENCE_MS` fails the read while the words never leave In reach, so a row waiting on the words
+     * would never read again. Null when the computer refused it or its answer cannot be read.
+     */
+    suspend fun sentPicture(sent: PhoneSentPictures, number: Int): PhoneSentPictureRead? = try {
+        PhoneSentPictureRead.read(readAcrossReaches(PhoneRequest.`sentPicture`.raw, listOf(sent.owner, JsonPrimitive(number))))
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
     }
 
     /** Returns once contact is In reach on a reach other than `after`. */
@@ -1198,7 +1221,7 @@ class PhoneSession(
         val HELLO_CHANGES = listOf(
             PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
-            PhoneContract.planStepsInBody,
+            PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
         )
 
         /** Plain words to the first mate, the one change a computer that hears them takes from a phone reading only. */

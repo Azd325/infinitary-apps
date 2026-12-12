@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDrafts
+import com.getinfinitary.kit.PhoneCardFile
 import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneCatchUp
@@ -89,6 +90,9 @@ import com.getinfinitary.kit.PhoneIntentLedger
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneSentFile
+import com.getinfinitary.kit.PhoneSentLine
+import com.getinfinitary.kit.PhoneSentPictures
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
@@ -463,9 +467,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
         ) }
         if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
+        // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
+        PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
         CardChoices(card, reading, enabled = !busy && refusal == null, onChoose = ::choose, onNoteDone = ::noteDone)
         ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send)
-        threads[card.id]?.let { Thread(it) }
+        threads[card.id]?.let { Thread(session, it) }
         Spacer(Modifier.height(PhoneTheme.space3))
     }
     presentation?.let { CardPresentation(it, session) { presentation = null } }
@@ -534,7 +540,7 @@ private fun ReplyRow(words: String, refusal: String?, onType: (String) -> Unit, 
 
 /** The card's thread: the person's words at the trailing side, marked Sending until the computer's thread carries them. */
 @Composable
-private fun Thread(thread: JsonElement) {
+private fun Thread(session: PhoneSession, thread: JsonElement) {
     val palette = LocalPalette.current
     val messages = thread["messages"].list
     if (messages.isEmpty()) return
@@ -542,14 +548,20 @@ private fun Thread(thread: JsonElement) {
         Text(PhoneMessages.`cardThreadLabel`(), style = PhoneFonts.micro, color = palette.secondary)
         for (message in messages) {
             val mine = message["who"].text == "captain"
-            val text = message["text"].text ?: continue
-            Column(Modifier.fillMaxWidth().padding(top = PhoneTheme.space2), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
-                Text(
+            if (message["text"].text == null) continue
+            // A captain's line shows their own words, with what they sent drawn apart (`sent-pictures`, `sent-files`).
+            val sent = if (mine) PhoneSentPictures.of(message["sent"]) else null
+            val files = if (mine) PhoneSentFile.list(message["files"]) else emptyList()
+            val text = PhoneSentLine.words(message)
+            Column(Modifier.fillMaxWidth().padding(top = PhoneTheme.space2), horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (text.isNotEmpty() || (sent == null && files.isEmpty())) Text(
                     text, style = PhoneFonts.callout, color = palette.text,
                     modifier = Modifier.widthIn(max = 420.dp)
                         .background(if (mine) palette.accentDim else palette.panel, RoundedCornerShape(PhoneTheme.controlRadius))
                         .padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
                 )
+                SentRows(session, sent, files)
                 if (message["sending"].flag) Text(PhoneMessages.`phoneCommonSending`(), style = PhoneFonts.micro, color = palette.muted)
             }
         }

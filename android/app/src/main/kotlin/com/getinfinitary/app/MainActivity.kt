@@ -74,6 +74,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @Deprecated("The card file viewer is started by request code so a card that goes can finish it")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == CardFileViewer.REQUEST) CardFileViewer.returned()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         read(intent)

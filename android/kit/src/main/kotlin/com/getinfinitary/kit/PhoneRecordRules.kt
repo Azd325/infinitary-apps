@@ -262,8 +262,7 @@ object PhoneRecord {
      * Activity once it has a line, Crewmate once a crewmate ran it; none while there is only Info. The captain placed
      * Files on INF-9315: "Info, Cards, Files, Activity, Crewmate, Browser", and Timeline next to Info on the plan for
      * outside request #457. A computer on an older app sends no time, so its records show no Timeline. `files` is the
-     * Files tab's count, the iPhone's `PhoneTaskFiles.list(task.cards).count`, which the Android kit leaves to the
-     * caller until the Files tab is ported.
+     * Files tab's count, `PhoneTaskFiles.list(task.cards).count`.
      */
     fun tabs(task: PhoneTask, files: Int): List<Tab> {
         val tabs = mutableListOf<Tab>(Tab.info)

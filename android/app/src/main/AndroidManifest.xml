@@ -35,6 +35,16 @@
                 <data android:scheme="infinitary" android:host="join" />
             </intent-filter>
         </activity>
+        <!-- An opened card file's copy, lent to the system viewer or share sheet with a read grant (docs/android.md, "Files on a card"). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.cardfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/card_files" />
+        </provider>
     </application>
 
 </manifest>

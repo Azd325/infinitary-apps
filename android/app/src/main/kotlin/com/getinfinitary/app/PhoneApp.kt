@@ -18,6 +18,8 @@ class PhoneApp : Application() {
     override fun onCreate() {
         super.onCreate()
         PhoneWords.source = ResourceWords(resources, packageName)
+        // Every copy an opened card file left when the app was last closed over its viewer.
+        CardFileViewer.store(this).sweep()
         PhoneFormats.skeletons = { skeleton, locale -> android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }
         appearance = PhoneAppearance(PreferencesSaved(this))
         home = PhoneHome(this, MainScope(), packageManager.getPackageInfo(packageName, 0).versionName)
