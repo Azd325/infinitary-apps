@@ -402,6 +402,8 @@
   "accountsInstalling": "正在安裝…",
   "accountsLocalNetworkOn": "{computer} 需要取用區域網路。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許 Infinitary 取用。",
   "accountsMacPromptFailed": "請查看 {computer} 上的提示後再試一次。",
+  "accountsMistralBlankKey": "請輸入 API 金鑰。",
+  "accountsMistralLegacyRoute": "你的 models.json 已定義 Mistral。請移除該項目，再用 Mistral 金鑰登入。",
   "accountsOpenScreenSharing": "打開螢幕共享",
   "accountsPanelPlace": "帳號 {number}",
   "accountsPrivacyOn": "macOS 正在 {computer} 上等你回覆。你可以在那裡允許取用其他 App 的資料，或停止此指令。",

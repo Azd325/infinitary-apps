@@ -408,6 +408,8 @@
   "accountsInstalling": "Installation läuft…",
   "accountsLocalNetworkOn": "{computer} braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.",
   "accountsMacPromptFailed": "Prüfe die Anfrage auf {computer} und versuche es erneut.",
+  "accountsMistralBlankKey": "Gib einen API-Schlüssel ein.",
+  "accountsMistralLegacyRoute": "Deine models.json definiert Mistral bereits. Entferne diesen Eintrag, um dich mit einem Mistral-Schlüssel anzumelden.",
   "accountsOpenScreenSharing": "Bildschirmfreigabe öffnen",
   "accountsPanelPlace": "Konto {number}",
   "accountsPrivacyOn": "macOS wartet auf {computer} auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.",

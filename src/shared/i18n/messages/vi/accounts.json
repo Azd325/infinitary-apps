@@ -402,6 +402,8 @@
   "accountsInstalling": "Đang cài đặt…",
   "accountsLocalNetworkOn": "{computer} cần quyền truy cập mạng cục bộ. Hãy cho phép Infinitary trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ.",
   "accountsMacPromptFailed": "Kiểm tra yêu cầu trên {computer} rồi thử lại.",
+  "accountsMistralBlankKey": "Hãy nhập khóa API.",
+  "accountsMistralLegacyRoute": "models.json của bạn đã định nghĩa Mistral. Hãy xóa mục đó để đăng nhập bằng khóa Mistral.",
   "accountsOpenScreenSharing": "Mở Chia sẻ màn hình",
   "accountsPanelPlace": "Tài khoản {number}",
   "accountsPrivacyOn": "macOS đang chờ bạn trả lời trên {computer}. Hãy cho phép truy cập dữ liệu của ứng dụng khác ở đó hoặc dừng lệnh này.",

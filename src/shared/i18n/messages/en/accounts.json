@@ -408,6 +408,8 @@
   "accountsInstalling": "Installing…",
   "accountsLocalNetworkOn": "{computer} needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network.",
   "accountsMacPromptFailed": "Check the question on {computer} and try again.",
+  "accountsMistralBlankKey": "Enter an API key.",
+  "accountsMistralLegacyRoute": "Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.",
   "accountsOpenScreenSharing": "Open Screen Sharing",
   "accountsPanelPlace": "Account {number}",
   "accountsPrivacyOn": "macOS is waiting for you on {computer}. Allow access to other apps’ data there or stop this command.",

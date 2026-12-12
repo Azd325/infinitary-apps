@@ -357,6 +357,7 @@
   "cardFirstmateCrewOnlyChoose": "To choose another model for your first mate, open Settings → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Open settings",
   "cardFirstmateCrewOnlyTitle": "Your first mate moved to {model}",
+  "cardFirstmateNoProviderSignIn": "Your first mate needs a signed-in subscription to answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.",
   "cardGateStripHeading": "{label} lets this stopped call run once",
   "cardGateStripNote": "Nothing runs before your click. The same call again needs another yes.",
   "cardGotIt": "Got it",

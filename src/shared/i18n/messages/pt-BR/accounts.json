@@ -414,6 +414,8 @@
   "accountsInstalling": "Instalando…",
   "accountsLocalNetworkOn": "{computer} precisa acessar a rede local. Permita o acesso do Infinitary em Ajustes do Sistema › Privacidade e Segurança › Rede Local.",
   "accountsMacPromptFailed": "Confira a solicitação em {computer} e tente de novo.",
+  "accountsMistralBlankKey": "Digite uma chave de API.",
+  "accountsMistralLegacyRoute": "Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.",
   "accountsOpenScreenSharing": "Abrir Compartilhamento de Tela",
   "accountsPanelPlace": "Conta {number}",
   "accountsPrivacyOn": "O macOS espera sua resposta em {computer}. Permita lá o acesso aos dados de outros apps ou pare este comando.",

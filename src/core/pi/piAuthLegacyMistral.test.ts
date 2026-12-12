@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
+import { catalogRefreshesSettled } from "./modelRuntime";
 import { PiAuthService } from "./piAuth";
 
 /**
@@ -17,23 +18,17 @@ describe("a models.json that already defines Mistral", () => {
     process.env.PI_OFFLINE = "1";
   });
   afterEach(async () => {
-    await refreshed;
+    await catalogRefreshesSettled();
     if (offline === undefined) delete process.env.PI_OFFLINE;
     else process.env.PI_OFFLINE = offline;
   });
 
-  let refreshed: Promise<void> = Promise.resolve();
-  let settle: () => void = () => {};
-  async function serviceWith(modelsJson?: object) {
+  async function serviceWith(modelsJson?: object, authJson?: object) {
     const paths = appPathsFor(scratchDir("infinitary-legacy-mistral-"));
     mkdirSync(paths.authDir, { recursive: true });
     if (modelsJson) writeFileSync(paths.modelsPath, JSON.stringify(modelsJson));
-    // Pi's background catalog refresh writes into the store; the scratch folder
-    // goes only after it settles.
-    refreshed = new Promise<void>((resolve) => {
-      settle = resolve;
-    });
-    return PiAuthService.create(paths, () => settle());
+    if (authJson) writeFileSync(paths.authPath, JSON.stringify(authJson), { mode: 0o600 });
+    return PiAuthService.create(paths);
   }
 
   it("keeps serving its model to account-less sessions", async () => {
@@ -56,5 +51,41 @@ describe("a models.json that already defines Mistral", () => {
   it("serves nothing under Mistral when models.json does not define it", async () => {
     const auth = await serviceWith();
     expect(auth.customProviderModels().filter((model) => model.provider === "mistral")).toEqual([]);
+  });
+
+  const mistralModels = (auth: PiAuthService) =>
+    auth.customProviderModels().filter((model) => model.provider === "mistral");
+
+  it("keeps serving a Mistral key saved in the base auth file", async () => {
+    const auth = await serviceWith(undefined, { mistral: { type: "api_key", key: "saved-key" } });
+    expect(mistralModels(auth).map((model) => model.id)).toContain("mistral-large-4");
+  });
+
+  it("keeps serving a models.json route whose key names MISTRAL_API_KEY", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      const auth = await serviceWith({
+        providers: {
+          mistral: {
+            baseUrl: "https://llm.example.test/v1",
+            apiKey: "MISTRAL_API_KEY",
+            api: "openai-completions",
+            models: [{ id: "legacy-mistral-model" }],
+          },
+        },
+      });
+      expect(mistralModels(auth).map((model) => model.id)).toContain("legacy-mistral-model");
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
+  });
+
+  it("does not count a Mistral key found only in the environment on a fresh profile", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      expect(mistralModels(await serviceWith())).toEqual([]);
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
   });
 });

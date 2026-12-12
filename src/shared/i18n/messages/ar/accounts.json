@@ -432,6 +432,8 @@
   "accountsInstalling": "جارٍ التثبيت…",
   "accountsLocalNetworkOn": "يحتاج {computer} إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.",
   "accountsMacPromptFailed": "راجع الطلب على {computer} وحاول مجددًا.",
+  "accountsMistralBlankKey": "أدخل مفتاح API.",
+  "accountsMistralLegacyRoute": "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.",
   "accountsOpenScreenSharing": "فتح مشاركة الشاشة",
   "accountsPanelPlace": "الحساب {number}",
   "accountsPrivacyOn": "ينتظر macOS ردك على {computer}. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.",

@@ -31,7 +31,7 @@ import type { WorkspaceService } from "../workspace/workspaceService";
 import { SETUP_CARD_FAILED_WORDS } from "./captainWakes";
 import { CrewSupervisor } from "./crewSupervisor";
 import { idleStallWays } from "./holds";
-import { FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS, PROVIDER_SIGN_IN_TITLE } from "./hostCards";
+import { firstmateNoProviderSignInWords, PROVIDER_SIGN_IN_TITLE } from "./hostCards";
 import { Scheduler } from "./scheduler";
 import { renderWake, type TypedWake } from "./wakes";
 
@@ -601,7 +601,7 @@ describe("FirstmateAgent", () => {
     expect(card).toBeDefined();
     // A provider the app does not list: the ones that can serve Firstmate,
     // never the provider's own reply.
-    expect(card.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
+    expect(card.body).toBe(firstmateNoProviderSignInWords());
   });
 
   it("refuses a third consecutive max_time_limit instead of hanging the orchestrator again", async () => {
@@ -705,7 +705,7 @@ describe("FirstmateAgent", () => {
     await tick();
     const card = cards.find((entry) => entry.actions.length > 0) as Card;
     expect(card.title).toBe(PROVIDER_SIGN_IN_TITLE);
-    expect(card.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
+    expect(card.body).toBe(firstmateNoProviderSignInWords());
     expect(card.actions[0]?.effect).toEqual({ kind: "open", target: "subscriptions" });
     // Audit row 5: the original ask waits durably for a session, rather
     // than being filed failed and duplicated when the captain retries.

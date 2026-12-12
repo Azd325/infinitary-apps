@@ -37,7 +37,7 @@ import type { SessionSpec } from "../session/session";
 import { DELIVERY_COMPLETE } from "./contextDelivery";
 import { formatFlagshipError } from "./firstmateSeat";
 import { idleStallWays } from "./holds";
-import { FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS } from "./hostCards";
+import { firstmateNoProviderSignInWords } from "./hostCards";
 import { digestEntry } from "./seatDigest";
 import { renderWake, type TypedWake } from "./wakes";
 
@@ -1335,6 +1335,6 @@ describe("a first mate saved on Antigravity", () => {
     await t.agent.converse("are you there?");
     await tick();
     const signIn = t.cards().find((card) => card.title === "A provider needs sign in");
-    expect(signIn?.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
+    expect(signIn?.body).toBe(firstmateNoProviderSignInWords());
   });
 });

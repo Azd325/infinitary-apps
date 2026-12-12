@@ -377,6 +377,7 @@
   "cardFirstmateCrewOnlyChoose": "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Ouvrir les Réglages",
   "cardFirstmateCrewOnlyTitle": "Votre second est passé à {model}",
+  "cardFirstmateNoProviderSignIn": "Votre second a besoin d’un abonnement connecté pour répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.",
   "cardGateStripHeading": "{label} laisse cet appel arrêté s’exécuter une fois",
   "cardGateStripNote": "Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.",
   "cardGotIt": "Compris",

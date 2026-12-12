@@ -420,6 +420,8 @@
   "accountsInstalling": "Установка…",
   "accountsLocalNetworkOn": "Для {computer} нужен доступ к локальной сети. Разрешите его для Infinitary в разделе «Системные настройки» › «Конфиденциальность и безопасность» › «Локальная сеть».",
   "accountsMacPromptFailed": "Проверьте запрос на {computer} и повторите попытку.",
+  "accountsMistralBlankKey": "Введите ключ API.",
+  "accountsMistralLegacyRoute": "Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.",
   "accountsOpenScreenSharing": "Открыть «Общий экран»",
   "accountsPanelPlace": "Аккаунт {number}",
   "accountsPrivacyOn": "macOS ждёт вашего ответа на {computer}. Разрешите там доступ к данным других приложений или остановите команду.",

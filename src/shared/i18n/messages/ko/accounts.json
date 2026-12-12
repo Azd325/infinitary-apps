@@ -402,6 +402,8 @@
   "accountsInstalling": "설치 중…",
   "accountsLocalNetworkOn": "{computer}에서 로컬 네트워크 접근 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 Infinitary를 허용하세요.",
   "accountsMacPromptFailed": "{computer}에서 요청을 확인하고 다시 시도하세요.",
+  "accountsMistralBlankKey": "API 키를 입력해 주세요.",
+  "accountsMistralLegacyRoute": "models.json에 이미 Mistral이 정의되어 있어요. Mistral 키로 로그인하려면 그 항목을 지워 주세요.",
   "accountsOpenScreenSharing": "화면 공유 열기",
   "accountsPanelPlace": "계정 {number}",
   "accountsPrivacyOn": "{computer}에서 macOS가 응답을 기다리고 있습니다. 그 컴퓨터에서 다른 앱의 데이터에 접근하도록 허용하거나 이 명령을 중단하세요.",
