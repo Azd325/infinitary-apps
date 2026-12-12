@@ -63,19 +63,22 @@ describe("a models.json that already defines Mistral", () => {
   });
 
   it("keeps serving a models.json route whose key names MISTRAL_API_KEY", async () => {
-    process.env.MISTRAL_API_KEY = "env-key";
+    process.env.MISTRAL_API_KEY = "disposable-referenced-value";
     try {
       const auth = await serviceWith({
         providers: {
           mistral: {
             baseUrl: "https://llm.example.test/v1",
-            apiKey: "MISTRAL_API_KEY",
+            apiKey: "$MISTRAL_API_KEY",
             api: "openai-completions",
             models: [{ id: "legacy-mistral-model" }],
           },
         },
       });
       expect(mistralModels(auth).map((model) => model.id)).toContain("legacy-mistral-model");
+      expect((await auth.modelRuntime.getAuth("mistral"))?.auth.apiKey).toBe(
+        "disposable-referenced-value",
+      );
     } finally {
       delete process.env.MISTRAL_API_KEY;
     }
@@ -134,11 +137,14 @@ describe("a models.json that already defines Mistral", () => {
       { mistral: { type: "api_key", key: "saved-key" } },
     );
     const model = () => auth.modelRuntime.getModel("mistral", "mistral-large-4");
+    const requestHeaders = async () =>
+      (await auth.modelRuntime.getAuth("mistral"))?.auth.headers ?? {};
     expect(model()?.baseUrl).toBe("https://llm.example.test/v1");
+    expect(await requestHeaders()).toMatchObject({ "x-route": "legacy" });
     writeFileSync(modelsPath, JSON.stringify({ providers: {} }));
     await auth.modelRuntime.refresh({ allowNetwork: false });
     expect(model()?.baseUrl).toBe("https://api.mistral.ai");
-    expect(JSON.stringify(model()?.headers ?? {})).not.toContain("legacy");
+    expect(await requestHeaders()).not.toHaveProperty("x-route");
   });
 
   it("does not count a Mistral key found only in the environment on a fresh profile", async () => {
