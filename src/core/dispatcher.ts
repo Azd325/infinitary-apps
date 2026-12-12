@@ -967,8 +967,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
 
-    // An Update now from an older view, its argument, waits as Update does.
-    "inf:update:install": () => services.updateChecker.install(),
+    // An Update now from an older view waits as Update does: the checker reads only the yes to
+    // updates with no password, which this computer's own window alone gives.
+    "inf:update:install": (options) => services.updateChecker.install(options),
     ...dispatcherHomeUpdates(options),
     "inf:update:later": () =>
       services.updateChecker.later?.() ?? services.updateChecker.getStatus(),

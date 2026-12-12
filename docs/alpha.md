@@ -121,6 +121,12 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   The app downloads the build into its own data folder, refuses bytes whose SHA-256 is not the published one, saves the crew's work ("Saving work before an update" below), and asks the system for the person's password (`pkexec`).
   The command that runs then copies the package into a folder only the superuser can write, checks that copy's checksum again before the folder opens for the installer to read, so the bytes it installs are the bytes it checked, and hands it to `apt-get`, `dnf` or, on openSUSE, which has no dnf, `zypper` with `--allow-unsigned-rpm`, as the package carries no signature; each brings anything the package needs, and only a system with none of them falls back to `dpkg` or `rpm`, which bring nothing; it is the one root install a computer that runs work runs too (`rootInstallScript`, `src/core/update/rootInstall.ts`).
   The app then writes its channel marker with the version it installed and starts again.
+- **A deb or an rpm with no password.**
+  Each package ships its own updater, which a person may let run with no password once (`docs/linux-packages.md`, "Updates with no password").
+  While Install asks for the password, the Version row offers a tick beside it that gives that yes with the install's one password prompt, and the one line that gives it at the computer, with Copy.
+  Once given, Install asks nothing: the app saves the crew's work and runs the updater through `sudo -n` with its channel and the version offered, which it installs from that version's own release files and their published SHA-256 (still the version offered when a newer one was published meanwhile), and the app writes its channel marker with that version and starts again (`src/core/update/rootUpdater.ts`).
+  The row then says updates install with no password, with Turn off, which removes the rule with no password.
+  A pressed check reads the rule again, so a line run at a terminal shows at once; otherwise the reader reads it at most every 30 seconds.
 - **An AppImage.**
   The panel offers Install; the app downloads the build beside the AppImage it runs from, checks its checksum, saves the crew's work, replaces the file in one rename and starts the new one, with no password.
   An AppImage in a folder the person cannot write is refused in plain words.
@@ -134,6 +140,7 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   An rpm's command names `dnf`, or `zypper` with `--allow-unsigned-rpm` where the system has zypper and no dnf, as on openSUSE.
 - **Development and tests.**
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_LINUX_PACKAGE` (with `APPIMAGE` for an AppImage), which point the reader at a stand-in download source and stand in for a package; a run from source on Linux without them reads what a Mac reads.
+  Only an unpackaged run reads `INFINITARY_UPDATE_ROOT_COMMANDS`, a folder holding stand-in `sudo` and `pkexec` through which a stand-in deb or rpm reads and runs its own updater; without it a run from source has no updater of its own and never asks this computer's `sudo`.
 
 ## Updates on Windows
 

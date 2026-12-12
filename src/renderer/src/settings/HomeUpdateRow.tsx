@@ -11,6 +11,7 @@ import {
   homeUpdateOffersUpdate,
   homeUpdateUnderWay,
 } from "./homeUpdateWords";
+import { PasswordFreeLine } from "./PasswordFreeLine";
 import { SettingRow } from "./settingRows";
 
 /** How often the row reads the home's update again while it moves on by itself. */
@@ -162,7 +163,7 @@ export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
         title={m.viewHomeUpdateRow({ name })}
         description={<span role="status">{description}</span>}
         detail={
-          confirm && (
+          confirm ? (
             <ul
               data-home-update-stops=""
               style={{
@@ -176,7 +177,14 @@ export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
                 <li key={line}>{line}</li>
               ))}
             </ul>
-          )
+          ) : update.step === "elsewhere" && update.passwordLine ? (
+            <div style={{ marginTop: "var(--space-2)" }}>
+              <PasswordFreeLine
+                lead={m.viewHomeUpdatePasswordLine({ name })}
+                line={update.passwordLine}
+              />
+            </div>
+          ) : null
         }
         control={
           control && (

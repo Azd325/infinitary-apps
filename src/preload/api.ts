@@ -718,6 +718,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openReleasePage: () => invoke("inf:update:open-release"),
       install: (options) => invoke("inf:update:install", options),
       later: () => invoke("inf:update:later"),
+      passwordFreeOff: () => invoke("inf:update:password-free-off"),
       onAsked: (listener) => subscribe("inf:update:asked", listener),
       unsent: (holds) => invoke("inf:update:unsent", holds),
       home: {

@@ -1736,6 +1736,7 @@ public enum PhoneMessages {
     public static func `devicesPackageOnlyUpdate`() -> String { PhoneWords.format("devicesPackageOnlyUpdate", []) }
     public static func `devicesPackageOrderCard`() -> String { PhoneWords.format("devicesPackageOrderCard", []) }
     public static func `devicesPackageOrderMatch`() -> String { PhoneWords.format("devicesPackageOrderMatch", []) }
+    public static func `devicesPasswordFreeLine`() -> String { PhoneWords.format("devicesPasswordFreeLine", []) }
     public static func `devicesPhoneTailscaleOnlyPhone`() -> String { PhoneWords.format("devicesPhoneTailscaleOnlyPhone", []) }
     public static func `devicesPolicyStable`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesPolicyStable", [`device`, `version`]) }
     public static func `devicesPolicyStableNext`() -> String { PhoneWords.format("devicesPolicyStableNext", []) }
@@ -7205,6 +7206,25 @@ public enum PhoneMessages {
     public static func `updateLinuxInstallerNeeds`(`needs`: String) -> String { PhoneWords.format("updateLinuxInstallerNeeds", [`needs`]) }
     public static func `updateNotFollowed`() -> String { PhoneWords.format("updateNotFollowed", []) }
     public static func `updateNotInstalled`() -> String { PhoneWords.format("updateNotInstalled", []) }
+    public static func `updatePasswordFreeAsk`() -> String { PhoneWords.format("updatePasswordFreeAsk", []) }
+    public static func `updatePasswordFreeAskHint`() -> String { PhoneWords.format("updatePasswordFreeAskHint", []) }
+    public static func `updatePasswordFreeHelp`() -> String { PhoneWords.format("updatePasswordFreeHelp", []) }
+    public static func `updatePasswordFreeLine`() -> String { PhoneWords.format("updatePasswordFreeLine", []) }
+    public static func `updatePasswordFreeOn`() -> String { PhoneWords.format("updatePasswordFreeOn", []) }
+    public static func `updatePasswordFreeTurnOff`() -> String { PhoneWords.format("updatePasswordFreeTurnOff", []) }
+    public static func `updateRootAllowFailed`() -> String { PhoneWords.format("updateRootAllowFailed", []) }
+    public static func `updateRootAsksAgain`() -> String { PhoneWords.format("updateRootAsksAgain", []) }
+    public static func `updateRootForeignRule`() -> String { PhoneWords.format("updateRootForeignRule", []) }
+    public static func `updateRootNoBuild`() -> String { PhoneWords.format("updateRootNoBuild", []) }
+    public static func `updateRootNoPrompt`() -> String { PhoneWords.format("updateRootNoPrompt", []) }
+    public static func `updateRootNoSudo`() -> String { PhoneWords.format("updateRootNoSudo", []) }
+    public static func `updateRootNothingNewer`() -> String { PhoneWords.format("updateRootNothingNewer", []) }
+    public static func `updateRootPromptClosed`() -> String { PhoneWords.format("updateRootPromptClosed", []) }
+    public static func `updateRootRuleRefused`() -> String { PhoneWords.format("updateRootRuleRefused", []) }
+    public static func `updateRootSourceUnreadable`() -> String { PhoneWords.format("updateRootSourceUnreadable", []) }
+    public static func `updateRootStopped`(`said`: String) -> String { PhoneWords.format("updateRootStopped", [`said`]) }
+    public static func `updateRootStoppedSilent`() -> String { PhoneWords.format("updateRootStoppedSilent", []) }
+    public static func `updateRootTurnOffFailed`(`command`: String) -> String { PhoneWords.format("updateRootTurnOffFailed", [`command`]) }
     public static func `updateSavingUntil`(`time`: String) -> String { PhoneWords.format("updateSavingUntil", [`time`]) }
     public static func `updateSourceAhead`(`branch`: String) -> String { PhoneWords.format("updateSourceAhead", [`branch`]) }
     public static func `updateSourceAlreadyUpdating`() -> String { PhoneWords.format("updateSourceAlreadyUpdating", []) }
@@ -7250,6 +7270,7 @@ public enum PhoneMessages {
     public static func `viewHomeUpdateNotBack`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateNotBack", [`name`]) }
     public static func `viewHomeUpdateNotNow`() -> String { PhoneWords.format("viewHomeUpdateNotNow", []) }
     public static func `viewHomeUpdateOffered`(`name`: String, `version`: String) -> String { PhoneWords.format("viewHomeUpdateOffered", [`name`, `version`]) }
+    public static func `viewHomeUpdatePasswordLine`(`name`: String) -> String { PhoneWords.format("viewHomeUpdatePasswordLine", [`name`]) }
     public static func `viewHomeUpdateRestarting`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateRestarting", [`name`]) }
     public static func `viewHomeUpdateResuming`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateResuming", [`name`]) }
     public static func `viewHomeUpdateRow`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateRow", [`name`]) }
@@ -9094,6 +9115,7 @@ extension PhoneWords {
         "devicesPackageOnlyUpdate": [],
         "devicesPackageOrderCard": [],
         "devicesPackageOrderMatch": [],
+        "devicesPasswordFreeLine": [],
         "devicesPhoneTailscaleOnlyPhone": [],
         "devicesPolicyStable": ["device", "version"],
         "devicesPolicyStableNext": [],
@@ -14563,6 +14585,25 @@ extension PhoneWords {
         "updateLinuxInstallerNeeds": ["needs"],
         "updateNotFollowed": [],
         "updateNotInstalled": [],
+        "updatePasswordFreeAsk": [],
+        "updatePasswordFreeAskHint": [],
+        "updatePasswordFreeHelp": [],
+        "updatePasswordFreeLine": [],
+        "updatePasswordFreeOn": [],
+        "updatePasswordFreeTurnOff": [],
+        "updateRootAllowFailed": [],
+        "updateRootAsksAgain": [],
+        "updateRootForeignRule": [],
+        "updateRootNoBuild": [],
+        "updateRootNoPrompt": [],
+        "updateRootNoSudo": [],
+        "updateRootNothingNewer": [],
+        "updateRootPromptClosed": [],
+        "updateRootRuleRefused": [],
+        "updateRootSourceUnreadable": [],
+        "updateRootStopped": ["said"],
+        "updateRootStoppedSilent": [],
+        "updateRootTurnOffFailed": ["command"],
         "updateSavingUntil": ["time"],
         "updateSourceAhead": ["branch"],
         "updateSourceAlreadyUpdating": [],
@@ -14608,6 +14649,7 @@ extension PhoneWords {
         "viewHomeUpdateNotBack": ["name"],
         "viewHomeUpdateNotNow": [],
         "viewHomeUpdateOffered": ["name", "version"],
+        "viewHomeUpdatePasswordLine": ["name"],
         "viewHomeUpdateRestarting": ["name"],
         "viewHomeUpdateResuming": ["name"],
         "viewHomeUpdateRow": ["name"],

@@ -71,6 +71,12 @@ export const homeUpdateSchema = z.object({
   until: z.number().optional(),
   /** Sent only by an older home, whose save's limit let the update go; read as its offer. */
   letGo: updateLetGoSchema.optional(),
+  /**
+   * Its update asks for a password there, and one line run once at that
+   * computer lets it install with none, so Update works from here
+   * (`linux-password-free-updates.md`).
+   */
+  passwordLine: z.string().optional(),
 });
 export type HomeUpdate = z.infer<typeof homeUpdateSchema>;
 

@@ -60402,6 +60402,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It runs Infinitary's Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.`;
   }
+  function devicesPasswordFreeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليحدّثه Infinitary بنفسه دون كلمة مرور من الآن، شغّل هذا مرة واحدة هناك:`;
+      case "de":
+        return `Damit Infinitary ihn ab jetzt selbst ohne Passwort aktualisiert, führe dies dort einmal aus:`;
+      case "es":
+        return `Para que Infinitary la actualice por sí solo y sin contraseña desde ahora, ejecuta esto una vez allí:`;
+      case "fr":
+        return `Pour qu’Infinitary le mette à jour tout seul et sans mot de passe désormais, exécutez ceci une fois là-bas :`;
+      case "ja":
+        return `今後 Infinitary がパスワードなしで自動的にアップデートできるよう、そのコンピューターでこれを一度実行してください:`;
+      case "ko":
+        return `이제부터 Infinitary가 암호 없이 직접 업데이트하게 하려면, 그 컴퓨터에서 이것을 한 번 실행하세요:`;
+      case "pt-BR":
+        return `Para que o Infinitary o atualize sozinho e sem senha a partir de agora, execute isto uma vez lá:`;
+      case "ru":
+        return `Чтобы Infinitary отныне обновлял его сам и без пароля, выполните там это один раз:`;
+      case "vi":
+        return `Để từ nay Infinitary tự cập nhật máy đó mà không cần mật khẩu, hãy chạy lệnh này một lần ở đó:`;
+      case "zh-Hans":
+        return `要让 Infinitary 从现在起无需密码自动更新那台电脑，请在那里运行一次以下命令：`;
+      case "zh-Hant":
+        return `要讓 Infinitary 從現在起無需密碼自動更新那台電腦，請在那裡執行一次以下命令：`;
+      case "en-XA":
+        return `[Ƒŕöɱ ñöŵ öñ, ţö ĥáṽé Îñƒîñîţáŕý ûþðáţé îţ ƀý îţšéļƒ ŵîţĥ ñö þáššŵöŕð, ŕûñ ţĥîš öñçé ţĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From now on, to have Infinitary update it by itself with no password, run this once there:‬`;
+    }
+    return `From now on, to have Infinitary update it by itself with no password, run this once there:`;
+  }
   function devicesPhoneTailscaleOnlyPhone() {
     switch (currentLanguage()) {
       case "ar":
@@ -205132,6 +205163,597 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The update could not be installed, so nothing changed.`;
   }
+  function updatePasswordFreeAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من الآن، ثبّت التحديثات دون كلمة مرور`;
+      case "de":
+        return `Updates ab jetzt ohne Passwort installieren`;
+      case "es":
+        return `Desde ahora, instalar las actualizaciones sin contraseña`;
+      case "fr":
+        return `Désormais, installer les mises à jour sans mot de passe`;
+      case "ja":
+        return `今後、アップデートをパスワードなしでインストールする`;
+      case "ko":
+        return `이제부터 암호 없이 업데이트 설치`;
+      case "pt-BR":
+        return `A partir de agora, instalar atualizações sem senha`;
+      case "ru":
+        return `Отныне устанавливать обновления без пароля`;
+      case "vi":
+        return `Từ nay, cài đặt bản cập nhật không cần mật khẩu`;
+      case "zh-Hans":
+        return `从现在起，安装更新时不再需要密码`;
+      case "zh-Hant":
+        return `從現在起，安裝更新時不再需要密碼`;
+      case "en-XA":
+        return `[Ƒŕöɱ ñöŵ öñ, îñšţáļļ ûþðáţéš ŵîţĥ ñö þáššŵöŕð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From now on, install updates with no password‬`;
+    }
+    return `From now on, install updates with no password`;
+  }
+  function updatePasswordFreeAskHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
+      case "de":
+        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+      case "es":
+        return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
+      case "fr":
+        return `Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
+      case "ja":
+        return `パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
+      case "ko":
+        return `암호는 이번 한 번만 물어봐요. 이 계정이 Infinitary 자체 업데이터를 실행할 수 있게 되며, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
+      case "pt-BR":
+        return `Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
+      case "ru":
+        return `Пароль запрашивается только в этот раз. После этого учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
+      case "vi":
+        return `Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
+      case "zh-Hans":
+        return `只在这一次需要你的密码。之后这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
+      case "zh-Hant":
+        return `只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
+      case "en-XA":
+        return `[Ýöûŕ þáššŵöŕð îš ášķéð ţĥîš öñçé. Îţ ļéţš ţĥîš áççöûñţ ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
+    }
+    return `Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.`;
+  }
+  function updatePasswordFreeHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لتُثبَّت التحديثات دون كلمة مرور، شغّل هذا مرة واحدة. تُطلب كلمة مرورك هذه المرة فقط:`;
+      case "de":
+        return `Damit Updates ohne Passwort installiert werden, führe dies einmal aus. Es fragt dieses eine Mal nach deinem Passwort:`;
+      case "es":
+        return `Para que las actualizaciones se instalen sin contraseña, ejecuta esto una vez. Pide tu contraseña esta única vez:`;
+      case "fr":
+        return `Pour que les mises à jour s’installent sans mot de passe, exécutez ceci une fois. Votre mot de passe est demandé cette seule fois :`;
+      case "ja":
+        return `アップデートをパスワードなしでインストールするには、これを一度実行します。パスワードを求めるのは今回だけです:`;
+      case "ko":
+        return `업데이트를 암호 없이 설치하려면 이것을 한 번 실행하세요. 암호는 이번 한 번만 물어봐요:`;
+      case "pt-BR":
+        return `Para que as atualizações sejam instaladas sem senha, execute isto uma vez. Sua senha é pedida só desta vez:`;
+      case "ru":
+        return `Чтобы обновления устанавливались без пароля, выполните это один раз. Пароль запрашивается только в этот раз:`;
+      case "vi":
+        return `Để bản cập nhật được cài không cần mật khẩu, hãy chạy lệnh này một lần. Mật khẩu chỉ được hỏi lần này:`;
+      case "zh-Hans":
+        return `要让更新无需密码即可安装，请运行一次以下命令。只在这一次需要你的密码：`;
+      case "zh-Hant":
+        return `要讓更新無需密碼即可安裝，請執行一次以下命令。只有這一次需要你的密碼：`;
+      case "en-XA":
+        return `[Šö îţš ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð, ŕûñ ţĥîš öñçé. Îţ ášķš ýöûŕ þáššŵöŕð ţĥîš öñçé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮So its updates install with no password, run this once. It asks your password this once:‬`;
+    }
+    return `So its updates install with no password, run this once. It asks your password this once:`;
+  }
+  function updatePasswordFreeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على حاسوب بلا شاشة، شغّل هذا مرة واحدة لتحدّث دون كلمة مرور:`;
+      case "de":
+        return `Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:`;
+      case "es":
+        return `En una computadora sin pantalla, ejecuta esto una vez para actualizar sin contraseña:`;
+      case "fr":
+        return `Sur un ordinateur sans écran, exécutez ceci une fois pour mettre à jour sans mot de passe :`;
+      case "ja":
+        return `画面のないコンピューターでは、これを一度実行するとパスワードなしでアップデートできます:`;
+      case "ko":
+        return `화면이 없는 컴퓨터에서는 이것을 한 번 실행하면 암호 없이 업데이트할 수 있어요:`;
+      case "pt-BR":
+        return `Em um computador sem tela, execute isto uma vez para atualizar sem senha:`;
+      case "ru":
+        return `На компьютере без экрана выполните это один раз, чтобы обновляться без пароля:`;
+      case "vi":
+        return `Trên máy tính không có màn hình, hãy chạy lệnh này một lần để cập nhật không cần mật khẩu:`;
+      case "zh-Hans":
+        return `在没有屏幕的电脑上，运行一次以下命令即可免密码更新：`;
+      case "zh-Hant":
+        return `在沒有螢幕的電腦上，執行一次以下命令即可免密碼更新：`;
+      case "en-XA":
+        return `[Öñ á çöɱþûţéŕ ŵîţĥ ñö šçŕééñ, ŕûñ ţĥîš öñçé ţö ûþðáţé ŵîţĥ ñö þáššŵöŕð: ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a computer with no screen, run this once to update with no password:‬`;
+    }
+    return `On a computer with no screen, run this once to update with no password:`;
+  }
+  function updatePasswordFreeOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
+      case "de":
+        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+      case "es":
+        return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
+      case "fr":
+        return `Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
+      case "ja":
+        return `アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
+      case "ko":
+        return `업데이트를 암호 없이 설치해요. 이 계정은 Infinitary 자체 업데이터를 실행할 수 있고, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
+      case "pt-BR":
+        return `As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
+      case "ru":
+        return `Обновления устанавливаются без пароля. Эта учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
+      case "vi":
+        return `Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
+      case "zh-Hans":
+        return `更新安装时无需密码。这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
+      case "zh-Hant":
+        return `更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
+      case "en-XA":
+        return `[Ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð. Ţĥîš áççöûñţ ɱáý ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
+    }
+    return `Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.`;
+  }
+  function updatePasswordFreeTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function updateRootAllowFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary تشغيل التحديثات دون كلمة مرور، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.`;
+      case "es":
+        return `Infinitary no pudo activar las actualizaciones sin contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `Infinitary n’a pas pu activer les mises à jour sans mot de passe ; rien n’a donc été installé.`;
+      case "ja":
+        return `パスワードなしのアップデートをオンにできなかったため、何もインストールしませんでした。`;
+      case "ko":
+        return `암호 없는 업데이트를 켜지 못해서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu ativar as atualizações sem senha, então nada foi instalado.`;
+      case "ru":
+        return `Infinitary не удалось включить обновления без пароля, поэтому ничего не установлено.`;
+      case "vi":
+        return `Infinitary không bật được cập nhật không cần mật khẩu, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `Infinitary 未能开启免密码更新，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `Infinitary 無法開啟免密碼更新，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ţûŕñ öñ ûþðáţéš ŵîţĥ ñö þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not turn on updates with no password, so nothing was installed.‬`;
+    }
+    return `Infinitary could not turn on updates with no password, so nothing was installed.`;
+  }
+  function updateRootAsksAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب هذا الحاسوب كلمة مرورك للتحديثات مرة أخرى، لذا لم يُثبَّت شيء. ثبّت مرة أخرى لتُسأل عنها.`;
+      case "de":
+        return `Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.`;
+      case "es":
+        return `Esta computadora vuelve a pedir tu contraseña para las actualizaciones, así que no se instaló nada. Instala de nuevo para que te la pida.`;
+      case "fr":
+        return `Cet ordinateur demande de nouveau votre mot de passe pour les mises à jour ; rien n’a donc été installé. Installez de nouveau pour qu’il vous soit demandé.`;
+      case "ja":
+        return `このコンピューターはアップデートに再びパスワードを求めるようになったため、何もインストールしませんでした。もう一度インストールするとパスワードを求められます。`;
+      case "ko":
+        return `이 컴퓨터가 업데이트할 때 다시 암호를 요청해서 아무것도 설치하지 않았어요. 다시 설치하면 암호를 물어봐요.`;
+      case "pt-BR":
+        return `Este computador voltou a pedir sua senha para as atualizações, então nada foi instalado. Instale de novo para que ela seja pedida.`;
+      case "ru":
+        return `Этот компьютер снова запрашивает пароль для обновлений, поэтому ничего не установлено. Установите ещё раз, чтобы ввести пароль.`;
+      case "vi":
+        return `Máy tính này lại yêu cầu mật khẩu khi cập nhật, nên chưa có gì được cài đặt. Hãy cài đặt lại để được hỏi mật khẩu.`;
+      case "zh-Hans":
+        return `这台电脑更新时又需要你的密码了，因此未安装任何内容。再次安装即可输入密码。`;
+      case "zh-Hant":
+        return `這台電腦更新時又需要你的密碼了，因此未安裝任何內容。再次安裝即可輸入密碼。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ášķš ƒöŕ ýöûŕ þáššŵöŕð ƒöŕ ûþðáţéš áĝáîñ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. Îñšţáļļ áĝáîñ ţö ƀé ášķéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer asks for your password for updates again, so nothing was installed. Install again to be asked.‬`;
+    }
+    return `This computer asks for your password for updates again, so nothing was installed. Install again to be asked.`;
+  }
+  function updateRootForeignRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توجد قاعدة sudo أخرى بالاسم الذي يعطيه Infinitary لقاعدته، لذا تركها Infinitary كما هي ولم يُثبَّت شيء.`;
+      case "de":
+        return `Eine andere sudo-Regel trägt schon den Namen, den Infinitary seiner eigenen gibt. Infinitary hat sie gelassen, wie sie ist, und nichts installiert.`;
+      case "es":
+        return `Otra regla de sudo ya tiene el nombre que Infinitary da a la suya, así que Infinitary la dejó como está y no instaló nada.`;
+      case "fr":
+        return `Une autre règle sudo porte déjà le nom qu’Infinitary donne à la sienne ; Infinitary l’a laissée telle quelle et n’a rien installé.`;
+      case "ja":
+        return `Infinitary が自分のルールに付ける名前の sudo ルールがすでにあるため、そのままにして何もインストールしませんでした。`;
+      case "ko":
+        return `Infinitary가 자기 규칙에 붙이는 이름의 sudo 규칙이 이미 있어서, 그대로 두고 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Outra regra do sudo já tem o nome que o Infinitary dá à sua, então o Infinitary a deixou como está e nada foi instalado.`;
+      case "ru":
+        return `Правило sudo с именем, которое Infinitary даёт своему, уже есть, поэтому Infinitary оставило его как есть и ничего не установило.`;
+      case "vi":
+        return `Đã có một quy tắc sudo khác mang tên mà Infinitary đặt cho quy tắc của mình, nên Infinitary giữ nguyên nó và chưa cài đặt gì.`;
+      case "zh-Hans":
+        return `已有一条 sudo 规则使用了 Infinitary 给自己规则起的名字，Infinitary 未改动它，也未安装任何内容。`;
+      case "zh-Hant":
+        return `已有一條 sudo 規則使用了 Infinitary 為自己規則取的名稱，Infinitary 未改動它，也未安裝任何內容。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ šûðö ŕûļé áļŕéáðý ĥáš ţĥé ñáɱé Îñƒîñîţáŕý ĝîṽéš îţš öŵñ, šö Îñƒîñîţáŕý ļéƒţ îţ áš îţ îš áñð ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.‬`;
+    }
+    return `Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.`;
+  }
+  function updateRootNoBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر مصدر الإصدارات أي حزمة يستطيع هذا الحاسوب تثبيتها، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Release-Quelle nennt kein Paket, das dieser Computer installieren kann, daher wurde nichts installiert.`;
+      case "es":
+        return `La fuente de versiones no indica ningún paquete que esta computadora pueda instalar, así que no se instaló nada.`;
+      case "fr":
+        return `La source des versions n’indique aucun paquet que cet ordinateur peut installer ; rien n’a donc été installé.`;
+      case "ja":
+        return `リリース元に、このコンピューターでインストールできるパッケージがないため、何もインストールしませんでした。`;
+      case "ko":
+        return `릴리스 출처에 이 컴퓨터가 설치할 수 있는 패키지가 없어서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `A fonte de versões não indica nenhum pacote que este computador possa instalar, então nada foi instalado.`;
+      case "ru":
+        return `Источник выпусков не называет пакета, который можно установить на этот компьютер, поэтому ничего не установлено.`;
+      case "vi":
+        return `Nguồn phát hành không có gói nào máy tính này cài được, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `发布源中没有这台电脑能安装的包，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `發布來源中沒有這台電腦能安裝的套件，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé šöûŕçé ñáɱéš ñö þáçķáĝé ţĥîš çöɱþûţéŕ çáñ îñšţáļļ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release source names no package this computer can install, so nothing was installed.‬`;
+    }
+    return `The release source names no package this computer can install, so nothing was installed.`;
+  }
+  function updateRootNoPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على هذا الحاسوب أن يطلب كلمة مرورك، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Dieser Computer konnte nicht nach deinem Passwort fragen, daher wurde nichts installiert.`;
+      case "es":
+        return `Esta computadora no pudo pedir tu contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `Cet ordinateur n’a pas pu demander votre mot de passe ; rien n’a donc été installé.`;
+      case "ja":
+        return `このコンピューターはパスワードを求められなかったため、何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터가 암호를 요청하지 못해서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este computador não conseguiu pedir sua senha, então nada foi instalado.`;
+      case "ru":
+        return `Этот компьютер не смог запросить пароль, поэтому ничего не установлено.`;
+      case "vi":
+        return `Máy tính này không hỏi được mật khẩu, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑无法请求你的密码，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦無法要求你的密碼，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çöûļð ñöţ ášķ ƒöŕ ýöûŕ þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer could not ask for your password, so nothing was installed.‬`;
+    }
+    return `This computer could not ask for your password, so nothing was installed.`;
+  }
+  function updateRootNoSudo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد sudo على هذا الحاسوب، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.`;
+      case "de":
+        return `Dieser Computer hat kein sudo, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.`;
+      case "es":
+        return `Esta computadora no tiene sudo, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.`;
+      case "fr":
+        return `Cet ordinateur n’a pas sudo : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.`;
+      case "ja":
+        return `このコンピューターには sudo がないため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터에는 sudo가 없어서 업데이트할 때 계속 암호를 요청해요. 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este computador não tem sudo, então as atualizações continuam pedindo sua senha. Nada foi instalado.`;
+      case "ru":
+        return `На этом компьютере нет sudo, поэтому обновления по-прежнему запрашивают пароль. Ничего не установлено.`;
+      case "vi":
+        return `Máy tính này không có sudo, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑没有 sudo，因此更新仍需要你的密码。未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦沒有 sudo，因此更新仍需要你的密碼。未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šûðö, šö ûþðáţéš ķééþ ášķîñĝ ƒöŕ ýöûŕ þáššŵöŕð. Ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no sudo, so updates keep asking for your password. Nothing was installed.‬`;
+    }
+    return `This computer has no sudo, so updates keep asking for your password. Nothing was installed.`;
+  }
+  function updateRootNothingNewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا ينشر مصدر الإصدارات شيئًا أحدث على هذه القناة الآن، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Release-Quelle veröffentlicht auf diesem Kanal gerade nichts Neueres, daher wurde nichts installiert.`;
+      case "es":
+        return `La fuente de versiones no publica nada más nuevo en este canal ahora, así que no se instaló nada.`;
+      case "fr":
+        return `La source des versions ne publie rien de plus récent sur ce canal pour l’instant ; rien n’a donc été installé.`;
+      case "ja":
+        return `このチャンネルでは今、リリース元に新しいものがないため、何もインストールしませんでした。`;
+      case "ko":
+        return `지금 이 채널의 릴리스 출처에 더 새로운 버전이 없어서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `A fonte de versões não publica nada mais novo neste canal agora, então nada foi instalado.`;
+      case "ru":
+        return `Сейчас в этом канале источник выпусков не публикует ничего новее, поэтому ничего не установлено.`;
+      case "vi":
+        return `Hiện nguồn phát hành không có bản nào mới hơn trên kênh này, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `目前发布源在此频道上没有更新的版本，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `目前發布來源在此頻道上沒有更新的版本，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé šöûŕçé þûƀļîšĥéš ñöţĥîñĝ ñéŵéŕ öñ ţĥîš çĥáññéļ ñöŵ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release source publishes nothing newer on this channel now, so nothing was installed.‬`;
+    }
+    return `The release source publishes nothing newer on this channel now, so nothing was installed.`;
+  }
+  function updateRootPromptClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت نافذة كلمة المرور، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Passwortabfrage wurde geschlossen, daher wurde nichts installiert.`;
+      case "es":
+        return `Se cerró la solicitud de contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `La demande de mot de passe a été fermée ; rien n’a donc été installé.`;
+      case "ja":
+        return `パスワードの入力画面が閉じられたため、何もインストールしませんでした。`;
+      case "ko":
+        return `암호 요청 창이 닫혀서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O pedido de senha foi fechado, então nada foi instalado.`;
+      case "ru":
+        return `Окно ввода пароля закрыли, поэтому ничего не установлено.`;
+      case "vi":
+        return `Hộp nhập mật khẩu đã bị đóng, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `密码提示已关闭，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `密碼提示已關閉，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé þáššŵöŕð þŕöɱþţ ŵáš çļöšéð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The password prompt was closed, so nothing was installed.‬`;
+    }
+    return `The password prompt was closed, so nothing was installed.`;
+  }
+  function updateRootRuleRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض sudo على هذا الحاسوب القاعدة، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.`;
+      case "de":
+        return `sudo auf diesem Computer hat die Regel abgelehnt, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.`;
+      case "es":
+        return `El sudo de esta computadora rechazó la regla, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.`;
+      case "fr":
+        return `Le sudo de cet ordinateur a refusé la règle : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.`;
+      case "ja":
+        return `このコンピューターの sudo がルールを受け付けなかったため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터의 sudo가 규칙을 거부해서 업데이트할 때 계속 암호를 요청해요. 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O sudo deste computador recusou a regra, então as atualizações continuam pedindo sua senha. Nada foi instalado.`;
+      case "ru":
+        return `sudo на этом компьютере отклонил правило, поэтому обновления по-прежнему запрашивают пароль. Ничего не установлено.`;
+      case "vi":
+        return `sudo của máy tính này đã từ chối quy tắc, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑的 sudo 拒绝了该规则，因此更新仍需要你的密码。未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦的 sudo 拒絕了該規則，因此更新仍需要你的密碼。未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ'š šûðö ŕéƒûšéð ţĥé ŕûļé, šö ûþðáţéš ķééþ ášķîñĝ ƒöŕ ýöûŕ þáššŵöŕð. Ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.‬`;
+    }
+    return `This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.`;
+  }
+  function updateRootSourceUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على برنامج التحديث في Infinitary قراءة مصدر الإصدارات. تحقّق من اتصالك وحاول مرة أخرى.`;
+      case "de":
+        return `Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
+      case "es":
+        return `El actualizador de Infinitary no pudo leer la fuente de versiones. Revisa tu conexión e inténtalo de nuevo.`;
+      case "fr":
+        return `Le programme de mise à jour d’Infinitary n’a pas pu lire la source des versions. Vérifiez votre connexion et réessayez.`;
+      case "ja":
+        return `Infinitary のアップデーターがリリース元を読めませんでした。接続を確認して、もう一度お試しください。`;
+      case "ko":
+        return `Infinitary 업데이터가 릴리스 출처를 읽지 못했어요. 연결을 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O atualizador do Infinitary não conseguiu ler a fonte de versões. Verifique sua conexão e tente de novo.`;
+      case "ru":
+        return `Программа обновления Infinitary не смогла прочитать источник выпусков. Проверьте подключение и попробуйте снова.`;
+      case "vi":
+        return `Trình cập nhật của Infinitary không đọc được nguồn phát hành. Hãy kiểm tra kết nối rồi thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 的更新程序无法读取发布源。请检查网络连接后重试。`;
+      case "zh-Hant":
+        return `Infinitary 的更新程式無法讀取發布來源。請檢查網路連線後再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý'š ûþðáţéŕ çöûļð ñöţ ŕéáð ţĥé ŕéļéášé šöûŕçé. Çĥéçķ ýöûŕ çöññéçţîöñ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary's updater could not read the release source. Check your connection and try again.‬`;
+    }
+    return `Infinitary's updater could not read the release source. Check your connection and try again.`;
+  }
+  function updateRootStopped(input2) {
+    const said = input2.said;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التحديث، لذا لم يتغيّر شيء. قال: ${said}`;
+      case "de":
+        return `Das Update hat angehalten, daher hat sich nichts geändert. Es meldete: ${said}`;
+      case "es":
+        return `La actualización se detuvo, así que nada cambió. Dijo: ${said}`;
+      case "fr":
+        return `La mise à jour s’est arrêtée ; rien n’a donc changé. Elle a indiqué : ${said}`;
+      case "ja":
+        return `アップデートが止まったため、何も変わっていません。メッセージ: ${said}`;
+      case "ko":
+        return `업데이트가 멈춰서 아무것도 바뀌지 않았어요. 메시지: ${said}`;
+      case "pt-BR":
+        return `A atualização parou, então nada mudou. Ela disse: ${said}`;
+      case "ru":
+        return `Обновление остановилось, поэтому ничего не изменилось. Сообщение: ${said}`;
+      case "vi":
+        return `Bản cập nhật đã dừng, nên không có gì thay đổi. Thông báo: ${said}`;
+      case "zh-Hans":
+        return `更新已停止，因此没有任何改变。它的信息：${said}`;
+      case "zh-Hant":
+        return `更新已停止，因此沒有任何改變。它的訊息：${said}`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. Îţ šáîð: ${said} ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update stopped, so nothing changed. It said: ‬${said}`;
+    }
+    return `The update stopped, so nothing changed. It said: ${said}`;
+  }
+  function updateRootStoppedSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التحديث، لذا لم يتغيّر شيء.`;
+      case "de":
+        return `Das Update hat angehalten, daher hat sich nichts geändert.`;
+      case "es":
+        return `La actualización se detuvo, así que nada cambió.`;
+      case "fr":
+        return `La mise à jour s’est arrêtée ; rien n’a donc changé.`;
+      case "ja":
+        return `アップデートが止まったため、何も変わっていません。`;
+      case "ko":
+        return `업데이트가 멈춰서 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `A atualização parou, então nada mudou.`;
+      case "ru":
+        return `Обновление остановилось, поэтому ничего не изменилось.`;
+      case "vi":
+        return `Bản cập nhật đã dừng, nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `更新已停止，因此没有任何改变。`;
+      case "zh-Hant":
+        return `更新已停止，因此沒有任何改變。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update stopped, so nothing changed.‬`;
+    }
+    return `The update stopped, so nothing changed.`;
+  }
+  function updateRootTurnOffFailed(input2) {
+    const command = input2.command;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إيقاف التحديثات دون كلمة مرور. شغّل هذا في الطرفية لإيقافها: ${command}`;
+      case "de":
+        return `Infinitary konnte Updates ohne Passwort nicht ausschalten. Führe dies in einem Terminal aus, um sie auszuschalten: ${command}`;
+      case "es":
+        return `Infinitary no pudo desactivar las actualizaciones sin contraseña. Ejecuta esto en una terminal para desactivarlas: ${command}`;
+      case "fr":
+        return `Infinitary n’a pas pu désactiver les mises à jour sans mot de passe. Exécutez ceci dans un terminal pour les désactiver : ${command}`;
+      case "ja":
+        return `パスワードなしのアップデートをオフにできませんでした。ターミナルでこれを実行してオフにしてください: ${command}`;
+      case "ko":
+        return `암호 없는 업데이트를 끄지 못했어요. 끄려면 터미널에서 이것을 실행하세요: ${command}`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu desativar as atualizações sem senha. Execute isto em um terminal para desativá-las: ${command}`;
+      case "ru":
+        return `Infinitary не удалось выключить обновления без пароля. Чтобы выключить их, выполните в терминале: ${command}`;
+      case "vi":
+        return `Infinitary không tắt được cập nhật không cần mật khẩu. Hãy chạy lệnh này trong terminal để tắt: ${command}`;
+      case "zh-Hans":
+        return `Infinitary 未能关闭免密码更新。请在终端中运行以下命令将其关闭：${command}`;
+      case "zh-Hant":
+        return `Infinitary 無法關閉免密碼更新。請在終端機中執行以下命令將其關閉：${command}`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ţûŕñ öƒƒ ûþðáţéš ŵîţĥ ñö þáššŵöŕð. Ŕûñ ţĥîš îñ á ţéŕɱîñáļ ţö ţûŕñ îţ öƒƒ: ${command} ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ‬${command}`;
+    }
+    return `Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ${command}`;
+  }
   function updateSavingUntil(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
@@ -206725,6 +207347,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ has ‬${version2}‮ ready.‬`;
     }
     return `${name} has ${version2} ready.`;
+  }
+  function viewHomeUpdatePasswordLine(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل هذا مرة واحدة على ${name}، فتُثبَّت تحديثاته دون كلمة مرور ويعمل «تحديث» من هنا:`;
+      case "de":
+        return `Führe dies einmal auf ${name} aus. Dann werden seine Updates ohne Passwort installiert, und Aktualisieren funktioniert von hier:`;
+      case "es":
+        return `Ejecuta esto una vez en ${name}: sus actualizaciones se instalarán sin contraseña y Actualizar funcionará desde aquí:`;
+      case "fr":
+        return `Exécutez ceci une fois sur ${name} : ses mises à jour s’installeront sans mot de passe, et Mettre à jour fonctionnera d’ici :`;
+      case "ja":
+        return `${name} でこれを一度実行すると、アップデートがパスワードなしでインストールされ、ここからアップデートできるようになります:`;
+      case "ko":
+        return `${name}에서 이것을 한 번 실행하면 업데이트가 암호 없이 설치되고, 여기서 업데이트할 수 있어요:`;
+      case "pt-BR":
+        return `Execute isto uma vez em ${name}: as atualizações dele serão instaladas sem senha, e Atualizar funcionará daqui:`;
+      case "ru":
+        return `Выполните это один раз на ${name}: обновления будут устанавливаться без пароля, и «Обновить» заработает отсюда:`;
+      case "vi":
+        return `Chạy lệnh này một lần trên ${name}: bản cập nhật sẽ được cài không cần mật khẩu, và Cập nhật sẽ dùng được từ đây:`;
+      case "zh-Hans":
+        return `在 ${name} 上运行一次以下命令，之后它的更新无需密码即可安装，也可以从这里更新：`;
+      case "zh-Hant":
+        return `在 ${name} 上執行一次以下命令，之後它的更新無需密碼即可安裝，也可以從這裡更新：`;
+      case "en-XA":
+        return `[Ŕûñ ţĥîš öñçé öñ ${name}, áñð îţš ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð, šö Ûþðáţé ŵöŕķš ƒŕöɱ ĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run this once on ‬${name}‮, and its updates install with no password, so Update works from here:‬`;
+    }
+    return `Run this once on ${name}, and its updates install with no password, so Update works from here:`;
   }
   function viewHomeUpdateRestarting(input2) {
     const name = input2.name;
@@ -211743,6 +212397,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOnlyUpdate,
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
+    devicesPasswordFreeLine,
     devicesPhoneTailscaleOnlyPhone,
     devicesPolicyStable,
     devicesPolicyStableNext,
@@ -216059,6 +216714,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateLinuxInstallerNeeds,
     updateNotFollowed,
     updateNotInstalled,
+    updatePasswordFreeAsk,
+    updatePasswordFreeAskHint,
+    updatePasswordFreeHelp,
+    updatePasswordFreeLine,
+    updatePasswordFreeOn,
+    updatePasswordFreeTurnOff,
+    updateRootAllowFailed,
+    updateRootAsksAgain,
+    updateRootForeignRule,
+    updateRootNoBuild,
+    updateRootNoPrompt,
+    updateRootNoSudo,
+    updateRootNothingNewer,
+    updateRootPromptClosed,
+    updateRootRuleRefused,
+    updateRootSourceUnreadable,
+    updateRootStopped,
+    updateRootStoppedSilent,
+    updateRootTurnOffFailed,
     updateSavingUntil,
     updateSourceAhead,
     updateSourceAlreadyUpdating,
@@ -216104,6 +216778,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateNotBack,
     viewHomeUpdateNotNow,
     viewHomeUpdateOffered,
+    viewHomeUpdatePasswordLine,
     viewHomeUpdateRestarting,
     viewHomeUpdateResuming,
     viewHomeUpdateRow,
@@ -217789,6 +218464,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOnlyUpdate": [],
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
+    "devicesPasswordFreeLine": [],
     "devicesPhoneTailscaleOnlyPhone": [],
     "devicesPolicyStable": ["device", "version"],
     "devicesPolicyStableNext": [],
@@ -222105,6 +222781,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateLinuxInstallerNeeds": ["needs"],
     "updateNotFollowed": [],
     "updateNotInstalled": [],
+    "updatePasswordFreeAsk": [],
+    "updatePasswordFreeAskHint": [],
+    "updatePasswordFreeHelp": [],
+    "updatePasswordFreeLine": [],
+    "updatePasswordFreeOn": [],
+    "updatePasswordFreeTurnOff": [],
+    "updateRootAllowFailed": [],
+    "updateRootAsksAgain": [],
+    "updateRootForeignRule": [],
+    "updateRootNoBuild": [],
+    "updateRootNoPrompt": [],
+    "updateRootNoSudo": [],
+    "updateRootNothingNewer": [],
+    "updateRootPromptClosed": [],
+    "updateRootRuleRefused": [],
+    "updateRootSourceUnreadable": [],
+    "updateRootStopped": ["said"],
+    "updateRootStoppedSilent": [],
+    "updateRootTurnOffFailed": ["command"],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],
     "updateSourceAlreadyUpdating": [],
@@ -222150,6 +222845,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateNotBack": ["name"],
     "viewHomeUpdateNotNow": [],
     "viewHomeUpdateOffered": ["name", "version"],
+    "viewHomeUpdatePasswordLine": ["name"],
     "viewHomeUpdateRestarting": ["name"],
     "viewHomeUpdateResuming": ["name"],
     "viewHomeUpdateRow": ["name"],
@@ -231884,7 +232580,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     until: number().optional()
   });
   const updateLetGoSchema = object({ tasks: array(string()) });
-  strictObject({ now: literal(true).optional() });
+  strictObject({
+    now: literal(true).optional(),
+    /**
+     * The person ticked "From now on, install updates with no password" beside
+     * Install on this computer's own Version row (`linux-password-free-updates.md`):
+     * the system asks the password once to allow Infinitary's own updater,
+     * then this install and every later one runs it with none. Only this
+     * computer's own window sends it; a view's install never does.
+     */
+    allowPasswordFree: literal(true).optional()
+  });
   object({
     currentVersion: string(),
     /** The subscription the status was read for. */
@@ -231909,6 +232615,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** A Mac update downloads, verifies and restarts only after consent. */
       restarts: boolean().optional()
     }).optional(),
+    /**
+     * A deb or rpm whose package ships Infinitary's own updater
+     * (docs/linux-packages.md, "Updates with no password";
+     * `linux-password-free-updates.md`): `on` when this account may run it
+     * with no password now, and `line`, the one command that allows it at
+     * the computer, with no screen too. Absent for every other copy.
+     */
+    passwordFree: object({ on: boolean(), line: string() }).optional(),
     /** The local app owns a persistent choice, independently of the installed version. */
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),

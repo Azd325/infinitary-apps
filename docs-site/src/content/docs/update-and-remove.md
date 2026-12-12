@@ -57,6 +57,10 @@ Homebrew quits Infinitary while it replaces it, so open Infinitary again when it
 
 - **Ubuntu, Debian, Fedora and openSUSE**, from the .deb or .rpm package: press **Install**.
   Infinitary downloads the new version, checks it, saves your crew's work and asks for your password, then starts again.
+  To stop it asking for your password, tick **From now on, install updates with no password** beside **Install** once.
+  Your password is asked that one time, and later updates install with no password, also from another computer and on a computer you added.
+  On a computer with no screen, run the line Settings → **General** shows under **Version**, with **Copy line**, once in a terminal there.
+  **Turn off** under **Version** asks for the password again from the next update, and removing Infinitary removes the permission.
 - **An AppImage**: press **Install**.
   Infinitary replaces the AppImage file with the new version and starts again, with no password.
   It needs to be able to change the folder the AppImage is in.
@@ -87,6 +91,7 @@ A computer you added updates from the computer where your first mate lives.
 When it connects on an older version, it gets that computer's version by itself.
 Its running work is saved first and carries on after.
 When it cannot update by itself, such as when the update asks for a password there, a card asks you instead.
+An Ubuntu or Fedora computer whose updates install without a password, as under Linux above, updates by itself.
 Until it is updated, a task that needs the newer version there waits: it stays open, Activity says once that it waits for that computer's update, and it carries on by itself once it is.
 In Settings → **Devices**, a computer on another version shows **Match** on its row.
 Press it to bring that computer to this computer's version, whether that version is newer or older.

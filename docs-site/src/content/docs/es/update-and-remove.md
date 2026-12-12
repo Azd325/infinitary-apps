@@ -9,13 +9,13 @@ source:
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
-    "5bc654e57e7df6da"
+    "e0ce30057f1435ea"
   "#windows":
     "87eab9a58ad7fddf"
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "20a1ca0ffe3a0b5e"
+    "1405c36a95fea1a7"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -80,6 +80,10 @@ Homebrew cierra Infinitary mientras lo reemplaza, así que vuelve a abrir Infini
 
 - **Ubuntu, Debian, Fedora y openSUSE**, desde el paquete .deb o .rpm: presiona **Instalar**.
   Infinitary descarga la nueva versión, la comprueba, guarda el trabajo de tu tripulación y te pide la contraseña, y luego vuelve a iniciarse.
+  Para que deje de pedirte la contraseña, marca una vez **Desde ahora, instalar las actualizaciones sin contraseña** junto a **Instalar**.
+  La contraseña se te pide esa única vez, y las actualizaciones siguientes se instalan sin contraseña, también desde otra computadora y en una computadora que agregaste.
+  En una computadora sin pantalla, ejecuta una vez en una terminal ahí la línea que Configuración → **General** muestra en **Versión**, con **Copiar línea**.
+  **Desactivar** en **Versión** vuelve a pedir la contraseña desde la próxima actualización, y quitar Infinitary quita el permiso.
 - **Una AppImage**: presiona **Instalar**.
   Infinitary reemplaza el archivo AppImage por la nueva versión y vuelve a iniciarse, sin contraseña.
   Necesita poder cambiar la carpeta en la que está la AppImage.
@@ -110,6 +114,7 @@ Una computadora que agregaste se actualiza desde la computadora donde vive tu pr
 Cuando se conecta con una versión anterior, recibe la versión de esa computadora por sí sola.
 Su trabajo en curso se guarda primero y continúa después.
 Cuando no puede actualizarse por sí sola, por ejemplo porque la actualización pide una contraseña ahí, una tarjeta te lo pregunta.
+Una computadora Ubuntu o Fedora cuyas actualizaciones se instalan sin contraseña, como en Linux más arriba, se actualiza por sí sola.
 Hasta que se actualice, una tarea que necesita ahí la versión más nueva espera: sigue abierta, Actividad dice una vez que espera la actualización de esa computadora y continúa por sí sola cuando se actualiza.
 En Configuración → **Dispositivos**, una computadora con otra versión muestra **Igualar** en su fila.
 Presiónalo para llevar esa computadora a la versión de esta, sea esa versión más nueva o más antigua.

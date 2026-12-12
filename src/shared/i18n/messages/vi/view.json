@@ -24,6 +24,7 @@
   "viewHomeUpdateNotBack": "{name} chưa hoạt động trở lại sau khi cập nhật. Cần có người kiểm tra trực tiếp trên máy tính đó.",
   "viewHomeUpdateNotNow": "Để sau",
   "viewHomeUpdateOffered": "{name} đã có sẵn {version}.",
+  "viewHomeUpdatePasswordLine": "Chạy lệnh này một lần trên {name}: bản cập nhật sẽ được cài không cần mật khẩu, và Cập nhật sẽ dùng được từ đây:",
   "viewHomeUpdateRestarting": "Đang khởi động lại {name}.",
   "viewHomeUpdateResuming": "{name} đang tiếp tục công việc đã tạm dừng do cập nhật.",
   "viewHomeUpdateRow": "Infinitary trên {name}",

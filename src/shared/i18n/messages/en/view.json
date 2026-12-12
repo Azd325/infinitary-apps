@@ -24,6 +24,7 @@
   "viewHomeUpdateNotBack": "{name} has not come back after the update. Someone needs to check it at the computer.",
   "viewHomeUpdateNotNow": "Not now",
   "viewHomeUpdateOffered": "{name} has {version} ready.",
+  "viewHomeUpdatePasswordLine": "Run this once on {name}, and its updates install with no password, so Update works from here:",
   "viewHomeUpdateRestarting": "Restarting {name}.",
   "viewHomeUpdateResuming": "{name} is resuming work the update paused.",
   "viewHomeUpdateRow": "Infinitary on {name}",

@@ -24,6 +24,7 @@
   "viewHomeUpdateNotBack": "アップデート後、{name} が戻ってきていません。そのコンピューターで確認が必要です。",
   "viewHomeUpdateNotNow": "今はしない",
   "viewHomeUpdateOffered": "{name} で {version} の準備ができています。",
+  "viewHomeUpdatePasswordLine": "{name} でこれを一度実行すると、アップデートがパスワードなしでインストールされ、ここからアップデートできるようになります:",
   "viewHomeUpdateRestarting": "{name} を再起動しています。",
   "viewHomeUpdateResuming": "{name} はアップデートで一時停止した作業を再開しています。",
   "viewHomeUpdateRow": "{name} の Infinitary",

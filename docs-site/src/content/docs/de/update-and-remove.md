@@ -9,13 +9,13 @@ source:
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
-    "5bc654e57e7df6da"
+    "e0ce30057f1435ea"
   "#windows":
     "87eab9a58ad7fddf"
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "20a1ca0ffe3a0b5e"
+    "1405c36a95fea1a7"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -80,6 +80,10 @@ Homebrew beendet Infinitary, während es es ersetzt, öffne Infinitary also wied
 
 - **Ubuntu, Debian, Fedora und openSUSE**, aus dem .deb- oder .rpm-Paket: Drück **Installieren**.
   Infinitary lädt die neue Version herunter, prüft sie, sichert die Arbeit deiner Crew und fragt nach deinem Passwort, dann startet es wieder.
+  Damit es nicht mehr nach deinem Passwort fragt, setz einmal das Häkchen bei **Updates ab jetzt ohne Passwort installieren** neben **Installieren**.
+  Dein Passwort wird dieses eine Mal abgefragt, und spätere Updates installieren sich ohne Passwort, auch von einem anderen Computer aus und auf einem Computer, den du hinzugefügt hast.
+  Auf einem Computer ohne Bildschirm führ die Zeile, die Einstellungen → **Allgemein** unter **Version** zeigt, mit **Zeile kopieren** einmal in einem Terminal dort aus.
+  **Ausschalten** unter **Version** fragt ab dem nächsten Update wieder nach dem Passwort, und wenn du Infinitary entfernst, entfällt auch die Erlaubnis.
 - **Ein AppImage**: Drück **Installieren**.
   Infinitary ersetzt die AppImage-Datei durch die neue Version und startet wieder, ohne Passwort.
   Es muss den Ordner ändern können, in dem das AppImage liegt.
@@ -110,6 +114,7 @@ Ein Computer, den du hinzugefügt hast, wird von dem Computer aus aktualisiert, 
 Wenn er sich mit einer älteren Version verbindet, bekommt er die Version jenes Computers von selbst.
 Seine laufende Arbeit wird zuerst gespeichert und geht danach weiter.
 Wenn er sich nicht von selbst aktualisieren kann, etwa weil das Update dort nach einem Passwort fragt, fragt dich stattdessen eine Karte.
+Ein Ubuntu- oder Fedora-Computer, dessen Updates sich ohne Passwort installieren, wie oben unter Linux, aktualisiert sich von selbst.
 Bis er aktualisiert ist, wartet eine Aufgabe, die dort die neuere Version braucht: Sie bleibt offen, die Aktivität sagt einmal, dass sie auf das Update jenes Computers wartet, und sie geht von selbst weiter, sobald er aktualisiert ist.
 In Einstellungen → **Geräte** zeigt ein Computer mit einer anderen Version in seiner Zeile **Angleichen**.
 Drück darauf, um ihn auf die Version dieses Computers zu bringen, ob diese Version neuer oder älter ist.

@@ -9,13 +9,13 @@ source:
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
-    "5bc654e57e7df6da"
+    "e0ce30057f1435ea"
   "#windows":
     "87eab9a58ad7fddf"
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "20a1ca0ffe3a0b5e"
+    "1405c36a95fea1a7"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -80,6 +80,10 @@ Homebrew quitte Infinitary pendant qu’il le remplace, alors rouvrez Infinitary
 
 - **Ubuntu, Debian, Fedora et openSUSE**, depuis le paquet .deb ou .rpm : appuyez sur **Installer**.
   Infinitary télécharge la nouvelle version, la vérifie, enregistre le travail de votre équipage et demande votre mot de passe, puis redémarre.
+  Pour qu’il ne demande plus votre mot de passe, cochez une fois **Désormais, installer les mises à jour sans mot de passe** à côté d’**Installer**.
+  Votre mot de passe est demandé cette seule fois, puis les mises à jour suivantes s’installent sans mot de passe, aussi depuis un autre ordinateur et sur un ordinateur que vous avez ajouté.
+  Sur un ordinateur sans écran, exécutez une fois, dans un terminal sur place, la ligne que Réglages → **Général** affiche sous **Version**, avec **Copier la ligne**.
+  **Désactiver** sous **Version** redemande le mot de passe dès la prochaine mise à jour, et supprimer Infinitary retire l’autorisation.
 - **Une AppImage** : appuyez sur **Installer**.
   Infinitary remplace le fichier AppImage par la nouvelle version et redémarre, sans mot de passe.
   Il doit pouvoir modifier le dossier où se trouve l’AppImage.
@@ -110,6 +114,7 @@ Un ordinateur que vous avez ajouté se met à jour depuis l’ordinateur où vit
 Quand il se connecte sur une version plus ancienne, il reçoit de lui-même la version de cet ordinateur.
 Son travail en cours est d’abord enregistré, puis reprend.
 Quand il ne peut pas se mettre à jour de lui-même, par exemple parce que la mise à jour demande un mot de passe là-bas, une carte vous le demande à la place.
+Un ordinateur Ubuntu ou Fedora dont les mises à jour s’installent sans mot de passe, comme sous Linux plus haut, se met à jour de lui-même.
 Tant qu’il n’est pas à jour, une tâche qui a besoin de la version plus récente là-bas attend : elle reste ouverte, l’Activité indique une fois qu’elle attend la mise à jour de cet ordinateur, et elle reprend d’elle-même dès qu’il est à jour.
 Dans Réglages → **Appareils**, un ordinateur sur une autre version affiche **Aligner** sur sa ligne.
 Appuyez dessus pour l’amener à la version de cet ordinateur-ci, qu’elle soit plus récente ou plus ancienne.

@@ -1730,6 +1730,7 @@ devicesPackageOnlyRetry
 devicesPackageOnlyUpdate		
 devicesPackageOrderCard		
 devicesPackageOrderMatch		
+devicesPasswordFreeLine		
 devicesPhoneTailscaleOnlyPhone		
 devicesPolicyStable	device,version	
 devicesPolicyStableNext		
@@ -7199,6 +7200,25 @@ updateInstallerNoStart
 updateLinuxInstallerNeeds	needs	
 updateNotFollowed		
 updateNotInstalled		
+updatePasswordFreeAsk		
+updatePasswordFreeAskHint		
+updatePasswordFreeHelp		
+updatePasswordFreeLine		
+updatePasswordFreeOn		
+updatePasswordFreeTurnOff		
+updateRootAllowFailed		
+updateRootAsksAgain		
+updateRootForeignRule		
+updateRootNoBuild		
+updateRootNoPrompt		
+updateRootNoSudo		
+updateRootNothingNewer		
+updateRootPromptClosed		
+updateRootRuleRefused		
+updateRootSourceUnreadable		
+updateRootStopped	said	
+updateRootStoppedSilent		
+updateRootTurnOffFailed	command	
 updateSavingUntil	time	
 updateSourceAhead	branch	
 updateSourceAlreadyUpdating		
@@ -7244,6 +7264,7 @@ viewHomeUpdateNoWindow
 viewHomeUpdateNotBack	name	
 viewHomeUpdateNotNow		
 viewHomeUpdateOffered	name,version	
+viewHomeUpdatePasswordLine	name	
 viewHomeUpdateRestarting	name	
 viewHomeUpdateResuming	name	
 viewHomeUpdateRow	name	

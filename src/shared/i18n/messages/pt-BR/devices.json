@@ -219,6 +219,7 @@
   "devicesPackageOnlyUpdate": "Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, atualize-o por Login Remoto em Dispositivos, no computador onde seu imediato mora. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.",
   "devicesPackageOrderCard": "Ele usa o pacote do Ubuntu do Infinitary. Atualizar pede a senha da conta dele lá, aqui em Dispositivos, e depois instala o pacote novo por esta conexão, sem Login Remoto.",
   "devicesPackageOrderMatch": "Ele usa o pacote do Ubuntu do Infinitary. Igualar pede a senha da conta dele lá e depois instala o pacote novo por esta conexão, sem Login Remoto.",
+  "devicesPasswordFreeLine": "Para que o Infinitary o atualize sozinho e sem senha a partir de agora, execute isto uma vez lá:",
   "devicesPhoneTailscaleOnlyPhone": "Só o próprio telefone pareado diz se está no Tailscale.",
   "devicesPolicyStable": "A organização que gerencia {device} o mantém em versões estáveis, e o Infinitary {version} é uma versão inicial.",
   "devicesPolicyStableNext": "Ele atualiza quando este computador rodar uma versão estável.",

@@ -219,6 +219,7 @@
   "devicesPackageOnlyUpdate": "S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04, mettez-le à jour par Session à distance dans Appareils, sur l’ordinateur où vit votre second. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.",
   "devicesPackageOrderCard": "Il utilise le paquet Ubuntu d’Infinitary. Mettre à jour demande le mot de passe de son compte là-bas, ici dans Appareils, puis installe le nouveau paquet par cette connexion, sans Session à distance.",
   "devicesPackageOrderMatch": "Il utilise le paquet Ubuntu d’Infinitary. Aligner demande le mot de passe de son compte là-bas, puis installe le nouveau paquet par cette connexion, sans Session à distance.",
+  "devicesPasswordFreeLine": "Pour qu’Infinitary le mette à jour tout seul et sans mot de passe désormais, exécutez ceci une fois là-bas :",
   "devicesPhoneTailscaleOnlyPhone": "Seul ce téléphone associé indique s’il est sur Tailscale.",
   "devicesPolicyStable": "L’organisation qui gère {device} le maintient sur les versions stables, et Infinitary {version} est une version précoce.",
   "devicesPolicyStableNext": "Il se met à jour dès que cet ordinateur exécute une version stable.",

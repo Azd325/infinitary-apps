@@ -435,8 +435,12 @@ On the same major, a home and a computer may still be built from different contr
 A separate Linux worker with no kept copy that cannot run an AppImage on trial answers `needsPackage` without stopping when its home advertises `joined-ubuntu-update`.
 Its hello says `systemPackage` (`system-package-hello`) while running from the package, and adds `canKeepCopy` when it can take the kept-copy route (`package-kept-copy`).
 A home that reads that answer can try a package update over verified Remote Login.
+A deb or rpm worker whose account may run the package's own updater with no password (`docs/linux-packages.md`, "Updates with no password") says neither, read once each connection opens, so its home updates it by itself with the update order below.
 
 On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update order, `fm:firstmate:update`, whether or not it takes work (`updateHere`, `src/core/helper/update.ts`; `docs/devices.md`, "Updating over the connection"):
+
+Where that updater runs with no password here, the order instead runs `sudo -n` with the updater and the home's own version, from the home's welcome, on that version's channel, which installs it from that version's published release files; a home that names no version, or an alpha home for a computer whose policy locks it to stable, is refused; nothing is got from the home, this computer's own channel is remembered with the version installed, and it answers as in step 2 below (`docs/devices.md`, "Updating by itself").
+Otherwise:
 
 1. Where a copy of Infinitary is kept here (`installed.json`'s `app`, what a command got), it gets the home's at `/firstmate` with this computer's own key and no code - naming this computer's system and chip to a home whose welcome said protocol 5.1 or later, which answers Infinitary for them (`docs/devices.md`, "Infinitary for another system") - unpacks it in a temporary folder inside the data folder (a gzipped tar with the Mac's own tar, a published zip with the Mac's own ditto, a Linux AppImage as it came), and keeps it in place of its own at the same path, which is the one the background starts (`keepApp`).
    A copy that did not arrive whole, or another app than the one kept, changes nothing here, and the order is refused.
