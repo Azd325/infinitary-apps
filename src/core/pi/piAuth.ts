@@ -46,13 +46,13 @@ export class PiAuthService {
   ): Promise<PiAuthService> {
     mkdirSync(paths.authDir, { recursive: true, mode: 0o700 });
     // Mistral joined the offered providers after Pi's MISTRAL_API_KEY fallback
-    // could already serve a models.json route here; that route keeps it. With
-    // no route, an environment key alone signs nothing in.
+    // could already serve a models.json route here; while Pi's loaded file
+    // routes it, that route keeps it. With no route, an environment key alone
+    // signs nothing in.
     const modelRuntime = await createModelRuntime({
       authPath: paths.authPath,
       modelsPath: paths.modelsPath,
-      keepsEnvironmentKey: (id) =>
-        id === MISTRAL_PROVIDER_ID && readModelsJsonProviders(paths.modelsPath).has(id),
+      keepsEnvironmentKeyWhenRouted: (id) => id === MISTRAL_PROVIDER_ID,
     });
     const service = new PiAuthService(modelRuntime, paths);
     service.enforceAuthFileMode();

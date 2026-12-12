@@ -147,6 +147,21 @@ describe("a models.json that already defines Mistral", () => {
     expect(await requestHeaders()).not.toHaveProperty("x-route");
   });
 
+  it("stops serving MISTRAL_API_KEY once the route is removed and the file reloaded", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      const auth = await serviceWith({
+        providers: { mistral: { baseUrl: "https://llm.example.test/v1" } },
+      });
+      expect((await auth.modelRuntime.getAuth("mistral"))?.auth.apiKey).toBe("env-key");
+      writeFileSync(modelsPath, JSON.stringify({ providers: {} }));
+      await auth.modelRuntime.refresh({ allowNetwork: false });
+      expect(await auth.modelRuntime.getAuth("mistral")).toBeUndefined();
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
+  });
+
   it("does not count a Mistral key found only in the environment on a fresh profile", async () => {
     process.env.MISTRAL_API_KEY = "env-key";
     try {

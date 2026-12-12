@@ -85,12 +85,12 @@ export type ModelRuntimeOptions = {
   /** Called once the background refresh has settled, landed or not. */
   onCatalogRefreshed?: () => void;
   /**
-   * Whether a provider keeps Pi's environment-variable key fallback right
-   * now. Only the account-less base runtime passes one, for a provider the
-   * person's models.json already routes (issue #692); it is asked on every
-   * resolution, and Pi must also have loaded that file without error.
+   * Whether a provider keeps Pi's environment-variable key fallback while
+   * the models.json Pi loaded routes it (issue #692). Only the account-less
+   * base runtime passes one. Pi asks on every composition, so a reload that
+   * drops the route or fails to load the file takes the fallback away.
    */
-  keepsEnvironmentKey?: (providerId: string) => boolean;
+  keepsEnvironmentKeyWhenRouted?: (providerId: string) => boolean;
   /** A connection-owned runtime reads no ambient credentials/config/catalog. */
   connectionProvider?: string;
   /** Only a connected Bedrock account can own this runtime. */
@@ -153,6 +153,9 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       : {}),
     ...(options.modelsStorePath ? { modelsStorePath: options.modelsStorePath } : {}),
     ...(catalogBaseUrl ? { catalogBaseUrl } : {}),
+    ...(!options.connectionProvider && !options.bedrockAccount
+      ? { shapeBaseProvider: keyFromTheStore(options.keepsEnvironmentKeyWhenRouted) }
+      : {}),
   };
   // Offline: the bundled catalog and this store's last overlay, no network.
   const runtime = await ModelRuntime.create({ ...base, allowModelNetwork: false });
@@ -216,15 +219,6 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
         }),
       ),
     );
-  } else if (!options.connectionProvider) {
-    await settleRegistrations(() =>
-      keepKeysInTheStore(
-        runtime,
-        options.keepsEnvironmentKey
-          ? (id) => piLoadedRoute(runtime, id) && options.keepsEnvironmentKey?.(id) === true
-          : undefined,
-      ),
-    );
   }
   const getAuth = runtime.getAuth.bind(runtime);
   runtime.getAuth = ((model, overrides) => {
@@ -259,53 +253,33 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
 }
 
 /**
- * Whether Pi loaded models.json and composed this provider's entry. Pi's
- * `getError()` also lists every other provider's composition error and the
- * availability pass's, none of which says whether this route works, so only
- * the file's own load error and this provider's own composition error count.
- * Its text is the only form Pi gives them: the load error opens a paragraph
- * with "Failed to load|parse models.json" or "Invalid models.json", the
- * provider's own starts `Provider "<id>":`.
- */
-function piLoadedRoute(runtime: ModelRuntime, providerId: string): boolean {
-  const error = runtime.getError() ?? "";
-  return (
-    !/^(Failed to (load|parse)|Invalid) models\.json/m.test(error) &&
-    // i18n-exempt: Pi's own error format, matched and never shown
-    !error.includes(`Provider "${providerId}":`)
-  );
-}
-
-/**
  * Every offered Pi provider signed in with a key takes it from the account's
  * own store alone (`storedKeyOnly`), and every one is served at the stand-in
- * origin when a run names one (`atProviderStandIn`). Pi keeps its own
- * registration of a provider neither changes, such as Codex in an installed
- * app. Amazon Bedrock is left out: its account runtime registers its own
- * sign-in and address (`bedrock.ts`), and no other runtime serves it.
+ * origin when a run names one (`atProviderStandIn`). Pi applies both to the
+ * provider's own definition on every composition, with whether the loaded
+ * models.json routes it, so a reload sees the file as it is now. Amazon
+ * Bedrock is left out: its account runtime registers its own sign-in and
+ * address (`bedrock.ts`), and no other runtime serves it.
  */
-function keepKeysInTheStore(
-  runtime: ModelRuntime,
-  keepsEnvironmentKey: ((providerId: string) => boolean) | undefined,
-): void {
-  // Pi composes a registered provider over whatever it was registered with.
-  // `runtime.getProvider` already carries models.json's overrides, so a
-  // provider registered from it would keep a removed override's endpoint and
-  // headers after a refresh. Pi's own uncomposed provider (with its pi.dev
-  // catalog wrapper) sits in the private `builtins` map, which no public
-  // call returns; the removed-override test in piAuthLegacyMistral.test.ts
-  // fails when a Pi upgrade moves it.
-  const builtins = Reflect.get(runtime, "builtins") as Map<string, Provider> | undefined;
-  for (const entry of PROVIDER_CATALOG) {
-    if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
-    const stock = builtins?.get(entry.id) ?? runtime.getProvider(entry.id);
-    if (!stock) continue;
-    const served = storedKeyOnly(
-      atProviderStandIn(stock),
-      keepsEnvironmentKey && (() => keepsEnvironmentKey(entry.id)),
-    );
-    if (served !== stock) runtime.registerNativeProvider(served);
-  }
+function keyFromTheStore(
+  keepsEnvironmentKeyWhenRouted: ((providerId: string) => boolean) | undefined,
+): (provider: Provider, context: { routed: boolean }) => Provider {
+  const shaped = new Set(
+    PROVIDER_CATALOG.filter(
+      (entry) => entry.backend === "pi" && entry.id !== BEDROCK_PROVIDER_ID,
+    ).map((entry) => entry.id),
+  );
+  return (provider, { routed }) =>
+    shaped.has(provider.id)
+      ? atProviderStandIn(
+          storedKeyOnly(
+            provider,
+            routed && keepsEnvironmentKeyWhenRouted?.(provider.id) === true
+              ? () => true
+              : undefined,
+          ),
+        )
+      : provider;
 }
 
 /**
