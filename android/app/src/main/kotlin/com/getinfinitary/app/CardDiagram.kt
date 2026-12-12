@@ -11,8 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -41,7 +42,7 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
     val scope = rememberCoroutineScope()
-    var place by remember { mutableStateOf<PhoneCardPlace?>(null) }
+    var place by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val close = { onClose(place) }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
@@ -63,7 +64,8 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
                         override fun expand(stands: PhoneCardPlace) { place = stands }
                         override suspend fun action(id: String, value: JsonElement): JsonElement = throw IllegalStateException()
                     }
-                    CardBody(context, card, dark, colorTheme, JsonArray(emptyList()), events, scope, CardBody.assets(context, session), covering = opened)
+                    // Rebuilt after a turn of the phone, the cover opens where its part last stood.
+                    CardBody(context, card, dark, colorTheme, JsonArray(emptyList()), events, scope, CardBody.assets(context, session), covering = place ?: opened)
                         // The part's frame fills the page, so the view fills the room under the head.
                         .apply { layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) }
                 },
@@ -72,3 +74,13 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
         }
     }
 }
+
+/**
+ * A part's place kept in the activity's saved state, so a cover and where its part stands outlive the activity's rebuild
+ * on a turn of the phone or a change to dark, as the iPhone's cover does; a place's state is at most
+ * [PhoneCardPlace.STATE_BYTES], small enough for it.
+ */
+internal val CardPlaceSaver: Saver<PhoneCardPlace?, Any> = Saver(
+    save = { place -> place?.let { arrayListOf<Any>(it.index, it.state) } },
+    restore = { saved -> (saved as? List<*>)?.let { PhoneCardPlace(it[0] as Int, it[1] as String) } },
+)

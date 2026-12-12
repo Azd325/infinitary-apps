@@ -9,9 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 
 /** The one window: joining, Home or the removed screen, as PhoneHome says. */
 class MainActivity : ComponentActivity() {
@@ -38,10 +43,13 @@ class MainActivity : ComponentActivity() {
                 // The phone keeps one computer: own themes from one that was left or forgotten leave Yours with it.
                 val kept = (screen as? PhoneHome.Screen.Joined)?.session?.mac?.value?.pin
                 LaunchedEffect(kept) { appearance.kept(setOfNotNull(kept)) }
-                when (val shown = screen) {
-                    PhoneHome.Screen.Join -> JoinScreen(home)
-                    is PhoneHome.Screen.Joined -> PhoneWorkspace(home, shown.session, appearance)
-                    PhoneHome.Screen.Removed -> RemovedScreen(home)
+                // The tags are the names the emulator journeys find the screens' parts by (UiAutomator reads them as resource ids).
+                Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+                    when (val shown = screen) {
+                        PhoneHome.Screen.Join -> JoinScreen(home)
+                        is PhoneHome.Screen.Joined -> PhoneWorkspace(home, shown.session, appearance)
+                        PhoneHome.Screen.Removed -> RemovedScreen(home)
+                    }
                 }
             }
         }

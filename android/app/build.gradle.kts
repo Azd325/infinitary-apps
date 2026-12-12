@@ -127,6 +127,8 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
+    // The journeys drive the installed app from outside, since a card's body is a WebView Compose's own test rule cannot read.
+    androidTestImplementation(libs.uiautomator)
     // The journeys that drive the app's screens, such as the sample's.
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

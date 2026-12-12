@@ -81,7 +81,7 @@ The `sample` part (`SampleJourney`) drives it from the first screen, by keys, th
 
 Home is the row of cards: one card shown with its neighbours' edges beside it and a pager under it.
 Each card's body runs the generated card runtime in its own Android System WebView page, served from the app's assets with no network; the card shown keeps its page, and its neighbours keep theirs only on a phone whose memory class is 192 MB or more.
-A card's choices sit at its foot, the default last at the trailing edge, wrapping onto another line when they do not fit, and a label wider than the row wraps inside its button; a live note has only its one button, Done or Got it.
+A card's choices sit at its foot in the iPhone's footer order, quiet ones such as the app's Decline first and the default last at the trailing edge, wrapping onto another line when they do not fit, and a label wider than the row wraps inside its button; a live note has only its one button, Done or Got it.
 While a required question in the body has no answer, the default is drawn muted, a faint hairline with muted words, and a press on it says to answer each required question first.
 A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
@@ -95,6 +95,7 @@ A body's `inf.data(src)` reaches native code only for a data file the body names
 A tap on a picture or a diagram opens it full screen in a web view with no script and no message listener: fitted, a pinch up to eight times fitted, a double-tap to its own size centred where tapped and back, and Done, a swipe down while fitted, Back or Escape to close; a diagram carries the bundled faces it names inside it.
 A part that opens live, such as the architecture map, opens instead in a full-screen cover titled Card diagram (`CardDiagramCover`, INF-3881): in the card one finger on the map scrolls the card, and a tap on it or on its Full screen asks for the cover with where the map stands.
 The cover is a second host of the same body, with no choices, draft or sound, opened at that place with its frame filling the cover; a drag moves the map, a pinch zooms and a tap chooses a box, and Done, Back or Escape hands the last place back to the card's map, which goes there.
+The cover and its last place are kept in the activity's saved state, so turning the phone or a change to dark rebuilds the cover where its part stood instead of closing it.
 A recording plays in its sheet with Android's media player from memory, writing nothing to disk.
 A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
@@ -147,7 +148,7 @@ Text size follows the system font scale into cards through `text-scale`, and the
 | --- | --- |
 | Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
 | Ctrl+Shift+F | Search Tasks |
-| Ctrl+Shift+P | The project filter |
+| Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
 | Ctrl+, | Settings |
 | Ctrl+I | Your computer |
 | Ctrl+Enter | Send the message box or the Steer box |
@@ -276,55 +277,56 @@ A part the iPhone gains adds a row in the same change, and a part the Android ap
 If the journey needs a feature another task has not built, keep the phase first in the Android cell, then write `pending` and the owning task's key.
 That task adds the passing emulator journey with its feature and replaces the pending entry with the journey's class name.
 The ledger is empty when every row names a journey, which is the Phase 3 gate.
+A row marked pending names the feature tasks that build what its journey checks; the journey's test class waits on the branch `inf/android-journeys-pending-features` and returns with its feature, in the same change that replaces the row's pending mark with its name.
 
 | iPhone part | iPhone test | Android |
 | --- | --- | --- |
-| `join-read` | `testJoinAndRead` | Phase 1 |
-| `join-activity` | `testActivityAndCatchUp` | Phase 1 |
-| `join-away` | `testAwayLeaveAndRemoved` | Phase 1 |
-| `task-updates-bottom` | `testTaskListStartAtBottom` | Phase 1 |
-| `task-updates-middle` | `testTaskListStartInMiddle` | Phase 1 |
-| `task-updates-finish` | `testTaskListFamilyFinishes` | Phase 1 |
-| `task-updates-start` | `testTaskListFamilyStarts` | Phase 1 |
-| `task-updates-finish-middle` | `testTaskListFamilyFinishesInMiddle` | Phase 1 |
-| `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | Phase 1 |
-| `task-updates-short` | `testTaskListShortListKeepsPosition` | Phase 1 |
-| `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | Phase 1 |
-| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
-| `cards-merge` | `testMergeCard` | Phase 1 |
+| `join-read` | `testJoinAndRead` | `JoinAndReadJourney` |
+| `join-activity` | `testActivityAndCatchUp` | `JoinActivityJourney` |
+| `join-away` | `testAwayLeaveAndRemoved` | `JoinAwayJourney` |
+| `task-updates-bottom` | `testTaskListStartAtBottom` | `TaskListStartAtBottomJourney` |
+| `task-updates-middle` | `testTaskListStartInMiddle` | `TaskListStartInMiddleJourney` |
+| `task-updates-finish` | `testTaskListFamilyFinishes` | `TaskListFamilyFinishesJourney` |
+| `task-updates-start` | `testTaskListFamilyStarts` | `TaskListFamilyStartsJourney` |
+| `task-updates-finish-middle` | `testTaskListFamilyFinishesInMiddle` | `TaskListFamilyFinishesInMiddleJourney` |
+| `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | `TaskListOpensDoneAtBottomJourney` |
+| `task-updates-short` | `testTaskListShortListKeepsPosition` | `TaskListShortListKeepsPositionJourney` |
+| `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | `TaskListFamilyFinishesToFitJourney` |
+| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1, pending INF-11900 |
+| `cards-merge` | `testMergeCard` | Phase 1, pending INF-11812 |
 | `cards-files` | `testCardFiles` | Phase 2 |
 | `task-files` | `testTaskFiles` | Phase 2 |
-| `cards-form` | `testCardForm` | Phase 1 |
-| `cards-media` | `testCardMediaAndBody` | Phase 1 |
+| `cards-form` | `testCardForm` | Phase 1, pending INF-11855 |
+| `cards-media` | `testCardMediaAndBody` | Phase 1, pending INF-11839 |
 | `address` | `testJoinByAddress` | Phase 2 |
-| `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | Phase 1 |
-| `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1 |
-| `cards-top-bar` | `testCardTopBar` | Phase 1 |
-| `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | Phase 1 |
-| `project-filter` | `testProjectFilter` | Phase 1 |
-| `project-filter-cards` | `testProjectFilterCards` | Phase 1 |
-| `tasks-rest` | `testTasksRestAtWorkingsEnd` | Phase 1 |
-| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1 |
-| `cards-new` | `testNewCardsWalk` | Phase 1 |
-| `cards-reader` | `testReaderCardUnsafeLine` | Phase 1 |
-| `cards-edges` | `testCardRowEdges` | Phase 1 |
+| `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
+| `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-top-bar` | `testCardTopBar` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | `CardsRevisedScrollJourney` |
+| `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
+| `project-filter-cards` | `testProjectFilterCards` | Phase 1, pending INF-11856, INF-11813 |
+| `tasks-rest` | `testTasksRestAtWorkingsEnd` | `TasksRestJourney` |
+| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1, pending INF-11857 |
+| `cards-new` | `testNewCardsWalk` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
+| `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
-| `cards-place` | `testThreadKeepsItsPlace` | Phase 1 |
-| `cards-notes` | `testCardNotes` | Phase 1 |
-| `cards-diagram` | `testCardDiagramCover` | Phase 1 |
+| `cards-place` | `testThreadKeepsItsPlace` | Phase 1, pending INF-11844 |
+| `cards-notes` | `testCardNotes` | Phase 1, pending INF-11845 |
+| `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | Phase 2 |
 | `cards-secret-bring` | `testSecretBringFromPhone` | Phase 2 |
-| `cards-drafts` | `testCardDrafts` | Phase 1 |
-| `cards-run` | `testRunCard` | Phase 1 |
-| `cards-reads` | `testCardLiveReads` | Phase 1 |
-| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1 |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1 |
-| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1 |
-| `body-field` | `testCardBodyFieldKeyboard` | Phase 1 |
-| `card-questions` | `testCardQuestionSteps` | Phase 1 |
+| `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11846, INF-11845 |
+| `cards-run` | `testRunCard` | `CardsRunJourney` |
+| `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
+| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
+| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |
+| `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880, INF-11881 |
+| `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
-| `languages` | `testLanguages` | Phase 1 |
+| `languages` | `testLanguages` | Phase 1, pending INF-11882, INF-11905, INF-11906, INF-11874 |
 | `sample` | `testSample` | `SampleJourney` |
 | `panels-files` | `testPanelFiles` | Phase 2 |
 | `panels` | `testPanelsTab` | Phase 2 |
@@ -336,9 +338,9 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
 | `sent-rows` | `testSentPicturesAndFiles` | Phase 2 |
 | `tailscale` | `testTailscaleInApp` | Phase 2 |
-| `talk-tasks` | `testTasksAndSteer` | Phase 1 |
-| `cards-carried` | `testCardChoiceCarries` | Phase 1 |
-| `talk-compose` | `testComposeAndSend` | Phase 1 |
-| `rest` | `testCharacterAndPastChoices` | Phase 1 |
+| `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11932, INF-11933, INF-11856 |
+| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
+| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895 to INF-11898 |
+| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

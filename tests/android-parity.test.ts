@@ -67,20 +67,20 @@ describe("the Android app's parity with the iPhone's check", () => {
     const joined: AndroidPartRow[] = [
       ...ANDROID_PARTS,
       {
-        name: "join-read",
-        test: "com.getinfinitary.app.journeys.JoinAndReadJourney",
-        iphone: "join-read",
+        name: "cards-files",
+        test: "com.getinfinitary.app.journeys.CardsFilesJourney",
+        iphone: "cards-files",
       },
     ];
     expect(parityGaps(rows, PHONE_PARTS, joined)).toEqual([
-      "join-read's row says Phase 1, not its journey join-read",
+      "cards-files's row says Phase 2, not its journey cards-files",
     ]);
     const named = rows.map((row) =>
-      row.part === "join-read" ? { ...row, android: "`JoinAndReadJourney`" } : row,
+      row.part === "cards-files" ? { ...row, android: "`CardsFilesJourney`" } : row,
     );
     expect(parityGaps(named, PHONE_PARTS, joined)).toEqual([]);
     expect(parityGaps(named, PHONE_PARTS, ANDROID_PARTS)).toEqual([
-      "join-read's row names `JoinAndReadJourney`, which no Android part checks",
+      "cards-files's row names `CardsFilesJourney`, which no Android part checks",
     ]);
   });
 });

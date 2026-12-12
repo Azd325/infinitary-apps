@@ -55,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -283,7 +284,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     // A picture, diagram, recording or proof log the body asked to open.
     var presentation by remember { mutableStateOf<JsonElement?>(null) }
     // A part of the body, such as the map, opened live in its cover where it stood; the body it hands its place back to.
-    var expansion by remember { mutableStateOf<PhoneCardPlace?>(null) }
+    var expansion by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val drawnBody = remember { AtomicReference<CardBody?>() }
     val density = LocalDensity.current.density
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
@@ -409,6 +410,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             Column(Modifier.weight(1f).padding(top = 6.dp)) {
                 card.value["taskKey"].text?.let { Text(it, style = PhoneFonts.micro, color = palette.secondary) }
                 Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
+                // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
+                if (card.value["unsafeData"].flag) {
+                    Text(PhoneMessages.`cardReaderUnsafeData`(), style = PhoneFonts.caption, color = palette.secondary,
+                        modifier = Modifier.padding(top = PhoneTheme.space2).testTag("card-unsafe-data"))
+                }
             }
             // The card's one leave control: it puts the card aside, waiting on its task's row.
             IconButton(onClick = ::putAside, enabled = refusal == null, modifier = Modifier.size(48.dp).testTag("card-aside")
@@ -486,8 +492,9 @@ internal fun CardChoices(card: PhoneCard, reading: JsonElement?, enabled: Boolea
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
     ) {
         noteLabel?.let { label -> PhoneButton(label, primary = true, enabled = enabled, tag = "note-done", onClick = onNoteDone) }
-        // The default goes last, at the trailing edge.
-        for (action in actions.sortedBy { it["default"].flag }) {
+        // The iPhone's footer order (`PhoneSwipeDecision.footerOrder`): quiet choices such as the app's Decline lead, and
+        // the default goes last, at the trailing edge.
+        for (action in actions.sortedBy { if (it["variant"].text == "ghost") 0 else if (it["default"].flag) 2 else 1 }) {
             val default = action["default"].flag
             PhoneButton(
                 action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(),
@@ -630,6 +637,7 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
     }
     if (asking) {
         AlertDialog(
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
             onDismissRequest = { asking = false },
             containerColor = palette.panel,
             title = {

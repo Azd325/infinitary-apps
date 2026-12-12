@@ -48,6 +48,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -211,6 +213,7 @@ private fun NearbyLine(found: List<NearbyComputer>, refused: Boolean, onScan: ()
 private fun JoinAlert(link: JoinLink, onJoin: () -> Unit, onCancel: () -> Unit) {
     val palette = LocalPalette.current
     AlertDialog(
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         onDismissRequest = onCancel,
         containerColor = palette.panel,
         title = { Text(PhoneMessages.`phoneJoinConfirmTitleNamed`(`computer` = link.computer), style = PhoneFonts.headline, color = palette.text) },

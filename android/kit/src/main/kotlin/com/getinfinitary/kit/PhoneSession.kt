@@ -189,6 +189,9 @@ class PhoneSession(
     private val _changesOff = MutableStateFlow<String?>(PhoneMessages.`phoneSessionOutOfReach`())
     /** `changeRefusal` as it changes, for screens that turn their controls off with it. */
     val changesOff: StateFlow<String?> = _changesOff.asStateFlow()
+    private val _messageLine = MutableStateFlow<String?>(null)
+    /** The line under the message box while reading only and the computer still hears this phone's words: that it does, naming the side to update. */
+    val messageLine: StateFlow<String?> = _messageLine.asStateFlow()
     private val _homeTakesPictureSets = MutableStateFlow(false)
     /** The computer takes a message's pictures up to a whole set's size (`message-picture-sets`), not one each. */
     val homeTakesPictureSets: StateFlow<Boolean> = _homeTakesPictureSets.asStateFlow()
@@ -196,7 +199,12 @@ class PhoneSession(
     /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
     val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
 
-    private fun refreshChangesOff() { _changesOff.value = changeRefusal; _canMessage.value = canChange || messagesWhileReading }
+    private fun refreshChangesOff() {
+        _changesOff.value = changeRefusal
+        _canMessage.value = canChange || messagesWhileReading
+        _messageLine.value = if (!messagesWhileReading) null
+            else if (olderComputer) PhoneMessages.`phoneSessionHearsComputer`() else PhoneMessages.`phoneSessionHearsThisPhone`()
+    }
 
     /** The words a refused change says: changes are off while the computer is out of reach or lets this phone only read. */
     val changeRefusal: String?
@@ -207,6 +215,12 @@ class PhoneSession(
         }
 
     private val ledger = PhoneIntentLedger()
+
+    /**
+     * What each change cleared at the tap, by intent: a lost result keeps it until the snapshot after reconnecting
+     * settles the change, which takes it back with its words only when it contradicts it (the iPhone's `restorers`).
+     */
+    private val restorers = mutableMapOf<Int, () -> Unit>()
     private var syncedCards: List<PhoneCard> = emptyList()
     private var syncedThreads: Map<String, JsonElement> = emptyMap()
     private var welcomes = 0
@@ -901,10 +915,12 @@ class PhoneSession(
 
     private suspend fun shown(kind: PhoneIntent.Kind, channel: String, args: List<JsonElement>, restore: (() -> Unit)?, taps: Boolean): JsonElement {
         val id = ledger.add(kind, wall())
+        restore?.let { restorers[id] = it }
         refold()
         try {
             val value = invoke(channel, changes = true, args)
             ledger.accept(id)
+            restorers.remove(id)
             if (taps) _taps.tryEmit(Unit)
             refold()
             return value
@@ -916,7 +932,7 @@ class PhoneSession(
                     // A sighting the computer did not take only leaves the card new, as on the iPhone; nobody asked for it.
                     ledger.drop(id)?.takeIf { it.kind !is PhoneIntent.Kind.Seen }
                         ?.let { _changeNotice.value = PhoneChangeNotice(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), it.place) }
-                    restore?.invoke()
+                    restorers.remove(id)?.invoke()
                 }
             }
             refold()
@@ -1099,7 +1115,7 @@ class PhoneSession(
 
     private fun clearContent() {
         wakeReachWaiters()
-        syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear()
+        syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
         syncedBoard = null
         _notice.value = null; unprime()
         _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null
@@ -1137,7 +1153,11 @@ class PhoneSession(
 
     /** Settles the ledger against a snapshot the home sent, and says why each change it contradicts was taken back. */
     private fun saw(snapshot: PhoneSnapshot, show: Boolean = true) {
+        val before = ledger.intents.map { it.id }
         val contradicted = ledger.saw(snapshot, welcomes)
+        contradicted.forEach { restorers.remove(it.id)?.invoke() }
+        val after = ledger.intents.mapTo(HashSet()) { it.id }
+        before.filterNot(after::contains).forEach { restorers.remove(it) }
         _intents.value = ledger.intents
         contradicted.lastOrNull()?.let { _changeNotice.value = PhoneChangeNotice(PhoneError.Unconfirmed.message.orEmpty(), it.place) }
         if (show) refold()

@@ -198,6 +198,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # Every journey joins a disposable test home, which runs the desktop's real core (scripts/phone-test-home.ts).
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: ./.github/actions/pnpm
+      - uses: ./.github/actions/electron-download
+      - name: Install the test home's packages
+        run: |
+          home="$RUNNER_TEMP/android-install-home"
+          mkdir -p "$home"
+          HOME="$home" pnpm install --frozen-lockfile --store-dir "$(pnpm store path --silent)"
       - name: Run the dealt parts on an emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
@@ -207,15 +218,12 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          working-directory: android
-          script: ./gradlew --stacktrace :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=$CLASSES"
+          script: node scripts/android-journeys.ts "$CLASSES"
       - name: Keep the failed journeys' reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ format('android-journeys-job-{0}', matrix.number) }}
-          path: |
-            android/app/build/reports/androidTests/
-            android/app/build/outputs/androidTest-results/
+          path: android/app/build/journey-results/
           retention-days: 3
           if-no-files-found: ignore
