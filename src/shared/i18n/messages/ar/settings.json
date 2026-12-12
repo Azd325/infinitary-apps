@@ -1957,6 +1957,16 @@
   "settingsSecretsCopyUnavailable": "تعذّر على الأسرار نسخ هذه القيمة. لم يُنسخ شيء.",
   "settingsSecretsCopyUnknown": "لم تتمكن الأسرار من معرفة ما إذا كانت القيمة قد وصلت إلى الحافظة. انسخ شيئًا آخر ليحل محل ما فيها.",
   "settingsSecretsCopyValue": "نسخ القيمة",
+  "settingsSecretsCountedEnded": "{state}: {uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "zero": "{count} استخدام في {day}",
+    "one": "{count} استخدام في {day}",
+    "two": "{count} استخدامان في {day}",
+    "few": "{count} استخدامات في {day}",
+    "many": "{count} استخدامًا في {day}",
+    "other": "{count} استخدام في {day}"
+  },
   "settingsSecretsCrewElsewhere": "لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بكل استخدام لفرد الطاقم مرة واحدة من {devices}.",
   "settingsSecretsCrewOffAppImage": "ثبّت Infinitary من حزمة ‎.deb (Ubuntu وDebian) أو ‎.rpm (Fedora وopenSUSE) أو حزمة Arch بدلًا من AppImage: كل منها يثبّت هذا التأكيد.",
   "settingsSecretsCrewOffBody": "لا يستطيع التأكد من أنك أنت، والسماح بأي استخدام يحتاج إلى ذلك. الاستخدامات التي حفظتها بـ«السماح دائمًا» تظل تعمل، وما تحفظه هنا يبقى، وتسجيلات دخولك في التكاملات تظل تعمل.",

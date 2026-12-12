@@ -6478,6 +6478,10 @@
     <string name="settingsSecretsCopyUnavailable">Bí mật không thể sao chép giá trị này. Chưa có gì được sao chép.</string>
     <string name="settingsSecretsCopyUnknown">Bí mật không thể biết giá trị đã vào bộ nhớ tạm hay chưa. Hãy sao chép nội dung khác để thay thế những gì đang có ở đó.</string>
     <string name="settingsSecretsCopyValue">Sao chép giá trị</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="other">%1$s lượt dùng vào %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từng lần dùng của thủy thủ từ %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Hãy cài Infinitary từ gói .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) hoặc Arch thay vì AppImage: các gói đó cài sẵn tính năng xác nhận này.</string>
     <string name="settingsSecretsCrewOffBody">Máy không thể xác nhận đó là bạn, điều cần thiết để cho phép sử dụng. Những lần dùng bạn đã lưu bằng Luôn cho phép vẫn chạy, những gì bạn lưu ở đây vẫn còn nguyên, và các tài khoản đăng nhập trong Tích hợp vẫn hoạt động.</string>

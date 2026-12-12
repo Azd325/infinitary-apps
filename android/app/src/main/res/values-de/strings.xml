@@ -6697,6 +6697,11 @@
     <string name="settingsSecretsCopyUnavailable">Geheimnisse konnte diesen Wert nicht kopieren. Nichts wurde kopiert.</string>
     <string name="settingsSecretsCopyUnknown">Geheimnisse konnte nicht feststellen, ob der Wert in der Zwischenablage angekommen ist. Kopiere etwas anderes, um zu ersetzen, was dort liegt.</string>
     <string name="settingsSecretsCopyValue">Wert kopieren</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s Nutzung am %2$s</item>
+        <item quantity="other">%1$s Nutzungen am %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist, darum erlaube jede Nutzung eines Crewmitglieds einmal von %1$s aus.</string>
     <string name="settingsSecretsCrewOffAppImage">Installiere Infinitary aus dem .deb- (Ubuntu, Debian), .rpm- (Fedora, openSUSE) oder Arch-Paket statt aus dem AppImage: Jedes davon installiert diese Bestätigung.</string>
     <string name="settingsSecretsCrewOffBody">Er kann nicht bestätigen, dass du es bist, und eine Nutzung zu erlauben braucht das. Nutzungen, die du mit Immer erlauben gespeichert hast, laufen weiter, was du hier aufbewahrst, bleibt, und deine Anmeldungen unter Integrationen funktionieren weiter.</string>

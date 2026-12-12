@@ -1855,6 +1855,13 @@
   "settingsSecretsCopyUnavailable": "Secretos no pudo copiar este valor. No se copió nada.",
   "settingsSecretsCopyUnknown": "Secretos no pudo saber si el valor llegó al portapapeles. Copia otra cosa para reemplazar lo que haya allí.",
   "settingsSecretsCopyValue": "Copiar valor",
+  "settingsSecretsCountedEnded": "{state}: {uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "one": "{count} uso el {day}",
+    "many": "{count} de usos el {day}",
+    "other": "{count} usos el {day}"
+  },
   "settingsSecretsCrewElsewhere": "Esta computadora no puede confirmar que eres tú, así que permite cada uso de un tripulante una vez desde {devices}.",
   "settingsSecretsCrewOffAppImage": "Instala Infinitary desde el paquete .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) o de Arch en lugar de la AppImage: cada uno instala esa confirmación.",
   "settingsSecretsCrewOffBody": "No puede confirmar que eres tú, y permitir un uso lo necesita. Los usos que guardaste con Permitir siempre siguen ejecutándose, lo que guardes aquí se queda, y tus inicios de sesión en Integraciones siguen funcionando.",

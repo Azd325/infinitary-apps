@@ -7135,6 +7135,13 @@
     <string name="settingsSecretsCopyUnavailable">Не удалось скопировать это значение из Секретов. Ничего не скопировано.</string>
     <string name="settingsSecretsCopyUnknown">Секреты не смогли определить, попало ли значение в буфер обмена. Скопируйте что-нибудь другое, чтобы заменить то, что там сейчас.</string>
     <string name="settingsSecretsCopyValue">Копировать значение</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s использование за %2$s</item>
+        <item quantity="few">%1$s использования за %2$s</item>
+        <item quantity="many">%1$s использований за %2$s</item>
+        <item quantity="other">%1$s использования за %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">Этот компьютер не может подтвердить, что это вы, поэтому каждое использование членом экипажа разрешайте один раз с другого устройства: %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Установите Infinitary из пакета .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) или пакета для Arch вместо AppImage: каждый из них устанавливает это подтверждение.</string>
     <string name="settingsSecretsCrewOffBody">Компьютер не может подтвердить, что это вы, а это нужно, чтобы разрешить использование. Использования, сохранённые через «Разрешать всегда», по-прежнему выполняются, всё, что хранится здесь, остаётся, а ваши входы в Интеграциях продолжают работать.</string>

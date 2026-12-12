@@ -3041,6 +3041,20 @@
       <string>작업 %1$ld개</string>
     </dict>
   </dict>
+  <key>settingsSecretsCountedUses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@에 %1$ld회 사용</string>
+    </dict>
+  </dict>
   <key>settingsSpendModelsNoPrice</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

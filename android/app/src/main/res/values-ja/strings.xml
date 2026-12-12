@@ -6478,6 +6478,10 @@
     <string name="settingsSecretsCopyUnavailable">シークレットはこの値をコピーできませんでした。何もコピーされていません。</string>
     <string name="settingsSecretsCopyUnknown">シークレットは値がクリップボードに届いたかどうかを確認できませんでした。別のものをコピーして、そこにあるものを置き換えてください。</string>
     <string name="settingsSecretsCopyValue">値をコピー</string>
+    <string name="settingsSecretsCountedEnded">%1$s：%2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="other">%2$sに%1$s回の使用</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">このコンピュータではご本人の確認ができないため、乗組員の使用はそれぞれ%1$sから1回ずつ許可してください。</string>
     <string name="settingsSecretsCrewOffAppImage">AppImageではなく、.deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）またはArchのパッケージからInfinitaryを入れてください。どれもこの確認を入れます。</string>
     <string name="settingsSecretsCrewOffBody">このコンピュータはご本人の確認ができず、使用の許可にはその確認が必要です。「常に許可」で保存した使用は引き続き実行され、ここに保管したものは残り、連携のサインインも引き続き使えます。</string>

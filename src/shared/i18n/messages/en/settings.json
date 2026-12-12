@@ -1821,6 +1821,12 @@
   "settingsSecretsCopyUnavailable": "Secrets could not copy this value. Nothing was copied.",
   "settingsSecretsCopyUnknown": "Secrets could not tell whether the value reached the clipboard. Copy something else to replace whatever is there.",
   "settingsSecretsCopyValue": "Copy value",
+  "settingsSecretsCountedEnded": "{state}: {uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "one": "{count} use on {day}",
+    "other": "{count} uses on {day}"
+  },
   "settingsSecretsCrewElsewhere": "This computer cannot confirm it is you, so allow each crewmate's use once from {devices}.",
   "settingsSecretsCrewOffAppImage": "Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.",
   "settingsSecretsCrewOffBody": "It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep here stays, and your sign-ins in Integrations keep working.",

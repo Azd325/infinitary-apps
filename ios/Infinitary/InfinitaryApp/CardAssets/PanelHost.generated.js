@@ -166757,6 +166757,150 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copy value`;
   }
+  function settingsSecretsCountedEnded(input2) {
+    const state2 = input2.state;
+    const uses = input2.uses;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${state2}: ${uses}`;
+      case "de":
+        return `${state2}: ${uses}`;
+      case "es":
+        return `${state2}: ${uses}`;
+      case "fr":
+        return `${state2} : ${uses}`;
+      case "ja":
+        return `${state2}：${uses}`;
+      case "ko":
+        return `${state2}: ${uses}`;
+      case "pt-BR":
+        return `${state2}: ${uses}`;
+      case "ru":
+        return `${state2}: ${uses}`;
+      case "vi":
+        return `${state2}: ${uses}`;
+      case "zh-Hans":
+        return `${state2}：${uses}`;
+      case "zh-Hant":
+        return `${state2}：${uses}`;
+      case "en-XA":
+        return `[${state2}: ${uses} ~]`;
+      case "ar-XB":
+        return `${state2}‮: ‬${uses}`;
+    }
+    return `${state2}: ${uses}`;
+  }
+  function settingsSecretsCountedUses(input2) {
+    const count = formatNumber(input2.count);
+    const day = input2.day;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} استخدام في ${day}`;
+          case "one":
+            return `${count} استخدام في ${day}`;
+          case "two":
+            return `${count} استخدامان في ${day}`;
+          case "few":
+            return `${count} استخدامات في ${day}`;
+          case "many":
+            return `${count} استخدامًا في ${day}`;
+          default:
+            return `${count} استخدام في ${day}`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Nutzung am ${day}`;
+          default:
+            return `${count} Nutzungen am ${day}`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} uso el ${day}`;
+          case "many":
+            return `${count} de usos el ${day}`;
+          default:
+            return `${count} usos el ${day}`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} utilisation le ${day}`;
+          case "many":
+            return `${count} utilisations le ${day}`;
+          default:
+            return `${count} utilisations le ${day}`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day}に${count}回の使用`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day}에 ${count}회 사용`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} uso em ${day}`;
+          case "many":
+            return `${count} usos em ${day}`;
+          default:
+            return `${count} usos em ${day}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} использование за ${day}`;
+          case "few":
+            return `${count} использования за ${day}`;
+          case "many":
+            return `${count} использований за ${day}`;
+          default:
+            return `${count} использования за ${day}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} lượt dùng vào ${day}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day} 使用 ${count} 次`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day} 使用 ${count} 次`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ûšé öñ ${day} ~~~]`;
+          default:
+            return `[${count} ûšéš öñ ${day} ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ use on ‬${day}`;
+          default:
+            return `${count}‮ uses on ‬${day}`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} use on ${day}`;
+      default:
+        return `${count} uses on ${day}`;
+    }
+  }
   function settingsSecretsCrewElsewhere(input2) {
     const devices = input2.devices;
     switch (currentLanguage()) {
@@ -215551,6 +215695,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCopyUnavailable,
     settingsSecretsCopyUnknown,
     settingsSecretsCopyValue,
+    settingsSecretsCountedEnded,
+    settingsSecretsCountedUses,
     settingsSecretsCrewElsewhere,
     settingsSecretsCrewOffAppImage,
     settingsSecretsCrewOffBody,
@@ -221618,6 +221764,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCopyUnavailable": [],
     "settingsSecretsCopyUnknown": [],
     "settingsSecretsCopyValue": [],
+    "settingsSecretsCountedEnded": ["state", "uses"],
+    "settingsSecretsCountedUses": ["count", "day"],
     "settingsSecretsCrewElsewhere": ["devices"],
     "settingsSecretsCrewOffAppImage": [],
     "settingsSecretsCrewOffBody": [],

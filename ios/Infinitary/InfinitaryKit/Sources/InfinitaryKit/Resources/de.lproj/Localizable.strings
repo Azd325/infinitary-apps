@@ -5819,6 +5819,7 @@
 "settingsSecretsCopyUnavailable" = "Geheimnisse konnte diesen Wert nicht kopieren. Nichts wurde kopiert.";
 "settingsSecretsCopyUnknown" = "Geheimnisse konnte nicht feststellen, ob der Wert in der Zwischenablage angekommen ist. Kopiere etwas anderes, um zu ersetzen, was dort liegt.";
 "settingsSecretsCopyValue" = "Wert kopieren";
+"settingsSecretsCountedEnded" = "%1$@: %2$@";
 "settingsSecretsCrewElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum erlaube jede Nutzung eines Crewmitglieds einmal von %1$@ aus.";
 "settingsSecretsCrewOffAppImage" = "Installiere Infinitary aus dem .deb- (Ubuntu, Debian), .rpm- (Fedora, openSUSE) oder Arch-Paket statt aus dem AppImage: Jedes davon installiert diese Bestätigung.";
 "settingsSecretsCrewOffBody" = "Er kann nicht bestätigen, dass du es bist, und eine Nutzung zu erlauben braucht das. Nutzungen, die du mit Immer erlauben gespeichert hast, laufen weiter, was du hier aufbewahrst, bleibt, und deine Anmeldungen unter Integrationen funktionieren weiter.";

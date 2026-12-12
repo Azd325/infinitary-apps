@@ -6916,6 +6916,12 @@
     <string name="settingsSecretsCopyUnavailable">Secretos no pudo copiar este valor. No se copió nada.</string>
     <string name="settingsSecretsCopyUnknown">Secretos no pudo saber si el valor llegó al portapapeles. Copia otra cosa para reemplazar lo que haya allí.</string>
     <string name="settingsSecretsCopyValue">Copiar valor</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s uso el %2$s</item>
+        <item quantity="many">%1$s de usos el %2$s</item>
+        <item quantity="other">%1$s usos el %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">Esta computadora no puede confirmar que eres tú, así que permite cada uso de un tripulante una vez desde %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Instala Infinitary desde el paquete .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) o de Arch en lugar de la AppImage: cada uno instala esa confirmación.</string>
     <string name="settingsSecretsCrewOffBody">No puede confirmar que eres tú, y permitir un uso lo necesita. Los usos que guardaste con Permitir siempre siguen ejecutándose, lo que guardes aquí se queda, y tus inicios de sesión en Integraciones siguen funcionando.</string>

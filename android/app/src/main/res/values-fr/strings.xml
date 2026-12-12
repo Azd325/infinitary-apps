@@ -6916,6 +6916,12 @@
     <string name="settingsSecretsCopyUnavailable">Secrets n’a pas pu copier cette valeur. Rien n’a été copié.</string>
     <string name="settingsSecretsCopyUnknown">Secrets n’a pas pu savoir si la valeur est arrivée dans le presse-papiers. Copiez autre chose pour remplacer ce qui s’y trouve.</string>
     <string name="settingsSecretsCopyValue">Copier la valeur</string>
+    <string name="settingsSecretsCountedEnded">%1$s : %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s utilisation le %2$s</item>
+        <item quantity="many">%1$s utilisations le %2$s</item>
+        <item quantity="other">%1$s utilisations le %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc chaque utilisation d’un équipier une fois depuis %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Installez Infinitary depuis le paquet .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) ou Arch plutôt que l’AppImage : chacun installe cette confirmation.</string>
     <string name="settingsSecretsCrewOffBody">Il ne peut pas confirmer que c’est vous, ce qu’exige l’autorisation d’une utilisation. Les utilisations enregistrées avec Toujours autoriser s’exécutent toujours, ce que vous conservez ici reste, et vos connexions dans Intégrations continuent de fonctionner.</string>

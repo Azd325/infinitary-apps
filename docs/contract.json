@@ -118723,6 +118723,46 @@
                 },
                 "recoveredAt": {
                   "type": "number"
+                },
+                "counted": {
+                  "type": "object",
+                  "properties": {
+                    "uses": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "first": {
+                      "type": "number"
+                    },
+                    "states": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "executing",
+                          "completed",
+                          "denied",
+                          "cancelled",
+                          "expired",
+                          "invalidated",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "uses",
+                    "first",
+                    "states"
+                  ]
                 }
               },
               "required": [
@@ -119537,6 +119577,46 @@
                 },
                 "recoveredAt": {
                   "type": "number"
+                },
+                "counted": {
+                  "type": "object",
+                  "properties": {
+                    "uses": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "first": {
+                      "type": "number"
+                    },
+                    "states": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "executing",
+                          "completed",
+                          "denied",
+                          "cancelled",
+                          "expired",
+                          "invalidated",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "uses",
+                    "first",
+                    "states"
+                  ]
                 }
               },
               "required": [
@@ -120833,6 +120913,46 @@
                 },
                 "recoveredAt": {
                   "type": "number"
+                },
+                "counted": {
+                  "type": "object",
+                  "properties": {
+                    "uses": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "first": {
+                      "type": "number"
+                    },
+                    "states": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "executing",
+                          "completed",
+                          "denied",
+                          "cancelled",
+                          "expired",
+                          "invalidated",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "uses",
+                    "first",
+                    "states"
+                  ]
                 }
               },
               "required": [

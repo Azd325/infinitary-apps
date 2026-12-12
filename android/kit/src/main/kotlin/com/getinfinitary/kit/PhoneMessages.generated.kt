@@ -6043,6 +6043,8 @@ object PhoneMessages {
     fun `settingsSecretsCopyUnavailable`(): String = PhoneWords.format("settingsSecretsCopyUnavailable", listOf())
     fun `settingsSecretsCopyUnknown`(): String = PhoneWords.format("settingsSecretsCopyUnknown", listOf())
     fun `settingsSecretsCopyValue`(): String = PhoneWords.format("settingsSecretsCopyValue", listOf())
+    fun `settingsSecretsCountedEnded`(`state`: String, `uses`: String): String = PhoneWords.format("settingsSecretsCountedEnded", listOf(`state`, `uses`))
+    fun `settingsSecretsCountedUses`(`count`: Int, `day`: String): String = PhoneWords.format("settingsSecretsCountedUses", listOf(`count`, `day`), count = `count`)
     fun `settingsSecretsCrewElsewhere`(`devices`: String): String = PhoneWords.format("settingsSecretsCrewElsewhere", listOf(`devices`))
     fun `settingsSecretsCrewOffAppImage`(): String = PhoneWords.format("settingsSecretsCrewOffAppImage", listOf())
     fun `settingsSecretsCrewOffBody`(): String = PhoneWords.format("settingsSecretsCrewOffBody", listOf())

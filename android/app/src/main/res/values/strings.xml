@@ -6697,6 +6697,11 @@
     <string name="settingsSecretsCopyUnavailable">Secrets could not copy this value. Nothing was copied.</string>
     <string name="settingsSecretsCopyUnknown">Secrets could not tell whether the value reached the clipboard. Copy something else to replace whatever is there.</string>
     <string name="settingsSecretsCopyValue">Copy value</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s use on %2$s</item>
+        <item quantity="other">%1$s uses on %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">This computer cannot confirm it is you, so allow each crewmate\'s use once from %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.</string>
     <string name="settingsSecretsCrewOffBody">It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep here stays, and your sign-ins in Integrations keep working.</string>

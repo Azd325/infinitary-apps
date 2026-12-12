@@ -7573,6 +7573,15 @@
     <string name="settingsSecretsCopyUnavailable">تعذّر على الأسرار نسخ هذه القيمة. لم يُنسخ شيء.</string>
     <string name="settingsSecretsCopyUnknown">لم تتمكن الأسرار من معرفة ما إذا كانت القيمة قد وصلت إلى الحافظة. انسخ شيئًا آخر ليحل محل ما فيها.</string>
     <string name="settingsSecretsCopyValue">نسخ القيمة</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="zero">%1$s استخدام في %2$s</item>
+        <item quantity="one">%1$s استخدام في %2$s</item>
+        <item quantity="two">%1$s استخدامان في %2$s</item>
+        <item quantity="few">%1$s استخدامات في %2$s</item>
+        <item quantity="many">%1$s استخدامًا في %2$s</item>
+        <item quantity="other">%1$s استخدام في %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بكل استخدام لفرد الطاقم مرة واحدة من %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">ثبّت Infinitary من حزمة ‎.deb (Ubuntu وDebian) أو ‎.rpm (Fedora وopenSUSE) أو حزمة Arch بدلًا من AppImage: كل منها يثبّت هذا التأكيد.</string>
     <string name="settingsSecretsCrewOffBody">لا يستطيع التأكد من أنك أنت، والسماح بأي استخدام يحتاج إلى ذلك. الاستخدامات التي حفظتها بـ«السماح دائمًا» تظل تعمل، وما تحفظه هنا يبقى، وتسجيلات دخولك في التكاملات تظل تعمل.</string>

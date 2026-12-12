@@ -1787,6 +1787,11 @@
   "settingsSecretsCopyUnavailable": "机密无法复制此值。没有复制任何内容。",
   "settingsSecretsCopyUnknown": "机密无法确定值是否已到达剪贴板。请复制其他内容来替换剪贴板上的内容。",
   "settingsSecretsCopyValue": "复制值",
+  "settingsSecretsCountedEnded": "{state}：{uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "other": "{day} 使用 {count} 次"
+  },
   "settingsSecretsCrewElsewhere": "这台电脑无法确认是你本人，所以请从 {devices} 逐次允许船员的每次使用。",
   "settingsSecretsCrewOffAppImage": "请改用 .deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）或 Arch 安装包安装 Infinitary，而不是 AppImage：它们都会安装这项确认。",
   "settingsSecretsCrewOffBody": "它无法确认是你本人，而允许使用需要这项确认。你用“始终允许”保存的使用仍会运行，你在这里保存的内容会保留，集成中的登录也照常可用。",
