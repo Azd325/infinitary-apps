@@ -1201,7 +1201,7 @@
 "closedMerged" = "%1$@ đã gộp";
 "closedReleased" = "%1$@ đã phát hành";
 "commandAllowanceBudget" = "Đặt ngân sách chi tiêu";
-"commandAllowanceBudgetWords" = "ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Đặt trình đọc hạn mức";
 "commandAllowanceReaderWords" = "hạn mức, hub, cổng kết nối, sử dụng, giới hạn, lệnh, đo";
 "commandAllowanceRecheck" = "Kiểm tra lại hạn mức";
@@ -7395,7 +7395,7 @@
 "shellGateRecoveryTitle" = "Thiết lập thuyền phó của bạn trên máy tính này";
 "shellGateRunLine" = "Kết nối một tài khoản cho thuyền phó của bạn trên %1$@. Việc đăng nhập thực hiện từ đây.";
 "shellGateStaysOn" = "Chọn một máy tính luôn bật. Các máy tính khác cần máy này luôn thức.";
-"shellGateStillNeeds" = "Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.";
+"shellGateStillNeeds" = "Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.";
 "shellGateTitle" = "Kết nối gói đăng ký để bắt đầu";
 "shellGateWhere" = "Tôi nên hoạt động ở đâu? Hãy chọn máy tính luôn bật càng nhiều càng tốt.";
 "shellKeyReminderHint" = "nhấn một lần để ẩn gợi ý này";

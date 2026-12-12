@@ -1423,7 +1423,7 @@
     <string name="closedMerged">%1$s マージ済み</string>
     <string name="closedReleased">%1$s リリース済み</string>
     <string name="commandAllowanceBudget">支出予算を設定</string>
-    <string name="commandAllowanceBudgetWords">予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">利用枠リーダーを設定</string>
     <string name="commandAllowanceReaderWords">利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定</string>
     <string name="commandAllowanceRecheck">利用枠を再確認</string>
@@ -8208,7 +8208,7 @@
     <string name="shellGateRecoveryTitle">このコンピューターで一等航海士を準備</string>
     <string name="shellGateRunLine">%1$s の一等航海士用に1つ接続してください。サインインはここから行います。</string>
     <string name="shellGateStaysOn">電源が入ったままのコンピューターを選んでください。ほかのコンピューターは、それが起きていることを必要とします。</string>
-    <string name="shellGateStillNeeds">一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS でサインインする Amazon Bedrock を接続してください。</string>
+    <string name="shellGateStillNeeds">一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を接続してください。</string>
     <string name="shellGateTitle">始めるにはサブスクリプションを接続してください</string>
     <string name="shellGateWhere">私はどこに住めばよいですか？できるだけ電源が入ったままのコンピューターを選んでください。</string>
     <string name="shellKeyReminderHint">一度押すとこの表示は出なくなります</string>

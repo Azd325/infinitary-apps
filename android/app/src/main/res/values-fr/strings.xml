@@ -1569,7 +1569,7 @@
     <string name="closedMerged">%1$s fusionnée</string>
     <string name="closedReleased">%1$s publiée</string>
     <string name="commandAllowanceBudget">Définir un budget de dépenses</string>
-    <string name="commandAllowanceBudgetWords">budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Définir un lecteur d’allocation</string>
     <string name="commandAllowanceReaderWords">quota, hub, passerelle, utilisation, limite, commande, mesurer</string>
     <string name="commandAllowanceRecheck">Revérifier l’allocation</string>
@@ -8748,7 +8748,7 @@
     <string name="shellGateRecoveryTitle">Configurez votre second sur cet ordinateur</string>
     <string name="shellGateRunLine">Connectez-en un pour votre second sur %1$s. La connexion se fait depuis ici.</string>
     <string name="shellGateStaysOn">Choisissez un ordinateur qui reste allumé. Les autres ordinateurs ont besoin qu’il soit éveillé.</string>
-    <string name="shellGateStillNeeds">Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
+    <string name="shellGateStillNeeds">Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
     <string name="shellGateTitle">Connectez un abonnement pour commencer</string>
     <string name="shellGateWhere">Où dois-je vivre ? Choisissez un ordinateur qui reste allumé le plus possible.</string>
     <string name="shellKeyReminderHint">appuyez une fois et ce rappel s’arrête</string>

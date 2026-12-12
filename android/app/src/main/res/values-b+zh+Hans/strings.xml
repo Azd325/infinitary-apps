@@ -1423,7 +1423,7 @@
     <string name="closedMerged">%1$s 已合并</string>
     <string name="closedReleased">%1$s 已发布</string>
     <string name="commandAllowanceBudget">设置支出预算</string>
-    <string name="commandAllowanceBudgetWords">预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">设置额度读取器</string>
     <string name="commandAllowanceReaderWords">额度, 中心, 网关, 用量, 限制, 命令, 测量</string>
     <string name="commandAllowanceRecheck">重新检查额度</string>
@@ -8208,7 +8208,7 @@
     <string name="shellGateRecoveryTitle">在这台电脑上设置你的大副</string>
     <string name="shellGateRunLine">为 %1$s 上的大副连接一个订阅。它会从这里登录。</string>
     <string name="shellGateStaysOn">请选一台保持开机的电脑。其他电脑需要它保持运行。</string>
-    <string name="shellGateStillNeeds">你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter，或使用 AWS 登录的 Amazon Bedrock。</string>
+    <string name="shellGateStillNeeds">你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。</string>
     <string name="shellGateTitle">连接一个订阅即可开始</string>
     <string name="shellGateWhere">我应该住在哪里？请选一台尽量保持开机的电脑。</string>
     <string name="shellKeyReminderHint">按一次后不再显示</string>

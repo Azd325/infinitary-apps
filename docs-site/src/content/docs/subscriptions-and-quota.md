@@ -9,7 +9,7 @@ You manage them in Settings, under **Intelligence**, in the **AI subscriptions**
 ## Add a subscription
 
 1. Open Settings and choose **Intelligence**.
-2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter or Amazon Bedrock.
+2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral or Amazon Bedrock.
 3. Sign in the way the provider asks.
    Some open your browser, some show a code to enter on their site, and some take a key you paste.
 4. When the sign-in finishes, the new account appears in the list.
@@ -112,9 +112,9 @@ Rest the pointer on a meter to see when it resets.
 - A Codex account that holds [saved resets](#saved-codex-resets) says how many under its meters.
 
 **Refresh**, at the top of the list, reads every allowance again.
-Infinitary does not read an allowance for OpenRouter, or for a custom API without an allowance reader, and the row says so.
+Infinitary does not read an allowance for OpenRouter, Mistral, or for a custom API without an allowance reader, and the row says so.
 Amazon Bedrock is billed by use on your AWS account.
-OpenRouter, Amazon Bedrock and each custom API without an allowance reader show what they spent this calendar month, as Infinitary estimates it from the work it recorded on any of your computers.
+OpenRouter, Amazon Bedrock, Mistral and each custom API without an allowance reader show what they spent this calendar month, as Infinitary estimates it from the work it recorded on any of your computers.
 The line counts replies that had no price or reported no tokens, and never reads them as free.
 When a custom API's model has no price, the line names it, and **Add prices** opens that model's **Name and price** in **Edit**.
 The estimate is a guide, not a bill: your provider's bill is final.
@@ -284,13 +284,13 @@ Without a reader, the connection's allowance stays unknown.
 
 ### A spending budget
 
-OpenRouter, Amazon Bedrock and a custom API without an allowance reader can have a spending budget instead: an amount in US dollars per day, week or month.
+OpenRouter, Amazon Bedrock, Mistral and a custom API without an allowance reader can have a spending budget instead: an amount in US dollars per day, week or month.
 Set it from the account's menu with **Spending budget**, from a custom API's **Budget** button or **Edit**, or with **Set a spending budget** in command search.
 A day starts at midnight, a week on Monday and a month on the 1st, in the time of the computer where your first mate lives.
 Infinitary counts what the account spent in that period from each model's price, on any of your computers, and your crew weighs the account as it weighs a subscription's allowance.
 While spending is behind an even pace to the end of the period, the crew uses the account more; once it is ahead, the crew uses other accounts first.
 When the budget is spent, the account pauses until the next day, week or month starts.
-With two or more OpenRouter or Amazon Bedrock accounts, give each one a budget: until every one has one, they are all weighed as they are without a budget.
+With two or more OpenRouter, Amazon Bedrock or Mistral accounts, give each one a budget: until every one has one, they are all weighed as they are without a budget.
 A custom API needs a price or **Free** on every model first, and a custom API whose models are all **Free** has nothing to count.
 When replies had no price or no token counts, the row says its amount is at least what it shows; with no priced reply yet, the account is weighed as it is without a budget.
 An allowance reader, when set, wins over a budget.

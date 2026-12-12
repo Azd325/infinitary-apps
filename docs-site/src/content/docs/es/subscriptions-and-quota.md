@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "951564af49f0f434"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "a07c13bd659ada50"
   "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
+    "d1ebabe334354ffd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -60,7 +60,7 @@ Las gestionas en Configuración, en **Inteligencia**, en la lista **Suscripcione
 ## Agregar una suscripción {#add-a-subscription}
 
 1. Abre Configuración y elige **Inteligencia**.
-2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter o Amazon Bedrock.
+2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral o Amazon Bedrock.
 3. Inicia sesión como te lo pida el proveedor.
    Algunos abren tu navegador, algunos muestran un código para escribir en su sitio, y algunos reciben una clave que pegas.
 4. Cuando termina el inicio de sesión, la nueva cuenta aparece en la lista.
@@ -163,9 +163,9 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 - Una cuenta de Codex que tiene [restablecimientos guardados](#saved-codex-resets) dice cuántos debajo de sus medidores.
 
 **Actualizar**, en la parte superior de la lista, vuelve a leer todas las asignaciones.
-Infinitary no lee una asignación para OpenRouter ni para una API personalizada sin lector de asignación, y la fila lo dice.
+Infinitary no lee una asignación para OpenRouter ni para Mistral ni para una API personalizada sin lector de asignación, y la fila lo dice.
 Amazon Bedrock se factura por uso en tu cuenta de AWS.
-OpenRouter, Amazon Bedrock y cada API personalizada sin lector de límite muestran lo que gastaron este mes natural, según lo estima Infinitary a partir del trabajo que registró en cualquiera de tus computadoras.
+OpenRouter, Amazon Bedrock, Mistral y cada API personalizada sin lector de límite muestran lo que gastaron este mes natural, según lo estima Infinitary a partir del trabajo que registró en cualquiera de tus computadoras.
 La línea cuenta las respuestas que no tenían precio o no informaron tokens, y nunca las toma como gratuitas.
 Cuando un modelo de una API personalizada no tiene precio, la línea lo nombra, y **Añadir precios** abre **Nombre y precio** de ese modelo en **Editar**.
 La estimación es una guía, no una factura: la factura de tu proveedor es la definitiva.
@@ -335,13 +335,13 @@ Sin lector, la asignación de la conexión sigue siendo desconocida.
 
 ### Un presupuesto de gasto {#a-spending-budget}
 
-OpenRouter, Amazon Bedrock y una API personalizada sin lector de asignación pueden tener en su lugar un presupuesto de gasto: una cantidad en dólares estadounidenses por día, semana o mes.
+OpenRouter, Amazon Bedrock, Mistral y una API personalizada sin lector de asignación pueden tener en su lugar un presupuesto de gasto: una cantidad en dólares estadounidenses por día, semana o mes.
 Configúralo desde el menú de la cuenta con **Presupuesto de gasto**, desde el botón **Presupuesto** o **Editar** de una API personalizada, o con **Configurar un presupuesto de gasto** en la búsqueda de comandos.
 Un día empieza a medianoche, una semana el lunes y un mes el día 1, en la hora de la computadora donde vive tu primer oficial.
 Infinitary cuenta lo que la cuenta gastó en ese periodo a partir del precio de cada modelo, en cualquiera de tus computadoras, y tu tripulación pondera la cuenta como pondera la asignación de una suscripción.
 Mientras el gasto va por detrás de un ritmo parejo hasta el final del periodo, la tripulación usa más la cuenta; cuando va por delante, la tripulación usa antes otras cuentas.
 Cuando el presupuesto se agota, la cuenta se pausa hasta que empieza el siguiente día, semana o mes.
-Con dos o más cuentas de OpenRouter o Amazon Bedrock, dale un presupuesto a cada una: hasta que todas tengan uno, todas se ponderan como sin presupuesto.
+Con dos o más cuentas de OpenRouter, Amazon Bedrock o Mistral, dale un presupuesto a cada una: hasta que todas tengan uno, todas se ponderan como sin presupuesto.
 Una API personalizada necesita primero un precio o **Gratis** en cada modelo, y una API personalizada cuyos modelos son todos **Gratis** no tiene nada que contar.
 Cuando hubo respuestas sin precio o sin recuento de tokens, la fila dice que su cantidad es al menos la que muestra; sin ninguna respuesta con precio todavía, la cuenta se pondera como sin presupuesto.
 Un lector de asignación, si está configurado, tiene prioridad sobre un presupuesto.

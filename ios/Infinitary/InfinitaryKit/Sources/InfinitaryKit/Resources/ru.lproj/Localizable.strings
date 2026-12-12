@@ -1201,7 +1201,7 @@
 "closedMerged" = "Задача %1$@ слита";
 "closedReleased" = "Задача %1$@ вошла в релиз";
 "commandAllowanceBudget" = "Задать бюджет расходов";
-"commandAllowanceBudgetWords" = "бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Настроить чтение лимита";
 "commandAllowanceReaderWords" = "квота, хаб, шлюз, использование, лимит, команда, измерить";
 "commandAllowanceRecheck" = "Перепроверить лимит";
@@ -7395,7 +7395,7 @@
 "shellGateRecoveryTitle" = "Настройте старпома на этом компьютере";
 "shellGateRunLine" = "Подключите подписку для старпома на компьютере %1$@. Вход выполняется отсюда.";
 "shellGateStaysOn" = "Выберите компьютер, который всегда включён. Другим компьютерам нужно, чтобы он не спал.";
-"shellGateStillNeeds" = "Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API или Amazon Bedrock с вашим входом в AWS.";
+"shellGateStillNeeds" = "Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.";
 "shellGateTitle" = "Чтобы начать, подключите подписку";
 "shellGateWhere" = "Где мне жить? Выберите компьютер, который включён как можно дольше.";
 "shellKeyReminderHint" = "нажмите её один раз, и напоминание исчезнет";

@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "951564af49f0f434"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "a07c13bd659ada50"
   "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
+    "d1ebabe334354ffd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -60,7 +60,7 @@ Bạn quản lý chúng trong Cài đặt, ở mục **Trí tuệ**, trong danh 
 ## Thêm một gói đăng ký {#add-a-subscription}
 
 1. Mở Cài đặt và chọn **Trí tuệ**.
-2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter hoặc Amazon Bedrock.
+2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral hoặc Amazon Bedrock.
 3. Đăng nhập theo cách nhà cung cấp yêu cầu.
    Một số nhà cung cấp mở trình duyệt của bạn, một số hiển thị một mã để nhập trên trang của họ, và một số nhận một khóa bạn dán vào.
 4. Khi đăng nhập xong, tài khoản mới xuất hiện trong danh sách.
@@ -163,9 +163,9 @@ Con số là phần còn lại.
 - Một tài khoản Codex có [lượt đặt lại đã lưu](#saved-codex-resets) cho biết số lượt dưới các đồng hồ.
 
 **Làm mới**, ở đầu danh sách, đọc lại mọi hạn mức.
-Infinitary không đọc hạn mức của OpenRouter, hay của một API tùy chỉnh không có trình đọc hạn mức, và hàng đó sẽ nói rõ điều này.
+Infinitary không đọc hạn mức của OpenRouter, của Mistral, hay của một API tùy chỉnh không có trình đọc hạn mức, và hàng đó sẽ nói rõ điều này.
 Amazon Bedrock tính phí theo mức dùng trên tài khoản AWS của bạn.
-OpenRouter, Amazon Bedrock và mỗi API tùy chỉnh không có trình đọc hạn mức hiển thị số tiền đã chi trong tháng dương lịch này, theo ước tính của Infinitary từ công việc nó đã ghi lại trên bất kỳ máy tính nào của bạn.
+OpenRouter, Amazon Bedrock, Mistral và mỗi API tùy chỉnh không có trình đọc hạn mức hiển thị số tiền đã chi trong tháng dương lịch này, theo ước tính của Infinitary từ công việc nó đã ghi lại trên bất kỳ máy tính nào của bạn.
 Dòng này đếm các câu trả lời không có giá hoặc không báo số token, và không bao giờ coi chúng là miễn phí.
 Khi một mô hình của API tùy chỉnh chưa có giá, dòng này nêu tên nó, và **Thêm giá** mở **Tên và giá** của mô hình đó trong **Sửa**.
 Ước tính chỉ để tham khảo, không phải hóa đơn: hóa đơn của nhà cung cấp mới là con số cuối cùng.
@@ -335,13 +335,13 @@ Không có trình đọc, hạn mức của kết nối vẫn chưa biết.
 
 ### Ngân sách chi tiêu {#a-spending-budget}
 
-OpenRouter, Amazon Bedrock và một API tùy chỉnh không có trình đọc hạn mức có thể dùng ngân sách chi tiêu thay thế: một số tiền bằng đô la Mỹ mỗi ngày, mỗi tuần hoặc mỗi tháng.
+OpenRouter, Amazon Bedrock, Mistral và một API tùy chỉnh không có trình đọc hạn mức có thể dùng ngân sách chi tiêu thay thế: một số tiền bằng đô la Mỹ mỗi ngày, mỗi tuần hoặc mỗi tháng.
 Đặt ngân sách từ menu của tài khoản bằng **Ngân sách chi tiêu**, từ nút **Ngân sách** hoặc **Sửa** của một API tùy chỉnh, hoặc bằng **Đặt ngân sách chi tiêu** trong tìm kiếm lệnh.
 Một ngày bắt đầu lúc nửa đêm, một tuần vào thứ Hai và một tháng vào ngày 1, theo giờ của máy tính nơi thuyền phó của bạn sống.
 Infinitary tính số tiền tài khoản đã tiêu trong khoảng thời gian đó từ giá của từng mô hình, trên bất kỳ máy tính nào của bạn, và thủy thủ đoàn cân nhắc tài khoản đó giống như cân nhắc hạn mức của một gói đăng ký.
 Khi mức chi tiêu còn chậm hơn nhịp đều đến cuối kỳ, thủy thủ đoàn dùng tài khoản đó nhiều hơn; khi đã vượt nhịp, thủy thủ đoàn dùng các tài khoản khác trước.
 Khi ngân sách đã tiêu hết, tài khoản tạm dừng cho đến khi ngày, tuần hoặc tháng tiếp theo bắt đầu.
-Nếu có từ hai tài khoản OpenRouter hoặc Amazon Bedrock trở lên, hãy đặt ngân sách cho từng tài khoản: cho đến khi tài khoản nào cũng có ngân sách, tất cả đều được cân nhắc như khi không có ngân sách.
+Nếu có từ hai tài khoản OpenRouter, Amazon Bedrock hoặc Mistral trở lên, hãy đặt ngân sách cho từng tài khoản: cho đến khi tài khoản nào cũng có ngân sách, tất cả đều được cân nhắc như khi không có ngân sách.
 Một API tùy chỉnh trước hết cần có giá hoặc **Miễn phí** trên mọi mô hình, và một API tùy chỉnh có toàn bộ mô hình **Miễn phí** thì không có gì để tính.
 Khi có câu trả lời không có giá hoặc không có số token, hàng sẽ ghi rằng số tiền ít nhất là con số đang hiển thị; khi chưa có câu trả lời nào có giá, tài khoản được cân nhắc như khi không có ngân sách.
 Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên hơn ngân sách.

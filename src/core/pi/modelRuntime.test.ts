@@ -418,6 +418,8 @@ describe("keys set on the computer", () => {
   const VARIABLES = {
     xai: "XAI_API_KEY",
     openrouter: "OPENROUTER_API_KEY",
+    // Issue #692: a Mistral key on the computer signs no account in either.
+    mistral: "MISTRAL_API_KEY",
     "kimi-coding": "KIMI_API_KEY",
     "github-copilot": "COPILOT_GITHUB_TOKEN",
   } as const;

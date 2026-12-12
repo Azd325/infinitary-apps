@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "951564af49f0f434"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "a07c13bd659ada50"
   "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
+    "d1ebabe334354ffd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -60,7 +60,7 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 ## 구독 추가하기 {#add-a-subscription}
 
 1. 설정을 열고 **지능**을 고르세요.
-2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock이에요.
+2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock이에요.
 3. 제공자가 요청하는 방식으로 로그인하세요.
    브라우저를 여는 제공자도 있고, 사이트에 입력할 코드를 보여 주는 제공자도 있고, 붙여 넣는 키를 받는 제공자도 있어요.
 4. 로그인이 끝나면 새 계정이 목록에 나타나요.
@@ -163,9 +163,9 @@ Google은 모델 그룹마다 주간 사용 한도를 따로 두기 때문에, �
 - [저장된 재설정](#saved-codex-resets)이 있는 Codex 계정은 측정기 아래에 몇 개인지 알려 줘요.
 
 목록 맨 위의 **새로 고침**은 모든 사용 한도를 다시 읽어요.
-Infinitary는 OpenRouter나 한도 리더가 없는 사용자 지정 API의 사용 한도를 읽지 않고, 그 줄에 그렇다고 표시해요.
+Infinitary는 OpenRouter, Mistral이나 한도 리더가 없는 사용자 지정 API의 사용 한도를 읽지 않고, 그 줄에 그렇다고 표시해요.
 Amazon Bedrock은 AWS 계정에 사용한 만큼 청구돼요.
-OpenRouter, Amazon Bedrock, 사용량 리더가 없는 각 사용자 지정 API의 줄에는 이번 달(달력 기준)에 쓴 금액이 보여요. 어느 컴퓨터에서 한 작업이든 Infinitary가 기록한 작업으로 추정한 값이에요.
+OpenRouter, Amazon Bedrock, Mistral, 사용량 리더가 없는 각 사용자 지정 API의 줄에는 이번 달(달력 기준)에 쓴 금액이 보여요. 어느 컴퓨터에서 한 작업이든 Infinitary가 기록한 작업으로 추정한 값이에요.
 가격이 없었거나 토큰 수를 알리지 않은 응답은 개수로 보여 주고, 무료로 치지 않아요.
 사용자 지정 API의 모델에 가격이 없으면 줄에 그 이름이 나오고, **가격 추가**를 누르면 **편집**에서 그 모델의 **이름과 가격**이 열려요.
 추정치는 참고용이지 청구서가 아니에요. 최종 금액은 제공자의 청구서를 따라요.
@@ -336,13 +336,13 @@ Chat Completions나 Responses에서는 **짧게**와 **길게**를 쓰려면 그
 
 ### 지출 예산 {#a-spending-budget}
 
-OpenRouter, Amazon Bedrock, 한도 리더가 없는 사용자 지정 API에는 그 대신 지출 예산, 즉 하루, 일주일 또는 한 달 단위의 미국 달러 금액을 둘 수 있어요.
+OpenRouter, Amazon Bedrock, Mistral, 한도 리더가 없는 사용자 지정 API에는 그 대신 지출 예산, 즉 하루, 일주일 또는 한 달 단위의 미국 달러 금액을 둘 수 있어요.
 계정 메뉴의 **지출 예산**, 사용자 지정 API의 **예산** 버튼이나 **편집**, 또는 명령 검색의 **지출 예산 설정**으로 설정하세요.
 일등항해사가 있는 컴퓨터의 시간으로 하루는 자정에, 일주일은 월요일에, 한 달은 1일에 시작해요.
 Infinitary는 그 기간에 계정이 쓴 금액을 어느 컴퓨터에서든 각 모델의 가격으로 세고, 선원들은 구독의 한도를 저울질하듯 그 계정을 저울질해요.
 기간이 끝날 때까지 고르게 쓰는 속도보다 지출이 느리면 선원들이 그 계정을 더 많이 쓰고, 앞서면 다른 계정을 먼저 써요.
 예산을 다 쓰면 다음 날, 주 또는 달이 시작될 때까지 계정이 일시 중지돼요.
-OpenRouter 또는 Amazon Bedrock 계정이 둘 이상이면 계정마다 예산을 정하세요. 모든 계정에 예산이 생기기 전까지는 모두 예산이 없을 때처럼 판단돼요.
+OpenRouter, Amazon Bedrock, Mistral 계정이 둘 이상이면 계정마다 예산을 정하세요. 모든 계정에 예산이 생기기 전까지는 모두 예산이 없을 때처럼 판단돼요.
 사용자 지정 API는 먼저 모든 모델에 가격이나 **무료**가 있어야 하고, 모든 모델이 **무료**인 사용자 지정 API는 셀 것이 없어요.
 가격이나 토큰 수가 없는 답장이 있었으면 행에 표시된 금액이 최소 금액이라고 나오고, 아직 가격이 매겨진 답장이 없으면 예산이 없을 때처럼 계정을 저울질해요.
 한도 리더를 설정하면 예산보다 한도 리더가 우선해요.

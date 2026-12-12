@@ -11,7 +11,7 @@ source:
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "8edaeb9a7c639d07"
+    "276819a379228601"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: Installieren
@@ -69,7 +69,7 @@ Unter [iPhone und iPad](/de/iphone-and-ipad/) steht, wie du dich mit deinem Comp
 - **Einen Computer.**
   Einen Mac mit macOS 12 oder neuer, einen Linux-Computer mit x64- oder ARM64-Prozessor oder einen Windows-11-PC mit x64-Prozessor (experimentell).
 - **Ein KI-Abo.**
-  Dein erster Offizier braucht mindestens ein Abo, das antworten kann: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.
+  Dein erster Offizier braucht mindestens ein Abo, das antworten kann: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.
 - **Claude Code, für Claude.**
   Wenn du ein Claude-Abo nutzt, installier zuerst Claude Code auf diesem Computer.
   Infinitary nutzt das Claude Code, das du installiert hast.

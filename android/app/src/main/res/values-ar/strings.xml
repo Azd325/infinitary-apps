@@ -1788,7 +1788,7 @@
     <string name="closedMerged">دُمجت %1$s</string>
     <string name="closedReleased">أُصدرت %1$s</string>
     <string name="commandAllowanceBudget">تعيين ميزانية إنفاق</string>
-    <string name="commandAllowanceBudgetWords">ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">تعيين قارئ الرصيد</string>
     <string name="commandAllowanceReaderWords">حصة, مركز, بوابة, استخدام, حد, أمر, قياس</string>
     <string name="commandAllowanceRecheck">إعادة التحقق من الرصيد</string>
@@ -9558,7 +9558,7 @@
     <string name="shellGateRecoveryTitle">إعداد نائب القبطان على هذا الحاسوب</string>
     <string name="shellGateRunLine">اربط اشتراكًا لنائب القبطان على %1$s. يُسجَّل الدخول إليه من هنا.</string>
     <string name="shellGateStaysOn">اختر حاسوبًا يبقى قيد التشغيل. الحواسيب الأخرى تحتاج إليه مستيقظًا.</string>
-    <string name="shellGateStillNeeds">لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.</string>
+    <string name="shellGateStillNeeds">لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.</string>
     <string name="shellGateTitle">اربط اشتراكًا للبدء</string>
     <string name="shellGateWhere">أين أسكن؟ اختر حاسوبًا يبقى قيد التشغيل قدر الإمكان.</string>
     <string name="shellKeyReminderHint">اضغطه مرة واحدة ولن يظهر هذا بعدها</string>

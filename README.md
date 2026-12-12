@@ -68,7 +68,7 @@ Works with the AI you already pay for: Claude, Codex (ChatGPT), Grok, Copilot, K
 
 ## No vendor lock-in.
 
-**Your computers. Your AI subscriptions.** The AI models run at your provider, on the subscriptions, keys, or custom endpoints you already have, and your work goes there straight from your computer. Sign in with Claude, Codex (ChatGPT), Grok, Copilot, Kimi Code, OpenRouter, Amazon Bedrock or a custom API. Add your other Macs, Linux computers and Windows PCs once; they connect over your own private network.
+**Your computers. Your AI subscriptions.** The AI models run at your provider, on the subscriptions, keys, or custom endpoints you already have, and your work goes there straight from your computer. Sign in with Claude, Codex (ChatGPT), Grok, Copilot, Kimi Code, OpenRouter, Mistral, Amazon Bedrock or a custom API. Add your other Macs, Linux computers and Windows PCs once; they connect over your own private network.
 
 ## And more
 

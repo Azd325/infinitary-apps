@@ -1642,7 +1642,7 @@
     <string name="closedMerged">Задача %1$s слита</string>
     <string name="closedReleased">Задача %1$s вошла в релиз</string>
     <string name="commandAllowanceBudget">Задать бюджет расходов</string>
-    <string name="commandAllowanceBudgetWords">бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Настроить чтение лимита</string>
     <string name="commandAllowanceReaderWords">квота, хаб, шлюз, использование, лимит, команда, измерить</string>
     <string name="commandAllowanceRecheck">Перепроверить лимит</string>
@@ -9018,7 +9018,7 @@
     <string name="shellGateRecoveryTitle">Настройте старпома на этом компьютере</string>
     <string name="shellGateRunLine">Подключите подписку для старпома на компьютере %1$s. Вход выполняется отсюда.</string>
     <string name="shellGateStaysOn">Выберите компьютер, который всегда включён. Другим компьютерам нужно, чтобы он не спал.</string>
-    <string name="shellGateStillNeeds">Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
+    <string name="shellGateStillNeeds">Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
     <string name="shellGateTitle">Чтобы начать, подключите подписку</string>
     <string name="shellGateWhere">Где мне жить? Выберите компьютер, который включён как можно дольше.</string>
     <string name="shellKeyReminderHint">нажмите её один раз, и напоминание исчезнет</string>

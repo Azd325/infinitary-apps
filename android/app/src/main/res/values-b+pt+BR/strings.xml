@@ -1569,7 +1569,7 @@
     <string name="closedMerged">%1$s mesclada</string>
     <string name="closedReleased">%1$s publicada</string>
     <string name="commandAllowanceBudget">Definir um orçamento de gastos</string>
-    <string name="commandAllowanceBudgetWords">orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Definir um leitor de franquia</string>
     <string name="commandAllowanceReaderWords">cota, hub, gateway, uso, limite, comando, medir</string>
     <string name="commandAllowanceRecheck">Verificar a franquia de novo</string>
@@ -8748,7 +8748,7 @@
     <string name="shellGateRecoveryTitle">Configure seu imediato neste computador</string>
     <string name="shellGateRunLine">Conecte uma para o seu imediato em %1$s. O login é feito daqui.</string>
     <string name="shellGateStaysOn">Escolha um computador que fique ligado. Os outros computadores precisam dele acordado.</string>
-    <string name="shellGateStillNeeds">Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
+    <string name="shellGateStillNeeds">Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
     <string name="shellGateTitle">Conecte uma assinatura para começar</string>
     <string name="shellGateWhere">Onde devo morar? Escolha um computador que fique ligado o máximo possível.</string>
     <string name="shellKeyReminderHint">pressione uma vez e isto para</string>

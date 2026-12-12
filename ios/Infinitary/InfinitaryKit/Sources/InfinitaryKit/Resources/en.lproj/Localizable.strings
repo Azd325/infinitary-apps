@@ -1201,7 +1201,7 @@
 "closedMerged" = "%1$@ merged";
 "closedReleased" = "%1$@ released";
 "commandAllowanceBudget" = "Set a spending budget";
-"commandAllowanceBudgetWords" = "budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Set an allowance reader";
 "commandAllowanceReaderWords" = "quota, hub, gateway, usage, limit, command, measure";
 "commandAllowanceRecheck" = "Recheck allowance";
@@ -7395,7 +7395,7 @@
 "shellGateRecoveryTitle" = "Set up your first mate on this computer";
 "shellGateRunLine" = "Connect one for your first mate on %1$@. It signs in from here.";
 "shellGateStaysOn" = "Pick a computer that stays on. Other computers need it awake.";
-"shellGateStillNeeds" = "Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.";
+"shellGateStillNeeds" = "Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.";
 "shellGateTitle" = "Connect a subscription to begin";
 "shellGateWhere" = "Where should I live? Pick a computer that stays on as much as possible.";
 "shellKeyReminderHint" = "press it once and this stops";

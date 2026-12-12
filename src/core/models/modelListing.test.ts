@@ -83,6 +83,41 @@ describe("the rows a catalog gets", () => {
     expect([...listed].sort()).toEqual(["~anthropic/claude-opus-latest", "~x-ai/grok-latest"]);
   });
 
+  // Issue #692: Pi 1.10.0's whole Mistral catalog. "Every" would list Large 3
+  // (2512) over Large 4, since 2512 sorts above 4, and a hosted GLM or DeepSeek.
+  it("lists Mistral's three starters, never Large 3 or the other makers' models", () => {
+    const served = [
+      "codestral-2508",
+      "codestral-latest",
+      "deepseek-v4-1-flash-1017",
+      "magistral-medium-latest",
+      "ministral-14b-2512",
+      "ministral-14b-latest",
+      "ministral-3b-2512",
+      "ministral-3b-latest",
+      "ministral-8b-2512",
+      "ministral-8b-latest",
+      "mistral-large-2512",
+      "mistral-large-4",
+      "mistral-large-latest",
+      "mistral-medium-2604",
+      "mistral-medium-latest",
+      "mistral-small-2603",
+      "mistral-small-latest",
+      "voxtral-small-2507",
+      "voxtral-small-latest",
+      "zai-glm-5-3",
+      "zai-glm-5-3-flash",
+      "zai-glm-5-4",
+    ];
+    expect([...listedIds("mistral", served)].sort()).toEqual([
+      "mistral-large-4",
+      "mistral-medium-2604",
+      "mistral-small-2603",
+    ]);
+    expect(checkCatalog({ providerId: "mistral", served }).failures).toEqual([]);
+  });
+
   it("lists everything of a provider the table does not name - the user's models.json", () => {
     expect([...listedIds("local-lab", ["a-1", "a-2"])].sort()).toEqual(["a-1", "a-2"]);
   });
