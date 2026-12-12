@@ -344,6 +344,18 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   },
   {
     intent: "tests",
+    rule: "a newly added test has no failing baseline on main (INF-12216 part 3)",
+    home: { command: CHANGE_AXI_COMMAND, verb: "check", flag: "--diagnosis" },
+    says: "For baseline-blocked, show the same failure on untouched main and name its separate owner; for a test, show that same test failing there. A test your change adds has no baseline: own-regression.",
+  },
+  {
+    intent: "tests",
+    rule: "a deferred test without an owner is not filed as a main-line failure",
+    home: { command: TASK_AXI_COMMAND, verb: "followup" },
+    says: "Also file deferred coverage when a test your change adds needs unbuilt work and no task owns it; this is not a main-line test failure.",
+  },
+  {
+    intent: "tests",
     rule: "a failing test is diagnosed before its expectation changes",
     home: "prompt",
     says: "A failing test is a bug report first: diagnose the cause before touching its expectation.",
@@ -634,6 +646,20 @@ describe("the crewmate's protected sentences (INF-6559 part 4)", () => {
       }
     }
   });
+
+  // INF-12216 part 3: only branch-delivery prompts carry the repair and handoff procedure.
+  it.each(["direct-pr", "queue-pr"] as const)(
+    "protects the new-test handoff for %s",
+    (delivery) => {
+      const prompt = promptFor("pi", { delivery, rigor: "standard" });
+      expect(prompt).toContain(
+        "Make it pass for the work you owe. If it tests work outside your change that is not built yet, take it out of your change and hand the test to the task that builds that work.",
+      );
+      expect(prompt).toContain(
+        "Name its key in your report; if none owns it, use file_followup for the deferred coverage. Record what you left out in the story's Not done. For a test that was there before, follow the project's rules on removal.",
+      );
+    },
+  );
 
   it("keeps a sentence for each intent it protects", () => {
     expect(intentsWithoutSentence(PROTECTED)).toEqual([]);
