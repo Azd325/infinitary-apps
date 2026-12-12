@@ -1037,6 +1037,8 @@
   "settingsImageGenerationAllow": "允许 {source} 用于图像生成",
   "settingsImageGenerationCodexUses": "你的 Codex 套餐，计入其额度",
   "settingsImageGenerationCodexWhere": "提示词和图片发送给 OpenAI",
+  "settingsImageGenerationGrokUses": "你的 Grok 订阅，计入其额度",
+  "settingsImageGenerationGrokWhere": "提示词和图片发送给 xAI",
   "settingsImageGenerationHeading": "图像生成",
   "settingsImageGenerationIntro": "当工作需要图片时，例如图标、精灵图或插图，船员用这些来源生成图片。",
   "settingsImageGenerationSaveFailed": "无法保存图像生成列表。请重试。",

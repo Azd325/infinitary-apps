@@ -306,7 +306,7 @@ A recovery archive this build makes while such a key exists, the sealed copy for
 
 ## The Image generation switch
 
-The Image generation list keeps its switches under the settings key `image-generation`, as an object with one boolean per row, today `codex`, saved only once the person turns a row on or off (`docs/image-generation.md`).
+The Image generation list keeps its switches under the settings key `image-generation`, as an object with one boolean per row, today `codex` and `grok`, saved only once the person turns a row on or off (`docs/image-generation.md`).
 An absent or unreadable value reads as every row on, and a save keeps any row a newer build wrote beside it.
 A build without the list never reads the key and leaves it as it is.
 

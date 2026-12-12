@@ -5946,6 +5946,8 @@
     <string name="settingsImageGenerationAllow">Allow %1$s for image generation</string>
     <string name="settingsImageGenerationCodexUses">Your Codex plan, counts on its allowance</string>
     <string name="settingsImageGenerationCodexWhere">Prompts and pictures go to OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Your Grok subscription, counts on its allowance</string>
+    <string name="settingsImageGenerationGrokWhere">Prompts and pictures go to xAI</string>
     <string name="settingsImageGenerationHeading">Image generation</string>
     <string name="settingsImageGenerationIntro">Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.</string>
     <string name="settingsImageGenerationSaveFailed">The Image generation list could not be saved. Try again.</string>

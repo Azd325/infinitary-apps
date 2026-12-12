@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Suscripciones y asignación
@@ -403,14 +403,17 @@ Para quitar un servicio, elige **Quitar** en su fila y luego **Quitar servicio**
 En **Inteligencia**, después de **Búsqueda web**, **Generación de imágenes** enumera con qué puede crear imágenes tu tripulación, cada uno con un interruptor.
 
 - **Codex** crea imágenes con el modelo de imágenes de OpenAI a través de tu plan de Codex y cuenta para su asignación; la indicación del tripulante y las imágenes que nombra van a OpenAI. Aparece mientras haya una suscripción de Codex con un plan de pago conectada, en esta computadora o en una que ejecuta tu trabajo.
+- **Grok** crea imágenes con Grok Imagine de xAI a través de tu suscripción de Grok y cuenta para su asignación; la indicación del tripulante y las imágenes que nombra van a xAI. Aparece mientras haya una suscripción de Grok conectada, en esta computadora o en una que ejecuta tu trabajo; una clave de API de Grok nunca crea imágenes.
 
-Empieza activado.
-Un tripulante crea una imagen cuando su trabajo necesita una, como un icono, un sprite o una ilustración, y la guarda como un PNG nuevo en su copia de trabajo o en la carpeta de su tarea, nunca encima de un archivo.
+Cada uno empieza activado.
+Un tripulante crea una imagen cuando su trabajo necesita una, como un icono, un sprite o una ilustración, y la guarda como un PNG o JPEG nuevo en su copia de trabajo o en la carpeta de su tarea, nunca encima de un archivo.
 Mira cada imagen antes de usarla.
-Un tripulante que trabaja en otra de tus computadoras crea sus imágenes allí, con la suscripción de Codex conectada en esa computadora.
+Tu tripulación prueba primero con Codex y luego con Grok. Grok solo crea imágenes JPEG sin fondo transparente, así que un PNG o una imagen transparente sale solo de Codex.
+Un tripulante que trabaja en otra de tus computadoras crea sus imágenes allí, con las suscripciones conectadas en esa computadora.
 Los planes Free de Codex no crean imágenes, y cuando se agota la asignación de un plan tu tripulación no crea más con él, salvo que **Seguir con créditos** esté activado para esa cuenta.
-Desactiva el interruptor y tu tripulación no tiene herramienta de imágenes.
-Tab llega al interruptor y Espacio lo activa o desactiva.
+Tu tripulación crea imágenes con Grok solo mientras el medidor de Grok muestre créditos compartidos disponibles.
+Desactiva un interruptor y tu tripulación no crea imágenes con él.
+Tab llega a cada interruptor y Espacio lo activa o desactiva.
 
 ## Conversaciones largas {#long-conversations}
 

@@ -6762,6 +6762,8 @@
     <string name="settingsImageGenerationAllow">السماح بـ %1$s لإنشاء الصور</string>
     <string name="settingsImageGenerationCodexUses">خطتك في Codex، تُحتسب من حصتها</string>
     <string name="settingsImageGenerationCodexWhere">تذهب الطلبات والصور إلى OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">اشتراكك في Grok، يُحتسب من حصته</string>
+    <string name="settingsImageGenerationGrokWhere">تذهب الطلبات والصور إلى xAI</string>
     <string name="settingsImageGenerationHeading">إنشاء الصور</string>
     <string name="settingsImageGenerationIntro">يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.</string>
     <string name="settingsImageGenerationSaveFailed">تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.</string>

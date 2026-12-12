@@ -5742,6 +5742,8 @@
     <string name="settingsImageGenerationAllow">Cho phép %1$s tạo hình ảnh</string>
     <string name="settingsImageGenerationCodexUses">Gói Codex của bạn, tính vào hạn mức của gói</string>
     <string name="settingsImageGenerationCodexWhere">Câu lệnh và hình ảnh được gửi tới OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Gói đăng ký Grok của bạn, tính vào hạn mức của gói</string>
+    <string name="settingsImageGenerationGrokWhere">Câu lệnh và hình ảnh được gửi tới xAI</string>
     <string name="settingsImageGenerationHeading">Tạo hình ảnh</string>
     <string name="settingsImageGenerationIntro">Thủy thủ tạo hình ảnh bằng các nguồn này khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa.</string>
     <string name="settingsImageGenerationSaveFailed">Không lưu được danh sách tạo hình ảnh. Hãy thử lại.</string>

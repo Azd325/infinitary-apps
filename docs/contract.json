@@ -116190,7 +116190,8 @@
                 "id": {
                   "type": "string",
                   "enum": [
-                    "codex"
+                    "codex",
+                    "grok"
                   ]
                 },
                 "allowed": {
@@ -116218,7 +116219,8 @@
           {
             "type": "string",
             "enum": [
-              "codex"
+              "codex",
+              "grok"
             ]
           },
           {
@@ -116240,7 +116242,8 @@
                 "id": {
                   "type": "string",
                   "enum": [
-                    "codex"
+                    "codex",
+                    "grok"
                   ]
                 },
                 "allowed": {
@@ -143726,6 +143729,9 @@
             "type": "object",
             "properties": {
               "codex": {
+                "type": "boolean"
+              },
+              "grok": {
                 "type": "boolean"
               }
             }

@@ -5742,6 +5742,8 @@
     <string name="settingsImageGenerationAllow">允許 %1$s 用於圖像生成</string>
     <string name="settingsImageGenerationCodexUses">你的 Codex 方案，計入其額度</string>
     <string name="settingsImageGenerationCodexWhere">提示詞和圖片傳送給 OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">你的 Grok 訂閱，計入其額度</string>
+    <string name="settingsImageGenerationGrokWhere">提示詞和圖片傳送給 xAI</string>
     <string name="settingsImageGenerationHeading">圖像生成</string>
     <string name="settingsImageGenerationIntro">當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。</string>
     <string name="settingsImageGenerationSaveFailed">無法儲存圖像生成清單。請再試一次。</string>

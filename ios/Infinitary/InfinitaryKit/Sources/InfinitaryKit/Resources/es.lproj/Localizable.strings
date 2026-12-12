@@ -5128,6 +5128,8 @@
 "settingsImageGenerationAllow" = "Permitir %1$@ para la generación de imágenes";
 "settingsImageGenerationCodexUses" = "Tu plan de Codex, cuenta para su asignación";
 "settingsImageGenerationCodexWhere" = "Las indicaciones y las imágenes van a OpenAI";
+"settingsImageGenerationGrokUses" = "Tu suscripción de Grok, cuenta para su asignación";
+"settingsImageGenerationGrokWhere" = "Las indicaciones y las imágenes van a xAI";
 "settingsImageGenerationHeading" = "Generación de imágenes";
 "settingsImageGenerationIntro" = "Los tripulantes crean imágenes con estas fuentes cuando su trabajo necesita una, como un icono, un sprite o una ilustración.";
 "settingsImageGenerationSaveFailed" = "No se pudo guardar la lista de generación de imágenes. Inténtalo de nuevo.";

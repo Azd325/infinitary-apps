@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Xem [Tìm kiếm trên web](/vi/subscriptions-and-quota/#web-search).
 
 ## Hình ảnh thủy thủ đoàn tạo ra {#pictures-your-crew-makes}
 
-Khi một thủy thủ tạo hình ảnh, câu lệnh của nó và các hình ảnh tham chiếu nó chỉ định được gửi tới OpenAI qua gói Codex của bạn, và hình ảnh được gửi về.
+Khi một thủy thủ tạo hình ảnh, câu lệnh của nó và các hình ảnh tham chiếu nó chỉ định được gửi tới OpenAI qua gói Codex của bạn hoặc tới xAI qua gói đăng ký Grok của bạn, và hình ảnh được gửi về.
 Không có gì khác từ dự án của bạn đi kèm.
 Tắt **Tạo hình ảnh** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
 Xem [Tạo hình ảnh](/vi/subscriptions-and-quota/#image-generation).

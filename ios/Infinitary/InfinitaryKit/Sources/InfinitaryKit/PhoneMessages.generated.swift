@@ -5337,6 +5337,8 @@ public enum PhoneMessages {
     public static func `settingsImageGenerationAllow`(`source`: String) -> String { PhoneWords.format("settingsImageGenerationAllow", [`source`]) }
     public static func `settingsImageGenerationCodexUses`() -> String { PhoneWords.format("settingsImageGenerationCodexUses", []) }
     public static func `settingsImageGenerationCodexWhere`() -> String { PhoneWords.format("settingsImageGenerationCodexWhere", []) }
+    public static func `settingsImageGenerationGrokUses`() -> String { PhoneWords.format("settingsImageGenerationGrokUses", []) }
+    public static func `settingsImageGenerationGrokWhere`() -> String { PhoneWords.format("settingsImageGenerationGrokWhere", []) }
     public static func `settingsImageGenerationHeading`() -> String { PhoneWords.format("settingsImageGenerationHeading", []) }
     public static func `settingsImageGenerationIntro`() -> String { PhoneWords.format("settingsImageGenerationIntro", []) }
     public static func `settingsImageGenerationSaveFailed`() -> String { PhoneWords.format("settingsImageGenerationSaveFailed", []) }
@@ -12693,6 +12695,8 @@ extension PhoneWords {
         "settingsImageGenerationAllow": ["source"],
         "settingsImageGenerationCodexUses": [],
         "settingsImageGenerationCodexWhere": [],
+        "settingsImageGenerationGrokUses": [],
+        "settingsImageGenerationGrokWhere": [],
         "settingsImageGenerationHeading": [],
         "settingsImageGenerationIntro": [],
         "settingsImageGenerationSaveFailed": [],

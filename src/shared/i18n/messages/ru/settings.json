@@ -1094,6 +1094,8 @@
   "settingsImageGenerationAllow": "Разрешить {source} для создания изображений",
   "settingsImageGenerationCodexUses": "Ваш тариф Codex, расходует его лимит",
   "settingsImageGenerationCodexWhere": "Запросы и изображения уходят в OpenAI",
+  "settingsImageGenerationGrokUses": "Ваша подписка Grok, расходует её лимит",
+  "settingsImageGenerationGrokWhere": "Запросы и изображения уходят в xAI",
   "settingsImageGenerationHeading": "Создание изображений",
   "settingsImageGenerationIntro": "Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.",
   "settingsImageGenerationSaveFailed": "Не удалось сохранить список создания изображений. Попробуйте ещё раз.",

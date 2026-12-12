@@ -1037,6 +1037,8 @@
   "settingsImageGenerationAllow": "{source} を画像生成に許可",
   "settingsImageGenerationCodexUses": "Codex のプラン、その利用枠に数えます",
   "settingsImageGenerationCodexWhere": "プロンプトと画像は OpenAI に送られます",
+  "settingsImageGenerationGrokUses": "Grok のサブスクリプション、その利用枠に数えます",
+  "settingsImageGenerationGrokWhere": "プロンプトと画像は xAI に送られます",
   "settingsImageGenerationHeading": "画像生成",
   "settingsImageGenerationIntro": "乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。",
   "settingsImageGenerationSaveFailed": "画像生成のリストを保存できませんでした。もう一度お試しください。",

@@ -5128,6 +5128,8 @@
 "settingsImageGenerationAllow" = "%1$@ für die Bilderzeugung erlauben";
 "settingsImageGenerationCodexUses" = "Dein Codex-Tarif, zählt auf sein Kontingent";
 "settingsImageGenerationCodexWhere" = "Prompts und Bilder gehen an OpenAI";
+"settingsImageGenerationGrokUses" = "Dein Grok-Abo, zählt auf sein Kontingent";
+"settingsImageGenerationGrokWhere" = "Prompts und Bilder gehen an xAI";
 "settingsImageGenerationHeading" = "Bilderzeugung";
 "settingsImageGenerationIntro" = "Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.";
 "settingsImageGenerationSaveFailed" = "Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.";

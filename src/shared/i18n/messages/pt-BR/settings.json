@@ -1075,6 +1075,8 @@
   "settingsImageGenerationAllow": "Permitir {source} para geração de imagens",
   "settingsImageGenerationCodexUses": "Seu plano do Codex, conta na franquia dele",
   "settingsImageGenerationCodexWhere": "Os prompts e as imagens vão para a OpenAI",
+  "settingsImageGenerationGrokUses": "Sua assinatura do Grok, conta na franquia dela",
+  "settingsImageGenerationGrokWhere": "Os prompts e as imagens vão para a xAI",
   "settingsImageGenerationHeading": "Geração de imagens",
   "settingsImageGenerationIntro": "Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.",
   "settingsImageGenerationSaveFailed": "Não foi possível salvar a lista de geração de imagens. Tente de novo.",

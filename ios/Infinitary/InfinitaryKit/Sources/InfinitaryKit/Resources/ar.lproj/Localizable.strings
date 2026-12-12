@@ -5128,6 +5128,8 @@
 "settingsImageGenerationAllow" = "السماح بـ %1$@ لإنشاء الصور";
 "settingsImageGenerationCodexUses" = "خطتك في Codex، تُحتسب من حصتها";
 "settingsImageGenerationCodexWhere" = "تذهب الطلبات والصور إلى OpenAI";
+"settingsImageGenerationGrokUses" = "اشتراكك في Grok، يُحتسب من حصته";
+"settingsImageGenerationGrokWhere" = "تذهب الطلبات والصور إلى xAI";
 "settingsImageGenerationHeading" = "إنشاء الصور";
 "settingsImageGenerationIntro" = "يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.";
 "settingsImageGenerationSaveFailed" = "تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.";

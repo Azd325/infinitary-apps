@@ -5337,6 +5337,8 @@ object PhoneMessages {
     fun `settingsImageGenerationAllow`(`source`: String): String = PhoneWords.format("settingsImageGenerationAllow", listOf(`source`))
     fun `settingsImageGenerationCodexUses`(): String = PhoneWords.format("settingsImageGenerationCodexUses", listOf())
     fun `settingsImageGenerationCodexWhere`(): String = PhoneWords.format("settingsImageGenerationCodexWhere", listOf())
+    fun `settingsImageGenerationGrokUses`(): String = PhoneWords.format("settingsImageGenerationGrokUses", listOf())
+    fun `settingsImageGenerationGrokWhere`(): String = PhoneWords.format("settingsImageGenerationGrokWhere", listOf())
     fun `settingsImageGenerationHeading`(): String = PhoneWords.format("settingsImageGenerationHeading", listOf())
     fun `settingsImageGenerationIntro`(): String = PhoneWords.format("settingsImageGenerationIntro", listOf())
     fun `settingsImageGenerationSaveFailed`(): String = PhoneWords.format("settingsImageGenerationSaveFailed", listOf())

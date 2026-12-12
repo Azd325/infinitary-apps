@@ -4410,6 +4410,8 @@
   {"said":{"m":"settingsImageGenerationAllow","a":{"source":"‹source›"}},"words":"Allow ‹source› for image generation"},
   {"said":{"m":"settingsImageGenerationCodexUses"},"words":"Your Codex plan, counts on its allowance"},
   {"said":{"m":"settingsImageGenerationCodexWhere"},"words":"Prompts and pictures go to OpenAI"},
+  {"said":{"m":"settingsImageGenerationGrokUses"},"words":"Your Grok subscription, counts on its allowance"},
+  {"said":{"m":"settingsImageGenerationGrokWhere"},"words":"Prompts and pictures go to xAI"},
   {"said":{"m":"settingsImageGenerationHeading"},"words":"Image generation"},
   {"said":{"m":"settingsImageGenerationIntro"},"words":"Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration."},
   {"said":{"m":"settingsImageGenerationSaveFailed"},"words":"The Image generation list could not be saved. Try again."},

@@ -5128,6 +5128,8 @@
 "settingsImageGenerationAllow" = "Autoriser %1$@ pour la génération d’images";
 "settingsImageGenerationCodexUses" = "Votre forfait Codex, compte sur son allocation";
 "settingsImageGenerationCodexWhere" = "Les consignes et les images vont à OpenAI";
+"settingsImageGenerationGrokUses" = "Votre abonnement Grok, compte sur son allocation";
+"settingsImageGenerationGrokWhere" = "Les consignes et les images vont à xAI";
 "settingsImageGenerationHeading" = "Génération d’images";
 "settingsImageGenerationIntro" = "Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.";
 "settingsImageGenerationSaveFailed" = "La liste de génération d’images n’a pas pu être enregistrée. Réessayez.";

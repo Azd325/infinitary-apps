@@ -5128,6 +5128,8 @@
 "settingsImageGenerationAllow" = "Allow %1$@ for image generation";
 "settingsImageGenerationCodexUses" = "Your Codex plan, counts on its allowance";
 "settingsImageGenerationCodexWhere" = "Prompts and pictures go to OpenAI";
+"settingsImageGenerationGrokUses" = "Your Grok subscription, counts on its allowance";
+"settingsImageGenerationGrokWhere" = "Prompts and pictures go to xAI";
 "settingsImageGenerationHeading" = "Image generation";
 "settingsImageGenerationIntro" = "Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.";
 "settingsImageGenerationSaveFailed" = "The Image generation list could not be saved. Try again.";

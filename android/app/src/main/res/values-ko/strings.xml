@@ -5742,6 +5742,8 @@
     <string name="settingsImageGenerationAllow">이미지 생성에 %1$s 허용</string>
     <string name="settingsImageGenerationCodexUses">내 Codex 요금제, 그 한도에 포함돼요</string>
     <string name="settingsImageGenerationCodexWhere">프롬프트와 그림은 OpenAI로 가요</string>
+    <string name="settingsImageGenerationGrokUses">내 Grok 구독, 그 한도에 포함돼요</string>
+    <string name="settingsImageGenerationGrokWhere">프롬프트와 그림은 xAI로 가요</string>
     <string name="settingsImageGenerationHeading">이미지 생성</string>
     <string name="settingsImageGenerationIntro">선원은 아이콘, 스프라이트, 일러스트처럼 작업에 그림이 필요할 때 이 목록으로 그림을 만들어요.</string>
     <string name="settingsImageGenerationSaveFailed">이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.</string>

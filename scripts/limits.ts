@@ -209,6 +209,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the pages the answer cited come first; the crewmate searches again with other words for more",
     },
   },
+  // INF-12002's approved plan: xAI's answer is read through "the bounded quota transport with a picture-sized reply limit".
+  "src/core/image/grokImage.ts": {
+    MAX_REPLY_BYTES: {
+      rests: "consent",
+      way: "an answer past 16 MB is read as a failed request, which the crewmate reads in fixed words and may ask again",
+    },
+  },
   // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
   "src/core/image/pictureFiles.ts": {
     MAX_REFERENCES: {

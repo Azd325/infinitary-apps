@@ -354,14 +354,17 @@ To remove a service, choose **Remove** on its row, then **Remove service**; Infi
 Under **Intelligence**, after **Web search**, **Image generation** lists what your crew may make pictures with, each with a switch.
 
 - **Codex** makes pictures with OpenAI's image model through your Codex plan and counts on its allowance; the crewmate's prompt and the pictures it names go to OpenAI. It shows while a Codex subscription on a paid plan is connected, on this computer or on one that runs your work.
+- **Grok** makes pictures with xAI's Grok Imagine through your Grok subscription and counts on its allowance; the crewmate's prompt and the pictures it names go to xAI. It shows while a Grok subscription is connected, on this computer or on one that runs your work; a Grok API key never makes pictures.
 
-It starts on.
-A crewmate makes a picture when its work needs one, such as an icon, a sprite or an illustration, and saves it as a new PNG in its working copy or task folder, never over a file.
+Each starts on.
+A crewmate makes a picture when its work needs one, such as an icon, a sprite or an illustration, and saves it as a new PNG or JPEG in its working copy or task folder, never over a file.
 It looks at each picture before it uses it.
-A crewmate working on another of your computers makes its pictures there, with the Codex subscription connected on that computer.
+Your crew tries Codex first, then Grok. Grok makes only JPEG pictures with no transparent background, so a PNG or a transparent picture comes from Codex alone.
+A crewmate working on another of your computers makes its pictures there, with the subscriptions connected on that computer.
 Codex Free plans make no pictures, and once a plan's allowance is spent your crew makes none on it unless **Keep going on credits** is on for that account.
-Turn the switch off and your crew has no picture tool.
-Tab reaches the switch, and Space turns it on or off.
+Your crew makes Grok pictures only while the Grok meter shows shared credits left.
+Turn a switch off and your crew makes no pictures with it.
+Tab reaches each switch, and Space turns it on or off.
 
 ## Long conversations
 

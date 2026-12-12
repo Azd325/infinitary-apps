@@ -143460,6 +143460,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Prompts and pictures go to OpenAI`;
   }
+  function settingsImageGenerationGrokUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اشتراكك في Grok، يُحتسب من حصته`;
+      case "de":
+        return `Dein Grok-Abo, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu suscripción de Grok, cuenta para su asignación`;
+      case "fr":
+        return `Votre abonnement Grok, compte sur son allocation`;
+      case "ja":
+        return `Grok のサブスクリプション、その利用枠に数えます`;
+      case "ko":
+        return `내 Grok 구독, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Sua assinatura do Grok, conta na franquia dela`;
+      case "ru":
+        return `Ваша подписка Grok, расходует её лимит`;
+      case "vi":
+        return `Gói đăng ký Grok của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Grok 订阅，计入其额度`;
+      case "zh-Hant":
+        return `你的 Grok 訂閱，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Ĝŕöķ šûƀšçŕîþţîöñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Grok subscription, counts on its allowance‬`;
+    }
+    return `Your Grok subscription, counts on its allowance`;
+  }
+  function settingsImageGenerationGrokWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب الطلبات والصور إلى xAI`;
+      case "de":
+        return `Prompts und Bilder gehen an xAI`;
+      case "es":
+        return `Las indicaciones y las imágenes van a xAI`;
+      case "fr":
+        return `Les consignes et les images vont à xAI`;
+      case "ja":
+        return `プロンプトと画像は xAI に送られます`;
+      case "ko":
+        return `프롬프트와 그림은 xAI로 가요`;
+      case "pt-BR":
+        return `Os prompts e as imagens vão para a xAI`;
+      case "ru":
+        return `Запросы и изображения уходят в xAI`;
+      case "vi":
+        return `Câu lệnh và hình ảnh được gửi tới xAI`;
+      case "zh-Hans":
+        return `提示词和图片发送给 xAI`;
+      case "zh-Hant":
+        return `提示詞和圖片傳送給 xAI`;
+      case "en-XA":
+        return `[Þŕöɱþţš áñð þîçţûŕéš ĝö ţö ẋÅÎ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prompts and pictures go to xAI‬`;
+    }
+    return `Prompts and pictures go to xAI`;
+  }
   function settingsImageGenerationHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -214129,6 +214191,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsImageGenerationAllow,
     settingsImageGenerationCodexUses,
     settingsImageGenerationCodexWhere,
+    settingsImageGenerationGrokUses,
+    settingsImageGenerationGrokWhere,
     settingsImageGenerationHeading,
     settingsImageGenerationIntro,
     settingsImageGenerationSaveFailed,
@@ -220173,6 +220237,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsImageGenerationAllow": ["source"],
     "settingsImageGenerationCodexUses": [],
     "settingsImageGenerationCodexWhere": [],
+    "settingsImageGenerationGrokUses": [],
+    "settingsImageGenerationGrokWhere": [],
     "settingsImageGenerationHeading": [],
     "settingsImageGenerationIntro": [],
     "settingsImageGenerationSaveFailed": [],

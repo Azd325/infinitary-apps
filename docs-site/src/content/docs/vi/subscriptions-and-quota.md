@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Gói đăng ký và hạn mức
@@ -403,14 +403,17 @@ Nếu dịch vụ từ chối khóa của bạn, hàng của nó sẽ báo: gỡ
 Dưới **Trí tuệ**, sau **Tìm kiếm trên web**, **Tạo hình ảnh** liệt kê những gì thủy thủ đoàn của bạn có thể dùng để tạo hình ảnh, mỗi mục có một công tắc.
 
 - **Codex** tạo hình ảnh bằng mô hình hình ảnh của OpenAI qua gói Codex của bạn và tính vào hạn mức của gói; câu lệnh của thủy thủ và các hình ảnh nó chỉ định được gửi tới OpenAI. Mục này hiện khi có một gói đăng ký Codex trả phí được kết nối, trên máy tính này hoặc trên một máy tính chạy công việc của bạn.
+- **Grok** tạo hình ảnh bằng Grok Imagine của xAI qua gói đăng ký Grok của bạn và tính vào hạn mức của gói; câu lệnh của thủy thủ và các hình ảnh nó chỉ định được gửi tới xAI. Mục này hiện khi có một gói đăng ký Grok được kết nối, trên máy tính này hoặc trên một máy tính chạy công việc của bạn; một khóa API Grok không bao giờ tạo hình ảnh.
 
-Ban đầu nó được bật.
-Thủy thủ tạo một hình ảnh khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa, và lưu nó thành một tệp PNG mới trong bản sao làm việc hoặc thư mục tác vụ, không bao giờ ghi đè lên một tệp.
+Ban đầu mỗi mục đều được bật.
+Thủy thủ tạo một hình ảnh khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa, và lưu nó thành một tệp PNG hoặc JPEG mới trong bản sao làm việc hoặc thư mục tác vụ, không bao giờ ghi đè lên một tệp.
 Nó xem từng hình ảnh trước khi dùng.
-Thủy thủ làm việc trên một máy tính khác của bạn tạo hình ảnh ở đó, bằng gói đăng ký Codex được kết nối trên máy tính đó.
+Thủy thủ đoàn thử Codex trước, rồi đến Grok. Grok chỉ tạo hình ảnh JPEG không có nền trong suốt, nên một tệp PNG hay một hình ảnh trong suốt chỉ đến từ Codex.
+Thủy thủ làm việc trên một máy tính khác của bạn tạo hình ảnh ở đó, bằng các gói đăng ký được kết nối trên máy tính đó.
 Gói Codex Free không tạo hình ảnh, và khi hạn mức của một gói đã dùng hết, thủy thủ đoàn không tạo thêm bằng gói đó trừ khi **Tiếp tục dùng tín dụng** được bật cho tài khoản đó.
-Tắt công tắc thì thủy thủ đoàn không còn công cụ tạo hình ảnh.
-Tab tới công tắc, và Space bật hoặc tắt nó.
+Thủy thủ đoàn chỉ tạo hình ảnh bằng Grok khi đồng hồ Grok còn hiển thị tín dụng dùng chung.
+Tắt một công tắc thì thủy thủ đoàn không tạo hình ảnh bằng mục đó nữa.
+Tab tới từng công tắc, và Space bật hoặc tắt nó.
 
 ## Cuộc trò chuyện dài {#long-conversations}
 

@@ -113,6 +113,7 @@ import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./co
 import * as controlOff from "./controlOff";
 import { bindConnectionListener } from "./deviceListener";
 import { readsFrameParts } from "./frameParts";
+import { grokPicturesFor } from "./grokPicturesCompatibility";
 import { heldAsks } from "./heldAsks";
 import { answerApp } from "./homeApp";
 import { answerSource } from "./homeSource";
@@ -1046,9 +1047,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 channel,
                 reposFor(
                   channel,
-                  webSearchServicesFor(
+                  grokPicturesFor(
                     channel,
-                    secretConsumersFor(channel, answered, client.changes),
+                    webSearchServicesFor(
+                      channel,
+                      secretConsumersFor(channel, answered, client.changes),
+                      client.changes,
+                    ),
                     client.changes,
                   ),
                   client.changes,

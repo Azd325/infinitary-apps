@@ -6150,6 +6150,8 @@
     <string name="settingsImageGenerationAllow">Permitir %1$s para geração de imagens</string>
     <string name="settingsImageGenerationCodexUses">Seu plano do Codex, conta na franquia dele</string>
     <string name="settingsImageGenerationCodexWhere">Os prompts e as imagens vão para a OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Sua assinatura do Grok, conta na franquia dela</string>
+    <string name="settingsImageGenerationGrokWhere">Os prompts e as imagens vão para a xAI</string>
     <string name="settingsImageGenerationHeading">Geração de imagens</string>
     <string name="settingsImageGenerationIntro">Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.</string>
     <string name="settingsImageGenerationSaveFailed">Não foi possível salvar a lista de geração de imagens. Tente de novo.</string>

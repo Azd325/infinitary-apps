@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 
 ## 你的船员生成的图片 {#pictures-your-crew-makes}
 
-船员生成图片时，其提示词和它指定的参考图片会通过你的 Codex 套餐发送给 OpenAI，图片随后返回。
+船员生成图片时，其提示词和它指定的参考图片会通过你的 Codex 套餐发送给 OpenAI，或通过你的 Grok 订阅发送给 xAI，图片随后返回。
 你的项目中没有其他内容随之发送。
 在设置 → **智能** 中关闭 **图像生成**，就不会发送任何内容。
 请参阅[图像生成](/zh-hans/subscriptions-and-quota/#image-generation)。

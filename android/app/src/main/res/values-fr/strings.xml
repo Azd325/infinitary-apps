@@ -6150,6 +6150,8 @@
     <string name="settingsImageGenerationAllow">Autoriser %1$s pour la génération d’images</string>
     <string name="settingsImageGenerationCodexUses">Votre forfait Codex, compte sur son allocation</string>
     <string name="settingsImageGenerationCodexWhere">Les consignes et les images vont à OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Votre abonnement Grok, compte sur son allocation</string>
+    <string name="settingsImageGenerationGrokWhere">Les consignes et les images vont à xAI</string>
     <string name="settingsImageGenerationHeading">Génération d’images</string>
     <string name="settingsImageGenerationIntro">Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.</string>
     <string name="settingsImageGenerationSaveFailed">La liste de génération d’images n’a pas pu être enregistrée. Réessayez.</string>

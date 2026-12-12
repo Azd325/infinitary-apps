@@ -5946,6 +5946,8 @@
     <string name="settingsImageGenerationAllow">%1$s für die Bilderzeugung erlauben</string>
     <string name="settingsImageGenerationCodexUses">Dein Codex-Tarif, zählt auf sein Kontingent</string>
     <string name="settingsImageGenerationCodexWhere">Prompts und Bilder gehen an OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Dein Grok-Abo, zählt auf sein Kontingent</string>
+    <string name="settingsImageGenerationGrokWhere">Prompts und Bilder gehen an xAI</string>
     <string name="settingsImageGenerationHeading">Bilderzeugung</string>
     <string name="settingsImageGenerationIntro">Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.</string>
     <string name="settingsImageGenerationSaveFailed">Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.</string>
