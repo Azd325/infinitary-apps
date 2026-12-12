@@ -366,6 +366,8 @@
 "accountsCustomApiUseProfileSizes" = "Dùng các kích thước này";
 "accountsCustomApiUseProfileSizesFor" = "Dùng các kích thước này cho %1$@";
 "accountsCustomApiUseTitle" = "Dùng %1$@ %2$@";
+"accountsMistralBlankKey" = "Hãy nhập khóa API.";
+"accountsMistralLegacyRoute" = "models.json của bạn đã định nghĩa Mistral. Hãy xóa mục đó để đăng nhập bằng khóa Mistral.";
 "accountsPanelPlace" = "Tài khoản %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.";
 "accountsSavedResetBusy" = "Infinitary đang dùng một lượt đặt lại đã lưu trên %1$@. Hãy chờ quá trình hoàn tất.";
@@ -842,6 +844,7 @@
 "cardFirstmateCrewOnlyChoose" = "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.";
 "cardFirstmateCrewOnlyOpen" = "Mở Cài đặt";
 "cardFirstmateCrewOnlyTitle" = "Thuyền phó của bạn đã chuyển sang %1$@";
+"cardFirstmateNoProviderSignIn" = "Thuyền phó của bạn cần một gói đăng ký đã đăng nhập để trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.";
 "cardGateStripHeading" = "%1$@ cho lệnh gọi bị dừng này chạy một lần";
 "cardGateStripNote" = "Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.";
 "cardGotIt" = "Đã hiểu";

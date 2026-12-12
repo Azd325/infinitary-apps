@@ -361,8 +361,8 @@ export function allowanceRowProviderOf(provider: string): string | undefined {
 }
 
 /**
- * `payPerUseAccounts` names the enabled accounts of an OpenRouter or Amazon
- * Bedrock provider where they are known (the home's own). A provider with
+ * `payPerUseAccounts` names the enabled accounts of a pay-per-use provider
+ * (`takesBudget`) where they are known (the home's own). A provider with
  * several accounts is measured only while every one of them has a budget
  * reading, so an account without one keeps ranking as one no allowance is
  * read for (docs/routing.md); a provider's models are one catalog row, so

@@ -387,6 +387,8 @@
     <string name="accountsCustomApiUseProfileSizes">このサイズを使う</string>
     <string name="accountsCustomApiUseProfileSizesFor">%1$s にこのサイズを使う</string>
     <string name="accountsCustomApiUseTitle">%1$s を%2$s使う</string>
+    <string name="accountsMistralBlankKey">API キーを入力してください。</string>
+    <string name="accountsMistralLegacyRoute">models.json にはすでに Mistral が定義されています。Mistral のキーでサインインするには、そのエントリを削除してください。</string>
     <string name="accountsPanelPlace">アカウント %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。</string>
     <string name="accountsSavedResetBusy">Infinitary はすでに %1$s で保存済みのリセットを使っています。終わるまでお待ちください。</string>
@@ -995,6 +997,7 @@
     <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
     <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
+    <string name="cardFirstmateNoProviderSignIn">一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。</string>
     <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
     <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
     <string name="cardGotIt">了解</string>

@@ -420,6 +420,8 @@
   "accountsCustomApiUseProfileSizes": "استخدام هذه الأحجام",
   "accountsCustomApiUseProfileSizesFor": "استخدام هذه الأحجام لـ {name}",
   "accountsCustomApiUseTitle": "استخدام {name} {on}",
+  "accountsMistralBlankKey": "أدخل مفتاح API.",
+  "accountsMistralLegacyRoute": "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.",
   "accountsPanelPlace": "الحساب {number}",
   "accountsQuotaOpenCodeGoNoPlan": "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.",
   "accountsSavedResetBusy": "يستخدم Infinitary إعادة تعيين محفوظة على {account} بالفعل. انتظر حتى ينتهي.",

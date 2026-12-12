@@ -316,6 +316,7 @@
   "cardFirstmateCrewOnlyChoose": "要為大副選擇其他模型，請打開 設定 → 智慧等級。",
   "cardFirstmateCrewOnlyOpen": "打開設定",
   "cardFirstmateCrewOnlyTitle": "你的大副已換到 {model}",
+  "cardFirstmateNoProviderSignIn": "你的大副需要一個已登入的訂閱方案才能回應：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter、使用 API 金鑰的 Mistral，或使用 AWS 登入的 Amazon Bedrock。",
   "cardGateStripHeading": "「{label}」讓這個被攔下的呼叫執行一次",
   "cardGateStripNote": "點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。",
   "cardGotIt": "知道了",

@@ -366,6 +366,8 @@
 "accountsCustomApiUseProfileSizes" = "استخدام هذه الأحجام";
 "accountsCustomApiUseProfileSizesFor" = "استخدام هذه الأحجام لـ %1$@";
 "accountsCustomApiUseTitle" = "استخدام %1$@ %2$@";
+"accountsMistralBlankKey" = "أدخل مفتاح API.";
+"accountsMistralLegacyRoute" = "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.";
 "accountsPanelPlace" = "الحساب %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.";
 "accountsSavedResetBusy" = "يستخدم Infinitary إعادة تعيين محفوظة على %1$@ بالفعل. انتظر حتى ينتهي.";
@@ -842,6 +844,7 @@
 "cardFirstmateCrewOnlyChoose" = "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.";
 "cardFirstmateCrewOnlyOpen" = "افتح الإعدادات";
 "cardFirstmateCrewOnlyTitle" = "انتقل نائب القبطان إلى %1$@";
+"cardFirstmateNoProviderSignIn" = "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
 "cardGateStripHeading" = "%1$@ يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة";
 "cardGateStripNote" = "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.";
 "cardGotIt" = "فهمت";

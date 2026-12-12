@@ -402,6 +402,8 @@
   "accountsCustomApiUseProfileSizes": "Usar estos tamaños",
   "accountsCustomApiUseProfileSizesFor": "Usar estos tamaños para {name}",
   "accountsCustomApiUseTitle": "Usar {name} {on}",
+  "accountsMistralBlankKey": "Introduce una clave de API.",
+  "accountsMistralLegacyRoute": "Tu models.json ya define Mistral. Quita esa entrada para iniciar sesión con una clave de Mistral.",
   "accountsPanelPlace": "Cuenta {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go no encontró un plan Go activo para esta clave.",
   "accountsSavedResetBusy": "Infinitary ya está usando un restablecimiento guardado en {account}. Espera a que termine.",

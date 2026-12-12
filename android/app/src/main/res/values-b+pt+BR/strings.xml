@@ -399,6 +399,8 @@
     <string name="accountsCustomApiUseProfileSizes">Usar estes tamanhos</string>
     <string name="accountsCustomApiUseProfileSizesFor">Usar estes tamanhos para %1$s</string>
     <string name="accountsCustomApiUseTitle">Usar %1$s %2$s</string>
+    <string name="accountsMistralBlankKey">Digite uma chave de API.</string>
+    <string name="accountsMistralLegacyRoute">Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.</string>
     <string name="accountsPanelPlace">Conta %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">O OpenCode Go não encontrou um plano Go ativo para esta chave.</string>
     <string name="accountsSavedResetBusy">O Infinitary já está usando uma redefinição salva em %1$s. Espere terminar.</string>
@@ -1095,6 +1097,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Ajustes</string>
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Seu imediato precisa de uma assinatura conectada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
     <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
     <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
     <string name="cardGotIt">Entendi</string>

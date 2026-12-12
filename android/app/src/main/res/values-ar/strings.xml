@@ -417,6 +417,8 @@
     <string name="accountsCustomApiUseProfileSizes">استخدام هذه الأحجام</string>
     <string name="accountsCustomApiUseProfileSizesFor">استخدام هذه الأحجام لـ %1$s</string>
     <string name="accountsCustomApiUseTitle">استخدام %1$s %2$s</string>
+    <string name="accountsMistralBlankKey">أدخل مفتاح API.</string>
+    <string name="accountsMistralLegacyRoute">ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.</string>
     <string name="accountsSavedResetBusy">يستخدم Infinitary إعادة تعيين محفوظة على %1$s بالفعل. انتظر حتى ينتهي.</string>
@@ -1245,6 +1247,7 @@
     <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
     <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
     <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.</string>
     <string name="cardGateStripHeading">%1$s يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة</string>
     <string name="cardGateStripNote">لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.</string>
     <string name="cardGotIt">فهمت</string>

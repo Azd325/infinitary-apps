@@ -43,13 +43,11 @@ export class PiAuthService {
 
   static async create(
     paths: Pick<AppPaths, "authDir" | "authPath" | "modelsPath">,
-    onCatalogRefreshed?: () => void,
   ): Promise<PiAuthService> {
     mkdirSync(paths.authDir, { recursive: true, mode: 0o700 });
     const modelRuntime = await createModelRuntime({
       authPath: paths.authPath,
       modelsPath: paths.modelsPath,
-      ...(onCatalogRefreshed ? { onCatalogRefreshed } : {}),
     });
     const service = new PiAuthService(modelRuntime, paths);
     service.enforceAuthFileMode();
@@ -88,11 +86,11 @@ export class PiAuthService {
       .filter(
         (model) =>
           model.provider !== "anthropic" &&
-          // Mistral became an offered provider after people could define it
-          // in models.json; their own route keeps serving accountless
-          // sessions (issue #692).
-          (!isOfferedProvider(model.provider) ||
-            (model.provider === MISTRAL_PROVIDER_ID && defined.has(model.provider))) &&
+          // Mistral became an offered provider after people could hold it in
+          // the base runtime: a key saved there or a models.json route keeps
+          // serving account-less sessions (issue #692). `counts` still
+          // refuses a key found only in the environment.
+          (!isOfferedProvider(model.provider) || model.provider === MISTRAL_PROVIDER_ID) &&
           counts(model.provider),
       )
       .map((model) => ({ provider: model.provider, id: model.id }));

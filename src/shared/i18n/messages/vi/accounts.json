@@ -390,6 +390,8 @@
   "accountsCustomApiUseProfileSizes": "Dùng các kích thước này",
   "accountsCustomApiUseProfileSizesFor": "Dùng các kích thước này cho {name}",
   "accountsCustomApiUseTitle": "Dùng {name} {on}",
+  "accountsMistralBlankKey": "Hãy nhập khóa API.",
+  "accountsMistralLegacyRoute": "models.json của bạn đã định nghĩa Mistral. Hãy xóa mục đó để đăng nhập bằng khóa Mistral.",
   "accountsPanelPlace": "Tài khoản {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.",
   "accountsSavedResetBusy": "Infinitary đang dùng một lượt đặt lại đã lưu trên {account}. Hãy chờ quá trình hoàn tất.",

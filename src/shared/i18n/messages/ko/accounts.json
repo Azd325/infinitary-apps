@@ -390,6 +390,8 @@
   "accountsCustomApiUseProfileSizes": "이 크기 사용",
   "accountsCustomApiUseProfileSizesFor": "{name}에 이 크기 사용",
   "accountsCustomApiUseTitle": "{on} {name} 사용",
+  "accountsMistralBlankKey": "API 키를 입력해 주세요.",
+  "accountsMistralLegacyRoute": "models.json에 이미 Mistral이 정의되어 있어요. Mistral 키로 로그인하려면 그 항목을 지워 주세요.",
   "accountsPanelPlace": "계정 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.",
   "accountsSavedResetBusy": "Infinitary가 이미 {account}에서 저장된 재설정을 사용하고 있어요. 끝날 때까지 기다리세요.",

@@ -335,6 +335,7 @@
   "cardFirstmateCrewOnlyChoose": "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.",
   "cardFirstmateCrewOnlyOpen": "Einstellungen öffnen",
   "cardFirstmateCrewOnlyTitle": "Dein erster Offizier ist zu {model} gewechselt",
+  "cardFirstmateNoProviderSignIn": "Dein erster Offizier braucht ein angemeldetes Abo, um zu antworten: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.",
   "cardGateStripHeading": "{label} lässt diesen gestoppten Aufruf einmal laufen",
   "cardGateStripNote": "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.",
   "cardGotIt": "Verstanden",

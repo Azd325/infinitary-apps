@@ -366,6 +366,8 @@
 "accountsCustomApiUseProfileSizes" = "Использовать эти размеры";
 "accountsCustomApiUseProfileSizesFor" = "Использовать эти размеры для %1$@";
 "accountsCustomApiUseTitle" = "Использовать %1$@ %2$@";
+"accountsMistralBlankKey" = "Введите ключ API.";
+"accountsMistralLegacyRoute" = "Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.";
 "accountsPanelPlace" = "Аккаунт %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go не нашёл активного тарифа Go для этого ключа.";
 "accountsSavedResetBusy" = "Infinitary уже использует сохранённый сброс для аккаунта %1$@. Дождитесь завершения.";
@@ -842,6 +844,7 @@
 "cardFirstmateCrewOnlyChoose" = "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.";
 "cardFirstmateCrewOnlyOpen" = "Открыть настройки";
 "cardFirstmateCrewOnlyTitle" = "Старпом перешёл на %1$@";
+"cardFirstmateNoProviderSignIn" = "Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.";
 "cardGateStripHeading" = "«%1$@» разрешает один раз выполнить этот остановленный вызов";
 "cardGateStripNote" = "До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.";
 "cardGotIt" = "Понятно";

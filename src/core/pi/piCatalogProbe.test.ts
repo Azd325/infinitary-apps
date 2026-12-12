@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -96,5 +96,13 @@ describe.runIf(live)("the live Pi catalog (pi.dev overlay, live catalog probe)",
       failures.push(...result.failures);
     }
     expect(failures, failures.join("\n")).toEqual([]);
+    // Pi's store holds an overlay per provider it fetched; the Mistral
+    // starters are bundled too, so a pass without this one proves nothing
+    // about pi.dev's Mistral catalog.
+    const store = JSON.parse(readFileSync(join(dir, "models-store.json"), "utf8")) as Record<
+      string,
+      { models?: unknown[] }
+    >;
+    if (!store.mistral?.models?.length) context.skip("pi.dev's Mistral overlay did not load");
   }, 60_000);
 });

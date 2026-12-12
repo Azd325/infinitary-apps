@@ -377,6 +377,8 @@ public enum PhoneMessages {
     public static func `accountsCustomApiUseProfileSizes`() -> String { PhoneWords.format("accountsCustomApiUseProfileSizes", []) }
     public static func `accountsCustomApiUseProfileSizesFor`(`name`: String) -> String { PhoneWords.format("accountsCustomApiUseProfileSizesFor", [`name`]) }
     public static func `accountsCustomApiUseTitle`(`name`: String, `on`: String) -> String { PhoneWords.format("accountsCustomApiUseTitle", [`name`, `on`]) }
+    public static func `accountsMistralBlankKey`() -> String { PhoneWords.format("accountsMistralBlankKey", []) }
+    public static func `accountsMistralLegacyRoute`() -> String { PhoneWords.format("accountsMistralLegacyRoute", []) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
     public static func `accountsSavedResetBusy`(`account`: String) -> String { PhoneWords.format("accountsSavedResetBusy", [`account`]) }
@@ -897,6 +899,7 @@ public enum PhoneMessages {
     public static func `cardFirstmateCrewOnlyChoose`() -> String { PhoneWords.format("cardFirstmateCrewOnlyChoose", []) }
     public static func `cardFirstmateCrewOnlyOpen`() -> String { PhoneWords.format("cardFirstmateCrewOnlyOpen", []) }
     public static func `cardFirstmateCrewOnlyTitle`(`model`: String) -> String { PhoneWords.format("cardFirstmateCrewOnlyTitle", [`model`]) }
+    public static func `cardFirstmateNoProviderSignIn`() -> String { PhoneWords.format("cardFirstmateNoProviderSignIn", []) }
     public static func `cardGateStripHeading`(`label`: String) -> String { PhoneWords.format("cardGateStripHeading", [`label`]) }
     public static func `cardGateStripNote`() -> String { PhoneWords.format("cardGateStripNote", []) }
     public static func `cardGotIt`() -> String { PhoneWords.format("cardGotIt", []) }
@@ -8655,6 +8658,8 @@ extension PhoneWords {
         "accountsCustomApiUseProfileSizes": [],
         "accountsCustomApiUseProfileSizesFor": ["name"],
         "accountsCustomApiUseTitle": ["name", "on"],
+        "accountsMistralBlankKey": [],
+        "accountsMistralLegacyRoute": [],
         "accountsPanelPlace": ["number"],
         "accountsQuotaOpenCodeGoNoPlan": [],
         "accountsSavedResetBusy": ["account"],
@@ -9175,6 +9180,7 @@ extension PhoneWords {
         "cardFirstmateCrewOnlyChoose": [],
         "cardFirstmateCrewOnlyOpen": [],
         "cardFirstmateCrewOnlyTitle": ["model"],
+        "cardFirstmateNoProviderSignIn": [],
         "cardGateStripHeading": ["label"],
         "cardGateStripNote": [],
         "cardGotIt": [],

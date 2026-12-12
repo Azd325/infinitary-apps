@@ -37,11 +37,11 @@ import type { buildFirstmateTools } from "./firstmateTools";
 import {
   creditsOfferSentence,
   FIRSTMATE_MOVE_BACK_CARD_ID,
-  FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS,
   FIRSTMATE_PICTURES_CARD_ID,
   FIRSTMATE_SIGN_IN_CARD_ID,
   type FirstmatePauseCard,
   firstmateCrewOnlyCard,
+  firstmateNoProviderSignInWords,
   savedResetsWords,
   spentAttemptOf,
 } from "./hostCards";
@@ -1431,7 +1431,7 @@ export class FirstmateSeat {
     const name = provider ? catalogEntry(provider)?.name : undefined;
     return name
       ? `Your first mate could not reach ${name}, which needs you to sign in again.`
-      : FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS;
+      : firstmateNoProviderSignInWords();
   }
 
   /**

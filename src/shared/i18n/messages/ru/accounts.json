@@ -408,6 +408,8 @@
   "accountsCustomApiUseProfileSizes": "Использовать эти размеры",
   "accountsCustomApiUseProfileSizesFor": "Использовать эти размеры для {name}",
   "accountsCustomApiUseTitle": "Использовать {name} {on}",
+  "accountsMistralBlankKey": "Введите ключ API.",
+  "accountsMistralLegacyRoute": "Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.",
   "accountsPanelPlace": "Аккаунт {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go не нашёл активного тарифа Go для этого ключа.",
   "accountsSavedResetBusy": "Infinitary уже использует сохранённый сброс для аккаунта {account}. Дождитесь завершения.",

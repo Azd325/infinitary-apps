@@ -387,6 +387,8 @@
     <string name="accountsCustomApiUseProfileSizes">使用这些大小</string>
     <string name="accountsCustomApiUseProfileSizesFor">为 %1$s 使用这些大小</string>
     <string name="accountsCustomApiUseTitle">%2$s使用 %1$s</string>
+    <string name="accountsMistralBlankKey">请输入 API 密钥。</string>
+    <string name="accountsMistralLegacyRoute">你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。</string>
     <string name="accountsPanelPlace">账户 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go 没有找到这个密钥的有效 Go 套餐。</string>
     <string name="accountsSavedResetBusy">Infinitary 已在 %1$s 上使用已保存的重置。请等待它完成。</string>
@@ -995,6 +997,7 @@
     <string name="cardFirstmateCrewOnlyChoose">要为大副选择其他模型，请打开 设置 → 智能。</string>
     <string name="cardFirstmateCrewOnlyOpen">打开设置</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已换到 %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">你的大副需要一个已登录的订阅才能应答：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。</string>
     <string name="cardGateStripHeading">“%1$s”让这个被拦下的调用运行一次</string>
     <string name="cardGateStripNote">点击之前不会运行任何内容。同一调用再次运行需要再次同意。</string>
     <string name="cardGotIt">知道了</string>

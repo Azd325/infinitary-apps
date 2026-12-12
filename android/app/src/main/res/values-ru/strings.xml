@@ -405,6 +405,8 @@
     <string name="accountsCustomApiUseProfileSizes">Использовать эти размеры</string>
     <string name="accountsCustomApiUseProfileSizesFor">Использовать эти размеры для %1$s</string>
     <string name="accountsCustomApiUseTitle">Использовать %1$s %2$s</string>
+    <string name="accountsMistralBlankKey">Введите ключ API.</string>
+    <string name="accountsMistralLegacyRoute">Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.</string>
     <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go не нашёл активного тарифа Go для этого ключа.</string>
     <string name="accountsSavedResetBusy">Infinitary уже использует сохранённый сброс для аккаунта %1$s. Дождитесь завершения.</string>
@@ -1145,6 +1147,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
     <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
     <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
     <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
     <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardGotIt">Понятно</string>

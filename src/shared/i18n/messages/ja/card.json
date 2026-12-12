@@ -316,6 +316,7 @@
   "cardFirstmateCrewOnlyChoose": "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。",
   "cardFirstmateCrewOnlyOpen": "設定を開く",
   "cardFirstmateCrewOnlyTitle": "一等航海士が {model} に移りました",
+  "cardFirstmateNoProviderSignIn": "一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。",
   "cardGateStripHeading": "{label} で、止められたこの呼び出しを一度だけ実行します",
   "cardGateStripNote": "クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。",
   "cardGotIt": "了解",

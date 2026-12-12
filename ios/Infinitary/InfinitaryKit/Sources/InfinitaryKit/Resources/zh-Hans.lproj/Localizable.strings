@@ -366,6 +366,8 @@
 "accountsCustomApiUseProfileSizes" = "使用这些大小";
 "accountsCustomApiUseProfileSizesFor" = "为 %1$@ 使用这些大小";
 "accountsCustomApiUseTitle" = "%2$@使用 %1$@";
+"accountsMistralBlankKey" = "请输入 API 密钥。";
+"accountsMistralLegacyRoute" = "你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。";
 "accountsPanelPlace" = "账户 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 没有找到这个密钥的有效 Go 套餐。";
 "accountsSavedResetBusy" = "Infinitary 已在 %1$@ 上使用已保存的重置。请等待它完成。";
@@ -842,6 +844,7 @@
 "cardFirstmateCrewOnlyChoose" = "要为大副选择其他模型，请打开 设置 → 智能。";
 "cardFirstmateCrewOnlyOpen" = "打开设置";
 "cardFirstmateCrewOnlyTitle" = "你的大副已换到 %1$@";
+"cardFirstmateNoProviderSignIn" = "你的大副需要一个已登录的订阅才能应答：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。";
 "cardGateStripHeading" = "“%1$@”让这个被拦下的调用运行一次";
 "cardGateStripNote" = "点击之前不会运行任何内容。同一调用再次运行需要再次同意。";
 "cardGotIt" = "知道了";

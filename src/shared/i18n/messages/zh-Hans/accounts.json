@@ -390,6 +390,8 @@
   "accountsCustomApiUseProfileSizes": "使用这些大小",
   "accountsCustomApiUseProfileSizesFor": "为 {name} 使用这些大小",
   "accountsCustomApiUseTitle": "{on}使用 {name}",
+  "accountsMistralBlankKey": "请输入 API 密钥。",
+  "accountsMistralLegacyRoute": "你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。",
   "accountsPanelPlace": "账户 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 没有找到这个密钥的有效 Go 套餐。",
   "accountsSavedResetBusy": "Infinitary 已在 {account} 上使用已保存的重置。请等待它完成。",

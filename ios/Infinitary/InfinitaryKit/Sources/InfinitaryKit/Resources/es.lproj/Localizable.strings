@@ -366,6 +366,8 @@
 "accountsCustomApiUseProfileSizes" = "Usar estos tamaños";
 "accountsCustomApiUseProfileSizesFor" = "Usar estos tamaños para %1$@";
 "accountsCustomApiUseTitle" = "Usar %1$@ %2$@";
+"accountsMistralBlankKey" = "Introduce una clave de API.";
+"accountsMistralLegacyRoute" = "Tu models.json ya define Mistral. Quita esa entrada para iniciar sesión con una clave de Mistral.";
 "accountsPanelPlace" = "Cuenta %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go no encontró un plan Go activo para esta clave.";
 "accountsSavedResetBusy" = "Infinitary ya está usando un restablecimiento guardado en %1$@. Espera a que termine.";
@@ -842,6 +844,7 @@
 "cardFirstmateCrewOnlyChoose" = "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.";
 "cardFirstmateCrewOnlyOpen" = "Abrir Configuración";
 "cardFirstmateCrewOnlyTitle" = "Tu primer oficial pasó a %1$@";
+"cardFirstmateNoProviderSignIn" = "Tu primer oficial necesita una suscripción con la sesión iniciada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, Mistral con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.";
 "cardGateStripHeading" = "%1$@ deja que esta llamada detenida se ejecute una vez";
 "cardGateStripNote" = "Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.";
 "cardGotIt" = "Entendido";

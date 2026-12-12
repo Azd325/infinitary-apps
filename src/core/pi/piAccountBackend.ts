@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { getBuiltinModelDataGeneratedAt } from "@earendil-works/pi-ai/providers/all";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { isCustomApiProvider } from "@shared/customApi";
+import * as m from "@shared/i18n/messages.generated";
 import { BEDROCK_PROVIDER_ID, MISTRAL_PROVIDER_ID } from "@shared/providers";
 import {
   type AccountBackend,
@@ -155,9 +156,7 @@ export class PiAccountBackend implements AccountBackend {
       this.modelsPath &&
       readModelsJsonProviders(this.modelsPath).has(MISTRAL_PROVIDER_ID)
     )
-      throw new Error(
-        "Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.",
-      );
+      throw new Error(m.accountsMistralLegacyRoute());
     if (bedrock && this.activeBedrockLogin)
       throw new Error("Amazon Bedrock sign-in is already in progress.");
     if (bedrock) this.activeBedrockLogin = true;
@@ -196,7 +195,7 @@ export class PiAccountBackend implements AccountBackend {
           // Pi's key login keeps a blank answer and the vault would save the
           // row, so Mistral refuses it here.
           if (prompt.kind === "secret" && pastedKeyOnly && !answer.trim())
-            throw new Error("Enter an API key.");
+            throw new Error(m.accountsMistralBlankKey());
           return answer;
         },
         notify: (notice) => {
@@ -435,8 +434,19 @@ export class PiAccountBackend implements AccountBackend {
     return {
       via: "pi-runtime",
       authPath: authPathIn(account.dir),
-      modelsPath: this.modelsPath ?? modelsPathIn(account.dir),
+      modelsPath: this.modelsPathFor(account),
     };
+  }
+
+  /**
+   * The models.json an account's runtime and sessions read. A managed
+   * Mistral key never reads the shared one: it may define `mistral` with
+   * another origin, and a key sent there is a leak, however the file got
+   * that entry or whenever Pi reloads it (issue #692).
+   */
+  private modelsPathFor(account: AccountRef): string {
+    if (account.providerId === MISTRAL_PROVIDER_ID) return modelsPathIn(account.dir);
+    return this.modelsPath ?? modelsPathIn(account.dir);
   }
 
   forget(accountId: string): void {
@@ -453,7 +463,7 @@ export class PiAccountBackend implements AccountBackend {
     if (!pending) {
       pending = createRuntime(
         account.dir,
-        this.modelsPath,
+        account.providerId === MISTRAL_PROVIDER_ID ? undefined : this.modelsPath,
         this.onCatalogRefreshed,
         account.providerId === BEDROCK_PROVIDER_ID,
         this.bedrockUrl,

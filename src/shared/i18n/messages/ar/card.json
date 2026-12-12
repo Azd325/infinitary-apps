@@ -411,6 +411,7 @@
   "cardFirstmateCrewOnlyChoose": "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.",
   "cardFirstmateCrewOnlyOpen": "افتح الإعدادات",
   "cardFirstmateCrewOnlyTitle": "انتقل نائب القبطان إلى {model}",
+  "cardFirstmateNoProviderSignIn": "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.",
   "cardGateStripHeading": "{label} يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة",
   "cardGateStripNote": "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.",
   "cardGotIt": "فهمت",

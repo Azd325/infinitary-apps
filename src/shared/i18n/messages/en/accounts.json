@@ -396,6 +396,8 @@
   "accountsCustomApiUseProfileSizes": "Use these sizes",
   "accountsCustomApiUseProfileSizesFor": "Use these sizes for {name}",
   "accountsCustomApiUseTitle": "Use {name} {on}",
+  "accountsMistralBlankKey": "Enter an API key.",
+  "accountsMistralLegacyRoute": "Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.",
   "accountsPanelPlace": "Account {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go found no active Go plan for this key.",
   "accountsSavedResetBusy": "Infinitary is already using a saved reset on {account}. Wait for it to finish.",
