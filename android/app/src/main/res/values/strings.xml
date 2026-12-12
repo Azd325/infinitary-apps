@@ -1949,6 +1949,7 @@
     <string name="devicesPackageOnlyUpdate">If it runs Infinitary\'s Ubuntu package on Ubuntu 24.04 or 26.04, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.</string>
     <string name="devicesPackageOrderCard">It runs Infinitary\'s Ubuntu package. Update it asks for the password of its account there, here in Devices, then installs the new package over this connection, with no Remote Login.</string>
     <string name="devicesPackageOrderMatch">It runs Infinitary\'s Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.</string>
+    <string name="devicesPasswordFreeLine">From now on, to have Infinitary update it by itself with no password, run this once there:</string>
     <string name="devicesPhoneTailscaleOnlyPhone">A phone\'s own Tailscale is said only by that paired phone.</string>
     <string name="devicesPolicyStable">The organization that manages %1$s keeps it on stable releases, and Infinitary %2$s is an early release.</string>
     <string name="devicesPolicyStableNext">It updates once this computer runs a stable release.</string>
@@ -5946,6 +5947,8 @@
     <string name="settingsImageGenerationAllow">Allow %1$s for image generation</string>
     <string name="settingsImageGenerationCodexUses">Your Codex plan, counts on its allowance</string>
     <string name="settingsImageGenerationCodexWhere">Prompts and pictures go to OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Your Grok subscription, counts on its allowance</string>
+    <string name="settingsImageGenerationGrokWhere">Prompts and pictures go to xAI</string>
     <string name="settingsImageGenerationHeading">Image generation</string>
     <string name="settingsImageGenerationIntro">Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.</string>
     <string name="settingsImageGenerationSaveFailed">The Image generation list could not be saved. Try again.</string>
@@ -6694,6 +6697,11 @@
     <string name="settingsSecretsCopyUnavailable">Secrets could not copy this value. Nothing was copied.</string>
     <string name="settingsSecretsCopyUnknown">Secrets could not tell whether the value reached the clipboard. Copy something else to replace whatever is there.</string>
     <string name="settingsSecretsCopyValue">Copy value</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s use on %2$s</item>
+        <item quantity="other">%1$s uses on %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">This computer cannot confirm it is you, so allow each crewmate\'s use once from %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.</string>
     <string name="settingsSecretsCrewOffBody">It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep here stays, and your sign-ins in Integrations keep working.</string>
@@ -7932,6 +7940,25 @@
     <string name="updateLinuxInstallerNeeds">The system\'s installer stopped, so nothing changed. It could not install what this version needs: %1$s.</string>
     <string name="updateNotFollowed">This app no longer follows that version, so nothing was installed.</string>
     <string name="updateNotInstalled">The update could not be installed, so nothing changed.</string>
+    <string name="updatePasswordFreeAsk">From now on, install updates with no password</string>
+    <string name="updatePasswordFreeAskHint">Your password is asked this once. It lets this account run Infinitary\'s own updater, which installs only a newer package Infinitary published.</string>
+    <string name="updatePasswordFreeHelp">So its updates install with no password, run this once. It asks your password this once:</string>
+    <string name="updatePasswordFreeLine">On a computer with no screen, run this once to update with no password:</string>
+    <string name="updatePasswordFreeOn">Updates install with no password. This account may run Infinitary\'s own updater, which installs only a newer package Infinitary published.</string>
+    <string name="updatePasswordFreeTurnOff">Turn off</string>
+    <string name="updateRootAllowFailed">Infinitary could not turn on updates with no password, so nothing was installed.</string>
+    <string name="updateRootAsksAgain">This computer asks for your password for updates again, so nothing was installed. Install again to be asked.</string>
+    <string name="updateRootForeignRule">Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.</string>
+    <string name="updateRootNoBuild">The release source names no package this computer can install, so nothing was installed.</string>
+    <string name="updateRootNoPrompt">This computer could not ask for your password, so nothing was installed.</string>
+    <string name="updateRootNoSudo">This computer has no sudo, so updates keep asking for your password. Nothing was installed.</string>
+    <string name="updateRootNothingNewer">The release source publishes nothing newer on this channel now, so nothing was installed.</string>
+    <string name="updateRootPromptClosed">The password prompt was closed, so nothing was installed.</string>
+    <string name="updateRootRuleRefused">This computer\'s sudo refused the rule, so updates keep asking for your password. Nothing was installed.</string>
+    <string name="updateRootSourceUnreadable">Infinitary\'s updater could not read the release source. Check your connection and try again.</string>
+    <string name="updateRootStopped">The update stopped, so nothing changed. It said: %1$s</string>
+    <string name="updateRootStoppedSilent">The update stopped, so nothing changed.</string>
+    <string name="updateRootTurnOffFailed">Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: %1$s</string>
     <string name="updateSavingUntil">If work still runs at %1$s, it is stopped then and carries on after the update.</string>
     <string name="updateSourceAhead">This copy has commits that %1$s does not have, so it cannot move forward.</string>
     <string name="updateSourceAlreadyUpdating">This copy is already updating.</string>
@@ -7983,6 +8010,7 @@
     <string name="viewHomeUpdateNotBack">%1$s has not come back after the update. Someone needs to check it at the computer.</string>
     <string name="viewHomeUpdateNotNow">Not now</string>
     <string name="viewHomeUpdateOffered">%1$s has %2$s ready.</string>
+    <string name="viewHomeUpdatePasswordLine">Run this once on %1$s, and its updates install with no password, so Update works from here:</string>
     <string name="viewHomeUpdateRestarting">Restarting %1$s.</string>
     <string name="viewHomeUpdateResuming">%1$s is resuming work the update paused.</string>
     <string name="viewHomeUpdateRow">Infinitary on %1$s</string>

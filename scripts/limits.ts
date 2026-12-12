@@ -209,6 +209,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the pages the answer cited come first; the crewmate searches again with other words for more",
     },
   },
+  // INF-12002's approved plan: xAI's answer is read through "the bounded quota transport with a picture-sized reply limit".
+  "src/core/image/grokImage.ts": {
+    MAX_REPLY_BYTES: {
+      rests: "consent",
+      way: "an answer past 16 MB is read as a failed request, which the crewmate reads in fixed words and may ask again",
+    },
+  },
   // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
   "src/core/image/pictureFiles.ts": {
     MAX_REFERENCES: {
@@ -559,6 +566,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the address is refused in words naming 1024 to 65535; serve it on a higher port, or the administrator lifts restrictLoopbackMcp",
     },
     MCP_LOOPBACK_PORT_MAX: physical("no port is higher; the refusal names 1024 to 65535"),
+  },
+  "src/core/integrations/providers/mcp/store.ts": {
+    SCOPE_MAX: outside(
+      "an older build rejects a sign-ins file holding a longer scope; a longer granted scope is left out of the saved record, and the sign-in is kept and works",
+    ),
   },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),

@@ -319,6 +319,9 @@ Like every hands line's card, it goes up on an action that names a source carryi
 
 The lasting key, and a key the sign-in gave the app itself, are hidden Secrets entries labelled "<name> sign-in" and "<name> sign-in app"; the access key lives only in the app's memory.
 `mcp-sign-ins.json`, 0600 beside `mcp.json`, keeps each server's sign-in facts - where it signs in, renews and revokes, the app's id there, how it renews and the Secrets references - and no key.
+A scope longer than 2,048 characters is left out of that file: an older build rejects the whole file past that length, and a scope already saved longer than that is left out on read so the record stays.
+The file is read one sign-in at a time, so one record that does not fit costs only that server, and a record with a field this build does not know stays in the file unused.
+A file that is not a list of sign-ins is left as it is, and a sign-in made while it cannot be read is kept only for that run, so a later sign-in does not replace records this start could not see.
 Renewal runs through the `mcp-sign-in` broker inside Secrets with no card, as the sign-in's own use ("Keys"): before the access key runs out, and once when the server refuses a request; a renewal that hands a new lasting key replaces it in place.
 The server refusing the lasting key, or refusing a request again with a key just renewed, signs the row out: it shows "needs a sign-in again" with Sign in again on the row and in its menu (`inf:integrations:sign-in-again`), and a call answers that the captain signs in again in Settings.
 Signing in again keeps the action switches, ends Always allow on each action, and forgets the earlier sign-in once the new one is kept.

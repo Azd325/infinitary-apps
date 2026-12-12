@@ -1,4 +1,4 @@
-import type { AccountView } from "@shared/accounts";
+import type { AccountView, CredentialKind } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import type {
   CustomApiAddress,
@@ -85,6 +85,12 @@ export type AccountNow = {
   providerId: string;
   label: string;
   enabled: boolean;
+  /**
+   * Its sign-in's kind: a subscription's own sign-in or an API key. A Grok
+   * account without it is never read as a subscription, so it makes no
+   * picture (`imageAccountsOf`).
+   */
+  kind?: CredentialKind;
   /** A Claude account still on its computer's Terminal login, not a folder of its own. */
   onTerminalLogin: boolean;
   /** A Claude account on access set up for Claude Code, which has no sign-in to ask for. */

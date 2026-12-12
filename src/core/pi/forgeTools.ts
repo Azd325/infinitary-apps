@@ -425,7 +425,7 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
         },
         {
           description:
-            "Diagnose after reading the failed step and logs; external attribution needs untouched-main evidence and a separate owner. changedTest says whether your change adds or edits the failed test's code; such a test is never a suspected flake, so suspected-flake needs changedTest false.",
+            "Read the failed step and logs. For baseline-blocked, show the same failure on untouched main and name its separate owner; for a test, show that same test failing there. A test your change adds has no baseline: own-regression. changedTest means you added or edited the failing test; suspected-flake requires false.",
         },
       ),
     ),

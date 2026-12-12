@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -222,6 +223,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
 
     asking?.let { ask ->
         AlertDialog(
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
             onDismissRequest = { asking = null },
             containerColor = LocalPalette.current.panel,
             text = { Text(ask.sentence, style = PhoneFonts.callout, color = LocalPalette.current.text, modifier = Modifier.testTag("row-ask")) },

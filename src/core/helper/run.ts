@@ -210,6 +210,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     remoteSignal: () => remoteSignal,
     stopped: () => stopped,
     endAfterAnswer: (how) => endAfterAnswer(how),
+    policy: () => policyOwner,
   });
   const { checkingRollback, packageKind, canKeepCopy } = updates;
   const packaged = options.packaged ?? false;
@@ -713,6 +714,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     systemPackage: updates.systemPackage,
     packageKind,
     canKeepCopy,
+    updatesItself: updates.updatesItself,
     keepsOwnCopy: updates.keepsOwnCopy,
     // A home that reaches this computer through its own SSH connection is
     // dialed at the route its connection keeps now, never at the grant's

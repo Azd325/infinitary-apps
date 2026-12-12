@@ -1037,6 +1037,8 @@
   "settingsImageGenerationAllow": "允許 {source} 用於圖像生成",
   "settingsImageGenerationCodexUses": "你的 Codex 方案，計入其額度",
   "settingsImageGenerationCodexWhere": "提示詞和圖片傳送給 OpenAI",
+  "settingsImageGenerationGrokUses": "你的 Grok 訂閱，計入其額度",
+  "settingsImageGenerationGrokWhere": "提示詞和圖片傳送給 xAI",
   "settingsImageGenerationHeading": "圖像生成",
   "settingsImageGenerationIntro": "當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。",
   "settingsImageGenerationSaveFailed": "無法儲存圖像生成清單。請再試一次。",
@@ -1785,6 +1787,11 @@
   "settingsSecretsCopyUnavailable": "機密無法複製此值。沒有複製任何內容。",
   "settingsSecretsCopyUnknown": "機密無法確定值是否已到達剪貼簿。請複製其他內容來取代剪貼簿上的內容。",
   "settingsSecretsCopyValue": "複製值",
+  "settingsSecretsCountedEnded": "{state}：{uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "other": "{day} 使用 {count} 次"
+  },
   "settingsSecretsCrewElsewhere": "這台電腦無法確認是你本人，所以請從 {devices} 逐次允許船員的每次使用。",
   "settingsSecretsCrewOffAppImage": "請改用 .deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）或 Arch 安裝套件安裝 Infinitary，而不是 AppImage：它們都會安裝這項確認。",
   "settingsSecretsCrewOffBody": "它無法確認是你本人，而允許使用需要這項確認。你用「一律允許」儲存的使用仍會執行，你在這裡保存的內容會保留，整合中的登入也照常可用。",

@@ -24,6 +24,7 @@
   "viewHomeUpdateNotBack": "更新後 {name} 沒有恢復。需要有人在那台電腦上查看。",
   "viewHomeUpdateNotNow": "暫時不要",
   "viewHomeUpdateOffered": "{name} 已準備好 {version}。",
+  "viewHomeUpdatePasswordLine": "在 {name} 上執行一次以下命令，之後它的更新無需密碼即可安裝，也可以從這裡更新：",
   "viewHomeUpdateRestarting": "正在重新啟動 {name}。",
   "viewHomeUpdateResuming": "{name} 正在恢復更新暫停的工作。",
   "viewHomeUpdateRow": "{name} 上的 Infinitary",

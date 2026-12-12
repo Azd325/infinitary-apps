@@ -355,6 +355,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own update-and-restart consent in the update panel; a model cannot grant it",
   ],
+  "inf:update:password-free-off": [
+    "consent",
+    "The captain's own Turn off of updates with no password on the Version row; a model cannot choose it",
+  ],
   "inf:update:later": [
     "consent",
     "The captain's own Update later in the update panel, which lets an update go; a model cannot choose it",

@@ -92,6 +92,23 @@
         <multiText id="AutoReview_HardDeny" key="Software\Policies\Infinitary\autoReview" valueName="hard_deny" maxLength="2048" maxStrings="64" />
       </elements>
     </policy>
+    <policy name="Hooks" class="Both" displayName="$(string.Hooks)" explainText="$(string.Hooks_Explain)" presentation="$(presentation.Hooks)" key="Software\Policies\Infinitary">
+      <parentCategory ref="Infinitary" />
+      <supportedOn ref="SUPPORTED_INFINITARY" />
+      <elements>
+        <text id="Hooks_Json" valueName="hooks" required="true" maxLength="1000000" />
+      </elements>
+    </policy>
+    <policy name="AllowManagedHooksOnly" class="Both" displayName="$(string.AllowManagedHooksOnly)" explainText="$(string.AllowManagedHooksOnly_Explain)" key="Software\Policies\Infinitary" valueName="allowManagedHooksOnly">
+      <parentCategory ref="Infinitary" />
+      <supportedOn ref="SUPPORTED_INFINITARY" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
     <policy name="PolicyAddress" class="Both" displayName="$(string.PolicyAddress)" explainText="$(string.PolicyAddress_Explain)" presentation="$(presentation.PolicyAddress)" key="Software\Policies\Infinitary">
       <parentCategory ref="Infinitary" />
       <supportedOn ref="SUPPORTED_INFINITARY" />

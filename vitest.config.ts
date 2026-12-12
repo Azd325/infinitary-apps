@@ -127,6 +127,7 @@ const isolatedUnit = [
   // It counts card bodies read through a module mock of the card words reader (INF-3909).
   "src/core/tasks/taskTimeline.test.ts",
   "src/core/pi/accountVault.test.ts",
+  "src/core/pi/accountVault.cutOff.test.ts",
   "src/core/pi/classifierSession.realSession.test.ts",
   // Its account store's Claude list reader loads the Claude SDK, whose import
   // writes a process environment variable.

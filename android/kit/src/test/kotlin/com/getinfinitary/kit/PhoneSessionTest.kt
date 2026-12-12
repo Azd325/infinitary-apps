@@ -390,6 +390,40 @@ class PhoneSessionTest {
         assertEquals(file, picture.await().getOrThrow())
     }
 
+    /**
+     * A sent picture's read cut by a quick reconnect is asked again on the next reach, though the words never left In
+     * reach: the iPhone's rows read again on its contact, not its words (`PhoneSentRows.swift`).
+     */
+    @Test fun aSentPictureCutByAQuickReconnectIsAskedAgain() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        h.answer(first)
+        val sent = PhoneSentPictures(JsonPrimitive("ask-1"), listOf(PhoneSentPictures.Picture("p1", "buoy-survey.png", "image/png", 8)))
+        val picture = backgroundScope.async { h.session.sentPicture(sent, 1) }
+        runCurrent()
+        fun asked(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneRequest.`sentPicture`.raw }
+        assertEquals(JsonArray(listOf(JsonPrimitive("ask-1"), JsonPrimitive(1))), asked(first).single()["args"])
+        val reachedBefore = h.session.reachCount.value
+
+        val second = h.computer()
+        first.cancel(1001)
+        runCurrent()
+        h.welcome(second, 0, "reload")
+        h.answer(second)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+        // The count a row keys its reads again on rises though the words never left In reach.
+        assertEquals(reachedBefore + 1, h.session.reachCount.value)
+        assertFalse(picture.isCompleted)
+        val again = asked(second).single()
+        val ready = PhoneJson.obj("state" to JsonPrimitive("ready"), "mimeType" to JsonPrimitive("image/png"), "data" to JsonPrimitive("iVBORw0KGgo="))
+        second.frame("t" to "result", "id" to again["id"].whole, "ok" to true, "value" to ready)
+        runCurrent()
+        assertEquals(PhoneSentPictureRead("ready", "image/png", "iVBORw0KGgo="), picture.await())
+    }
+
     @Test fun aRemovedPhoneEndsACardFilesWait() = runTest {
         val h = harness()
         val computer = h.computer()

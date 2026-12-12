@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Consulta [Búsqueda web](/es/subscriptions-and-quota/#web-search).
 
 ## Imágenes que crea tu tripulación {#pictures-your-crew-makes}
 
-Cuando un tripulante crea una imagen, su indicación y las imágenes de referencia que nombra salen hacia OpenAI a través de tu plan de Codex, y la imagen vuelve.
+Cuando un tripulante crea una imagen, su indicación y las imágenes de referencia que nombra salen hacia OpenAI a través de tu plan de Codex o hacia xAI a través de tu suscripción de Grok, y la imagen vuelve.
 Nada más de tu proyecto va con ellas.
 Desactiva **Generación de imágenes** en Ajustes → **Inteligencia** y no sale nada.
 Consulta [Generación de imágenes](/es/subscriptions-and-quota/#image-generation).

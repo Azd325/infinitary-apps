@@ -213,6 +213,7 @@
   "devicesPackageOnlyUpdate": "Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、一等航海士がいるコンピューターの「デバイス」から「リモートログイン」経由でアップデートしてください。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。",
   "devicesPackageOrderCard": "Infinitary の Ubuntu パッケージを使っています。「アップデート」は、この「デバイス」でそのコンピューターのアカウントのパスワードを求め、この接続で新しいパッケージをインストールします。「リモートログイン」は使いません。",
   "devicesPackageOrderMatch": "Infinitary の Ubuntu パッケージを使っています。「合わせる」はそのコンピューターのアカウントのパスワードを求め、この接続で新しいパッケージをインストールします。「リモートログイン」は使いません。",
+  "devicesPasswordFreeLine": "今後 Infinitary がパスワードなしで自動的にアップデートできるよう、そのコンピューターでこれを一度実行してください:",
   "devicesPhoneTailscaleOnlyPhone": "電話のTailscaleの状態は、ペアリングされたその電話だけが伝えます。",
   "devicesPolicyStable": "{device} を管理する組織が安定版に固定しており、Infinitary {version} は早期リリースです。",
   "devicesPolicyStableNext": "このコンピューターが安定版を実行するとアップデートされます。",

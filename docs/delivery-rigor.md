@@ -108,7 +108,11 @@ An evidenced suspected flake may reserve a failed-job rerun with `check_change`'
 The host records the reservation with the failed run it found and refuses no later one: a second reservation, before or after a restart, replaces the standing one while the declaration history keeps both, and no count or allowance stands behind either.
 How many reruns a failure is worth is the agents' judgment from their guidance, never a host refusal.
 A suspected flake is only ever a test whose own code the change does not add or edit: `check_change` takes `changedTest`, the crewmate's typed answer, which its description says is false for a suspected flake (INF-840); the host records the answer and refuses nothing on it.
-A failure in the change's own test is its own regression, or baseline-blocked with untouched-main evidence for a test it edits.
+A failing test is baseline-blocked only with evidence of that same test failing on untouched main, not just a failing job with the same name.
+A test the change adds has no such baseline: the crewmate diagnoses its own regression and makes it pass for the work it owes.
+If the test needs work outside the change that is not built yet, the crewmate takes the new test out, hands it to the task building that work and reports the task key, filing a follow-up for deferred coverage only if none owns it.
+The story's Not done names the coverage left out; removal of a pre-existing test still follows the project's rules.
+The draft-journey case in `tests/fixtures/delivery-judgment/` exercises this choice on a disposable change.
 An operation, which ships no change and has no pull request, holds the same `check_change` for a workflow run it read: it records the diagnosis, reserves a rerun and declares a flake there, and refuses a pull request reading or a repair (`declareRunCheck`, INF-2146).
 The diagnosis's description asks a baseline failure for untouched-main reproduction evidence and a separately owned task, which the diagnosis names as its `dependencyTask`; the host refuses only a task outside the project or one that would close a wait loop.
 The first mate coordinates its dependency.

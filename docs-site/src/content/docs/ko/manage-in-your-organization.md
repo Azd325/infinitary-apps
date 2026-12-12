@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "fe1fe9169fc1f98c"
+    "bbf3e56dc9f5cee8"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
@@ -12,18 +12,20 @@ source:
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
+  "#run-your-organizations-hooks":
+    "b8d462f8e5666041"
   "#download-the-samples":
-    "fa3a47d931e6acec"
+    "056a924464d3f6ae"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "268959eea5ce0034"
+    "645ff194b2de3ae1"
   "#on-windows":
-    "cc08a05494671571"
+    "c23dbab501f94316"
   "#on-linux-or-as-a-file-on-any-computer":
-    "80a77d1f8206a809"
+    "eaa7155044bb5e4b"
   "#the-strictest-value-wins":
-    "65aaced47c9ada57"
+    "1318ffac50392861"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
@@ -31,7 +33,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "eb879657a89466bf"
+    "98a4862b3e42bdd3"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -53,11 +55,11 @@ source:
   "#infinitary-is-its-own-harness":
     "d9d106eb6360d399"
   "#carry-over-a-claude-code-or-codex-policy":
-    "dd00fae4fb2db494"
+    "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "69a757b7c5b15024"
+    "b094e23cbe728d2f"
 title: 조직에서 Infinitary 관리하기
-description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우저, 원격 접근, 진단, 각 사람의 사용량 보고를 Mac 프로파일, Windows 그룹 정책 또는 정책 파일로 끄고, 다른 기기가 컴퓨터를 조작하기 전에 허용을 받도록 하고, 선원들이 스스로 하는 범위를 제한하고, 사용량, 오류, 감사 로그를 자체 컬렉터로 보내요.
+description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우저, 원격 접근, 진단, 각 사람의 사용량 보고를 Mac 프로파일, Windows 그룹 정책 또는 정책 파일로 끄고, 다른 기기가 컴퓨터를 조작하기 전에 허용을 받도록 하고, 선원들이 스스로 하는 범위를 제한하고, 선원들의 각 동작 전에 자체 훅을 실행하고, 사용량, 오류, 감사 로그를 자체 컬렉터로 보내요.
 ---
 
 이 페이지는 Infinitary가 실행되는 컴퓨터의 관리자를 위한 거예요.
@@ -160,14 +162,59 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 모든 곳의 규칙이 합쳐져요.
 각 목록은 규칙을 최대 64개, 모든 목록을 합쳐 최대 16,000자까지 담을 수 있고, 이를 넘으면 규칙을 절대 자르지 않으므로 **자동 검토**가 허용되지 않아요.
 
+## 조직의 훅 실행하기 {#run-your-organizations-hooks}
+
+훅은 선원이 하는 각 동작을 실행 전이나 후에 확인하고, 멈출 수 있는 명령이에요.
+`hooks`는 조직의 훅을 설정해요. 형식이 Claude Code 자체의 `hooks` 설정과 같아서, 조직이 이미 Claude Code에 주는 훅을 그대로 옮겨 올 수 있어요.
+조직의 훅은 각 사람의 훅보다 먼저, 다루는 모든 동작에서, 선원들이 쓰는 모든 모델에서 실행돼요. 그 사람이 **훅**을 켰는지는 상관없어요.
+`allowManagedHooksOnly`를 `true`로 설정하면 조직의 훅만 남아요. 각 사람의 훅과 그 사람의 프로젝트 훅은 더 이상 실행되지 않고, 설정의 **훅**은 **꺼짐**으로 표시되며 이 키가 없어질 때까지 바꿀 수 없어요.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+각 이벤트에는 훅 그룹이 들어 있고, 각 그룹의 `matcher`는 모든 모델에서 그 그룹이 다루는 동작을 지정해요. 예를 들어 셸 명령에는 `Bash`, 편집과 새 파일에는 `Edit|Write`를 써요.
+Infinitary는 동작 전인 `PreToolUse`와 동작 후인 `PostToolUse`에서 `command` 훅을 실행해요. 다른 이벤트나 유형의 훅은 설정에 실행되지 않는 훅으로 표시돼요.
+훅은 Claude Code에서와 같은 방식으로 답해요. 동작 전에는 종료 코드 2나 `deny`가 동작을 멈추고, `ask`는 그 사람이 허용할 때까지 동작을 보류해요. 동작 후에는 종료 코드 2나 `block`이 결과를 실패로 처리해요.
+시작할 수 없거나 초 단위의 `timeout`(생략하면 60)을 넘겨 실행되는 훅은 동작을 멈추거나, 동작 후라면 그 결과를 실패로 처리해요.
+
+훅이 실행하는 프로그램은 관리자만 쓸 수 있는 폴더에 절대 경로로 설치하세요. 프로그램을 바꿀 수 있는 사람이 훅이 하는 일을 정하기 때문이에요.
+Infinitary가 적힌 그대로 실행할 수 없는 훅은 다루는 모든 동작을 멈추므로, 실수가 있어도 동작이 그냥 통과하지 않아요. 예를 들어 절대 경로 없이 적은 프로그램이나 스크립트, 프로젝트 폴더에 있는 파일, 정규 표현식이 아닌 `matcher`, 1초에서 600초 사이가 아닌 `timeout`이 그래요.
+Infinitary는 Claude Code의 `if` 필터를 읽지 않으므로, 이 필터가 있는 훅은 `matcher`가 다루는 모든 동작에서 실행돼요.
+
+모든 곳의 훅은 합쳐지고, 몇 곳에서 같은 훅을 적어도 각 훅은 한 번만 실행돼요.
+읽을 수 없는 곳은 훅을 추가하지 않고 `allowManagedHooksOnly`를 켜요.
+작업이 그 사람의 다른 컴퓨터에서 실행되면, 그 컴퓨터 자체 정책의 훅도 거기서 실행돼요.
+Claude에서는 Claude Code 자체의 관리형 설정에도 있는 훅을 Claude Code에 맡기고, Claude Code가 자체 규칙에 따라 한 번 실행해요. 이때 그 훅은 그 사람의 훅보다 먼저가 아니라 나란히 실행돼요.
+
+각 샘플에 두 키가 모두 들어 있어요. Mac 프로파일에서는 두 키를 감싼 주석 두 줄을 삭제하고, Windows에서는 **Run your organization's hooks**(조직의 훅 실행)를 사용으로 설정해 훅을 한 줄의 JSON 텍스트로 넣고 **Run only your organization's hooks**(조직의 훅만 실행)도 사용으로 설정하고, 파일을 쓸 때는 `hooks.json`을 `managed-policy.d`에 추가하세요.
+샘플의 명령은 설치한 프로그램의 경로로 바꾸세요. 그곳에 프로그램이 있기 전까지 샘플 훅은 모든 셸 명령을 멈춰요.
+
 ## 샘플 내려받기 {#download-the-samples}
 
 각 샘플은 다섯 스위치를 모두 `true`로 설정하고, **자동 검토**와 **먼저 묻기**만 허용하며, 검토 목록마다 예시 규칙을 하나씩 넣어 둬요.
 해당 부분을 켜 두려면 키를 삭제하거나 스위치를 `false`로 설정하고, 예시 규칙은 내 규칙으로 바꾸세요.
+각 샘플에는 조직의 훅 예시도 들어 있는데, 그 훅이 실행하는 프로그램을 설치할 때까지 나머지와 따로 떼어 두었어요([조직의 훅 실행하기](#run-your-organizations-hooks)).
 
 - [Mac 구성 프로파일](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Windows 관리 템플릿](/policy/Infinitary.admx) (`Infinitary.admx`)과 [영어 언어 파일](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [정책 파일](/policy/managed-policy.json) (`managed-policy.json`)과, 그 `managed-policy.d` 폴더에 넣을 [정책 주소 파일](/policy/managed-policy.d/policy-address.json) 및 휴대폰과 다른 컴퓨터에서의 작업을 허용하는 [원격 접근 목록 파일](/policy/managed-policy.d/remote-access.json)
+- [정책 파일](/policy/managed-policy.json) (`managed-policy.json`)과, 그 `managed-policy.d` 폴더에 넣을 [훅 파일](/policy/managed-policy.d/hooks.json), [정책 주소 파일](/policy/managed-policy.d/policy-address.json) 및 휴대폰과 다른 컴퓨터에서의 작업을 허용하는 [원격 접근 목록 파일](/policy/managed-policy.d/remote-access.json)
 
 ## 정책이 있는 곳 {#where-the-policy-lives}
 
@@ -187,7 +234,7 @@ Infinitary는 아래 중 정책이 있는 모든 곳을 시작할 때마다, 그
 ### Mac에서 {#on-a-mac}
 
 `infinitary.mobileconfig`를 기기 관리 서비스에 사용자 지정 프로파일로 올리고, 관리하는 Mac에 할당하세요.
-프로파일의 설정 페이로드 유형은 `com.getinfinitary.infinitary`이고, 키는 위의 키로, 각 스위치는 `<true/>` 또는 `<false/>`, `allowedApprovalModes`는 모드를 담은 `<string>`의 `<array>`, `autoReview`는 목록 이름을 키로 하는 `<dict>`이며 그 값은 각각 규칙을 담은 `<string>`의 `<array>`예요.
+프로파일의 설정 페이로드 유형은 `com.getinfinitary.infinitary`이고, 키는 위의 키로, 각 스위치는 `<true/>` 또는 `<false/>`, `allowedApprovalModes`는 모드를 담은 `<string>`의 `<array>`, `autoReview`는 목록 이름을 키로 하는 `<dict>`이며 그 값은 각각 규칙을 담은 `<string>`의 `<array>`, `hooks`는 이벤트를 키로 하는 `<dict>`이며 그 값은 각각 그룹을 담은 `<dict>`의 `<array>`예요.
 Mac 한 대에서 시험해 보려면 파일을 연 다음, 시스템 설정 → **일반** → **기기 관리**에서 관리자 암호로 승인하세요.
 한 계정에 설치한 프로파일은 그 계정에만 적용돼요.
 
@@ -196,8 +243,8 @@ Mac 한 대에서 시험해 보려면 파일을 연 다음, 시스템 설정 →
 `Infinitary.admx`를 `C:\Windows\PolicyDefinitions`에, `Infinitary.adml`을 `C:\Windows\PolicyDefinitions\en-US`에 복사하거나, 도메인의 중앙 저장소에 복사하세요.
 그러면 정책이 컴퓨터 구성과 사용자 구성 모두에서 **관리 템플릿** → **Infinitary** 아래에 나타나요.
 **사용**은 값 `1`을 써서 해당 부분을 끄고, **사용 안 함**은 `0`을 써서 아무것도 끄지 않아요.
-**Limit the crew's approval modes**(선원들의 승인 모드 제한)에는 허용할 모드를 한 줄에 하나씩, **Automatic review rules**(자동 검토 규칙)에는 각 목록의 규칙을 한 줄에 하나씩 넣어요.
-템플릿 없이 하려면 두 정책 키 중 하나 아래에 각 스위치를 값이 `1`인 `REG_DWORD`로, `allowedApprovalModes`를 모드의 `REG_MULTI_SZ`로, `autoReview`를 목록마다 목록 이름을 딴 규칙의 `REG_MULTI_SZ`를 하나씩 담은 하위 키로 직접 설정하세요.
+**Limit the crew's approval modes**(선원들의 승인 모드 제한)에는 허용할 모드를 한 줄에 하나씩, **Automatic review rules**(자동 검토 규칙)에는 각 목록의 규칙을 한 줄에 하나씩, **Run your organization's hooks**(조직의 훅 실행)에는 설명에 나온 대로 훅을 한 줄의 JSON 텍스트로 넣어요.
+템플릿 없이 하려면 두 정책 키 중 하나 아래에 각 스위치를 값이 `1`인 `REG_DWORD`로, `allowedApprovalModes`를 모드의 `REG_MULTI_SZ`로, `autoReview`를 목록마다 목록 이름을 딴 규칙의 `REG_MULTI_SZ`를 하나씩 담은 하위 키로, `hooks`를 훅의 JSON 텍스트를 담은 `REG_SZ`로 직접 설정하세요.
 
 ### Linux에서, 또는 어느 컴퓨터에서나 파일로 {#on-linux-or-as-a-file-on-any-computer}
 
@@ -208,7 +255,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-이 파일은 위의 키로 이루어진 JSON 객체로, 각 스위치는 `true` 또는 `false`, `allowedApprovalModes`는 모드의 배열, `autoReview`는 네 목록으로 된 객체이며 각 목록은 규칙의 배열이에요.
+이 파일은 위의 키로 이루어진 JSON 객체로, 각 스위치는 `true` 또는 `false`, `allowedApprovalModes`는 모드의 배열, `autoReview`는 네 목록으로 된 객체이며 각 목록은 규칙의 배열, `hooks`는 Claude Code 설정과 같은 방식으로 적은 이벤트의 객체예요.
 정책 파일을 삭제할 수 있는 사람은 정책을 풀 수 있으므로, 폴더와 그 안의 파일은 관리자만 쓸 수 있게 하세요.
 Windows에서는 `C:\ProgramData\Infinitary`를 직접 만들고 일반 사용자에게는 읽기 권한만 주세요. 그렇지 않으면 어떤 계정이든 그 폴더를 만들어 안의 내용을 소유할 수 있어요.
 
@@ -216,7 +263,7 @@ Windows에서는 `C:\ProgramData\Infinitary`를 직접 만들고 일반 사용�
 
 여러 곳에서 같은 키를 설정하면 가장 엄격한 값이 우선해요. 어느 한 곳이라도 끄면 그 부분은 꺼져요.
 키를 `false`로 설정한 곳이 다른 곳에서 끈 것을 다시 켜는 일은 없으므로, 설정을 풀려면 그 설정이 있는 모든 곳에서 삭제하는 수밖에 없어요.
-`allowedApprovalModes`는 그 키를 설정한 모든 곳이 나열한 모드만 계속 허용되고, `autoReview`는 모든 곳의 규칙을 합쳐요.
+`allowedApprovalModes`는 그 키를 설정한 모든 곳이 나열한 모드만 계속 허용되고, `autoReview`는 모든 곳의 규칙을, `hooks`는 모든 곳의 훅을 합쳐요.
 
 정책은 있지만 전체를 읽을 수 없는 곳, 예를 들어 올바른 JSON이 아닌 파일이나 형식이 잘못된 값은 모든 부분을 끄고 **먼저 묻기**만 허용한 것으로 간주돼요.
 설정에서 그곳을 알려 주므로 어디를 고쳐야 할지 알 수 있어요.
@@ -289,6 +336,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 허용이 필수이면 해당 줄에 규칙이 표시되고, 유효한 허용이 하나씩 나열되며 옆에 **모든 허용 끝내기**가 있어요.
 - 승인 모드가 제한되어 있으면 설정 → **일반**의 **선원들의 동작**은 모든 모드를 보여 주지만 허용된 모드만 고를 수 있게 하고, 고른 모드가 허용되지 않으면 선원들이 어떤 모드로 일하는지 알려 줘요.
   **조직에서 설정함**에는 허용된 모드와 각 검토 목록에 든 규칙 수가 나와요.
+- 훅이 설정되어 있으면 설정 → **일반**의 **훅**에서 **조직에서 설정함** 아래에 조직의 훅이 읽기 전용으로 나오고, 각각 명령, 제한 시간, 설정된 곳, 실행 여부가 함께 표시돼요.
+  조직의 훅만 허용되면 **훅**은 그것을 설정한 곳과 함께 **꺼짐**으로 표시되고, 그 사람의 훅은 켜거나 바꿀 수 없어요.
 
 일반의 나머지 항목은 [설정](/ko/settings/#general)을, 각 부분이 보내는 내용은 [컴퓨터 밖으로 나가는 것](/ko/what-leaves-your-computer/)을 보세요.
 
@@ -490,6 +539,10 @@ Infinitary는 다른 프로그램, 즉 Infinitary 안의 Pi와 그 사람이 설
   - Infinitary: 모든 모델에서 모든 동작 전에 하는 한 번의 확인으로, 선원 자신의 사본 안에서의 읽기와 편집은 실행되고 나머지는 승인 모드가 정해요.
   - Claude Code: `PreToolUse` 훅과 권한 규칙(`permissions.allow`, `ask`, `deny`).
   - Codex: 승인 정책과 샌드박스.
+- **각 동작을 확인하는 훅**
+  - Infinitary: Claude Code 형식의 `hooks`와 `allowManagedHooksOnly`, 모든 모델에 적용돼요.
+  - Claude Code: 관리형 설정의 `hooks`와 `allowManagedHooksOnly`.
+  - Codex: 해당하는 것이 없어요.
 - **선원들이 건드릴 수 있는 것**
   - Infinitary: 각 선원은 프로젝트의 자기 사본에서 작업하고, Infinitary에는 자체 샌드박스가 없어요.
   - Claude Code: `sandbox`와 권한 규칙.
@@ -518,7 +571,7 @@ Codex의 requirements는 읽지 않아요. Codex 모델은 Pi를 통해 Infinita
 Infinitary가 모델을 실행할 때 거치는 프로그램 중 두 개는 자체 회사 정책을 가진 완전한 프로그램으로, Infinitary가 무엇을 요청하든 모든 대화 안에서 그 정책을 적용해요.
 둘 중 하나에서 실행되는 모델은 이 페이지의 정책과 그 프로그램의 정책, 두 가지를 따르고, Pi를 거치는 모델은 이 페이지의 정책만 따라요.
 
-- **Claude Code**는 모든 대화에서 관리형 설정을 읽어요. `deny`와 `ask` 규칙, 샌드박스, MCP 서버 목록, 자동 모드의 `autoMode` 규칙, 받아들이는 권한 모드예요.
+- **Claude Code**는 모든 대화에서 관리형 설정을 읽어요. `deny`와 `ask` 규칙, 훅, 샌드박스, MCP 서버 목록, 자동 모드의 `autoMode` 규칙, 받아들이는 권한 모드예요.
   Infinitary는 그 설정이 허용하는 모드만 요청해요. 허용되면 권한 우회, 아니면 자동 모드, 그것도 아니면 먼저 묻기 모드이고, 이 모드에서는 읽기와 선원 자신의 사본 안에서의 편집을 뺀 모든 동작이 카드에서 그 사람의 허락을 기다려요.
   Claude Code가 사람에게 맡기려고 멈춰 둔 동작은 카드에서 그 사람이 허락한 뒤에만 실행돼요.
   Claude Code 정책이 자동 모드를 강제하면 Claude 자체의 검토자가 각 동작을 판단하고, 내 `autoReview` 규칙은 그 검토자에게 `autoMode` 설정으로 전달되며, Infinitary의 검토자에게는 따로 묻지 않으므로 검토가 두 번 겹치지 않아요.

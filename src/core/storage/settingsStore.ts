@@ -198,7 +198,10 @@ const savedWebSearchSchema = z.looseObject({
 type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
 
 /** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
-const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
+const savedImageGenerationSchema = z.looseObject({
+  codex: z.boolean().optional(),
+  grok: z.boolean().optional(),
+});
 
 /**
  * An added search service as saved under `web-search-services`: its key's
@@ -960,8 +963,11 @@ export class SettingsStore {
    */
   getImageGeneration(): ImageGenerationChoice {
     const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
-    const codex = parsed.success ? parsed.data.codex : undefined;
-    return codex === undefined ? {} : { codex };
+    const saved = parsed.success ? parsed.data : {};
+    return {
+      ...(saved.codex !== undefined ? { codex: saved.codex } : {}),
+      ...(saved.grok !== undefined ? { grok: saved.grok } : {}),
+    };
   }
 
   setImageGenerationRow(row: ImageGenerationRow, allowed: boolean): ImageGenerationChoice {

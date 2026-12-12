@@ -4225,13 +4225,13 @@ ${content.join("\n")}
       external: params?.external ?? void 0
     };
   }
-  function handleUnrepresentable(schema, ctx, json, params, message) {
+  function handleUnrepresentable(schema, ctx, json2, params, message) {
     const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
     if (result === "any")
       return false;
     if (result === void 0 || result === "throw")
       throw new Error(message);
-    Object.assign(json, result);
+    Object.assign(json2, result);
     return true;
   }
   function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
@@ -4467,12 +4467,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return folded;
   }
-  function foldIntersection(json) {
-    const allOf = json.allOf;
+  function foldIntersection(json2) {
+    const allOf = json2.allOf;
     if (!Array.isArray(allOf) || allOf.length < 2)
       return;
     for (const key of FOLDABLE_KEYS)
-      if (key in json)
+      if (key in json2)
         return;
     const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
     let folded = null;
@@ -4491,8 +4491,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     if (!folded)
       return;
-    delete json.allOf;
-    assignProps(json, folded);
+    delete json2.allOf;
+    assignProps(json2, folded);
   }
   function finalize(ctx, schema) {
     const root2 = ctx.seen.get(schema);
@@ -4574,20 +4574,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (ctx.intersections.length) {
         const carriers = /* @__PURE__ */ new Map();
         for (const seen of ctx.seen.values()) {
-          for (const json of [seen.schema, seen.def]) {
-            const allOf = json?.allOf;
+          for (const json2 of [seen.schema, seen.def]) {
+            const allOf = json2?.allOf;
             if (!Array.isArray(allOf))
               continue;
             const existing = carriers.get(allOf);
             if (existing)
-              existing.push(json);
+              existing.push(json2);
             else
-              carriers.set(allOf, [json]);
+              carriers.set(allOf, [json2]);
           }
         }
         for (const allOf of ctx.intersections) {
-          for (const json of carriers.get(allOf) ?? [])
-            foldIntersection(json);
+          for (const json2 of carriers.get(allOf) ?? [])
+            foldIntersection(json2);
         }
       }
     }
@@ -4819,29 +4819,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const exactPattern = (p) => exactPatterns.get(p) ?? p;
   const stringProcessor = (schema, ctx, _json, _params) => {
-    const json = _json;
-    json.type = "string";
+    const json2 = _json;
+    json2.type = "string";
     const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
     if (typeof minimum === "number")
-      json.minLength = minimum;
+      json2.minLength = minimum;
     if (typeof maximum === "number")
-      json.maxLength = maximum;
+      json2.maxLength = maximum;
     if (format) {
-      json.format = formatMap[format] ?? format;
-      if (json.format === "")
-        delete json.format;
+      json2.format = formatMap[format] ?? format;
+      if (json2.format === "")
+        delete json2.format;
       if (format === "time" || laxFormat) {
-        delete json.format;
+        delete json2.format;
       }
     }
     if (contentEncoding)
-      json.contentEncoding = contentEncoding;
+      json2.contentEncoding = contentEncoding;
     if (patterns && patterns.size > 0) {
       const patternList = [...patterns].map(exactPattern);
       if (patternList.length === 1)
-        json.pattern = patternList[0].source;
+        json2.pattern = patternList[0].source;
       else if (patternList.length > 1) {
-        json.allOf = [
+        json2.allOf = [
           ...patternList.map((regex) => ({
             ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
             pattern: regex.source
@@ -4851,31 +4851,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   };
   const numberProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
-    json.type = isInt ? "integer" : "number";
+    json2.type = isInt ? "integer" : "number";
     const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
     const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
     const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
     if (exMin) {
       if (legacy) {
-        json.minimum = exclusiveMinimum;
-        json.exclusiveMinimum = true;
+        json2.minimum = exclusiveMinimum;
+        json2.exclusiveMinimum = true;
       } else {
-        json.exclusiveMinimum = exclusiveMinimum;
+        json2.exclusiveMinimum = exclusiveMinimum;
       }
     } else if (typeof minimum === "number") {
-      json.minimum = minimum;
+      json2.minimum = minimum;
     }
     if (exMax) {
       if (legacy) {
-        json.maximum = exclusiveMaximum;
-        json.exclusiveMaximum = true;
+        json2.maximum = exclusiveMaximum;
+        json2.exclusiveMaximum = true;
       } else {
-        json.exclusiveMaximum = exclusiveMaximum;
+        json2.exclusiveMaximum = exclusiveMaximum;
       }
     } else if (typeof maximum === "number") {
-      json.maximum = maximum;
+      json2.maximum = maximum;
     }
     if (multipleOf) {
       const divisors = /* @__PURE__ */ new Set();
@@ -4883,61 +4883,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (Number.isFinite(divisor) && divisor !== 0)
           divisors.add(Math.abs(divisor));
         else
-          handleUnrepresentable(schema, ctx, json, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
+          handleUnrepresentable(schema, ctx, json2, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
       }
       const [first, ...rest] = divisors;
       if (first !== void 0)
-        json.multipleOf = first;
+        json2.multipleOf = first;
       if (rest.length)
-        json.allOf = [...json.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
+        json2.allOf = [...json2.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
     }
   };
-  const booleanProcessor = (_schema, _ctx, json, _params) => {
-    json.type = "boolean";
+  const booleanProcessor = (_schema, _ctx, json2, _params) => {
+    json2.type = "boolean";
   };
-  const nullProcessor = (_schema, ctx, json, _params) => {
+  const nullProcessor = (_schema, ctx, json2, _params) => {
     if (ctx.target === "openapi-3.0") {
-      json.type = "string";
-      json.nullable = true;
-      json.enum = [null];
+      json2.type = "string";
+      json2.nullable = true;
+      json2.enum = [null];
     } else {
-      json.type = "null";
+      json2.type = "null";
     }
   };
-  const undefinedProcessor = (schema, ctx, json, params) => {
-    handleUnrepresentable(schema, ctx, json, params, "Undefined cannot be represented in JSON Schema");
+  const undefinedProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Undefined cannot be represented in JSON Schema");
   };
-  const neverProcessor = (_schema, _ctx, json, _params) => {
-    json.not = {};
+  const neverProcessor = (_schema, _ctx, json2, _params) => {
+    json2.not = {};
   };
   const unknownProcessor = (_schema, _ctx, _json, _params) => {
   };
-  const enumProcessor = (schema, _ctx, json, _params) => {
+  const enumProcessor = (schema, _ctx, json2, _params) => {
     const def = schema._zod.def;
     const values = getEnumValues(def.entries);
     if (values.length === 0) {
-      json.not = {};
+      json2.not = {};
       return;
     }
     if (values.every((v) => typeof v === "number"))
-      json.type = "number";
+      json2.type = "number";
     if (values.every((v) => typeof v === "string"))
-      json.type = "string";
-    json.enum = values;
+      json2.type = "string";
+    json2.enum = values;
   };
-  const literalProcessor = (schema, ctx, json, params) => {
+  const literalProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     if (def.values.length === 0) {
-      json.not = {};
+      json2.not = {};
       return;
     }
     const vals = [];
     for (const val of def.values) {
       if (val === void 0) {
-        if (handleUnrepresentable(schema, ctx, json, params, "Literal `undefined` cannot be represented in JSON Schema"))
+        if (handleUnrepresentable(schema, ctx, json2, params, "Literal `undefined` cannot be represented in JSON Schema"))
           return;
       } else if (typeof val === "bigint") {
-        if (handleUnrepresentable(schema, ctx, json, params, "BigInt literals cannot be represented in JSON Schema"))
+        if (handleUnrepresentable(schema, ctx, json2, params, "BigInt literals cannot be represented in JSON Schema"))
           return;
         vals.push(Number(val));
       } else {
@@ -4947,40 +4947,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (vals.length === 0) ;
     else if (vals.length === 1) {
       const val = vals[0];
-      json.type = val === null ? "null" : typeof val;
+      json2.type = val === null ? "null" : typeof val;
       if (ctx.target === "draft-04" || ctx.target === "openapi-3.0") {
-        json.enum = [val];
+        json2.enum = [val];
       } else {
-        json.const = val;
+        json2.const = val;
       }
     } else {
       if (vals.every((v) => typeof v === "number"))
-        json.type = "number";
+        json2.type = "number";
       if (vals.every((v) => typeof v === "string"))
-        json.type = "string";
+        json2.type = "string";
       if (vals.every((v) => typeof v === "boolean"))
-        json.type = "boolean";
+        json2.type = "boolean";
       if (vals.every((v) => v === null))
-        json.type = "null";
-      json.enum = vals;
+        json2.type = "null";
+      json2.enum = vals;
     }
   };
-  const customProcessor = (schema, ctx, json, params) => {
-    handleUnrepresentable(schema, ctx, json, params, "Custom types cannot be represented in JSON Schema");
+  const customProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Custom types cannot be represented in JSON Schema");
   };
-  const transformProcessor = (schema, ctx, json, params) => {
-    handleUnrepresentable(schema, ctx, json, params, "Transforms cannot be represented in JSON Schema");
+  const transformProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Transforms cannot be represented in JSON Schema");
   };
   const arrayProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
     const { minimum, maximum } = aggregateChecks(schema);
     if (typeof minimum === "number")
-      json.minItems = minimum;
+      json2.minItems = minimum;
     if (typeof maximum === "number")
-      json.maxItems = maximum;
-    json.type = "array";
-    json.items = processSchema(def.element, ctx, {
+      json2.maxItems = maximum;
+    json2.type = "array";
+    json2.items = processSchema(def.element, ctx, {
       ...params,
       path: [...params.path, "items"]
     });
@@ -4996,17 +4996,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return schema._zod.optin;
   }
   const objectProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
     const shape = def.shape;
     const symbolKeys = Object.getOwnPropertySymbols(shape);
-    if (symbolKeys.length && handleUnrepresentable(schema, ctx, json, params, "Symbol keys cannot be represented in JSON Schema")) {
+    if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
       return;
     }
-    json.type = "object";
-    json.properties = {};
+    json2.type = "object";
+    json2.properties = {};
     for (const key in shape) {
-      assignProp(json.properties, key, processSchema(shape[key], ctx, {
+      assignProp(json2.properties, key, processSchema(shape[key], ctx, {
         ...params,
         path: [...params.path, "properties", key]
       }));
@@ -5019,21 +5019,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     }
     if (requiredKeys.length > 0) {
-      json.required = requiredKeys;
+      json2.required = requiredKeys;
     }
     if (def.catchall?._zod.def.type === "never") {
-      json.additionalProperties = false;
+      json2.additionalProperties = false;
     } else if (!def.catchall) {
       if (ctx.io === "output")
-        json.additionalProperties = false;
+        json2.additionalProperties = false;
     } else if (def.catchall) {
-      json.additionalProperties = processSchema(def.catchall, ctx, {
+      json2.additionalProperties = processSchema(def.catchall, ctx, {
         ...params,
         path: [...params.path, "additionalProperties"]
       });
     }
   };
-  const unionProcessor = (schema, ctx, json, params) => {
+  const unionProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     const isExclusive = def.inclusive === false;
     const options = def.options.map((x, i) => processSchema(x, ctx, {
@@ -5041,12 +5041,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       path: [...params.path, isExclusive ? "oneOf" : "anyOf", i]
     }));
     if (isExclusive) {
-      json.oneOf = options;
+      json2.oneOf = options;
     } else {
-      json.anyOf = options;
+      json2.anyOf = options;
     }
   };
-  const intersectionProcessor = (schema, ctx, json, params) => {
+  const intersectionProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     const a = processSchema(def.left, ctx, {
       ...params,
@@ -5061,13 +5061,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       ...isSimpleIntersection(a) ? a.allOf : [a],
       ...isSimpleIntersection(b) ? b.allOf : [b]
     ];
-    json.allOf = allOf;
+    json2.allOf = allOf;
     ctx.intersections.push(allOf);
   };
   const tupleProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
-    json.type = "array";
+    json2.type = "array";
     const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
     const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
     const prefixItems = def.items.map((x, i) => processSchema(x, ctx, {
@@ -5089,70 +5089,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const maxItems = def.items.length;
     const isClosed = !def.rest;
     if (ctx.target === "draft-2020-12") {
-      json.prefixItems = prefixItems;
+      json2.prefixItems = prefixItems;
       if (isClosed) {
-        json.items = false;
+        json2.items = false;
       } else if (rest) {
-        json.items = rest;
+        json2.items = rest;
       }
       if (minItems > 0)
-        json.minItems = minItems;
+        json2.minItems = minItems;
       if (isClosed)
-        json.maxItems = maxItems;
+        json2.maxItems = maxItems;
     } else if (ctx.target === "openapi-3.0") {
-      json.items = {
+      json2.items = {
         anyOf: prefixItems
       };
       if (rest) {
-        json.items.anyOf.push(rest);
+        json2.items.anyOf.push(rest);
       }
       if (minItems > 0)
-        json.minItems = minItems;
+        json2.minItems = minItems;
       if (isClosed)
-        json.maxItems = maxItems;
+        json2.maxItems = maxItems;
     } else {
-      json.items = prefixItems;
+      json2.items = prefixItems;
       if (isClosed) {
-        json.additionalItems = false;
+        json2.additionalItems = false;
       } else if (rest) {
-        json.additionalItems = rest;
+        json2.additionalItems = rest;
       }
       if (minItems > 0)
-        json.minItems = minItems;
+        json2.minItems = minItems;
       if (isClosed)
-        json.maxItems = maxItems;
+        json2.maxItems = maxItems;
     }
     const { minimum, maximum } = aggregateChecks(schema);
     if (typeof minimum === "number")
-      json.minItems = minimum;
+      json2.minItems = minimum;
     if (typeof maximum === "number")
-      json.maxItems = maximum;
+      json2.maxItems = maximum;
   };
-  function stringifyKeyNames(bySchema, json, visited) {
-    if (json.$ref) {
-      if (visited.has(json))
-        return json;
-      visited.add(json);
-      const def = bySchema.get(json)?.def;
+  function stringifyKeyNames(bySchema, json2, visited) {
+    if (json2.$ref) {
+      if (visited.has(json2))
+        return json2;
+      visited.add(json2);
+      const def = bySchema.get(json2)?.def;
       if (!def)
-        return json;
+        return json2;
       const inlined = stringifyKeyNames(bySchema, def, visited);
-      return inlined === def ? json : inlined;
+      return inlined === def ? json2 : inlined;
     }
     for (const keyword of ["anyOf", "oneOf"]) {
-      const branches = json[keyword];
+      const branches = json2[keyword];
       if (!Array.isArray(branches))
         continue;
       const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
       if (mapped.some((branch, i) => branch !== branches[i]))
-        json = { ...json, [keyword]: mapped };
+        json2 = { ...json2, [keyword]: mapped };
     }
-    const types = Array.isArray(json.type) ? json.type : [json.type];
+    const types = Array.isArray(json2.type) ? json2.type : [json2.type];
     const numericType = !types.includes("string") && types.some((t) => t === "number" || t === "integer");
-    const values = json.enum ?? (json.const !== void 0 ? [json.const] : void 0);
+    const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
     if (!numericType && !values?.some((v) => typeof v === "number"))
-      return json;
-    const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json;
+      return json2;
+    const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json2;
     if (rest.enum)
       rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
     else if (typeof rest.const === "number")
@@ -5192,9 +5192,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   }
   const recordProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
-    json.type = "object";
+    json2.type = "object";
     const keyType = def.keyType;
     const patterns = aggregateChecks(keyType).patterns;
     if (def.mode === "loose" && patterns && patterns.size > 0) {
@@ -5202,13 +5202,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         ...params,
         path: [...params.path, "patternProperties", "*"]
       });
-      json.patternProperties = {};
+      json2.patternProperties = {};
       for (const pattern of patterns) {
-        assignProp(json.patternProperties, exactPattern(pattern).source, valueSchema);
+        assignProp(json2.patternProperties, exactPattern(pattern).source, valueSchema);
       }
     } else {
       if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
-        json.propertyNames = processSchema(def.keyType, ctx, {
+        json2.propertyNames = processSchema(def.keyType, ctx, {
           ...params,
           path: [...params.path, "propertyNames"]
         });
@@ -5220,7 +5220,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
         pending.push(schema);
       }
-      json.additionalProperties = processSchema(def.valueType, ctx, {
+      json2.additionalProperties = processSchema(def.valueType, ctx, {
         ...params,
         path: [...params.path, "additionalProperties"]
       });
@@ -5230,19 +5230,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (keyValues && !def.partial && !omittableOnInput) {
       const validKeyValues = [...keyValues].filter((v) => typeof v === "string" || typeof v === "number");
       if (validKeyValues.length > 0) {
-        json.required = validKeyValues.map(String);
+        json2.required = validKeyValues.map(String);
       }
     }
   };
-  const nullableProcessor = (schema, ctx, json, params) => {
+  const nullableProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     const inner = processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     if (ctx.target === "openapi-3.0") {
       seen.ref = def.innerType;
-      json.nullable = true;
+      json2.nullable = true;
     } else {
-      json.anyOf = [inner, { type: "null" }];
+      json2.anyOf = [inner, { type: "null" }];
     }
   };
   const nonoptionalProcessor = (schema, ctx, _json, params) => {
@@ -5252,7 +5252,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     seen.ref = def.innerType;
   };
   const UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
-  function serializeDefaultValue(value, schema, ctx, json, params) {
+  function serializeDefaultValue(value, schema, ctx, json2, params) {
     let unrepresentable = false;
     const serialized = JSON.stringify(value, (_, val) => {
       if (typeof val !== "bigint")
@@ -5262,30 +5262,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
     if (!unrepresentable)
       return JSON.parse(serialized);
-    handleUnrepresentable(schema, ctx, json, params, "BigInt defaults cannot be represented in JSON Schema");
+    handleUnrepresentable(schema, ctx, json2, params, "BigInt defaults cannot be represented in JSON Schema");
     return UNREPRESENTABLE_DEFAULT;
   }
-  const defaultProcessor = (schema, ctx, json, params) => {
+  const defaultProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     seen.ref = def.innerType;
-    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
+    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
     if (value !== UNREPRESENTABLE_DEFAULT)
-      json.default = value;
+      json2.default = value;
   };
-  const prefaultProcessor = (schema, ctx, json, params) => {
+  const prefaultProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     seen.ref = def.innerType;
     if (ctx.io !== "input")
       return;
-    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
+    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
     if (value !== UNREPRESENTABLE_DEFAULT)
-      json._prefault = value;
+      json2._prefault = value;
   };
-  const catchProcessor = (schema, ctx, json, params) => {
+  const catchProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
@@ -5294,10 +5294,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     try {
       catchValue = def.catchValue(void 0);
     } catch {
-      handleUnrepresentable(schema, ctx, json, params, "Dynamic catch values are not supported in JSON Schema");
+      handleUnrepresentable(schema, ctx, json2, params, "Dynamic catch values are not supported in JSON Schema");
       return;
     }
-    json.default = catchValue;
+    json2.default = catchValue;
   };
   const pipeProcessor = (schema, ctx, _json, params) => {
     const def = schema._zod.def;
@@ -5307,12 +5307,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const seen = ctx.seen.get(schema);
     seen.ref = innerType;
   };
-  const readonlyProcessor = (schema, ctx, json, params) => {
+  const readonlyProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     seen.ref = def.innerType;
-    json.readOnly = true;
+    json2.readOnly = true;
   };
   const optionalProcessor = (schema, ctx, _json, params) => {
     const def = schema._zod.def;
@@ -5569,7 +5569,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     (inst, def) => {
       $ZodString.init(inst, def);
       ZodType.init(inst, def);
-      inst._zod.processJSONSchema = (ctx, json, params) => stringProcessor(inst, ctx, json);
+      inst._zod.processJSONSchema = (ctx, json2, params) => stringProcessor(inst, ctx, json2);
     },
     /* @__PURE__ */ derived({
       format: (inst) => aggregateChecks(inst).format ?? null,
@@ -5813,7 +5813,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     (inst, def) => {
       $ZodNumber.init(inst, def);
       ZodType.init(inst, def);
-      inst._zod.processJSONSchema = (ctx, json, params) => numberProcessor(inst, ctx, json, params);
+      inst._zod.processJSONSchema = (ctx, json2, params) => numberProcessor(inst, ctx, json2, params);
       inst.isFinite = true;
     },
     /* @__PURE__ */ derived({
@@ -5891,7 +5891,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodBoolean = /* @__PURE__ */ $constructor("ZodBoolean", (inst, def) => {
     $ZodBoolean.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => booleanProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => booleanProcessor(inst, ctx, json2);
   });
   function boolean(params) {
     return /* @__PURE__ */ _boolean(ZodBoolean, params);
@@ -5899,7 +5899,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodUndefined = /* @__PURE__ */ $constructor("ZodUndefined", (inst, def) => {
     $ZodUndefined.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => undefinedProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => undefinedProcessor(inst, ctx, json2, params);
   });
   function _undefined(params) {
     return /* @__PURE__ */ _undefined$1(ZodUndefined, params);
@@ -5907,7 +5907,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
     $ZodNull.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => nullProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nullProcessor(inst, ctx, json2);
   });
   function _null(params) {
     return /* @__PURE__ */ _null$1(ZodNull, params);
@@ -5915,7 +5915,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
     $ZodUnknown.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => unknownProcessor();
+    inst._zod.processJSONSchema = (ctx, json2, params) => unknownProcessor();
   });
   function unknown() {
     return /* @__PURE__ */ _unknown(ZodUnknown);
@@ -5923,7 +5923,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNever = /* @__PURE__ */ $constructor("ZodNever", (inst, def) => {
     $ZodNever.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => neverProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => neverProcessor(inst, ctx, json2);
   });
   function never(params) {
     return /* @__PURE__ */ _never(ZodNever, params);
@@ -5932,7 +5932,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodArray.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => arrayProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => arrayProcessor(inst, ctx, json2, params);
     inst.element = def.element;
   }, {
     min(n, params) {
@@ -5958,7 +5958,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodObjectJIT.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => objectProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => objectProcessor(inst, ctx, json2, params);
     installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
   }, {
     keyof() {
@@ -6023,7 +6023,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodUnion = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
     $ZodUnion.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => unionProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => unionProcessor(inst, ctx, json2, params);
     inst.options = def.options;
   });
   function union(options, params) {
@@ -6048,7 +6048,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodIntersection = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def) => {
     $ZodIntersection.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => intersectionProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => intersectionProcessor(inst, ctx, json2, params);
   });
   function intersection(left, right) {
     return new ZodIntersection({
@@ -6061,7 +6061,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodTuple.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => tupleProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => tupleProcessor(inst, ctx, json2, params);
   }, {
     rest(rest) {
       return this.clone({
@@ -6094,7 +6094,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodRecord.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => recordProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => recordProcessor(inst, ctx, json2, params);
     inst.keyType = def.keyType;
     inst.valueType = def.valueType;
   });
@@ -6126,7 +6126,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
     $ZodEnum.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => enumProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => enumProcessor(inst, ctx, json2);
     inst.enum = def.entries;
     inst.options = [...inst._zod.values];
     const keys = new Set(Object.keys(def.entries));
@@ -6172,7 +6172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
     $ZodLiteral.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => literalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => literalProcessor(inst, ctx, json2, params);
     inst.values = new Set(def.values);
     Object.defineProperty(inst, "value", {
       get() {
@@ -6194,7 +6194,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodTransform.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => transformProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => transformProcessor(inst, ctx, json2, params);
     inst._zod.parse = (payload, _ctx) => {
       if (_ctx.direction === "backward") {
         throw new $ZodEncodeError(inst.constructor.name);
@@ -6233,7 +6233,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodOptional = /* @__PURE__ */ $constructor("ZodOptional", (inst, def) => {
     $ZodOptional.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function optional(innerType) {
@@ -6245,7 +6245,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodExactOptional = /* @__PURE__ */ $constructor("ZodExactOptional", (inst, def) => {
     $ZodExactOptional.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function exactOptional(innerType) {
@@ -6257,7 +6257,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNullable = /* @__PURE__ */ $constructor("ZodNullable", (inst, def) => {
     $ZodNullable.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => nullableProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nullableProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function nullable(innerType) {
@@ -6269,7 +6269,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodDefault = /* @__PURE__ */ $constructor("ZodDefault", (inst, def) => {
     $ZodDefault.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => defaultProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => defaultProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
     inst.removeDefault = inst.unwrap;
   });
@@ -6285,7 +6285,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodPrefault = /* @__PURE__ */ $constructor("ZodPrefault", (inst, def) => {
     $ZodPrefault.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => prefaultProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => prefaultProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function prefault(innerType, defaultValue) {
@@ -6300,7 +6300,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNonOptional = /* @__PURE__ */ $constructor("ZodNonOptional", (inst, def) => {
     $ZodNonOptional.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => nonoptionalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nonoptionalProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function nonoptional(innerType, params) {
@@ -6313,7 +6313,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodCatch = /* @__PURE__ */ $constructor("ZodCatch", (inst, def) => {
     $ZodCatch.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => catchProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => catchProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
     inst.removeCatch = inst.unwrap;
   });
@@ -6327,7 +6327,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
     $ZodPipe.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => pipeProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => pipeProcessor(inst, ctx, json2, params);
     inst.in = def.in;
     inst.out = def.out;
   });
@@ -6342,7 +6342,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodReadonly = /* @__PURE__ */ $constructor("ZodReadonly", (inst, def) => {
     $ZodReadonly.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => readonlyProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => readonlyProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function readonly(innerType) {
@@ -6354,7 +6354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodLazy = /* @__PURE__ */ $constructor("ZodLazy", (inst, def) => {
     $ZodLazy.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => lazyProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => lazyProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.getter();
   });
   function lazy(getter) {
@@ -6366,7 +6366,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
     $ZodCustom.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => customProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => customProcessor(inst, ctx, json2, params);
   });
   function refine(fn, _params = {}) {
     return /* @__PURE__ */ _refine(ZodCustom, fn, _params);
@@ -6402,6 +6402,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     };
     return inst;
+  }
+  function json(params) {
+    const jsonSchema = lazy(() => {
+      return union([string(params), number(), boolean(), _null(), array(jsonSchema), record(string(), jsonSchema)]);
+    });
+    return jsonSchema;
   }
   function datetime(params) {
     return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
@@ -60161,6 +60167,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It runs Infinitary's Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.`;
   }
+  function devicesPasswordFreeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليحدّثه Infinitary بنفسه دون كلمة مرور من الآن، شغّل هذا مرة واحدة هناك:`;
+      case "de":
+        return `Damit Infinitary ihn ab jetzt selbst ohne Passwort aktualisiert, führe dies dort einmal aus:`;
+      case "es":
+        return `Para que Infinitary la actualice por sí solo y sin contraseña desde ahora, ejecuta esto una vez allí:`;
+      case "fr":
+        return `Pour qu’Infinitary le mette à jour tout seul et sans mot de passe désormais, exécutez ceci une fois là-bas :`;
+      case "ja":
+        return `今後 Infinitary がパスワードなしで自動的にアップデートできるよう、そのコンピューターでこれを一度実行してください:`;
+      case "ko":
+        return `이제부터 Infinitary가 암호 없이 직접 업데이트하게 하려면, 그 컴퓨터에서 이것을 한 번 실행하세요:`;
+      case "pt-BR":
+        return `Para que o Infinitary o atualize sozinho e sem senha a partir de agora, execute isto uma vez lá:`;
+      case "ru":
+        return `Чтобы Infinitary отныне обновлял его сам и без пароля, выполните там это один раз:`;
+      case "vi":
+        return `Để từ nay Infinitary tự cập nhật máy đó mà không cần mật khẩu, hãy chạy lệnh này một lần ở đó:`;
+      case "zh-Hans":
+        return `要让 Infinitary 从现在起无需密码自动更新那台电脑，请在那里运行一次以下命令：`;
+      case "zh-Hant":
+        return `要讓 Infinitary 從現在起無需密碼自動更新那台電腦，請在那裡執行一次以下命令：`;
+      case "en-XA":
+        return `[Ƒŕöɱ ñöŵ öñ, ţö ĥáṽé Îñƒîñîţáŕý ûþðáţé îţ ƀý îţšéļƒ ŵîţĥ ñö þáššŵöŕð, ŕûñ ţĥîš öñçé ţĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From now on, to have Infinitary update it by itself with no password, run this once there:‬`;
+    }
+    return `From now on, to have Infinitary update it by itself with no password, run this once there:`;
+  }
   function devicesPhoneTailscaleOnlyPhone() {
     switch (currentLanguage()) {
       case "ar":
@@ -91997,70 +92034,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `The files were removed at ${commit} in a change you did not merge. Apply deletes the automation.`;
   }
   function projectFilesRuleDelete(input2) {
-    const json = input2.json;
+    const json2 = input2.json;
     const md = input2.md;
     switch (currentLanguage()) {
       case "ar":
-        return `تأتي هذه الأتمتة من ${json} و${md} في مستودع المشروع. لحذفها، أزل هذين الملفين من فرعه الافتراضي.`;
+        return `تأتي هذه الأتمتة من ${json2} و${md} في مستودع المشروع. لحذفها، أزل هذين الملفين من فرعه الافتراضي.`;
       case "de":
-        return `Diese Automatisierung stammt aus ${json} und ${md} im Repository des Projekts. Entferne diese Dateien vom Standardbranch, um sie zu löschen.`;
+        return `Diese Automatisierung stammt aus ${json2} und ${md} im Repository des Projekts. Entferne diese Dateien vom Standardbranch, um sie zu löschen.`;
       case "es":
-        return `Esta automatización viene de ${json} y ${md} en el repositorio del proyecto. Para eliminarla, quita esos archivos de su rama predeterminada.`;
+        return `Esta automatización viene de ${json2} y ${md} en el repositorio del proyecto. Para eliminarla, quita esos archivos de su rama predeterminada.`;
       case "fr":
-        return `Cette automatisation vient de ${json} et ${md} dans le dépôt du projet. Pour la supprimer, retirez ces fichiers de sa branche par défaut.`;
+        return `Cette automatisation vient de ${json2} et ${md} dans le dépôt du projet. Pour la supprimer, retirez ces fichiers de sa branche par défaut.`;
       case "ja":
-        return `この自動化はプロジェクトのリポジトリにある ${json} と ${md} から来ています。削除するには、デフォルトブランチからこれらのファイルを削除してください。`;
+        return `この自動化はプロジェクトのリポジトリにある ${json2} と ${md} から来ています。削除するには、デフォルトブランチからこれらのファイルを削除してください。`;
       case "ko":
-        return `이 자동화는 프로젝트 저장소의 ${json} 및 ${md}에서 와요. 삭제하려면 기본 브랜치에서 이 파일들을 제거하세요.`;
+        return `이 자동화는 프로젝트 저장소의 ${json2} 및 ${md}에서 와요. 삭제하려면 기본 브랜치에서 이 파일들을 제거하세요.`;
       case "pt-BR":
-        return `Esta automação vem de ${json} e ${md} no repositório do projeto. Para excluí-la, remova esses arquivos do branch padrão.`;
+        return `Esta automação vem de ${json2} e ${md} no repositório do projeto. Para excluí-la, remova esses arquivos do branch padrão.`;
       case "ru":
-        return `Эта автоматизация задана файлами ${json} и ${md} в репозитории проекта. Чтобы удалить её, уберите эти файлы из его основной ветки.`;
+        return `Эта автоматизация задана файлами ${json2} и ${md} в репозитории проекта. Чтобы удалить её, уберите эти файлы из его основной ветки.`;
       case "vi":
-        return `Tự động hóa này đến từ ${json} và ${md} trong kho lưu trữ của dự án. Hãy xóa các tệp đó trên nhánh mặc định để xóa tự động hóa.`;
+        return `Tự động hóa này đến từ ${json2} và ${md} trong kho lưu trữ của dự án. Hãy xóa các tệp đó trên nhánh mặc định để xóa tự động hóa.`;
       case "zh-Hans":
-        return `此自动化来自项目仓库中的 ${json} 和 ${md}。请从默认分支中移除这些文件来删除它。`;
+        return `此自动化来自项目仓库中的 ${json2} 和 ${md}。请从默认分支中移除这些文件来删除它。`;
       case "zh-Hant":
-        return `此自動化來自專案儲存庫中的 ${json} 和 ${md}。請從預設分支移除這些檔案來刪除它。`;
+        return `此自動化來自專案儲存庫中的 ${json2} 和 ${md}。請從預設分支移除這些檔案來刪除它。`;
       case "en-XA":
-        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Ŕéɱöṽé ţĥöšé ƒîļéš ƒŕöɱ îţš ðéƒáûļţ ƀŕáñçĥ ţö ðéļéţé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json2} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Ŕéɱöṽé ţĥöšé ƒîļéš ƒŕöɱ îţš ðéƒáûļţ ƀŕáñçĥ ţö ðéļéţé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This automation comes from ‬${json}‮ and ‬${md}‮ in the project's repository. Remove those files from its default branch to delete it.‬`;
+        return `‮This automation comes from ‬${json2}‮ and ‬${md}‮ in the project's repository. Remove those files from its default branch to delete it.‬`;
     }
-    return `This automation comes from ${json} and ${md} in the project's repository. Remove those files from its default branch to delete it.`;
+    return `This automation comes from ${json2} and ${md} in the project's repository. Remove those files from its default branch to delete it.`;
   }
   function projectFilesRuleRefused(input2) {
-    const json = input2.json;
+    const json2 = input2.json;
     const md = input2.md;
     switch (currentLanguage()) {
       case "ar":
-        return `تأتي هذه الأتمتة من ${json} و${md} في مستودع المشروع. لتغييرها، غيّر هذين الملفين في فرعه الافتراضي.`;
+        return `تأتي هذه الأتمتة من ${json2} و${md} في مستودع المشروع. لتغييرها، غيّر هذين الملفين في فرعه الافتراضي.`;
       case "de":
-        return `Diese Automatisierung stammt aus ${json} und ${md} im Repository des Projekts. Ändere diese Dateien auf dem Standardbranch, um sie zu ändern.`;
+        return `Diese Automatisierung stammt aus ${json2} und ${md} im Repository des Projekts. Ändere diese Dateien auf dem Standardbranch, um sie zu ändern.`;
       case "es":
-        return `Esta automatización viene de ${json} y ${md} en el repositorio del proyecto. Para cambiarla, cambia esos archivos en su rama predeterminada.`;
+        return `Esta automatización viene de ${json2} y ${md} en el repositorio del proyecto. Para cambiarla, cambia esos archivos en su rama predeterminada.`;
       case "fr":
-        return `Cette automatisation vient de ${json} et ${md} dans le dépôt du projet. Pour la modifier, modifiez ces fichiers sur sa branche par défaut.`;
+        return `Cette automatisation vient de ${json2} et ${md} dans le dépôt du projet. Pour la modifier, modifiez ces fichiers sur sa branche par défaut.`;
       case "ja":
-        return `この自動化はプロジェクトのリポジトリにある ${json} と ${md} から来ています。変更するには、デフォルトブランチのこれらのファイルを変更してください。`;
+        return `この自動化はプロジェクトのリポジトリにある ${json2} と ${md} から来ています。変更するには、デフォルトブランチのこれらのファイルを変更してください。`;
       case "ko":
-        return `이 자동화는 프로젝트 저장소의 ${json} 및 ${md}에서 와요. 바꾸려면 기본 브랜치에서 이 파일들을 바꾸세요.`;
+        return `이 자동화는 프로젝트 저장소의 ${json2} 및 ${md}에서 와요. 바꾸려면 기본 브랜치에서 이 파일들을 바꾸세요.`;
       case "pt-BR":
-        return `Esta automação vem de ${json} e ${md} no repositório do projeto. Para alterá-la, altere esses arquivos no branch padrão.`;
+        return `Esta automação vem de ${json2} e ${md} no repositório do projeto. Para alterá-la, altere esses arquivos no branch padrão.`;
       case "ru":
-        return `Эта автоматизация задана файлами ${json} и ${md} в репозитории проекта. Чтобы изменить её, измените эти файлы в его основной ветке.`;
+        return `Эта автоматизация задана файлами ${json2} и ${md} в репозитории проекта. Чтобы изменить её, измените эти файлы в его основной ветке.`;
       case "vi":
-        return `Tự động hóa này đến từ ${json} và ${md} trong kho lưu trữ của dự án. Hãy sửa các tệp đó trên nhánh mặc định để thay đổi.`;
+        return `Tự động hóa này đến từ ${json2} và ${md} trong kho lưu trữ của dự án. Hãy sửa các tệp đó trên nhánh mặc định để thay đổi.`;
       case "zh-Hans":
-        return `此自动化来自项目仓库中的 ${json} 和 ${md}。请在默认分支上修改这些文件来更改它。`;
+        return `此自动化来自项目仓库中的 ${json2} 和 ${md}。请在默认分支上修改这些文件来更改它。`;
       case "zh-Hant":
-        return `此自動化來自專案儲存庫中的 ${json} 和 ${md}。請在預設分支上修改這些檔案來變更它。`;
+        return `此自動化來自專案儲存庫中的 ${json2} 和 ${md}。請在預設分支上修改這些檔案來變更它。`;
       case "en-XA":
-        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Çĥáñĝé ţĥöšé ƒîļéš öñ îţš ðéƒáûļţ ƀŕáñçĥ ţö çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json2} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Çĥáñĝé ţĥöšé ƒîļéš öñ îţš ðéƒáûļţ ƀŕáñçĥ ţö çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This automation comes from ‬${json}‮ and ‬${md}‮ in the project's repository. Change those files on its default branch to change it.‬`;
+        return `‮This automation comes from ‬${json2}‮ and ‬${md}‮ in the project's repository. Change those files on its default branch to change it.‬`;
     }
-    return `This automation comes from ${json} and ${md} in the project's repository. Change those files on its default branch to change it.`;
+    return `This automation comes from ${json2} and ${md} in the project's repository. Change those files on its default branch to change it.`;
   }
   function projectFilesSettingAppValue() {
     switch (currentLanguage()) {
@@ -92318,37 +92355,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Settings file change waiting`;
   }
   function projectFilesSetup(input2) {
-    const json = input2.json;
+    const json2 = input2.json;
     const md = input2.md;
     switch (currentLanguage()) {
       case "ar":
-        return `تأتي هذه الأتمتة من ملفات المستودع. لتغيير اسمها أو أوقاتها أو موجّهها، غيّر ${json} و${md} في الفرع الافتراضي.`;
+        return `تأتي هذه الأتمتة من ملفات المستودع. لتغيير اسمها أو أوقاتها أو موجّهها، غيّر ${json2} و${md} في الفرع الافتراضي.`;
       case "de":
-        return `Diese Automatisierung stammt aus den Dateien des Repositorys. Um Namen, Zeiten oder Prompt zu ändern, ändere ${json} und ${md} auf dem Standardbranch.`;
+        return `Diese Automatisierung stammt aus den Dateien des Repositorys. Um Namen, Zeiten oder Prompt zu ändern, ändere ${json2} und ${md} auf dem Standardbranch.`;
       case "es":
-        return `Esta automatización viene de los archivos del repositorio. Para cambiar su nombre, horarios o instrucción, cambia ${json} y ${md} en la rama predeterminada.`;
+        return `Esta automatización viene de los archivos del repositorio. Para cambiar su nombre, horarios o instrucción, cambia ${json2} y ${md} en la rama predeterminada.`;
       case "fr":
-        return `Cette automatisation vient des fichiers du dépôt. Pour modifier son nom, ses horaires ou sa consigne, modifiez ${json} et ${md} sur la branche par défaut.`;
+        return `Cette automatisation vient des fichiers du dépôt. Pour modifier son nom, ses horaires ou sa consigne, modifiez ${json2} et ${md} sur la branche par défaut.`;
       case "ja":
-        return `この自動化はリポジトリのファイルから来ています。名前、時刻、プロンプトを変更するには、デフォルトブランチの ${json} と ${md} を変更してください。`;
+        return `この自動化はリポジトリのファイルから来ています。名前、時刻、プロンプトを変更するには、デフォルトブランチの ${json2} と ${md} を変更してください。`;
       case "ko":
-        return `이 자동화는 저장소의 파일에서 와요. 이름, 시간, 프롬프트를 바꾸려면 기본 브랜치에서 ${json} 및 ${md}을(를) 바꾸세요.`;
+        return `이 자동화는 저장소의 파일에서 와요. 이름, 시간, 프롬프트를 바꾸려면 기본 브랜치에서 ${json2} 및 ${md}을(를) 바꾸세요.`;
       case "pt-BR":
-        return `Esta automação vem dos arquivos do repositório. Para alterar o nome, os horários ou o prompt, altere ${json} e ${md} no branch padrão.`;
+        return `Esta automação vem dos arquivos do repositório. Para alterar o nome, os horários ou o prompt, altere ${json2} e ${md} no branch padrão.`;
       case "ru":
-        return `Эта автоматизация взята из файлов репозитория. Чтобы изменить её название, время запуска или сообщение, измените ${json} и ${md} в основной ветке.`;
+        return `Эта автоматизация взята из файлов репозитория. Чтобы изменить её название, время запуска или сообщение, измените ${json2} и ${md} в основной ветке.`;
       case "vi":
-        return `Tự động hóa này đến từ các tệp của kho lưu trữ. Để đổi tên, thời gian hoặc yêu cầu, hãy sửa ${json} và ${md} trên nhánh mặc định.`;
+        return `Tự động hóa này đến từ các tệp của kho lưu trữ. Để đổi tên, thời gian hoặc yêu cầu, hãy sửa ${json2} và ${md} trên nhánh mặc định.`;
       case "zh-Hans":
-        return `此自动化来自仓库的文件。要更改其名称、时间或提示词，请在默认分支上修改 ${json} 和 ${md}。`;
+        return `此自动化来自仓库的文件。要更改其名称、时间或提示词，请在默认分支上修改 ${json2} 和 ${md}。`;
       case "zh-Hant":
-        return `此自動化來自儲存庫的檔案。若要變更它的名稱、時間或提示詞，請在預設分支上修改 ${json} 和 ${md}。`;
+        return `此自動化來自儲存庫的檔案。若要變更它的名稱、時間或提示詞，請在預設分支上修改 ${json2} 和 ${md}。`;
       case "en-XA":
-        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ţĥé ŕéþöšîţöŕý'š ƒîļéš. Ţö çĥáñĝé îţš ñáɱé, ţîɱéš öŕ þŕöɱþţ, çĥáñĝé ${json} áñð ${md} öñ ţĥé ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ţĥé ŕéþöšîţöŕý'š ƒîļéš. Ţö çĥáñĝé îţš ñáɱé, ţîɱéš öŕ þŕöɱþţ, çĥáñĝé ${json2} áñð ${md} öñ ţĥé ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This automation comes from the repository's files. To change its name, times or prompt, change ‬${json}‮ and ‬${md}‮ on the default branch.‬`;
+        return `‮This automation comes from the repository's files. To change its name, times or prompt, change ‬${json2}‮ and ‬${md}‮ on the default branch.‬`;
     }
-    return `This automation comes from the repository's files. To change its name, times or prompt, change ${json} and ${md} on the default branch.`;
+    return `This automation comes from the repository's files. To change its name, times or prompt, change ${json2} and ${md} on the default branch.`;
   }
   function projectFilesSource(input2) {
     const commit = input2.commit;
@@ -143219,6 +143256,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Prompts and pictures go to OpenAI`;
   }
+  function settingsImageGenerationGrokUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اشتراكك في Grok، يُحتسب من حصته`;
+      case "de":
+        return `Dein Grok-Abo, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu suscripción de Grok, cuenta para su asignación`;
+      case "fr":
+        return `Votre abonnement Grok, compte sur son allocation`;
+      case "ja":
+        return `Grok のサブスクリプション、その利用枠に数えます`;
+      case "ko":
+        return `내 Grok 구독, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Sua assinatura do Grok, conta na franquia dela`;
+      case "ru":
+        return `Ваша подписка Grok, расходует её лимит`;
+      case "vi":
+        return `Gói đăng ký Grok của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Grok 订阅，计入其额度`;
+      case "zh-Hant":
+        return `你的 Grok 訂閱，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Ĝŕöķ šûƀšçŕîþţîöñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Grok subscription, counts on its allowance‬`;
+    }
+    return `Your Grok subscription, counts on its allowance`;
+  }
+  function settingsImageGenerationGrokWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب الطلبات والصور إلى xAI`;
+      case "de":
+        return `Prompts und Bilder gehen an xAI`;
+      case "es":
+        return `Las indicaciones y las imágenes van a xAI`;
+      case "fr":
+        return `Les consignes et les images vont à xAI`;
+      case "ja":
+        return `プロンプトと画像は xAI に送られます`;
+      case "ko":
+        return `프롬프트와 그림은 xAI로 가요`;
+      case "pt-BR":
+        return `Os prompts e as imagens vão para a xAI`;
+      case "ru":
+        return `Запросы и изображения уходят в xAI`;
+      case "vi":
+        return `Câu lệnh và hình ảnh được gửi tới xAI`;
+      case "zh-Hans":
+        return `提示词和图片发送给 xAI`;
+      case "zh-Hant":
+        return `提示詞和圖片傳送給 xAI`;
+      case "en-XA":
+        return `[Þŕöɱþţš áñð þîçţûŕéš ĝö ţö ẋÅÎ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prompts and pictures go to xAI‬`;
+    }
+    return `Prompts and pictures go to xAI`;
+  }
   function settingsImageGenerationHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -166422,6 +166521,150 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Copy value‬`;
     }
     return `Copy value`;
+  }
+  function settingsSecretsCountedEnded(input2) {
+    const state = input2.state;
+    const uses = input2.uses;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${state}: ${uses}`;
+      case "de":
+        return `${state}: ${uses}`;
+      case "es":
+        return `${state}: ${uses}`;
+      case "fr":
+        return `${state} : ${uses}`;
+      case "ja":
+        return `${state}：${uses}`;
+      case "ko":
+        return `${state}: ${uses}`;
+      case "pt-BR":
+        return `${state}: ${uses}`;
+      case "ru":
+        return `${state}: ${uses}`;
+      case "vi":
+        return `${state}: ${uses}`;
+      case "zh-Hans":
+        return `${state}：${uses}`;
+      case "zh-Hant":
+        return `${state}：${uses}`;
+      case "en-XA":
+        return `[${state}: ${uses} ~]`;
+      case "ar-XB":
+        return `${state}‮: ‬${uses}`;
+    }
+    return `${state}: ${uses}`;
+  }
+  function settingsSecretsCountedUses(input2) {
+    const count = formatNumber(input2.count);
+    const day = input2.day;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} استخدام في ${day}`;
+          case "one":
+            return `${count} استخدام في ${day}`;
+          case "two":
+            return `${count} استخدامان في ${day}`;
+          case "few":
+            return `${count} استخدامات في ${day}`;
+          case "many":
+            return `${count} استخدامًا في ${day}`;
+          default:
+            return `${count} استخدام في ${day}`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Nutzung am ${day}`;
+          default:
+            return `${count} Nutzungen am ${day}`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} uso el ${day}`;
+          case "many":
+            return `${count} de usos el ${day}`;
+          default:
+            return `${count} usos el ${day}`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} utilisation le ${day}`;
+          case "many":
+            return `${count} utilisations le ${day}`;
+          default:
+            return `${count} utilisations le ${day}`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day}に${count}回の使用`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day}에 ${count}회 사용`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} uso em ${day}`;
+          case "many":
+            return `${count} usos em ${day}`;
+          default:
+            return `${count} usos em ${day}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} использование за ${day}`;
+          case "few":
+            return `${count} использования за ${day}`;
+          case "many":
+            return `${count} использований за ${day}`;
+          default:
+            return `${count} использования за ${day}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} lượt dùng vào ${day}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day} 使用 ${count} 次`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day} 使用 ${count} 次`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ûšé öñ ${day} ~~~]`;
+          default:
+            return `[${count} ûšéš öñ ${day} ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ use on ‬${day}`;
+          default:
+            return `${count}‮ uses on ‬${day}`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} use on ${day}`;
+      default:
+        return `${count} uses on ${day}`;
+    }
   }
   function settingsSecretsCrewElsewhere(input2) {
     const devices = input2.devices;
@@ -204829,6 +205072,597 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The update could not be installed, so nothing changed.`;
   }
+  function updatePasswordFreeAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من الآن، ثبّت التحديثات دون كلمة مرور`;
+      case "de":
+        return `Updates ab jetzt ohne Passwort installieren`;
+      case "es":
+        return `Desde ahora, instalar las actualizaciones sin contraseña`;
+      case "fr":
+        return `Désormais, installer les mises à jour sans mot de passe`;
+      case "ja":
+        return `今後、アップデートをパスワードなしでインストールする`;
+      case "ko":
+        return `이제부터 암호 없이 업데이트 설치`;
+      case "pt-BR":
+        return `A partir de agora, instalar atualizações sem senha`;
+      case "ru":
+        return `Отныне устанавливать обновления без пароля`;
+      case "vi":
+        return `Từ nay, cài đặt bản cập nhật không cần mật khẩu`;
+      case "zh-Hans":
+        return `从现在起，安装更新时不再需要密码`;
+      case "zh-Hant":
+        return `從現在起，安裝更新時不再需要密碼`;
+      case "en-XA":
+        return `[Ƒŕöɱ ñöŵ öñ, îñšţáļļ ûþðáţéš ŵîţĥ ñö þáššŵöŕð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From now on, install updates with no password‬`;
+    }
+    return `From now on, install updates with no password`;
+  }
+  function updatePasswordFreeAskHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
+      case "de":
+        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+      case "es":
+        return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
+      case "fr":
+        return `Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
+      case "ja":
+        return `パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
+      case "ko":
+        return `암호는 이번 한 번만 물어봐요. 이 계정이 Infinitary 자체 업데이터를 실행할 수 있게 되며, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
+      case "pt-BR":
+        return `Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
+      case "ru":
+        return `Пароль запрашивается только в этот раз. После этого учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
+      case "vi":
+        return `Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
+      case "zh-Hans":
+        return `只在这一次需要你的密码。之后这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
+      case "zh-Hant":
+        return `只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
+      case "en-XA":
+        return `[Ýöûŕ þáššŵöŕð îš ášķéð ţĥîš öñçé. Îţ ļéţš ţĥîš áççöûñţ ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
+    }
+    return `Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.`;
+  }
+  function updatePasswordFreeHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لتُثبَّت التحديثات دون كلمة مرور، شغّل هذا مرة واحدة. تُطلب كلمة مرورك هذه المرة فقط:`;
+      case "de":
+        return `Damit Updates ohne Passwort installiert werden, führe dies einmal aus. Es fragt dieses eine Mal nach deinem Passwort:`;
+      case "es":
+        return `Para que las actualizaciones se instalen sin contraseña, ejecuta esto una vez. Pide tu contraseña esta única vez:`;
+      case "fr":
+        return `Pour que les mises à jour s’installent sans mot de passe, exécutez ceci une fois. Votre mot de passe est demandé cette seule fois :`;
+      case "ja":
+        return `アップデートをパスワードなしでインストールするには、これを一度実行します。パスワードを求めるのは今回だけです:`;
+      case "ko":
+        return `업데이트를 암호 없이 설치하려면 이것을 한 번 실행하세요. 암호는 이번 한 번만 물어봐요:`;
+      case "pt-BR":
+        return `Para que as atualizações sejam instaladas sem senha, execute isto uma vez. Sua senha é pedida só desta vez:`;
+      case "ru":
+        return `Чтобы обновления устанавливались без пароля, выполните это один раз. Пароль запрашивается только в этот раз:`;
+      case "vi":
+        return `Để bản cập nhật được cài không cần mật khẩu, hãy chạy lệnh này một lần. Mật khẩu chỉ được hỏi lần này:`;
+      case "zh-Hans":
+        return `要让更新无需密码即可安装，请运行一次以下命令。只在这一次需要你的密码：`;
+      case "zh-Hant":
+        return `要讓更新無需密碼即可安裝，請執行一次以下命令。只有這一次需要你的密碼：`;
+      case "en-XA":
+        return `[Šö îţš ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð, ŕûñ ţĥîš öñçé. Îţ ášķš ýöûŕ þáššŵöŕð ţĥîš öñçé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮So its updates install with no password, run this once. It asks your password this once:‬`;
+    }
+    return `So its updates install with no password, run this once. It asks your password this once:`;
+  }
+  function updatePasswordFreeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على حاسوب بلا شاشة، شغّل هذا مرة واحدة لتحدّث دون كلمة مرور:`;
+      case "de":
+        return `Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:`;
+      case "es":
+        return `En una computadora sin pantalla, ejecuta esto una vez para actualizar sin contraseña:`;
+      case "fr":
+        return `Sur un ordinateur sans écran, exécutez ceci une fois pour mettre à jour sans mot de passe :`;
+      case "ja":
+        return `画面のないコンピューターでは、これを一度実行するとパスワードなしでアップデートできます:`;
+      case "ko":
+        return `화면이 없는 컴퓨터에서는 이것을 한 번 실행하면 암호 없이 업데이트할 수 있어요:`;
+      case "pt-BR":
+        return `Em um computador sem tela, execute isto uma vez para atualizar sem senha:`;
+      case "ru":
+        return `На компьютере без экрана выполните это один раз, чтобы обновляться без пароля:`;
+      case "vi":
+        return `Trên máy tính không có màn hình, hãy chạy lệnh này một lần để cập nhật không cần mật khẩu:`;
+      case "zh-Hans":
+        return `在没有屏幕的电脑上，运行一次以下命令即可免密码更新：`;
+      case "zh-Hant":
+        return `在沒有螢幕的電腦上，執行一次以下命令即可免密碼更新：`;
+      case "en-XA":
+        return `[Öñ á çöɱþûţéŕ ŵîţĥ ñö šçŕééñ, ŕûñ ţĥîš öñçé ţö ûþðáţé ŵîţĥ ñö þáššŵöŕð: ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a computer with no screen, run this once to update with no password:‬`;
+    }
+    return `On a computer with no screen, run this once to update with no password:`;
+  }
+  function updatePasswordFreeOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
+      case "de":
+        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+      case "es":
+        return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
+      case "fr":
+        return `Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
+      case "ja":
+        return `アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
+      case "ko":
+        return `업데이트를 암호 없이 설치해요. 이 계정은 Infinitary 자체 업데이터를 실행할 수 있고, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
+      case "pt-BR":
+        return `As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
+      case "ru":
+        return `Обновления устанавливаются без пароля. Эта учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
+      case "vi":
+        return `Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
+      case "zh-Hans":
+        return `更新安装时无需密码。这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
+      case "zh-Hant":
+        return `更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
+      case "en-XA":
+        return `[Ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð. Ţĥîš áççöûñţ ɱáý ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
+    }
+    return `Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.`;
+  }
+  function updatePasswordFreeTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function updateRootAllowFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary تشغيل التحديثات دون كلمة مرور، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.`;
+      case "es":
+        return `Infinitary no pudo activar las actualizaciones sin contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `Infinitary n’a pas pu activer les mises à jour sans mot de passe ; rien n’a donc été installé.`;
+      case "ja":
+        return `パスワードなしのアップデートをオンにできなかったため、何もインストールしませんでした。`;
+      case "ko":
+        return `암호 없는 업데이트를 켜지 못해서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu ativar as atualizações sem senha, então nada foi instalado.`;
+      case "ru":
+        return `Infinitary не удалось включить обновления без пароля, поэтому ничего не установлено.`;
+      case "vi":
+        return `Infinitary không bật được cập nhật không cần mật khẩu, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `Infinitary 未能开启免密码更新，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `Infinitary 無法開啟免密碼更新，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ţûŕñ öñ ûþðáţéš ŵîţĥ ñö þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not turn on updates with no password, so nothing was installed.‬`;
+    }
+    return `Infinitary could not turn on updates with no password, so nothing was installed.`;
+  }
+  function updateRootAsksAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب هذا الحاسوب كلمة مرورك للتحديثات مرة أخرى، لذا لم يُثبَّت شيء. ثبّت مرة أخرى لتُسأل عنها.`;
+      case "de":
+        return `Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.`;
+      case "es":
+        return `Esta computadora vuelve a pedir tu contraseña para las actualizaciones, así que no se instaló nada. Instala de nuevo para que te la pida.`;
+      case "fr":
+        return `Cet ordinateur demande de nouveau votre mot de passe pour les mises à jour ; rien n’a donc été installé. Installez de nouveau pour qu’il vous soit demandé.`;
+      case "ja":
+        return `このコンピューターはアップデートに再びパスワードを求めるようになったため、何もインストールしませんでした。もう一度インストールするとパスワードを求められます。`;
+      case "ko":
+        return `이 컴퓨터가 업데이트할 때 다시 암호를 요청해서 아무것도 설치하지 않았어요. 다시 설치하면 암호를 물어봐요.`;
+      case "pt-BR":
+        return `Este computador voltou a pedir sua senha para as atualizações, então nada foi instalado. Instale de novo para que ela seja pedida.`;
+      case "ru":
+        return `Этот компьютер снова запрашивает пароль для обновлений, поэтому ничего не установлено. Установите ещё раз, чтобы ввести пароль.`;
+      case "vi":
+        return `Máy tính này lại yêu cầu mật khẩu khi cập nhật, nên chưa có gì được cài đặt. Hãy cài đặt lại để được hỏi mật khẩu.`;
+      case "zh-Hans":
+        return `这台电脑更新时又需要你的密码了，因此未安装任何内容。再次安装即可输入密码。`;
+      case "zh-Hant":
+        return `這台電腦更新時又需要你的密碼了，因此未安裝任何內容。再次安裝即可輸入密碼。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ášķš ƒöŕ ýöûŕ þáššŵöŕð ƒöŕ ûþðáţéš áĝáîñ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. Îñšţáļļ áĝáîñ ţö ƀé ášķéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer asks for your password for updates again, so nothing was installed. Install again to be asked.‬`;
+    }
+    return `This computer asks for your password for updates again, so nothing was installed. Install again to be asked.`;
+  }
+  function updateRootForeignRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توجد قاعدة sudo أخرى بالاسم الذي يعطيه Infinitary لقاعدته، لذا تركها Infinitary كما هي ولم يُثبَّت شيء.`;
+      case "de":
+        return `Eine andere sudo-Regel trägt schon den Namen, den Infinitary seiner eigenen gibt. Infinitary hat sie gelassen, wie sie ist, und nichts installiert.`;
+      case "es":
+        return `Otra regla de sudo ya tiene el nombre que Infinitary da a la suya, así que Infinitary la dejó como está y no instaló nada.`;
+      case "fr":
+        return `Une autre règle sudo porte déjà le nom qu’Infinitary donne à la sienne ; Infinitary l’a laissée telle quelle et n’a rien installé.`;
+      case "ja":
+        return `Infinitary が自分のルールに付ける名前の sudo ルールがすでにあるため、そのままにして何もインストールしませんでした。`;
+      case "ko":
+        return `Infinitary가 자기 규칙에 붙이는 이름의 sudo 규칙이 이미 있어서, 그대로 두고 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Outra regra do sudo já tem o nome que o Infinitary dá à sua, então o Infinitary a deixou como está e nada foi instalado.`;
+      case "ru":
+        return `Правило sudo с именем, которое Infinitary даёт своему, уже есть, поэтому Infinitary оставило его как есть и ничего не установило.`;
+      case "vi":
+        return `Đã có một quy tắc sudo khác mang tên mà Infinitary đặt cho quy tắc của mình, nên Infinitary giữ nguyên nó và chưa cài đặt gì.`;
+      case "zh-Hans":
+        return `已有一条 sudo 规则使用了 Infinitary 给自己规则起的名字，Infinitary 未改动它，也未安装任何内容。`;
+      case "zh-Hant":
+        return `已有一條 sudo 規則使用了 Infinitary 為自己規則取的名稱，Infinitary 未改動它，也未安裝任何內容。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ šûðö ŕûļé áļŕéáðý ĥáš ţĥé ñáɱé Îñƒîñîţáŕý ĝîṽéš îţš öŵñ, šö Îñƒîñîţáŕý ļéƒţ îţ áš îţ îš áñð ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.‬`;
+    }
+    return `Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.`;
+  }
+  function updateRootNoBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر مصدر الإصدارات أي حزمة يستطيع هذا الحاسوب تثبيتها، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Release-Quelle nennt kein Paket, das dieser Computer installieren kann, daher wurde nichts installiert.`;
+      case "es":
+        return `La fuente de versiones no indica ningún paquete que esta computadora pueda instalar, así que no se instaló nada.`;
+      case "fr":
+        return `La source des versions n’indique aucun paquet que cet ordinateur peut installer ; rien n’a donc été installé.`;
+      case "ja":
+        return `リリース元に、このコンピューターでインストールできるパッケージがないため、何もインストールしませんでした。`;
+      case "ko":
+        return `릴리스 출처에 이 컴퓨터가 설치할 수 있는 패키지가 없어서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `A fonte de versões não indica nenhum pacote que este computador possa instalar, então nada foi instalado.`;
+      case "ru":
+        return `Источник выпусков не называет пакета, который можно установить на этот компьютер, поэтому ничего не установлено.`;
+      case "vi":
+        return `Nguồn phát hành không có gói nào máy tính này cài được, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `发布源中没有这台电脑能安装的包，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `發布來源中沒有這台電腦能安裝的套件，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé šöûŕçé ñáɱéš ñö þáçķáĝé ţĥîš çöɱþûţéŕ çáñ îñšţáļļ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release source names no package this computer can install, so nothing was installed.‬`;
+    }
+    return `The release source names no package this computer can install, so nothing was installed.`;
+  }
+  function updateRootNoPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على هذا الحاسوب أن يطلب كلمة مرورك، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Dieser Computer konnte nicht nach deinem Passwort fragen, daher wurde nichts installiert.`;
+      case "es":
+        return `Esta computadora no pudo pedir tu contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `Cet ordinateur n’a pas pu demander votre mot de passe ; rien n’a donc été installé.`;
+      case "ja":
+        return `このコンピューターはパスワードを求められなかったため、何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터가 암호를 요청하지 못해서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este computador não conseguiu pedir sua senha, então nada foi instalado.`;
+      case "ru":
+        return `Этот компьютер не смог запросить пароль, поэтому ничего не установлено.`;
+      case "vi":
+        return `Máy tính này không hỏi được mật khẩu, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑无法请求你的密码，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦無法要求你的密碼，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çöûļð ñöţ ášķ ƒöŕ ýöûŕ þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer could not ask for your password, so nothing was installed.‬`;
+    }
+    return `This computer could not ask for your password, so nothing was installed.`;
+  }
+  function updateRootNoSudo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد sudo على هذا الحاسوب، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.`;
+      case "de":
+        return `Dieser Computer hat kein sudo, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.`;
+      case "es":
+        return `Esta computadora no tiene sudo, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.`;
+      case "fr":
+        return `Cet ordinateur n’a pas sudo : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.`;
+      case "ja":
+        return `このコンピューターには sudo がないため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터에는 sudo가 없어서 업데이트할 때 계속 암호를 요청해요. 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este computador não tem sudo, então as atualizações continuam pedindo sua senha. Nada foi instalado.`;
+      case "ru":
+        return `На этом компьютере нет sudo, поэтому обновления по-прежнему запрашивают пароль. Ничего не установлено.`;
+      case "vi":
+        return `Máy tính này không có sudo, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑没有 sudo，因此更新仍需要你的密码。未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦沒有 sudo，因此更新仍需要你的密碼。未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šûðö, šö ûþðáţéš ķééþ ášķîñĝ ƒöŕ ýöûŕ þáššŵöŕð. Ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no sudo, so updates keep asking for your password. Nothing was installed.‬`;
+    }
+    return `This computer has no sudo, so updates keep asking for your password. Nothing was installed.`;
+  }
+  function updateRootNothingNewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا ينشر مصدر الإصدارات شيئًا أحدث على هذه القناة الآن، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Release-Quelle veröffentlicht auf diesem Kanal gerade nichts Neueres, daher wurde nichts installiert.`;
+      case "es":
+        return `La fuente de versiones no publica nada más nuevo en este canal ahora, así que no se instaló nada.`;
+      case "fr":
+        return `La source des versions ne publie rien de plus récent sur ce canal pour l’instant ; rien n’a donc été installé.`;
+      case "ja":
+        return `このチャンネルでは今、リリース元に新しいものがないため、何もインストールしませんでした。`;
+      case "ko":
+        return `지금 이 채널의 릴리스 출처에 더 새로운 버전이 없어서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `A fonte de versões não publica nada mais novo neste canal agora, então nada foi instalado.`;
+      case "ru":
+        return `Сейчас в этом канале источник выпусков не публикует ничего новее, поэтому ничего не установлено.`;
+      case "vi":
+        return `Hiện nguồn phát hành không có bản nào mới hơn trên kênh này, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `目前发布源在此频道上没有更新的版本，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `目前發布來源在此頻道上沒有更新的版本，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé šöûŕçé þûƀļîšĥéš ñöţĥîñĝ ñéŵéŕ öñ ţĥîš çĥáññéļ ñöŵ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release source publishes nothing newer on this channel now, so nothing was installed.‬`;
+    }
+    return `The release source publishes nothing newer on this channel now, so nothing was installed.`;
+  }
+  function updateRootPromptClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت نافذة كلمة المرور، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Passwortabfrage wurde geschlossen, daher wurde nichts installiert.`;
+      case "es":
+        return `Se cerró la solicitud de contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `La demande de mot de passe a été fermée ; rien n’a donc été installé.`;
+      case "ja":
+        return `パスワードの入力画面が閉じられたため、何もインストールしませんでした。`;
+      case "ko":
+        return `암호 요청 창이 닫혀서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O pedido de senha foi fechado, então nada foi instalado.`;
+      case "ru":
+        return `Окно ввода пароля закрыли, поэтому ничего не установлено.`;
+      case "vi":
+        return `Hộp nhập mật khẩu đã bị đóng, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `密码提示已关闭，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `密碼提示已關閉，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé þáššŵöŕð þŕöɱþţ ŵáš çļöšéð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The password prompt was closed, so nothing was installed.‬`;
+    }
+    return `The password prompt was closed, so nothing was installed.`;
+  }
+  function updateRootRuleRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض sudo على هذا الحاسوب القاعدة، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.`;
+      case "de":
+        return `sudo auf diesem Computer hat die Regel abgelehnt, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.`;
+      case "es":
+        return `El sudo de esta computadora rechazó la regla, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.`;
+      case "fr":
+        return `Le sudo de cet ordinateur a refusé la règle : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.`;
+      case "ja":
+        return `このコンピューターの sudo がルールを受け付けなかったため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터의 sudo가 규칙을 거부해서 업데이트할 때 계속 암호를 요청해요. 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O sudo deste computador recusou a regra, então as atualizações continuam pedindo sua senha. Nada foi instalado.`;
+      case "ru":
+        return `sudo на этом компьютере отклонил правило, поэтому обновления по-прежнему запрашивают пароль. Ничего не установлено.`;
+      case "vi":
+        return `sudo của máy tính này đã từ chối quy tắc, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑的 sudo 拒绝了该规则，因此更新仍需要你的密码。未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦的 sudo 拒絕了該規則，因此更新仍需要你的密碼。未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ'š šûðö ŕéƒûšéð ţĥé ŕûļé, šö ûþðáţéš ķééþ ášķîñĝ ƒöŕ ýöûŕ þáššŵöŕð. Ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.‬`;
+    }
+    return `This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.`;
+  }
+  function updateRootSourceUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على برنامج التحديث في Infinitary قراءة مصدر الإصدارات. تحقّق من اتصالك وحاول مرة أخرى.`;
+      case "de":
+        return `Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
+      case "es":
+        return `El actualizador de Infinitary no pudo leer la fuente de versiones. Revisa tu conexión e inténtalo de nuevo.`;
+      case "fr":
+        return `Le programme de mise à jour d’Infinitary n’a pas pu lire la source des versions. Vérifiez votre connexion et réessayez.`;
+      case "ja":
+        return `Infinitary のアップデーターがリリース元を読めませんでした。接続を確認して、もう一度お試しください。`;
+      case "ko":
+        return `Infinitary 업데이터가 릴리스 출처를 읽지 못했어요. 연결을 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O atualizador do Infinitary não conseguiu ler a fonte de versões. Verifique sua conexão e tente de novo.`;
+      case "ru":
+        return `Программа обновления Infinitary не смогла прочитать источник выпусков. Проверьте подключение и попробуйте снова.`;
+      case "vi":
+        return `Trình cập nhật của Infinitary không đọc được nguồn phát hành. Hãy kiểm tra kết nối rồi thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 的更新程序无法读取发布源。请检查网络连接后重试。`;
+      case "zh-Hant":
+        return `Infinitary 的更新程式無法讀取發布來源。請檢查網路連線後再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý'š ûþðáţéŕ çöûļð ñöţ ŕéáð ţĥé ŕéļéášé šöûŕçé. Çĥéçķ ýöûŕ çöññéçţîöñ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary's updater could not read the release source. Check your connection and try again.‬`;
+    }
+    return `Infinitary's updater could not read the release source. Check your connection and try again.`;
+  }
+  function updateRootStopped(input2) {
+    const said = input2.said;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التحديث، لذا لم يتغيّر شيء. قال: ${said}`;
+      case "de":
+        return `Das Update hat angehalten, daher hat sich nichts geändert. Es meldete: ${said}`;
+      case "es":
+        return `La actualización se detuvo, así que nada cambió. Dijo: ${said}`;
+      case "fr":
+        return `La mise à jour s’est arrêtée ; rien n’a donc changé. Elle a indiqué : ${said}`;
+      case "ja":
+        return `アップデートが止まったため、何も変わっていません。メッセージ: ${said}`;
+      case "ko":
+        return `업데이트가 멈춰서 아무것도 바뀌지 않았어요. 메시지: ${said}`;
+      case "pt-BR":
+        return `A atualização parou, então nada mudou. Ela disse: ${said}`;
+      case "ru":
+        return `Обновление остановилось, поэтому ничего не изменилось. Сообщение: ${said}`;
+      case "vi":
+        return `Bản cập nhật đã dừng, nên không có gì thay đổi. Thông báo: ${said}`;
+      case "zh-Hans":
+        return `更新已停止，因此没有任何改变。它的信息：${said}`;
+      case "zh-Hant":
+        return `更新已停止，因此沒有任何改變。它的訊息：${said}`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. Îţ šáîð: ${said} ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update stopped, so nothing changed. It said: ‬${said}`;
+    }
+    return `The update stopped, so nothing changed. It said: ${said}`;
+  }
+  function updateRootStoppedSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التحديث، لذا لم يتغيّر شيء.`;
+      case "de":
+        return `Das Update hat angehalten, daher hat sich nichts geändert.`;
+      case "es":
+        return `La actualización se detuvo, así que nada cambió.`;
+      case "fr":
+        return `La mise à jour s’est arrêtée ; rien n’a donc changé.`;
+      case "ja":
+        return `アップデートが止まったため、何も変わっていません。`;
+      case "ko":
+        return `업데이트가 멈춰서 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `A atualização parou, então nada mudou.`;
+      case "ru":
+        return `Обновление остановилось, поэтому ничего не изменилось.`;
+      case "vi":
+        return `Bản cập nhật đã dừng, nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `更新已停止，因此没有任何改变。`;
+      case "zh-Hant":
+        return `更新已停止，因此沒有任何改變。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update stopped, so nothing changed.‬`;
+    }
+    return `The update stopped, so nothing changed.`;
+  }
+  function updateRootTurnOffFailed(input2) {
+    const command = input2.command;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إيقاف التحديثات دون كلمة مرور. شغّل هذا في الطرفية لإيقافها: ${command}`;
+      case "de":
+        return `Infinitary konnte Updates ohne Passwort nicht ausschalten. Führe dies in einem Terminal aus, um sie auszuschalten: ${command}`;
+      case "es":
+        return `Infinitary no pudo desactivar las actualizaciones sin contraseña. Ejecuta esto en una terminal para desactivarlas: ${command}`;
+      case "fr":
+        return `Infinitary n’a pas pu désactiver les mises à jour sans mot de passe. Exécutez ceci dans un terminal pour les désactiver : ${command}`;
+      case "ja":
+        return `パスワードなしのアップデートをオフにできませんでした。ターミナルでこれを実行してオフにしてください: ${command}`;
+      case "ko":
+        return `암호 없는 업데이트를 끄지 못했어요. 끄려면 터미널에서 이것을 실행하세요: ${command}`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu desativar as atualizações sem senha. Execute isto em um terminal para desativá-las: ${command}`;
+      case "ru":
+        return `Infinitary не удалось выключить обновления без пароля. Чтобы выключить их, выполните в терминале: ${command}`;
+      case "vi":
+        return `Infinitary không tắt được cập nhật không cần mật khẩu. Hãy chạy lệnh này trong terminal để tắt: ${command}`;
+      case "zh-Hans":
+        return `Infinitary 未能关闭免密码更新。请在终端中运行以下命令将其关闭：${command}`;
+      case "zh-Hant":
+        return `Infinitary 無法關閉免密碼更新。請在終端機中執行以下命令將其關閉：${command}`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ţûŕñ öƒƒ ûþðáţéš ŵîţĥ ñö þáššŵöŕð. Ŕûñ ţĥîš îñ á ţéŕɱîñáļ ţö ţûŕñ îţ öƒƒ: ${command} ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ‬${command}`;
+    }
+    return `Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ${command}`;
+  }
   function updateSavingUntil(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
@@ -206422,6 +207256,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ has ‬${version2}‮ ready.‬`;
     }
     return `${name} has ${version2} ready.`;
+  }
+  function viewHomeUpdatePasswordLine(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل هذا مرة واحدة على ${name}، فتُثبَّت تحديثاته دون كلمة مرور ويعمل «تحديث» من هنا:`;
+      case "de":
+        return `Führe dies einmal auf ${name} aus. Dann werden seine Updates ohne Passwort installiert, und Aktualisieren funktioniert von hier:`;
+      case "es":
+        return `Ejecuta esto una vez en ${name}: sus actualizaciones se instalarán sin contraseña y Actualizar funcionará desde aquí:`;
+      case "fr":
+        return `Exécutez ceci une fois sur ${name} : ses mises à jour s’installeront sans mot de passe, et Mettre à jour fonctionnera d’ici :`;
+      case "ja":
+        return `${name} でこれを一度実行すると、アップデートがパスワードなしでインストールされ、ここからアップデートできるようになります:`;
+      case "ko":
+        return `${name}에서 이것을 한 번 실행하면 업데이트가 암호 없이 설치되고, 여기서 업데이트할 수 있어요:`;
+      case "pt-BR":
+        return `Execute isto uma vez em ${name}: as atualizações dele serão instaladas sem senha, e Atualizar funcionará daqui:`;
+      case "ru":
+        return `Выполните это один раз на ${name}: обновления будут устанавливаться без пароля, и «Обновить» заработает отсюда:`;
+      case "vi":
+        return `Chạy lệnh này một lần trên ${name}: bản cập nhật sẽ được cài không cần mật khẩu, và Cập nhật sẽ dùng được từ đây:`;
+      case "zh-Hans":
+        return `在 ${name} 上运行一次以下命令，之后它的更新无需密码即可安装，也可以从这里更新：`;
+      case "zh-Hant":
+        return `在 ${name} 上執行一次以下命令，之後它的更新無需密碼即可安裝，也可以從這裡更新：`;
+      case "en-XA":
+        return `[Ŕûñ ţĥîš öñçé öñ ${name}, áñð îţš ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð, šö Ûþðáţé ŵöŕķš ƒŕöɱ ĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run this once on ‬${name}‮, and its updates install with no password, so Update works from here:‬`;
+    }
+    return `Run this once on ${name}, and its updates install with no password, so Update works from here:`;
   }
   function viewHomeUpdateRestarting(input2) {
     const name = input2.name;
@@ -211440,6 +212306,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOnlyUpdate,
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
+    devicesPasswordFreeLine,
     devicesPhoneTailscaleOnlyPhone,
     devicesPolicyStable,
     devicesPolicyStableNext,
@@ -213888,6 +214755,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsImageGenerationAllow,
     settingsImageGenerationCodexUses,
     settingsImageGenerationCodexWhere,
+    settingsImageGenerationGrokUses,
+    settingsImageGenerationGrokWhere,
     settingsImageGenerationHeading,
     settingsImageGenerationIntro,
     settingsImageGenerationSaveFailed,
@@ -214591,6 +215460,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCopyUnavailable,
     settingsSecretsCopyUnknown,
     settingsSecretsCopyValue,
+    settingsSecretsCountedEnded,
+    settingsSecretsCountedUses,
     settingsSecretsCrewElsewhere,
     settingsSecretsCrewOffAppImage,
     settingsSecretsCrewOffBody,
@@ -215754,6 +216625,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateLinuxInstallerNeeds,
     updateNotFollowed,
     updateNotInstalled,
+    updatePasswordFreeAsk,
+    updatePasswordFreeAskHint,
+    updatePasswordFreeHelp,
+    updatePasswordFreeLine,
+    updatePasswordFreeOn,
+    updatePasswordFreeTurnOff,
+    updateRootAllowFailed,
+    updateRootAsksAgain,
+    updateRootForeignRule,
+    updateRootNoBuild,
+    updateRootNoPrompt,
+    updateRootNoSudo,
+    updateRootNothingNewer,
+    updateRootPromptClosed,
+    updateRootRuleRefused,
+    updateRootSourceUnreadable,
+    updateRootStopped,
+    updateRootStoppedSilent,
+    updateRootTurnOffFailed,
     updateSavingUntil,
     updateSourceAhead,
     updateSourceAlreadyUpdating,
@@ -215799,6 +216689,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateNotBack,
     viewHomeUpdateNotNow,
     viewHomeUpdateOffered,
+    viewHomeUpdatePasswordLine,
     viewHomeUpdateRestarting,
     viewHomeUpdateResuming,
     viewHomeUpdateRow,
@@ -217484,6 +218375,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOnlyUpdate": [],
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
+    "devicesPasswordFreeLine": [],
     "devicesPhoneTailscaleOnlyPhone": [],
     "devicesPolicyStable": ["device", "version"],
     "devicesPolicyStableNext": [],
@@ -219932,6 +220824,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsImageGenerationAllow": ["source"],
     "settingsImageGenerationCodexUses": [],
     "settingsImageGenerationCodexWhere": [],
+    "settingsImageGenerationGrokUses": [],
+    "settingsImageGenerationGrokWhere": [],
     "settingsImageGenerationHeading": [],
     "settingsImageGenerationIntro": [],
     "settingsImageGenerationSaveFailed": [],
@@ -220635,6 +221529,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCopyUnavailable": [],
     "settingsSecretsCopyUnknown": [],
     "settingsSecretsCopyValue": [],
+    "settingsSecretsCountedEnded": ["state", "uses"],
+    "settingsSecretsCountedUses": ["count", "day"],
     "settingsSecretsCrewElsewhere": ["devices"],
     "settingsSecretsCrewOffAppImage": [],
     "settingsSecretsCrewOffBody": [],
@@ -221798,6 +222694,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateLinuxInstallerNeeds": ["needs"],
     "updateNotFollowed": [],
     "updateNotInstalled": [],
+    "updatePasswordFreeAsk": [],
+    "updatePasswordFreeAskHint": [],
+    "updatePasswordFreeHelp": [],
+    "updatePasswordFreeLine": [],
+    "updatePasswordFreeOn": [],
+    "updatePasswordFreeTurnOff": [],
+    "updateRootAllowFailed": [],
+    "updateRootAsksAgain": [],
+    "updateRootForeignRule": [],
+    "updateRootNoBuild": [],
+    "updateRootNoPrompt": [],
+    "updateRootNoSudo": [],
+    "updateRootNothingNewer": [],
+    "updateRootPromptClosed": [],
+    "updateRootRuleRefused": [],
+    "updateRootSourceUnreadable": [],
+    "updateRootStopped": ["said"],
+    "updateRootStoppedSilent": [],
+    "updateRootTurnOffFailed": ["command"],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],
     "updateSourceAlreadyUpdating": [],
@@ -221843,6 +222758,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateNotBack": ["name"],
     "viewHomeUpdateNotNow": [],
     "viewHomeUpdateOffered": ["name", "version"],
+    "viewHomeUpdatePasswordLine": ["name"],
     "viewHomeUpdateRestarting": ["name"],
     "viewHomeUpdateResuming": ["name"],
     "viewHomeUpdateRow": ["name"],
@@ -236327,7 +237243,17 @@ ${startersHtml()}`;
     until: number().optional()
   });
   const updateLetGoSchema = object({ tasks: array(string()) });
-  strictObject({ now: literal(true).optional() });
+  strictObject({
+    now: literal(true).optional(),
+    /**
+     * The person ticked "From now on, install updates with no password" beside
+     * Install on this computer's own Version row (`linux-password-free-updates.md`):
+     * the system asks the password once to allow Infinitary's own updater,
+     * then this install and every later one runs it with none. Only this
+     * computer's own window sends it; a view's install never does.
+     */
+    allowPasswordFree: literal(true).optional()
+  });
   object({
     currentVersion: string(),
     /** The subscription the status was read for. */
@@ -236352,6 +237278,14 @@ ${startersHtml()}`;
       /** A Mac update downloads, verifies and restarts only after consent. */
       restarts: boolean().optional()
     }).optional(),
+    /**
+     * A deb or rpm whose package ships Infinitary's own updater
+     * (docs/linux-packages.md, "Updates with no password";
+     * `linux-password-free-updates.md`): `on` when this account may run it
+     * with no password now, and `line`, the one command that allows it at
+     * the computer, with no screen too. Absent for every other copy.
+     */
+    passwordFree: object({ on: boolean(), line: string() }).optional(),
     /** The local app owns a persistent choice, independently of the installed version. */
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
@@ -239159,6 +240093,38 @@ ${startersHtml()}`;
      */
     unseen: literal(true).optional()
   });
+  const CUSTOM_RESERVED_REQUEST_KEYS = [
+    "model",
+    "stream",
+    "stream_options",
+    "messages",
+    "input",
+    "instructions",
+    "prompt",
+    "tools",
+    "tool_choice",
+    "max_tokens",
+    "max_completion_tokens",
+    "max_output_tokens",
+    "store",
+    "previous_response_id",
+    "conversation",
+    "background",
+    "service_tier",
+    "metadata",
+    "prompt_cache_key",
+    "prompt_cache_retention"
+  ];
+  const customRequestParamsSchema = record(string().min(1).max(64), json()).refine(
+    (params) => !Object.keys(params).some(
+      (key) => CUSTOM_RESERVED_REQUEST_KEYS.includes(key)
+    )
+  );
+  const customRequestFieldsSchema = object({
+    maxTokensField: _enum(["max_tokens", "max_completion_tokens"]).optional(),
+    samplingParams: customRequestParamsSchema.optional(),
+    samplingParamsByThinkingLevel: partialRecord(_enum(CUSTOM_THINKING_LEVELS), customRequestParamsSchema).optional()
+  });
   const customModelInputSchema = object({
     id: string().min(1).max(256),
     context: number().int().nonnegative(),
@@ -239181,6 +240147,8 @@ ${startersHtml()}`;
     input: array(_enum(["text", "image"])).max(2).optional(),
     /** A connection file's own reasoning for a model with no profile. */
     statedReasoning: customStatedReasoningSchema.optional(),
+    /** A connection file's `compat.maxTokensField` and sampling parameters, as Pi sends them. */
+    requestFields: customRequestFieldsSchema.optional(),
     /** Wins over the connection's, one value at a time. */
     compaction: customCompactionSchema.optional()
   });

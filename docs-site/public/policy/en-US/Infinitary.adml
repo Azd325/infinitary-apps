@@ -64,6 +64,20 @@ Hard deny: actions it always stops. No yes lets one run.
 Each list holds at most 64 rules, and all of them together at most 16,000 characters. Past that, Automatic review is not allowed. The rules of every policy are joined.
 
 Disabled or Not configured: the reviewer uses only its own rules.</string>
+      <string id="Hooks">Run your organization's hooks</string>
+      <string id="Hooks_Explain">Enabled: Infinitary runs these hooks before each person's own hooks, at every crew action they cover, on every model, whether or not the person turned Hooks on. Write them as JSON text on one line, in the shape of Claude Code's hooks setting: each event holds groups, each with a matcher naming the actions it covers and its command hooks. For example, this runs a program you installed before every shell command:
+
+{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"\"C:\\Program Files\\ExampleOrg\\command-guard.exe\"","timeout":30}]}]}
+
+Infinitary runs command hooks at PreToolUse, before an action, and PostToolUse, after it. Each program or script a hook runs must be an absolute path, in a folder only administrators can write. A hook Infinitary cannot run as written stops every action it covers. On Claude, a hook that Claude Code's own managed settings also hold is left to Claude Code, which runs it by its own rules.
+
+The hooks of every policy are joined, each running once. Text that is not this shape makes the policy unreadable, and Infinitary then treats every setting as turned off.
+
+Disabled or Not configured: this policy sets no hook.</string>
+      <string id="AllowManagedHooksOnly">Run only your organization's hooks</string>
+      <string id="AllowManagedHooksOnly_Explain">Enabled: only the hooks your organization sets run. Each person's own hooks and their projects' hooks stop running, and Hooks in Infinitary's Settings reads Off and cannot be changed. The person's hooks run again once this policy lifts.
+
+Disabled or Not configured: each person's own hooks run as they turned them on, after your organization's.</string>
       <string id="PolicyAddress">Read the policy from an address</string>
       <string id="PolicyAddress_Explain">Enabled: Infinitary also reads a policy signed with your own key from an HTTPS address, at its start and again every refresh interval, and applies it beside these policies. The strictest value of every source wins.
 
@@ -89,6 +103,11 @@ Disabled or Not configured: no address is read, and the other Infinitary policie
         <multiTextBox refId="AutoReview_Allow">Allow</multiTextBox>
         <multiTextBox refId="AutoReview_SoftDeny">Soft deny</multiTextBox>
         <multiTextBox refId="AutoReview_HardDeny">Hard deny</multiTextBox>
+      </presentation>
+      <presentation id="Hooks">
+        <textBox refId="Hooks_Json">
+          <label>Hooks as JSON text</label>
+        </textBox>
       </presentation>
       <presentation id="PolicyAddress">
         <textBox refId="PolicyAddress_Address">

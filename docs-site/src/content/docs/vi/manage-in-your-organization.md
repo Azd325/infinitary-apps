@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "fe1fe9169fc1f98c"
+    "bbf3e56dc9f5cee8"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
@@ -12,18 +12,20 @@ source:
     "66c1a478bc69b9e8"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
+  "#run-your-organizations-hooks":
+    "b8d462f8e5666041"
   "#download-the-samples":
-    "fa3a47d931e6acec"
+    "056a924464d3f6ae"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "268959eea5ce0034"
+    "645ff194b2de3ae1"
   "#on-windows":
-    "cc08a05494671571"
+    "c23dbab501f94316"
   "#on-linux-or-as-a-file-on-any-computer":
-    "80a77d1f8206a809"
+    "eaa7155044bb5e4b"
   "#the-strictest-value-wins":
-    "65aaced47c9ada57"
+    "1318ffac50392861"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
@@ -31,7 +33,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "eb879657a89466bf"
+    "98a4862b3e42bdd3"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -53,11 +55,11 @@ source:
   "#infinitary-is-its-own-harness":
     "d9d106eb6360d399"
   "#carry-over-a-claude-code-or-codex-policy":
-    "dd00fae4fb2db494"
+    "574e2da20251fd52"
   "#what-claude-code-and-antigravity-still-enforce":
-    "69a757b7c5b15024"
+    "b094e23cbe728d2f"
 title: Quản lý Infinitary trong tổ chức của bạn
-description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người, yêu cầu sự đồng ý trước khi thiết bị khác điều khiển một máy tính, và giới hạn mức thủy thủ đoàn tự làm, trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách, và gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của riêng bạn.
+description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người, yêu cầu sự đồng ý trước khi thiết bị khác điều khiển một máy tính, giới hạn mức thủy thủ đoàn tự làm và chạy hook của riêng bạn trước mỗi thao tác của thủy thủ đoàn, trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách, và gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của riêng bạn.
 ---
 
 Trang này dành cho quản trị viên của các máy tính chạy Infinitary.
@@ -160,14 +162,59 @@ Trình rà soát là mô hình quyết định mà người dùng đã chọn tr
 Quy tắc của mọi nơi được kết hợp lại.
 Mỗi danh sách chứa tối đa 64 quy tắc, và tất cả danh sách cộng lại tối đa 16.000 ký tự; vượt quá mức đó, **Rà soát tự động** không được phép, vì một quy tắc không bao giờ bị cắt bớt.
 
+## Chạy hook của tổ chức bạn {#run-your-organizations-hooks}
+
+Hook là một lệnh kiểm tra từng thao tác một thủy thủ thực hiện, trước hoặc sau khi thao tác chạy, và có thể dừng thao tác đó.
+`hooks` đặt hook của tổ chức bạn, theo cùng dạng với cài đặt `hooks` của chính Claude Code, nên bạn có thể chép sang các hook mà tổ chức bạn đã đặt cho Claude Code.
+Chúng chạy trước hook riêng của mỗi người, ở mọi thao tác chúng bao quát, trên mọi mô hình thủy thủ đoàn dùng, dù người đó có bật **Hook** hay không.
+`allowManagedHooksOnly` đặt thành `true` chỉ giữ hook của tổ chức bạn: hook riêng của mỗi người và hook trong dự án của họ ngừng chạy, và **Hook** trong Cài đặt hiện **Tắt** và không thể thay đổi cho tới khi khóa này bị gỡ.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/example-org/bin/command-guard",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "allowManagedHooksOnly": true
+}
+```
+
+Mỗi sự kiện chứa các nhóm hook, và `matcher` của mỗi nhóm nêu các thao tác nhóm đó bao quát trên mọi mô hình, chẳng hạn `Bash` cho lệnh shell hoặc `Edit|Write` cho chỉnh sửa và tệp mới.
+Infinitary chạy hook `command` ở `PreToolUse`, trước một thao tác, và ở `PostToolUse`, sau thao tác đó; Cài đặt liệt kê hook của bất kỳ sự kiện hay loại nào khác là không chạy.
+Hook trả lời giống như trong Claude Code: trước một thao tác, mã thoát 2 hoặc `deny` dừng thao tác, và `ask` giữ thao tác chờ người đó đồng ý; sau một thao tác, mã thoát 2 hoặc `block` làm kết quả của nó thất bại.
+Hook không khởi động được, hoặc chạy quá `timeout` của nó tính bằng giây (60 khi bỏ trống), sẽ dừng thao tác, hoặc làm kết quả thất bại khi đã chạy xong.
+
+Cài mỗi chương trình mà hook chạy ở một đường dẫn tuyệt đối, trong một thư mục chỉ quản trị viên mới ghi được, vì ai đổi được chương trình thì người đó quyết định hook làm gì.
+Hook mà Infinitary không chạy được đúng như đã viết sẽ dừng mọi thao tác nó bao quát, để một lỗi không bao giờ cho thao tác lọt qua: một chương trình hoặc script ghi thiếu đường dẫn tuyệt đối, một tệp trong thư mục của dự án, một `matcher` không phải biểu thức chính quy, hoặc một `timeout` không nằm trong khoảng 1 đến 600 giây.
+Infinitary không đọc bộ lọc `if` của Claude Code, nên hook có bộ lọc này chạy ở mọi thao tác mà `matcher` của nó bao quát.
+
+Hook của mọi nơi được kết hợp, và mỗi hook chạy một lần dù bao nhiêu nơi nêu nó.
+Một nơi không đọc được sẽ không thêm hook nào và bật `allowManagedHooksOnly`.
+Khi một tác vụ chạy trên máy tính khác của người đó, hook từ chính sách riêng của máy tính đó cũng chạy ở đó.
+Trên Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code, nơi chạy nó một lần theo quy tắc riêng, cạnh hook của người đó thay vì trước chúng.
+
+Mỗi mẫu đều có cả hai khóa: trong hồ sơ Mac, xóa hai dòng chú thích bao quanh chúng; trên Windows, bật **Run your organization's hooks**, với hook là văn bản JSON trên một dòng, và **Run only your organization's hooks**; với tệp, thêm `hooks.json` vào `managed-policy.d`.
+Thay lệnh của mẫu bằng đường dẫn của chương trình bạn đã cài, vì cho tới khi có chương trình ở đó, hook mẫu sẽ dừng mọi lệnh shell.
+
 ## Tải các mẫu {#download-the-samples}
 
 Mỗi mẫu đặt cả năm công tắc thành `true`, chỉ cho phép **Rà soát tự động** và **Hỏi trước**, và đưa một quy tắc ví dụ vào mỗi danh sách rà soát.
 Xóa một khóa, hoặc đặt một công tắc thành `false`, để giữ phần đó bật, và thay các quy tắc ví dụ bằng quy tắc của riêng bạn.
+Mỗi mẫu cũng có một ví dụ về hook của tổ chức bạn, được tách khỏi phần còn lại cho tới khi bạn cài chương trình mà nó chạy ([Chạy hook của tổ chức bạn](#run-your-organizations-hooks)).
 
 - [Hồ sơ cấu hình Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Mẫu quản trị Windows](/policy/Infinitary.admx) (`Infinitary.admx`) và [tệp ngôn ngữ tiếng Anh của nó](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Tệp chính sách](/policy/managed-policy.json) (`managed-policy.json`), và cho thư mục `managed-policy.d` của nó, một [tệp địa chỉ chính sách](/policy/managed-policy.d/policy-address.json) và một [tệp danh sách truy cập từ xa](/policy/managed-policy.d/remote-access.json) cho phép điện thoại và công việc trên máy tính khác
+- [Tệp chính sách](/policy/managed-policy.json) (`managed-policy.json`), và cho thư mục `managed-policy.d` của nó, một [tệp hook](/policy/managed-policy.d/hooks.json), một [tệp địa chỉ chính sách](/policy/managed-policy.d/policy-address.json) và một [tệp danh sách truy cập từ xa](/policy/managed-policy.d/remote-access.json) cho phép điện thoại và công việc trên máy tính khác
 
 ## Chính sách nằm ở đâu {#where-the-policy-lives}
 
@@ -187,7 +234,7 @@ Bên cạnh `managed-policy.json`, mọi tệp `.json` trong thư mục `managed
 ### Trên máy Mac {#on-a-mac}
 
 Tải `infinitary.mobileconfig` lên dịch vụ quản lý thiết bị của bạn dưới dạng hồ sơ tùy chỉnh, và gán nó cho các máy Mac bạn quản lý.
-Phần cài đặt của hồ sơ có loại `com.getinfinitary.infinitary`, và các khóa của nó là những khóa ở trên: mỗi công tắc là `<true/>` hoặc `<false/>`, `allowedApprovalModes` là một `<array>` gồm các chế độ `<string>`, và `autoReview` là một `<dict>` có các khóa là tên danh sách, mỗi khóa là một `<array>` gồm các quy tắc `<string>`.
+Phần cài đặt của hồ sơ có loại `com.getinfinitary.infinitary`, và các khóa của nó là những khóa ở trên: mỗi công tắc là `<true/>` hoặc `<false/>`, `allowedApprovalModes` là một `<array>` gồm các chế độ `<string>`, `autoReview` là một `<dict>` có các khóa là tên danh sách, mỗi khóa là một `<array>` gồm các quy tắc `<string>`, và `hooks` là một `<dict>` có các khóa là sự kiện, mỗi khóa là một `<array>` gồm các nhóm `<dict>`.
 Để thử trên một máy Mac, hãy mở tệp, rồi phê duyệt nó trong Cài đặt hệ thống → **Cài đặt chung** → **Quản lý thiết bị** bằng mật khẩu quản trị viên.
 Hồ sơ được cài cho một tài khoản chỉ áp dụng cho tài khoản đó.
 
@@ -196,8 +243,8 @@ Hồ sơ được cài cho một tài khoản chỉ áp dụng cho tài khoản 
 Sao chép `Infinitary.admx` vào `C:\Windows\PolicyDefinitions` và `Infinitary.adml` vào `C:\Windows\PolicyDefinitions\en-US`, hoặc vào kho trung tâm của miền.
 Khi đó các chính sách xuất hiện dưới **Administrative Templates** → **Infinitary**, ở cả Computer Configuration lẫn User Configuration.
 **Enabled** ghi giá trị `1`, tắt phần của nó, còn **Disabled** ghi `0`, không tắt gì cả.
-**Limit the crew's approval modes** nhận các chế độ được phép, mỗi dòng một chế độ, và **Automatic review rules** nhận quy tắc của từng danh sách, mỗi dòng một quy tắc.
-Nếu không có các mẫu, hãy tự đặt mỗi công tắc dưới dạng `REG_DWORD` có giá trị `1` dưới một trong hai khóa chính sách, `allowedApprovalModes` dưới dạng `REG_MULTI_SZ` gồm các chế độ, và `autoReview` dưới dạng một khóa con chứa một `REG_MULTI_SZ` quy tắc cho mỗi danh sách, đặt theo tên danh sách.
+**Limit the crew's approval modes** nhận các chế độ được phép, mỗi dòng một chế độ, **Automatic review rules** nhận quy tắc của từng danh sách, mỗi dòng một quy tắc, và **Run your organization's hooks** nhận hook dưới dạng văn bản JSON trên một dòng, như phần giải thích của nó cho thấy.
+Nếu không có các mẫu, hãy tự đặt mỗi công tắc dưới dạng `REG_DWORD` có giá trị `1` dưới một trong hai khóa chính sách, `allowedApprovalModes` dưới dạng `REG_MULTI_SZ` gồm các chế độ, `autoReview` dưới dạng một khóa con chứa một `REG_MULTI_SZ` quy tắc cho mỗi danh sách, đặt theo tên danh sách, và `hooks` dưới dạng `REG_SZ` chứa văn bản JSON của hook.
 
 ### Trên Linux, hoặc dưới dạng tệp trên bất kỳ máy tính nào {#on-linux-or-as-a-file-on-any-computer}
 
@@ -208,7 +255,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-Tệp là một đối tượng JSON gồm các khóa ở trên: mỗi công tắc là `true` hoặc `false`, `allowedApprovalModes` là một mảng các chế độ, và `autoReview` là một đối tượng gồm bốn danh sách, mỗi danh sách là một mảng quy tắc.
+Tệp là một đối tượng JSON gồm các khóa ở trên: mỗi công tắc là `true` hoặc `false`, `allowedApprovalModes` là một mảng các chế độ, `autoReview` là một đối tượng gồm bốn danh sách, mỗi danh sách là một mảng quy tắc, và `hooks` là một đối tượng gồm các sự kiện, như cài đặt của Claude Code ghi nó.
 Chỉ để quản trị viên ghi được vào thư mục và các tệp trong đó, vì ai xóa được tệp chính sách thì gỡ được chính sách.
 Trên Windows, hãy tự tạo `C:\ProgramData\Infinitary` và chỉ cho người dùng thông thường quyền đọc, vì nếu không, bất kỳ tài khoản nào cũng có thể tạo thư mục đó và sở hữu những gì bên trong.
 
@@ -216,7 +263,7 @@ Trên Windows, hãy tự tạo `C:\ProgramData\Infinitary` và chỉ cho ngườ
 
 Khi có nhiều nơi cùng đặt một khóa, giá trị nghiêm ngặt nhất được áp dụng: một phần bị tắt khi bất kỳ nơi nào tắt nó.
 Một nơi đặt khóa thành `false` không bao giờ bật lại những gì nơi khác đã tắt, nên cách duy nhất để gỡ một cài đặt là xóa nó khỏi mọi nơi đặt nó.
-Với `allowedApprovalModes`, một chế độ chỉ còn được phép khi mọi nơi đặt khóa này đều liệt kê nó, còn `autoReview` kết hợp quy tắc của mọi nơi.
+Với `allowedApprovalModes`, một chế độ chỉ còn được phép khi mọi nơi đặt khóa này đều liệt kê nó, `autoReview` kết hợp quy tắc của mọi nơi, và `hooks` kết hợp hook của mọi nơi.
 
 Một nơi có chứa chính sách nhưng không đọc được trọn vẹn, chẳng hạn một tệp không phải JSON hợp lệ hay một giá trị sai kiểu, được tính là tắt mọi phần và chỉ cho phép **Hỏi trước**.
 Cài đặt nêu tên nơi đó, để bạn thấy cần sửa ở đâu.
@@ -289,6 +336,8 @@ Một nơi không đọc được, và các khóa hay giá trị mà phiên bả
 - Khi bắt buộc phải có sự đồng ý, hàng của nó nêu quy tắc, và mỗi sự đồng ý còn hiệu lực được liệt kê với **Kết thúc mọi sự đồng ý** bên cạnh.
 - Khi các chế độ phê duyệt bị giới hạn, **Thao tác của thủy thủ đoàn** trong Cài đặt → **Chung** vẫn hiển thị mọi chế độ nhưng chỉ cho người dùng chọn một chế độ được phép, và cho biết thủy thủ đoàn đang chạy ở chế độ nào khi lựa chọn của họ không được phép.
   **Do tổ chức của bạn đặt** liệt kê các chế độ được phép và số quy tắc trong mỗi danh sách rà soát.
+- Khi có hook được đặt, **Hook** trong Cài đặt → **Chung** liệt kê hook của tổ chức bạn trong **Do tổ chức của bạn đặt**, chỉ đọc, mỗi hook kèm lệnh, giới hạn thời gian, nơi nó đến từ và việc nó có chạy hay không.
+  Khi chỉ hook của tổ chức bạn được phép, **Hook** hiện **Tắt** cùng nơi đặt nó, và hook riêng của người đó không thể bật hay thay đổi.
 
 Xem [Cài đặt](/vi/settings/#general) để biết phần còn lại của Chung, và [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/) để biết mỗi phần gửi gì.
 
@@ -490,6 +539,10 @@ Mỗi mục kiểm soát dưới đây tương ứng với cài đặt Claude Co
   - Infinitary: một lần kiểm tra trước mọi thao tác trên mọi mô hình, trong đó việc đọc và chỉnh sửa bên trong bản sao riêng của thủy thủ được chạy và chế độ phê duyệt quyết định phần còn lại.
   - Claude Code: hook `PreToolUse` và quy tắc quyền (`permissions.allow`, `ask` và `deny`).
   - Codex: chính sách phê duyệt và sandbox.
+- **Hook kiểm tra từng thao tác**
+  - Infinitary: `hooks`, theo dạng của Claude Code, và `allowManagedHooksOnly`, trên mọi mô hình.
+  - Claude Code: `hooks` và `allowManagedHooksOnly` trong cài đặt được quản lý.
+  - Codex: không có tương đương.
 - **Thủy thủ đoàn được chạm tới những gì**
   - Infinitary: mỗi thủy thủ làm việc trong bản sao dự án riêng của mình, và Infinitary không có sandbox riêng.
   - Claude Code: `sandbox` và quy tắc quyền.
@@ -518,7 +571,7 @@ Hãy viết lại chính sách Codex có sẵn ở đây; cho đến khi bạn l
 Hai trong số các chương trình mà Infinitary chạy mô hình qua là những chương trình hoàn chỉnh có chính sách công ty riêng, được chúng thực thi bên trong mọi phiên bất kể Infinitary yêu cầu gì.
 Mô hình trên một trong hai chương trình đó chịu hai chính sách, của trang này và của chương trình; mô hình qua Pi chỉ chịu chính sách của trang này.
 
-- **Claude Code** đọc cài đặt được quản lý của nó trong mọi phiên: quy tắc `deny` và `ask`, sandbox, danh sách máy chủ MCP, quy tắc `autoMode` của chế độ tự động và các chế độ quyền mà nó chấp nhận.
+- **Claude Code** đọc cài đặt được quản lý của nó trong mọi phiên: quy tắc `deny` và `ask`, hook, sandbox, danh sách máy chủ MCP, quy tắc `autoMode` của chế độ tự động và các chế độ quyền mà nó chấp nhận.
   Infinitary chỉ yêu cầu nó một chế độ mà các cài đặt đó cho phép: bỏ qua quyền khi được phép, nếu không thì chế độ tự động, nếu không nữa thì chế độ hỏi trước, trong đó mọi thao tác trừ việc đọc hoặc chỉnh sửa bên trong bản sao riêng của thủy thủ đều chờ người dùng đồng ý trên một thẻ.
   Thao tác mà Claude Code giữ lại để chờ một người chỉ chạy sau khi người dùng đồng ý trên một thẻ.
   Khi chính sách Claude Code của bạn buộc dùng chế độ tự động, trình rà soát riêng của Claude quyết định từng thao tác, với các quy tắc `autoReview` của bạn được chuyển cho nó làm cài đặt `autoMode`, và trình rà soát của Infinitary không được hỏi thêm, nên hai lượt rà soát không bao giờ chồng lên nhau.

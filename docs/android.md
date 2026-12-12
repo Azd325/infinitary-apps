@@ -60,11 +60,37 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
 
 ### Joining
 
-A phone joins a computer four ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, or picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link.
+A phone joins a computer five ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link, or joining by its address (below).
 The join keeps the iPhone's order: a pinned `GET /connection` that must answer 426, then one `POST /pair` that is never retried, so a pairing the computer may already have taken is never sent twice.
 Every request rides TLS 1.3 through OkHttp with the app's own trust manager, which accepts only the computer key pinned in the link, and its own key manager, which presents the phone's certificate.
 The phone's P-256 key is made once in Android Keystore, in StrongBox where the phone has it and its trusted environment otherwise, and the phone names its system `android` when it joins.
-The joined computer is saved in the app's no-backup folder, so a backup or a move to a new phone never carries it along.
+The joined computers are saved in the app's no-backup folder, so a backup or a move to a new phone never carries one along.
+
+### Several computers
+
+One phone keeps every computer it joined and shows one at a time, as the iPhone does (`docs/ios.md`, "Several computers"), and a computer is named by its pin, so joining one again replaces its record.
+`JoinedStore` keeps the list in one file, `kept.json`, written whole and renamed into place, with the shown computer first and the others in the order they last showed; a phone that joined one computer before reads its `joined.json` as that computer, shown, until the first save replaces it.
+Your computer, from Settings, Ctrl+I or the reach line while out of reach, lists the computer shown with Leave, or Forget while it is out of reach, the other kept computers, and **Add another computer**, which opens the first screen's ways in (scan, paste, join by its address and nearby) with Cancel back to the computer shown; an `infinitary://join` link opened while a computer shows opens the same screen.
+A press, or Enter on the focused row, closes the sheet and shows that computer: the phone never switches by itself.
+Each time Your computer opens, the app comes to the front or the network changes, the phone sends each other kept computer the pinned `GET /connection` a join sends first, which opens no session, and marks the ones that answer 426 as Answers now and the rest as Not answering from here.
+Each kept computer keeps its own session while the app runs, so its cards and card drafts wait for it while another shows, and its own tab, open record and message draft, kept by its pin; only the shown computer's connection stays open.
+Leave and Forget act on the computer their question named; forgetting the shown one shows the computer shown most recently next, or the first screen when none is left.
+A computer that removes the phone is forgotten alone: while another is kept, that one shows with a line saying the removed one removed this device; otherwise the removed screen shows as before.
+The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini · Live.
+The `homes` part (`HomesJourney`) joins the test home and a second real home (`tests/helpers/phoneSecondHome.ts`) by its pasted link, checks each shows only its own cards, follows the other computer's mark as its home goes offline and back with no switch, switches with Enter, keeps both through a relaunch and leaves each in turn to the first screen; `PhoneKeptMacsTest` checks the list's order across every sequence of up to five joins, shows and forgets of three computers, and `JoinedStoreTest` the saved list and the move from `joined.json`.
+
+### Joining by its address
+
+**Join by its address** on the first screen signs in to a computer over SSH, as the iPhone's does (`docs/ios.md`), for a computer the phone cannot scan or reach by its announcement.
+The sheet takes an account and computer, such as `kun@studio`, and an optional port, 22 unless said; under them it lists the computers on this network announcing `_ssh._tcp` (Android's network service discovery, at most 32), each filling the whole address once the account is typed, and only on the person's yes it tries each other address of the phone's own private IPv4 network on its Wi-Fi or Ethernet, never cellular or a VPN (at most the 254 around it) on port 22 for an `SSH-` banner, 24 at a time.
+The phone signs in through JSch (`com.github.mwiede:jsch`), a pure Java SSH client, with Bouncy Castle for its X25519 and Ed25519, which Android's Java does not name.
+Its own SSH key is a second P-256 key in Android Keystore (`PhoneSshKeys`), in StrongBox where the phone has it, that signs there and never leaves it; JSch asks it for each signature, and its public line, `ecdsa-sha2-nistp256 … infinitary-phone`, is what the computer's `authorized_keys` holds.
+A computer's key is trusted on first use: the first sign-in stops before anything is sent and shows its `SHA256:` fingerprint, and only the person's Trust keeps it, by address and port, in `TrustedHomes.json` in the no-backup folder; a kept key is never replaced, and any other key there stops the sign-in.
+Signed in, the phone runs only the generated `PhoneSSHCommand` (`src/shared/phoneLink.ts`), which asks the open Infinitary there for a one-use phone link, and joins with that link, the typed address first at the link's port; the link is never shown.
+When the computer does not let the key in and takes a password, the person types it once: the phone signs in with it only to run the generated command that appends its key line to `authorized_keys`, keeps none of it, and signs in with the key again; Copy this phone's key puts the same line on the clipboard instead.
+Only the attempt on the sheet acts on its sign-in's answer, so Cancel or a new attempt makes an earlier answer change nothing.
+The app targets Android 16 (API 36), where `INTERNET` covers the local network; targeting Android 17 (API 37) needs `ACCESS_LOCAL_NETWORK` declared and asked for at run time before the list, the sweep or a sign-in to a local address works, and its refusal then gets words of its own, as the iPhone's Local Network refusal has.
+The `address` part (`AddressJourney`) signs in to the test home's own OpenSSH server, reached from the emulator at 10.0.2.2, through the sweep's yes, Not this one, Trust, a wrong password and the copied key; `SshJoinTest` runs every refusal against an SSH server in the test, `SshSweepTest` the network a sweep tries, and `AddressJoinStepsTest` checks the two rules above on every sequence of up to seven taps and answers.
 
 ### The sample
 
@@ -73,7 +99,7 @@ The first screen says the app works with Infinitary on a computer, links the dow
 Its words are the catalog's `phoneSample*` messages in the phone's language, its data is the iPhone's three cards and four tasks, and it dials nothing and keeps nothing: no key in Android Keystore, no saved computer and no notification ask.
 Answering a card takes it off the stack and moves its task to Done; a reply under a card joins its thread; a message to the first mate gets one fixed reply saying it stayed on the phone; a started task's Crewmate tab reads an empty session; any other ask is refused with a line saying the sample cannot do it.
 A line under the bar says it is a sample with **Leave the sample**, Settings' Your computer row reads Sample computer · Sample, and Your computer shows only the sample with the same control, which has focus as the page opens from a keyboard, while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode; leaving, or joining a computer, returns to the first screen, and opening it again starts over.
-The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the two ways in and the sample row.
+The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the three ways in (scan, paste and join by its address) and the sample row.
 Play's reviewers open the sample from the first screen, since the app needs no sign-in.
 The `sample` part (`SampleJourney`) drives it from the first screen, by keys, through a message, a card, Tasks, a refused move, a task's Crewmate tab, Activity, Settings and both ways out; it reads the downloads link's address without visiting the site.
 
@@ -81,7 +107,7 @@ The `sample` part (`SampleJourney`) drives it from the first screen, by keys, th
 
 Home is the row of cards: one card shown with its neighbours' edges beside it and a pager under it.
 Each card's body runs the generated card runtime in its own Android System WebView page, served from the app's assets with no network; the card shown keeps its page, and its neighbours keep theirs only on a phone whose memory class is 192 MB or more.
-A card's choices sit at its foot, the default last at the trailing edge, wrapping onto another line when they do not fit, and a label wider than the row wraps inside its button; a live note has only its one button, Done or Got it.
+A card's choices sit at its foot in the iPhone's footer order, quiet ones such as the app's Decline first and the default last at the trailing edge, wrapping onto another line when they do not fit, and a label wider than the row wraps inside its button; a live note has only its one button, Done or Got it.
 While a required question in the body has no answer, the default is drawn muted, a faint hairline with muted words, and a press on it says to answer each required question first.
 A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
@@ -95,6 +121,7 @@ A body's `inf.data(src)` reaches native code only for a data file the body names
 A tap on a picture or a diagram opens it full screen in a web view with no script and no message listener: fitted, a pinch up to eight times fitted, a double-tap to its own size centred where tapped and back, and Done, a swipe down while fitted, Back or Escape to close; a diagram carries the bundled faces it names inside it.
 A part that opens live, such as the architecture map, opens instead in a full-screen cover titled Card diagram (`CardDiagramCover`, INF-3881): in the card one finger on the map scrolls the card, and a tap on it or on its Full screen asks for the cover with where the map stands.
 The cover is a second host of the same body, with no choices, draft or sound, opened at that place with its frame filling the cover; a drag moves the map, a pinch zooms and a tap chooses a box, and Done, Back or Escape hands the last place back to the card's map, which goes there.
+The cover and its last place are kept in the activity's saved state, so turning the phone or a change to dark rebuilds the cover where its part stood instead of closing it.
 A recording plays in its sheet with Android's media player from memory, writing nothing to disk.
 A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
@@ -112,13 +139,13 @@ The board follows the computer's deltas (`PhoneBoard.applying`) and reads it who
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
 Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
-The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Activity and Crewmate.
+The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Files, Activity and Crewmate.
 Its top row is the Mac's status pill, then the pill's reason, the priority mark of an urgent, high or low open or active task named by its word, and the key.
 Timeline draws the detail read's `time` (`PhoneTaskTime`) as the iPhone's does: one row per lane on one shared track with its total, and a press on a lane lists its stretches; a home that sends no `time` shows no Timeline tab.
 Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
-Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos.
+Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos; a steer's sent pictures and files show under its words.
 Predictive back draws the record following the gesture and closes it when the gesture commits.
-The Files tab waits for files on cards in Phase 2.
+Files shows when the task's cards carry any, with their count (`PhoneTaskFiles.list`, as the Mac's `TaskFilesView` lists them): one group per card, newest first, under a link that shows that card on Home; a group's files are its card's rows with Open, its pictures and recordings thumbnails that open the picture viewer or play, the viewer paging every picture of the list, and its sound clips rows whose Listen plays in a strip that stops when another tab shows.
 Activity lists the computer's lines, newest at the bottom, follows new lines while the reader is at the bottom, and opens a line's summary or its task's record.
 The project filter (`PhoneProjectFocus`) narrows Tasks, Activity and Home's cards to one project, lights that project's crew in the scene and dims the rest, is saved on the phone per computer, and says how many tasks wait elsewhere.
 A card that arrives while the app is open raises the iPhone's new-card notice once the computer's Notifications switch reads on (`PhoneSession.notice`): a pill at the top of a compact window's Tasks and Activity, under the reach line and the focus row, with New card and the card's title.
@@ -134,10 +161,38 @@ A message is shown at the tap and comes back into the box when the computer refu
 On a computer that lets the phone only read, the box sends plain words to a home that hears messages while reading, and stays closed otherwise.
 Pressing the rounds opens the Conversation sheet: Everything reads the computer's pages of 30 rounds oldest first, with day and time marks, and Cards lists the cards waiting on the captain and those they answered.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
+The pictures and files the captain sent show under their words in the Conversation, a card's thread and a steer (`SentRows`, `docs/composer.md`, "Pictures you sent" and "Files you sent"): each picture is read small with `inf:pictures:sent` once its row draws, and again each time contact comes back In reach (`PhoneSession.reachCount`) for a picture whose read failed; a read a reconnect cuts off is asked again on the next reach, as a card's own files are, even when the reach line never left In reach; a press opens the picture viewer titled Pictures you sent, which reads each picture in full only while it is open and pages the pictures read when it opened, so one read later joins the next time it opens; a copy that is gone draws a dashed tile that says so once the viewer closes, and a paste is a row named Pasted text with its size, never its words.
+
+### Files on a card
+
+A card draws its latest version's files for the captain (`docs/card-authoring.md`, "Files for the captain") as the iPhone does (`docs/ios.md`, "Files on a card"; `CardFileRows`): the micro label, the name in mono and its size, folding at five files into three rows and a counting row with Show all and Show fewer, and no Save all; a reference's `kind` is the desktop's, which the phone ignores (`card-file-kind`).
+A past card draws them too, though past cards do not reach Home on Android yet.
+Open reads the file a piece of 1 MB at a time through `inf:cards:file`, with a progress bar and Cancel, and a folded list keeps the row of a file still opening; each piece and the whole file are checked against the card's size and sha256, and a mismatch, a refusal or Cancel removes everything written, the row saying why in the refusal's own words (`PhoneCardFileFetch`, `PhoneCardFileOpening`).
+The copy waits in a folder of its own inside `card-files` in the app's private cache (`PhoneCardFileStore`) and is shown through the app's FileProvider with a read grant, in the app that views its type or, where none does, the share sheet (`CardFileViewer`).
+The viewer is started for a result, so its return removes the copy.
+The share sheet's close sends the app no signal it can trust, since it starts through launchers that answer, pause and refocus the app before it shows, so its copy stays until the next open or until the rows go, and the rows are free again at once.
+A card revised, answered or removed while its viewer shows finishes the viewer and removes the copy, the share sheet staying until the person closes it, and each start of the app removes the whole folder.
+
+### Panels
+
+The captain's panels show on a fourth tab, Panels, by the iPhone's rules (`docs/ios.md`, "Panels"): the same panels in the same order, the computer's own panels with Tasks and Activity left out, the header row with its title in capitals, owner word, status mark, header buttons and fold kept per computer, a self-deciding panel counted once it says it shows, the tab leaving with its last panel, and a panel's own cards on Home after the computer's (`PanelsModel`, `PanelsColumn`; the kit's `PhonePanels`, `PhonePanelCards`).
+Each panel is one System WebView (`PanelPage`) holding the trusted parent page that runs only the generated `PanelHost.generated.js`, which frames the panel's own code in a sandboxed frame at its own host.
+A System WebView frame at a custom scheme runs no module script, so Android serves each host the iPhone names `app-frame://<host>/` at `https://<host>.appassets.androidplatform.net/` instead, through the WebView's request interception and never the network; the page is told that site and maps the panel's addresses, its import map, pins and frame policy there.
+Every other address answers not found, the WebView reads no file and no content address, and only the panel's own frame may navigate, to its own host.
+The parent page reaches native code only through a web message listener (`WebViewCompat.addWebMessageListener`) limited to the page's own origin and its main frame, never a JavaScript interface, and native code passes an ask to the computer only on the channels `PhonePanelGate` allows: the iPhone's `PhonePanelRequest` list, an ask that names a panel naming this one, `inf:plugins:settings:change` only for a panel handed a setting, and task moves only for a panel that moves tasks; the channels native code asks for itself, `inf:plugins:kept-file` among them, are refused to the page.
+A phone whose System WebView cannot carry web messages draws no panel, so the tab never shows there, as it draws no card body.
+Every WebView of the app shares one renderer process, and every page's client claims its end (`WebRenderer`), so a renderer Android ends never ends the app: a panel's page is drawn afresh as a page that stopped answering is, and card bodies and pictures are drawn afresh at once.
+A panel as tall as its drawing counts toward the GPU's limit on the frost as a card body does ("Floating surfaces").
+A panel's taps point at the phone's own things as on the iPhone; Android's Settings has Appearance and no other section page, so `openSettings` opens Appearance or the list for `general`, and any other section, Automation included, opens nothing and answers false.
+
+### Files a panel shows
+
+A panel's `files.show` opens a kept file as the iPhone's does (`docs/ios.md`, "Files a panel shows"): native code reads it through `inf:plugins:kept-file` a piece of 1 MB at a time, the first piece naming the file the panel asked for, each piece and the whole file checked against its size and sha256 (`PhonePanelKeptFile`, `PhoneCardFileOpening.startKept`).
+The strip under the panel, or under its card on Home, shows Waiting for your computer with Cancel, then the file's row with how much arrived, a progress bar and Cancel, and a refusal or mismatch in the computer's own words; the copy is kept, shown and removed as a card's file's is ("Files on a card").
 
 ### Settings
 
-Settings opens from the bar's leading button: your computer with Leave and Forget, Appearance, and the app's version.
+Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, and the app's version.
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
 Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
 
@@ -146,10 +201,11 @@ Text size follows the system font scale into cards through `text-scale`, and the
 | Keys | Does |
 | --- | --- |
 | Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
+| Ctrl+4 | Panels, while the computer has one to show |
 | Ctrl+Shift+F | Search Tasks |
-| Ctrl+Shift+P | The project filter |
+| Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
 | Ctrl+, | Settings |
-| Ctrl+I | Your computer |
+| Ctrl+I | Your computer: the arrows move among the kept computers and Enter shows one |
 | Ctrl+Enter | Send the message box or the Steer box |
 | Ctrl+C in the Crewmate tab | Stop |
 | Context-menu key on a row | Open record, Pin and the row's moves |
@@ -191,7 +247,7 @@ The iPhone draws Liquid Glass on four surfaces: the top strip, the floating mess
 On Android those four are frosted, blurred and tinted, on Android 12 and later while the scene holds Full or Light; everywhere else, and whenever Android turns window blur off, they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
 The strip, the message box and the notices blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
-Home also draws the solid panel while it keeps a card body taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
+Home and Panels also draw the solid panel while they keep a card body or a panel's page taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
 Both looks are pictured in the checks.
 The app keeps Infinitary's own tokens, fonts and color themes and does not use Dynamic Color; the design skill's `components/devices/PhoneView.prompt.md` gains an Android section before the first screen is built.
 
@@ -276,69 +332,70 @@ A part the iPhone gains adds a row in the same change, and a part the Android ap
 If the journey needs a feature another task has not built, keep the phase first in the Android cell, then write `pending` and the owning task's key.
 That task adds the passing emulator journey with its feature and replaces the pending entry with the journey's class name.
 The ledger is empty when every row names a journey, which is the Phase 3 gate.
+A row marked pending names the feature tasks that build what its journey checks; the journey's test class waits on the branch `inf/android-journeys-pending-features` and returns with its feature, in the same change that replaces the row's pending mark with its name.
 
 | iPhone part | iPhone test | Android |
 | --- | --- | --- |
-| `join-read` | `testJoinAndRead` | Phase 1 |
-| `join-activity` | `testActivityAndCatchUp` | Phase 1 |
-| `join-away` | `testAwayLeaveAndRemoved` | Phase 1 |
-| `task-updates-bottom` | `testTaskListStartAtBottom` | Phase 1 |
-| `task-updates-middle` | `testTaskListStartInMiddle` | Phase 1 |
-| `task-updates-finish` | `testTaskListFamilyFinishes` | Phase 1 |
-| `task-updates-start` | `testTaskListFamilyStarts` | Phase 1 |
-| `task-updates-finish-middle` | `testTaskListFamilyFinishesInMiddle` | Phase 1 |
-| `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | Phase 1 |
-| `task-updates-short` | `testTaskListShortListKeepsPosition` | Phase 1 |
-| `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | Phase 1 |
-| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
-| `cards-merge` | `testMergeCard` | Phase 1 |
-| `cards-files` | `testCardFiles` | Phase 2 |
-| `task-files` | `testTaskFiles` | Phase 2 |
-| `cards-form` | `testCardForm` | Phase 1 |
-| `cards-media` | `testCardMediaAndBody` | Phase 1 |
-| `address` | `testJoinByAddress` | Phase 2 |
-| `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | Phase 1 |
-| `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1 |
-| `cards-top-bar` | `testCardTopBar` | Phase 1 |
-| `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | Phase 1 |
-| `project-filter` | `testProjectFilter` | Phase 1 |
-| `project-filter-cards` | `testProjectFilterCards` | Phase 1 |
-| `tasks-rest` | `testTasksRestAtWorkingsEnd` | Phase 1 |
-| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1 |
-| `cards-new` | `testNewCardsWalk` | Phase 1 |
-| `cards-reader` | `testReaderCardUnsafeLine` | Phase 1 |
-| `cards-edges` | `testCardRowEdges` | Phase 1 |
+| `join-read` | `testJoinAndRead` | `JoinAndReadJourney` |
+| `join-activity` | `testActivityAndCatchUp` | `JoinActivityJourney` |
+| `join-away` | `testAwayLeaveAndRemoved` | `JoinAwayJourney` |
+| `task-updates-bottom` | `testTaskListStartAtBottom` | `TaskListStartAtBottomJourney` |
+| `task-updates-middle` | `testTaskListStartInMiddle` | `TaskListStartInMiddleJourney` |
+| `task-updates-finish` | `testTaskListFamilyFinishes` | `TaskListFamilyFinishesJourney` |
+| `task-updates-start` | `testTaskListFamilyStarts` | `TaskListFamilyStartsJourney` |
+| `task-updates-finish-middle` | `testTaskListFamilyFinishesInMiddle` | `TaskListFamilyFinishesInMiddleJourney` |
+| `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | `TaskListOpensDoneAtBottomJourney` |
+| `task-updates-short` | `testTaskListShortListKeepsPosition` | `TaskListShortListKeepsPositionJourney` |
+| `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | `TaskListFamilyFinishesToFitJourney` |
+| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1, pending INF-11900 |
+| `cards-merge` | `testMergeCard` | Phase 1, pending INF-11812 |
+| `cards-files` | `testCardFiles` | `CardsFilesJourney` |
+| `task-files` | `testTaskFiles` | `TaskFilesJourney` |
+| `cards-form` | `testCardForm` | Phase 1, pending INF-11855 |
+| `cards-media` | `testCardMediaAndBody` | Phase 1, pending INF-11839 |
+| `address` | `testJoinByAddress` | `AddressJourney` |
+| `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
+| `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-top-bar` | `testCardTopBar` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | `CardsRevisedScrollJourney` |
+| `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
+| `project-filter-cards` | `testProjectFilterCards` | Phase 1, pending INF-11856, INF-11813 |
+| `tasks-rest` | `testTasksRestAtWorkingsEnd` | `TasksRestJourney` |
+| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1, pending INF-11857 |
+| `cards-new` | `testNewCardsWalk` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
+| `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
-| `cards-place` | `testThreadKeepsItsPlace` | Phase 1 |
-| `cards-notes` | `testCardNotes` | Phase 1 |
-| `cards-diagram` | `testCardDiagramCover` | Phase 1 |
+| `cards-place` | `testThreadKeepsItsPlace` | Phase 1, pending INF-11844 |
+| `cards-notes` | `testCardNotes` | Phase 1, pending INF-11845 |
+| `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | Phase 2 |
 | `cards-secret-bring` | `testSecretBringFromPhone` | Phase 2 |
-| `cards-drafts` | `testCardDrafts` | Phase 1 |
-| `cards-run` | `testRunCard` | Phase 1 |
-| `cards-reads` | `testCardLiveReads` | Phase 1 |
-| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1 |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1 |
-| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1 |
-| `body-field` | `testCardBodyFieldKeyboard` | Phase 1 |
-| `card-questions` | `testCardQuestionSteps` | Phase 1 |
+| `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11846, INF-11845 |
+| `cards-run` | `testRunCard` | `CardsRunJourney` |
+| `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
+| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
+| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |
+| `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880, INF-11881 |
+| `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
-| `languages` | `testLanguages` | Phase 1 |
+| `languages` | `testLanguages` | Phase 1, pending INF-11882, INF-11905, INF-11906, INF-11874 |
 | `sample` | `testSample` | `SampleJourney` |
-| `panels-files` | `testPanelFiles` | Phase 2 |
-| `panels` | `testPanelsTab` | Phase 2 |
+| `panels-files` | `testPanelFiles` | `PanelFilesJourney` |
+| `panels` | `testPanelsTab` | `PanelsTabJourney` |
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |
 | `take-over` | `testTakeOverFromThePhone` | Phase 2 |
 | `move-reach` | `testMoveReachFromThePhone` | Phase 2 |
 | `push` | `testCardPushes` | Phase 2 |
-| `homes` | `testSeveralComputers` | Phase 2 |
+| `homes` | `testSeveralComputers` | `HomesJourney` |
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
-| `sent-rows` | `testSentPicturesAndFiles` | Phase 2 |
+| `sent-rows` | `testSentPicturesAndFiles` | `SentRowsJourney` |
 | `tailscale` | `testTailscaleInApp` | Phase 2 |
-| `talk-tasks` | `testTasksAndSteer` | Phase 1 |
-| `cards-carried` | `testCardChoiceCarries` | Phase 1 |
-| `talk-compose` | `testComposeAndSend` | Phase 1 |
-| `rest` | `testCharacterAndPastChoices` | Phase 1 |
+| `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11932, INF-11933, INF-11856 |
+| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
+| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895 to INF-11898 |
+| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

@@ -141,7 +141,7 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
   const said = (status: UpdateStatus): HomeUpdate => {
     const install = status.install;
     const fromAfar = install !== undefined && !install.asksPassword;
-    return homeUpdateOf(status, options.stops(), {
+    const at = homeUpdateOf(status, options.stops(), {
       fromAfar,
       why:
         install?.asksPassword === true
@@ -150,6 +150,10 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
       starting: starting !== null || asked.underWay(),
       problem,
     });
+    // One line run once at that computer lets it install with no password, and Update from here.
+    return install?.asksPassword === true && status.passwordFree?.on === false
+      ? { ...at, passwordLine: status.passwordFree.line }
+      : at;
   };
 
   const status = async () => said(await read());

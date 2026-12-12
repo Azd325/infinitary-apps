@@ -2021,6 +2021,7 @@
     <string name="devicesPackageOnlyUpdate">Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, actualízala por Sesión remota en Dispositivos, en la computadora donde vive tu primer oficial. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.</string>
     <string name="devicesPackageOrderCard">Usa el paquete de Ubuntu de Infinitary. Actualizar pide la contraseña de su cuenta allí, aquí en Dispositivos, y luego instala el paquete nuevo por esta conexión, sin Sesión remota.</string>
     <string name="devicesPackageOrderMatch">Usa el paquete de Ubuntu de Infinitary. Igualar pide la contraseña de su cuenta allí y luego instala el paquete nuevo por esta conexión, sin Sesión remota.</string>
+    <string name="devicesPasswordFreeLine">Para que Infinitary la actualice por sí solo y sin contraseña desde ahora, ejecuta esto una vez allí:</string>
     <string name="devicesPhoneTailscaleOnlyPhone">Solo ese teléfono vinculado dice si está en Tailscale.</string>
     <string name="devicesPolicyStable">La organización que administra %1$s la mantiene en versiones estables, e Infinitary %2$s es una versión temprana.</string>
     <string name="devicesPolicyStableNext">Se actualiza cuando esta computadora ejecute una versión estable.</string>
@@ -6150,6 +6151,8 @@
     <string name="settingsImageGenerationAllow">Permitir %1$s para la generación de imágenes</string>
     <string name="settingsImageGenerationCodexUses">Tu plan de Codex, cuenta para su asignación</string>
     <string name="settingsImageGenerationCodexWhere">Las indicaciones y las imágenes van a OpenAI</string>
+    <string name="settingsImageGenerationGrokUses">Tu suscripción de Grok, cuenta para su asignación</string>
+    <string name="settingsImageGenerationGrokWhere">Las indicaciones y las imágenes van a xAI</string>
     <string name="settingsImageGenerationHeading">Generación de imágenes</string>
     <string name="settingsImageGenerationIntro">Los tripulantes crean imágenes con estas fuentes cuando su trabajo necesita una, como un icono, un sprite o una ilustración.</string>
     <string name="settingsImageGenerationSaveFailed">No se pudo guardar la lista de generación de imágenes. Inténtalo de nuevo.</string>
@@ -6913,6 +6916,12 @@
     <string name="settingsSecretsCopyUnavailable">Secretos no pudo copiar este valor. No se copió nada.</string>
     <string name="settingsSecretsCopyUnknown">Secretos no pudo saber si el valor llegó al portapapeles. Copia otra cosa para reemplazar lo que haya allí.</string>
     <string name="settingsSecretsCopyValue">Copiar valor</string>
+    <string name="settingsSecretsCountedEnded">%1$s: %2$s</string>
+    <plurals name="settingsSecretsCountedUses">
+        <item quantity="one">%1$s uso el %2$s</item>
+        <item quantity="many">%1$s de usos el %2$s</item>
+        <item quantity="other">%1$s usos el %2$s</item>
+    </plurals>
     <string name="settingsSecretsCrewElsewhere">Esta computadora no puede confirmar que eres tú, así que permite cada uso de un tripulante una vez desde %1$s.</string>
     <string name="settingsSecretsCrewOffAppImage">Instala Infinitary desde el paquete .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) o de Arch en lugar de la AppImage: cada uno instala esa confirmación.</string>
     <string name="settingsSecretsCrewOffBody">No puede confirmar que eres tú, y permitir un uso lo necesita. Los usos que guardaste con Permitir siempre siguen ejecutándose, lo que guardes aquí se queda, y tus inicios de sesión en Integraciones siguen funcionando.</string>
@@ -8176,6 +8185,25 @@
     <string name="updateLinuxInstallerNeeds">El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: %1$s.</string>
     <string name="updateNotFollowed">Esta app ya no sigue esa versión, así que no se instaló nada.</string>
     <string name="updateNotInstalled">No se pudo instalar la actualización, así que no cambió nada.</string>
+    <string name="updatePasswordFreeAsk">Desde ahora, instalar las actualizaciones sin contraseña</string>
+    <string name="updatePasswordFreeAskHint">Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.</string>
+    <string name="updatePasswordFreeHelp">Para que las actualizaciones se instalen sin contraseña, ejecuta esto una vez. Pide tu contraseña esta única vez:</string>
+    <string name="updatePasswordFreeLine">En una computadora sin pantalla, ejecuta esto una vez para actualizar sin contraseña:</string>
+    <string name="updatePasswordFreeOn">Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.</string>
+    <string name="updatePasswordFreeTurnOff">Desactivar</string>
+    <string name="updateRootAllowFailed">Infinitary no pudo activar las actualizaciones sin contraseña, así que no se instaló nada.</string>
+    <string name="updateRootAsksAgain">Esta computadora vuelve a pedir tu contraseña para las actualizaciones, así que no se instaló nada. Instala de nuevo para que te la pida.</string>
+    <string name="updateRootForeignRule">Otra regla de sudo ya tiene el nombre que Infinitary da a la suya, así que Infinitary la dejó como está y no instaló nada.</string>
+    <string name="updateRootNoBuild">La fuente de versiones no indica ningún paquete que esta computadora pueda instalar, así que no se instaló nada.</string>
+    <string name="updateRootNoPrompt">Esta computadora no pudo pedir tu contraseña, así que no se instaló nada.</string>
+    <string name="updateRootNoSudo">Esta computadora no tiene sudo, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.</string>
+    <string name="updateRootNothingNewer">La fuente de versiones no publica nada más nuevo en este canal ahora, así que no se instaló nada.</string>
+    <string name="updateRootPromptClosed">Se cerró la solicitud de contraseña, así que no se instaló nada.</string>
+    <string name="updateRootRuleRefused">El sudo de esta computadora rechazó la regla, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.</string>
+    <string name="updateRootSourceUnreadable">El actualizador de Infinitary no pudo leer la fuente de versiones. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="updateRootStopped">La actualización se detuvo, así que nada cambió. Dijo: %1$s</string>
+    <string name="updateRootStoppedSilent">La actualización se detuvo, así que nada cambió.</string>
+    <string name="updateRootTurnOffFailed">Infinitary no pudo desactivar las actualizaciones sin contraseña. Ejecuta esto en una terminal para desactivarlas: %1$s</string>
     <string name="updateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.</string>
     <string name="updateSourceAhead">Esta copia tiene confirmaciones que %1$s no tiene, así que no puede avanzar.</string>
     <string name="updateSourceAlreadyUpdating">Esta copia ya se está actualizando.</string>
@@ -8229,6 +8257,7 @@
     <string name="viewHomeUpdateNotBack">%1$s no ha vuelto después de la actualización. Alguien tiene que revisarla en la computadora.</string>
     <string name="viewHomeUpdateNotNow">Ahora no</string>
     <string name="viewHomeUpdateOffered">%1$s tiene %2$s lista.</string>
+    <string name="viewHomeUpdatePasswordLine">Ejecuta esto una vez en %1$s: sus actualizaciones se instalarán sin contraseña y Actualizar funcionará desde aquí:</string>
     <string name="viewHomeUpdateRestarting">Reiniciando %1$s.</string>
     <string name="viewHomeUpdateResuming">%1$s está reanudando el trabajo que pausó la actualización.</string>
     <string name="viewHomeUpdateRow">Infinitary en %1$s</string>

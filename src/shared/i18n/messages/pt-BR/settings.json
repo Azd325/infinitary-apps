@@ -1075,6 +1075,8 @@
   "settingsImageGenerationAllow": "Permitir {source} para geração de imagens",
   "settingsImageGenerationCodexUses": "Seu plano do Codex, conta na franquia dele",
   "settingsImageGenerationCodexWhere": "Os prompts e as imagens vão para a OpenAI",
+  "settingsImageGenerationGrokUses": "Sua assinatura do Grok, conta na franquia dela",
+  "settingsImageGenerationGrokWhere": "Os prompts e as imagens vão para a xAI",
   "settingsImageGenerationHeading": "Geração de imagens",
   "settingsImageGenerationIntro": "Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.",
   "settingsImageGenerationSaveFailed": "Não foi possível salvar a lista de geração de imagens. Tente de novo.",
@@ -1853,6 +1855,13 @@
   "settingsSecretsCopyUnavailable": "Segredos não conseguiu copiar este valor. Nada foi copiado.",
   "settingsSecretsCopyUnknown": "Segredos não conseguiu saber se o valor chegou à área de transferência. Copie outra coisa para substituir o que estiver lá.",
   "settingsSecretsCopyValue": "Copiar valor",
+  "settingsSecretsCountedEnded": "{state}: {uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "one": "{count} uso em {day}",
+    "many": "{count} usos em {day}",
+    "other": "{count} usos em {day}"
+  },
   "settingsSecretsCrewElsewhere": "Este computador não consegue confirmar que é você, então permita cada uso de um tripulante uma vez a partir de {devices}.",
   "settingsSecretsCrewOffAppImage": "Instale o Infinitary pelo pacote .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) ou do Arch em vez do AppImage: cada um instala essa confirmação.",
   "settingsSecretsCrewOffBody": "Ele não consegue confirmar que é você, e permitir um uso precisa disso. Usos que você salvou com Sempre permitir continuam rodando, o que você guarda aqui continua, e seus logins em Integrações continuam funcionando.",

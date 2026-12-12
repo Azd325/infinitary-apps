@@ -249,6 +249,7 @@ export const OWN_APP = new Set<CoreInvokeChannel>([
   "inf:update:open-release",
   "inf:update:install",
   "inf:update:later",
+  "inf:update:password-free-off",
 ]);
 
 /** The pictures and project fonts this run has shown, by name, up to this many bytes; a name never changes its bytes. */
@@ -1713,12 +1714,16 @@ export async function answerOwnApp(
     case "inf:update:open-release":
       await updates.openReleasePage();
       return { ok: true };
-    case "inf:update:install":
-      // An Update now from an older view, its argument, waits as Update does.
-      parseInvokeRequest("inf:update:install", rawArgs);
-      return updates.install();
+    case "inf:update:install": {
+      // An Update now from an older view waits as Update does: the checker reads only the yes to
+      // updates with no password, which this computer's own window alone gives.
+      const [options] = parseInvokeRequest("inf:update:install", rawArgs);
+      return updates.install(options);
+    }
     case "inf:update:later":
       return updates.later?.() ?? updates.getStatus();
+    case "inf:update:password-free-off":
+      return updates.passwordFreeOff?.() ?? updates.getStatus();
     default:
       throw new Error(`${channel} is not ${HERE.this}'s own.`);
   }

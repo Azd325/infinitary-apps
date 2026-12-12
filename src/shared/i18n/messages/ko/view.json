@@ -24,6 +24,7 @@
   "viewHomeUpdateNotBack": "업데이트 후 {name}이 돌아오지 않았어요. 그 컴퓨터에서 확인해야 해요.",
   "viewHomeUpdateNotNow": "나중에",
   "viewHomeUpdateOffered": "{name}에 {version}이 준비됐어요.",
+  "viewHomeUpdatePasswordLine": "{name}에서 이것을 한 번 실행하면 업데이트가 암호 없이 설치되고, 여기서 업데이트할 수 있어요:",
   "viewHomeUpdateRestarting": "{name}을 다시 시작하고 있어요.",
   "viewHomeUpdateResuming": "{name}이 업데이트로 멈춘 작업을 다시 시작하고 있어요.",
   "viewHomeUpdateRow": "{name}의 Infinitary",

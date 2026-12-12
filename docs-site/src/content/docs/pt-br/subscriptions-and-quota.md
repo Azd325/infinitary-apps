@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Assinaturas e franquia
@@ -403,14 +403,17 @@ Para remover um serviço, escolha **Remover** na linha dele e depois **Remover s
 Em **Inteligência**, depois de **Pesquisa na web**, **Geração de imagens** lista com o que sua tripulação pode criar imagens, cada um com um botão.
 
 - **Codex** cria imagens com o modelo de imagens da OpenAI pelo seu plano do Codex e conta na franquia dele; o prompt do tripulante e as imagens que ele indica vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex com plano pago está conectada, neste computador ou em um que executa o seu trabalho.
+- **Grok** cria imagens com o Grok Imagine da xAI pela sua assinatura do Grok e conta na franquia dela; o prompt do tripulante e as imagens que ele indica vão para a xAI. Ele aparece enquanto uma assinatura do Grok está conectada, neste computador ou em um que executa o seu trabalho; uma chave de API do Grok nunca cria imagens.
 
-Ele começa ligado.
-Um tripulante cria uma imagem quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração, e a salva como um PNG novo na cópia de trabalho ou na pasta da tarefa, nunca por cima de um arquivo.
+Cada um começa ligado.
+Um tripulante cria uma imagem quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração, e a salva como um PNG ou JPEG novo na cópia de trabalho ou na pasta da tarefa, nunca por cima de um arquivo.
 Ele olha cada imagem antes de usá-la.
-Um tripulante que trabalha em outro dos seus computadores cria as imagens lá, com a assinatura do Codex conectada naquele computador.
+Sua tripulação tenta primeiro o Codex, depois o Grok. O Grok só cria imagens JPEG sem fundo transparente, então um PNG ou uma imagem transparente vem só do Codex.
+Um tripulante que trabalha em outro dos seus computadores cria as imagens lá, com as assinaturas conectadas naquele computador.
 Os planos Free do Codex não criam imagens, e quando a franquia de um plano acaba sua tripulação não cria mais nenhuma com ele, a menos que **Continuar com créditos** esteja ligado para essa conta.
-Desligue o botão e sua tripulação fica sem ferramenta de imagens.
-Tab chega ao botão, e Espaço liga ou desliga.
+Sua tripulação só cria imagens com o Grok enquanto o medidor do Grok mostra créditos compartilhados restantes.
+Desligue um botão e sua tripulação não cria imagens com ele.
+Tab chega a cada botão, e Espaço liga ou desliga.
 
 ## Conversas longas {#long-conversations}
 

@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 
 ## 선원이 만드는 그림 {#pictures-your-crew-makes}
 
-선원이 그림을 만들 때, 그 프롬프트와 선원이 지정한 참고 그림이 내 Codex 요금제를 통해 OpenAI로 가고, 그림이 돌아와요.
+선원이 그림을 만들 때, 그 프롬프트와 선원이 지정한 참고 그림이 내 Codex 요금제를 통해 OpenAI로, 또는 내 Grok 구독을 통해 xAI로 가고, 그림이 돌아와요.
 프로젝트의 다른 것은 함께 가지 않아요.
 설정 → **지능**에서 **이미지 생성**을 끄면 아무것도 가지 않아요.
 [이미지 생성](/ko/subscriptions-and-quota/#image-generation)을 보세요.

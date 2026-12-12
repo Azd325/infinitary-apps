@@ -39,6 +39,7 @@ No record carries a prompt, a reply or a task's title.
 
 Each command is read from the harness's own view of the call, the arguments the agent's tool call carried, so a person's own shell setup, such as a prefix their shell adds, neither hides nor changes it.
 A Pi session hears each `bash` call at its start and its answer, and its bash runner says how the command ended; an Antigravity session hears each `execute` call the program reports or asks leave for, the same call id once, reading the input its `run_command` carries (`CommandLine`, `Cwd` where given and `toolSummary` as the description).
+A call id longer than 256 characters, such as one a LiteLLM proxy in front of Vertex AI signs, leaves as its first 128 characters, a colon and the SHA-256 of the whole id, so a command and its job end keep one id.
 The record goes once the call's answer reaches the agent, or when the session closes on a call still open, which then goes without a duration and as not successful.
 It carries `tool_use_id`, `success`, `duration_ms` and, on Pi, the exit code as `infinitary.shell.exit_code` where the command ended (a signal leaves it out).
 On Pi, `success` is `true` only for a call answered without error whose command exited 0; Antigravity tells the app no exit code, so its records carry none, and its `success` is the program's own word that the call completed rather than failed.

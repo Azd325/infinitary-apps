@@ -1037,6 +1037,8 @@
   "settingsImageGenerationAllow": "이미지 생성에 {source} 허용",
   "settingsImageGenerationCodexUses": "내 Codex 요금제, 그 한도에 포함돼요",
   "settingsImageGenerationCodexWhere": "프롬프트와 그림은 OpenAI로 가요",
+  "settingsImageGenerationGrokUses": "내 Grok 구독, 그 한도에 포함돼요",
+  "settingsImageGenerationGrokWhere": "프롬프트와 그림은 xAI로 가요",
   "settingsImageGenerationHeading": "이미지 생성",
   "settingsImageGenerationIntro": "선원은 아이콘, 스프라이트, 일러스트처럼 작업에 그림이 필요할 때 이 목록으로 그림을 만들어요.",
   "settingsImageGenerationSaveFailed": "이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.",
@@ -1779,6 +1781,11 @@
   "settingsSecretsCopyUnavailable": "비밀 정보에서 이 값을 복사할 수 없었습니다. 아무것도 복사하지 않았습니다.",
   "settingsSecretsCopyUnknown": "비밀 정보가 값이 클립보드에 들어갔는지 확인하지 못했습니다. 다른 것을 복사해 그곳에 있는 내용을 바꾸세요.",
   "settingsSecretsCopyValue": "값 복사",
+  "settingsSecretsCountedEnded": "{state}: {uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "other": "{day}에 {count}회 사용"
+  },
   "settingsSecretsCrewElsewhere": "이 컴퓨터는 본인인지 확인할 수 없으니, 선원의 사용은 각각 {devices}에서 한 번씩 허용하세요.",
   "settingsSecretsCrewOffAppImage": "AppImage 대신 .deb(Ubuntu, Debian), .rpm(Fedora, openSUSE) 또는 Arch 패키지로 Infinitary를 설치하세요. 모두 이 확인을 설치해요.",
   "settingsSecretsCrewOffBody": "이 컴퓨터는 본인인지 확인할 수 없는데, 사용을 허용하려면 이 확인이 필요해요. 항상 허용으로 저장한 사용은 계속 실행되고, 여기에 보관한 것은 그대로 남으며, 연동의 로그인은 계속 작동해요.",

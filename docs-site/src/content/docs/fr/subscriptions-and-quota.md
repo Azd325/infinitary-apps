@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Abonnements et allocation
@@ -403,14 +403,17 @@ Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le 
 Sous **Intelligence**, après **Recherche web**, **Génération d’images** liste ce avec quoi votre équipage peut créer des images, chacun avec un interrupteur.
 
 - **Codex** crée des images avec le modèle d’images d’OpenAI grâce à votre forfait Codex et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à OpenAI. Il s’affiche tant qu’un abonnement Codex à un forfait payant est connecté, sur cet ordinateur ou sur un ordinateur qui exécute votre travail.
+- **Grok** crée des images avec Grok Imagine de xAI grâce à votre abonnement Grok et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à xAI. Il s’affiche tant qu’un abonnement Grok est connecté, sur cet ordinateur ou sur un ordinateur qui exécute votre travail ; une clé d’API Grok ne crée jamais d’images.
 
-Il est activé au départ.
-Un équipier crée une image quand son travail en demande une, comme une icône, un sprite ou une illustration, et l’enregistre comme un nouveau PNG dans sa copie de travail ou le dossier de sa tâche, jamais par-dessus un fichier.
+Chacun est activé au départ.
+Un équipier crée une image quand son travail en demande une, comme une icône, un sprite ou une illustration, et l’enregistre comme un nouveau PNG ou JPEG dans sa copie de travail ou le dossier de sa tâche, jamais par-dessus un fichier.
 Il regarde chaque image avant de l’utiliser.
-Un équipier qui travaille sur un autre de vos ordinateurs y crée ses images, avec l’abonnement Codex connecté sur cet ordinateur.
+Votre équipage essaie d’abord Codex, puis Grok. Grok ne crée que des images JPEG sans fond transparent, donc un PNG ou une image transparente vient de Codex seul.
+Un équipier qui travaille sur un autre de vos ordinateurs y crée ses images, avec les abonnements connectés sur cet ordinateur.
 Les forfaits Free de Codex ne créent pas d’images, et une fois l’allocation d’un forfait épuisée, votre équipage n’en crée plus avec lui, sauf si **Continuer avec les crédits** est activé pour ce compte.
-Désactivez l’interrupteur et votre équipage n’a plus d’outil d’images.
-Tab atteint l’interrupteur, et Espace l’active ou le désactive.
+Votre équipage ne crée des images Grok que tant que la jauge Grok affiche des crédits partagés restants.
+Désactivez un interrupteur et votre équipage ne crée plus d’images avec lui.
+Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 
 ## Longues conversations {#long-conversations}
 

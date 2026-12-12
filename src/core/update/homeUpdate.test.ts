@@ -163,6 +163,30 @@ describe("the first mate's computer's update, as a paired view sees it", () => {
   });
 });
 
+// INF-12012 (INF-12006's approved allowed-once route, part C): a Linux package
+// whose update asks for a password names the one line that ends that, and
+// once it stands its Update works from any app open elsewhere.
+describe("a Linux package's update, from a paired view", () => {
+  const LINE = "sudo /opt/infinitary/resources/updater/infinitary-allow-updates on";
+
+  it("names the one line while it asks for a password, then offers Update from here", async () => {
+    const deb = updater(
+      macStatus({ install: { asksPassword: true }, passwordFree: { on: false, line: LINE } }),
+    );
+    const home = createHomeUpdates({ updates: deb.updates, stops });
+    expect(await home.status()).toMatchObject({
+      step: "elsewhere",
+      offered: null,
+      problem: m.viewHomeUpdateAsksPassword(),
+      passwordLine: LINE,
+    });
+    deb.move({ install: { asksPassword: false }, passwordFree: { on: true, line: LINE } });
+    const allowed = await home.status();
+    expect(allowed).toMatchObject({ step: "offered", offered: "0.7.2-alpha.590" });
+    expect(allowed.passwordLine).toBeUndefined();
+  });
+});
+
 describe("a Mac whose first mate a command started", () => {
   function besideWindow(comes: boolean) {
     let open = false;

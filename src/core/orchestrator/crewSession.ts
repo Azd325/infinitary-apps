@@ -358,7 +358,7 @@ function crewmateLanguage(): CrewmateLanguage {
 /** The one line a crewmate served `generate_image` reads (docs/image-generation.md). */
 // i18n-exempt: served to a crewmate model
 export const CREWMATE_PICTURES_LINE =
-  "You can make pictures with your `generate_image` tool, through the person's Codex plan and counted on its allowance: use it when your work needs a picture, and look at each one before you use it.";
+  "You can make pictures with your `generate_image` tool, through the person's Codex plan or Grok subscription and counted on its allowance: use it when your work needs a picture, and look at each one before you use it.";
 
 export function crewmateSessionSpec(
   paths: AppPaths,

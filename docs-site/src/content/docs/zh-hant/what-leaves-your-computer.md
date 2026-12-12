@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 
 ## 你的船員生成的圖片 {#pictures-your-crew-makes}
 
-船員生成圖片時，其提示詞和它指定的參考圖片會透過你的 Codex 方案傳送給 OpenAI，圖片隨後傳回。
+船員生成圖片時，其提示詞和它指定的參考圖片會透過你的 Codex 方案傳送給 OpenAI，或透過你的 Grok 訂閱傳送給 xAI，圖片隨後傳回。
 你的專案中沒有其他內容隨之傳送。
 在設定 → **智慧等級** 中關閉 **圖像生成**，就不會傳送任何內容。
 請看 [圖像生成](/zh-hant/subscriptions-and-quota/#image-generation)。

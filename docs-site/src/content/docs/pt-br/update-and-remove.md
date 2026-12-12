@@ -9,13 +9,13 @@ source:
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
-    "5bc654e57e7df6da"
+    "e0ce30057f1435ea"
   "#windows":
     "87eab9a58ad7fddf"
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "20a1ca0ffe3a0b5e"
+    "1405c36a95fea1a7"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -80,6 +80,10 @@ O Homebrew fecha o Infinitary enquanto o substitui, então abra o Infinitary de 
 
 - **Ubuntu, Debian, Fedora e openSUSE**, a partir do pacote .deb ou .rpm: aperte **Instalar**.
   O Infinitary baixa a nova versão, verifica-a, salva o trabalho da sua tripulação e pede sua senha, depois inicia de novo.
+  Para ele parar de pedir sua senha, marque uma vez **A partir de agora, instalar atualizações sem senha** ao lado de **Instalar**.
+  Sua senha é pedida só essa vez, e as próximas atualizações são instaladas sem senha, também a partir de outro computador e em um computador que você adicionou.
+  Em um computador sem tela, execute uma vez em um terminal lá a linha que Ajustes → **Geral** mostra em **Versão**, com **Copiar linha**.
+  **Desativar** em **Versão** volta a pedir a senha a partir da próxima atualização, e remover o Infinitary remove a permissão.
 - **Um AppImage**: aperte **Instalar**.
   O Infinitary substitui o arquivo AppImage pela nova versão e inicia de novo, sem senha.
   Ele precisa poder alterar a pasta em que o AppImage está.
@@ -110,6 +114,7 @@ Um computador que você adicionou é atualizado a partir do computador onde fica
 Quando ele se conecta em uma versão mais antiga, recebe sozinho a versão desse computador.
 O trabalho em andamento dele é salvo primeiro e continua depois.
 Quando ele não consegue se atualizar sozinho, por exemplo porque a atualização pede uma senha lá, um cartão pergunta a você.
+Um computador Ubuntu ou Fedora cujas atualizações são instaladas sem senha, como em Linux acima, se atualiza sozinho.
 Até ele ser atualizado, uma tarefa que precisa da versão mais nova lá espera: ela continua aberta, a Atividade diz uma vez que ela espera a atualização desse computador, e ela continua sozinha assim que ele for atualizado.
 Em Ajustes → **Dispositivos**, um computador em outra versão mostra **Igualar** na linha dele.
 Aperte para levar esse computador à versão deste computador, seja ela mais nova ou mais antiga.

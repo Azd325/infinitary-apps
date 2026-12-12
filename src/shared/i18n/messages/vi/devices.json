@@ -213,6 +213,7 @@
   "devicesPackageOnlyUpdate": "Nếu máy chạy gói Ubuntu của Infinitary trên Ubuntu 24.04 hoặc 26.04, hãy cập nhật qua Đăng nhập từ xa trong Thiết bị trên máy tính nơi thuyền phó của bạn chạy. Đăng nhập từ xa có thể yêu cầu mật khẩu của tài khoản ở đó. Nếu không, hãy cập nhật Infinitary trên chính máy tính đó.",
   "devicesPackageOrderCard": "Máy đang chạy gói Ubuntu của Infinitary. Chọn Cập nhật sẽ hỏi mật khẩu của tài khoản ở đó ngay trong Thiết bị, rồi cài đặt gói mới qua kết nối này mà không cần Đăng nhập từ xa.",
   "devicesPackageOrderMatch": "Máy đang chạy gói Ubuntu của Infinitary. Chọn Khớp sẽ hỏi mật khẩu của tài khoản ở đó, rồi cài đặt gói mới qua kết nối này mà không cần Đăng nhập từ xa.",
+  "devicesPasswordFreeLine": "Để từ nay Infinitary tự cập nhật máy đó mà không cần mật khẩu, hãy chạy lệnh này một lần ở đó:",
   "devicesPhoneTailscaleOnlyPhone": "Chỉ chính điện thoại đã ghép nối đó mới cho biết nó có dùng Tailscale không.",
   "devicesPolicyStable": "Tổ chức quản lý {device} giữ nó ở các bản ổn định, còn Infinitary {version} là bản phát hành sớm.",
   "devicesPolicyStableNext": "Máy đó sẽ cập nhật khi máy tính này chạy một bản ổn định.",

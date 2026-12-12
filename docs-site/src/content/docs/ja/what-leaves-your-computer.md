@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Codex や Claude での検索は、プランを通じて OpenAI や Anthropic �
 
 ## 乗組員が作る画像 {#pictures-your-crew-makes}
 
-乗組員が画像を作るとき、そのプロンプトと指定した参照画像が Codex のプランを通じて OpenAI に送られ、画像が返ってきます。
+乗組員が画像を作るとき、そのプロンプトと指定した参照画像が Codex のプランを通じて OpenAI に、または Grok のサブスクリプションを通じて xAI に送られ、画像が返ってきます。
 プロジェクトのほかのものは一緒に送られません。
 設定 → **インテリジェンス** で **画像生成** をオフにすると、何も送られません。
 [画像生成](/ja/subscriptions-and-quota/#image-generation)を参照してください。

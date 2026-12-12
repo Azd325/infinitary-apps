@@ -7,7 +7,7 @@ source:
   "#web-searches-your-crew-makes":
     "656d04118487165f"
   "#pictures-your-crew-makes":
-    "d33101af9b6d6953"
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -61,7 +61,7 @@ Siehe [Websuche](/de/subscriptions-and-quota/#web-search).
 
 ## Bilder, die deine Crew erstellt {#pictures-your-crew-makes}
 
-Wenn ein Crewmitglied ein Bild erstellt, gehen sein Prompt und die Referenzbilder, die es nennt, über deinen Codex-Tarif an OpenAI, und das Bild kommt zurück.
+Wenn ein Crewmitglied ein Bild erstellt, gehen sein Prompt und die Referenzbilder, die es nennt, über deinen Codex-Tarif an OpenAI oder über dein Grok-Abo an xAI, und das Bild kommt zurück.
 Nichts anderes aus deinem Projekt geht mit.
 Schalte **Bilderzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
 Siehe [Bilderzeugung](/de/subscriptions-and-quota/#image-generation).

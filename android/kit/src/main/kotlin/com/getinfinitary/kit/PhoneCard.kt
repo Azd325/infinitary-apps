@@ -34,6 +34,9 @@ class PhoneCard private constructor(val value: JsonObject) {
     val isPast: Boolean get() = !value["ending"].isNull
     val minimized: Boolean get() = value["minimized"].flag
 
+    /** The panel card this row entry stands for, or null for one of the computer's cards. */
+    val panelEntryId: String? get() = if (value["panelCard"] is JsonObject) id else null
+
     /** A copy with one field the intent layer folded in, never one the computer sent. */
     fun with(key: String, field: JsonElement): PhoneCard = PhoneCard(JsonObject(value + (key to field)))
 
@@ -76,6 +79,16 @@ class PhoneCard private constructor(val value: JsonObject) {
         }
 
         fun list(value: JsonElement): List<PhoneCard> = (value as? JsonArray ?: throw PhoneError.InvalidReply).map(::read)
+
+        /**
+         * A panel's card in Home's row (docs/android.md, "Panels"), held on this phone (`PhonePanelCards`), never one of the
+         * computer's cards: it has no body, choices or thread of its own, and its panel's card view draws it.
+         */
+        fun panelCard(entry: PhonePanelCardEntry): PhoneCard = PhoneCard(PhoneJson.obj(
+            "id" to JsonPrimitive(entry.entryId), "title" to JsonPrimitive(entry.title), "author" to JsonPrimitive("panel"),
+            "body" to JsonPrimitive(""), "actions" to JsonArray(emptyList()),
+            "panelCard" to PhoneJson.obj("panel" to JsonPrimitive(entry.panel), "id" to JsonPrimitive(entry.id), "revision" to JsonPrimitive(entry.revision)),
+        ))
 
         fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
 

@@ -404,6 +404,7 @@ export function providerSignInNote(
 }
 
 export const CODEX_PROVIDER_ID = "openai-codex";
+export const GROK_PROVIDER_ID = "xai";
 export const COPILOT_PROVIDER_ID = "github-copilot";
 
 /**

@@ -5259,6 +5259,30 @@
       <string>%1$ld مهمة</string>
     </dict>
   </dict>
+  <key>settingsSecretsCountedUses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld استخدام في %2$@</string>
+      <key>one</key>
+      <string>%1$ld استخدام في %2$@</string>
+      <key>two</key>
+      <string>%1$ld استخدامان في %2$@</string>
+      <key>few</key>
+      <string>%1$ld استخدامات في %2$@</string>
+      <key>many</key>
+      <string>%1$ld استخدامًا في %2$@</string>
+      <key>other</key>
+      <string>%1$ld استخدام في %2$@</string>
+    </dict>
+  </dict>
   <key>settingsSpendModelsNoPrice</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

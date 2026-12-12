@@ -216,6 +216,7 @@
   "devicesPackageOnlyUpdate": "If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.",
   "devicesPackageOrderCard": "It runs Infinitary's Ubuntu package. Update it asks for the password of its account there, here in Devices, then installs the new package over this connection, with no Remote Login.",
   "devicesPackageOrderMatch": "It runs Infinitary's Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.",
+  "devicesPasswordFreeLine": "From now on, to have Infinitary update it by itself with no password, run this once there:",
   "devicesPhoneTailscaleOnlyPhone": "A phone's own Tailscale is said only by that paired phone.",
   "devicesPolicyStable": "The organization that manages {device} keeps it on stable releases, and Infinitary {version} is an early release.",
   "devicesPolicyStableNext": "It updates once this computer runs a stable release.",

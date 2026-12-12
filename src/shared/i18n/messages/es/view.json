@@ -24,6 +24,7 @@
   "viewHomeUpdateNotBack": "{name} no ha vuelto después de la actualización. Alguien tiene que revisarla en la computadora.",
   "viewHomeUpdateNotNow": "Ahora no",
   "viewHomeUpdateOffered": "{name} tiene {version} lista.",
+  "viewHomeUpdatePasswordLine": "Ejecuta esto una vez en {name}: sus actualizaciones se instalarán sin contraseña y Actualizar funcionará desde aquí:",
   "viewHomeUpdateRestarting": "Reiniciando {name}.",
   "viewHomeUpdateResuming": "{name} está reanudando el trabajo que pausó la actualización.",
   "viewHomeUpdateRow": "Infinitary en {name}",

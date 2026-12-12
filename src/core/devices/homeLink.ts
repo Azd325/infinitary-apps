@@ -224,6 +224,13 @@ export type HomeLinkOptions = {
    */
   systemPackage?: () => boolean;
   canKeepCopy?: () => Promise<boolean>;
+  /**
+   * Its system package's own updater runs here with no password
+   * (docs/linux-packages.md, "Updates with no password"): read at each
+   * hello, which then says no `systemPackage`, so the home updates it by
+   * itself with the update order, as it does a computer that keeps its own copy.
+   */
+  updatesItself?: () => Promise<boolean>;
   keepsOwnCopy?: () => boolean;
   /**
    * Which system package it runs from (`package-install-order`), said beside
@@ -686,6 +693,15 @@ export class HomeLink {
         socket.terminate();
       });
       socket.once("open", () => {
+        // Read once the connection is open, never before each dial: it asks
+        // sudo, which a home out of reach would have asked every few seconds.
+        void (this.options.updatesItself?.().catch(() => false) ?? Promise.resolve(false)).then(
+          (updatesItself) => {
+            if (socket.readyState === socket.OPEN) sendHello(updatesItself);
+          },
+        );
+      });
+      const sendHello = (updatesItself: boolean) => {
         const changes = this.options.changes ?? CONTRACT_CHANGES.names;
         socket.send(
           JSON.stringify({
@@ -693,8 +709,8 @@ export class HomeLink {
             protocolVersion: this.protocolVersion,
             ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
             ...failedUpdateOf(this.options.failedUpdate),
-            ...systemPackageSaid(this.options),
-            ...(canKeepCopy ? { canKeepCopy: true } : {}),
+            ...(updatesItself ? {} : systemPackageSaid(this.options)),
+            ...(canKeepCopy && !updatesItself ? { canKeepCopy: true } : {}),
             ...(this.options.keepsOwnCopy?.() ? { keepsOwnCopy: true } : {}),
             ...(this.options.build ? { build: this.options.build } : {}),
             ...(this.cursor ? { cursor: this.cursor } : {}),
@@ -712,7 +728,7 @@ export class HomeLink {
             ...changeLists(changes),
           }),
         );
-      });
+      };
       const heard = () => {
         this.lastHeard = this.now();
       };

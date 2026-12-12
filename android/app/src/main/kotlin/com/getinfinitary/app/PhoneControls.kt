@@ -1,5 +1,11 @@
 package com.getinfinitary.app
 
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,10 +92,17 @@ fun PhoneField(
     singleLine: Boolean = false,
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(PhoneTheme.controlRadius),
+    keyboard: KeyboardOptions = KeyboardOptions.Default,
+    /** A password: drawn as dots, and the keyboard learns nothing from it. */
+    secret: Boolean = false,
+    onDone: (() -> Unit)? = null,
 ) {
     val palette = LocalPalette.current
     BasicTextField(
         value = value, onValueChange = onValue, enabled = enabled, singleLine = singleLine,
+        keyboardOptions = if (secret) keyboard.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false) else keyboard,
+        keyboardActions = if (onDone != null) KeyboardActions(onAny = { onDone() }) else KeyboardActions.Default,
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         textStyle = PhoneFonts.callout.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         decorationBox = { inner ->

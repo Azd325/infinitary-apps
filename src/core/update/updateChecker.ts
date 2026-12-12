@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
+import { join } from "node:path";
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
 import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
-import type { UpdateChannel, UpdateInstallResult, UpdateStatus } from "@shared/update";
+import type {
+  UpdateChannel,
+  UpdateInstallOptions,
+  UpdateInstallResult,
+  UpdateStatus,
+} from "@shared/update";
 import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { PublishedBuilds } from "../devices/publishedBuilds";
 import type { HostAppInfo } from "../host";
@@ -31,6 +38,7 @@ import {
   WINDOWS_INSTALLER,
 } from "./releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "./releaseSource";
+import { createRootUpdater, type RootUpdater } from "./rootUpdater";
 import { createSourceUpdateChecker } from "./sourceUpdates";
 import {
   caskSwitchCommand,
@@ -82,6 +90,8 @@ import {
 const releasesUrlOf = (tap: TapNames) =>
   `https://api.github.com/repos/${tap.repo}/releases?per_page=100`;
 const DEFAULT_INTERVAL_MS = 4 * 60 * 60 * 1000;
+/** How long a read of whether updates ask for a password stands: a rule written at a terminal shows within it. */
+const PASSWORD_FREE_EVERY_MS = 30_000;
 const REQUEST_HEADERS = { "User-Agent": "infinitary" };
 
 export type UpdateChecker = {
@@ -100,13 +110,18 @@ export type UpdateChecker = {
    * Installs the offered version where the app installs its own updates,
    * then starts it; answers only when it could not.
    */
-  install: () => Promise<UpdateInstallResult>;
+  install: (asked?: UpdateInstallOptions) => Promise<UpdateInstallResult>;
   /**
    * Update later (docs/alpha.md, "Saving work before an update"): lets an
    * update go while it saves the crew's work, so nothing is replaced and
    * the work carries on; nothing happens once the copy is being replaced.
    */
   later?: () => Promise<UpdateStatus>;
+  /**
+   * Turns off updates with no password (docs/linux-packages.md, "Updates
+   * with no password"): only a deb or rpm whose package ships the updater.
+   */
+  passwordFreeOff?: () => Promise<UpdateStatus>;
   /**
    * Gets one exact version ready to install, the version of the computer
    * this app controls (docs/view.md, "Following the home's version"); then
@@ -168,6 +183,12 @@ export type CreateUpdateCheckerOptions = {
   buildsUrl?: string;
   /** Installs an offered Linux build (`createLinuxInstaller`); absent, nothing installs. */
   installLinux?: (plan: LinuxInstallPlan, beforeReplace?: () => Promise<void>) => Promise<void>;
+  /**
+   * A deb's or rpm's own updater (./rootUpdater.ts), the same one
+   * `installLinux` runs: the status says whether this account may run it
+   * with no password, and Turn off takes that back.
+   */
+  rootUpdater?: RootUpdater;
   /**
    * A Windows installation: read the builds file for its chip's installer,
    * as a Linux one reads its package's build.
@@ -296,6 +317,31 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   const lastOffer = new Map<string, Offer | null>();
   let installing = false;
   let handOverProblem = options.windowsHandOverProblem;
+
+  // Whether this account may run the package's own updater with no password,
+  // read again at most every PASSWORD_FREE_EVERY_MS, and at once after
+  // anything here changed it; null where the package ships no updater.
+  const rootUpdater =
+    linux && (linux.package === "deb" || linux.package === "rpm") ? options.rootUpdater : undefined;
+  let passwordFree: { on: boolean; at: number } | null = null;
+  async function readPasswordFree(fresh = false): Promise<boolean | null> {
+    if (!rootUpdater?.ships()) return null;
+    if (!fresh && passwordFree && now() - passwordFree.at < PASSWORD_FREE_EVERY_MS)
+      return passwordFree.on;
+    const on = await rootUpdater.allowed().catch(() => false);
+    passwordFree = { on, at: now() };
+    return on;
+  }
+  /** A status with where updates with no password stand now laid over it. */
+  async function withPasswordFree(status: UpdateStatus, fresh = false): Promise<UpdateStatus> {
+    const on = await readPasswordFree(fresh);
+    if (on === null) return status;
+    return {
+      ...status,
+      passwordFree: { on, line: ALLOW_UPDATES_LINE },
+      ...(status.install ? { install: { ...status.install, asksPassword: !on } } : {}),
+    };
+  }
 
   const locked = () => lockedChannel(options.policy?.current() ?? null);
   /** The channel read now: the policy's when it locks one, else the installation's or the person's. */
@@ -561,9 +607,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   /** The install under way, which Update later waits on to answer once it let go. */
   let inFlight: Promise<UpdateInstallResult> | undefined;
 
-  function install(): Promise<UpdateInstallResult> {
-    if (inFlight) return installOnce();
-    const run = installOnce();
+  function install(asked?: UpdateInstallOptions): Promise<UpdateInstallResult> {
+    if (inFlight) return installOnce(asked);
+    const run = installOnce(asked);
     inFlight = run;
     void run.finally(() => {
       if (inFlight === run) inFlight = undefined;
@@ -574,6 +620,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   function installerFor(
     offer: Offer | undefined | null,
     channel: UpdateChannel,
+    allowPasswordFree = false,
   ): ((beforeReplace: () => Promise<void>) => Promise<void>) | null {
     const download = offer?.download;
     if (!offer || !download) return null;
@@ -585,6 +632,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
         channel,
         download,
         ...(linux.appImage ? { appImage: linux.appImage } : {}),
+        ...(allowPasswordFree && rootUpdater ? { allowPasswordFree: true } : {}),
       };
       return (beforeReplace) => installLinux(plan, beforeReplace);
     }
@@ -600,10 +648,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     return null;
   }
 
-  async function installOnce(): Promise<UpdateInstallResult> {
+  async function installOnce(asked?: UpdateInstallOptions): Promise<UpdateInstallResult> {
     const status = await readBeforeInstall();
     const offer = lastOffer.get(keyOf(status.channel, TAP));
-    const installer = status.install ? installerFor(offer, status.channel) : null;
+    const installer = status.install
+      ? installerFor(offer, status.channel, asked?.allowPasswordFree === true)
+      : null;
     if (!installer) {
       return { ok: false, problem: "There is no update this app can install itself." };
     }
@@ -631,6 +681,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       };
     } finally {
       installing = false;
+      // An allow that went through stands even when the install after it did not.
+      if (rootUpdater) await readPasswordFree(true);
     }
   }
 
@@ -739,6 +791,16 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     }
   }
 
+  async function passwordFreeOff(): Promise<UpdateStatus> {
+    if (!rootUpdater?.ships()) throw new Error("This installation has no updater of its own.");
+    try {
+      await rootUpdater.turnOff();
+    } finally {
+      await readPasswordFree(true);
+    }
+    return withPasswordFree(withUpdateWork(await getStatus(), saving));
+  }
+
   const { saveChannel } = options;
   /**
    * Saves the chosen channel, then reads its newest now. Each channel and
@@ -765,21 +827,25 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   return {
-    getStatus: async () => withUpdateWork(await getStatus(), saving),
-    checkNow: async () => withUpdateWork(await checkNow(), saving),
-    ...(saveChannel ? { setChannel } : {}),
+    getStatus: async () => withPasswordFree(withUpdateWork(await getStatus(), saving)),
+    // A pressed check reads again whether updates ask for a password, as it reads the release source.
+    checkNow: async () => withPasswordFree(withUpdateWork(await checkNow(), saving), true),
+    ...(saveChannel
+      ? { setChannel: async (next: UpdateChannel) => withPasswordFree(await setChannel(next)) }
+      : {}),
     openReleasePage,
     install,
     later: async () => {
       // A save let go ends its install: answer once it has, not while it still says it installs.
       if (saving.later()) await inFlight;
-      return withUpdateWork(await getStatus(), saving);
+      return withPasswordFree(withUpdateWork(await getStatus(), saving));
     },
     follow,
     ...(options.cannotFollow ? {} : { installFollowed }),
     unfollow: () => {
       followed = undefined;
     },
+    ...(rootUpdater ? { passwordFreeOff } : {}),
   };
 }
 
@@ -860,6 +926,10 @@ export function createInstalledUpdateChecker(
         currentVersion: settingFrom(env, "UPDATE_CURRENT_VERSION")?.trim() || undefined,
         buildsUrl: settingFrom(env, "UPDATE_BUILDS_URL")?.trim() || undefined,
         linuxPackage: settingFrom(env, "UPDATE_LINUX_PACKAGE")?.trim() || undefined,
+        // A folder holding stand-in `sudo` and `pkexec`: the package's own
+        // updater is read as shipped, and run through them. Unset, a run from
+        // source has no updater of its own and never asks this computer's sudo.
+        rootCommands: settingFrom(env, "UPDATE_ROOT_COMMANDS")?.trim() || undefined,
         windowsInstaller: settingFrom(env, "UPDATE_WINDOWS_INSTALLER")?.trim() === "1",
       };
   const currentVersion = overrides.currentVersion ?? app.version;
@@ -935,6 +1005,22 @@ export function createInstalledUpdateChecker(
           env,
           override: overrides.linuxPackage,
         })
+      : undefined;
+  // A deb's or rpm's own updater, the system's sudo and pkexec running it.
+  const rootUpdater =
+    linux && (linux.package === "deb" || linux.package === "rpm")
+      ? app.packaged
+        ? createRootUpdater({ env: () => hostEnv() })
+        : overrides.rootCommands
+          ? createRootUpdater({
+              env: () => hostEnv(),
+              commands: {
+                sudo: join(overrides.rootCommands, "sudo"),
+                pkexec: join(overrides.rootCommands, "pkexec"),
+              },
+              ships: () => true,
+            })
+          : undefined
       : undefined;
   // An installed Windows app runs its channel's installer; a run from source
   // is no installation, so it reads what a Mac reads unless a stand-in says
@@ -1022,7 +1108,9 @@ export function createInstalledUpdateChecker(
             fetchImpl,
             env: () => hostEnv(),
             relaunch: options.relaunch,
+            ...(rootUpdater ? { rootUpdater } : {}),
           }),
+          ...(rootUpdater ? { rootUpdater } : {}),
         }
       : {}),
     ...(windows && options.endForInstaller

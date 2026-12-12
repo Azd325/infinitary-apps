@@ -1075,6 +1075,8 @@
   "settingsImageGenerationAllow": "Autoriser {source} pour la génération d’images",
   "settingsImageGenerationCodexUses": "Votre forfait Codex, compte sur son allocation",
   "settingsImageGenerationCodexWhere": "Les consignes et les images vont à OpenAI",
+  "settingsImageGenerationGrokUses": "Votre abonnement Grok, compte sur son allocation",
+  "settingsImageGenerationGrokWhere": "Les consignes et les images vont à xAI",
   "settingsImageGenerationHeading": "Génération d’images",
   "settingsImageGenerationIntro": "Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.",
   "settingsImageGenerationSaveFailed": "La liste de génération d’images n’a pas pu être enregistrée. Réessayez.",
@@ -1853,6 +1855,13 @@
   "settingsSecretsCopyUnavailable": "Secrets n’a pas pu copier cette valeur. Rien n’a été copié.",
   "settingsSecretsCopyUnknown": "Secrets n’a pas pu savoir si la valeur est arrivée dans le presse-papiers. Copiez autre chose pour remplacer ce qui s’y trouve.",
   "settingsSecretsCopyValue": "Copier la valeur",
+  "settingsSecretsCountedEnded": "{state} : {uses}",
+  "settingsSecretsCountedUses": {
+    "plural": "count",
+    "one": "{count} utilisation le {day}",
+    "many": "{count} utilisations le {day}",
+    "other": "{count} utilisations le {day}"
+  },
   "settingsSecretsCrewElsewhere": "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc chaque utilisation d’un équipier une fois depuis {devices}.",
   "settingsSecretsCrewOffAppImage": "Installez Infinitary depuis le paquet .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) ou Arch plutôt que l’AppImage : chacun installe cette confirmation.",
   "settingsSecretsCrewOffBody": "Il ne peut pas confirmer que c’est vous, ce qu’exige l’autorisation d’une utilisation. Les utilisations enregistrées avec Toujours autoriser s’exécutent toujours, ce que vous conservez ici reste, et vos connexions dans Intégrations continuent de fonctionner.",

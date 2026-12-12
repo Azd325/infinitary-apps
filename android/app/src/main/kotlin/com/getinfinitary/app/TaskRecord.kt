@@ -39,6 +39,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -71,6 +73,7 @@ import com.getinfinitary.kit.PhoneCrewLive
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneIntentFold
 import com.getinfinitary.kit.PhoneIntentLedger
+import com.getinfinitary.kit.PhoneTaskFiles
 import kotlinx.coroutines.CancellationException
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -106,6 +109,9 @@ import kotlinx.serialization.json.JsonPrimitive
 fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
+    val liveCards by session.cards.collectAsState()
+    // The Files tab's thumbnails, kept while another tab shows.
+    val thumbnails = remember { mutableStateMapOf<String, ImageBitmap>() }
     val board by session.taskBoard.collectAsState()
     val reach by session.reach.collectAsState()
     val changesOff by session.changesOff.collectAsState()
@@ -150,7 +156,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
         } catch (error: CancellationException) { throw error } catch (error: Exception) { readProblem = error.message }
     }
 
-    val tabs = task?.let { PhoneRecord.tabs(it, files = 0) }.orEmpty()
+    val tabs = task?.let { PhoneRecord.tabs(it, files = PhoneTaskFiles.list(it.cards.orEmpty()).count) }.orEmpty()
     val shown = if (tabs.any { it.id == tab }) tab else "info"
     LaunchedEffect(opened, reach, shown) {
         if (reach != PhoneReach.InReach) return@LaunchedEffect
@@ -229,8 +235,12 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             changesOff?.let { Text(it, style = PhoneFonts.callout, color = palette.secondary) }
             readProblem?.let { Text(it, style = PhoneFonts.callout, color = palette.warning) }
             when (shown) {
-                "crewmate" -> CrewContent(crew, live)
+                "crewmate" -> CrewContent(session, crew, live)
                 "cards" -> CardsContent(session, task)
+                "files" -> TaskFilesContent(session, task, thumbnails) { id ->
+                    if (liveCards.firstOrNull { it.id == id }?.minimized == true) scope.launch { attempt { session.bringBack(id) } }
+                    session.show(id)
+                }
                 "activity" -> ActivityContent(task, now)
                 "timeline" -> task.timeRead?.let { TimelineContent(it) }
                 else -> InfoContent(session, task, now) { key ->
@@ -343,7 +353,7 @@ private fun Head(task: PhoneTask, now: Double) {
 }
 
 @Composable
-private fun Tabs(tabs: List<PhoneRecord.Tab>, shown: String, pick: (String) -> Unit) {
+internal fun Tabs(tabs: List<PhoneRecord.Tab>, shown: String, pick: (String) -> Unit) {
     val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("record-tabs"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         for (tab in tabs) {
@@ -558,7 +568,7 @@ private fun ActivityContent(task: PhoneTask, now: Double) {
 }
 
 @Composable
-private fun CrewContent(crew: PhoneCrew?, live: PhoneCrewLive?) {
+private fun CrewContent(session: PhoneSession, crew: PhoneCrew?, live: PhoneCrewLive?) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3), modifier = Modifier.testTag("crew-transcript")) {
         if (crew == null) return@Column
@@ -583,6 +593,7 @@ private fun CrewContent(crew: PhoneCrew?, live: PhoneCrewLive?) {
                         Text(line.words, style = PhoneFonts.callout, color = if (line.kind == "sent" && line.from == "captain") palette.captain else palette.text)
                     }
                 }
+                if (line.kind == "sent" && line.from == "captain") SentRows(session, line.sentPictures, line.files.orEmpty())
             }
         }
         live?.text?.takeIf { it.isNotEmpty() }?.let { Text(it, style = PhoneFonts.callout, color = palette.secondary, modifier = Modifier.testTag("crew-live")) }

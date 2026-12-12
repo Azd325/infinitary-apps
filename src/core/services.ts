@@ -3,11 +3,7 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
-import {
-  CODEX_PROVIDER_ID,
-  runAntigravityMultiAccount,
-  runComingSoonProviders,
-} from "@shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
@@ -891,15 +887,16 @@ export async function createServices(
     },
     recordUsage,
   });
-  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
-  // reading each computer's accounts through the port once it is built below.
+  // The crew's pictures from a Codex plan or Grok subscription, from the Image generation
+  // list (docs/image-generation.md), reading each computer's accounts through the port once it
+  // is built below.
   let imageSignIns: (machineId: string) => SignInsNow | null = () => null;
   const images = new HomeImages({
     choice: () => settings.getImageGeneration(),
     signIns: (machineId) => imageSignIns(machineId),
     workComputers: () => deviceSignIns.deviceIds(),
     sessions: sessionFactories,
-    bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
+    bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
     availableModels: () => routableModels(),
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,

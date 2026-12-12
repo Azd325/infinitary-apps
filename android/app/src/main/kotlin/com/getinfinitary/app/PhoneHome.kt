@@ -4,17 +4,25 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import com.getinfinitary.app.scene.CharacterReactions
+import com.getinfinitary.kit.AddressJoinSteps
+import com.getinfinitary.kit.AddressSignIn
 import com.getinfinitary.kit.JoinLink
 import com.getinfinitary.kit.JoinedMac
+import com.getinfinitary.kit.PhoneAddresses
 import com.getinfinitary.kit.PhoneError
+import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneOnScreen
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PinnedDialer
 import com.getinfinitary.kit.PinnedTransport
+import com.getinfinitary.kit.SshAddress
+import com.getinfinitary.kit.SshHostKey
+import com.getinfinitary.kit.SshJoin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,22 +30,59 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * What the app shows and holds: the joining screen until a computer is joined, its session once one is, the sample's
- * while it shows, and the removed screen once the computer forgets this phone. Used on the main thread.
+ * What the app shows and holds: the joining screen until a computer is joined, the shown computer's session once one
+ * is, the sample's while it shows, and the removed screen once the last kept computer forgets this phone. The phone
+ * keeps every computer it joined and shows one at a time (docs/android.md, "Several computers"); each kept computer
+ * keeps its own session while the app runs, so its drafts and cards wait for it while another shows. Used on the main
+ * thread.
  */
 class PhoneHome(private val context: Context, private val scope: CoroutineScope, private val appVersion: String?) {
     sealed interface Screen {
+        /** The first screen; while a computer is kept it is the way to add another, and Cancel returns to that computer. */
         data object Join : Screen
         class Joined(val session: PhoneSession) : Screen
         data object Removed : Screen
     }
 
     val keys = PhoneKeys(context)
-    private val store = JoinedStore(context)
+    private val store = JoinedStore(context.noBackupFilesDir)
     val nearby = NearbyComputers(context)
+    /** The phone's SSH key, which a join by address signs in with (docs/android.md, "Joining by its address"). */
+    val sshKeys = PhoneSshKeys(context)
+    /** The computers with Remote Login on that the address sheet lists. */
+    val sshNearby = SshNearby(context, scope)
+
+    /**
+     * Join by its address's steps: the phone signs in with its own key, asks the open Infinitary there for a link, and
+     * joins with it as with a scanned code, typed address first. The link is never shown.
+     */
+    val address = AddressJoinSteps(
+        scope,
+        object : AddressSignIn {
+            override suspend fun link(address: SshAddress, trusted: SshHostKey?): JoinLink =
+                SshJoin.link(address, trusted, withContext(Dispatchers.IO) { sshKeys.key() })
+
+            override suspend fun placeKey(address: SshAddress, trusted: SshHostKey?, password: ByteArray) =
+                SshJoin.placeKey(address, trusted, withContext(Dispatchers.IO) { sshKeys.key() }, password)
+        },
+        TrustedHomesFile(context.noBackupFilesDir),
+    ) { link -> join(link) }
+
+    /**
+     * The password typed on Join by its address's sheet, held here rather than in the sheet's saved state: Android keeps
+     * a stopped activity's Bundle outside the app and restores it after the process ends, and the sheet keeps none of it.
+     */
+    val addressPassword = MutableStateFlow("")
 
     private val _screen = MutableStateFlow<Screen>(Screen.Join)
     val screen: StateFlow<Screen> = _screen.asStateFlow()
+    private val _kept = MutableStateFlow(PhoneKeptMacs())
+    /** Every computer this phone joined, the shown one first. */
+    val kept: StateFlow<PhoneKeptMacs> = _kept.asStateFlow()
+    private val _answering = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    /** Whether each other kept computer answered the phone's last look; a computer not in the map is still being looked at. */
+    val answering: StateFlow<Map<String, Boolean>> = _answering.asStateFlow()
+    private var looking: Job? = null
     private val _offer = MutableStateFlow<JoinLink?>(null)
     /** A link waiting for the person's Join, which names the address before anything is sent. */
     val offer: StateFlow<JoinLink?> = _offer.asStateFlow()
@@ -46,35 +91,120 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     private val _problem = MutableStateFlow<String?>(null)
     /** Why the last join or link failed, in the words the joining screen shows. */
     val problem: StateFlow<String?> = _problem.asStateFlow()
+    private val sessions = mutableMapOf<String, PhoneSession>()
+    /** The session a Leave is under way on, whose closing is the Leave's answer rather than a removal. */
+    private var leaving: PhoneSession? = null
     private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
 
     init {
-        store.read()?.let { open(it) }
+        _kept.value = store.read()
+        _kept.value.shown?.let { open(it) }
     }
 
+    /** True while the first screen shows over a kept computer, so it offers Cancel and no sample. */
+    val adding: Boolean get() = _screen.value == Screen.Join && _kept.value.shown != null
+
+    /**
+     * Shows the kept computer's session, made the first time it shows, and lets go of the one shown before: its
+     * connection closes, and its drafts and cards wait in its session for the next time it shows.
+     */
     private fun open(mac: JoinedMac) {
-        val session = PhoneSession(mac, PinnedDialer({ mac.pin }, keys), scope, appVersion)
-        session.onMacChanged = { runCatching { store.write(it) } }
-        session.onRemoved = { store.clear(); _screen.value = Screen.Removed }
+        (_screen.value as? Screen.Joined)?.session?.takeIf { it.mac.value.pin != mac.pin }?.stop()
+        val session = sessions.getOrPut(mac.pin) { session(mac) }
         _screen.value = Screen.Joined(session)
         if (onScreen.shown) session.start()
+        lookAtOthers()
+    }
+
+    private fun session(mac: JoinedMac): PhoneSession {
+        val session = PhoneSession(mac, PinnedDialer({ mac.pin }, keys), scope, appVersion)
+        session.onMacChanged = { changed ->
+            val next = _kept.value.update(changed)
+            if (next != _kept.value) runCatching { store.write(next) }.onSuccess { _kept.value = next }
+        }
+        session.onRemoved = { if (leaving !== session) removed(session) }
+        return session
+    }
+
+    /**
+     * The computer removed this phone. While another computer is kept, the one shown most recently shows, and a line
+     * there says this one removed the phone; the last one shows the removed screen. The phone never forgets a computer
+     * that is not shown because another removed it.
+     */
+    private fun removed(session: PhoneSession) {
+        val mac = session.mac.value
+        session.stop()
+        sessions.remove(mac.pin)
+        val next = _kept.value.forget(mac.pin)
+        runCatching { store.write(next) }
+        _kept.value = next
+        val shownNow = (_screen.value as? Screen.Joined)?.session === session
+        if (!shownNow) { lookAtOthers(); return }
+        val following = next.shown
+        if (following == null) { _screen.value = Screen.Removed; return }
+        open(following)
+        (_screen.value as? Screen.Joined)?.session?.say(PhoneMessages.`phoneModelRemovedShowingNext`(`computer` = mac.name))
     }
 
     /** A window of the app started: the session reaches its computer, or checks the connection it kept. */
-    fun front() = onScreen.started()
+    fun front() {
+        onScreen.started()
+        lookAtOthers()
+    }
 
     /** A window of the app stopped: once none shows, the connection stays a short while for a quick return, then closes. */
     fun back() = onScreen.stopped()
 
-    /** The network changed: while the app is on screen, the session looks again at once. */
-    fun networkChanged() = onScreen.networkChanged()
+    /** The network changed: while the app is on screen, the session looks again at once, and so does the look at the others. */
+    fun networkChanged() {
+        onScreen.networkChanged()
+        if (onScreen.shown) lookAtOthers()
+    }
+
+    /**
+     * Shows another kept computer, as a press on Your computer asks: the phone never switches by itself. False when the
+     * list could not be saved, and the shown computer stays.
+     */
+    fun show(pin: String): Boolean {
+        val shown = _screen.value as? Screen.Joined
+        if (shown != null && !shown.session.isSample && shown.session.mac.value.pin == pin) return true
+        val next = _kept.value.show(pin) ?: return false
+        if (runCatching { store.write(next) }.isFailure) {
+            shown?.session?.say(PhoneMessages.`phoneModelShowFailed`())
+            return false
+        }
+        _kept.value = next
+        _offer.value = null; _problem.value = null
+        open(next.shown!!)
+        return true
+    }
+
+    /**
+     * Looks at each other kept computer with the pinned check a join sends first, which opens no session, and marks the
+     * ones that answer. The phone looks when it opens, when the network changes, and when Your computer opens.
+     */
+    fun lookAtOthers() {
+        looking?.cancel()
+        val others = _kept.value.others
+        _answering.value = emptyMap()
+        if (others.isEmpty() || !onScreen.shown) { looking = null; return }
+        looking = scope.launch {
+            for (mac in others) launch {
+                val answers = withContext(Dispatchers.IO) {
+                    val transport = PinnedTransport(mac.pin, keys, PinnedTransport.Purpose.Pairing)
+                    try { transport.answers(PhoneAddresses.preferred(mac.addresses)) } finally { transport.close() }
+                }
+                _answering.value = _answering.value + (mac.pin to answers)
+            }
+        }
+    }
 
     /**
      * The first screen's Look around a sample (docs/android.md, "The sample"): made-up work the app's own views draw. It
      * keeps nothing, so a relaunch shows the first screen again, and opening it again starts over.
      */
     fun openSample() {
-        if (_screen.value != Screen.Join || _joining.value) return
+        if (_screen.value != Screen.Join || _joining.value || adding) return
         _offer.value = null; _problem.value = null
         val session = PhoneSession.sample(scope)
         _screen.value = Screen.Joined(session)
@@ -88,12 +218,34 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         _screen.value = Screen.Join
     }
 
+    /** Your computer's Add another computer: the first screen's ways in, with Cancel back to the computer shown. */
+    fun addAnother() {
+        if (_kept.value.shown == null || _screen.value !is Screen.Joined) return
+        _offer.value = null; _problem.value = null
+        toFirstScreen()
+    }
+
+    /** The first screen over the shown computer: its connection closes until Cancel or a switch shows it again. */
+    private fun toFirstScreen() {
+        (_screen.value as? Screen.Joined)?.session?.stop()
+        _screen.value = Screen.Join
+    }
+
+    /** Cancel on the first screen while adding: the computer shown before shows again. */
+    fun cancelAdding() {
+        if (!adding || _joining.value) return
+        _offer.value = null; _problem.value = null
+        _kept.value.shown?.let { open(it) }
+    }
+
     /**
      * A code scanned, a link pasted or an `infinitary://join` link opened: read it, and wait for the person's Join. A link
-     * opened while the sample shows leaves it, so the first screen asks the Join.
+     * opened while the sample shows leaves it, and one opened while a computer shows opens the first screen to add
+     * another, so the first screen asks the Join and its Cancel returns to that computer.
      */
     fun offer(text: String) {
         leaveSample()
+        if (_screen.value is Screen.Joined) toFirstScreen()
         _problem.value = null
         try {
             _offer.value = JoinLink.parse(text)
@@ -104,10 +256,17 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
 
     fun decline() { _offer.value = null }
 
-    /** Joins through the offered link: the pinned preflight, then the one pairing request; nothing is sent twice. */
+    /**
+     * Joins through the offered link: the pinned preflight, then the one pairing request; nothing is sent twice. The
+     * joined computer shows, and the one shown before stays kept; a computer joined again replaces its record.
+     */
     fun join() {
         val link = _offer.value ?: return
         _offer.value = null
+        join(link)
+    }
+
+    private fun join(link: JoinLink) {
         if (_joining.value) return
         _joining.value = true
         _problem.value = null
@@ -116,7 +275,11 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
                 val mac = withContext(Dispatchers.IO) {
                     PinnedTransport(link.pin, keys, PinnedTransport.Purpose.Pairing).pair(link, deviceName())
                 }
-                withContext(Dispatchers.IO) { store.write(mac) }
+                val next = _kept.value.joined(mac)
+                withContext(Dispatchers.IO) { store.write(next) }
+                _kept.value = next
+                // A computer joined again starts a new session on its new record.
+                sessions.remove(mac.pin)?.stop()
                 nearby.stop()
                 // The first character a person sees after joining greets them, as on the iPhone.
                 CharacterReactions.greetOnNextSight()
@@ -133,25 +296,42 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         }
     }
 
-    /** Leave tells the computer to forget this phone first; Forget, while it is out of reach, forgets it here alone. */
-    fun leave(onRefused: (String) -> Unit) {
-        val session = (_screen.value as? Screen.Joined)?.session ?: return
+    /**
+     * Leave tells the computer `session` reaches, the one shown, to forget this phone first, then forgets it here. The
+     * computer answers a Leave by closing as it closes on a phone it removed, so that close is the Leave's own and runs
+     * no removal: the next computer shows without a line saying this one removed the phone, and the list is saved once.
+     */
+    fun leave(session: PhoneSession, onRefused: (String) -> Unit) {
+        leaving = session
         scope.launch {
             try {
                 session.leave()
-                forget()
+                forget(session.mac.value.pin)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 onRefused(error.message ?: PhoneMessages.`phoneJoinUnavailable`())
+            } finally {
+                if (leaving === session) leaving = null
             }
         }
     }
 
-    fun forget() {
-        (_screen.value as? Screen.Joined)?.session?.stop()
-        store.clear()
-        _screen.value = Screen.Join
+    /**
+     * Forget, while a computer is out of reach, forgets it here alone. Forgetting the shown computer shows the one shown
+     * most recently next, or the first screen once none is kept.
+     */
+    fun forget(pin: String) {
+        val next = _kept.value.forget(pin)
+        runCatching { store.write(next) }
+        _kept.value = next
+        sessions.remove(pin)?.stop()
+        val shown = (_screen.value as? Screen.Joined)?.session
+        if (shown == null || shown.isSample || shown.mac.value.pin == pin) {
+            next.shown?.let { open(it) } ?: run { _screen.value = Screen.Join }
+        } else {
+            lookAtOthers()
+        }
     }
 
     /** The removed screen's Join again. */
