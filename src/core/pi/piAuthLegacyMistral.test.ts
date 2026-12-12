@@ -22,8 +22,10 @@ describe("a models.json that already defines Mistral", () => {
     else process.env.PI_OFFLINE = offline;
   });
 
+  let modelsPath = "";
   async function serviceWith(modelsJson?: object, authJson?: object) {
     const paths = appPathsFor(scratchDir("infinitary-legacy-mistral-"));
+    modelsPath = paths.modelsPath;
     mkdirSync(paths.authDir, { recursive: true });
     if (modelsJson) writeFileSync(paths.modelsPath, JSON.stringify(modelsJson));
     if (authJson) writeFileSync(paths.authPath, JSON.stringify(authJson), { mode: 0o600 });
@@ -103,6 +105,40 @@ describe("a models.json that already defines Mistral", () => {
     } finally {
       delete process.env.MISTRAL_API_KEY;
     }
+  });
+
+  it("keeps a valid Mistral route on MISTRAL_API_KEY while another provider's entry fails", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      const auth = await serviceWith({
+        providers: {
+          mistral: { baseUrl: "https://llm.example.test/v1" },
+          "broken-sibling": { models: [{ id: "no-endpoint" }] },
+        },
+      });
+      expect(auth.modelRuntime.getError()).toContain("broken-sibling");
+      expect(mistralModels(auth).map((model) => model.id)).toContain("mistral-large-4");
+      expect((await auth.modelRuntime.getAuth("mistral"))?.auth.apiKey).toBe("env-key");
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
+  });
+
+  it("drops a removed Mistral endpoint and header once the file is reloaded", async () => {
+    const auth = await serviceWith(
+      {
+        providers: {
+          mistral: { baseUrl: "https://llm.example.test/v1", headers: { "x-route": "legacy" } },
+        },
+      },
+      { mistral: { type: "api_key", key: "saved-key" } },
+    );
+    const model = () => auth.modelRuntime.getModel("mistral", "mistral-large-4");
+    expect(model()?.baseUrl).toBe("https://llm.example.test/v1");
+    writeFileSync(modelsPath, JSON.stringify({ providers: {} }));
+    await auth.modelRuntime.refresh({ allowNetwork: false });
+    expect(model()?.baseUrl).toBe("https://api.mistral.ai");
+    expect(JSON.stringify(model()?.headers ?? {})).not.toContain("legacy");
   });
 
   it("does not count a Mistral key found only in the environment on a fresh profile", async () => {
