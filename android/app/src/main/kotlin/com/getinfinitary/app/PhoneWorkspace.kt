@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -300,7 +301,13 @@ fun PhoneWorkspace(
             IconButton(
                 onClick = { sheet = PhoneSheet.Settings },
                 modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted, over("settings", 24.dp)).testTag("settings-button")
-                    .semantics { contentDescription = PhoneMessages.`phoneCommonSettings`() },
+                    .semantics {
+                        contentDescription = PhoneMessages.`phoneCommonSettings`()
+                        // The button names the computer shown and its reach, as Settings' Your computer row does.
+                        stateDescription = PhoneMessages.`phoneSettingsComputerSummary`(
+                            `computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach),
+                        )
+                    },
             ) {
                 Icon(PhoneIcons.settings, contentDescription = null, tint = palette.text, modifier = Modifier.size(20.dp))
             }

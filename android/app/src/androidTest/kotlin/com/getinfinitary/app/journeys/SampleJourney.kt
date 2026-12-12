@@ -5,6 +5,7 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
@@ -20,10 +21,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.getinfinitary.app.JoinedStore
 import com.getinfinitary.app.MainActivity
 import com.getinfinitary.app.PhoneKeys
+import com.getinfinitary.kit.PhoneKeptMacs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,8 +107,14 @@ class SampleJourney {
 
         // Answering a card takes it off the stack, and its task moves to Done. The card scrolls its own content, and on the
         // check's 320 by 640 emulator the thread the reply opened leaves the choices scrolled out of view, so the journey
-        // scrolls to the choice as a person would.
-        compose.onNode(hasTestTag("card-action-sunflowers") and hasAnyAncestor(photo)).performScrollTo().performClick()
+        // scrolls to the choice as a person would. Typing the reply brought up the soft keyboard, and the workspace follows
+        // its slide frame by frame (imePadding), so a press while it moves can land beside the choice and answer nothing:
+        // the keyboard is put away and the choice pressed only once it holds still.
+        val sunflowers = hasTestTag("card-action-sunflowers") and hasAnyAncestor(photo)
+        hideKeyboard()
+        compose.onNode(sunflowers).performScrollTo()
+        holdsStill(sunflowers)
+        compose.onNode(sunflowers).performClick()
         waitFor("the answered card to leave") { !exists(photo) }
         key(KeyEvent.KEYCODE_2, KeyEvent.META_CTRL_ON)
         waitFor("Tasks with the newsletter task") { exists(hasTestTag("task-sample-3")) }
@@ -164,7 +176,8 @@ class SampleJourney {
 
         // The sample kept no computer and made no key: a relaunch shows the first screen.
         val context = instrumentation.targetContext
-        assertFalse("No joined computer is kept", File(context.noBackupFilesDir, "joined.json").exists())
+        assertEquals("No joined computer is kept", PhoneKeptMacs(), JoinedStore(context.noBackupFilesDir).read())
+        assertFalse("No joined computers file is written", File(context.noBackupFilesDir, "kept.json").exists())
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertFalse("No phone key is made", keys.containsAlias(PhoneKeys.ALIAS))
     }
@@ -182,6 +195,30 @@ class SampleJourney {
         }
     }
 
+    /** Puts the soft keyboard away and waits until the window no longer makes room for it. */
+    private fun hideKeyboard() {
+        val window = compose.activity.window
+        compose.runOnUiThread { WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime()) }
+        waitFor("the keyboard to close") {
+            compose.runOnUiThread { ViewCompat.getRootWindowInsets(window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) != true }
+        }
+    }
+
+    /**
+     * Waits until `matcher`'s node keeps one place on screen for [STILL_MS]: the window reports the keyboard gone before
+     * its slide ends, and the emulator can drop a frame for over a second while the keyboard moves.
+     */
+    private fun holdsStill(matcher: SemanticsMatcher) {
+        var place: Rect? = null
+        var since = 0L
+        waitFor("the choice to hold still") {
+            val now = SystemClock.uptimeMillis()
+            val bounds = compose.onNode(matcher, useUnmergedTree = true).fetchSemanticsNode().boundsInWindow
+            if (bounds != place) { place = bounds; since = now }
+            now - since >= STILL_MS
+        }
+    }
+
     /** One key pressed on a hardware keyboard, through the system's input path to the focused window. */
     private fun key(code: Int, meta: Int = 0) {
         val now = SystemClock.uptimeMillis()
@@ -192,5 +229,7 @@ class SampleJourney {
 
     private companion object {
         const val WAIT_MS = 15_000L
+        /** Longer than the longest frame the emulator dropped while the keyboard slid in (about 1.4 s). */
+        const val STILL_MS = 2_000L
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
+import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneRequest
 import androidx.compose.ui.text.TextLayoutResult
@@ -893,6 +894,37 @@ class PhoneScreensTest {
     @Test @Config(qualifiers = "+ar") fun messageBoxInArabic() = pictureMessageBoxAndConversation("arabic")
     @Test @Config(fontScale = 2.0f) fun messageBoxAtTwiceTheTextSize() = pictureMessageBoxAndConversation("text-200")
     @Test @Config(qualifiers = WIDE) fun messageBoxOnAWideTablet() = pictureMessageBoxAndConversation("wide")
+
+    /** A second computer kept beside the shown one, as a phone that joined two keeps them. */
+    private val laptop = JoinedMac(listOf("10.0.0.4:47623"), "b".repeat(43), "phone-2", "Laptop")
+
+    private fun keepTwo() = JoinedStore(context.noBackupFilesDir).write(PhoneKeptMacs(mac, listOf(laptop)))
+
+    /** Your computer with two computers kept: the shown one with Leave, the other with its look under way, and Add another. */
+    private fun pictureYourComputer(look: String, dark: Boolean = false) {
+        keepTwo()
+        inReach(StandInComputer(), dark = dark, appearance = PhoneAppearance(PreferencesSaved(context)))
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-computer").performClick()
+        compose.onNodeWithTag("kept-computer").assertIsDisplayed()
+        compose.onNodeWithTag("add-computer").assertIsDisplayed()
+        picture("your-computer-$look")
+    }
+
+    @Test fun yourComputerLight() = pictureYourComputer("light")
+    @Test @Config(qualifiers = "+night") fun yourComputerDark() = pictureYourComputer("dark", dark = true)
+    @Test @Config(fontScale = 2.0f) fun yourComputerAtTwiceTheTextSize() = pictureYourComputer("text-200")
+
+    /** Add another computer: the first screen's ways in under its own title, with Cancel and no sample. */
+    @Test fun addAnotherComputer() {
+        keepTwo()
+        val home = PhoneHome(context, scope, "1.0.0")
+        home.addAnother()
+        compose.setContent { PhoneLook(dark = false) { JoinScreen(home) } }
+        compose.onNodeWithTag("join-cancel").assertIsDisplayed()
+        compose.onNodeWithTag("open-sample").assertDoesNotExist()
+        picture("add-another")
+    }
 
     @Test @Config(qualifiers = "+night") fun settingsInDark() = pictureSettings("dark", dark = true)
     @Test @Config(qualifiers = "+ar") fun settingsInArabic() = pictureSettings("arabic")

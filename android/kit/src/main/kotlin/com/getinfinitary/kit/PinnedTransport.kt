@@ -1,6 +1,11 @@
 package com.getinfinitary.kit
 
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -126,6 +131,30 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
             }
         }
         throw PhoneError.Unavailable
+    }
+
+    /**
+     * Whether the pinned computer answers at one of `addresses` the non-mutating `GET /connection` a join sends first,
+     * with 426: the look at a kept computer that is not shown, which opens no session and spends nothing. Every address
+     * is tried at once and the first 426 answers, so an address that times out, such as a home network's from another
+     * network, does not hide one that answers.
+     */
+    suspend fun answers(addresses: List<String>): Boolean = coroutineScope {
+        val answered = CompletableDeferred<Boolean>()
+        val tries = addresses.map { address ->
+            launch {
+                val status = try {
+                    execute(Request.Builder().url(JoinLink.url(address, PhoneContract.connectionPath)).build()).use { it.code }
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    null
+                }
+                if (status == 426) answered.complete(true)
+            }
+        }
+        launch { tries.joinAll(); answered.complete(false) }
+        answered.await().also { coroutineContext.cancelChildren() }
     }
 
     private suspend fun pair(link: JoinLink, address: String, name: String, again: Boolean): JoinedMac {

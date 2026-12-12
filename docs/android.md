@@ -64,7 +64,20 @@ A phone joins a computer four ways, each ending in the same join link: scanning 
 The join keeps the iPhone's order: a pinned `GET /connection` that must answer 426, then one `POST /pair` that is never retried, so a pairing the computer may already have taken is never sent twice.
 Every request rides TLS 1.3 through OkHttp with the app's own trust manager, which accepts only the computer key pinned in the link, and its own key manager, which presents the phone's certificate.
 The phone's P-256 key is made once in Android Keystore, in StrongBox where the phone has it and its trusted environment otherwise, and the phone names its system `android` when it joins.
-The joined computer is saved in the app's no-backup folder, so a backup or a move to a new phone never carries it along.
+The joined computers are saved in the app's no-backup folder, so a backup or a move to a new phone never carries one along.
+
+### Several computers
+
+One phone keeps every computer it joined and shows one at a time, as the iPhone does (`docs/ios.md`, "Several computers"), and a computer is named by its pin, so joining one again replaces its record.
+`JoinedStore` keeps the list in one file, `kept.json`, written whole and renamed into place, with the shown computer first and the others in the order they last showed; a phone that joined one computer before reads its `joined.json` as that computer, shown, until the first save replaces it.
+Your computer, from Settings, Ctrl+I or the reach line while out of reach, lists the computer shown with Leave, or Forget while it is out of reach, the other kept computers, and **Add another computer**, which opens the first screen's ways in (scan, paste and nearby) with Cancel back to the computer shown; an `infinitary://join` link opened while a computer shows opens the same screen.
+A press, or Enter on the focused row, closes the sheet and shows that computer: the phone never switches by itself.
+Each time Your computer opens, the app comes to the front or the network changes, the phone sends each other kept computer the pinned `GET /connection` a join sends first, which opens no session, and marks the ones that answer 426 as Answers now and the rest as Not answering from here.
+Each kept computer keeps its own session while the app runs, so its cards and card drafts wait for it while another shows, and its own tab, open record and message draft, kept by its pin; only the shown computer's connection stays open.
+Leave and Forget act on the computer their question named; forgetting the shown one shows the computer shown most recently next, or the first screen when none is left.
+A computer that removes the phone is forgotten alone: while another is kept, that one shows with a line saying the removed one removed this device; otherwise the removed screen shows as before.
+The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini · Live.
+The `homes` part (`HomesJourney`) joins the test home and a second real home (`tests/helpers/phoneSecondHome.ts`) by its pasted link, checks each shows only its own cards, follows the other computer's mark as its home goes offline and back with no switch, switches with Enter, keeps both through a relaunch and leaves each in turn to the first screen; `PhoneKeptMacsTest` checks the list's order across every sequence of up to five joins, shows and forgets of three computers, and `JoinedStoreTest` the saved list and the move from `joined.json`.
 
 ### The sample
 
@@ -138,7 +151,7 @@ A computer from before the Conversation answers no read, so the last turn stands
 
 ### Settings
 
-Settings opens from the bar's leading button: your computer with Leave and Forget, Appearance, and the app's version.
+Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, and the app's version.
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
 Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
 
@@ -150,7 +163,7 @@ Text size follows the system font scale into cards through `text-scale`, and the
 | Ctrl+Shift+F | Search Tasks |
 | Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
 | Ctrl+, | Settings |
-| Ctrl+I | Your computer |
+| Ctrl+I | Your computer: the arrows move among the kept computers and Enter shows one |
 | Ctrl+Enter | Send the message box or the Steer box |
 | Ctrl+C in the Crewmate tab | Stop |
 | Context-menu key on a row | Open record, Pin and the row's moves |
@@ -334,7 +347,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `take-over` | `testTakeOverFromThePhone` | Phase 2 |
 | `move-reach` | `testMoveReachFromThePhone` | Phase 2 |
 | `push` | `testCardPushes` | Phase 2 |
-| `homes` | `testSeveralComputers` | Phase 2 |
+| `homes` | `testSeveralComputers` | `HomesJourney` |
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
 | `sent-rows` | `testSentPicturesAndFiles` | Phase 2 |
 | `tailscale` | `testTailscaleInApp` | Phase 2 |

@@ -7,7 +7,9 @@
  *
  * For each class: start `scripts/phone-test-home.ts`, ask it for a join link, `adb reverse` the link's port and the
  * control's port so the emulator reaches them at 127.0.0.1, uninstall the app so no earlier join survives, run the class
- * through Gradle with `joinLink` and `control` as instrumentation arguments, and stop the home. The last lines name each
+ * through Gradle with `joinLink` and `control` as instrumentation arguments, and stop the home. A part that joins a second
+ * computer (`secondHome` in scripts/android-test-plan.ts) has the test home start it first, so its link's and control's
+ * ports are forwarded too; the journey's own `second-home` then answers with that same computer. The last lines name each
  * class's milliseconds, the recorded times `scripts/android-part-times.json` keeps.
  */
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
@@ -15,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { ANDROID_PARTS, type AndroidPartRow } from "./android-test-plan.ts";
 
 const REPO = resolve(import.meta.dirname, "..");
 const PACKAGE = "com.getinfinitary.app";
@@ -100,7 +103,14 @@ async function main() {
       // The stalled endpoint a `link-with-unreachable` names is the home's own for its whole life, so asking once
       // forwards it for every journey that later asks for that link.
       const stalled = (await (await fetch(`${control}/link-with-unreachable`, { method: "POST" })).json()) as { link: string };
-      for (const port of new Set([...portsOf(link, control), ...portsOf(stalled.link, control)])) adb("reverse", `tcp:${port}`, `tcp:${port}`);
+      const ports = [...portsOf(link, control), ...portsOf(stalled.link, control)];
+      const row: AndroidPartRow | undefined = ANDROID_PARTS.find((part) => part.test === testClass);
+      if (row?.secondHome) {
+        const second = (await (await fetch(`${control}/second-home`, { method: "POST" })).json()) as { control: string };
+        const secondLink = (await (await fetch(`${second.control}/link`, { method: "POST" })).json()) as { link: string };
+        ports.push(...portsOf(secondLink.link, second.control));
+      }
+      for (const port of new Set(ports)) adb("reverse", `tcp:${port}`, `tcp:${port}`);
       // An app still joined to an earlier home opens that home out of reach and never asks to join.
       spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
       if (gradle(testClass, link, control) !== 0) failed.push(testClass);

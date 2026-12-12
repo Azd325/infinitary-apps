@@ -67,10 +67,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -554,7 +556,10 @@ private fun Thread(thread: JsonElement) {
     }
 }
 
-/** Your computer: the computer shown, its reach and the address reached, and Leave, or Forget while it is out of reach. */
+/**
+ * Your computer: the computer shown, its reach and the address reached, and Leave, or Forget while it is out of reach;
+ * the other kept computers, and Add another computer.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ComputerSheet(home: PhoneHome, session: PhoneSession, frosted: Boolean, onClose: () -> Unit) {
@@ -562,7 +567,7 @@ internal fun ComputerSheet(home: PhoneHome, session: PhoneSession, frosted: Bool
         Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space5)) {
             Text(PhoneMessages.`phoneComputerTitle`(), style = PhoneFonts.headline, color = LocalPalette.current.text)
             Spacer(Modifier.height(PhoneTheme.space3))
-            ComputerPanel(home, session)
+            ComputerPanel(home, session, onClose)
         }
     }
 }
@@ -596,17 +601,33 @@ private fun SamplePanel(home: PhoneHome) {
     }
 }
 
-/** The computer shown, its reach and address, and Leave or Forget behind one question; Settings shows it too. */
+/**
+ * Your computer's one list, which Settings shows too: the computer shown with its reach and address and Leave, or Forget
+ * while it is out of reach, behind one question; the other kept computers, each with whether it answered the phone's
+ * last look; and Add another computer last. A press on another computer shows it: the phone never switches by itself.
+ * A choice there closes the sheet before it acts (`onClose`), so the computer shown next opens with no sheet over it.
+ */
 @Composable
-internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
+internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -> Unit) {
     if (session.isSample) { SamplePanel(home); return }
     val palette = LocalPalette.current
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
+    val kept by home.kept.collectAsState()
+    val answering by home.answering.collectAsState()
     var asking by remember { mutableStateOf(false) }
     var refused by remember { mutableStateOf<String?>(null) }
     val inReach = reach == PhoneReach.InReach
-    Column(Modifier.fillMaxWidth()) {
+    LaunchedEffect(Unit) { home.lookAtOthers() }
+    // With other computers kept the page opens with the first of them focused, so a keyboard's arrows and Enter reach the
+    // list at once; asked once the sheet's window is focused, since a focus asked before then is lost.
+    val first = remember { FocusRequester() }
+    val window = LocalWindowInfo.current
+    val others = kept.others.filter { it.pin != mac.pin }
+    LaunchedEffect(window.isWindowFocused, others.isNotEmpty()) {
+        if (window.isWindowFocused && others.isNotEmpty()) runCatching { first.requestFocus() }
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
             Row(
                 Modifier.fillMaxWidth().background(palette.raised, RoundedCornerShape(PhoneTheme.cardRadius)).border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius))
                     .padding(PhoneTheme.space3).testTag("computer-row"),
@@ -615,7 +636,8 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
                 Icon(PhoneIcons.computer, contentDescription = null, tint = palette.text, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.size(PhoneTheme.space3))
                 Column(Modifier.weight(1f)) {
-                    Text(mac.name, style = PhoneFonts.headline, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(mac.name, style = PhoneFonts.headline, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("home-name"))
                     Text(PhoneMessages.`phoneComputerCurrentConnection`(), style = PhoneFonts.caption, color = palette.secondary)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).background(if (inReach) palette.ok else palette.warning, CircleShape))
@@ -633,7 +655,24 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
                     tag = "computer-leave",
                 ) { asking = true }
             }
-            refused?.let { Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.padding(top = PhoneTheme.space2)) }
+            refused?.let { Text(it, style = PhoneFonts.callout, color = palette.warning) }
+            others.forEachIndexed { index, other ->
+                val words = when (answering[other.pin]) {
+                    true -> PhoneMessages.`phoneComputerAnswers`()
+                    false -> PhoneMessages.`phoneComputerNotAnswering`()
+                    null -> PhoneMessages.`phoneComputerLooking`()
+                }
+                KeptRow(
+                    PhoneIcons.computer, other.name, words, "kept-computer", answers = answering[other.pin] == true,
+                    hint = PhoneMessages.`phoneComputerShowHint`(),
+                    // A key opening the page, such as Ctrl+I, leaves the phone in touch mode, where a clickable row cannot
+                    // take focus, so the first row may take it anyway and Enter shows its computer.
+                    modifier = if (index == 0) Modifier.focusRequester(first).focusProperties { canFocus = true } else Modifier,
+                ) { onClose(); home.show(other.pin) }
+            }
+            KeptRow(PhoneIcons.plus, PhoneMessages.`phoneComputerAddTitle`(), PhoneMessages.`phoneComputerAddLine`(), "add-computer") {
+                onClose(); home.addAnother()
+            }
     }
     if (asking) {
         AlertDialog(
@@ -659,9 +698,45 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
                     danger = true, tag = "computer-leave-confirm",
                 ) {
                     asking = false
-                    if (inReach) home.leave { refused = it } else home.forget()
+                    // The panel belongs to one computer's workspace, kept by its pin, so a switch closes this question.
+                    if (inReach) home.leave(session) { refused = it } else home.forget(mac.pin)
                 }
             },
         )
+    }
+}
+
+/**
+ * A row of Your computer's list under the computer shown: another kept computer, with a dot while it answers, or Add
+ * another computer. Enter or Space presses it, and the arrows move among the rows.
+ */
+@Composable
+private fun KeptRow(
+    icon: ImageVector, title: String, line: String, tag: String, answers: Boolean = false, hint: String? = null,
+    modifier: Modifier = Modifier, onPress: () -> Unit,
+) {
+    val palette = LocalPalette.current
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(PhoneTheme.cardRadius))
+            .background(palette.raised).border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius))
+            .clickable(role = Role.Button, onClickLabel = hint, onClick = onPress)
+            .padding(PhoneTheme.space3).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.size(PhoneTheme.space3))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = PhoneFonts.body, color = palette.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (answers) {
+                    Box(Modifier.size(7.dp).background(palette.ok, CircleShape))
+                    Spacer(Modifier.size(6.dp))
+                }
+                Text(line, style = PhoneFonts.caption, color = palette.secondary)
+            }
+        }
+        Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.muted, modifier = Modifier.size(20.dp))
     }
 }

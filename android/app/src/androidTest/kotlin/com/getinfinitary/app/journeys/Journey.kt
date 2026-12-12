@@ -49,10 +49,11 @@ abstract class Journey {
 
     /**
      * Asks the test home for one of its controls, as the iPhone's `home(_:)` does, and reads its JSON answer. A refused
-     * control fails the journey with the home's own words.
+     * control fails the journey with the home's own words. `at` names another home's control, such as the second
+     * computer's (`second-home`).
      */
-    protected fun home(command: String, method: String = "POST", body: String? = null): JSONObject {
-        val target = URL("${control.trimEnd('/')}/$command")
+    protected fun home(command: String, method: String = "POST", body: String? = null, at: String = control): JSONObject {
+        val target = URL("${at.trimEnd('/')}/$command")
         val payload = if (method == "GET") ByteArray(0) else (body ?: "{}").toByteArray()
         // A plain socket: the app's network policy, which this process shares, refuses cleartext HTTP to 127.0.0.1.
         Socket(target.host, target.port).use { socket ->

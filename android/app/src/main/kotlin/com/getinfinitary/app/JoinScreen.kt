@@ -90,6 +90,9 @@ fun JoinScreen(home: PhoneHome) {
     val problem by home.problem.collectAsState()
     val joining by home.joining.collectAsState()
     val offer by home.offer.collectAsState()
+    val kept by home.kept.collectAsState()
+    // Over a kept computer the first screen adds another: no sample, and Cancel or back returns to the computer shown.
+    val adding = kept.shown != null
     var scanning by rememberSaveable { mutableStateOf(false) }
     var pasting by rememberSaveable { mutableStateOf(false) }
 
@@ -103,6 +106,7 @@ fun JoinScreen(home: PhoneHome) {
         return
     }
 
+    androidx.activity.compose.BackHandler(enabled = adding && !joining, onBack = home::cancelAdding)
     // The screen itself holds focus as it opens, as the workspace does, so a hardware keyboard's first Tab moves to the
     // first control in reading order, the downloads link; with nothing focused, Compose's first Tab skipped past it.
     val start = remember { FocusRequester() }
@@ -112,21 +116,31 @@ fun JoinScreen(home: PhoneHome) {
             Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(PhoneMessages.`phoneJoinWelcomeTitle`(), style = PhoneFonts.display, color = palette.text, textAlign = TextAlign.Center)
-            Spacer(Modifier.size(PhoneTheme.space2))
-            Text(PhoneMessages.`phoneJoinWelcomeLine`(), style = PhoneFonts.callout, color = palette.secondary, textAlign = TextAlign.Center)
-            Spacer(Modifier.size(PhoneTheme.space3))
-            // Without Infinitary on a computer there is nothing to join, so the screen says so, and where to get it, first.
-            Text(PhoneMessages.`phoneJoinNeedsComputer`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
-            // A phone with no app for https links makes openUri throw, as a card link would; the press then does nothing.
-            val links = LocalUriHandler.current
-            Text(
-                PhoneMessages.`phoneJoinGetInfinitary`(), style = PhoneFonts.caption, color = palette.accent, textAlign = TextAlign.Center,
-                modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
-                    .clickable(role = Role.Button) { runCatching { links.openUri(PhoneContract.downloadsPage) } }
-                    .padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
-                    .wrapContentHeight(Alignment.CenterVertically).testTag("get-infinitary"),
-            )
+            if (adding) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+                    PhoneButton(PhoneMessages.`phoneCommonCancel`(), enabled = !joining, tag = "join-cancel", onClick = home::cancelAdding)
+                }
+                Spacer(Modifier.size(PhoneTheme.space3))
+                Text(PhoneMessages.`phoneComputerAddTitle`(), style = PhoneFonts.display, color = palette.text, textAlign = TextAlign.Center)
+                Spacer(Modifier.size(PhoneTheme.space2))
+                Text(PhoneMessages.`phoneComputerAddLine`(), style = PhoneFonts.callout, color = palette.secondary, textAlign = TextAlign.Center)
+            } else {
+                Text(PhoneMessages.`phoneJoinWelcomeTitle`(), style = PhoneFonts.display, color = palette.text, textAlign = TextAlign.Center)
+                Spacer(Modifier.size(PhoneTheme.space2))
+                Text(PhoneMessages.`phoneJoinWelcomeLine`(), style = PhoneFonts.callout, color = palette.secondary, textAlign = TextAlign.Center)
+                Spacer(Modifier.size(PhoneTheme.space3))
+                // Without Infinitary on a computer there is nothing to join, so the screen says so, and where to get it, first.
+                Text(PhoneMessages.`phoneJoinNeedsComputer`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
+                // A phone with no app for https links makes openUri throw, as a card link would; the press then does nothing.
+                val links = LocalUriHandler.current
+                Text(
+                    PhoneMessages.`phoneJoinGetInfinitary`(), style = PhoneFonts.caption, color = palette.accent, textAlign = TextAlign.Center,
+                    modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
+                        .clickable(role = Role.Button) { runCatching { links.openUri(PhoneContract.downloadsPage) } }
+                        .padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
+                        .wrapContentHeight(Alignment.CenterVertically).testTag("get-infinitary"),
+                )
+            }
             Spacer(Modifier.size(PhoneTheme.space3))
             Column(
                 Modifier.fillMaxWidth().background(palette.panel, RoundedCornerShape(PhoneTheme.cardRadius))
@@ -136,9 +150,9 @@ fun JoinScreen(home: PhoneHome) {
                 HorizontalDivider(color = palette.line, modifier = Modifier.padding(start = 52.dp))
                 WayIn(PhoneIcons.clipboard, PhoneMessages.`phoneJoinPasteTitle`(), PhoneMessages.`phoneJoinPasteLine`(), "join-paste") { pasting = true }
             }
-            Spacer(Modifier.size(PhoneTheme.space3))
             // The sample: made-up work the app's own views draw, to look around before any computer is joined.
-            Column(
+            if (!adding) Spacer(Modifier.size(PhoneTheme.space3))
+            if (!adding) Column(
                 Modifier.fillMaxWidth().background(palette.panel, RoundedCornerShape(PhoneTheme.cardRadius))
                     .border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius)),
             ) {
