@@ -567,6 +567,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     },
     MCP_LOOPBACK_PORT_MAX: physical("no port is higher; the refusal names 1024 to 65535"),
   },
+  "src/core/integrations/providers/mcp/store.ts": {
+    SCOPE_MAX: outside(
+      "an older build rejects a sign-ins file holding a longer scope; a longer granted scope is left out of the saved record, and the sign-in is kept and works",
+    ),
+  },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
   },

@@ -889,6 +889,10 @@ This build reads a damaged or missing mark file as marking no server, so such a 
 A server signed in with an app of the person's own is named in `integrations/mcp-sign-in-apps.json`, 0600 beside `mcp-sign-ins.json`, which is there only while some sign-in used such an app; `mcp-sign-ins.json` keeps the shape it had, and the app's secret is a hidden Secrets entry like the key a registered app gets.
 An older build never reads that file, so it reads every sign-in whole and renews and removes it as before; only its Sign in again registers a new app there, which such a server refuses, so it says the server needs an app of the person's own.
 This build reads a damaged or missing mark file as marking no sign-in, so Sign in again for such a server says the same, until the person connects it again with its app.
+A scope longer than 2,048 characters is left out of `mcp-sign-ins.json` when this build saves a sign-in, and a file an earlier build saved with a longer scope is read by leaving that scope out, so the other sign-ins stay.
+An older build still rejects a scope past that length as the whole file, which this build no longer writes.
+A record with a field this build does not know is left in the file and not used; a file of only such records is not read as empty and is not replaced.
+A file that is not a list of sign-ins is left untouched, and a sign-in made while it cannot be read is kept only for that run.
 
 ## Asking ahead
 
