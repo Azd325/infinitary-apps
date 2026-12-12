@@ -26,7 +26,7 @@ index f0c364a70852ec25a5c44538e1c13d1dd67e4788..f8afaaa2927dd682d524203d7092d41d
      private snapshot;
      private availabilityRefreshSeq;
 diff --git a/dist/core/model-runtime.js b/dist/core/model-runtime.js
-index e10d046adfa26f0bfe696bebe409565a5fa3523a..b35e32832f4cfae67105184d5b2edf7a518a746d 100644
+index e10d046adfa26f0bfe696bebe409565a5fa3523a..befb9ad0943de29afbfc6f1adc6b3ea935ed0be8 100644
 --- a/dist/core/model-runtime.js
 +++ b/dist/core/model-runtime.js
 @@ -53,6 +53,7 @@ export class ModelRuntime {
@@ -60,7 +60,7 @@ index e10d046adfa26f0bfe696bebe409565a5fa3523a..b35e32832f4cfae67105184d5b2edf7a
          runtime.configureRadiusProviders();
          runtime.rebuildProviders();
          const refreshFromNetwork = runtime.modelNetworkEnabled && options.allowModelNetwork === true;
-@@ -158,7 +160,12 @@ export class ModelRuntime {
+@@ -158,7 +160,11 @@ export class ModelRuntime {
      }
      /** The provider without virtual models, or undefined when nothing defines it. */
      composeProvider(providerId) {
@@ -68,12 +68,21 @@ index e10d046adfa26f0bfe696bebe409565a5fa3523a..b35e32832f4cfae67105184d5b2edf7a
 +        const stock = this.nativeExtensionProviders.get(providerId) ?? this.builtins.get(providerId);
 +        // The caller's shaping sees the route the loaded models.json gives this provider, and runs on
 +        // every composition, so a refresh that reloads the file shapes the provider again.
-+        const base = stock && this.shapeBaseProvider
-+            ? this.shapeBaseProvider(stock, { routed: this.config.getProvider(providerId) !== undefined })
-+            : stock;
++        const shaped = (routed) => stock && this.shapeBaseProvider ? this.shapeBaseProvider(stock, { routed }) : stock;
++        const base = shaped(this.config.getProvider(providerId) !== undefined);
          const extension = this.extensionProviders.get(providerId);
          if (!this.config.getProvider(providerId) && !extension) {
              // No overlays: use the builtin untouched so its auth/login/stream behavior is exact.
+@@ -172,7 +178,8 @@ export class ModelRuntime {
+         }
+         catch (error) {
+             this.compositionErrors.set(providerId, error instanceof Error ? error.message : String(error));
+-            return base;
++            // A route that fails to compose is no working route, so the fallback is shaped as unrouted.
++            return shaped(false);
+         }
+     }
+     rebuildProviders() {
 @@ -187,9 +194,24 @@ export class ModelRuntime {
          this.snapshot = {
              ...this.snapshot,
