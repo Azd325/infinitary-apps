@@ -95,7 +95,7 @@
   "shellGateRecoveryTitle": "Thiết lập thuyền phó của bạn trên máy tính này",
   "shellGateRunLine": "Kết nối một tài khoản cho thuyền phó của bạn trên {computer}. Việc đăng nhập thực hiện từ đây.",
   "shellGateStaysOn": "Chọn một máy tính luôn bật. Các máy tính khác cần máy này luôn thức.",
-  "shellGateStillNeeds": "Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.",
+  "shellGateStillNeeds": "Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.",
   "shellGateTitle": "Kết nối gói đăng ký để bắt đầu",
   "shellGateWhere": "Tôi nên hoạt động ở đâu? Hãy chọn máy tính luôn bật càng nhiều càng tốt.",
   "shellKeyReminderHint": "nhấn một lần để ẩn gợi ý này",

@@ -220,6 +220,13 @@ export const STARTER_SLOTS: StarterMap = {
     "gemini-4-neon": ["medium"],
     "gemini-4-hydrogen": ["low"],
   },
+  // Mistral starts Large 4 high, Medium 3.5 medium and Small 4 low, nothing
+  // in premium (captain, issue #692). Pi spells each by its dated id.
+  mistral: {
+    "mistral-large-4": ["high"],
+    "mistral-medium-2604": ["medium"],
+    "mistral-small-2603": ["low"],
+  },
   // OpenCode Go starts each model where the captain already placed it
   // elsewhere, and nothing in premium (INF-6873): Kimi Code's K3 high, Grok
   // 4.7 medium on every provider, GPT-6 Luna and Claude Haiku 5.5 low.
@@ -261,6 +268,10 @@ export const TRACKED_FAMILIES: Readonly<
   "github-copilot": "every",
   // OpenCode Go serves many makers' families too.
   "opencode-go": "every",
+  // Mistral's catalog also lists Large 3 (`mistral-large-2512`), which
+  // "every" would rank above Large 4 because 2512 sorts after 4, and
+  // models of other makers (GLM, DeepSeek) it hosts; the rows are the starters.
+  mistral: { ids: ["mistral-large-4", "mistral-medium-2604", "mistral-small-2603"] },
   // OpenRouter lists 388 ids from 47 vendors. Its own `~…-latest` aliases
   // already follow each family's newest generation, so the rows are those
   // aliases for the families Infinitary itself serves.

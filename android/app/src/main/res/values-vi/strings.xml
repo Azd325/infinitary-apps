@@ -1526,7 +1526,7 @@
     <string name="closedMerged">%1$s đã gộp</string>
     <string name="closedReleased">%1$s đã phát hành</string>
     <string name="commandAllowanceBudget">Đặt ngân sách chi tiêu</string>
-    <string name="commandAllowanceBudgetWords">ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Đặt trình đọc hạn mức</string>
     <string name="commandAllowanceReaderWords">hạn mức, hub, cổng kết nối, sử dụng, giới hạn, lệnh, đo</string>
     <string name="commandAllowanceRecheck">Kiểm tra lại hạn mức</string>
@@ -9683,7 +9683,7 @@
     <string name="shellGateRecoveryTitle">Thiết lập thuyền phó của bạn trên máy tính này</string>
     <string name="shellGateRunLine">Kết nối một tài khoản cho thuyền phó của bạn trên %1$s. Việc đăng nhập thực hiện từ đây.</string>
     <string name="shellGateStaysOn">Chọn một máy tính luôn bật. Các máy tính khác cần máy này luôn thức.</string>
-    <string name="shellGateStillNeeds">Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.</string>
+    <string name="shellGateStillNeeds">Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.</string>
     <string name="shellGateTitle">Kết nối gói đăng ký để bắt đầu</string>
     <string name="shellGateWhere">Tôi nên hoạt động ở đâu? Hãy chọn máy tính luôn bật càng nhiều càng tốt.</string>
     <string name="shellKeyReminderHint">nhấn một lần để ẩn gợi ý này</string>

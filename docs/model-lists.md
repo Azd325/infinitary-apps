@@ -72,6 +72,7 @@ Each computer refreshes it on its own clock.
 | Copilot | Pi's catalog, which Pi itself narrows at sign-in to the models the account may use (it stores their ids with the sign-in), and keeps narrowed while the catalog refreshes | - |
 | OpenCode Go | Pi's catalog; OpenCode publishes its own list at `opencode.ai/inference/go/v1/models`, which pi.dev's overlay follows and the app does not read itself | - |
 | OpenRouter | Pi's catalog | - |
+| Mistral | Pi's catalog, listed as three rows only (Large 4, Medium 3.5 and Small 4, `TRACKED_FAMILIES.mistral`), since "every" would rank Large 3 above Large 4; Mistral also serves other makers' models by name | - |
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
 Claude's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK`: Claude Code 2.1.356 serves Opus 5.6 and Sonnet 5.6, which `CLAUDE_MODELS` names and which list in no level, and moving the high and medium starters to them is a captain call; `CLAUDE_MODELS` keeps naming both starters, since seeding runs only over the models served.

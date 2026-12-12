@@ -1277,7 +1277,7 @@
 "closedMerged" = "دُمجت %1$@";
 "closedReleased" = "أُصدرت %1$@";
 "commandAllowanceBudget" = "تعيين ميزانية إنفاق";
-"commandAllowanceBudgetWords" = "ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "تعيين قارئ الرصيد";
 "commandAllowanceReaderWords" = "حصة, مركز, بوابة, استخدام, حد, أمر, قياس";
 "commandAllowanceRecheck" = "إعادة التحقق من الرصيد";
@@ -8756,7 +8756,7 @@
 "shellGateRecoveryTitle" = "إعداد نائب القبطان على هذا الحاسوب";
 "shellGateRunLine" = "اربط اشتراكًا لنائب القبطان على %1$@. يُسجَّل الدخول إليه من هنا.";
 "shellGateStaysOn" = "اختر حاسوبًا يبقى قيد التشغيل. الحواسيب الأخرى تحتاج إليه مستيقظًا.";
-"shellGateStillNeeds" = "لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
+"shellGateStillNeeds" = "لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
 "shellGateTitle" = "اربط اشتراكًا للبدء";
 "shellGateWhere" = "أين أسكن؟ اختر حاسوبًا يبقى قيد التشغيل قدر الإمكان.";
 "shellKeyReminderHint" = "اضغطه مرة واحدة ولن يظهر هذا بعدها";

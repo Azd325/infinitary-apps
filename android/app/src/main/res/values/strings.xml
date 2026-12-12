@@ -1608,7 +1608,7 @@
     <string name="closedMerged">%1$s merged</string>
     <string name="closedReleased">%1$s released</string>
     <string name="commandAllowanceBudget">Set a spending budget</string>
-    <string name="commandAllowanceBudgetWords">budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Set an allowance reader</string>
     <string name="commandAllowanceReaderWords">quota, hub, gateway, usage, limit, command, measure</string>
     <string name="commandAllowanceRecheck">Recheck allowance</string>
@@ -9991,7 +9991,7 @@
     <string name="shellGateRecoveryTitle">Set up your first mate on this computer</string>
     <string name="shellGateRunLine">Connect one for your first mate on %1$s. It signs in from here.</string>
     <string name="shellGateStaysOn">Pick a computer that stays on. Other computers need it awake.</string>
-    <string name="shellGateStillNeeds">Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.</string>
+    <string name="shellGateStillNeeds">Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.</string>
     <string name="shellGateTitle">Connect a subscription to begin</string>
     <string name="shellGateWhere">Where should I live? Pick a computer that stays on as much as possible.</string>
     <string name="shellKeyReminderHint">press it once and this stops</string>

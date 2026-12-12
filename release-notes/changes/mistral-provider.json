@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "mistral-provider",
+      "kind": "feature",
+      "title": "Connect Mistral with an API key",
+      "body": "Mistral now sits beside OpenRouter and Amazon Bedrock under Add account. Paste a Mistral API key and Mistral Large 4, Medium 3.5 and Small 4 start as high, medium and low, for the first mate and the crew. Mistral bills by use, so its row shows what it spent this calendar month and takes a spending budget in US dollars per day, week or month. A MISTRAL_API_KEY set on the computer signs no account in.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "mistral-provider-dark.webp",
+        "light": "mistral-provider-light.webp",
+        "alt": "A Mistral account row in Intelligence reading API key set with no allowance and nothing recorded this month, above the Add account chips with a Mistral chip labeled API key after Amazon Bedrock"
+      },
+      "docsSite": [
+        "subscriptions-and-quota",
+        "first-launch",
+        "install"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

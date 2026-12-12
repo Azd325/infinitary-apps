@@ -8,6 +8,7 @@ import {
   isOfferedProvider,
   isPiProvider,
   isRetiredProvider,
+  MISTRAL_PROVIDER_ID,
   PROVIDER_CATALOG,
   providerServesRole,
   providerSignInNote,
@@ -15,7 +16,7 @@ import {
 import { isSensedProvider, QUOTA_TO_PI_PROVIDER, quotaSnapshotViewSchema } from "./quota";
 
 describe("PROVIDER_CATALOG", () => {
-  it("offers Amazon Bedrock as a distinct built-in provider alongside the existing eight", () => {
+  it("offers Amazon Bedrock and Mistral (issue #692) as built-in providers after OpenRouter", () => {
     expect(PROVIDER_CATALOG.map((entry) => entry.id)).toEqual([
       "openai-codex",
       "xai",
@@ -26,6 +27,7 @@ describe("PROVIDER_CATALOG", () => {
       ANTIGRAVITY_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
+      MISTRAL_PROVIDER_ID,
     ]);
     // INF-560: the chip's name is "Kimi Code", after Claude.
     expect(PROVIDER_CATALOG.map((entry) => entry.name)).toEqual([
@@ -38,9 +40,20 @@ describe("PROVIDER_CATALOG", () => {
       "Antigravity",
       "OpenRouter",
       "Amazon Bedrock",
+      "Mistral",
     ]);
     expect(PROVIDER_CATALOG.find((entry) => entry.id === "kimi-coding")?.tier).toBe("subscription");
     expect(PROVIDER_CATALOG.find((entry) => entry.id === "openrouter")?.tier).toBe("key");
+    // Issue #692: Mistral connects only with a pasted key, through Pi, for both roles.
+    const mistral = PROVIDER_CATALOG.find((entry) => entry.id === MISTRAL_PROVIDER_ID);
+    expect(mistral).toMatchObject({
+      tier: "key",
+      backend: "pi",
+      roles: ["firstmate", "crewmate"],
+      crewSearch: null,
+    });
+    expect(mistral).not.toHaveProperty("keySignIn");
+    expect(providerSignInNote({ id: MISTRAL_PROVIDER_ID, tier: "key" })).toBe("API key");
     // The bare "anthropic" Pi provider is still not offered: a Claude
     // subscription is reachable only through Claude's own client, never
     // through Pi (its OAuth is refused for third-party clients).

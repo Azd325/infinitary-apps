@@ -1526,7 +1526,7 @@
     <string name="closedMerged">%1$s 병합됨</string>
     <string name="closedReleased">%1$s 릴리스됨</string>
     <string name="commandAllowanceBudget">지출 예산 설정</string>
-    <string name="commandAllowanceBudgetWords">예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">한도 리더 설정</string>
     <string name="commandAllowanceReaderWords">한도, 허브, 게이트웨이, 사용량, 제한, 명령, 측정</string>
     <string name="commandAllowanceRecheck">사용 한도 다시 확인</string>
@@ -9683,7 +9683,7 @@
     <string name="shellGateRecoveryTitle">이 컴퓨터에 일등항해사를 설정하세요</string>
     <string name="shellGateRunLine">%1$s의 일등항해사를 위해 하나를 연결하세요. 로그인은 여기서 해요.</string>
     <string name="shellGateStaysOn">계속 켜져 있는 컴퓨터를 고르세요. 다른 컴퓨터들은 이 컴퓨터가 깨어 있어야 해요.</string>
-    <string name="shellGateStillNeeds">일등항해사에게 아직 응답하는 계정이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter 또는 AWS로 로그인하는 Amazon Bedrock을 연결하세요.</string>
+    <string name="shellGateStillNeeds">일등항해사에게 아직 응답하는 계정이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter, API 키를 사용하는 Mistral 또는 AWS로 로그인하는 Amazon Bedrock을 연결하세요.</string>
     <string name="shellGateTitle">시작하려면 구독을 연결하세요</string>
     <string name="shellGateWhere">제가 어디에 살면 될까요? 되도록 계속 켜져 있는 컴퓨터를 고르세요.</string>
     <string name="shellKeyReminderHint">한 번 누르면 더 이상 보이지 않아요</string>

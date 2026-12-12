@@ -24792,6 +24792,7 @@ ${events}` : prompt;
   const CLAUDE_PROVIDER_ID = "anthropic-claude";
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
+  const MISTRAL_PROVIDER_ID = "mistral";
   const BEDROCK_PROFILE_UNAVAILABLE = "bedrock_profile_unavailable";
   const PROVIDER_CATALOG = [
     {
@@ -24925,6 +24926,17 @@ ${events}` : prompt;
     {
       id: BEDROCK_PROVIDER_ID,
       name: "Amazon Bedrock",
+      tier: "key",
+      backend: "pi",
+      roles: ["firstmate", "crewmate"],
+      accountMode: "spread",
+      crewSearch: null
+    },
+    {
+      // Pi's own provider: a pasted Mistral key, billed by use (issue #692).
+      id: MISTRAL_PROVIDER_ID,
+      name: "Mistral",
+      // i18n-exempt: a product's own name
       tier: "key",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
@@ -31640,7 +31652,11 @@ ${events}` : prompt;
       return feedCareReviewed();
     }
   };
-  const PAY_PER_USE_PROVIDERS = ["openrouter", BEDROCK_PROVIDER_ID];
+  const PAY_PER_USE_PROVIDERS = [
+    "openrouter",
+    BEDROCK_PROVIDER_ID,
+    MISTRAL_PROVIDER_ID
+  ];
   const rowSaysMonth = (account) => PAY_PER_USE_PROVIDERS.includes(account.providerId) && !account.allowanceReader;
   const dollars$1 = (cost) => formatUsd(cost, cost > 0 && cost < 0.01 ? Math.min(6, 1 - Math.floor(Math.log10(cost))) : 2);
   function spendParts(row, unpricedModels = []) {

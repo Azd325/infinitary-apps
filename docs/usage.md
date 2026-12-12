@@ -502,7 +502,7 @@ The estimate covers only work Infinitary records, not other AWS users, credits o
 
 ## A pay-per-use account's month
 
-An account Infinitary reads no allowance for and that bills by use says on its row in Intelligence what it spent this calendar month (INF-9941's plan, part 1): OpenRouter, Amazon Bedrock and each custom connection without an allowance reader (`rowSaysMonth` and `spendParts`, `src/renderer/src/accounts/accountSpendWords.ts`, drawn by `SpendLine`).
+An account Infinitary reads no allowance for and that bills by use says on its row in Intelligence what it spent this calendar month (INF-9941's plan, part 1): OpenRouter, Amazon Bedrock, Mistral and each custom connection without an allowance reader (`rowSaysMonth` and `spendParts`, `src/renderer/src/accounts/accountSpendWords.ts`, drawn by `SpendLine`).
 The phone's Intelligence page adds the same words to a signed-in row's state line (`phonePages.ts`); it draws no custom connection's month.
 `UsageStore.monthlySpend` reads every account's records from the first of the local month to now: the sum of the records `PRICED_RECORD` counts as priced, as Usage and the cost limit read them, null when none is priced, and how many records had no price and how many reported no token counts at all.
 Its store keeps the last read and adds to it only the records written since and the records it held, dated after that read, that have come due since, so an allowance refresh reads the new records, never the whole month again, since a whole month's read holds the main thread for as long as the month's records take to read from disk.

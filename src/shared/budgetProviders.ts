@@ -1,5 +1,5 @@
 import { isCustomApiProvider } from "./customApi";
-import { BEDROCK_PROVIDER_ID } from "./providers";
+import { BEDROCK_PROVIDER_ID, MISTRAL_PROVIDER_ID } from "./providers";
 
 /**
  * OpenRouter: the one provider whose models this Mac's quota catalog lists
@@ -12,6 +12,7 @@ export function takesBudget(providerId: string): boolean {
   return (
     isCustomApiProvider(providerId) ||
     providerId === OPENROUTER_PROVIDER_ID ||
-    providerId === BEDROCK_PROVIDER_ID
+    providerId === BEDROCK_PROVIDER_ID ||
+    providerId === MISTRAL_PROVIDER_ID
   );
 }

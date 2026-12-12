@@ -20,7 +20,7 @@ export const budgetLines = {
       budget: accountBudgetSchema.nullable(),
     }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Set an account's spending budget when asked: {usd, period} in estimated US dollars per day, week or month (calendar periods in the home computer's time, weeks from Monday), or null to remove it. Only the home computer's own custom connections without an allowance reader, OpenRouter and Amazon Bedrock take one, and a custom connection needs a price or Free on each model first. Routing then weighs the account against an even pace to its budget, and holds it once the budget is spent until the period resets.",
+    line: "Set an account's spending budget when asked: {usd, period} in estimated US dollars per day, week or month (calendar periods in the home computer's time, weeks from Monday), or null to remove it. Only the home computer's own custom connections without an allowance reader, OpenRouter, Amazon Bedrock and Mistral take one, and a custom connection needs a price or Free on each model first. Routing then weighs the account against an even pace to its budget, and holds it once the budget is spent until the period resets.",
     toRequest: (v) => [v.accountId, v.budget],
     readValue: (c) => ({
       accounts: (c as AccountView[]).map((a) => ({

@@ -32,6 +32,8 @@ const PI_PROVIDERS = [
   "github-copilot",
   "opencode-go",
   "openrouter",
+  // Issue #692: Mistral is offered through Pi.
+  "mistral",
 ] as const;
 
 const live = process.platform === "darwin" && process.env.PI_OFFLINE === undefined;
