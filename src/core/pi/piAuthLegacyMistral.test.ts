@@ -86,6 +86,20 @@ describe("a models.json that already defines Mistral", () => {
         providers: { mistral: { baseUrl: "https://llm.example.test/v1" } },
       });
       expect(mistralModels(auth).map((model) => model.id)).toContain("mistral-large-4");
+      const resolved = await auth.modelRuntime.getAuth("mistral");
+      expect(resolved?.auth.apiKey).toBe("env-key");
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
+  });
+
+  it("offers nothing on MISTRAL_API_KEY when Pi rejects the models.json that names Mistral", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      const auth = await serviceWith({ providers: { mistral: { baseUrl: 42 } } });
+      expect(auth.modelRuntime.getError()).toContain("Invalid models.json");
+      expect(mistralModels(auth)).toEqual([]);
+      expect(await auth.modelRuntime.getAuth("mistral")).toBeUndefined();
     } finally {
       delete process.env.MISTRAL_API_KEY;
     }

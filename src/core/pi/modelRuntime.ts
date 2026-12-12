@@ -81,11 +81,12 @@ export type ModelRuntimeOptions = {
   /** Called once the background refresh has settled, landed or not. */
   onCatalogRefreshed?: () => void;
   /**
-   * Providers that keep Pi's environment-variable key fallback. Only the
-   * account-less base runtime names one, for a provider the person's
-   * models.json already routes (issue #692); no account runtime does.
+   * Whether a provider keeps Pi's environment-variable key fallback right
+   * now. Only the account-less base runtime passes one, for a provider the
+   * person's models.json already routes (issue #692); it is asked on every
+   * resolution, and Pi must also have loaded that file without error.
    */
-  environmentKeyProviders?: readonly string[];
+  keepsEnvironmentKey?: (providerId: string) => boolean;
   /** A connection-owned runtime reads no ambient credentials/config/catalog. */
   connectionProvider?: string;
   /** Only a connected Bedrock account can own this runtime. */
@@ -213,7 +214,12 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
     );
   } else if (!options.connectionProvider) {
     await settleRegistrations(() =>
-      keepKeysInTheStore(runtime, options.environmentKeyProviders ?? []),
+      keepKeysInTheStore(
+        runtime,
+        options.keepsEnvironmentKey
+          ? (id) => runtime.getError() === undefined && options.keepsEnvironmentKey?.(id) === true
+          : undefined,
+      ),
     );
   }
   const getAuth = runtime.getAuth.bind(runtime);
@@ -258,14 +264,16 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
  */
 function keepKeysInTheStore(
   runtime: ModelRuntime,
-  environmentKeyProviders: readonly string[],
+  keepsEnvironmentKey: ((providerId: string) => boolean) | undefined,
 ): void {
   for (const entry of PROVIDER_CATALOG) {
     if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
-    if (environmentKeyProviders.includes(entry.id)) continue;
     const stock = runtime.getProvider(entry.id);
     if (!stock) continue;
-    const served = storedKeyOnly(atProviderStandIn(stock));
+    const served = storedKeyOnly(
+      atProviderStandIn(stock),
+      keepsEnvironmentKey && (() => keepsEnvironmentKey(entry.id)),
+    );
     if (served !== stock) runtime.registerNativeProvider(served);
   }
 }

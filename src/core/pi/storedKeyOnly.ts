@@ -11,8 +11,10 @@ import type { Provider } from "@earendil-works/pi-ai";
  * on it: an account comes only from the person's own sign-in. A sign-in
  * Pi holds as OAuth resolves outside `apiKey`, so it stays as it is. `check`
  * goes too, since Pi's availability pass would otherwise ask it the same way.
+ * `keepsEnvironmentKey`, asked at each resolution, lets a provider the
+ * person's own models.json routes keep that fallback.
  */
-export function storedKeyOnly(stock: Provider): Provider {
+export function storedKeyOnly(stock: Provider, keepsEnvironmentKey?: () => boolean): Provider {
   const apiKey = stock.auth.apiKey;
   if (!apiKey) return stock;
   const { check: _check, ...rest } = apiKey;
@@ -24,7 +26,9 @@ export function storedKeyOnly(stock: Provider): Provider {
       apiKey: {
         ...rest,
         resolve: (input) =>
-          input.credential?.key ? apiKey.resolve(input) : Promise.resolve(undefined),
+          input.credential?.key || keepsEnvironmentKey?.()
+            ? apiKey.resolve(input)
+            : Promise.resolve(undefined),
       },
     },
   };
