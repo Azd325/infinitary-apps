@@ -320,6 +320,7 @@ The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12:
 
 Every account runtime now reads the app-scoped `models.json` (`PiAccountBackend` option `modelsPath`), keeping its own pi.dev overlay store beside its auth file (`ModelRuntimeOptions.modelsStorePath`).
 A custom provider or a per-provider override in that file therefore serves an account exactly as it serves the base runtime.
+The one exception is a managed Mistral account, which reads its own `models.json` beside its auth file and never this one.
 It is what lets `tests/e2e/first-launch.spec.ts` connect a real, key-signed provider through the gate's own chip and still send every turn to the mock server: the file points OpenRouter at the mock and defines no custom provider, so the base runtime serves nothing and the gate is up until the key lands.
 
 ## Custom API connections

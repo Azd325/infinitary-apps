@@ -1,5 +1,4 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
@@ -75,6 +74,18 @@ describe("a models.json that already defines Mistral", () => {
         },
       });
       expect(mistralModels(auth).map((model) => model.id)).toContain("legacy-mistral-model");
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
+  });
+
+  it("keeps serving a models.json route with no key of its own on MISTRAL_API_KEY", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      const auth = await serviceWith({
+        providers: { mistral: { baseUrl: "https://llm.example.test/v1" } },
+      });
+      expect(mistralModels(auth).map((model) => model.id)).toContain("mistral-large-4");
     } finally {
       delete process.env.MISTRAL_API_KEY;
     }

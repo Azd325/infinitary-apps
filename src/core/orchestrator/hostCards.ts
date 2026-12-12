@@ -189,7 +189,13 @@ export function autoResetsAction(accountKey: string): CardAction {
 /** A crewmate's sign-in card's title, and the Firstmate's own on a 401. */
 export const PROVIDER_SIGN_IN_TITLE = "A provider needs sign in";
 
-export const firstmateNoProviderSignInWords = (): string => m.cardFirstmateNoProviderSignIn();
+/**
+ * The saved card keeps the fact with its English beside it, so the window
+ * words it in the reader's language when it draws the card (docs/i18n.md,
+ * "Saved facts").
+ */
+export const firstmateNoProviderSignInWords = (): string =>
+  saidMark(said("cardFirstmateNoProviderSignIn"));
 
 /** A move's button: a paused seat's names a provider, a crewmate's sign-in card the model. */
 export function moveLabel(to: string): string {
