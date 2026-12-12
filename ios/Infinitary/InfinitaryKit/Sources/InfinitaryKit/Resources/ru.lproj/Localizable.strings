@@ -5735,7 +5735,7 @@
 "settingsRunbookCasualProjectsName" = "Проекты для себя";
 "settingsRunbookComputerCleanupDescription" = "После вашего разрешения — осмотр, который только читает данные, карточка, где вы выбираете, какие остатки остановить или удалить, и наблюдение за службой изменений файлов на каждом Mac.";
 "settingsRunbookComputerCleanupName" = "Очистка компьютера";
-"settingsRunbookDeliveryDescription" = "Как члены экипажа оценивают проверки, исправления и готовность к слиянию.";
+"settingsRunbookDeliveryDescription" = "Как члены экипажа оценивают проверки, исправления, готовность к слиянию и описания пул-реквестов.";
 "settingsRunbookDeliveryName" = "Оценка доставки";
 "settingsRunbookFeedbackDescription" = "Превращает /feedback в issue для создателя Infinitary, которое вы просматриваете перед публикацией.";
 "settingsRunbookFeedbackName" = "Отзывы";

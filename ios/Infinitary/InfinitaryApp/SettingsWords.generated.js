@@ -13313,7 +13313,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Como os tripulantes julgam verificações, reparos, se algo está pronto para o merge e as descrições das solicitações de pull.`;
       case "ru":
-        return `Как члены экипажа оценивают проверки, исправления и готовность к слиянию.`;
+        return `Как члены экипажа оценивают проверки, исправления, готовность к слиянию и описания пул-реквестов.`;
       case "vi":
         return `Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa, mức độ sẵn sàng để gộp và phần mô tả pull request.`;
       case "zh-Hans":

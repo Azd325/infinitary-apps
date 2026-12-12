@@ -7051,7 +7051,7 @@
     <string name="settingsRunbookCasualProjectsName">Проекты для себя</string>
     <string name="settingsRunbookComputerCleanupDescription">После вашего разрешения — осмотр, который только читает данные, карточка, где вы выбираете, какие остатки остановить или удалить, и наблюдение за службой изменений файлов на каждом Mac.</string>
     <string name="settingsRunbookComputerCleanupName">Очистка компьютера</string>
-    <string name="settingsRunbookDeliveryDescription">Как члены экипажа оценивают проверки, исправления и готовность к слиянию.</string>
+    <string name="settingsRunbookDeliveryDescription">Как члены экипажа оценивают проверки, исправления, готовность к слиянию и описания пул-реквестов.</string>
     <string name="settingsRunbookDeliveryName">Оценка доставки</string>
     <string name="settingsRunbookFeedbackDescription">Превращает /feedback в issue для создателя Infinitary, которое вы просматриваете перед публикацией.</string>
     <string name="settingsRunbookFeedbackName">Отзывы</string>
