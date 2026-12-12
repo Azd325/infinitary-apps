@@ -147,10 +147,10 @@ export class PiAccountBackend implements AccountBackend {
 
   async login(request: AccountLoginRequest): Promise<void> {
     const bedrock = request.providerId === BEDROCK_PROVIDER_ID;
-    // A models.json that already defines Mistral keeps its own destination
-    // for every account, so a managed key could reach an origin that is not
-    // Mistral's. The person's route stays; the managed sign-in waits until
-    // they remove it (issue #692).
+    // A managed Mistral account reads its own models.json, so the shared
+    // file cannot redirect its key. A person's own route there keeps serving
+    // account-less sessions, and the managed sign-in waits until they remove
+    // it, so the two never share a profile (issue #692).
     if (
       request.providerId === MISTRAL_PROVIDER_ID &&
       this.modelsPath &&

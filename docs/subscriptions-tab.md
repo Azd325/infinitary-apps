@@ -147,8 +147,9 @@ Pi offers it no browser sign-in, so its chip asks no browser-or-key question and
 Under the prompt a line says the key is on the OpenCode Console (`accountsConnectKeyWhere`, naming `keySignIn.site`).
 The key comes only from the account's own store: an `OPENCODE_API_KEY` in the computer's environment signs nothing in.
 The same holds for every key sign-in, Grok's, OpenRouter's, Mistral's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`, `KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
-A Mistral sign-in is refused while the app's models.json defines `mistral`: that file's destination serves every account, so a managed key could reach an origin that is not Mistral's.
-The person's own Mistral models keep serving account-less sessions until they remove the entry (`src/core/pi/piAccountBackend.ts`, `PiAuthService.customProviderModels`).
+A managed Mistral account's runtime and sessions read the `models.json` in its own folder, never the shared file, so the shared file cannot move its key to another origin.
+The shared file's `mistral` entry serves only the person's account-less sessions, and `MISTRAL_API_KEY` still backs that route when it names no key of its own.
+A new Mistral sign-in is refused while the shared file defines `mistral`, so the person's route and a managed account never share a profile until they remove the entry (`src/core/pi/piAccountBackend.ts`, `PiAuthService.customProviderModels`).
 
 ## A code sign-in
 

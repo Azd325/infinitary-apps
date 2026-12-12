@@ -80,6 +80,12 @@ export type ModelRuntimeOptions = {
   catalogBaseUrl?: string;
   /** Called once the background refresh has settled, landed or not. */
   onCatalogRefreshed?: () => void;
+  /**
+   * Providers that keep Pi's environment-variable key fallback. Only the
+   * account-less base runtime names one, for a provider the person's
+   * models.json already routes (issue #692); no account runtime does.
+   */
+  environmentKeyProviders?: readonly string[];
   /** A connection-owned runtime reads no ambient credentials/config/catalog. */
   connectionProvider?: string;
   /** Only a connected Bedrock account can own this runtime. */
@@ -206,7 +212,9 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       ),
     );
   } else if (!options.connectionProvider) {
-    await settleRegistrations(() => keepKeysInTheStore(runtime));
+    await settleRegistrations(() =>
+      keepKeysInTheStore(runtime, options.environmentKeyProviders ?? []),
+    );
   }
   const getAuth = runtime.getAuth.bind(runtime);
   runtime.getAuth = ((model, overrides) => {
@@ -248,9 +256,13 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
  * app. Amazon Bedrock is left out: its account runtime registers its own
  * sign-in and address (`bedrock.ts`), and no other runtime serves it.
  */
-function keepKeysInTheStore(runtime: ModelRuntime): void {
+function keepKeysInTheStore(
+  runtime: ModelRuntime,
+  environmentKeyProviders: readonly string[],
+): void {
   for (const entry of PROVIDER_CATALOG) {
     if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
+    if (environmentKeyProviders.includes(entry.id)) continue;
     const stock = runtime.getProvider(entry.id);
     if (!stock) continue;
     const served = storedKeyOnly(atProviderStandIn(stock));
