@@ -45,7 +45,7 @@ import type { CatalogReader, CatalogReadResult, ServedModel } from "./servedMode
  * the two together, because Pi decides which listed ids Infinitary can
  * actually run.
  */
-export const CODEX_MODELS_CLIENT_VERSION = "0.177.0";
+export const CODEX_MODELS_CLIENT_VERSION = "0.177.3";
 
 export const CODEX_MODELS_URL = "https://chatgpt.com/backend-api/codex/models";
 export const GROK_MODELS_URL = "https://api.x.ai/v1/models";
