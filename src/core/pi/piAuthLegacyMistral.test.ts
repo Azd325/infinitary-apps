@@ -110,6 +110,18 @@ describe("a models.json that already defines Mistral", () => {
     }
   });
 
+  it("offers nothing on MISTRAL_API_KEY when Pi loads the file but cannot compose the Mistral route", async () => {
+    process.env.MISTRAL_API_KEY = "env-key";
+    try {
+      const auth = await serviceWith({ providers: { mistral: { oauth: "radius" } } });
+      expect(auth.modelRuntime.getError()).toContain('"baseUrl" is required when "oauth" is set');
+      expect(mistralModels(auth)).toEqual([]);
+      expect(await auth.modelRuntime.getAuth("mistral")).toBeUndefined();
+    } finally {
+      delete process.env.MISTRAL_API_KEY;
+    }
+  });
+
   it("keeps a valid Mistral route on MISTRAL_API_KEY while another provider's entry fails", async () => {
     process.env.MISTRAL_API_KEY = "env-key";
     try {
