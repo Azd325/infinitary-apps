@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import com.getinfinitary.app.scene.CharacterReactions
+import com.getinfinitary.kit.AddressJoinSteps
+import com.getinfinitary.kit.AddressSignIn
 import com.getinfinitary.kit.JoinLink
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneAddresses
@@ -14,6 +16,9 @@ import com.getinfinitary.kit.PhoneOnScreen
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PinnedDialer
 import com.getinfinitary.kit.PinnedTransport
+import com.getinfinitary.kit.SshAddress
+import com.getinfinitary.kit.SshHostKey
+import com.getinfinitary.kit.SshJoin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +47,32 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     val keys = PhoneKeys(context)
     private val store = JoinedStore(context.noBackupFilesDir)
     val nearby = NearbyComputers(context)
+    /** The phone's SSH key, which a join by address signs in with (docs/android.md, "Joining by its address"). */
+    val sshKeys = PhoneSshKeys(context)
+    /** The computers with Remote Login on that the address sheet lists. */
+    val sshNearby = SshNearby(context, scope)
+
+    /**
+     * Join by its address's steps: the phone signs in with its own key, asks the open Infinitary there for a link, and
+     * joins with it as with a scanned code, typed address first. The link is never shown.
+     */
+    val address = AddressJoinSteps(
+        scope,
+        object : AddressSignIn {
+            override suspend fun link(address: SshAddress, trusted: SshHostKey?): JoinLink =
+                SshJoin.link(address, trusted, withContext(Dispatchers.IO) { sshKeys.key() })
+
+            override suspend fun placeKey(address: SshAddress, trusted: SshHostKey?, password: ByteArray) =
+                SshJoin.placeKey(address, trusted, withContext(Dispatchers.IO) { sshKeys.key() }, password)
+        },
+        TrustedHomesFile(context.noBackupFilesDir),
+    ) { link -> join(link) }
+
+    /**
+     * The password typed on Join by its address's sheet, held here rather than in the sheet's saved state: Android keeps
+     * a stopped activity's Bundle outside the app and restores it after the process ends, and the sheet keeps none of it.
+     */
+    val addressPassword = MutableStateFlow("")
 
     private val _screen = MutableStateFlow<Screen>(Screen.Join)
     val screen: StateFlow<Screen> = _screen.asStateFlow()
@@ -232,6 +263,10 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     fun join() {
         val link = _offer.value ?: return
         _offer.value = null
+        join(link)
+    }
+
+    private fun join(link: JoinLink) {
         if (_joining.value) return
         _joining.value = true
         _problem.value = null

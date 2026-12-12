@@ -36,6 +36,7 @@ export const ANDROID_PARTS = [
   { name: "join-activity", test: "com.getinfinitary.app.journeys.JoinActivityJourney", iphone: "join-activity" },
   { name: "join-away", test: "com.getinfinitary.app.journeys.JoinAwayJourney", iphone: "join-away" },
   { name: "homes", test: "com.getinfinitary.app.journeys.HomesJourney", iphone: "homes", secondHome: true },
+  { name: "address", test: "com.getinfinitary.app.journeys.AddressJourney", iphone: "address" },
   // The iPhone's task-list parts (issue #46): each sizes its own board through `TaskListJourney`, which only they read.
   { name: "task-updates-bottom", test: "com.getinfinitary.app.journeys.TaskListStartAtBottomJourney", iphone: "task-updates-bottom", owns: [TASK_LIST_JOURNEY] },
   { name: "task-updates-middle", test: "com.getinfinitary.app.journeys.TaskListStartInMiddleJourney", iphone: "task-updates-middle", owns: [TASK_LIST_JOURNEY] },

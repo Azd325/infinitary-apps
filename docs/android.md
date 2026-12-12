@@ -60,7 +60,7 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
 
 ### Joining
 
-A phone joins a computer four ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, or picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link.
+A phone joins a computer five ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link, or joining by its address (below).
 The join keeps the iPhone's order: a pinned `GET /connection` that must answer 426, then one `POST /pair` that is never retried, so a pairing the computer may already have taken is never sent twice.
 Every request rides TLS 1.3 through OkHttp with the app's own trust manager, which accepts only the computer key pinned in the link, and its own key manager, which presents the phone's certificate.
 The phone's P-256 key is made once in Android Keystore, in StrongBox where the phone has it and its trusted environment otherwise, and the phone names its system `android` when it joins.
@@ -70,7 +70,7 @@ The joined computers are saved in the app's no-backup folder, so a backup or a m
 
 One phone keeps every computer it joined and shows one at a time, as the iPhone does (`docs/ios.md`, "Several computers"), and a computer is named by its pin, so joining one again replaces its record.
 `JoinedStore` keeps the list in one file, `kept.json`, written whole and renamed into place, with the shown computer first and the others in the order they last showed; a phone that joined one computer before reads its `joined.json` as that computer, shown, until the first save replaces it.
-Your computer, from Settings, Ctrl+I or the reach line while out of reach, lists the computer shown with Leave, or Forget while it is out of reach, the other kept computers, and **Add another computer**, which opens the first screen's ways in (scan, paste and nearby) with Cancel back to the computer shown; an `infinitary://join` link opened while a computer shows opens the same screen.
+Your computer, from Settings, Ctrl+I or the reach line while out of reach, lists the computer shown with Leave, or Forget while it is out of reach, the other kept computers, and **Add another computer**, which opens the first screen's ways in (scan, paste, join by its address and nearby) with Cancel back to the computer shown; an `infinitary://join` link opened while a computer shows opens the same screen.
 A press, or Enter on the focused row, closes the sheet and shows that computer: the phone never switches by itself.
 Each time Your computer opens, the app comes to the front or the network changes, the phone sends each other kept computer the pinned `GET /connection` a join sends first, which opens no session, and marks the ones that answer 426 as Answers now and the rest as Not answering from here.
 Each kept computer keeps its own session while the app runs, so its cards and card drafts wait for it while another shows, and its own tab, open record and message draft, kept by its pin; only the shown computer's connection stays open.
@@ -79,6 +79,19 @@ A computer that removes the phone is forgotten alone: while another is kept, tha
 The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini · Live.
 The `homes` part (`HomesJourney`) joins the test home and a second real home (`tests/helpers/phoneSecondHome.ts`) by its pasted link, checks each shows only its own cards, follows the other computer's mark as its home goes offline and back with no switch, switches with Enter, keeps both through a relaunch and leaves each in turn to the first screen; `PhoneKeptMacsTest` checks the list's order across every sequence of up to five joins, shows and forgets of three computers, and `JoinedStoreTest` the saved list and the move from `joined.json`.
 
+### Joining by its address
+
+**Join by its address** on the first screen signs in to a computer over SSH, as the iPhone's does (`docs/ios.md`), for a computer the phone cannot scan or reach by its announcement.
+The sheet takes an account and computer, such as `kun@studio`, and an optional port, 22 unless said; under them it lists the computers on this network announcing `_ssh._tcp` (Android's network service discovery, at most 32), each filling the whole address once the account is typed, and only on the person's yes it tries each other address of the phone's own private IPv4 network on its Wi-Fi or Ethernet, never cellular or a VPN (at most the 254 around it) on port 22 for an `SSH-` banner, 24 at a time.
+The phone signs in through JSch (`com.github.mwiede:jsch`), a pure Java SSH client, with Bouncy Castle for its X25519 and Ed25519, which Android's Java does not name.
+Its own SSH key is a second P-256 key in Android Keystore (`PhoneSshKeys`), in StrongBox where the phone has it, that signs there and never leaves it; JSch asks it for each signature, and its public line, `ecdsa-sha2-nistp256 … infinitary-phone`, is what the computer's `authorized_keys` holds.
+A computer's key is trusted on first use: the first sign-in stops before anything is sent and shows its `SHA256:` fingerprint, and only the person's Trust keeps it, by address and port, in `TrustedHomes.json` in the no-backup folder; a kept key is never replaced, and any other key there stops the sign-in.
+Signed in, the phone runs only the generated `PhoneSSHCommand` (`src/shared/phoneLink.ts`), which asks the open Infinitary there for a one-use phone link, and joins with that link, the typed address first at the link's port; the link is never shown.
+When the computer does not let the key in and takes a password, the person types it once: the phone signs in with it only to run the generated command that appends its key line to `authorized_keys`, keeps none of it, and signs in with the key again; Copy this phone's key puts the same line on the clipboard instead.
+Only the attempt on the sheet acts on its sign-in's answer, so Cancel or a new attempt makes an earlier answer change nothing.
+The app targets Android 16 (API 36), where `INTERNET` covers the local network; targeting Android 17 (API 37) needs `ACCESS_LOCAL_NETWORK` declared and asked for at run time before the list, the sweep or a sign-in to a local address works, and its refusal then gets words of its own, as the iPhone's Local Network refusal has.
+The `address` part (`AddressJourney`) signs in to the test home's own OpenSSH server, reached from the emulator at 10.0.2.2, through the sweep's yes, Not this one, Trust, a wrong password and the copied key; `SshJoinTest` runs every refusal against an SSH server in the test, `SshSweepTest` the network a sweep tries, and `AddressJoinStepsTest` checks the two rules above on every sequence of up to seven taps and answers.
+
 ### The sample
 
 The first screen says the app works with Infinitary on a computer, links the downloads page, and offers **Look around a sample**, which opens a made-up computer, as on the iPhone (`docs/ios.md`, "The sample").
@@ -86,7 +99,7 @@ The first screen says the app works with Infinitary on a computer, links the dow
 Its words are the catalog's `phoneSample*` messages in the phone's language, its data is the iPhone's three cards and four tasks, and it dials nothing and keeps nothing: no key in Android Keystore, no saved computer and no notification ask.
 Answering a card takes it off the stack and moves its task to Done; a reply under a card joins its thread; a message to the first mate gets one fixed reply saying it stayed on the phone; a started task's Crewmate tab reads an empty session; any other ask is refused with a line saying the sample cannot do it.
 A line under the bar says it is a sample with **Leave the sample**, Settings' Your computer row reads Sample computer · Sample, and Your computer shows only the sample with the same control, which has focus as the page opens from a keyboard, while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode; leaving, or joining a computer, returns to the first screen, and opening it again starts over.
-The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the two ways in and the sample row.
+The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the three ways in (scan, paste and join by its address) and the sample row.
 Play's reviewers open the sample from the first screen, since the app needs no sign-in.
 The `sample` part (`SampleJourney`) drives it from the first screen, by keys, through a message, a card, Tasks, a refused move, a task's Crewmate tab, Activity, Settings and both ways out; it reads the downloads link's address without visiting the site.
 
@@ -322,7 +335,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `task-files` | `testTaskFiles` | `TaskFilesJourney` |
 | `cards-form` | `testCardForm` | Phase 1, pending INF-11855 |
 | `cards-media` | `testCardMediaAndBody` | Phase 1, pending INF-11839 |
-| `address` | `testJoinByAddress` | Phase 2 |
+| `address` | `testJoinByAddress` | `AddressJourney` |
 | `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
 | `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1, pending INF-11812, INF-11813 |
 | `cards-top-bar` | `testCardTopBar` | Phase 1, pending INF-11812, INF-11813 |
