@@ -67,11 +67,16 @@ private enum class SettingsPage { List, Computer, Appearance }
  * (theme, text size, language) and the version. A page opens over the list and back, Escape or its Back returns to it.
  */
 @Composable
-fun SettingsSheet(home: PhoneHome, session: PhoneSession, appearance: PhoneAppearance?, frosted: Boolean, onClose: () -> Unit) {
+fun SettingsSheet(
+    home: PhoneHome, session: PhoneSession, appearance: PhoneAppearance?, frosted: Boolean,
+    /** The desktop's section a panel opened Settings at: "appearance" opens that page; otherwise the list. */
+    opening: String? = null,
+    onClose: () -> Unit,
+) {
     val palette = LocalPalette.current
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
-    var page by rememberSaveable { mutableStateOf(SettingsPage.List) }
+    var page by rememberSaveable { mutableStateOf(if (opening == "appearance" && appearance != null) SettingsPage.Appearance else SettingsPage.List) }
     val back = { page = SettingsPage.List }
 
     PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true) {

@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -100,15 +101,19 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The workspace's tabs, in the strip's order; Ctrl or Meta with 1 to 3 reaches each from a keyboard. */
+/**
+ * The workspace's tabs, in the strip's order; Ctrl or Meta with 1 to 4 reaches each from a keyboard. Panels shows only
+ * while the computer has panels to draw (`PanelsModel.available`).
+ */
 enum class PhoneTab(val tag: String, val key: Key) {
-    Home("tab-home", Key.One), Tasks("tab-tasks", Key.Two), Activity("tab-activity", Key.Three);
+    Home("tab-home", Key.One), Tasks("tab-tasks", Key.Two), Activity("tab-activity", Key.Three), Panels("tab-panels", Key.Four);
 
     val title: String
         get() = when (this) {
             Home -> PhoneMessages.`phoneTabHome`()
             Tasks -> PhoneMessages.`phoneTabTasks`()
             Activity -> PhoneMessages.`phoneTabActivity`()
+            Panels -> PhoneMessages.`phoneTabPanels`()
         }
 
     val icon: ImageVector
@@ -116,6 +121,7 @@ enum class PhoneTab(val tag: String, val key: Key) {
             Home -> PhoneIcons.home
             Tasks -> PhoneIcons.tasks
             Activity -> PhoneIcons.activity
+            Panels -> PhoneIcons.panels
         }
 }
 
@@ -151,12 +157,12 @@ fun PhoneWorkspace(
     val bodies = remember { mutableStateMapOf<String, Int>() }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
-    // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
-    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest) && scene.kept.value.frosts
     var tab by rememberSaveable { mutableStateOf(PhoneTab.Home) }
     var rail by rememberSaveable { mutableStateOf(PhoneTab.Tasks) }
     var record by rememberSaveable { mutableStateOf<String?>(null) }
     var sheet by rememberSaveable { mutableStateOf(PhoneSheet.None) }
+    // The Settings page a panel's pointing opened Settings at.
+    var settingsAt by remember { mutableStateOf<String?>(null) }
     // Whether the window is wide, as the layout below last measured it: on a compact phone a record stays set while
     // Home is shown, and Back or Escape there must not close a record nobody can see.
     var wideWindow by remember { mutableStateOf(false) }
@@ -179,7 +185,16 @@ fun PhoneWorkspace(
         attempt { session.read(PhoneRequest.`ownThemes`.raw) }
             .onSuccess { appearance.heard(PhoneOwnThemes.answer(it), mac.pin) }
     }
-    val stage = focus.cards(onStage(cards))
+    val context = LocalContext.current
+    val panels = remember(session) { PanelsModel(session, context) }
+    DisposableEffect(panels) { onDispose { panels.release() } }
+    // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
+    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values + panels.pageHeights.map { (it * density.density).toInt() }, largest) && scene.kept.value.frosts
+    val servesPanels by session.servesPanels.collectAsState()
+    LaunchedEffect(panels, servesPanels) { panels.run() }
+    SideEffect { panels.focus = focus.focus }
+    // The panels' own cards sit after the computer's cards; the project filter leaves them be, as the desktop's stack does.
+    val stage = focus.cards(onStage(cards)) + panels.stackCards
     val stageIds = stage.map { it.id }
     val lastStage = remember(session) { arrayOf(stageIds) }
     LaunchedEffect(stageIds) {
@@ -195,7 +210,37 @@ fun PhoneWorkspace(
     fun openTask(id: String) { record = id }
     // A card shown from a row or a line, or from the computer, is on Home: a compact window turns to it.
     val shownCard by session.shownCard.collectAsState()
-    LaunchedEffect(shownCard) { if (shownCard != null) tab = PhoneTab.Home }
+    // Each ask turns the window once: a window made again for a new appearance keeps the tab it was on.
+    var turnedFor by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(shownCard) {
+        val ask = shownCard ?: return@LaunchedEffect
+        if (ask.id != turnedFor) { turnedFor = ask.id; tab = PhoneTab.Home }
+    }
+    // A panel's pointing, from the captain's own tap in its page (docs/android.md, "Panels").
+    panels.onDraft = { words ->
+        draft.text.value = if (draft.text.value.isEmpty()) words else "$words ${draft.text.value}"
+        record = null
+        tab = PhoneTab.Home
+    }
+    panels.onTask = { id -> tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id }
+    // Android's Settings has its list and Appearance among the desktop's sections; any other opens nothing.
+    panels.onSettings = { section ->
+        when {
+            section == "general" -> { settingsAt = null; sheet = PhoneSheet.Settings; true }
+            section == "appearance" && appearance != null -> { settingsAt = section; sheet = PhoneSheet.Settings; true }
+            else -> false
+        }
+    }
+    // Until the panels are read, a window made again on Panels keeps its tab rather than closing it on an empty list.
+    val panelsShown = panels.available || (!panels.settled && (tab == PhoneTab.Panels || rail == PhoneTab.Panels))
+    val tabs = PhoneTab.entries.filter { it != PhoneTab.Panels || panelsShown }
+    // A tab that loses its last panel gives way to Home, and a sidebar to Tasks.
+    LaunchedEffect(panelsShown) {
+        if (!panelsShown) {
+            if (tab == PhoneTab.Panels) tab = PhoneTab.Home
+            if (rail == PhoneTab.Panels) rail = PhoneTab.Tasks
+        }
+    }
     fun find() {
         record = null
         tab = PhoneTab.Tasks; rail = PhoneTab.Tasks
@@ -207,8 +252,8 @@ fun PhoneWorkspace(
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val command = event.isCtrlPressed || event.isMetaPressed
             when {
-                command && !event.isShiftPressed && PhoneTab.entries.any { it.key == event.key } -> {
-                    val picked = PhoneTab.entries.first { it.key == event.key }
+                command && !event.isShiftPressed && tabs.any { it.key == event.key } -> {
+                    val picked = tabs.first { it.key == event.key }
                     tab = picked
                     if (picked != PhoneTab.Home) rail = picked
                     record = null
@@ -230,7 +275,10 @@ fun PhoneWorkspace(
     ) {
         val wide = PhoneLayout.wide(maxWidth.value.toInt(), maxHeight.value.toInt())
         val shown = if (wide) PhoneTab.Home else tab
-        SideEffect { wideWindow = wide }
+        SideEffect {
+            wideWindow = wide
+            panels.visible = if (wide) rail == PhoneTab.Panels && record == null else shown == PhoneTab.Panels
+        }
         val recordShown = record != null && (wide || tab != PhoneTab.Home)
         // An empty stage on a shown Home draws the crew scene under the whole window, as on the iPhone; a card on stage,
         // or another tab on a compact window, takes its place. A wide window's sidebar keeps its own panel over it.
@@ -238,6 +286,7 @@ fun PhoneWorkspace(
         fun over(key: String, radius: androidx.compose.ui.unit.Dp) = if (sceneShown) OverScene(scene, key, radius) else null
         if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(palette.background))
+        PanelsOutOfSight(panels)
         LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
 
         @Composable
@@ -248,6 +297,7 @@ fun PhoneWorkspace(
             } else when (which) {
                 PhoneTab.Tasks -> TasksPane(session, focus, findAsked, ::openTask, modifier)
                 PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
+                PhoneTab.Panels -> PanelsColumn(panels, modifier)
                 PhoneTab.Home -> {}
             }
         }
@@ -267,7 +317,7 @@ fun PhoneWorkspace(
                                 Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2)
                                     .testTag("sidebar-picker"),
                             ) {
-                                val choices = listOf(PhoneTab.Tasks, PhoneTab.Activity)
+                                val choices = tabs.filter { it != PhoneTab.Home }
                                 choices.forEachIndexed { index, choice ->
                                     SegmentedButton(
                                         selected = rail == choice, onClick = { rail = choice },
@@ -285,10 +335,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -312,7 +362,7 @@ fun PhoneWorkspace(
                 Icon(PhoneIcons.settings, contentDescription = null, tint = palette.text, modifier = Modifier.size(20.dp))
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (!wide) TabStrip(tab, haze, frosted, over("tabs", 24.dp)) { picked ->
+                if (!wide) TabStrip(tabs, tab, haze, frosted, over("tabs", 24.dp)) { picked ->
                     tab = picked
                     if (picked != PhoneTab.Home) rail = picked
                 }
@@ -358,7 +408,7 @@ fun PhoneWorkspace(
 
     when (sheet) {
         PhoneSheet.None -> {}
-        PhoneSheet.Settings -> SettingsSheet(home, session, appearance, frosted, onClose = { sheet = PhoneSheet.None })
+        PhoneSheet.Settings -> SettingsSheet(home, session, appearance, frosted, opening = settingsAt, onClose = { sheet = PhoneSheet.None; settingsAt = null })
         PhoneSheet.Computer -> ComputerSheet(home, session, frosted, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Filter -> FilterSheet(session, focus, frosted, filterFromKeys, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Conversation -> ConversationSheet(session, focus, frosted, onClose = { sheet = PhoneSheet.None })
@@ -404,6 +454,7 @@ internal fun NewCardNotice(notice: PhoneNotice, haze: HazeState, frosted: Boolea
 @Composable
 private fun HomeColumn(
     session: PhoneSession,
+    panels: PanelsModel,
     draft: MessageDraft,
     stage: List<com.getinfinitary.kit.PhoneCard>,
     bodies: MutableMap<String, Int>,
@@ -416,7 +467,7 @@ private fun HomeColumn(
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f))
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels)
         MessageBox(session, draft, focus, haze, frosted, over, openConversation)
     }
 }
@@ -427,20 +478,20 @@ private fun HomeColumn(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun TabStrip(selected: PhoneTab, haze: HazeState, frosted: Boolean, over: OverScene?, pick: (PhoneTab) -> Unit) {
+private fun TabStrip(tabs: List<PhoneTab>, selected: PhoneTab, haze: HazeState, frosted: Boolean, over: OverScene?, pick: (PhoneTab) -> Unit) {
     val palette = LocalPalette.current
     Row(
         Modifier.floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(4.dp).testTag("phone-tabs")
             .semantics { contentDescription = PhoneMessages.`phoneWorkspaceTabs`() },
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        PhoneTab.entries.forEachIndexed { index, tab ->
+        tabs.forEachIndexed { index, tab ->
             ToggleButton(
                 checked = selected == tab,
                 onCheckedChange = { pick(tab) },
                 shapes = when (index) {
                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    PhoneTab.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    tabs.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 colors = ToggleButtonDefaults.colors(

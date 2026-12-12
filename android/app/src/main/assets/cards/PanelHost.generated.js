@@ -245114,6 +245114,12 @@ svg { ${pinned} }
   function phoneThemeRule(base, theme) {
     return theme && typeof theme === "object" ? themeRule(theme) : frameThemeRule(base, theme);
   }
+  function onSite(text, site) {
+    return site ? text.replace(/app-frame:\/\/([a-z0-9-]+)\//g, (_match, host) => `https://${host}.${site}/`) : text;
+  }
+  function cspOnSite(csp, site) {
+    return site ? onSite(csp, site).replace(/app-frame:(?=[\s;]|$)/g, `https://*.${site}`) : csp;
+  }
   function pluginIdOf(panel) {
     if (panel.source === "app") return BUILTIN_PLUGIN_ID;
     return `${panel.source === "installed" ? INSTALLED_PLUGIN_PREFIX : PERSONAL_PLUGIN_PREFIX}${panel.id}`;
@@ -245261,12 +245267,19 @@ svg { ${pinned} }
       if (!boot) throw new Error("The panel library has no boot module.");
       const entry2 = card ? `cards/${card.view}.mjs` : "panel.mjs";
       if (!value.files[entry2]) throw new Error(`This panel's code has no entry: ${entry2}`);
+      const site = value.site;
+      const at = (url) => onSite(url, site);
       const integrity = {};
-      for (const [path, pin] of Object.entries(value.lib)) integrity[frameLibUrl(path)] = pin;
-      for (const [path, pin] of Object.entries(value.files)) integrity[`${panelMountUrl(mount)}${path}`] = pin;
-      const importMap = scriptSafeJson({ imports: {}, integrity });
+      for (const [path, pin] of Object.entries(value.lib)) integrity[at(frameLibUrl(path))] = pin;
+      for (const [path, pin] of Object.entries(value.files)) integrity[at(`${panelMountUrl(mount)}${path}`)] = pin;
+      const imports = {};
+      if (site) {
+        for (const path of Object.keys(value.lib)) imports[frameLibUrl(path)] = at(frameLibUrl(path));
+        for (const path of Object.keys(value.files)) imports[`${panelMountUrl(mount)}${path}`] = at(`${panelMountUrl(mount)}${path}`);
+      }
+      const importMap = scriptSafeJson({ imports, integrity });
       const [hash] = await native({ type: "hash", scripts: [importMap] });
-      const csp = panelFrameCsp([hash], panelMountHost(mount));
+      const csp = cspOnSite(panelFrameCsp([hash], panelMountHost(mount)), site);
       const config2 = {
         id: panel.id,
         reads: panel.reads,
@@ -245277,15 +245290,17 @@ svg { ${pinned} }
         ...changesSettings(panel) ? { settings: true } : {}
       };
       const fill = card ? card.height === "fill" : panel.size === "fill";
-      const body = buildPanelDocument({
+      const built = buildPanelDocument({
         csp,
         theme: value.theme,
         title: card ? card.title : panel.title,
-        style: `${panelStylesheet(!fill)}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
+        style: `${onSite(panelStylesheet(!fill), site)}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
         importMap,
-        config: { ...config2, module: `${panelMountUrl(mount)}${entry2}` },
+        config: { ...config2, module: at(`${panelMountUrl(mount)}${entry2}`) },
         bootIntegrity: boot
       });
+      const boots = `src="${frameLibUrl(FRAME_LIB_BOOT)}"`;
+      const body = site ? built.replace(boots, `src="${at(frameLibUrl(FRAME_LIB_BOOT))}"`) : built;
       await native({ type: "document", body, csp });
       state = { collapsed: value.collapsed, shown: true, asks: {} };
       document.documentElement.style.colorScheme = value.theme;
@@ -245335,7 +245350,7 @@ svg { ${pinned} }
       );
       controller.setTheme(value.theme, phoneThemeRule(value.theme, value.colorTheme));
       controller.expectDocument();
-      frame.src = panelMountUrl(mount);
+      frame.src = at(panelMountUrl(mount));
       document.body.replaceChildren(frame);
     },
     theme(value, colorTheme) {

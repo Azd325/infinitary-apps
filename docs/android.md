@@ -173,6 +173,23 @@ The viewer is started for a result, so its return removes the copy.
 The share sheet's close sends the app no signal it can trust, since it starts through launchers that answer, pause and refocus the app before it shows, so its copy stays until the next open or until the rows go, and the rows are free again at once.
 A card revised, answered or removed while its viewer shows finishes the viewer and removes the copy, the share sheet staying until the person closes it, and each start of the app removes the whole folder.
 
+### Panels
+
+The captain's panels show on a fourth tab, Panels, by the iPhone's rules (`docs/ios.md`, "Panels"): the same panels in the same order, the computer's own panels with Tasks and Activity left out, the header row with its title in capitals, owner word, status mark, header buttons and fold kept per computer, a self-deciding panel counted once it says it shows, the tab leaving with its last panel, and a panel's own cards on Home after the computer's (`PanelsModel`, `PanelsColumn`; the kit's `PhonePanels`, `PhonePanelCards`).
+Each panel is one System WebView (`PanelPage`) holding the trusted parent page that runs only the generated `PanelHost.generated.js`, which frames the panel's own code in a sandboxed frame at its own host.
+A System WebView frame at a custom scheme runs no module script, so Android serves each host the iPhone names `app-frame://<host>/` at `https://<host>.appassets.androidplatform.net/` instead, through the WebView's request interception and never the network; the page is told that site and maps the panel's addresses, its import map, pins and frame policy there.
+Every other address answers not found, the WebView reads no file and no content address, and only the panel's own frame may navigate, to its own host.
+The parent page reaches native code only through a web message listener (`WebViewCompat.addWebMessageListener`) limited to the page's own origin and its main frame, never a JavaScript interface, and native code passes an ask to the computer only on the channels `PhonePanelGate` allows: the iPhone's `PhonePanelRequest` list, an ask that names a panel naming this one, `inf:plugins:settings:change` only for a panel handed a setting, and task moves only for a panel that moves tasks; the channels native code asks for itself, `inf:plugins:kept-file` among them, are refused to the page.
+A phone whose System WebView cannot carry web messages draws no panel, so the tab never shows there, as it draws no card body.
+Every WebView of the app shares one renderer process, and every page's client claims its end (`WebRenderer`), so a renderer Android ends never ends the app: a panel's page is drawn afresh as a page that stopped answering is, and card bodies and pictures are drawn afresh at once.
+A panel as tall as its drawing counts toward the GPU's limit on the frost as a card body does ("Floating surfaces").
+A panel's taps point at the phone's own things as on the iPhone; Android's Settings has Appearance and no other section page, so `openSettings` opens Appearance or the list for `general`, and any other section, Automation included, opens nothing and answers false.
+
+### Files a panel shows
+
+A panel's `files.show` opens a kept file as the iPhone's does (`docs/ios.md`, "Files a panel shows"): native code reads it through `inf:plugins:kept-file` a piece of 1 MB at a time, the first piece naming the file the panel asked for, each piece and the whole file checked against its size and sha256 (`PhonePanelKeptFile`, `PhoneCardFileOpening.startKept`).
+The strip under the panel, or under its card on Home, shows Waiting for your computer with Cancel, then the file's row with how much arrived, a progress bar and Cancel, and a refusal or mismatch in the computer's own words; the copy is kept, shown and removed as a card's file's is ("Files on a card").
+
 ### Settings
 
 Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, and the app's version.
@@ -184,6 +201,7 @@ Text size follows the system font scale into cards through `text-scale`, and the
 | Keys | Does |
 | --- | --- |
 | Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
+| Ctrl+4 | Panels, while the computer has one to show |
 | Ctrl+Shift+F | Search Tasks |
 | Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
 | Ctrl+, | Settings |
@@ -229,7 +247,7 @@ The iPhone draws Liquid Glass on four surfaces: the top strip, the floating mess
 On Android those four are frosted, blurred and tinted, on Android 12 and later while the scene holds Full or Light; everywhere else, and whenever Android turns window blur off, they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
 The strip, the message box and the notices blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
-Home also draws the solid panel while it keeps a card body taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
+Home and Panels also draw the solid panel while they keep a card body or a panel's page taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
 Both looks are pictured in the checks.
 The app keeps Infinitary's own tokens, fonts and color themes and does not use Dynamic Color; the design skill's `components/devices/PhoneView.prompt.md` gains an Android section before the first screen is built.
 
@@ -365,8 +383,8 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `settings-pages` | `testSettingsPages` | Phase 3 |
 | `languages` | `testLanguages` | Phase 1, pending INF-11882, INF-11905, INF-11906, INF-11874 |
 | `sample` | `testSample` | `SampleJourney` |
-| `panels-files` | `testPanelFiles` | Phase 2 |
-| `panels` | `testPanelsTab` | Phase 2 |
+| `panels-files` | `testPanelFiles` | `PanelFilesJourney` |
+| `panels` | `testPanelsTab` | `PanelsTabJourney` |
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |
 | `take-over` | `testTakeOverFromThePhone` | Phase 2 |
 | `move-reach` | `testMoveReachFromThePhone` | Phase 2 |

@@ -12,6 +12,7 @@ import android.view.TextureView
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewConfiguration
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -236,14 +237,14 @@ data class CardMediaZoom(val width: Double, val height: Double, val drawing: Boo
 @Composable
 private fun PassiveCardMedia(source: String, alt: String, assets: PhoneCardAssets, zoom: CardMediaZoom?, close: () -> Unit, modifier: Modifier) {
     val background = LocalPalette.current.background
-    AndroidView(
+    key(WebRenderer.generation) { AndroidView(
         modifier = modifier,
         // A web view laid out to wrap its content sizes its page to that content, so a page's 100% height reads 0 and a
         // picture fitted to it draws nothing; this one fills the room Compose gives it.
         factory = { PassiveMediaView(it, assets, zoom).apply { layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) } },
         update = { it.close = close; it.show(source, alt, css(background)) },
         onRelease = { it.release() },
-    )
+    ) }
 }
 
 private fun css(color: Color) = "rgb(${(color.red * 255).roundToInt()},${(color.green * 255).roundToInt()},${(color.blue * 255).roundToInt()})"
@@ -344,6 +345,11 @@ private class PassiveMediaView(context: Context, private val assets: PhoneCardAs
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            view.post { WebRenderer.gone() }
+            return true
+        }
 
         override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
             scale = newScale

@@ -41,6 +41,29 @@ data class PhoneCardFile(val id: String, val name: String, val bytes: Int, val s
     }
 }
 
+/**
+ * A file the captain's own panel's background work kept for its pages to show (docs/personal-panels.md, "Files a panel
+ * shows"), which the panel names only by its id: the computer's first piece of it says its name, size and sha256, which
+ * every later piece and the whole file must then match (docs/android.md, "Files a panel shows").
+ */
+object PhonePanelKeptFile {
+    /** `PANEL_KEPT_FILE_ID` (src/shared/personal/keptFiles.ts): the first half of the file's sha256. */
+    private val ID = Regex("^[0-9a-f]{32}$")
+
+    fun isId(id: String): Boolean = ID.matches(id)
+
+    /**
+     * The file a first piece names, or null when it is not the start of the file asked for: a piece at another offset, a
+     * reference a card's would not pass, or a sha256 that does not begin with the id.
+     */
+    fun file(id: String, first: JsonElement?): PhoneCardFile? {
+        if (!isId(id) || first["offset"].numeric != 0.0) return null
+        val file = PhoneCardFile.of(PhoneJson.obj("id" to PhoneJson.of(id), "name" to first["name"], "bytes" to first["bytes"], "sha256" to first["sha256"]))
+            ?: return null
+        return file.takeIf { it.sha256.startsWith(id) }
+    }
+}
+
 /** The size words a file row shows, "48 KB" or "1.2 GB" (`fileSizeWords`, src/shared/attachments.ts). */
 object PhoneFileSize {
     fun words(bytes: Long): String = when {
@@ -168,6 +191,10 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
         val failures: Map<String, String> = emptyMap(),
         /** The copy a viewer shows, until it returns. */
         val shown: File? = null,
+        /** The id of the panel's kept file last asked for ([startKept]), whose strip shows under the panel from the press. */
+        val keptId: String? = null,
+        /** That file, once its first piece named it. */
+        val kept: PhoneCardFile? = null,
     )
 
     private val _state = MutableStateFlow(State())
@@ -187,12 +214,53 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
         _state.value.shown?.let(store::remove)
         lent?.let(store::remove)
         lent = null
-        _state.update { State(Reading(file.id, 0), it.failures - file.id, null) }
+        _state.update { State(Reading(file.id, 0), it.failures - file.id, null, it.keptId, it.kept) }
+        begin(file.id, { error -> (error as? PhoneCardFileRefusal)?.message ?: (error as? PhoneError)?.message ?: PhoneMessages.cardFileOpenFailed() }) {
+            file to read
+        }
+    }
+
+    /**
+     * A panel's `files.show` (docs/android.md, "Files a panel shows"): [read] asks the computer for the piece of the kept
+     * file [id] at an offset (`inf:plugins:kept-file`). From the press the strip waits with Cancel, since a read waits for
+     * the computer to be in reach; the first piece names the file, and the read goes on from it as a card's does. [answer]
+     * hears true once that piece names the file asked for, and false when one already reads or shows, or Cancel, the page
+     * going, a refusal or a piece that is not that file stopped it first.
+     */
+    fun startKept(id: String, read: suspend (Int) -> JsonElement, answer: (Boolean) -> Unit) {
+        val now = _state.value
+        if (now.reading != null || now.shown != null || !PhonePanelKeptFile.isId(id)) { answer(false); return }
+        lent?.let(store::remove)
+        lent = null
+        _state.update { State(Reading(id, 0), it.failures - id, null, keptId = id, kept = null) }
+        val words = { error: Exception ->
+            if (error is PhoneCardFileRefusal.Mismatch) PhoneMessages.`phonePanelFileMismatch`()
+            else (error as? PhoneCardFileRefusal)?.message ?: (error as? PhoneError)?.message ?: PhoneMessages.cardFileOpenFailed()
+        }
+        begin(id, words, answer) {
+            val first = read(0)
+            val file = PhonePanelKeptFile.file(id, first) ?: throw PhoneCardFileRefusal.Mismatch()
+            _state.update { if (it.keptId == id) it.copy(kept = file) else it }
+            file to { offset: Int -> if (offset == 0) first else read(offset) }
+        }
+    }
+
+    /** [name] finds the file and how to read it; [answer] hears, once, whether it did. All of it runs in the one read Cancel stops. */
+    private fun begin(
+        id: String,
+        words: (Exception) -> String,
+        answer: (Boolean) -> Unit = {},
+        name: suspend () -> Pair<PhoneCardFile, suspend (Int) -> JsonElement>,
+    ) {
         lateinit var job: Job
         job = scope.launch {
+            var answered = false
             try {
+                val (file, read) = name()
+                currentCoroutineContext().ensureActive()
+                answered = true; answer(true)
                 val copy = PhoneCardFileFetch.fetch(file, store, read) { received ->
-                    _state.update { if (it.reading?.id == file.id) it.copy(reading = Reading(file.id, received)) else it }
+                    _state.update { if (it.reading?.id == id) it.copy(reading = Reading(id, received)) else it }
                 }
                 // Cancel may land after the last piece: the copy it no longer wants goes at once.
                 if (!isActive || fetch !== job) { store.remove(copy); return@launch }
@@ -203,9 +271,9 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
             } catch (error: Exception) {
                 if (fetch !== job) return@launch
                 fetch = null
-                val words = (error as? PhoneCardFileRefusal)?.message ?: (error as? PhoneError)?.message
-                    ?: PhoneMessages.cardFileOpenFailed()
-                _state.update { it.copy(reading = null, failures = it.failures + (file.id to words)) }
+                _state.update { it.copy(reading = null, failures = it.failures + (id to words(error))) }
+            } finally {
+                if (!answered) answer(false)
             }
         }
         fetch = job

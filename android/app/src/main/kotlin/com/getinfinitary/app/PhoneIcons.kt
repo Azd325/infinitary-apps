@@ -67,4 +67,24 @@ object PhoneIcons {
         "M13.5 6.5h.01", "M17.5 10.5h.01", "M6.5 12.5h.01", "M8.5 7.5h.01",
     )
     val activity = lucide("activity", "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2")
+    val panels = lucide("panels-top-left", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M3 9h18", "M9 21V9")
+    val open = lucide("maximize-2", "M15 3h6v6", "M9 21H3v-6", "M21 3l-7 7", "M3 21l7-7")
+    val plus = lucide("plus", "M5 12h14", "M12 5v14")
+    val list = lucide("list", "M3 12h.01", "M3 18h.01", "M3 6h.01", "M8 12h13", "M8 18h13", "M8 6h13")
+    val clock = lucide("clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M12 6v6l4 2")
+    val chart = lucide("chart-column", "M3 3v16a2 2 0 0 0 2 2h16", "M18 17V9", "M13 17V5", "M8 17v-3")
+    val dot = lucide("dot", "M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z")
+
+    /** A panel's header button's icon, the one nearest each desktop icon (`PhonePanelWords.headerIcons`). */
+    fun panelHeader(icon: String) = when (icon) {
+        "open" -> open
+        "search" -> search
+        "add" -> plus
+        "list" -> list
+        "note" -> fileText
+        "filter" -> filter
+        "clock" -> clock
+        "chart" -> chart
+        else -> dot
+    }
 }

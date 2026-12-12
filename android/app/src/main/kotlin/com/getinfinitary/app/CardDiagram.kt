@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
@@ -49,7 +50,7 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
         SideEffect { window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = !dark } }
         Column(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().then(escapeOrBackCloses(close)).testTag("card-diagram-cover")) {
             ViewerHead(PhoneMessages.`phoneMediaTitleDiagram`(), close)
-            AndroidView(
+            key(WebRenderer.generation) { AndroidView(
                 modifier = Modifier.weight(1f).fillMaxWidth().testTag("card-diagram"),
                 factory = { context ->
                     // The cover hears only where its part stands; it has no choices, draft, sound or viewer of its own.
@@ -70,7 +71,7 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
                         .apply { layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) }
                 },
                 onRelease = { it.close() },
-            )
+            ) }
         }
     }
 }

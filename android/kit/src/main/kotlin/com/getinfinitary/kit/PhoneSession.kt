@@ -255,6 +255,50 @@ class PhoneSession(
      */
     val reachCount: StateFlow<Int> = _reachCount.asStateFlow()
     private val reachWaiters = mutableListOf<CompletableDeferred<Unit>>()
+
+    private val _servesPanels = MutableStateFlow(false)
+
+    /**
+     * The computer serves its panels to a phone (`panels-on-the-phone`), said in its welcome or folded into major 16; an
+     * older computer shows no panel here (docs/android.md, "Panels").
+     */
+    val servesPanels: StateFlow<Boolean> = _servesPanels.asStateFlow()
+
+    /** The computer also serves the app's own panels it shows (`app-panels-on-the-phone`); an older one answers only the captain's. */
+    var servesAppPanels = false
+        private set
+
+    /**
+     * The panels' cards on Home, held on this phone only and never told to the computer. They live with the session, not
+     * the window, so a window made again for a new appearance or a turn keeps them, as the iPhone's single window does.
+     */
+    val panelCards = PhonePanelCards()
+
+    /**
+     * A panel's page is handed its granted settings: the computer takes a panel's change from a view
+     * (`panel-settings-from-a-view`) and its welcome gave this phone changes. Set at each welcome only, so a drop keeps the
+     * grant, and a press meanwhile fails as any change does out of reach.
+     */
+    var panelChangesOn = false
+        private set
+
+    /** Hears [panelChangesOn] change, so each panel's page is mounted again with its grant or without it. */
+    var onPanelGrant: (() -> Unit)? = null
+
+    /**
+     * The pushes a panel's page hears (`PhonePanelRequest.pushes`), in order: each live one alone, and a welcome's replayed
+     * ones together once the replay is read.
+     */
+    var onPanelPush: ((List<PhonePanelPush>) -> Unit)? = null
+
+    /** A welcome reloaded what the phone held: every panel read runs again once the phone is back in reach. */
+    var onPanelResync: (() -> Unit)? = null
+
+    /**
+     * A welcome reloaded what the phone held, and the pages hear it once the phone is back in reach: a page's store
+     * catch-up lists its slice over `inf:plugins:db`, which is sent once and refused until then.
+     */
+    private var resyncOnReach = false
     private var helloSent: Long? = null
     private var held: HeldCatchUp? = null
     private var pause: CompletableDeferred<Unit>? = null
@@ -275,6 +319,8 @@ class PhoneSession(
         var computers: List<PhoneComputerPresence>? = null
         /** Board deltas not yet applied: a run on one base folds with one sort (`PhoneBoard.applying(run)`). */
         val deltas = mutableListOf<PhoneBoardDelta>()
+        /** The replay's panel pushes, which each page then hears in one call. */
+        val panelPushes = mutableListOf<PhonePanelPush>()
     }
 
     private val reachReads: List<String>
@@ -620,6 +666,11 @@ class PhoneSession(
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
+        _servesPanels.value = folded || PhonePanelRequest.change in changes
+        servesAppPanels = _servesPanels.value && PhonePanelRequest.appPanelsChange in changes
+        val grants = _servesPanels.value && PhonePanelRequest.settingsChange in changes && _access.value == "full"
+        if (grants != panelChangesOn) { panelChangesOn = grants; onPanelGrant?.invoke() }
+        if (catchUp == "reload") resyncOnReach = true
         setContact(PhoneReach.Reaching)
         // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
         // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.
@@ -710,6 +761,12 @@ class PhoneSession(
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
                 }
             }
+            if (onPanelPush != null && _servesPanels.value && channel != null && channel in PhonePanelRequest.pushes && payload != null) {
+                val push = PhonePanelPush(channel, payload)
+                // Each page's reads then run once for the whole replay rather than once a push.
+                val catchUp = held
+                if (catchUp != null) catchUp.panelPushes += push else onPanelPush?.invoke(listOf(push))
+            }
         } finally {
             if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
         }
@@ -784,6 +841,7 @@ class PhoneSession(
             wakeReachWaiters()
             readDrafts()
             handUsage()
+            if (resyncOnReach) { resyncOnReach = false; onPanelResync?.invoke() }
             serving?.let { address ->
                 val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)
                 if (preferred != _mac.value.addresses) updateMac(_mac.value.copy(addresses = preferred))
@@ -822,6 +880,7 @@ class PhoneSession(
             observeCards(syncedCards)
         }
         refold()
+        if (catchUp.panelPushes.isNotEmpty()) onPanelPush?.invoke(catchUp.panelPushes.toList())
     }
 
     /** Applies the held board deltas with one sort. A change waiting on the computer has already seen each one. */
@@ -898,6 +957,17 @@ class PhoneSession(
         throw error
     } catch (_: Exception) {
         null
+    }
+
+    /**
+     * One of the asks a panel's page makes, on a channel the generated list allows. A read waits for the computer to be in
+     * reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a change is sent once and
+     * never repeated.
+     */
+    suspend fun panelAsk(channel: PhonePanelRequest, args: List<JsonElement>): JsonElement {
+        if (!_servesPanels.value) throw PhoneError.Unavailable
+        if (channel.changes) return invoke(channel.raw, changes = true, args)
+        return readAcrossReaches(channel.raw, args)
     }
 
     /** Returns once contact is In reach on a reach other than `after`. */
@@ -1222,6 +1292,8 @@ class PhoneSession(
             PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
+            // A panel that reads the computer's settings is sent to a phone that says it reads them.
+            PhoneContract.settingsCurrent,
         )
 
         /** Plain words to the first mate, the one change a computer that hears them takes from a phone reading only. */

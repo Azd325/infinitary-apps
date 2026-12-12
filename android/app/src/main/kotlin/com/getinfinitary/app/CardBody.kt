@@ -5,7 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.view.MotionEvent
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -67,7 +67,7 @@ class CardBody(
     private val scope: CoroutineScope,
     private val assets: PhoneCardAssets,
     private val covering: PhoneCardPlace? = null,
-) : WebView(context) {
+) : PressWebView(context) {
     /** What the body tells the card around it. */
     interface Events {
         fun drawn(height: Int)
@@ -117,19 +117,6 @@ class CardBody(
             if (isMainFrame) receive(message, reply)
         }
         loadDataWithBaseURL("$ORIGIN/card/", PAGE, "text/html", "utf-8", null)
-    }
-
-    /**
-     * The page lets a press leave the body (a link, a draft, a picture, a part's cover) only while it holds focus, and a
-     * WebView left to itself takes focus only as the tap's click reaches the page, so a first tap into the body while
-     * focus is elsewhere, such as the message field, can lose that race and do nothing. Taking focus as the finger lifts,
-     * before the lift reaches the page, has the focus arrive first. A scroll ends in a cancel, not a lift, so it leaves
-     * focus where it is. WebView performs its own clicks and accessibility actions.
-     */
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_UP && !isFocused) requestFocus()
-        return super.onTouchEvent(event)
     }
 
     fun close() {
@@ -281,6 +268,11 @@ class CardBody(
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
 
         override fun onPageFinished(view: WebView, url: String) { if (!closed) mount() }
+
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            main.post { WebRenderer.gone() }
+            return true
+        }
     }
 
     companion object {

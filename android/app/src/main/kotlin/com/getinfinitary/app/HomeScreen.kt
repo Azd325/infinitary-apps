@@ -124,7 +124,10 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) = PhoneWorkspace(home, se
  * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`).
  */
 @Composable
-fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, focus: String?, modifier: Modifier) {
+fun HomeStage(
+    session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, focus: String?, modifier: Modifier,
+    panels: PanelsModel? = null,
+) {
     val view = LocalView.current
     LaunchedEffect(session) {
         session.taps.collect {
@@ -132,7 +135,7 @@ fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<
         }
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
-    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier)
+    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels)
 }
 
 /** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */
@@ -222,7 +225,7 @@ internal fun since(context: Context, at: Long): String {
  * pager composes the neighbours whose edges show either way, so the cap is held here, not by the pager.
  */
 @Composable
-private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier) {
+private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier, panels: PanelsModel?) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val shown by session.shownCard.collectAsState()
@@ -238,6 +241,8 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
         val index = stage.indexOfFirst { it.id == shown?.card }
         if (index >= 0) pager.animateScrollToPage(index)
     }
+    // Only the shown panel card runs a page; one paged away from is born again from its kept place when it shows again.
+    LaunchedEffect(pager.currentPage, stage) { panels?.shownCard = stage.getOrNull(pager.currentPage)?.panelEntryId }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(
             state = pager,
@@ -250,7 +255,9 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
         ) { index ->
             val card = stage[index]
             key(card.id) {
-                CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours, bodies)
+                // A panel's card is drawn by its panel's card view, and only while it is the card shown.
+                if (card.panelEntryId != null && panels != null) PanelCardPage(panels, card.id, shown = pager.currentPage == index)
+                else CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours, bodies)
             }
         }
         if (stage.size > 1) {
@@ -434,7 +441,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         // ending or marks build the body again; the drafts' fill carries the answers already given across.
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme) { AndroidView(
+        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
