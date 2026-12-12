@@ -62,7 +62,7 @@ Infinitary를 처음 열면 창 가운데에서 일등항해사가 인사해요.
 ## 구독 연결하기 {#connect-a-subscription}
 
 일등항해사를 지금 사용하는 컴퓨터에 두려면 **이 컴퓨터**를 고르세요.
-일등항해사가 쓸 수 있는 제공자마다 버튼이 나타나요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock, 사용자 지정 API예요.
+일등항해사가 쓸 수 있는 제공자마다 버튼이 나타나요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral, 사용자 지정 API예요.
 
 1. 제공자의 버튼을 고르세요.
 2. 그 제공자가 요청하는 방식으로 로그인하세요.

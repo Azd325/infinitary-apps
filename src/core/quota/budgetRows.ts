@@ -21,7 +21,7 @@ import { buildWindow } from "./pace";
 export type BudgetAccount = {
   accountId: string;
   providerId: string;
-  /** The row's provider name: a custom connection's own label, or OpenRouter's or Amazon Bedrock's. */
+  /** The row's provider name: a custom connection's own label, or the pay-per-use provider's. */
   providerLabel: string;
   label: string;
   budget: AccountBudget;

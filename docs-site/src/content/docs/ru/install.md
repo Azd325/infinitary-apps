@@ -11,7 +11,7 @@ source:
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "276819a379228601"
+    "7426906a9e20aa53"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: Установка
@@ -69,7 +69,7 @@ Infinitary держит команды вашего экипажа под огр
 - **Компьютер.**
   Mac с macOS 12 или новее, компьютер с Linux и процессором x64 или ARM64 либо компьютер с Windows 11 и процессором x64 (экспериментально).
 - **Подписка на ИИ.**
-  Старпому нужна хотя бы одна подписка, которая может отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.
+  Старпому нужна хотя бы одна подписка, которая может отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Amazon Bedrock с вашим входом в AWS или Mistral с ключом API.
 - **Claude Code для Claude.**
   Если вы пользуетесь подпиской Claude, сначала установите Claude Code на этот компьютер.
   Infinitary использует установленный вами Claude Code.

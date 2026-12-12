@@ -87,6 +87,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s is not signed in on %1$s yet.</string>
     <string name="accountsConnectOpenFailed">Could not open a browser for this link.</string>
     <string name="accountsConnectOpenSignIn">Open the sign-in page</string>
+    <string name="accountsConnectPasteKey">Paste your %1$s API key.</string>
     <string name="accountsConnectProvider">Connect %1$s</string>
     <string name="accountsConnectSubmit">Submit</string>
     <string name="accountsConnectUpdateThere">update Infinitary there first</string>

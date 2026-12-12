@@ -84,6 +84,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ is not signed in on %1$@ yet.";
 "accountsConnectOpenFailed" = "Could not open a browser for this link.";
 "accountsConnectOpenSignIn" = "Open the sign-in page";
+"accountsConnectPasteKey" = "Paste your %1$@ API key.";
 "accountsConnectProvider" = "Connect %1$@";
 "accountsConnectSubmit" = "Submit";
 "accountsConnectUpdateThere" = "update Infinitary there first";

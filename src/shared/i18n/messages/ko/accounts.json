@@ -84,6 +84,7 @@
   "accountsConnectNotSignedInYet": "{here}에서 아직 {provider}에 로그인하지 않았어요.",
   "accountsConnectOpenFailed": "이 링크를 브라우저에서 열 수 없습니다.",
   "accountsConnectOpenSignIn": "로그인 페이지 열기",
+  "accountsConnectPasteKey": "{provider} API 키를 붙여 넣으세요.",
   "accountsConnectProvider": "{provider} 연결",
   "accountsConnectSubmit": "제출",
   "accountsConnectUpdateThere": "먼저 그곳의 Infinitary 업데이트 필요",

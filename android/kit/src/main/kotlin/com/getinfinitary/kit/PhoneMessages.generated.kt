@@ -89,6 +89,7 @@ object PhoneMessages {
     fun `accountsConnectNotSignedInYet`(`here`: String, `provider`: String): String = PhoneWords.format("accountsConnectNotSignedInYet", listOf(`here`, `provider`))
     fun `accountsConnectOpenFailed`(): String = PhoneWords.format("accountsConnectOpenFailed", listOf())
     fun `accountsConnectOpenSignIn`(): String = PhoneWords.format("accountsConnectOpenSignIn", listOf())
+    fun `accountsConnectPasteKey`(`provider`: String): String = PhoneWords.format("accountsConnectPasteKey", listOf(`provider`))
     fun `accountsConnectProvider`(`provider`: String): String = PhoneWords.format("accountsConnectProvider", listOf(`provider`))
     fun `accountsConnectSubmit`(): String = PhoneWords.format("accountsConnectSubmit", listOf())
     fun `accountsConnectUpdateThere`(): String = PhoneWords.format("accountsConnectUpdateThere", listOf())

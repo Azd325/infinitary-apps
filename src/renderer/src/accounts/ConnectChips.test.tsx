@@ -1,6 +1,7 @@
+import { setCurrentLanguage } from "@shared/i18n/current";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { ProviderChips } from "./ConnectChips";
+import { afterEach, describe, expect, it } from "vitest";
+import { AuthPromptPanel, ProviderChips } from "./ConnectChips";
 
 /**
  * Intent: the captain's ask after a person could not add Antigravity with
@@ -60,5 +61,35 @@ describe("the Antigravity chip without Antigravity CLI", () => {
     expect(chips(true)).toContain(
       'aria-description="Google&#x27;s Antigravity app or IDE is on Mac mini, but Antigravity CLI (agy), which Infinitary runs, isn&#x27;t. Install it to use your Google AI plan here."',
     );
+  });
+});
+
+/**
+ * Intent: issue #692 - the pasted-key prompt for Mistral shows the app's own
+ * words in the person's language, not Pi's English `Enter Mistral API key`.
+ */
+describe("the Mistral key prompt", () => {
+  const prompt = {
+    promptId: "prompt-1",
+    providerId: "mistral",
+    kind: "secret" as const,
+    message: "Enter Mistral API key",
+  };
+  const draw = () =>
+    renderToStaticMarkup(
+      <AuthPromptPanel prompt={prompt} promptValue="" onPromptValue={noop} onAnswer={noop} />,
+    );
+
+  afterEach(() => setCurrentLanguage("en"));
+
+  it("says the app's own words in English", () => {
+    setCurrentLanguage("en");
+    expect(draw()).toContain("Paste your Mistral API key.");
+    expect(draw()).not.toContain("Enter Mistral API key");
+  });
+
+  it("says them in German for a person who reads German", () => {
+    setCurrentLanguage("de");
+    expect(draw()).toContain("Füge deinen Mistral-API-Schlüssel ein.");
   });
 });

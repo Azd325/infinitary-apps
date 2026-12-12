@@ -62,7 +62,7 @@ Nichts anderes funktioniert, bis ein Abo deinem ersten Offizier antworten kann.
 ## Ein Abo verbinden {#connect-a-subscription}
 
 Wähl **Dieser Computer**, damit dein erster Offizier auf dem Computer, den du gerade nutzt, bleibt.
-Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral, Amazon Bedrock und Eigene API.
+Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral und Eigene API.
 
 1. Wähl die Schaltfläche deines Anbieters.
 2. Melde dich so an, wie dieser Anbieter es verlangt.

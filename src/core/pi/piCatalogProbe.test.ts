@@ -60,6 +60,7 @@ describe.runIf(live)("the live Pi catalog (pi.dev overlay, live catalog probe)",
       JSON.stringify({
         xai: { type: "api_key", key: "probe" },
         openrouter: { type: "api_key", key: "probe" },
+        mistral: { type: "api_key", key: "probe" },
         "kimi-coding": { type: "api_key", key: "probe" },
         "opencode-go": { type: "api_key", key: "probe" },
         "openai-codex": {

@@ -84,6 +84,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ chưa đăng nhập trên %1$@.";
 "accountsConnectOpenFailed" = "Không thể mở trình duyệt cho liên kết này.";
 "accountsConnectOpenSignIn" = "Mở trang đăng nhập";
+"accountsConnectPasteKey" = "Dán khóa API %1$@ của bạn.";
 "accountsConnectProvider" = "Kết nối %1$@";
 "accountsConnectSubmit" = "Gửi";
 "accountsConnectUpdateThere" = "hãy cập nhật Infinitary ở đó trước";

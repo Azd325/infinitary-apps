@@ -15,7 +15,7 @@ import { useHereAs } from "../devices/useFirstMatePlace";
 /**
  * The spending budget sheet (docs/quota.md, "A spending budget"): under a
  * pay-per-use account of the first mate's computer - a custom connection
- * without an allowance reader, OpenRouter or Amazon Bedrock - the dollars
+ * without an allowance reader or a pay-per-use provider (`takesBudget`) - the dollars
  * per day, week or month routing paces the account to.
  *
  * Which account's sheet is open lives in a store, so a row's menu item, a

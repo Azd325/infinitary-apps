@@ -84,6 +84,7 @@
   "accountsConnectNotSignedInYet": "На {here} ещё не выполнен вход в {provider}.",
   "accountsConnectOpenFailed": "Не удалось открыть браузер для этой ссылки.",
   "accountsConnectOpenSignIn": "Открыть страницу входа",
+  "accountsConnectPasteKey": "Вставьте ключ API {provider}.",
   "accountsConnectProvider": "Подключить {provider}",
   "accountsConnectSubmit": "Отправить",
   "accountsConnectUpdateThere": "сначала обновите там Infinitary",

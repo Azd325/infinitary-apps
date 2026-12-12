@@ -87,6 +87,7 @@
     <string name="accountsConnectNotSignedInYet">%1$s에서 아직 %2$s에 로그인하지 않았어요.</string>
     <string name="accountsConnectOpenFailed">이 링크를 브라우저에서 열 수 없습니다.</string>
     <string name="accountsConnectOpenSignIn">로그인 페이지 열기</string>
+    <string name="accountsConnectPasteKey">%1$s API 키를 붙여 넣으세요.</string>
     <string name="accountsConnectProvider">%1$s 연결</string>
     <string name="accountsConnectSubmit">제출</string>
     <string name="accountsConnectUpdateThere">먼저 그곳의 Infinitary 업데이트 필요</string>

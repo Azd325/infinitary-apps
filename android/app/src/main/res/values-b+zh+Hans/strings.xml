@@ -87,6 +87,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s 尚未在 %1$s 上登录。</string>
     <string name="accountsConnectOpenFailed">无法在浏览器中打开此链接。</string>
     <string name="accountsConnectOpenSignIn">打开登录页面</string>
+    <string name="accountsConnectPasteKey">粘贴你的 %1$s API 密钥。</string>
     <string name="accountsConnectProvider">连接 %1$s</string>
     <string name="accountsConnectSubmit">提交</string>
     <string name="accountsConnectUpdateThere">请先在那里更新 Infinitary</string>

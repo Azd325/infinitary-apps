@@ -84,6 +84,7 @@
   "accountsConnectNotSignedInYet": "{provider} 還沒在 {here} 上登入。",
   "accountsConnectOpenFailed": "無法在瀏覽器中開啟此連結。",
   "accountsConnectOpenSignIn": "開啟登入頁面",
+  "accountsConnectPasteKey": "貼上你的 {provider} API 金鑰。",
   "accountsConnectProvider": "連結 {provider}",
   "accountsConnectSubmit": "送出",
   "accountsConnectUpdateThere": "請先在那裡更新 Infinitary",

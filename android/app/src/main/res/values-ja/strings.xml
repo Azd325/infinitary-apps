@@ -87,6 +87,7 @@
     <string name="accountsConnectNotSignedInYet">%1$s ではまだ %2$s にサインインしていません。</string>
     <string name="accountsConnectOpenFailed">このリンクをブラウザーで開けませんでした。</string>
     <string name="accountsConnectOpenSignIn">サインインページを開く</string>
+    <string name="accountsConnectPasteKey">%1$s の API キーを貼り付けてください。</string>
     <string name="accountsConnectProvider">%1$s に接続</string>
     <string name="accountsConnectSubmit">送信</string>
     <string name="accountsConnectUpdateThere">先にそちらの Infinitary をアップデートしてください</string>

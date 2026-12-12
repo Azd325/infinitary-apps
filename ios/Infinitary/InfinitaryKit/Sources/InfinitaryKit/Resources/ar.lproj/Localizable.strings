@@ -84,6 +84,7 @@
 "accountsConnectNotSignedInYet" = "لم يُسجَّل الدخول إلى %2$@ على %1$@ بعد.";
 "accountsConnectOpenFailed" = "تعذّر فتح متصفح لهذا الرابط.";
 "accountsConnectOpenSignIn" = "فتح صفحة تسجيل الدخول";
+"accountsConnectPasteKey" = "الصق مفتاح API الخاص بـ %1$@.";
 "accountsConnectProvider" = "ربط %1$@";
 "accountsConnectSubmit" = "إرسال";
 "accountsConnectUpdateThere" = "حدّث Infinitary هناك أولًا";

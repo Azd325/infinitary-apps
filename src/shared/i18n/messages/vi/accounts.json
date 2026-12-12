@@ -84,6 +84,7 @@
   "accountsConnectNotSignedInYet": "{provider} chưa đăng nhập trên {here}.",
   "accountsConnectOpenFailed": "Không thể mở trình duyệt cho liên kết này.",
   "accountsConnectOpenSignIn": "Mở trang đăng nhập",
+  "accountsConnectPasteKey": "Dán khóa API {provider} của bạn.",
   "accountsConnectProvider": "Kết nối {provider}",
   "accountsConnectSubmit": "Gửi",
   "accountsConnectUpdateThere": "hãy cập nhật Infinitary ở đó trước",
