@@ -1,5 +1,9 @@
 import { dirname, join } from "node:path";
-import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/pi-ai";
+import {
+  InMemoryCredentialStore,
+  type Provider,
+  type ThinkingLevelMap,
+} from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
 import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
@@ -216,7 +220,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       keepKeysInTheStore(
         runtime,
         options.keepsEnvironmentKey
-          ? (id) => runtime.getError() === undefined && options.keepsEnvironmentKey?.(id) === true
+          ? (id) => piLoadedRoute(runtime, id) && options.keepsEnvironmentKey?.(id) === true
           : undefined,
       ),
     );
@@ -254,6 +258,23 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
 }
 
 /**
+ * Whether Pi loaded models.json and composed this provider's entry. Pi's
+ * `getError()` also lists every other provider's composition error and the
+ * availability pass's, none of which says whether this route works, so only
+ * the file's own load error and this provider's own composition error count.
+ * Its text is the only form Pi gives them: the load error opens a paragraph
+ * with "Failed to load|parse models.json" or "Invalid models.json", the
+ * provider's own starts `Provider "<id>":`.
+ */
+function piLoadedRoute(runtime: ModelRuntime, providerId: string): boolean {
+  const error = runtime.getError() ?? "";
+  return (
+    !/^(Failed to (load|parse)|Invalid) models\.json/m.test(error) &&
+    !error.includes(`Provider "${providerId}":`)
+  );
+}
+
+/**
  * Every offered Pi provider signed in with a key takes it from the account's
  * own store alone (`storedKeyOnly`). Pi keeps its own registration of a
  * provider that does not change, such as Codex in an installed app. Amazon
@@ -264,9 +285,17 @@ function keepKeysInTheStore(
   runtime: ModelRuntime,
   keepsEnvironmentKey: ((providerId: string) => boolean) | undefined,
 ): void {
+  // Pi composes a registered provider over whatever it was registered with.
+  // `runtime.getProvider` already carries models.json's overrides, so a
+  // provider registered from it would keep a removed override's endpoint and
+  // headers after a refresh. Pi's own uncomposed provider (with its pi.dev
+  // catalog wrapper) sits in the private `builtins` map, which no public
+  // call returns; the removed-override test in piAuthLegacyMistral.test.ts
+  // fails when a Pi upgrade moves it.
+  const builtins = Reflect.get(runtime, "builtins") as Map<string, Provider> | undefined;
   for (const entry of PROVIDER_CATALOG) {
     if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
-    const stock = runtime.getProvider(entry.id);
+    const stock = builtins?.get(entry.id) ?? runtime.getProvider(entry.id);
     if (!stock) continue;
     const served = storedKeyOnly(
       stock,
