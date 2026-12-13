@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "test-runs-ignore-personal-git-config",
+      "reason": "Test harness only: Vitest runs no longer read the developer's own global git config or the session's git -c settings, so commit and tag signing on a developer's computer no longer fails or stalls the unit tests. No app behavior changes."
+    }
+  ]
+}

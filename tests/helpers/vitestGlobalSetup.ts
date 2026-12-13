@@ -29,6 +29,13 @@ const BROWSER_ENTRIES = [/^playwright_chromiumdev_profile-/, /^playwright-artifa
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   leaveRunnerSession();
+  // No git a test starts reads the person's own global config, which CI never
+  // has: commit and tag signing there turns a test's lightweight tag into an
+  // annotated one that asks for a message, and a signer waiting for a
+  // passphrase holds a test's synchronous git call, and so the whole run,
+  // for good. A test that wants a global config names its own
+  // GIT_CONFIG_GLOBAL. Git for Windows reads `/dev/null` as its NUL device.
+  process.env.GIT_CONFIG_GLOBAL = "/dev/null";
   // Every project inherits this global setup; the first one to run owns the
   // root and the rest share it.
   if (process.env[OWNED]) return async () => undefined;

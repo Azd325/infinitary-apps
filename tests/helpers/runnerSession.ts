@@ -8,14 +8,22 @@
  * SDK's own entrypoint and version (FI3-741). Every crewmate's shell also
  * carries its commit name in `GIT_AUTHOR_*` and `GIT_COMMITTER_*`
  * (`src/core/workspace/commitName.ts`), which git ranks above the names a
- * test's own commits pass or save. A test that wants one names it in the
- * environment it builds.
+ * test's own commits pass or save, and the app's own `git -c` settings in
+ * `GIT_CONFIG_PARAMETERS` (`gitSignInEnv` in `src/core/hostEnv.ts`), which
+ * `hostEnv()` joins to the credential helpers the app under test empties, so
+ * a test would read helpers its own sign-ins never emptied.
+ * A test that wants one names it in the environment it builds.
+ *
+ * `GIT_CONFIG_COUNT` and its `GIT_CONFIG_KEY_*` and `GIT_CONFIG_VALUE_*`
+ * stay: CI jobs set them on purpose, such as the Windows check's empty
+ * credential helper for its own git (`.github/workflows/windows.yml`).
  */
-const COMMIT_NAME_VARIABLES = new Set([
+const SESSION_GIT_VARIABLES = new Set([
   "GIT_AUTHOR_NAME",
   "GIT_AUTHOR_EMAIL",
   "GIT_COMMITTER_NAME",
   "GIT_COMMITTER_EMAIL",
+  "GIT_CONFIG_PARAMETERS",
 ]);
 
 function fromRunnerSession(name: string): boolean {
@@ -23,7 +31,7 @@ function fromRunnerSession(name: string): boolean {
     name === "AI_AGENT" ||
     name.startsWith("CLAUDE") ||
     name.startsWith("ANTHROPIC_") ||
-    COMMIT_NAME_VARIABLES.has(name)
+    SESSION_GIT_VARIABLES.has(name)
   );
 }
 
