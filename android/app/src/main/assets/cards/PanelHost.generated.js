@@ -9597,6 +9597,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${provider} の API キーを貼り付けてください。`;
       case "ko":
         return `${provider} API 키를 붙여 넣으세요.`;
+      case "pl":
+        return `Wklej swój klucz API ${provider}.`;
       case "pt-BR":
         return `Cole sua chave de API do ${provider}.`;
       case "ru":
@@ -19723,6 +19725,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `API キーを入力してください。`;
       case "ko":
         return `API 키를 입력해 주세요.`;
+      case "pl":
+        return `Wpisz klucz API.`;
       case "pt-BR":
         return `Digite uma chave de API.`;
       case "ru":
@@ -19754,6 +19758,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `models.json にはすでに Mistral が定義されています。Mistral のキーでサインインするには、そのエントリを削除してください。`;
       case "ko":
         return `models.json에 이미 Mistral이 정의되어 있어요. Mistral 키로 로그인하려면 그 항목을 지워 주세요.`;
+      case "pl":
+        return `Twój plik models.json już definiuje Mistral. Usuń ten wpis, aby zalogować się kluczem Mistral.`;
       case "pt-BR":
         return `Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.`;
       case "ru":
@@ -33900,6 +33906,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。`;
       case "ko":
         return `일등항해사가 응답하려면 로그인된 구독이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter, API 키를 사용하는 Mistral 또는 AWS로 로그인하는 Amazon Bedrock을 쓸 수 있어요.`;
+      case "pl":
+        return `Twój pierwszy oficer potrzebuje zalogowanej subskrypcji, aby odpowiadać: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z logowaniem AWS.`;
       case "pt-BR":
         return `Seu imediato precisa de uma assinatura conectada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.`;
       case "ru":
@@ -48737,35 +48745,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function commandAllowanceBudgetWords() {
     switch (currentLanguage()) {
       case "ar":
-        return `ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock`;
+        return `ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock, Mistral`;
       case "de":
-        return `Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock`;
+        return `Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock, Mistral`;
       case "es":
-        return `presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock`;
+        return `presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock, Mistral`;
       case "fr":
-        return `budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock`;
+        return `budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock, Mistral`;
       case "ja":
-        return `予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock`;
+        return `予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock, Mistral`;
       case "ko":
-        return `예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock`;
+        return `예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock, Mistral`;
       case "pl":
-        return `budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock`;
+        return `budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock, Mistral`;
       case "pt-BR":
-        return `orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock`;
+        return `orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock, Mistral`;
       case "ru":
-        return `бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock`;
+        return `бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock, Mistral`;
       case "vi":
-        return `ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock`;
+        return `ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock, Mistral`;
       case "zh-Hans":
-        return `预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock`;
+        return `预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock, Mistral`;
       case "zh-Hant":
-        return `預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock`;
+        return `預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock, Mistral`;
       case "en-XA":
-        return `[ƀûðĝéţ, šþéñð, çöšţ, ðöļļáŕš, ɱöñéý, ļîɱîţ, þáý, ÖþéñŔöûţéŕ, Ɓéðŕöçķ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[ƀûðĝéţ, šþéñð, çöšţ, ðöļļáŕš, ɱöñéý, ļîɱîţ, þáý, ÖþéñŔöûţéŕ, Ɓéðŕöçķ, Ṁîšţŕáļ ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock‬`;
+        return `‮budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock, Mistral‬`;
     }
-    return `budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock`;
+    return `budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock, Mistral`;
   }
   function commandAllowanceReader() {
     switch (currentLanguage()) {
@@ -233669,35 +233677,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellGateStillNeeds() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.`;
+        return `لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.`;
       case "de":
-        return `Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.`;
+        return `Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.`;
       case "es":
-        return `Tu primer oficial todavía necesita una cuenta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.`;
+        return `Tu primer oficial todavía necesita una cuenta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, Mistral con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.`;
       case "fr":
-        return `Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, ou Amazon Bedrock avec votre connexion AWS.`;
+        return `Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.`;
       case "ja":
-        return `一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS でサインインする Amazon Bedrock を接続してください。`;
+        return `一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を接続してください。`;
       case "ko":
-        return `일등항해사에게 아직 응답하는 계정이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter 또는 AWS로 로그인하는 Amazon Bedrock을 연결하세요.`;
+        return `일등항해사에게 아직 응답하는 계정이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter, API 키를 사용하는 Mistral 또는 AWS로 로그인하는 Amazon Bedrock을 연결하세요.`;
       case "pl":
-        return `Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.`;
+        return `Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.`;
       case "pt-BR":
-        return `Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API ou Amazon Bedrock com seu login da AWS.`;
+        return `Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.`;
       case "ru":
-        return `Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API или Amazon Bedrock с вашим входом в AWS.`;
+        return `Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.`;
       case "vi":
-        return `Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.`;
+        return `Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.`;
       case "zh-Hans":
-        return `你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter，或使用 AWS 登录的 Amazon Bedrock。`;
+        return `你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。`;
       case "zh-Hant":
-        return `你的大副還需要一個能回應的帳號：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter，或使用 AWS 登入的 Amazon Bedrock。`;
+        return `你的大副還需要一個能回應的帳號：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter、使用 API 金鑰的 Mistral，或使用 AWS 登入的 Amazon Bedrock。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé šţîļļ ñééðš áñ áççöûñţ ţĥáţ áñšŵéŕš: Çöðéẋ, Ĝŕöķ, Çļáûðé, Ķîɱî Çöðé, Çöþîļöţ, ÖþéñÇöðé Ĝö, ÖþéñŔöûţéŕ ŵîţĥ áñ ÅÞÎ ķéý, öŕ Åɱážöñ Ɓéðŕöçķ ŵîţĥ ýöûŕ ÅŴŠ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţîļļ ñééðš áñ áççöûñţ ţĥáţ áñšŵéŕš: Çöðéẋ, Ĝŕöķ, Çļáûðé, Ķîɱî Çöðé, Çöþîļöţ, ÖþéñÇöðé Ĝö, ÖþéñŔöûţéŕ ŵîţĥ áñ ÅÞÎ ķéý, Ṁîšţŕáļ ŵîţĥ áñ ÅÞÎ ķéý, öŕ Åɱážöñ Ɓéðŕöçķ ŵîţĥ ýöûŕ ÅŴŠ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.‬`;
+        return `‮Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.‬`;
     }
-    return `Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.`;
+    return `Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.`;
   }
   function shellGateTitle() {
     switch (currentLanguage()) {

@@ -1,6 +1,6 @@
 {
   "commandAllowanceBudget": "Ustaw budżet wydatków",
-  "commandAllowanceBudgetWords": "budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock",
+  "commandAllowanceBudgetWords": "budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock, Mistral",
   "commandAllowanceReader": "Ustaw odczyt limitu",
   "commandAllowanceReaderWords": "limit, hub, brama, gateway, użycie, polecenie, pomiar, odczyt",
   "commandAllowanceRecheck": "Sprawdź limit ponownie",

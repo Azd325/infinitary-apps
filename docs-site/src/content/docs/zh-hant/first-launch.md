@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "a42188c82c0713ad"
   "#connect-a-subscription":
-    "4bd296e5db7148ca"
+    "d7c48fde432cb945"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":

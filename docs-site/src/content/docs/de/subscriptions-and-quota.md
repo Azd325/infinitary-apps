@@ -37,7 +37,7 @@ source:
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
   "#a-spending-budget":
-    "1394d738e506ba7f"
+    "8da26fe90abb246a"
   "#connections-from-a-file":
     "a9227c279d801e6a"
   "#on-your-other-computers":

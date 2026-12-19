@@ -84,6 +84,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ nie ma jeszcze logowania na %1$@.";
 "accountsConnectOpenFailed" = "Nie udało się otworzyć przeglądarki dla tego linku.";
 "accountsConnectOpenSignIn" = "Otwórz stronę logowania";
+"accountsConnectPasteKey" = "Wklej swój klucz API %1$@.";
 "accountsConnectProvider" = "Połącz %1$@";
 "accountsConnectSubmit" = "Wyślij";
 "accountsConnectUpdateThere" = "najpierw zaktualizuj tam Infinitary";
@@ -365,6 +366,8 @@
 "accountsCustomApiUseProfileSizes" = "Użyj tych rozmiarów";
 "accountsCustomApiUseProfileSizesFor" = "Użyj tych rozmiarów dla modelu %1$@";
 "accountsCustomApiUseTitle" = "Użyj połączenia %1$@ %2$@";
+"accountsMistralBlankKey" = "Wpisz klucz API.";
+"accountsMistralLegacyRoute" = "Twój plik models.json już definiuje Mistral. Usuń ten wpis, aby zalogować się kluczem Mistral.";
 "accountsPanelPlace" = "Konto %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go nie znalazło aktywnego planu Go dla tego klucza.";
 "accountsSavedResetBusy" = "Infinitary już wykorzystuje zapisany reset na koncie %1$@. Poczekaj, aż skończy.";
@@ -841,6 +844,7 @@
 "cardFirstmateCrewOnlyChoose" = "Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.";
 "cardFirstmateCrewOnlyOpen" = "Otwórz ustawienia";
 "cardFirstmateCrewOnlyTitle" = "Twój pierwszy oficer przeszedł na model %1$@";
+"cardFirstmateNoProviderSignIn" = "Twój pierwszy oficer potrzebuje zalogowanej subskrypcji, aby odpowiadać: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z logowaniem AWS.";
 "cardGateStripHeading" = "„%1$@” pozwala raz uruchomić to zatrzymane wywołanie";
 "cardGateStripNote" = "Nic nie zostanie uruchomione przed twoim kliknięciem. Ponowne takie samo wywołanie wymaga kolejnej zgody.";
 "cardGotIt" = "Rozumiem";
@@ -1201,7 +1205,7 @@
 "closedMerged" = "Zadanie %1$@ scalone";
 "closedReleased" = "Zadanie %1$@ wydane";
 "commandAllowanceBudget" = "Ustaw budżet wydatków";
-"commandAllowanceBudgetWords" = "budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "budżet, wydatki, koszt, dolary, pieniądze, limit, płatność, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Ustaw odczyt limitu";
 "commandAllowanceReaderWords" = "limit, hub, brama, gateway, użycie, polecenie, pomiar, odczyt";
 "commandAllowanceRecheck" = "Sprawdź limit ponownie";
@@ -7395,7 +7399,7 @@
 "shellGateRecoveryTitle" = "Skonfiguruj swojego pierwszego oficera na tym komputerze";
 "shellGateRunLine" = "Połącz subskrypcję dla swojego pierwszego oficera na komputerze %1$@. Logowanie odbywa się stąd.";
 "shellGateStaysOn" = "Wybierz komputer, który pozostaje włączony. Inne komputery potrzebują, żeby nie był uśpiony.";
-"shellGateStillNeeds" = "Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.";
+"shellGateStillNeeds" = "Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.";
 "shellGateTitle" = "Połącz subskrypcję, aby zacząć";
 "shellGateWhere" = "Gdzie mam mieszkać? Wybierz komputer, który jest włączony możliwie jak najdłużej.";
 "shellKeyReminderHint" = "naciśnij go raz, a to zniknie";
