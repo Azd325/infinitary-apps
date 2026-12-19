@@ -7541,7 +7541,7 @@
 "settingsRunbookCasualProjectsName" = "Projekty hobbystyczne";
 "settingsRunbookComputerCleanupDescription" = "Przegląd bez wprowadzania zmian, po uzyskaniu zgody, karta do wyboru, które pozostałości zatrzymać lub usunąć, oraz obserwacja usługi zmian plików na każdym Macu.";
 "settingsRunbookComputerCleanupName" = "Porządkowanie komputera";
-"settingsRunbookDeliveryDescription" = "Jak członkowie załogi oceniają kontrole, naprawy i gotowość do scalenia.";
+"settingsRunbookDeliveryDescription" = "Jak członkowie załogi oceniają kontrole, naprawy, gotowość do scalenia i opisy pull requestów.";
 "settingsRunbookDeliveryName" = "Ocena dostarczania";
 "settingsRunbookFeedbackDescription" = "Zamienia /feedback w zgłoszenie dla twórcy Infinitary, które przeglądasz przed publikacją.";
 "settingsRunbookFeedbackName" = "Opinia";
