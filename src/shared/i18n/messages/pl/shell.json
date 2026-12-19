@@ -98,7 +98,7 @@
   "shellGateRecoveryTitle": "Skonfiguruj swojego pierwszego oficera na tym komputerze",
   "shellGateRunLine": "Połącz subskrypcję dla swojego pierwszego oficera na komputerze {computer}. Logowanie odbywa się stąd.",
   "shellGateStaysOn": "Wybierz komputer, który pozostaje włączony. Inne komputery potrzebują, żeby nie był uśpiony.",
-  "shellGateStillNeeds": "Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.",
+  "shellGateStillNeeds": "Twój pierwszy oficer nadal potrzebuje konta, które odpowiada: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z twoim logowaniem AWS.",
   "shellGateTitle": "Połącz subskrypcję, aby zacząć",
   "shellGateWhere": "Gdzie mam mieszkać? Wybierz komputer, który jest włączony możliwie jak najdłużej.",
   "shellKeyReminderHint": "naciśnij go raz, a to zniknie",
