@@ -46,7 +46,8 @@ vi.mock("./helpers/runTempRoot", async (importOriginal) => ({
  * its own stand-in), a Grok picture and an allowance read ask a port nothing
  * listens on, never the provider. A journey whose models.json names its own
  * stand-in gets the turn there, except a Copilot subscription's, whose own
- * token names its address. Every case is run: each kind of launch, what its
+ * token names its address, and a managed Mistral key's (issue #692), which
+ * reads nothing from models.json. Every case is run: each kind of launch, what its
  * models.json says of each provider, each sign-in the provider takes and
  * each model it lists, through the runtime the first mate's and the crew's
  * sessions take from the account (`vault.runtimeFor`).
@@ -360,12 +361,13 @@ describe.each(CASES)("$launch that names $names", ({ start, models, own }) => {
       const runtime = await run?.runtimeFor(accountId);
       const listed = runtime?.getModels(provider) ?? [];
       const stock = PI.get(provider)?.getModels() ?? [];
+      const journeyModel = `${provider}-of-a-journey`;
+      if (IGNORES_MODELS_JSON.has(provider))
+        expect(listed.map((model) => model.id)).not.toContain(journeyModel);
       expect(listed.map((model) => model.id)).toEqual(
         expect.arrayContaining([
           ...stock.map((model) => model.id),
-          ...(models === OWN_MODEL && !IGNORES_MODELS_JSON.has(provider)
-            ? [`${provider}-of-a-journey`]
-            : []),
+          ...(models === OWN_MODEL && !IGNORES_MODELS_JSON.has(provider) ? [journeyModel] : []),
         ]),
       );
       const there =
