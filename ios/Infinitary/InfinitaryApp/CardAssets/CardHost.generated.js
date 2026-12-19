@@ -198179,7 +198179,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `선원이 검사, 수리, 병합 준비 여부, 끌어오기 요청 설명을 어떻게 판단하는지.`;
       case "pl":
-        return `Jak członkowie załogi oceniają kontrole, naprawy i gotowość do scalenia.`;
+        return `Jak członkowie załogi oceniają kontrole, naprawy, gotowość do scalenia i opisy pull requestów.`;
       case "pt-BR":
         return `Como os tripulantes julgam verificações, reparos, se algo está pronto para o merge e as descrições das solicitações de pull.`;
       case "ru":
