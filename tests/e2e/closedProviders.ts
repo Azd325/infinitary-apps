@@ -56,6 +56,7 @@ export const PROVIDER_ADDRESSES = [
   "https://api.github.com/copilot_internal/",
   "https://openrouter.ai/",
   "https://opencode.ai/",
+  "https://api.mistral.ai/",
 ];
 
 /**

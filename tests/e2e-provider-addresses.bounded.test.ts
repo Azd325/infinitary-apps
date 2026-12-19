@@ -8,7 +8,12 @@ import { startCore } from "../src/core/index";
 import { catalogRefreshesSettled, createModelRuntime } from "../src/core/pi/modelRuntime";
 import type { ModelRuntime } from "../src/core/pi/types";
 import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
-import { BEDROCK_PROVIDER_ID, GROK_PROVIDER_ID, PROVIDER_CATALOG } from "../src/shared/providers";
+import {
+  BEDROCK_PROVIDER_ID,
+  GROK_PROVIDER_ID,
+  MISTRAL_PROVIDER_ID,
+  PROVIDER_CATALOG,
+} from "../src/shared/providers";
 import {
   seedAccountAuth,
   seedAccountRegistry,
@@ -77,6 +82,10 @@ const PROVIDERS = PROVIDER_CATALOG.filter(
   return { id: entry.id, pi };
 });
 const PI = new Map(PROVIDERS.map(({ id, pi }) => [id, pi]));
+// A managed Mistral key reads nothing from models.json (issue #692: the
+// account's key is isolated from the shared file), so its models and address
+// stay Pi's own whatever the file says.
+const IGNORES_MODELS_JSON = new Set([MISTRAL_PROVIDER_ID]);
 
 /** A made-up token in the shape the provider's own sign-in gives. */
 function madeUpAccess(providerId: string, secret: string): string {
@@ -354,11 +363,15 @@ describe.each(CASES)("$launch that names $names", ({ start, models, own }) => {
       expect(listed.map((model) => model.id)).toEqual(
         expect.arrayContaining([
           ...stock.map((model) => model.id),
-          ...(models === OWN_MODEL ? [`${provider}-of-a-journey`] : []),
+          ...(models === OWN_MODEL && !IGNORES_MODELS_JSON.has(provider)
+            ? [`${provider}-of-a-journey`]
+            : []),
         ]),
       );
       const there =
-        own && !(await namesItsOwnAddress(provider, entry)) ? OWN_ORIGIN : CLOSED_ORIGIN;
+        own && !IGNORES_MODELS_JSON.has(provider) && !(await namesItsOwnAddress(provider, entry))
+          ? OWN_ORIGIN
+          : CLOSED_ORIGIN;
 
       for (const { id } of listed) {
         const from = asked.length;
