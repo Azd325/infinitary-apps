@@ -397,6 +397,7 @@
   "cardFirstmateCrewOnlyChoose": "Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.",
   "cardFirstmateCrewOnlyOpen": "Otevřít Nastavení",
   "cardFirstmateCrewOnlyTitle": "Váš první důstojník se přesunul na model {model}",
+  "cardFirstmateNoProviderSignIn": "Váš první důstojník potřebuje přihlášené předplatné, aby mohl odpovídat: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API, Mistral s klíčem API nebo Amazon Bedrock s přihlášením do AWS.",
   "cardGateStripHeading": "„{label}“ nechá toto zastavené volání jednou proběhnout",
   "cardGateStripNote": "Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.",
   "cardGotIt": "Rozumím",

@@ -98,7 +98,7 @@
   "shellGateRecoveryTitle": "Nastavte svého prvního důstojníka na tomto počítači",
   "shellGateRunLine": "Připojte předplatné pro svého prvního důstojníka na počítači {computer}. Přihlášení proběhne odsud.",
   "shellGateStaysOn": "Vyberte počítač, který zůstává zapnutý. Ostatní počítače potřebují, aby nespal.",
-  "shellGateStillNeeds": "Váš první důstojník ještě potřebuje účet, který odpovídá: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API nebo Amazon Bedrock s vaším přihlášením do AWS.",
+  "shellGateStillNeeds": "Váš první důstojník ještě potřebuje účet, který odpovídá: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API, Mistral s klíčem API nebo Amazon Bedrock s vaším přihlášením do AWS.",
   "shellGateTitle": "Pro začátek připojte předplatné",
   "shellGateWhere": "Kde mám žít? Vyberte počítač, který je co nejvíc zapnutý.",
   "shellKeyReminderHint": "stiskněte ji jednou a tento tip zmizí",
