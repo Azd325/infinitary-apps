@@ -378,6 +378,8 @@
 "accountsInstalling" = "インストール中…";
 "accountsLocalNetworkOn" = "%1$@ でローカルネットワークへのアクセスが必要です。「システム設定」›「プライバシーとセキュリティ」›「ローカルネットワーク」で Infinitary を許可してください。";
 "accountsMacPromptFailed" = "%1$@ の確認画面を見て、もう一度お試しください。";
+"accountsMistralBlankKey" = "API キーを入力してください。";
+"accountsMistralLegacyRoute" = "models.json にはすでに Mistral が定義されています。Mistral のキーでサインインするには、そのエントリを削除してください。";
 "accountsOpenScreenSharing" = "画面共有を開く";
 "accountsPanelPlace" = "アカウント %1$@";
 "accountsPrivacyOn" = "%1$@ で macOS が回答を待っています。そこでほかのアプリのデータへのアクセスを許可するか、このコマンドを停止してください。";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。";
 "cardFirstmateCrewOnlyOpen" = "設定を開く";
 "cardFirstmateCrewOnlyTitle" = "一等航海士が %1$@ に移りました";
+"cardFirstmateNoProviderSignIn" = "一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。";
 "cardGateStripHeading" = "%1$@ で、止められたこの呼び出しを一度だけ実行します";
 "cardGateStripNote" = "クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。";
 "cardGotIt" = "了解";

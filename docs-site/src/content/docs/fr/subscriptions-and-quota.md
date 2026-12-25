@@ -11,7 +11,7 @@ Un point après le nom d’un ordinateur signifie qu’un compte y demande votre
 ## Ajouter un abonnement {#add-a-subscription}
 
 1. Ouvrez les Réglages et choisissez **Intelligence**.
-2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral ou Amazon Bedrock.
    Si Claude Code ou Codex CLI manque, choisissez **Installer** à côté du fournisseur pour lancer une tâche qui exécute son programme d’installation sur l’ordinateur indiqué sans droits d’administration.
 3. Connectez-vous de la façon que demande le fournisseur.
    Certains ouvrent votre navigateur, d’autres affichent un code à saisir sur leur site, et d’autres demandent une clé que vous collez.
@@ -118,9 +118,9 @@ Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
 - Un compte Codex qui détient des [réinitialisations enregistrées](#saved-codex-resets) en indique le nombre sous ses jauges.
 
 **Actualiser**, en haut de la liste, relit chaque allocation.
-Infinitary ne lit pas d’allocation pour OpenRouter ni pour une API personnalisée sans lecteur d’allocation, et la ligne le dit.
+Infinitary ne lit pas d’allocation pour OpenRouter ni pour Mistral ni pour une API personnalisée sans lecteur d’allocation, et la ligne le dit.
 Amazon Bedrock est facturé à l’usage sur votre compte AWS.
-OpenRouter, Amazon Bedrock et chaque API personnalisée sans lecteur de quota affichent ce qu’ils ont dépensé ce mois civil, tel qu’Infinitary l’estime d’après le travail enregistré sur chacun de vos ordinateurs.
+OpenRouter, Amazon Bedrock, Mistral et chaque API personnalisée sans lecteur de quota affichent ce qu’ils ont dépensé ce mois civil, tel qu’Infinitary l’estime d’après le travail enregistré sur chacun de vos ordinateurs.
 La ligne compte les réponses sans prix ou sans jetons indiqués, et ne les considère jamais comme gratuites.
 Quand un modèle d’une API personnalisée n’a pas de prix, la ligne le nomme, et **Ajouter des prix** ouvre **Nom et prix** de ce modèle dans **Modifier**.
 L’estimation est un repère, pas une facture : la facture de votre fournisseur fait foi.
@@ -320,13 +320,13 @@ Sans lecteur, l’allocation de la connexion reste inconnue.
 
 ### Un budget de dépenses {#a-spending-budget}
 
-OpenRouter, Amazon Bedrock et une API personnalisée sans lecteur d’allocation peuvent avoir à la place un budget de dépenses : un montant en dollars américains par jour, par semaine ou par mois.
+OpenRouter, Amazon Bedrock, Mistral et une API personnalisée sans lecteur d’allocation peuvent avoir à la place un budget de dépenses : un montant en dollars américains par jour, par semaine ou par mois.
 Définissez-le depuis le menu du compte avec **Budget de dépenses**, depuis le bouton **Budget** ou **Modifier** d’une API personnalisée, ou avec **Définir un budget de dépenses** dans la recherche de commandes.
 Un jour commence à minuit, une semaine le lundi et un mois le 1er, à l’heure de l’ordinateur où vit votre second.
 Infinitary compte ce que le compte a dépensé sur cette période à partir du prix de chaque modèle, sur n’importe lequel de vos ordinateurs, et votre équipage pèse le compte comme il pèse l’allocation d’un abonnement.
 Tant que les dépenses sont en retard sur un rythme régulier jusqu’à la fin de la période, l’équipage utilise davantage le compte ; dès qu’elles sont en avance, l’équipage utilise d’abord d’autres comptes.
 Quand le budget est dépensé, le compte est mis en pause jusqu’au début du jour, de la semaine ou du mois suivant.
-Avec deux comptes OpenRouter ou Amazon Bedrock ou plus, donnez un budget à chacun : tant qu’ils n’en ont pas tous un, tous sont pondérés comme sans budget.
+Avec deux comptes OpenRouter, Amazon Bedrock ou Mistral ou plus, donnez un budget à chacun : tant qu’ils n’en ont pas tous un, tous sont pondérés comme sans budget.
 Une API personnalisée a d’abord besoin d’un prix ou de **Gratuit** sur chaque modèle, et une API personnalisée dont tous les modèles sont **Gratuit** n’a rien à compter.
 Quand des réponses n’avaient pas de prix ou pas de nombre de jetons, la ligne indique que son montant est au moins celui affiché ; sans aucune réponse avec un prix pour l’instant, le compte est pesé comme sans budget.
 Un lecteur d’allocation, s’il est défini, l’emporte sur un budget.

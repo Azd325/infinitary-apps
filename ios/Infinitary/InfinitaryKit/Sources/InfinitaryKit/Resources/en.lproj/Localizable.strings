@@ -378,6 +378,8 @@
 "accountsInstalling" = "Installing…";
 "accountsLocalNetworkOn" = "%1$@ needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network.";
 "accountsMacPromptFailed" = "Check the question on %1$@ and try again.";
+"accountsMistralBlankKey" = "Enter an API key.";
+"accountsMistralLegacyRoute" = "Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.";
 "accountsOpenScreenSharing" = "Open Screen Sharing";
 "accountsPanelPlace" = "Account %1$@";
 "accountsPrivacyOn" = "macOS is waiting for you on %1$@. Allow access to other apps’ data there or stop this command.";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "To choose another model for your first mate, open Settings → Intelligence.";
 "cardFirstmateCrewOnlyOpen" = "Open settings";
 "cardFirstmateCrewOnlyTitle" = "Your first mate moved to %1$@";
+"cardFirstmateNoProviderSignIn" = "Your first mate needs a signed-in subscription to answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.";
 "cardGateStripHeading" = "%1$@ lets this stopped call run once";
 "cardGateStripNote" = "Nothing runs before your click. The same call again needs another yes.";
 "cardGotIt" = "Got it";

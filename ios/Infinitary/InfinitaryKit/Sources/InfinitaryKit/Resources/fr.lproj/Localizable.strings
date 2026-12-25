@@ -378,6 +378,8 @@
 "accountsInstalling" = "Installation…";
 "accountsLocalNetworkOn" = "%1$@ a besoin d’accéder au réseau local. Autorisez Infinitary dans Réglages Système › Confidentialité et sécurité › Réseau local.";
 "accountsMacPromptFailed" = "Vérifiez la demande sur %1$@ et réessayez.";
+"accountsMistralBlankKey" = "Saisissez une clé API.";
+"accountsMistralLegacyRoute" = "Votre models.json définit déjà Mistral. Retirez cette entrée pour vous connecter avec une clé Mistral.";
 "accountsOpenScreenSharing" = "Ouvrir Partage d’écran";
 "accountsPanelPlace" = "Compte %1$@";
 "accountsPrivacyOn" = "macOS attend votre réponse sur %1$@. Autorisez-y l’accès aux données des autres apps ou arrêtez cette commande.";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.";
 "cardFirstmateCrewOnlyOpen" = "Ouvrir les Réglages";
 "cardFirstmateCrewOnlyTitle" = "Votre second est passé à %1$@";
+"cardFirstmateNoProviderSignIn" = "Votre second a besoin d’un abonnement connecté pour répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.";
 "cardGateStripHeading" = "%1$@ laisse cet appel arrêté s’exécuter une fois";
 "cardGateStripNote" = "Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.";
 "cardGotIt" = "Compris";

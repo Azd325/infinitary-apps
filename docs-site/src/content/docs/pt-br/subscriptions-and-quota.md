@@ -11,7 +11,7 @@ Um ponto depois do nome de um computador quer dizer que uma conta lá precisa qu
 ## Adicionar uma assinatura {#add-a-subscription}
 
 1. Abra os Ajustes e escolha **Inteligência**.
-2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral ou Amazon Bedrock.
    Se faltar o Claude Code ou a CLI do Codex, escolha **Instalar** ao lado do provedor para iniciar uma tarefa que executa o instalador dele no computador indicado sem direitos de administrador.
 3. Faça login do jeito que o provedor pedir.
    Alguns abrem seu navegador, alguns mostram um código para digitar no site deles, e alguns pedem uma chave que você cola.
@@ -118,9 +118,9 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 - Uma conta do Codex que tem [redefinições salvas](#saved-codex-resets) diz quantas, abaixo dos medidores dela.
 
 **Atualizar**, no topo da lista, lê todas as franquias de novo.
-O Infinitary não lê a franquia do OpenRouter nem de uma API personalizada sem leitor de franquia, e a linha avisa isso.
+O Infinitary não lê a franquia do OpenRouter, do Mistral nem de uma API personalizada sem leitor de franquia, e a linha avisa isso.
 O Amazon Bedrock é cobrado pelo uso na sua conta da AWS.
-OpenRouter, Amazon Bedrock e cada API personalizada sem leitor de limite mostram quanto gastaram neste mês do calendário, conforme o Infinitary estima a partir do trabalho que registrou em qualquer um dos seus computadores.
+OpenRouter, Amazon Bedrock, Mistral e cada API personalizada sem leitor de limite mostram quanto gastaram neste mês do calendário, conforme o Infinitary estima a partir do trabalho que registrou em qualquer um dos seus computadores.
 A linha conta as respostas que não tinham preço ou não informaram tokens, e nunca as trata como gratuitas.
 Quando um modelo de uma API personalizada não tem preço, a linha o nomeia, e **Adicionar preços** abre **Nome e preço** desse modelo em **Editar**.
 A estimativa é uma referência, não uma fatura: vale a fatura do seu provedor.
@@ -320,13 +320,13 @@ Sem leitor, a franquia da conexão continua desconhecida.
 
 ### Um orçamento de gastos {#a-spending-budget}
 
-O OpenRouter, o Amazon Bedrock e uma API personalizada sem leitor de franquia podem ter um orçamento de gastos no lugar dela: um valor em dólares americanos por dia, semana ou mês.
+O OpenRouter, o Amazon Bedrock, o Mistral e uma API personalizada sem leitor de franquia podem ter um orçamento de gastos no lugar dela: um valor em dólares americanos por dia, semana ou mês.
 Defina-o no menu da conta com **Orçamento de gastos**, pelo botão **Orçamento** ou por **Editar** de uma API personalizada, ou com **Definir um orçamento de gastos** na busca de comandos.
 Um dia começa à meia-noite, uma semana na segunda-feira e um mês no dia 1º, no horário do computador onde seu imediato mora.
 O Infinitary conta o que a conta gastou nesse período pelo preço de cada modelo, em qualquer um dos seus computadores, e sua tripulação pesa a conta como pesa a franquia de uma assinatura.
 Enquanto o gasto está abaixo de um ritmo uniforme até o fim do período, a tripulação usa mais a conta; quando passa à frente, a tripulação usa outras contas primeiro.
 Quando o orçamento acaba, a conta fica pausada até começar o próximo dia, semana ou mês.
-Com duas ou mais contas do OpenRouter ou do Amazon Bedrock, dê um orçamento a cada uma: até que todas tenham um, todas são avaliadas como sem orçamento.
+Com duas ou mais contas do OpenRouter, do Amazon Bedrock ou do Mistral, dê um orçamento a cada uma: até que todas tenham um, todas são avaliadas como sem orçamento.
 Uma API personalizada precisa antes de um preço ou **Grátis** em cada modelo, e uma API personalizada cujos modelos são todos **Grátis** não tem o que contar.
 Quando respostas não tinham preço ou contagem de tokens, a linha diz que o valor é pelo menos o que mostra; sem nenhuma resposta com preço ainda, a conta é pesada como se não tivesse orçamento.
 Um leitor de franquia, quando definido, prevalece sobre um orçamento.

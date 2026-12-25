@@ -378,6 +378,8 @@
 "accountsInstalling" = "جارٍ التثبيت…";
 "accountsLocalNetworkOn" = "يحتاج %1$@ إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.";
 "accountsMacPromptFailed" = "راجع الطلب على %1$@ وحاول مجددًا.";
+"accountsMistralBlankKey" = "أدخل مفتاح API.";
+"accountsMistralLegacyRoute" = "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.";
 "accountsOpenScreenSharing" = "فتح مشاركة الشاشة";
 "accountsPanelPlace" = "الحساب %1$@";
 "accountsPrivacyOn" = "ينتظر macOS ردك على %1$@. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.";
 "cardFirstmateCrewOnlyOpen" = "افتح الإعدادات";
 "cardFirstmateCrewOnlyTitle" = "انتقل نائب القبطان إلى %1$@";
+"cardFirstmateNoProviderSignIn" = "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
 "cardGateStripHeading" = "%1$@ يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة";
 "cardGateStripNote" = "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.";
 "cardGotIt" = "فهمت";

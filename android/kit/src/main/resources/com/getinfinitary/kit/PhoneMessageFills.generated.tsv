@@ -383,6 +383,8 @@ accountsInstallFailed
 accountsInstalling		
 accountsLocalNetworkOn	computer	
 accountsMacPromptFailed	computer	
+accountsMistralBlankKey		
+accountsMistralLegacyRoute		
 accountsOpenScreenSharing		
 accountsPanelPlace	number	
 accountsPrivacyOn	computer	
@@ -948,6 +950,7 @@ cardFirstmateCrewOnlyBody	model,provider
 cardFirstmateCrewOnlyChoose		
 cardFirstmateCrewOnlyOpen		
 cardFirstmateCrewOnlyTitle	model	
+cardFirstmateNoProviderSignIn		
 cardGateStripHeading	label	
 cardGateStripNote		
 cardGotIt		

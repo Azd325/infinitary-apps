@@ -411,6 +411,8 @@
     <string name="accountsInstalling">Installation…</string>
     <string name="accountsLocalNetworkOn">%1$s a besoin d’accéder au réseau local. Autorisez Infinitary dans Réglages Système › Confidentialité et sécurité › Réseau local.</string>
     <string name="accountsMacPromptFailed">Vérifiez la demande sur %1$s et réessayez.</string>
+    <string name="accountsMistralBlankKey">Saisissez une clé API.</string>
+    <string name="accountsMistralLegacyRoute">Votre models.json définit déjà Mistral. Retirez cette entrée pour vous connecter avec une clé Mistral.</string>
     <string name="accountsOpenScreenSharing">Ouvrir Partage d’écran</string>
     <string name="accountsPanelPlace">Compte %1$s</string>
     <string name="accountsPrivacyOn">macOS attend votre réponse sur %1$s. Autorisez-y l’accès aux données des autres apps ou arrêtez cette commande.</string>
@@ -1164,6 +1166,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
     <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Votre second a besoin d’un abonnement connecté pour répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
     <string name="cardGateStripHeading">%1$s laisse cet appel arrêté s’exécuter une fois</string>
     <string name="cardGateStripNote">Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.</string>
     <string name="cardGotIt">Compris</string>

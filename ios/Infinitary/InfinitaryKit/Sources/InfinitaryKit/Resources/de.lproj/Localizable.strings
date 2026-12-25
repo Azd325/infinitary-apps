@@ -378,6 +378,8 @@
 "accountsInstalling" = "Installation läuft…";
 "accountsLocalNetworkOn" = "%1$@ braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.";
 "accountsMacPromptFailed" = "Prüfe die Anfrage auf %1$@ und versuche es erneut.";
+"accountsMistralBlankKey" = "Gib einen API-Schlüssel ein.";
+"accountsMistralLegacyRoute" = "Deine models.json definiert Mistral bereits. Entferne diesen Eintrag, um dich mit einem Mistral-Schlüssel anzumelden.";
 "accountsOpenScreenSharing" = "Bildschirmfreigabe öffnen";
 "accountsPanelPlace" = "Konto %1$@";
 "accountsPrivacyOn" = "macOS wartet auf %1$@ auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.";
 "cardFirstmateCrewOnlyOpen" = "Einstellungen öffnen";
 "cardFirstmateCrewOnlyTitle" = "Dein erster Offizier ist zu %1$@ gewechselt";
+"cardFirstmateNoProviderSignIn" = "Dein erster Offizier braucht ein angemeldetes Abo, um zu antworten: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.";
 "cardGateStripHeading" = "%1$@ lässt diesen gestoppten Aufruf einmal laufen";
 "cardGateStripNote" = "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.";
 "cardGotIt" = "Verstanden";

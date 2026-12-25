@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "Služba %2$@ ještě není na %1$@ přihlášena.";
 "accountsConnectOpenFailed" = "Pro tento odkaz se nepodařilo otevřít prohlížeč.";
 "accountsConnectOpenSignIn" = "Otevřít přihlašovací stránku";
+"accountsConnectPasteKey" = "Vložte svůj klíč API pro %1$@.";
 "accountsConnectProvider" = "Připojit službu %1$@";
 "accountsConnectSubmit" = "Odeslat";
 "accountsConnectUpdateThere" = "nejdřív tam aktualizujte aplikaci Infinitary";
@@ -377,6 +378,8 @@
 "accountsInstalling" = "Probíhá instalace…";
 "accountsLocalNetworkOn" = "Počítač %1$@ potřebuje přístup k místní síti. Povolte ho aplikaci Infinitary v Nastavení systému › Soukromí a zabezpečení › Místní síť.";
 "accountsMacPromptFailed" = "Zkontrolujte dotaz na počítači %1$@ a zkuste to znovu.";
+"accountsMistralBlankKey" = "Zadejte klíč API.";
+"accountsMistralLegacyRoute" = "Váš soubor models.json už Mistral definuje. Odeberte tento záznam, abyste se mohli přihlásit klíčem Mistral.";
 "accountsOpenScreenSharing" = "Otevřít Sdílení obrazovky";
 "accountsPanelPlace" = "Účet %1$@";
 "accountsPrivacyOn" = "Na počítači %1$@ čeká macOS na vaši odpověď. Povolte tam přístup k datům ostatních aplikací, nebo tento příkaz zastavte.";
@@ -895,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.";
 "cardFirstmateCrewOnlyOpen" = "Otevřít Nastavení";
 "cardFirstmateCrewOnlyTitle" = "Váš první důstojník se přesunul na model %1$@";
+"cardFirstmateNoProviderSignIn" = "Váš první důstojník potřebuje přihlášené předplatné, aby mohl odpovídat: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API, Mistral s klíčem API nebo Amazon Bedrock s přihlášením do AWS.";
 "cardGateStripHeading" = "„%1$@“ nechá toto zastavené volání jednou proběhnout";
 "cardGateStripNote" = "Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.";
 "cardGotIt" = "Rozumím";
@@ -1277,7 +1281,7 @@
 "closedMerged" = "Úkol %1$@ sloučen";
 "closedReleased" = "Úkol %1$@ vydán";
 "commandAllowanceBudget" = "Nastavit rozpočet výdajů";
-"commandAllowanceBudgetWords" = "rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Nastavit čtečku limitu";
 "commandAllowanceReaderWords" = "kvóta, hub, brána, využití, limit, příkaz, měřit";
 "commandAllowanceRecheck" = "Znovu načíst limit";
@@ -8756,7 +8760,7 @@
 "shellGateRecoveryTitle" = "Nastavte svého prvního důstojníka na tomto počítači";
 "shellGateRunLine" = "Připojte předplatné pro svého prvního důstojníka na počítači %1$@. Přihlášení proběhne odsud.";
 "shellGateStaysOn" = "Vyberte počítač, který zůstává zapnutý. Ostatní počítače potřebují, aby nespal.";
-"shellGateStillNeeds" = "Váš první důstojník ještě potřebuje účet, který odpovídá: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API nebo Amazon Bedrock s vaším přihlášením do AWS.";
+"shellGateStillNeeds" = "Váš první důstojník ještě potřebuje účet, který odpovídá: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API, Mistral s klíčem API nebo Amazon Bedrock s vaším přihlášením do AWS.";
 "shellGateTitle" = "Pro začátek připojte předplatné";
 "shellGateWhere" = "Kde mám žít? Vyberte počítač, který je co nejvíc zapnutý.";
 "shellKeyReminderHint" = "stiskněte ji jednou a tento tip zmizí";

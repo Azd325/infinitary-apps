@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">Služba %2$s ještě není na %1$s přihlášena.</string>
     <string name="accountsConnectOpenFailed">Pro tento odkaz se nepodařilo otevřít prohlížeč.</string>
     <string name="accountsConnectOpenSignIn">Otevřít přihlašovací stránku</string>
+    <string name="accountsConnectPasteKey">Vložte svůj klíč API pro %1$s.</string>
     <string name="accountsConnectProvider">Připojit službu %1$s</string>
     <string name="accountsConnectSubmit">Odeslat</string>
     <string name="accountsConnectUpdateThere">nejdřív tam aktualizujte aplikaci Infinitary</string>
@@ -416,6 +417,8 @@
     <string name="accountsInstalling">Probíhá instalace…</string>
     <string name="accountsLocalNetworkOn">Počítač %1$s potřebuje přístup k místní síti. Povolte ho aplikaci Infinitary v Nastavení systému › Soukromí a zabezpečení › Místní síť.</string>
     <string name="accountsMacPromptFailed">Zkontrolujte dotaz na počítači %1$s a zkuste to znovu.</string>
+    <string name="accountsMistralBlankKey">Zadejte klíč API.</string>
+    <string name="accountsMistralLegacyRoute">Váš soubor models.json už Mistral definuje. Odeberte tento záznam, abyste se mohli přihlásit klíčem Mistral.</string>
     <string name="accountsOpenScreenSharing">Otevřít Sdílení obrazovky</string>
     <string name="accountsPanelPlace">Účet %1$s</string>
     <string name="accountsPrivacyOn">Na počítači %1$s čeká macOS na vaši odpověď. Povolte tam přístup k datům ostatních aplikací, nebo tento příkaz zastavte.</string>
@@ -1216,6 +1219,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Otevřít Nastavení</string>
     <string name="cardFirstmateCrewOnlyTitle">Váš první důstojník se přesunul na model %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Váš první důstojník potřebuje přihlášené předplatné, aby mohl odpovídat: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API, Mistral s klíčem API nebo Amazon Bedrock s přihlášením do AWS.</string>
     <string name="cardGateStripHeading">„%1$s“ nechá toto zastavené volání jednou proběhnout</string>
     <string name="cardGateStripNote">Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.</string>
     <string name="cardGotIt">Rozumím</string>
@@ -1772,7 +1776,7 @@
     <string name="closedMerged">Úkol %1$s sloučen</string>
     <string name="closedReleased">Úkol %1$s vydán</string>
     <string name="commandAllowanceBudget">Nastavit rozpočet výdajů</string>
-    <string name="commandAllowanceBudgetWords">rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Nastavit čtečku limitu</string>
     <string name="commandAllowanceReaderWords">kvóta, hub, brána, využití, limit, příkaz, měřit</string>
     <string name="commandAllowanceRecheck">Znovu načíst limit</string>
@@ -10607,7 +10611,7 @@
     <string name="shellGateRecoveryTitle">Nastavte svého prvního důstojníka na tomto počítači</string>
     <string name="shellGateRunLine">Připojte předplatné pro svého prvního důstojníka na počítači %1$s. Přihlášení proběhne odsud.</string>
     <string name="shellGateStaysOn">Vyberte počítač, který zůstává zapnutý. Ostatní počítače potřebují, aby nespal.</string>
-    <string name="shellGateStillNeeds">Váš první důstojník ještě potřebuje účet, který odpovídá: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API nebo Amazon Bedrock s vaším přihlášením do AWS.</string>
+    <string name="shellGateStillNeeds">Váš první důstojník ještě potřebuje účet, který odpovídá: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter s klíčem API, Mistral s klíčem API nebo Amazon Bedrock s vaším přihlášením do AWS.</string>
     <string name="shellGateTitle">Pro začátek připojte předplatné</string>
     <string name="shellGateWhere">Kde mám žít? Vyberte počítač, který je co nejvíc zapnutý.</string>
     <string name="shellKeyReminderHint">stiskněte ji jednou a tento tip zmizí</string>

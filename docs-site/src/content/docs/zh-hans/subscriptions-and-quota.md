@@ -11,7 +11,7 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 ## 添加订阅 {#add-a-subscription}
 
 1. 打开“设置”并选择 **智能**。
-2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral 或 Amazon Bedrock。
    如果缺少 Claude Code 或 Codex CLI，请选择提供商旁的**安装**，启动任务，在指定电脑上运行提供商的安装程序，无需管理员权限。
 3. 按服务商要求的方式登录。
    有些会打开你的浏览器，有些会显示一个代码让你在它们的网站上输入，有些则需要你粘贴一个密钥。
@@ -118,9 +118,9 @@ Google 为每组模型分别设定每周额度，因此该行会为 Gemini 模�
 - 持有[已保存的重置](#saved-codex-resets)的 Codex 账户，会在它的用量表下方写明有多少次。
 
 列表顶部的 **刷新** 会重新读取每项额度。
-Infinitary 不会读取 OpenRouter 或没有额度读取器的自定义 API 的额度，这一行会说明这一点。
+Infinitary 不会读取 OpenRouter、Mistral 或没有额度读取器的自定义 API 的额度，这一行会说明这一点。
 Amazon Bedrock 在你的 AWS 账户上按用量计费。
-OpenRouter、Amazon Bedrock 以及每个没有额度读取器的自定义 API，都会显示本自然月的花费，由 Infinitary 根据它在你任一台电脑上记录的工作估算。
+OpenRouter、Amazon Bedrock、Mistral 以及每个没有额度读取器的自定义 API，都会显示本自然月的花费，由 Infinitary 根据它在你任一台电脑上记录的工作估算。
 这一行会计数没有价格或未报告 token 数的回复，绝不把它们当作免费。
 当自定义 API 的某个模型没有价格时，这一行会写出它的名字，**添加价格** 会在 **编辑** 中打开该模型的 **名称和价格**。
 估算只是参考，不是账单：以服务商的账单为准。
@@ -320,13 +320,13 @@ Infinitary 会列出文件中的每个 CA 证书，并说明它排除的每个�
 
 ### 支出预算 {#a-spending-budget}
 
-OpenRouter、Amazon Bedrock 以及没有额度读取器的自定义 API 可以改为设置支出预算：每天、每周或每月的美元金额。
+OpenRouter、Amazon Bedrock、Mistral 以及没有额度读取器的自定义 API 可以改为设置支出预算：每天、每周或每月的美元金额。
 可以在账户的菜单中选择 **支出预算**，在自定义 API 的 **预算** 按钮或 **编辑** 中设置，或在命令搜索中使用 **设置支出预算**。
 按大副所在的电脑的时间，一天从午夜开始，一周从周一开始，一个月从 1 日开始。
 Infinitary 会按各模型的价格计算该账户在这段时间内的支出，无论在你的哪台电脑上，你的船员会像权衡订阅的额度一样权衡这个账户。
 当支出慢于到周期结束为止的均匀节奏时，船员们会更多地使用这个账户；一旦超前，船员们会先使用其他账户。
 预算用完后，账户会暂停，直到下一天、下一周或下一个月开始。
-如果有两个或更多 OpenRouter 或 Amazon Bedrock 账户，请为每个账户都设置预算：在每个账户都有预算之前，它们都按没有预算时的方式衡量。
+如果有两个或更多 OpenRouter、Amazon Bedrock 或 Mistral 账户，请为每个账户都设置预算：在每个账户都有预算之前，它们都按没有预算时的方式衡量。
 自定义 API 需要先为每个模型填写价格或 **免费**，而模型全是 **免费** 的自定义 API 没有可计算的内容。
 当有回复没有价格或 token 数时，该行会说明金额至少是显示的数值；还没有带价格的回复时，这个账户会像没有预算一样被权衡。
 设置了额度读取器时，额度读取器优先于预算。

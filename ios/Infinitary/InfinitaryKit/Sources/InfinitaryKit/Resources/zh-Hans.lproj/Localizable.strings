@@ -378,6 +378,8 @@
 "accountsInstalling" = "正在安装…";
 "accountsLocalNetworkOn" = "%1$@ 需要访问本地网络。请在“系统设置”›“隐私与安全性”›“本地网络”中允许 Infinitary 访问。";
 "accountsMacPromptFailed" = "请查看 %1$@ 上的提示后重试。";
+"accountsMistralBlankKey" = "请输入 API 密钥。";
+"accountsMistralLegacyRoute" = "你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。";
 "accountsOpenScreenSharing" = "打开屏幕共享";
 "accountsPanelPlace" = "账户 %1$@";
 "accountsPrivacyOn" = "macOS 正在 %1$@ 上等你答复。你可以在那里允许访问其他 App 的数据，或停止此命令。";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "要为大副选择其他模型，请打开 设置 → 智能。";
 "cardFirstmateCrewOnlyOpen" = "打开设置";
 "cardFirstmateCrewOnlyTitle" = "你的大副已换到 %1$@";
+"cardFirstmateNoProviderSignIn" = "你的大副需要一个已登录的订阅才能应答：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。";
 "cardGateStripHeading" = "“%1$@”让这个被拦下的调用运行一次";
 "cardGateStripNote" = "点击之前不会运行任何内容。同一调用再次运行需要再次同意。";
 "cardGotIt" = "知道了";

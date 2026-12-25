@@ -429,6 +429,8 @@
     <string name="accountsInstalling">جارٍ التثبيت…</string>
     <string name="accountsLocalNetworkOn">يحتاج %1$s إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.</string>
     <string name="accountsMacPromptFailed">راجع الطلب على %1$s وحاول مجددًا.</string>
+    <string name="accountsMistralBlankKey">أدخل مفتاح API.</string>
+    <string name="accountsMistralLegacyRoute">ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.</string>
     <string name="accountsOpenScreenSharing">فتح مشاركة الشاشة</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsPrivacyOn">ينتظر macOS ردك على %1$s. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.</string>
@@ -1323,6 +1325,7 @@
     <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
     <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
     <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.</string>
     <string name="cardGateStripHeading">%1$s يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة</string>
     <string name="cardGateStripNote">لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.</string>
     <string name="cardGotIt">فهمت</string>

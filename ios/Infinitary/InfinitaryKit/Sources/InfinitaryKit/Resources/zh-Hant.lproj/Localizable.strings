@@ -378,6 +378,8 @@
 "accountsInstalling" = "正在安裝…";
 "accountsLocalNetworkOn" = "%1$@ 需要取用區域網路。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許 Infinitary 取用。";
 "accountsMacPromptFailed" = "請查看 %1$@ 上的提示後再試一次。";
+"accountsMistralBlankKey" = "請輸入 API 金鑰。";
+"accountsMistralLegacyRoute" = "你的 models.json 已定義 Mistral。請移除該項目，再用 Mistral 金鑰登入。";
 "accountsOpenScreenSharing" = "打開螢幕共享";
 "accountsPanelPlace" = "帳號 %1$@";
 "accountsPrivacyOn" = "macOS 正在 %1$@ 上等你回覆。你可以在那裡允許取用其他 App 的資料，或停止此指令。";
@@ -896,6 +898,7 @@
 "cardFirstmateCrewOnlyChoose" = "要為大副選擇其他模型，請打開 設定 → 智慧等級。";
 "cardFirstmateCrewOnlyOpen" = "打開設定";
 "cardFirstmateCrewOnlyTitle" = "你的大副已換到 %1$@";
+"cardFirstmateNoProviderSignIn" = "你的大副需要一個已登入的訂閱方案才能回應：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter、使用 API 金鑰的 Mistral，或使用 AWS 登入的 Amazon Bedrock。";
 "cardGateStripHeading" = "「%1$@」讓這個被攔下的呼叫執行一次";
 "cardGateStripNote" = "點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。";
 "cardGotIt" = "知道了";

@@ -417,6 +417,8 @@
     <string name="accountsInstalling">Установка…</string>
     <string name="accountsLocalNetworkOn">Для %1$s нужен доступ к локальной сети. Разрешите его для Infinitary в разделе «Системные настройки» › «Конфиденциальность и безопасность» › «Локальная сеть».</string>
     <string name="accountsMacPromptFailed">Проверьте запрос на %1$s и повторите попытку.</string>
+    <string name="accountsMistralBlankKey">Введите ключ API.</string>
+    <string name="accountsMistralLegacyRoute">Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.</string>
     <string name="accountsOpenScreenSharing">Открыть «Общий экран»</string>
     <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsPrivacyOn">macOS ждёт вашего ответа на %1$s. Разрешите там доступ к данным других приложений или остановите команду.</string>
@@ -1217,6 +1219,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
     <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
     <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
     <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
     <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardGotIt">Понятно</string>

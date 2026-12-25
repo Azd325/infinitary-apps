@@ -399,6 +399,8 @@
     <string name="accountsInstalling">正在安裝…</string>
     <string name="accountsLocalNetworkOn">%1$s 需要取用區域網路。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許 Infinitary 取用。</string>
     <string name="accountsMacPromptFailed">請查看 %1$s 上的提示後再試一次。</string>
+    <string name="accountsMistralBlankKey">請輸入 API 金鑰。</string>
+    <string name="accountsMistralLegacyRoute">你的 models.json 已定義 Mistral。請移除該項目，再用 Mistral 金鑰登入。</string>
     <string name="accountsOpenScreenSharing">打開螢幕共享</string>
     <string name="accountsPanelPlace">帳號 %1$s</string>
     <string name="accountsPrivacyOn">macOS 正在 %1$s 上等你回覆。你可以在那裡允許取用其他 App 的資料，或停止此指令。</string>
@@ -1058,6 +1060,7 @@
     <string name="cardFirstmateCrewOnlyChoose">要為大副選擇其他模型，請打開 設定 → 智慧等級。</string>
     <string name="cardFirstmateCrewOnlyOpen">打開設定</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已換到 %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">你的大副需要一個已登入的訂閱方案才能回應：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter、使用 API 金鑰的 Mistral，或使用 AWS 登入的 Amazon Bedrock。</string>
     <string name="cardGateStripHeading">「%1$s」讓這個被攔下的呼叫執行一次</string>
     <string name="cardGateStripNote">點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。</string>
     <string name="cardGotIt">知道了</string>

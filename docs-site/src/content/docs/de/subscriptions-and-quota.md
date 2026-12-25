@@ -11,7 +11,7 @@ Ein Punkt nach dem Namen eines Computers heißt, dass ein Konto dort deine Anmel
 ## Ein Abo hinzufügen {#add-a-subscription}
 
 1. Öffne die Einstellungen und wähl **Intelligenz**.
-2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter oder Amazon Bedrock.
+2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral oder Amazon Bedrock.
    Fehlt Claude Code oder die Codex CLI, starte mit **Installieren** neben dem Anbieter eine Aufgabe, die das Installationsprogramm des Anbieters auf dem genannten Computer ohne Administratorrechte ausführt.
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
@@ -118,9 +118,9 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 - Ein Codex-Konto mit [gespeicherten Resets](#saved-codex-resets) sagt unter seinen Anzeigen, wie viele es hat.
 
 **Aktualisieren** oben in der Liste liest jedes Kontingent erneut.
-Infinitary liest kein Kontingent für OpenRouter oder eine eigene API ohne Kontingent-Leser, und die Zeile sagt das.
+Infinitary liest kein Kontingent für OpenRouter, Mistral oder eine eigene API ohne Kontingent-Leser, und die Zeile sagt das.
 Amazon Bedrock wird nach Nutzung über dein AWS-Konto abgerechnet.
-OpenRouter, Amazon Bedrock und jede eigene API ohne Kontingent-Leser zeigen, was sie in diesem Kalendermonat ausgegeben haben, so wie Infinitary es aus der auf deinen Computern erfassten Arbeit schätzt.
+OpenRouter, Amazon Bedrock, Mistral und jede eigene API ohne Kontingent-Leser zeigen, was sie in diesem Kalendermonat ausgegeben haben, so wie Infinitary es aus der auf deinen Computern erfassten Arbeit schätzt.
 Die Zeile zählt Antworten ohne Preis oder ohne gemeldete Tokens und wertet sie nie als kostenlos.
 Hat ein Modell einer eigenen API keinen Preis, nennt die Zeile es, und **Preise eintragen** öffnet **Name und Preis** dieses Modells unter **Bearbeiten**.
 Die Schätzung ist ein Richtwert, keine Rechnung: Maßgeblich ist die Rechnung deines Anbieters.
@@ -320,13 +320,13 @@ Ohne Leser bleibt das Kontingent der Verbindung unbekannt.
 
 ### Ein Ausgabenbudget {#a-spending-budget}
 
-OpenRouter, Amazon Bedrock und eine eigene API ohne Kontingent-Leser können stattdessen ein Ausgabenbudget haben: einen Betrag in US-Dollar pro Tag, Woche oder Monat.
+OpenRouter, Amazon Bedrock, Mistral und eine eigene API ohne Kontingent-Leser können stattdessen ein Ausgabenbudget haben: einen Betrag in US-Dollar pro Tag, Woche oder Monat.
 Leg es im Menü des Kontos mit **Ausgabenbudget** fest, über die Schaltfläche **Budget** oder **Bearbeiten** einer eigenen API, oder mit **Ausgabenbudget festlegen** in der Befehlssuche.
 Ein Tag beginnt um Mitternacht, eine Woche am Montag und ein Monat am 1., in der Zeit des Computers, auf dem dein erster Offizier lebt.
 Infinitary zählt anhand des Preises jedes Modells, was das Konto in diesem Zeitraum ausgegeben hat, auf jedem deiner Computer, und deine Crew gewichtet das Konto so, wie sie das Kontingent eines Abos gewichtet.
 Solange die Ausgaben hinter einem gleichmäßigen Tempo bis zum Ende des Zeitraums liegen, nutzt die Crew das Konto mehr; sobald sie voraus sind, nutzt die Crew zuerst andere Konten.
 Ist das Budget aufgebraucht, pausiert das Konto, bis der nächste Tag, die nächste Woche oder der nächste Monat beginnt.
-Bei zwei oder mehr Konten von OpenRouter oder Amazon Bedrock gib jedem ein Budget: Bis jedes eines hat, werden alle gewichtet wie ohne Budget.
+Bei zwei oder mehr Konten von OpenRouter, Amazon Bedrock oder Mistral gib jedem ein Budget: Bis jedes eines hat, werden alle gewichtet wie ohne Budget.
 Eine eigene API braucht zuerst bei jedem Modell einen Preis oder **Kostenlos**, und bei einer eigenen API, deren Modelle alle **Kostenlos** sind, gibt es nichts zu zählen.
 Hatten Antworten keinen Preis oder keine Token-Zahlen, sagt die Zeile, dass ihr Betrag mindestens das Gezeigte ist; gibt es noch keine Antwort mit Preis, wird das Konto gewichtet wie ohne Budget.
 Ein Kontingent-Leser, falls festgelegt, hat Vorrang vor einem Budget.
