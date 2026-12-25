@@ -455,7 +455,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A provider's turns, its model lists and its pictures therefore never leave, with no setting of the app for it.
   A live lane (`LIVE_LANES` in `closedRun.ts`) opts out by its own switch; a spec that serves an answer names that setting in `env`, which wins.
   `tests/helpers/closedRun.test.ts` fails on a `StandIns` key with no closed value.
-  A spec that serves a turn points the provider at its stand-in in `modelsJson`, or in a helper's `pi-base/models.json`, and that address wins.
+  A spec that serves a turn points the provider at its stand-in in `modelsJson`, or in a helper's `pi-base/models.json`, and that address wins, except for a managed Mistral key, which reads only its own account's `models.json` (`modelsPathFor`, `src/core/pi/piAccountBackend.ts`).
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`), never to OpenCode; `opencode-go.spec.ts` names its own stub.
   A seeded Copilot sign-in's allowance read goes there too (`INFINITARY_COPILOT_USAGE_URL`), never to GitHub with a made-up token; `quota-live-sensor.spec.ts` and `copilot-sign-in.spec.ts` serve it from the stand-in in `tests/e2e/copilotAllowance.ts`, and `computer-keys.spec.ts` names its own.
   A seeded Claude login's allowance read goes there too (`INFINITARY_CLAUDE_USAGE_URL`), never to Anthropic with a made-up token; `quota-live-sensor.spec.ts` and `claude-seat-cutoff.spec.ts` name their own stubs.
