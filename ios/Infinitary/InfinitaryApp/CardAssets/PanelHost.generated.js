@@ -255281,7 +255281,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج وأوصاف طلبات السحب.`;
       case "cs":
-        return `Jak členové posádky posuzují kontroly, opravy a připravenost ke sloučení.`;
+        return `Jak členové posádky posuzují kontroly, opravy, připravenost ke sloučení a popisy pull requestů.`;
       case "de":
         return `Wie Crewmitglieder Prüfungen, Reparaturen, Merge-Bereitschaft und Pull-Request-Beschreibungen beurteilen.`;
       case "es":

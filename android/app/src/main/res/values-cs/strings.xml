@@ -9266,7 +9266,7 @@
     <string name="settingsRunbookCasualProjectsName">Nenáročné projekty</string>
     <string name="settingsRunbookComputerCleanupDescription">Prohlídka jen pro čtení po vašem svolení, karta k výběru zbytků, které se mají zastavit nebo smazat, a dohled nad službou sledování změn souborů na každém Macu.</string>
     <string name="settingsRunbookComputerCleanupName">Úklid počítače</string>
-    <string name="settingsRunbookDeliveryDescription">Jak členové posádky posuzují kontroly, opravy a připravenost ke sloučení.</string>
+    <string name="settingsRunbookDeliveryDescription">Jak členové posádky posuzují kontroly, opravy, připravenost ke sloučení a popisy pull requestů.</string>
     <string name="settingsRunbookDeliveryName">Úsudek o doručení</string>
     <string name="settingsRunbookFeedbackDescription">Udělá z /feedback issue pro tvůrce aplikace Infinitary, které před zveřejněním zkontrolujete.</string>
     <string name="settingsRunbookFeedbackName">Zpětná vazba</string>

@@ -7541,7 +7541,7 @@
 "settingsRunbookCasualProjectsName" = "Nenáročné projekty";
 "settingsRunbookComputerCleanupDescription" = "Prohlídka jen pro čtení po vašem svolení, karta k výběru zbytků, které se mají zastavit nebo smazat, a dohled nad službou sledování změn souborů na každém Macu.";
 "settingsRunbookComputerCleanupName" = "Úklid počítače";
-"settingsRunbookDeliveryDescription" = "Jak členové posádky posuzují kontroly, opravy a připravenost ke sloučení.";
+"settingsRunbookDeliveryDescription" = "Jak členové posádky posuzují kontroly, opravy, připravenost ke sloučení a popisy pull requestů.";
 "settingsRunbookDeliveryName" = "Úsudek o doručení";
 "settingsRunbookFeedbackDescription" = "Udělá z /feedback issue pro tvůrce aplikace Infinitary, které před zveřejněním zkontrolujete.";
 "settingsRunbookFeedbackName" = "Zpětná vazba";
