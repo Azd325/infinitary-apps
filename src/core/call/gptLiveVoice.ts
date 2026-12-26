@@ -319,6 +319,8 @@ export async function openGptLiveVoice(input: {
       if (audio.length > 0)
         send({ type: "session.input_audio.append", audio: audio.toString("base64") });
     },
+    // GPT-Live calls no tool, so it never presses a handle: the cards list
+    // a moving call gives (`setCard`'s second argument) is never sent to it.
     setCard(note) {
       // Every call starts with no card, and a note saying so talks over the
       // words the session opened with.

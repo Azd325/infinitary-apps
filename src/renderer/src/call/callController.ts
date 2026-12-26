@@ -438,7 +438,11 @@ async function ranMove(
   live: Extract<CallLive, { kind: "move" }>,
 ): Promise<void> {
   const api = window.infinitary.voice;
-  const run = await runVoiceMove(live.move, live.card, live.value);
+  const named = {
+    ...(live.cardId ? { id: live.cardId } : {}),
+    ...(live.card ? { title: live.card } : {}),
+  };
+  const run = await runVoiceMove(live.move, named, live.value);
   if (over()) return;
   if (!run.ran) {
     void api

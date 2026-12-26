@@ -20,7 +20,7 @@ import {
   CODEX_PROVIDER_ID,
   GROK_PROVIDER_ID,
 } from "../../src/shared/providers";
-import { seedGrokSubscription } from "../helpers/liveVoiceHome";
+import { cardInFront, seedGrokSubscription } from "../helpers/liveVoiceHome";
 import { seedOpenAiConnection } from "../helpers/openAiConnection";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
@@ -495,12 +495,12 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
     await expect(row).toHaveAttribute("data-call-row", "live");
     await expect(row.locator("[data-call-timer]")).toHaveText(/^\d+:\d\d$/);
     await expect(promptInput(page)).toBeFocused();
-    await expect.poll(() => voice.instructions()).toContain(FIRST);
+    await expect.poll(() => voice.instructions()).toContain(cardInFront(FIRST));
     await expect.poll(sending).toBe(true);
     await runFromSearch(app, page, "cards.next");
     await expect(shownCard(page, SECOND)).toBeVisible();
-    await expect.poll(() => voice.instructions()).toContain(SECOND);
-    expect(voice.instructions()).not.toContain(FIRST);
+    await expect.poll(() => voice.instructions()).toContain(cardInFront(SECOND));
+    expect(voice.instructions()).not.toContain(cardInFront(FIRST));
   });
 
   await test.step("words show as heard and said, and the spoken request takes their place with its mark", async () => {
@@ -525,7 +525,7 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
     // A new card waits behind the shown one, and the voice knows it only once it is in front.
     await runFromSearch(app, page, "cards.next");
     await expect(shownCard(page, CALL_ANSWER_TITLE)).toBeVisible();
-    await expect.poll(() => voice.instructions()).toContain(CALL_ANSWER_TITLE);
+    await expect.poll(() => voice.instructions()).toContain(cardInFront(CALL_ANSWER_TITLE));
     await expect(row.locator("[data-call-wave]")).toHaveAttribute("data-call-wave", "talking");
     await typeInto(promptInput(page), TYPED);
     await pressKey(promptInput(page), "Enter");

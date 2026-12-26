@@ -523,8 +523,11 @@ export type CallTurn = z.infer<typeof callTurnSchema>;
 /**
  * A move the voice made on the card stack, which the window runs as its
  * command and answers on `inf:call:moved` (docs/live-voice.md, "Moving
- * through the cards"). `card` is the title words Go to a card looks for.
- * Only a window whose connection lists `call-voice-moves` hears one.
+ * through the cards"). For Go to a card, `cardId` is the card to bring
+ * forward, sent only to a window or phone whose connection lists
+ * `call-voice-card-ids`, and `card` its exact title, which an older one
+ * matches by its title words. Only a window whose connection lists
+ * `call-voice-moves` hears a move.
  */
 export const callMoveSchema = z.strictObject({
   kind: z.literal("move"),
@@ -533,6 +536,7 @@ export const callMoveSchema = z.strictObject({
   move: z.enum(VOICE_MOVES),
   value: voiceViewSchema.optional(),
   card: z.string().max(200).optional(),
+  cardId: z.string().min(1).max(128).optional(),
 });
 
 /**

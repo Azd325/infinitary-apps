@@ -302,6 +302,8 @@ export async function openNovaVoice(input: {
       : {}),
   };
   let note: string | undefined = carry?.card;
+  /** The newest cards list, which a stream opened later starts with. */
+  let list: string | undefined = carry?.cards;
   const opening = openingCard(Boolean(carry));
   let closed = false;
   let openedAt = Date.now();
@@ -381,7 +383,12 @@ export async function openNovaVoice(input: {
   };
 
   const first = carry
-    ? new NovaStream(setup, cardInstructions(setup.instructions, note), novaHistory(said), fields)
+    ? new NovaStream(
+        setup,
+        cardInstructions(setup.instructions, note, false, list),
+        novaHistory(said),
+        fields,
+      )
     : new NovaStream(setup, setup.instructions, [], fields);
   const line = new OneStream<NovaStream, Piece>(first, (stream, piece) => stream.put(piece));
 
@@ -391,7 +398,7 @@ export async function openNovaVoice(input: {
     line.hold();
     const next = new NovaStream(
       setup,
-      cardInstructions(setup.instructions, note),
+      cardInstructions(setup.instructions, note, false, list),
       novaHistory(said),
       fields,
     );
@@ -443,10 +450,12 @@ export async function openNovaVoice(input: {
       if (loud(pcm)) lastSpeech = lastAudioIn;
       line.send({ kind: "audio", pcm });
     },
-    setCard(next) {
+    setCard(next, cards) {
       note = next;
+      if (cards !== undefined) list = cards;
       const first = opening();
-      if (!closed) line.send({ kind: "text", text: silentCardNote(next, first), reply: false });
+      if (!closed)
+        line.send({ kind: "text", text: silentCardNote(next, first, cards), reply: false });
     },
     sendResult(id, result, speak) {
       if (closed) return;

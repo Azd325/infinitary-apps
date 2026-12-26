@@ -9,7 +9,7 @@ import {
   GROK_VOICE_MODEL,
   LIVE_VOICE_APPROVAL_VERSION,
 } from "@shared/liveVoice";
-import { seedGrokVoicePicked } from "./liveVoiceHome";
+import { cardHandle, resultOf, seedGrokVoicePicked } from "./liveVoiceHome";
 
 /** The changes a computer from before calls leaves out of its welcome, with the choice attachments that came before them. */
 export const BEFORE_CALLS = [
@@ -28,9 +28,11 @@ export async function startPhoneCall(userData: string) {
   seedGrokVoicePicked(userData);
   const voice = new VoiceStandIn();
   process.env.INFINITARY_LIVE_VOICE_GROK_URL = await voice.start();
+  // Each request gets controls of its own, so the voice's newest go-to is kept here for a later one to read its result.
+  const goTo = { press: "" };
   return {
     command: (core: Core, command: string, body: () => Promise<string>) =>
-      phoneCallControls(core, voice)(command, body),
+      phoneCallControls(core, voice, goTo)(command, body),
     stop: () => {
       delete process.env.INFINITARY_LIVE_VOICE_GROK_URL;
       return voice.stop();
@@ -45,7 +47,7 @@ const loud = (pcm: Buffer) => {
   return false;
 };
 
-function phoneCallControls(core: Core, voice: VoiceStandIn) {
+function phoneCallControls(core: Core, voice: VoiceStandIn, goTo: { press: string }) {
   const pick = (picked: boolean) => {
     core.services.settings.setLiveVoice({
       ...DEFAULT_LIVE_VOICE,
@@ -64,6 +66,7 @@ function phoneCallControls(core: Core, voice: VoiceStandIn) {
       instructions: voice.instructions() ?? "",
       pieces: speech.length,
       loud: speech.filter(loud).length,
+      pressed: resultOf(voice, goTo.press) ?? "",
     };
   };
   /** Answers one of this part's commands; undefined for any other. */
@@ -84,6 +87,14 @@ function phoneCallControls(core: Core, voice: VoiceStandIn) {
       case "POST call-ask":
         voice.askForWork(await body());
         return state();
+      // The voice picks the card with this title from the cards list and goes to it by its handle, as a real voice does.
+      case "POST call-go-to": {
+        const title = await body();
+        const handle = cardHandle(voice, title);
+        if (!handle) throw new Error(`The cards list names no card titled "${title}"`);
+        goTo.press = voice.press("cards.go-to", handle);
+        return state();
+      }
       case "POST call-hang-up":
         voice.hangUp();
         return state();
