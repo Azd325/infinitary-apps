@@ -366361,12 +366361,13 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
-  // Android's WebView (Chromium) at times keeps a stale list of an element's
-  // children in the accessibility tree once the parser and this bridge have
-  // built the body, so words on screen never reach TalkBack. Any change to
-  // aria-hidden makes Chromium drop the element's whole accessibility subtree
-  // and build it again from the document; "false" hides nothing, and the
-  // attribute is back as it was before anything draws.
+  // Android's WebView (Chromium 133) keeps a copy of each accessibility node
+  // it has handed out, and an element that held nothing and is given its first
+  // content does not clear its parent's copy: TalkBack keeps reading the parent
+  // as empty while the content is on screen. Any change to aria-hidden makes
+  // Chromium drop the element's whole accessibility subtree and build it again
+  // from the document; "false" hides nothing, and the attribute is back as it
+  // was before anything draws.
   function rebuildAccessibility(element) {
     var was = element.getAttribute("aria-hidden");
     element.setAttribute("aria-hidden", "false");
@@ -366412,6 +366413,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
           if (rebuild) {
+            rebuildsFills = true;
             rebuildAccessibility(document.documentElement);
             // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
             sizeWatch.takeRecords();
@@ -366900,7 +366902,17 @@ ${FRAME_FORM_SCRIPT}
     liveChange = false;
     post({ type: "resize", height: height, width: width, initialized: true, live: false });
   }
-  var sizeWatch = new MutationObserver(function () {
+  // From the first drawing on, for a host that asked for the rebuild.
+  var rebuildsFills = false;
+  // Words replaced in one step, such as a ticking clock's, are no first content.
+  function firstContent(record) {
+    return record.addedNodes.length > 0 && !record.removedNodes.length && !record.previousSibling && !record.nextSibling;
+  }
+  var sizeWatch = new MutationObserver(function (records) {
+    if (rebuildsFills && records.some(firstContent)) {
+      rebuildAccessibility(document.documentElement);
+      sizeWatch.takeRecords();
+    }
     if (initialized && !settling) liveChange = true;
     resize();
   });
@@ -366969,7 +366981,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-LDOG5yv0C7cr/KXsT53j3MmHTkY1qYjSVgq8zBxVR3M=";
+  const FRAME_BRIDGE_SHA256 = "sha256-TZrK9atMkQijibruVQYqpTvr1ZlNQYFer3embCUq5y4=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

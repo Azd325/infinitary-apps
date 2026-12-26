@@ -199,6 +199,10 @@ class PanelPage(
                     "files" to JsonObject(files.files.mapValues { JsonPrimitive(it.value.integrity) }),
                     "cardViews" to JsonArray(panel.cardViews.map(::JsonPrimitive)),
                 )
+                // The WebView can keep a part of the panel as TalkBack first read it, still empty, and then miss what is
+                // drawn in it, so the panel's accessibility tree is rebuilt as it fills
+                // (docs/android/words-drawn-after-an-empty-read.md).
+                fields["rebuildsAccessibility"] = JsonPrimitive(true)
                 card?.let { fields["card"] = cardInput(it) }
                 input = JsonObject(fields)
                 view?.loadDataWithBaseURL("$ORIGIN/panel/", PAGE, "text/html", "utf-8", null)
