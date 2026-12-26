@@ -368312,31 +368312,34 @@ ${FRAME_TAG_SCRIPT}
   }, true);
   window.addEventListener("keydown", function () { press.acted = false; }, true);
 `;
+  const TERMINAL_CODE = String.raw`(?:(?:[\x1b\u241b]|\^\[|\\(?:u001[bB]|x1[bB]|0?33|e))\[[\d;:?]*[A-Za-z]|\[\d[\d;:]*m)`;
+  const AFTER_CODE = String.raw`(?<=${TERMINAL_CODE}|\\[nrt])`;
+  const keyFormat = (prefix, rest) => new RegExp(`(?=${prefix})(?:\\b|${AFTER_CODE})${prefix}${rest}`, "g");
   const KEY_FORMATS = {
-    anthropic: /\bsk-ant-[A-Za-z0-9_-]+/g,
-    openai: /\bsk-[A-Za-z0-9_-]{10,}/g,
-    xai: /\bxai-[A-Za-z0-9_-]+/g,
+    anthropic: keyFormat("sk-ant-", "[A-Za-z0-9_-]+"),
+    openai: keyFormat("sk-", "[A-Za-z0-9_-]{10,}"),
+    xai: keyFormat("xai-", "[A-Za-z0-9_-]+"),
     // GitHub's sign-in shapes: the app's own OAuth sign-in (gho_), a user's
     // app sign-in (ghu_), a server's (ghs_), a refresh (ghr_), a personal one.
-    github: /\bgh[opusr]_[A-Za-z0-9]+/g,
-    githubPat: /\bgithub_pat_[A-Za-z0-9_]+/g,
-    gitlab: /\bglpat-[A-Za-z0-9_-]+/g,
+    github: keyFormat("gh[opusr]_", "[A-Za-z0-9]+"),
+    githubPat: keyFormat("github_pat_", "[A-Za-z0-9_]+"),
+    gitlab: keyFormat("glpat-", "[A-Za-z0-9_-]+"),
     // An Atlassian API token, Bitbucket's sign-in.
-    atlassian: /\bATATT[A-Za-z0-9_=-]+/g,
+    atlassian: keyFormat("ATATT", "[A-Za-z0-9_=-]+"),
     // The type is optional: PKCS #8, which cloud consoles and openssl genpkey write, names none.
     privateKey: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
-    awsKeyId: /\bAKIA[0-9A-Z]{16}\b/g,
-    slack: /\bxox[abprs]-[A-Za-z0-9-]+/g,
+    awsKeyId: keyFormat("AKIA", String.raw`[0-9A-Z]{16}\b`),
+    slack: keyFormat("xox[abprs]-", "[A-Za-z0-9-]+"),
     // Google's OAuth client secret, which a person may bring to the Google
     // integration (docs/secrets.md).
-    googleClientSecret: /\bGOCSPX-[A-Za-z0-9_-]+/g,
+    googleClientSecret: keyFormat("GOCSPX-", "[A-Za-z0-9_-]+"),
     // A Google API key is always AIza and 35 more characters; the exact length
     // keeps a word that only starts with AIza readable.
-    googleApiKey: /\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/g
+    googleApiKey: keyFormat("AIza", "[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])")
   };
   const LETTER = String.raw`\p{L}\p{N}`;
   const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
-  const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:))`;
+  const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:)|${AFTER_CODE})`;
   const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
   const NUMBERED_ADDRESSES = [
     new RegExp(String.raw`(?<![\d.])${OCTET}(?:\.${OCTET}){3}(?![\d.]*\d)`, "gu"),
@@ -370326,7 +370329,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-TZrK9atMkQijibruVQYqpTvr1ZlNQYFer3embCUq5y4=";
+  const FRAME_BRIDGE_SHA256 = "sha256-XxB2Eb0g42gLj3bfG9+CwjlkkeysdjAQCxr7NpouCzk=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

@@ -23,6 +23,11 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 - The `/feedback` guard (`docs/feedback.md`, "The guard") refuses what `onScreenDetails` finds, a user name at a local computer (`SSH_ADDRESS`) and home-folder paths.
 - The listing check (`docs/personal-panels.md`, "Listing for others") refuses a public panel or runbook holding a key or a path `PUBLISHED_HOME_PATHS` finds, which reads code as written.
 
+Program output puts a code right before a word with no space between: a terminal's color code, or a line break or tab that code writes as `\n`, `\r` or `\t`.
+Each ends in a letter, so the word after it would read as the rest of a longer word.
+`AFTER_CODE` (`src/shared/writtenCodes.ts`) says where such a code ends, and every reader of a key, a numbered address or a computer's name takes a word there as a start.
+A color code's escape character may stand there as it is, be written out as code writes it (`\u001b[90m`) or be lost (`[90m`).
+
 Every counted kind is found by its form, so the screen needs no list of identifiers from the first mate's computer.
 
 ### Where a path starts
@@ -32,8 +37,13 @@ Every counted kind is found by its form, so the screen needs no list of identifi
   The words before the colon stay readable.
 - A colon inside a web address starts none, so the address's port, path and query stay readable: `https://example.com:8443/photos/new`.
   Only a home folder does there (`:/Users/sam`, `:/home/sam`, `:~/notes`), since it names a person.
+- After a terminal's color code, or a line break or tab written as code writes it: `Saved to\n/Users/sam/notes.md`.
+  Before anything but a path's own start, `\n` may open a Windows folder's name (`C:\notes`), so there it is read as written.
+- A color code inside a web address, such as the one before a port a development server prints in bold, starts only a home folder, as a colon does there.
 - A script's pattern after a colon, as in `{ dark:/night/.test(name) }`, is no path, so the script still runs.
 - A Windows path starts at its drive, and its slashes may lean either way, be doubled as code writes them, or mix: `C:\Users\sam`, `C:/Users/sam`, `C:\\Users\\sam`.
+- A slash JSON writes as `\/` reads as a plain one, so `\/Users\/sam\/notes.md` is a path and `https:\/\/example.com\/photos\/new` a web address.
+  JSON writes every slash that way, so a word holding a plain slash too, such as the script's pattern `/^\/api\/orders/`, is read as it stands.
 - A network share's path starts at its computer:
   `\\nas\team\notes.md`,
   the same doubled as code writes it,
@@ -54,6 +64,8 @@ A shared card hides a path whole and leaves the words after it readable, as far 
   a bracket that opens in a later word and does not close,
   an arrow or a dash standing alone,
   `&&` or the next path.
+- A color code inside a path stays in it, as a tool prints a folder and its file in two colors.
+  One beside a space, or before a sentence's sign, ends the path, so the words after a colored path stay readable.
 - Nothing closes the last name, so it ends at its first space: of `~/Downloads/shop plan.pdf`, ` plan.pdf` stays readable.
 - Where a sentence goes on to a later slash with none of those between, the words up to it read as a folder's name and are hidden too, as in `~/shop and docs/plan.md`.
   A Windows path goes on that way only to a slash that leans as its first one does, so of `C:\shop and docs/plan.md` the words after `shop` stay readable.
@@ -118,6 +130,7 @@ Nothing stored or sent to a model changes: the switch changes only what the scre
 - Pictures: text inside a picture stays as drawn, and the switch's description says so.
 - The phone apps.
 - A detail split across two text nodes, such as an email with part of it in bold.
+- A key, an address or a computer's name with a color code in its middle, as a search colors its match.
 - Text in an attribute a person reads only on pointing, such as a `title`.
 - Selected text, which draws in the selection's own colors.
 - A list box (`select`) or an editable region (`contenteditable`) in a card's page or a panel, which draws neither bars nor dots; the window's own lists use stand-ins.

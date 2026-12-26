@@ -215,6 +215,7 @@
     "src/shared/workSetup.ts",
     "src/shared/workStay.ts",
     "src/shared/workingBranch.ts",
+    "src/shared/writtenCodes.ts",
     "src/shared/zodRefusal.ts"
   ],
   "PanelHost.generated.js": [
@@ -424,6 +425,7 @@
     "src/shared/workSetup.ts",
     "src/shared/workStay.ts",
     "src/shared/workingBranch.ts",
+    "src/shared/writtenCodes.ts",
     "src/shared/zodRefusal.ts"
   ]
 }

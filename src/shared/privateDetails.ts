@@ -1,6 +1,7 @@
 import type { PrivateDetailKind } from "./cardLinks";
 import { KEY_FORMATS } from "./keyFormats";
 import { plainQuotes } from "./searchText";
+import { AFTER_CODE, TERMINAL_CODE } from "./writtenCodes.ts";
 
 /**
  * The one list of private details the app finds in words (docs/private-details.md): file paths, computer names,
@@ -20,16 +21,25 @@ const SEGMENT = `[${LETTER}_.@+%-]+`;
 const NO_SENTENCE_END = "(?<![.,;:!?])";
 /** A colon and one slash inside a web address: in its query, before its path, or where a tool dropped a slash. */
 const IN_ADDRESS = String.raw`(?:\bhttps?:|\w://[^\s"'<>\x60]*)`;
+/** Stands for each character of a terminal's color code while paths are read (`asPathsRead`). No name holds one. */
+const COLOR = "\\x00";
 /** A script's pattern, as in `{ dark:/night/.test(name) }`, is no path. */
 const SCRIPT_PATTERN = String.raw`/[^/\s]+/[a-z]*\.(?:test|exec)\(`;
 /**
- * A path right after a colon: after a label (`Log:/Users/sam`), a computer's name (`studio:/Users/sam`) or the path
- * before it in a list such as PATH. Inside a web address only a home folder starts one.
+ * A path right after a terminal's color code, or after a colon: a label's (`Log:/Users/sam`), a computer's
+ * (`studio:/Users/sam`) or the one before each next folder of a list such as PATH. Inside a web address, whose port a
+ * tool may print in bold, only a home folder starts one.
  */
-const AFTER_COLON = `(?<=:)(?=[~/])(?!${SCRIPT_PATTERN})(?:(?<!${IN_ADDRESS})|(?=(?:~|/Users|/home)/[${LETTER}_]))`;
+const AFTER_MARK = `(?<=[:${COLOR}])(?=[~/])(?!${SCRIPT_PATTERN})(?:(?<!${IN_ADDRESS})|(?=(?:~|/Users|/home)/[${LETTER}_]))`;
 /** Where a path may start: never inside an address, nor after a unit's sign (`20°/s`). */
-const PATH_START = `(?:(?<![${LETTER}_:/.~%°×-])|${AFTER_COLON})`;
+const PATH_START = `(?:(?<![${LETTER}_:/.~%°×${COLOR}-])|${AFTER_MARK})`;
 const HOME = `${PATH_START}~/`;
+/**
+ * A color code inside a path, as a tool prints a folder and its file in two colors. One beside a space or a sentence's
+ * sign is where the path's own color ends, and the path with it.
+ */
+const colorInside = (separator: string) =>
+  `(?<!\\s)${COLOR}+(?=[_.@+%#$=-]*[${LETTER}]|${separator})`;
 
 const oneOf = (...patterns: string[]) => `(?:${patterns.join("|")})`;
 
@@ -58,9 +68,11 @@ function pathNames(
   const plain = `(?!${ends})[${LETTER}\\p{M}\\p{Pc}\\p{Cf}\\p{S}.@%&#*-]`;
   const brackets = `\\p{Ps}[^\\p{Ps}\\p{Pe}${characters}\\n"\`<>|]*\\p{Pe}`;
   const openBracket = `(?<![\\s${characters}])(?!${brackets})\\p{Ps}`;
+  const color = colorInside(one);
   const goesOn = `(?!\\.+\\s)(?=${plain}|[\\p{Ps}\\p{Pe}])`;
   const sign = oneOf(
     plain,
+    color,
     brackets,
     openBracket,
     `[!…\\p{Pe}](?:${goesOn}|(?=${one}))`,
@@ -74,6 +86,7 @@ function pathNames(
   // The sentence's own possessive stays out: `~/shop's plan`.
   const possessive = `['’]s?(?![${LETTER}_-]|\\.[${LETTER}])`;
   const lastSign = oneOf(
+    color,
     `(?!${ends})[${LETTER}\\p{M}_.@+%=#$^~-]`,
     `[&,*](?!${HOME}|[A-Za-z]:[\\\\/])(?=[${LETTER}])`,
     `\\*(?=\\.[${LETTER}])`,
@@ -113,20 +126,26 @@ const SHARE_HOST = `[${LETTER}][${LETTER}_.$@-]+`;
 /** A share's path where `slash` is one backslash as the text writes it. */
 const sharePath = (slash: string) =>
   `(?<![${LETTER}_\\\\])${slash}${slash}(?:\\?${slash}UNC${slash})?${SHARE_HOST}(?=${slash}(?!\\\\))${BACKSLASH_NAMES.rest}`;
+/** The first name of a path from the root. */
+const FIRST_NAME = `[${LETTER}_.@+%${COLOR}-]+`;
+const COLOR_IN_ADDRESS = /* @__PURE__ */ colorInside("/");
 const SHARE_PATH = /* @__PURE__ */ sharePath("\\\\");
 const DOUBLED_SHARE_PATH = /* @__PURE__ */ sharePath("\\\\\\\\");
 const PATHS = [
   new RegExp(`${PATH_START}~${NAMES.rest}`, "gu"),
   // From the root, two names at least, the first in plain letters: `f(x)/g(x)` and `/[a-z]+/g` are no paths.
   new RegExp(
-    `(?:${PATH_START}|(?<=\\bfile://[${LETTER}.-]*))(?=/${SEGMENT}(?: ${SEGMENT})*/)${NAMES.folder}${NAMES.rest}`,
+    `(?:${PATH_START}|(?<=\\bfile://[${LETTER}.-]*))(?=/${FIRST_NAME}(?: ${FIRST_NAME})*/)${NAMES.folder}${NAMES.rest}`,
     "gu",
   ),
   // A bracket at the end is the sentence's; the pattern above takes one that closes inside the path.
-  /\b(?:file:\/\/\/?|(?:smb|cifs|afp|nfs):\/\/)[^\s"'<>`]+(?<![.,;:!?)\]}])/gu,
+  new RegExp(
+    `\\b(?:file:///?|(?:smb|cifs|afp|nfs)://)(?:[^\\s"'<>\`${COLOR}]|${COLOR_IN_ADDRESS})+(?<![.,;:!?)\\]}])`,
+    "gu",
+  ),
   new RegExp(`\\b[A-Za-z]:(?=\\\\)(?:${BACKSLASH_NAMES.rest}|\\\\)`, "gu"),
   new RegExp(
-    `\\b[A-Za-z]:${AFTER_COLON}(?:(?=/+[${LETTER}_.~$%@])${FORWARD_NAMES.rest}|/${WORD_ENDS})`,
+    `\\b[A-Za-z]:${AFTER_MARK}(?:(?=/+[${LETTER}_.~$%@${COLOR}])${FORWARD_NAMES.rest}|/${WORD_ENDS})`,
     "gu",
   ),
   new RegExp(SHARE_PATH, "gu"),
@@ -156,7 +175,7 @@ const EMAIL = new RegExp(String.raw`[${LETTER}._%+-]+@[${LETTER}.-]+\.\p{L}{2,}`
 const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
 // An IPv6 address stands apart from words: no letter, digit or underscore touches it, so code such as `std::fs` or a
 // style rule's `a::before` is never one. One colon after a word may lead it, as in `addr:fe80::1`; two never do.
-const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:))`;
+const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:)|${AFTER_CODE})`;
 // A colon may end the sentence's clause after one ("answered on fe80::1: done"), never continue its groups.
 const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
 /** Network addresses written as numbers: IPv4 and IPv6. */
@@ -224,6 +243,54 @@ function findAll<K extends string>(text: string, kind: K, patterns: readonly Reg
   );
 }
 
+const TERMINAL_CODES = /* @__PURE__ */ new RegExp(TERMINAL_CODE, "g");
+/**
+ * Line breaks and tabs as code writes them, right before a path. Before any other word one may be a Windows folder's
+ * first letter (`C:\notes`), and before two backslashes a doubled one's whole name (`C:\\n\\notes`).
+ */
+const WRITTEN_BREAKS =
+  /(?:\\+[nrt])+(?=~?\\*\/|[A-Za-z]:[\\/]|(?:file|smb|cifs|afp|nfs):\\*\/)|(?<!\\)(?:\\[nrt])+(?=\\\\)/g;
+
+/**
+ * `text` as its paths are read, and where a place in it stands in `text`: a color code is `COLOR`s, a written line
+ * break is real ones, and a slash JSON writes as `\/` is a plain one. JSON writes every slash of a word that way, so a
+ * word that also holds a plain one is a script's pattern (`/^\/api\/orders/`) and stays as it is, or the card's own
+ * script would no longer run.
+ */
+function asPathsRead(text: string): { read: string; place: (at: number) => number } {
+  const coded = text
+    .replace(TERMINAL_CODES, (code) => "\x00".repeat(code.length))
+    .replace(WRITTEN_BREAKS, (code) => "\n".repeat(code.length));
+  if (!coded.includes("\\/")) return { read: coded, place: (at) => at };
+  // Where in `read` each backslash left out stood, in order.
+  const leftOut: number[] = [];
+  const read = coded.replace(/[^\s"'`]+/g, (word, start: number) =>
+    /(?<!\\)\//.test(word)
+      ? word
+      : word.replace(/\\+(?=\/)/g, (run, at: number) => {
+          leftOut.push(...Array<number>(run.length).fill(start + at - leftOut.length));
+          return "";
+        }),
+  );
+  return {
+    read,
+    place: (at) => {
+      const before = leftOut.findIndex((place) => place >= at);
+      return at + (before < 0 ? leftOut.length : before);
+    },
+  };
+}
+
+/** Every path in `text`. */
+function findPaths(text: string): Find<"path">[] {
+  const { read, place } = asPathsRead(text);
+  return findAll(read, "path", [...PATHS, SLASHED_SHARES]).map(({ kind, start, end }) => ({
+    kind,
+    start: place(start),
+    end: place(end),
+  }));
+}
+
 /**
  * `finds`, in the order they appear, with those that overlap as one range that covers them all, so no part of an
  * address, a key or a name stays readable beside the other.
@@ -279,7 +346,10 @@ export class PrivateDetailFinder {
     const names = computerNames.map((name) => name.trim()).filter((name) => name.length >= 3);
     this.computers =
       names.length > 0
-        ? new RegExp(`(?<![${LETTER}])(?:${writtenEitherWay(names)})(?![${LETTER}])`, "giu")
+        ? new RegExp(
+            `(?:(?<![${LETTER}])|${AFTER_CODE})(?:${writtenEitherWay(names)})(?![${LETTER}])`,
+            "giu",
+          )
         : undefined;
   }
 
@@ -299,7 +369,7 @@ export class PrivateDetailFinder {
     });
     return joinOverlaps<PrivateDetailKind>([
       ...keysAndEmails,
-      ...findAll<PrivateDetailKind>(text, "path", [...PATHS, SLASHED_SHARES]),
+      ...findPaths(text),
       ...findAll<PrivateDetailKind>(text, "address", [...NUMBERED_ADDRESSES, LOCAL_NAMES]),
       ...(this.computers
         ? findAll<PrivateDetailKind>(plainQuotes(text), "computer", [this.computers])
