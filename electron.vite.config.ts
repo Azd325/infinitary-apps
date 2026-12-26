@@ -3,7 +3,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { asciiSourcePlugin } from "./scripts/ascii-source";
-import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
+import {
+  buildFolderWatchHelper,
+  buildFseventsdRestartHelper,
+  buildLoadSupervisor,
+} from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
@@ -121,6 +125,7 @@ export default defineConfig({
         buildStart: () => {
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
+          buildFolderWatchHelper();
         },
       },
       bundledPackagesPlugin(__dirname),

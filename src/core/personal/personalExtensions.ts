@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type FSWatcher, realpathSync, watch } from "node:fs";
+import { realpathSync } from "node:fs";
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { isPanelChange } from "@shared/panelChanges";
@@ -41,6 +41,7 @@ import { type PluginCapabilities, unservableGrants } from "@shared/plugins/manif
 import { panelCardsProblem, withoutPanelCards } from "@shared/plugins/panelCards";
 import { isPublishedView, sqlQuerySchema, sqlRefusal } from "@shared/sql";
 import { zodRefusal } from "@shared/zodRefusal";
+import { type FolderWatcher, watchFolder } from "../folderWatch";
 import type { PanelCaller } from "../integrations";
 import {
   NO_PANEL_INTEGRATIONS,
@@ -101,9 +102,9 @@ import { seedPersonalWorkspace } from "./workspace";
  *   edited server module is disposed and loaded again, a removed
  *   directory is unmounted, a refused import is recorded against the
  *   extension with the offending path named and its panel stays absent.
- *   The watcher is `fs.watch`. macOS can lose its event: libuv restarts
- *   the process's one FSEvents stream whenever any folder watch opens or
- *   closes, and ignores the kernel's dropped-event flags. A missed save
+ *   The watcher (../folderWatch.ts) can miss a save on a Mac: a new watch
+ *   hears nothing for its first moment, and the system drops changes when
+ *   the disk is busy without naming them. A missed save
  *   would leave the old panel drawing, so for a few seconds after each
  *   sign of activity (the watch opening, a folder event, a crewmate's
  *   write) the source mtimes are read again on a short clock, and once
@@ -254,7 +255,7 @@ export class PersonalExtensions {
    * still refused never landed: the press is free again (INF-3307 audit).
    */
   private readonly updateAsked = new Map<string, string | null>();
-  private watcher: FSWatcher | null = null;
+  private watcher: FolderWatcher | null = null;
   private debounce: ReturnType<typeof setTimeout> | null = null;
   private poll: ReturnType<typeof setInterval> | null = null;
   private settle: ReturnType<typeof setInterval> | null = null;
@@ -1001,7 +1002,7 @@ export class PersonalExtensions {
       // The path we have is still watchable if realpath cannot resolve it.
     }
     try {
-      this.watcher = watch(dir, { recursive: true }, (_event, name) => {
+      this.watcher = watchFolder(dir, { recursive: true }, (_event, name) => {
         if (typeof name === "string" && name.split(/[\\/]/)[0] === ".git") return;
         this.scheduleRefresh();
         this.lookAgain();

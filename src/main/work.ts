@@ -20,6 +20,7 @@ import { readSelfSourceAsync, readSelfSourceIdentity } from "../core/selfSource/
 import { electronAwakePort } from "./awakeHold";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { keepCrashFile } from "./crashFile";
+import { watchThroughShippedProgram } from "./folderWatchProgram";
 import { registerFrameScheme } from "./frames/frameScheme";
 import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
@@ -194,6 +195,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // the work folder, never in the app's own userData: the folder the work is
   // in now, whose `chromium/` the one-time move leaves behind.
   app.setPath("userData", join(place.dataDir, "chromium"));
+  watchThroughShippedProgram();
   const letGoOfCrashFiles = args[0] === "run" ? keepCrashFile() : undefined;
   // Terminal shows only what the work mode says to its person; the notes
   // its parts leave go to the folder's own log, in the folder the work is

@@ -1,16 +1,8 @@
 import { execFile } from "node:child_process";
-import {
-  closeSync,
-  existsSync,
-  type FSWatcher,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  rmSync,
-  watch,
-} from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { writePrivate } from "../devices/identity";
+import { type FolderWatcher, watchFolder } from "../folderWatch";
 import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
 import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
@@ -607,7 +599,7 @@ export function watchRunStop(
     return () => {};
   }
   let ended = false;
-  let watcher: FSWatcher | null = null;
+  let watcher: FolderWatcher | null = null;
   let stopReads = () => {};
   let polling = false;
   const clock = (repeat: Repeat, ms: number) => {
@@ -639,7 +631,7 @@ export function watchRunStop(
     // A request is written beside the folder's other files under a passing
     // name and then renamed (`writePrivate`), and a system may tell either
     // name, or none, so any of them is read as a possible request.
-    watcher = watch(dataDir, { persistent: false }, (_event, name) => {
+    watcher = watchFolder(dataDir, { persistent: false }, (_event, name) => {
       if (name === null || names.some((stopName) => String(name).startsWith(stopName))) read();
     });
     watcher.on("error", poll);

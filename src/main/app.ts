@@ -81,6 +81,7 @@ import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
 import { keepCrashFile } from "./crashFile";
+import { watchThroughShippedProgram } from "./folderWatchProgram";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -644,6 +645,7 @@ export async function startApp(
       app.quit();
     }
   } else {
+    watchThroughShippedProgram();
     // A folder move's profile is thrown away, its crash files with it.
     if (!move) keepCrashFile();
     // On a Windows PC, whose lock names no holder, a command holds a pipe of its own from once it

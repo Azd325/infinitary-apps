@@ -54,6 +54,8 @@ export const MAC_UNIT_FILES = [
   // The automatic fseventsd restart's reader and its program: the reader answers nothing off
   // macOS, and the program is built only on a Mac (scripts/build-load-supervisor.ts).
   "src/core/placed/fseventsdAutoRestart.integration.test.ts",
+  // The folder watch program, which only a Mac builds and watches through.
+  "src/core/folderWatch.integration.test.ts",
   // Native same-group fork/exec, macOS birth identities and receipt cancellation.
   "src/core/placed/loadLine.integration.test.ts",
   // The heavy-run wrapper's fork, whose group race only macOS has, under its own bash 3.2.

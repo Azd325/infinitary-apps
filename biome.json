@@ -62,7 +62,7 @@
   "overrides": [
     {
       "includes": ["src/**"],
-      "plugins": ["./tests/lint/platform-reader.grit"]
+      "plugins": ["./tests/lint/platform-reader.grit", "./tests/lint/folder-watch.grit"]
     },
     {
       "includes": ["tests/e2e/**"],
@@ -476,6 +476,7 @@
         "!src/core/jobs/jobStop.integration.test.ts",
         "!src/core/hooks/hookRunner.integration.test.ts",
         "!src/core/placed/fseventsdAutoRestart.integration.test.ts",
+        "!src/core/folderWatch.integration.test.ts",
         "!src/core/placed/fseventsdRestart.integration.test.ts",
         "!src/core/terminalStep/wrapper.integration.test.ts",
         "!src/core/terminalStep/opener.integration.test.ts",

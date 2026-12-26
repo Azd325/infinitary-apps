@@ -2,13 +2,11 @@ import {
   constants,
   copyFileSync,
   existsSync,
-  type FSWatcher,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
   statSync,
-  watch,
 } from "node:fs";
 import { open } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -32,6 +30,7 @@ import type { PhoneOffer } from "@shared/standbyPhone";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import { handedOver, readNames } from "../devices/pairingNames";
+import { type FolderWatcher, watchFolder } from "../folderWatch";
 import { hashFile } from "../homeMove/record";
 import { readStandbyHome, readStandbyState, STANDBY_COPY, STANDBY_DIR } from "./keeper";
 import { TAKE_OVER_WORDS } from "./words";
@@ -46,8 +45,8 @@ export const TAKE_OVER_ANSWER = "take-over-answer.json";
  */
 export const TAKE_OVER_LOOK_MS = 1_000;
 
-export type FolderWatch = (dir: string, changed: () => void) => FSWatcher;
-export const folderWatch: FolderWatch = (dir, changed) => watch(dir, () => changed());
+export type FolderWatch = (dir: string, changed: () => void) => FolderWatcher;
+export const folderWatch: FolderWatch = (dir, changed) => watchFolder(dir, {}, () => changed());
 /** Which takeover made this home, in its record (`standbyTakeOverSchema`). */
 export const TAKE_OVER_RECORD = "devices/take-over.json";
 /** The identity an old home keeps to find the home that took over, named in its record. */
@@ -253,7 +252,7 @@ export type TakeOverHereOptions = {
  * home number. A refusal or a failure leaves the copy as it was.
  */
 export class TakeOverHere {
-  private watcher: FSWatcher | null = null;
+  private watcher: FolderWatcher | null = null;
   private running: Promise<void> | null = null;
   private timer: NodeJS.Timeout | null = null;
   private disposed = false;

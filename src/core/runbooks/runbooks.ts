@@ -3,14 +3,12 @@ import {
   chmodSync,
   cpSync,
   existsSync,
-  type FSWatcher,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
-  watch,
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -42,6 +40,7 @@ import {
   type ServedRunbook,
 } from "../../shared/runbooks";
 import { renderAppToolMentions } from "../axi/appToolWords";
+import { type FolderWatcher, watchFolder } from "../folderWatch";
 import type { ProjectRunbooks } from "../projectFiles/projectRunbooks";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -208,7 +207,7 @@ export class Runbooks {
    */
   private scanned: { installed: string; scan: Scan } | undefined;
   /** Watches the personal folder, or its parent until the folder exists. */
-  private personalWatch: { watcher: FSWatcher; on: "folder" | "parent" } | undefined;
+  private personalWatch: { watcher: FolderWatcher; on: "folder" | "parent" } | undefined;
   private projects: ProjectRunbookSource | undefined;
   private readonly reaches = new WeakMap<readonly string[], Map<string, boolean>>();
   /** Whether the home's policy lets runbooks from a project's own folder serve (`disableRepositorySkills`). */
@@ -388,7 +387,7 @@ export class Runbooks {
     // A watch starts listening a moment after it returns; an edit in that moment
     // is missed until the next fresh read, such as Settings' list or a crew session's sections.
     try {
-      const watcher = watch(root, { recursive: true }, () => {
+      const watcher = watchFolder(root, { recursive: true }, () => {
         this.scanned = undefined;
       });
       watcher.on("error", dropped);
@@ -400,7 +399,7 @@ export class Runbooks {
     }
     try {
       // Any event: macOS can report a child's making under the watched folder's own name.
-      const watcher = watch(dirname(root), () => {
+      const watcher = watchFolder(dirname(root), {}, () => {
         this.scanned = undefined;
       });
       watcher.on("error", dropped);
@@ -532,7 +531,7 @@ export class Runbooks {
   private personalFolders(strict = false): string[] {
     const root = this.personalRoot;
     if (!root || !existsSync(root)) return [];
-    if (lstatSync(root).isSymbolicLink() || !lstatSync(root).isDirectory()) {
+    if (!lstatSync(root).isDirectory()) {
       if (strict) throw new Error("Your runbooks folder must be a plain folder.");
       return [];
     }
