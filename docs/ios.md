@@ -866,6 +866,10 @@ only the box and its photos start 8 points after the pill (`PhoneMessageContext.
 while a line over or under them,
 such as a call that could not open,
 takes the whole row and the pill stays level with the box;
+in the pill "N new" stands about 14 points from the next arrow as drawn,
+from the pill's end,
+and from its top and foot,
+by a move that leaves the pager as wide as it is under the card (`PhoneLayout.pillNewShift`);
 a wide iPad window,
 an open Duo,
 a window with a fold,

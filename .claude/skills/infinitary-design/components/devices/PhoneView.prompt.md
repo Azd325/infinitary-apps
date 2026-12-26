@@ -165,6 +165,7 @@ Home shows one card at a time in a row of cards, with the previous and next card
 The count opens a menu of the current titles; the next chevron carries a dot while an unread card lies ahead.
 With no card to page the pager hides; a card put aside waits in Tasks, and its row there brings it back.
 On a phone, upright or on its side, or a narrow tablet window, with a card shown, the pager is a glass pill at the bottom left, 8 points from a narrower message capsule whose placeholder is "Ask first mate", with no photo glyph and one line until it is focused; focused, the capsule takes the whole row and the pill fades.
+In the pill "N new" has the same space on every side, about 14 points: before it from the arrow as drawn, never from the arrow's touch area, after it to the pill's end, and above and below.
 Reading a long card steps the top bar, the bottom row and the card's pinned foot aside (out over --dur-med on --ease-out, back over --dur-quick, a fade with Reduce Motion), and the card runs from the status bar to 8 points above the screen's edge, its head showing the count, while the words being read keep their place on screen; at the end of the words the foot and the row ride back in with the scroll.
 Home carries a dot in the strip while a card is not yet read, and VoiceOver hears the count.
 The peek stays within the shorter of the foreground card and its scrolling viewport, never filling the empty space beneath a short card or reaching the pager.
@@ -277,7 +278,7 @@ A closed task remains readable without a message box or actions.
 New cards and answered replies announce themselves while the phone is open; the notice does not read the Mac’s Notifications switch, which covers only computers.
 The notice is a quiet pill at the top of every tab, under the top bar and over the stage beside the landscape sidebar: a mono New card or Reply label in the accent, then the card's title, on the raised surface with a hairline.
 On Home a new card is counted beside the pager instead, in the desktop's badge look (CardStack's accent mono Badge: capitals in the accent on its dim fill, kept 44 points tall to press), and only a reply's pill shows there.
-A press on it shows the first new card in the pager's order, as the desktop's badge does; the chevrons go round past either end and carry the new-card dot on either side (INF-4541).
+A press on it shows the first new card in the pager's order, as the desktop's badge does; the chevrons go round past either end and carry the new-card dot on either side (INF-4541), at the arrow's own top corner as on the desktop.
 A tap opens the card on Home and a swipe dismisses it; a reply notice leaves after a few seconds, a new-card notice when its card is read, and VoiceOver offers Dismiss.
 No notice requests background delivery, and an initial snapshot does not announce old cards.
 

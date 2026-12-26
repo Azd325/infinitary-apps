@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.getinfinitary.kit.PhoneChrome
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.roundToInt
@@ -263,6 +265,13 @@ class RisenCardShape(private val radius: Dp, private val rise: Float) : Shape {
 private const val PILL_PADDING = 4f
 
 /**
+ * How far "N new" moves in the pill over the next chevron's touch area, in dp. The arrow is drawn in the middle of 48 dp, so
+ * unmoved the badge has 29 empty dp before it and 12 after; moved, it has the 14 or so it has above and below, with the
+ * end padding [NewCards] keeps.
+ */
+private const val PILL_NEW_OVERLAP = 14f
+
+/**
  * The least width the message box keeps beside the pill, in dp: the send button and a few letters of the short hint. Where the pill
  * leaves less, as on a small phone with "N new", the pager stays under the card above a full-width box.
  */
@@ -295,7 +304,8 @@ internal fun PagerPlace(shows: Boolean, count: String?, pager: @Composable () ->
         var newWidth by remember { mutableIntStateOf(0) }
         // Both widths are read here, in the composition, so "N new" going away recomposes and shrinks the pill; read only
         // inside the effect, its width stayed and the row went on not fitting.
-        val measured = (pagerWidth + newWidth) / px + 2 * PILL_PADDING
+        // The badge's move in the pill counts here too: a width that changed with the place would flip the pager between them.
+        val measured = (pagerWidth + newWidth) / px - (if (newWidth > 0) PILL_NEW_OVERLAP else 0f) + 2 * PILL_PADDING
         if (chrome != null && shows && pagerWidth > 0) SideEffect { chrome.pillWidth = measured }
         if (shows) Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
@@ -324,9 +334,11 @@ internal fun PagerPlace(shows: Boolean, count: String?, pager: @Composable () ->
                 .testTag("card-pager-pill")
                 .onSizeChanged { chrome.pillWidth = it.width / px }
                 .padding(horizontal = PILL_PADDING.dp),
+            horizontalArrangement = Arrangement.spacedBy((-PILL_NEW_OVERLAP).dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            pager()
+            // On top, so the next chevron keeps its whole 48 dp under the badge's edge.
+            Box(Modifier.zIndex(1f)) { pager() }
             new()
         }
     }

@@ -535,7 +535,8 @@ internal fun NewCards(count: Int, onPress: () -> Unit) {
             // away from its tag. Clearing the label's own words keeps the tag, the press and the words on one node,
             // which a test finds and a screen reader reads once. It sits inside the press, which it would clear.
             .clearAndSetSemantics { contentDescription = words }
-            .padding(horizontal = PhoneTheme.space2),
+            // The pill's own 4 dp follow, so the badge ends 14 dp inside it, as far as it stands from its top and foot.
+            .padding(start = PhoneTheme.space2, end = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

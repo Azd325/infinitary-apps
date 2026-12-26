@@ -17,6 +17,7 @@ extension PhoneJourney {
 
         let taken = try await newCards(round: 1)
         XCTAssertEqual(fresh.label, "3 new")
+        try badgeStandsEvenly(fresh)
         try await pressNew(taken, counts: ["2 new", "1 new", nil], fresh: fresh)
         XCTAssertEqual(pager.label, "4 of 4")
         try await waitForSeen(Set(taken), "The computer took every sighting")
@@ -51,6 +52,25 @@ extension PhoneJourney {
         XCTAssertFalse(app.buttons["card-new"].exists, "N new stayed after coming back to the card it passed")
         try await waitForSeen(Set(passed), "Back on the passed card, the phone marked it seen")
         picture("cards-new-passed-returned")
+    }
+
+    /// The person's report on an iPhone: "spacing next to the new badge in the bottom left pill is not right". The badge
+    /// stood 25 points from the drawn arrow before it and 4 from the pill's end after it. As the screen draws them, both
+    /// are the 14 it has above and below, give or take 2. An open Duo draws no pill.
+    private func badgeStandsEvenly(_ fresh: XCUIElement) throws {
+        guard app.frame.width < 500 else { return }
+        waitForSteadyTarget(fresh)
+        let image = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage), raster = try XCTUnwrap(SRGBRaster(image))
+        let scale = CGFloat(image.width) / app.frame.width, badge = fresh.frame
+        let left = Int(badge.minX * scale), right = Int(badge.maxX * scale), row = Int(badge.midY * scale)
+        // The pill's own fill, two points past the badge, where nothing is drawn.
+        let fill = raster.color(x: right + Int(2 * scale), y: row)
+        let drawn = { (x: Int) in zip(raster.color(x: x, y: row), fill).contains { abs($0 - $1) > 8 } }
+        // The next arrow's point is its last pixel on the badge's middle row.
+        let arrow = try XCTUnwrap((0..<(left - 1)).last(where: drawn)), end = try XCTUnwrap(((right + Int(2 * scale))..<image.width).first(where: drawn))
+        let before = CGFloat(left - 1 - arrow) / scale, after = CGFloat(end - right) / scale
+        XCTAssertEqual(before, 14, accuracy: 2, "The space between the next arrow and the badge")
+        XCTAssertEqual(after, 14, accuracy: 2, "The space between the badge and the pill's end")
     }
 
     /// Puts up four new cards and waits for the first, shown and, unless its body is slow, drawn, with the others counted.

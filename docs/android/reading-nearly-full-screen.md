@@ -11,6 +11,9 @@ by the same rule as the iPhone's (`docs/ios.md`,
 The pill (`PagerPlace`) holds the chevrons,
 the count with its menu and "N new",
 level with the box's capsule and as tall;
+"N new" stands about 14 dp from the next arrow as drawn,
+from the pill's end,
+and from its top and foot (`PILL_NEW_OVERLAP`);
 the box starts 8 dp after it and at rest shows the short placeholder "Ask first mate",
 one line,
 no Photos and no last turn,

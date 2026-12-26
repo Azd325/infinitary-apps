@@ -523,13 +523,14 @@ struct PhoneCards<Content: View>: View {
     }
 
     private var pager: some View {
-        HStack(spacing: PhoneTheme.space2) {
+        let newShift = messageContext.besideRow ? PhoneLayout.pillNewShift : 0
+        return HStack(spacing: PhoneTheme.space2) {
             // INF-4541: each chevron carries the new-card dot while a new card lies that way before the stack's end.
             Button { page(-1) } label: {
                 Label(PhoneMessages.uiCardStackPrevious(), systemImage: "chevron.left").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .overlay(alignment: .topTrailing) {
                         if visibleStack.prefix(visibleIndex).contains(where: { !hasSeen($0) }) {
-                            Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6).accessibilityHidden(true)
+                            newDot
                         }
                     }
             }
@@ -562,11 +563,13 @@ struct PhoneCards<Content: View>: View {
                 Label(PhoneMessages.uiCardStackNext(), systemImage: "chevron.right").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .overlay(alignment: .topTrailing) {
                         if visibleStack.dropFirst(visibleIndex + 1).contains(where: { !hasSeen($0) }) {
-                            Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6).accessibilityHidden(true)
+                            newDot
                         }
                     }
             }
                 .disabled(!canPageNext).accessibilityIdentifier("next-card")
+                // In the pill "N new" reaches 2 points into this touch area, which stays whole on top.
+                .zIndex(1)
             // INF-1524, the captain's pick: on Home a new card is counted here rather than in a pill over the stage.
             // INF-4541: in the desktop's badge look, a press showing the first new card in the stack's order.
             if !unshown.isEmpty {
@@ -579,6 +582,7 @@ struct PhoneCards<Content: View>: View {
                         .frame(minHeight: 44).contentShape(Rectangle())
                         .accessibilityLabel(words)
                 }.accessibilityIdentifier("card-new")
+                    .padding(.leading, -newShift).padding(.trailing, newShift)
             }
         }
         // Measured as it stands, under the card or in the pill, for the bottom row's fit (`PhoneLayout.besideRowFits`).
@@ -591,6 +595,10 @@ struct PhoneCards<Content: View>: View {
                            undo: deck.heldEntry != nil ? { undoHeld() } : nil)
                 .frame(width: 0, height: 0)
         }
+    }
+    /// Beside the arrow's own top corner: at the corner of its 44-point touch area the dot stood by itself on the pill's rim.
+    private var newDot: some View {
+        Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6).padding(10).accessibilityHidden(true)
     }
     private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
     private var fresh: [PhoneCard] {
