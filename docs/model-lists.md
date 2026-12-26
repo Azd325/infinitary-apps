@@ -193,10 +193,8 @@ so the row says what a home row's says.
 A computer in reach whose app lists no `model-check-on-computers` change is never sent the order:
 its rows show the item dim with "Update Infinitary on {computer} before checking for new models here.",
 and the home refuses a request naming it with the same words.
-A computer out of reach still offers the item,
-and its check answers failed without sending anything:
-the home forgets a computer's version when its last connection closes,
-so it cannot tell an away computer's app is too old (`computerModelCheck`).
+A computer out of reach still offers the item, whatever its version,
+and its check answers failed without sending anything (`computerModelCheck`).
 Command search's `models.check`,
 Check for new models,
 checks every row that offers the item undimmed,

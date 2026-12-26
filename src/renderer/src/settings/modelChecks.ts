@@ -141,8 +141,8 @@ export function offersModelCheck(account: Pick<AccountView, "providerId" | "enab
  * What a computer that runs work's row offers: nothing when its account
  * offers no check; the item dim, saying to update Infinitary there, while
  * that computer is in reach and cannot take the check; else the check. A
- * computer out of reach still offers it, and its check answers failed: the
- * home knows no version of a computer away, so none reads as too old.
+ * computer out of reach still offers it, whatever its version, and its check
+ * answers failed.
  */
 export function computerModelCheck(
   device: Pick<DeviceSignIns, "modelCheck" | "reach"> & { who: string },

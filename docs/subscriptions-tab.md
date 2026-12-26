@@ -76,6 +76,10 @@ The strip is the shared `TabStrip` (design skill `components/core/TabStrip`); th
 A tab's panel is that computer's `AccountGroup` as it draws alone, inside the box: another computer's opens with "Its own sign-ins.
 A task that runs on … uses only these." and its away or waiting note, then its rows, custom connections and Add account foot; the first mate's computer's own Custom API connections sit under its rows.
 Every panel stays mounted and the others are hidden, so a sign-in step, a rename or a refusal open in one survives a switch.
+A computer out of reach keeps its rows' items as the version it last came into reach with takes them (`DeviceSignIns.view`).
+The home drops a computer's version when its last connection closes, so it keeps that one in memory, as it keeps the rows.
+Each order checks reach first: an item pressed while the computer is away sends nothing and says it is out of reach, or for Check for new models that the check failed.
+The note to update Infinitary there shows only when that version lacks the item's change.
 A tab carries a `--warn` dot while a row there needs a sign-in, or its computer is out of reach, connecting or updating; its accessible name adds why, in the words the phone's Intelligence row uses ("1 account · 1 needs a sign-in", `accountsSummary`) or the away note (`computerTabWhy`, which reads each row as its group draws it, `groupRowView`).
 Settings opens on the first mate's computer's tab and keeps the pick while it stays open (`subscriptionsComputer` in the shell store).
 A card's landing on a row or Add account foot (`accountArrival`), a saved reset's use, a run-out card's saved resets, an account's allowance reader sheet and a host card naming `computer:<device id>` as its item, as a computer's setup card's Add a subscription does, show that computer's tab first, in the same render, so the group's own landing finds its row drawn.
@@ -151,7 +155,11 @@ Save is off until Selected names a project, and says so; Escape or Cancel closes
 A limited row shows a quiet mono tag, such as "2 projects", a Tab stop whose rest label names the projects (`docs/keyboard.md`, "Facts shown on rest").
 A Custom API connection, here or on a computer, has a Use on button beside its actions that opens the same picker.
 This Mac saves it with `inf:accounts:use-on`; a computer that runs work saves its own with the `inf:sign-ins:use-on` order (`account-use-on`), and a computer whose Infinitary predates it shows the item dimmed with "update Infinitary there first".
-Add project appends the new project on the account’s own computer using `inf:sign-ins:allow-new-project`; without `project-setup-account-choices` on that computer, its box is dimmed with “Update Infinitary there first”.
+Add project appends the new project on the account’s own computer using `inf:sign-ins:allow-new-project`;
+without `project-setup-account-choices` on that computer,
+its box is dimmed with “Update Infinitary there first”,
+and while that computer is away,
+with “out of reach”.
 
 Routing reads Use on wherever it binds an account: a spawn, a review, a project decision, a reopened conversation, a run-out move and the switch card's offer (`AccountSelector.allows`, `candidatesFor`, `offers`), the same selector on this Mac and on each computer that runs work.
 A provider with no allowed account offers the task no model.

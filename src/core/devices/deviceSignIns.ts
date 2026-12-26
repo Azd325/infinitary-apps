@@ -36,8 +36,16 @@ import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { accountWords } from "../codex/savedResets";
 import type { ComputerSignInsSide } from "../computers/computers";
 import { FORGE_COMMIT_IDENTITY } from "../connection/cardCompatibility";
-import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
-import { contractChange, listsChange } from "../connection/contractChanges";
+import {
+  DeviceOutOfReachError,
+  type WorkDeviceContact,
+  type WorkDeviceVersion,
+} from "../connection/connection";
+import {
+  type ContractChangeName,
+  contractChange,
+  listsChange,
+} from "../connection/contractChanges";
 import type { CoreEventSink } from "../events";
 import { narrowServedThere, withoutComingSoon } from "../models/piAccountLists";
 import type { WorkDevices } from "../placed/workDevices";
@@ -163,6 +171,11 @@ export class DeviceSignIns {
   }
 
   private readonly said = new Map<string, Said>();
+  /**
+   * Each computer's version as of its last contact: `WorkDevices.version`
+   * drops one when the computer's last connection closes, while its rows stay.
+   */
+  private readonly lastVersions = new Map<string, WorkDeviceVersion>();
   private readonly running = new Map<string, Running>();
   /** Each older computer's last custom model check in line (`custom-checks-at-once.md`). */
   private readonly customChecks = new Map<string, Promise<void>>();
@@ -205,7 +218,7 @@ export class DeviceSignIns {
         ...(this.options.updatingOf?.(device.id) ? { updating: true as const } : {}),
         ...(this.options.restartingOf?.(device.id) ? { restarting: true as const } : {}),
         ...this.setupStatus.get(device.id),
-        customApi: speaksCustomApi(this.options.work.version(device.id)?.contract ?? ""),
+        customApi: speaksCustomApi(this.lastVersion(device.id)?.contract ?? ""),
         ...(this.takesCustomFromHome(device.id) ? { customFromHome: true } : {}),
         keepGoing: this.takesKeepGoing(device.id),
         allowanceReader: this.takesAllowanceReader(device.id),
@@ -223,6 +236,18 @@ export class DeviceSignIns {
         ...(said?.unanswered ? { unanswered: true } : {}),
       };
     });
+  }
+
+  private lastVersion(deviceId: string): WorkDeviceVersion | undefined {
+    return this.options.work.version(deviceId) ?? this.lastVersions.get(deviceId);
+  }
+
+  /**
+   * Whether that computer's app lists `change`, by its last known version: one
+   * away keeps what its rows offered, and each order checks reach before this.
+   */
+  private takes(deviceId: string, change: ContractChangeName): boolean {
+    return listsChange(this.lastVersion(deviceId)?.changes, change);
   }
 
   /** The id of each computer that runs work, paired now. */
@@ -556,7 +581,7 @@ export class DeviceSignIns {
 
   /** Whether that computer signs in to GitLab and GitHub Enterprise from here (`computer-forge-servers.md`). */
   takesForgeServers(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_FORGE_SERVERS);
+    return this.takes(deviceId, COMPUTER_FORGE_SERVERS);
   }
 
   private offersServers(deviceId: string, kind: string): string {
@@ -777,8 +802,6 @@ export class DeviceSignIns {
       .get(deviceId)
       ?.signIns?.accounts.find((entry) => entry.id === accountId);
     if (!account?.enabled || !checksModelsFree(account.providerId)) return { outcome: "none" };
-    // Reach first: the home forgets a computer's version when its last
-    // connection closes, so one away would read as too old.
     if (!this.options.work.inReach(deviceId)) return { outcome: "failed" };
     if (!this.takesModelCheck(deviceId))
       throw new Error(m.viewModelCheckUpdateThere({ mac: this.who(deviceId) }));
@@ -798,12 +821,12 @@ export class DeviceSignIns {
 
   /** Whether that computer takes `inf:sign-ins:model-check` (`model-check-on-computers.md`). */
   takesModelCheck(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, MODEL_CHECK_ON_COMPUTERS);
+    return this.takes(deviceId, MODEL_CHECK_ON_COMPUTERS);
   }
 
   /** Whether that computer takes `inf:sign-ins:allowance-reader` (`allowance-reader.md`). */
   takesAllowanceReader(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, ALLOWANCE_READER);
+    return this.takes(deviceId, ALLOWANCE_READER);
   }
 
   /**
@@ -989,17 +1012,17 @@ export class DeviceSignIns {
 
   /** Whether that computer takes `inf:sign-ins:use-saved-resets` (`auto-saved-resets.md`). */
   takesAutoSavedResets(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, AUTO_SAVED_RESETS);
+    return this.takes(deviceId, AUTO_SAVED_RESETS);
   }
 
   /** Whether that computer takes `inf:sign-ins:use-saved-reset` (`use-saved-reset.md`). */
   takesSavedReset(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, USE_SAVED_RESET);
+    return this.takes(deviceId, USE_SAVED_RESET);
   }
 
   /** Whether that computer takes `inf:sign-ins:custom-definitions` (`custom-connection-from-home.md`). */
   takesCustomFromHome(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, CUSTOM_FROM_HOME);
+    return this.takes(deviceId, CUSTOM_FROM_HOME);
   }
 
   /**
@@ -1079,11 +1102,11 @@ export class DeviceSignIns {
 
   /** Whether that computer takes `inf:sign-ins:use-on` (`account-use-on.md`). */
   takesUseOn(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, ACCOUNT_USE_ON);
+    return this.takes(deviceId, ACCOUNT_USE_ON);
   }
 
   private takesNewProjectChoices(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, ALLOW_NEW_PROJECT);
+    return this.takes(deviceId, ALLOW_NEW_PROJECT);
   }
 
   async allowNewProject(deviceId: string, accountId: string, projectId: string): Promise<void> {
@@ -1106,7 +1129,7 @@ export class DeviceSignIns {
 
   /** Whether that computer takes `inf:sign-ins:keep-going` (`computer-keep-going.md`). */
   takesKeepGoing(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_KEEP_GOING);
+    return this.takes(deviceId, COMPUTER_KEEP_GOING);
   }
 
   /**
@@ -1179,7 +1202,7 @@ export class DeviceSignIns {
 
   /** Whether that computer takes the orders of `computer-account-settings.md`. */
   takesAccountSettings(deviceId: string): boolean {
-    return listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_ACCOUNT_SETTINGS);
+    return this.takes(deviceId, COMPUTER_ACCOUNT_SETTINGS);
   }
 
   async setCommitIdentity(
@@ -1360,6 +1383,9 @@ export class DeviceSignIns {
   }
 
   private contact(contact: WorkDeviceContact): void {
+    // `WorkDevices` hears a computer's version before the contact that brings it into reach.
+    const version = this.options.work.version(contact.deviceId);
+    if (version) this.lastVersions.set(contact.deviceId, version);
     // A computer that restarted holds nothing the home sent before; it is sent again once its sign-ins are read.
     this.customSent.delete(contact.deviceId);
     // Quick redial can keep the computer in reach without running its dropped
