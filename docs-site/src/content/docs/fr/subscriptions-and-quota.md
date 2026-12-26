@@ -189,6 +189,8 @@ Pour un compte Codex ou Grok, la ligne donne aussi la date de la liste des modè
 Pour un compte Codex, elle indique la version de Codex sous laquelle Infinitary a demandé, tout modèle proposé par votre compte qu’Infinitary ne peut pas encore utiliser, et tout modèle qui ne fonctionne jamais avec un compte ChatGPT, comme GPT-5.5.
 Pour un compte Claude, elle indique la version de Claude Code qui a répondu.
 Pour tout compte, elle nomme chaque modèle nouveau sur le tableau des modèles et où il se trouve, ou indique qu’il n’y a aucun nouveau modèle.
+Un compte connecté sur un autre de vos ordinateurs qui exécute du travail propose la même option sous le nom de cet ordinateur, et la vérification se fait sur cet ordinateur.
+Si l’Infinitary de cet ordinateur est plus ancien, l’option vous demande d’abord de mettre Infinitary à jour là-bas.
 
 ## Vitesse de l’équipage {#crew-speed}
 

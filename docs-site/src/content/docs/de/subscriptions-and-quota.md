@@ -189,6 +189,8 @@ Bei einem Codex- oder Grok-Konto nennt die Zeile außerdem das Datum von Infinit
 Bei einem Codex-Konto nennt sie die Codex-Version, als die Infinitary gefragt hat, jedes Modell, das dein Konto anbietet und Infinitary noch nicht ausführen kann, und jedes, das mit einem ChatGPT-Konto nie läuft, etwa GPT-5.5.
 Bei einem Claude-Konto nennt sie die Claude-Code-Version, die geantwortet hat.
 Bei jedem Konto nennt sie jedes Modell, das auf der Modelltafel neu ist, und wo es steht, oder sagt, dass es keine neuen Modelle gibt.
+Ein Konto, das auf einem anderen deiner Computer angemeldet ist, der Arbeit ausführt, bietet denselben Eintrag unter dem Namen dieses Computers an, und die Prüfung läuft auf diesem Computer.
+Ist Infinitary auf diesem Computer älter, sagt der Eintrag, dass du Infinitary dort zuerst aktualisieren sollst.
 
 ## Crew-Tempo {#crew-speed}
 

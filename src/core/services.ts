@@ -210,6 +210,13 @@ async function buildServices(
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
   let atHome = () => false;
+  // A check answers only once the news has taken its read in, so it names
+  // the models the board marks new by then: this computer's own accounts'
+  // and, from their rows, a computer that runs work's.
+  const boardNewModels = async (providerId: string) => {
+    await modelNews();
+    return slots.newModels(providerId);
+  };
   const { own, claudeBackend } = startHomeAccounts({
     atHome: () => atHome(),
     host,
@@ -220,12 +227,7 @@ async function buildServices(
     protectedIds: (providerId) => slots.protectedIds(providerId),
     holdSeat: (accountId) => holdSeat?.(accountId),
     onCatalogSettled: () => onCatalogSettled(),
-    // A check answers only once the news has taken its read in, so it names
-    // the models the board marks new by then.
-    newModels: async (providerId) => {
-      await modelNews();
-      return slots.newModels(providerId);
-    },
+    newModels: boardNewModels,
   });
   const { vault, served, checkAccount, readStale, antigravity } = own;
   startTimings.mark("pi-accounts");
@@ -1371,6 +1373,7 @@ async function buildServices(
     homeDevices,
     placedCopies: placed.copies,
     saidPolicies,
+    newModels: boardNewModels,
     ownFiles: () => files.own,
   });
   // A folder on a computer that runs work, added as a project (docs/fleet.md, "A folder on another computer").

@@ -189,6 +189,8 @@ Em uma conta do Codex ou do Grok, a linha também dá a data da lista de modelos
 Em uma conta do Codex, ela diz a versão do Codex com que o Infinitary perguntou, qualquer modelo que sua conta oferece e que o Infinitary ainda não pode usar, e qualquer um que nunca funciona com uma conta do ChatGPT, como o GPT-5.5.
 Em uma conta do Claude, ela diz a versão do Claude Code que respondeu.
 Em qualquer conta, ela nomeia cada modelo novo no quadro de modelos e onde ele está, ou diz que não há modelos novos.
+Uma conta conectada em outro computador seu que executa trabalho oferece a mesma opção sob o nome desse computador, e a verificação acontece nesse computador.
+Se o Infinitary desse computador for mais antigo, a opção diz para você atualizar o Infinitary lá primeiro.
 
 ## Velocidade da tripulação {#crew-speed}
 

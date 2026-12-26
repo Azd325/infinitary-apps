@@ -249,6 +249,8 @@ it("keeps waiting for a sign-in's return through a replay, and stops at a reconn
 it.each<{
   what: string;
   channel: CoreInvokeChannel;
+  /** What the home lists beside the change, for a request that needs an earlier one too. */
+  lists?: string[];
   change: string;
   args: unknown[];
   plain?: unknown[];
@@ -278,6 +280,16 @@ it.each<{
     says: "Update Infinitary on MacBook Pro before checking for new models here.",
   },
   {
+    // docs/model-lists.md, "Checking one account now".
+    what: "a check for new models naming a computer that runs work",
+    channel: "inf:models:check",
+    lists: ["model-check"],
+    change: "model-check-on-computers",
+    args: ["acct-claude", "studio"],
+    plain: ["acct-claude"],
+    says: "Update Infinitary on MacBook Pro before checking for new models here.",
+  },
+  {
     what: "a file from the Crewmate tab",
     channel: "inf:task:steer",
     change: "crewmate-tab-files",
@@ -295,7 +307,7 @@ it.each<{
     says: "This message is too large to send to",
   },
 ])("refuses $what for an older home before sending it", async (row) => {
-  let changes: HomeLinkState["homeChanges"] = [];
+  let changes: HomeLinkState["homeChanges"] = row.lists ?? [];
   const { view, asked } = windowOfPro(() => ({ ok: true }), { changes: () => changes });
   const send = (args: unknown[]) => view.dispatch(row.channel, args);
   await expect(send(row.args)).rejects.toThrow(row.says);
@@ -305,7 +317,7 @@ it.each<{
     expect(asked).toEqual([{ channel: row.channel, args: row.plain }]);
   }
   asked.length = 0;
-  changes = [row.change];
+  changes = [...(row.lists ?? []), row.change];
   await send(row.args);
   expect(asked).toEqual([{ channel: row.channel, args: row.args }]);
 });
