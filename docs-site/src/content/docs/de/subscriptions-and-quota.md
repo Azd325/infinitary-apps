@@ -306,7 +306,9 @@ Lehnt dein Server die Einstellungen ab, die das **Denkaufwand-Profil** eines Mod
 Drück dort **Beim Prüfen ermitteln**, damit Speichern stattdessen eine vom Server beachtete Einstellung sucht; die **Cache-Aufbewahrung** steht dann auf **Keine**, weil die beantwortete Anfrage keine Cache-Einstellung gesendet hat.
 
 **Cache-Aufbewahrung** bietet nur die Optionen an, die das Protokoll des Modells und sein **Denkaufwand-Profil** erlauben, und eine Zeile darunter sagt, warum die übrigen aus sind.
-Auf Chat Completions oder Responses brauchen **Kurz** und **Lang** ein Profil, das dort zwischenspeichert, wobei der Server trotzdem von sich aus zwischenspeichern kann; auf Anthropic Messages braucht **Lang** ein Profil mit einem Cache von einer Stunde; ein gewähltes Profil, dem eine Option fehlt, sagt das.
+Wenn ein Gateway Claude-Modelle über Chat Completions bereitstellt, wähle **Kurz**: Claude speichert nur zwischen, was eine Anfrage markiert, und **Kurz** sendet diese Markierungen. Am Anfang steht **Keine**.
+**Speichern** prüft, ob dein Server die Markierungen annimmt; lehnt er sie ab, steht das unter **Cache-Aufbewahrung**, und **Auf „Keine“ stellen** schaltet sie aus.
+Auf Responses brauchen **Kurz** und **Lang** ein Profil, das dort zwischenspeichert, wobei der Server trotzdem von sich aus zwischenspeichern kann; auf Chat Completions und Anthropic Messages braucht **Lang** ein Profil mit einem Cache von einer Stunde; ein gewähltes Profil, dem eine Option fehlt, sagt das.
 
 ### Das Kontingent einer eigenen API {#a-custom-apis-allowance}
 

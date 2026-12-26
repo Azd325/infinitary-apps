@@ -124,7 +124,11 @@
     <string name="accountsCustomApiCacheProfileNoCaching">This profile does not offer Short or Long.</string>
     <string name="accountsCustomApiCacheProfileNoLong">This profile does not offer Long.</string>
     <string name="accountsCustomApiCacheProfileNoShort">This profile does not offer Short.</string>
+    <string name="accountsCustomApiCacheRefused">The server refused the cache marks Short sends, and answered without them.</string>
+    <string name="accountsCustomApiCacheRefusedSaid">The server refused the cache marks Short sends, and answered without them. It said: “%1$s”</string>
     <string name="accountsCustomApiCacheShort">Short</string>
+    <string name="accountsCustomApiCacheShortMarks">Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.</string>
+    <string name="accountsCustomApiCacheUseNone">Set to None</string>
     <string name="accountsCustomApiCancel">Cancel</string>
     <string name="accountsCustomApiCancelled">The check stopped before it finished. Press Save to try again.</string>
     <string name="accountsCustomApiCapabilityHint">Save checks the chosen profile and cache setting. Checks may incur charges; they do not prove reasoning or a cache hit. Your server may cache automatically, even with None. Model\'s own sends no reasoning setting, so the reasoning level you pick does not reach the model; some models still think at their own default.</string>

@@ -125,7 +125,11 @@
     <string name="accountsCustomApiCacheProfileNoCaching">Este perfil não oferece “Curta” nem “Longa”.</string>
     <string name="accountsCustomApiCacheProfileNoLong">Este perfil não oferece “Longa”.</string>
     <string name="accountsCustomApiCacheProfileNoShort">Este perfil não oferece “Curta”.</string>
+    <string name="accountsCustomApiCacheRefused">O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas.</string>
+    <string name="accountsCustomApiCacheRefusedSaid">O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas. Ele disse: “%1$s”</string>
     <string name="accountsCustomApiCacheShort">Curta</string>
+    <string name="accountsCustomApiCacheShortMarks">“Curta” marca as solicitações para o cache, o que o Claude precisa atrás de um gateway. Salvar verifica se o servidor aceita as marcas. “Longa” precisa de um perfil com cache de uma hora.</string>
+    <string name="accountsCustomApiCacheUseNone">Mudar para “Nenhuma”</string>
     <string name="accountsCustomApiCancel">Cancelar</string>
     <string name="accountsCustomApiCancelled">A verificação parou antes de terminar. Clique em Salvar para tentar de novo.</string>
     <string name="accountsCustomApiCapabilityHint">Salvar verifica o perfil e a configuração de cache escolhidos. As verificações podem gerar cobranças; elas não provam o raciocínio nem um acerto de cache. Seu servidor pode usar cache por conta própria, mesmo com “Nenhuma”. “Padrão do modelo” não envia configurações de raciocínio, então o nível de raciocínio que você escolhe não chega ao modelo; alguns modelos raciocinam mesmo assim, no padrão deles.</string>

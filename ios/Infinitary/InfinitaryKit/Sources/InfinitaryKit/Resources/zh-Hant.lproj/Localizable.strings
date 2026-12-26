@@ -117,7 +117,11 @@
 "accountsCustomApiCacheProfileNoCaching" = "此設定檔不提供「短」或「長」。";
 "accountsCustomApiCacheProfileNoLong" = "此設定檔不提供「長」。";
 "accountsCustomApiCacheProfileNoShort" = "此設定檔不提供「短」。";
+"accountsCustomApiCacheRefused" = "伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。";
+"accountsCustomApiCacheRefusedSaid" = "伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。它的回覆：「%1$@」";
 "accountsCustomApiCacheShort" = "短";
+"accountsCustomApiCacheShortMarks" = "「短」會為提示詞加上快取標記，閘道後方的 Claude 需要這些標記才會快取。「儲存」會檢查伺服器是否接受這些標記。「長」需要支援一小時快取的設定檔。";
+"accountsCustomApiCacheUseNone" = "改為「無」";
 "accountsCustomApiCancel" = "取消";
 "accountsCustomApiCancelled" = "檢查在完成前就停止了。按「儲存」再試一次。";
 "accountsCustomApiCapabilityHint" = "「儲存」會檢查所選的設定檔和快取設定。檢查可能產生費用；檢查結果不代表確實有推理或命中快取。即使選「無」，你的伺服器也可能自動快取。「模型預設」不會傳送推理設定，所以你選的推理等級不會傳給模型；有些模型仍會依自身預設進行推理。";

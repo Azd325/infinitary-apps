@@ -123,7 +123,11 @@
     <string name="accountsCustomApiCacheProfileNoCaching">Cấu hình này không có Ngắn hay Dài.</string>
     <string name="accountsCustomApiCacheProfileNoLong">Cấu hình này không có Dài.</string>
     <string name="accountsCustomApiCacheProfileNoShort">Cấu hình này không có Ngắn.</string>
+    <string name="accountsCustomApiCacheRefused">Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng.</string>
+    <string name="accountsCustomApiCacheRefusedSaid">Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng. Phản hồi: “%1$s”</string>
     <string name="accountsCustomApiCacheShort">Ngắn</string>
+    <string name="accountsCustomApiCacheShortMarks">Ngắn đánh dấu lời nhắc để lưu vào bộ nhớ đệm, điều mà Claude phía sau một cổng cần. Nhấn Lưu sẽ kiểm tra xem máy chủ có chấp nhận các dấu này không. Dài cần một cấu hình có bộ nhớ đệm một giờ.</string>
+    <string name="accountsCustomApiCacheUseNone">Đặt thành Không</string>
     <string name="accountsCustomApiCancel">Hủy</string>
     <string name="accountsCustomApiCancelled">Quá trình kiểm tra đã dừng trước khi hoàn tất. Nhấn Lưu để thử lại.</string>
     <string name="accountsCustomApiCapabilityHint">Nhấn Lưu sẽ kiểm tra cấu hình đã chọn và cài đặt bộ nhớ đệm. Quá trình kiểm tra có thể phát sinh chi phí; nó không chứng minh mô hình có suy luận hay có khớp bộ nhớ đệm. Máy chủ của bạn có thể tự lưu bộ nhớ đệm ngay cả khi chọn Không. Tùy chọn “Của riêng mô hình” không gửi cài đặt suy luận, nên mức suy luận bạn chọn sẽ không truyền tới mô hình; một số mô hình vẫn suy luận theo mặc định riêng của chúng.</string>

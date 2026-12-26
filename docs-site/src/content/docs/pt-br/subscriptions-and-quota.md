@@ -306,7 +306,9 @@ Se o seu servidor recusar as configurações que o **Perfil de raciocínio** de 
 Pressione **Detectar ao verificar** ali para que Salvar procure em vez disso uma configuração que o servidor respeite; a **Retenção de cache** passa então para **Nenhuma**, já que a solicitação respondida não enviou nenhuma configuração de cache.
 
 **Retenção de cache** oferece só as opções que o protocolo do modelo e seu **Perfil de raciocínio** permitem, e uma linha abaixo diz por que as outras estão desativadas.
-No Chat Completions ou no Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
+Quando um gateway oferece modelos do Claude pelo Chat Completions, escolha **Curta**: o Claude só guarda em cache o que uma solicitação marca, e **Curta** envia essas marcas. Ela começa em **Nenhuma**.
+**Salvar** verifica se o seu servidor aceita as marcas; se ele recusar, **Salvar** diz isso abaixo de **Retenção de cache**, e **Mudar para “Nenhuma”** as desativa.
+No Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Chat Completions e no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
 
 ### A franquia de uma API personalizada {#a-custom-apis-allowance}
 

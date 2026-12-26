@@ -53,6 +53,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | bring up to date | auf den neuesten Stand bringen | Replaces rebase and conflict; "kollidiert mit neuerer Arbeit" says what happened. |
 | builder (the crewmate whose change a review reads) | Ersteller | The crewmate whose change a review reads; "der Anbieter des Erstellers". |
 | built in place | direkt im Ordner gebaut | Says where the work happened without "in place" jargon. |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | Cache-Markierung | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalender, Drive, Docs, Tabellen | Google's own German names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | Anruf | Masculine; the same word as an integration's "Aufruf" would blur the two, so a voice call is always "Anruf". |
 | call (one request an integration action sends) | Aufruf | Masculine; "{place} hat den Aufruf gestoppt". |

@@ -306,7 +306,9 @@ Si tu servidor rechaza la configuración que envía el **Perfil de razonamiento*
 Pulsa ahí **Detectar al comprobar** para que Guardar busque en su lugar un ajuste que el servidor respete; la **Retención de caché** pasa entonces a **Ninguna**, porque la solicitud respondida no envió ningún ajuste de caché.
 
 **Retención de caché** ofrece solo las opciones que permiten el protocolo del modelo y su **Perfil de razonamiento**, y una línea debajo dice por qué las demás están desactivadas.
-En Chat Completions o Responses, **Corta** y **Larga** necesitan un perfil que use caché ahí, aunque el servidor puede usar caché por su cuenta; en Anthropic Messages, **Larga** necesita un perfil con caché de una hora; un perfil elegido al que le falta una opción lo dice.
+Cuando una puerta de enlace ofrece modelos de Claude por Chat Completions, elige **Corta**: Claude solo guarda en caché lo que una solicitud marca, y **Corta** envía esas marcas. Empieza en **Ninguna**.
+**Guardar** comprueba que tu servidor acepta las marcas; si las rechaza, **Guardar** lo dice debajo de **Retención de caché**, y **Cambiar a «Ninguna»** las desactiva.
+En Responses, **Corta** y **Larga** necesitan un perfil que use caché ahí, aunque el servidor puede usar caché por su cuenta; en Chat Completions y Anthropic Messages, **Larga** necesita un perfil con caché de una hora; un perfil elegido al que le falta una opción lo dice.
 
 ### La asignación de una API personalizada {#a-custom-apis-allowance}
 

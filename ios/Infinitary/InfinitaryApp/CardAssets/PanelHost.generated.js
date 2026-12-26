@@ -11083,6 +11083,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This profile does not offer Short.`;
   }
+  function accountsCustomApiCacheRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها.`;
+      case "cs":
+        return `Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich.`;
+      case "de":
+        return `Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet.`;
+      case "es":
+        return `El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas.`;
+      case "fr":
+        return `Le serveur a refusé les repères de cache qu’envoie « Courte », et a répondu sans eux.`;
+      case "ja":
+        return `サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。`;
+      case "ko":
+        return `서버가 ‘짧게’가 보내는 캐시 표시를 거부했고, 그 표시 없이는 응답했어요.`;
+      case "pl":
+        return `Serwer odrzucił oznaczenia pamięci podręcznej, które wysyła „Krótkie”, i odpowiedział bez nich.`;
+      case "pt-BR":
+        return `O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas.`;
+      case "ru":
+        return `Сервер отклонил отметки кеша, которые отправляет вариант «Короткое», и ответил без них.`;
+      case "vi":
+        return `Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng.`;
+      case "zh-Hans":
+        return `服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。`;
+      case "zh-Hant":
+        return `伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé çáçĥé ɱáŕķš Šĥöŕţ šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server refused the cache marks Short sends, and answered without them.‬`;
+    }
+    return `The server refused the cache marks Short sends, and answered without them.`;
+  }
+  function accountsCustomApiCacheRefusedSaid(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها. قال: «${reason}»`;
+      case "cs":
+        return `Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich. Uvedl: „${reason}“`;
+      case "de":
+        return `Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet. Er sagt: „${reason}“`;
+      case "es":
+        return `El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas. Dijo: «${reason}»`;
+      case "fr":
+        return `Le serveur a refusé les repères de cache qu’envoie « Courte », et a répondu sans eux. Il a répondu : « ${reason} »`;
+      case "ja":
+        return `サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。理由:「${reason}」`;
+      case "ko":
+        return `서버가 ‘짧게’가 보내는 캐시 표시를 거부했고, 그 표시 없이는 응답했어요. 서버의 답: "${reason}"`;
+      case "pl":
+        return `Serwer odrzucił oznaczenia pamięci podręcznej, które wysyła „Krótkie”, i odpowiedział bez nich. Jego odpowiedź: „${reason}”`;
+      case "pt-BR":
+        return `O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas. Ele disse: “${reason}”`;
+      case "ru":
+        return `Сервер отклонил отметки кеша, которые отправляет вариант «Короткое», и ответил без них. Ответ сервера: «${reason}»`;
+      case "vi":
+        return `Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng. Phản hồi: “${reason}”`;
+      case "zh-Hans":
+        return `服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。它的回复：“${reason}”`;
+      case "zh-Hant":
+        return `伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。它的回覆：「${reason}」`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé çáçĥé ɱáŕķš Šĥöŕţ šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. Îţ šáîð: “${reason}” ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server refused the cache marks Short sends, and answered without them. It said: “‬${reason}‮”‬`;
+    }
+    return `The server refused the cache marks Short sends, and answered without them. It said: “${reason}”`;
+  }
   function accountsCustomApiCacheShort() {
     switch (currentLanguage()) {
       case "ar":
@@ -11117,6 +11188,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Short‬`;
     }
     return `Short`;
+  }
+  function accountsCustomApiCacheShortMarks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يضع «قصير» علامات على الطلبات لحفظها في الذاكرة المؤقتة، وهو ما يحتاجه Claude خلف بوابة. ويفحص الحفظ قبول الخادم لهذه العلامات. ويحتاج «طويل» إلى ملف يدعم ذاكرة مؤقتة لمدة ساعة.`;
+      case "cs":
+        return `Volba „Krátké“ označí požadavky k uložení do mezipaměti, což Claude za bránou potřebuje. Uložení ověří, že server značky přijímá. Volba „Dlouhé“ vyžaduje profil s hodinovou mezipamětí.`;
+      case "de":
+        return `„Kurz“ markiert Anfragen zum Zwischenspeichern, was Claude hinter einem Gateway braucht. Speichern prüft, ob der Server die Markierungen annimmt. „Lang“ braucht ein Profil mit einem Cache von einer Stunde.`;
+      case "es":
+        return `«Corta» marca las solicitudes para guardarlas en caché, algo que Claude necesita detrás de una puerta de enlace. Guardar comprueba que el servidor acepta las marcas. «Larga» necesita un perfil con caché de una hora.`;
+      case "fr":
+        return `« Courte » pose des repères de cache sur les requêtes, ce dont Claude a besoin derrière une passerelle. Enregistrer vérifie que le serveur accepte ces repères. « Longue » demande un profil avec un cache d’une heure.`;
+      case "ja":
+        return `「短」はプロンプトにキャッシュ用の印を付けます。ゲートウェイの先にある Claude のキャッシュにはこの印が必要です。「保存」で、サーバーがこの印を受け付けるかどうかをチェックします。「長」には、1時間キャッシュするプロファイルが必要です。`;
+      case "ko":
+        return `‘짧게’는 프롬프트에 캐시 표시를 붙여요. 게이트웨이 뒤에 있는 Claude가 캐시하려면 이 표시가 필요해요. 저장하면 서버가 표시를 받아들이는지 확인해요. ‘길게’를 쓰려면 1시간 캐시를 지원하는 프로필이 필요해요.`;
+      case "pl":
+        return `„Krótkie” oznacza zapytania do zapisania w pamięci podręcznej, czego potrzebuje Claude za bramą. „Zapisz” sprawdza, czy serwer przyjmuje te oznaczenia. „Długie” wymaga profilu z godzinną pamięcią podręczną.`;
+      case "pt-BR":
+        return `“Curta” marca as solicitações para o cache, o que o Claude precisa atrás de um gateway. Salvar verifica se o servidor aceita as marcas. “Longa” precisa de um perfil com cache de uma hora.`;
+      case "ru":
+        return `Вариант «Короткое» помечает запросы для кеширования: это нужно Claude за шлюзом. «Сохранить» проверяет, что сервер принимает эти отметки. Для варианта «Долгое» нужен профиль с кешем на один час.`;
+      case "vi":
+        return `Ngắn đánh dấu lời nhắc để lưu vào bộ nhớ đệm, điều mà Claude phía sau một cổng cần. Nhấn Lưu sẽ kiểm tra xem máy chủ có chấp nhận các dấu này không. Dài cần một cấu hình có bộ nhớ đệm một giờ.`;
+      case "zh-Hans":
+        return `“短”会给提示词加上缓存标记，网关后面的 Claude 需要这些标记才会缓存。“保存”会检查服务器是否接受这些标记。“长”需要一个支持一小时缓存的推理配置。`;
+      case "zh-Hant":
+        return `「短」會為提示詞加上快取標記，閘道後方的 Claude 需要這些標記才會快取。「儲存」會檢查伺服器是否接受這些標記。「長」需要支援一小時快取的設定檔。`;
+      case "en-XA":
+        return `[Šĥöŕţ ɱáŕķš þŕöɱþţš ƒöŕ çáçĥîñĝ, ŵĥîçĥ Çļáûðé ƀéĥîñð á ĝáţéŵáý ñééðš. Šáṽé çĥéçķš ţĥáţ ţĥé šéŕṽéŕ áççéþţš ţĥé ɱáŕķš. Ļöñĝ ñééðš á þŕöƒîļé ŵîţĥ á öñé-ĥöûŕ çáçĥé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.‬`;
+    }
+    return `Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.`;
+  }
+  function accountsCustomApiCacheUseNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التبديل إلى «لا شيء»`;
+      case "cs":
+        return `Nastavit na „Žádné“`;
+      case "de":
+        return `Auf „Keine“ stellen`;
+      case "es":
+        return `Cambiar a «Ninguna»`;
+      case "fr":
+        return `Passer à « Aucune »`;
+      case "ja":
+        return `「なし」にする`;
+      case "ko":
+        return `‘없음’으로 바꾸기`;
+      case "pl":
+        return `Ustaw „Brak”`;
+      case "pt-BR":
+        return `Mudar para “Nenhuma”`;
+      case "ru":
+        return `Выбрать «Нет»`;
+      case "vi":
+        return `Đặt thành Không`;
+      case "zh-Hans":
+        return `改为“无”`;
+      case "zh-Hant":
+        return `改為「無」`;
+      case "en-XA":
+        return `[Šéţ ţö Ñöñé ~~~~]`;
+      case "ar-XB":
+        return `‮Set to None‬`;
+    }
+    return `Set to None`;
   }
   function accountsCustomApiCancel() {
     switch (currentLanguage()) {
@@ -343777,7 +343918,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiCacheProfileNoCaching,
     accountsCustomApiCacheProfileNoLong,
     accountsCustomApiCacheProfileNoShort,
+    accountsCustomApiCacheRefused,
+    accountsCustomApiCacheRefusedSaid,
     accountsCustomApiCacheShort,
+    accountsCustomApiCacheShortMarks,
+    accountsCustomApiCacheUseNone,
     accountsCustomApiCancel,
     accountsCustomApiCancelled,
     accountsCustomApiCapabilityHint,
@@ -352519,7 +352664,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiCacheProfileNoCaching": [],
     "accountsCustomApiCacheProfileNoLong": [],
     "accountsCustomApiCacheProfileNoShort": [],
+    "accountsCustomApiCacheRefused": [],
+    "accountsCustomApiCacheRefusedSaid": ["reason"],
     "accountsCustomApiCacheShort": [],
+    "accountsCustomApiCacheShortMarks": [],
+    "accountsCustomApiCacheUseNone": [],
     "accountsCustomApiCancel": [],
     "accountsCustomApiCancelled": [],
     "accountsCustomApiCapabilityHint": [],
@@ -375754,6 +375903,12 @@ ${FRAME_KEYBOARD_SCRIPT}
          * request was refused with a 4xx, and answered without reasoning or cache.
          */
         settingsRefused: literal(true).optional(),
+        /**
+         * The server refused the cache marks a Chat line with no catalog profile
+         * sends: a check request was refused with a 4xx, and the same request
+         * without them was answered.
+         */
+        cacheRefused: literal(true).optional(),
         /** The check ran out of time at this reasoning level, after the ones before it passed. */
         timedOutAt: customCheckTimeoutSchema.optional()
       })

@@ -49,6 +49,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | budget (an account's spending budget) | 預算 / 支出預算 | An amount in US dollars per day, week or month; kept apart from 額度 (a plan's allowance). |
 | builder (the crewmate whose change a review reads) | 建置者 | The crewmate whose change a review reads; 建置者的供應商. |
 | built in place | 就地建置 | Taiwan writes 建置 for build, not 構建. |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 快取標記 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日曆、雲端硬碟、文件、試算表 | Google's own Taiwan names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 通話 | Kept apart from 呼叫, one request an integration sends. |
 | call (one request an integration action sends) | 呼叫 | 「停止了這次呼叫」. |

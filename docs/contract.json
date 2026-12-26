@@ -35655,6 +35655,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "cacheRefused": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "timedOutAt": {
                                   "type": "object",
                                   "properties": {
@@ -38180,6 +38184,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "cacheRefused": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "timedOutAt": {
                       "type": "object",
                       "properties": {
@@ -38865,6 +38873,10 @@
                   "maximum": 9007199254740991
                 },
                 "settingsRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "cacheRefused": {
                   "type": "boolean",
                   "const": true
                 },
@@ -39562,6 +39574,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "cacheRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "timedOutAt": {
                   "type": "object",
                   "properties": {
@@ -40148,6 +40164,10 @@
                   "maximum": 9007199254740991
                 },
                 "settingsRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "cacheRefused": {
                   "type": "boolean",
                   "const": true
                 },
@@ -61054,6 +61074,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "cacheRefused": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "timedOutAt": {
                       "type": "object",
                       "properties": {
@@ -62167,6 +62191,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "cacheRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "timedOutAt": {
                   "type": "object",
                   "properties": {
@@ -62754,6 +62782,10 @@
                   "maximum": 9007199254740991
                 },
                 "settingsRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "cacheRefused": {
                   "type": "boolean",
                   "const": true
                 },
@@ -63445,6 +63477,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "cacheRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "timedOutAt": {
                   "type": "object",
                   "properties": {
@@ -64029,6 +64065,10 @@
                   "maximum": 9007199254740991
                 },
                 "settingsRefused": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "cacheRefused": {
                   "type": "boolean",
                   "const": true
                 },
@@ -65478,6 +65518,10 @@
                     "maximum": 9007199254740991
                   },
                   "settingsRefused": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "cacheRefused": {
                     "type": "boolean",
                     "const": true
                   },
@@ -192678,6 +192722,10 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "cacheRefused": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "timedOutAt": {
                             "type": "object",
                             "properties": {
@@ -216056,6 +216104,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "cacheRefused": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "timedOutAt": {
                                   "type": "object",
                                   "properties": {
@@ -219085,6 +219137,10 @@
                                   "maximum": 9007199254740991
                                 },
                                 "settingsRefused": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "cacheRefused": {
                                   "type": "boolean",
                                   "const": true
                                 },
@@ -225428,6 +225484,10 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "cacheRefused": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "timedOutAt": {
                           "type": "object",
                           "properties": {
@@ -227700,6 +227760,10 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "cacheRefused": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "timedOutAt": {
                         "type": "object",
                         "properties": {
@@ -228381,6 +228445,10 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "cacheRefused": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "timedOutAt": {
                     "type": "object",
                     "properties": {
@@ -229056,6 +229124,10 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "cacheRefused": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "timedOutAt": {
                     "type": "object",
                     "properties": {
@@ -229635,6 +229707,10 @@
                     "maximum": 9007199254740991
                   },
                   "settingsRefused": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "cacheRefused": {
                     "type": "boolean",
                     "const": true
                   },

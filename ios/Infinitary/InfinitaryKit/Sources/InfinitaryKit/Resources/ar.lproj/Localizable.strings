@@ -117,7 +117,11 @@
 "accountsCustomApiCacheProfileNoCaching" = "هذا الملف لا يوفّر «قصير» ولا «طويل».";
 "accountsCustomApiCacheProfileNoLong" = "هذا الملف لا يوفّر «طويل».";
 "accountsCustomApiCacheProfileNoShort" = "هذا الملف لا يوفّر «قصير».";
+"accountsCustomApiCacheRefused" = "رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها.";
+"accountsCustomApiCacheRefusedSaid" = "رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها. قال: «%1$@»";
 "accountsCustomApiCacheShort" = "قصير";
+"accountsCustomApiCacheShortMarks" = "يضع «قصير» علامات على الطلبات لحفظها في الذاكرة المؤقتة، وهو ما يحتاجه Claude خلف بوابة. ويفحص الحفظ قبول الخادم لهذه العلامات. ويحتاج «طويل» إلى ملف يدعم ذاكرة مؤقتة لمدة ساعة.";
+"accountsCustomApiCacheUseNone" = "التبديل إلى «لا شيء»";
 "accountsCustomApiCancel" = "إلغاء";
 "accountsCustomApiCancelled" = "توقف الفحص قبل أن يكتمل. اضغط «حفظ» لتحاول مرة أخرى.";
 "accountsCustomApiCapabilityHint" = "يفحص الحفظ الملف المختار وإعداد الذاكرة المؤقتة. قد تترتب على الفحوصات رسوم، ولا تُثبت الاستدلال ولا الاستفادة من الذاكرة المؤقتة. قد يستخدم خادمك الذاكرة المؤقتة تلقائيًا، حتى مع «لا شيء». «افتراضي النموذج» لا يرسل أي إعدادات استدلال، لذا لا يصل مستوى الاستدلال الذي تختاره إلى النموذج، وبعض النماذج تستدل رغم ذلك وفق إعدادها الافتراضي.";

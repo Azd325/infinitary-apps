@@ -36,6 +36,8 @@ export type PlacedFailure = {
   askCertificate?: boolean;
   /** On the row, at its Reasoning field: the server refused the settings its profile sends. */
   reasoning?: true;
+  /** On the row, at its Cache retention field: the server refused the marks Short sends. */
+  cache?: true;
 };
 
 export type FailureContext = {
@@ -67,6 +69,8 @@ export type FailureContext = {
   certificate?: CustomCertificateRefusal;
   /** `server`: the check was answered without the profile's reasoning and cache fields. */
   settingsRefused?: boolean;
+  /** `server`: the check was answered without the line's cache marks. */
+  cacheRefused?: boolean;
   /** The line's profile, by id; `profiles` gives the name the form shows for it. */
   profile?: string;
   profiles?: readonly CustomCapabilityProfile[];
@@ -271,6 +275,14 @@ export function placeCustomApiFailure(
             : m.accountsCustomApiProfileRefused({ profile }),
         };
       }
+      if (check && context.cacheRefused)
+        return {
+          at: "row",
+          cache: true,
+          text: context.reason
+            ? m.accountsCustomApiCacheRefusedSaid({ reason: context.reason })
+            : m.accountsCustomApiCacheRefused(),
+        };
       // A 4xx is the server's answer, not a passing trouble: no retry is offered.
       if (context.status !== undefined && context.status >= 400 && context.status < 500)
         return {

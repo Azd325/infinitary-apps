@@ -117,7 +117,11 @@
 "accountsCustomApiCacheProfileNoCaching" = "Dieses Profil bietet weder „Kurz“ noch „Lang“ an.";
 "accountsCustomApiCacheProfileNoLong" = "Dieses Profil bietet „Lang“ nicht an.";
 "accountsCustomApiCacheProfileNoShort" = "Dieses Profil bietet „Kurz“ nicht an.";
+"accountsCustomApiCacheRefused" = "Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet.";
+"accountsCustomApiCacheRefusedSaid" = "Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet. Er sagt: „%1$@“";
 "accountsCustomApiCacheShort" = "Kurz";
+"accountsCustomApiCacheShortMarks" = "„Kurz“ markiert Anfragen zum Zwischenspeichern, was Claude hinter einem Gateway braucht. Speichern prüft, ob der Server die Markierungen annimmt. „Lang“ braucht ein Profil mit einem Cache von einer Stunde.";
+"accountsCustomApiCacheUseNone" = "Auf „Keine“ stellen";
 "accountsCustomApiCancel" = "Abbrechen";
 "accountsCustomApiCancelled" = "Die Prüfung wurde vor dem Ende abgebrochen. Drück auf Speichern, um es noch einmal zu versuchen.";
 "accountsCustomApiCapabilityHint" = "Speichern prüft das gewählte Profil und die Cache-Einstellung. Prüfungen können Kosten verursachen; sie beweisen weder Denkaufwand noch einen Cache-Treffer. Dein Server kann auch bei „Keine“ automatisch zwischenspeichern. „Modellstandard“ sendet keine Denkaufwand-Einstellung, also erreicht der Denkaufwand, den du wählst, das Modell nicht; manche Modelle denken trotzdem mit ihrem eigenen Standard.";

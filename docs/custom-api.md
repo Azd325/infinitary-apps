@@ -311,7 +311,20 @@ Model's own sends no reasoning settings, so the model reasons at its own default
 The form's option reads Model's own · nothing sent, and the hint under it says the reasoning level picked for the crew does not reach the model.
 Such a model reports `{ levels: [], fixed: "default" }` and its sessions open at `default`, so the Models board and a task's recorded reasoning read Model's own, never None (`isUnprofiledCustomModel`, `piReasoningCapabilities`, `clampThinkingLevel`).
 Cache retention starts at None, including existing connections; a model on Anthropic Messages starts at Short, Pi's own default (`customDefaultCacheRetention`), with or without a profile.
-A Messages model with no profile may choose None or Short; Long needs a profile that supports it.
+A Messages or Chat model with no profile may choose None or Short; Long needs a profile that supports it.
+On Chat,
+Short with no profile sends Claude's own marks (Pi's `cacheControlFormat: "anthropic"`),
+since a gateway in front of Claude,
+such as LiteLLM,
+caches only what a request marks;
+`customPiModel` adds the format when the request is built,
+never in the saved snapshot,
+so a line saved before needs no new check.
+Reasoning that Find found or a file states counts as no profile there:
+`customCacheRetentions` reads its protocol's own options,
+whatever the snapshot's saved list says,
+while a catalog profile's list decides for its line.
+Nothing reads a model's name to guess that it is Claude, since a gateway can name a model anything; the person or the connection file asks.
 Pi puts `cache_control` on the system prompt, the last tool and the last message, and reads `cache_read_input_tokens` and `cache_creation_input_tokens`; the presence observer counts those names, so neither count is reported as unknown.
 A selected compatible Pi catalog profile supplies its reasoning capability, level mapping and protocol compatibility, never its address, key, protocol or model ID; its limits are only offered to a line the server left unsized, and fill it only on the person's press ("Setup, models and selection").
 On Anthropic Messages the captured compatibility drops Pi's per-message effort, per-message system and mid-conversation tool flags (`supportsMidConvoEffort`, `supportsMidConvoSystemMessages`, `supportsMidConvoToolChanges`): Pi sends those fields only behind its `anthropic-beta` header, which the connection never forwards, so Anthropic and a gateway in front of it refuse them (`messages.1.output_config: Extra inputs are not permitted`); each level then goes as the top-level `output_config.effort`.
@@ -325,13 +338,32 @@ The request is pi.dev's unauthenticated one, at most every 4h, and the fetched c
 The form uses the same typed reader locally or on the computer that runs work.
 Only cache retentions that profile supports are offered.
 The options a line's protocol and profile do not allow stay listed but off, and one line under the field names what would turn them on (`customCacheReason`, `CustomCacheField`).
-On Chat Completions or Responses with no profile, Short and Long need a profile that caches on that protocol, and the line adds that the server may still cache on its own; on Messages with no profile, Long needs a profile with a one-hour cache; a picked profile that lacks an option says it does not offer it; a field with nothing off shows no line.
+On Chat Completions with no profile,
+the line says Short marks prompts for caching,
+which Claude behind a gateway needs,
+that Save checks the server accepts the marks,
+and that Long needs a profile with a one-hour cache;
+on Responses with no profile,
+Short and Long need a profile that caches there,
+and the line adds that the server may still cache on its own;
+on Messages with no profile,
+Long needs a profile with a one-hour cache;
+a picked profile that lacks an option says it does not offer it;
+a field with nothing off shows no line.
 Save captures the profile and checks a synthetic tool/result roundtrip at every level the existing reasoning selector can offer, plus the optional picture request.
 The notice names possible charges, automatic server caching and the difference between accepted options and actual reasoning/cache hits.
 A successful ordinary check proves interoperability, not that reasoning ran or a cache hit occurred.
 When a catalog profile's first check request is refused with a 4xx server answer, the check asks once more with no reasoning setting and no cache field.
 If that request is answered, the failure stays a failure but carries `settingsRefused`, and the form tells it at the line's Reasoning field, naming the profile and the server's words, with one **Find when checking** press that also sets cache retention to None, as that answered request sent none.
 The profile stays picked until the person presses; a refusal of the plain request, or of any other failure, is told as before.
+When a request of a Chat line at Short with no catalog profile is refused with a 4xx,
+the check asks that same request once more without the marks,
+whichever request it was,
+since a server may take a marked prompt and refuse a marked tool result.
+If that request is answered,
+the failure carries `cacheRefused`,
+and the form tells it at the line's Cache retention field with the server's words and one **Set to None** press;
+the field stays at Short until the person presses.
 For **Find when checking**, a checked Save compares the first unprofiled reply with one short request per way: Chat tries effort, chat-template switch, top-level switch and DeepSeek switch, in that order; Responses and Messages try their native setting.
 It keeps the first way that visibly stops reasoning at None or starts it at High, and passes the check at every offered level.
 When the server's list names levels for the model, in the draft's last reading of it on Fetch from server or Save, the form says **Server lists** and those levels under the line's Reasoning setting.
@@ -523,6 +555,12 @@ The key and secret values stay on this computer; each computer approves for itse
 A model's check sends a picture only when its `input` names `image`.
 
 ### Request fields
+
+Pi's `compat.cacheControlFormat: "anthropic"` on `openai-completions` turns Short on for a model whose `infinitary.cacheRetention` says nothing,
+as Pi itself caches short wherever the file names it;
+a stated retention wins,
+None included.
+On another protocol, with another value, or beside a `reasoningProfile`, which decides its own format, the key is listed as not used.
 
 A model keeps three of Pi's own request settings, saved on the model as `requestFields` (`customRequestFieldsSchema`, `src/shared/customApi.ts`):
 

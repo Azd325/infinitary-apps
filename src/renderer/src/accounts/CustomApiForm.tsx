@@ -873,7 +873,13 @@ export function CustomApiForm({
               if (placed.at === "row")
                 rows[row.uiId] = {
                   text: placed.text,
-                  at: placed.reasoning ? "reasoning" : category === "limits" ? "sizes" : "model",
+                  at: placed.reasoning
+                    ? "reasoning"
+                    : placed.cache
+                      ? "cache"
+                      : category === "limits"
+                        ? "sizes"
+                        : "model",
                 };
               // Checks still in flight when one stops may fail the same way; the first says why.
               else if (!stopped) {

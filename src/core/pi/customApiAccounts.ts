@@ -878,9 +878,7 @@ export class CustomApiAccountOwner {
           ? live.stored.capabilities?.[model.id]
           : capabilitiesOf(input, model, catalog);
         const retention = model.cacheRetention ?? customDefaultCacheRetention(input.protocol);
-        if (
-          !(snapshot?.cacheRetentions ?? customCacheRetentions(input.protocol)).includes(retention)
-        )
+        if (!customCacheRetentions(input.protocol, snapshot).includes(retention))
           throw new CustomApiError("incompatible");
         if (snapshot) capabilities[model.id] = snapshot;
         models.push(model);
@@ -1220,6 +1218,7 @@ export class CustomApiAccountOwner {
           ...(failure?.reason ? { reason: failure.reason } : {}),
           ...(failure?.retryAfterMs !== undefined ? { retryAfterMs: failure.retryAfterMs } : {}),
           ...(failure?.settingsRefused ? { settingsRefused: true as const } : {}),
+          ...(failure?.cacheRefused ? { cacheRefused: true as const } : {}),
           ...(failure?.timedOutAt ? { timedOutAt: { ...failure.timedOutAt } } : {}),
         };
       }),
@@ -1329,7 +1328,7 @@ function capabilitiesOf(
     : model.statedReasoning
       ? customStatedCapabilities(protocol, model.statedReasoning)
       : undefined;
-  if (!(snapshot?.cacheRetentions ?? customCacheRetentions(protocol)).includes(retention))
+  if (!customCacheRetentions(protocol, snapshot).includes(retention))
     throw new CustomApiError("incompatible");
   return snapshot;
 }

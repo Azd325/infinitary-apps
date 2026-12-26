@@ -306,7 +306,9 @@ If your server refuses the settings a model's **Reasoning profile** sends but an
 Press **Find when checking** there to let Save look for a setting the server follows instead; **Cache retention** then turns to **None**, since the answered request sent no cache setting.
 
 **Cache retention** offers only the options the model's protocol and **Reasoning profile** allow, and a line under it says why the others are off.
-On Chat Completions or Responses, **Short** and **Long** need a profile that caches there, though the server may still cache on its own; on Anthropic Messages, **Long** needs a profile with a one-hour cache; a picked profile that lacks an option says so.
+When a gateway serves Claude models over Chat Completions, pick **Short**: Claude caches only what a request marks, and **Short** sends those marks. It starts at **None**.
+**Save** checks that your server accepts the marks; if it refuses them, **Save** says so under **Cache retention**, and **Set to None** turns them off.
+On Responses, **Short** and **Long** need a profile that caches there, though the server may still cache on its own; on Chat Completions and Anthropic Messages, **Long** needs a profile with a one-hour cache; a picked profile that lacks an option says so.
 
 ### A custom API's allowance
 

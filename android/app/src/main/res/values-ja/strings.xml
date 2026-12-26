@@ -123,7 +123,11 @@
     <string name="accountsCustomApiCacheProfileNoCaching">このプロファイルには「短」も「長」もありません。</string>
     <string name="accountsCustomApiCacheProfileNoLong">このプロファイルには「長」がありません。</string>
     <string name="accountsCustomApiCacheProfileNoShort">このプロファイルには「短」がありません。</string>
+    <string name="accountsCustomApiCacheRefused">サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。</string>
+    <string name="accountsCustomApiCacheRefusedSaid">サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。理由:「%1$s」</string>
     <string name="accountsCustomApiCacheShort">短</string>
+    <string name="accountsCustomApiCacheShortMarks">「短」はプロンプトにキャッシュ用の印を付けます。ゲートウェイの先にある Claude のキャッシュにはこの印が必要です。「保存」で、サーバーがこの印を受け付けるかどうかをチェックします。「長」には、1時間キャッシュするプロファイルが必要です。</string>
+    <string name="accountsCustomApiCacheUseNone">「なし」にする</string>
     <string name="accountsCustomApiCancel">キャンセル</string>
     <string name="accountsCustomApiCancelled">チェックが完了前に停止しました。「保存」を押してもう一度お試しください。</string>
     <string name="accountsCustomApiCapabilityHint">「保存」で、選んだプロファイルとキャッシュ設定をチェックします。チェックには料金がかかることがあり、推論やキャッシュヒットを証明するものではありません。「なし」でも、サーバーが自動でキャッシュすることがあります。「モデルの既定値」では推論の設定を送らないため、選んだ推論レベルはモデルに届きません。モデルによっては、それでも既定の設定で推論します。</string>

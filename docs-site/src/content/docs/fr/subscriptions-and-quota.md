@@ -306,7 +306,9 @@ Si votre serveur refuse les réglages qu’envoie le **Profil de raisonnement** 
 Appuyez alors sur **Détecter lors de la vérification** pour rechercher plutôt un réglage que le serveur respecte ; la **Conservation du cache** passe alors à **Aucune**, car la requête qui a reçu une réponse n’envoyait aucun réglage de cache.
 
 **Conservation du cache** ne propose que les options que permettent le protocole du modèle et son **Profil de raisonnement**, et une ligne en dessous dit pourquoi les autres sont désactivées.
-Sur Chat Completions ou Responses, **Courte** et **Longue** demandent un profil qui y met en cache, même si le serveur peut mettre en cache de lui-même ; sur Anthropic Messages, **Longue** demande un profil avec un cache d’une heure ; un profil choisi auquel manque une option le dit.
+Quand une passerelle sert des modèles Claude par Chat Completions, choisissez **Courte** : Claude ne met en cache que ce qu’une requête repère, et **Courte** envoie ces repères. Le réglage commence à **Aucune**.
+**Enregistrer** vérifie que votre serveur accepte ces repères ; s’il les refuse, **Enregistrer** le dit sous **Conservation du cache**, et **Passer à « Aucune »** les désactive.
+Sur Responses, **Courte** et **Longue** demandent un profil qui y met en cache, même si le serveur peut mettre en cache de lui-même ; sur Chat Completions et Anthropic Messages, **Longue** demande un profil avec un cache d’une heure ; un profil choisi auquel manque une option le dit.
 
 ### L’allocation d’une API personnalisée {#a-custom-apis-allowance}
 

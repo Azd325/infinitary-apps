@@ -126,7 +126,11 @@
     <string name="accountsCustomApiCacheProfileNoCaching">Tento profil nenabízí „Krátké“ ani „Dlouhé“.</string>
     <string name="accountsCustomApiCacheProfileNoLong">Tento profil nenabízí „Dlouhé“.</string>
     <string name="accountsCustomApiCacheProfileNoShort">Tento profil nenabízí „Krátké“.</string>
+    <string name="accountsCustomApiCacheRefused">Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich.</string>
+    <string name="accountsCustomApiCacheRefusedSaid">Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich. Uvedl: „%1$s“</string>
     <string name="accountsCustomApiCacheShort">Krátké</string>
+    <string name="accountsCustomApiCacheShortMarks">Volba „Krátké“ označí požadavky k uložení do mezipaměti, což Claude za bránou potřebuje. Uložení ověří, že server značky přijímá. Volba „Dlouhé“ vyžaduje profil s hodinovou mezipamětí.</string>
+    <string name="accountsCustomApiCacheUseNone">Nastavit na „Žádné“</string>
     <string name="accountsCustomApiCancel">Zrušit</string>
     <string name="accountsCustomApiCancelled">Ověření se zastavilo dřív, než skončilo. Chcete-li to zkusit znovu, stiskněte Uložit.</string>
     <string name="accountsCustomApiCapabilityHint">Uložení ověří zvolený profil a nastavení mezipaměti. Ověření může být zpoplatněno; neprokazuje uvažování ani zásah mezipaměti. Váš server může ukládat do mezipaměti automaticky, i při volbě „Žádné“. Volba „Podle modelu“ neposílá žádné nastavení uvažování, takže zvolená úroveň uvažování se k modelu nedostane; některé modely přesto uvažují podle vlastního výchozího nastavení.</string>

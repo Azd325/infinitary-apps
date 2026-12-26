@@ -117,7 +117,11 @@
 "accountsCustomApiCacheProfileNoCaching" = "このプロファイルには「短」も「長」もありません。";
 "accountsCustomApiCacheProfileNoLong" = "このプロファイルには「長」がありません。";
 "accountsCustomApiCacheProfileNoShort" = "このプロファイルには「短」がありません。";
+"accountsCustomApiCacheRefused" = "サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。";
+"accountsCustomApiCacheRefusedSaid" = "サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。理由:「%1$@」";
 "accountsCustomApiCacheShort" = "短";
+"accountsCustomApiCacheShortMarks" = "「短」はプロンプトにキャッシュ用の印を付けます。ゲートウェイの先にある Claude のキャッシュにはこの印が必要です。「保存」で、サーバーがこの印を受け付けるかどうかをチェックします。「長」には、1時間キャッシュするプロファイルが必要です。";
+"accountsCustomApiCacheUseNone" = "「なし」にする";
 "accountsCustomApiCancel" = "キャンセル";
 "accountsCustomApiCancelled" = "チェックが完了前に停止しました。「保存」を押してもう一度お試しください。";
 "accountsCustomApiCapabilityHint" = "「保存」で、選んだプロファイルとキャッシュ設定をチェックします。チェックには料金がかかることがあり、推論やキャッシュヒットを証明するものではありません。「なし」でも、サーバーが自動でキャッシュすることがあります。「モデルの既定値」では推論の設定を送らないため、選んだ推論レベルはモデルに届きません。モデルによっては、それでも既定の設定で推論します。";

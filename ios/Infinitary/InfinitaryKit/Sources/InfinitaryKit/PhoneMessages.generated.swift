@@ -123,7 +123,11 @@ public enum PhoneMessages {
     public static func `accountsCustomApiCacheProfileNoCaching`() -> String { PhoneWords.format("accountsCustomApiCacheProfileNoCaching", []) }
     public static func `accountsCustomApiCacheProfileNoLong`() -> String { PhoneWords.format("accountsCustomApiCacheProfileNoLong", []) }
     public static func `accountsCustomApiCacheProfileNoShort`() -> String { PhoneWords.format("accountsCustomApiCacheProfileNoShort", []) }
+    public static func `accountsCustomApiCacheRefused`() -> String { PhoneWords.format("accountsCustomApiCacheRefused", []) }
+    public static func `accountsCustomApiCacheRefusedSaid`(`reason`: String) -> String { PhoneWords.format("accountsCustomApiCacheRefusedSaid", [`reason`]) }
     public static func `accountsCustomApiCacheShort`() -> String { PhoneWords.format("accountsCustomApiCacheShort", []) }
+    public static func `accountsCustomApiCacheShortMarks`() -> String { PhoneWords.format("accountsCustomApiCacheShortMarks", []) }
+    public static func `accountsCustomApiCacheUseNone`() -> String { PhoneWords.format("accountsCustomApiCacheUseNone", []) }
     public static func `accountsCustomApiCancel`() -> String { PhoneWords.format("accountsCustomApiCancel", []) }
     public static func `accountsCustomApiCancelled`() -> String { PhoneWords.format("accountsCustomApiCancelled", []) }
     public static func `accountsCustomApiCapabilityHint`() -> String { PhoneWords.format("accountsCustomApiCapabilityHint", []) }
@@ -10281,7 +10285,11 @@ extension PhoneWords {
         "accountsCustomApiCacheProfileNoCaching": [],
         "accountsCustomApiCacheProfileNoLong": [],
         "accountsCustomApiCacheProfileNoShort": [],
+        "accountsCustomApiCacheRefused": [],
+        "accountsCustomApiCacheRefusedSaid": ["reason"],
         "accountsCustomApiCacheShort": [],
+        "accountsCustomApiCacheShortMarks": [],
+        "accountsCustomApiCacheUseNone": [],
         "accountsCustomApiCancel": [],
         "accountsCustomApiCancelled": [],
         "accountsCustomApiCapabilityHint": [],

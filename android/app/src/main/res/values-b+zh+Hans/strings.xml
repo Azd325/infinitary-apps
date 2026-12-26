@@ -123,7 +123,11 @@
     <string name="accountsCustomApiCacheProfileNoCaching">此推理配置不提供“短”或“长”。</string>
     <string name="accountsCustomApiCacheProfileNoLong">此推理配置不提供“长”。</string>
     <string name="accountsCustomApiCacheProfileNoShort">此推理配置不提供“短”。</string>
+    <string name="accountsCustomApiCacheRefused">服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。</string>
+    <string name="accountsCustomApiCacheRefusedSaid">服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。它的回复：“%1$s”</string>
     <string name="accountsCustomApiCacheShort">短</string>
+    <string name="accountsCustomApiCacheShortMarks">“短”会给提示词加上缓存标记，网关后面的 Claude 需要这些标记才会缓存。“保存”会检查服务器是否接受这些标记。“长”需要一个支持一小时缓存的推理配置。</string>
+    <string name="accountsCustomApiCacheUseNone">改为“无”</string>
     <string name="accountsCustomApiCancel">取消</string>
     <string name="accountsCustomApiCancelled">检查在完成前停止了。点击“保存”重试。</string>
     <string name="accountsCustomApiCapabilityHint">“保存”会检查所选的推理配置和缓存设置。检查可能产生费用；它们并不能证明推理或缓存命中。即使选择“无”，你的服务器也可能自动缓存。“模型默认”不会发送推理设置，所以你选的推理级别不会传给模型；有些模型仍会按自身默认设置进行推理。</string>

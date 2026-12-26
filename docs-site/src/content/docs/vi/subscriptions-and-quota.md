@@ -306,7 +306,9 @@ Nếu máy chủ của bạn từ chối các cài đặt mà **Cấu hình suy 
 Nhấn **Tìm khi kiểm tra** ở đó để Lưu tìm một cài đặt mà máy chủ làm theo; khi đó **Lưu giữ bộ nhớ đệm** chuyển sang **Không**, vì yêu cầu được phản hồi không gửi cài đặt bộ nhớ đệm nào.
 
 **Lưu giữ bộ nhớ đệm** chỉ đưa ra những tùy chọn mà giao thức của mô hình và **Cấu hình suy luận** của nó cho phép, và một dòng bên dưới cho biết vì sao các tùy chọn còn lại bị tắt.
-Trên Chat Completions hoặc Responses, **Ngắn** và **Dài** cần một cấu hình có lưu bộ nhớ đệm ở đó, dù máy chủ vẫn có thể tự lưu bộ nhớ đệm; trên Anthropic Messages, **Dài** cần một cấu hình có bộ nhớ đệm một giờ; một cấu hình đã chọn thiếu tùy chọn nào thì sẽ nói rõ.
+Khi một cổng cung cấp các mô hình Claude qua Chat Completions, hãy chọn **Ngắn**: Claude chỉ lưu vào bộ nhớ đệm những gì yêu cầu đánh dấu, và **Ngắn** gửi các dấu đó. Lúc đầu là **Không**.
+**Lưu** kiểm tra xem máy chủ của bạn có chấp nhận các dấu này không; nếu máy chủ từ chối, **Lưu** nói rõ bên dưới **Lưu giữ bộ nhớ đệm**, và **Đặt thành Không** sẽ tắt chúng.
+Trên Responses, **Ngắn** và **Dài** cần một cấu hình có lưu bộ nhớ đệm ở đó, dù máy chủ vẫn có thể tự lưu bộ nhớ đệm; trên Chat Completions và Anthropic Messages, **Dài** cần một cấu hình có bộ nhớ đệm một giờ; một cấu hình đã chọn thiếu tùy chọn nào thì sẽ nói rõ.
 
 ### Hạn mức của một API tùy chỉnh {#a-custom-apis-allowance}
 

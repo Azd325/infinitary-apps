@@ -117,7 +117,11 @@
 "accountsCustomApiCacheProfileNoCaching" = "Este perfil no ofrece «Corta» ni «Larga».";
 "accountsCustomApiCacheProfileNoLong" = "Este perfil no ofrece «Larga».";
 "accountsCustomApiCacheProfileNoShort" = "Este perfil no ofrece «Corta».";
+"accountsCustomApiCacheRefused" = "El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas.";
+"accountsCustomApiCacheRefusedSaid" = "El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas. Dijo: «%1$@»";
 "accountsCustomApiCacheShort" = "Corta";
+"accountsCustomApiCacheShortMarks" = "«Corta» marca las solicitudes para guardarlas en caché, algo que Claude necesita detrás de una puerta de enlace. Guardar comprueba que el servidor acepta las marcas. «Larga» necesita un perfil con caché de una hora.";
+"accountsCustomApiCacheUseNone" = "Cambiar a «Ninguna»";
 "accountsCustomApiCancel" = "Cancelar";
 "accountsCustomApiCancelled" = "La comprobación se detuvo antes de terminar. Presiona Guardar para volver a intentarlo.";
 "accountsCustomApiCapabilityHint" = "Guardar comprueba el perfil y la caché elegidos. Las comprobaciones pueden tener costo; no demuestran el razonamiento ni un acierto de caché. Tu servidor puede usar caché por su cuenta, incluso con «Ninguna». «El del modelo» no envía ajustes de razonamiento, así que el nivel de razonamiento que eliges no le llega al modelo; algunos modelos razonan igualmente con su propio valor predeterminado.";
