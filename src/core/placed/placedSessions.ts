@@ -396,7 +396,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.stoppingCopies;
   }
 
-  /** Resolves once every answer asked to be kept is in its file, so a quit loses none (`PlacedLedger.keep`). */
+  /** Resolves once every answer and place asked to be kept is in its file, so a quit loses none (`PlacedLedger.written`). */
   async answersWritten(): Promise<void> {
     await Promise.all([...this.placed.values()].map(({ ledger }) => ledger.written()));
   }
@@ -1055,7 +1055,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       }
       const placed = this.load(entry.task, device.id);
       const earlier = this.rosterFindsEarlier(placed, entry.seq);
-      if (earlier) this.takeCount(placed, entry.seq, entry.seq);
+      if (earlier) adopting.push(this.takeCount(placed, entry.seq, entry.seq));
       // Its row names the account that computer holds now, newer than one a let-go left here.
       placed.letGoAccount = undefined;
       const session = heldSession(placed);
@@ -1158,8 +1158,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!entry) return false;
     const placed = this.load(taskId, deviceId);
     const earlier = this.rosterFindsEarlier(placed, entry.seq);
-    if (earlier) this.takeCount(placed, entry.seq, entry.seq);
+    const saved = earlier ? this.takeCount(placed, entry.seq, entry.seq) : undefined;
     placed.said = saidOf(entry, earlier ? asked : undefined);
+    await saved;
     return this.settleSaid(placed);
   }
 
@@ -1209,9 +1210,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    * The place here was an earlier conversation's: it is set aside as a move
    * sets it aside (`loadPlaced`), and this Mac takes up that computer's
    * count after `through`, so every later event of the conversation it holds
-   * is heard.
+   * is heard. The count is taken up before this returns, and is in the file
+   * once the promise resolves.
    */
-  private takeCount(placed: Placed, through: number, counted: number): void {
+  private takeCount(placed: Placed, through: number, counted: number): Promise<void> {
     const was = placed.through;
     const dir = crewmatePlacedDir(this.options.paths, placed.task);
     // Marked first: a quit before the place below is kept still reads it
@@ -1228,11 +1230,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     placed.endedCalls.clear();
     placed.observationsLost = true;
     placed.ledger.keepObservationsLost(true);
-    placed.ledger.keepPlace(through, through);
     this.log(
       // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
       `${placed.task}'s place here, ${was}, was an earlier conversation's: ${this.nameOf(placed.deviceId)} has counted ${counted} of the one it holds, so this Mac takes its events after ${through}`,
     );
+    return placed.ledger.keepPlace(through, through);
   }
 
   /**
@@ -1252,13 +1254,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       const roster = await this.readRoster(placed.deviceId);
       const entry = roster.tasks.find((each) => each.task === placed.task);
       if (entry && this.earlierPlace(placed, entry.seq))
-        this.takeCount(placed, first - 1, entry.seq);
+        await this.takeCount(placed, first - 1, entry.seq);
     }
     if (placed.placeFrom !== "count" || first === placed.through + 1) return;
     placed.through = first - 1;
     placed.kept = Math.min(placed.kept, placed.through);
     placed.ended = Math.min(placed.ended, placed.through);
-    placed.ledger.keepPlace(placed.kept, placed.ended);
+    await placed.ledger.keepPlace(placed.kept, placed.ended);
   }
 
   /**

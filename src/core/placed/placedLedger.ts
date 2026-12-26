@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  constants,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { HOME } from "@shared/deviceNames";
 import { type InvokeRequest, invokeContract, type WorkInvokeChannel } from "@shared/ipc";
@@ -6,6 +14,7 @@ import { requestRepeatsSafely } from "@shared/work";
 import { z } from "zod";
 import { CHANGE_RECOVERY, changeRecoveryCheck } from "../session/workRecovery";
 import { AppendLog, type LineSpot, lineAt } from "../storage/appendLog";
+import { AwayFile } from "../storage/awayFile";
 
 /**
  * What the home keeps of one task's conversation on a computer that runs
@@ -20,9 +29,9 @@ import { AppendLog, type LineSpot, lineAt } from "../storage/appendLog";
  *   saved at every model turn's end.
  *
  * A line a quit cut short in either log was never answered or begun: it is
- * read as absent (`AppendLog`). Both logs are written and synced off the main
- * thread, so a change waits for its mark and an answer for its line, and the
- * window waits for neither.
+ * read as absent (`AppendLog`). All three are written off the main thread, and
+ * both logs synced there, so a change waits for its mark, an answer for its
+ * line and a turn's end for its place, and the window waits for none of them.
  */
 
 /** One callback answered, as `calls.jsonl` keeps it. */
@@ -41,6 +50,31 @@ const keptStateSchema = z.object({
   kept: z.number().int().nonnegative(),
   ended: z.number().int().nonnegative(),
 });
+type Place = z.infer<typeof keptStateSchema>;
+
+/** Longer than any place two whole numbers make, and shorter than a disk's sector. */
+const PLACE_BYTES = 64;
+
+/**
+ * `state.json`, saved by one write over the whole place before it. A stop
+ * leaves one place or the other, never part of each, since a disk writes a
+ * sector whole. The file grows no longer, so the save seldom waits for a sync
+ * under way on that disk; making a new file and renaming it waits for each
+ * one, and a crash during that wait finds the older place.
+ */
+class PlaceFile extends AwayFile {
+  save({ kept, ended }: Place): Promise<void> {
+    const place = `${JSON.stringify({ kept, ended }).padEnd(PLACE_BYTES - 1)}\n`;
+    return this.inTurn(async () => {
+      const handle = await this.openAway(constants.O_WRONLY | constants.O_CREAT);
+      try {
+        await handle.writeFile(place);
+      } finally {
+        await handle.close();
+      }
+    });
+  }
+}
 
 const callLineSchema = z.object({
   callId: z.string(),
@@ -87,9 +121,10 @@ export class PlacedLedger {
   private readonly keeping = new Set<string>();
   /** `begun.jsonl`, read once at the first change. */
   private begun: Set<string> | undefined;
-  /** The files this ledger appends to now, which `setAside` moves away. */
+  /** The files this ledger writes now, which `setAside` moves away. */
   private callLog: AppendLog;
   private begunLog: AppendLog;
+  private placeFile: PlaceFile;
   /** Every request asked to begin so far, which the next begins after (`begin`). */
   private beginning: Promise<unknown> = Promise.resolve();
 
@@ -97,6 +132,7 @@ export class PlacedLedger {
   constructor(private readonly dir: string) {
     this.callLog = logIn(dir, "calls.jsonl");
     this.begunLog = logIn(dir, "begun.jsonl");
+    this.placeFile = placeIn(dir);
     this.unread.add(this.callLog);
   }
 
@@ -116,7 +152,7 @@ export class PlacedLedger {
   }
 
   /** The newest event kept for good and the newest turn's end kept; none before the first. */
-  place(): z.infer<typeof keptStateSchema> {
+  place(): Place {
     try {
       return keptStateSchema.parse(JSON.parse(readFileSync(join(this.dir, "state.json"), "utf8")));
     } catch {
@@ -124,12 +160,14 @@ export class PlacedLedger {
     }
   }
 
-  /** Saves the place at a model turn's end, whole or not at all; throws when it cannot. */
-  keepPlace(kept: number, ended: number): void {
-    mkdirSync(this.dir, { recursive: true });
-    const next = join(this.dir, "state.json.next");
-    writeFileSync(next, `${JSON.stringify({ kept, ended })}\n`);
-    renameSync(next, join(this.dir, "state.json"));
+  /**
+   * Saves the place at a model turn's end, whole or not at all, after every
+   * place asked before it. It resolves once the place is in the file, which
+   * telling that computer its events are kept waits for: it lets go of them
+   * then. Rejects when the place cannot be saved.
+   */
+  keepPlace(kept: number, ended: number): Promise<void> {
+    return this.placeFile.save({ kept, ended });
   }
 
   /**
@@ -144,7 +182,7 @@ export class PlacedLedger {
     this.read();
     this.readBegun();
     mkdirSync(to, { recursive: true });
-    const earlier = this.callLog;
+    const { callLog, placeFile } = this;
     for (const name of COUNTED_FILES) {
       const from = join(this.dir, name);
       if (existsSync(from)) renameSync(from, join(to, name));
@@ -152,23 +190,26 @@ export class PlacedLedger {
     }
     this.callLog = logIn(this.dir, "calls.jsonl");
     this.begunLog = logIn(this.dir, "begun.jsonl");
-    // A rewrite of the earlier answers under way may still look at this place.
-    void this.callLog.inTurn(() => earlier.written());
+    this.placeFile = placeIn(this.dir);
+    // A rewrite of the earlier answers under way may still look at this place,
+    // and a quit asks only the files written now (`written`).
+    void this.callLog.inTurn(() => callLog.written());
+    void this.placeFile.inTurn(() => placeFile.written());
   }
 
   /**
-   * The ledger's folder went to `to` (`leave`): an answer or mark asked of
-   * this ledger before, and one still to come from a call it began, is
-   * written there, never into what is kept at the old place next.
+   * The ledger's folder went to `to` (`leave`): an answer, mark or place
+   * asked of this ledger before, and one still to come from a call it began,
+   * is written there, never into what is kept at the old place next.
    */
   left(to: string): void {
     for (const name of COUNTED_FILES) this.follow(name, to);
   }
 
-  /** The log named `name`, if it is still in the ledger's folder, goes on in `to`. */
+  /** The file named `name`, if it is still in the ledger's folder, goes on in `to`. */
   private follow(name: string, to: string): void {
-    for (const log of [this.callLog, this.begunLog])
-      if (log.file === join(this.dir, name)) log.file = join(to, name);
+    for (const written of [this.callLog, this.begunLog, this.placeFile])
+      if (written.file === join(this.dir, name)) written.file = join(to, name);
   }
 
   /**
@@ -378,9 +419,9 @@ export class PlacedLedger {
       });
   }
 
-  /** Resolves once every answer asked to be kept is in its file, for a quit. */
-  written(): Promise<void> {
-    return this.callLog.written();
+  /** Resolves once every answer and place asked to be kept is in its file, for a quit. */
+  async written(): Promise<void> {
+    await Promise.all([this.callLog.written(), this.placeFile.written()]);
   }
 
   /**
@@ -449,8 +490,12 @@ function callLineOf(value: unknown): CallLine | undefined {
   return parsed.success ? (parsed.data as CallLine) : undefined;
 }
 
-function logIn(dir: string, name: (typeof COUNTED_FILES)[number]): AppendLog {
+function logIn(dir: string, name: "calls.jsonl" | "begun.jsonl"): AppendLog {
   return new AppendLog(join(dir, name), 0o644);
+}
+
+function placeIn(dir: string): PlaceFile {
+  return new PlaceFile(join(dir, "state.json"), 0o644);
 }
 
 function keptCall(log: AppendLog, spot: LineSpot, line: CallLine): KeptCall {

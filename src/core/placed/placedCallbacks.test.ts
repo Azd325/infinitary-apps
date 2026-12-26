@@ -26,10 +26,12 @@ import {
   commit,
   gate,
   gitProject,
+  holdingPlaces,
   kinds,
   MODEL,
   model,
   PROVIDER,
+  placeAtHome,
   placedWorldHooks,
   said,
   world,
@@ -1338,6 +1340,43 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => home.tasks.get("t-marked")?.activity).toBe("idle");
     expect(order[0]).toBe("progress");
     expect(order).toContain("turn_ended");
+  });
+
+  // INF-18729: the place is saved off the main thread, and that computer lets go of
+  // each event it is told is kept (docs/helper/kept-answers-off-the-main-thread.md), so
+  // one told before the place is in the file would be lost to a restart here.
+  it("tells the computer a turn's events are kept only once the home's place is in its file", async () => {
+    const at = await world();
+    const slow = gate();
+    model([{ held: slow.held, text: "Made the footer blue." }]);
+    await at.start("t-kept");
+    await expect.poll(() => api.openRequests()).toBe(1);
+    const home = at.home();
+    const disk = holdingPlaces();
+    const told: { kept: number; onFile: number }[] = [];
+    const answer = home.placed.answer.bind(home.placed);
+    const answers = vi.spyOn(home.placed, "answer").mockImplementation((async (
+      deviceId,
+      channel,
+      request,
+    ) => {
+      const answered = await answer(deviceId, channel, request);
+      if (channel === "inf:work:events")
+        told.push({
+          kept: (answered as { kept: number }).kept,
+          onFile: placeAtHome(home, "t-kept").kept,
+        });
+      return answered;
+    }) as typeof home.placed.answer);
+    onTestFinished(() => answers.mockRestore());
+    slow.open();
+    await expect.poll(() => disk.asked()).toBeGreaterThan(0);
+    // Time for the home to answer that turn's end, were it not waiting for the place.
+    for (let turn = 0; turn < 50; turn++) await new Promise((resolve) => setImmediate(resolve));
+    expect(told.filter(({ kept, onFile }) => kept > onFile)).toEqual([]);
+    disk.open();
+    await expect.poll(() => told.some(({ kept }) => kept > 0)).toBe(true);
+    expect(told.filter(({ kept, onFile }) => kept > onFile)).toEqual([]);
   });
 
   // A kept answer's sync to disk waits off the main thread (docs/helper.md,

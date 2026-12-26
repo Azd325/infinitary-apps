@@ -115,6 +115,9 @@ const isolatedUnit = [
   // Holds each kept answer's sync to disk by mocking node:fs/promises, which a shared
   // worker may already hold through appendLog.ts's other importers.
   "src/core/placed/placedLedger.test.ts",
+  // Holds each file call of a place's save by mocking node:fs/promises, which a shared
+  // worker may already hold through awayFile.ts's other importers.
+  "src/core/placed/placedLedger.place.bounded.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
   // which a shared worker may already hold, or would leak to panelChange.test.ts.
   "src/core/personal/panelChange.place.test.ts",

@@ -8,8 +8,9 @@ import {
   readSync,
   writeFileSync,
 } from "node:fs";
-import { type FileHandle, mkdir, open } from "node:fs/promises";
+import { type FileHandle, open } from "node:fs/promises";
 import { dirname } from "node:path";
+import { AwayFile } from "./awayFile";
 
 /** Where one line of a log sits in its file: its first byte, and its length in bytes without its newline. */
 export type LineSpot = { at: number; bytes: number };
@@ -33,21 +34,9 @@ const NEWLINE = Buffer.from("\n");
  * - Each line read or appended says where it sits (`LineSpot`), so its
  *   reader can read it again by itself (`lineAt`) instead of keeping it.
  */
-export class AppendLog {
+export class AppendLog extends AwayFile {
   /** This log's own last append ended its line, so only a file another run left can end cut. */
   private ended = false;
-  /** The last thing asked of the file off the main thread, which the next waits for (`inTurn`). */
-  private lane: Promise<unknown> = Promise.resolve();
-
-  constructor(
-    /**
-     * Where the file is now. Whoever renames it names its new place here in
-     * the same step, and an append still waiting then goes there.
-     */
-    public file: string,
-    /** The file's permissions when this log creates it. */
-    private readonly mode = 0o600,
-  ) {}
 
   /** Each whole line that `parse` accepts, oldest first; a missing file holds none. */
   read<T>(parse: (value: unknown) => T | undefined): T[] {
@@ -125,30 +114,10 @@ export class AppendLog {
     return spots;
   }
 
-  /**
-   * Runs `work` once everything asked of the file before it is written, and
-   * holds what is asked after it until it ends: a rewrite of the file in
-   * place would drop a line written while it runs.
-   */
-  inTurn<T>(work: () => Promise<T>): Promise<T> {
-    const done = this.lane.then(work);
-    this.lane = done.catch(() => undefined);
-    return done;
-  }
-
-  /** Resolves once nothing asked of the file waits to be written: the app can stop then and lose no line. */
-  async written(): Promise<void> {
-    let last: Promise<unknown>;
-    do {
-      last = this.lane;
-      await last;
-    } while (last !== this.lane);
-  }
-
   private async writeAway(
     lines: readonly Buffer[],
   ): Promise<{ handle: FileHandle; spots: LineSpot[] }> {
-    const handle = await this.openAway();
+    const handle = await this.openAway("a+");
     try {
       const { size } = await handle.stat();
       const cut = !this.ended && (await endsCutAway(handle, size));
@@ -166,26 +135,6 @@ export class AppendLog {
     } catch (error) {
       await handle.close();
       throw error;
-    }
-  }
-
-  /**
-   * The file open to append, where it is once it is open: the main thread
-   * can move it while the thread pool opens it, and a line written to the
-   * place it left would belong to whatever is kept there next.
-   */
-  private async openAway(): Promise<FileHandle> {
-    for (;;) {
-      const { file } = this;
-      let handle: FileHandle | undefined;
-      try {
-        await mkdir(dirname(file), { recursive: true });
-        handle = await open(file, "a+", this.mode);
-      } catch (error) {
-        if (file === this.file) throw error;
-      }
-      if (handle && file === this.file) return handle;
-      await handle?.close();
     }
   }
 }

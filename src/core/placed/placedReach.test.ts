@@ -22,6 +22,7 @@ import {
   model,
   placedWorldHooks,
   said,
+  savedPlaceAtHome,
   stops,
   updatingNow,
   world,
@@ -928,7 +929,7 @@ describe("a task that runs on a computer that runs work", () => {
       await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
 
       const ledger = new PlacedLedger(crewmatePlacedDir(home.paths, taskId));
-      const lastEnd = ledger.place().ended;
+      const lastEnd = (await savedPlaceAtHome(home, at.deviceId, taskId)).ended;
       let terminalSeq: number | undefined;
       let firstStarted: number | undefined;
       let nextStarted: number | undefined;
@@ -1085,6 +1086,9 @@ describe("a task that runs on a computer that runs work", () => {
           await expect.poll(() => ledger.place().ended).toBeGreaterThanOrEqual(terminalSeq ?? 0);
         }
 
+        // The continuation's end leaves the task idle until its place is saved, and only
+        // then does the guidance it missed go again: the idle below is that prompt's own end.
+        if (!reads) await expect.poll(() => claude.served().length).toBeGreaterThan(before);
         await expect
           .poll(() => at.home().tasks.get(taskId))
           .toMatchObject({
