@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Hiện không thể đọc các tự động hóa của bạn.";
 "automationPanelUnreadableSummary" = "không thể đọc";
 "automationRunAlsoSkipped" = "đã bỏ qua %1$@";
-"automationRunFound" = "Tìm thấy: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: chưa bắt đầu gì.";
 "automationRunSkippedState" = "Đã bỏ qua";
 "automationScreenedNote" = "Không gửi đến thuyền phó của bạn: mô hình quyết định nhận thấy các sự kiện này rõ ràng không đáp ứng điều kiện Chỉ khi của tự động hóa này.";
 "automationStartedTask" = "Bắt đầu khi trả lời tự động hóa “%1$@”";

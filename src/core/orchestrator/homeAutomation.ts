@@ -120,6 +120,14 @@ export function startHomeAutomation({
     enabled: (record) => void eventScreenOffer.offer(record),
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
     startedBy: (taskId) => tasks.capture.automationStart(taskId),
+    cardTasks: (cardId) => {
+      const card = supervisor.cards.get(cardId);
+      return [
+        ...new Set([...(card?.taskId ? [card.taskId] : []), ...tasks.capture.cardRelated(cardId)]),
+      ];
+    },
+    workWords: (kind, id) =>
+      kind === "task" ? tasks.get(id)?.title : supervisor.cards.get(id)?.title,
     // The inbox's receipts say an event was handled once its delivery was.
     handled: (integration, events, at) => {
       if (integration === INBOX_ID) integrationInbox.handled(events, at);

@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "自動化を今は読み込めません。";
 "automationPanelUnreadableSummary" = "読み取れません";
 "automationRunAlsoSkipped" = "%1$@件スキップ";
-"automationRunFound" = "見つかったこと: %1$@";
+"automationRunFound" = "%1$@:%2$@。";
+"automationRunFoundNothing" = "%1$@:開始した作業はありません。";
 "automationRunSkippedState" = "スキップ";
 "automationScreenedNote" = "一等航海士には送っていません。判断モデルが、これらのイベントはこの自動化の条件に明らかに当てはまらないと判断しました。";
 "automationStartedTask" = "自動化「%1$@」への対応中に開始";

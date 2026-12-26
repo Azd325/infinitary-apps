@@ -33,7 +33,8 @@
   "automationPanelUnreadable": "自動化を今は読み込めません。",
   "automationPanelUnreadableSummary": "読み取れません",
   "automationRunAlsoSkipped": "{count}件スキップ",
-  "automationRunFound": "見つかったこと: {words}",
+  "automationRunFound": "{rule}:{work}。",
+  "automationRunFoundNothing": "{rule}:開始した作業はありません。",
   "automationRunSkipped": {
     "plural": "count",
     "other": "{count}件のイベント、{date}"

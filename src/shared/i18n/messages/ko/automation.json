@@ -33,7 +33,8 @@
   "automationPanelUnreadable": "지금은 자동화를 읽을 수 없어요.",
   "automationPanelUnreadableSummary": "읽을 수 없음",
   "automationRunAlsoSkipped": "{count}개 건너뜀",
-  "automationRunFound": "찾은 내용: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: 시작한 작업 없음.",
   "automationRunSkipped": {
     "plural": "count",
     "other": "이벤트 {count}개, {date}"

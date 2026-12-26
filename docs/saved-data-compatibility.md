@@ -634,7 +634,7 @@ Nothing reverses it, and nothing needs to: an older build reading the cleared li
 
 ## What an automation run found
 
-A migration adds nullable `schedule_runs.found`, the closing words of the first mate's turn that handled the run (`docs/automation.md`, "Deliveries").
+A migration adds nullable `schedule_runs.found`, what the run found (`docs/automation.md`, "Deliveries").
 Runs handled before it, waiting runs and cancelled runs keep null, and History shows no Found line for them.
 The retention rewrite of words from outside covers it as it covers the run's prompt and event summaries.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").

@@ -444,7 +444,8 @@ automationPanelPausedCount	count	count
 automationPanelUnreadable		
 automationPanelUnreadableSummary		
 automationRunAlsoSkipped	count	
-automationRunFound	words	
+automationRunFound	rule,work	
+automationRunFoundNothing	rule	
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		

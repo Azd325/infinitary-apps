@@ -253,8 +253,15 @@ Each run is one delivery of the prompt to the first mate, followed through its i
   `Scheduler.noteDecision` reads that turn's decision record (`docs/provenance-capture.md`): each served segment's inbox row names its run, and the run keeps the tasks and cards the turn touched, less the tasks its other messages were about.
   A turn that handled several runs, such as two rules due at the same time, links each run only to the tasks its own run filed or started in that turn, read from the run each task's work came from (`TaskCapture.automationStart`, INF-2326; an origin saved before runs were kept with it names its rule alone), so two runs never list the same work; a task with no saved origin then belongs to none of them, since the host never guesses which run it answered; the filing tools refuse a start that names no run in such a turn, so only work started for a captain message in it has none.
   A task that keeps its run belongs to that run alone, in a turn that served one run too, so a notice about older work in it lists that work under its own run.
-  It also keeps the turn's closing words as what the run found (`found`, `schedule_runs.found`); a turn that ended without words leaves none.
-  The first mate's `schedules` guide, read before `schedule_prompt`, says its closing words are kept this way.
+  A turn that handled that one run and no message keeps its closing words as what the run found (`found`, `schedule_runs.found`); a turn that ended without words leaves none.
+  A turn that also answers a message,
+  or handles several runs,
+  does not copy those words onto every run:
+  they stay with the one run that did the work,
+  when there is exactly one,
+  and every other run keeps a line from its own name and the tasks and cards it led to.
+  Cards follow the same split: a card is listed on the run whose tasks it is about, not on every run the turn served.
+  The first mate's `schedules` guide, read before `schedule_prompt`, says closing words are the found line only when the turn handled that one run.
   Handled means the first mate's turn handled the prompt, not that the work it led to finished.
 - **Cancelled** when it was taken back before a turn read it, with why: the automation was paused (`paused`), changed into a new revision (`edited`), or the first mate's conversation was cleared (`cleared`), which the minute tick finds by a waiting run whose row is gone.
 - A run recorded before migration 80 has no delivery and reads as **sent**.
@@ -476,7 +483,11 @@ A runbook's rule removed when its runbook stops serving keeps its runs, and each
 Deleting a rule, or a one-time rule leaving once it ran, deletes its runs, not the tasks, cards or conversation its deliveries led to.
 
 Settings' History tab lists a rule's runs newest first, each leading with when it was sent and where its delivery stands, then what a handled one found, or why it stands so, and what it led to; its Details fold its planned and sent times, what it caught up, its version and the prompt as sent.
-What it found is the first mate's closing words on the turn that handled it, after "Found:"; a run handled before runs kept them shows none.
+What it found is that run's own result,
+after "Found:":
+the first mate's closing words when the turn handled that one run and no message,
+otherwise a line from the run's own name and the work it led to.
+A run handled before runs kept a line shows none.
 A task it led to shows by its key, linked as anywhere the window draws one; a card by its title, opened forward while it is up and as it closed otherwise.
 The history reads again when a first mate turn ends, since nothing else says a delivery was handled.
 

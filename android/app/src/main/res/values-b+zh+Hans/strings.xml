@@ -470,7 +470,8 @@
     <string name="automationPanelUnreadable">目前无法读取你的自动化。</string>
     <string name="automationPanelUnreadableSummary">无法读取</string>
     <string name="automationRunAlsoSkipped">已跳过 %1$s 个</string>
-    <string name="automationRunFound">发现：%1$s</string>
+    <string name="automationRunFound">%1$s:%2$s。</string>
+    <string name="automationRunFoundNothing">%1$s:未开始任何工作。</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s 个事件，%2$s</item>
     </plurals>

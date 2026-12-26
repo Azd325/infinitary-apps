@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Deine Automatisierungen können gerade nicht gelesen werden.";
 "automationPanelUnreadableSummary" = "nicht lesbar";
 "automationRunAlsoSkipped" = "%1$@ übersprungen";
-"automationRunFound" = "Gefunden: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: nichts gestartet.";
 "automationRunSkippedState" = "Übersprungen";
 "automationScreenedNote" = "Nicht an deinen ersten Offizier gesendet: Das Entscheidungsmodell hat diese Ereignisse als eindeutig nicht passend zur Nur-wenn-Bedingung dieser Automatisierung gelesen.";
 "automationStartedTask" = "Gestartet bei der Antwort auf die Automatisierung „%1$@“";

@@ -103,9 +103,9 @@ export default [
     says: "A started task's wait on a time is update_task hold, not a schedule.",
   },
   {
-    rule: "a rule runs while the app does, folds missed runs, and its closing words are its found line",
+    rule: "a rule runs while the app does, folds missed runs, and closing words are the found line only when the turn handled that one run",
     home: { guide: "schedules" },
-    says: "Runs while the app does; missed runs fold. Closing words are its found line.",
+    says: "Runs while the app does; missed runs fold. Closing words are the found line only when the turn handled that one run.",
   },
   {
     rule: "the event screen skips a turn for an event plainly not what event_waits_for names",

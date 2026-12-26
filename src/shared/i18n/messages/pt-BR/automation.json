@@ -39,7 +39,8 @@
   "automationPanelUnreadable": "Não é possível ler suas automações agora.",
   "automationPanelUnreadableSummary": "não pode ser lida",
   "automationRunAlsoSkipped": "{count} ignorados",
-  "automationRunFound": "Encontrado: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: nada iniciado.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} evento, {date}",

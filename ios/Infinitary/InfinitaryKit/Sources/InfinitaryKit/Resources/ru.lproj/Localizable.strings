@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Сейчас не удаётся прочитать ваши автоматизации.";
 "automationPanelUnreadableSummary" = "не удаётся прочитать";
 "automationRunAlsoSkipped" = "пропущено: %1$@";
-"automationRunFound" = "Найдено: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: ничего не запущено.";
 "automationRunSkippedState" = "Пропущен";
 "automationScreenedNote" = "Не отправлено вашему старпому: модель решений сочла, что эти события явно не соответствуют условию «Только если» этой автоматизации.";
 "automationStartedTask" = "Запущено в ответ на автоматизацию «%1$@»";

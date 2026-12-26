@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Your automations cannot be read right now.";
 "automationPanelUnreadableSummary" = "cannot be read";
 "automationRunAlsoSkipped" = "%1$@ skipped";
-"automationRunFound" = "Found: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: nothing started.";
 "automationRunSkippedState" = "Skipped";
 "automationScreenedNote" = "Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.";
 "automationStartedTask" = "Started while answering the automation “%1$@”";

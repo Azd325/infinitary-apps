@@ -329,9 +329,10 @@ export const automationRunSchema = z.strictObject({
   /** The cards that turn showed; `open` while the card is still up. */
   cards: z.array(z.strictObject({ id: z.string(), title: z.string(), open: z.boolean() })),
   /**
-   * What the run found: the closing words of the first mate's turn that
-   * handled it. Absent while it waits, when it was cancelled, when that turn
-   * ended without words, and on a run handled before runs kept them.
+   * What the run found. The closing words when the turn handled that one
+   * run and no message; otherwise a line from the run's own name and work.
+   * Absent while it waits, when it was cancelled, when a lone run's turn
+   * ended without words, and on a run handled before runs kept a line.
    */
   found: z.string().optional(),
   /** The commit a project file rule's run took its text from; absent on an app rule's run. */

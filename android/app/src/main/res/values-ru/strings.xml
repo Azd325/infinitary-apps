@@ -503,7 +503,8 @@
     <string name="automationPanelUnreadable">Сейчас не удаётся прочитать ваши автоматизации.</string>
     <string name="automationPanelUnreadableSummary">не удаётся прочитать</string>
     <string name="automationRunAlsoSkipped">пропущено: %1$s</string>
-    <string name="automationRunFound">Найдено: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: ничего не запущено.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s событие, %2$s</item>
         <item quantity="few">%1$s события, %2$s</item>

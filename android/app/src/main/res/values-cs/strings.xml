@@ -503,7 +503,8 @@
     <string name="automationPanelUnreadable">Vaše automatizace teď nelze přečíst.</string>
     <string name="automationPanelUnreadableSummary">nelze přečíst</string>
     <string name="automationRunAlsoSkipped">přeskočeno: %1$s</string>
-    <string name="automationRunFound">Nalezeno: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: nic nespuštěno.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s událost, %2$s</item>
         <item quantity="few">%1$s události, %2$s</item>

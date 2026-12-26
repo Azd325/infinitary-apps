@@ -525,7 +525,8 @@
     <string name="automationPanelUnreadable">تعذّرت قراءة عمليات الأتمتة الآن.</string>
     <string name="automationPanelUnreadableSummary">تتعذّر قراءتها</string>
     <string name="automationRunAlsoSkipped">تُخطّي %1$s</string>
-    <string name="automationRunFound">ما وُجد: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: لم يبدأ شيء.</string>
     <plurals name="automationRunSkipped">
         <item quantity="zero">لا أحداث، %2$s</item>
         <item quantity="one">حدث واحد، %2$s</item>

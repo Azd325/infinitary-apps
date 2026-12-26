@@ -470,7 +470,8 @@
     <string name="automationPanelUnreadable">Hiện không thể đọc các tự động hóa của bạn.</string>
     <string name="automationPanelUnreadableSummary">không thể đọc</string>
     <string name="automationRunAlsoSkipped">đã bỏ qua %1$s</string>
-    <string name="automationRunFound">Tìm thấy: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: chưa bắt đầu gì.</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s sự kiện, %2$s</item>
     </plurals>

@@ -450,7 +450,8 @@ public enum PhoneMessages {
     public static func `automationPanelUnreadable`() -> String { PhoneWords.format("automationPanelUnreadable", []) }
     public static func `automationPanelUnreadableSummary`() -> String { PhoneWords.format("automationPanelUnreadableSummary", []) }
     public static func `automationRunAlsoSkipped`(`count`: String) -> String { PhoneWords.format("automationRunAlsoSkipped", [`count`]) }
-    public static func `automationRunFound`(`words`: String) -> String { PhoneWords.format("automationRunFound", [`words`]) }
+    public static func `automationRunFound`(`rule`: String, `work`: String) -> String { PhoneWords.format("automationRunFound", [`rule`, `work`]) }
+    public static func `automationRunFoundNothing`(`rule`: String) -> String { PhoneWords.format("automationRunFoundNothing", [`rule`]) }
     public static func `automationRunSkipped`(`count`: Int, `date`: String) -> String { PhoneWords.format("automationRunSkipped", [`count`, `date`]) }
     public static func `automationRunSkippedState`() -> String { PhoneWords.format("automationRunSkippedState", []) }
     public static func `automationScreenedNote`() -> String { PhoneWords.format("automationScreenedNote", []) }
@@ -10697,7 +10698,8 @@ extension PhoneWords {
         "automationPanelUnreadable": [],
         "automationPanelUnreadableSummary": [],
         "automationRunAlsoSkipped": ["count"],
-        "automationRunFound": ["words"],
+        "automationRunFound": ["rule", "work"],
+        "automationRunFoundNothing": ["rule"],
         "automationRunSkipped": ["count", "date"],
         "automationRunSkippedState": [],
         "automationScreenedNote": [],

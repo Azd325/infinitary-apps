@@ -42,7 +42,8 @@
   "automationPanelUnreadable": "Vaše automatizace teď nelze přečíst.",
   "automationPanelUnreadableSummary": "nelze přečíst",
   "automationRunAlsoSkipped": "přeskočeno: {count}",
-  "automationRunFound": "Nalezeno: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: nic nespuštěno.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} událost, {date}",

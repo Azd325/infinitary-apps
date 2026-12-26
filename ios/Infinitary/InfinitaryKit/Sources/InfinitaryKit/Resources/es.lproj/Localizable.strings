@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Ahora no se pueden leer tus automatizaciones.";
 "automationPanelUnreadableSummary" = "no se puede leer";
 "automationRunAlsoSkipped" = "%1$@ omitidos";
-"automationRunFound" = "Encontrado: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: nada iniciado.";
 "automationRunSkippedState" = "Omitido";
 "automationScreenedNote" = "No se envió a tu primer oficial: el modelo de decisión leyó estos eventos como claramente fuera de la condición Solo si de esta automatización.";
 "automationStartedTask" = "Iniciada al responder a la automatización «%1$@»";

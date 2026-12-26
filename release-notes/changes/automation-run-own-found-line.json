@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "automation-run-own-found-line",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Each automation run shows its own result line and cards",
+      "body": "When your first mate handles several automation runs in one turn, or answers a message in the same turn, each run in History now lists only its own tasks and cards. A run no longer repeats the words that answered your message or described another run.",
+      "noPicture": "This changes which words and cards a run's History row holds, not how the view is laid out.",
+      "docsSite": ["automation"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

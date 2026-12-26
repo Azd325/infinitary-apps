@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "지금은 자동화를 읽을 수 없어요.";
 "automationPanelUnreadableSummary" = "읽을 수 없음";
 "automationRunAlsoSkipped" = "%1$@개 건너뜀";
-"automationRunFound" = "찾은 내용: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: 시작한 작업 없음.";
 "automationRunSkippedState" = "건너뜀";
 "automationScreenedNote" = "일등항해사에게 보내지 않았어요. 결정 모델이 이 이벤트들은 이 자동화의 조건에 분명히 맞지 않는다고 판단했어요.";
 "automationStartedTask" = "자동화 “%1$@”에 응답하며 시작됨";

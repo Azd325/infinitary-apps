@@ -116,7 +116,9 @@ Each run shows where it stands:
 - **Handled**: your first mate handled it.
 - **Cancelled**: it was taken back before your first mate read it, for example because you paused the automation.
 
-A handled run shows what your first mate found, after **Found:**, and the tasks and cards it **Led to**.
+A handled run shows what that run found, after **Found:**, and the tasks and cards it **Led to**.
+When the turn handled only that run, the Found line is what your first mate said.
+When the turn also answered you, or handled several runs, each run keeps its own line, from its name and the work it led to, not the answer to your message.
 History keeps runs for 30 days.
 
 ## What its tasks bring you

@@ -470,7 +470,8 @@
     <string name="automationPanelUnreadable">지금은 자동화를 읽을 수 없어요.</string>
     <string name="automationPanelUnreadableSummary">읽을 수 없음</string>
     <string name="automationRunAlsoSkipped">%1$s개 건너뜀</string>
-    <string name="automationRunFound">찾은 내용: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: 시작한 작업 없음.</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">이벤트 %1$s개, %2$s</item>
     </plurals>

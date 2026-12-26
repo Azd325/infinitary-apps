@@ -37,6 +37,7 @@ import {
   stopUnderUseOn,
 } from "./ruleUseOn";
 import { broughtRuleRefusal, RunbookRuleKeeper, type RunbookRuleSet } from "./runbookRuleKeeper";
+import { cardsOfRun, ownFoundLine } from "./runFoundLine";
 import { type RunView, runView } from "./scheduleRunView";
 import type {
   EventFinder,
@@ -153,6 +154,14 @@ export type SchedulerOptions = {
    * (docs/automation.md, "Deliveries"). Absent, no task has one.
    */
   startedBy?: (taskId: string) => { ruleId: string; run?: number; at: number } | undefined;
+  /**
+   * The tasks a card is about (`Card.taskId` and `TaskCapture.cardRelated`).
+   * A turn that also answers a message, or handles several runs, links a
+   * card only to the run those tasks belong to. Absent, no card has any.
+   */
+  cardTasks?: (cardId: string) => readonly string[];
+  /** A task or card's words for a run's own result line. Absent, the id. */
+  workWords?: (kind: "task" | "card", id: string) => string | undefined;
   /**
    * The beat due now for the rule the Heartbeat runbook brings
    * (docs/automation.md, "The heartbeat"), opening with `line`, the rule's
@@ -893,10 +902,12 @@ export class Scheduler {
    * A turn's decision record (docs/automation.md, "Deliveries"): each
    * delivery it served and acknowledged is handled, linked to the tasks and
    * cards the turn touched - less the tasks the turn's other messages were
-   * about - and the turn's closing words as what the run found. A turn that
-   * handled several runs links each only to the tasks its own run filed or
-   * started in that turn, so two runs never list the same work. A delivery
-   * released for a retry keeps waiting.
+   * about. A turn that handled one run and no message keeps its closing
+   * words as what that run found. A turn that also answers a message, or
+   * handles several runs, does not copy those words onto every run: the
+   * words stay with the one run that did the work, when there is exactly
+   * one, and every other run keeps a line from its own name and work.
+   * Cards follow the same split. A delivery released for a retry keeps waiting.
    */
   noteDecision(record: DecisionRecord, said?: string): void {
     const found = said?.trim();
@@ -923,13 +934,40 @@ export class Scheduler {
         if (runs.length < 2) return true;
         return started?.ruleId === run.scheduleId && started.at >= record.startedAt;
       });
+    const messageBeside = segments.some((segment) => segment.kind === "user");
+    const tasksByRun = new Map(runs.map((run) => [run.id, tasksOf(run)]));
+    const working = runs.filter((run) => (tasksByRun.get(run.id)?.length ?? 0) > 0);
+    const closingFor =
+      !messageBeside && found
+        ? runs.length === 1
+          ? runs[0]?.id
+          : working.length === 1
+            ? working[0]?.id
+            : undefined
+        : undefined;
+    const shared = messageBeside || runs.length > 1;
     for (const run of runs) {
+      const tasks = tasksByRun.get(run.id) ?? [];
+      const cards = cardsOfRun(tasks, record.disposition.cards, {
+        shared,
+        cardTasks: (id) => this.options.cardTasks?.(id) ?? [],
+      });
+      const rule = this.options.store.get(run.scheduleId);
+      const line =
+        run.id === closingFor
+          ? found
+          : shared
+            ? ownFoundLine(rule ? label(rule) : String(run.id), [
+                ...tasks.map((id) => this.options.workWords?.("task", id) ?? id),
+                ...cards.map((id) => this.options.workWords?.("card", id) ?? id),
+              ])
+            : undefined;
       this.options.store.settle(run.id, {
         delivery: "handled",
         at: record.endedAt,
-        tasks: tasksOf(run),
-        cards: record.disposition.cards,
-        ...(found ? { found } : {}),
+        tasks,
+        cards,
+        ...(line ? { found: line } : {}),
       });
       const spec = this.options.store.get(run.scheduleId)?.spec;
       const carried = (run.events ?? []).filter((event) => !event.screened);

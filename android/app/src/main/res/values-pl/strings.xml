@@ -503,7 +503,8 @@
     <string name="automationPanelUnreadable">Nie można teraz odczytać twoich automatyzacji.</string>
     <string name="automationPanelUnreadableSummary">nie można odczytać</string>
     <string name="automationRunAlsoSkipped">pominięto: %1$s</string>
-    <string name="automationRunFound">Znaleziono: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: nic nie rozpoczęto.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s zdarzenie, %2$s</item>
         <item quantity="few">%1$s zdarzenia, %2$s</item>

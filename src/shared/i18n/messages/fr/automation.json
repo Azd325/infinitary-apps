@@ -39,7 +39,8 @@
   "automationPanelUnreadable": "Impossible de lire vos automatisations pour le moment.",
   "automationPanelUnreadableSummary": "illisible",
   "automationRunAlsoSkipped": "{count} ignoré(s)",
-  "automationRunFound": "Trouvé : {words}",
+  "automationRunFound": "{rule} : {work}.",
+  "automationRunFoundNothing": "{rule} : rien de lancé.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} événement, {date}",

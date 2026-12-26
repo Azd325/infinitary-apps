@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Nie można teraz odczytać twoich automatyzacji.";
 "automationPanelUnreadableSummary" = "nie można odczytać";
 "automationRunAlsoSkipped" = "pominięto: %1$@";
-"automationRunFound" = "Znaleziono: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: nic nie rozpoczęto.";
 "automationRunSkippedState" = "Pominięto";
 "automationScreenedNote" = "Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.";
 "automationStartedTask" = "Rozpoczęte w odpowiedzi na automatyzację „%1$@”";

@@ -470,7 +470,8 @@
     <string name="automationPanelUnreadable">自動化を今は読み込めません。</string>
     <string name="automationPanelUnreadableSummary">読み取れません</string>
     <string name="automationRunAlsoSkipped">%1$s件スキップ</string>
-    <string name="automationRunFound">見つかったこと: %1$s</string>
+    <string name="automationRunFound">%1$s:%2$s。</string>
+    <string name="automationRunFoundNothing">%1$s:開始した作業はありません。</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s件のイベント、%2$s</item>
     </plurals>

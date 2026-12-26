@@ -492,7 +492,8 @@
     <string name="automationPanelUnreadable">Não é possível ler suas automações agora.</string>
     <string name="automationPanelUnreadableSummary">não pode ser lida</string>
     <string name="automationRunAlsoSkipped">%1$s ignorados</string>
-    <string name="automationRunFound">Encontrado: %1$s</string>
+    <string name="automationRunFound">%1$s: %2$s.</string>
+    <string name="automationRunFoundNothing">%1$s: nada iniciado.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s evento, %2$s</item>
         <item quantity="many">%1$s eventos, %2$s</item>

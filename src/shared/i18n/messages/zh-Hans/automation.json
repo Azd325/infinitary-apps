@@ -33,7 +33,8 @@
   "automationPanelUnreadable": "目前无法读取你的自动化。",
   "automationPanelUnreadableSummary": "无法读取",
   "automationRunAlsoSkipped": "已跳过 {count} 个",
-  "automationRunFound": "发现：{words}",
+  "automationRunFound": "{rule}:{work}。",
+  "automationRunFoundNothing": "{rule}:未开始任何工作。",
   "automationRunSkipped": {
     "plural": "count",
     "other": "{count} 个事件，{date}"

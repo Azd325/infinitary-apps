@@ -33,7 +33,8 @@
   "automationPanelUnreadable": "Hiện không thể đọc các tự động hóa của bạn.",
   "automationPanelUnreadableSummary": "không thể đọc",
   "automationRunAlsoSkipped": "đã bỏ qua {count}",
-  "automationRunFound": "Tìm thấy: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: chưa bắt đầu gì.",
   "automationRunSkipped": {
     "plural": "count",
     "other": "{count} sự kiện, {date}"

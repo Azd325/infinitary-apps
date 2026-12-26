@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "Vaše automatizace teď nelze přečíst.";
 "automationPanelUnreadableSummary" = "nelze přečíst";
 "automationRunAlsoSkipped" = "přeskočeno: %1$@";
-"automationRunFound" = "Nalezeno: %1$@";
+"automationRunFound" = "%1$@: %2$@.";
+"automationRunFoundNothing" = "%1$@: nic nespuštěno.";
 "automationRunSkippedState" = "Přeskočeno";
 "automationScreenedNote" = "Neodesláno vašemu prvnímu důstojníkovi: model pro rozhodování vyhodnotil, že tyto události zjevně nesplňují podmínku „Jen pokud“ této automatizace.";
 "automationStartedTask" = "Spuštěno při vyřizování automatizace „%1$@“";

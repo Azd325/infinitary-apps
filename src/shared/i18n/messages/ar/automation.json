@@ -48,7 +48,8 @@
   "automationPanelUnreadable": "تعذّرت قراءة عمليات الأتمتة الآن.",
   "automationPanelUnreadableSummary": "تتعذّر قراءتها",
   "automationRunAlsoSkipped": "تُخطّي {count}",
-  "automationRunFound": "ما وُجد: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: لم يبدأ شيء.",
   "automationRunSkipped": {
     "plural": "count",
     "zero": "لا أحداث، {date}",

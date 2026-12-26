@@ -42,7 +42,8 @@
   "automationPanelUnreadable": "Сейчас не удаётся прочитать ваши автоматизации.",
   "automationPanelUnreadableSummary": "не удаётся прочитать",
   "automationRunAlsoSkipped": "пропущено: {count}",
-  "automationRunFound": "Найдено: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: ничего не запущено.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} событие, {date}",

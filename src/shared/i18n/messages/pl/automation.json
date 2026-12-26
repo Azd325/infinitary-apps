@@ -42,7 +42,8 @@
   "automationPanelUnreadable": "Nie można teraz odczytać twoich automatyzacji.",
   "automationPanelUnreadableSummary": "nie można odczytać",
   "automationRunAlsoSkipped": "pominięto: {count}",
-  "automationRunFound": "Znaleziono: {words}",
+  "automationRunFound": "{rule}: {work}.",
+  "automationRunFoundNothing": "{rule}: nic nie rozpoczęto.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} zdarzenie, {date}",

@@ -22713,40 +22713,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `${count} skipped`;
   }
   function automationRunFound(input2) {
-    const words2 = input2.words;
+    const rule = input2.rule;
+    const work = input2.work;
     switch (currentLanguage()) {
       case "ar":
-        return `ما وُجد: ${words2}`;
+        return `${rule}: ${work}.`;
       case "cs":
-        return `Nalezeno: ${words2}`;
+        return `${rule}: ${work}.`;
       case "de":
-        return `Gefunden: ${words2}`;
+        return `${rule}: ${work}.`;
       case "es":
-        return `Encontrado: ${words2}`;
+        return `${rule}: ${work}.`;
       case "fr":
-        return `Trouvé : ${words2}`;
+        return `${rule} : ${work}.`;
       case "ja":
-        return `見つかったこと: ${words2}`;
+        return `${rule}:${work}。`;
       case "ko":
-        return `찾은 내용: ${words2}`;
+        return `${rule}: ${work}.`;
       case "pl":
-        return `Znaleziono: ${words2}`;
+        return `${rule}: ${work}.`;
       case "pt-BR":
-        return `Encontrado: ${words2}`;
+        return `${rule}: ${work}.`;
       case "ru":
-        return `Найдено: ${words2}`;
+        return `${rule}: ${work}.`;
       case "vi":
-        return `Tìm thấy: ${words2}`;
+        return `${rule}: ${work}.`;
       case "zh-Hans":
-        return `发现：${words2}`;
+        return `${rule}:${work}。`;
       case "zh-Hant":
-        return `發現：${words2}`;
+        return `${rule}:${work}。`;
       case "en-XA":
-        return `[Ƒöûñð: ${words2} ~~~]`;
+        return `[${rule}: ${work}. ~]`;
       case "ar-XB":
-        return `‮Found: ‬${words2}`;
+        return `${rule}‮: ‬${work}‮.‬`;
     }
-    return `Found: ${words2}`;
+    return `${rule}: ${work}.`;
+  }
+  function automationRunFoundNothing(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${rule}: لم يبدأ شيء.`;
+      case "cs":
+        return `${rule}: nic nespuštěno.`;
+      case "de":
+        return `${rule}: nichts gestartet.`;
+      case "es":
+        return `${rule}: nada iniciado.`;
+      case "fr":
+        return `${rule} : rien de lancé.`;
+      case "ja":
+        return `${rule}:開始した作業はありません。`;
+      case "ko":
+        return `${rule}: 시작한 작업 없음.`;
+      case "pl":
+        return `${rule}: nic nie rozpoczęto.`;
+      case "pt-BR":
+        return `${rule}: nada iniciado.`;
+      case "ru":
+        return `${rule}: ничего не запущено.`;
+      case "vi":
+        return `${rule}: chưa bắt đầu gì.`;
+      case "zh-Hans":
+        return `${rule}:未开始任何工作。`;
+      case "zh-Hant":
+        return `${rule}:未開始任何工作。`;
+      case "en-XA":
+        return `[${rule}: ñöţĥîñĝ šţáŕţéð. ~~~~~~]`;
+      case "ar-XB":
+        return `${rule}‮: nothing started.‬`;
+    }
+    return `${rule}: nothing started.`;
   }
   function automationRunSkipped(input2) {
     const count = formatNumber(input2.count);
@@ -347267,6 +347304,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationNotesCarried,
     automationRunAlsoSkipped,
     automationRunFound,
+    automationRunFoundNothing,
     automationRunSkipped,
     automationRunSkippedState,
     automationScreenedNote,
@@ -356097,7 +356135,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationLooksFailingAnswer": ["reason"],
     "automationNotesCarried": ["rule"],
     "automationRunAlsoSkipped": ["count"],
-    "automationRunFound": ["words"],
+    "automationRunFound": ["rule", "work"],
+    "automationRunFoundNothing": ["rule"],
     "automationRunSkipped": ["count", "date"],
     "automationRunSkippedState": [],
     "automationScreenedNote": [],

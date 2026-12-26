@@ -434,7 +434,8 @@
 "automationPanelUnreadable" = "目前無法讀取你的自動化。";
 "automationPanelUnreadableSummary" = "無法讀取";
 "automationRunAlsoSkipped" = "已略過 %1$@ 個";
-"automationRunFound" = "發現：%1$@";
+"automationRunFound" = "%1$@:%2$@。";
+"automationRunFoundNothing" = "%1$@:未開始任何工作。";
 "automationRunSkippedState" = "已略過";
 "automationScreenedNote" = "未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。";
 "automationStartedTask" = "在回應自動化「%1$@」時開始";

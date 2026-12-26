@@ -160,7 +160,7 @@ export type RecordedRun = ScheduleRun & {
   tasks: string[];
   /** Card ids that turn showed. */
   cards: string[];
-  /** The closing words of the turn that handled it, when it ended with any. */
+  /** What the run found (`docs/automation.md`, "Deliveries"). */
   found?: string;
 };
 
@@ -667,7 +667,7 @@ export class ScheduleStore {
           at: number;
           tasks: readonly string[];
           cards: readonly string[];
-          /** The closing words of the turn that handled it. */
+          /** What the run found (`docs/automation.md`, "Deliveries"). */
           found?: string;
         }
       | { delivery: "cancelled"; at: number; reason: RunCancelReason },
