@@ -1748,7 +1748,21 @@ They stay in line.
 The batch check and the Batches panel show that note instead of waiting with no word, and once the loop breaks they go in the next batch.
 Once that task has merged, which spends its approval, it goes as a change of its own, checked against the approved version that merged, and carries only its own difference from that version, so later commits on the default branch that touch the same lines clash only where its own commits do (`combine`); a branch brought up to date with the default branch instead, holding neither that version nor any other pushed version of that task, goes whole once it holds the default branch's commit that landed that task, read from the merge's receipt, and is otherwise left out as built on an earlier version (`CombineInput.mergedBase`).
 When the receipt names no such commit, or this clone cannot read it, the default branch's own history stands in for it: the branch goes whole once it holds a commit on the default branch's first-parent line, after that version's own base, that already holds that version's work, which this clone reads once any combine fetched that version; each commit is read in turn, so a later commit that changed the same lines does not hide it (`landedUnder`).
+A version that was itself built on a batch's version also holds that batch's other changes, which the default branch took as new commits, so it may be held whole by none.
+Its own work is therefore looked for first:
+the commit under the title that change merged under whose difference,
+taken out of that version,
+leaves exactly the files of a commit that version builds on (`ownLanding`).
 A branch that holds no such commit is left out in words saying nothing proves it holds only its own work, asking for only its own commits on the default branch as it is now, or for the branch on that task's merged version (`LEFT_OUT_WORDS.baseUnread`).
+Where bringing it onto the default branch could not answer that,
+because it holds all of that branch already or nothing there reads as that task's landing,
+the words ask for the merged version alone (`LEFT_OUT_WORDS.baseUntold`).
+A merged batch is finished,
+and its receipts saved,
+only once the default branch could be fetched to read its changes' commits:
+a fetch that fails leaves the batch as merged and unread,
+and the next pass reads it again (`BatchMerges.finish`),
+since nothing reads a receipt's commit later.
 A clash it meets is read on that same own difference, so it names the change ahead it clashes with rather than the default branch (`clashAhead`), and the line's and the practice's clash probes read it the same way (`clashesWithBatch`, `versionsClash`).
 Its approval names that task as `after` even when that task merged before the approval (`ChangeMerge.mergeInBatch`).
 The answer to any approval that puts a change in line names its true place: in line, in the batch being opened or open, or what holds it out, such as a rebuild a merged batch still asks of that version (`batchPlaceAttempt`).

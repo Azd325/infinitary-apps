@@ -93,7 +93,8 @@ export type ChangeDeliveryOptions = {
    * branch up to date first when it may be stale (`taskChangeReader`);
    * absent in tests, which read as last fetched.
    */
-  workspace?: Pick<WorkspaceService, "reviewChangeReading">;
+  workspace?: Pick<WorkspaceService, "reviewChangeReading"> &
+    Partial<Pick<WorkspaceService, "taskReviewBase">>;
   presentations?: ChangePresentations;
   /**
    * The line and open batch of projects whose approved changes combine in

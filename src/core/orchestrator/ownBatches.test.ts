@@ -1226,8 +1226,15 @@ describe("a later part built on an earlier part's approved version, wired to the
     expect(new Set(seen.map((answer) => JSON.stringify(answer)))).toEqual(
       new Set([
         JSON.stringify({ unmergedBase: [EXPORT.head, repaired] }),
-        // The version it was built on merged: no other version of it may be carried.
-        JSON.stringify({ merged: PARSER.head, mergedBase: { versions: [] } }),
+        // The version it was built on merged: no other version of it may be carried, and the
+        // combine is told the title that version's own commit landed under (INF-18540).
+        JSON.stringify({
+          merged: PARSER.head,
+          mergedBase: {
+            versions: [],
+            subject: `${PARSER.id} on ${branchOf(PARSER)} at ${PARSER.head}`,
+          },
+        }),
       ]),
     );
   });

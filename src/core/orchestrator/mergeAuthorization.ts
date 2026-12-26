@@ -932,6 +932,8 @@ export type LineageQuestion = {
   builtOn?: string[];
   /** Other tasks' versions under the approved head, which its record need not name (`stackedOnVersions`). */
   stackedOn?: string[];
+  /** The ref the folder has the branch work goes into at, which the approved head may sit on past `newBase` (`workBranchRef`). */
+  workBranch?: string;
   /**
    * Reads both versions' change readings as every carry gate does
    * (`taskChangeReader`); absent, they are read in the folder as last fetched.

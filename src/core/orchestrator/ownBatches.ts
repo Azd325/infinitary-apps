@@ -65,7 +65,7 @@ export function createOwnBatches(owners: {
   forgeFor: BatchesOptions["forgeFor"];
   ticker: Pick<Ticker, "now" | "register">;
   tasks: TaskService;
-  presentations: Pick<ChangePresentations, "batchRegion">;
+  presentations: Pick<ChangePresentations, "batchRegion" | "batchSubject">;
   inbox: Pick<InboxStore, "enqueue" | "enqueueWake">;
   /** Owners built after this one, read when a callback runs. */
   late: () => {
@@ -247,7 +247,9 @@ export function createOwnBatches(owners: {
         (version) => version.head,
       );
       const versions = [...new Set([builtOn.head, ...pushed])].filter((head) => head !== merged);
-      return { versions, landed: builtOn.task.delivery?.mergeAuthorization?.receipt?.sha };
+      const landed = builtOn.task.delivery?.mergeAuthorization?.receipt?.sha;
+      const subject = owners.presentations.batchSubject(builtOn.task.id, builtOn.branch, merged);
+      return { versions, landed, ...(subject ? { subject } : {}) };
     },
     story: async (member, forge) => {
       const { story, region } = await owners.presentations.batchRegion(

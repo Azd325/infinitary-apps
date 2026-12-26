@@ -42,6 +42,7 @@ import {
   approvedChangeBase,
   followBase,
   stackedOnVersions,
+  workBranchRef,
 } from "./baseFollow";
 import type { CardService } from "./cardService";
 import {
@@ -622,6 +623,12 @@ export class Reviews {
               builder.repoDir,
               approved.head,
               undecided.newBase,
+            ),
+            await workBranchRef(
+              builder.repoDir,
+              builder.id,
+              builder.repoId ? this.options.repos.get(builder.repoId) : undefined,
+              this.options.workspace,
             ),
           ).catch(() => undefined)
         : undefined);

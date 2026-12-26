@@ -562,6 +562,8 @@ export function setup(
   /** The looks for leftover branches waiting for the test to let them go, while `looksHeld`. */
   const looks: (() => void)[] = [];
   let looksHeld = false;
+  /** How many more reads of a merged batch's landed commits fail to fetch the default branch. */
+  let landedUnread = 0;
   const heard = {
     settled: [] as string[][],
     sentBack: [] as { taskId: string; reason: string }[],
@@ -866,6 +868,12 @@ export function setup(
       landed: async (input) => {
         heard.landedReads += 1;
         heard.landedMembers.push(structuredClone(input.members));
+        // As a fetch that fails (combine.deliveredVersion.test.ts, "throws when the default branch
+        // cannot be fetched").
+        if (landedUnread > 0) {
+          landedUnread -= 1;
+          throw new Error("could not fetch the default branch");
+        }
         return new Map(
           input.members.map((member) => [
             member.taskId,
@@ -950,6 +958,10 @@ export function setup(
       approvals.set(change.taskId, change.head);
       approvedOrigins.set(change.taskId, repos.get(REPO)?.origin ?? null);
       return app.batches.enqueue(REPO, change);
+    },
+    /** The next `times` reads of a merged batch's landed commits cannot fetch the default branch. */
+    landedUnreadFor(times: number) {
+      landedUnread = times;
     },
     /** What the captain does while the next batch is being combined. */
     whileCombining(run: () => void) {

@@ -860,6 +860,10 @@ A failed batch still needs a repair.
   Another task's version under the approved head is read as the base too when no record of the change names it, since a crewmate may move its branch onto one by itself (`stackedOnVersions`, INF-17265): the nearest version recorded on another task's change in the project that holds the base above and each other such version.
   It counts only while that work goes in by itself: that task's change had a merge approval at one of its versions, the task did not close without its work merging, and the version carries no earlier version of this change.
   Any other work under the approved head goes in with it, so its paths count as the approved change's own.
+  The commits of the branch work goes into never do:
+  where the approved head leaves that branch (`workBranchRef`) is the base once it holds the one read above,
+  as for a repair moved back onto another task's merged version,
+  older than the branch the approved head sat on.
   So a pure rebuild onto a newer base is declared `none` with no path named,
   even for a change approved on a version of its batch's branch that the batch has since left or that ended with its batch,
   and a path only a batch's other changes or the approved task under it changed is never counted.

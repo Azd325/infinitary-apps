@@ -1384,6 +1384,10 @@ describe("the merge of a change that joins a batch", () => {
         at.forge,
       );
       expect(story.destination).toEqual(METER_DESTINATION);
+      // Intent: INF-18540: a change built on this one is told where it landed by the title its
+      // own version went in under, and by no other version's.
+      expect(at.presentations.batchSubject(TASK, BRANCH, REPAIRED)).toBe(STORY.title);
+      expect(at.presentations.batchSubject(TASK, BRANCH, HEAD)).toBeUndefined();
       expect(region).not.toContain("infinitary-story");
       expect(region).toMatch(/Dates with a time zone are read as written/);
 

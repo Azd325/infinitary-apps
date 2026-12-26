@@ -1080,6 +1080,19 @@ export class ChangePresentations {
   }
 
   /**
+   * The subject a batch gives, or gave, the commit of the change at `head`.
+   * Undefined when that version has no story of its own to read it from.
+   */
+  batchSubject(taskId: string, branch: string, head: string): string | undefined {
+    try {
+      const { title, squashSubject } = this.batchCommit(taskId, branch, head);
+      return squashSubject ?? title;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
    * A change's story as its batch's pull request shows it: its selected
    * files sent by their receipts, then the same words its own pull request
    * would carry, between the task's own markers.

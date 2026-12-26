@@ -20,6 +20,7 @@ import {
 import { matchRewritten } from "../workspace/landedRange";
 import type { BatchBranchVersion } from "./branchVersions";
 import { type OwnWork, ownWork } from "./ownEarlier";
+import { ownLanding } from "./ownLanding";
 import {
   mergedTree,
   readRemote,
@@ -99,9 +100,11 @@ export type CombineInput = {
    * landed its work, where the merge's receipt names it. A branch that holds
    * none of `versions` nor the merged one, and holds `landed`, was brought up
    * to date with the default branch and goes as a change of its own; where
-   * `landed` is undefined or cannot be read, a default branch commit it holds
-   * that already holds the merged version stands in for it. Absent, such a
-   * branch is left out as built on an earlier version.
+   * `landed` is undefined or cannot be read, the default branch commit it
+   * holds that landed the merged version, told from that version's own work
+   * under `subject` (`ownLanding`), or one that already holds the merged
+   * version stands in for it. Absent, such a branch is left out as built on
+   * an earlier version.
    */
   mergedBase?: (change: BatchChange) => MergedBase | undefined;
   /**
@@ -269,6 +272,9 @@ export const LEFT_OUT_WORDS = {
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   rebuildOverdue: (head: string) =>
     `it clashed with a batch that has since merged, before a version of it rebuilt on that batch's version ${head} arrived`,
+  // i18n-exempt: served to the crewmate as a left-out reason
+  baseUntold: (head: string) =>
+    `it does not build on ${head}, the approved version of the change it was built on that merged, and no commit on the branch work goes into, as it is now, reads as the one that merged that change, so the batch cannot tell your branch's own work from that change's, and bringing your branch up to date would not change that; bring only your branch's own commits onto ${head} and show a new version`,
   behindBase: (head: string) =>
     `it does not build on ${head}, the approved version of the change it was built on that the batch carries or merged, so the batch would carry that change's earlier work that was not approved with it; bring your branch onto ${head} and show a new version`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
@@ -371,9 +377,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // Built on another task's approved version: where it holds the version carried ahead of it
     // or merged, only its own difference from that version goes, since the default branch may
     // hold that task's work as a rewritten commit later commits changed (INF-6854).
-    let based = builtOn
-      ? await baseOf(input, change, builtOn, !ahead, input.defaultTip ?? base)
-      : undefined;
+    const tip = input.defaultTip ?? base;
+    let based = builtOn ? await baseOf(input, change, builtOn, !ahead, tip) : undefined;
     let stackFrom: string | undefined;
     if (
       based === "behind" &&
@@ -389,7 +394,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
         replay &&
         replay.original.head === change.admission?.base &&
         replay.steps.at(-1)?.head === ahead.head &&
-        (await verifiedStackReplay(input.repoDir, change.head, replay, input.defaultTip ?? base)) &&
+        (await verifiedStackReplay(input.repoDir, change.head, replay, tip)) &&
         (await stackRefsStand(input.repoDir, origin, [...preceding(), change], input.timeoutMs)) &&
         JSON.stringify(input.stackReplay?.(change, ahead)) === JSON.stringify(replay)
       ) {
@@ -448,7 +453,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
         (carried) => carried.taskId === change.after && carried.head === builtOn,
       );
       if ((based === "behind" || based === "unread") && !carriedBase) {
-        leftOut.push({ change, reason: behindWords(based, builtOn as string), behind: true });
+        const reason = await behindWords(input, change, based, builtOn as string, tip);
+        leftOut.push({ change, reason, behind: true });
         continue;
       }
       // A change that version carried left or moved: only this change's own difference from that
@@ -585,19 +591,21 @@ export async function combine(input: CombineInput): Promise<Combined> {
     if (based === "behind" || based === "unread") {
       const old = change.admission?.parent;
       const landed = !ahead && input.mergedBase?.(change)?.landed;
-      const main = input.defaultTip ?? base;
       if (
         old &&
         landed &&
-        (await contains(input.repoDir, main, landed)) &&
+        (await contains(input.repoDir, tip, landed)) &&
         (await contains(input.repoDir, change.head, old.head))
       ) {
         leftOut.push({
           change,
           reason: LEFT_OUT_WORDS.stackMerged(old.head, input.defaultBranch, landed),
-          stackMain: { branch: input.defaultBranch, head: main },
+          stackMain: { branch: input.defaultBranch, head: tip },
         });
-      } else leftOut.push({ change, reason: behindWords(based, builtOn as string), behind: true });
+      } else {
+        const reason = await behindWords(input, change, based, builtOn as string, tip);
+        leftOut.push({ change, reason, behind: true });
+      }
       continue;
     }
     // A fix built on a version of the held batch carries only its own difference from it,
@@ -990,8 +998,14 @@ async function sharesHistory(repoDir: string, first: string, second: string): Pr
 /**
  * What `CombineInput.mergedBase` knows of the task a change was built on, once
  * it merged; `landed` is undefined when the merge's receipt names no commit.
+ * `subject` is the one that merge gave the change's own commit, where the
+ * version that merged still has its story.
  */
-export type MergedBase = { versions: readonly string[]; landed: string | undefined };
+export type MergedBase = {
+  versions: readonly string[];
+  landed: string | undefined;
+  subject?: string;
+};
 
 /**
  * How a change built on another task's approved version stands against
@@ -1024,7 +1038,9 @@ async function baseOf(
     return (await contains(input.repoDir, change.head, known.landed, !!input.probe))
       ? "whole"
       : "behind";
-  return (await landedUnder(input.repoDir, change.head, builtOn, tip)) ? "whole" : "unread";
+  return (await landedUnder(input.repoDir, change.head, builtOn, tip, known.subject))
+    ? "whole"
+    : "unread";
 }
 
 /**
@@ -1035,15 +1051,19 @@ async function baseOf(
  * after `version`'s own base, so the first commit there that holds it is the
  * one that landed it. Each commit is read in turn, not only the newest
  * shared one: a later commit that changed the same lines no longer holds
- * that version, though the branch is up to date with it.
+ * that version, though the branch is up to date with it. A version built on a
+ * batch's version may be held whole by none, so its own work is looked for
+ * first (`ownLanding`).
  */
 async function landedUnder(
   repoDir: string,
   head: string,
   version: string,
   tip: string,
+  subject?: string,
 ): Promise<boolean> {
   const shared = await git(repoDir, ["merge-base", head, tip]).catch(unread);
+  if (shared && subject && (await ownLanding(repoDir, version, subject, shared))) return true;
   const from = shared && (await git(repoDir, ["merge-base", version, shared]).catch(unread));
   if (!shared || !from) return false;
   const line = await git(repoDir, [
@@ -1061,10 +1081,25 @@ function departedWords({ head, members }: BatchBranchVersion): string {
   return members.length ? LEFT_OUT_WORDS.departedWork(head) : LEFT_OUT_WORDS.unknownWork(head);
 }
 
-function behindWords(based: "behind" | "unread", builtOn: string): string {
-  return based === "unread"
-    ? LEFT_OUT_WORDS.baseUnread(builtOn)
-    : LEFT_OUT_WORDS.behindBase(builtOn);
+/**
+ * Why a change that does not build on `builtOn` stays out. An `unread` one is
+ * asked onto the default branch only where that could answer it: never when it
+ * holds all of it already, or when nothing there reads as that version's
+ * landing (`ownLanding`).
+ */
+async function behindWords(
+  input: CombineInput,
+  change: BatchChange,
+  based: "behind" | "unread",
+  builtOn: string,
+  tip: string,
+): Promise<string> {
+  if (based === "behind") return LEFT_OUT_WORDS.behindBase(builtOn);
+  const subject = input.mergedBase?.(change)?.subject;
+  const untold =
+    (await contains(input.repoDir, change.head, tip, !!input.probe)) ||
+    (subject !== undefined && !(await ownLanding(input.repoDir, builtOn, subject, tip)));
+  return untold ? LEFT_OUT_WORDS.baseUntold(builtOn) : LEFT_OUT_WORDS.baseUnread(builtOn);
 }
 
 export async function contains(
@@ -1672,7 +1707,9 @@ async function allGenerated(
  * branch up to the merge, in the batch's order, each matched by its title;
  * a rebase that ends in a merge commit is read under that commit's second
  * parent.
- * A commit that cannot be read stays undefined, never guessed.
+ * A commit that cannot be read stays undefined, never guessed. A default
+ * branch that cannot be fetched is thrown, since it says nothing of any
+ * member: the merge is read again (`BatchMerges.finish`, ./merge).
  */
 export async function landedCommits(input: {
   repoDir: string;
@@ -1688,18 +1725,18 @@ export async function landedCommits(input: {
 }): Promise<Map<string, string | undefined>> {
   const landed = new Map<string, string | undefined>();
   for (const member of input.members) landed.set(member.taskId, undefined);
+  await readRemote(
+    input.repoDir,
+    [
+      "fetch",
+      "--quiet",
+      "--no-tags",
+      input.remote ?? "origin",
+      `+refs/heads/${input.defaultBranch}:${BASE_REF}`,
+    ],
+    input.timeoutMs,
+  );
   try {
-    await readRemote(
-      input.repoDir,
-      [
-        "fetch",
-        "--quiet",
-        "--no-tags",
-        input.remote ?? "origin",
-        `+refs/heads/${input.defaultBranch}:${BASE_REF}`,
-      ],
-      input.timeoutMs,
-    );
     const tip = await git(input.repoDir, ["rev-parse", "--verify", `${BASE_REF}^{commit}`]);
     const end = input.merged ?? tip;
     if (input.merged) await git(input.repoDir, ["merge-base", "--is-ancestor", end, tip]);

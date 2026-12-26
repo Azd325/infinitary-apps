@@ -1710,14 +1710,16 @@ describe("a place the project lives that stops answering", () => {
     run(at.work, "push", "origin", "origin/infinitary-batch/7c41:refs/heads/main");
     const gaveUp = goesSilent(at, 0);
 
-    const landed = await landedCommits({
-      repoDir: at.home,
-      defaultBranch: "main",
-      members: result.members,
-      timeoutMs: SOON,
-    });
-
-    expect([...landed.values()]).toEqual([undefined]);
+    // Naming none would record the change as landed nowhere for good (INF-18540): the merge is
+    // read again instead (batches.deliveredVersion.test.ts).
+    await expect(
+      landedCommits({
+        repoDir: at.home,
+        defaultBranch: "main",
+        members: result.members,
+        timeoutMs: SOON,
+      }),
+    ).rejects.toMatchObject({ killed: true });
     expect(gaveUp()).toBe(false);
   });
 });

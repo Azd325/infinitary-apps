@@ -19,6 +19,7 @@ import {
   changeBaseCandidates,
   followBase,
   stackedOnVersions,
+  workBranchRef,
 } from "./baseFollow";
 import {
   carefulRepairFrom,
@@ -361,6 +362,7 @@ export class CheckChangeTool {
             approval.head,
             conflictRepair.newBase,
           ),
+          ...(tip ? { workBranch: tip } : {}),
         }).catch(() => undefined);
         if (
           (!newBases.includes(conflictRepair.newBase.trim()) &&
@@ -418,6 +420,10 @@ export class CheckChangeTool {
               conflictRepair.newBase,
             )
           : [];
+      const workBranch =
+        approvedHead && dir
+          ? await workBranchRef(dir, record.id, repo, this.options.workspace)
+          : undefined;
       const facts: LineageFacts =
         !approvedHead || !dir
           ? { known: false, why: "no approved head or project folder" }
@@ -428,6 +434,7 @@ export class CheckChangeTool {
               newBase: conflictRepair.newBase,
               ...(builtOn.length ? { builtOn } : {}),
               ...(stackedOn.length ? { stackedOn } : {}),
+              ...(workBranch ? { workBranch } : {}),
               read: taskChangeReader(this.options, record),
             }).catch(
               (caught: unknown): LineageFacts => ({
@@ -976,6 +983,7 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
     newBase,
     question.builtOn,
     question.stackedOn,
+    question.workBranch,
   );
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.

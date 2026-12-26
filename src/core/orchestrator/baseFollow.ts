@@ -5,6 +5,7 @@ import { builtOnVersions, versionsCarrying } from "../batches/line";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
+import { reviewDiffBase } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 
 /**
@@ -189,7 +190,10 @@ function goesInByItself(tasks: TaskService, taskId: string, head: string): boole
  * alone when no candidate is held, or when two held ones are on separate
  * lines, since no one of them is then the change's own base. A version of
  * another task (`stackedOn`, `stackedOnVersions`) is the base instead when it
- * holds that one and each other of them.
+ * holds that one and each other of them. Last, where the approved head leaves
+ * the branch work goes into (`workBranch`) is the base when it holds the one
+ * found: `newBase` may be another task's merged version, older than the branch
+ * the approved head sat on, and that branch's own commits are not the change's.
  */
 export async function approvedChangeBase(
   repoDir: string,
@@ -197,10 +201,35 @@ export async function approvedChangeBase(
   newBase: string,
   candidates: readonly string[] = [],
   stackedOn: readonly string[] = [],
+  /** The ref this folder has the branch work goes into at; absent or unread, it is no base. */
+  workBranch?: string,
 ): Promise<string> {
   const meet = await git(repoDir, ["merge-base", approvedHead, newBase]);
   const recorded = await nearestHeld(repoDir, approvedHead, meet, candidates);
-  return nearestHeld(repoDir, approvedHead, recorded, stackedOn);
+  const base = await nearestHeld(repoDir, approvedHead, recorded, stackedOn);
+  if (!workBranch) return base;
+  const fork = await git(repoDir, ["merge-base", approvedHead, workBranch]).catch(() => "");
+  // A head that branch already holds whole leaves it nowhere.
+  return fork && fork !== approvedHead ? nearestHeld(repoDir, approvedHead, base, [fork]) : base;
+}
+
+/**
+ * The ref `repoDir` has the branch a task's work goes into at: the task's own
+ * where it names one, else its project's (`approvedChangeBase`'s `workBranch`).
+ * Undefined when it cannot be read, which asks for more paths, never fewer.
+ */
+export async function workBranchRef(
+  repoDir: string,
+  taskId: string,
+  repo: { workingBranch?: string | null } | undefined,
+  workspace?: {
+    taskReviewBase?(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined>;
+  },
+): Promise<string | undefined> {
+  const own = await workspace?.taskReviewBase?.(repoDir, taskId, false).catch(() => undefined);
+  return (
+    own ?? (await reviewDiffBase(repoDir, undefined, repo?.workingBranch).catch(() => undefined))
+  );
 }
 
 /** The one of `from` and the `candidates` that `head` holds which each of the others is an ancestor of; else `from`. */

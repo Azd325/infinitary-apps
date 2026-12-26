@@ -131,6 +131,7 @@ export function home(
             region: `<!-- the story of ${taskId} -->`,
           };
         },
+        batchSubject: (taskId, branch, head) => `${taskId} on ${branch} at ${head}`,
       },
       inbox: {
         enqueue: (taskId, wake) => {
