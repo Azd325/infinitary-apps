@@ -1132,6 +1132,7 @@ A refused store write retains the batch for another tick.
 The first look only marks where listening starts, and cursors and pending batches are kept in memory, so after a restart a panel listens from then on.
 A panel that received words of a kind that keeps them for a while ("Data from outside") is held to the same days (`PanelOutsideData`, `src/core/personal/panelOutsideData.ts`, in `userData/integrations/panel-reads.json`): each sweep removes the keys of its store not rewritten within those days, and the captain's delete in Settings empties its store.
 The app cannot tell which keys hold those words, so it judges by when each key was written.
+The stores in a first mate's record that a move or join set aside are held to the same rule there ([Task retention](task-retention.md#words-from-outside)).
 A panel's manifest naming the retired `net` or `secrets` is refused, saying to name an integration instead (`retiredGrantWords`); the mediated fetch channel stays for older readers and refuses every call.
 
 ## Tests

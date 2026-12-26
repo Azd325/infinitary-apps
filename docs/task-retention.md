@@ -507,9 +507,21 @@ and in its `firstmate.db` the rules' runs and every message still there,
 one its last turn was handed too,
 since nothing there marks that message waiting again (`rewriteSetAsideRecord`,
 `src/core/storage/setAsideRecordWords.ts`).
+There it also removes what panels saved in their stores (`plugin_kv`),
+by the rule the live record's panels are held to (`docs/integrations.md`,
+"How a panel reaches them"):
+which kinds each panel read is in that record's own `integrations/panel-reads.json`,
+and an entry goes once one of those kinds is past its days,
+or deleted by the captain,
+since the entry was written.
+A draft's store goes by its panel's reads,
+since no start comes there to clear it.
+An entry that went counts as no conversation in a delete's answer,
+as in the live app.
+A `panel-reads.json` the pass could not read leaves the stores for the next pass and holds up nothing else.
 That database is read on the database thread as the version that left it wrote it,
 never migrated,
-and the freed bytes of what was replaced are zeroed.
+and the freed bytes of what was replaced or removed are zeroed.
 A move copies the Claude client's files to the new home and leaves the ones on the old computer,
 so the pass also reads the client's own files for each session such a record or task folder holds a copy of,
 and for the one the first mate was in as it left,
@@ -528,7 +540,8 @@ in `moved-away/outside-words.json`,
 its files' count,
 size and newest change and when the earliest words left in it,
 or in the client's files for it,
-were read (`SetAsideWords`,
+were read,
+or a panel's entry left there was written (`SetAsideWords`,
 `src/core/homeMove/outsideWordsSetAside.ts`).
 A later pass reads only a folder that changed, holds words now due, or held something the last one could not finish, such as a file it could not read.
 That file holds none of the words, and it stays beside the moves' folders, never in one, so it neither changes a move's folder nor brings back one that was removed.
@@ -551,7 +564,7 @@ runs nothing that could remove them.
 
 It does not reach what an agent wrote in its own words, such as a report, a card, a note or a file it made; those stay until the task is deleted.
 Nor does it reach copies outside the saved conversations: what the AI provider received, a backup, or an export.
-Of what a move or a join set aside it does not reach the panels' stores, nor the conversations Antigravity keeps in its own store, which stay as they were.
+Of what a move or a join set aside it does not reach the conversations Antigravity keeps in its own store, which stay as they were.
 
 Where the words went is a ledger, `userData/integrations/outside-reads.json` (`OutsideReads`, 0600): for each conversation, the hours in which it received fenced words, the time of the captain's last delete, and each kind's own last delete, made when a row of that kind was removed, which reaches that kind's words alone.
 `IntegrationsService` writes an hour there whenever it fences an answer or a rule's event summary for a reader.
@@ -574,7 +587,8 @@ A computer that runs work reads every file of a conversation at each visit, sinc
 `src/core/homeMove/outsideWordsSetAside.test.ts` holds it, with the sign-ins, over the task folders set aside at the home and on a computer a first mate left.
 `src/core/homeMove/setAsideRecords.bounded.test.ts` holds it over a first mate's record set aside and the Claude client's files left beside it,
 on both kinds of computer,
-in every place such words are kept.
+in every place such words are kept,
+and `src/core/homeMove/setAsidePanels.bounded.test.ts` holds it over what panels saved in that record.
 
 ## Notes moved from AGENTS.md
 

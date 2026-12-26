@@ -16,6 +16,7 @@ import {
   textFilesUnder,
   writeDueOutsideData,
 } from "../integrations";
+import { PANEL_READS_FILE, setAsidePanelEntryDue } from "../personal/panelOutsideData";
 import { answersDir } from "../session/answerFiles";
 import { DATABASE_FILE, rewriteSetAsideRecord } from "../storage/setAsideRecordWords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -27,6 +28,7 @@ import {
   type ClaudeClient,
   LeftClaudeFiles,
   recordFiles,
+  recordPanelReads,
   recordSessions,
   type SetAsideRecord,
   setAsideRecords,
@@ -45,10 +47,10 @@ import {
  */
 const READ_FILE = "outside-words.json";
 
-/** Read since: the Claude client's own files, which a note kept before says nothing of. */
-const CLIENT_FILES_READ = "claude-client";
+/** Read since: the Claude client's own files, and what panels saved, which a note kept before says nothing of. */
+const READ_SINCE = ["claude-client", "panels"];
 
-/** A task folder or a first mate's record as a pass left it: its files' count, size and newest change, when the earliest words of each kind still in it were read, and the Claude sessions it left to their own pass. */
+/** A task folder or a first mate's record as a pass left it: its files' count, size and newest change, when the earliest words of each kind still in it were read, or a panel's entry that may hold them was written, and the Claude sessions it left to their own pass. */
 const folderReadSchema = z.object({
   files: z.number(),
   bytes: z.number(),
@@ -96,7 +98,7 @@ export class SetAsideWords {
       const kinds = JSON.stringify([
         due.kinds.map((kind) => kind.label).sort(),
         due.legacy,
-        CLIENT_FILES_READ,
+        ...READ_SINCE,
       ]);
       const last = await this.lastRead(kinds);
       const read: Record<string, FolderRead> = {};
@@ -141,9 +143,7 @@ export class SetAsideWords {
   }
 
   private fault(taskId: string, error: unknown): void {
-    this.log(
-      `[outside-data] a set-aside folder of ${taskId}: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    this.log(`[outside-data] a set-aside folder of ${taskId}: ${said(error)}`);
   }
 
   private get file(): string {
@@ -167,6 +167,8 @@ export class SetAsideWords {
     }
   }
 }
+
+const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const handedOverIn = (taskDir: string) => join(taskDir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
 
@@ -236,9 +238,11 @@ async function readFolder(
 ): Promise<{ read: FolderRead; changed: boolean; unread: string[] }> {
   const { dir, taskId } = folder;
   const database = taskId === undefined ? join(dir, DATABASE_FILE) : undefined;
+  const panelReads = taskId === undefined ? await recordPanelReads(dir) : undefined;
   const kept = taskId === undefined ? await recordFiles(dir) : await wordFiles(dir);
   // The log beside a database holds its newest rows until the database is next closed.
-  const facts = async () => factsOf([...kept, ...(await standing(database))]);
+  const facts = async () =>
+    factsOf([...kept, ...(panelReads ? [panelReads] : []), ...(await standing(database))]);
   const before = await facts();
   const until = new Map(due.kinds.map((kind) => [kind.label, kind.until]));
   if (
@@ -266,14 +270,24 @@ async function readFolder(
   const unread: string[] = [];
   const sessions = taskId === undefined ? recordSessions(dir) : sessionIdsIn(join(dir, "sessions"));
   let replaced = 0;
-  if (database && (await standing(database)).length > 0)
+  if (database && (await standing(database)).length > 0) {
+    let entryDue: ReturnType<typeof setAsidePanelEntryDue> | undefined;
     try {
-      const record = await keepingTimes(dir, () => rewriteSetAsideRecord(database, noting));
+      if (panelReads)
+        entryDue = setAsidePanelEntryDue(await readFile(panelReads, "utf8"), noting.due);
+    } catch (error) {
+      unread.push(`${PANEL_READS_FILE}: ${said(error)}`);
+    }
+    try {
+      const record = await keepingTimes(dir, () =>
+        rewriteSetAsideRecord(database, noting, entryDue),
+      );
       replaced += record.replaced;
       if (record.claudeSession) sessions.push(record.claudeSession);
     } catch (error) {
-      unread.push(`${DATABASE_FILE}: ${error instanceof Error ? error.message : String(error)}`);
+      unread.push(`${DATABASE_FILE}: ${said(error)}`);
     }
+  }
   const spared = client.live(sessions, taskId);
   const cleaned = sessions.filter((session) => !spared.includes(session));
   const files = [...kept, ...(await client.of(cleaned, taskId))];
