@@ -12,9 +12,9 @@ name: phone
 # iPad waits for the release check"): the iPhone's job runs all three passes of a request, a branch
 # runs its reached parts on the iPhone alone, and the phone
 # release calls this once per device, so each device takes its own phone Mac.
-# INF-4241 piece 9 amends the branch rule (the captain's "The middle rule: today's rule, plus the short Duo
-# and iPad passes when the change edits the phone app's screens"): a change to a hand-written Swift file in
-# the phone app's folder also runs every part the iPad's and the Duo's rows name, each on its own device.
+# DOP-535 amends the branch rule (the captain's "Nearby parts, plus every part once a day on main"): a change to a
+# hand-written Swift file in the phone app's folder also runs the parts near it on the iPad and the Duo their rows
+# name, and a file nearly every part owns runs a core set on the iPhone (docs/testing/nearby-phone-parts.md).
 # INF-2970's fix 1: a request runs its iPad and iPhone parts as two jobs, one per device, so
 # each takes its own phone Mac at once instead of one after the other on one; the edited-part
 # passes stay in the iPhone's job, on its build and simulator, as INF-2582 chose.
@@ -536,9 +536,9 @@ jobs:
       # at once"): the gate runs as many simulated devices as the Mac's processors and
       # memory hold, two on a 10-core, 9 GB compute VM, and shares a device's parts among its simulators by their
       # recorded times (scripts/phone-part-times.json); INF-2101's one at a time came from 4-core VMs.
-      # INF-2582 direction A, as INF-4241 piece 9 amends it: on an affected request a part the change only
+      # INF-2582 direction A, as DOP-535 amends it: on an affected request a part the change only
       # reaches runs on the iPhone, a part whose test code changed runs on every device its row names, and
-      # a change to the phone app's screens adds the iPad's and the Duo's short passes; an edited part then
+      # a change to the phone app's screens adds its nearby parts' iPad and Duo passes; an edited part then
       # runs twice more on the iPhone (INF-2732), each further pass dealt like any other (scripts/affected-phone.ts).
       # INF-1343: a complete branch selection stops at its first failed part, so a failing check
       # frees its Mac at once, and so does any request with edited-part passes, whose failed pass

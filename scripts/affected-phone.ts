@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { HOST_MODULES, hostCodeReach } from "./phone-card-modules.ts";
-import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
+import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
 import { commentOnly } from "./source-comments.ts";
 import { before, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
 import {
-  dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
+  dealPhonePasses, PHONE_CORE_PARTS, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePassName, phonePasses,
   phoneToolEntry, readPhonePasses,
 } from "./phone-test-plan.ts";
@@ -489,8 +489,9 @@ const SWIFT_KEYWORDS = new Set(("let var func class struct enum extension protoc
   "await some any inout typealias associatedtype get set willSet didSet nonisolated isolated convenience required " +
   "dynamic optional indirect MainActor").split(" "));
 
-/** `toolTests` names the rest part's tool tests whose own code changed, which every pass of the part then runs. */
-export type PartReach = { part: string; distance: 0 | 1 | 2; why: string; repeat?: boolean; repeatTests?: string[]; toolTests?: string[] };
+/** `toolTests` names the rest part's tool tests whose own code changed, which every pass of the part then runs, and
+ * `shared` marks a part at distance 1 that only files nearly every part owns reach (SHARED_FILE_OWNERS). */
+export type PartReach = { part: string; distance: 0 | 1 | 2; why: string; shared?: boolean; repeat?: boolean; repeatTests?: string[]; toolTests?: string[] };
 /** A part table: each part's name and the journey test it runs, or the whole test class it names as its
  * `suite`, the last part running every test no other names. The gate's own is PHONE_PARTS; a recorded change
  * replays against the table of its own time. */
@@ -753,6 +754,9 @@ export function partReach(
       }
     }
   }
+  // A generated file whose change could not be placed is not shared: every owner keeps it, as for any unread change.
+  const shared = new Set(reasons.filter((path) => (generated.has(path) ? generated.get(path) ?? []
+    : every.filter((part) => matches(owners(part), path))).length >= SHARED_FILE_OWNERS));
   return every.map((part): PartReach => {
     const own = [...edited.get(part)!];
     if (own.length) return { part, distance: 0, repeat: repeats.has(part),
@@ -760,7 +764,7 @@ export function partReach(
       ...(part === rest && toolTests.size ? { toolTests: [...toolTests].sort() } : {}), why: `edits test code it runs: ${own.join(", ")}` };
     // A generated file's change reaches the owners of what reads its changed entries, when they could be read.
     const owned = reasons.filter((path) => generated.get(path)?.includes(part) ?? matches(owners(part), path));
-    if (owned.length) return { part, distance: 1, why: `edits a file it owns: ${owned.join(", ")}` };
+    if (owned.length) return { part, distance: 1, ...(owned.every((path) => shared.has(path)) ? { shared: true } : {}), why: `edits a file it owns: ${owned.join(", ")}` };
     return { part, distance: 2, why: `another phone input changed: ${reasons.join(", ")}` };
   });
 }
@@ -804,15 +808,32 @@ export function placeParts(
   });
 }
 
-/** Requested coverage keeps every reached part. Harness-only changes get one short smoke part;
- * unknown production ownership remains conservative (and the ownership check refuses it). */
-export function requestedParts(reasons: readonly string[], reach: PartReach[]): PartReach[] {
-  const unknown = reasons.some((path) => path.startsWith("ios/") &&
-    !path.startsWith(UI_TESTS) && !hostedTest(path) && !phoneFileOwners(path).length);
-  if (unknown) return reach;
+const unknownReach = (reasons: readonly string[]) => reasons.some((path) => path.startsWith("ios/") &&
+  !path.startsWith(UI_TESTS) && !hostedTest(path) && !phoneFileOwners(path).length);
+
+/** Every part the change reaches, however widely shared the file that reaches it. Harness-only changes reach one short
+ * smoke part; unknown production ownership reaches every part (and the ownership check refuses it). An earlier request's
+ * passes stay a part's proof by this list, never by `requestedParts`: a part a request leaves for the full run is still
+ * reached, so its older pass proves nothing about the edit. */
+export function reachedParts(reasons: readonly string[], reach: PartReach[]): PartReach[] {
+  if (unknownReach(reasons)) return reach;
   const selected = reach.filter((each) => each.distance < 2);
   if (selected.length || !reasons.length) return selected;
   return reach.filter((each) => each.part === "join-read" || (each.part === "join" && !reach.some((part) => part.part === "join-read")));
+}
+
+/** The reached parts an affected request runs (DOP-535, the captain's "Nearby parts, plus every part once a day on
+ * main"): every part whose test code changed, every part a file fewer than SHARED_FILE_OWNERS parts own reaches, and of
+ * the parts only a file nearly every part owns reaches, PHONE_CORE_PARTS. Unknown ownership keeps every part. `edited`
+ * names the parts whose test code the whole change edits, which a request reading only the edits since a pass keeps
+ * whenever those edits reach them, through a shared file too. */
+export function requestedParts(reasons: readonly string[], reach: PartReach[], edited: readonly string[] = []): PartReach[] {
+  const unknown = unknownReach(reasons);
+  return reachedParts(reasons, reach).flatMap((each) => {
+    if (!each.shared) return [each];
+    if (unknown || edited.includes(each.part)) return [{ ...each, shared: false }];
+    return (PHONE_CORE_PARTS as readonly string[]).includes(each.part) ? [each] : [];
+  });
 }
 
 /** INF-2259: ordinary proof is round one, and each kept part whose test code changed takes two more
@@ -827,8 +848,8 @@ export function phoneRepeatPlan(parts: readonly string[], reach: readonly PartRe
 
 /** INF-2582, as INF-4241 amends it: on an affected request, a kept part the change only reaches runs on the
  * iPhone, and a part whose test code changed, or a change that could not be read, runs on every device its row of
- * PHONE_PARTS names (INF-4241 piece 6). Beside them, a change to the phone app's screens runs each other device's
- * short pass (`appScreenEdits`, `deviceParts`). The release check runs every part on each device it names. */
+ * PHONE_PARTS names (INF-4241 piece 6). A change to the phone app's screens also runs each nearby part on the other
+ * devices its row names (`appScreenEdits`, `nearbyParts`). The release check runs every part on each device it names. */
 export function iphoneOnlyParts(parts: readonly string[], reach: readonly PartReach[]): string[] {
   return parts.filter((part) => !reach.some((each) => each.part === part && each.distance === 0));
 }
@@ -836,25 +857,28 @@ export function iphoneOnlyParts(parts: readonly string[], reach: readonly PartRe
 /** The phone app's own folder: the screens its hand-written Swift files draw. */
 export const APP_SCREENS = "ios/Infinitary/InfinitaryApp/";
 
-/** INF-4241 piece 9 (the captain's "The middle rule: today's rule, plus the short Duo and iPad passes when the change
- * edits the phone app's screens"): the hand-written Swift files a change edits in the phone app's own folder. A
+/** What adds the nearby parts' iPad and Duo passes: the hand-written Swift files a change edits in the phone app's own folder. A
  * regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count. */
 export function appScreenEdits(paths: readonly string[]): string[] {
   return paths.filter((path) => path.startsWith(APP_SCREENS) && path.endsWith(".swift") && !path.endsWith(".generated.swift"));
 }
 
-/** INF-2970's fix 1: the parts a device's own job runs beside the iPhone's: every kept one the iPhone does not run
- * alone that names the device in PHONE_PARTS (INF-4241 piece 6), and with `screens`, a change that edits the phone
- * app's screens, the device's whole short pass, every part its row names, whether the change reaches it or not
- * (INF-4241 piece 9). With none, phone.yml's job for it ends before its gate. */
+/** The kept parts that a change to the phone app's screens (`screens`) also runs on the iPad and the Duo: those it
+ * reaches through more than a file nearly every part owns. DOP-535 put this in place of INF-4241 piece 9's rule that any
+ * screen edit runs every part the iPad's and the Duo's rows name. */
+export const nearbyParts = (reach: readonly PartReach[], screens: boolean): string[] =>
+  screens ? reach.filter((each) => !each.shared).map((each) => each.part) : [];
+
+/** INF-2970's fix 1: the parts a device's own job runs beside the iPhone's: every kept one that names the device in
+ * PHONE_PARTS (INF-4241 piece 6) and that the iPhone does not run alone, or that `nearby` (`nearbyParts`) names. With
+ * none, phone.yml's job for it ends before its gate. */
 export function deviceParts(
-  device: Exclude<PhoneDevice, "iphone">, parts: readonly string[], iphoneOnly: readonly string[], screens = false,
+  device: Exclude<PhoneDevice, "iphone">, parts: readonly string[], iphoneOnly: readonly string[], nearby: readonly string[] = [],
 ): string[] {
-  if (screens) return devicePartNames(device);
-  return parts.filter((part) => !iphoneOnly.includes(part) && partDevices(part).includes(device));
+  return parts.filter((part) => partDevices(part).includes(device) && (!iphoneOnly.includes(part) || nearby.includes(part)));
 }
-export const ipadParts = (parts: readonly string[], iphoneOnly: readonly string[], screens = false) =>
-  deviceParts("ipad", parts, iphoneOnly, screens);
+export const ipadParts = (parts: readonly string[], iphoneOnly: readonly string[], nearby: readonly string[] = []) =>
+  deviceParts("ipad", parts, iphoneOnly, nearby);
 
 /** The matrix value of phone.yml's one job that checks every device from one build (INF-4241 piece 8). */
 export const EVERY_DEVICE = "every";
@@ -862,7 +886,7 @@ export const EVERY_DEVICE = "every";
 /** A manual request's devices, chosen on Linux. A request of every part on every device runs as one job of
  * every device from one build, as the phone release's call does (INF-4241 piece 8); a narrower request keeps a job
  * a device, so each takes its own phone Mac at once (INF-2970's fix 1). `screens` is an affected request whose change
- * edits the phone app's screens, which adds each other device's short pass (INF-4241 piece 9); named parts never do. */
+ * edits the phone app's screens, which adds its nearby parts' passes on each other device; named parts never do. */
 export function requestDevicePlan(parts: readonly string[], reach: readonly PartReach[], {
   explicit = false, device = "", screens = false,
 }: { explicit?: boolean; device?: string; screens?: boolean } = {}): { iphoneOnly: string[]; devices: string[] } {
@@ -870,7 +894,7 @@ export function requestDevicePlan(parts: readonly string[], reach: readonly Part
   const iphoneOnly = explicit ? [] : iphoneOnlyParts(parts, reach);
   if (!device && !iphoneOnly.length && EVERY.every((part) => parts.includes(part))) return { iphoneOnly, devices: [EVERY_DEVICE] };
   const devices = PHONE_DEVICES.filter((name) => (!device || device === name)
-    && (name === "iphone" ? parts.length > 0 : deviceParts(name, parts, iphoneOnly, screens && !explicit).length > 0));
+    && (name === "iphone" ? parts.length > 0 : deviceParts(name, parts, iphoneOnly, nearbyParts(reach, screens && !explicit)).length > 0));
   return { iphoneOnly, devices: [...devices].sort() };
 }
 
@@ -891,8 +915,9 @@ export function chooseRequest(kept: readonly string[], reach: readonly PartReach
 }: { explicit?: boolean; named?: boolean; device?: string; screens?: boolean } = {}): RequestSelection {
   const repeats = phoneRepeatPlan(kept, reach);
   const { iphoneOnly, devices } = requestDevicePlan(kept, reach, { explicit, device, screens });
+  const nearby = nearbyParts(reach, screens);
   return {
-    devices, kept, iphoneOnly, ipadParts: ipadParts(kept, iphoneOnly, screens), duoParts: deviceParts("duo", kept, iphoneOnly, screens),
+    devices, kept, iphoneOnly, ipadParts: ipadParts(kept, iphoneOnly, nearby), duoParts: deviceParts("duo", kept, iphoneOnly, nearby),
     repeats: repeats.repeatParts, full: repeats.full, named,
     repeatTests: Object.fromEntries(reach.filter((each) => each.repeatTests?.length).map((each) => [each.part, each.repeatTests!])),
     toolTests: Object.fromEntries(reach.filter((each) => each.toolTests?.length && kept.includes(each.part)).map((each) => [each.part, each.toolTests!])),
@@ -1454,8 +1479,9 @@ function main(): void {
   const onBatch = batchBase(merged.base, values.head, git, earlier);
   const base = { base: onBatch.base, ignored: merged.ignored };
   if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
-  // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one.
-  const choose = (sinceCommit: string | undefined) => {
+  // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one;
+  // `wholeEdited` names the parts whose test code the whole change edits (requestedParts).
+  const choose = (sinceCommit: string | undefined, wholeEdited: readonly string[] = []) => {
     const range = `${base.base}...${values.head}`;
     let paths: string[] | undefined;
     try {
@@ -1505,6 +1531,8 @@ function main(): void {
     const { partInputs, packageTests } = packageTestInputs(decision.reasons);
     const readFile = (path: string) => { try { return readFileSync(path, "utf8"); } catch { return undefined; } };
     let placement: Placement[] = [];
+    let reached: string[] = [];
+    let edited: string[] = [];
     let alone = false;
     if (decision.run) {
       let testDiff: string | undefined;
@@ -1546,15 +1574,20 @@ function main(): void {
         // An unreadable comparison counts every part edited.
         const reach = paths ? partReach(partInputs, testDiff, testFiles, read, PHONE_PARTS, generated)
           : names(PHONE_PARTS).map((part): PartReach => ({ part, distance: 0, why: "the change could not be read" }));
+        // The virtual Mac switch and an unreadable comparison run everything reached, so nothing counts as shared.
+        const narrows = values.request && paths && !virtualMac;
+        reached = (narrows ? reachedParts(partInputs, reach) : reach).map((each) => each.part);
+        edited = reach.filter((each) => each.distance === 0).map((each) => each.part);
         placement = values.request
-          ? (values.request && paths && !virtualMac ? requestedParts(partInputs, reach) : reach)
+          ? (narrows ? requestedParts(partInputs, reach, wholeEdited) : reach.map((each) => ({ ...each, shared: false })))
             .map((each) => ({ ...each, kept: true, reason: "requested affected parts" }))
           : placeParts(reach, partTimes(values.times ? readFile(values.times) : undefined), { virtualMac });
       }
     }
-    return { paths, quiet, since, decision, placement, alone, packageTests };
+    return { paths, quiet, since, decision, placement, reached, edited, alone, packageTests };
   };
-  const { paths, quiet, since, decision, placement, alone, packageTests } = choose(values.since);
+  const { paths, quiet, since, decision, placement, reached, alone, packageTests } =
+    choose(values.since, values.since && values.request ? choose(undefined).edited : []);
   // Fix 2 of the phone queue review (the captain's "a request after a failed one keeps the parts that passed, when
   // edits since reach none of them"): an affected request after the branch's newest request failed leaves out each pass
   // that request passed or kept whose part the change's own edits since its version reach none of. A record or
@@ -1565,8 +1598,7 @@ function main(): void {
       const passed = failedRequestPasses(values["failed-passes"]);
       const later = passed.length ? choose(values.failed) : undefined;
       if (later && !later.since) throw new Error(`the change since ${values.failed} could not be read`);
-      const reached = later?.decision.run ? later.placement.map((each) => each.part) : [];
-      failed = { commit: values.failed, passed, reached, kept: [] };
+      failed = { commit: values.failed, passed, reached: later?.reached ?? [], kept: [] };
     } catch (error) {
       console.error(`The failed request's passes at ${values.failed} are not kept: ${(error as Error).message}.`);
     }
@@ -1579,8 +1611,9 @@ function main(): void {
   }
   const repeats = phoneRepeatPlan(kept, placement);
   const explicit = !values.request || values.coverage !== undefined;
-  // INF-4241 piece 9: an affected request whose change edits the phone app's screens adds the short Duo and iPad
-  // passes; a request that keeps no part runs nothing anywhere.
+  // The reached parts this request leaves for the full run; a request that names its coverage leaves none by this rule.
+  const waiting = explicit ? [] : reached.filter((part) => !kept.includes(part));
+  // A request that keeps no part runs nothing anywhere, whatever screen the change edits.
   const screens = explicit || !kept.length ? [] : appScreenEdits(paths ?? []);
   const selection = chooseRequest(kept, placement, {
     explicit, named: values.coverage !== undefined && values.coverage !== "", device: values.device, screens: screens.length > 0,
@@ -1609,7 +1642,7 @@ function main(): void {
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
   console.log(`small=${smallPhoneCheck(jobs)}`);
-  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats }, null, 2)}\n`);
+  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}) }, null, 2)}\n`);
   const row = (each: Placement) =>
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
@@ -1622,9 +1655,10 @@ function main(): void {
       ...(decision.run ? decision.reasons.map((reason) => `- ${reason}`) : ["No phone input the gate uses changed beyond the contract version number and comments."]),
       ...(packageOnly ? ["", `The change's phone inputs are package test fixtures and generated files that reach no part, so one job runs ${packageTests.join(", ")} alone on a phone Mac, with no app build or simulator.`] : []),
       "", `Ordinary coverage: ${kept.join(" ") || "none"}; complete live selection: ${repeats.full}.`,
+      ...(waiting.length ? [`Reached only through a file nearly every part shares, so left for the next full run: ${waiting.join(", ")}.`] : []),
       `On the iPhone only: ${iphoneOnly.join(" ") || "none"}.`,
       ...(explicit || !kept.length ? [] : [screens.length
-        ? `The change edits the phone app's screens (${screens.join(", ")}), so the iPad and the iPhone Duo run their short passes.`
+        ? `The change edits the phone app's screens (${screens.join(", ")}), so the iPad and the iPhone Duo also run the parts near the change.`
         : "The change edits none of the phone app's screens, so the iPad and the iPhone Duo run only the parts whose test code changed."]),
       `On the iPad: ${selection.ipadParts.join(" ") || "none"}.`,
       `On the iPhone Duo: ${selection.duoParts.join(" ") || "none"}.`,

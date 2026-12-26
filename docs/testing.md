@@ -38,7 +38,13 @@ That task adds the passing journey with the feature, not a failing or skipped te
 
 Edited test files that stay in the change require three total successful runs: ordinary coverage plus two more, never an ordinary run plus three repetitions.
 For a pending journey, the feature's task supplies those runs when it adds the test.
-An affected unedited phone part runs once, on the iPhone, and a change to the phone app's screens adds the iPad's and the iPhone Duo's short passes (INF-2582 as INF-4241 amends it, "The phone check on request"); an unedited journey the change only reaches runs in the swept batch, never on the task branch ("What a task branch requests").
+An affected unedited phone part runs once,
+on the iPhone,
+and,
+when the change edits the phone app's screens and the part is near it,
+on the iPad and the iPhone Duo its row names ("The phone check on request");
+an unedited journey the change only reaches runs in the swept batch,
+never on the task branch ("What a task branch requests").
 Failed, skipped, cancelled and incomplete outcomes are not passing proof.
 A pass at an earlier version counts only for the tests that nothing changed since reaches, by the same selector that chose them, as a re-check after a rebase ("After a rebase") and a phone request after its last pass (`editsSince`) already count it; every other test runs again at the current version.
 A failed or interrupted round stops later repetitions without retries.
@@ -133,7 +139,10 @@ Record the version, selection reasons, files or parts, required platforms or dev
   A developer without a Mac cannot count skipped native cases as proof.
 - Edited phone parts retain three runs on the iPhone and one on the iPad (INF-2732, the captain: "run each edited phone part three times on the iPhone and once on the iPad"), the iPad's only for a part about the iPad, and one on the iPhone Duo for a part about the Duo (`docs/ios.md`, "Which parts run on which device").
   An affected request gives ordinary coverage once and only its distance-zero parts twice more, on the iPhone alone, in the same CI gate, whether it selects every part or a proper subset (INF-2811: a computer in CI mode cannot run a local phone check), so no local phone repeat or second request is needed.
-  Other affected parts run once, on the iPhone, a change to the phone app's screens adds one run of the iPad's and the Duo's short passes, and unreadable test changes keep conservative all-parts repetitions on the iPhone and one run of every iPad part on the iPad.
+  Other affected parts run once,
+  on the iPhone,
+  a change to the phone app's screens adds one run of each nearby part on the iPad and the Duo its row names,
+  and unreadable test changes keep conservative all-parts repetitions on the iPhone and one run of every iPad part on the iPad.
   See "The phone check on request" for its exact route and isolation.
 - Replay runs once in Linux CI when relevant; pictures and demos remain local.
 
@@ -1513,7 +1522,8 @@ Each placed guest runs simulators of only the devices its job holds.
 
 ### The phone parts a request runs
 
-An affected request runs every part the change reaches, by the chooser's distances below; a default request and the phone release run every part.
+An affected request runs the parts near its change (`docs/testing/nearby-phone-parts.md`), by the chooser's distances below;
+a default request and the phone release run every part.
 The chooser (`scripts/affected-phone.ts`) gives each part a distance: 0 when the change edits UI test code the part runs, 1 when it edits a file in the part's owner table (`PART_OWNERS`), and 2 for any other phone input.
 `scripts/phone-part-owners.ts` explicitly assigns production files to their consuming parts, including shared files with multiple owners.
 Only the launch path is owned by every part: what every part builds, signs, starts and draws from launch through joining to Home's first card, and the session it reads through.
@@ -1541,7 +1551,7 @@ Overloads of one function name share every caller of that name, so an edited ove
 A line none of this places, such as an empty extension, keeps every part once, as does an edited declaration whose name is shared by anything but functions or is reached from global setup (INF-10719's fix 4); that declaration still repeats only the parts whose tests hold it, as any other does.
 Conditional compilation or a test file it cannot read or parse keeps every part with its repeats.
 Unsupported declarations, including aliases, attributed types and executable global initializers, keep full coverage rather than using a file exemption.
-An affected request keeps every part at 0 or 1, and every part when an unowned production file or an unreadable comparison leaves its reach unknown; a part at 2 is checked by the next phone release.
+A part at 1 that only shared files reach is kept only as one of the core set, and a part at 2 is checked by the next full run.
 A change confined to scripts, helpers or the workflow runs the short `join-read` part as a smoke check.
 A package test fixture no part reads, the words fixture `PhoneWords.generated.json` (`PACKAGE_TEST_FIXTURES` in `scripts/phone-part-owners.ts`), reaches no part (INF-16773's fix 2).
 When a request's other phone inputs are only generated files read as reaching no part, such as the words a new desktop message regenerates, the chooser deals one job of no passes that runs that fixture's package tests (`PhoneWordsTests`) alone with `swift test` on a phone Mac, with no app build, simulator or smoke part; `scripts/test-phone.ts --package-test` fails when `swift test` started none of them.
@@ -1602,7 +1612,7 @@ A hunk whose lines only stand in another order is kept too, whatever else in its
 When hunks traded places, each of them and any hunk between them is kept.
 The `request` job fetches that version by its id when bringing the branch up to date left it on no branch; a version it cannot read leaves the whole change compared, as before, and the summary and `phone-placement` (`since`, `ownEdits`) name the version and the files counted.
 This selection reuses `PART_OWNERS` and the Swift declaration reach reader, without a timing budget.
-Shared production inputs select every declared consumer; unreadable comparisons or test changes retain conservative full coverage.
+Shared production inputs select the core set; unreadable comparisons or test changes retain conservative full coverage.
 An affected request with no reached parts deals no job, and one that edits none of the phone app's screens and whose every kept part runs on the iPhone alone, or is not a part about the iPad or the Duo, deals none of that device's passes (the chooser's `ipad_parts` and `duo_parts`); the Linux job's summary and `phone-placement` artifact record the selection, and the summary each dealt job's passes, before any job on a phone Mac starts.
 Explicit `parts` still overrides automatic selection for diagnostic runs.
 The optional `device` input, `ipad`, `duo` or `iphone`, deals that device's passes alone; empty, its default, deals every device's (INF-3205).
@@ -1613,10 +1623,19 @@ A retry after a failed request names only the failing part and its device this w
 The iPad and the Duo run only the parts whose row in `PHONE_PARTS` names each, on every route (`docs/ios.md`, "Which parts run on which device"); the screenless weak-link suite is not one of them, and its own edited test code still gets its three iPhone rounds.
 The `request` job refuses any other device, on every route, before a phone Mac is taken, and names the device in the request summary.
 The chooser compares ordinary coverage with the complete live part table, independent of order, and keeps `coverage`, `iphoneOnly`, `screens` and `repeats` in `phone-placement`.
-INF-2582 direction A (the captain's choice "A: wait once and trim the soak"), with INF-4241's middle rule (the captain's "today's rule, plus the short Duo and iPad passes when the change edits the phone app's screens") in place of its "iPhone only; iPad waits for the release check", shapes the gate of an affected request in four ways.
+INF-2582 direction A (the captain's choice "A:
+wait once and trim the soak"),
+with DOP-535's rule for the iPad and the Duo in place of its "iPhone only;
+iPad waits for the release check",
+shapes the gate of an affected request in four ways.
 A part the change only reaches runs on the iPhone (the chooser's `iphone_parts`); a part whose test code changed, or every part of a change the chooser could not read, runs on each device its row names.
-A change that edits the phone app's screens, a hand-written Swift file under `ios/Infinitary/InfinitaryApp/` (`appScreenEdits` in `scripts/affected-phone.ts`), also runs the iPad's and the Duo's short passes: every part whose row names that device, once, whether the change reaches it or not; a regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count, and named `parts` never add them.
-Otherwise a part about the iPad or the Duo that the change only reaches waits for the next phone release on those devices.
+A change that edits the phone app's screens,
+a hand-written Swift file under `ios/Infinitary/InfinitaryApp/` (`appScreenEdits` in `scripts/affected-phone.ts`),
+also runs each nearby part once on the iPad and the Duo its row names (`nearbyParts`);
+this replaces INF-4241's rule that any screen edit runs every part those devices' rows name,
+and a core part only a shared file reaches stays on the iPhone;
+a regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count, and named `parts` never add them.
+Otherwise a part about the iPad or the Duo that the change only reaches waits for the next full run on those devices.
 Its selection runs once, then only parts whose test's own code changed run twice more on the iPhone alone (the iPad runs each once, INF-2732), each further pass dealt into the request's jobs like any other (`phonePasses` in `scripts/phone-test-plan.ts`).
 This holds for a proper subset as for a complete selection (INF-2811), so a branch that edits one part's test code gets all three of that part's iPhone runs from its one affected request.
 Named `parts` and every-part requests run their parts on every device their rows name.
@@ -2028,7 +2047,10 @@ A record the cache no longer holds runs the whole job again, as before; a rerun 
 When the failure needs a repair, the repair makes a new version, which a rerun cannot reach.
 A diagnostic retry there names only the part that failed and the device it failed on (INF-3726's fix 2): `phone.yml` with that one `parts` value and `device`, at the repaired version; on a `tmp/` branch the `request` job refuses a request without both unless it names `task` and `reason` ("What a task branch requests").
 It never sends the whole affected selection again, and never the device that passed.
-An affected request runs every part a shared app file reaches, often twenty or more on each device, for about an hour on the iPhone; a one-part retry on one device takes minutes and holds one phone Mac, which the merge batch's Mac jobs share.
+An affected request runs many parts,
+the core set alone about 28 recorded minutes on the iPhone;
+a one-part retry on one device takes minutes and holds one phone Mac,
+which the merge batch's Mac jobs share.
 Read the failed part's logs and repair it before the retry, as for any failed check; a retry that fails again names that same part and device again.
 A named-part retry is a diagnostic, never the change's proof, and its named part gets no repeat rounds.
 Once the repair is final and the branch's own check passes, the whole affected selection runs once at that final version, as "What a task branch requests" says, with its repeat rounds for edited test code.

@@ -221,6 +221,13 @@ export const PHONE_PARTS = [
 ] as const satisfies readonly PhonePartRow[];
 export type PhonePart = (typeof PHONE_PARTS)[number]["name"];
 
+/** What an affected request runs once on the iPhone for a file nearly every part owns (SHARED_FILE_OWNERS): one part for
+ * each main surface - joining and reading, sending, a card's form, swipe and merge, Panels, a task's record and Settings -
+ * 28 recorded minutes in all. The full run checks the rest. */
+export const PHONE_CORE_PARTS = [
+  "join-read", "talk-compose", "cards-form", "cards-swipe", "cards-merge", "panels", "task-files", "settings-pages",
+] as const satisfies readonly PhonePart[];
+
 export function partDevices(name: string): PhoneDevice[] {
   const part: PhonePartRow | undefined = PHONE_PARTS.find((each) => each.name === name);
   if (!part) throw new Error(`No phone journey part is named ${name}`);

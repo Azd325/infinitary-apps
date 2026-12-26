@@ -1753,7 +1753,9 @@ A part names the iPad only when it checks something no iPhone shows: the wide la
 A part names the Duo only when it checks something only a fold shows; the `fold` part checks the layout in the Duo's flat poses, below.
 `phonePasses` and `phoneJobs` run a part only on the devices its row names, at a phone release and on a request alike, the chooser's `ipad_parts` and `duo_parts` keep only the parts that name each, and `phone.yml` and `ios-release.yml` check the devices the list names (`tests/phone-ci.test.ts` holds both workflows to it).
 An edited part runs three times on the iPhone and once on each other device that lists it.
-A device's list is also its short pass: a branch request whose change edits a hand-written Swift file in the app's own folder runs every part on the iPad's and the Duo's lists, once, beside the parts the change reaches on the iPhone (INF-4241 piece 9; `docs/testing.md`, "The phone check on request").
+A branch request whose change edits a hand-written Swift file in the app's own folder also runs the parts near that change once on the iPad and the Duo their rows name,
+never the rest of those devices' lists (`docs/testing.md`,
+"The phone check on request").
 
 A journey for a feature another task has not built follows the [pending journey rule](testing.md#this-projects-rulings-on-tests); it does not enter `PHONE_PARTS` until the feature and journey land together.
 A new iPhone part adds its Android counterpart in the same change ([The parity ledger](android.md#the-parity-ledger)).
@@ -2326,7 +2328,13 @@ A pull request no longer starts it (INF-2139): a crewmate whose change selects i
 INF-2539 removed its pull request selection; the phone release (`ios-release.yml`) runs every part, and main runs no phone check (INF-2492).
 The gate's own setup also selects it: `phone.yml`, the launcher `scripts/test-phone.ts`, the test home `tests/helpers/phoneHome.ts` and every module the launcher loads short of the app's own code and the test home's fixtures, such as `tests/helpers/phoneKeyboard.ts`, the Photos wait `tests/helpers/phonePhotos.ts`, its activity writer `scripts/phone-activity.ts`, its leftover sweep `scripts/phone-leftovers.ts`, the build a check's first job shares `scripts/phone-build.ts`, its check runner `scripts/phone-checks.ts` and its test plan helper `scripts/phone-test-plan.ts`, and the files the launcher reads (`docs/testing.md`, "Native phone checks").
 Setup the gate never runs does not: `scripts/affected-phone.ts`, `scripts/phone-test-home.ts`, and the virtual Mac scripts `scripts/virtual-mac/phone.sh`, `phone-job.sh` and `vm.sh`.
-The phone release (`ios-release.yml`) runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each, while a crewmate's request with `affected: "true"` runs only touched parts and falls back to every part when scope is uncertain; a part it only reaches runs on the iPhone, and a change to a hand-written Swift file in the app's own folder adds the iPad's and the Duo's short passes, every part their rows name (INF-2582 as INF-4241 amends it; `docs/testing.md`, "The phone check on request").
+The phone release (`ios-release.yml`) runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each,
+while a crewmate's request with `affected: "true"` runs only the parts near the change,
+with a core set for a file nearly every part shares,
+and falls back to every part when scope is uncertain;
+a part it only reaches runs on the iPhone,
+and a change to a hand-written Swift file in the app's own folder adds the nearby parts' iPad and Duo passes (`docs/testing.md`,
+"The phone check on request").
 Shared modules, connection/device code, general packages and the lockfile alone do not select it; a changed generated Swift file does, unless it changes only its `public static let version` line, which includes a new first number: the phone and the computer come from the same pull request, so they always agree on it, and `docs/contract.json` alone never selects the gate.
 Every pull request still checks on Linux that the generated file is current, through `pnpm check` (`node scripts/generate-phone-contract.ts --check`).
 A request's Linux `request` job runs the chooser, `scripts/affected-phone.ts`, before any phone Mac is taken; an unreadable comparison runs the gate, and a change it selects no gate for starts no job on a phone Mac.

@@ -507,6 +507,9 @@ export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries
 export const PACKAGE_TEST_FIXTURES: Readonly<Record<string, readonly string[]>> = {
   [PHONE_WORDS_FIXTURE]: ["InfinitaryKitTests/PhoneWordsTests"],
 };
+/** The fewest owners that make a file shared by nearly every part: an affected request runs PHONE_CORE_PARTS for it, not
+ * each owner (DOP-535: on 400 requests, parts only such a file reached took 43% of the minutes and found no app bug). */
+export const SHARED_FILE_OWNERS = 50;
 export function phoneFileOwners(path: string): string[] {
   if (Object.hasOwn(PACKAGE_TEST_FIXTURES, path)) return [];
   return ALL.filter((part) => PART_OWNERS[part]!.some((owned) => owned.endsWith("/") ? path.startsWith(owned) : path === owned));

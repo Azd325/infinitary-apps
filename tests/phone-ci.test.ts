@@ -1012,10 +1012,11 @@ describe("the phone check on request", () => {
 describe("a request that names one device", () => {
   const PLACEMENT = "Keep the chosen and left parts";
   const native = workflow.jobs[NATIVE_JOB];
-  // A change whose test code edits talk-tasks and only reaches join-read and rest, with the phone app's screens edited.
+  // A change whose test code edits talk-tasks and only reaches join-read, fold and rest, with the phone app's screens edited.
   const reach = [
     { part: "join-read", distance: 1, why: "reached" },
     { part: "talk-tasks", distance: 0, why: "edited", repeat: true },
+    { part: "fold", distance: 1, why: "reached" },
     { part: "rest", distance: 1, why: "reached" },
   ] as const;
   const kept = reach.map((each) => each.part);
@@ -1048,8 +1049,8 @@ describe("a request that names one device", () => {
         ]);
     },
   );
-  // INF-4241 piece 9: the iPad's and the Duo's passes are the parts the chooser named for them, which hold a short pass
-  // the iPhone does not run when the change edits the phone app's screens; the iPhone runs the reached parts.
+  // DOP-535: when the change edits the phone app's screens, the iPad's and the Duo's passes are the nearby parts whose
+  // rows name each; the iPhone runs every reached part.
   it("hands each other device its own parts and the iPhone the reached parts", () => {
     const passes = requestPasses(chosen());
     const parts = (device: string) =>
@@ -1057,7 +1058,7 @@ describe("a request that names one device", () => {
     expect(parts("iphone")).toEqual([...kept].sort());
     expect(parts("ipad")).toEqual([...chosen().ipadParts].sort());
     expect(parts("duo")).toEqual([...chosen().duoParts].sort());
-    expect(chosen().iphoneOnly).toEqual(["join-read", "rest"]);
+    expect(chosen().iphoneOnly).toEqual(["join-read", "fold", "rest"]);
     // With no screen edited, the iPad runs only the edited part, and the Duo, which has no row for it, nothing.
     const plain = requestPasses(chooseRequest(kept, reach));
     expect(plain.filter((pass) => pass.device === "ipad").map((pass) => pass.part)).toEqual([
