@@ -919,6 +919,34 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing/mcp-sign-ins.md: the MCP binding's sign-ins are in an owner only the binding imports,
+  // and a module that owner imports and the binding does not still selects the tests that build it.
+  it("keeps the tests that build the MCP binding selected for what only its sign-ins import", () => {
+    const readers = [
+      "src/core/integrations/groupRules.test.ts",
+      "src/core/integrations/providers/mcp/loopbackPolicy.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.test.ts",
+      "src/core/integrations/providers/mcp/mcpMedia.test.ts",
+      "src/core/integrations/providers/mcp/readResource.test.ts",
+      "src/core/integrations/providers/mcp/serverPolicy.test.ts",
+      "src/core/integrations/providers/mcp/slack.test.ts",
+      "src/core/integrations/providers/mcp/slackEvents.test.ts",
+      "src/core/integrations/providers/mcp/x.test.ts",
+      "src/core/integrations/providers/mcp/xEvents.test.ts",
+      "src/core/integrations/providers/signInEnded.test.ts",
+    ];
+    for (const owner of [
+      "src/core/integrations/providers/mcp/ownApp.ts",
+      "src/core/secrets/httpBroker.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // The split of core.projects.test.ts keeps its project, panel and theme cases
   // selected for every action module that selected them in the one file: they
   // change settings through the started core's dispatcher, and only the

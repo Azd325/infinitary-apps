@@ -485,6 +485,27 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
     ],
   },
+  // The binding keeps its sign-ins in an owner only it imports, so the tests
+  // that build the binding reach what that owner imports and the binding does
+  // not, ownApp.ts and the Secrets HTTP broker, only through it.
+  {
+    owns: (path, root) => moduleImports(root, MCP_SIGN_INS).has(path),
+    readers: [
+      "src/core/integrations/groupRules.test.ts",
+      "src/core/integrations/providers/mcp/loopbackPolicy.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.test.ts",
+      "src/core/integrations/providers/mcp/mcpMedia.test.ts",
+      "src/core/integrations/providers/mcp/readResource.test.ts",
+      "src/core/integrations/providers/mcp/serverPolicy.test.ts",
+      "src/core/integrations/providers/mcp/slack.test.ts",
+      "src/core/integrations/providers/mcp/slackEvents.test.ts",
+      "src/core/integrations/providers/mcp/x.test.ts",
+      "src/core/integrations/providers/mcp/xEvents.test.ts",
+      "src/core/integrations/providers/signInEnded.test.ts",
+    ],
+  },
   // DevicePairing keeps its records in owners behind its own methods, a hub
   // over TWO_HOP_IMPORTER_CAP, so the tests that drive a record through it
   // reach that record's owner only through it.
@@ -1572,6 +1593,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
 ];
 
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
+const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
 const CORE_INDEX = "src/core/index.ts";
 const moduleImportsCache = new Map<string, ReadonlySet<string>>();
