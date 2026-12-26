@@ -81,10 +81,8 @@ export const REBUILD_DECLARATION_DESCRIPTION = [
  * it, is the batch-repair skill's, which the repair task's brief names and
  * its crewmate reads before declaring (docs/forge.md, "Batches of your own").
  */
-export const BATCH_DECLARATION_DESCRIPTION = [
-  "From the task repairing a held batch in your project, declared as the batch-repair skill says, which you read first: fix true makes your own change its fix; sendBack names each change at fault by task key, with the reason its crewmate reads; passed, never beside sendBack, names the held version or the early run's version when a rerun passed its failed checks;",
-  "evidence accounts for every failed test against every change. Give fix, sendBack, passed, or fix with one of them.",
-].join(" ");
+export const BATCH_DECLARATION_DESCRIPTION =
+  "From the task repairing a held batch in your project, declared as the batch-repair skill says, which you read first.";
 
 /**
  * The declaration parameter's own words: the answer to the host's own merge
@@ -543,7 +541,7 @@ export function readWorkflowToolFor(mode?: AppToolWordsMode) {
       "Read project CI evidence via the app's sign-in. runId alone reads name, state, version, link, attempt and latest-attempt jobs/failures.",
       "A short read watches a running run (up to 3h, 5 runs/task), waking on first failure and completion; end your turn, never sleep or loop (already-read results send no wake).",
       "Over 100 jobs are read; the answer counts omissions.",
-      "jobId with save true saves the job's whole log as a text file in your evidence folder and answers its path, lines and bytes: search it there rather than paging.",
+      "jobId with save true saves the job's whole log as a text file in your evidence folder: search it there rather than paging.",
       "jobId alone reads run/version, steps and numbered log lines from 1-based offset (default 1), up to limit and 20,000 chars (nextOffset continues; lines >2,000 chars clipped; offset/limit need jobId). Logs >8 MiB are refused.",
       "GitHub runId is an Actions run; GitLab is pipeline/job; Bitbucket is build number and 1-based step.",
       `Find runs via ${appTool("github_read", mode)}: GitHub GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id> (untouched main for baseline), GitLab GET /projects/{id}/pipelines?sha=<full commit id>, Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on (match target.commit.hash).`,
@@ -630,7 +628,7 @@ const BITBUCKET_READ_SCOPE =
   "Bitbucket API after /2.0: /repositories/{workspace}/{repo_slug}/..., with page size pagelen. Bitbucket Data Center: the path after the server's address, /rest/api/latest/projects/{KEY}/repos/{slug}/..., and build statuses under /rest/build-status/latest/commits/{commit}.";
 
 function githubWriteScope(mode?: AppToolWordsMode): string {
-  return `Your project: /repos/{owner}/{repo}/... on GitHub, /projects/<url-encoded group/name>/... on GitLab or /repositories/{workspace}/{repo_slug}/... on Bitbucket (/rest/api/latest/projects/{KEY}/repos/{slug}/... on Bitbucket Data Center). A shipping task sends writes at once, including workflows, other branches, settings and permissions; an answer task sends only run starts and reruns. Merges and default-branch moves or deletion are refused: use ${appTool("check_change", mode)} pull and your merge card. Other writes (another project, account, organization, or a task without a project API) ask the captain on the app's approval card with your reason, under the same yeses as an integration's write: give reason, emit no card of your own, and hear the answer once. A yes named in allowance where that parameter allows it sends it once with no card. A write the answer says was kept with an ask id waits on an ${appTool("emit_card", mode)} action with {kind: request_write, ask}, beside Not now.`;
+  return `Your project's paths are ${appTool("github_read", mode)}'s. A shipping task sends writes at once, including workflows, other branches, settings and permissions; an answer task sends only run starts and reruns. Merges and default-branch moves or deletion are refused: use ${appTool("check_change", mode)} pull and your merge card. Other writes (another project, account, organization, or a task without a project API) ask the captain on the app's approval card with your reason, under the same yeses as an integration's write: give reason, emit no card of your own, and hear the answer once. A yes named in allowance where that parameter allows it sends it once with no card. A write the answer says was kept with an ask id waits on an ${appTool("emit_card", mode)} action with {kind: request_write, ask}, beside Not now.`;
 }
 
 export const GITHUB_READ_TOOL = crewmateTool({

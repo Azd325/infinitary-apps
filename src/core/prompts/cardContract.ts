@@ -1,6 +1,5 @@
 import { PANEL_READ_NAMES } from "@shared/personal/manifest";
 import { RISK_DIMENSIONS, RISK_WHY_MAX, RISK_WORDS } from "@shared/risk";
-import { SQL_VIEWS } from "@shared/sql";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 
 /** The acknowledgement clause shared by the report fields and card guidance. */
@@ -656,7 +655,7 @@ export const CARD_PARAMS = {
   firstmateSql: "Published views its script may query through the sql read while open",
   firstmateFiles:
     "Files to save, by absolute path in the evidence folder of a task in task_id or related, as body pictures",
-  sql: `Optional: views of the app's record this card's script may query, from ${SQL_VIEWS.join(", ")}, through inf.subscribe("sql", { sql, params }, onValue). Passed again on each revision, as reads.`,
+  sql: `Optional: views of the app's record this card's script may query, v_feed_v1 or one \`${appTool("sql", "commands")} --help\` names, through inf.subscribe("sql", { sql, params }, onValue). Passed again on each revision, as reads.`,
 } as const;
 
 function pinnableSentences(text: string): string[] {

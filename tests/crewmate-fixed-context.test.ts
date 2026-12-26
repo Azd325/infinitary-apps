@@ -319,6 +319,12 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     home: { command: TASK_AXI_COMMAND, verb: "followup" },
     says: "For a test failure, pass test_failure true and test_path",
   },
+  // The trim after prompt-budget run 51885403788: github_write points at the read's paths.
+  {
+    rule: "a write to your own project takes the read's path for each host",
+    home: { command: FORGE_AXI_COMMAND, verb: "read" },
+    says: "GitLab API after /api/v4: /projects/{id}/..., with id the number or URL-encoded path (group%2Fname). Bitbucket API after /2.0: /repositories/{workspace}/{repo_slug}/..., with page size pagelen. Bitbucket Data Center: the path after the server's address, /rest/api/latest/projects/{KEY}/repos/{slug}/...",
+  },
 ];
 
 async function textOf(
