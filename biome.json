@@ -674,6 +674,7 @@
         "!src/core/homeMove/arrivalHeard.bounded.test.ts",
         "!src/core/homeMove/handOverObjects.property.test.ts",
         "!src/core/homeMove/handOverRepair.test.ts",
+        "!src/core/homeMove/handOverCopies.windows.integration.test.ts",
         "!src/core/homeMove/joinHere.test.ts",
         "!src/core/homeMove/startAtLogin.test.ts",
         "!src/core/standby/standby.test.ts",

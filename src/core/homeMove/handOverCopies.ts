@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { kindAt, walk } from "../files/noFollow";
 import { git } from "../workspace/git";
+import { gitPath } from "../workspace/linkFiles";
 import { OPERATION_UNDER_WAY } from "../workspace/operationUnderWay";
 import { packWork, unpackWork } from "../workspace/workMove";
 import type { HandOverJournal } from "./handOverJournal";
@@ -212,9 +213,9 @@ async function relink(
     recursive: true,
     filter: (from) => !["gitdir", "commondir", "locked"].includes(basename(from)) || from === admin,
   });
-  journal.write(join(own, "gitdir"), `${join(copy, ".git")}\n`);
+  journal.write(join(own, "gitdir"), `${gitPath(join(copy, ".git"))}\n`);
   journal.write(join(own, "commondir"), "../..\n");
-  journal.write(join(copy, ".git"), `gitdir: ${own}\n`);
+  journal.write(join(copy, ".git"), `gitdir: ${gitPath(own)}\n`);
   const after = await readCopy(copy);
   if (!same(before, after)) throw new Error("it did not read the same after the re-link");
 }
