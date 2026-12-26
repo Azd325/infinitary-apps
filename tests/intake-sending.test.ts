@@ -11,12 +11,23 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { readMethodTemplates } from "../scripts/intake/draft-check.mjs";
+import {
+  checkDraft,
+  readMethodTemplates,
+  renderBugWelcome,
+} from "../scripts/intake/draft-check.mjs";
 import { owedItems } from "../scripts/intake/owed-items.mjs";
 import { sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { dateDigest } from "../scripts/intake/shadow/digest.mjs";
 import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
-import { gateBatch, hashOf, JUDGES, owesReply, readMetas } from "../scripts/intake/shadow/gate.mjs";
+import {
+  gateBatch,
+  hashOf,
+  JUDGES,
+  newestOutsideAct,
+  owesReply,
+  readMetas,
+} from "../scripts/intake/shadow/gate.mjs";
 import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import {
   handoffFiles,
@@ -35,6 +46,7 @@ import {
   NEEDS_TRIAGE,
   WAITING,
 } from "../scripts/intake-labels.mjs";
+import { applyMark, readMark } from "../scripts/triage-mark.mjs";
 import { OUTSIDE_RUN, OWN_RUN } from "./helpers/intakeArtifacts";
 
 const CREWMATE = readMethodTemplates().crewmateLine;
@@ -170,6 +182,18 @@ const KINDS = {
     odd: [],
     text: body("The maintainer's crew read it and will reply here when it knows more."),
     disposition: null,
+    high: "stopped",
+  },
+  // The captain's answer on INF-17646's plan: any bug that is not high priority just welcomes a pull request.
+  welcome: {
+    reading: "bug",
+    steps: ["Open the task list", "Drop a task"],
+    // An offer the drafter leaves in never becomes a question to the maintainer.
+    offer: "reproduce",
+    odd: [],
+    text: renderBugWelcome({ author: "octo-reporter" }),
+    disposition: "pr-welcome",
+    high: "no",
   },
   idea: {
     reading: "idea",
@@ -191,7 +215,14 @@ const KINDS = {
 type Kind = keyof typeof KINDS;
 
 /** The one answer a reply of each kind gives, as the drafter and both judges name it. */
-const FITS = { answered: "answered", bug: "bug-first", idea: "accepted", odd: "answered" } as const;
+const FITS = {
+  answered: "answered",
+  bug: "bug-first",
+  welcome: "pr-welcome",
+  idea: "accepted",
+  odd: "answered",
+} as const;
+const highOf = (kind: Kind) => ("high" in KINDS[kind] ? KINDS[kind].high : null);
 const fitsOf = (kind: Kind) => [{ answer: FITS[kind], why: "it fits", where: "docs/tasks.md:12" }];
 const judgedAs = (kind: Kind) => ({
   items: Array.from({ length: JUDGES }, () => ({
@@ -234,6 +265,7 @@ async function gated(kind: Kind, gh: Gh, read?: Awaited<ReturnType<typeof readIt
           offer,
           odd,
           fits: fitsOf(kind),
+          high: highOf(kind),
           claims: [claim],
           release: null,
         },
@@ -245,6 +277,7 @@ async function gated(kind: Kind, gh: Gh, read?: Awaited<ReturnType<typeof readIt
         {
           number: 412,
           odd: [],
+          high: highOf(kind),
           claims: [{ index: 0, text: claim.text, verdict: "holds", where: "docs/tasks.md" }],
         },
       ],
@@ -278,6 +311,7 @@ describe("what GitHub's side does with an issue the gate decided", () => {
         owed: true,
       },
     ],
+    ["welcome", { labels: ["from-app", "pr-welcome"], state: "open", posted: true, owed: false }],
     [
       "idea",
       {
@@ -587,6 +621,30 @@ describe("what GitHub's side takes of the list", () => {
     expect(taken.handOver).toEqual([{ number: 6, actAt: iso(FILED - HOUR) }]);
   });
 
+  // The review of INF-17646's rule: a reply there may carry no mark, so a hand-off label would never come off.
+  it("leaves an issue labeled pr-welcome to the local round, with no hand-off label from any run", async () => {
+    const labels = [{ name: "bug" }, { name: "pr-welcome" }];
+    const open = [item(8, 30 * HOUR, { labels, comments: 1 }), item(9, HOUR, { labels })];
+    const comments = [
+      {
+        issue_url: "https://api.github.com/issues/8",
+        created_at: iso(FILED - HOUR),
+        user: { login: "reporter-8", type: "User" },
+        author_association: "NONE",
+      },
+    ];
+    const listing = { ...owedItems({ open, comments }), fresh: [9] };
+    expect(listing.batches).toEqual([[8, 9]]);
+    const taken = githubTakes(listing, { open, now: FILED });
+    expect([taken.batches, taken.handOver]).toEqual([[], []]);
+
+    // A run started by hand names its issues itself, so the post job meets one too.
+    const issue = untouched(["bug", "pr-welcome"]);
+    const api = fakeGitHub(issue);
+    await post(api, await gated("odd", api.gh));
+    expect([...issue.labels]).toEqual(["bug", "pr-welcome"]);
+  });
+
   // INF-16041: GitHub answers an issue with no crew reply yet, whatever its author adds to it.
   it("still takes an unanswered issue whose author wrote on it after the kept window started", () => {
     const now = FILED;
@@ -664,9 +722,9 @@ describe("Rule: no reply posts unless the gate passed that exact text", () => {
               cases++;
               posted += issue.comments.length;
             }
-    expect(cases).toBe(432);
-    // The three kinds the gate passes, unforced and forced.
-    expect(posted).toBe(6);
+    expect(cases).toBe(540);
+    // The four kinds the gate passes, unforced and forced.
+    expect(posted).toBe(8);
   });
 });
 
@@ -882,6 +940,127 @@ describe("Rule: a labeled issue gets no bot reply, two writers never answer one 
       expect(local).toBeGreaterThan(0);
     },
   );
+});
+
+/**
+ * Formal verification, bounded check. The rule, from INF-17646's approved plan ("no bug hears it
+ * twice"): one bug gets the pull-request-welcome reply at most once, and never once the crew
+ * accepted it. Every order of up to 5 of the 6 steps below, 9,330 cases, runs on the real list,
+ * gate, posting, draft check and triage mark, with every agent always saying the bug is not high
+ * priority. The local sender is an agent, so its step is the check its method names ("The send
+ * task", "Every write"): it reads labels, authors and times alone, never a reply's words. A mark is
+ * applied before the next step, as triage-mark.yml does within a minute of the comment.
+ */
+describe("Rule: no bug hears the pull-request-welcome reply twice", () => {
+  const STEPS = [
+    "GitHub's side runs",
+    "local welcome",
+    "local welcome after the reproduce step",
+    "local first reply",
+    "author writes",
+    "maintainer accepts",
+  ] as const;
+  type Step = (typeof STEPS)[number];
+  const DISPOSITION_LABELS = ["accepted", "duplicate", "pr-welcome", "released", WAITING];
+  const isWelcome = (text: string) => readMark(text) === "pr-welcome";
+
+  async function run(order: readonly Step[]) {
+    const issue = untouched([NEEDS_TRIAGE, "bug"]);
+    let tick = 0;
+    const now = () => FILED + ++tick * MINUTE;
+    const api = fakeGitHub(issue, { now });
+    const github = {
+      rest: {
+        ...api.github.rest,
+        repos: {
+          getCollaboratorPermissionLevel: async ({ username }: { username: string }) => ({
+            data: { permission: username === "maintainer-1" ? "admin" : "read" },
+          }),
+        },
+      },
+    };
+    const maintainer = async (text: string) => {
+      issue.comments.push({ login: "maintainer-1", type: "User", body: text, at: now() });
+      const payload = {
+        issue: { ...api.listed(), user: { login: "octo-reporter", id: 1 } },
+        comment: { user: { login: "maintainer-1", id: 2 }, body: text },
+      };
+      await applyMark({
+        github,
+        context: { repo: project, payload },
+        core: { info: () => undefined },
+      });
+    };
+    const facts = async () => (await readMetas(api.gh, [412]))[412]!;
+    let onAccepted = 0;
+    const welcome = async (reproducedOn?: string) => {
+      const meta = await facts();
+      const newest = Date.parse(newestOutsideAct(meta));
+      const ours = issue.comments.filter((c) => c.body.startsWith(CREWMATE) && c.at > newest);
+      const undecided = !DISPOSITION_LABELS.some((name) => issue.labels.has(name));
+      const follows = ours.length === 1 && (issue.labels.has(NEEDS_TRIAGE) || undecided);
+      if (meta.state !== "open" || !(owesReply(meta) || follows)) return;
+      const draft = renderBugWelcome({ author: "octo-reporter", reproducedOn });
+      const labels = [...issue.labels];
+      if (!checkDraft({ draft, author: "octo-reporter", bug: true, labels, reproducedOn }).ok)
+        return;
+      onAccepted += Number(issue.labels.has("accepted"));
+      await maintainer(draft);
+    };
+    const steps: Record<Step, () => Promise<unknown>> = {
+      "GitHub's side runs": async () => {
+        const open = issue.state === "open" ? [api.listed()] : [];
+        const comments = api
+          .commentsOf()
+          .map((c) => ({ ...c, crewReply: c.user.type === "Bot" && c.body.startsWith(CREWMATE) }));
+        const listing = owedItems({ open, comments, permissions: { "maintainer-1": "admin" } });
+        if (!githubTakes(listing, { open, now: now() }).batches.flat().length) return;
+        const before = issue.comments.length;
+        const accepted = issue.labels.has("accepted");
+        await post(api, await gated("welcome", api.gh), now());
+        onAccepted += Number(accepted && issue.comments.length > before);
+      },
+      "local welcome": () => welcome(),
+      "local welcome after the reproduce step": () => welcome("v0.8.19"),
+      "local first reply": async () => {
+        if (owesReply(await facts())) await maintainer(KINDS.bug.text);
+      },
+      "author writes": async () => {
+        issue.comments.push({
+          login: "octo-reporter",
+          type: "User",
+          body: "It happens on 0.8.20 too.",
+          at: now(),
+        });
+      },
+      "maintainer accepts": () => maintainer(body("A fix is under way.", "accepted")),
+    };
+    for (const step of order) await steps[step]();
+    const heard = issue.comments.filter((c) => isWelcome(c.body)).length;
+    const afterFirst = issue.comments.some(
+      (c, i) => isWelcome(c.body) && issue.comments[i - 1]?.body === KINDS.bug.text,
+    );
+    return { heard, afterFirst, onAccepted };
+  }
+
+  it("holds in every order of up to 5 steps, and lets the reply follow the crew's first one", async () => {
+    let orders: Step[][] = [[]];
+    const seen = { cases: 0, heard: 0, afterFirst: 0 };
+    for (let length = 1; length <= 5; length++) {
+      orders = orders.flatMap((order) => STEPS.map((step) => [...order, step]));
+      for (const order of orders) {
+        const { heard, afterFirst, onAccepted } = await run(order);
+        expect(heard, order.join(" > ")).toBeLessThanOrEqual(1);
+        expect(onAccepted, order.join(" > ")).toBe(0);
+        seen.cases++;
+        seen.heard += heard;
+        seen.afterFirst += Number(afterFirst);
+      }
+    }
+    expect(seen.cases).toBe(6 + 6 ** 2 + 6 ** 3 + 6 ** 4 + 6 ** 5);
+    expect(seen.heard).toBeGreaterThan(0);
+    expect(seen.afterFirst).toBeGreaterThan(0);
+  });
 });
 
 describe("the hand-off", () => {

@@ -298,12 +298,15 @@ describe("in-flight.mjs, the items live intake tasks already hold", () => {
 
   it("names items a finished step has news on, never one whose step merged", () => {
     const news = [
-      "shown: 3",
-      "total: 3",
-      "tasks[3]{key,status,title,closed_reason,updated_at}:",
+      "shown: 5",
+      "total: 5",
+      "tasks[5]{key,status,title,closed_reason,updated_at}:",
       '  INF-15101,done,Reproduce the blank card,answered,"2026-12-23T19:10:00.000Z"',
       '  INF-15102,done,Fix the frozen composer,merged,"2026-12-23T20:00:00.000Z"',
       '  INF-15103,done,Tidy the intake notes,answered,"2026-12-23T21:00:00.000Z"',
+      // INF-17646: a welcomed bug's unstarted step is dropped, which must not list its issue again.
+      '  INF-15104,dropped,Reproduce the slow list,,"2026-12-23T21:10:00.000Z"',
+      '  INF-15105,done,Reproduce the wide sidebar,superseded,"2026-12-23T21:20:00.000Z"',
     ].join("\n");
     const lists = { ...LISTS, "tasks-drafts-1": NONE, "tasks-asks-1": NONE };
     const newsSince = "2026-12-23T17:00:00Z";

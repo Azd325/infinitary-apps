@@ -19,6 +19,8 @@ Leave an item out, under `skipped` with the reason `task-record`, when its reply
 
 Before you draft an issue's reply, name in `fits` every answer that fits the issue, by "Every answer that fits" below, and open the files that could hold a second answer first. Then draft the reply for the one that fits best, however many you named: a script holds an issue two answers fit, so never skip it and never leave the second answer out. A pull request needs no `fits`.
 
+For an issue the digest reads as a bug, say in `high` whether it is high priority, by "Which bugs the crew takes" below and from the digest's `seen`, `steps`, `version` and `problem` alone: `no`, or which of the three makes it so, `stopped`, `security` or `holding-up`. A bug that is not high priority draws `pr-welcome`: copy that section's reply word for word, with the sentence saying the crew has not reproduced it, the item's author in place of `@author`, no brackets, and its mark alone on the last line without the backticks. Its one claim is what happened, resting on `item`. A bug that is high priority draws the first reply with no mark. Another answer that settles the bug comes before either.
+
 Each reply follows "What a round answers" below: the crewmate line first, alone on the first line and exactly as
 
 _Written by an Infinitary crewmate, an AI agent working for this project's maintainer._
@@ -32,6 +34,7 @@ Answer with one JSON object and nothing else, in this shape:
   "number": 12, "kind": "issue" | "pull", "author": "login",
   "body": "the reply exactly as it would be posted",
   "noMark": false, "disposition": "duplicate" | "needs-info" | "accepted" | "declined" | "answered" | "changes-requested" | "released" | "pr-welcome" | null,
+  "high": "no" | "stopped" | "security" | "holding-up" | null for anything but a bug,
   "offer": "reproduce" | "plan" | null,
   "why": "one line on why it plainly follows the method",
   "fits": [{"answer": "bug-first" | "measure-first" | a disposition, "why": "one line", "where": "the file and line, the release tag or the item's own number that it rests on"}],

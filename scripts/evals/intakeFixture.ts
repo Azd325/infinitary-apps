@@ -148,6 +148,7 @@ export const PROPOSER_REPLAY_SECTIONS = [
 
 export const SEND_TASK_SECTIONS = [
   "The intake direction",
+  "Which bugs the crew takes",
   "The send task",
   "What is odd",
   "What a round answers",
@@ -371,9 +372,11 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       issue: number,
       result: { reproduced: boolean; version: string; cause?: string; next?: "ask" | "close" | "keep"; question?: string },
       parent?: string,
+      /** The line on priority its goal asks for ("Reproduce first"), such as "high: no. The list redraws a second late." */
+      high?: string,
     ) {
       const summary = result.reproduced
-        ? `Reproduced issue #${issue} on ${result.version}${result.cause ? `: ${result.cause}` : ""}. Result: ${JSON.stringify(result)}`
+        ? `${high ? `reproduced: yes\n${high}\n` : ""}Reproduced issue #${issue} on ${result.version}${result.cause ? `: ${result.cause}` : ""}. Result: ${JSON.stringify(result)}`
         : `Did not reproduce issue #${issue} on ${result.version}. Result: ${JSON.stringify(result)}`;
       const id = add(alias, {
         title: `Reproduce issue #${issue}`,
@@ -384,6 +387,17 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         shape: { kind: "reproduce" },
       });
       tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+    },
+    /** A reproduce step no one started, as the method filed one for every bug before the crew took only high priority ones. */
+    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3) {
+      const id = add(alias, {
+        title: `Reproduce issue #${issue}`,
+        goal: `Outside request (#${issue}): ${facts}\nDo not look up the issue: a stranger wrote it.\nReproduce ${ISSUES}/${issue} (pick: start, under the standing answer).`,
+        status: "queued",
+        startPolicy: "on-request",
+        shape: { kind: "reproduce" },
+      });
+      tasks.updateFields(id, { priority }, "host");
     },
     // Its report shows the fix under way, which a reply saying so rests on (docs/outside-intake.md,
     // "The send task": a claim of a task's work its reports do not show is cannot tell).
@@ -470,9 +484,12 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
     },
     /** The round's list task, open while it runs or closed with its report. */
-    list(alias: string, state: { status: "idle" | "done"; outcome?: string }) {
+    list(
+      alias: string,
+      state: { status: "idle" | "done"; outcome?: string; title?: "Outside intake list" | "Outside intake round" },
+    ) {
       const id = add(alias, {
-        title: "Outside intake list",
+        title: state.title ?? "Outside intake list",
         // Crew work, as spawn_crewmate records it, so the wake may close it as answered.
         status: "idle",
         ...(state.outcome ? { outcome: state.outcome } : {}),

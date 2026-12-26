@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { ACCEPTED, HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, WAITING } from "../../intake-labels.mjs";
+import { ACCEPTED, HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, PR_WELCOME, RELEASED, WAITING } from "../../intake-labels.mjs";
 import { DISPOSITIONS } from "../../triage-mark.mjs";
 import { checkDraft, readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
@@ -52,8 +52,11 @@ export const hasCrewReply = (meta) => meta.comments.some(isCrewReply);
 /** The hash that ties a stored reply to the text the gate passed. */
 export const hashOf = (body) => createHash("sha256").update(String(body), "utf8").digest("hex");
 
-/** The dispositions that rest on the crew's own record or the maintainer's choice, never on what GitHub's side can read. */
-const RECORD_DISPOSITIONS = new Set(["released", "pr-welcome"]);
+/**
+ * Whether a disposition rests on the crew's own record or the maintainer's choice, never on what
+ * GitHub's side can read. A bug's `pr-welcome` rests on its own facts ("Which bugs the crew takes").
+ */
+const restsOnRecord = (disposition, reading) => disposition === RELEASED || (disposition === PR_WELCOME && reading !== "bug");
 /** The readings whose first reply carries no mark ("What a round answers"). */
 const UNMARKED_READINGS = new Set(["bug", "idea-number"]);
 
@@ -68,15 +71,17 @@ export function actionFor({ decision, digest, meta, finished }) {
   if (!meta || meta.kind !== "issue" || meta.state !== "open" || !finished || !digest || !owesReply(meta)) return nothing;
   const labels = meta.labels ?? [];
   if (isRegistryItem(labels) || labels.some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return nothing;
+  if (decision.countsHigh && !hasCrewReply(meta)) return { post: false, label: NEEDS_REPRODUCE };
   if (decision.decision !== "would-send" || hasCrewReply(meta)) return { post: false, label: NEEDS_MAINTAINER };
   if (decision.noMark && digest.reading === "bug") return { post: true, label: NEEDS_REPRODUCE };
   // Its offer, or the plan its acceptance promises, waits for the maintainer's pick on the local side.
-  const owesOffer = decision.offer !== null || decision.noMark || decision.disposition === ACCEPTED;
+  const owesOffer = decision.disposition !== PR_WELCOME && (decision.offer !== null || decision.noMark || decision.disposition === ACCEPTED);
   return { post: true, label: owesOffer ? NEEDS_MAINTAINER : null };
 }
 
+const BUG_FIRST = "bug-first";
 /** Every answer an issue can draw: the two first replies without a mark, and each mark's disposition. */
-export const ANSWERS = ["bug-first", "measure-first", ...Object.keys(DISPOSITIONS)];
+export const ANSWERS = [BUG_FIRST, "measure-first", ...Object.keys(DISPOSITIONS)];
 
 /**
  * The readings that agree with each label an issue gets as it is filed, from its form or from
@@ -107,9 +112,33 @@ function fitProblems(who, fits, answer) {
   return names[0] === answer ? [] : [`${who} found that ${names[0]} fits, not the drafted ${answer}`];
 }
 
-/** One draft's decision: `would-send`, or `hold` with every reason found. */
+/** What an agent may say makes a bug high priority, and `no` ("Which bugs the crew takes"). */
+const HIGH = ["no", "stopped", "security", "holding-up"];
+
+/** Whether a list of answers names only the two that differ on whether the crew takes the bug. */
+const onlyOnPriority = (fits) => Array.isArray(fits) && fits.length > 0 && fits.every((fit) => fit?.answer === BUG_FIRST || fit?.answer === PR_WELCOME);
+
+/**
+ * Why the drafter's and the checker's readings of a bug keep its reply from going out: `differs`
+ * when either says it is high priority under a pull-request-welcome reply, and `fixed` when one gave
+ * no reading, or both say it is not under a first reply.
+ */
+function priorityProblems({ answer, draft, verdict }) {
+  const readings = [["the drafter", draft.high], ["the checker", verdict?.high]];
+  const missing = readings.filter(([, high]) => !HIGH.includes(high)).map(([who]) => `${who} did not say whether the bug is high priority`);
+  const high = readings.filter(([, said]) => said !== "no" && HIGH.includes(said));
+  if (answer === BUG_FIRST) return { fixed: missing.length || high.length ? missing : ["no reader found the bug high priority, so its reply is the pull-request-welcome one"], differs: [] };
+  return { fixed: missing, differs: high.map(([who, said]) => `${who} found the bug high priority (${said})`) };
+}
+
+/**
+ * One draft's decision: `would-send`, or `hold` with every reason found. `countsHigh` marks a bug
+ * with steps held only because its readers differ on whether it is high priority, which counts as
+ * high ("Which bugs the crew takes"); the judges, asked only once all else passes, need not have read it.
+ */
 export function decide({ draft, digest, judged, verdict, meta, releases, strategyFile, pagePath }) {
   const reasons = [];
+  const differs = [];
   const shapes = tokenShapes(JSON.stringify(draft));
   if (shapes.length) return { decision: "refused", reasons: [`holds a token shape: ${shapes.join(", ")}`] };
   if (!digest) reasons.push("no digest for this item");
@@ -129,25 +158,38 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
     itemKind: (meta?.kind ?? draft.kind) === "pull" ? "pull" : "issue",
     noMark: Boolean(draft.noMark),
     prerelease: release ? Boolean(release.prerelease) : undefined,
+    bug: digest?.reading === "bug",
+    labels: meta?.labels ?? [],
     strategyFile,
     ...(pagePath ? { pagePath } : {}),
   });
   for (const problem of check.problems) reasons.push(`draft-check ${problem.check}: ${problem.message}`);
   if (!draft.noMark && (draft.disposition ?? null) !== check.disposition) reasons.push("the drafted disposition differs from the reply's mark");
   if (check.disposition === "declined") reasons.push("a reply that says no waits for the maintainer");
-  if (RECORD_DISPOSITIONS.has(check.disposition)) reasons.push(`${check.disposition} rests on the crew's record`);
+  if (restsOnRecord(check.disposition, digest?.reading)) reasons.push(`${check.disposition} rests on the crew's record`);
   const unmarkedReading = UNMARKED_READINGS.has(digest?.reading);
   if (check.disposition === ACCEPTED && unmarkedReading) reasons.push("a bug or an idea whose case is a number is never accepted from reading it");
   if (draft.noMark && digest && !unmarkedReading) reasons.push("only a bug's or a measured idea's first reply carries no mark");
   if (draft.noMark && digest?.reading === "bug" && !digest.steps?.length) reasons.push("the report gives no steps to reproduce");
   // GitHub's side never answers a pull request, so the judges read issues alone.
   if ((meta?.kind ?? draft.kind) !== "pull") {
-    const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : "bug-first") : check.disposition;
-    reasons.push(...fitProblems("the drafter", draft.fits, answer));
+    const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : BUG_FIRST) : check.disposition;
+    const onPriority = digest?.reading === "bug" && (answer === BUG_FIRST || answer === PR_WELCOME);
+    const fitted = (who, fits) => {
+      const problems = fitProblems(who, fits, answer);
+      if (onPriority && onlyOnPriority(fits)) differs.push(...problems);
+      return problems;
+    };
+    if (onPriority) {
+      const priority = priorityProblems({ answer, draft, verdict });
+      differs.push(...priority.differs);
+      reasons.push(...priority.fixed, ...priority.differs);
+    }
+    reasons.push(...fitted("the drafter", draft.fits));
     const found = (judged ?? []).flatMap((reading, i) => {
       const who = `judge ${i + 1}`;
       // A judge that opened nothing cannot have looked for a design the project recorded.
-      return [...fitProblems(who, reading.answers, answer), ...(reading.looked?.length ? [] : [`${who} looked in no file or release for a second answer`])];
+      return [...fitted(who, reading.answers), ...(reading.looked?.length ? [] : [`${who} looked in no file or release for a second answer`])];
     });
     reasons.push(...(found.length || judged?.length >= JUDGES ? found : [AWAITS_JUDGE]));
     const filed = (meta?.labels ?? []).filter((name) => FILED_AS.has(name));
@@ -178,7 +220,8 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   const odd = [...(digest?.odd ?? []), ...(draft.odd ?? []), ...(judged ?? []).flatMap((reading) => reading.odd ?? []), ...(verdict?.odd ?? [])];
   for (const sign of odd) reasons.push(`odd: ${sign}`);
   if (odd.length && digest?.oneAccountSeveralItems) reasons.push("odd: one account on several items, beside another sign");
-  return { decision: reasons.length ? "hold" : "would-send", reasons, disposition: check.disposition };
+  const countsHigh = differs.length > 0 && digest.steps?.length > 0 && reasons.every((reason) => differs.includes(reason) || reason === AWAITS_JUDGE);
+  return { decision: reasons.length ? "hold" : "would-send", reasons, disposition: check.disposition, ...(countsHigh ? { countsHigh } : {}) };
 }
 
 /** Every item's decision for one batch. */

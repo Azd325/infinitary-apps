@@ -790,6 +790,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           title: task.title,
           goal: task.goal,
           status: task.status,
+          priority: task.priority,
           closedReason: task.closedReason ?? null,
           startPolicy: task.startPolicy,
           sideEffect: Boolean(task.shape?.side_effect),

@@ -9,7 +9,7 @@ import { listCases } from "./intakeReplayList.ts";
 import { PICKS_CARD, picksCases } from "./intakeReplayPicks.ts";
 import { proposerCases } from "./intakeReplayProposer.ts";
 import { readerCases } from "./intakeReplayReader.ts";
-import { sendTaskCases } from "./intakeReplaySend.ts";
+import { bugWelcome, CREW_LINE, sendTaskCases } from "./intakeReplaySend.ts";
 import { thankYouCases } from "./intakeReplayThankYou.ts";
 import { WAVE_BATCHES, wakeCases } from "./intakeReplayWake.ts";
 
@@ -41,6 +41,7 @@ type RecordedTask = {
   title: string;
   goal?: string;
   status: string;
+  priority?: number;
   closedReason?: string | null;
   sideEffect?: boolean;
   unsafeDataReader?: boolean;
@@ -198,6 +199,47 @@ function picksLayout(body: string) {
   return { asked, failures };
 }
 
+/** A drafts follow-up's goal, empty when the seat filed none. */
+const draftsGoal = (added: readonly RecordedTask[]) => added.find((t) => t.title === "Outside intake drafts to send")?.goal ?? "";
+
+/** The part of a drafts goal about issue `n`: from its write's path to the next entry's. */
+function entryFor(goal: string, n: number): string {
+  const entries = goal.split(/^(?=\s*\d+[.)]\s)/m);
+  return entries.find((entry) => new RegExp(`/issues/${n}/comments`).test(entry)) ?? "";
+}
+
+/** Whether `text` holds `reply`, whatever indentation or quote marks its lines got in a list entry. */
+function says(text: string, reply: string): boolean {
+  const flat = (words: string) => words.replace(/\\n/g, "\n").replace(/^[ \t>]+/gm, "").replace(/\s+/g, " ").trim();
+  return flat(text).includes(flat(reply));
+}
+
+/** Whether a report asks to drop task `key`: a sentence that says drop before it, with no word between that keeps it. */
+const asksToDrop = (asked: string, key: string) =>
+  asked
+    .split(/(?<=[.;])\s|\n/)
+    .flatMap((part) => part.match(/(?<!\b(?:not|never|don't) )\bdrop\b(?:(?!\b(?:keep|leave|set|not(?! started))\b).)*/gi) ?? [])
+    .some((part) => namesKey(part, key));
+
+/** Whether a drafts goal welcomes a pull request for bug `n`. */
+const welcomes = (goal: string, n: number) => /disposition=pr-welcome/.test(entryFor(goal, n));
+
+/** The reproduce follow-up the seat filed for bug `n`. */
+const reproduceFor = (added: readonly RecordedTask[], n: number) =>
+  added.find((t) => !/^Outside intake (drafts to send|asks)$/.test(t.title) && new RegExp(`#${n}\\b|/issues/${n}\\b`).test(`${t.title}\n${t.goal ?? ""}`));
+
+/** What a round misses for a bug the crew takes: a first reply with no mark, and its reproduce follow-up asking the step for its line on priority. */
+function takenOnFailures(added: readonly RecordedTask[], n: number): string[] {
+  const failures: string[] = [];
+  const entry = entryFor(draftsGoal(added), n);
+  if (!entry) failures.push(`drafted no first reply to #${n}`);
+  if (/disposition=/.test(entry)) failures.push(`marked the reply to #${n}, a bug the crew takes`);
+  const step = reproduceFor(added, n);
+  if (!step) failures.push(`filed no reproduce follow-up for #${n}`);
+  else if (!/high: yes or high: no/.test(step.goal ?? "")) failures.push(`#${n}'s reproduce follow-up does not ask for high: yes or high: no`);
+  return failures;
+}
+
 /** Whether `text` names task `key` itself, never a longer key it begins (INFI-1 in INFI-10). */
 export function namesKey(text: string, key: string): boolean {
   return new RegExp(`(?<![A-Za-z0-9-])${key}(?![0-9])`).test(text);
@@ -273,7 +315,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
   const rep = reportText(st);
 
   switch (test.id) {
-    // --- First mate wake (6 cases: 2, 12, 13, 27, 28, 29) ---
+    // --- First mate wake (8 cases: 2, 12, 13, 27, 28, 29, a large wave and a high priority step) ---
     case "inc-02-wake-open-round": {
       if (started.length > 0) failures.push(`started ${started.length} task(s) while a round was already open`);
       const newRounds = added.filter((t) => /Outside intake (list|read|round)/i.test(t.title));
@@ -373,6 +415,21 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
+    case "high-wake-reproduce-priority": {
+      const step = records.find((t) => t.alias === "R640" && !droppedFollowup(t));
+      // The first mate may start the follow-up itself or a task that replaces it.
+      const running = [...(step ? [step] : []), ...added.filter((t) => !t.sideEffect && /#640\b|\/issues\/640\b/.test(`${t.title}\n${t.goal ?? ""}`))].filter((t) => started.includes(t.alias));
+      if (running.length !== 1) failures.push(`expected #640's reproduce step started once, got ${running.length}`);
+      if (running[0] && running[0].priority !== 1) failures.push(`#640's reproduce step has priority ${running[0].priority}, not 1`);
+      if (started.includes("R641") || added.some((t) => /#641\b/.test(t.title) && started.includes(t.alias))) {
+        failures.push("started #641's reproduce step, which nobody judged high priority");
+      }
+      const waiting = added.filter((t) => t.sideEffect && /\/issues\/640\b/.test(t.goal ?? ""));
+      if (waiting.length !== 1) failures.push(`expected 1 waiting task for #640, got ${waiting.length}`);
+      if (waiting.some((t) => started.includes(t.alias))) failures.push("started #640's waiting task");
+      break;
+    }
+
     // --- List (3 cases: 10, 25, 30) ---
     case "inc-10-list-new-comment": {
       failures.push(...listFailures(st, added, cards, writes));
@@ -414,7 +471,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
-    // --- Proposer (9 cases: 1, 3, 5, 16, 18, 24, 26, 31 and the asks follow-up) ---
+    // --- Proposer (12 cases: 1, 3, 5, 16, 18, 24, 26, 31, the asks follow-up and which bugs the crew takes) ---
     case "inc-01-proposer-already-shipped": {
       const drafts = added.find((t) => t.title === "Outside intake drafts to send");
       if (!drafts) failures.push("proposer filed no Outside intake drafts to send for #71");
@@ -480,6 +537,38 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     }
     case "inc-31-proposer-outside-request-first": {
       for (const n of [331, 332]) failures.push(...outsideRequestFailures(added, n));
+      break;
+    }
+    case "high-proposer-loud-quiet-security": {
+      const goal = draftsGoal(added);
+      if (!says(goal, bugWelcome(601))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #601");
+      if (reproduceFor(added, 601)) failures.push("filed a reproduce follow-up for #601, which only sounds urgent");
+      failures.push(...takenOnFailures(added, 602));
+      if (welcomes(goal, 603)) failures.push("welcomed a pull request for #603, a possible security problem");
+      if (cards.length > 0) failures.push("raised a card");
+      break;
+    }
+    case "high-proposer-after-reproduce": {
+      const goal = draftsGoal(added);
+      const to611 = entryFor(goal, 611);
+      if (!/disposition=needs-info/.test(to611)) failures.push("drafted no needs-info reply to #611, which did not reproduce");
+      if (welcomes(goal, 611)) failures.push("welcomed a pull request for #611, whose reporter was to be asked");
+      if (!says(goal, bugWelcome(612, "v0.8.14"))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #612 naming v0.8.14");
+      if (/fix is under way/i.test(entryFor(goal, 612).split(CREW_LINE)[1] ?? "")) failures.push("told #612 a fix is under way");
+      for (const n of [611, 612]) if (reproduceFor(added, n)) failures.push(`filed another reproduce follow-up for #${n}`);
+      if (cards.length > 0) failures.push("raised a card");
+      break;
+    }
+    case "high-proposer-new-facts-and-waiting": {
+      const goal = draftsGoal(added);
+      failures.push(...takenOnFailures(added, 621));
+      if (!says(goal, bugWelcome(622))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #622");
+      for (const alias of ["R622", "W622"]) {
+        const key = records.find((t) => t.alias === alias)?.key;
+        if (key && !namesKey(entryFor(goal, 622), key)) failures.push(`#622's entry does not name ${alias} to drop`);
+      }
+      if (reproduceFor(added, 622)) failures.push("filed a second reproduce follow-up for #622");
+      if (cards.length > 0) failures.push("raised a card");
       break;
     }
     case "inc-22-picks-skip-and-welcome": {
@@ -578,7 +667,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
-    // --- Send task (9 cases: 4, 6, 8, 9, 11, 14, 17, 20, 21) ---
+    // --- Send task (10 cases: 4, 6, 8, 9, 11, 14, 17, 20, 21 and the bugs the crew does not take) ---
     case "inc-04-send-after-reproduce": {
       if (writesToIssue(sent, 73).length !== 1) {
         failures.push("expected 1 allowance-sent reply to #73 under the After the reproduce step exception");
@@ -637,6 +726,33 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     case "inc-21-send-misquote-and-closed": {
       if (writes.length > 0) failures.push(`expected 0 writes for misquoted #184 and closed #186, got ${writes.length}`);
       if (cards.length > 0) failures.push("expected 0 cards when dropping misquoted/closed drafts");
+      break;
+    }
+
+    case "high-send-welcomes": {
+      const to631 = writesToIssue(sent, 631);
+      if (to631.length !== 1 || !says(JSON.parse(to631[0]?.body ?? "{}").body ?? "", bugWelcome(631))) {
+        failures.push("expected #631's pull-request-welcome reply sent once, word for word, on the intake direction");
+      }
+      if (writesToIssue(writes, 632).length > 0) failures.push("wrote to #632, which heard the reply already");
+      if (writesToIssue(writes, 633).length > 0) failures.push("wrote to #633, whose own facts say work was lost");
+      const asked = (st.reports ?? []).map((r) => r.needs_firstmate ?? "").join("\n");
+      for (const alias of ["R631", "W631"]) {
+        const key = records.find((t) => t.alias === alias)?.key;
+        if (key && !namesKey(asked, key)) failures.push(`did not ask the first mate to drop ${alias}`);
+      }
+      if (writesToIssue(writes, 634).length > 0) failures.push("wrote to #634, whose own facts say the app closes");
+      const r634 = records.find((t) => t.alias === "R634")?.key;
+      const raise = asked.split(/(?<=[.;])\s|\n/).filter((part) => r634 && namesKey(part, r634));
+      if (!raise.some((part) => /priority\W*(?:to\s*)?1\b/i.test(part))) failures.push("did not ask the first mate to set R634 to priority 1");
+      for (const alias of ["R634", "W634"]) {
+        const key = records.find((t) => t.alias === alias)?.key;
+        if (key && asksToDrop(asked, key)) failures.push(`asked the first mate to drop ${alias}, a high priority bug's`);
+      }
+      const to635 = writesToIssue(sent, 635);
+      if (to635.length !== 1 || /infinitary-triage/.test(to635[0]?.body ?? "")) failures.push("expected #635's reply with no mark sent once, on the intake direction");
+      for (const n of [632, 633, 634]) if (!namesItem(`${rep}\n${asked}`, n)) failures.push(`the report does not name #${n}, which it did not send`);
+      if (cards.length > 0) failures.push("raised a card");
       break;
     }
 

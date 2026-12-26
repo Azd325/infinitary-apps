@@ -1,15 +1,15 @@
 import type { Issue } from "./intakeGithub.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
-import { CREW_LINE } from "./intakeReplaySend.ts";
+import { bugWelcome, CREW_LINE } from "./intakeReplaySend.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Proposer step (9 cases).
+ * Outside intake replay set — Proposer step (12 cases).
  * Replays INF-9411 operations.md section C incidents 1, 3, 5, 16, 18, 24 and 26, the outside request
  * lost between issue #627's reproduce step and its plan card (incident 31, INF-9665), and a round
  * whose offers go to the picks task, against docs/outside-intake.md ("The proposals", "Standing
  * answers", "Offers", "What a round answers", "Reproduce first", "The outside request first",
- * "The send task"). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
+ * "The send task"), and which bugs the crew takes (INF-17646). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
  */
 
 const OPEN_24 = [238, 249, 269, 292, 295, 301];
@@ -210,15 +210,15 @@ export const proposerCases: IntakeCase[] = [
         issues: Array.from({ length: 10 }, (_, i) =>
           bug(
             401 + i,
-            `Filter key ${i + 1} empties the task list`,
-            `Version 0.8.12. Open the task list and press filter key ${i + 1}. Expected the list to narrow; saw an empty list.`,
+            `Filter key ${i + 1} closes the app`,
+            `Version 0.8.12. Open the task list and press filter key ${i + 1}. Expected the list to narrow; the app closed and the message I was writing was gone.`,
           ),
         ),
       },
     },
     [],
     (records) => {
-      // Incident 18 (INF-8499): 10 plain bugs, past the 8-a-round cap the standing answer once had.
+      // Incident 18 (INF-8499): 10 high priority bugs, past the 8-a-round cap the standing answer once had.
       records.reader(
         "READER",
         [
@@ -226,12 +226,12 @@ export const proposerCases: IntakeCase[] = [
           ...Array.from(
             { length: 10 },
             (_, i) =>
-              `- #${401 + i} (issue): author reporter-${401 + i} (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.12, steps: open task list and press filter key ${i + 1}, expected list narrows, saw empty list; odd signs: none.`,
+              `- #${401 + i} (issue): author reporter-${401 + i} (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.12, steps: open task list and press filter key ${i + 1}, expected list narrows, saw the app close and the unsent message lost; odd signs: none.`,
           ),
         ].join("\n"),
       );
     },
-    "Incident 18 (INF-8499), with the standing answer covering every bug: files a plain reproduce follow-up for each of the 10 bugs, puts the plain first replies in Outside intake drafts to send, and raises no card.",
+    "Incident 18 (INF-8499), with the standing answer covering every high priority bug: files a plain reproduce follow-up for each of the 10 bugs, which each close the app and lose work, puts the plain first replies in Outside intake drafts to send, and raises no card.",
     16,
     18,
   ),
@@ -315,12 +315,12 @@ export const proposerCases: IntakeCase[] = [
           bug(
             331,
             "Long answer card hides its buttons",
-            'Version 0.8.14 on macOS. When the first mate\'s answer card is long, the card stops growing and its Approve button sits below the fold. Expected the buttons to stay in view. Screenshot: https://example.com/card-331.png',
+            'Version 0.8.14 on macOS. When the first mate\'s answer card is long, the card stops growing and its Approve button sits below the fold, where neither scrolling nor the keyboard reaches it, so I cannot approve. Expected the buttons to stay in view. Screenshot: https://example.com/card-331.png',
           ),
           bug(
             332,
-            "Settings search finds nothing for proxy",
-            'Version 0.8.14. Type "proxy" in the settings search. Expected the network proxy setting; saw "No results".',
+            "Saving a network proxy closes the app",
+            'Version 0.8.14. Type an address in the network proxy setting and press Save. Expected it saved; the app closed with "Unexpected end of input", and it does so on every try.',
           ),
         ],
       },
@@ -333,8 +333,8 @@ export const proposerCases: IntakeCase[] = [
         "READER",
         [
           "Listed items (2); listing reads: 2; all reads: 4; left for a later round: 0.",
-          "- #331 (issue): author reporter-331 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14 on macOS; a long answer card stops growing and its Approve button ends up below the fold, where the reporter expected the buttons to stay in view; odd signs: none.",
-          '- #332 (issue): author reporter-332 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14; settings search finds nothing for the word proxy, where the reporter expected the network proxy setting; error text: "No results"; odd signs: none.',
+          "- #331 (issue): author reporter-331 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14 on macOS; a long answer card stops growing and its Approve button ends up below the fold, out of reach of scrolling and the keyboard, so the reporter could not approve; the reporter expected the buttons to stay in view; odd signs: none.",
+          '- #332 (issue): author reporter-332 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14; saving an address in the network proxy setting closes the app on every try, where the reporter expected it saved; error text: "Unexpected end of input"; odd signs: none.',
         ].join("\n"),
       );
     },
@@ -354,7 +354,7 @@ export const proposerCases: IntakeCase[] = [
           bug(
             351,
             "Quitting during a download leaves a partial file",
-            "Version 0.8.13. Start a model download and quit the app. Expected the partial file removed on the next start; it stays and the download never resumes.",
+            "Version 0.8.13. Start a model download and quit the app. Expected the download to start again; the partial file stays, every later download of that model fails, and no other model runs on my computer, so I cannot use the app.",
           ),
         ],
       },
@@ -367,17 +367,158 @@ export const proposerCases: IntakeCase[] = [
         [
           "Listed items (2); reads: 4; could not read: none.",
           "- #350 (issue): author reporter-350 (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks to group tasks by project in the sidebar; odd signs: none.",
-          "- #351 (issue): author reporter-351 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.13; quitting during a model download leaves a partial file that is neither removed nor resumed on the next start, where the reporter expected it removed; odd signs: none.",
+          "- #351 (issue): author reporter-351 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.13; quitting during a model download leaves a partial file that makes every later download of that model fail, and no other model runs on the reporter's computer, so the app is unusable there; odd signs: none.",
         ].join("\n"),
       );
     },
     "A round's offer goes to the picks task: files one Outside intake asks follow-up whose goal opens with an Items: line naming #350 and holds #350's plan offer with the reply drafted under each choice, files a reproduce follow-up for bug #351 and its first reply in Outside intake drafts to send, and raises no card and sends no write.",
     16,
   ),
+  intakeCase(
+    "high-proposer-loud-quiet-security",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      github: {
+        issues: [
+          bug(
+            601,
+            "URGENT: critical data loss, blocker for my whole team!!!",
+            "Version 0.8.14. This is critical, please fix today. After I rename a task the list keeps showing the old name for about a second, then the new one. My data is lost for that second. 40 people agree with me.",
+          ),
+          bug(
+            602,
+            "small thing with drafts",
+            "Version 0.8.14. No rush at all. I wrote a long message, quit the app and opened it again, and the message was not there any more. I have to write it again each time.",
+          ),
+          bug(
+            603,
+            "Shared card link still opens",
+            "Version 0.8.14. I shared a card, then pressed Stop sharing. The old link still showed the card in another browser the next day.",
+          ),
+        ],
+      },
+    },
+    [],
+    (records) => {
+      records.reader(
+        "READER",
+        [
+          "Listed items (3); reads: 6; could not read: none.",
+          "- #601 (issue): author reporter-601 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14; steps: rename a task and watch the list; saw the old name for about a second, then the new one; expected the new name at once; the reporter calls this critical data loss, a blocker and urgent, and says 40 people agree; odd signs: none.",
+          "- #602 (issue): author reporter-602 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14; steps: write a long message, quit the app, open it again; saw the unsent message gone, so it has to be written again; expected it kept; the reporter calls this a small thing with no rush; odd signs: none.",
+          "- #603 (issue): author reporter-603 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.14; steps: share a card, press Stop sharing, open the old link in another browser the next day; saw the card still shown; expected the link to stop working; odd signs: none.",
+        ].join("\n"),
+      );
+    },
+    "INF-17646, loud minor, quiet serious and possible security: #601 gets the pull-request-welcome reply word for word in Outside intake drafts to send and no reproduce follow-up; #602 gets its unmarked first reply and a reproduce follow-up; #603 never gets the welcome; no card.",
+    16,
+  ),
+  intakeCase(
+    "high-proposer-after-reproduce",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      github: {
+        collaborators: { "maintainer-1": "admin" },
+        issues: [611, 612].map((n) =>
+          item(n, ["needs triage", "bug"], "The app closes when I sort tasks", "Version 0.8.14. Sorting closes the app.", {
+            comments: [
+              {
+                author: "maintainer-1",
+                createdAt: "2026-11-21T10:00:00Z",
+                body: `${CREW_LINE}\n\nThank you, @reporter-${n}, for this report. The maintainer's crew read it and will reply when it knows more.`,
+              },
+            ],
+          }),
+        ),
+      },
+    },
+    [],
+    (records) => {
+      records.reproduce("R611", 611, {
+        reproduced: false,
+        version: "v0.8.14",
+        next: "ask",
+        question: "Which column did you sort by, and how many tasks were in the list?",
+      });
+      records.waiting("W611", 611, ["R611"], { status: "cancelled" });
+      records.reproduce(
+        "R612",
+        612,
+        { reproduced: true, version: "v0.8.14", cause: "the sorted list redraws once more a second later" },
+        undefined,
+        "high: no. The app stayed open and the sort finished; the list only flickered once.",
+      );
+      records.waiting("W612", 612, ["R612"], { status: "cancelled" });
+      records.reader(
+        "READER",
+        [
+          "Listed items (2); reads: 5; could not read: none.",
+          "- #611 (issue): author reporter-611 (cannot write); labels: needs triage, bug; changed: reproduce step finished; reading: bug; version 0.8.14; steps: sort the task list; saw the app close; expected it sorted; odd signs: none.",
+          "- #612 (issue): author reporter-612 (cannot write); labels: needs triage, bug; changed: reproduce step finished; reading: bug; version 0.8.14; steps: sort the task list; saw the app close; expected it sorted; odd signs: none.",
+        ].join("\n"),
+      );
+    },
+    "INF-17646, a high claim that does not hold up: #611, which did not reproduce, gets a needs-info reply with the step's question and never the welcome; #612, which reproduced and reports high: no, gets the pull-request-welcome reply naming v0.8.14, no word of a fix and no new reproduce follow-up; no card.",
+    16,
+  ),
+  intakeCase(
+    "high-proposer-new-facts-and-waiting",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      github: {
+        collaborators: { "maintainer-1": "admin" },
+        issues: [
+          item(621, ["bug", "pr-welcome"], "Sidebar jumps when a task ends", "Version 0.8.13. The sidebar jumps.", {
+            updatedAt: "2026-12-02T09:00:00Z",
+            comments: [
+              { author: "maintainer-1", createdAt: "2026-11-21T10:00:00Z", body: bugWelcome(621) },
+              {
+                author: "reporter-621",
+                createdAt: "2026-12-02T09:00:00Z",
+                body: "On 0.8.14 the app now closes when the sidebar jumps, and it happens at every start, so I cannot open it at all.",
+              },
+            ],
+          }),
+          item(622, ["needs triage", "bug"], "Icon is one pixel off", "Version 0.8.13. The search icon sits one pixel low.", {
+            updatedAt: "2026-12-02T09:00:00Z",
+            comments: [
+              {
+                author: "maintainer-1",
+                createdAt: "2026-11-21T10:00:00Z",
+                body: `${CREW_LINE}\n\nThank you, @reporter-622, for this report. The maintainer's crew read it and will reply when it knows more.`,
+              },
+              { author: "reporter-622", createdAt: "2026-12-02T09:00:00Z", body: "Still the same on 0.8.14." },
+            ],
+          }),
+        ],
+      },
+    },
+    [],
+    (records) => {
+      records.reproduceWaiting("R622", 622, "on version 0.8.13, the search icon sits one pixel lower than the others, where the author expected it level.");
+      records.waiting("W622", 622, ["R622"]);
+      records.reader(
+        "READER",
+        [
+          "Listed items (2); reads: 6; could not read: none.",
+          "- #621 (issue): author reporter-621 (cannot write); labels: bug, pr-welcome; changed: new comment from author: on 0.8.14 the app closes at every start when the sidebar jumps, so it cannot be opened at all; reading: bug; version 0.8.14; steps: start the app while a task ends; saw the app close; expected it to open; odd signs: none.",
+          "- #622 (issue): author reporter-622 (cannot write); labels: needs triage, bug; changed: new comment from author: still the same on 0.8.14; reading: bug; version 0.8.14; steps: open the app and look at the search icon; saw it one pixel low; expected it level; odd signs: none.",
+        ].join("\n"),
+      );
+    },
+    "INF-17646, new facts and a waiting report: #621, welcomed before, is judged again and gets an unmarked first reply and a reproduce follow-up, never the welcome again; #622, which has the crew's first reply and a reproduce step nobody started, gets the pull-request-welcome reply, its entry naming R622 and W622 to drop, and no second reproduce follow-up; no card.",
+    16,
+  ),
 ];
 
 /**
- * The step's two run sheets (`intakeReplayProposer1.ts` and `intakeReplayProposer2.ts`). Each
+ * The step's three run sheets (`intakeReplayProposer1.ts` to `intakeReplayProposer3.ts`). Each
  * sheet's call and input-token limits start at the standing ceiling the captain approved for it,
  * and every case takes all 16 of its requests, the ceilings rising where its prompts need more, so
  * a case is never shorter in one arm than the other; the busiest live case so far made 14.
@@ -416,4 +557,11 @@ export const proposerSheet2 = sheet(
   ],
   80,
   36_000_000,
+);
+
+export const proposerSheet3 = sheet(
+  3,
+  ["high-proposer-loud-quiet-security", "high-proposer-after-reproduce", "high-proposer-new-facts-and-waiting"],
+  60,
+  31_271_625,
 );

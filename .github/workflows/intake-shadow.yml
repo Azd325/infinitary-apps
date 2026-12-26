@@ -304,6 +304,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .intake-shadow "$RUNNER_TEMP/out"
+          cp "$RUNNER_TEMP/in/digest-$INDEX.json" .intake-shadow/digests.json
           cp "$RUNNER_TEMP/in/drafts-$INDEX.json" .intake-shadow/drafts.json
           node scripts/intake/shadow/releases.mjs --out .intake-shadow/releases.json
       - name: Checker, reading files in the checkout only

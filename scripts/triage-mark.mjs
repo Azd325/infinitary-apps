@@ -44,7 +44,8 @@ const WRITERS = new Set(["admin", "write"]);
 export const DISPOSITIONS = Object.freeze({
   duplicate: { add: ["duplicate"], close: "not_planned" },
   "needs-info": { add: [WAITING] },
-  accepted: { add: [ACCEPTED] },
+  // A bug taken on after new facts no longer waits for someone else's pull request.
+  accepted: { add: [ACCEPTED], remove: [PR_WELCOME] },
   // A declined item was turned down, or its accepted work stopped without
   // shipping, so it no longer reads as work the project took on.
   declined: { add: [], remove: [ACCEPTED], close: "not_planned" },
@@ -53,8 +54,8 @@ export const DISPOSITIONS = Object.freeze({
   // The intake round thanks an accepted issue's reporter at its work's first
   // release and closes it then, unless a change already closed it.
   released: { add: [RELEASED], close: "completed" },
-  // The maintainer chose not to plan the issue but welcomes a pull request
-  // for it, so it stays open and no longer reads as work the project took on.
+  // The crew does not take the bug, or the maintainer chose not to plan the
+  // issue, but a pull request for it is welcome, so it stays open and no longer reads as work the project took on.
   "pr-welcome": { add: [PR_WELCOME], remove: [ACCEPTED], only: "issue" },
 });
 

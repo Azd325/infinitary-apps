@@ -723,6 +723,23 @@ describe("what a local round lists beside GitHub's side", () => {
     expect(listed(false).batches).toEqual([[1702, 1701, 1705, 1703, 1704]]);
   });
 
+  // The review of INF-17646's rule: GitHub never takes such an issue, so waiting for it gains nothing.
+  it("lists an issue labeled pr-welcome as soon as its author writes, and not once the crew answered", () => {
+    const listed = (...replies: SavedComment[]) =>
+      owedItems({
+        open: [item(1706, hoursAgo(90), { labels: ["bug", "pr-welcome"], comments: 2 })],
+        comments: [
+          crew(1706, hoursAgo(80)),
+          comment(1706, hoursAgo(2), "reporter-1706"),
+          ...replies,
+        ],
+        permissions: PERMISSIONS,
+        local: beside(),
+      }).batches;
+    expect(listed()).toEqual([[1706]]);
+    expect(listed(crew(1706, hoursAgo(1)))).toEqual([]);
+  });
+
   it("lists a handed-over issue at once until a waiting task carries it, and again when its author writes", () => {
     const open = [
       item(1711, hoursAgo(1), { labels: ["bug", "needs reproduce"], comments: 1 }),

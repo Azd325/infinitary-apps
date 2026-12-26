@@ -21,7 +21,7 @@ export function decide(input: {
   releases: Json[];
   strategyFile: string;
   pagePath?: string;
-}): { decision: string; reasons: string[]; disposition?: string | null };
+}): { decision: string; reasons: string[]; disposition?: string | null; countsHigh?: boolean };
 export function gateBatch(input: {
   batch: number[];
   digest: Json;

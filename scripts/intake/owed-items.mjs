@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decode } from "@toon-format/toon";
-import { HANDOFF_LABELS, isRegistryItem, REGISTRY_BRANCH } from "../intake-labels.mjs";
+import { HANDOFF_LABELS, isRegistryItem, PR_WELCOME, REGISTRY_BRANCH } from "../intake-labels.mjs";
 import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, loginOf, WORKFLOW_BOT, WRITES } from "./outside.mjs";
@@ -80,7 +80,7 @@ const issueOf = (comment) => Number(String(comment.issue_url ?? comment.issue ??
  * whether GitHub's side posts; `news`, items a finished step has something to say on, with when;
  * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
  * until a waiting task carries it and again on news, and, while GitHub posts, an unlabeled one only
- * once GitHub left it for `LOCAL_AFTER`.
+ * once GitHub left it for `LOCAL_AFTER`; one labeled `pr-welcome`, which GitHub never takes, at once.
  */
 export function owedItems({
   since = null,
@@ -167,7 +167,7 @@ export function owedItems({
           : newAct
             ? Math.min(...outside.filter((time) => newestCrew === null || time > newestCrew))
             : null;
-      if (local.sends && owedFrom !== null && local.now < owedFrom + LOCAL_AFTER) return skipped.onGitHub++;
+      if (local.sends && !labels.includes(PR_WELCOME) && owedFrom !== null && local.now < owedFrom + LOCAL_AFTER) return skipped.onGitHub++;
     }
     if (newestCrew === null && wholeHistory) {
       fresh.push({ number: item.number, key: created, act: Math.max(created, newestOutside ?? -Infinity) });

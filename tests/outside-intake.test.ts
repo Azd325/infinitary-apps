@@ -125,7 +125,8 @@ describe("the triage mark", () => {
       },
     ],
     ["needs-info", issue(), { labels: ["bug", WAITING] }],
-    ["accepted", issue([NEEDS_TRIAGE, WAITING, "bug"]), { labels: ["bug", ACCEPTED] }],
+    // INF-17646: a welcomed bug judged high priority on new facts is the crew's once accepted.
+    ["accepted", issue([NEEDS_TRIAGE, WAITING, PR_WELCOME, "bug"]), { labels: ["bug", ACCEPTED] }],
     [
       "declined",
       issue([NEEDS_TRIAGE, "idea"]),

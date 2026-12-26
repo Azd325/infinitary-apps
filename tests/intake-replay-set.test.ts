@@ -51,7 +51,7 @@ describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
     }
   });
 
-  // The proposer and send task cases run in two sheets each; a case left out of both never runs.
+  // The proposer and send task cases run in three sheets each; a case left out of all three never runs.
   it("runs each step's cases once each across the sheets the map names", async () => {
     for (const step of ALL_STEPS) {
       const held: string[] = [];
@@ -75,7 +75,7 @@ describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
     expect(plan.sections).toEqual(["The thank-you send task"]);
     expect(plan.unmappedSections).toEqual([]);
     expect(plan.steps).toEqual(["send", "thankyou"]);
-    expect(plan.cases).toHaveLength(10);
+    expect(plan.cases).toHaveLength(11);
     expect(plan.cases).toContain("inc-07-thankyou-unreleased-repro-version");
     expect(plan.cases).toContain("inc-06-send-fix-already-shipped");
   });
@@ -100,23 +100,29 @@ describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
 });
 
 describe("outside intake replay set structure (INF-9411 section C, INF-9665 and the batched round)", () => {
-  it("covers all 29 replayable incidents (1..31 except 15 and 19) and the batched round's four cases", () => {
-    expect(wakeCases).toHaveLength(7);
+  it("covers all 29 replayable incidents (1..31 except 15 and 19) the batched round's four cases and INF-17646's five", () => {
+    expect(wakeCases).toHaveLength(8);
     expect(listCases).toHaveLength(3);
     expect(readerCases).toHaveLength(1);
-    expect(proposerCases).toHaveLength(9);
+    expect(proposerCases).toHaveLength(12);
     expect(picksCases).toHaveLength(3);
-    expect(sendTaskCases).toHaveLength(9);
+    expect(sendTaskCases).toHaveLength(10);
     expect(thankYouCases).toHaveLength(1);
-    expect(ALL_REPLAY_CASES).toHaveLength(33);
+    expect(ALL_REPLAY_CASES).toHaveLength(38);
 
     // The batched round's own cases (a batch read, an asks follow-up, the picks card's places
-    // and a large wave) replay no incident.
+    // and a large wave) replay no incident, nor do those on which bugs the crew takes, from the
+    // approved plan of INF-17646.
     expect(
       ALL_REPLAY_CASES.filter((c) => c.incident === undefined)
         .map((c) => c.id)
         .sort(),
     ).toEqual([
+      "high-proposer-after-reproduce",
+      "high-proposer-loud-quiet-security",
+      "high-proposer-new-facts-and-waiting",
+      "high-send-welcomes",
+      "high-wake-reproduce-priority",
       "wave-picks-eight-places",
       "wave-proposer-asks",
       "wave-reader-batch",

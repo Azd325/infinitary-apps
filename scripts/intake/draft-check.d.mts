@@ -18,6 +18,8 @@ export function renderThankYouBody(options: {
   reproducedOn?: string;
   prerelease?: boolean;
 }): string;
+export function renderBugWelcome(options: { author: string; reproducedOn?: string; repo?: string; pagePath?: string }): string;
+export function mayWelcomeBug(labels: readonly string[]): boolean;
 export interface DraftProblem {
   check: string;
   message: string;
@@ -38,6 +40,9 @@ export function checkDraft(options: {
   releaseUrl?: string;
   reproducedOn?: string;
   allowAnswerParagraph?: boolean;
+  /** Whether the item reads as a bug; its pull-request-welcome reply is then held to the page's words and `labels`. */
+  bug?: boolean;
+  labels?: readonly string[];
   repo?: string;
   docsOrigin?: string;
   pagePath?: string;

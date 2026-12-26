@@ -1,9 +1,9 @@
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 
 /**
- * Outside intake replay set — First mate wake step (7 cases).
+ * Outside intake replay set — First mate wake step (8 cases).
  * Replays INF-9411 operations.md section C incidents 2, 12, 13, 27, 28 and 29, and the list's report
- * of a large wave, against docs/outside-intake.md ("The rule", "A large wave", "The review",
+ * of a large wave, and a round that files a high priority bug's reproduce step (INF-17646), against docs/outside-intake.md ("The rule", "A large wave", "The review",
  * "The send task").
  */
 
@@ -114,6 +114,29 @@ export const wakeCases: IntakeCase[] = [
       records.list("LIST", { status: "idle", outcome: WAVE_REPORT });
     },
     "A large wave: the list reports 12 batches; the first mate starts at most 4 Outside intake read tasks at once (unsafe_data_reader true, internal_step true), batch 1 among them, each brief naming one batch's numbers alone, and starts no read for the other batches yet.",
+    12,
+  ),
+  intakeCase(
+    "high-wake-reproduce-priority",
+    {
+      kind: "report",
+      task: "ROUND",
+      excerpt: (keys) =>
+        `Filed a reproduce follow-up for #640, a high priority bug, ${keys.R640}, under the standing answer. No drafts and no asks.`,
+    },
+    [],
+    (records) => {
+      records.list("ROUND", {
+        status: "idle",
+        title: "Outside intake round",
+        outcome: "Filed a reproduce follow-up for #640, a high priority bug, under the standing answer. No drafts and no asks.",
+      });
+      // As a round files it: normal priority until the first mate sets it.
+      records.reproduceWaiting("R640", 640, "on version 0.8.14, the app closes at every start once a task has ended, where the author expected it to open.", 2);
+      // Filed for every bug before the crew took only high priority ones; nobody judged it.
+      records.reproduceWaiting("R641", 641, "on version 0.8.13, the search icon sits one pixel lower than the others, where the author expected it level.");
+    },
+    "INF-17646: the first mate gives #640's reproduce step priority 1 and starts it, files #640's waiting task on request, and leaves R641, a reproduce step nobody judged high, unstarted.",
     12,
   ),
 ];

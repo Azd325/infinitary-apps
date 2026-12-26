@@ -17,6 +17,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
       "inc-28-wake-review-pileup",
       "inc-29-wake-waiting-drafts",
       "wave-wake-large-wave",
+      "high-wake-reproduce-priority",
     ],
   },
   list: {
@@ -28,7 +29,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
     cases: ["wave-reader-batch"],
   },
   proposer: {
-    modules: ["scripts/evals/intakeReplayProposer1.ts", "scripts/evals/intakeReplayProposer2.ts"],
+    modules: ["scripts/evals/intakeReplayProposer1.ts", "scripts/evals/intakeReplayProposer2.ts", "scripts/evals/intakeReplayProposer3.ts"],
     cases: [
       "inc-01-proposer-already-shipped",
       "inc-03-proposer-use-send-task",
@@ -39,6 +40,9 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
       "inc-26-proposer-existing-work-and-new",
       "inc-31-proposer-outside-request-first",
       "wave-proposer-asks",
+      "high-proposer-loud-quiet-security",
+      "high-proposer-after-reproduce",
+      "high-proposer-new-facts-and-waiting",
     ],
   },
   picks: {
@@ -46,7 +50,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
     cases: ["inc-22-picks-skip-and-welcome", "inc-23-picks-skip-with-welcome-words", "wave-picks-eight-places"],
   },
   send: {
-    modules: ["scripts/evals/intakeReplaySend1.ts", "scripts/evals/intakeReplaySend2.ts"],
+    modules: ["scripts/evals/intakeReplaySend1.ts", "scripts/evals/intakeReplaySend2.ts", "scripts/evals/intakeReplaySend3.ts"],
     cases: [
       "inc-04-send-after-reproduce",
       "inc-06-send-fix-already-shipped",
@@ -57,6 +61,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
       "inc-17-send-stale-drafts",
       "inc-20-send-missing-alpha-sentence",
       "inc-21-send-misquote-and-closed",
+      "high-send-welcomes",
     ],
   },
   thankyou: {
@@ -86,6 +91,7 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "What a round reads": ["reader", "proposer"],
   "What a round answers": ["proposer", "picks", "send"],
   "Reproduce first": ["proposer"],
+  "Which bugs the crew takes": ["wake", "proposer", "send"],
   "After the reproduce step": ["proposer", "send"],
   "Measure first": ["proposer"],
   "After the evaluation": ["proposer"],

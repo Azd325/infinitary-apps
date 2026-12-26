@@ -41,7 +41,7 @@ export const ROLES = {
   checker: {
     model: "claude-opus-5-5",
     tools: ["Read", "Glob", "Grep"],
-    sections: ["The send task", "What is odd"],
+    sections: ["Which bugs the crew takes", "The send task", "What is odd"],
   },
 };
 

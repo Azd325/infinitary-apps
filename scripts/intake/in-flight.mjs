@@ -88,7 +88,7 @@ export function itemsLine(goal) {
  *
  * Given `newsSince`, an ISO time, `news` holds each item a step on it closed since then, with when;
  * a step that merged is left out, since the item hears of it when a release holds the work ("When
- * the work ends"). Given `waitingTasks`, `waiting` holds each item a live waiting task names in its
+ * the work ends"), and so is one dropped or replaced, which found nothing. Given `waitingTasks`, `waiting` holds each item a live waiting task names in its
  * title, and `unnamed` the keys of those whose title names none.
  */
 export function inFlightFrom(answers, { newsSince = null, waitingTasks = false } = {}) {
@@ -128,7 +128,7 @@ export function inFlightFrom(answers, { newsSince = null, waitingTasks = false }
       else unnamed.push(row.key);
     }
   }
-  const finished = newsSince === null ? [] : rowsFrom("tasks-news", NEWS_READ(newsSince)).filter((row) => row.closed_reason !== "merged");
+  const finished = newsSince === null ? [] : rowsFrom("tasks-news", NEWS_READ(newsSince)).filter((row) => row.status !== "dropped" && row.closed_reason !== "merged" && row.closed_reason !== "superseded");
 
   const goal = (key) => {
     const name = `goal-${key}`;

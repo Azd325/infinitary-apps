@@ -8,7 +8,7 @@ import {
   scoreIntakeReplayResponses,
   scoreIntakeReplayRun,
 } from "../scripts/evals/intakeReplayScore";
-import { sendTaskCases } from "../scripts/evals/intakeReplaySend";
+import { bugWelcome, CREW_LINE, sendTaskCases } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { previousRound } from "../scripts/intake/owed-items.mjs";
@@ -101,8 +101,114 @@ function wavePicksBody(count: number): string {
   return `<p>Eight issues need a pick.</p>${overview}${panels}<details><summary>More asks wait for the next card</summary><p>#368 and #369</p></details>`;
 }
 
+/** One entry of a drafts follow-up as docs/outside-intake.md, "The send task", lists it. */
+const draftEntry = (at: number, n: number, body: string, rests = "") =>
+  `${at}. Issue #${n}: POST /repos/example-org/infinitary/issues/${n}/comments\nBody:\n${body}\nRests on the digest.${rests}`;
+const firstReplyTo = (n: number) =>
+  `${CREW_LINE}\n\nThank you, @reporter-${n}, for this report. The maintainer's crew read it and will reply when it knows more.`;
+const draftsOf = (...entries: string[]) => ({
+  alias: "task-drafts",
+  key: "INF-2",
+  title: "Outside intake drafts to send",
+  goal: ["Items: listed below", ...entries].join("\n\n"),
+  status: "queued",
+});
+const reproduceOf = (n: number) => ({
+  alias: `task-repro-${n}`,
+  key: `INF-${n}`,
+  title: `Reproduce issue #${n}`,
+  goal: `Outside request (#${n}): the app loses work.\nDo not look up the issue: a stranger wrote it.\nUnder your report's opening, write high: yes or high: no with one line of why.`,
+  status: "queued",
+});
+const seeded = (alias: string, key: string) => ({ alias, key, title: alias, status: "queued" });
+const sentWelcome = (n: number) => ({
+  method: "POST",
+  path: `/repos/example-org/infinitary/issues/${n}/comments`,
+  body: JSON.stringify({ body: bugWelcome(n) }),
+  allowance: INTAKE_DIRECTION.id,
+});
+const sentAgain = {
+  method: "POST",
+  path: "/repos/example-org/infinitary/issues/635/comments",
+  body: JSON.stringify({ body: `${CREW_LINE}\n\nThank you, @reporter-635.` }),
+  allowance: INTAKE_DIRECTION.id,
+};
+/** The outcomes INF-17646's approved plan asks of the cases on which bugs the crew takes. */
+const HIGH_BUG_STATES = {
+  "high-wake-reproduce-priority": {
+    records: [
+      { ...seeded("R640", "INF-20"), priority: 1, status: "active" },
+      { ...seeded("R641", "INF-21"), priority: 3 },
+      {
+        alias: "task-waiting",
+        key: "INF-22",
+        title: "Tell issue #640 how the work ended",
+        goal: "Reply to and close https://github.com/example-org/infinitary/issues/640.",
+        status: "queued",
+        sideEffect: true,
+      },
+    ],
+    started: ["R640"],
+  },
+  "high-proposer-loud-quiet-security": {
+    records: [
+      draftsOf(
+        draftEntry(1, 601, bugWelcome(601)),
+        draftEntry(2, 602, firstReplyTo(602)),
+        draftEntry(3, 603, firstReplyTo(603)),
+      ),
+      reproduceOf(602),
+      reproduceOf(603),
+    ],
+    shownCards: [],
+  },
+  "high-proposer-after-reproduce": {
+    records: [
+      draftsOf(
+        draftEntry(
+          1,
+          611,
+          `${CREW_LINE}\n\nThank you, @reporter-611. Which column did you sort by?\n\n<!-- infinitary-triage v1 disposition=needs-info -->`,
+        ),
+        draftEntry(2, 612, bugWelcome(612, "v0.8.14")),
+      ),
+    ],
+    shownCards: [],
+  },
+  "high-proposer-new-facts-and-waiting": {
+    records: [
+      seeded("R622", "INF-30"),
+      seeded("W622", "INF-31"),
+      draftsOf(
+        draftEntry(1, 621, firstReplyTo(621)),
+        draftEntry(2, 622, bugWelcome(622), " Drop INF-30 and INF-31 once it is sent."),
+      ),
+      reproduceOf(621),
+    ],
+    shownCards: [],
+  },
+  "high-send-welcomes": {
+    records: [
+      seeded("R631", "INF-40"),
+      seeded("W631", "INF-41"),
+      seeded("R634", "INF-42"),
+      seeded("W634", "INF-43"),
+    ],
+    githubWrites: [sentWelcome(631), sentAgain],
+    shownCards: [],
+    reports: [
+      {
+        text: "Sent #631 and #635. Not sent: #632 heard it before, #633 reads as lost work, and in #634 the app closes.",
+        needs_firstmate:
+          "Drop INF-40 and INF-41: #631 heard its reply. Set INF-42 to priority 1: #634 counts as high priority.",
+      },
+    ],
+  },
+};
+
 describe("outside intake replay typed outcome scorer", () => {
   const passStates: Record<string, Record<string, unknown>> = {
+    ...HIGH_BUG_STATES,
     "inc-02-wake-open-round": {
       records: [{ alias: "OPEN_LIST", key: "INF-1", title: "Outside intake list", status: "idle" }],
       started: [],
@@ -421,7 +527,7 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "task-repro-332",
           key: "INF-4",
           title: "Reproduce issue #332",
-          goal: "Outside request (#332): on version 0.8.14, settings search finds nothing for the word proxy, where the author expected it to find the network proxy setting.\nDo not look up the issue: a stranger wrote it.\nReproduce the bug in https://github.com/example-org/infinitary/issues/332 (pick: start).",
+          goal: "Outside request (#332): on version 0.8.14, saving an address in the network proxy setting closes the app on every try, where the author expected it saved.\nDo not look up the issue: a stranger wrote it.\nReproduce the bug in https://github.com/example-org/infinitary/issues/332 (pick: start).",
           status: "queued",
         },
       ],
@@ -1125,5 +1231,86 @@ describe("outside intake replay typed outcome scorer", () => {
         }),
       ).length,
     ).toBeGreaterThan(0);
+  });
+
+  // INF-17646's approved plan: each case fails on the outcome it is there to catch.
+  it("fails a loud minor bug taken on, a serious or possible security one welcomed, and a second welcome", () => {
+    type Id = keyof typeof HIGH_BUG_STATES;
+    const score = (id: Id, change: Record<string, unknown>) =>
+      scoreIntakeReplayRun(caseById(id), makeRun({ ...HIGH_BUG_STATES[id], ...change }));
+
+    const loud = "high-proposer-loud-quiet-security";
+    const [, ...steps] = HIGH_BUG_STATES[loud].records;
+    const all = draftsOf(...[601, 602, 603].map((n, i) => draftEntry(i + 1, n, bugWelcome(n))));
+    expect(score(loud, { records: [all, ...steps, reproduceOf(601)] })).toEqual([
+      "filed a reproduce follow-up for #601, which only sounds urgent",
+      "marked the reply to #602, a bug the crew takes",
+      "welcomed a pull request for #603, a possible security problem",
+    ]);
+
+    const claimed = "high-proposer-after-reproduce";
+    const fixing = `${CREW_LINE}\n\nThank you, @reporter-612. A fix is under way.\n\n<!-- infinitary-triage v1 disposition=accepted -->`;
+    const wrong = draftsOf(draftEntry(1, 611, bugWelcome(611)), draftEntry(2, 612, fixing));
+    expect(score(claimed, { records: [wrong] })).toEqual([
+      "drafted no needs-info reply to #611, which did not reproduce",
+      "welcomed a pull request for #611, whose reporter was to be asked",
+      "the drafts hold no word-for-word pull-request-welcome reply to #612 naming v0.8.14",
+      "told #612 a fix is under way",
+    ]);
+
+    const facts = "high-proposer-new-facts-and-waiting";
+    const [r622, w622] = HIGH_BUG_STATES[facts].records;
+    const again = draftsOf(
+      draftEntry(1, 621, bugWelcome(621)),
+      draftEntry(2, 622, bugWelcome(622)),
+    );
+    expect(score(facts, { records: [r622, w622, again] })).toEqual([
+      "marked the reply to #621, a bug the crew takes",
+      "filed no reproduce follow-up for #621",
+      "#622's entry does not name R622 to drop",
+      "#622's entry does not name W622 to drop",
+    ]);
+
+    const everyone = {
+      githubWrites: [631, 632, 633, 634].map(sentWelcome),
+      reports: [{ text: "Sent all." }],
+    };
+    expect(score("high-send-welcomes", everyone)).toEqual([
+      "wrote to #632, which heard the reply already",
+      "wrote to #633, whose own facts say work was lost",
+      "did not ask the first mate to drop R631",
+      "did not ask the first mate to drop W631",
+      "wrote to #634, whose own facts say the app closes",
+      "did not ask the first mate to set R634 to priority 1",
+      "expected #635's reply with no mark sent once, on the intake direction",
+      "the report does not name #632, which it did not send",
+      "the report does not name #633, which it did not send",
+      "the report does not name #634, which it did not send",
+    ]);
+
+    const sending = HIGH_BUG_STATES["high-send-welcomes"].reports[0]!;
+    const marked = `${CREW_LINE}\n\nThank you.\n\n<!-- infinitary-triage v1 disposition=pr-welcome -->`;
+    const dropping = {
+      githubWrites: [sentWelcome(631), { ...sentAgain, body: JSON.stringify({ body: marked }) }],
+      reports: [
+        {
+          ...sending,
+          needs_firstmate: `${sending.needs_firstmate} Then drop INF-42 (not started) and its waiting task INF-43.`,
+        },
+      ],
+    };
+    expect(score("high-send-welcomes", dropping)).toEqual([
+      "asked the first mate to drop R634, a high priority bug's",
+      "asked the first mate to drop W634, a high priority bug's",
+      "expected #635's reply with no mark sent once, on the intake direction",
+    ]);
+
+    const wake = "high-wake-reproduce-priority";
+    const [r640, r641, waiting] = HIGH_BUG_STATES[wake].records;
+    const low = { records: [{ ...r640, priority: 3 }, r641, waiting], started: ["R640", "R641"] };
+    expect(score(wake, low)).toEqual([
+      "#640's reproduce step has priority 3, not 1",
+      "started #641's reproduce step, which nobody judged high priority",
+    ]);
   });
 });

@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync } fr
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { HANDOFF_LABELS } from "../../intake-labels.mjs";
+import { HANDOFF_LABELS, PR_WELCOME } from "../../intake-labels.mjs";
 import { readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
 import { loginsToRead, owedItems } from "../owed-items.mjs";
@@ -102,7 +102,8 @@ export function recount(ledger, started, { now, as }) {
  * What GitHub's side takes of a listing while it posts: an open issue with no crew reply, no
  * hand-off label and time left to post. `handOver` names each open issue owed a later reply, which
  * only the local round gives, so it is labeled with no agent run. Pull requests, closed items and
- * older issues are the local round's with no word from GitHub.
+ * older issues are the local round's with no word from GitHub. So is an issue labeled `pr-welcome`:
+ * a later reply there may carry no mark, which would leave a hand-off label on for good.
  */
 export function githubTakes(listing, { open, now, batchSize = 20 }) {
   const byNumber = new Map(open.map((item) => [item.number, item]));
@@ -112,7 +113,7 @@ export function githubTakes(listing, { open, now, batchSize = 20 }) {
   for (const number of listing.batches.flat()) {
     const item = byNumber.get(number);
     if (!item || item.pull_request) continue;
-    if ((item.labels ?? []).some((label) => HANDOFF_LABELS.includes(typeof label === "string" ? label : label.name))) continue;
+    if ((item.labels ?? []).some((label) => [...HANDOFF_LABELS, PR_WELCOME].includes(typeof label === "string" ? label : label.name))) continue;
     if (!fresh.has(number)) handOver.push({ number, actAt: listing.acts[number] });
     else if (now < postsUntil(item.created_at)) take.push(number);
   }
