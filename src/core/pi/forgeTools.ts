@@ -618,7 +618,7 @@ export function downloadArtifactToolFor(mode?: AppToolWordsMode) {
 export const DOWNLOAD_ARTIFACT_TOOL = downloadArtifactToolFor("tools");
 
 const GITHUB_GATEWAY_RULES =
-  "path is relative; give no host, token or header. JSON REST only: no GraphQL. Requests and answers are capped at 256 KiB, per_page (pagelen on Bitbucket, limit on Bitbucket Data Center) at 100, calls per task at 200. nextPath, when given, is the next page's path.";
+  "path is relative; give no host, token or header. JSON REST only: no GraphQL. Requests and answers are capped at 256 KiB, per_page (pagelen on Bitbucket, limit on Bitbucket Data Center) at 100. Tasks share the calls a sign-in has left; a refusal says when they return. nextPath, when given, is the next page's path.";
 
 const GITHUB_READ_SCOPE =
   "Reads reach what the sign-in can read: repositories (/repos/{owner}/{repo}/..., issues, pull requests, contents and Actions), account, organizations, notifications and search. Tasks without a project API (local, plain Git or no project) use the github.com sign-in.";

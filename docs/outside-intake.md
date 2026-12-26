@@ -1155,8 +1155,14 @@ and a label write the direction does not name.
 A rerun that fails its check is not sent and raises no card: the report names it, and the next round decides again.
 It never sends a reply it rewrote without the maintainer's click.
 It sends every draft that passes, paced inside GitHub's limits on writes from one account: one write at a time, and none after GitHub answers that a limit was reached.
-Its reads and its writes both spend the gateway's calls for one task, 200 in each run of the app (`docs/forge.md`, "Caps"), so it reads a fact from a list that covers many items, such as the project's issues or comments updated since the drafts' round, rather than from each item, and before each batch of writes reads again only what changed since its last read.
-Once those calls run out it sends nothing more; a reply it did not send is named in its report and comes back in a later round, since its item is still owed.
+Its reads and its writes both take from the calls the sign-in has left,
+which the tasks calling share near the hour's limit (`docs/forge.md`,
+"Sharing the calls that are left"),
+so it reads a fact from a list that covers many items,
+such as the project's issues or comments updated since the drafts' round,
+rather than from each item,
+and before each batch of writes reads again only what changed since its last read.
+Once a call is refused because its share is used, it sends nothing more; a reply it did not send is named in its report and comes back in a later round, since its item is still owed.
 It reruns the failed runs of at most 4 pull requests, those waiting longest first, so a wave of reruns never fills GitHub's machines at once; a rerun it leaves is named in its report, and a later round drafts it again.
 It reports to the first mate what it sent under which direction, what it dropped or left for a later round and why, what waits for the click and why, and what GitHub refused, which comes back next round ("What a round lists"); as an internal step it raises no outcome card ("The rule").
 

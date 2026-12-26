@@ -92,6 +92,7 @@ export {
  *                                             token?, refreshToken? }
  *       commit-identity.json          0600 optional { generation, identity }
  *   userData/forges/health.log         0600 one dated line per change of health
+ *   userData/forges/calls.log          0600 each hour's highest count of calls per limit
  *   userData/forges/forgetting.json    0600 entries a sign-out could not forget yet
  *
  * Where a computer keeps its sign-ins (`ForgeSignInValues`, docs/forge.md,

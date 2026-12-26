@@ -604,6 +604,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     API_RESPONSE_MAX_BYTES: physical("refused in words naming 256 KiB; ask a smaller page with per_page"),
     API_PER_PAGE_MAX: outside("refused in words: per_page must be 1 to 100; follow nextPath"),
   },
+  // The captain approved nine tenths for ordinary calls in INF-18500's plan
+  // (docs/forge.md, "Sharing the calls that are left").
+  "src/core/forge/hostCalls.ts": {
+    CALLS_CEILING: record(
+      "past nine tenths of the limit the host names, a task's call is refused in words saying when calls return; the start of the project's checks, merges and what the captain clicks still go",
+    ),
+  },
   "src/core/forge/storyMap.ts": {
     UNPACKED_MAX: physical(
       "a story's map that unpacks past 4 MiB is refused in words; preparation packs at most 1 MB of map data, so the crewmate prepares the story again with fewer map files",

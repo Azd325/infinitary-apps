@@ -19,7 +19,6 @@ import { replaceableAsk, replacesRefusal } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
 import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "../claude/claudeToolResults";
 import {
-  API_CALLS_PER_TASK,
   API_RESPONSE_MAX_BYTES,
   type ApiRoute,
   type Forge,
@@ -78,7 +77,7 @@ import {
 } from "./keptWriteYes";
 import { routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
-import { KIND_REST, SentWrites, startsRun } from "./sentWrites";
+import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
 
 /** Thrown before a release file is sent, so an ask records it as nothing sent. */
 const FILE_CHANGED_BEFORE_SEND = "The file changed before it was sent.";
@@ -168,19 +167,19 @@ const READER_NARROW =
   // i18n-exempt: served to the crewmate as a tool answer
   " Nothing was served. Ask for less: a smaller per_page, one item by its number, or a narrower path.";
 
-/** Whose allowance the first mate's own calls count against: it has no task. */
+/** Whose share the first mate's own calls come from: it has no task. */
 const SEAT_CALLS = "seat:firstmate";
 
 /**
  * An Automation rule's look (`readForLook`): the host's own read on its
- * tick, as the run watch's is, so it spends no caller's allowance; the
+ * tick, as the run watch's is, so it takes no caller's share; the
  * event's cadence bounds how often it reads.
  */
 const LOOK_CALLS = "look:automation";
 
 /**
  * A panel's calls (docs/integrations.md, "Panels"): a panel is no task and
- * no seat, so its calls spend no allowance; the action's own rule and the
+ * no seat, so its calls take no share; the action's own rule and the
  * same shape checks and caps bound them.
  */
 const PANEL_CALLS = "panel:";
@@ -208,7 +207,6 @@ export type WriteAskSent = {
 };
 
 export class GithubGatewayService {
-  private readonly calls = new Map<string, number>();
   private keptWrites?: KeptWriteHand;
   private readonly sentWrites: SentWrites;
 
@@ -242,8 +240,7 @@ export class GithubGatewayService {
     },
   ) {
     this.sentWrites = new SentWrites(options, {
-      calls: this.calls,
-      send: (taskId, api, method, path) => this.send(taskId, api, method, path),
+      send: (taskId, api, method, path) => this.send(taskId, api, method, path, { kept: true }),
     });
   }
 
@@ -291,7 +288,7 @@ export class GithubGatewayService {
         // Marked before the read: once it is asked for, its answer may reach the reader.
         if (!publicProjectRead(target.forge.kind, route.rest))
           this.options.tasks.delivery.markReaderHolds(taskId, projectReadHeld(route.rest));
-        const answer = await this.readOn(taskId, api, input, READER_ANSWER_MAX);
+        const answer = await this.readOn(taskId, api, input, { most: READER_ANSWER_MAX });
         const fenced = this.readerFenced(answer, target.forge.kind);
         // Breaking a copied mark lengthens the words by one character each.
         if (fenced.length > ANSWER_WHOLE_MAX_CHARACTERS)
@@ -351,17 +348,22 @@ export class GithubGatewayService {
 
   /**
    * One read, and an answer past the JSON cap read again at the largest page
-   * of it that fits (`smallerPage`), each try one call of the task's
-   * allowance. Every try asks for fewer items than the last, so the tries
+   * of it that fits (`smallerPage`), each try one of the task's
+   * calls. Every try asks for fewer items than the last, so the tries
    * end; an answer no smaller page would shrink is refused, saying why.
    */
   read(
     taskId: string,
     input: GithubReadInput,
     through?: "account" | { host: string },
+    clicked = false,
   ): Promise<string> {
     if (this.isReader(taskId)) return this.readerRead(taskId, input, through);
-    return this.answer(taskId, ({ api }) => this.readOn(taskId, api, input), through);
+    return this.answer(
+      taskId,
+      ({ api }) => this.readOn(taskId, api, input, { kept: clicked }),
+      through,
+    );
   }
 
   /** Transient failures reach the crewmate's bounded retry; refusals remain answers. */
@@ -377,17 +379,17 @@ export class GithubGatewayService {
 
   /**
    * The first mate's read through the github.com sign-in (the GitHub
-   * integration, docs/integrations.md): it has no task, so its calls count
-   * against the seat's own allowance, under the same shape checks and caps.
+   * integration, docs/integrations.md): it has no task, so its calls come
+   * from the seat's own share, under the same shape checks and caps.
    * An answer past what the first mate takes whole is refused, naming fields
    * as the way: served, it would arrive as a page that ends partway through
    * its JSON (`pageToolAnswers`).
    */
-  readAsSeat(input: GithubReadInput, host?: string): Promise<string> {
+  readAsSeat(input: GithubReadInput, host?: string, clicked = false): Promise<string> {
     return this.answerWith(
       () => this.accountTarget(host),
       async ({ api }) => {
-        const answer = await this.readOn(SEAT_CALLS, api, input);
+        const answer = await this.readOn(SEAT_CALLS, api, input, { kept: clicked });
         if (!fitsWhole(answer, CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS))
           throw new ForgeError(
             "refused",
@@ -421,15 +423,15 @@ export class GithubGatewayService {
    * integration let it run - its action Always allowed, a place Always
    * allow here kept, or the captain's click on its held call - so nothing
    * here asks again. It has no
-   * task, so its calls count against the seat's own allowance; merges and
+   * task, so its calls come from the seat's own share; merges and
    * default-branch moves keep the merge card, and an outcome lost after the
    * request left is unknown, never sent again.
    */
-  writeAsSeat(input: GithubWriteInput, host?: string): Promise<string> {
-    return this.writeAs(SEAT_CALLS, input, host);
+  writeAsSeat(input: GithubWriteInput, host?: string, clicked = false): Promise<string> {
+    return this.writeAs(SEAT_CALLS, input, host, clicked);
   }
 
-  /** A panel's read through the github.com sign-in: it spends no allowance (`PANEL_CALLS`). */
+  /** A panel's read through the github.com sign-in: it takes no share (`PANEL_CALLS`). */
   readAsPanel(panel: string, input: GithubReadInput, host?: string): Promise<string> {
     return this.answerWith(
       () => this.accountTarget(host),
@@ -442,7 +444,12 @@ export class GithubGatewayService {
     return this.writeAs(`${PANEL_CALLS}${panel}`, input, host);
   }
 
-  private writeAs(calls: string, input: GithubWriteInput, host?: string): Promise<string> {
+  private writeAs(
+    calls: string,
+    input: GithubWriteInput,
+    host?: string,
+    clicked = false,
+  ): Promise<string> {
     return this.answerWith(
       () => this.accountTarget(host),
       async ({ api, forge }) => {
@@ -478,16 +485,11 @@ export class GithubGatewayService {
             () => forge.defaultBranch(),
             routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
           );
-        const response = await this.send(
-          calls,
-          api,
-          route.method,
-          route.path,
+        const response = await this.send(calls, api, route.method, route.path, {
           body,
-          undefined,
-          forge.host ?? GITHUB_HOST,
-          true,
-        );
+          integrationCall: true,
+          kept: clicked || startsAnyRun(forge, route),
+        });
         if (response.status >= 500) throw new IntegrationOutcomeUnknown(render(response, api));
         if (response.status >= 300) throw new ForgeError("refused", render(response, api));
         return render(response, api);
@@ -500,13 +502,14 @@ export class GithubGatewayService {
    * `most` bounds the answer as served, in characters: an unsafe data reader's
    * answer must reach its model whole (`READER_ANSWER_MAX`), so a longer one
    * is paged the same way as one past the JSON cap, and refused when no
-   * smaller page would fit.
+   * smaller page would fit. A `kept` read, a click's, goes whatever is left,
+   * at every page it tries (`HostCallShare.admit`).
    */
   private async readOn(
     caller: string,
     api: ForgeApi,
     input: GithubReadInput,
-    most?: number,
+    { most, kept }: { most?: number; kept?: boolean } = {},
   ): Promise<string> {
     const route = api.route(input.method ?? "GET", input.path);
     if (route.write)
@@ -552,7 +555,10 @@ export class GithubGatewayService {
       };
       let outcome: string | OversizedAnswer;
       try {
-        const response = fromPlace(await this.send(caller, api, route.method, path), skip);
+        const response = fromPlace(
+          await this.send(caller, api, route.method, path, { kept }),
+          skip,
+        );
         // A look is the host's own timed read: any forge refusing it for its
         // rate limit is a wait the rule keeps, never an answer to read.
         const limited =
@@ -596,6 +602,7 @@ export class GithubGatewayService {
     input: GithubWriteInput,
     through?: "account" | { host: string },
     integrationAllowed = false,
+    clicked = false,
   ): Promise<string> {
     const reader = this.isReader(taskId);
     return this.answerWith(
@@ -655,16 +662,13 @@ export class GithubGatewayService {
             standing: input.standing,
           });
         const dispatched = await this.sentWrites.dispatchBaseline(taskId, target, route, parsed);
-        const response = await this.send(
-          taskId,
-          api,
-          route.method,
-          route.path,
+        const response = await this.send(taskId, api, route.method, route.path, {
           body,
-          input.validationEffect,
-          forge.host ?? GITHUB_HOST,
-          integrationAllowed,
-        );
+          validationEffect: input.validationEffect,
+          host: forge.host ?? GITHUB_HOST,
+          integrationCall: integrationAllowed,
+          kept: clicked || startsAnyRun(forge, route),
+        });
         if (integrationAllowed && response.status >= 500)
           throw new IntegrationOutcomeUnknown(render(response, api));
         if (integrationAllowed && response.status >= 300)
@@ -712,14 +716,20 @@ export class GithubGatewayService {
     const covered = await this.cover(taskId, route, target, input, false);
     if (!isOwnProject(covered))
       return this.keepOrPass(taskId, target, route, covered, { file: located.rel });
-    const response = await this.sendFile(taskId, api, route, located);
+    const answered = this.admit(taskId, api, route);
+    let response: ForgeApiResponse;
+    try {
+      response = await this.sendFile(api, route, located);
+    } finally {
+      answered();
+    }
     return `${render(response, api)}${await this.sentWrites.afterWrite(taskId, target, route, response)}`;
   }
 
   /**
    * Whether a number is an open issue of an unsafe data reader's own project
-   * on GitHub, read through the project's own sign-in as one call of the
-   * task's allowance (docs/agents-reach.md, "A reader's offer rows"). A
+   * on GitHub, read through the project's own sign-in as one of the
+   * task's calls (docs/agents-reach.md, "A reader's offer rows"). A
    * pull request shares the numbering and is never one; only GitHub's
    * issues are offered, since only they read the closing line a change
    * names its issue with.
@@ -746,12 +756,11 @@ export class GithubGatewayService {
       return { refused: BUILD_ROW_GITHUB_ONLY };
     let response: ForgeApiResponse;
     try {
-      this.spend(taskId, target.api);
       const route = target.api.route(
         "GET",
         `/repos/${origin.owner}/${origin.name}/issues/${issue}`,
       );
-      response = await target.api.call("GET", route.path);
+      response = await this.send(taskId, target.api, "GET", route.path);
     } catch (caught) {
       // i18n-exempt: a refusal the reader's model hears in its tool answer
       return { refused: `Could not read issue #${issue}: ${messageOf(caught)}` };
@@ -781,8 +790,8 @@ export class GithubGatewayService {
    * the kept write once - marked taken before anything is sent - and send
    * exactly what was kept, through the sign-in it was asked through. A call
    * that may have reached the host without an answer is unknown, and like
-   * every taken ask it is never sent again. Spends one call of the task's
-   * budget only when it is sent.
+   * every taken ask it is never sent again. The click's call takes nothing
+   * of the task's share (`HostCallShare.admit`).
    */
   sendAsk(taskId: string, askId: string): Promise<WriteAskSent> {
     return this.sendTaken(taskId, this.options.tasks.delivery.takeWriteAsk(taskId, askId));
@@ -798,6 +807,7 @@ export class GithubGatewayService {
     taskId: string,
     taken: { ask: WriteAsk } | { refused: string },
     choice: IntegrationApprovalChoice = "once",
+    clicked = true,
   ): Promise<WriteAskSent> {
     if ("refused" in taken) {
       return { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } };
@@ -847,6 +857,7 @@ export class GithubGatewayService {
     let target: Target;
     let route: ApiRoute;
     let located: LocatedReleaseFile | undefined;
+    let answered = () => {};
     try {
       // A write asked through the github.com sign-in goes through it, as
       // asked - the GitHub integration's included, whatever the task's
@@ -891,7 +902,7 @@ export class GithubGatewayService {
         route,
         ask.body === undefined ? undefined : JSON.parse(ask.body),
       );
-      this.spend(taskId, target.api);
+      answered = this.admit(taskId, target.api, route, clicked || startsAnyRun(forge, route));
       await this.beforeValidationWrite(
         taskId,
         ask.validationEffect,
@@ -901,12 +912,13 @@ export class GithubGatewayService {
         ask.body,
       );
     } catch (caught) {
+      answered();
       return done({ kind: "refused", why: messageOf(caught) });
     }
     let response: ForgeApiResponse;
     try {
       response = located
-        ? await this.sendFile(taskId, target.api, route, located, { spent: true })
+        ? await this.sendFile(target.api, route, located)
         : await target.api.call(route.method, route.path, ask.body);
     } catch (caught) {
       // beforeSend is set only when nothing was sent. A later refusal may already have reached the host.
@@ -914,6 +926,8 @@ export class GithubGatewayService {
       return isSignInForgeFailure(caught) || beforeSend
         ? done({ kind: "refused", why: messageOf(caught) })
         : done({ kind: "unknown", why: messageOf(caught) });
+    } finally {
+      answered();
     }
     const answer = `${render(response, target.api)}${await this.sentWrites.afterWrite(taskId, target, route, response)}`;
     // A reader's sent write answers with words strangers wrote, such as an
@@ -1177,6 +1191,8 @@ export class GithubGatewayService {
     const sent = await this.sendTaken(
       taskId,
       this.options.tasks.delivery.takeWriteAsk(taskId, ask.id),
+      "once",
+      false,
     );
     auditSentOnWords(this.keptWrites, taskId, sendingSignIn(target), route, call, sent);
     if (sent.ask) {
@@ -1364,15 +1380,12 @@ export class GithubGatewayService {
 
   /** Stream the file. The size is read again so a replaced file is not sent. */
   private async sendFile(
-    taskId: string,
     api: ForgeApi,
     route: ApiRoute,
     located: LocatedReleaseFile,
-    options: { spent?: boolean } = {},
   ): Promise<ForgeApiResponse> {
     if (!api.upload) throw new ForgeError("refused", "This host does not take a release file.");
     this.fileUnchanged(located);
-    if (!options.spent) this.spend(taskId, api);
     const source =
       located.size === 0
         ? Readable.from([])
@@ -1409,23 +1422,32 @@ export class GithubGatewayService {
     api: ForgeApi,
     method: Parameters<ForgeApi["call"]>[0],
     path: string,
-    body?: string,
-    validationEffect?: string,
-    host = GITHUB_HOST,
-    integrationCall = false,
+    call: {
+      body?: string;
+      validationEffect?: string;
+      host?: string;
+      integrationCall?: boolean;
+      /** A check's start or a click, which goes whatever is left (`HostCallShare.admit`). */
+      kept?: boolean;
+    } = {},
   ): Promise<ForgeApiResponse> {
-    this.spend(taskId, api);
-    await this.beforeValidationWrite(taskId, validationEffect, host, method, path, body);
+    const { body, validationEffect, host = GITHUB_HOST, integrationCall, kept } = call;
+    const answered = this.admit(taskId, api, { method, path }, kept);
     try {
-      return await api.call(method, path, body);
-    } catch (caught) {
-      if (
-        !integrationCall ||
-        isSignInForgeFailure(caught) ||
-        (caught instanceof ForgeError && caught.beforeSend)
-      )
-        throw caught;
-      throw new IntegrationOutcomeUnknown(messageOf(caught));
+      await this.beforeValidationWrite(taskId, validationEffect, host, method, path, body);
+      try {
+        return await api.call(method, path, body);
+      } catch (caught) {
+        if (
+          !integrationCall ||
+          isSignInForgeFailure(caught) ||
+          (caught instanceof ForgeError && caught.beforeSend)
+        )
+          throw caught;
+        throw new IntegrationOutcomeUnknown(messageOf(caught));
+      }
+    } finally {
+      answered();
     }
   }
 
@@ -1465,16 +1487,15 @@ export class GithubGatewayService {
     }
   }
 
-  private spend(taskId: string, api: ForgeApi): void {
-    if (taskId === LOOK_CALLS || taskId.startsWith(PANEL_CALLS)) return;
-    const used = this.calls.get(taskId) ?? 0;
-    if (used >= API_CALLS_PER_TASK) {
-      throw new ForgeError(
-        "refused",
-        `This task used its ${API_CALLS_PER_TASK} ${api.place} calls.`,
-      );
-    }
-    this.calls.set(taskId, used + 1);
+  /** Ask whether one call may go (`HostCalls`); its answer is called once the call has ended. */
+  private admit(
+    caller: string,
+    api: ForgeApi,
+    { method, path }: Pick<ApiRoute, "method" | "path">,
+    kept = false,
+  ): () => void {
+    if (!api.calls || caller === LOOK_CALLS || caller.startsWith(PANEL_CALLS)) return () => {};
+    return api.calls.admit({ caller, method, path, place: api.place, kept });
   }
 
   /** Run a call against the task's host; a failure is its answer, naming that host. */

@@ -852,7 +852,7 @@ export class IntegrationsService {
       view.name,
       spec.name,
       parsed.data,
-      caller,
+      row.binding.hearsClicks && caller.kind !== "panel" ? { ...caller, clicked: true } : caller,
       confirmed,
     );
     const outcome = callOutcome(answer, unknown);

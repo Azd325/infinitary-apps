@@ -928,7 +928,7 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
   A write to account or organization administration (keys, emails, members, settings, billing, `/enterprises/...`) is never the task's own, so it asks like any other.
   This is not a workflow-specific exception or a filename allowlist.
 - **Caps.**
-  A JSON request body is 256 KiB, one answer 256 KiB (never cut), a JSON call times out at 30 s, and a task may make 200 calls per app run.
+  A JSON request body is 256 KiB, one answer 256 KiB (never cut), a JSON call times out at 30 s, and a task's calls come from what its sign-in has left ("Sharing the calls that are left", below).
   A read whose answer passes 256 KiB, after the fields it names are kept, is paged rather than refused when its answer is one list: the gateway holds the answer whole up to 100 times the cap, finds the largest page of that list that fits, and reads it again at that `per_page` (`smallerPage`, `src/core/forge/api.ts`).
   The smaller page keeps the asked page's place: it is the host's page at that size holding the asked page's first item, the items before that one on it are left out of the answer, and the host's own link names the next page at that size, which starts right after the last item served.
   A size that divides the items before the asked page would need nothing left out, but an offset such as 47 has no divisor near the largest fit, so the pages after it would fall to one item a call (INF-16134).
@@ -1007,6 +1007,78 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
 Operations send their own project’s writes at once, like code changes, but receive no pull request delivery tools.
 Outside-project and account writes retain the same consent boundary.
 
+### Sharing the calls that are left
+
+A task has no fixed number of calls: how many it may make follows how many the sign-in has left, as the host counts them (the captain's approval of INF-18500's plan, whose measurements it rests on).
+`HostCalls` (`src/core/forge/hostCalls.ts`), one for the home's run, is the only owner of that count.
+
+- **What it hears.**
+  The home's forge wiring (`homeForges.ts`) sends every forge's requests through `HostCalls.hearing`,
+  so each answer's headers are kept:
+  the limit,
+  the calls used or left and the reset,
+  from a 304 and a GraphQL answer like any other.
+  The host counts the whole account, so other apps, `gh` and other computers on it are in the count.
+  Only a sign-in's own check (`GET /user`) is not heard.
+- **Which count a call is on.**
+  A count is kept by sign-in, resource and reset time.
+  GitHub keeps two hourly REST counts and names both `core`:
+  one holds runs,
+  jobs,
+  checks,
+  logs,
+  issues and a pull request's changed files,
+  the other pull requests,
+  commits,
+  compares,
+  artifacts and releases.
+  Only their reset times tell them apart, and only an answer says which one a path is on, so each path's shape remembers the count its last answer named.
+  A path not answered yet in this window goes, and its answer places it.
+- **When tasks are held.**
+  The window's end is projected from the calls used so far, with those not answered yet, plus the last ten minutes' rate until the reset.
+  While that stays under 90% of the limit the host names, no task is stopped.
+  Past it,
+  the tasks calling share what is left evenly until the reset,
+  counted from when the sharing began:
+  a task goes on while what is left would still let every other task calling catch up with it.
+  A task that has not called for ten minutes no longer counts, so what it leaves goes to the others.
+  A refusal says why and when calls return, and nothing is sent.
+- **The last tenth.**
+  No task's own call goes past 90%.
+  The start or rerun of a run goes, whichever project it is on and whoever starts it,
+  with the reads that find its run,
+  and so does what the captain's click sends:
+  a kept write,
+  and an integration's call from its approval card (`IntegrationBinding.hearsClicks`).
+  Merges, opened changes, check readings and workflow logs go through the forge itself and were never held here.
+  A panel's calls, the automation looks and the run and check watches are not held either, but the host counts them, so the tasks' share shrinks by them.
+  The first mate's own calls share as one caller.
+- **Each host.**
+  GitLab counts by the minute, or by the period a server's administrator set, and is shared within it.
+  Its `RateLimit-Limit` is scaled to a minute whatever the period, so the limit is the calls observed and remaining together (`gitlabLimitIn`).
+  Bitbucket names the hour's limit and whether under a fifth is left (`X-RateLimit-NearLimit`),
+  and neither a count nor a reset:
+  the app counts the answers it hears,
+  takes under a fifth left as 80% used,
+  and takes the window as the hour from its first answer.
+  A host that names no limit is never shared; nor is a Bitbucket Data Center server, whose limit refills by the second.
+- **What it keeps.**
+  Each hour's highest count per limit is one line in `userData/forges/calls.log`,
+  bounded as the health log beside it is,
+  with shorter windows,
+  GitLab's and GitHub's search among them,
+  folded into their hour.
+  Everything else is forgotten when the app quits, and the first answer after a start says how much of the window is used.
+
+Evidence:
+`src/core/forge/hostCalls.bounded.test.ts` (the three rules in every order of five events) and `src/core/forge/hostCalls.gateway.test.ts` (the real gateway over the home's wiring:
+one task's 1,000 calls,
+sixty tasks' even shares,
+a check started, by a task or the first mate, and each kind of click sent in the last tenth,
+both `core` counts,
+GitLab's minute and a server's hour,
+Bitbucket's hour and the log).
+
 ### A write that asks
 
 Whether a write is kept, and whether a named yes passes it, is the one check's answer (`primitives/cards-and-consent.md`, "What a yes covers").
@@ -1044,7 +1116,7 @@ A card that asks is never a task's answer: the captain's click on it leaves an a
 Only the captain's click from the card's own controls sends it (`GithubGatewayService.sendAsk`); a script on the card, a reply, the who-merges setting and the first mate never do.
 `TaskService.delivery.takeWriteAsk` marks the ask taken in one transaction before anything is sent, so a second click, a restart or a revised card naming it sends nothing again, and the emit refuses it.
 The click sends exactly what was kept, through the same sign-in, after the same policy and merge guard; a host that changed since the ask sends nothing.
-It spends one of the task's 200 calls only when it is sent.
+The click's call takes nothing of the task's share, and goes in the last tenth too ("Sharing the calls that are left").
 The outcome is recorded on the ask: the host's status, nothing sent (a refusal or a missing sign-in), or unknown - a call that may have reached the host without an answer - which is never sent again.
 The crewmate hears it once (`write-answered`), with the host's answer within the gateway's caps, and the task's timeline keeps one line.
 A task's close drops its asks that were never sent.
@@ -1109,7 +1181,7 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Its answers** carry GitLab's `x-request-id`, its `RateLimit-Remaining` and `RateLimit-Reset`, `Retry-After`, and `nextPath` whenever the next page stays under the server's own `/api/v4`.
   A redirect is refused, and a 401 asks GitLab who the key is before it asks the health service to look again.
   An absolute link in the answer's body loses the same `token` and `access_token` query parameters as a GitHub answer, before it is saved.
-  Refusals and the call budget name the host: "Cannot call GitLab", "Cannot call gitlab.example.com".
+  Refusals, the sharing's among them, name the host: "Cannot call GitLab", "Cannot call gitlab.example.com".
 
 ### On Bitbucket
 
@@ -1129,7 +1201,7 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Its answers** carry Bitbucket's `x-request-id`, `Retry-After`, and `nextPath` from the answer's own `next`, whenever that page stays under `/2.0`.
   Bitbucket's allowance is 1,000 requests an hour for the token; a spent one answers 429, and the answer says to retry later.
   A redirect is refused, and a 401 asks the health service to look again.
-  Refusals and the call budget name the host: "Cannot call Bitbucket".
+  Refusals, the sharing's among them, name the host: "Cannot call Bitbucket".
 
 ### On Bitbucket Data Center
 
@@ -1151,7 +1223,22 @@ An outside action that waits on work, such as closing a work item, is its own ta
 Evidence: `src/core/forge/api.test.ts` (the policy), `src/core/forge/apiPath.bounded.test.ts` (on every host, an accepted path stays on the API, one without its leading slash reads as one with it, and a URL's refusal names a path that passes), `src/core/forge/nextPage.bounded.test.ts` (a next page on the project's own path only when it continues the project's own listing) and `src/core/forge/providers/github/gateway.test.ts` (the tool entries over a real HTTP stand-in, including caller-selected refs/inputs, project operations, reads of other repositories, search and the account, a task with no project, GraphQL and account-write refusals, the rerun arming the watch, a private file read that keeps the file and drops GitHub's download token, and a private repository read that drops its temporary clone token), and the journeys in `tests/e2e/forge-signin.spec.ts`: the verification requests (an existing disposable ref with workflow inputs, app-owned sign-in, queued run and cancellation, account-scope refusal and missing sign-in), and a project kept on this computer reading the person's notifications and a repository listing's `/repositories/{id}` next page through the github.com sign-in, with GraphQL never sent.
 Bitbucket's are `src/core/forge/providers/bitbucket/gateway.test.ts` (the tool entries over a Bitbucket stand-in: reads with the token and Bitbucket's next page, a `pagelen` out of range, own-repository writes and asks elsewhere, the repository's deletion, raw merges and main branch moves, the task's own description, a pipeline start arming the watch, a release file to Downloads and a redirect).
 Bitbucket Data Center's are `src/core/forge/providers/bitbucket/dataCenterGateway.test.ts` (the tool entries over a Data Center stand-in: reads with the token and the server's next page start, a path outside `/rest/`, own-repository writes and asks elsewhere, the repository's deletion, raw merges, auto-merge, rebases, ref sync and main branch moves, the task's own description, a release file refused in words and a redirect, and the integration row's actions).
-GitLab's are `src/core/forge/providers/gitlab/api.test.ts` (its policy: encoded paths, reads anywhere, account writes kept out, own-project writes, the project's deletion, reruns and next pages) and `src/core/forge/providers/gitlab/gateway.test.ts` (the tool entries over a GitLab stand-in: reads by encoded path with GitLab's ids, allowance and next page, other projects' reads, refused writes, a 401 by whether GitLab still answers for the key, a job retry arming the watch, redirects, oversize, a missing sign-in and the budget).
+GitLab's are `src/core/forge/providers/gitlab/api.test.ts` (its policy:
+encoded paths,
+reads anywhere,
+account writes kept out,
+own-project writes,
+the project's deletion,
+reruns and next pages) and `src/core/forge/providers/gitlab/gateway.test.ts` (the tool entries over a GitLab stand-in:
+reads by encoded path with GitLab's ids,
+allowance and next page,
+other projects' reads,
+refused writes,
+a 401 by whether GitLab still answers for the key,
+a job retry arming the watch,
+redirects,
+oversize,
+a missing sign-in and calls with no stop where no limit is named).
 
 ## The app's own git (phase 2)
 
@@ -3078,7 +3165,7 @@ A run read at another version shows no state, and the state goes when the watch 
 
 A crewmate's short `read_workflow({ runId })` of a run still going saves a watch in the task's `runWatches` delivery facts (`WorkflowEvidenceService`, `RunWatcher`).
 The short read says the app is watching and tells the crewmate to end its turn, never sleep or loop on reads.
-The run and its latest jobs are read on the supervisor's shared 60-second tick, through the project's forge and app-owned sign-in, with no model turn and outside the gateway's 200-call budget.
+The run and its latest jobs are read on the supervisor's shared 60-second tick, through the project's forge and app-owned sign-in, with no model turn and outside the gateway's sharing.
 Each task watches up to five runs, each for three hours from its first read; another read preserves that start, and an over-cap read explicitly says no wake will come for that run.
 A read that finds the run queued while another run of the project runs leaves that time out of the three hours, as the check watch does ("The check watch", "Waiting in its CI's queue"), and the run watch too ends 24 hours after its first read; its timed-out wake names the wait apart from the run.
 A latest-attempt reading follows a GitHub rerun without starting another three-hour bound or adding wakes.

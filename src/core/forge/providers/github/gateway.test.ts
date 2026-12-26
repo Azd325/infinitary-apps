@@ -27,7 +27,7 @@ import {
 } from "../../../integrations";
 import { CLONE_TOKEN_NOTE, DOWNLOAD_TOKEN_NOTE } from "../../../orchestrator/gatewayAnswer";
 import { writeAskStrip } from "../../../orchestrator/requestStrips";
-import { API_CALLS_PER_TASK, API_RESPONSE_MAX_BYTES } from "../../api";
+import { API_RESPONSE_MAX_BYTES } from "../../api";
 import { GitHubForge } from "./githubForge";
 
 afterEach(async () => {
@@ -1152,20 +1152,21 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     ]);
   });
 
-  it("stops a task at its call budget", async () => {
-    const { read, seen } = await fixture();
-    for (let call = 0; call < 200; call++) await read.run({ path: "/repos/octo/meter/pulls" });
-    expect(seen).toHaveLength(200);
+  // INF-18500's approved plan, part 3: the fixed 200 calls a task are gone.
+  it("stops a task at the hour's last tenth, whatever number of calls it made", async () => {
+    const { read, seen } = await fixture({ count: { used: 4250, limit: 5000 } });
+    for (let call = 0; call < 250; call++) await read.run({ path: "/repos/octo/meter/pulls" });
+    expect(seen).toHaveLength(250);
     expect((await read.run({ path: "/repos/octo/meter/pulls" })).text).toContain(
-      "200 GitHub calls",
+      "4,500 of the 5,000 calls GitHub allows this sign-in are used",
     );
-    expect(seen).toHaveLength(200);
+    expect(seen).toHaveLength(250);
   });
 
   // INF-2334 piece 1: a panel is no task and no seat, so its reads through
-  // the integration spend no allowance; the action's rule bounds them.
-  it("reads as a panel past a task's whole budget, through the integration", async () => {
-    const { service, seen } = await fixture();
+  // the integration take no share; the action's rule bounds them.
+  it("reads as a panel while a task's own reads wait for the hour, through the integration", async () => {
+    const { service, seen, read } = await fixture({ count: { used: 4600, limit: 5000 } });
     const integrations = new IntegrationsService({
       bindings: [
         githubIntegration({
@@ -1193,11 +1194,12 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
       title: "PR checks",
       uses: [{ integration: "github", actions: ["read"], why: "Shows your pull requests." }],
     });
-    for (let call = 0; call <= API_CALLS_PER_TASK; call++) {
-      const answer = await panel.call("github", "read", { path: "/repos/acme/site/issues" });
-      expect(answer.refused, `call ${call}`).toBeUndefined();
-    }
-    expect(seen).toHaveLength(API_CALLS_PER_TASK + 1);
+    const path = "/repos/acme/site/issues";
+    for (let call = 0; call < 3; call++)
+      expect((await panel.call("github", "read", { path })).refused).toBeUndefined();
+    expect((await read.run({ path })).text).toContain("the last tenth is kept");
+    expect((await panel.call("github", "read", { path })).refused).toBeUndefined();
+    expect(seen).toHaveLength(4);
   });
 
   it("INF-125: refuses to substitute release-file bytes for an approved JSON validation write", async () => {

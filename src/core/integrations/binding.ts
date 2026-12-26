@@ -31,8 +31,8 @@ import type { HostReading } from "./answerWatch";
  * caller follows (docs/integrations.md, "Panels").
  */
 export type IntegrationCaller =
-  | { kind: "firstmate" }
-  | { kind: "task"; taskId: string }
+  | { kind: "firstmate"; clicked?: true }
+  | { kind: "task"; taskId: string; clicked?: true }
   | { kind: "panel"; panel: PanelCaller };
 
 /**
@@ -542,6 +542,11 @@ export type IntegrationBinding = {
     caller: IntegrationCaller,
     confirmed?: IntegrationConfirmed,
   ) => Promise<IntegrationAnswer>;
+  /**
+   * The place's calls run out and it keeps some for what the captain clicks
+   * (`HostCallShare.admit`), so a call their click sends says so in its caller.
+   */
+  hearsClicks?: true;
   /**
    * The answer a crewmate's call gets in place of an approval card or a
    * reviewer's reading (`CallConsent.insteadOfAsking`): the call to make
