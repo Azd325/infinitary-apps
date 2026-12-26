@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-join-no-raw-error",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Joining a Linux computer no longer prints a raw error",
+      "body": "When a Linux computer joined to run work, a raw error could print in the terminal even though the join succeeded. That line no longer prints.",
+      "noPicture": "Nothing on screen changes. The error was a line in the terminal, and that line is gone.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
