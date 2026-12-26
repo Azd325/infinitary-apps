@@ -192,8 +192,9 @@ export type FirstmateAgentOptions = {
    */
   integrations?: IntegrationsService;
   /**
-   * Asking the captain to keep a secret (docs/secrets.md, "Asking to keep a
-   * secret"): the `ask_secret` tool. Absent in tests that do not exercise it.
+   * Asking the captain to keep a secret, or to give one to a connection
+   * (docs/secrets.md): the `ask_secret` and `give_secret` tools. Absent in
+   * tests that do not exercise them.
    */
   secretAsks?: SecretAskReach;
   broadcastEvent: (event: FmEvent) => void;

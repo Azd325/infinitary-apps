@@ -1000,6 +1000,7 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "integrations", module: "src/core/pi/integrationTools.ts" },
   { name: "use_integration", module: "src/core/pi/integrationTools.ts" },
   { name: "ask_secret", module: "src/core/pi/secretTools.ts" },
+  { name: "give_secret", module: "src/core/pi/secretTools.ts" },
   { name: "say_on_call", module: "src/core/pi/callTool.ts" },
   { name: "correction_case", module: "src/core/pi/correctionTool.ts" },
   { name: "app_state", module: "src/core/pi/appTools.ts" },

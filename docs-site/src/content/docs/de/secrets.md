@@ -134,6 +134,15 @@ Eine Anfrage, die Infinitary für sich selbst stellt und nicht für ein Crewmitg
 Ein Telefon, ein Mac oder ein Windows-PC, der für den Computer bestätigt, auf dem dein erster Offizier lebt, erlaubt alle angehakten Läufe mit einem Klick und einer Bestätigung dort, etwa Face ID, Touch ID oder Windows Hello, für dieses Mal oder für jede Aufgabe.
 Ein Gerät mit einer älteren Version von Infinitary erlaubt pro Klick einen angehakten Lauf.
 
+### Wenn eine Verbindung eines braucht {#when-a-connection-needs-one}
+
+Ein MCP-Server, der ein Programm ausführt, braucht vielleicht einen Schlüssel, den du schon in den Geheimnissen aufbewahrst.
+Bitte deinen ersten Offizier, ihn zu geben: Infinitary zeigt eine Karte mit dem Geheimnis, der Verbindung, ihrem Programm und der Variablen, in der der Schlüssel ankommt.
+**Erlauben** lässt dich einmal bestätigen, danach bekommt die Verbindung den Schlüssel bei jedem Start ohne weitere Rückfrage.
+Was du dort auf „Immer erlauben“ gestellt hast, bleibt, und mit demselben Klick kannst du einen neuen Server hinzufügen.
+Startet das Programm mit dem Schlüssel nicht, ändert sich nichts.
+Die Verbindung behält eine eigene Kopie: **Ersetzen** aktualisiert sie auch dort, während **Vergessen** sie dort lässt, bis du die Verbindung entfernst.
+
 ## Gespeicherte Entscheidungen {#saved-decisions}
 
 Öffne **Zugriff, Verlauf & Wiederherstellung** unter der Liste der Geheimnisse, dann **Gespeicherte Entscheidungen**.

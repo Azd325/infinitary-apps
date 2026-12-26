@@ -134,6 +134,15 @@ Một yêu cầu Infinitary tự đưa ra cho chính nó, không phải cho mộ
 Một điện thoại, máy Mac hoặc PC Windows duyệt thay cho máy tính nơi thuyền phó của bạn sống cho phép mọi lần chạy được đánh dấu chỉ với một lần bấm và một lần xác nhận ở đó, chẳng hạn Face ID, Touch ID hoặc Windows Hello, cho lần này hoặc cho từng tác vụ.
 Thiết bị có Infinitary cũ hơn cho phép một lần chạy được đánh dấu mỗi lần bấm.
 
+### Khi một kết nối cần bí mật {#when-a-connection-needs-one}
+
+Một máy chủ MCP chạy chương trình có thể cần một khóa bạn đã giữ trong Bí mật.
+Hãy nhờ thuyền phó cấp khóa đó: Infinitary hiện một thẻ nêu bí mật, kết nối, chương trình của nó và biến mà khóa được đưa vào.
+**Cho phép** yêu cầu bạn xác nhận một lần, rồi kết nối nhận khóa mỗi lần khởi chạy, không hỏi thêm.
+Những gì bạn đã đặt Luôn cho phép ở đó vẫn giữ nguyên, và bạn có thể thêm máy chủ mới bằng cùng một lần nhấn.
+Nếu chương trình không khởi chạy được với khóa đó, không có gì thay đổi.
+Kết nối giữ bản sao riêng: **Thay thế** cũng cập nhật bản sao ở đó, còn **Quên** để nó lại đó cho đến khi bạn gỡ kết nối.
+
 ## Quyết định đã lưu {#saved-decisions}
 
 Mở **Quyền truy cập, lịch sử & khôi phục** bên dưới danh sách bí mật, rồi **Quyết định đã lưu**.

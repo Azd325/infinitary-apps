@@ -169,6 +169,7 @@ Infinitary verschiebt den Schlüssel in die [Geheimnisse](/de/secrets/), und die
 Der Server bekommt den Schlüssel bei jedem Start, ohne dich zu fragen.
 Dein erster Offizier und deine Crew sehen ihn nie.
 Wenn du den Server entfernst, vergisst Infinitary seine Schlüssel.
+Liegt der Schlüssel schon in den Geheimnissen, bitte stattdessen deinen ersten Offizier, [ihn dem Server zu geben](/de/secrets/#when-a-connection-needs-one).
 
 Um den Befehl eines lokalen Servers zu ändern, öffne das Menü am Ende seiner Zeile, wähle **Befehl bearbeiten** und dann **Speichern**.
 Infinitary behält die gespeicherten Schlüssel, prüft die Aktionen des neuen Programms und widerruft frühere Freigaben erst, wenn das neue Programm antwortet.

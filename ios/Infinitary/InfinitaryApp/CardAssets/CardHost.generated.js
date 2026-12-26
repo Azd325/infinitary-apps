@@ -185093,6 +185093,821 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Each Allow from ${device} needs Windows Hello, Face ID, Touch ID, a passcode or a password for that one use. Approving a use does not send it the secret. Your saved decisions still apply.`;
   }
+  function secretsGiveAdded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُضاف بهذه الضغطة`;
+      case "cs":
+        return `přidá se tímto stisknutím`;
+      case "de":
+        return `wird mit diesem Klick hinzugefügt`;
+      case "es":
+        return `se añade con esta pulsación`;
+      case "fr":
+        return `ajoutée par ce clic`;
+      case "ja":
+        return `この操作で追加`;
+      case "ko":
+        return `이번에 누르면 추가됨`;
+      case "pl":
+        return `zostanie dodane tym naciśnięciem`;
+      case "pt-BR":
+        return `adicionada com este clique`;
+      case "ru":
+        return `добавится этим нажатием`;
+      case "vi":
+        return `được thêm bằng lần nhấn này`;
+      case "zh-Hans":
+        return `按下后添加`;
+      case "zh-Hant":
+        return `按下後加入`;
+      case "en-XA":
+        return `[áððéð ŵîţĥ ţĥîš þŕéšš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮added with this press‬`;
+    }
+    return `added with this press`;
+  }
+  function secretsGiveAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سماح`;
+      case "cs":
+        return `Povolit`;
+      case "de":
+        return `Erlauben`;
+      case "es":
+        return `Permitir`;
+      case "fr":
+        return `Autoriser`;
+      case "ja":
+        return `許可`;
+      case "ko":
+        return `허용`;
+      case "pl":
+        return `Zezwól`;
+      case "pt-BR":
+        return `Permitir`;
+      case "ru":
+        return `Разрешить`;
+      case "vi":
+        return `Cho phép`;
+      case "zh-Hans":
+        return `允许`;
+      case "zh-Hant":
+        return `允許`;
+      case "en-XA":
+        return `[Åļļöŵ ~~]`;
+      case "ar-XB":
+        return `‮Allow‬`;
+    }
+    return `Allow`;
+  }
+  function secretsGiveArrivesAs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يصل باسم`;
+      case "cs":
+        return `Předá se jako`;
+      case "de":
+        return `Kommt an als`;
+      case "es":
+        return `Llega como`;
+      case "fr":
+        return `Arrive sous le nom`;
+      case "ja":
+        return `渡す名前`;
+      case "ko":
+        return `전달되는 이름`;
+      case "pl":
+        return `Trafia jako`;
+      case "pt-BR":
+        return `Chega como`;
+      case "ru":
+        return `Передаётся как`;
+      case "vi":
+        return `Được truyền dưới tên`;
+      case "zh-Hans":
+        return `传入名称`;
+      case "zh-Hant":
+        return `傳入名稱`;
+      case "en-XA":
+        return `[Åŕŕîṽéš áš ~~~~]`;
+      case "ar-XB":
+        return `‮Arrives as‬`;
+    }
+    return `Arrives as`;
+  }
+  function secretsGiveAsksHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب «سماح» بصمتك أو كلمة السر.`;
+      case "cs":
+        return `Povolení vyžaduje váš otisk prstu nebo heslo.`;
+      case "de":
+        return `Erlauben fragt nach deinem Fingerabdruck oder Passwort.`;
+      case "es":
+        return `Permitir pide tu huella digital o tu contraseña.`;
+      case "fr":
+        return `Autoriser demande votre empreinte digitale ou votre mot de passe.`;
+      case "ja":
+        return `許可すると、指紋かパスワードを求めます。`;
+      case "ko":
+        return `허용하면 지문이나 암호를 요청해요.`;
+      case "pl":
+        return `Zezwolenie wymaga twojego odcisku palca lub hasła.`;
+      case "pt-BR":
+        return `Permitir pede sua impressão digital ou senha.`;
+      case "ru":
+        return `Разрешение требует отпечатка пальца или пароля.`;
+      case "vi":
+        return `Cho phép sẽ yêu cầu dấu vân tay hoặc mật khẩu của bạn.`;
+      case "zh-Hans":
+        return `允许时会要求你的指纹或密码。`;
+      case "zh-Hant":
+        return `允許時會要求你的指紋或密碼。`;
+      case "en-XA":
+        return `[Åļļöŵ ášķš ƒöŕ ýöûŕ ƒîñĝéŕþŕîñţ öŕ þáššŵöŕð. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow asks for your fingerprint or password.‬`;
+    }
+    return `Allow asks for your fingerprint or password.`;
+  }
+  function secretsGiveConfirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح للاتصال المعروض في Infinitary بالاحتفاظ بهذا السر واستخدامه عند كل بدء.`;
+      case "cs":
+        return `Povolit připojení, které zobrazuje aplikace Infinitary, ponechat si tento tajný údaj a používat ho při každém spuštění.`;
+      case "de":
+        return `Erlaube der in Infinitary gezeigten Verbindung, dieses Geheimnis zu behalten und bei jedem Start zu nutzen.`;
+      case "es":
+        return `Permite que la conexión que muestra Infinitary conserve este secreto y lo use en cada inicio.`;
+      case "fr":
+        return `Autoriser la connexion affichée dans Infinitary à conserver ce secret et à l’utiliser à chaque démarrage.`;
+      case "ja":
+        return `Infinitary に表示された接続に、このシークレットを保持し、起動のたびに使うことを許可します。`;
+      case "ko":
+        return `Infinitary에 표시된 연결이 이 비밀 정보를 보관하고 시작할 때마다 쓰도록 허용합니다.`;
+      case "pl":
+        return `Zezwól połączeniu pokazanemu w Infinitary na zachowanie tego sekretu i używanie go przy każdym uruchomieniu.`;
+      case "pt-BR":
+        return `Permitir que a conexão mostrada no Infinitary guarde este segredo e o use em cada início.`;
+      case "ru":
+        return `Разрешить показанному в Infinitary подключению хранить этот секрет и использовать его при каждом запуске.`;
+      case "vi":
+        return `Cho phép kết nối hiển thị trong Infinitary giữ bí mật này và dùng nó mỗi lần khởi chạy.`;
+      case "zh-Hans":
+        return `允许 Infinitary 中显示的连接保留此机密，并在每次启动时使用。`;
+      case "zh-Hant":
+        return `允許 Infinitary 中顯示的連線保留此機密，並在每次啟動時使用。`;
+      case "en-XA":
+        return `[Åļļöŵ ţĥé çöññéçţîöñ šĥöŵñ îñ Îñƒîñîţáŕý ţö ķééþ ţĥîš šéçŕéţ áñð ûšé îţ áţ éṽéŕý šţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow the connection shown in Infinitary to keep this secret and use it at every start.‬`;
+    }
+    return `Allow the connection shown in Infinitary to keep this secret and use it at every start.`;
+  }
+  function secretsGiveConnection() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاتصال`;
+      case "cs":
+        return `Připojení`;
+      case "de":
+        return `Verbindung`;
+      case "es":
+        return `Conexión`;
+      case "fr":
+        return `Connexion`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pl":
+        return `Połączenie`;
+      case "pt-BR":
+        return `Conexão`;
+      case "ru":
+        return `Подключение`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連線`;
+      case "en-XA":
+        return `[Çöññéçţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Connection‬`;
+    }
+    return `Connection`;
+  }
+  function secretsGiveFailed(input2) {
+    const connection = input2.connection;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبدأ ${connection} ويستجب باستخدام ${name}، أو أنه تغيّر قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.`;
+      case "cs":
+        return `Připojení ${connection} se s údajem ${name} nespustilo a neodpovědělo, nebo se mezitím změnilo. Nic se nepředalo a funguje jako dřív.`;
+      case "de":
+        return `${connection} ist mit ${name} nicht gestartet und hat nicht geantwortet oder wurde vorher geändert. Es wurde nichts übergeben, und alles funktioniert wie zuvor.`;
+      case "es":
+        return `${connection} no se inició ni respondió con ${name}, o cambió antes. No se dio nada y funciona como antes.`;
+      case "fr":
+        return `${connection} n’a pas démarré ni répondu avec ${name}, ou a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.`;
+      case "ja":
+        return `${connection} が ${name} で起動して応答しなかったか、その前に変更されました。何も渡しておらず、これまでどおり動作します。`;
+      case "ko":
+        return `${connection}이(가) ${name}(으)로 시작해 응답하지 않았거나 그 전에 바뀌었어요. 아무것도 주지 않았고, 이전처럼 작동해요.`;
+      case "pl":
+        return `Połączenie ${connection} nie uruchomiło się i nie odpowiedziało z sekretem ${name} albo wcześniej się zmieniło. Nic nie przekazano i działa jak dotąd.`;
+      case "pt-BR":
+        return `${connection} não iniciou nem respondeu com ${name}, ou mudou antes disso. Nada foi dado, e tudo funciona como antes.`;
+      case "ru":
+        return `Подключение ${connection} не запустилось и не ответило с секретом ${name} или до этого изменилось. Ничего не передано, и оно работает как раньше.`;
+      case "vi":
+        return `${connection} không khởi chạy và phản hồi được với ${name}, hoặc đã thay đổi trước đó. Chưa cấp gì cả, và nó vẫn hoạt động như trước.`;
+      case "zh-Hans":
+        return `${connection} 未能使用 ${name} 启动并响应，或在此之前已发生变化。没有交出任何内容，它仍照常工作。`;
+      case "zh-Hant":
+        return `${connection} 未能使用 ${name} 啟動並回應，或在此之前已有變更。沒有交出任何內容，它仍照常運作。`;
+      case "en-XA":
+        return `[${connection} ðîð ñöţ šţáŕţ áñð áñšŵéŕ ŵîţĥ ţĥé ${name}, öŕ îţ çĥáñĝéð ƒîŕšţ. Ñöţĥîñĝ ŵáš ĝîṽéñ, áñð îţ ŵöŕķš áš ƀéƒöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${connection}‮ did not start and answer with the ‬${name}‮, or it changed first. Nothing was given, and it works as before.‬`;
+    }
+    return `${connection} did not start and answer with the ${name}, or it changed first. Nothing was given, and it works as before.`;
+  }
+  function secretsGiveForgetHolds(input2) {
+    const connections = input2.connections;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى نسخة لدى ${connections}، ولا يُنهي نسيان السر استخدامه هناك. لإنهاء ذلك، أزل الاتصال من الإعدادات.`;
+      case "cs":
+        return `Kopie zůstává zde: ${connections}. Zapomenutí tajného údaje jeho používání tam neukončí. Chcete-li ho ukončit, odeberte připojení v Nastavení.`;
+      case "de":
+        return `Eine Kopie bleibt bei ${connections}, und das Vergessen des Geheimnisses beendet die Nutzung dort nicht. Um sie zu beenden, entferne die Verbindung in den Einstellungen.`;
+      case "es":
+        return `Queda una copia en ${connections}, y olvidar el secreto no pone fin a su uso allí. Para ponerle fin, elimina la conexión en Configuración.`;
+      case "fr":
+        return `Une copie reste dans ${connections}, et oublier le secret ne met pas fin à son utilisation là-bas. Pour y mettre fin, supprimez la connexion dans Réglages.`;
+      case "ja":
+        return `コピーが ${connections} に残り、シークレットを削除してもそこでの使用は終わりません。終わらせるには、設定で接続を削除してください。`;
+      case "ko":
+        return `사본이 ${connections}에 남아 있고, 비밀 정보를 지워도 그곳에서의 사용은 끝나지 않아요. 끝내려면 설정에서 연결을 제거하세요.`;
+      case "pl":
+        return `Kopia pozostaje tutaj: ${connections}. Zapomnienie sekretu nie kończy jego używania w tym miejscu. Aby je zakończyć, usuń połączenie w Ustawieniach.`;
+      case "pt-BR":
+        return `Uma cópia fica em ${connections}, e esquecer o segredo não encerra o uso dele ali. Para encerrar, remova a conexão em Ajustes.`;
+      case "ru":
+        return `Копия остаётся здесь: ${connections}. Если забыть секрет, его использование там не прекратится. Чтобы прекратить его, удалите подключение в Настройках.`;
+      case "vi":
+        return `Một bản sao vẫn ở ${connections}, và việc quên bí mật không chấm dứt việc dùng nó ở đó. Để chấm dứt, hãy gỡ kết nối trong Cài đặt.`;
+      case "zh-Hans":
+        return `${connections} 中仍留有副本，忘记此机密不会终止它在那里的使用。要终止，请在设置中移除该连接。`;
+      case "zh-Hant":
+        return `${connections} 中仍留有副本，忘記此機密不會終止它在那裡的使用。若要終止，請在設定中移除該連線。`;
+      case "en-XA":
+        return `[Å çöþý šţáýš ŵîţĥ ${connections}, áñð ƒöŕĝéţţîñĝ ţĥé šéçŕéţ ðöéš ñöţ éñð îţš ûšé ţĥéŕé. Ţö éñð ţĥáţ, ŕéɱöṽé ţĥé çöññéçţîöñ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A copy stays with ‬${connections}‮, and forgetting the secret does not end its use there. To end that, remove the connection in Settings.‬`;
+    }
+    return `A copy stays with ${connections}, and forgetting the secret does not end its use there. To end that, remove the connection in Settings.`;
+  }
+  function secretsGiveKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ الاتصال بنسخته الخاصة حتى تزيل الاتصال.`;
+      case "cs":
+        return `Připojení si ponechá vlastní kopii, dokud ho neodeberete.`;
+      case "de":
+        return `Die Verbindung behält ihre eigene Kopie, bis du die Verbindung entfernst.`;
+      case "es":
+        return `La conexión conserva su propia copia hasta que elimines la conexión.`;
+      case "fr":
+        return `La connexion garde sa propre copie jusqu’à ce que vous supprimiez la connexion.`;
+      case "ja":
+        return `接続を削除するまで、接続は自分用のコピーを保持します。`;
+      case "ko":
+        return `연결을 제거할 때까지 연결이 자체 사본을 보관해요.`;
+      case "pl":
+        return `Połączenie zachowuje własną kopię, dopóki go nie usuniesz.`;
+      case "pt-BR":
+        return `A conexão guarda a própria cópia até você remover a conexão.`;
+      case "ru":
+        return `Подключение хранит собственную копию, пока вы его не удалите.`;
+      case "vi":
+        return `Kết nối giữ bản sao riêng cho đến khi bạn gỡ kết nối.`;
+      case "zh-Hans":
+        return `该连接会保留自己的副本，直到你移除该连接。`;
+      case "zh-Hant":
+        return `該連線會保留自己的副本，直到你移除該連線。`;
+      case "en-XA":
+        return `[Ţĥé çöññéçţîöñ ķééþš îţš öŵñ çöþý ûñţîļ ýöû ŕéɱöṽé ţĥé çöññéçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The connection keeps its own copy until you remove the connection.‬`;
+    }
+    return `The connection keeps its own copy until you remove the connection.`;
+  }
+  function secretsGiveNoAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يظهر «سماح» هنا؟ اضغطه في Infinitary على حاسوب نائب القبطان، أو حدِّث Infinitary على هذا الحاسوب.`;
+      case "cs":
+        return `Nevidíte tu Povolit? Stiskněte ho v aplikaci Infinitary na počítači prvního důstojníka, nebo aktualizujte aplikaci Infinitary na tomto počítači.`;
+      case "de":
+        return `Hier ist kein Erlauben zu sehen? Drücke es in Infinitary auf dem Computer deines ersten Offiziers, oder aktualisiere Infinitary auf diesem.`;
+      case "es":
+        return `¿No ves Permitir aquí? Púlsalo en Infinitary en la computadora del primer oficial, o actualiza Infinitary en esta.`;
+      case "fr":
+        return `Pas de bouton Autoriser ici ? Appuyez dessus dans Infinitary sur l’ordinateur du second, ou mettez Infinitary à jour sur celui-ci.`;
+      case "ja":
+        return `ここに「許可」が表示されませんか？一等航海士のコンピュータの Infinitary で押すか、このコンピュータの Infinitary を更新してください。`;
+      case "ko":
+        return `여기에 허용이 보이지 않나요? 일등항해사의 컴퓨터에 있는 Infinitary에서 누르거나, 이 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Nie widać tu przycisku Zezwól? Naciśnij go w Infinitary na komputerze pierwszego oficera albo zaktualizuj Infinitary na tym komputerze.`;
+      case "pt-BR":
+        return `Permitir não aparece aqui? Pressione-o no Infinitary no computador do imediato, ou atualize o Infinitary neste.`;
+      case "ru":
+        return `Здесь нет кнопки «Разрешить»? Нажмите её в Infinitary на компьютере старпома или обновите Infinitary на этом компьютере.`;
+      case "vi":
+        return `Không thấy Cho phép ở đây? Hãy nhấn nút đó trong Infinitary trên máy tính của thuyền phó, hoặc cập nhật Infinitary trên máy tính này.`;
+      case "zh-Hans":
+        return `这里没有“允许”？请在大副所在电脑上的 Infinitary 中按下，或在这台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `這裡沒有「允許」？請在大副所在電腦上的 Infinitary 按下，或在這台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Ñö Åļļöŵ ĥéŕé? Þŕéšš îţ îñ Îñƒîñîţáŕý öñ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ, öŕ ûþðáţé Îñƒîñîţáŕý öñ ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.‬`;
+    }
+    return `No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.`;
+  }
+  function secretsGiveNoAllowUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يظهر «سماح» هنا؟ حدِّث Infinitary على هذا الحاسوب.`;
+      case "cs":
+        return `Nevidíte tu Povolit? Aktualizujte aplikaci Infinitary na tomto počítači.`;
+      case "de":
+        return `Hier ist kein Erlauben zu sehen? Aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `¿No ves Permitir aquí? Actualiza Infinitary en esta computadora.`;
+      case "fr":
+        return `Pas de bouton Autoriser ici ? Mettez Infinitary à jour sur cet ordinateur.`;
+      case "ja":
+        return `ここに「許可」が表示されませんか？このコンピュータの Infinitary を更新してください。`;
+      case "ko":
+        return `여기에 허용이 보이지 않나요? 이 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Nie widać tu przycisku Zezwól? Zaktualizuj Infinitary na tym komputerze.`;
+      case "pt-BR":
+        return `Permitir não aparece aqui? Atualize o Infinitary neste computador.`;
+      case "ru":
+        return `Здесь нет кнопки «Разрешить»? Обновите Infinitary на этом компьютере.`;
+      case "vi":
+        return `Không thấy Cho phép ở đây? Hãy cập nhật Infinitary trên máy tính này.`;
+      case "zh-Hans":
+        return `这里没有“允许”？请在这台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `這裡沒有「允許」？請在這台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Ñö Åļļöŵ ĥéŕé? Ûþðáţé Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Allow here? Update Infinitary on this computer.‬`;
+    }
+    return `No Allow here? Update Infinitary on this computer.`;
+  }
+  function secretsGiveReplaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحلّ محل`;
+      case "cs":
+        return `Nahrazuje`;
+      case "de":
+        return `Ersetzt`;
+      case "es":
+        return `Sustituye a`;
+      case "fr":
+        return `Remplace`;
+      case "ja":
+        return `置き換え対象`;
+      case "ko":
+        return `대체함`;
+      case "pl":
+        return `Zastępuje`;
+      case "pt-BR":
+        return `Substitui`;
+      case "ru":
+        return `Заменяет`;
+      case "vi":
+        return `Thay thế`;
+      case "zh-Hans":
+        return `取代`;
+      case "zh-Hant":
+        return `取代`;
+      case "en-XA":
+        return `[Ŕéþļáçéš ~~~]`;
+      case "ar-XB":
+        return `‮Replaces‬`;
+    }
+    return `Replaces`;
+  }
+  function secretsGiveReplacesValue(input2) {
+    const variable = input2.variable;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح الذي يتلقاه ${variable} الآن`;
+      case "cs":
+        return `Klíč, který teď dostává ${variable}`;
+      case "de":
+        return `Den Schlüssel, den ${variable} jetzt bekommt`;
+      case "es":
+        return `La clave que recibe ${variable} ahora`;
+      case "fr":
+        return `La clé que ${variable} reçoit aujourd’hui`;
+      case "ja":
+        return `現在 ${variable} が受け取っているキー`;
+      case "ko":
+        return `지금 ${variable}이(가) 받는 키`;
+      case "pl":
+        return `Klucz, który teraz otrzymuje ${variable}`;
+      case "pt-BR":
+        return `A chave que ${variable} recebe agora`;
+      case "ru":
+        return `Ключ, который сейчас получает ${variable}`;
+      case "vi":
+        return `Khóa mà ${variable} đang nhận`;
+      case "zh-Hans":
+        return `${variable} 目前收到的密钥`;
+      case "zh-Hant":
+        return `${variable} 目前收到的金鑰`;
+      case "en-XA":
+        return `[Ţĥé ķéý ${variable} ĝéţš ñöŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮The key ‬${variable}‮ gets now‬`;
+    }
+    return `The key ${variable} gets now`;
+  }
+  function secretsGiveSavedHeld(input2) {
+    const connections = input2.connections;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى القيمة السابقة لدى ${connections}. اطلب من نائب القبطان إعطاء هذا السر هناك مجددًا.`;
+      case "cs":
+        return `Dřívější hodnota zůstává zde: ${connections}. Požádejte svého prvního důstojníka, aby tam tento tajný údaj předal znovu.`;
+      case "de":
+        return `Der frühere Wert bleibt bei ${connections}. Bitte deinen ersten Offizier, dieses Geheimnis dort erneut zu übergeben.`;
+      case "es":
+        return `El valor anterior sigue en ${connections}. Pide a tu primer oficial que vuelva a dar allí este secreto.`;
+      case "fr":
+        return `L’ancienne valeur reste dans ${connections}. Demandez à votre second d’y donner de nouveau ce secret.`;
+      case "ja":
+        return `以前の値が ${connections} に残っています。このシークレットをもう一度そこに渡すよう、一等航海士に頼んでください。`;
+      case "ko":
+        return `이전 값이 ${connections}에 남아 있어요. 일등항해사에게 이 비밀 정보를 그곳에 다시 주라고 하세요.`;
+      case "pl":
+        return `Wcześniejsza wartość pozostaje tutaj: ${connections}. Poproś swojego pierwszego oficera, aby ponownie przekazał tam ten sekret.`;
+      case "pt-BR":
+        return `O valor anterior continua em ${connections}. Peça ao seu imediato para dar este segredo ali de novo.`;
+      case "ru":
+        return `Прежнее значение остаётся здесь: ${connections}. Попросите старпома снова передать туда этот секрет.`;
+      case "vi":
+        return `Giá trị trước đó vẫn ở ${connections}. Hãy nhờ thuyền phó của bạn cấp lại bí mật này ở đó.`;
+      case "zh-Hans":
+        return `${connections} 仍保留先前的值。请让你的大副再次把此机密交到那里。`;
+      case "zh-Hant":
+        return `${connections} 仍保留先前的值。請讓你的大副再次把此機密交到那裡。`;
+      case "en-XA":
+        return `[Ţĥé éáŕļîéŕ ṽáļûé šţáýš ŵîţĥ ${connections}. Åšķ ýöûŕ ƒîŕšţ ɱáţé ţö ĝîṽé ţĥîš šéçŕéţ ţĥéŕé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The earlier value stays with ‬${connections}‮. Ask your first mate to give this secret there again.‬`;
+    }
+    return `The earlier value stays with ${connections}. Ask your first mate to give this secret there again.`;
+  }
+  function secretsGiveSavedUpdated(input2) {
+    const connections = input2.connections;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم الحفظ والتحديث في ${connections}.`;
+      case "cs":
+        return `Uloženo a aktualizováno zde: ${connections}.`;
+      case "de":
+        return `Gespeichert und in ${connections} aktualisiert.`;
+      case "es":
+        return `Guardado y actualizado en ${connections}.`;
+      case "fr":
+        return `Enregistré et mis à jour dans ${connections}.`;
+      case "ja":
+        return `保存し、${connections} でも更新しました。`;
+      case "ko":
+        return `저장했고 ${connections}에서도 업데이트했어요.`;
+      case "pl":
+        return `Zapisano i zaktualizowano tutaj: ${connections}.`;
+      case "pt-BR":
+        return `Salvo e atualizado em ${connections}.`;
+      case "ru":
+        return `Сохранено и обновлено здесь: ${connections}.`;
+      case "vi":
+        return `Đã lưu và cập nhật trong ${connections}.`;
+      case "zh-Hans":
+        return `已保存，并已在 ${connections} 中更新。`;
+      case "zh-Hant":
+        return `已儲存，並已在 ${connections} 中更新。`;
+      case "en-XA":
+        return `[Šáṽéð, áñð ûþðáţéð îñ ${connections}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saved, and updated in ‬${connections}‮.‬`;
+    }
+    return `Saved, and updated in ${connections}.`;
+  }
+  function secretsGiveStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى`;
+      case "cs":
+        return `Zůstává`;
+      case "de":
+        return `Bleibt`;
+      case "es":
+        return `Se mantiene`;
+      case "fr":
+        return `Reste`;
+      case "ja":
+        return `維持`;
+      case "ko":
+        return `유지됨`;
+      case "pl":
+        return `Pozostaje`;
+      case "pt-BR":
+        return `Continua`;
+      case "ru":
+        return `Остаётся`;
+      case "vi":
+        return `Giữ nguyên`;
+      case "zh-Hans":
+        return `保持不变`;
+      case "zh-Hant":
+        return `維持不變`;
+      case "en-XA":
+        return `[Šţáýš ~~]`;
+      case "ar-XB":
+        return `‮Stays‬`;
+    }
+    return `Stays`;
+  }
+  function secretsGiveStaysActions(input2) {
+    const actions = input2.actions;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المضبوط على «السماح دائمًا»: ${actions}`;
+      case "cs":
+        return `Nastaveno na „Vždy povolit“: ${actions}`;
+      case "de":
+        return `Auf „Immer erlauben“ gesetzt: ${actions}`;
+      case "es":
+        return `Con «Permitir siempre»: ${actions}`;
+      case "fr":
+        return `Réglé sur « Toujours autoriser » : ${actions}`;
+      case "ja":
+        return `「常に許可」に設定済み：${actions}`;
+      case "ko":
+        return `“항상 허용”으로 설정됨: ${actions}`;
+      case "pl":
+        return `Ustawione na „Zawsze zezwalaj”: ${actions}`;
+      case "pt-BR":
+        return `Definido como “Sempre permitir”: ${actions}`;
+      case "ru":
+        return `Установлено «Разрешать всегда»: ${actions}`;
+      case "vi":
+        return `Đặt là “Luôn cho phép”: ${actions}`;
+      case "zh-Hans":
+        return `已设为“始终允许”：${actions}`;
+      case "zh-Hant":
+        return `已設為「一律允許」：${actions}`;
+      case "en-XA":
+        return `[Šéţ ţö Åļŵáýš áļļöŵ: ${actions} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set to Always allow: ‬${actions}`;
+    }
+    return `Set to Always allow: ${actions}`;
+  }
+  function secretsGiveStaysChanges() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«السماح دائمًا» لكل إجراء يغيّر شيئًا`;
+      case "cs":
+        return `„Vždy povolit“ pro každou akci, která něco mění`;
+      case "de":
+        return `„Immer erlauben“ für jede Aktion, die etwas ändert`;
+      case "es":
+        return `«Permitir siempre» para cada acción que cambia algo`;
+      case "fr":
+        return `« Toujours autoriser » pour chaque action qui modifie quelque chose`;
+      case "ja":
+        return `何かを変更するすべてのアクションの「常に許可」`;
+      case "ko":
+        return `무언가를 바꾸는 모든 동작의 “항상 허용”`;
+      case "pl":
+        return `„Zawsze zezwalaj” dla każdego działania, które coś zmienia`;
+      case "pt-BR":
+        return `“Sempre permitir” para toda ação que muda algo`;
+      case "ru":
+        return `«Разрешать всегда» для каждого действия, которое что-то меняет`;
+      case "vi":
+        return `“Luôn cho phép” cho mọi hành động có thay đổi`;
+      case "zh-Hans":
+        return `对每个会更改内容的操作“始终允许”`;
+      case "zh-Hant":
+        return `對每個會變更內容的動作「一律允許」`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵ ƒöŕ éṽéŕý áçţîöñ ţĥáţ çĥáñĝéš šöɱéţĥîñĝ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Always allow for every action that changes something‬`;
+    }
+    return `Always allow for every action that changes something`;
+  }
+  function secretsGiveStaysEvents(input2) {
+    const rules = input2.rules;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأتمتة التي تستمع إليه: ${rules}`;
+      case "cs":
+        return `Automatizace, které na něj reagují: ${rules}`;
+      case "de":
+        return `Automatisierungen, die darauf hören: ${rules}`;
+      case "es":
+        return `Automatizaciones que la escuchan: ${rules}`;
+      case "fr":
+        return `Automatisations qui l’écoutent : ${rules}`;
+      case "ja":
+        return `これを待ち受ける自動化：${rules}`;
+      case "ko":
+        return `이 연결을 지켜보는 자동화: ${rules}`;
+      case "pl":
+        return `Automatyzacje, które go nasłuchują: ${rules}`;
+      case "pt-BR":
+        return `Automações que a ouvem: ${rules}`;
+      case "ru":
+        return `Автоматизации, которые ждут его событий: ${rules}`;
+      case "vi":
+        return `Tự động hóa lắng nghe kết nối này: ${rules}`;
+      case "zh-Hans":
+        return `监听它的自动化：${rules}`;
+      case "zh-Hant":
+        return `監聽它的自動化：${rules}`;
+      case "en-XA":
+        return `[Åûţöɱáţîöñ ţĥáţ ļîšţéñš ţö îţ: ${rules} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Automation that listens to it: ‬${rules}`;
+    }
+    return `Automation that listens to it: ${rules}`;
+  }
+  function secretsGiveStaysReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«السماح دائمًا» لكل إجراء يقرأ فقط`;
+      case "cs":
+        return `„Vždy povolit“ pro každou akci, která jen čte`;
+      case "de":
+        return `„Immer erlauben“ für jede Aktion, die nur liest`;
+      case "es":
+        return `«Permitir siempre» para cada acción que solo lee`;
+      case "fr":
+        return `« Toujours autoriser » pour chaque action qui ne fait que lire`;
+      case "ja":
+        return `読み取りだけのすべてのアクションの「常に許可」`;
+      case "ko":
+        return `읽기만 하는 모든 동작의 “항상 허용”`;
+      case "pl":
+        return `„Zawsze zezwalaj” dla każdego działania, które tylko czyta`;
+      case "pt-BR":
+        return `“Sempre permitir” para toda ação que só lê`;
+      case "ru":
+        return `«Разрешать всегда» для каждого действия, которое только читает`;
+      case "vi":
+        return `“Luôn cho phép” cho mọi hành động chỉ đọc`;
+      case "zh-Hans":
+        return `对每个只读取的操作“始终允许”`;
+      case "zh-Hant":
+        return `對每個只讀取的動作「一律允許」`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵ ƒöŕ éṽéŕý áçţîöñ ţĥáţ öñļý ŕéáðš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Always allow for every action that only reads‬`;
+    }
+    return `Always allow for every action that only reads`;
+  }
+  function secretsGiveTitle(input2) {
+    const connection = input2.connection;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تعطي ${name} إلى ${connection}؟`;
+      case "cs":
+        return `Předat ${name} připojení ${connection}?`;
+      case "de":
+        return `${name} an ${connection} geben?`;
+      case "es":
+        return `¿Dar ${name} a ${connection}?`;
+      case "fr":
+        return `Donner ${name} à ${connection} ?`;
+      case "ja":
+        return `${name} を ${connection} に渡しますか？`;
+      case "ko":
+        return `${name}을(를) ${connection}에 줄까요?`;
+      case "pl":
+        return `Przekazać ${name} połączeniu ${connection}?`;
+      case "pt-BR":
+        return `Dar ${name} a ${connection}?`;
+      case "ru":
+        return `Передать ${name} подключению ${connection}?`;
+      case "vi":
+        return `Cấp ${name} cho ${connection}?`;
+      case "zh-Hans":
+        return `将 ${name} 交给 ${connection}？`;
+      case "zh-Hant":
+        return `將 ${name} 交給 ${connection}？`;
+      case "en-XA":
+        return `[Ĝîṽé ţĥé ${name} ţö ${connection}? ~~~~~]`;
+      case "ar-XB":
+        return `‮Give the ‬${name}‮ to ‬${connection}‮?‬`;
+    }
+    return `Give the ${name} to ${connection}?`;
+  }
+  function secretsGiveUsed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستخدام`;
+      case "cs":
+        return `Použití`;
+      case "de":
+        return `Genutzt`;
+      case "es":
+        return `Se usa`;
+      case "fr":
+        return `Utilisation`;
+      case "ja":
+        return `使用`;
+      case "ko":
+        return `사용`;
+      case "pl":
+        return `Użycie`;
+      case "pt-BR":
+        return `Uso`;
+      case "ru":
+        return `Использование`;
+      case "vi":
+        return `Sử dụng`;
+      case "zh-Hans":
+        return `使用`;
+      case "zh-Hant":
+        return `使用`;
+      case "en-XA":
+        return `[Ûšéð ~~]`;
+      case "ar-XB":
+        return `‮Used‬`;
+    }
+    return `Used`;
+  }
+  function secretsGiveUsedValue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند كل بدء، دون أي سؤال آخر`;
+      case "cs":
+        return `Při každém spuštění, bez dalšího dotazu`;
+      case "de":
+        return `Bei jedem Start, ohne weitere Rückfrage`;
+      case "es":
+        return `En cada inicio, sin más preguntas`;
+      case "fr":
+        return `À chaque démarrage, sans autre question`;
+      case "ja":
+        return `起動のたびに、以後は確認なし`;
+      case "ko":
+        return `시작할 때마다, 더 묻지 않고`;
+      case "pl":
+        return `Przy każdym uruchomieniu, bez dalszych pytań`;
+      case "pt-BR":
+        return `Em cada início, sem mais perguntas`;
+      case "ru":
+        return `При каждом запуске, без дальнейших вопросов`;
+      case "vi":
+        return `Mỗi lần khởi chạy, không hỏi thêm`;
+      case "zh-Hans":
+        return `每次启动时，不再询问`;
+      case "zh-Hant":
+        return `每次啟動時，不再詢問`;
+      case "en-XA":
+        return `[Åţ éṽéŕý šţáŕţ, ŵîţĥ ñö ƒûŕţĥéŕ ǫûéšţîöñ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮At every start, with no further question‬`;
+    }
+    return `At every start, with no further question`;
+  }
   function secretsHistoryExportTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -348720,6 +349535,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollHomeReason,
     secretsEnrollOnComputer,
     secretsEnrollUse,
+    secretsGiveAdded,
+    secretsGiveAllow,
+    secretsGiveArrivesAs,
+    secretsGiveAsksHere,
+    secretsGiveConfirm,
+    secretsGiveConnection,
+    secretsGiveFailed,
+    secretsGiveForgetHolds,
+    secretsGiveKeep,
+    secretsGiveNoAllow,
+    secretsGiveNoAllowUpdate,
+    secretsGiveReplaces,
+    secretsGiveReplacesValue,
+    secretsGiveSavedHeld,
+    secretsGiveSavedUpdated,
+    secretsGiveStays,
+    secretsGiveStaysActions,
+    secretsGiveStaysChanges,
+    secretsGiveStaysEvents,
+    secretsGiveStaysReads,
+    secretsGiveTitle,
+    secretsGiveUsed,
+    secretsGiveUsedValue,
     secretsHistoryExportTitle,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
@@ -357477,6 +358315,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollHomeReason": ["device"],
     "secretsEnrollOnComputer": ["computer"],
     "secretsEnrollUse": ["device"],
+    "secretsGiveAdded": [],
+    "secretsGiveAllow": [],
+    "secretsGiveArrivesAs": [],
+    "secretsGiveAsksHere": [],
+    "secretsGiveConfirm": [],
+    "secretsGiveConnection": [],
+    "secretsGiveFailed": ["connection", "name"],
+    "secretsGiveForgetHolds": ["connections"],
+    "secretsGiveKeep": [],
+    "secretsGiveNoAllow": [],
+    "secretsGiveNoAllowUpdate": [],
+    "secretsGiveReplaces": [],
+    "secretsGiveReplacesValue": ["variable"],
+    "secretsGiveSavedHeld": ["connections"],
+    "secretsGiveSavedUpdated": ["connections"],
+    "secretsGiveStays": [],
+    "secretsGiveStaysActions": ["actions"],
+    "secretsGiveStaysChanges": [],
+    "secretsGiveStaysEvents": ["rules"],
+    "secretsGiveStaysReads": [],
+    "secretsGiveTitle": ["connection", "name"],
+    "secretsGiveUsed": [],
+    "secretsGiveUsedValue": [],
     "secretsHistoryExportTitle": [],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],

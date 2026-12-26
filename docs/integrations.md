@@ -418,6 +418,10 @@ A `NAME=value` word is a key: where Secrets is offered, adding the server keeps 
 `PATH` is the one setting that stays on the line as written (`STAYS_ON_LINE` in `runs.ts`; the captain: "Keep PATH on the line as a setting that never moves"): the program is found, checked and run with it, so it decides which program runs.
 The binding never reads a key back: each start of such a program is a use through the `mcp-server-keys` broker ([Secrets](secrets.md#programs-that-keep-running)), which checks the program again and hands its keys to it as it starts.
 Putting a key on the line is the captain's consent to the server's use of it (the captain: "when a user puts a value into the mcp server config, that's their consent for it to be used whenever the mcp server is needed"), so no start asks, whether a call, Check or a rule's look starts it.
+A kept secret reaches a program through the crew's `give` instead,
+whose one Allow keeps a copy for this server and names it on the line in place of the captain typing it ([Secrets](secrets.md#handing-a-kept-secret-to-a-connection));
+`giveKey` starts and swaps as Edit command does,
+and `keyPlace` says where a key can go.
 A line names only keys kept for its own server: adding a server whose line names a reference typed as `{secret:REF}` is refused, so no server gets another's key.
 A start Secrets cannot serve, because it is locked or a key is gone, leaves the server unstarted with why, and adding a server whose start fails keeps neither the row nor its keys.
 At launch, `mcpProgramKeys.ts` moves a line an earlier version saved with values into Secrets once, onto references written in the line's own order, and forgets a server key no saved line names; removing a server forgets the keys only its line named.

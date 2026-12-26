@@ -45,10 +45,12 @@ import {
   refusedWords,
   SECRET_ASK_WORDS,
   SECRET_BRING_WORDS,
+  SECRET_GIVE_COMMAND_WORDS,
   SECRETS_CHECK_WORDS,
   SECRETS_ELSEWHERE_HELP,
   SECRETS_STATUS_WORDS,
 } from "../secrets/commandWords";
+import type { SecretGiveRequest } from "../secrets/give";
 import {
   type InjectAnswer,
   type Injection,
@@ -1313,11 +1315,24 @@ export class AxiChannel {
             help: answer.state === "unavailable" ? answer.help : SECRET_BRING_WORDS.waiting,
           };
         }
+        case "secrets.give": {
+          if (!secrets.give) return { unavailable: true, help: SECRET_GIVE_COMMAND_WORDS.notHere };
+          const answer = await secrets.give(message.input as SecretGiveRequest);
+          if (answer.state === "unavailable") {
+            const { help, ...give } = answer;
+            return { give, help };
+          }
+          return answer.state === "waiting"
+            ? { give: answer, help: SECRET_GIVE_COMMAND_WORDS.waiting }
+            : { give: answer };
+        }
         case "secrets.status": {
           const id = (message.input as { request: string }).request;
           // A bring answers by the id it was asked with: its state and each outcome, never a value.
           const bring = await secrets.bringStatus?.(id);
           if (bring) return { bring };
+          const give = await secrets.giveStatus?.(id);
+          if (give) return { give };
           const receipt = await secrets.status(id);
           if (receipt) return receiptAnswer(receipt);
           // An ask answers by the id it was asked with: waiting, or how it ended, never a value.
@@ -1355,6 +1370,8 @@ export class AxiChannel {
             return { ask: { ask: request, state: "withdrawn" } };
           if (await secrets.cancelBring?.(request))
             return { bring: { bring: request, state: "withdrawn" } };
+          if (await secrets.cancelGive?.(request))
+            return { give: { give: request, state: "withdrawn" } };
           const receipt = await secrets.cancel(request);
           return receipt ? { receipt } : { unavailable: true };
         }

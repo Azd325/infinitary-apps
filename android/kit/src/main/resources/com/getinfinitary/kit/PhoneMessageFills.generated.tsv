@@ -6007,6 +6007,29 @@ secretsEnrollConfirmReason	device,home
 secretsEnrollHomeReason	device	
 secretsEnrollOnComputer	computer	
 secretsEnrollUse	device	
+secretsGiveAdded		
+secretsGiveAllow		
+secretsGiveArrivesAs		
+secretsGiveAsksHere		
+secretsGiveConfirm		
+secretsGiveConnection		
+secretsGiveFailed	connection,name	
+secretsGiveForgetHolds	connections	
+secretsGiveKeep		
+secretsGiveNoAllow		
+secretsGiveNoAllowUpdate		
+secretsGiveReplaces		
+secretsGiveReplacesValue	variable	
+secretsGiveSavedHeld	connections	
+secretsGiveSavedUpdated	connections	
+secretsGiveStays		
+secretsGiveStaysActions	actions	
+secretsGiveStaysChanges		
+secretsGiveStaysEvents	rules	
+secretsGiveStaysReads		
+secretsGiveTitle	connection,name	
+secretsGiveUsed		
+secretsGiveUsedValue		
 secretsHistoryExportTitle		
 secretsKeyOpenTitle		
 secretsKeySaveMessage		

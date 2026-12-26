@@ -1386,6 +1386,11 @@
     },
     {
       "from": "secrets",
+      "to": "integrations",
+      "why": "hands a kept secret to a connection's program"
+    },
+    {
+      "from": "secrets",
       "to": "orchestrator",
       "why": "escapes card text"
     },

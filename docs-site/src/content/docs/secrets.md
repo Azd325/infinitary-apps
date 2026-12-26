@@ -134,6 +134,15 @@ A request Infinitary makes for itself, not for a crewmate, keeps a card of its o
 A phone, Mac or Windows PC that approves for the computer where your first mate lives allows every ticked run with one press and one confirmation there, such as Face ID, Touch ID or Windows Hello, for this time or for each task.
 One whose Infinitary is older allows one ticked run per press.
 
+### When a connection needs one
+
+An MCP server that runs a program may need a key you already keep in Secrets.
+Ask your first mate to give it: Infinitary puts up a card naming the secret, the connection, its program and the variable the key arrives as.
+**Allow** asks you to confirm once, and the connection then gets the key at every start with no further question.
+What you had set to Always allow there stays, and you can add a new server with the same press.
+If the program does not start with the key, nothing changes.
+The connection keeps its own copy: **Replace** updates it there too, while **Forget** leaves it there until you remove the connection.
+
 ## Saved decisions
 
 Open **Access, history & recovery** under the list of secrets, then **Saved decisions**.

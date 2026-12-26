@@ -6013,6 +6013,29 @@ public enum PhoneMessages {
     public static func `secretsEnrollHomeReason`(`device`: String) -> String { PhoneWords.format("secretsEnrollHomeReason", [`device`]) }
     public static func `secretsEnrollOnComputer`(`computer`: String) -> String { PhoneWords.format("secretsEnrollOnComputer", [`computer`]) }
     public static func `secretsEnrollUse`(`device`: String) -> String { PhoneWords.format("secretsEnrollUse", [`device`]) }
+    public static func `secretsGiveAdded`() -> String { PhoneWords.format("secretsGiveAdded", []) }
+    public static func `secretsGiveAllow`() -> String { PhoneWords.format("secretsGiveAllow", []) }
+    public static func `secretsGiveArrivesAs`() -> String { PhoneWords.format("secretsGiveArrivesAs", []) }
+    public static func `secretsGiveAsksHere`() -> String { PhoneWords.format("secretsGiveAsksHere", []) }
+    public static func `secretsGiveConfirm`() -> String { PhoneWords.format("secretsGiveConfirm", []) }
+    public static func `secretsGiveConnection`() -> String { PhoneWords.format("secretsGiveConnection", []) }
+    public static func `secretsGiveFailed`(`connection`: String, `name`: String) -> String { PhoneWords.format("secretsGiveFailed", [`connection`, `name`]) }
+    public static func `secretsGiveForgetHolds`(`connections`: String) -> String { PhoneWords.format("secretsGiveForgetHolds", [`connections`]) }
+    public static func `secretsGiveKeep`() -> String { PhoneWords.format("secretsGiveKeep", []) }
+    public static func `secretsGiveNoAllow`() -> String { PhoneWords.format("secretsGiveNoAllow", []) }
+    public static func `secretsGiveNoAllowUpdate`() -> String { PhoneWords.format("secretsGiveNoAllowUpdate", []) }
+    public static func `secretsGiveReplaces`() -> String { PhoneWords.format("secretsGiveReplaces", []) }
+    public static func `secretsGiveReplacesValue`(`variable`: String) -> String { PhoneWords.format("secretsGiveReplacesValue", [`variable`]) }
+    public static func `secretsGiveSavedHeld`(`connections`: String) -> String { PhoneWords.format("secretsGiveSavedHeld", [`connections`]) }
+    public static func `secretsGiveSavedUpdated`(`connections`: String) -> String { PhoneWords.format("secretsGiveSavedUpdated", [`connections`]) }
+    public static func `secretsGiveStays`() -> String { PhoneWords.format("secretsGiveStays", []) }
+    public static func `secretsGiveStaysActions`(`actions`: String) -> String { PhoneWords.format("secretsGiveStaysActions", [`actions`]) }
+    public static func `secretsGiveStaysChanges`() -> String { PhoneWords.format("secretsGiveStaysChanges", []) }
+    public static func `secretsGiveStaysEvents`(`rules`: String) -> String { PhoneWords.format("secretsGiveStaysEvents", [`rules`]) }
+    public static func `secretsGiveStaysReads`() -> String { PhoneWords.format("secretsGiveStaysReads", []) }
+    public static func `secretsGiveTitle`(`connection`: String, `name`: String) -> String { PhoneWords.format("secretsGiveTitle", [`connection`, `name`]) }
+    public static func `secretsGiveUsed`() -> String { PhoneWords.format("secretsGiveUsed", []) }
+    public static func `secretsGiveUsedValue`() -> String { PhoneWords.format("secretsGiveUsedValue", []) }
     public static func `secretsHistoryExportTitle`() -> String { PhoneWords.format("secretsHistoryExportTitle", []) }
     public static func `secretsKeyOpenTitle`() -> String { PhoneWords.format("secretsKeyOpenTitle", []) }
     public static func `secretsKeySaveMessage`() -> String { PhoneWords.format("secretsKeySaveMessage", []) }
@@ -16186,6 +16209,29 @@ extension PhoneWords {
         "secretsEnrollHomeReason": ["device"],
         "secretsEnrollOnComputer": ["computer"],
         "secretsEnrollUse": ["device"],
+        "secretsGiveAdded": [],
+        "secretsGiveAllow": [],
+        "secretsGiveArrivesAs": [],
+        "secretsGiveAsksHere": [],
+        "secretsGiveConfirm": [],
+        "secretsGiveConnection": [],
+        "secretsGiveFailed": ["connection", "name"],
+        "secretsGiveForgetHolds": ["connections"],
+        "secretsGiveKeep": [],
+        "secretsGiveNoAllow": [],
+        "secretsGiveNoAllowUpdate": [],
+        "secretsGiveReplaces": [],
+        "secretsGiveReplacesValue": ["variable"],
+        "secretsGiveSavedHeld": ["connections"],
+        "secretsGiveSavedUpdated": ["connections"],
+        "secretsGiveStays": [],
+        "secretsGiveStaysActions": ["actions"],
+        "secretsGiveStaysChanges": [],
+        "secretsGiveStaysEvents": ["rules"],
+        "secretsGiveStaysReads": [],
+        "secretsGiveTitle": ["connection", "name"],
+        "secretsGiveUsed": [],
+        "secretsGiveUsedValue": [],
         "secretsHistoryExportTitle": [],
         "secretsKeyOpenTitle": [],
         "secretsKeySaveMessage": [],

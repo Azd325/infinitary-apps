@@ -336,6 +336,7 @@ const RECORDED_ANSWER_TOOLS = new Set([
   "integrations",
   "use_integration",
   "ask_secret",
+  "give_secret",
   "say_on_call",
 ]);
 

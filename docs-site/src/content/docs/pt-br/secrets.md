@@ -134,6 +134,15 @@ Um pedido que o Infinitary faz para si mesmo, e não para um tripulante, fica co
 Um celular, Mac ou PC com Windows que aprova pelo computador onde seu imediato mora permite todas as execuções marcadas com um toque e uma confirmação nele, como Face ID, Touch ID ou Windows Hello, desta vez ou em cada tarefa.
 Um aparelho com uma versão mais antiga do Infinitary permite uma execução marcada a cada toque.
 
+### Quando uma conexão precisa de um {#when-a-connection-needs-one}
+
+Um servidor MCP que executa um programa pode precisar de uma chave que você já guarda em Segredos.
+Peça ao seu imediato para dá-la: o Infinitary mostra um cartão com o segredo, a conexão, o programa dela e a variável em que a chave chega.
+**Permitir** pede que você confirme uma vez, e a conexão passa a receber a chave em cada início sem mais perguntas.
+O que você tinha ali em Sempre permitir continua, e você pode adicionar um novo servidor com o mesmo toque.
+Se o programa não iniciar com a chave, nada muda.
+A conexão guarda a própria cópia: **Substituir** a atualiza ali também, enquanto **Esquecer** a deixa ali até você remover a conexão.
+
 ## Decisões salvas {#saved-decisions}
 
 Abra **Acesso, histórico e recuperação** abaixo da lista de segredos e depois **Decisões salvas**.

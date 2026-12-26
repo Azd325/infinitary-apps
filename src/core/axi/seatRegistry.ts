@@ -216,6 +216,7 @@ export const SEAT_COMMANDS = [
     integrations: "integrations",
     "use-integration": "use_integration",
     "ask-secret": "ask_secret",
+    "give-secret": "give_secret",
     "say-on-call": "say_on_call",
     correction: "correction_case",
   }),

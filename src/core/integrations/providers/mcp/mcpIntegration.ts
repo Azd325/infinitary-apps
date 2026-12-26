@@ -43,6 +43,7 @@ import {
 } from "../../binding";
 import { type HeldReason, serverBlockedWords, toolDeniedWords } from "../../heldWords";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
+import { mcpCommandSwap } from "./commandSwap";
 import {
   followsLoopbackRule,
   guardedMcpFetch,
@@ -72,7 +73,7 @@ import {
   McpRunsError,
   mcpService,
   parseRuns,
-  runsWithKeys,
+  runsWithKey,
   STAYS_ON_LINE,
   serverFacts,
 } from "./runs";
@@ -744,6 +745,25 @@ export function mcpIntegration(
     ...(credits.has(server.id) ? { outOfCredits: true as const } : {}),
   });
 
+  const { editLine, giveKey, keyPlace } = mcpCommandSwap<Link>({
+    keys: () => options.keys,
+    keepValues,
+    forgetKept,
+    policyRefusal,
+    editing,
+    adding,
+    runsLength: RUNS_LENGTH,
+    connect,
+    serverOf,
+    save: (current, patch) =>
+      save(servers.map((entry) => (entry === current ? { ...entry, ...patch } : entry))),
+    replaceLink: (id, link) => {
+      const stopped = stop(id);
+      installLink(id, link);
+      return stopped;
+    },
+  });
+
   const binding: IntegrationBinding & {
     moveKeys: () => Promise<void>;
     policyChanged: () => Promise<void>;
@@ -761,7 +781,7 @@ export function mcpIntegration(
       return out;
     },
 
-    add: async (input, claim, signIn) => {
+    add: async (input, claim, signIn, key) => {
       const { name, runs: typed } = integrationMcpAddSchema.parse(input);
       // The id is held before anything waits, so an overlapping addition takes another.
       const id = freeId(name, servers, claim);
@@ -775,6 +795,13 @@ export function mcpIntegration(
           throw new McpConnectError(
             "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
           );
+        // A kept secret goes only to a program, and never beside a value typed on its line.
+        if (
+          key &&
+          (parsed.kind !== "program" ||
+            Object.keys(parsed.env).some((name) => !STAYS_ON_LINE.has(name)))
+        )
+          throw new McpConnectError(m.integrationsMcpEditUnavailable());
         // Before its keys are kept or anything is reached.
         const refused = policyRefusal(typed);
         if (refused) throw new McpConnectError(refused);
@@ -792,7 +819,14 @@ export function mcpIntegration(
       try {
         let runs = typed;
         const keys = options.keys;
-        if (keys?.shown()) {
+        if (key) {
+          const ref = await key.keep(`${name}: ${key.variable}`);
+          if (!ref) throw new McpConnectError(m.integrationsMcpEditSecretsLocked());
+          kept = [ref];
+          runs = runsWithKey(typed, key.variable, ref);
+          if (runs.length > RUNS_LENGTH) throw new McpConnectError(m.integrationsMcpEditTooLong());
+          adding.set(id, { name, runs });
+        } else if (keys?.shown()) {
           const moved = await keepValues(keys, name, typed);
           if (!moved)
             throw new McpConnectError(
@@ -894,63 +928,15 @@ export function mcpIntegration(
         if (!Object.hasOwn(earlier.keys, name) || earlier.keys[name] !== ref)
           throw new McpConnectError(m.integrationsMcpEditForeignKey());
 
-      // The candidate has its own broker identity; probing it cannot replace the live link.
-      const candidateId = randomUUID();
       const line = [before.runs.trim().slice(0, earlier.assignmentsEnd), typed]
         .filter(Boolean)
         .join(" ");
-      const keys = options.keys;
-      // Before its keys are kept or the candidate starts.
-      const refused = policyRefusal(line);
-      if (refused) throw new McpConnectError(refused);
-      editing.set(id, candidateId);
-      adding.set(candidateId, { name: before.name, runs: line });
-      let kept: string[] = [];
-      let link: Link | undefined;
-      try {
-        const parsed = parseRuns(line);
-        const needsSecrets =
-          parsed.kind === "program" &&
-          Object.keys(parsed.env).some((key) => !STAYS_ON_LINE.has(key));
-        const moved =
-          needsSecrets && keys?.shown() ? await keepValues(keys, before.name, line) : undefined;
-        if (needsSecrets && !moved) throw new McpConnectError(m.integrationsMcpEditSecretsLocked());
-        kept = moved?.kept ?? [];
-        const runs = moved?.runs ?? runsWithKeys(line, {});
-        if (runs.length > RUNS_LENGTH) throw new McpConnectError(m.integrationsMcpEditTooLong());
-        if (runs === before.runs) return;
-        adding.set(candidateId, { name: before.name, runs });
-        link = await connect({ id: candidateId, name: before.name, runs });
-        const discovered = await listed(link.client);
-        const current = serverOf(id);
-        if (current.runs !== before.runs || editing.get(id) !== candidateId)
-          throw new McpConnectError(m.integrationsMcpEditChanged());
-        const lists = takeLists(link, discovered, current);
-        commit(() =>
-          save(
-            servers.map((entry) =>
-              entry === current ? { ...entry, runs, health: "ok", ...lists } : entry,
-            ),
-          ),
-        );
-        const stopped = stop(id);
-        installLink(id, link);
-        link = undefined;
-        kept = [];
-        await stopped;
-        if (keys) await forgetKept(keys, Object.values(earlier.keys));
-      } catch (error) {
-        // A candidate can print its environment before it answers.
-        throw error instanceof McpConnectError || error instanceof McpRunsError
-          ? error
-          : new McpConnectError(m.integrationsMcpEditCannotConnect());
-      } finally {
-        await link?.client.close().catch(() => undefined);
-        adding.delete(candidateId);
-        if (editing.get(id) === candidateId) editing.delete(id);
-        if (keys && kept.length > 0) await forgetKept(keys, kept);
-      }
+      await editLine(before, line, commit);
     },
+
+    giveKey,
+    keyPlace,
+    heldKeys: (id) => [...(namedRefs([serverOf(id)]) ?? [])],
 
     signInAgain: async (id, handle) => {
       const server = serverOf(id);

@@ -361,7 +361,22 @@ A voice whose provider names no turns (Gemini Live and Nova Sonic, which send no
 A confirm that finds anything else refuses and drops the arm, and so does any other press, a different card in front, a new version of the card, or the call's end; the light goes out with it.
 A window whose connection does not list `call-voice-held-presses` cannot light the button, so the voice's press of a held button there stays refused.
 
-Some buttons stay the person's own click even after a spoken yes, and the voice's press is refused at once (`clickOnlyForVoice`, `src/core/orchestrator/voiceClickOnly.ts`): Always allow, on an integration's ask or a Secrets use, Yes, make it standing, and a press with a reader row's From now on ticked, which grant beyond this card; a merge past the branch rules; a Run in Terminal step; Keep and Bring into Secrets, which take typed values; and any open other than a task's browser, since no window would receive it.
+Some buttons stay the person's own click even after a spoken yes,
+and the voice's press is refused at once (`clickOnlyForVoice`,
+`src/core/orchestrator/voiceClickOnly.ts`):
+Always allow,
+on an integration's ask or a Secrets use,
+a Secrets give's Allow,
+Yes,
+make it standing,
+and a press with a reader row's From now on ticked,
+which grant beyond this card;
+a merge past the branch rules;
+a Run in Terminal step;
+Keep and Bring into Secrets,
+which take typed values;
+and any open other than a task's browser,
+since no window would receive it.
 `CardActions.act` refuses the same list for source `voice`, whatever path the press took.
 A browser hand-off the voice pressed opens in the window holding the call,
 or in the card overlay's panel while that names its card (`browser` on `inf:call:live`;

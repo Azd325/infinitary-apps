@@ -134,6 +134,15 @@ Una petición que Infinitary hace para sí mismo, no para un tripulante, conserv
 Un teléfono, una Mac o una PC con Windows que aprueba por la computadora donde vive tu primer oficial permite todas las ejecuciones marcadas con una pulsación y una confirmación en ella, como Face ID, Touch ID o Windows Hello, para esta vez o para cada tarea.
 Uno con una versión anterior de Infinitary permite una ejecución marcada por cada pulsación.
 
+### Cuando una conexión necesita uno {#when-a-connection-needs-one}
+
+Un servidor MCP que ejecuta un programa puede necesitar una clave que ya guardas en Secretos.
+Pide a tu primer oficial que se la dé: Infinitary muestra una tarjeta con el secreto, la conexión, su programa y la variable en la que llega la clave.
+**Permitir** te pide confirmar una vez, y desde entonces la conexión recibe la clave en cada inicio sin más preguntas.
+Lo que tenías allí en Permitir siempre se mantiene, y puedes añadir un servidor nuevo con la misma pulsación.
+Si el programa no se inicia con la clave, nada cambia.
+La conexión guarda su propia copia: **Reemplazar** la actualiza también allí, mientras que **Olvidar** la deja allí hasta que elimines la conexión.
+
 ## Decisiones guardadas {#saved-decisions}
 
 Abre **Acceso, historial y recuperación** debajo de la lista de secretos, y luego **Decisiones guardadas**.

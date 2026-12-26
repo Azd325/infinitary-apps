@@ -26,6 +26,22 @@ export type BrokerFacts = {
    * checked. Each secret goes in the variable that names it in `secrets`.
    */
   program?: ProgramFacts;
+  /** The secret goes to a connection for good, not to one request (`SecretBroker.handsOver`). */
+  give?: GiveFacts;
+};
+
+/** What a give's card shows and its Allow covers (docs/secrets.md, "Handing a kept secret to a connection"). */
+export type GiveFacts = {
+  connection: string;
+  /** The program and its arguments, as the connection's line has them, with the PATH word that decides which program it is. */
+  program: string;
+  variable: string;
+  /** The connection is added with this press. */
+  adds: boolean;
+  /** The variable gets another key now, which this one replaces. */
+  replaces: boolean;
+  /** What the captain allowed for good on the connection, which this press keeps. */
+  keeps: { actions: string[]; groups: string[]; events: string[] };
 };
 
 /** A program's checked start (docs/secrets.md, "Programs that keep running"). */
@@ -83,14 +99,30 @@ export type SecretBroker = {
    * offers Forget on one left over.
    */
   keeps?: { consumer: SecretConsumer; named(): readonly string[] | undefined };
+  /**
+   * The adapter keeps a copy of a secret the crew can see for one connection
+   * (`SecretGives.broker`), so every use asks, Always allowed included, and its
+   * approval stands on its own secret and target, not on other secrets'
+   * writes, while it waits.
+   */
+  handsOver?: true;
   prepare(input: BrokerInput): Promise<PreparedBroker | undefined>;
 };
 
 export type PreparedBroker = {
   facts: BrokerFacts;
-  run(values: Readonly<Record<string, Buffer>>): Promise<unknown>;
+  /** Whether what the facts describe still stands, read again with the use's other checks. */
+  stands?(): boolean;
+  /** `versions` names the version of each secret the values are, by reference; the protected owner always gives it. */
+  run(
+    values: Readonly<Record<string, Buffer>>,
+    versions?: Readonly<Record<string, number>>,
+  ): Promise<unknown>;
   dispose?(): Promise<void>;
 };
+
+/** Thrown by an adapter's `run` that knows it left everything as it was, so its use ended with no effect. */
+export class NothingChanged extends Error {}
 
 /** A changed submitted body under the same intent never executes a second operation. */
 export function brokerInputDigest(input: BrokeredUse): string {

@@ -4,6 +4,7 @@ import type { RestartLock } from "@shared/channels/secrets";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { type RecoveryAnswer, type RecoveryAsk, recoveryOperation } from "@shared/recoveryWindow";
+import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { secretName as nameOf } from "@shared/secretNames";
 import {
   type PairedCopyAnswer,
@@ -63,6 +64,12 @@ import {
   SIGNED_SECRET_SETTINGS,
   SIGNED_SECRET_UPKEEP,
 } from "./fromAWindow";
+import {
+  type GiveConnections,
+  type SecretGiveEnded,
+  type SecretGiveRequest,
+  SecretGives,
+} from "./give";
 import { type HistoryItem, lastUseOf } from "./journal";
 import { allowedKept, withoutKept } from "./keptDecisions";
 import {
@@ -82,6 +89,7 @@ import { SecretRemoteDecisions } from "./remoteDecisions";
 import { stopDevice } from "./removalQuestion";
 import {
   cutOffTasks,
+  intentGive,
   intentTask,
   type SecretUseConsent,
   taskIntent,
@@ -100,9 +108,11 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
+import { copiesOf } from "./secretGiveCopies";
 import { type SealHost, SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities } from "./settingsUseView";
 import { SecretUseOffers } from "./useOffers";
+import type { VaultEntry } from "./vault";
 
 export type SecretsSettingsOptions = {
   /** Waited on before a secret is used, which cannot be taken back (docs/devices.md). */
@@ -155,6 +165,17 @@ export type SecretsSettingsOptions = {
    * task or the first mate (null), hears once through its inbox, never a value.
    */
   asked?: (task: string | null, ended: SecretAskEnded) => void;
+  /** The connections a kept secret can be handed to; absent until integrations stand. */
+  connections?: () => GiveConnections | undefined;
+  /** The event rules listening to a connection, by its reference, as a person reads each. */
+  listening?: (connection: string) => string[];
+  /**
+   * A give ended (docs/secrets.md, "Handing a kept secret to a connection"):
+   * its asker, a task or the first mate (null), hears once, never a value.
+   */
+  gave?: (task: string | null, ended: SecretGiveEnded) => void;
+  /** An allowed give that left the connection as it was, which the feed says by name. */
+  notGiven?: (secret: string, connection: string) => void;
   /** Whether an asking task is still open: a closed task's ask keeps nothing. */
   taskOpen?: (task: string) => boolean;
   /** Whether the task closed at or after `since`, even if it is open again (`TaskService.closedSince`). */
@@ -221,6 +242,7 @@ export class SecretsSettings {
   private viewEpoch = 0;
   private readonly asks: SecretAsks;
   private readonly appServices: SecretAppServices;
+  private readonly gives: SecretGives;
   private readonly usesElsewhere: SecretUsesElsewhere;
   private readonly recovery: SecretsRecovery;
   private readonly remoteDecisions: SecretRemoteDecisions;
@@ -269,6 +291,17 @@ export class SecretsSettings {
       offerUse: (owner, request) => this.useOffers.offerUse(owner, request),
       deciding: this.offers.deciding,
     });
+    this.gives = new SecretGives({
+      options: {
+        ...this.options,
+        notGiven: (secret, connection) => void this.notGiven(secret, connection),
+      },
+      ready: () => this.ready(),
+      offerUse: (owner, request) => this.useOffers.offerUse(owner, request),
+      keepHidden: (input) => this.appServices.keepHidden(input),
+      requesters: this.requesters,
+    });
+    this.appServices.registerBroker(this.gives.broker());
     this.enrollments = new SecretEnrollments({
       owner: async () => (await this.ready())?.protected,
       offering: (group) => this.offers.offering(group),
@@ -421,6 +454,7 @@ export class SecretsSettings {
         await opened.protected.endClosedTaskAllowances(
           (task, since) => !open(task) || this.options.taskClosedSince?.(task, since) === true,
         );
+      this.gives.cutOff(opened.protected.cutOff());
       await this.appServices.sweepUnnamed(opened);
       return this.owner;
     } finally {
@@ -433,6 +467,7 @@ export class SecretsSettings {
     if (receipt.state !== "waiting" && receipt.state !== "executing") {
       this.useOffers.ended(receipt);
       this.appServices.ending.get(receipt.request)?.(receipt);
+      this.gives.ended({ ...receipt, state: receipt.state });
       for (const task of this.requesters.ended(receipt.request)) {
         this.options.settled?.(task, { ...receipt, state: receipt.state });
       }
@@ -704,7 +739,10 @@ export class SecretsSettings {
     lastTask?: string;
   } {
     if (!item) return { lastRequest: null };
-    const task = this.requesters.first(item.request) ?? intentTask(item.intent);
+    const task =
+      this.requesters.first(item.request) ??
+      intentTask(item.intent) ??
+      intentGive(item.intent)?.task;
     const title = task ? this.options.taskTitle?.(task) : undefined;
     return {
       lastRequest: item.requestedAt,
@@ -755,7 +793,9 @@ export class SecretsSettings {
               })
             : undefined;
         if (written) {
-          this.message = SECRETS_WORDS.saved;
+          this.message = replacing
+            ? await this.savedWords(owner, written.ref, written.version)
+            : SECRETS_WORDS.saved;
           saved = { ref: written.ref, version: written.version };
           // Saving the value never grants access. A view signs a separate proposal after the write.
           if (
@@ -795,6 +835,28 @@ export class SecretsSettings {
     }
     const view = await this.view();
     return saved ? { ...view, saved } : view;
+  }
+
+  /** Saved, with the connections the replaced secret went on to and any that kept the earlier value. */
+  private async savedWords(owner: Owner, ref: string, version: number): Promise<string> {
+    const { updated, held } = this.holders(await owner.protected.metadata(), ref, version);
+    return SECRET_GIVE_WORDS.saved(updated, held, SECRETS_WORDS.saved);
+  }
+
+  /** The connections holding a copy of this secret, by name, by whether the copy is of this version. */
+  private holders(
+    entries: readonly VaultEntry[],
+    ref: string,
+    version: number,
+  ): { updated: string[]; held: string[] } {
+    const copies = copiesOf(entries, ref);
+    const named = (current: boolean) => {
+      const refs = copies
+        .filter((copy) => (copy.source.version === version) === current)
+        .map((copy) => copy.ref);
+      return (this.options.connections?.()?.holding(refs) ?? []).map((one) => one.name);
+    };
+    return { updated: named(true), held: named(false) };
   }
 
   async action(
@@ -932,12 +994,17 @@ export class SecretsSettings {
         );
         // A window on another computer names the first mate's, where the secret is kept.
         const there = fromAnotherWindow() ? (this.options.homeName?.() ?? HOME.the) : undefined;
+        const { updated, held } = entry
+          ? this.holders(entries, entry.ref, entry.version)
+          : { updated: [], held: [] };
+        const holders = [...new Set([...updated, ...held])];
+        const holds = holders.length > 0 ? [SECRET_GIVE_WORDS.forgetHolds(holders)] : [];
         if (entry)
           this.offers.askInPlace(
             `forget-${entry.ref}`,
             { kind: "forget", ref: entry.ref },
             SECRET_QUESTION_WORDS.forgetTitle(nameOf(identitiesOf(entries), entry.ref)),
-            SECRET_QUESTION_WORDS.forgetLines(there),
+            [...SECRET_QUESTION_WORDS.forgetLines(there), ...holds],
             {
               confirm: {
                 label: SECRET_QUESTION_WORDS.forget,
@@ -1103,6 +1170,11 @@ export class SecretsSettings {
     return m.settingsSecretsOnlyThere({ mac: this.options.homeName?.() ?? HOME.the });
   }
 
+  private async notGiven(secret: string, connection: string): Promise<void> {
+    const owner = await this.ready().catch(() => undefined);
+    if (owner) this.options.notGiven?.(await this.namesOf(owner, [secret]), connection);
+  }
+
   /** The names Settings shows for these secrets, as one list for a feed line. */
   private async namesOf(owner: Owner, refs: readonly string[]): Promise<string> {
     const identities = await savedIdentities(owner);
@@ -1251,6 +1323,9 @@ export class SecretsSettings {
       ask: (input: SecretAskInput) => this.askToKeep(context.task, input),
       cancelAsk: (id: string) => this.cancelAsk(context.task, id),
       askStatus: (id: string) => this.asks.askStatus(context.task, id),
+      give: (input) => this.gives.ask(context.task, input),
+      giveStatus: (id) => this.gives.status(context.task, id),
+      cancelGive: (id) => this.gives.cancel(context.task, id),
       cancel: async (request: string) => {
         const owner = await this.ready();
         // The caller receives its cancellation directly; other requesters still need the result.
@@ -1285,7 +1360,8 @@ export class SecretsSettings {
 
   /**
    * A task's ask to keep a secret from a computer that runs work, or its
-   * withdrawal (docs/secrets.md, "Asking to keep a secret"): the same ask as
+   * withdrawal (docs/secrets.md, "Asking to keep a secret"), and its gives
+   * ("Handing a kept secret to a connection"): the same ask as
    * one from here, keyed by the task, raised on this computer's own card. The
    * task is the work route's own, never the request's words, and whether the
    * captain kept it reaches that task's inbox once.
@@ -1293,6 +1369,13 @@ export class SecretsSettings {
   async askElsewhere(task: string, input: PlacedSecretAskInput): Promise<PlacedSecretAskAnswer> {
     if (input.op === "cancel") return { withdrawn: this.cancelAsk(task, input.id) };
     if (input.op === "status") return { status: this.asks.askStatus(task, input.id) ?? null };
+    if (input.op === "give") {
+      const { op: _op, ...give } = input;
+      return { give: await this.gives.ask(task, give) };
+    }
+    if (input.op === "give-status")
+      return { giveStatus: this.gives.status(task, input.id) ?? null };
+    if (input.op === "give-cancel") return { withdrawn: await this.gives.cancel(task, input.id) };
     const { op: _op, ...ask } = input;
     return { ask: await this.askToKeep(task, ask) };
   }
@@ -1302,6 +1385,9 @@ export class SecretsSettings {
       restartLocked: () => !!this.lockedStart,
       ask: (input: SecretAskInput) => this.askToKeep(null, input),
       cancel: (id: string) => this.cancelAsk(null, id),
+      give: (input: SecretGiveRequest) => this.gives.ask(null, input),
+      cancelGive: (id: string) => this.gives.cancel(null, id),
+      giveCard: (id: string) => this.gives.card(id),
     };
   }
 

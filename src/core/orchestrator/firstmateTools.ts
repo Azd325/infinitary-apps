@@ -1022,14 +1022,17 @@ export function buildFirstmateTools(
           });
         })
       : []),
-    // Asking to keep a secret: Infinitary's own card is what the turn did.
+    // Asking to keep or give a secret: Infinitary's own card is what the turn did.
     ...(host.options.secretAsks
-      ? createSecretTools(host.options.secretAsks, (askId) =>
+      ? createSecretTools(host.options.secretAsks, (id, tool) =>
           host.noteDelivery({
             outcome: "action",
             kind: "card",
-            tool: "ask_secret",
-            ref: secretAskCardId(null, askId),
+            tool,
+            ref:
+              tool === "ask_secret"
+                ? secretAskCardId(null, id)
+                : host.options.secretAsks?.giveCard?.(id),
           }),
         )
       : []),

@@ -740,7 +740,7 @@ export async function startPhoneHome(
     startPolicy: "on-request",
   });
   const backgroundWaits = phoneBackgroundWaits(core);
-  const secretUses = phoneSecretUses(core, task.id, root, within);
+  const secretUses = phoneSecretUses(core, task.id, root, SECRET_TOKEN, within);
   const token = randomBytes(24).toString("hex");
   let changed = 0;
   let boardTasks = 0;

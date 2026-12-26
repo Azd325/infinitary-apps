@@ -183781,6 +183781,93 @@
                       "id"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "give"
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "secret": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "to": {
+                        "type": "object",
+                        "properties": {
+                          "connection": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "variable": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "runs": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "connection",
+                          "variable"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "reason",
+                      "secret",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "give-status"
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "give-cancel"
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -184018,6 +184105,123 @@
             },
             "required": [
               "status"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "give": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "give": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "given",
+                          "not-given",
+                          "failed",
+                          "changed",
+                          "withdrawn",
+                          "unknown"
+                        ]
+                      },
+                      "secret": {
+                        "type": "string"
+                      },
+                      "connection": {
+                        "type": "string"
+                      },
+                      "variable": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "give",
+                      "state"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "give": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string",
+                        "const": "unavailable"
+                      },
+                      "refused": {
+                        "type": "string"
+                      },
+                      "help": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "give",
+                      "state",
+                      "refused",
+                      "help"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "give"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "giveStatus": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "give": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "given",
+                          "not-given",
+                          "failed",
+                          "changed",
+                          "withdrawn",
+                          "unknown"
+                        ]
+                      },
+                      "secret": {
+                        "type": "string"
+                      },
+                      "connection": {
+                        "type": "string"
+                      },
+                      "variable": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "give",
+                      "state"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "giveStatus"
             ]
           }
         ]

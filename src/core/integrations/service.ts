@@ -48,6 +48,7 @@ import {
   type IntegrationAnswer,
   type IntegrationCaller,
   type IntegrationConfirmed,
+  type IntegrationKeyGiven,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type PanelCaller,
@@ -77,6 +78,7 @@ import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
+import { KeyHandOver } from "./keyHandOver";
 import { KEYS_NOT_READY_WORDS } from "./keysReady";
 import { mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { assertNameFree, CONNECTION_REF, unknownName } from "./nameRefusals";
@@ -153,6 +155,7 @@ export class IntegrationsService {
   private readonly keeps: IntegrationPlaceKeeps;
   private readonly grants: PanelGrants;
   private readonly consent: CallConsent;
+  readonly keyHandOver: KeyHandOver;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
@@ -169,6 +172,12 @@ export class IntegrationsService {
       find: (name, rows, pinning) => this.find(name, rows, pinning),
       nameKey: (name) => this.names.nameKey(name),
       nameOf: (row) => this.viewOf(row).name,
+    });
+    this.keyHandOver = new KeyHandOver(options, this.names, this.useOn, {
+      rows: () => this.rows(),
+      find: (name, rows, caller) => this.find(name, rows, false, caller),
+      add: (kind, input, key) => this.add(kind, input, false, undefined, undefined, key),
+      changed: () => this.changed(),
     });
   }
 
@@ -1146,6 +1155,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     attempt?: string,
     /** The app the person registered there, or another row's kept one, for a sign-in that registers none itself. */
     app?: IntegrationAppChoice,
+    /** A kept secret handed to the program as it is added (`KeyHandOver`). */
+    key?: IntegrationKeyGiven,
   ) {
     const binding = this.options.bindings.find((entry) => entry.kind === kind);
     if (!binding?.add)
@@ -1175,6 +1186,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           return true;
         },
         waiting && app ? { ...waiting.handle, app } : waiting?.handle,
+        key,
       );
     } catch (error) {
       const ended = waiting?.ended();

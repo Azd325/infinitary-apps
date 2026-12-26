@@ -169,6 +169,7 @@ Infinitary moves the key into [Secrets](/secrets/), and the line keeps only a re
 The server gets the key each time it starts, without asking you.
 Your first mate and your crew never see it.
 Removing the server forgets its keys.
+If the key is already in Secrets, ask your first mate to [give it to the server](/secrets/#when-a-connection-needs-one) instead.
 
 To change a local server’s command, open the menu at the end of its row, choose **Edit command**, then **Save**.
 Infinitary keeps the saved keys, checks the new program’s actions, and clears previous approvals only once the new program answers.
