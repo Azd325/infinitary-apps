@@ -39,6 +39,8 @@ import type {
   LiveVoiceSettings,
   VoiceMovePlace,
 } from "../src/shared/liveVoice.ts";
+import type * as LiveVoiceStyle from "../src/shared/liveVoiceStyle.ts";
+import type { LiveVoiceStyleSettings } from "../src/shared/liveVoiceStyle.ts";
 import type * as SignIns from "./live-voice/signIns.ts";
 import type { VOICE_MOVE_REFUSALS as MoveRefusals } from "../src/shared/voiceMoves.ts";
 import { entries } from "./entries.ts";
@@ -50,7 +52,8 @@ import {
   type SpokenCall,
   type SpokenRequest,
 } from "./live-voice/calls.ts";
-import { calibrate, chatJudge, type Judge } from "./live-voice/judge.ts";
+import { claudeAsk } from "./live-voice/claudeJudge.ts";
+import { calibrate, chatJudge, type Judge, modelJudge } from "./live-voice/judge.ts";
 import { JUDGE_CASES } from "./live-voice/judgeCases.ts";
 import { type PressRecord, type RequestRecord, scoreReplay, Verdicts } from "./live-voice/score.ts";
 import type { Voice } from "./live-voice/voice.ts";
@@ -69,6 +72,19 @@ const TURN_MS = 2_500;
 const REQUEST_MS = 25_000;
 /** How long after a result the voice may take to say it. */
 const RESULT_MS = 10_000;
+
+// Plain node cannot load the app's own modules, which import without file
+// extensions, so every value from them comes through the module runner.
+const runner = await openModuleRunner();
+const { DEFAULT_LIVE_VOICE_STYLE, liveVoiceKey, liveVoiceStyleAbilities } =
+  await runner.import<typeof LiveVoiceStyle>("/src/shared/liveVoiceStyle.ts");
+
+/** The styles a listed voice must pass at (docs/live-voice/replay-styles.md). */
+const STYLES = {
+  standard: DEFAULT_LIVE_VOICE_STYLE,
+  slower: { ...DEFAULT_LIVE_VOICE_STYLE, pace: "slower" },
+  longer: { ...DEFAULT_LIVE_VOICE_STYLE, wait: "longer" },
+} as const satisfies Record<string, LiveVoiceStyleSettings>;
 
 const OPTIONS = Object.fromEntries(
   await entries<{ type: "string" | "boolean" }>(join(import.meta.dirname, "live-voice/options")),
@@ -94,6 +110,28 @@ if (!flag("accounts") && (!text("out") || names.length === 0 || unknown)) {
   );
   process.exit(2);
 }
+const styleName = text("style") ?? "standard";
+if (!(styleName in STYLES)) {
+  console.error(`No style ${styleName}. Name --style from: ${Object.keys(STYLES).join(", ")}`);
+  process.exit(2);
+}
+const style = STYLES[styleName as keyof typeof STYLES];
+const speaker = text("speaker");
+const unspoken = speaker
+  ? names.find(
+      (name) =>
+        !liveVoiceStyleAbilities((VOICES[name] as Voice).pick).speakers.some(
+          (row) => row.id === speaker,
+        ),
+    )
+  : undefined;
+if (unspoken) {
+  console.error(`${unspoken} has no speaker ${speaker}.`);
+  process.exit(2);
+}
+/** The style row a voice's sessions read: the run's style, with its speaker for that voice. */
+const styleFor = (pick: LiveVoicePick): LiveVoiceStyleSettings =>
+  speaker ? { ...style, speakers: { [liveVoiceKey(pick)]: speaker } } : style;
 const out = text("out") ?? "";
 const speechFolder = text("speech") ?? join(out, "speech");
 const only = text("only")?.split(",").map((number) => `Call ${number.trim()}`);
@@ -112,11 +150,20 @@ delete process.env.OPENAI_API_KEY;
 delete process.env.GEMINI_API_KEY;
 /** Every key and sign-in token the run holds, so none is written out. */
 const secrets = new Set(Object.values(keys).filter((key): key is string => Boolean(key)));
+const claudeModel = text("judge-claude");
+const claudeJudge =
+  flag("test-call") || flag("accounts") || !claudeModel
+    ? undefined
+    : await claudeAsk(runner, claudeModel);
 const judge: Judge | undefined = flag("test-call") || flag("accounts")
   ? undefined
-  : chatJudge(keys, text("judge-model"));
+  : claudeJudge
+    ? modelJudge(claudeJudge.ask)
+    : chatJudge(keys, text("judge-model"));
 if (!flag("test-call") && !flag("accounts") && !judge) {
-  console.error("Name --judge-model, with OPENROUTER_API_KEY or OPENAI_API_KEY set, for the words judge");
+  console.error(
+    "Name --judge-claude <model> for the computer's own Claude sign-in, or --judge-model with OPENROUTER_API_KEY or OPENAI_API_KEY set, for the words judge",
+  );
   process.exit(2);
 }
 const withoutKeys = (text: string) =>
@@ -138,8 +185,6 @@ let placesNow: CardPlaces = { places: [], rows: [] };
     },
   },
 };
-
-const runner = await openModuleRunner();
 const signIns = await runner.import<typeof SignIns>("/scripts/live-voice/signIns.ts");
 const { defaultUserDataDir } = await runner.import<
   typeof import("./dispatch-corpus/userData.ts")
@@ -238,11 +283,16 @@ class ProtocolLog {
       /"(audio|delta|content)":\s*"([A-Za-z0-9+/=]{120,})"/g,
       (_all, field: string, audio: string) => `"${field}":"<audio, peak ${peak(audio)}>"`,
     );
-    this.lines.push(
-      withoutKeys(
-        `${((Date.now() - this.startedAt) / 1_000).toFixed(2)} ${way} ${short.slice(0, 1_500)}`,
-      ),
+    // Long text such as instructions and tool descriptions keeps its start and
+    // its end, where pace words go, so the fields after it in a setup or its
+    // echo stay on the line.
+    const brief = short.replace(
+      /"((?:[^"\\]|\\.){600,})"/g,
+      (_all, value: string) =>
+        `"${value.slice(0, 80)}…<${value.length - 480} characters>…${value.slice(-400)}"`,
     );
+    const at = ((Date.now() - this.startedAt) / 1_000).toFixed(2);
+    this.lines.push(withoutKeys(`${at} ${way} ${brief.slice(0, 8_000)}`));
   }
 
   watch<S extends Socket>(socket: S, rewrite: (message: string) => string = (same) => same): S {
@@ -375,7 +425,12 @@ function signInsFor(voice: Voice, log: ProtocolLog): ReturnType<typeof signIns.s
   );
 }
 
-function modelsFor(voice: Voice, log: ProtocolLog, usage: unknown[]): LiveVoiceModels {
+function modelsFor(
+  voice: Voice,
+  log: ProtocolLog,
+  usage: unknown[],
+  problems: string[],
+): LiveVoiceModels {
   const found = voice.key ? (keys[voice.key] ?? (standInUrl ? "stand-in" : undefined)) : "";
   if (found === undefined) throw new Error(`Set ${voice.key} first`);
   const key = found;
@@ -387,6 +442,13 @@ function modelsFor(voice: Voice, log: ProtocolLog, usage: unknown[]): LiveVoiceM
       getLiveVoice: () => settings,
       setLiveVoice: (next) => {
         settings = next;
+      },
+      getLiveVoiceStyle: () => styleFor(voice.pick),
+      // A provider that refused the style reopens at Standard, so the run
+      // would pass on Standard; the refusal fails the voice instead.
+      setLiveVoiceStyle: (next) => {
+        for (const [model, style] of Object.entries(next.refused ?? {}))
+          problems.push(`${model} refused ${JSON.stringify(style)}`);
       },
       getLiveVoiceRefusals: () => refusals,
       setLiveVoiceRefusals: (next) => {
@@ -979,7 +1041,7 @@ async function replay(name: string): Promise<void> {
   const records: RequestRecord[] = [];
   const judged = new Verdicts();
   const problems: string[] = [];
-  const models = modelsFor(voice, log, usage);
+  const models = modelsFor(voice, log, usage, problems);
   let testCall: unknown;
   try {
     const view = await models.set({ pick: voice.pick, approve: 1 });
@@ -999,7 +1061,7 @@ async function replay(name: string): Promise<void> {
     problems.push(error instanceof Error ? error.message : "failed");
   }
   const scored = scoreReplay(records, judged);
-  const score = { voice: name, testCall, problems, ...scored, usage, records };
+  const score = { voice: name, style: styleName, speaker: speaker ?? null, testCall, problems, ...scored, usage, records };
   const write = (kind: string, text: string) =>
     writeFileSync(join(out, `${name}.${kind}`), withoutKeys(text));
   write("score.json", `${JSON.stringify(score, null, 2)}\n`);
@@ -1044,5 +1106,6 @@ try {
       }
   }
 } finally {
+  claudeJudge?.close();
   await runner.close();
 }

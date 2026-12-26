@@ -1,7 +1,15 @@
 import { expect, it, vi } from "vitest";
+import { WebSocket } from "ws";
 import { CALL_SETUP, FINISHES_LAST, WORK_TOOL } from "../prompts/liveVoiceCall";
 import { GeminiVoiceStandIn } from "./geminiVoiceStandIn";
-import { openGeminiVoice, upsampler, type VoiceEvents } from "./voiceSession";
+import {
+  OPENAI_REALTIME,
+  openGeminiVoice,
+  openRealtimeVoice,
+  upsampler,
+  type VoiceEvents,
+} from "./voiceSession";
+import { VoiceStandIn } from "./voiceStandIn";
 
 /**
  * INF-13679: OpenAI's voices take speech at 24 kHz and the window sends it
@@ -126,5 +134,49 @@ it("declares a Gemini voice's flag that a request finishes the last one, and pas
   } finally {
     session.close();
     await standIn.stop();
+  }
+});
+
+// INF-16688's approved plan: a lasting "talk slower on calls" must reach work, which Gemini needs its own words for.
+it("gives a Gemini voice its own description of the work tool, and GPT-Realtime the shared one", async () => {
+  const gemini = new GeminiVoiceStandIn();
+  const realtime = new VoiceStandIn();
+  const quiet = () => {};
+  const events: VoiceEvents = {
+    audio: quiet,
+    cut: quiet,
+    heard: quiet,
+    said: quiet,
+    work: quiet,
+    usage: quiet,
+    closed: quiet,
+  };
+  const setup = CALL_SETUP;
+  const sessions = [
+    await openGeminiVoice({
+      url: await gemini.start(),
+      model: "gemini-3.8-live",
+      token: "one-session-token",
+      setup,
+      events,
+    }),
+    await openRealtimeVoice({
+      socket: new WebSocket(await realtime.start()),
+      dialect: OPENAI_REALTIME,
+      setup,
+      events,
+    }),
+  ];
+  try {
+    const opened = gemini.sessions[0]?.setup as {
+      tools: { functionDeclarations: { description: string }[] }[];
+    };
+    expect(opened.tools[0]?.functionDeclarations[0]?.description).toBe(WORK_TOOL.geminiDescription);
+    const update = realtime.received.find((message) => message.type === "session.update");
+    expect(update?.session).toMatchObject({ tools: [{ description: WORK_TOOL.description }] });
+  } finally {
+    for (const session of sessions) session.close();
+    await gemini.stop();
+    await realtime.stop();
   }
 });

@@ -120,6 +120,7 @@ export const PANEL_CHANGES = {
   "crew-slots-reset": true,
   "model-pins": true,
   "decision-model": true,
+  "live-voice-style": true,
   "refresh-usage": true,
   "account-rename": true,
   "account-pause": true,

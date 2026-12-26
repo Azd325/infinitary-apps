@@ -46,6 +46,7 @@
   "panelChangeIntegrationSettings": "Nastavení integrace",
   "panelChangeKeptJobCheck": "Zkontrolovat uloženou úlohu",
   "panelChangeLanguage": "Jazyk",
+  "panelChangeLiveVoiceStyle": "Jak zní hovory",
   "panelChangeModelPins": "Který model používá každý druh úkolu",
   "panelChangeModelsCheck": "Vyhledat nové modely",
   "panelChangeNoDelete": "Panel nikdy nic vašeho nemaže. Nic se nezměnilo.",

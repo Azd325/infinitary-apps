@@ -111,6 +111,18 @@ Your first pick from each provider shows what goes to it and who bills the call.
 Each pick then holds one short test call, and the model is kept only if that call works; if it is not kept, the line under it says why.
 **Calls off** at the top of the list forgets the pick.
 
+Under the voice you picked, **How it sounds** sets how calls sound:
+
+- **Voice**: one of that model's own voices. The first is the one calls used before.
+- **Pace**: Slower, Standard or Faster.
+- **Wait before answering**: Standard, or Longer if you pause mid-thought.
+
+At Standard, calls sound as they always did.
+A voice that has no setting for its speed is asked to keep the pace in its instructions, and a voice with no setting for how long it waits says so under its row.
+A change reaches a call already under way at its next pause, and you can also ask your first mate, for example "talk a bit slower on calls from now on".
+When you ask on a call, Gemini 4 Live sometimes says it will and changes nothing; for that voice, set **Pace** in Settings or type the request to your first mate.
+If a provider refuses a setting, the call goes on at Standard and the line under the voice says which setting it refused.
+
 To call, press the phone at the end of the empty message box, or press ⌥⌘C (Ctrl+Alt+C on Linux and Windows).
 While the call is on:
 

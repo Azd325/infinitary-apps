@@ -111,6 +111,18 @@ Tu primera elección de cada proveedor muestra qué se le envía y quién cobra 
 Después, cada elección hace una breve llamada de prueba, y el modelo solo se conserva si esa llamada funciona; si no se conserva, la línea de debajo dice por qué.
 **Llamadas desactivadas**, arriba de la lista, olvida la elección.
 
+Debajo de la voz que elegiste, **Cómo suena** define cómo suenan las llamadas:
+
+- **Voz**: una de las voces propias de ese modelo. La primera es la que usaban las llamadas hasta ahora.
+- **Ritmo**: Más lento, Estándar o Más rápido.
+- **Espera antes de responder**: Estándar, o Más larga si haces pausas a mitad de una idea.
+
+En Estándar, las llamadas suenan como siempre.
+A una voz que no tiene ajuste para su velocidad se le pide en sus instrucciones que mantenga el ritmo, y una voz sin ajuste para cuánto espera lo indica debajo de su fila.
+Un cambio llega a una llamada en curso en su siguiente pausa, y también puedes pedírselo a tu primer oficial, por ejemplo «a partir de ahora, habla un poco más despacio en las llamadas».
+Cuando lo pides en una llamada, Gemini 4 Live a veces dice que lo hará y no cambia nada; con esa voz, ajusta **Ritmo** en Ajustes o escríbele la petición a tu primer oficial.
+Si un proveedor rechaza un ajuste, la llamada sigue en Estándar y la línea debajo de la voz dice qué ajuste rechazó.
+
 Para llamar, presiona el icono de teléfono al final del cuadro de mensaje vacío, o presiona ⌥⌘C (Ctrl+Alt+C en Linux y Windows).
 Mientras dura la llamada:
 

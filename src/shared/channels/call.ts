@@ -8,6 +8,7 @@ import {
   liveVoiceSetSchema,
   liveVoiceViewSchema,
 } from "../liveVoice";
+import { liveVoiceStyleSetSchema } from "../liveVoiceStyle";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 const callIdSchema = z.string().min(1).max(64);
@@ -32,6 +33,18 @@ export const callChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([liveVoiceSetSchema]),
+    response: liveVoiceViewSchema,
+  },
+  /**
+   * How calls sound: the pace, the wait or one model's speaker
+   * (`src/shared/contract-changes/live-voice-style.md`). It changes no pick or
+   * approval, so it holds no test call; a call open now moves to it at its next pause.
+   */
+  "inf:settings:live-voice:style": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([liveVoiceStyleSetSchema]),
     response: liveVoiceViewSchema,
   },
   /** The person's own Gemini key, write-only: the answer is the list as it now stands. */

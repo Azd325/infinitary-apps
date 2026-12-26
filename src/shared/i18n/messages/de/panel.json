@@ -46,6 +46,7 @@
   "panelChangeIntegrationSettings": "Einstellungen einer Integration",
   "panelChangeKeptJobCheck": "Behaltenen Auftrag prüfen",
   "panelChangeLanguage": "Sprache",
+  "panelChangeLiveVoiceStyle": "Wie Anrufe klingen",
   "panelChangeModelPins": "Welches Modell jede Art von Aufgabe nutzt",
   "panelChangeModelsCheck": "Nach neuen Modellen suchen",
   "panelChangeNoDelete": "Ein Panel löscht nie etwas von dir. Nichts wurde geändert.",

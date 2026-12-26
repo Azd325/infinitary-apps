@@ -42,6 +42,11 @@ export class VoiceStandIn {
   refuseWith: number | undefined;
   /** Closes each session at its setup with this code instead of accepting it, as xAI does at a quota limit. */
   closeAtSetup: number | undefined;
+  /**
+   * Answers a setup whose session this picks with an error event, as OpenAI
+   * answers a field it does not take, and accepts any other.
+   */
+  refusesSetup: ((session: Record<string, unknown>) => boolean) | undefined;
   /** Answers typed words by speaking alone, never calling work, as a voice model without tool calls does. */
   speaksWithoutWork = false;
   /** How many more Live sessions let their opening words pass in silence, as GPT-Live sometimes does. */
@@ -270,6 +275,10 @@ export class VoiceStandIn {
     if (message.type === "session.update" || message.type === "session.start") {
       if (this.closeAtSetup) {
         socket.close(this.closeAtSetup);
+        return;
+      }
+      if (this.refusesSetup?.(message.session as Record<string, unknown>)) {
+        socket.send(JSON.stringify({ type: "error", error: { type: "invalid_request_error" } }));
         return;
       }
       const { input } = message.session as { input?: unknown[] };

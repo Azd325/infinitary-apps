@@ -217,6 +217,84 @@ export type LiveVoiceCheck = z.infer<typeof liveVoiceCheckSchema>;
  */
 export const liveVoicePickStateSchema = z.enum(["none", "ready", "unavailable"]);
 
+// ---- How it sounds (src/shared/liveVoiceStyle.ts) -------------------------
+
+export const LIVE_VOICE_PACES = ["slower", "standard", "faster"] as const;
+export const liveVoicePaceSchema = z.enum(LIVE_VOICE_PACES);
+export type LiveVoicePace = z.infer<typeof liveVoicePaceSchema>;
+
+/** No quicker step: a voice that answers early drops the end of a request, as GPT-Live 1.1 did. */
+export const LIVE_VOICE_WAITS = ["standard", "longer"] as const;
+export const liveVoiceWaitSchema = z.enum(LIVE_VOICE_WAITS);
+export type LiveVoiceWait = z.infer<typeof liveVoiceWaitSchema>;
+
+/** The one style word Google's guide gives each Gemini voice. */
+export const GEMINI_SPEAKER_STYLES = [
+  "bright",
+  "upbeat",
+  "informative",
+  "firm",
+  "excitable",
+  "youthful",
+  "breezy",
+  "easy-going",
+  "breathy",
+  "clear",
+  "smooth",
+  "gravelly",
+  "soft",
+  "even",
+  "mature",
+  "forward",
+  "friendly",
+  "casual",
+  "gentle",
+  "lively",
+  "knowledgeable",
+  "warm",
+] as const;
+export type GeminiSpeakerStyle = (typeof GEMINI_SPEAKER_STYLES)[number];
+
+/**
+ * One of a model's own voices. `languages` holds a BCP-47 tag, or several where
+ * the provider lists the voice under each; a polyglot voice names none.
+ */
+export const liveVoiceSpeakerSchema = z.strictObject({
+  id: z.string().min(1).max(80),
+  name: z.string().min(1).max(80),
+  style: z.enum(GEMINI_SPEAKER_STYLES).optional(),
+  languages: z.array(z.string().min(2).max(16)).max(4).optional(),
+});
+export type LiveVoiceSpeaker = z.infer<typeof liveVoiceSpeakerSchema>;
+
+export const LIVE_VOICE_STYLE_SETTINGS = ["speaker", "pace", "wait"] as const;
+export type LiveVoiceStyleSetting = (typeof LIVE_VOICE_STYLE_SETTINGS)[number];
+
+/**
+ * How it sounds as the live voice view carries it
+ * (`src/shared/contract-changes/live-voice-style.md`): the pace and wait
+ * every model shares, and for the pick its speakers, the chosen one (null
+ * for its standard one), what it takes, and the settings its provider
+ * refused, which its calls open without.
+ */
+export const liveVoiceStyleViewSchema = z.strictObject({
+  pace: liveVoicePaceSchema,
+  wait: liveVoiceWaitSchema,
+  pick: z
+    .strictObject({
+      source: liveVoiceSourceSchema,
+      model: z.string().min(1).max(160),
+      speakers: z.array(liveVoiceSpeakerSchema).max(100),
+      standard: z.string().min(1).max(80).nullable(),
+      speaker: z.string().min(1).max(80).nullable(),
+      pace: z.enum(["field", "words"]),
+      wait: z.boolean(),
+      refused: z.array(z.enum(LIVE_VOICE_STYLE_SETTINGS)).optional(),
+    })
+    .optional(),
+});
+export type LiveVoiceStyleView = z.infer<typeof liveVoiceStyleViewSchema>;
+
 export const liveVoiceViewSchema = z.strictObject({
   pick: liveVoicePickSchema.nullable(),
   state: liveVoicePickStateSchema,
@@ -238,6 +316,11 @@ export const liveVoiceViewSchema = z.strictObject({
    * `models` (`src/shared/contract-changes/live-voice-catalog.md`).
    */
   sources: z.array(liveVoiceCatalogSchema).optional(),
+  /**
+   * How it sounds. A home from before it sends none, and a view then shows
+   * no How it sounds (`src/shared/contract-changes/live-voice-style.md`).
+   */
+  style: liveVoiceStyleViewSchema.optional(),
 });
 export type LiveVoiceView = z.infer<typeof liveVoiceViewSchema>;
 

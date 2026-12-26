@@ -46,6 +46,7 @@
   "panelChangeIntegrationSettings": "Les réglages d’une intégration",
   "panelChangeKeptJobCheck": "Vérifier une tâche conservée",
   "panelChangeLanguage": "Langue",
+  "panelChangeLiveVoiceStyle": "Le son de la voix pendant les appels",
   "panelChangeModelPins": "Le modèle de chaque type de tâche",
   "panelChangeModelsCheck": "Rechercher de nouveaux modèles",
   "panelChangeNoDelete": "Un panneau ne supprime jamais rien qui vous appartient. Rien n’a été modifié.",

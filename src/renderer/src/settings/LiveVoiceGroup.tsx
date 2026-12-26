@@ -20,12 +20,13 @@ import {
   OPENAI_VOICE_ADDRESS,
 } from "@shared/liveVoice";
 import { BEDROCK_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
 import { useShellStore } from "../app/store";
 import { Input, RowMenu, type RowMenuItem } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { arrivalOf } from "./accountArrival";
+import { LiveVoiceStyle } from "./LiveVoiceStyle";
 import { MODELS_WORDS } from "./modelsWords";
 import {
   CHOICE_NOTE_STYLE,
@@ -427,29 +428,46 @@ export function LiveVoiceGroup({
                       model: voice.model,
                       name: voice.name,
                     };
+                    const styled =
+                      pickKey === key && view.state === "ready" && view.style?.pick
+                        ? { ...view.style, pick: view.style.pick }
+                        : undefined;
                     return (
-                      <ChoiceRow
-                        key={key}
-                        checked={pickKey === key}
-                        disabled={checking !== null}
-                        name={nameOf(entry.source, voice)}
-                        label={lineOf(model)}
-                        about={m.settingsLiveVoiceAbout({
-                          moves: MOVES[voice.moves](),
-                          price: PRICE[entry.source](),
-                        })}
-                        {...(voice.refused ? { warning: m.settingsLiveVoiceCannotCall() } : {})}
-                        status={statusOf(entry.source, voice)}
-                        data={{
-                          "data-live-voice-voice": key,
-                          ...(landing === `voice:${key}` ? { "data-live-voice-land": "" } : {}),
-                        }}
-                        onPick={() => {
-                          if (pickKey === key && view.state === "ready") return;
-                          if (approved(entry.source)) choose(model, false);
-                          else setDialog({ kind: "approve", model });
-                        }}
-                      />
+                      <Fragment key={key}>
+                        <ChoiceRow
+                          checked={pickKey === key}
+                          disabled={checking !== null}
+                          name={nameOf(entry.source, voice)}
+                          label={lineOf(model)}
+                          about={m.settingsLiveVoiceAbout({
+                            moves: MOVES[voice.moves](),
+                            price: PRICE[entry.source](),
+                          })}
+                          {...(voice.refused ? { warning: m.settingsLiveVoiceCannotCall() } : {})}
+                          status={statusOf(entry.source, voice)}
+                          data={{
+                            "data-live-voice-voice": key,
+                            ...(landing === `voice:${key}` ? { "data-live-voice-land": "" } : {}),
+                          }}
+                          onPick={() => {
+                            if (pickKey === key && view.state === "ready") return;
+                            if (approved(entry.source)) choose(model, false);
+                            else setDialog({ kind: "approve", model });
+                          }}
+                        />
+                        {styled && (
+                          <LiveVoiceStyle
+                            style={styled}
+                            modelName={voice.name}
+                            disabled={checking !== null}
+                            onSet={(sent) => {
+                              const answer = modelsApi().setLiveVoiceStyle(sent);
+                              void answer.then(setView, () => {});
+                              return answer;
+                            }}
+                          />
+                        )}
+                      </Fragment>
                     );
                   })
                 ) : (

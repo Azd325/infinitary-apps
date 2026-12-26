@@ -111,6 +111,18 @@ Deine erste Wahl bei jedem Anbieter zeigt, was an ihn geht und wer den Anruf abr
 Danach folgt auf jede Wahl ein kurzer Testanruf, und das Modell bleibt nur gewählt, wenn dieser Anruf klappt; bleibt es nicht gewählt, sagt die Zeile darunter, warum.
 **Anrufe aus** oben in der Liste vergisst die Wahl.
 
+Unter der gewählten Stimme legt **So klingt es** fest, wie Anrufe klingen:
+
+- **Stimme**: eine der eigenen Stimmen dieses Modells. Die erste ist die, die Anrufe bisher verwendet haben.
+- **Tempo**: Langsamer, Standard oder Schneller.
+- **Warten vor der Antwort**: Standard, oder Länger, wenn du mitten im Gedanken innehältst.
+
+Bei Standard klingen Anrufe wie bisher.
+Eine Stimme ohne Einstellung für ihr Tempo wird in ihren Anweisungen gebeten, das Tempo zu halten, und eine Stimme ohne Einstellung dafür, wie lange sie wartet, sagt das unter ihrer Zeile.
+Eine Änderung erreicht einen laufenden Anruf bei seiner nächsten Pause, und du kannst auch deinen ersten Offizier darum bitten, zum Beispiel „sprich bei Anrufen ab jetzt etwas langsamer“.
+Wenn du im Anruf darum bittest, sagt Gemini 4 Live manchmal zu und ändert nichts; stell bei dieser Stimme **Tempo** in den Einstellungen ein oder schreib deinem ersten Offizier die Bitte.
+Lehnt ein Anbieter eine Einstellung ab, läuft der Anruf mit Standard weiter, und die Zeile unter der Stimme sagt, welche Einstellung er abgelehnt hat.
+
 Zum Anrufen drück auf das Telefonsymbol am Ende des leeren Nachrichtenfelds oder drück ⌥⌘C (Ctrl+Alt+C unter Linux und Windows).
 Während der Anruf läuft:
 

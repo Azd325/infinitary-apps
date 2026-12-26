@@ -101,6 +101,60 @@ describe("the trail a change leaves, driven through the core with no Electron in
     }
   });
 
+  // Users ask to set "how fast it talks and which voice it uses" (INF-16688): Activity once named
+  // the pace and wait for a chosen voice, and nothing for a voice of a model not picked.
+  it("names only what a change to how calls sound changed, in one Activity line", async () => {
+    const grok = { source: "xai", model: "grok-voice-latest" } as const;
+    const realtime = { source: "openai", model: "gpt-realtime-2.1" } as const;
+    const feed = async () =>
+      (await core.dispatch("inf:feed:recent", []))
+        .map((entry) => entry.text)
+        .filter((text) => text.includes("set calls to"));
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");
+    /** The titles of the operations one asked change files. */
+    const asked = async (value: Record<string, unknown>) => {
+      const before = operations().length;
+      const evidence = "From now on, change how calls sound.";
+      const { text } = await change.run({ action: "live-voice-style", value, evidence });
+      expect(JSON.parse(text)).toHaveProperty("current");
+      return operations()
+        .slice(before)
+        .map((task) => task.title);
+    };
+    core.services.settings.setLiveVoice({ version: 1, pick: grok, approvals: {} });
+    const titles = [
+      ["set calls to pace slower", { pace: "slower" }],
+      ["set calls to grok-voice-latest voice ara", { speaker: { ...grok, speaker: "ara" } }],
+      ["set calls to gpt-realtime-2.1 voice cedar", { speaker: { ...realtime, speaker: "cedar" } }],
+      ["set calls to grok-voice-latest voice standard", { speaker: { ...grok, speaker: null } }],
+    ] as const;
+    for (const [title, value] of titles) {
+      const heard = await feed();
+      expect(await asked(value)).toEqual([title]);
+      const now = await feed();
+      expect(now).toHaveLength(heard.length + 1);
+      expect(now.filter((text) => text.includes(title))).toHaveLength(1);
+    }
+    expect(await asked({ pace: "slower" })).toEqual([]);
+
+    // The captain's own steps in Settings: a voice set and set back leaves no line.
+    const heard = await feed();
+    const press = (speaker: string | null) =>
+      core.dispatch("inf:settings:live-voice:style", [{ speaker: { ...grok, speaker } }]);
+    await press("leo");
+    const pressed = await feed();
+    expect(pressed).toHaveLength(heard.length + 1);
+    expect(pressed.filter((text) => text.includes("grok-voice-latest voice leo"))).toHaveLength(1);
+    await press("eve");
+    expect(await feed()).toEqual(heard);
+    core.services.settings.setLiveVoice({ version: 1, pick: null, approvals: {} });
+  });
+
   it("records overlapping Settings writes once per actual change, as one settled run", async () => {
     const initial = await core.dispatch("inf:settings:notifications:get", []);
     const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");

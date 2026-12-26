@@ -93835,6 +93835,163 @@
                 }
               ]
             }
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "pace": {
+                "type": "string",
+                "enum": [
+                  "slower",
+                  "standard",
+                  "faster"
+                ]
+              },
+              "wait": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "longer"
+                ]
+              },
+              "pick": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "speakers": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bright",
+                            "upbeat",
+                            "informative",
+                            "firm",
+                            "excitable",
+                            "youthful",
+                            "breezy",
+                            "easy-going",
+                            "breathy",
+                            "clear",
+                            "smooth",
+                            "gravelly",
+                            "soft",
+                            "even",
+                            "mature",
+                            "forward",
+                            "friendly",
+                            "casual",
+                            "gentle",
+                            "lively",
+                            "knowledgeable",
+                            "warm"
+                          ]
+                        },
+                        "languages": {
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 16
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "standard": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "speaker": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pace": {
+                    "type": "string",
+                    "enum": [
+                      "field",
+                      "words"
+                    ]
+                  },
+                  "wait": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "pace",
+                        "wait"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "model",
+                  "speakers",
+                  "standard",
+                  "speaker",
+                  "pace",
+                  "wait"
+                ]
+              }
+            },
+            "required": [
+              "pace",
+              "wait"
+            ]
           }
         },
         "required": [
@@ -94241,6 +94398,739 @@
                 }
               ]
             }
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "pace": {
+                "type": "string",
+                "enum": [
+                  "slower",
+                  "standard",
+                  "faster"
+                ]
+              },
+              "wait": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "longer"
+                ]
+              },
+              "pick": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "speakers": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bright",
+                            "upbeat",
+                            "informative",
+                            "firm",
+                            "excitable",
+                            "youthful",
+                            "breezy",
+                            "easy-going",
+                            "breathy",
+                            "clear",
+                            "smooth",
+                            "gravelly",
+                            "soft",
+                            "even",
+                            "mature",
+                            "forward",
+                            "friendly",
+                            "casual",
+                            "gentle",
+                            "lively",
+                            "knowledgeable",
+                            "warm"
+                          ]
+                        },
+                        "languages": {
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 16
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "standard": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "speaker": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pace": {
+                    "type": "string",
+                    "enum": [
+                      "field",
+                      "words"
+                    ]
+                  },
+                  "wait": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "pace",
+                        "wait"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "model",
+                  "speakers",
+                  "standard",
+                  "speaker",
+                  "pace",
+                  "wait"
+                ]
+              }
+            },
+            "required": [
+              "pace",
+              "wait"
+            ]
+          }
+        },
+        "required": [
+          "pick",
+          "state",
+          "models",
+          "geminiKey",
+          "approvals",
+          "approvalVersion"
+        ]
+      }
+    },
+    "inf:settings:live-voice:style": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "pace": {
+                "type": "string",
+                "enum": [
+                  "slower",
+                  "standard",
+                  "faster"
+                ]
+              },
+              "wait": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "longer"
+                ]
+              },
+              "speaker": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "speaker": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "model",
+                  "speaker"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "pick": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "source",
+                  "model"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "ready",
+              "unavailable"
+            ]
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "xai",
+                    "gemini",
+                    "openai",
+                    "bedrock",
+                    "openrouter"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "refused": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "source",
+                "model",
+                "name"
+              ]
+            }
+          },
+          "geminiKey": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kept",
+              "rejected",
+              "unavailable"
+            ]
+          },
+          "approvals": {
+            "type": "object",
+            "properties": {
+              "xai": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "gemini": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "bedrock": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "openai": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "openrouter": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "approvalVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "check": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "const": "passed"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "const": "refused"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "const": "unreachable"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "timeout",
+                      "sign-in",
+                      "limited",
+                      "network",
+                      "no-account"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "tried": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "xai",
+                  "gemini",
+                  "openai",
+                  "bedrock",
+                  "openrouter"
+                ]
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "source",
+              "model"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "xai",
+                        "gemini",
+                        "openai",
+                        "bedrock",
+                        "openrouter"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "const": "ready"
+                    },
+                    "voices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "moves": {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "answers",
+                              "talks"
+                            ]
+                          },
+                          "refused": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "model",
+                          "name",
+                          "moves"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "state",
+                    "voices"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "xai",
+                        "gemini",
+                        "openai",
+                        "bedrock",
+                        "openrouter"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "const": "locked"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "no-account",
+                        "key-only",
+                        "paused",
+                        "signed-out",
+                        "no-key",
+                        "key-rejected",
+                        "no-storage",
+                        "other-plan",
+                        "no-profile",
+                        "region",
+                        "custom-address",
+                        "key-command"
+                      ]
+                    },
+                    "voices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "moves": {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "answers",
+                              "talks"
+                            ]
+                          },
+                          "refused": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "model",
+                          "name",
+                          "moves"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "state",
+                    "reason",
+                    "voices"
+                  ]
+                }
+              ]
+            }
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "pace": {
+                "type": "string",
+                "enum": [
+                  "slower",
+                  "standard",
+                  "faster"
+                ]
+              },
+              "wait": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "longer"
+                ]
+              },
+              "pick": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "speakers": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bright",
+                            "upbeat",
+                            "informative",
+                            "firm",
+                            "excitable",
+                            "youthful",
+                            "breezy",
+                            "easy-going",
+                            "breathy",
+                            "clear",
+                            "smooth",
+                            "gravelly",
+                            "soft",
+                            "even",
+                            "mature",
+                            "forward",
+                            "friendly",
+                            "casual",
+                            "gentle",
+                            "lively",
+                            "knowledgeable",
+                            "warm"
+                          ]
+                        },
+                        "languages": {
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 16
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "standard": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "speaker": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pace": {
+                    "type": "string",
+                    "enum": [
+                      "field",
+                      "words"
+                    ]
+                  },
+                  "wait": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "pace",
+                        "wait"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "model",
+                  "speakers",
+                  "standard",
+                  "speaker",
+                  "pace",
+                  "wait"
+                ]
+              }
+            },
+            "required": [
+              "pace",
+              "wait"
+            ]
           }
         },
         "required": [
@@ -94606,6 +95496,163 @@
                 }
               ]
             }
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "pace": {
+                "type": "string",
+                "enum": [
+                  "slower",
+                  "standard",
+                  "faster"
+                ]
+              },
+              "wait": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "longer"
+                ]
+              },
+              "pick": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "speakers": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bright",
+                            "upbeat",
+                            "informative",
+                            "firm",
+                            "excitable",
+                            "youthful",
+                            "breezy",
+                            "easy-going",
+                            "breathy",
+                            "clear",
+                            "smooth",
+                            "gravelly",
+                            "soft",
+                            "even",
+                            "mature",
+                            "forward",
+                            "friendly",
+                            "casual",
+                            "gentle",
+                            "lively",
+                            "knowledgeable",
+                            "warm"
+                          ]
+                        },
+                        "languages": {
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 16
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "standard": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "speaker": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pace": {
+                    "type": "string",
+                    "enum": [
+                      "field",
+                      "words"
+                    ]
+                  },
+                  "wait": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "pace",
+                        "wait"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "model",
+                  "speakers",
+                  "standard",
+                  "speaker",
+                  "pace",
+                  "wait"
+                ]
+              }
+            },
+            "required": [
+              "pace",
+              "wait"
+            ]
           }
         },
         "required": [
@@ -94963,6 +96010,163 @@
                 }
               ]
             }
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "pace": {
+                "type": "string",
+                "enum": [
+                  "slower",
+                  "standard",
+                  "faster"
+                ]
+              },
+              "wait": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "longer"
+                ]
+              },
+              "pick": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "xai",
+                      "gemini",
+                      "openai",
+                      "bedrock",
+                      "openrouter"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "speakers": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bright",
+                            "upbeat",
+                            "informative",
+                            "firm",
+                            "excitable",
+                            "youthful",
+                            "breezy",
+                            "easy-going",
+                            "breathy",
+                            "clear",
+                            "smooth",
+                            "gravelly",
+                            "soft",
+                            "even",
+                            "mature",
+                            "forward",
+                            "friendly",
+                            "casual",
+                            "gentle",
+                            "lively",
+                            "knowledgeable",
+                            "warm"
+                          ]
+                        },
+                        "languages": {
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 16
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "standard": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "speaker": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pace": {
+                    "type": "string",
+                    "enum": [
+                      "field",
+                      "words"
+                    ]
+                  },
+                  "wait": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "pace",
+                        "wait"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "model",
+                  "speakers",
+                  "standard",
+                  "speaker",
+                  "pace",
+                  "wait"
+                ]
+              }
+            },
+            "required": [
+              "pace",
+              "wait"
+            ]
           }
         },
         "required": [
@@ -167066,6 +168270,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-style",
                       "refresh-usage",
                       "account-rename",
                       "account-pause",
@@ -167782,6 +168987,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-style",
                       "refresh-usage",
                       "account-rename",
                       "account-pause",
@@ -168714,6 +169920,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-style",
                       "refresh-usage",
                       "account-rename",
                       "account-pause",
@@ -204548,6 +205755,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-style",
                       "refresh-usage",
                       "account-rename",
                       "account-pause",
@@ -205264,6 +206472,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-style",
                       "refresh-usage",
                       "account-rename",
                       "account-pause",
@@ -206056,6 +207265,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-style",
                       "refresh-usage",
                       "account-rename",
                       "account-pause",

@@ -250,7 +250,16 @@ A microphone the system refuses shows its own line instead (`docs/composer.md`, 
 
 ### What the voice is told
 
-The voice opens with the served call instructions and the tool `work` (`src/core/prompts/liveVoiceCall.ts`): it is the first mate, answers small talk, asks about how it speaks and questions the card note's own words answer straight away, and calls `work` with the person's own words for anything to do, change or look up, for a wish or a preference for how things go from now on, and for a question about the card in front that its note does not answer, such as what pressing one of its buttons will do.
+The voice opens with the served call instructions and the tool `work` (`src/core/prompts/liveVoiceCall.ts`):
+it is the first mate,
+answers small talk,
+asks about how it speaks on this call and questions the card note's own words answer straight away,
+and calls `work` with the person's own words for anything to do,
+change or look up,
+for a wish or a preference for how things go from now on,
+how it speaks on later calls included,
+and for a question about the card in front that its note does not answer,
+such as what pressing one of its buttons will do.
 It answers the question asked with a yes or no, the fact or the reason, never by saying the question, the card's title or a button's words back, and when neither the call nor the card note holds the answer it calls `work` instead of saying it does not know: a voice told it could answer what the card in front answers, given a note cut before the sentence saying a button writes to the repository's security settings, said it did not know whether that button would close the alert.
 A call from a window that runs the voice's moves opens with `MOVING_CALL_SETUP`: a second tool, `press`, beside `work`, and the instructions gain `PRESS_INSTRUCTIONS`, which say to call `press` for every move on the card stack and every answer on the card in front, and `work` for everything else, a question about the card in front that its note does not answer included, to say in a few words what moved and where a card brought forward was, to say a button's words as it presses it, never to call `work` beside a press, even when it says "Got it." as it presses, and to ask first when unsure which button, option or question the person means.
 They also say when a press is asked for: the voice presses a button or picks an option when the person's words ask for what it does, in its words or their own, or say a plain yes to what the card proposes, such as "Approve this.", for its default button.

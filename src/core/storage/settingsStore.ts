@@ -43,6 +43,11 @@ import {
   liveVoiceSettingsSchema,
 } from "@shared/liveVoice";
 import {
+  DEFAULT_LIVE_VOICE_STYLE,
+  type LiveVoiceStyleSettings,
+  liveVoiceStyleSettingsSchema,
+} from "@shared/liveVoiceStyle";
+import {
   DEFAULT_LOCAL_ORCHESTRATOR_SETTING,
   type LocalOrchestratorSetting,
   localOrchestratorSettingSchema,
@@ -608,6 +613,21 @@ export class SettingsStore {
   setLiveVoiceKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-key", { ref });
     else this.remove("live-voice-key");
+  }
+
+  /**
+   * How a call sounds (docs/live-voice/how-it-sounds.md), a row apart from
+   * `live-voice`, which an older build reads strictly. Absent, or a row this
+   * build cannot read, is Standard on every setting, the session each voice
+   * opened before the row existed.
+   */
+  getLiveVoiceStyle(): LiveVoiceStyleSettings {
+    const parsed = liveVoiceStyleSettingsSchema.safeParse(this.get("live-voice-style"));
+    return parsed.success ? parsed.data : DEFAULT_LIVE_VOICE_STYLE;
+  }
+
+  setLiveVoiceStyle(style: LiveVoiceStyleSettings): void {
+    this.set("live-voice-style", style);
   }
 
   /** The live voice models whose test call came back without speech or work, as `source/model`. */

@@ -158,6 +158,8 @@ export async function openQuietVoice(input: {
   let active = 0;
   let voiceUntil = 0;
   let ending = false;
+  /** How the call sounds changed: the next quiet moment moves it to a session that opens with the change. */
+  let restyled = false;
   let done = false;
   let held: Buffer[] = [];
   /** All the person's audio the call has had, in bytes. */
@@ -363,10 +365,15 @@ export async function openQuietVoice(input: {
       sleep();
       return;
     }
-    if (limits.sessionMs === undefined && !ending) return;
+    if (limits.sessionMs === undefined && !ending && !restyled) return;
     const left = (limits.sessionMs ?? Number.POSITIVE_INFINITY) - (now - openedAt);
     const quietMoment = now - last >= MOMENT_MS && !turnSpeaks && !answerOwed;
-    if (ending || left <= times.moveByMs || (left <= times.moveLookMs && quietMoment)) {
+    if (
+      ending ||
+      left <= times.moveByMs ||
+      ((left <= times.moveLookMs || restyled) && quietMoment)
+    ) {
+      restyled = false;
       const speaking = turnSpeaks ? turn : [];
       sleep(turnSpeaks);
       held = speaking;
@@ -437,6 +444,10 @@ export async function openQuietVoice(input: {
       active = Date.now();
       reopen("work");
       line.send({ kind: "earlier", request, result, speak });
+    },
+    restyle() {
+      // A closed session opens with the change when someone next speaks.
+      if (!done && phase !== "closed") restyled = true;
     },
     close() {
       if (done) return;

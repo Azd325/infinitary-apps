@@ -604,9 +604,10 @@ export function androidValuesDir(tag: string): string {
 }
 
 /**
- * Plain words as Android's resource compiler keeps them. It collapses a run of spaces and trims both ends, reads a
- * backslash, a quote or an apostrophe as an escape, and a leading `@` or `?` as a reference, so each of those is
- * escaped; and every string is formatted when read, so `%` is doubled.
+ * Plain words as Android's resource compiler keeps them. It collapses a run of spaces and trims both ends, turns any
+ * other space a line may break at, such as the em space between two facts, into a plain one, reads a backslash, a
+ * quote or an apostrophe as an escape, and a leading `@` or `?` as a reference, so each of those is escaped; and every
+ * string is formatted when read, so `%` is doubled.
  */
 function androidText(text: string, first: boolean, last: boolean): string {
   let out = "";
@@ -622,7 +623,8 @@ function androidText(text: string, first: boolean, last: boolean): string {
     else if (char === "<") out += "&lt;";
     else if (char === ">") out += "&gt;";
     else if ((char === "@" || char === "?") && first && at === 0) out += `\\${char}`;
-    else if (char.charCodeAt(0) < 0x20) out += `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
+    else if (char.charCodeAt(0) < 0x20 || /[\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]/.test(char))
+      out += `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
     else out += char;
   });
   return out;

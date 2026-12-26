@@ -3640,6 +3640,7 @@ public enum PhoneMessages {
     public static func `panelChangeIntegrationSettings`() -> String { PhoneWords.format("panelChangeIntegrationSettings", []) }
     public static func `panelChangeKeptJobCheck`() -> String { PhoneWords.format("panelChangeKeptJobCheck", []) }
     public static func `panelChangeLanguage`() -> String { PhoneWords.format("panelChangeLanguage", []) }
+    public static func `panelChangeLiveVoiceStyle`() -> String { PhoneWords.format("panelChangeLiveVoiceStyle", []) }
     public static func `panelChangeModelPins`() -> String { PhoneWords.format("panelChangeModelPins", []) }
     public static func `panelChangeModelsCheck`() -> String { PhoneWords.format("panelChangeModelsCheck", []) }
     public static func `panelChangeNoDelete`() -> String { PhoneWords.format("panelChangeNoDelete", []) }
@@ -7689,6 +7690,10 @@ public enum PhoneMessages {
     public static func `settingsLiveVoiceNeedGrok`() -> String { PhoneWords.format("settingsLiveVoiceNeedGrok", []) }
     public static func `settingsLiveVoiceNeedOpenai`(`address`: String) -> String { PhoneWords.format("settingsLiveVoiceNeedOpenai", [`address`]) }
     public static func `settingsLiveVoiceNeedOpenrouter`() -> String { PhoneWords.format("settingsLiveVoiceNeedOpenrouter", []) }
+    public static func `settingsLiveVoicePaceFaster`() -> String { PhoneWords.format("settingsLiveVoicePaceFaster", []) }
+    public static func `settingsLiveVoicePaceSlower`() -> String { PhoneWords.format("settingsLiveVoicePaceSlower", []) }
+    public static func `settingsLiveVoicePaceStandard`() -> String { PhoneWords.format("settingsLiveVoicePaceStandard", []) }
+    public static func `settingsLiveVoicePaceWords`(`model`: String) -> String { PhoneWords.format("settingsLiveVoicePaceWords", [`model`]) }
     public static func `settingsLiveVoicePickFailed`(`model`: String) -> String { PhoneWords.format("settingsLiveVoicePickFailed", [`model`]) }
     public static func `settingsLiveVoicePickGone`() -> String { PhoneWords.format("settingsLiveVoicePickGone", []) }
     public static func `settingsLiveVoicePriceBedrock`() -> String { PhoneWords.format("settingsLiveVoicePriceBedrock", []) }
@@ -7701,8 +7706,39 @@ public enum PhoneMessages {
     public static func `settingsLiveVoiceReplaceKey`() -> String { PhoneWords.format("settingsLiveVoiceReplaceKey", []) }
     public static func `settingsLiveVoiceShared`(`model`: String, `provider`: String) -> String { PhoneWords.format("settingsLiveVoiceShared", [`model`, `provider`]) }
     public static func `settingsLiveVoiceSharedOpenrouter`(`model`: String) -> String { PhoneWords.format("settingsLiveVoiceSharedOpenrouter", [`model`]) }
+    public static func `settingsLiveVoiceSpeakerAbout`(`about`: String, `name`: String) -> String { PhoneWords.format("settingsLiveVoiceSpeakerAbout", [`about`, `name`]) }
+    public static func `settingsLiveVoiceSpeakerBreathy`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerBreathy", []) }
+    public static func `settingsLiveVoiceSpeakerBreezy`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerBreezy", []) }
+    public static func `settingsLiveVoiceSpeakerBright`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerBright", []) }
+    public static func `settingsLiveVoiceSpeakerCasual`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerCasual", []) }
+    public static func `settingsLiveVoiceSpeakerClear`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerClear", []) }
+    public static func `settingsLiveVoiceSpeakerDefault`(`provider`: String) -> String { PhoneWords.format("settingsLiveVoiceSpeakerDefault", [`provider`]) }
+    public static func `settingsLiveVoiceSpeakerEasyGoing`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerEasyGoing", []) }
+    public static func `settingsLiveVoiceSpeakerEven`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerEven", []) }
+    public static func `settingsLiveVoiceSpeakerExcitable`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerExcitable", []) }
+    public static func `settingsLiveVoiceSpeakerFirm`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerFirm", []) }
+    public static func `settingsLiveVoiceSpeakerForward`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerForward", []) }
+    public static func `settingsLiveVoiceSpeakerFriendly`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerFriendly", []) }
+    public static func `settingsLiveVoiceSpeakerGentle`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerGentle", []) }
+    public static func `settingsLiveVoiceSpeakerGravelly`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerGravelly", []) }
+    public static func `settingsLiveVoiceSpeakerInformative`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerInformative", []) }
+    public static func `settingsLiveVoiceSpeakerKnowledgeable`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerKnowledgeable", []) }
+    public static func `settingsLiveVoiceSpeakerLively`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerLively", []) }
+    public static func `settingsLiveVoiceSpeakerMature`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerMature", []) }
+    public static func `settingsLiveVoiceSpeakerSmooth`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerSmooth", []) }
+    public static func `settingsLiveVoiceSpeakerSoft`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerSoft", []) }
+    public static func `settingsLiveVoiceSpeakerStandard`(`name`: String) -> String { PhoneWords.format("settingsLiveVoiceSpeakerStandard", [`name`]) }
+    public static func `settingsLiveVoiceSpeakerUpbeat`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerUpbeat", []) }
+    public static func `settingsLiveVoiceSpeakerWarm`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerWarm", []) }
+    public static func `settingsLiveVoiceSpeakerYouthful`() -> String { PhoneWords.format("settingsLiveVoiceSpeakerYouthful", []) }
     public static func `settingsLiveVoiceStateLocked`() -> String { PhoneWords.format("settingsLiveVoiceStateLocked", []) }
     public static func `settingsLiveVoiceStateReady`() -> String { PhoneWords.format("settingsLiveVoiceStateReady", []) }
+    public static func `settingsLiveVoiceStyleHeading`() -> String { PhoneWords.format("settingsLiveVoiceStyleHeading", []) }
+    public static func `settingsLiveVoiceStyleNote`() -> String { PhoneWords.format("settingsLiveVoiceStyleNote", []) }
+    public static func `settingsLiveVoiceStylePace`() -> String { PhoneWords.format("settingsLiveVoiceStylePace", []) }
+    public static func `settingsLiveVoiceStyleRefused`(`model`: String, `provider`: String, `settings`: String) -> String { PhoneWords.format("settingsLiveVoiceStyleRefused", [`model`, `provider`, `settings`]) }
+    public static func `settingsLiveVoiceStyleVoice`() -> String { PhoneWords.format("settingsLiveVoiceStyleVoice", []) }
+    public static func `settingsLiveVoiceStyleWait`() -> String { PhoneWords.format("settingsLiveVoiceStyleWait", []) }
     public static func `settingsLiveVoiceSubtitle`() -> String { PhoneWords.format("settingsLiveVoiceSubtitle", []) }
     public static func `settingsLiveVoiceThrough`(`model`: String, `provider`: String) -> String { PhoneWords.format("settingsLiveVoiceThrough", [`model`, `provider`]) }
     public static func `settingsLiveVoiceTurnOn`() -> String { PhoneWords.format("settingsLiveVoiceTurnOn", []) }
@@ -7717,6 +7753,9 @@ public enum PhoneMessages {
     public static func `settingsLiveVoiceUseToken`() -> String { PhoneWords.format("settingsLiveVoiceUseToken", []) }
     public static func `settingsLiveVoiceVoiceList`(`names`: String) -> String { PhoneWords.format("settingsLiveVoiceVoiceList", [`names`]) }
     public static func `settingsLiveVoiceVoiceName`(`model`: String) -> String { PhoneWords.format("settingsLiveVoiceVoiceName", [`model`]) }
+    public static func `settingsLiveVoiceWaitLonger`() -> String { PhoneWords.format("settingsLiveVoiceWaitLonger", []) }
+    public static func `settingsLiveVoiceWaitNone`(`model`: String) -> String { PhoneWords.format("settingsLiveVoiceWaitNone", [`model`]) }
+    public static func `settingsLiveVoiceWaitStandard`() -> String { PhoneWords.format("settingsLiveVoiceWaitStandard", []) }
     public static func `settingsLiveVoiceWhyBedrockAddress`() -> String { PhoneWords.format("settingsLiveVoiceWhyBedrockAddress", []) }
     public static func `settingsLiveVoiceWhyKeyOnly`() -> String { PhoneWords.format("settingsLiveVoiceWhyKeyOnly", []) }
     public static func `settingsLiveVoiceWhyNoProfile`() -> String { PhoneWords.format("settingsLiveVoiceWhyNoProfile", []) }
@@ -13755,6 +13794,7 @@ extension PhoneWords {
         "panelChangeIntegrationSettings": [],
         "panelChangeKeptJobCheck": [],
         "panelChangeLanguage": [],
+        "panelChangeLiveVoiceStyle": [],
         "panelChangeModelPins": [],
         "panelChangeModelsCheck": [],
         "panelChangeNoDelete": [],
@@ -17804,6 +17844,10 @@ extension PhoneWords {
         "settingsLiveVoiceNeedGrok": [],
         "settingsLiveVoiceNeedOpenai": ["address"],
         "settingsLiveVoiceNeedOpenrouter": [],
+        "settingsLiveVoicePaceFaster": [],
+        "settingsLiveVoicePaceSlower": [],
+        "settingsLiveVoicePaceStandard": [],
+        "settingsLiveVoicePaceWords": ["model"],
         "settingsLiveVoicePickFailed": ["model"],
         "settingsLiveVoicePickGone": [],
         "settingsLiveVoicePriceBedrock": [],
@@ -17816,8 +17860,39 @@ extension PhoneWords {
         "settingsLiveVoiceReplaceKey": [],
         "settingsLiveVoiceShared": ["model", "provider"],
         "settingsLiveVoiceSharedOpenrouter": ["model"],
+        "settingsLiveVoiceSpeakerAbout": ["about", "name"],
+        "settingsLiveVoiceSpeakerBreathy": [],
+        "settingsLiveVoiceSpeakerBreezy": [],
+        "settingsLiveVoiceSpeakerBright": [],
+        "settingsLiveVoiceSpeakerCasual": [],
+        "settingsLiveVoiceSpeakerClear": [],
+        "settingsLiveVoiceSpeakerDefault": ["provider"],
+        "settingsLiveVoiceSpeakerEasyGoing": [],
+        "settingsLiveVoiceSpeakerEven": [],
+        "settingsLiveVoiceSpeakerExcitable": [],
+        "settingsLiveVoiceSpeakerFirm": [],
+        "settingsLiveVoiceSpeakerForward": [],
+        "settingsLiveVoiceSpeakerFriendly": [],
+        "settingsLiveVoiceSpeakerGentle": [],
+        "settingsLiveVoiceSpeakerGravelly": [],
+        "settingsLiveVoiceSpeakerInformative": [],
+        "settingsLiveVoiceSpeakerKnowledgeable": [],
+        "settingsLiveVoiceSpeakerLively": [],
+        "settingsLiveVoiceSpeakerMature": [],
+        "settingsLiveVoiceSpeakerSmooth": [],
+        "settingsLiveVoiceSpeakerSoft": [],
+        "settingsLiveVoiceSpeakerStandard": ["name"],
+        "settingsLiveVoiceSpeakerUpbeat": [],
+        "settingsLiveVoiceSpeakerWarm": [],
+        "settingsLiveVoiceSpeakerYouthful": [],
         "settingsLiveVoiceStateLocked": [],
         "settingsLiveVoiceStateReady": [],
+        "settingsLiveVoiceStyleHeading": [],
+        "settingsLiveVoiceStyleNote": [],
+        "settingsLiveVoiceStylePace": [],
+        "settingsLiveVoiceStyleRefused": ["model", "provider", "settings"],
+        "settingsLiveVoiceStyleVoice": [],
+        "settingsLiveVoiceStyleWait": [],
         "settingsLiveVoiceSubtitle": [],
         "settingsLiveVoiceThrough": ["model", "provider"],
         "settingsLiveVoiceTurnOn": [],
@@ -17832,6 +17907,9 @@ extension PhoneWords {
         "settingsLiveVoiceUseToken": [],
         "settingsLiveVoiceVoiceList": ["names"],
         "settingsLiveVoiceVoiceName": ["model"],
+        "settingsLiveVoiceWaitLonger": [],
+        "settingsLiveVoiceWaitNone": ["model"],
+        "settingsLiveVoiceWaitStandard": [],
         "settingsLiveVoiceWhyBedrockAddress": [],
         "settingsLiveVoiceWhyKeyOnly": [],
         "settingsLiveVoiceWhyNoProfile": [],

@@ -46,6 +46,7 @@
   "panelChangeIntegrationSettings": "إعدادات تكامل",
   "panelChangeKeptJobCheck": "فحص مهمة محفوظة",
   "panelChangeLanguage": "اللغة",
+  "panelChangeLiveVoiceStyle": "كيف يبدو الصوت في المكالمات",
   "panelChangeModelPins": "النموذج لكل نوع من المهام",
   "panelChangeModelsCheck": "التحقق من نماذج جديدة",
   "panelChangeNoDelete": "لا تحذف اللوحة أي شيء يخصك أبدًا. لم يتغير شيء.",

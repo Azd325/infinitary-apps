@@ -13,6 +13,7 @@ import {
   parse,
   recentTurns,
   type Said,
+  type SessionFields,
   toolCalled,
   toolParameters,
   VOICE_INPUT_RATE,
@@ -128,10 +129,15 @@ class NovaStream {
   /** The requests this stream made, whose results only it can take as a tool's. */
   readonly asked = new Set<string>();
 
-  constructor(setup: VoiceSetup, instructions: string, history: readonly Said[]) {
+  constructor(
+    setup: VoiceSetup,
+    instructions: string,
+    history: readonly Said[],
+    fields: Pick<SessionFields, "speaker" | "longerWait">,
+  ) {
     this.push("sessionStart", {
       inferenceConfiguration: { maxTokens: 1_024, topP: 0.9, temperature: 0.7 },
-      turnDetectionConfiguration: { endpointingSensitivity: "MEDIUM" },
+      turnDetectionConfiguration: { endpointingSensitivity: fields.longerWait ? "LOW" : "MEDIUM" },
     });
     this.push("promptStart", {
       promptName: this.prompt,
@@ -141,7 +147,7 @@ class NovaStream {
         sampleRateHertz: 24_000,
         sampleSizeBits: 16,
         channelCount: 1,
-        voiceId: "tiffany",
+        voiceId: fields.speaker ?? "tiffany",
         encoding: "base64",
         audioType: "SPEECH",
       },
@@ -273,8 +279,10 @@ export async function openNovaVoice(input: {
   times?: NovaTimes;
   /** What a stream opened partway through the call starts from; Nova resumes nothing, so it is told. */
   carry?: Carry;
+  /** Nova takes no speed field. */
+  fields?: Pick<SessionFields, "speaker" | "longerWait">;
 }): Promise<VoiceSession> {
-  const { setup, events, carry } = input;
+  const { setup, events, carry, fields = {} } = input;
   const times = input.times ?? { moveMs: NOVA_MOVE_MS, moveByMs: NOVA_MOVE_BY_MS };
   const said: Said[] = [...(carry?.said ?? [])];
   const requests = new Map<string, string>();
@@ -373,8 +381,8 @@ export async function openNovaVoice(input: {
   };
 
   const first = carry
-    ? new NovaStream(setup, cardInstructions(setup.instructions, note), novaHistory(said))
-    : new NovaStream(setup, setup.instructions, []);
+    ? new NovaStream(setup, cardInstructions(setup.instructions, note), novaHistory(said), fields)
+    : new NovaStream(setup, setup.instructions, [], fields);
   const line = new OneStream<NovaStream, Piece>(first, (stream, piece) => stream.put(piece));
 
   /** Moves the call to a new stream; while it opens, speech and results wait, so none is lost or said twice. */
@@ -385,6 +393,7 @@ export async function openNovaVoice(input: {
       setup,
       cardInstructions(setup.instructions, note),
       novaHistory(said),
+      fields,
     );
     try {
       const received = await start(next);

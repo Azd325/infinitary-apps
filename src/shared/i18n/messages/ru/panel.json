@@ -46,6 +46,7 @@
   "panelChangeIntegrationSettings": "Настройки интеграции",
   "panelChangeKeptJobCheck": "Проверить оставленное задание",
   "panelChangeLanguage": "Язык",
+  "panelChangeLiveVoiceStyle": "Как звучат звонки",
   "panelChangeModelPins": "Какую модель использует каждый вид задач",
   "panelChangeModelsCheck": "Проверить наличие новых моделей",
   "panelChangeNoDelete": "Панель никогда не удаляет ваши данные. Ничего не изменено.",

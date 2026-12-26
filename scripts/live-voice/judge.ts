@@ -103,10 +103,26 @@ kind "owner": two requests overlapped: the earlier one's work was running when t
 
 export type Ask = (system: string, user: string) => Promise<string>;
 
-/** The answer's JSON, whether or not the model fenced it. */
+/**
+ * The answer's JSON object, whether or not the model fenced it. Only the first
+ * whole object is read: a model asked without a JSON response format, such as
+ * Claude through its sign-in, sometimes writes a sentence after it.
+ */
 function jsonOf(reply: string): unknown {
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(reply);
-  return JSON.parse((fenced?.[1] ?? reply).trim());
+  const text = /```(?:json)?\s*([\s\S]*?)```/.exec(reply)?.[1] ?? reply;
+  const start = text.indexOf("{");
+  let depth = 0;
+  let quoted = false;
+  for (let at = Math.max(start, 0); at < text.length; at += 1) {
+    const char = text[at];
+    if (quoted) {
+      if (char === "\\") at += 1;
+      else if (char === '"') quoted = false;
+    } else if (char === '"') quoted = true;
+    else if (char === "{") depth += 1;
+    else if (char === "}" && --depth === 0) return JSON.parse(text.slice(start, at + 1));
+  }
+  return JSON.parse(text.trim());
 }
 
 /**

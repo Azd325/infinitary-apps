@@ -46,6 +46,7 @@
   "panelChangeIntegrationSettings": "集成的设置",
   "panelChangeKeptJobCheck": "检查保留的作业",
   "panelChangeLanguage": "语言",
+  "panelChangeLiveVoiceStyle": "通话的声音效果",
   "panelChangeModelPins": "每类任务使用的模型",
   "panelChangeModelsCheck": "检查新模型",
   "panelChangeNoDelete": "面板从不删除你的任何内容。没有任何更改。",

@@ -1628,6 +1628,7 @@ declare module "@infinitary/contracts" {
     | "integration-settings"
     | "kept-job-check"
     | "language"
+    | "live-voice-style"
     | "model-pins"
     | "models-check"
     | "notifications"

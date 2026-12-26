@@ -181,6 +181,12 @@ export type VoiceSession = {
   sendText?(text: string): void;
   /** A result for a request an earlier session of the call asked, told in words. */
   tellEarlier(request: string, result: string, speak: boolean): void;
+  /**
+   * How the call sounds changed: a quiet call moves to a new session at its
+   * next quiet moment, and that session opens with the change. A call that
+   * keeps one session hears the change at its next call.
+   */
+  restyle?(): void;
   close(): void;
 };
 
@@ -207,6 +213,8 @@ export type VoiceTool = {
   kind: "work" | "press";
   name: string;
   description: string;
+  /** What the Gemini voices read in place of `description`. */
+  geminiDescription?: string;
   parameters: Readonly<
     Record<
       string,
@@ -402,8 +410,8 @@ export class VoiceUnreachable extends Error {}
  */
 export type RealtimeDialect = {
   inputRate: typeof VOICE_INPUT_RATE | 24_000;
-  first(tools: readonly Record<string, unknown>[]): Record<string, unknown>;
-  later(tools: readonly Record<string, unknown>[]): Record<string, unknown>;
+  first(tools: readonly Record<string, unknown>[], fields?: SessionFields): Record<string, unknown>;
+  later(tools: readonly Record<string, unknown>[], fields?: SessionFields): Record<string, unknown>;
   /**
    * How a new session is told what was said when it resumes nothing: as
    * conversation items, or in its instructions for a voice that reads no
@@ -415,16 +423,40 @@ export type RealtimeDialect = {
 /** The rate the window captures speech at, 16-bit mono. */
 export const VOICE_INPUT_RATE = 16_000;
 
-const grokSession = (tools: readonly Record<string, unknown>[]) => ({
-  voice: "eve",
-  turn_detection: { type: "server_vad" },
+/**
+ * What a session sets beyond the fields it always sent, from how the call
+ * sounds (docs/live-voice/how-it-sounds.md): a speaker other than its
+ * standard one, a speed, and a longer wait before it answers. Each adapter
+ * sets only the ones its provider takes; with none, every field is the
+ * session's standard one.
+ */
+export type SessionFields = { speaker?: string; speed?: number; longerWait?: true };
+
+/** GPT-Realtime's wait after speech stops before it answers, at Longer; 500 ms is OpenAI's own. */
+export const REALTIME_LONGER_SILENCE_MS = 1_000;
+/** Gemini's wait after speech stops before it answers, at Longer; Google's own is about 800 ms. */
+export const GEMINI_LONGER_SILENCE_MS = 1_200;
+
+/**
+ * Grok Voice's session, at xAI and through OpenRouter. Neither documents a
+ * wait field but both honor GPT-Realtime's `silence_duration_ms`, so a longer
+ * wait sends it.
+ */
+const grokSession = (tools: readonly Record<string, unknown>[], fields: SessionFields = {}) => ({
+  voice: fields.speaker ?? "eve",
+  turn_detection: fields.longerWait
+    ? { type: "server_vad", silence_duration_ms: REALTIME_LONGER_SILENCE_MS }
+    : { type: "server_vad" },
   audio: {
     input: {
       format: { type: "audio/pcm", rate: VOICE_INPUT_RATE },
       // xAI writes the captain's words out while they speak only for this model.
       transcription: { model: "grok-transcribe" },
     },
-    output: { format: { type: "audio/pcm", rate: 24_000 } },
+    output: {
+      format: { type: "audio/pcm", rate: 24_000 },
+      ...(fields.speed !== undefined ? { speed: fields.speed } : {}),
+    },
   },
   tools,
 });
@@ -443,8 +475,8 @@ export const GROK_REALTIME: RealtimeDialect = {
  */
 export const XAI_REALTIME: RealtimeDialect = {
   ...GROK_REALTIME,
-  first: (tools) => ({ ...grokSession(tools), resumption: { enabled: true } }),
-  later: (tools) => ({ ...grokSession(tools), resumption: { enabled: true } }),
+  first: (tools, fields) => ({ ...grokSession(tools, fields), resumption: { enabled: true } }),
+  later: (tools, fields) => ({ ...grokSession(tools, fields), resumption: { enabled: true } }),
 };
 
 /**
@@ -453,16 +485,22 @@ export const XAI_REALTIME: RealtimeDialect = {
  */
 export const OPENAI_REALTIME: RealtimeDialect = {
   inputRate: 24_000,
-  first: (tools) => ({
+  first: (tools, fields = {}) => ({
     type: "realtime",
     output_modalities: ["audio"],
     audio: {
       input: {
         format: { type: "audio/pcm", rate: 24_000 },
-        turn_detection: { type: "server_vad" },
+        turn_detection: fields.longerWait
+          ? { type: "server_vad", silence_duration_ms: REALTIME_LONGER_SILENCE_MS }
+          : { type: "server_vad" },
         transcription: { model: "gpt-realtime-whisper" },
       },
-      output: { format: { type: "audio/pcm", rate: 24_000 }, voice: "marin" },
+      output: {
+        format: { type: "audio/pcm", rate: 24_000 },
+        voice: fields.speaker ?? "marin",
+        ...(fields.speed !== undefined ? { speed: fields.speed } : {}),
+      },
     },
     tools,
   }),
@@ -510,8 +548,9 @@ export async function openRealtimeVoice(input: {
   events: VoiceEvents;
   /** What a session opened partway through the call starts from. */
   carry?: Carry;
+  fields?: SessionFields;
 }): Promise<VoiceSession> {
-  const { socket, dialect, carry } = input;
+  const { socket, dialect, carry, fields } = input;
   const opening = openingCard(Boolean(carry));
   const retold = carry && !carry.resume ? recentTurns(carry.said, RETOLD_BYTES) : [];
   const instructions =
@@ -549,7 +588,7 @@ export async function openRealtimeVoice(input: {
       socket.send(
         JSON.stringify(
           update(
-            dialect.first(tools),
+            dialect.first(tools, fields),
             carry ? cardInstructions(instructions, carry.card) : instructions,
           ),
         ),
@@ -720,7 +759,7 @@ export async function openRealtimeVoice(input: {
     },
     setCard(note) {
       // Grok reads no conversation item as context, so the card rides the instructions.
-      send(update(dialect.later(tools), cardInstructions(instructions, note, opening())));
+      send(update(dialect.later(tools, fields), cardInstructions(instructions, note, opening())));
     },
     sendResult(id, result, speak) {
       ask(
@@ -822,8 +861,9 @@ export async function openGeminiVoice(input: {
   open?: OpenSocket;
   /** What a session opened partway through the call starts from. */
   carry?: Carry;
+  fields?: SessionFields;
 }): Promise<VoiceSession> {
-  const { carry } = input;
+  const { carry, fields = {} } = input;
   const opening = openingCard(Boolean(carry));
   const instructions = carry
     ? cardInstructions(
@@ -850,13 +890,32 @@ export async function openGeminiVoice(input: {
         JSON.stringify({
           setup: {
             model: `models/${input.model}`,
-            generationConfig: { responseModalities: ["AUDIO"] },
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              ...(fields.speaker
+                ? {
+                    speechConfig: {
+                      voiceConfig: { prebuiltVoiceConfig: { voiceName: fields.speaker } },
+                    },
+                  }
+                : {}),
+            },
+            ...(fields.longerWait
+              ? {
+                  realtimeInputConfig: {
+                    automaticActivityDetection: {
+                      endOfSpeechSensitivity: "END_SENSITIVITY_LOW",
+                      silenceDurationMs: GEMINI_LONGER_SILENCE_MS,
+                    },
+                  },
+                }
+              : {}),
             systemInstruction: { parts: [{ text: instructions }] },
             tools: [
               {
                 functionDeclarations: input.setup.tools.map((tool) => ({
                   name: tool.name,
-                  description: tool.description,
+                  description: tool.geminiDescription ?? tool.description,
                   parameters: toolParameters(tool, true),
                   behavior: "NON_BLOCKING",
                 })),

@@ -6571,6 +6571,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-slots-reset": true,
     "model-pins": true,
     "decision-model": true,
+    "live-voice-style": true,
     "refresh-usage": true,
     "account-rename": true,
     "account-pause": true,
@@ -123773,6 +123774,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Language‬`;
     }
     return `Language`;
+  }
+  function panelChangeLiveVoiceStyle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يبدو الصوت في المكالمات`;
+      case "cs":
+        return `Jak zní hovory`;
+      case "de":
+        return `Wie Anrufe klingen`;
+      case "es":
+        return `Cómo suenan las llamadas`;
+      case "fr":
+        return `Le son de la voix pendant les appels`;
+      case "ja":
+        return `通話の声と話し方`;
+      case "ko":
+        return `통화가 들리는 방식`;
+      case "pl":
+        return `Jak brzmią połączenia`;
+      case "pt-BR":
+        return `Como as ligações soam`;
+      case "ru":
+        return `Как звучат звонки`;
+      case "vi":
+        return `Âm sắc giọng nói trong cuộc gọi`;
+      case "zh-Hans":
+        return `通话的声音效果`;
+      case "zh-Hant":
+        return `通話的聲音效果`;
+      case "en-XA":
+        return `[Ĥöŵ çáļļš šöûñð ~~~~~]`;
+      case "ar-XB":
+        return `‮How calls sound‬`;
+    }
+    return `How calls sound`;
   }
   function panelChangeModelPins() {
     switch (currentLanguage()) {
@@ -248694,6 +248730,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Needs an OpenRouter sign-in`;
   }
+  function settingsLiveVoicePaceFaster() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أسرع`;
+      case "cs":
+        return `Rychleji`;
+      case "de":
+        return `Schneller`;
+      case "es":
+        return `Más rápido`;
+      case "fr":
+        return `Plus rapide`;
+      case "ja":
+        return `速め`;
+      case "ko":
+        return `빠르게`;
+      case "pl":
+        return `Szybciej`;
+      case "pt-BR":
+        return `Mais rápido`;
+      case "ru":
+        return `Быстрее`;
+      case "vi":
+        return `Nhanh hơn`;
+      case "zh-Hans":
+        return `较快`;
+      case "zh-Hant":
+        return `較快`;
+      case "en-XA":
+        return `[Ƒášţéŕ ~~]`;
+      case "ar-XB":
+        return `‮Faster‬`;
+    }
+    return `Faster`;
+  }
+  function settingsLiveVoicePaceSlower() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أبطأ`;
+      case "cs":
+        return `Pomaleji`;
+      case "de":
+        return `Langsamer`;
+      case "es":
+        return `Más lento`;
+      case "fr":
+        return `Plus lent`;
+      case "ja":
+        return `遅め`;
+      case "ko":
+        return `느리게`;
+      case "pl":
+        return `Wolniej`;
+      case "pt-BR":
+        return `Mais lento`;
+      case "ru":
+        return `Медленнее`;
+      case "vi":
+        return `Chậm hơn`;
+      case "zh-Hans":
+        return `较慢`;
+      case "zh-Hant":
+        return `較慢`;
+      case "en-XA":
+        return `[Šļöŵéŕ ~~]`;
+      case "ar-XB":
+        return `‮Slower‬`;
+    }
+    return `Slower`;
+  }
+  function settingsLiveVoicePaceStandard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قياسي`;
+      case "cs":
+        return `Standardně`;
+      case "de":
+        return `Standard`;
+      case "es":
+        return `Estándar`;
+      case "fr":
+        return `Standard`;
+      case "ja":
+        return `標準`;
+      case "ko":
+        return `기본`;
+      case "pl":
+        return `Standardowo`;
+      case "pt-BR":
+        return `Padrão`;
+      case "ru":
+        return `Стандартно`;
+      case "vi":
+        return `Chuẩn`;
+      case "zh-Hans":
+        return `标准`;
+      case "zh-Hant":
+        return `標準`;
+      case "en-XA":
+        return `[Šţáñðáŕð ~~~]`;
+      case "ar-XB":
+        return `‮Standard‬`;
+    }
+    return `Standard`;
+  }
+  function settingsLiveVoicePaceWords(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقبل ${model} إعدادًا للسرعة، لذا تُطلب سرعة الكلام في تعليماته وقد تتغير.`;
+      case "cs":
+        return `Model ${model} nepřijímá nastavení rychlosti, takže se o tempo žádá v jeho pokynech a může kolísat.`;
+      case "de":
+        return `${model} nimmt keine Einstellung für die Geschwindigkeit an, daher wird das Tempo in seinen Anweisungen erbeten und kann abweichen.`;
+      case "es":
+        return `${model} no admite un ajuste de velocidad, así que el ritmo se pide en sus instrucciones y puede variar.`;
+      case "fr":
+        return `${model} n’accepte aucun réglage de vitesse : le débit est donc demandé dans ses instructions et peut varier.`;
+      case "ja":
+        return `${model} には速さの設定がないため、話す速さは指示の中で頼んでいます。速さがずれることがあります。`;
+      case "ko":
+        return `${model}에는 속도 설정이 없어서 말하는 속도를 지시로 요청해요. 그래서 속도가 달라질 수 있어요.`;
+      case "pl":
+        return `Model ${model} nie przyjmuje ustawienia szybkości, więc o tempo prosi się w jego instrukcjach i może się ono zmieniać.`;
+      case "pt-BR":
+        return `${model} não aceita ajuste de velocidade, então o ritmo é pedido nas instruções dele e pode variar.`;
+      case "ru":
+        return `Модель ${model} не принимает настройку скорости, поэтому темп задаётся в её инструкциях и может сбиваться.`;
+      case "vi":
+        return `${model} không có cài đặt tốc độ, nên tốc độ nói được yêu cầu trong hướng dẫn của nó và có thể bị lệch.`;
+      case "zh-Hans":
+        return `${model} 不支持语速设置，因此语速通过指令来要求，可能会有偏差。`;
+      case "zh-Hant":
+        return `${model} 不支援語速設定，因此語速是透過指示來要求，可能會有偏差。`;
+      case "en-XA":
+        return `[${model} ţáķéš ñö šþééð šéţţîñĝ, šö ţĥé þáçé îš ášķéð ƒöŕ îñ îţš îñšţŕûçţîöñš áñð ɱáý ðŕîƒţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ takes no speed setting, so the pace is asked for in its instructions and may drift.‬`;
+    }
+    return `${model} takes no speed setting, so the pace is asked for in its instructions and may drift.`;
+  }
   function settingsLiveVoicePickFailed(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
@@ -249119,6 +249296,885 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ${model}. Audio is never kept on this computer.`;
   }
+  function settingsLiveVoiceSpeakerAbout(input2) {
+    const about = input2.about;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} ${about}`;
+      case "cs":
+        return `${name} ${about}`;
+      case "de":
+        return `${name} ${about}`;
+      case "es":
+        return `${name} ${about}`;
+      case "fr":
+        return `${name} ${about}`;
+      case "ja":
+        return `${name} ${about}`;
+      case "ko":
+        return `${name} ${about}`;
+      case "pl":
+        return `${name} ${about}`;
+      case "pt-BR":
+        return `${name} ${about}`;
+      case "ru":
+        return `${name} ${about}`;
+      case "vi":
+        return `${name} ${about}`;
+      case "zh-Hans":
+        return `${name} ${about}`;
+      case "zh-Hant":
+        return `${name} ${about}`;
+      case "en-XA":
+        return `[${name} ${about} ~]`;
+      case "ar-XB":
+        return `${name}‮ ‬${about}`;
+    }
+    return `${name} ${about}`;
+  }
+  function settingsLiveVoiceSpeakerBreathy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هامس`;
+      case "cs":
+        return `vzdušný`;
+      case "de":
+        return `hauchig`;
+      case "es":
+        return `aireada`;
+      case "fr":
+        return `soufflée`;
+      case "ja":
+        return `息まじり`;
+      case "ko":
+        return `숨소리 섞인`;
+      case "pl":
+        return `przydechowy`;
+      case "pt-BR":
+        return `soprosa`;
+      case "ru":
+        return `воздушный`;
+      case "vi":
+        return `nhiều hơi`;
+      case "zh-Hans":
+        return `气声`;
+      case "zh-Hant":
+        return `氣音`;
+      case "en-XA":
+        return `[ƀŕéáţĥý ~~~]`;
+      case "ar-XB":
+        return `‮breathy‬`;
+    }
+    return `breathy`;
+  }
+  function settingsLiveVoiceSpeakerBreezy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خفيف`;
+      case "cs":
+        return `svěží`;
+      case "de":
+        return `luftig`;
+      case "es":
+        return `desenfadada`;
+      case "fr":
+        return `légère`;
+      case "ja":
+        return `軽やか`;
+      case "ko":
+        return `산뜻한`;
+      case "pl":
+        return `lekki`;
+      case "pt-BR":
+        return `descontraída`;
+      case "ru":
+        return `лёгкий`;
+      case "vi":
+        return `thanh thoát`;
+      case "zh-Hans":
+        return `轻快`;
+      case "zh-Hant":
+        return `輕快`;
+      case "en-XA":
+        return `[ƀŕééžý ~~]`;
+      case "ar-XB":
+        return `‮breezy‬`;
+    }
+    return `breezy`;
+  }
+  function settingsLiveVoiceSpeakerBright() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشرق`;
+      case "cs":
+        return `jasný`;
+      case "de":
+        return `hell`;
+      case "es":
+        return `brillante`;
+      case "fr":
+        return `lumineuse`;
+      case "ja":
+        return `明るい`;
+      case "ko":
+        return `밝은`;
+      case "pl":
+        return `jasny`;
+      case "pt-BR":
+        return `brilhante`;
+      case "ru":
+        return `яркий`;
+      case "vi":
+        return `tươi sáng`;
+      case "zh-Hans":
+        return `明亮`;
+      case "zh-Hant":
+        return `明亮`;
+      case "en-XA":
+        return `[ƀŕîĝĥţ ~~]`;
+      case "ar-XB":
+        return `‮bright‬`;
+    }
+    return `bright`;
+  }
+  function settingsLiveVoiceSpeakerCasual() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عفوي`;
+      case "cs":
+        return `nenucený`;
+      case "de":
+        return `lässig`;
+      case "es":
+        return `informal`;
+      case "fr":
+        return `décontractée`;
+      case "ja":
+        return `気さく`;
+      case "ko":
+        return `캐주얼한`;
+      case "pl":
+        return `luźny`;
+      case "pt-BR":
+        return `casual`;
+      case "ru":
+        return `разговорный`;
+      case "vi":
+        return `tự nhiên`;
+      case "zh-Hans":
+        return `随意`;
+      case "zh-Hant":
+        return `隨興`;
+      case "en-XA":
+        return `[çášûáļ ~~]`;
+      case "ar-XB":
+        return `‮casual‬`;
+    }
+    return `casual`;
+  }
+  function settingsLiveVoiceSpeakerClear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `واضح`;
+      case "cs":
+        return `zřetelný`;
+      case "de":
+        return `klar`;
+      case "es":
+        return `clara`;
+      case "fr":
+        return `claire`;
+      case "ja":
+        return `はっきり`;
+      case "ko":
+        return `또렷한`;
+      case "pl":
+        return `wyraźny`;
+      case "pt-BR":
+        return `clara`;
+      case "ru":
+        return `чёткий`;
+      case "vi":
+        return `rõ ràng`;
+      case "zh-Hans":
+        return `清晰`;
+      case "zh-Hant":
+        return `清晰`;
+      case "en-XA":
+        return `[çļéáŕ ~~]`;
+      case "ar-XB":
+        return `‮clear‬`;
+    }
+    return `clear`;
+  }
+  function settingsLiveVoiceSpeakerDefault(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت الافتراضي لدى ${provider}`;
+      case "cs":
+        return `Výchozí hlas poskytovatele ${provider}`;
+      case "de":
+        return `Standardstimme von ${provider}`;
+      case "es":
+        return `Voz predeterminada de ${provider}`;
+      case "fr":
+        return `Voix par défaut de ${provider}`;
+      case "ja":
+        return `${provider} の標準の声`;
+      case "ko":
+        return `${provider} 기본 목소리`;
+      case "pl":
+        return `Domyślny głos dostawcy ${provider}`;
+      case "pt-BR":
+        return `Voz padrão de ${provider}`;
+      case "ru":
+        return `Голос по умолчанию провайдера ${provider}`;
+      case "vi":
+        return `Giọng mặc định của ${provider}`;
+      case "zh-Hans":
+        return `${provider} 的默认声音`;
+      case "zh-Hant":
+        return `${provider} 的預設聲音`;
+      case "en-XA":
+        return `[${provider}'š ðéƒáûļţ ṽöîçé ~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮'s default voice‬`;
+    }
+    return `${provider}'s default voice`;
+  }
+  function settingsLiveVoiceSpeakerEasyGoing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هادئ`;
+      case "cs":
+        return `pohodový`;
+      case "de":
+        return `locker`;
+      case "es":
+        return `tranquila`;
+      case "fr":
+        return `nonchalante`;
+      case "ja":
+        return `おおらか`;
+      case "ko":
+        return `느긋한`;
+      case "pl":
+        return `swobodny`;
+      case "pt-BR":
+        return `tranquila`;
+      case "ru":
+        return `непринуждённый`;
+      case "vi":
+        return `thoải mái`;
+      case "zh-Hans":
+        return `随和`;
+      case "zh-Hant":
+        return `隨和`;
+      case "en-XA":
+        return `[éášý-ĝöîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮easy-going‬`;
+    }
+    return `easy-going`;
+  }
+  function settingsLiveVoiceSpeakerEven() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متزن`;
+      case "cs":
+        return `vyrovnaný`;
+      case "de":
+        return `gleichmäßig`;
+      case "es":
+        return `uniforme`;
+      case "fr":
+        return `égale`;
+      case "ja":
+        return `落ち着いた`;
+      case "ko":
+        return `차분한`;
+      case "pl":
+        return `równy`;
+      case "pt-BR":
+        return `uniforme`;
+      case "ru":
+        return `ровный`;
+      case "vi":
+        return `đều đặn`;
+      case "zh-Hans":
+        return `平稳`;
+      case "zh-Hant":
+        return `平穩`;
+      case "en-XA":
+        return `[éṽéñ ~~]`;
+      case "ar-XB":
+        return `‮even‬`;
+    }
+    return `even`;
+  }
+  function settingsLiveVoiceSpeakerExcitable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متحمس`;
+      case "cs":
+        return `temperamentní`;
+      case "de":
+        return `temperamentvoll`;
+      case "es":
+        return `efusiva`;
+      case "fr":
+        return `fougueuse`;
+      case "ja":
+        return `感情豊か`;
+      case "ko":
+        return `들뜬`;
+      case "pl":
+        return `żywiołowy`;
+      case "pt-BR":
+        return `empolgada`;
+      case "ru":
+        return `пылкий`;
+      case "vi":
+        return `hăng hái`;
+      case "zh-Hans":
+        return `激昂`;
+      case "zh-Hant":
+        return `激昂`;
+      case "en-XA":
+        return `[éẋçîţáƀļé ~~~]`;
+      case "ar-XB":
+        return `‮excitable‬`;
+    }
+    return `excitable`;
+  }
+  function settingsLiveVoiceSpeakerFirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حازم`;
+      case "cs":
+        return `pevný`;
+      case "de":
+        return `bestimmt`;
+      case "es":
+        return `firme`;
+      case "fr":
+        return `ferme`;
+      case "ja":
+        return `きっぱり`;
+      case "ko":
+        return `단호한`;
+      case "pl":
+        return `stanowczy`;
+      case "pt-BR":
+        return `firme`;
+      case "ru":
+        return `твёрдый`;
+      case "vi":
+        return `dứt khoát`;
+      case "zh-Hans":
+        return `坚定`;
+      case "zh-Hant":
+        return `堅定`;
+      case "en-XA":
+        return `[ƒîŕɱ ~~]`;
+      case "ar-XB":
+        return `‮firm‬`;
+    }
+    return `firm`;
+  }
+  function settingsLiveVoiceSpeakerForward() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مباشر`;
+      case "cs":
+        return `přímý`;
+      case "de":
+        return `direkt`;
+      case "es":
+        return `directa`;
+      case "fr":
+        return `directe`;
+      case "ja":
+        return `積極的`;
+      case "ko":
+        return `적극적인`;
+      case "pl":
+        return `bezpośredni`;
+      case "pt-BR":
+        return `direta`;
+      case "ru":
+        return `напористый`;
+      case "vi":
+        return `thẳng thắn`;
+      case "zh-Hans":
+        return `直率`;
+      case "zh-Hant":
+        return `直率`;
+      case "en-XA":
+        return `[ƒöŕŵáŕð ~~~]`;
+      case "ar-XB":
+        return `‮forward‬`;
+    }
+    return `forward`;
+  }
+  function settingsLiveVoiceSpeakerFriendly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ودود`;
+      case "cs":
+        return `přátelský`;
+      case "de":
+        return `freundlich`;
+      case "es":
+        return `amable`;
+      case "fr":
+        return `amicale`;
+      case "ja":
+        return `親しみやすい`;
+      case "ko":
+        return `친근한`;
+      case "pl":
+        return `przyjazny`;
+      case "pt-BR":
+        return `amigável`;
+      case "ru":
+        return `дружелюбный`;
+      case "vi":
+        return `thân thiện`;
+      case "zh-Hans":
+        return `友好`;
+      case "zh-Hant":
+        return `友善`;
+      case "en-XA":
+        return `[ƒŕîéñðļý ~~~]`;
+      case "ar-XB":
+        return `‮friendly‬`;
+    }
+    return `friendly`;
+  }
+  function settingsLiveVoiceSpeakerGentle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رقيق`;
+      case "cs":
+        return `jemný`;
+      case "de":
+        return `sanft`;
+      case "es":
+        return `delicada`;
+      case "fr":
+        return `délicate`;
+      case "ja":
+        return `穏やか`;
+      case "ko":
+        return `온화한`;
+      case "pl":
+        return `łagodny`;
+      case "pt-BR":
+        return `delicada`;
+      case "ru":
+        return `нежный`;
+      case "vi":
+        return `dịu dàng`;
+      case "zh-Hans":
+        return `温柔`;
+      case "zh-Hant":
+        return `溫柔`;
+      case "en-XA":
+        return `[ĝéñţļé ~~]`;
+      case "ar-XB":
+        return `‮gentle‬`;
+    }
+    return `gentle`;
+  }
+  function settingsLiveVoiceSpeakerGravelly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجش`;
+      case "cs":
+        return `chraplavý`;
+      case "de":
+        return `rau`;
+      case "es":
+        return `rasposa`;
+      case "fr":
+        return `rocailleuse`;
+      case "ja":
+        return `しゃがれた`;
+      case "ko":
+        return `거친`;
+      case "pl":
+        return `chropowaty`;
+      case "pt-BR":
+        return `áspera`;
+      case "ru":
+        return `хрипловатый`;
+      case "vi":
+        return `khàn`;
+      case "zh-Hans":
+        return `沙哑`;
+      case "zh-Hant":
+        return `沙啞`;
+      case "en-XA":
+        return `[ĝŕáṽéļļý ~~~]`;
+      case "ar-XB":
+        return `‮gravelly‬`;
+    }
+    return `gravelly`;
+  }
+  function settingsLiveVoiceSpeakerInformative() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توضيحي`;
+      case "cs":
+        return `informativní`;
+      case "de":
+        return `informativ`;
+      case "es":
+        return `informativa`;
+      case "fr":
+        return `informative`;
+      case "ja":
+        return `説明的`;
+      case "ko":
+        return `설명적인`;
+      case "pl":
+        return `rzeczowy`;
+      case "pt-BR":
+        return `informativa`;
+      case "ru":
+        return `информативный`;
+      case "vi":
+        return `giàu thông tin`;
+      case "zh-Hans":
+        return `知性`;
+      case "zh-Hant":
+        return `知性`;
+      case "en-XA":
+        return `[îñƒöŕɱáţîṽé ~~~~]`;
+      case "ar-XB":
+        return `‮informative‬`;
+    }
+    return `informative`;
+  }
+  function settingsLiveVoiceSpeakerKnowledgeable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مطّلع`;
+      case "cs":
+        return `znalý`;
+      case "de":
+        return `sachkundig`;
+      case "es":
+        return `erudita`;
+      case "fr":
+        return `érudite`;
+      case "ja":
+        return `物知り`;
+      case "ko":
+        return `박식한`;
+      case "pl":
+        return `kompetentny`;
+      case "pt-BR":
+        return `conhecedora`;
+      case "ru":
+        return `знающий`;
+      case "vi":
+        return `hiểu biết`;
+      case "zh-Hans":
+        return `博学`;
+      case "zh-Hant":
+        return `博學`;
+      case "en-XA":
+        return `[ķñöŵļéðĝéáƀļé ~~~~~]`;
+      case "ar-XB":
+        return `‮knowledgeable‬`;
+    }
+    return `knowledgeable`;
+  }
+  function settingsLiveVoiceSpeakerLively() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حيوي`;
+      case "cs":
+        return `živý`;
+      case "de":
+        return `lebhaft`;
+      case "es":
+        return `vivaz`;
+      case "fr":
+        return `vive`;
+      case "ja":
+        return `生き生き`;
+      case "ko":
+        return `활기찬`;
+      case "pl":
+        return `żywy`;
+      case "pt-BR":
+        return `vivaz`;
+      case "ru":
+        return `живой`;
+      case "vi":
+        return `sôi nổi`;
+      case "zh-Hans":
+        return `活泼`;
+      case "zh-Hant":
+        return `活潑`;
+      case "en-XA":
+        return `[ļîṽéļý ~~]`;
+      case "ar-XB":
+        return `‮lively‬`;
+    }
+    return `lively`;
+  }
+  function settingsLiveVoiceSpeakerMature() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ناضج`;
+      case "cs":
+        return `zralý`;
+      case "de":
+        return `reif`;
+      case "es":
+        return `madura`;
+      case "fr":
+        return `mature`;
+      case "ja":
+        return `大人っぽい`;
+      case "ko":
+        return `성숙한`;
+      case "pl":
+        return `dojrzały`;
+      case "pt-BR":
+        return `madura`;
+      case "ru":
+        return `зрелый`;
+      case "vi":
+        return `chín chắn`;
+      case "zh-Hans":
+        return `成熟`;
+      case "zh-Hant":
+        return `成熟`;
+      case "en-XA":
+        return `[ɱáţûŕé ~~]`;
+      case "ar-XB":
+        return `‮mature‬`;
+    }
+    return `mature`;
+  }
+  function settingsLiveVoiceSpeakerSmooth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انسيابي`;
+      case "cs":
+        return `hladký`;
+      case "de":
+        return `geschmeidig`;
+      case "es":
+        return `fluida`;
+      case "fr":
+        return `fluide`;
+      case "ja":
+        return `なめらか`;
+      case "ko":
+        return `매끄러운`;
+      case "pl":
+        return `gładki`;
+      case "pt-BR":
+        return `fluida`;
+      case "ru":
+        return `плавный`;
+      case "vi":
+        return `mượt mà`;
+      case "zh-Hans":
+        return `顺滑`;
+      case "zh-Hant":
+        return `滑順`;
+      case "en-XA":
+        return `[šɱööţĥ ~~]`;
+      case "ar-XB":
+        return `‮smooth‬`;
+    }
+    return `smooth`;
+  }
+  function settingsLiveVoiceSpeakerSoft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ناعم`;
+      case "cs":
+        return `měkký`;
+      case "de":
+        return `weich`;
+      case "es":
+        return `suave`;
+      case "fr":
+        return `douce`;
+      case "ja":
+        return `やわらか`;
+      case "ko":
+        return `부드러운`;
+      case "pl":
+        return `miękki`;
+      case "pt-BR":
+        return `suave`;
+      case "ru":
+        return `мягкий`;
+      case "vi":
+        return `mềm mại`;
+      case "zh-Hans":
+        return `柔和`;
+      case "zh-Hant":
+        return `柔和`;
+      case "en-XA":
+        return `[šöƒţ ~~]`;
+      case "ar-XB":
+        return `‮soft‬`;
+    }
+    return `soft`;
+  }
+  function settingsLiveVoiceSpeakerStandard(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} (قياسي)`;
+      case "cs":
+        return `${name} (výchozí)`;
+      case "de":
+        return `${name} (Standard)`;
+      case "es":
+        return `${name} (predeterminada)`;
+      case "fr":
+        return `${name} (par défaut)`;
+      case "ja":
+        return `${name}（標準）`;
+      case "ko":
+        return `${name} (기본)`;
+      case "pl":
+        return `${name} (domyślny)`;
+      case "pt-BR":
+        return `${name} (padrão)`;
+      case "ru":
+        return `${name} (по умолчанию)`;
+      case "vi":
+        return `${name} (chuẩn)`;
+      case "zh-Hans":
+        return `${name}（标准）`;
+      case "zh-Hant":
+        return `${name}（標準）`;
+      case "en-XA":
+        return `[${name} (šţáñðáŕð) ~~~~]`;
+      case "ar-XB":
+        return `${name}‮ (standard)‬`;
+    }
+    return `${name} (standard)`;
+  }
+  function settingsLiveVoiceSpeakerUpbeat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مبهج`;
+      case "cs":
+        return `veselý`;
+      case "de":
+        return `fröhlich`;
+      case "es":
+        return `animada`;
+      case "fr":
+        return `enjouée`;
+      case "ja":
+        return `陽気`;
+      case "ko":
+        return `경쾌한`;
+      case "pl":
+        return `pogodny`;
+      case "pt-BR":
+        return `animada`;
+      case "ru":
+        return `бодрый`;
+      case "vi":
+        return `vui tươi`;
+      case "zh-Hans":
+        return `欢快`;
+      case "zh-Hant":
+        return `歡快`;
+      case "en-XA":
+        return `[ûþƀéáţ ~~]`;
+      case "ar-XB":
+        return `‮upbeat‬`;
+    }
+    return `upbeat`;
+  }
+  function settingsLiveVoiceSpeakerWarm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دافئ`;
+      case "cs":
+        return `vřelý`;
+      case "de":
+        return `warm`;
+      case "es":
+        return `cálida`;
+      case "fr":
+        return `chaleureuse`;
+      case "ja":
+        return `温かい`;
+      case "ko":
+        return `따뜻한`;
+      case "pl":
+        return `ciepły`;
+      case "pt-BR":
+        return `calorosa`;
+      case "ru":
+        return `тёплый`;
+      case "vi":
+        return `ấm áp`;
+      case "zh-Hans":
+        return `温暖`;
+      case "zh-Hant":
+        return `溫暖`;
+      case "en-XA":
+        return `[ŵáŕɱ ~~]`;
+      case "ar-XB":
+        return `‮warm‬`;
+    }
+    return `warm`;
+  }
+  function settingsLiveVoiceSpeakerYouthful() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شبابي`;
+      case "cs":
+        return `mladistvý`;
+      case "de":
+        return `jugendlich`;
+      case "es":
+        return `juvenil`;
+      case "fr":
+        return `juvénile`;
+      case "ja":
+        return `若々しい`;
+      case "ko":
+        return `젊은`;
+      case "pl":
+        return `młodzieńczy`;
+      case "pt-BR":
+        return `jovial`;
+      case "ru":
+        return `молодой`;
+      case "vi":
+        return `trẻ trung`;
+      case "zh-Hans":
+        return `年轻`;
+      case "zh-Hant":
+        return `年輕`;
+      case "en-XA":
+        return `[ýöûţĥƒûļ ~~~]`;
+      case "ar-XB":
+        return `‮youthful‬`;
+    }
+    return `youthful`;
+  }
   function settingsLiveVoiceStateLocked() {
     switch (currentLanguage()) {
       case "ar":
@@ -249188,6 +250244,219 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮ready‬`;
     }
     return `ready`;
+  }
+  function settingsLiveVoiceStyleHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يبدو الصوت`;
+      case "cs":
+        return `Jak zní`;
+      case "de":
+        return `So klingt es`;
+      case "es":
+        return `Cómo suena`;
+      case "fr":
+        return `Le son de la voix`;
+      case "ja":
+        return `声と話し方`;
+      case "ko":
+        return `들리는 방식`;
+      case "pl":
+        return `Jak brzmi`;
+      case "pt-BR":
+        return `Como soa`;
+      case "ru":
+        return `Как звучит`;
+      case "vi":
+        return `Âm sắc giọng nói`;
+      case "zh-Hans":
+        return `声音效果`;
+      case "zh-Hant":
+        return `聲音效果`;
+      case "en-XA":
+        return `[Ĥöŵ îţ šöûñðš ~~~~~]`;
+      case "ar-XB":
+        return `‮How it sounds‬`;
+    }
+    return `How it sounds`;
+  }
+  function settingsLiveVoiceStyleNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسري التغيير على المكالمة عند وقفتها التالية.`;
+      case "cs":
+        return `Změna se do hovoru promítne při jeho nejbližší pauze.`;
+      case "de":
+        return `Eine Änderung erreicht einen Anruf bei seiner nächsten Pause.`;
+      case "es":
+        return `Un cambio llega a una llamada en su próxima pausa.`;
+      case "fr":
+        return `Un changement s’applique à un appel à sa prochaine pause.`;
+      case "ja":
+        return `変更は、通話の次の間合いで反映されます。`;
+      case "ko":
+        return `바꾼 내용은 통화의 다음 쉬는 틈에 적용돼요.`;
+      case "pl":
+        return `Zmiana trafia do połączenia przy jego najbliższej pauzie.`;
+      case "pt-BR":
+        return `Uma mudança chega à ligação na próxima pausa.`;
+      case "ru":
+        return `Изменение доходит до звонка на его следующей паузе.`;
+      case "vi":
+        return `Thay đổi áp dụng cho cuộc gọi ở lần ngắt nghỉ tiếp theo.`;
+      case "zh-Hans":
+        return `更改会在通话的下一次停顿时生效。`;
+      case "zh-Hant":
+        return `變更會在通話的下一次停頓時生效。`;
+      case "en-XA":
+        return `[Å çĥáñĝé ŕéáçĥéš á çáļļ áţ îţš ñéẋţ þáûšé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A change reaches a call at its next pause.‬`;
+    }
+    return `A change reaches a call at its next pause.`;
+  }
+  function settingsLiveVoiceStylePace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرعة الكلام`;
+      case "cs":
+        return `Tempo`;
+      case "de":
+        return `Tempo`;
+      case "es":
+        return `Ritmo`;
+      case "fr":
+        return `Débit`;
+      case "ja":
+        return `話す速さ`;
+      case "ko":
+        return `말하는 속도`;
+      case "pl":
+        return `Tempo`;
+      case "pt-BR":
+        return `Ritmo`;
+      case "ru":
+        return `Темп`;
+      case "vi":
+        return `Tốc độ nói`;
+      case "zh-Hans":
+        return `语速`;
+      case "zh-Hant":
+        return `語速`;
+      case "en-XA":
+        return `[Þáçé ~~]`;
+      case "ar-XB":
+        return `‮Pace‬`;
+    }
+    return `Pace`;
+  }
+  function settingsLiveVoiceStyleRefused(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    const settings = input2.settings;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض ${provider} إعدادات ${settings} للنموذج ${model}، لذا تستخدم مكالماته «قياسي». غيّر أي إعداد هنا للمحاولة من جديد.`;
+      case "cs":
+        return `Poskytovatel ${provider} pro model ${model} odmítl nastavení: ${settings}, takže jeho hovory používají „Standardně“. Změňte tu libovolné nastavení a zkusí se to znovu.`;
+      case "de":
+        return `${provider} hat ${settings} für ${model} abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.`;
+      case "es":
+        return `${provider} rechazó ${settings} para ${model}, así que sus llamadas usan «Estándar». Cambia cualquier ajuste de aquí para intentarlo otra vez.`;
+      case "fr":
+        return `${provider} a refusé ${settings} pour ${model} : ses appels utilisent donc « Standard ». Modifiez n’importe quel réglage ici pour réessayer.`;
+      case "ja":
+        return `${provider} が ${model} の ${settings} を受け付けなかったため、通話は「標準」を使います。ここでいずれかの設定を変えると再度試します。`;
+      case "ko":
+        return `${provider}에서 ${model}의 ${settings} 설정을 거부해서 통화에 ‘기본’을 써요. 여기서 아무 설정이나 바꾸면 다시 시도해요.`;
+      case "pl":
+        return `Dostawca ${provider} odrzucił dla modelu ${model} ustawienia: ${settings}, więc jego połączenia używają opcji „Standardowo”. Zmień tu dowolne ustawienie, aby spróbować jeszcze raz.`;
+      case "pt-BR":
+        return `${provider} recusou ${settings} para ${model}, então as ligações com ele usam “Padrão”. Mude qualquer ajuste aqui para tentar de novo.`;
+      case "ru":
+        return `Провайдер ${provider} отклонил для модели ${model} настройки: ${settings}, поэтому её звонки идут с вариантом «Стандартно». Измените здесь любую настройку, чтобы попробовать ещё раз.`;
+      case "vi":
+        return `${provider} đã từ chối ${settings} cho ${model}, nên các cuộc gọi với nó dùng “Chuẩn”. Đổi bất kỳ thiết lập nào ở đây để thử lại.`;
+      case "zh-Hans":
+        return `${provider} 拒绝了 ${model} 的 ${settings} 设置，因此其通话使用“标准”。在这里更改任一设置即可再试一次。`;
+      case "zh-Hant":
+        return `${provider} 拒絕了 ${model} 的 ${settings} 設定，因此其通話使用「標準」。在這裡變更任一設定即可再試一次。`;
+      case "en-XA":
+        return `[${provider} ŕéƒûšéð ${settings} ƒöŕ ${model}, šö îţš çáļļš ûšé Šţáñðáŕð. Çĥáñĝé áñý šéţţîñĝ ĥéŕé ţö ţŕý îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ refused ‬${settings}‮ for ‬${model}‮, so its calls use Standard. Change any setting here to try it again.‬`;
+    }
+    return `${provider} refused ${settings} for ${model}, so its calls use Standard. Change any setting here to try it again.`;
+  }
+  function settingsLiveVoiceStyleVoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت`;
+      case "cs":
+        return `Hlas`;
+      case "de":
+        return `Stimme`;
+      case "es":
+        return `Voz`;
+      case "fr":
+        return `Voix`;
+      case "ja":
+        return `声`;
+      case "ko":
+        return `목소리`;
+      case "pl":
+        return `Głos`;
+      case "pt-BR":
+        return `Voz`;
+      case "ru":
+        return `Голос`;
+      case "vi":
+        return `Giọng`;
+      case "zh-Hans":
+        return `声音`;
+      case "zh-Hant":
+        return `聲音`;
+      case "en-XA":
+        return `[Ṽöîçé ~~]`;
+      case "ar-XB":
+        return `‮Voice‬`;
+    }
+    return `Voice`;
+  }
+  function settingsLiveVoiceStyleWait() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتظار قبل الرد`;
+      case "cs":
+        return `Čekání před odpovědí`;
+      case "de":
+        return `Warten vor der Antwort`;
+      case "es":
+        return `Espera antes de responder`;
+      case "fr":
+        return `Attente avant de répondre`;
+      case "ja":
+        return `応答までの間`;
+      case "ko":
+        return `응답 전 대기`;
+      case "pl":
+        return `Czekanie przed odpowiedzią`;
+      case "pt-BR":
+        return `Espera antes de responder`;
+      case "ru":
+        return `Пауза перед ответом`;
+      case "vi":
+        return `Chờ trước khi trả lời`;
+      case "zh-Hans":
+        return `回答前等待`;
+      case "zh-Hant":
+        return `回答前等待`;
+      case "en-XA":
+        return `[Ŵáîţ ƀéƒöŕé áñšŵéŕîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wait before answering‬`;
+    }
+    return `Wait before answering`;
   }
   function settingsLiveVoiceSubtitle() {
     switch (currentLanguage()) {
@@ -249684,6 +250953,112 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}`;
     }
     return `${model}`;
+  }
+  function settingsLiveVoiceWaitLonger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أطول`;
+      case "cs":
+        return `Déle`;
+      case "de":
+        return `Länger`;
+      case "es":
+        return `Más larga`;
+      case "fr":
+        return `Plus longue`;
+      case "ja":
+        return `長め`;
+      case "ko":
+        return `길게`;
+      case "pl":
+        return `Dłużej`;
+      case "pt-BR":
+        return `Mais longa`;
+      case "ru":
+        return `Дольше`;
+      case "vi":
+        return `Lâu hơn`;
+      case "zh-Hans":
+        return `较长`;
+      case "zh-Hant":
+        return `較長`;
+      case "en-XA":
+        return `[Ļöñĝéŕ ~~]`;
+      case "ar-XB":
+        return `‮Longer‬`;
+    }
+    return `Longer`;
+  }
+  function settingsLiveVoiceWaitNone(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك ${model} إعدادًا لمدة انتظاره، لذا لا يغيّرها «الانتظار قبل الرد».`;
+      case "cs":
+        return `Model ${model} nemá nastavení, jak dlouho čeká, takže „Čekání před odpovědí“ na něm nic nemění.`;
+      case "de":
+        return `Für ${model} gibt es keine Einstellung, wie lange es wartet, daher ändert „Warten vor der Antwort“ daran nichts.`;
+      case "es":
+        return `${model} no tiene un ajuste de cuánto espera, así que «Espera antes de responder» no lo cambia.`;
+      case "fr":
+        return `${model} n’a pas de réglage du temps d’attente : « Attente avant de répondre » ne le change donc pas.`;
+      case "ja":
+        return `${model} には待つ時間の設定がないため、「応答までの間」を変えても変わりません。`;
+      case "ko":
+        return `${model}에는 기다리는 시간 설정이 없어서 ‘응답 전 대기’를 바꿔도 달라지지 않아요.`;
+      case "pl":
+        return `Model ${model} nie ma ustawienia, jak długo czeka, więc „Czekanie przed odpowiedzią” go nie zmienia.`;
+      case "pt-BR":
+        return `${model} não tem ajuste de quanto tempo espera, então “Espera antes de responder” não muda isso.`;
+      case "ru":
+        return `У модели ${model} нет настройки того, сколько она ждёт, поэтому «Пауза перед ответом» на неё не влияет.`;
+      case "vi":
+        return `${model} không có cài đặt thời gian chờ, nên “Chờ trước khi trả lời” không thay đổi được nó.`;
+      case "zh-Hans":
+        return `${model} 没有等待时长的设置，因此“回答前等待”不会改变它。`;
+      case "zh-Hant":
+        return `${model} 沒有等待時間的設定，因此「回答前等待」不會改變它。`;
+      case "en-XA":
+        return `[${model} ĥáš ñö šéţţîñĝ ƒöŕ ĥöŵ ļöñĝ îţ ŵáîţš, šö Ŵáîţ ƀéƒöŕé áñšŵéŕîñĝ ðöéš ñöţ çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ has no setting for how long it waits, so Wait before answering does not change it.‬`;
+    }
+    return `${model} has no setting for how long it waits, so Wait before answering does not change it.`;
+  }
+  function settingsLiveVoiceWaitStandard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قياسي`;
+      case "cs":
+        return `Standardně`;
+      case "de":
+        return `Standard`;
+      case "es":
+        return `Estándar`;
+      case "fr":
+        return `Standard`;
+      case "ja":
+        return `標準`;
+      case "ko":
+        return `기본`;
+      case "pl":
+        return `Standardowo`;
+      case "pt-BR":
+        return `Padrão`;
+      case "ru":
+        return `Стандартно`;
+      case "vi":
+        return `Chuẩn`;
+      case "zh-Hans":
+        return `标准`;
+      case "zh-Hant":
+        return `標準`;
+      case "en-XA":
+        return `[Šţáñðáŕð ~~~]`;
+      case "ar-XB":
+        return `‮Standard‬`;
+    }
+    return `Standard`;
   }
   function settingsLiveVoiceWhyBedrockAddress() {
     switch (currentLanguage()) {
@@ -345100,6 +346475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeIntegrationSettings,
     panelChangeKeptJobCheck,
     panelChangeLanguage,
+    panelChangeLiveVoiceStyle,
     panelChangeModelPins,
     panelChangeModelsCheck,
     panelChangeNoDelete,
@@ -348314,6 +349690,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceNeedGrok,
     settingsLiveVoiceNeedOpenai,
     settingsLiveVoiceNeedOpenrouter,
+    settingsLiveVoicePaceFaster,
+    settingsLiveVoicePaceSlower,
+    settingsLiveVoicePaceStandard,
+    settingsLiveVoicePaceWords,
     settingsLiveVoicePickFailed,
     settingsLiveVoicePickGone,
     settingsLiveVoicePriceBedrock,
@@ -348326,8 +349706,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceReplaceKey,
     settingsLiveVoiceShared,
     settingsLiveVoiceSharedOpenrouter,
+    settingsLiveVoiceSpeakerAbout,
+    settingsLiveVoiceSpeakerBreathy,
+    settingsLiveVoiceSpeakerBreezy,
+    settingsLiveVoiceSpeakerBright,
+    settingsLiveVoiceSpeakerCasual,
+    settingsLiveVoiceSpeakerClear,
+    settingsLiveVoiceSpeakerDefault,
+    settingsLiveVoiceSpeakerEasyGoing,
+    settingsLiveVoiceSpeakerEven,
+    settingsLiveVoiceSpeakerExcitable,
+    settingsLiveVoiceSpeakerFirm,
+    settingsLiveVoiceSpeakerForward,
+    settingsLiveVoiceSpeakerFriendly,
+    settingsLiveVoiceSpeakerGentle,
+    settingsLiveVoiceSpeakerGravelly,
+    settingsLiveVoiceSpeakerInformative,
+    settingsLiveVoiceSpeakerKnowledgeable,
+    settingsLiveVoiceSpeakerLively,
+    settingsLiveVoiceSpeakerMature,
+    settingsLiveVoiceSpeakerSmooth,
+    settingsLiveVoiceSpeakerSoft,
+    settingsLiveVoiceSpeakerStandard,
+    settingsLiveVoiceSpeakerUpbeat,
+    settingsLiveVoiceSpeakerWarm,
+    settingsLiveVoiceSpeakerYouthful,
     settingsLiveVoiceStateLocked,
     settingsLiveVoiceStateReady,
+    settingsLiveVoiceStyleHeading,
+    settingsLiveVoiceStyleNote,
+    settingsLiveVoiceStylePace,
+    settingsLiveVoiceStyleRefused,
+    settingsLiveVoiceStyleVoice,
+    settingsLiveVoiceStyleWait,
     settingsLiveVoiceSubtitle,
     settingsLiveVoiceThrough,
     settingsLiveVoiceTurnOn,
@@ -348342,6 +349753,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceUseToken,
     settingsLiveVoiceVoiceList,
     settingsLiveVoiceVoiceName,
+    settingsLiveVoiceWaitLonger,
+    settingsLiveVoiceWaitNone,
+    settingsLiveVoiceWaitStandard,
     settingsLiveVoiceWhyBedrockAddress,
     settingsLiveVoiceWhyKeyOnly,
     settingsLiveVoiceWhyNoProfile,
@@ -353799,6 +355213,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeIntegrationSettings": [],
     "panelChangeKeptJobCheck": [],
     "panelChangeLanguage": [],
+    "panelChangeLiveVoiceStyle": [],
     "panelChangeModelPins": [],
     "panelChangeModelsCheck": [],
     "panelChangeNoDelete": [],
@@ -357013,6 +358428,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceNeedGrok": [],
     "settingsLiveVoiceNeedOpenai": ["address"],
     "settingsLiveVoiceNeedOpenrouter": [],
+    "settingsLiveVoicePaceFaster": [],
+    "settingsLiveVoicePaceSlower": [],
+    "settingsLiveVoicePaceStandard": [],
+    "settingsLiveVoicePaceWords": ["model"],
     "settingsLiveVoicePickFailed": ["model"],
     "settingsLiveVoicePickGone": [],
     "settingsLiveVoicePriceBedrock": [],
@@ -357025,8 +358444,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceReplaceKey": [],
     "settingsLiveVoiceShared": ["model", "provider"],
     "settingsLiveVoiceSharedOpenrouter": ["model"],
+    "settingsLiveVoiceSpeakerAbout": ["about", "name"],
+    "settingsLiveVoiceSpeakerBreathy": [],
+    "settingsLiveVoiceSpeakerBreezy": [],
+    "settingsLiveVoiceSpeakerBright": [],
+    "settingsLiveVoiceSpeakerCasual": [],
+    "settingsLiveVoiceSpeakerClear": [],
+    "settingsLiveVoiceSpeakerDefault": ["provider"],
+    "settingsLiveVoiceSpeakerEasyGoing": [],
+    "settingsLiveVoiceSpeakerEven": [],
+    "settingsLiveVoiceSpeakerExcitable": [],
+    "settingsLiveVoiceSpeakerFirm": [],
+    "settingsLiveVoiceSpeakerForward": [],
+    "settingsLiveVoiceSpeakerFriendly": [],
+    "settingsLiveVoiceSpeakerGentle": [],
+    "settingsLiveVoiceSpeakerGravelly": [],
+    "settingsLiveVoiceSpeakerInformative": [],
+    "settingsLiveVoiceSpeakerKnowledgeable": [],
+    "settingsLiveVoiceSpeakerLively": [],
+    "settingsLiveVoiceSpeakerMature": [],
+    "settingsLiveVoiceSpeakerSmooth": [],
+    "settingsLiveVoiceSpeakerSoft": [],
+    "settingsLiveVoiceSpeakerStandard": ["name"],
+    "settingsLiveVoiceSpeakerUpbeat": [],
+    "settingsLiveVoiceSpeakerWarm": [],
+    "settingsLiveVoiceSpeakerYouthful": [],
     "settingsLiveVoiceStateLocked": [],
     "settingsLiveVoiceStateReady": [],
+    "settingsLiveVoiceStyleHeading": [],
+    "settingsLiveVoiceStyleNote": [],
+    "settingsLiveVoiceStylePace": [],
+    "settingsLiveVoiceStyleRefused": ["model", "provider", "settings"],
+    "settingsLiveVoiceStyleVoice": [],
+    "settingsLiveVoiceStyleWait": [],
     "settingsLiveVoiceSubtitle": [],
     "settingsLiveVoiceThrough": ["model", "provider"],
     "settingsLiveVoiceTurnOn": [],
@@ -357041,6 +358491,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceUseToken": [],
     "settingsLiveVoiceVoiceList": ["names"],
     "settingsLiveVoiceVoiceName": ["model"],
+    "settingsLiveVoiceWaitLonger": [],
+    "settingsLiveVoiceWaitNone": ["model"],
+    "settingsLiveVoiceWaitStandard": [],
     "settingsLiveVoiceWhyBedrockAddress": [],
     "settingsLiveVoiceWhyKeyOnly": [],
     "settingsLiveVoiceWhyNoProfile": [],

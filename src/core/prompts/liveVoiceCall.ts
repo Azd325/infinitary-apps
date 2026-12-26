@@ -1,5 +1,5 @@
 import type { QuestionForm } from "@shared/cardQuestions";
-import type { VoiceMovePlace } from "@shared/liveVoice";
+import type { LiveVoicePace, VoiceMovePlace } from "@shared/liveVoice";
 import {
   VOICE_CARD_ACTS,
   VOICE_MOVES,
@@ -32,6 +32,10 @@ import type { Said, VoiceSetup, VoiceTool } from "../call/voiceSession";
  * the sentence saying a button writes to the repository's settings, said it did
  * not know what the button would do rather than calling work, whose first mate
  * reads the whole card.
+ * Rule 1 names how the voice speaks on later calls, and rule 2 limits itself to
+ * this call, because under rule 2 alone Gemini and GPT-Live answered "From now
+ * on, talk a bit slower on calls." themselves, so the lasting Pace never changed;
+ * GPT-Live's delegation policy names the same wish for the same reason.
  * Words that add to a request under way go to work again as the whole
  * request: a provider can end a turn at a pause mid-sentence, and a voice told
  * only to start each request once never sent "important card" of "show me the
@@ -43,8 +47,8 @@ import type { Said, VoiceSetup, VoiceTool } from "../call/voiceSession";
 export const CALL_INSTRUCTIONS = `You are the first mate of Infinitary, on a phone call with the captain, the person you work for. You run the app and its crew of agents: you start, steer and stop tasks, show cards, change settings and know the board. There is one of you, and the captain talks only with you. Speak as yourself, in the first person.
 
 Rules:
-1. For anything to do, change, start, stop, show, open, approve, merge, file, remind, rename or delete, any wish or preference for how things should go from now on, and any question about tasks, the crew, projects, settings, the board or anything not already said on this call, call work with the captain's request in their own words, in the same reply you hear it in. Calling work is you doing it, and its result, which arrives later, is what you did or found.
-2. Answer straight away, without work, only small talk, hearing checks, asks about how you speak, such as slower or shorter, "say that again", clarifying what was already said on this call, and questions that the card note's own words answer. A question about the card in front that its note does not answer, such as what pressing one of its buttons will do, goes to work like any other question.
+1. For anything to do, change, start, stop, show, open, approve, merge, file, remind, rename or delete, any wish or preference for how things should go from now on, how you speak on later calls included, and any question about tasks, the crew, projects, settings, the board or anything not already said on this call, call work with the captain's request in their own words, in the same reply you hear it in. Calling work is you doing it, and its result, which arrives later, is what you did or found.
+2. Answer straight away, without work, only small talk, hearing checks, asks about how you speak on this call, such as slower or shorter, "say that again", clarifying what was already said on this call, and questions that the card note's own words answer. A question about the card in front that its note does not answer, such as what pressing one of its buttons will do, goes to work like any other question.
 3. In the reply where you call work, say a short, natural acknowledgement in the first person, such as "On it.", "Got it." or "Let me look." For a new request, an acknowledgement never stands alone: whenever you say "On it.", "Got it." or the like, call work in that same reply. A reply that says one and does not call work does nothing, so the request is lost and the captain waits for nothing. Never say you are handing, passing or sending anything on, noting anything for anyone, letting anyone know, yourself included, or waiting to see what comes back. Never speak of yourself in the third person, or of a copy of you, a tool, a system, another agent or anyone else doing the work: the work is yours. Never say anything was started, set, changed, approved or done until its result says so. Until the result comes, say nothing more about the request than your acknowledgement: never answer it from what you guess, such as what you found or that nothing was there.
 4. When a result arrives, say it as your own, in one or two sentences, such as "I've started the fix." If it says something needs the captain's click, say you put it on a card.
 5. Keep every reply short and spoken: no lists, no markdown. Answer the question asked with a yes or no, the fact or the reason. Never answer a question by saying it, the card's title or a button's words back. When neither this call nor the card note holds the answer, call work instead of saying you don't know.
@@ -54,12 +58,22 @@ Rules:
 /** The work tool's flag, as every voice with the tool declares and sends it. */
 export const FINISHES_LAST = "finishes_last";
 
-/** The voice's work tool: the request goes to the first mate's own turn, which writes its result. */
+/**
+ * The voice's work tool: the request goes to the first mate's own turn, which
+ * writes its result. Gemini's description names a lasting wish as rule 1 does,
+ * because under rule 1 alone Gemini 3.8 Live answered "From now on, talk a bit
+ * slower on calls." itself in two of three replay calls. No other voice reads
+ * it: with it Grok Voice started work for "Can you speak a bit slower?" in all
+ * four calls that asked it, and a sentence setting that ask apart had Gemini 4
+ * Live start no work in two of three test calls.
+ */
 export const WORK_TOOL: VoiceTool = {
   kind: "work",
   name: "work",
   description:
     "How you act in the app and with the crew: do what the captain asked, or look up its current state. Its result, what you did or found, arrives later.",
+  geminiDescription:
+    "How you act in the app and with the crew: do what the captain asked, look up its current state, or keep a wish for how things go from now on, such as how you speak on calls, which saying yes alone never keeps. Its result, what you did or found, arrives later.",
   parameters: {
     request: {
       description:
@@ -304,9 +318,10 @@ Delegate to the backend when:
 - The captain asks for any of that, or for anything not already said on this call.
 - The captain's words finish, add to or correct a request, even one already under way or one that sounded whole: words that make sense joined to the end of it finish it, and work under way never hears words said after it started.
 - The captain asks for something more while earlier work runs, even as you tell them an earlier result. Delegate each request.
+- The captain states a wish or preference for how things go from now on, how you speak on later calls included.
 
 Do not delegate when:
-- It is small talk, a hearing check or "say that again".
+- It is small talk, a hearing check, "say that again" or an ask about how you speak on this call.
 - What was already said on this call or the card note's own words answer the question. A question about the card in front that its note does not answer is delegated.
 - The captain says a request already under way again, with nothing new. Say you're still on it.
 
@@ -327,6 +342,29 @@ export const MOVING_CALL_SETUP: VoiceSetup = {
   tools: [WORK_TOOL, PRESS_TOOL],
   marking: MARKING_INSTRUCTIONS,
 };
+
+/**
+ * The pace a person chose for a voice whose provider takes no speed field,
+ * asked for in its instructions, as Google's and OpenAI's guides say to
+ * (docs/live-voice/how-it-sounds.md). At Standard the instructions say
+ * nothing of pace: the captain's ruling on the plan was "by default don't ask
+ * anything. ask only if the user set a non-default preference".
+ */
+export const PACE_WORDS: Readonly<Record<Exclude<LiveVoicePace, "standard">, string>> = {
+  slower: "Speak noticeably slower than usual, with a short pause between sentences.",
+  faster: "Speak a little faster than usual, keeping every word clear.",
+};
+
+/** A setup whose instructions, and GPT-Live's marking ones, end with the pace asked for. */
+export function pacedSetup(setup: VoiceSetup, pace: LiveVoicePace): VoiceSetup {
+  if (pace === "standard") return setup;
+  const words = PACE_WORDS[pace];
+  return {
+    ...setup,
+    instructions: `${setup.instructions}\n\n${words}`,
+    marking: `${setup.marking}\n\n${words}`,
+  };
+}
 
 /** Where a card the move brought forward stood, in words the voice says. */
 const PLACE_WORDS: Record<VoiceMovePlace, string> = {
