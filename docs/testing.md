@@ -1132,8 +1132,23 @@ The sentence-per-line check runs in `pnpm check` on every pull request.
 Other docs breaks that only a unit test reads, such as `tests/served-boundary.test.ts`, surface at the next push that runs, and a skipped push leaves main's green mark on the older version.
 The full check is `verify.yml`'s checks part (`part: checks`, `all_journeys: false`): the Linux checks, and the three Mac lanes with only the journeys tagged `MAC_ONLY_TAG` beside the unit, client, replay and package stages.
 It runs no old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on"): every alpha runs every journey on Linux and the Mac itself, or reuses the swept batch's (`docs/alpha.md`, "Full alpha checks, inherited stable checks").
-It replaces the nightly full check, which requested it and the phone check on `main` once a night.
-Main runs no phone check (INF-2492, the captain: "remove phone check from main altogether. we run all phone check parts at release"): `ios-release.yml` calls `phone.yml` once at its resolved source before each TestFlight upload, naming no device, and that call runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each, dealt into jobs of at most 20 recorded minutes that run side by side, each on its own phone Mac ("Native phone checks"); a commit whose checks an earlier release run passed runs none again (`docs/ios.md`, "TestFlight releases").
+It replaces the nightly full check,
+which requested it and the phone check on `main` once a night;
+INF-2492 removed that phone check,
+and once a day a run of its own brings one back to main,
+which holds no merge or release (DOP-535;
+`docs/testing/daily-phone-run.md`).
+No push to main starts a phone check (INF-2492,
+the captain:
+"remove phone check from main altogether. we run all phone check parts at release"),
+and the phone release keeps its own full run:
+`ios-release.yml` calls `phone.yml` once at its resolved source before each TestFlight upload,
+naming no device,
+and that call runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each,
+dealt into jobs of at most 20 recorded minutes that run side by side,
+each on its own phone Mac ("Native phone checks");
+a commit whose checks an earlier release run passed runs none again (`docs/ios.md`,
+"TestFlight releases").
 The workflow's concurrency group never cancels a run in progress, so GitHub keeps the running run and at most one waiting run; a newer push replaces the waiting one, and a burst of merges is checked once at its newest version.
 No check starts while the previous check's alpha is being cut (INF-2465, the captain: "i want to make it so that the next main check keeps queueing all merges until the alpha is actually cut successfully, not while the alpha cut is still happening").
 The run's wait, `alpha-wait.yml`, lists the rolling alpha runs by the name `release.yml` gives them ("Alpha from main run N") and waits while any is still running, including one re-run after it ended.
@@ -2703,7 +2718,7 @@ The fresh-start sweep runs alone only the later tests of a file that shares one 
 
 | Kind | Jobs | Its old label |
 | --- | --- | --- |
-| `light` | `verify.yml`'s `request`, `size-warning.yml`'s `size-warning`, `test-times.yml`'s `refresh`, `docs-site.yml`'s `build-and-check` (an outside pull request still takes hosted Ubuntu first), and `phone.yml`'s `part-times` on a request (the phone release's call names hosted `ubuntu-24.04`) | `LINUX_RUNNER` |
+| `light` | `verify.yml`'s `request`, `size-warning.yml`'s `size-warning`, `test-times.yml`'s `refresh`, `phone-daily.yml`'s `choose`, `docs-site.yml`'s `build-and-check` (an outside pull request still takes hosted Ubuntu first), and `phone.yml`'s `part-times` on a request (the phone release's call names hosted `ubuntu-24.04`) | `LINUX_RUNNER` |
 | `watch` | `batch-checks.yml`'s `watch`, which reads the run while a failure can still cancel batch work; only the project's own batch branches reach it, and the project's home sends it to `shell-pc-linux` (`docs/public-ci.md`, "The project's own Linux jobs") | `LINUX_RUNNER` |
 | `ci` | `ci.yml`'s `unit-tests`, `integration-tests` and `probe-tests`, `replay.yml`'s `replay-gate`, and `prompt-budget.yml`'s `prompt-budget` | `LINUX_RUNNER` |
 | `gate` | `journeys.yml`'s `choose-journeys`, and `phone.yml`'s `request` on a request (the phone release's call names hosted `ubuntu-24.04`), the two choosers a Mac job waits on (INF-5387's plan, piece 1) | `LINUX_RUNNER` with `-gate` |

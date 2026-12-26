@@ -793,6 +793,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
+    // The daily phone check's reading and the ask for it, which hold an Actions
+    // write token (docs/testing/daily-phone-run.md).
+    "phone-daily.yml:result",
+    "phone-daily-result.yml:read",
     // The end of a merged change's waiting requests, which holds an Actions
     // write token (docs/testing/ended-requests.md).
     "ended-requests.yml:end",
@@ -849,6 +853,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "phone.yml:part-times",
       // The measured test times' daily refresh rebuilds two JSON records with plain Node.
       "test-times.yml:refresh",
+      // The daily phone check's choice reads run records and git history with plain Node.
+      "phone-daily.yml:choose",
     ],
     light_gate: [
       "journeys.yml:replace-older-request",

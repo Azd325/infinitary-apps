@@ -2325,7 +2325,7 @@ For interactive local development, `node scripts/phone-test-home.ts <output-json
 The output names its control address and scratch root, and is private to that run.
 `phone.yml` runs this same gate in each job a request's passes were dealt into, for changes touching `ios/` or the phone-card or phone-contract generator and the contract shape guard.
 A pull request no longer starts it (INF-2139): a crewmate whose change selects it requests it on its branch with `affected: "true"`.
-INF-2539 removed its pull request selection; the phone release (`ios-release.yml`) runs every part, and main runs no phone check (INF-2492).
+INF-2539 removed its pull request selection; the phone release (`ios-release.yml`) runs every part, and so does the daily run on main (`docs/testing/daily-phone-run.md`).
 The gate's own setup also selects it: `phone.yml`, the launcher `scripts/test-phone.ts`, the test home `tests/helpers/phoneHome.ts` and every module the launcher loads short of the app's own code and the test home's fixtures, such as `tests/helpers/phoneKeyboard.ts`, the Photos wait `tests/helpers/phonePhotos.ts`, its activity writer `scripts/phone-activity.ts`, its leftover sweep `scripts/phone-leftovers.ts`, the build a check's first job shares `scripts/phone-build.ts`, its check runner `scripts/phone-checks.ts` and its test plan helper `scripts/phone-test-plan.ts`, and the files the launcher reads (`docs/testing.md`, "Native phone checks").
 Setup the gate never runs does not: `scripts/affected-phone.ts`, `scripts/phone-test-home.ts`, and the virtual Mac scripts `scripts/virtual-mac/phone.sh`, `phone-job.sh` and `vm.sh`.
 The phone release (`ios-release.yml`) runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each,

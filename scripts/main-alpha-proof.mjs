@@ -15,7 +15,7 @@ import {
 } from "./check-lanes.mjs";
 import { legacyJobName } from "./ci-job-names.mjs";
 
-// Main runs no phone check (INF-2492), so every job of the run is the
+// A main run holds no phone check (INF-2492), so every job of the run is the
 // desktop app's and the run itself must have succeeded. The phone's own gates
 // run in ios-release.yml before TestFlight, and the release's phone job still
 // waits for a TestFlight build.

@@ -803,6 +803,26 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
+  // The daily phone check of main (docs/testing/daily-phone-run.md): its daily run, a run started by hand, and the
+  // reading its last job asks for.
+  ...(
+    [
+      ["Daily", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "phone-daily.yml",
+    trigger,
+    scenario: {
+      github: { event_name },
+      needs: { choose: { ...pass, outputs: { run: "true" } }, phone: pass },
+    },
+  })),
+  {
+    file: "phone-daily-result.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
   // The feedback labels (feedback-labels.yml, docs/feedback.md "Triage"): a
   // new issue whose body carries the app's feedback mark.
   {
