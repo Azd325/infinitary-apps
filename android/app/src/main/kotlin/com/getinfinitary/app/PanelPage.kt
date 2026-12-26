@@ -518,8 +518,13 @@ class PanelPage(
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-            // Every WebView of the ended process is gone; `PhonePanelStops` says what this page does about it.
-            if (view === this@PanelPage.view) main.post { if (view === this@PanelPage.view) follow(stops.ended()) }
+            // Every WebView of the ended process is gone; `PhonePanelStops` says what this page does about it. It judges the
+            // end here, as the app hears it: the page's last answer can still arrive before the posted turn, and the panel
+            // would then take an end from while the app was away for one in view. Only the view's own leaving waits a turn.
+            if (view === this@PanelPage.view) {
+                val next = stops.ended()
+                main.post { if (view === this@PanelPage.view) follow(next) }
+            }
             return true
         }
     }
