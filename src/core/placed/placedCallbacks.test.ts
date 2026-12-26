@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { projectFontBytes } from "../../../tests/helpers/fontFixture";
 import { pngImage } from "../../../tests/helpers/images";
@@ -49,12 +49,14 @@ import {
 import { crewmateComputersNote } from "../pi/piResources";
 import { Runbooks } from "../runbooks/runbooks";
 import { forkChildProcess } from "../sql/forkChildProcess";
+import { AppendLog } from "../storage/appendLog";
 import { CrewTranscripts } from "../tasks/crewTranscript";
 import { handoverFileName } from "../tasks/handoverFiles";
 import { seedTask } from "../tasks/seedTask";
 import { TaskTimeline } from "../tasks/taskTimeline";
 import { git } from "../workspace/git";
 import { keptRefFor } from "../workspace/workspaceService";
+import { PlacedSession } from "./placedSession";
 import { NO_PLACED_TASK } from "./placedWork";
 
 /**
@@ -1279,6 +1281,63 @@ describe("a task that runs on a computer that runs work", () => {
     expect(progress()).toHaveLength(1);
     expect(readFileSync(calls, "utf8").trim().split("\n")).toHaveLength(1);
     slow.open();
+  });
+
+  // INF-18706: a change's begun mark waits for the disk off the main thread,
+  // where the turn goes on sending (docs/helper/kept-answers-off-the-main-thread.md): what
+  // happened after the change was asked is still heard after it.
+  it("takes the turn's next events only after a change whose begun mark still waits for the disk", async () => {
+    const at = await world();
+    const slow = gate();
+    const disk = gate();
+    onTestFinished(() => {
+      disk.open();
+      vi.restoreAllMocks();
+    });
+    model([{ held: slow.held, text: "Finished while the mark waited." }]);
+    await at.start("t-marked");
+    await expect.poll(() => api.openRequests()).toBe(1);
+    const home = at.home();
+    const appendAway = AppendLog.prototype.appendAway;
+    vi.spyOn(AppendLog.prototype, "appendAway").mockImplementation(async function (
+      this: AppendLog,
+      values,
+    ) {
+      if (this.file.endsWith("begun.jsonl")) await disk.held;
+      return appendAway.call(this, values);
+    });
+    const order: string[] = [];
+    const noteProgress = home.tasks.noteProgress.bind(home.tasks);
+    vi.spyOn(home.tasks, "noteProgress").mockImplementation((...args) => {
+      order.push("progress");
+      return noteProgress(...args);
+    });
+    const take = PlacedSession.prototype.take;
+    vi.spyOn(PlacedSession.prototype, "take").mockImplementation(function (
+      this: PlacedSession,
+      event,
+    ) {
+      order.push(event.type);
+      return take.call(this, event);
+    });
+    const answered = home.placed.answer(at.deviceId, "inf:work:progress", {
+      task: "t-marked",
+      callId: "progress-marked",
+      text: "Asked before the turn went on.",
+    });
+    const asks = vi.spyOn(home.placed, "answer");
+    slow.open();
+    await expect
+      .poll(() => asks.mock.calls.some(([, channel]) => channel === "inf:work:events"))
+      .toBe(true);
+    // Time for the home to take that batch, were it not waiting for the mark.
+    for (let turn = 0; turn < 50; turn++) await new Promise((resolve) => setImmediate(resolve));
+    expect(order).toEqual([]);
+    disk.open();
+    await answered;
+    await expect.poll(() => home.tasks.get("t-marked")?.activity).toBe("idle");
+    expect(order[0]).toBe("progress");
+    expect(order).toContain("turn_ended");
   });
 
   // A kept answer's sync to disk waits off the main thread (docs/helper.md,

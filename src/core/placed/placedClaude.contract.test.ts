@@ -164,7 +164,10 @@ vi.mock("node:fs/promises", async (load) => {
     readFile: fsReads.told("read", actual.readFile, true),
     readlink: fsReads.told("link", actual.readlink),
     realpath: fsReads.told("link", actual.realpath),
-    open: fsReads.told("open", actual.open),
+    open: fsReads.told("open", (async (...args: Parameters<typeof actual.open>) =>
+      Object.assign(await actual.open(...args), {
+        sync: async () => {},
+      })) as typeof actual.open),
   };
 });
 

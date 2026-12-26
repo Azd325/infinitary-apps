@@ -214,8 +214,8 @@ export class PlacedRequests {
       channel,
       request as Record<string, unknown>,
     );
-    // One asked again meanwhile waits for the answer's keep too, whose sync
-    // waits off the main thread, so it is never answered before it is kept.
+    // One asked again meanwhile waits for the answer's keep too, which waits
+    // on the disk off the main thread, so it is never answered before it is kept.
     const answering = (async () => {
       try {
         const answer = await work;
@@ -304,6 +304,8 @@ export class PlacedRequests {
     const session = await this.live(placed);
     await placed.replaying;
     await placed.taking;
+    // A callback asked before these events starts before they are taken, though it waits for its mark.
+    await placed.ledger.allBegun();
     const keptBefore = placed.kept;
     for (const record of records) {
       if (record.seq <= placed.through) continue;

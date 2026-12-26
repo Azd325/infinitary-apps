@@ -20,7 +20,9 @@ import { AppendLog, type LineSpot, lineAt } from "../storage/appendLog";
  *   saved at every model turn's end.
  *
  * A line a quit cut short in either log was never answered or begun: it is
- * read as absent (`AppendLog`).
+ * read as absent (`AppendLog`). Both logs are written and synced off the main
+ * thread, so a change waits for its mark and an answer for its line, and the
+ * window waits for neither.
  */
 
 /** One callback answered, as `calls.jsonl` keeps it. */
@@ -53,9 +55,6 @@ const callLineSchema = z.object({
 
 export type BrowserRevocation = { device: string; token: string; pageUnknown?: true };
 
-/** The `calls.jsonl` a kept answer's line is in: the task's own, or the one an earlier conversation set aside. */
-type CallsFile = { file: string };
-
 /**
  * Where a kept answer's line sits, and the event it was answered after. A
  * task's answers hold what its crewmate's commands read, whole - folder
@@ -65,34 +64,55 @@ type CallsFile = { file: string };
  * held whole, since a load replays its words (`reports`) and its answer is a
  * line of text.
  */
-type KeptCall = LineSpot & { in: CallsFile; after: number; report?: CallLine };
+type KeptCall = LineSpot & {
+  /** The task's own `calls.jsonl`, or the one an earlier conversation set aside. */
+  in: AppendLog;
+  after: number;
+  report?: CallLine;
+};
 
 /** The files that count one conversation's events (`setAside`). */
 const COUNTED_FILES = ["state.json", "calls.jsonl", "begun.jsonl"] as const;
 
 export class PlacedLedger {
   /**
-   * Where each answer in `calls.jsonl` sits, by call id, read once at first
-   * use; an answer whose sync is not done yet holds its place as `undefined`.
+   * Where each answer kept sits, by call id, those of a conversation set
+   * aside first; an answer whose sync is not done yet holds its place as
+   * `undefined`. Read through `read`.
    */
-  private calls: Map<string, KeptCall | undefined> | undefined;
-  /** The file this ledger appends to now, which `setAside` moves away. */
-  private callsIn: CallsFile;
+  private readonly calls = new Map<string, KeptCall | undefined>();
+  /** The files whose answers `read` reads next: the task's own at first use, and each whose lines moved since. */
+  private readonly unread = new Set<AppendLog>();
+  /** The calls whose answers are being kept, in keep order: not synced yet, or not even in the file. */
+  private readonly keeping = new Set<string>();
   /** `begun.jsonl`, read once at the first change. */
   private begun: Set<string> | undefined;
-  private readonly callLog: AppendLog;
-  private readonly begunLog: AppendLog;
+  /** The files this ledger appends to now, which `setAside` moves away. */
+  private callLog: AppendLog;
+  private begunLog: AppendLog;
+  /** Every request asked to begin so far, which the next begins after (`begin`). */
+  private beginning: Promise<unknown> = Promise.resolve();
 
   /** `dir` is the task's `crewmates/<task>/placed/` folder. */
   constructor(private readonly dir: string) {
-    this.callLog = new AppendLog(join(dir, "calls.jsonl"), 0o644);
-    this.begunLog = new AppendLog(join(dir, "begun.jsonl"), 0o644);
-    this.callsIn = { file: this.callLog.file };
+    this.callLog = logIn(dir, "calls.jsonl");
+    this.begunLog = logIn(dir, "begun.jsonl");
+    this.unread.add(this.callLog);
   }
 
-  /** Where the callbacks' answers are kept, which retention rewrites in place (`rewriteOutsideData`). */
-  get callsFile(): string {
-    return this.callLog.file;
+  /**
+   * Has retention rewrite the answers' file in place (`rewriteOutsideData`),
+   * with every answer kept before it in the file and none written meanwhile:
+   * one written between its last look and its rename would be lost. Answers
+   * how many it replaced.
+   */
+  rewriteCalls(rewrite: (file: string) => Promise<number>): Promise<number> {
+    const log = this.callLog;
+    return log.inTurn(async () => {
+      const replaced = await rewrite(log.file);
+      if (replaced > 0) this.unread.add(log);
+      return replaced;
+    });
   }
 
   /** The newest event kept for good and the newest turn's end kept; none before the first. */
@@ -124,13 +144,31 @@ export class PlacedLedger {
     this.read();
     this.readBegun();
     mkdirSync(to, { recursive: true });
+    const earlier = this.callLog;
     for (const name of COUNTED_FILES) {
       const from = join(this.dir, name);
-      if (!existsSync(from)) continue;
-      renameSync(from, join(to, name));
-      if (name === "calls.jsonl") this.callsIn.file = join(to, name);
+      if (existsSync(from)) renameSync(from, join(to, name));
+      this.follow(name, to);
     }
-    this.callsIn = { file: this.callLog.file };
+    this.callLog = logIn(this.dir, "calls.jsonl");
+    this.begunLog = logIn(this.dir, "begun.jsonl");
+    // A rewrite of the earlier answers under way may still look at this place.
+    void this.callLog.inTurn(() => earlier.written());
+  }
+
+  /**
+   * The ledger's folder went to `to` (`leave`): an answer or mark asked of
+   * this ledger before, and one still to come from a call it began, is
+   * written there, never into what is kept at the old place next.
+   */
+  left(to: string): void {
+    for (const name of COUNTED_FILES) this.follow(name, to);
+  }
+
+  /** The log named `name`, if it is still in the ledger's folder, goes on in `to`. */
+  private follow(name: string, to: string): void {
+    for (const log of [this.callLog, this.begunLog])
+      if (log.file === join(this.dir, name)) log.file = join(to, name);
   }
 
   /**
@@ -307,9 +345,9 @@ export class PlacedLedger {
   private async readBack(callId: string, kept: KeptCall): Promise<CallLine> {
     const line = await callLineAt(kept);
     if (line?.callId === callId) return line;
-    // Written again whole without `reread`, or set aside while it was read:
-    // where its line sits now is read again once.
-    if (kept.in === this.callsIn) this.calls = undefined;
+    // Written again whole meanwhile, or set aside while it was read: where
+    // its line sits now is read again once.
+    this.unread.add(kept.in);
     const again = this.read().get(callId);
     const reread = again && (await callLineAt(again));
     if (reread?.callId === callId) return reread;
@@ -320,32 +358,51 @@ export class PlacedLedger {
 
   /**
    * Kept before it is returned, so a callback asked again is answered from
-   * here: written before this returns, and answered from here once the
-   * promise resolves, when it is synced. A read or write that fails throws
-   * here; a sync that fails rejects.
+   * here: its place in the order is taken before this returns, and it is
+   * answered from here once the promise resolves, when its line is written
+   * and synced. A read that fails throws here; a write or sync that fails
+   * rejects.
    */
   keep(line: CallLine): Promise<void> {
     const calls = this.read();
-    const into = this.callsIn;
-    const {
-      spots: [spot],
-      synced,
-    } = this.callLog.appendThenSync([line]);
     // A later answer's sync can finish first: this one takes its place in
     // keep order now, as its line does in the file, and is answered once synced.
     if (!calls.has(line.callId)) calls.set(line.callId, undefined);
-    return synced.then(() => {
-      if (spot) calls.set(line.callId, keptCall(into, spot, line));
-    });
+    this.keeping.add(line.callId);
+    const log = this.callLog;
+    return log
+      .appendAway([line])
+      .finally(() => this.keeping.delete(line.callId))
+      .then(([spot]) => {
+        if (spot) this.calls.set(line.callId, keptCall(log, spot, line));
+      });
   }
 
-  /** `calls.jsonl` was rewritten in place: it is read again at its next use. */
-  reread(): void {
-    this.calls = undefined;
+  /** Resolves once every answer asked to be kept is in its file, for a quit. */
+  written(): Promise<void> {
+    return this.callLog.written();
   }
 
-  /** Synced before a non-repeatable change; a cut answer must never repeat its effect. */
-  begin(channel: WorkInvokeChannel, request: Record<string, unknown>): void {
+  /**
+   * Resolves once a non-repeatable change is marked begun and the mark is
+   * synced, which the change waits for: a cut answer must never repeat its
+   * effect. Every request resolves in the order it was asked, one that needs
+   * no mark too, so none starts ahead of a change asked before it.
+   */
+  begin(channel: WorkInvokeChannel, request: Record<string, unknown>): Promise<void> {
+    const before = this.beginning;
+    const begun = Promise.all([this.mark(channel, request), before]).then(() => undefined);
+    // A refused one ends at once, and the next still waits for those before it.
+    this.beginning = Promise.allSettled([before, begun]);
+    return begun;
+  }
+
+  /** Resolves once every change asked so far has begun, or was refused. */
+  async allBegun(): Promise<void> {
+    await this.beginning;
+  }
+
+  private async mark(channel: WorkInvokeChannel, request: Record<string, unknown>): Promise<void> {
     if (invokeContract[channel].effect !== "change" || requestRepeatsSafely(channel)) return;
     const begun = this.readBegun();
     const callId = request.callId as string;
@@ -359,7 +416,7 @@ export class PlacedLedger {
       );
     }
     // Synced before the change: a mark a crash cut short was never synced, so no effect followed it.
-    this.begunLog.append([callId]);
+    await this.begunLog.appendAway([callId]);
     begun.add(callId);
   }
 
@@ -374,14 +431,16 @@ export class PlacedLedger {
   }
 
   private read(): Map<string, KeptCall | undefined> {
-    if (this.calls) return this.calls;
-    const calls = new Map<string, KeptCall | undefined>();
-    const into = this.callsIn;
-    this.callLog.scan(callLineOf, (call, spot) => {
-      calls.set(call.callId, keptCall(into, spot, call));
-    });
-    this.calls = calls;
-    return calls;
+    for (const log of this.unread) {
+      log.scan(callLineOf, (call, spot) => {
+        this.calls.set(call.callId, keptCall(log, spot, call));
+      });
+      // Not before: a file that could not be read is tried again at the next use.
+      this.unread.delete(log);
+      // A line in the file whose sync is not done is not answered yet.
+      for (const callId of this.keeping) this.calls.set(callId, undefined);
+    }
+    return this.calls;
   }
 }
 
@@ -390,8 +449,12 @@ function callLineOf(value: unknown): CallLine | undefined {
   return parsed.success ? (parsed.data as CallLine) : undefined;
 }
 
-function keptCall(into: CallsFile, spot: LineSpot, line: CallLine): KeptCall {
-  return { ...spot, in: into, after: line.after, ...(line.report ? { report: line } : {}) };
+function logIn(dir: string, name: (typeof COUNTED_FILES)[number]): AppendLog {
+  return new AppendLog(join(dir, name), 0o644);
+}
+
+function keptCall(log: AppendLog, spot: LineSpot, line: CallLine): KeptCall {
+  return { ...spot, in: log, after: line.after, ...(line.report ? { report: line } : {}) };
 }
 
 /** The answer a kept call's line holds now, read from its file; undefined when it no longer holds one. */

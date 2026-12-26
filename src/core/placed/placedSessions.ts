@@ -396,6 +396,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.stoppingCopies;
   }
 
+  /** Resolves once every answer asked to be kept is in its file, so a quit loses none (`PlacedLedger.keep`). */
+  async answersWritten(): Promise<void> {
+    await Promise.all([...this.placed.values()].map(({ ledger }) => ledger.written()));
+  }
+
   /**
    * Resolves once each contact's read of what its computer holds has
    * finished, with everything that read awaits: for a test.
@@ -785,7 +790,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private ledgerOf(taskId: string): PlacedLedger {
     return (
       this.current(taskId)?.ledger ??
-      ledgerOfStay(taskId, this.options.tasks.placement.stayOf(taskId).stay, this.options, this.log)
+      ledgerOfStay(
+        taskId,
+        this.options.tasks.placement.stayOf(taskId).stay,
+        this.options,
+        this.log,
+        this.placed.get(taskId)?.ledger,
+      )
     );
   }
 

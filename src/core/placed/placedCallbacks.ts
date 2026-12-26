@@ -19,7 +19,7 @@ import type { PlacedSession } from "./placedSession";
  * The callbacks a crewmate's conversation on a computer that runs work asks
  * of the home (docs/helper.md, "Work requests"): each done here exactly as
  * for a crewmate of this Mac, by the callbacks its session was opened with,
- * once its non-repeatable change is marked begun (`PlacedLedger.begin`).
+ * once its non-repeatable change is marked begun on disk (`PlacedLedger.begin`).
  * What a card shows or a report hands on arrives as files, kept under the
  * task's own folders here.
  */
@@ -97,7 +97,7 @@ async function answerInWords(
       const { event } = request as InvokeRequest<"inf:work:browser-event">[0];
       const browsers = reach.browsers();
       if (!browsers) throw new NotHeldHere(`${HERE.This} is still starting.`);
-      placed.ledger.begin(channel, request);
+      await placed.ledger.begin(channel, request);
       browsers.heardEvent(placed.deviceId, placed.task, event);
       return { ok: true };
     }
@@ -105,7 +105,7 @@ async function answerInWords(
       break;
   }
   const session = await placed.live();
-  placed.ledger.begin(channel, request);
+  await placed.ledger.begin(channel, request);
   const callbacks = session.callbacks;
   const missing = (): never => {
     throw new Error("That tool is not this task's.");

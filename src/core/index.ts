@@ -471,7 +471,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         panels,
         lineJournal,
         freezeStopped,
-      ]).then(() => services.stopGitRoute());
+      ])
+        .then(() => services.placed.answersWritten())
+        .then(() => services.stopGitRoute());
     },
   };
 }

@@ -112,7 +112,7 @@ const isolatedUnit = [
   // Holds and refuses the heavy-run journal's writes by mocking node:fs/promises,
   // which a shared worker may already hold through loadLine.ts's other importers.
   "src/core/placed/loadJournal.bounded.test.ts",
-  // Holds each kept answer's sync to disk by mocking node:fs, which a shared
+  // Holds each kept answer's sync to disk by mocking node:fs/promises, which a shared
   // worker may already hold through appendLog.ts's other importers.
   "src/core/placed/placedLedger.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,

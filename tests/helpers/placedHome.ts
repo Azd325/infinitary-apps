@@ -810,6 +810,7 @@ export function startPlacedHome(options: {
     if (quitted) return;
     quitted = true;
     await Promise.all([supervisor.disposeAll(), placed.stopCopies()]);
+    await placed.answersWritten();
     signIns.dispose();
     await integrations?.dispose();
     await drop();

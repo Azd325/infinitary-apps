@@ -84,6 +84,7 @@ import type { ComputerResourceFeed } from "./placed/computerResourceFeed";
 import type { ComputerResources } from "./placed/computerResources";
 import type { LoadLine } from "./placed/loadLine";
 import type { HomeBrowsers } from "./placed/placedBrowsers";
+import type { PlacedSessions } from "./placed/placedSessions";
 import type { PlacedWork } from "./placed/placedWork";
 import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
@@ -409,7 +410,7 @@ export type CoreServices = {
    * runs work (src/core/placed/placedSessions.ts): the work requests such a
    * computer asks, answered for the task its record names on it.
    */
-  placed: PlacedWork & { stopCopies(): Promise<void> };
+  placed: PlacedWork & Pick<PlacedSessions, "stopCopies" | "answersWritten">;
   /** The jobs kept running past their task's close, and each one's check and remove (docs/leftover-programs.md, "Kept running"). */
   keptRunning: KeptRunning;
   /** What closed tasks left running, stopped at each close; a reset waits for every sweep (docs/reset.md), a first mate's move for every one begun (docs/leftover-programs.md, "A first mate's move"); its kept jobs record is the one the home writes. */

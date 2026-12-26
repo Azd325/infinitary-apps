@@ -1,8 +1,6 @@
 import {
-  close,
   closeSync,
   fstatSync,
-  fsync,
   fsyncSync,
   mkdirSync,
   openSync,
@@ -10,11 +8,13 @@ import {
   readSync,
   writeFileSync,
 } from "node:fs";
-import { open } from "node:fs/promises";
+import { type FileHandle, mkdir, open } from "node:fs/promises";
 import { dirname } from "node:path";
 
 /** Where one line of a log sits in its file: its first byte, and its length in bytes without its newline. */
 export type LineSpot = { at: number; bytes: number };
+
+const NEWLINE = Buffer.from("\n");
 
 /**
  * One append-only JSON-lines file that a quit or crash may cut mid-line:
@@ -28,7 +28,7 @@ export type LineSpot = { at: number; bytes: number };
  * - An append after a cut line starts on a fresh line, so the new line is
  *   never glued onto the cut one and lost with it at the next read.
  * - An append is synced to disk before it returns, or before the promise
- *   `appendThenSync` returns resolves, so a line its writer reads as kept
+ *   `appendAway` returns resolves, so a line its writer reads as kept
  *   is one a power loss keeps too.
  * - Each line read or appended says where it sits (`LineSpot`), so its
  *   reader can read it again by itself (`lineAt`) instead of keeping it.
@@ -36,9 +36,15 @@ export type LineSpot = { at: number; bytes: number };
 export class AppendLog {
   /** This log's own last append ended its line, so only a file another run left can end cut. */
   private ended = false;
+  /** The last thing asked of the file off the main thread, which the next waits for (`inTurn`). */
+  private lane: Promise<unknown> = Promise.resolve();
 
   constructor(
-    readonly file: string,
+    /**
+     * Where the file is now. Whoever renames it names its new place here in
+     * the same step, and an append still waiting then goes there.
+     */
+    public file: string,
     /** The file's permissions when this log creates it. */
     private readonly mode = 0o600,
   ) {}
@@ -85,8 +91,13 @@ export class AppendLog {
   /** Appends each value as its own line, synced before it returns. */
   append(values: readonly unknown[]): void {
     if (values.length === 0) return;
-    const { fd } = this.write(values);
+    mkdirSync(dirname(this.file), { recursive: true });
+    const fd = openSync(this.file, "a+", this.mode);
     try {
+      const fresh = !this.ended && endsCut(fd, fstatSync(fd).size) ? "\n" : "";
+      this.ended = false;
+      writeFileSync(fd, `${fresh}${values.map((value) => `${JSON.stringify(value)}\n`).join("")}`);
+      this.ended = true;
       fsyncSync(fd);
     } finally {
       closeSync(fd);
@@ -94,49 +105,87 @@ export class AppendLog {
   }
 
   /**
-   * Appends each value as its own line before it returns, in order with
-   * every other append, and says where each one sits; `synced` resolves once
-   * they are synced to disk. The sync waits on the disk in the thread pool,
-   * not the main thread: on macOS it flushes the drive's own cache (libuv's
-   * `F_FULLFSYNC`), which takes hundreds of milliseconds while other writes
-   * are under way.
+   * Appends each value as its own line off the main thread, in the order
+   * asked, and resolves with where each one sits once they are synced to
+   * disk. A second append writes without waiting for the first one's sync.
+   * The write waits off the main thread as the sync does: on macOS a sync
+   * flushes the drive's own cache (libuv's `F_FULLFSYNC`), and a write that
+   * makes a file longer waits for any sync under way on that disk, another
+   * program's included.
    */
-  appendThenSync(values: readonly unknown[]): { spots: LineSpot[]; synced: Promise<void> } {
-    if (values.length === 0) return { spots: [], synced: Promise.resolve() };
-    const { fd, spots } = this.write(values);
-    const synced = new Promise<void>((done, fail) => {
-      fsync(fd, (unsynced) => {
-        close(fd, (unclosed) => {
-          const failed = unsynced ?? unclosed;
-          if (failed) fail(failed);
-          else done();
-        });
-      });
-    });
-    return { spots, synced };
+  async appendAway(values: readonly unknown[]): Promise<LineSpot[]> {
+    if (values.length === 0) return [];
+    const lines = values.map((value) => Buffer.from(`${JSON.stringify(value)}\n`));
+    const { handle, spots } = await this.inTurn(() => this.writeAway(lines));
+    try {
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    return spots;
   }
 
-  /** Opens the file and writes the lines whole; the caller syncs and closes the descriptor it answers. */
-  private write(values: readonly unknown[]): { fd: number; spots: LineSpot[] } {
-    mkdirSync(dirname(this.file), { recursive: true });
-    const fd = openSync(this.file, "a+", this.mode);
+  /**
+   * Runs `work` once everything asked of the file before it is written, and
+   * holds what is asked after it until it ends: a rewrite of the file in
+   * place would drop a line written while it runs.
+   */
+  inTurn<T>(work: () => Promise<T>): Promise<T> {
+    const done = this.lane.then(work);
+    this.lane = done.catch(() => undefined);
+    return done;
+  }
+
+  /** Resolves once nothing asked of the file waits to be written: the app can stop then and lose no line. */
+  async written(): Promise<void> {
+    let last: Promise<unknown>;
+    do {
+      last = this.lane;
+      await last;
+    } while (last !== this.lane);
+  }
+
+  private async writeAway(
+    lines: readonly Buffer[],
+  ): Promise<{ handle: FileHandle; spots: LineSpot[] }> {
+    const handle = await this.openAway();
     try {
-      const { size } = fstatSync(fd);
-      const fresh = !this.ended && endsCut(fd, size) ? "\n" : "";
-      const lines = values.map((value) => JSON.stringify(value));
+      const { size } = await handle.stat();
+      const cut = !this.ended && (await endsCutAway(handle, size));
       const spots: LineSpot[] = [];
-      let at = size + fresh.length;
+      let at = size + (cut ? NEWLINE.length : 0);
       for (const line of lines) {
-        const bytes = Buffer.byteLength(line);
-        spots.push({ at, bytes });
-        at += bytes + 1;
+        spots.push({ at, bytes: line.length - NEWLINE.length });
+        at += line.length;
       }
-      writeFileSync(fd, `${fresh}${lines.map((line) => `${line}\n`).join("")}`);
+      // A write that fails, as on a full disk, can leave part of a line.
+      this.ended = false;
+      await handle.appendFile(Buffer.concat(cut ? [NEWLINE, ...lines] : lines));
       this.ended = true;
-      return { fd, spots };
+      return { handle, spots };
     } catch (error) {
-      closeSync(fd);
+      await handle.close();
       throw error;
+    }
+  }
+
+  /**
+   * The file open to append, where it is once it is open: the main thread
+   * can move it while the thread pool opens it, and a line written to the
+   * place it left would belong to whatever is kept there next.
+   */
+  private async openAway(): Promise<FileHandle> {
+    for (;;) {
+      const { file } = this;
+      let handle: FileHandle | undefined;
+      try {
+        await mkdir(dirname(file), { recursive: true });
+        handle = await open(file, "a+", this.mode);
+      } catch (error) {
+        if (file === this.file) throw error;
+      }
+      if (handle && file === this.file) return handle;
+      await handle?.close();
     }
   }
 }
@@ -148,7 +197,7 @@ export class AppendLog {
  * spot was read. A file that cannot be read rejects.
  */
 export async function lineAt(file: string, spot: LineSpot): Promise<unknown> {
-  let handle: Awaited<ReturnType<typeof open>>;
+  let handle: FileHandle;
   try {
     handle = await open(file, "r");
   } catch (error) {
@@ -178,5 +227,12 @@ function endsCut(fd: number, size: number): boolean {
   if (size === 0) return false;
   const last = Buffer.alloc(1);
   readSync(fd, last, 0, 1, size - 1);
-  return last[0] !== 0x0a;
+  return last[0] !== NEWLINE[0];
+}
+
+/** `endsCut` off the main thread. */
+async function endsCutAway(handle: FileHandle, size: number): Promise<boolean> {
+  if (size === 0) return false;
+  const { buffer } = await handle.read(Buffer.alloc(1), 0, 1, size - 1);
+  return buffer[0] !== NEWLINE[0];
 }

@@ -74,8 +74,9 @@ export async function deleteOutside(
   const alone = filesOnly && reach.listsChange(deviceId, OUTSIDE_FILES_STAY);
   const rule = dueRule(due.kinds);
   const placed = reach.load(record.id, deviceId);
-  const answers = alone ? 0 : await rewriteOutsideData(placed.ledger.callsFile, rule, due.legacy);
-  if (answers > 0) placed.ledger.reread();
+  const answers = alone
+    ? 0
+    : await placed.ledger.rewriteCalls((file) => rewriteOutsideData(file, rule, due.legacy));
   const computer = reach.nameOf(deviceId);
   if (!reach.devices.inReach(deviceId)) return { computer, until: "reach" };
   if (!reach.devices.takesCurrentWork(deviceId)) return { computer, until: "update" };

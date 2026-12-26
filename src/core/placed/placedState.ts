@@ -218,23 +218,28 @@ export type PlacedHome = Pick<RecordCopyOptions, "devices" | "now" | "schedule">
  * logged and the ledger is emptied in place, so a failure there never
  * stops the reach that loads it. The new stay is marked only once the
  * old folder is gone: a folder that can be neither renamed nor emptied
- * keeps its ended stay's mark, so the next load tries again.
+ * keeps its ended stay's mark, so the next load tries again. `held` is the
+ * ended stay's ledger while this Mac still holds it, whose late answers go
+ * where its folder went.
  */
 export function ledgerOfStay(
   task: string,
   stay: number,
   home: Pick<PlacedHome, "paths" | "now">,
   log: (line: string) => void,
+  held: PlacedLedger | undefined,
 ): PlacedLedger {
   const dir = crewmatePlacedDir(home.paths, task);
   const ledger = new PlacedLedger(dir);
   if (stay === 0 || ledger.stay() === stay) return ledger;
   const ended = ledger.stay();
-  const gone = ledger.leave(`${dir}-before-${home.now()}`, (problem) =>
+  const aside = `${dir}-before-${home.now()}`;
+  const gone = ledger.leave(aside, (problem) =>
     // i18n-exempt: a log line, never shown to a person
     log(`could not set aside ${task}'s place of its stay ${ended}: ${errorText(problem)}`),
   );
   if (!gone) return ledger;
+  held?.left(aside);
   // i18n-exempt: a log line, never shown to a person
   log(`${task}'s place here was its stay ${ended}'s; set aside for stay ${stay}`);
   const fresh = new PlacedLedger(dir);
@@ -264,7 +269,7 @@ export function loadPlaced(
   // A stay ends at a move's commit: what was kept of it is set aside whole,
   // in memory and on disk, and the new stay counts from its first event.
   if (held) known.delete(task);
-  const ledger = ledgerOfStay(task, stay, home, log);
+  const ledger = ledgerOfStay(task, stay, home, log, held?.ledger);
   const kept = ledger.place();
   const placed: Placed = {
     task,
