@@ -62,7 +62,8 @@ class PhoneFrame private constructor(
 
 /**
  * `frame-parts`: a frame longer than one piece comes as `{"t":"parts","bytes":N}`, then whole text messages that add up
- * to its N UTF-8 bytes with nothing between them. Each part is heard as it arrives, so an answer still arriving is never
+ * to its N UTF-8 bytes. Only a call's frame comes between them (`call-between-parts`): whole, and starting with a line
+ * feed, which no part does. Each part is heard as it arrives, so an answer still arriving is never
  * taken for one that is stuck.
  */
 class PhoneParts {
@@ -70,12 +71,13 @@ class PhoneParts {
     private var have = 0
     private val gathered = StringBuilder()
 
-    /** The frame `text` is or completes, or null while a frame's parts are still arriving. */
+    /** The frame `text` is or completes, a call's between another's parts included, or null while a frame's parts are still arriving. */
     fun read(text: String): String? {
         if (owed == 0) {
             owed = header(text) ?: return text
             return null
         }
+        if (isCall(text)) return text
         gathered.append(text)
         have += text.toByteArray(Charsets.UTF_8).size
         if (have < owed) return null
@@ -93,5 +95,10 @@ class PhoneParts {
         val bytes = obj["bytes"].whole
         if (bytes == null || bytes <= 0 || bytes > PhoneContract.maxFrameBytes) throw PhoneError.InvalidReply
         return bytes
+    }
+
+    companion object {
+        /** Whether `text` is a frame of a call, which the computer sends ahead of everything else it has for this phone. */
+        fun isCall(text: String): Boolean = text.startsWith('\n')
     }
 }

@@ -70,6 +70,7 @@ import type { CoreActor } from "../dispatcher";
 import type { LoopbackEnds } from "../placed/loopbackCaller";
 import { LocalYesRefusal } from "../policy/localYes";
 import { isLoopback, listenAddresses, listenOn } from "./addresses";
+import { callLiveAbout } from "./callFrames";
 import {
   CARD_ANSWER_SKIPPED,
   CARD_ANSWERED_BY_CREWMATE,
@@ -107,7 +108,7 @@ import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./co
 import * as controlOff from "./controlOff";
 import { bindConnectionListener } from "./deviceListener";
 import { answerRequest, type RequestAnswerSeams } from "./deviceRequest";
-import { readsFrameParts } from "./frameParts";
+import { readsCallBetweenParts, readsFrameParts } from "./frameParts";
 import { beat, newHeartbeat } from "./heartbeat";
 import { heldAsks } from "./heldAsks";
 import { answerApp } from "./homeApp";
@@ -730,13 +731,14 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             cut(client, CONNECTION_CLOSE.behind, "behind");
             return;
           }
-          client.out.live(
+          client.out.send(
             JSON.stringify({
               t: "live",
               channel: channelIn("inf:call:live", client.spelling),
               payload: live,
             }),
-            () => {},
+            undefined,
+            callLiveAbout(live),
           );
         },
         onGone: (listener) => client.gone.push(listener),
@@ -869,6 +871,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.drafts = listsChange(hello.changes, CARD_DRAFTS_CHANGE) ? "live" : "none";
       // From the welcome on, a long frame goes as parts to a device that reads them.
       client.out.parts = readsFrameParts(hello.protocolVersion, hello.changes);
+      client.out.callsBetween = readsCallBetweenParts(hello.protocolVersion, hello.changes);
       if (phone) client.out.longestPart = PHONE_PART_BYTES;
       // A view changes things across majors its floor allows; work only on this home's own.
       // A computer viewing from before the floor (its hello says none) reads closed lists

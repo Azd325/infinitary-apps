@@ -1217,7 +1217,8 @@ import Observation
                         PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
                         PhoneContract.homeMoveReachPhone,
                         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses,
-                        PhoneContract.callVoiceCardIds]]
+                        PhoneContract.callVoiceCardIds,
+                        PhoneContract.callBetweenParts]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1282,7 +1283,7 @@ import Observation
                 // INF-2566: the frame is parsed and its payload decoded off the main thread, then read here in order.
                 let frame = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: syncedCards)
                 guard current == generation, !Task.isCancelled else { break }
-                try await receive(frame, on: socket)
+                try await receive(frame, on: socket, ofCall: PhoneParts.isCall(whole[0]))
                 if frame.frame["t"] as? String == "welcome" { welcomed = true }
                 guard current == generation, !Task.isCancelled, !removed else { break }
                 if contact == "in-reach" { refused = 0; reached = true }
@@ -1310,13 +1311,14 @@ import Observation
         return reached
     }
 
-    private func receive(_ decoded: PhoneFrame, on socket: any PhoneSocket) async throws {
+    private func receive(_ decoded: PhoneFrame, on socket: any PhoneSocket, ofCall: Bool) async throws {
         let frame = decoded.frame
         guard let kind = frame["t"] as? String else { throw PhoneError.invalidReply }
         // A welcome is heard only once it is this phone's home: a home it refuses never keeps the words at In reach.
         if kind != "welcome" { hear(); framed = .now }
-        // A held catch-up covers only the run of replayed pushes; anything else shows it first.
-        if kind != "push" { showHeld() }
+        // A held catch-up covers only the run of replayed pushes; anything else shows it first, but a call's frame,
+        // which may come in the middle of that run.
+        if kind != "push", !ofCall { showHeld() }
         switch kind {
         case "welcome":
             guard let epoch = frame["epoch"] as? String, !epoch.isEmpty,

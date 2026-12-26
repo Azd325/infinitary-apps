@@ -45,7 +45,15 @@ An App Store submission or external TestFlight build must give Apple a written r
 `PhoneTransportSecurityTests` joins and reconnects at `127.1`, a loopback form iOS also counts as not local, under the app's own Info.plist.
 Pairing has short request deadlines; the socket uses a separate configuration with no request deadline of its own, since that timer also cut a message still arriving after 60 seconds, so the session's silence watch and dial limit own a connection's deadlines.
 The home paces what it sends and pings after every piece (`docs/connection.md`, "Pacing and liveness"), so it keeps a phone on a slow link while a long catch-up arrives, and answers the phone's own pings during it.
-The phone cannot see a message still arriving, so its hello lists `frame-parts` and the home sends it any frame longer than one piece as parts, each a whole message the phone hears as it arrives (`PhoneParts`; `docs/connection.md`, "Pacing and liveness"): an answer that takes minutes to arrive, such as a grown card list read whole at 1 KB/s, keeps its connection.
+The phone cannot see a message still arriving,
+so its hello lists `frame-parts` and the home sends it any frame longer than one piece as parts,
+each a whole message the phone hears as it arrives,
+with only a call's frames between them (`PhoneParts`;
+`docs/connection.md`,
+"Pacing and liveness"):
+an answer that takes minutes to arrive,
+such as a grown card list read whole at 1 KB/s,
+keeps its connection.
 A part to a phone is at most 16 KiB however fast its link was, so a link that slowed after a fast spell is heard inside `ReadOnlySession.patience` too.
 The parts of a connection's welcome are not heard, since a welcome is heard only once it names this phone's home: a refused home is never heard, whether its welcome comes whole or in parts.
 A join sends the invitation's kind and `system: "ios"`; the Mac returns HTTP 201 and kind `view` regardless of that invitation's computer kind.

@@ -221,10 +221,10 @@ public struct PhoneSpeechGate {
 /// The speech that left the phone and has no answer from the home yet. Past its limit new speech is dropped rather than
 /// heard late (docs/live-voice/phone-speech.md).
 ///
-/// Answers come in order behind whatever the home is sending. So while none comes, the phone cannot tell a stalled
-/// upload from a long board that holds back only the answers, and speech keeps leaving for some seconds more. An answer
-/// says when the home heard its piece. Speech heard late shows an upload slower than speech: more of it would only be
-/// heard later still.
+/// Answers from a home without `call-between-parts` come in order behind whatever it is sending. So while none comes,
+/// the phone cannot tell a stalled upload from a long board that holds back only the answers, and speech keeps leaving
+/// for some seconds more. An answer says when the home heard its piece. Speech heard late shows an upload slower than
+/// speech: more of it would only be heard later still.
 struct PhoneSpeechOnItsWay {
     /// Two seconds of speech.
     static let pieces = 20

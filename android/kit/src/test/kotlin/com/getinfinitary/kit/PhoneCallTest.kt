@@ -338,6 +338,8 @@ class PhoneCallTest {
         // INF-15533's plan, part voice-phone-calls: the home sends this phone's call the voice's moves and lights.
         assertTrue("The greeting lists the voice's moves", hello["changes"].list.any { it.text == PhoneContract.callVoiceMoves })
         assertTrue("The greeting lists held presses", hello["changes"].list.any { it.text == PhoneContract.callVoiceHeldPresses })
+        // INF-17557: the home sends this phone's call between the parts of a long board.
+        assertTrue("The greeting lists a call between parts", hello["changes"].list.any { it.text == PhoneContract.callBetweenParts })
         session.stop(); runCurrent()
     }
 

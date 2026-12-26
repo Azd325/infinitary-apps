@@ -51,6 +51,7 @@ object PhoneContract {
     const val callVoiceHeldPresses = "call-voice-held-presses"
     const val callOutput = "call-output"
     const val callVoiceCardIds = "call-voice-card-ids"
+    const val callBetweenParts = "call-between-parts"
     const val callLive = "inf:call:live"
     const val callAudioInRate = 16000
     const val callAudioOutRate = 24000

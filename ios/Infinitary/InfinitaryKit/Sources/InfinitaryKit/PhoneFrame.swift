@@ -108,15 +108,19 @@ struct PhoneFrame: Sendable {
 }
 
 /// INF-2832 (`frame-parts`): a frame longer than one piece comes as a `parts` message naming its length in UTF-8
-/// bytes, then whole text messages, each a piece of the frame's text, that add up to it, with nothing between them.
+/// bytes, then whole text messages, each a piece of the frame's text, that add up to it. Only a call's frame comes between
+/// them (`call-between-parts`): whole, and starting with a line feed, which no part does.
 /// The session hears each part as it arrives, so an answer still arriving is never taken for one that is stuck.
 struct PhoneParts {
     private var owed = 0
     private var have = 0
     private var gathered: [String] = []
 
-    /// One message as it arrived: the pieces of the frame it is or completes, for `PhoneFrame.decode` to join, or nil while
-    /// a frame's parts are still arriving.
+    /// Whether `text` is a frame of a call, which the computer sends ahead of everything else it has for this phone.
+    static func isCall(_ text: String) -> Bool { text.utf8.first == UInt8(ascii: "\n") }
+
+    /// One message as it arrived: the pieces of the frame it is or completes, for `PhoneFrame.decode` to join, a call's
+    /// between another's parts included, or nil while a frame's parts are still arriving.
     /// Throws on a `parts` message naming no length or too long a one, and on parts that run past the length named.
     mutating func read(_ text: String) throws -> [String]? {
         guard owed > 0 else {
@@ -124,6 +128,7 @@ struct PhoneParts {
             owed = bytes
             return nil
         }
+        if Self.isCall(text) { return [text] }
         gathered.append(text)
         have += text.utf8.count
         guard have >= owed else { return nil }

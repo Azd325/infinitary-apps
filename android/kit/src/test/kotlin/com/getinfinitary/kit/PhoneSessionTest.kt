@@ -208,6 +208,30 @@ class PhoneSessionTest {
         assertEquals(listOf("c-buoys", "c-tide"), h.session.cards.value.map { it.id })
     }
 
+    /** INF-17557: a call's frame can come in the middle of a replay, which still shows its changes together at its end. */
+    @Test fun aCallsFrameInAReplayShowsNoneOfItEarly() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        h.answer(first)
+        val before = h.session.cards.value.map { it.id }
+        val second = h.computer()
+        first.cancel(1001)
+        advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
+        runCurrent()
+        h.welcome(second, seq = 2, catchUp = "replay")
+        second.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(home.list.filter { it["id"].text != "c-chart" }))
+        second.inbox.trySend("\n" + """{"t":"live","channel":"inf:call:live","payload":{"kind":"cut","callId":"call-1"}}""")
+        runCurrent()
+        assertEquals(before, h.session.cards.value.map { it.id })
+        second.frame("t" to "push", "seq" to 2, "channel" to "inf:cards", "payload" to JsonArray(home.list.filter { it["id"].text == "c-tide" }))
+        runCurrent()
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+        assertEquals(listOf("c-tide"), h.session.cards.value.map { it.id })
+    }
+
     /**
      * INF-14706: a task change can reach the phone while its first board read is out, ahead of that read's answer, which
      * holds the board as the computer read it, older or newer than the change. Whatever the order, the phone ends with

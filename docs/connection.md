@@ -345,8 +345,8 @@ A device that pings nothing of its own is heard only in its pongs and requests, 
 A device that stops reading and sends nothing is still cut within two heartbeats; one whose own pings still arrive cuts the link itself once nothing reaches it (`homeLink.ts`; the phone's silence watch, `docs/ios.md`).
 A beat that fell due while the home's process was held, such as by work that kept its event loop busy past a heartbeat, runs as the process wakes, before the event loop has read what the devices sent meanwhile, so the beat judges one turn later (`setImmediate`), after that read: a device whose pong waited in its socket through the hold stays, and one that sent nothing since the beat before the hold is cut.
 
-Frames wait in the order they were sent, with one exception, so a click's answer does not wait behind long reads queued before it.
-The sender says what each frame is (`FrameAbout`): a numbered push, a `live` frame, or a `result`.
+Frames wait in the order they were sent, with two exceptions: a click's answer does not wait behind long reads queued before it, and a call's voice waits behind no list (below).
+The sender says what each frame is (`FrameAbout`): a numbered push, a `live` frame, a `result`, or a frame of a `call`.
 A push, a live frame or a result of at most one piece goes ahead of the results longer than one piece at the end of the queue that have not begun; a long result lets at most its own length go ahead of it, so a stream of pushes never keeps it waiting for good.
 A frame already begun ends whole before anything else, frames that go ahead keep their order among themselves, so pushes keep their numbered order, and nothing goes ahead of a frame sent with nothing said of it, such as a welcome or an order.
 A newer whole list (`WHOLE_LISTS`: a card list, or a whole board) replaces each older push it covers that is still waiting and has not begun, as a replay does ("Catching up"): that push goes in its own place as the empty push on `inf:replaced` under its own number, so the device's numbering stays whole.
@@ -374,7 +374,11 @@ Whichever end cuts it, what it was reading is read again once it is back (`docs/
 A device that stops reading and sends nothing is still cut within two heartbeats.
 
 A device on major 15 or later, or an older device whose hello lists `frame-parts` (`src/core/connection/frameParts.ts`), gets a frame longer than one piece as parts instead of fragments.
-The outbox first sends `{"t":"parts","bytes":N}`, the frame's length in UTF-8 bytes, then each piece as a whole text message, and nothing else comes between them; a frame no longer than one piece still goes whole.
+The outbox first sends `{"t":"parts","bytes":N}`,
+the frame's length in UTF-8 bytes,
+then each piece as a whole text message,
+and only a call's frame comes between them;
+a frame no longer than one piece still goes whole.
 The device joins the parts into the frame and reads it as if it had come whole (`FramePartsReader`; on the phone, `PhoneParts` in `PhoneFrame.swift`).
 A phone hears the computer only once a whole message has arrived, since its socket says nothing of a message still arriving, and gives up on a read when nothing has arrived for 40 seconds (`ReadOnlySession.answerWait`, `docs/ios.md`).
 So before parts, an answer that took longer than that to arrive was cut every time: at 1 KB/s, a card list of about 80 KB read on reload was cut about 45 seconds in and read again from the start.
@@ -384,6 +388,16 @@ So a phone's parts are never longer than `PHONE_PART_BYTES` (16 KiB, `src/core/c
 A computer gets parts a piece long, since its link never cuts the home for want of a whole message (`homeLink.ts`), and a shorter part costs the device more on a fast link, where it reads each message apart.
 A device that does not list the change, such as an older phone or computer, gets every frame whole, and an older home sends no parts.
 Every build of the app lists every change of its own (`homeLink.ts`), so it reads parts too; a device never sends parts to the home.
+
+A device that reads parts and lists `call-between-parts` gets a call's frames ahead of every push and answer waiting, and between the parts of one already begun.
+So the voice waits behind about one window of a long board, not the whole of it.
+Such a frame is one whole text message that starts with a line feed.
+JSON as the home writes it holds none, and the outbox never cuts a part so that it starts with one, so the device tells the two apart; a JSON reader skips it.
+`src/core/connection/callFrames.ts` says which frames these are: what a call says on `inf:call:live`, and the answers to `inf:call:*` and `inf:settings:live-voice`.
+A move, a lit button and an opened browser wait as other live frames do, since a push on its way may bring the card or task they name.
+A call's frames keep their own order, and never pass a welcome or an order.
+On a phone, one that comes in the middle of a replay leaves the catch-up held ("Catching up").
+To any other device a call's frame waits as a live frame or an answer does.
 
 The kernel's send buffer and anything between the home and the device read eagerly, so the socket's own `bufferedAmount` says nothing about what a device has received; only its answers do.
 `behind` counts what waits in the outbox and in the socket together, except the answers to the device's own requests that wait in the outbox (`Outbox.waitingAnswers`).
@@ -437,7 +451,48 @@ The names are open strings: a client ignores one it does not know, and a newer h
 - `src/core/connection/localDoor.test.ts`, "the local door": its folder and files, its key admitting the captain with no device row and two clients at once, its refusals, no pairing on it, an earlier key refused, no pushes kept while nothing is paired, and its clients kept while devices' listeners restart.
 - `src/core/connection/journal.test.ts` and `addresses.test.ts`: the numbering and the listening rule on their own.
 - `src/core/connection/livePushes.test.ts`, "keeps streamed reply pieces and tool events out of the numbering" and "sends the computers' readings outside the numbering, and none to a phone": a returning device replays past a stream that outgrew the journal, a current view reads the stream and the readings live, a view from before the change under the newest number, and a phone none of it.
-- `src/core/connection/outbox.test.ts`: the outbox's pieces, window and marks on their own, the parts it sends a device that reads them, the order frames are written in and the whole lists a newer one replaces, the window over a simulated link, with answers now and then late, after its round trip grows and after a quiet stretch, waiting for the device to answer when frames go ahead or a whole list is replaced, one push's bytes shared by devices of different pace, and a check over every sequence of up to four sends, answers, waits and closes that pushes arrive in their numbered order, no frame's pieces are split, and a wait hears the device's answer only once every frame sent before it was read whole and answered for, and before the close; `frameParts.test.ts`: parts joined back into frames, and parts past their length refused; `connection.pacing.test.ts`, "pacing and liveness": a device receiving a long push through a slow link kept on one connection, and kept through stalls of the worker it shares with the home right after a heartbeat, while the same stall right after a beat on the wall clock that falls as the home welcomes it fails its dial with the home's close, one that stops reading still cut, a long push sent in parts to a current device or an older one that lists `frame-parts`, a short read's answer ahead of a long one that has not begun, a view that asks several long reads together past the limit kept and each answered whole, a device that does not read pushes past the limit cut as behind with what waited named, a device that pings the home kept on one connection while a link that slowed after a fast spell drains what went ahead, and after the home's worker is held for over a heartbeat on the wall clock, a device whose pong waited unread through the hold kept and one silent since the beat before it cut by the first beat after it; `heartbeat.test.ts`: in every order of eight heartbeat intervals that brought nothing, some bytes or the hello, a connection cut as silent at the first interval after a beat that brought nothing, or as hello first at the second beat still without a welcome, and at no other beat.
+- `src/core/connection/outbox.test.ts`:
+  the outbox's pieces,
+  window and marks on their own,
+  the parts it sends a device that reads them,
+  the order frames are written in and the whole lists a newer one replaces,
+  the window over a simulated link,
+  with answers now and then late,
+  after its round trip grows and after a quiet stretch,
+  waiting for the device to answer when frames go ahead or a whole list is replaced,
+  one push's bytes shared by devices of different pace,
+  and a check over every sequence of up to four sends,
+  answers,
+  waits and closes that pushes arrive in their numbered order,
+  no frame's pieces are split,
+  and a wait hears the device's answer only once every frame sent before it was read whole and answered for,
+  and before the close,
+  and over every sequence of up to four of a call's frames among them,
+  that a call's frame waits only behind the call's own and what it may not pass;
+  `frameParts.test.ts`:
+  parts joined back into frames,
+  a call's frame read between them,
+  and parts past their length refused;
+  `connection.pacing.test.ts`,
+  "pacing and liveness":
+  a device receiving a long push through a slow link kept on one connection,
+  and kept through stalls of the worker it shares with the home right after a heartbeat,
+  while the same stall right after a beat on the wall clock that falls as the home welcomes it fails its dial with the home's close,
+  one that stops reading still cut,
+  a long push sent in parts to a current device or an older one that lists `frame-parts`,
+  a short read's answer ahead of a long one that has not begun,
+  a call's answer and voice heard before a long card list being sent ends and its move after it,
+  a view that asks several long reads together past the limit kept and each answered whole,
+  a device that does not read pushes past the limit cut as behind with what waited named,
+  a device that pings the home kept on one connection while a link that slowed after a fast spell drains what went ahead,
+  and after the home's worker is held for over a heartbeat on the wall clock,
+  a device whose pong waited unread through the hold kept and one silent since the beat before it cut by the first beat after it;
+  `heartbeat.test.ts`:
+  in every order of eight heartbeat intervals that brought nothing,
+  some bytes or the hello,
+  a connection cut as silent at the first interval after a beat that brought nothing,
+  or as hello first at the second beat still without a welcome,
+  and at no other beat.
 - `tests/browser/devices-tab-read-overtaken.test.tsx` and `tests/browser/allowance-read-overtaken.test.tsx`:
   Settings' device list and allowance snapshot keep a push that overtook their read.
 - `src/renderer/src/app/followPolicy.bounded.test.ts`:

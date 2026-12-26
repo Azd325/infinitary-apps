@@ -214,6 +214,8 @@ import Testing
         // INF-15533's plan, part voice-phone-calls: the home sends this phone's call the voice's moves and lights.
         #expect(computer.phoneReads.contains(PhoneContract.callVoiceMoves))
         #expect(computer.phoneReads.contains(PhoneContract.callVoiceHeldPresses))
+        // INF-17557: the home sends this phone's call between the parts of a long board.
+        #expect(computer.phoneReads.contains(PhoneContract.callBetweenParts))
     }
 
     // INF-16277's plan, part iphone-call-speaker: the phone tells the home "their output kind at the call's start and on

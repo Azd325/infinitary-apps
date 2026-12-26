@@ -91,6 +91,19 @@ struct PhoneFrameTests {
         #expect(try parts.read(short) == [short])
     }
 
+    /// INF-17557: a call's voice waited behind a long board. Its frame now comes between the board's parts.
+    @Test func aCallsFrameBetweenPartsIsReadAtOnceAndTheLongFrameWhole() throws {
+        let board = try boardPush()
+        let half = board.index(board.startIndex, offsetBy: board.count / 2)
+        let voice = "\n" + (try text(["t": "live", "channel": PhoneContract.callLive, "payload": ["kind": "cut", "callId": "call-1"]]))
+        var parts = PhoneParts()
+        let messages = [try text(["t": "parts", "bytes": board.utf8.count]), voice, String(board[..<half]), voice, String(board[half...]), voice]
+        #expect(try messages.map { try parts.read($0)?.joined() } == [nil, voice, nil, voice, board, voice])
+        #expect(PhoneParts.isCall(voice))
+        #expect(!PhoneParts.isCall(board))
+        #expect((try JSONSerialization.jsonObject(with: Data(voice.utf8)) as? [String: Any])?["t"] as? String == "live")
+    }
+
     /// Parts that run past the length the computer named, or a length past the largest frame, are a broken reply.
     @Test func partsPastTheirLengthAreRefused() throws {
         var parts = PhoneParts()

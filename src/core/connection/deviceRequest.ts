@@ -17,6 +17,7 @@ import type { LoopbackEnds } from "../placed/loopbackCaller";
 import { whileAnswering } from "./answerNote";
 import { automationFor } from "./automationCompatibility";
 import { boardText } from "./boardText";
+import { answerAbout } from "./callFrames";
 import {
   carriesFileKinds,
   decisionsFor,
@@ -127,7 +128,7 @@ export async function answerRequest(
       wholeBytes = Buffer.byteLength(text);
     }
     if (outcome.ok) weigh(frame.channel, frame.args, wholeBytes);
-    send(client, text, "result");
+    send(client, text, answerAbout(frame.channel));
     if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
   };
   if (refused) return reply({ ok: false, error: refused });

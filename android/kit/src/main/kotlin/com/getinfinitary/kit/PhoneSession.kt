@@ -687,7 +687,7 @@ class PhoneSession(
                 }
                 val frame = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, syncedCards)
                 if (current != generation) break
-                receive(frame, socket)
+                receive(frame, socket, PhoneParts.isCall(whole))
                 if (frame.kind == "welcome") welcomed = true
                 if (current != generation || removed) break
                 if (contact == PhoneReach.InReach) { refused = 0; reached = true }
@@ -789,13 +789,14 @@ class PhoneSession(
         if (target == PhoneReach.Lost && loop != null) missed = true
     }
 
-    private suspend fun receive(decoded: PhoneFrame, socket: PhoneSocket) {
+    private suspend fun receive(decoded: PhoneFrame, socket: PhoneSocket, ofCall: Boolean) {
         val frame = decoded.frame
         val kind = decoded.kind ?: throw PhoneError.InvalidReply
         // A welcome is heard only once it is this phone's home: a home it refuses never keeps the words at In reach.
         if (kind != "welcome") { hear(); framed = now() }
-        // A held catch-up covers only the run of replayed pushes; anything else shows it first.
-        if (kind != "push") showHeld()
+        // A held catch-up covers only the run of replayed pushes; anything else shows it first, but a call's frame,
+        // which may come in the middle of that run.
+        if (kind != "push" && !ofCall) showHeld()
         when (kind) {
             "welcome" -> welcome(frame, socket)
             "push" -> push(decoded, socket)
