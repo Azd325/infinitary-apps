@@ -283,6 +283,9 @@ function crewGroupingRow(saved: unknown): { crewGrouping?: "project" | "none" } 
 /** Says the look's crew labels had their one move to Short title (`SettingsStore.getAppearance`). */
 const CREW_LABELS_MOVED = "crew-labels-short-v1";
 
+/** The row naming the first mate's rolling Claude session (`getFirstmateClaudeSession`). */
+export const FIRSTMATE_CLAUDE_SESSION = "firstmate-claude-session";
+
 export class SettingsStore {
   private projection: Map<string, unknown> | undefined;
 
@@ -1522,12 +1525,12 @@ export class SettingsStore {
    * session id: the Claude backend's resume pointer beside the Pi file's.
    */
   getFirstmateClaudeSession(): string | null {
-    const value = this.get("firstmate-claude-session");
+    const value = this.get(FIRSTMATE_CLAUDE_SESSION);
     return typeof value === "string" && value.length > 0 ? value : null;
   }
 
   setFirstmateClaudeSession(sessionId: string | null): void {
-    this.set("firstmate-claude-session", sessionId);
+    this.set(FIRSTMATE_CLAUDE_SESSION, sessionId);
   }
 
   /**

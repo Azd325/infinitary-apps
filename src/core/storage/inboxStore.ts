@@ -308,6 +308,31 @@ function originOf(value: string | null): ServedOrigin | null {
   return SERVED_ORIGINS.find((origin) => origin === value) ?? null;
 }
 
+/** A message's envelope with what is due in it replaced. */
+export type WakeScrub = (payload: unknown) => { value: unknown; replaced: number };
+
+/** A row's payload written again through `scrub`, and the identity `revise` gives its body: its facts, or its prose; undefined when nothing in it was due. */
+export function scrubbedWake(
+  row: Pick<Row, "payload" | "origin">,
+  scrub: WakeScrub,
+): { payload: string; hash: string; replaced: number } | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(row.payload);
+  } catch {
+    return undefined;
+  }
+  const done = scrub(parsed);
+  if (done.replaced === 0) return undefined;
+  const payload = JSON.stringify(done.value);
+  const read = decodeWake(payload);
+  const body =
+    read.facts !== undefined
+      ? ({ facts: read.facts, ways: read.ways } as WakeBody)
+      : (read.text ?? payload);
+  return { payload, hash: wakeIdentity(body, originOf(row.origin)), replaced: done.replaced };
+}
+
 function fromRow(row: Row): InboxRow {
   return {
     ...decodeWake(row.payload),
@@ -1344,7 +1369,7 @@ export class InboxStore {
    * instead. Each row keeps its id, place, attempts and backoff, as
    * `revise` keeps them. Answers how many it replaced.
    */
-  rewritePending(scrub: (payload: unknown) => { value: unknown; replaced: number }): number {
+  rewritePending(scrub: WakeScrub): number {
     return this.transaction(() => {
       const rows = this.db
         .prepare(
@@ -1356,22 +1381,9 @@ export class InboxStore {
       );
       let replaced = 0;
       for (const row of rows) {
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(row.payload);
-        } catch {
-          continue;
-        }
-        const done = scrub(parsed);
-        if (done.replaced === 0) continue;
-        const payload = JSON.stringify(done.value);
-        const read = decodeWake(payload);
-        // The same identity `revise` gives a body: its facts, or its prose.
-        const body =
-          read.facts !== undefined
-            ? ({ facts: read.facts, ways: read.ways } as WakeBody)
-            : (read.text ?? payload);
-        update.run(payload, wakeIdentity(body, originOf(row.origin)), row.id);
+        const done = scrubbedWake(row, scrub);
+        if (!done) continue;
+        update.run(done.payload, done.hash, row.id);
         replaced += done.replaced;
       }
       if (replaced > 0) this.changed();

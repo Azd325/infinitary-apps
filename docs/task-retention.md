@@ -479,8 +479,8 @@ The answers this Mac kept for that conversation's callbacks (`crewmates/<taskId>
 A computer out of reach or on another contract major is asked again on a later sweep: its own record, and this Mac's copy of it, keep the words until then, since this Mac's copy follows that record by where each file ends and can only take it whole once that computer has replaced them; the answers kept for its callbacks go at once.
 A computer no longer on the list has nothing more to copy, so this Mac's copy is replaced here, as a task of its own is.
 
-The task folders a move or a join set aside are read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).
-Under `moved-away/<move>/` those are the folders in `crewmates/`,
+What a move or a join set aside is read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).
+Under `moved-away/<move>/` the task folders are those in `crewmates/`,
 `made-since/crewmates/`,
 `handed-over/crewmates/` and `work/tasks/`,
 and in each the conversations in `sessions/`,
@@ -494,12 +494,39 @@ A task that ran on another computer can also hold what its home never answered:
 a steer no turn read, in `outbox.jsonl`,
 and the end of a finished background command's output, in `jobs.json`.
 Both files are read too.
-The ledger names none of what was read in them,
+The first mate's own record is `moved-away/<move>/` itself and its `made-since/` (`setAsideRecords`,
+`src/core/homeMove/setAsideRecords.ts`).
+In it the pass reads the conversations in `firstmate/sessions/`,
+`firstmate/claude/` and `supervision/sessions/`,
+the long outputs in `overflow/`,
+less a text the captain pasted,
+which is their own message,
+and in its `firstmate.db` the rules' runs and every message still there,
+one its last turn was handed too,
+since nothing there marks that message waiting again (`rewriteSetAsideRecord`,
+`src/core/storage/setAsideRecordWords.ts`).
+That database is read on the database thread as the version that left it wrote it,
+never migrated,
+and the freed bytes of what was replaced are zeroed.
+A move copies the Claude client's files to the new home and leaves the ones on the old computer,
+so the pass also reads the client's own files for each session such a record or task folder holds a copy of,
+and for the one the first mate was in as it left,
+in every login's folder (`LeftClaudeFiles`).
+One that a conversation living on that computer now also holds is left to that conversation's own pass,
+and the folder is read again once it lives there no longer.
+On this Mac a task that runs on another computer is no such conversation:
+its folder here is only a copy (`LeftClaudeFiles.live`).
+Right before the files are written the pass asks again,
+and leaves the folder to the next one when a first mate or a task came back meanwhile.
+
+The ledger names none of what was read in these copies,
 and some belong to tasks the record does not hold,
 so the first pass reads each folder whole and keeps,
 in `moved-away/outside-words.json`,
 its files' count,
-size and newest change and when the earliest words left in it were read (`SetAsideWords`,
+size and newest change and when the earliest words left in it,
+or in the client's files for it,
+were read (`SetAsideWords`,
 `src/core/homeMove/outsideWordsSetAside.ts`).
 A later pass reads only a folder that changed, holds words now due, or held something the last one could not finish, such as a file it could not read.
 That file holds none of the words, and it stays beside the moves' folders, never in one, so it neither changes a move's folder nor brings back one that was removed.
@@ -522,7 +549,7 @@ runs nothing that could remove them.
 
 It does not reach what an agent wrote in its own words, such as a report, a card, a note or a file it made; those stay until the task is deleted.
 Nor does it reach copies outside the saved conversations: what the AI provider received, a backup, or an export.
-Of what a move or a join set aside it reaches the task folders alone: the first mate's own record there, its conversation, its rules' runs and its messages, stays as it was set aside.
+Of what a move or a join set aside it does not reach the panels' stores, nor the conversations Antigravity keeps in its own store, which stay as they were.
 
 Where the words went is a ledger, `userData/integrations/outside-reads.json` (`OutsideReads`, 0600): for each conversation, the hours in which it received fenced words, the time of the captain's last delete, and each kind's own last delete, made when a row of that kind was removed, which reaches that kind's words alone.
 `IntegrationsService` writes an hour there whenever it fences an answer or a rule's event summary for a reader.
@@ -543,6 +570,9 @@ A file that could not be read is never among those, nor one whose cut last line 
 A computer that runs work reads every file of a conversation at each visit, since its clock is its own, and a task that no longer exists is dropped from the ledger.
 `src/core/storage/outsideDataScrub.test.ts` holds the replacement over lines as Pi and the Claude client save them, `src/core/integrations/savedOutsideData.test.ts` holds the pass over a scratch userData with the Google stand-in, and `src/core/placed/placedOutside.test.ts` holds it over a crewmate on a computer that runs work, across the real connection.
 `src/core/homeMove/outsideWordsSetAside.test.ts` holds it, with the sign-ins, over the task folders set aside at the home and on a computer a first mate left.
+`src/core/homeMove/setAsideRecords.bounded.test.ts` holds it over a first mate's record set aside and the Claude client's files left beside it,
+on both kinds of computer,
+in every place such words are kept.
 
 ## Notes moved from AGENTS.md
 

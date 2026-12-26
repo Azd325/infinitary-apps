@@ -368,7 +368,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     closed: (task) => placedTasks.has(task) && placedTasks.state(task).closed,
     runs: () => loadLine.snapshot().runs,
   });
-  const setAsideWords = setAsideWordsOnWork(dataDir, log);
+  const setAsideWords = setAsideWordsOnWork(dataDir, log, {
+    terminalFolder: defaultClaudeConfigDir,
+  });
   const resources = new ResourceSampler({
     ...(options.someoneUsing ? { someoneUsing: options.someoneUsing } : {}),
     ...(options.resourceMemory

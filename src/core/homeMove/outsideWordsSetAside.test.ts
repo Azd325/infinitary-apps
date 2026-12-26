@@ -41,6 +41,8 @@ const WORDS = "The invoice for the October shoot is attached.";
 const LATER_WORDS = "Payment is due by November 4.";
 const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
 const TASK = "t-lena";
+/** A computer whose Claude client kept nothing (`setAsideRecords.bounded.test.ts` covers one that did). */
+const NO_CLIENT = { terminalFolder: () => "/no-claude-client/.claude" };
 
 function put(path: string, text: string): string {
   mkdirSync(dirname(path), { recursive: true });
@@ -89,7 +91,7 @@ function computer(id: string) {
   return {
     id,
     homeData,
-    answer: setAsideWordsOnWork(join(homeData, "work"), () => {}),
+    answer: setAsideWordsOnWork(join(homeData, "work"), () => {}, NO_CLIENT),
     inReach: true,
     changes: ["set-aside-words"],
     asked: 0,
@@ -143,6 +145,8 @@ function home(computers: ReturnType<typeof computer>[] = []) {
             computers.map(({ id }): Pick<DeviceView, "id" | "kind"> => ({ id, kind: "work" })),
         },
         () => clock.now,
+        NO_CLIENT,
+        (taskId) => tasks.get(taskId),
       ),
       scheduleStore: { rewriteRuns: () => 0 },
       inbox: { rewritePending: () => 0 },
@@ -465,8 +469,8 @@ describe("the Antigravity sign-in in a set-aside task folder", () => {
     const lived = join(scratchDir("infinitary-set-aside-computer-"), "userData");
     const stays = signIns(lived);
     put(join(lived, "firstmate.db"), "");
-    setAsideWordsOnWork(join(lived, "work"), () => {});
-    setAsideWordsOnWork(join(away, "work"), () => {});
+    setAsideWordsOnWork(join(lived, "work"), () => {}, NO_CLIENT);
+    setAsideWordsOnWork(join(away, "work"), () => {}, NO_CLIENT);
     await expect.poll(left).toEqual(PLACES.map(() => ["conversations"]));
     expect(stays()).toEqual(PLACES.map(() => [ANTIGRAVITY_TOKEN_FILE_NAME, "conversations"]));
   });

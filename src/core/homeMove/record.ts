@@ -343,6 +343,11 @@ export function hashFile(
 
 export const MOVED_AWAY_DIR = "moved-away";
 
+/** Whether a first mate's record stands in the main data folder `homeData`, so its own app runs from it. */
+export function firstMateLivesIn(homeData: string): boolean {
+  return existsSync(join(homeData, "firstmate.db"));
+}
+
 /**
  * Sets the record in `userData` aside once the first mate moved away from
  * it, so nothing here opens it again: every record root, with what SQLite

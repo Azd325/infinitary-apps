@@ -10,7 +10,7 @@ import {
   handOverWebSignIns,
   keptProfiles,
 } from "./handOverSignIns";
-import { MOVED_AWAY_DIR } from "./record";
+import { firstMateLivesIn, MOVED_AWAY_DIR } from "./record";
 
 /**
  * The computer a first mate leaves keeps its sign-ins (docs/devices.md,
@@ -132,7 +132,7 @@ export function takeSignInsLeftHere(options: TakeSignInsOptions): SignInsLeftTak
     rmSync(file, { force: true });
   }
   // A first mate lives here, or is arriving: its sign-ins are its own.
-  if (existsSync(join(homeData, "firstmate.db"))) return { kind: "none" };
+  if (firstMateLivesIn(homeData)) return { kind: "none" };
   if (arriveUnderWay(workDir)) return { kind: "none" };
   const move = leftRecordFor(homeData, homeKey);
   if (!move || !holdsSignIns(homeData)) return { kind: "none" };

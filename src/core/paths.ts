@@ -304,6 +304,13 @@ function readableWorkingData(top: string | undefined, rest: string[], tasks: str
   return !(rest[1]?.toLowerCase() === "sessions" && rest[2]?.toLowerCase() === "antigravity");
 }
 
+/** Every folder the first mate's conversations are saved in, on every model it ran on, but the ones Antigravity keeps. */
+export function firstmateConversationDirs(
+  paths: Pick<AppPaths, "firstmateSessionsDir" | "firstmateClaudeDir" | "supervisionSessionsDir">,
+): string[] {
+  return [paths.firstmateSessionsDir, paths.firstmateClaudeDir, paths.supervisionSessionsDir];
+}
+
 export function crewmateSessionsDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "sessions");
 }

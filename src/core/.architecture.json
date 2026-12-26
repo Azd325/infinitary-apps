@@ -2306,7 +2306,7 @@
     {
       "from": "homeMove",
       "to": "claude",
-      "why": "moves the first mate's Claude conversations"
+      "why": "moves the first mate's Claude conversations, and finds those it left"
     },
     {
       "from": "homeMove",
@@ -2816,7 +2816,7 @@
     {
       "from": "homeMove",
       "to": "integrations",
-      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in set-aside task folders"
+      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in what was set aside"
     },
     {
       "from": "homeMove",
@@ -2846,7 +2846,7 @@
     {
       "from": "homeMove",
       "to": "storage",
-      "why": "opens the record it hands over"
+      "why": "opens the record it hands over, and replaces words from outside in one set aside"
     },
     {
       "from": "homeMove",
