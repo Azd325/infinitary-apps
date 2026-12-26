@@ -50,7 +50,7 @@ Made with Infinitary at the foot of every page is the page's own link, so it ope
 `tests/share-page/containment.spec.ts` measures, in Chromium, Firefox and WebKit, whether a framed card with its scripts on can reach another site.
 The frame's policy stops every request a script makes, but every engine lets the card open a WebRTC connection, which can carry what the card read to a server it names, and no content policy closes it.
 So a card that carries scripts of its own is never drawn on the page: the page shows only a warning that the card cannot be shown on the web and why.
-The app's own scripts - the bridge and the vote script - run everywhere.
+The app's own scripts - the bridge, the vote script and the one that keeps a press on it - run everywhere.
 
 ## Votes
 
@@ -69,6 +69,24 @@ One vote per browser, not per person: each browser keeps a random key per link (
 A name is optional, typed once and kept in that browser; without one a person is "Guest 6", and a typed name always reads "(name not checked)".
 The page draws every typed name, the author's or a viewer's, without Unicode's direction controls, with line and paragraph separators as spaces, and in its own `<bdi>` (`src/share-page/names.ts`): the name lays out in its own direction and never turns the words beside it around, "(name not checked)" included.
 A name left with nothing reads as one never typed.
+
+### A press while others vote and write
+
+Another person's vote or note can arrive while a press is under way:
+a first note opens the notes column,
+which narrows or moves the card,
+and each vote draws the counts,
+the lines and the ballot's rows again.
+Every browser then clicks only what holds both ends of the press, or nothing, so the press would be lost.
+
+- **On the card.**
+  A press let go where its option, chart mark or line button stood acts on that one, once, and the browser's own click for it is dropped (`src/share-page/pressKept.ts`).
+  A press slid off before it is let go stays a change of mind and votes for nothing.
+- **On the page.**
+  What others send is drawn once the press is over, at most five seconds after it began (`src/share-page/pressHold.ts`), so the ballot's rows, the note box and the notes stay under it.
+
+The card cannot be held back the same way: it runs apart from the page, which hears of a press in it only afterwards.
+`tests/share-page/press.spec.ts` presses each kind of thing that votes while a first note and a vote arrive.
 
 ## Notes
 
