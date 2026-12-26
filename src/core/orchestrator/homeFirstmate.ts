@@ -20,7 +20,6 @@ import type { HomePersonal } from "../personal/homePersonal";
 import type { PersonalExtensions } from "../personal/personalExtensions";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
-import { readsHours } from "../placed/computerChoice";
 import { parseAccountKey } from "../placed/placedAccounts";
 import type { WorkDevices } from "../placed/workDevices";
 import type { PluginInstaller } from "../plugins/pluginInstaller";
@@ -271,7 +270,6 @@ export function startHomeFirstmate({
     slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),
     routingRung: () => slots.routable(routing.availableModels()).rung,
-    automaticReadsHours: () => readsHours(decisions),
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),

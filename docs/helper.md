@@ -1594,7 +1594,10 @@ The preference never writes `runs_on_ask`, extends Automatic to project-free wor
 A part that starts on an earlier part's approved version (`TaskGraph.approvedBase`, `docs/task-graph.md`, "A part that starts at approval") starts only where its start can read that version (INF-16076): the computer holding that earlier part's working copy, by its recorded computer, or this computer, which fetches the version from its pushed branch.
 `AutomaticPlacement` refuses every other computer that runs work (`approvedBaseReaders`, read inside `commitPlacement` like the basis), whatever its room or the decision model's pick, and the decision model is never offered one.
 While none of those can take the part, out of reach or full, it waits in line with the ordinary wait words, and each refused computer reads "the task can start only on another computer"; once the earlier part merges, no approved version holds it and Automatic compares every computer again.
-A queued task's first start from the ready sweep waits for the first mate's go before any placement (`docs/task-graph.md`, "A queued task's go"); a standing direction about which computer runs work, or when, reaches an Automatic task through the computer question, so while Automatic reads the hours (`readsHours`) the first mate names a computer in `update_task runs_on` only when the captain names one for that task.
+A queued task's first start from the ready sweep waits for the first mate's go before any placement (`docs/task-graph.md`,
+"A queued task's go");
+a standing direction about which computer runs work reaches an Automatic task through the computer question while its use is on,
+so the first mate names a computer in `update_task runs_on` only when the captain names one for that task or its crew reports a need.
 A task's first committed computer wins over every later project edit, including a committed home selection represented by null, until the person at that computer says Not now to its start or a start that prepared nothing lets it go (below).
 If routing names no model for the home, it can still qualify when its local runtime serves a default model of its own.
 It ranks after every computer whose routing names a model, and it needs room like any other.
@@ -1661,26 +1664,64 @@ An observation containing running work is not charged that task's pending allowa
 ### Which computer a new task starts on
 
 When two or more computers can run a new Automatic task and the `computer` decision use is on (`docs/decision-models.md`, "The uses"), Automatic asks the decision model where it starts before the ordinary rules choose (`src/core/placed/computerChoice.ts`).
-It asks about the only computer too while some standing direction applies to the task's project (`alone`), so a task can wait for the hours a direction gives that computer; a task the captain started with Start now is never asked about one computer and never held for a direction's hours.
+It asks about the only computer too while some standing direction applies to the task's project (`alone`),
+so a task can wait while a direction keeps it off that computer;
+a task the captain started with Start now is never asked about one computer and never held for a direction.
 With the use off, nothing is asked and no kept answer counts: the ordinary rules choose alone, as below.
 The computers it may name are those a dry run of the comparison admits but for room or a better model elsewhere, and those out of reach whose last system the task allows; a computer that does not serve the model the captain named is never one of them.
 The question reads the task's title, goal, what it delivers and its kind, the standing directions that apply to its project, everywhere ones included (`StandingDirections.applying`), each whole or left out and counted, and one line per computer.
-A chat model answers the signals (`cc18`, INF-10678, INF-14679 and INF-14796), all in one call: for each computer, whether it can run the task from the task's own words (yes, only when its words need that computer, or no), and what the directions say about running it there now (use, avoid, not now or none, where a computer allowed only when another is busy is none); then which direction decided, by the name the facts list it under, and whether those answers depend on the time, on someone using a computer, on both or on neither.
-The signals also read the task's priority (urgent P0 to low P3), the person's local time with its weekday and zone (`formatServedLocalTime`), and on each computer's line whether someone is using it now, since the app reads room itself.
+A chat model answers the signals (`cc19`,
+INF-10678,
+INF-14679,
+INF-14796 and INF-16603),
+all in one call:
+for each computer,
+whether it can run the task from the task's own words (yes,
+only when its words need that computer,
+or no),
+and what the directions say about running it there now (use,
+avoid,
+not now or none,
+where a computer allowed only when another is busy is none);
+then which direction decided,
+by the name the facts list it under,
+and whether those answers depend on someone using a computer.
+The signals also read the task's priority (urgent P0 to low P3), and on each computer's line whether someone is using it now, since the app reads room itself.
 Whether someone is using a computer is what its own app reads for its presence (`src/main/presence.ts`): its screen lit and unlocked, no screen saver, and touched in the last five minutes; each computer that runs work sends it with its resource sample (`someoneUsing`), and Linux, an isolated run and an older computer send none, which the line says is unknown.
-A direction that allows a computer only at some hours or days, or only while nobody uses it, answers not now outside them.
-A direction that sends a kind of work to one computer, such as "run all billing work on the Studio iMac", answers avoid for every other computer, so the task waits while that one is busy; one that only prefers it, or lets others help when it is busy or at some hours, answers none, and another computer with room takes the task.
+A direction that allows a computer only while nobody uses it answers not now while someone does.
+No version of the question is given the time:
+a computer's hours are its own setting,
+which the app checks before it asks (`docs/helper/computer-work-hours.md`),
+and the signals leave out a sentence of a direction that gives a computer hours or days.
+A direction that sends a kind of work to one computer,
+such as "run all billing work on the Studio iMac",
+answers avoid for every other computer,
+so the task waits while that one is busy;
+one that only prefers it,
+or lets others help when it is busy,
+answers none,
+and another computer with room takes the task.
 A computer the task's own words need takes it whatever the directions say.
 Otherwise a computer answered no is out, unless none would be left; among the rest, one answered avoid or not now is out; when that leaves none and some computer is not now, the task holds for it whatever its room (`hold`), unless the captain started it, and otherwise the avoided ones come back.
 Among those left, each set keeps to computers serving the best model when any does, then to the one the task continues, then to the most room: a use computer with room starts the task, else another with room, else the task waits for a use computer, else for one of the rest; with no computer out and none answered use, the ordinary rules choose.
 A computer counts as busy here when its processors or memory have no room for the task, or when its heavy-run line holds a run waiting to start (`lineWaits`): room reads measured use while the line admits by declared needs, so a computer can read room with many runs waiting, and a computer allowed only while it is busy would otherwise never take the task.
 A wait pick on a computer busy only by its line still starts there, since the comparison reads room alone.
-So a direction can keep work off a computer, such as one kept for urgent work or one used only after hours, and a normal task then waits for another computer, or for the hours, instead of taking the kept one's room.
-The clock is a fact the host holds, as it holds each computer's room, never a schedule: nothing parses the hours out of a direction, and the model reads them against the time it is given.
+So a direction can keep work off a computer,
+such as one kept for urgent work or one its person is using,
+and a normal task then waits for another computer,
+or for that one to be free,
+instead of taking the kept one's room.
+Nothing parses hours out of a direction: the first mate sets a computer's hours from the person's words with `device-hours`.
 Which answerers get the signals is `QUESTION_FOR`, set from the scored gate (`docs/decision-models.md`, "Scoring it"); a native decision model such as Jev has not passed it and keeps the two questions (`cc13`), whose computer lines add its room, the best model it serves and whether the work this task continues ran there: which computer the task belongs on, or usual when no standing direction says which computer runs that kind of task, and, only when some computer cannot start it now, keep it there, wait for it, or use another computer, which is left to the ordinary rules.
 A task whose own title or goal needs one computer, such as its files, settings or logs, or "on this MacBook", belongs on that computer whatever the directions say about its kind of work, and is kept there while it is busy or out of reach.
 The answer is kept per task for what it was asked about: the computers in reach, the task's priority and the directions that apply (`computerAskKey`), so a later comparison asks again only when one of those changes, such as a waiting task raised to P0 or a direction saved.
-An answer that depends on the time is asked again once the local quarter hour it was asked in ends, and one that depends on someone using a computer once that changed and its quarter hour ended, so a waiting task is asked at most once a quarter hour (`quarterHourOf`); an answer with a computer not now counts as depending on the time whatever the model said it depends on (`readDepends`), so a task held for a direction's hours is always asked about again; every time zone in use is a whole number of quarter hours from UTC, so UTC's quarter hours are the person's own.
+An answer with a computer not now is asked again once the local quarter hour it was asked in ends,
+whatever the model said it depends on (`readDepends`),
+so a held task is always asked about again,
+and one that depends on someone using a computer once that changed and its quarter hour ended,
+so a waiting task is asked at most once a quarter hour (`quarterHourOf`);
+every time zone in use is a whole number of quarter hours from UTC,
+so UTC's quarter hours are the person's own.
 The signals' kept answers are read again against each computer's room on every pass, without asking again, so a waiting task starts on a computer it may use once that computer frees up (`reread`).
 `evaluatePlacement` takes the pick and keeps every hard fact: a named computer, a computer that cannot run the task or lacks its model, reach and fresh room for a wait.
 A start pick on a computer refused only for room or a better model elsewhere chooses it (`pickable`); a wait pick waits while that computer is busy or out of reach and starts there once it has room.
@@ -1688,12 +1729,19 @@ Unsure, a failed or bounded-out answer, the use switched off, or a pick that no 
 A start the model chose records `picked` on the snapshot, with the answering model and the direction that decided when the answer named one, and Details and Activity say the decision model picked it, reading the standing directions, or quote the direction it followed; a wait quotes it in its words, a hold among them.
 The line that quotes the direction is a saved fact, worded in the reader's language in Activity and the record's Activity, and it names the first mate's own computer as this computer, which another computer's window names by its name (`placementReasonSaid`).
 A quote holds a long direction's opening, up to 160 characters (`directionQuote`).
-Settings -> Devices quotes it on each computer's row, from the newest answer that named a direction: that the direction sends work there, keeps work off it, or keeps new work off it for now (`inf:computers:directions`); the line goes once that direction is revised or retired, or, for an answer read from the clock or from someone's use, once its quarter hour ends.
-A native decision model keeps the two questions, which read no time and no presence, so with it, or with the use off, the hours in a direction reach only the first mate.
-`readsHours` is that fact:
-the start wakes tell the first mate to leave a direction about where or when to Automatic only while it holds (`startWakes.ts`),
-and while it does not,
-a line under the directions in its context says to apply one about where itself (`AUTOMATIC_READS_NO_HOURS` in `firstmateContext.ts`).
+Settings -> Devices quotes it on each computer's row,
+from the newest answer that named a direction:
+that the direction sends work there,
+keeps work off it,
+or keeps new work off it for now (`inf:computers:directions`);
+the line goes once that direction is revised or retired,
+or,
+for an answer that keeps work off for now or depends on someone's use,
+once its quarter hour ends.
+A native decision model's two questions read no presence,
+so with it "not while I am using it" in a direction is not followed;
+with the use off,
+the ordinary rules choose and a direction about where work runs reaches only the first mate (the `direction` action's line says both).
 
 Ordinary capacity waits are Activity lines, not cards or captain gates.
 A wait names the check that refused it (`placementWait`).
@@ -1787,7 +1835,8 @@ The first mate sets it only from the captain's words, never by judging, and only
 
 The captain can move a started task to another computer that runs work, or to this computer, and it keeps its key, branch, files and record (INF-1713's plan, which the captain narrowed to moving only).
 It moves when the captain asks: the record's Move to a computer, the `task.move-computer` command that presses it, or the first mate's `move_task` on the captain's words.
-The app asks one itself only when a computer's hours end ("When the hours in a direction end") or a heavy run waits too long ([Declared heavy runs](heavy-runs.md), "Waiting work that moves").
+The app asks one itself only when a computer's own work hours end (`docs/helper/computer-work-hours.md`) or a heavy run waits too long ([Declared heavy runs](heavy-runs.md),
+"Waiting work that moves").
 
 - **What may move.**
   Started work with a working copy of its own moves; the personal workspace, work in a project's own folder and an independent review do not (`ComputerMoveEligibility.moveBlocker`).
@@ -1818,7 +1867,21 @@ The app asks one itself only when a computer's hours end ("When the hours in a d
   A move the first mate asks from the captain's choice on a card names that card (`move_task`'s `from_card`, kept as `ComputerMove.card`); its cancel by the first mate then needs `why`, which the app writes in that card's thread as the first mate's line ([Card threads](card-threads.md), "The settle hand-off, with no classifier").
 - **A move's rehearsal** (`ComputerMoveEligibility.landingRefusal`).
   Before the computer the task leaves lets anything go, the computer it moves to runs the checks its landing runs and changes nothing: once when the move is asked, and again at the safe pause, just before the conversation is let go.
-  At the safe pause it reads again, fresh, what this computer holds of it (above, "What may move"); the ask and the hours-end sweep (below, "When the hours in a direction end") read what it last said, since a computer just back may not answer a fresh read yet; then whether its working copy can be made there: that the folder it goes in is free or is the task's own working copy at the task's commit, that a branch of the task's name there is free or this task's own leftover holding only commits the task has (`leftoverBranchReading`), that the project's repository is there or answers where it lives, that the disk where working copies go has room for the project's commits (`workNeedBytes`), and that no earlier conversation of the task there is closed and not removed yet, unless it is a stay before the one the landing begins, on a computer that numbers stays (below, "A task's stay").
+  At the safe pause it reads again,
+  fresh,
+  what this computer holds of it (above,
+  "What may move");
+  the ask and the hours-end sweep (`docs/helper/computer-work-hours.md`) read what it last said,
+  since a computer just back may not answer a fresh read yet;
+  then whether its working copy can be made there:
+  that the folder it goes in is free or is the task's own working copy at the task's commit,
+  that a branch of the task's name there is free or this task's own leftover holding only commits the task has (`leftoverBranchReading`),
+  that the project's repository is there or answers where it lives,
+  that the disk where working copies go has room for the project's commits (`workNeedBytes`),
+  and that no earlier conversation of the task there is closed and not removed yet,
+  unless it is a stay before the one the landing begins,
+  on a computer that numbers stays (below,
+  "A task's stay").
   A computer that runs work answers one read order for it (`inf:working-copy:move-check`, `WorkingCopies.rehearseMoveIn`); a move to this computer reads the same function on this computer (`WorkspaceService.rehearseMovingWorktree`), with the account a start would pick here, read without recording it, and whether the task's branch arriving from the computer it leaves is taken here (`arrivingBranchTaken`).
   A branch there whose tip that computer could not read against the task's commit, which has not crossed yet, is read on this computer against the commits it holds of the task (`unreadTipCheck`); a commit it lacks there is one the task does not have.
   A move back to a computer where the task left a copy when it moved off it out of reach, not removed yet, removes that copy first (below, "Moving a task off a computer that is out of reach"), so its rehearsal there reads neither that copy's closed conversation nor its folder, and passes a copy that is only its branch, as a removal cut short leaves it (`leftGoes`).
@@ -1941,30 +2004,9 @@ The typecheck fails on a record field about a stay that no row names, and on a f
 | Copies kept on a computer the task left while out of reach | **Stays behind**: each stays listed until the task moves back to that computer or closes | **Stays behind**: each stays listed until the task moves back to that computer or closes | **Crosses**: the commit adds the copy it leaves there |
 | A switch to another model waiting for the turn's end | **Waits**: its switch to another model ends | **Waits**: its switch to another model ends | **Crosses**: nothing on a computer out of reach can be waited for; the switch waits on the task's record and goes on where the task lands |
 | A change of reasoning effort waiting for the turn's end | **Crosses**: the task's own effort took the change at once; the first open where the task lands opens at it and spends the waiting change | **Crosses**: the task's own effort took the change at once; the first open where the task lands opens at it and spends the waiting change | **Crosses**: the task's own effort took the change at once; the first open where the task lands opens at it and spends the waiting change |
-| The captain's keep in line, and the hours a direction gives the computer | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold |
+| The captain's keep in line, and what the app keeps for the computer's work hours | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold | **Stays behind**: each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold |
 | What the app's moves for a wait in line remember | **Crosses**: when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer | **Crosses**: when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer | **Crosses**: when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer |
 <!-- move-crossing:end -->
-
-### When the hours in a direction end
-
-Work already on a computer follows the standing directions after it starts, as the captain chose on INF-14670's plan: "Move at its turn's end; pause if no computer may take it" (`src/core/placed/hoursEnd.ts`).
-Only a task whose start answer depended on the time or on someone using a computer is watched:
-Automatic keeps that on the record when it starts the task (`WorkShape.hours_watch`),
-and Start now adds only that the captain pressed it (`startNow`).
-While `readsHours` holds, each computer running watched work is asked about once per local quarter hour, all its watched tasks in one call (`hoursEndAsk`), the first time right after Infinitary starts, so a night it was closed across is caught up at once; a computer out of reach is asked once it is back.
-The call reads the same facts as the start question: the directions that apply to any of those tasks' projects, each task's title, goal, project, what it delivers and the names of the directions that apply to its own project, the local time and weekday, and on each computer's line whether someone is using it now.
-For each task it asks whether the directions named for it let it stay on the computer it runs on now, what they say about each other computer now, what work already running there does once kept off (move, pause, finish there, or nothing said), and which direction decided.
-An answer holds for its quarter hour and only about the computer it was asked about, so a task that moved waits for its new computer's answer.
-A task the answer keeps off its computer waits for a safe pause, the move's own (`ComputerMoveEligibility.pauseBlockers`), so no turn is cut and no running heavy run stops (`hoursEndStep`).
-Then, unless a direction says to pause or to finish there, it moves to the first computer the answer allows whose rehearsal takes it (above, "A move's rehearsal"), through the move path above with `ComputerMove.hours`, at most once a quarter hour; a computer whose rehearsal refuses is never asked, so after a refused move the task is asked to move again only once that computer's answer changed.
-A task that cannot move now (`moveBlocker`: its computer catching up, being updated or unable to take moves) pauses instead, and a task with a move under way is left to that move until it lands or ends.
-With no such computer, or a direction that says to pause, it pauses where it is (`hours_watch.paused`): the lane is held, so messages wait, and the first mate is told why if it steers it (`LaneHold` `hours`).
-A direction that says work already there may finish there leaves it running.
-A paused task comes back at the first answer that lets it stay, once a direction about it is retired, or once the use is off; it moves once an allowed computer can take it.
-A task whose computer the captain named, on the task, its parent or its project, one the captain kept there (`WorkShape.line_kept`), one the captain moved, or one whose move for the hours was cancelled (Cancel move, or `move_task` with `cancel`), is never asked about, moved or paused again, and one paused comes back.
-Activity says each step, quoting the direction that decided, in every catalog language, and the phone apps word the same saved fact: the move asked, the move done, the pause and the return; the return once the use is off writes no line.
-A move asked this way that does not finish wakes the first mate with `computer-move-unfinished`, which says the app asks again at the next quarter hour.
-A move for the hours ignores the destination's room, as a captain's move does; a move for a wait reads it, and either is read against its rule again before it lands (`AppMoveCheck`).
 
 ### Moving a task off a computer that is out of reach
 

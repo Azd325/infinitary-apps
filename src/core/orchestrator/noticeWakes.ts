@@ -246,7 +246,7 @@ export type NoticeFacts =
       /** Why it did not finish, as its timeline says. */
       reason: string;
       by: "captain" | "firstmate";
-      /** The app asked it because the standing directions stopped allowing `from` (`ComputerMove.hours`). */
+      /** The app asked it because `from`'s own work hours ended (`ComputerMove.hours`). */
       hours?: true;
       /** The app asked it because the task's heavy run waited in `from`'s line (`ComputerMove.waited`). */
       waited?: true;
@@ -820,7 +820,7 @@ function renderMoveUnfinished(
   const what = `[fm-op] task ${facts.task.key} "${facts.task.title}" did not move from ${facts.from} to ${facts.to}: ${facts.reason.replace(/[.\s]+$/, "")}. It stays on ${facts.from} with its work and conversation, and nothing of it moved.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   if (facts.hours)
-    return `${what} The app asked for it itself, because the standing directions no longer allow the task on ${facts.from}; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;
+    return `${what} The app asked for it itself, because the hours ${facts.from} takes work the app places have ended; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   if (facts.waited)
     return `${what} The app asked for it itself, because its heavy run waits in the line on ${facts.from}; the run keeps its place there, and the app may ask again after a quarter hour while it still waits, so nothing is owed to the captain unless they ask about it.`;

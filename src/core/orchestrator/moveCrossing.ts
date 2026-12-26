@@ -489,7 +489,7 @@ export const MOVE_CROSSING = {
     },
   },
   computerChoice: {
-    store: "The captain's keep in line, and the hours a direction gives the computer",
+    store: "The captain's keep in line, and what the app keeps for the computer's work hours",
     where: { record: ["line_kept", "hours_watch"] },
     computer: {
       staysBehind:

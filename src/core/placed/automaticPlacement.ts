@@ -56,7 +56,6 @@ import {
   quarterHourOf,
 } from "./computerChoice";
 import type { ComputerResourceFeed } from "./computerResourceFeed";
-import type { HoursEndComputer } from "./hoursEnd";
 import { readPlacementFacts } from "./placementFacts";
 import { resourceCapacity } from "./resourceCapacity";
 import type { WorkDevices } from "./workDevices";
@@ -460,14 +459,14 @@ export class AutomaticPlacement {
       );
     const saved = this.picks.get(record.id);
     const quarter = quarterHourOf(this.options.clock?.() ?? Date.now());
-    // An answer that depends on the clock is asked again once its quarter
-    // hour ends, and one that depends on who uses a computer once that
-    // changed and its quarter hour ended: at most once a quarter hour.
+    // An answer that keeps the task off a computer for now is asked again
+    // once its quarter hour ends, and one that depends on who uses a computer
+    // once that changed too: at most once a quarter hour.
     const current =
       saved !== undefined &&
       saved.asked === asked &&
       (saved.quarter === quarter ||
-        (!saved.depends.clock &&
+        (!saved.depends.notNow &&
           (!saved.depends.someone || saved.using === this.usingNow(computers))));
     const reading = { captainStart: options.captainStart === true };
     let ask: ComputerChoiceComputer[] | undefined;
@@ -529,7 +528,7 @@ export class AutomaticPlacement {
       const keptPick = kept?.reread
         ? kept.reread(this.choices(record, requirements, computers, candidates), reading)
         : kept;
-      // A captain's Start now is never held for the directions' hours.
+      // A captain's Start now is never held for a direction.
       const pick = keptPick?.mode === "hold" && reading.captainStart ? undefined : keptPick;
       // Ask once per task, and again only when what it was asked about
       // changed, or its quarter hour or who uses a computer for an answer
@@ -798,17 +797,6 @@ export class AutomaticPlacement {
       return this.choose(record, repo, prompt, shape, options);
     }
     if (result && "computerId" in result) {
-      // An answer that moves with the clock or with who uses a computer is
-      // watched once the task runs, so the end of a direction's hours reaches
-      // it (`HoursEnd`); a captain's Start now is never held for the hours.
-      const depends = this.picks.get(record.id)?.depends;
-      if (
-        allowed &&
-        !options.captainStart &&
-        (depends?.clock || depends?.someone) &&
-        !this.options.tasks.get(record.id)?.shape?.hours_watch
-      )
-        this.options.tasks.placement.setHoursWatch(record.id, { watched: true });
       // The captain's Start now runs until the task closes, through hours its computer takes no work.
       if (options.captainStart) {
         const watch = this.options.tasks.get(record.id)?.shape?.hours_watch;
@@ -820,33 +808,14 @@ export class AutomaticPlacement {
     return result;
   }
 
-  /**
-   * Every computer that takes work, this one first, as the question about
-   * the end of a direction's hours names them (`HoursEnd`): its name and
-   * whether someone is using it now, by its fresh reading.
-   */
-  hoursComputers(): HoursEndComputer[] {
-    const live = this.options.resources.snapshot().computers;
-    const using = (computerId: string | null) => {
-      const now = usingOf(live, computerId);
-      return now === undefined ? {} : { using: now };
-    };
+  /** Every computer that takes work, by id, this one first as null, for `HoursEnd`. */
+  hoursComputers(): (string | null)[] {
     return [
-      {
-        computerId: null,
-        name: this.options.homeName?.() ?? HERE.This,
-        here: true,
-        ...using(null),
-      },
+      null,
       ...this.options
         .devices()
         .filter(deviceTakesWork)
-        .map((device) => ({
-          computerId: device.id,
-          name: deviceLabel(device),
-          here: false,
-          ...using(device.id),
-        })),
+        .map((device) => device.id),
     ];
   }
 
@@ -1224,12 +1193,13 @@ export class AutomaticPlacement {
     if (!kept || kept.asked !== asked || (!kept.lasts && kept.quarter !== quarter)) {
       const live = this.options.resources.snapshot().computers;
       const continued = this.continuedOn(record);
-      const names = new Map(this.hoursComputers().map((each) => [each.computerId, each.name]));
+      const devices = new Map(this.options.devices().map((device) => [device.id, device]));
       const row = (computerId: string | null) => {
         const using = usingOf(live, computerId);
+        const device = computerId === null ? undefined : devices.get(computerId);
         return {
           computerId,
-          name: names.get(computerId) ?? HERE.This,
+          name: device ? deviceLabel(device) : (this.options.homeName?.() ?? HERE.This),
           here: computerId === null,
           continued: continued !== undefined && continued.computerId === computerId,
           ...(using === undefined ? {} : { using }),
@@ -1246,8 +1216,8 @@ export class AutomaticPlacement {
       this.moveAnswers.set(record.id, {
         asked,
         quarter,
-        // Only a sure answer that no hour or person at a computer changes holds past its quarter hour.
-        lasts: answer.sure === true && !answer.depends.clock && !answer.depends.someone,
+        // Only a sure answer that holds nothing for now and rests on nobody's use holds past its quarter hour.
+        lasts: answer.sure === true && !answer.depends.notNow && !answer.depends.someone,
         answer,
       });
     }

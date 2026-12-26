@@ -769,7 +769,6 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
       ] satisfies TaskSeed[],
       seedCards: [crewCard("card-t3-1", "t3", "Which oil?", "<p>Two oils would do.</p>")],
       knowledge: true,
-      automaticReadsHours: () => false,
       appToolCommands: () => true,
       now: () => Date.parse("2026-12-22T08:43:41.544Z"),
     };

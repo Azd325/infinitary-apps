@@ -449,7 +449,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/taskMoves.computerMoveEnded.test.ts` | real git for each way a move ends, telling its crewmate once and keeping its runs' places, at the run's own priority | 10 s kept for the real-Git moves |
 | `src/core/orchestrator/taskMoves.computerRecovery.test.ts` | real git for reopening, quit and recovery, and work held while a move crosses, at the run's own priority | 10 s kept: its slowest case (Mac fastest 4.4 s) mostly waits out a quit's fixed 2 s settle, 1.4 s with that wait shortened |
 | `src/core/orchestrator/taskMoves.computerUnavailable.test.ts` | real git for moves off an unreachable computer, using the branch the home holds, at the run's own priority | 10 s kept for the real-Git moves |
-| `src/core/orchestrator/taskMoves.hours.test.ts` | real git for moves the hours in a direction ask, at the run's own priority | 10 s kept for the real-Git moves |
+| `src/core/orchestrator/taskMoves.hours.test.ts` | real git for moves a computer's work hours ask, at the run's own priority | 10 s kept for the real-Git moves |
 | `src/core/orchestrator/taskMoves.quiet.test.ts` | real git for a landed move and a reopen that finds its account gone, checking neither writes a feed line it should not, at the run's own priority | 10 s kept for the real-Git moves |
 | `src/core/orchestrator/tagWaits.test.ts` | real git in a scratch origin, upstream clone and project folders for the tag waits, at the run's own priority | 5 s default (Mac slowest case 1.3 s, waiting out the one-second limit on an expression) |
 | `src/core/orchestrator/reviews.test.ts` | real git in scratch projects for the review cases, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |

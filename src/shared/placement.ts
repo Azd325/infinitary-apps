@@ -420,7 +420,7 @@ export function placementPickedWait(
 
 /**
  * The wait of a task the standing directions keep off every computer now,
- * such as outside the hours they give: it waits for `computer` whatever its
+ * such as while someone uses it: it waits for `computer` whatever its
  * room, quoting the direction that decided when the answer named one.
  */
 export function placementDirectedHoldWait(
@@ -813,12 +813,11 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * arrived on, which handed its work over (docs/devices.md, "The work
  * already there"): the working copy stayed where it was, so nothing is
  * installed again or removed on `from`, which is gone.
- * `hours`: the app asked it itself, because the standing directions stopped
- * allowing `from` (docs/helper.md, "When the hours in a direction end"),
- * with the direction that decided on one line (`directionQuote`); `by` is
+ * `hours`: the app asked it itself, because the hours `from` takes work the
+ * app places ended (`workHours`; docs/devices.md, "Work hours"); `by` is
  * then `firstmate`, which an older app reads without this field. Its
- * `workHours` says the hours `from` takes work the app places ended
- * (docs/devices.md, "Work hours") rather than a direction's.
+ * `direction` is only in a move an earlier version asked for the hours a
+ * standing direction gave.
  * `waited`: the app asked it itself, because the task's heavy run had waited
  * that many whole minutes in `from`'s line and `to` had room
  * (docs/heavy-runs.md, "Waiting work that moves"); `by` is then `firstmate` too.
@@ -850,21 +849,20 @@ export const computerMoveSchema = z.object({
 export type ComputerMove = z.infer<typeof computerMoveSchema>;
 
 /**
- * A started Automatic task the app watches for the end of the hours a
- * standing direction gives its computer (docs/helper.md, "When the hours
- * in a direction end"). `watched`: the computer question's answer for it
- * depended on the local time or on someone using a computer, so it is
- * asked again once per local quarter hour. `moved`: the
- * local quarter hour (`quarterHourOf`) its last move for the hours was
- * asked in, so it moves at most once a quarter hour. `paused`: it holds
- * no turn on `on` (a device id, null for the first mate's own computer)
- * until the directions let a computer take it, quoting `direction`, or,
- * with `workHours`, until its computer's own work hours open again.
- * Written only by the host; a move the captain asks drops it.
+ * What the app keeps of a started Automatic task for its computer's own work
+ * hours (docs/helper/computer-work-hours.md). `moved`: the local quarter
+ * hour (`quarterHourOf`) its last move for the hours was asked in, so it
+ * moves at most once a quarter hour. `paused`: it holds no turn on `on` (a
+ * device id, null for the first mate's own computer) until that computer's
+ * hours open again or another inside its hours takes it. `watched` and a
+ * pause's `direction` are only in records an earlier version saved, for the
+ * hours a standing direction gave; nothing writes them now, and such a pause
+ * ends at the next look at open hours. Written only by the host; a move the
+ * captain asks drops it.
  */
 export const hoursWatchSchema = z.object({
   watched: z.literal(true).optional(),
-  /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
+  /** The captain's Start now placed it, or a move for the hours was cancelled: its computer's own hours never keep it off until it closes or the app moves it. */
   startNow: z.literal(true).optional(),
   moved: z.number().optional(),
   paused: z

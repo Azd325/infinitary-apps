@@ -200,9 +200,7 @@ The app checks them itself, so they hold whichever decision model answers and wh
   Work already on a computer whose hours end moves at its turn's end or pauses (`docs/helper/computer-work-hours.md`);
   such a pause ends when the hours open,
   with no decision model asked,
-  and no move,
-  a direction's included,
-  lands on a computer outside its hours;
+  and no move lands on a computer outside its hours;
   and the heavy-run line's move offer leaves out a computer outside its hours (`LineWait`,
   `inHours`).
 - **Where they are kept.**

@@ -20,7 +20,7 @@ import {
   crewmateTempDir,
 } from "../paths";
 import { errorText } from "../personal/errorText";
-import { type ComputerSaid, hoursMoveLine } from "../placed/hoursEnd";
+import { type ComputerSaid, hoursMoveAskedLine, hoursMovedLine } from "../placed/hoursEnd";
 import { MovedPlaces } from "../placed/movedPlaces";
 import { waitMoveLine } from "../placed/waitingMoves";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -232,9 +232,9 @@ export class ComputerMoves {
     /** The card whose captain choice asked it (`ComputerMove.card`). */
     card?: string,
     /**
-     * Why the app asks it itself: the hours ended for the computer it runs on
-     * (`ComputerMove.hours`), quoting a direction that decided, or its heavy
-     * run waited in that computer's line (`ComputerMove.waited`), in minutes.
+     * Why the app asks it itself: the work hours of the computer it runs on
+     * ended (`ComputerMove.hours`), or its heavy run waited in that computer's
+     * line (`ComputerMove.waited`), in minutes.
      */
     own?: AppMoveCause,
   ): Promise<{ ok: boolean; text: string }> {
@@ -329,12 +329,14 @@ export class ComputerMoves {
       },
       own
         ? {
-            ...appMoveLine(
-              "waited" in own ? own : { hours: own },
-              computerSaid(from, fromName),
-              computerSaid(to, toName),
-              "asked",
-            ),
+            ...("waited" in own
+              ? waitMoveLine(
+                  own.waited,
+                  computerSaid(from, fromName),
+                  computerSaid(to, toName),
+                  "asked",
+                )
+              : hoursMoveAskedLine(computerSaid(from, fromName), computerSaid(to, toName))),
             actor: "host",
             feed: true,
           }
@@ -781,11 +783,10 @@ export class ComputerMoves {
         ...((move.hours || move.waited !== undefined) && !away
           ? {
               actor: "host" as const,
-              ...appMoveLine(
+              ...appMovedLine(
                 move,
                 computerSaid(move.from, fromName),
                 computerSaid(move.to, toName),
-                "moved",
               ),
             }
           : {
@@ -1207,8 +1208,8 @@ function computerSaid(id: string, name: string): ComputerSaid {
   return id === RUNS_ON_THIS_MAC ? PLACE_SAID.this : name;
 }
 
-/** Why the app asks a move itself: the hours ended there, or a heavy run waited there, in minutes. */
-export type AppMoveCause = { direction?: string; workHours?: true } | { waited: number };
+/** Why the app asks a move itself: the computer's work hours ended, or a heavy run waited there, in minutes. */
+export type AppMoveCause = { workHours: true } | { waited: number };
 
 /**
  * Whether a move the app asked itself may still land: `kept` once its computer
@@ -1220,16 +1221,15 @@ export type AppMoveCheck = (
   move: ComputerMove,
 ) => Promise<"kept" | "destination" | "unread" | undefined>;
 
-/** A move the app asked itself, as Activity and the feed say it. */
-function appMoveLine(
+/** A move the app asked itself, once done, as Activity says it. */
+function appMovedLine(
   move: Pick<ComputerMove, "hours" | "waited">,
   from: ComputerSaid,
   to: ComputerSaid,
-  when: "asked" | "moved",
 ) {
   return move.waited !== undefined
-    ? waitMoveLine(move.waited, from, to, when)
-    : hoursMoveLine(move.hours ?? {}, from, to, when);
+    ? waitMoveLine(move.waited, from, to, "moved")
+    : hoursMovedLine(move.hours ?? {}, from, to);
 }
 
 /** A move refused when asked, in the words its asker reads. */

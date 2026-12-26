@@ -152,7 +152,7 @@ export class CrewSupervisor {
   readonly placement: TaskPlacement;
   /** A started task's moves: to another provider between turns, and to another computer at a safe pause. */
   readonly moves: TaskMoves;
-  /** Work already on a computer once the hours in a standing direction end; absent without its option. */
+  /** Work already on a computer once that computer's own work hours end; absent without its option. */
   readonly hoursEnd: HoursEnd | undefined;
   /** A started task with no commits of its own, moved to another repository of its project. */
   readonly repositoryMoves: RepositoryMoves;

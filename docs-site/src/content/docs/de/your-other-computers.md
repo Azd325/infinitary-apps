@@ -189,13 +189,16 @@ Solange dieser Computer außer Reichweite ist, warten die Aufgaben des Projekts 
 Auch ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, kann auf deinen anderen Computern laufen.
 Infinitary schickt diesem Computer den Verlauf des Projekts, und die Arbeit jeder Aufgabe kommt zurück und wird in den Ordner des Projekts gemergt.
 
-Mit **Automatisch** können deine Vorgaben sagen, welcher Computer Arbeit übernimmt und wann, etwa „nutze das MacBook nur von 2 bis 8 Uhr morgens“ oder „nicht, während ich ihn benutze“.
-Automatisch prüft sie anhand deiner Ortszeit und daran, ob gerade jemand den jeweiligen Computer benutzt, und eine Aufgabe wartet auf die Zeiten eines Computers, wenn eine Vorgabe neue Arbeit vorerst von ihm fernhält.
+Wenn die App den Computer für eine Aufgabe auswählt, können deine Vorgaben sagen, welcher Arbeit übernimmt, etwa „erledige Abrechnungsarbeit auf dem iMac“ oder „nicht, während ich ihn benutze“.
+Sie liest sie, wenn die Aufgabe startet, und die Aufgabe wartet, solange eine Vorgabe neue Arbeit vorerst von einem Computer fernhält.
+Einer Vorgabe dazu, ob jemand einen Computer benutzt, folgt sie nur, wenn eines deiner eigenen Modelle auswählt, nicht **Jev** oder ein anderes Entscheidungsmodell.
 Ein Linux-Computer kann nicht erkennen, ob ihn gerade jemand benutzt.
 Eine Aufgabe, die du mit **Jetzt starten** startest, startet trotzdem.
 Einstellungen → **Geräte** zitiert die Vorgabe in der Zeile jedes Computers, und die **Aktivität** der Aufgabe sagt, welcher Vorgabe sie gefolgt ist.
-Auch laufende Arbeit folgt ihnen: Enden die Zeiten eines Computers, zieht eine Aufgabe, die Automatisch dort gestartet hat, am Ende ihres Zugs auf einen Computer um, den deine Vorgaben erlauben, oder pausiert dort, bis einer sie übernehmen darf, und ihre **Aktivität** sagt warum und zitiert die Vorgabe.
-Eine Vorgabe kann stattdessen sagen, dass solche Arbeit dort zu Ende läuft, umzieht oder pausiert, und eine Aufgabe, die du auf einen Computer gelegt, dort gehalten oder deren Umzug du abgebrochen hast, bleibt.
+Die Zeiten eines Computers sind seine eigene Einstellung, die oben beschrieben ist; eine Vorgabe, die Zeiten nennt, legt sie nicht fest.
+Laufende Arbeit bleibt, wo sie ist, wenn jemand anfängt, ihren Computer zu benutzen.
+Die Zeiten des Computers können sie weiterhin umziehen lassen oder pausieren, und ein aufwendiger Lauf, der 30 Minuten in der Warteschlange gewartet hat, kann sie weiterhin umziehen lassen.
+Eine Aufgabe, die du auf einen Computer gelegt oder dort gehalten hast, bleibt, und ebenso eine, deren Umzug du nach dem Ende der Zeiten des Computers abgebrochen hast.
 Verlangt eine Vorgabe etwas zu deinen Computern, das nichts befolgen kann, etwa wie viele Aufgaben einer übernimmt, sagt es dir dein erster Offizier.
 
 Ein Computer kann auch als anderer Benutzer auf dem Computer Arbeit ausführen, auf dem dein erster Offizier lebt.

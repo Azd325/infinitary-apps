@@ -227,15 +227,6 @@ const CARD_FILES_RULE =
   "A report handing files meant for the captain goes back to its crewmate to put on its card's files, which the captain saves on the computer in use; never start a task to copy them.";
 
 /**
- * Served under the standing directions only while Automatic does not read
- * hours (`readsHours`): then the first mate alone applies such a direction,
- * except a computer's own hours, which the app checks from device-hours.
- */
-const AUTOMATIC_READS_NO_HOURS =
-  // i18n-exempt: served to the first mate model, not shown to a person
-  "Automatic reads no hours in these directions now, so apply one about where work runs yourself with update_task runs_on. A computer's hours are its device-hours setting, which Automatic follows: never a runs_on pin, start_policy or keep for them.";
-
-/**
  * The first 200 characters of a card body's visible text, unmarked; a
  * playable preview's body is markup, not copy, and gives none.
  */
@@ -934,10 +925,6 @@ export class FirstmateContext {
       origin: "agent",
       canCreate: false,
     });
-    const readsNoHours =
-      standing !== undefined &&
-      standing.length > 0 &&
-      this.options.automaticReadsHours?.() === false;
     const surfaces = this.renderSurfaces();
     const integrations = this.options.integrations?.rosterLine();
     const { lines: captainResolutions, told } = this.renderCaptainResolutions(Date.now());
@@ -952,11 +939,8 @@ export class FirstmateContext {
     const compact = this.delivery.compact;
     // Each in one form for as long as the conversation builds on a compact context, so a
     // section that did not change never reads as changed.
-    const readsNote = readsNoHours ? [AUTOMATIC_READS_NO_HOURS] : [];
-    const table = standing && compact ? directionsTable(standing) : undefined;
-    const directions = table
-      ? { ...table, note: [table.note, ...readsNote].join("\n") }
-      : standing && [renderDirections(standing), ...readsNote].join("\n");
+    const directions =
+      standing && (compact ? directionsTable(standing) : renderDirections(standing));
     // Lines are read only for the one context that carries them.
     const lines = this.linesNext;
     const openAsks = ahead?.asks ?? this.openAskRows(stage);

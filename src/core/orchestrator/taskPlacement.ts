@@ -431,8 +431,8 @@ export class TaskPlacement {
   /**
    * Whether a started task's place still follows Automatic: no computer
    * named for it, its parent or its project, and nothing that keeps it on
-   * this Mac. The hours in a direction move only such a task
-   * (docs/helper.md, "When the hours in a direction end").
+   * this Mac. The end of a computer's own work hours moves only such a task
+   * (docs/helper/computer-work-hours.md).
    */
   followsAutomatic(record: PlacementRecord): boolean {
     return Boolean(

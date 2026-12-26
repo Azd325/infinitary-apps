@@ -397,7 +397,7 @@ export const settingsActs = {
         .nullable(),
     }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: `Set the hours a computer takes work Automatic places, or ${HERE.this}'s with deviceId "this", whenever the captain says when a computer should take work, in any words: windows of weekdays with from and to 24-hour times, a to before its from running past midnight, in the captain's zone unless they name another; hours null is any time. The app itself keeps Automatic work off a computer outside its hours, whichever decision model answers; work the captain names a computer for, and Start now, ignore them. For hours, save no standing direction, and never pin a task with runs_on or keep one in a line.`,
+    line: `Set the hours a computer takes work Automatic places, or ${HERE.this}'s with deviceId "this", whenever the captain says when a computer should take work, in any words: windows of weekdays with from and to 24-hour times, a to before its from running past midnight, in the captain's zone unless they name another; hours null is any time. The app itself keeps Automatic work off a computer outside its hours, whichever decision model answers; work the captain names a computer for, and Start now, ignore them. For hours, save no standing direction, since nothing reads work hours in one: set those a kept direction gives here and offer it reworded without them; never pin a task with runs_on or keep one in a line.`,
     toRequest: (v) => [v.deviceId, hoursRequest(v.hours)],
     readValue: (current) => {
       const { own, devices } = current as { own?: WorkHours; devices: DeviceView[] };

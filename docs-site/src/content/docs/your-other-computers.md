@@ -189,13 +189,16 @@ While that computer is out of reach, the project's tasks wait, and never run on 
 A project that lives only on the computer where your first mate lives can run on your other computers too.
 Infinitary sends that computer the project's history, and each task's work comes back to merge into the project's folder.
 
-With **Automatic**, your standing directions can say which computer takes work, and when, such as "use the MacBook only from 2 to 8 AM" or "not while I am using it".
-Automatic reads them against your local time and whether someone is using each computer, and a task waits for a computer's hours when a direction keeps new work off it for now.
+When the app picks the computer for a task, your standing directions can say which one takes work, such as "run billing work on the iMac" or "not while I am using it".
+It reads them when the task starts, and the task waits while a direction keeps new work off a computer for now.
+It follows a direction about someone using a computer only while one of your own models makes the choice, not **Jev** or another decision model.
 A Linux computer cannot tell whether someone is using it.
 A task you start with **Start now** starts anyway.
 Settings → **Devices** quotes the direction on each computer's row, and the task's **Activity** says which direction it followed.
-Work already running follows them too: once a computer's hours end, a task Automatic started there moves to a computer your directions allow when its turn ends, or pauses where it is until one may, and its **Activity** says why, quoting the direction.
-A direction can say instead that such work finishes where it is, moves or pauses, and a task you placed on a computer, kept there, or whose move you cancelled, stays.
+A computer's hours are its own setting, described above; a direction that names hours does not set them.
+Work already running stays where it is when someone starts using its computer.
+The computer's hours can still move or pause it, and a heavy run that has waited 30 minutes in line can still move it.
+A task you placed on a computer or kept there stays, and so does one whose move you cancelled after the computer's hours ended.
 When a direction asks for something about your computers that nothing can follow, such as how many tasks one takes, your first mate tells you.
 
 A computer can also run work as another user on the computer where your first mate lives.

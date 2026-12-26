@@ -685,8 +685,8 @@ export class CrewFacts {
     // A cancelled move holds it until the computer it stays on confirmed the
     // cancel, so a heavy run the crewmate starts on hearing it is not refused.
     if (record?.shape?.move_cancel) return { kind: "move-cancel" };
-    // Paused for the hours in a direction: nothing starts a turn until a
-    // computer may take it (docs/helper.md, "When the hours in a direction end").
+    // Paused for its computer's own work hours: nothing starts a turn until a
+    // computer may take it (docs/helper/computer-work-hours.md).
     const paused = record?.shape?.hours_watch?.paused;
     if (paused && !record?.shape?.computer_move)
       return {

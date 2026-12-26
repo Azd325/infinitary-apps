@@ -373,22 +373,16 @@ export type CrewSupervisorOptions = {
    */
   cardSlices?: import("../storage/cardSearch").CardSliceRead;
   automaticPlacement?: AutomaticPlacement;
-  /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as not. */
-  automaticReadsHours?: () => boolean;
   /**
-   * What the end of a direction's hours reads (`HoursEnd`, docs/helper.md,
-   * "When the hours in a direction end"): the decision model, the
-   * directions that apply to a project and every computer that takes work.
-   * Omitted, work already on a computer is never moved or paused for them.
+   * What the end of a computer's own work hours reads (`HoursEnd`,
+   * docs/helper/computer-work-hours.md). Omitted, work already on a computer
+   * is never moved or paused for them.
    */
   hoursEnd?: {
-    models: import("../placed/computerChoice").ComputerChoiceModels;
-    directions(repoId: string): readonly string[];
-    computers(): readonly import("../placed/hoursEnd").HoursEndComputer[];
+    /** Every computer that takes work, by id, null for the first mate's own. */
+    computers(): readonly (string | null)[];
     /** The hours a computer takes work the app places, null for this one; undefined, any time. */
     hoursOf(computerId: string | null): import("@shared/workHours").WorkHours | undefined;
-    /** The wall clock and the person's zone; absent, `Date.now` and the local zone. */
-    clock?: { now(): number; zone(): string };
   };
   /**
    * Starts the process a program's script runs in (docs/programs.md).

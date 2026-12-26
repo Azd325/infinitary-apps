@@ -670,7 +670,7 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
       return `${hold.computer}, where task ${taskId} runs, waits for the person there to say yes, as its administrator's policy asks, ${kept} once they do. ${tail}`;
     case "hours":
       // i18n-exempt: served to the first mate, never shown to a person
-      return `Task ${taskId} is paused on ${hold.computer}, because the standing directions keep it off that computer now, ${kept} once they let a computer take it, read again each quarter hour. Moving it with ${seatTool("move_task")} on the captain's word also ends the pause. ${tail}`;
+      return `Task ${taskId} is paused on ${hold.computer}, because the hours that computer takes work the app places have ended, ${kept} once they open again or a computer inside its hours can take it. Moving it with ${seatTool("move_task")} on the captain's word also ends the pause. ${tail}`;
     default:
       return `Task ${taskId} cannot take messages right now, ${kept} when it can. ${tail}`;
   }
