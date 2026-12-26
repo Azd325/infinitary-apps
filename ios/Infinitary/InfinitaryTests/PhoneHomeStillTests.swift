@@ -1,4 +1,6 @@
 import Observation
+import SwiftUI
+import WebKit
 import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
@@ -14,6 +16,9 @@ import XCTest
 /// widget's record over every task at each push on the main thread; a board update the widget does not show now changes
 /// nothing the watch reads either. Each push also wrote the session's changes still on their way, which Home's root
 /// reads, so all of Home drew again at every push; a push that settles none of them leaves them unwritten.
+///
+/// INF-17652's approved plan, from the captain's "when something new arrives in the background": every arrival drew the
+/// shown card again, 4 or 5 times for a new one; what arrives now draws it only when it changes it.
 @MainActor final class PhoneHomeStillTests: XCTestCase {
     private func home(_ command: String, body: String? = nil) async throws -> [String: Any] {
         let control = try XCTUnwrap(ProcessInfo.processInfo.environment["PHONE_TEST_HOME"])
@@ -46,10 +51,8 @@ import XCTest
         } onChange: { changed() }
     }
 
-    func testABoardUpdateHomeDoesNotShowChangesNoneOfHomesReadings() async throws {
-        #if !targetEnvironment(simulator)
-        throw PhoneError.refused("This check requires a disposable simulator.")
-        #endif
+    /// A session joined to the test home.
+    private func joined() async throws -> ReadOnlySession {
         _ = try await home("remove")
         let invitation = try await home("link")
         let link = try JoinLink(XCTUnwrap(invitation["link"] as? String))
@@ -59,6 +62,125 @@ import XCTest
         transport.close()
         let session = ReadOnlySession(mac: mac, phone: phone)
         session.start()
+        return session
+    }
+
+    func testAnArrivalDrawsTheShownCardOnlyWhenItChangesIt() async throws {
+        #if !targetEnvironment(simulator)
+        throw PhoneError.refused("This check requires a disposable simulator.")
+        #endif
+        let session = try await joined()
+        defer { session.stop() }
+        let list = try await home("full-list")
+        let count = try XCTUnwrap(list["cards"] as? Int)
+        var failure: Error?
+        do { try await arrivals(session, over: count) } catch { failure = error }
+        let cleared = try await home("full-list-clear")
+        XCTAssertEqual(cleared["left"] as? Int, 0, "The list stayed on the stack for the checks that share this home")
+        _ = try await home("remove")
+        if let failure { throw failure }
+    }
+
+    private func arrivals(_ session: ReadOnlySession, over count: Int) async throws {
+        try await until("the long card list") { session.cards.count == count }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        defer { window.isHidden = true; window.rootViewController = nil; PhoneDraws.heard = nil }
+        var drawn: [String: Int] = [:]
+        PhoneDraws.heard = { drawn[$0, default: 0] += 1 }
+        window.rootViewController = UIHostingController(rootView: NavigationStack {
+            PhoneWorkspace(session: session, tasks: PhoneTasks(session: session), composer: MessageComposer(session: session))
+        })
+        window.makeKeyAndVisible()
+
+        /// Home has drawn nothing for a second, so what draws next draws for what arrives next.
+        func still() async throws {
+            var seen = -1, calm = 0
+            try await until("Home coming to rest") {
+                let now = drawn.values.reduce(0, +)
+                calm = now == seen ? calm + 1 : 0
+                seen = now
+                return Double(calm) * PhoneWaitDeadline.tick >= 1
+            }
+        }
+        /// How often the shown card, the stage around it and the workspace around that drew for what `command` had the
+        /// computer send.
+        func draws(_ command: String, _ landed: ([String: Any]) -> Bool) async throws -> (card: Int, stage: Int, all: Int) {
+            try await still()
+            drawn = [:]
+            let reply = try await home(command)
+            try await until("\(command) landing") { landed(reply) }
+            try await still()
+            return (drawn["card"] ?? 0, drawn["cards"] ?? 0, drawn["workspace"] ?? 0)
+        }
+
+        // The shown card draws as its body loads, and takes taps only after the last of those draws: the first web page
+        // after a simulator starts can take longer than Home's second of rest.
+        try await until("the shown card's body taking taps") { Self.shownBody(in: window)?.isUserInteractionEnabled == true }
+        // The pane's own state still draws: the scroller takes the height its body grew to, past half the window here, where
+        // one left at the height it had before the body loaded stays under it.
+        try await still()
+        let body = try XCTUnwrap(Self.shownBody(in: window))
+        let scroller = try XCTUnwrap(sequence(first: body as UIView, next: \.superview).first { $0 is UIScrollView })
+        XCTAssertGreaterThan(scroller.bounds.height, window.bounds.height / 2, "The card kept the height it had before its body loaded")
+
+        // The message goes to a card put aside, which Home does not show.
+        let aside = try XCTUnwrap(session.cards.first { $0.minimized }?.id)
+        let elsewhere = try await draws("full-list-thread:\(aside)") { _ in session.threads[aside] != nil }
+        XCTAssertEqual([elsewhere.card, elsewhere.stage], [0, 0], "A message on another card drew Home's stage again")
+        let line = try await draws("full-list-line") { _ in session.activity.contains { $0.text.contains("Compared the pier's tide table") } }
+        XCTAssertEqual([line.card, line.stage], [0, 0], "An activity line drew Home's stage again")
+        let task = try await draws("board-task") { reply in session.board?.tasks.contains { $0.id == reply["id"] as? String } == true }
+        XCTAssertEqual([task.card, task.stage], [0, 0], "A task update drew Home's stage again")
+        // Every other card is read, as on a phone in use, so the new one also brings "1 new" and widens the pager, which
+        // shares Home's bottom row with the message box.
+        for card in session.stack { session.markSeen(card) }
+        try await until("every card read") { session.stack.allSatisfy { session.hasSeen($0) } }
+        let new = try await draws("full-list-card") { reply in session.cards.contains { $0.id == reply["card"] as? String } }
+        XCTAssertEqual(new.stage, 1, "The stage draws once, to count the new card")
+        XCTAssertEqual(new.all, 0, "A new card drew the whole workspace again")
+        XCTAssertEqual(new.card, 0, "A new card drew the card on screen again")
+
+        // The other side of the rule: a message on the shown card draws it.
+        let shown = try XCTUnwrap(session.stack.first?.id)
+        let mine = try await draws("full-list-thread:\(shown)") { _ in session.threads[shown] != nil }
+        XCTAssertGreaterThan(mine.card, 0, "A message on the card on screen never drew it")
+
+        // And so does a change of the card itself. Its task is sorted as a quick answer, which adds a mark to the card's
+        // head and keeps its offer: a new offer makes a new pane, which draws whatever the panes' comparison says.
+        let offer = try XCTUnwrap(session.stack.first?.offerID)
+        try await still()
+        let head = try Self.head(of: window)
+        XCTAssertTrue(try Self.head(of: window) == head, "The card's head at rest reads the same twice")
+        let sorted = try await draws("full-list-sort") { reply in
+            reply["card"] as? String == shown && session.stack.first?.value["quick"].flag == true
+        }
+        XCTAssertEqual(session.stack.first?.offerID, offer)
+        XCTAssertGreaterThan(sorted.card, 0, "A change to the card on screen never drew it")
+        XCTAssertTrue(try Self.head(of: window) != head, "The card on screen still shows the old card")
+    }
+
+    /// The shown card's head as drawn, point by point: the 180 points above its body, where the bar and a title of up to
+    /// four lines are.
+    private static func head(of window: UIWindow) throws -> [Double] {
+        let body = try XCTUnwrap(shownBody(in: window))
+        let frame = body.convert(body.bounds, to: window)
+        let picture = window.picture()
+        return try stride(from: frame.minY - 180, to: frame.minY, by: 1).flatMap { y in
+            try stride(from: frame.minX, to: frame.maxX, by: 1).map { x in try picture.brightness(x: x, y: y) }
+        }
+    }
+
+    private static func shownBody(in view: UIView) -> WKWebView? {
+        if let web = view as? WKWebView, web.accessibilityIdentifier == "card-body" { return web }
+        return view.subviews.lazy.compactMap(shownBody).first
+    }
+
+    func testABoardUpdateHomeDoesNotShowChangesNoneOfHomesReadings() async throws {
+        #if !targetEnvironment(simulator)
+        throw PhoneError.refused("This check requires a disposable simulator.")
+        #endif
+        let session = try await joined()
         defer { session.stop() }
 
         // A crewmate's card about its own task, so Home's card reads that task's row of the board.

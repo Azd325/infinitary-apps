@@ -227,6 +227,82 @@ Another computer's key, no answer or text that names no address keeps nothing, a
 From a keyboard the arrows reach the link as the page's first row, Return opens it, Return in the field tries the address, and Escape closes the field; the link then holds the keys through the scene's keyboard owner (`PhoneBrowsingKeys`), since the page's focus does not land after the field goes, so Return or Space opens the field again and the arrows stay on the link.
 Once the phone is in reach there, it gives that computer the address by `inf:devices:added-address:add` when its welcome lists `home-added-addresses`, as a window does; a lost answer is not sent again.
 
+### What may run on the main thread
+
+The main thread draws and answers touch,
+and one frame of a phone at 120 Hz is 8.3 ms (INF-17652's approved plan,
+the captain's "the UI thread needs to stay focused on user interactions and we should avoid any kind of jitter").
+So when a card,
+an activity line,
+a thread message or a task update arrives,
+or a choice is sent,
+the main thread only takes in values worked out elsewhere,
+and a card on screen draws again only when it changes.
+A change to either phone app keeps these rules, and Android keeps the same ones (`docs/android/ui-thread.md`):
+
+- **Decode away from it.**
+  `PhoneFrame.decode` joins a frame's parts, parses it and decodes its payload on another thread; the session on the main actor reads the finished values in order.
+- **Work words out once.**
+  Finding a card's saved words searches its whole body,
+  so a card's title,
+  labels and endings are worked out where the card is decoded and kept with it for each language (`PhoneCardWorded`);
+  no view that draws a pushed card searches its body.
+- **Keep what did not change.**
+  Each push carries every open card; one equal to the card the session holds stays the one held, with its words (`PhoneFrame.decode`'s `held`).
+  The session keeps the open list and Home's row as values of their own (`openStack`,
+  `stack`) and each card's thread apart (`thread(_:)`),
+  so Observation tells a view only of a change to what it reads.
+- **Hand a view steady things.**
+  A closure binding counts as changed at every redraw of the view that makes it,
+  so a card's pane takes one object for its card's side,
+  field,
+  photos and notes,
+  the same for as long as Home shows (`PhoneCardDesk`),
+  and the row places it in an `Equatable` wrapper (`PhoneCardPlaced`):
+  SwiftUI skips a pane whose card,
+  place and objects are the same.
+  The pane itself is never `Equatable`, since its parts each hold the whole pane and would then miss a change of the pane's own state.
+  A value a pane draws must be in that comparison or observed by the pane itself; its callbacks are in neither, so they read only the card and what never changes.
+- **Read the answer, not the measure.**
+  A new card widens the pager by its "N new",
+  so the workspace reads whether the pager and the message box share a row (`rowFits`),
+  never the width that decides it.
+- **Wait for nothing.**
+  The Keychain and iOS's widget service answer from other processes, so the widget's record is saved on a queue of its own ("The Home Screen widget").
+
+`PhoneHomeStillTests` counts what draws (`PhoneDraws`):
+a message on another card,
+an activity line and a task update draw neither the stage nor the shown card,
+a new card,
+with "N new" coming beside the pager,
+draws the stage and neither the workspace nor the shown card,
+and a message on the shown card or a change to it draws it, with what changed on screen.
+It also checks that the card stands at the height its loaded body gives it.
+`PhoneFrameTests` checks that parts are joined off the main thread,
+that a pushed card's words are worked out once and none on the main thread,
+and that an unchanged card stays the one held;
+`PhoneGlanceSavesTests` checks the widget's queue, a save the Keychain refuses included.
+No check fails on a time: a runner's speed says nothing about a phone's.
+
+For a change that may touch these rules, take the timed run on request on the build before it and the build after it, back to back on the same quiet simulator:
+
+```sh
+node scripts/phone-holds.ts <Infinitary.app> <booted simulator> <output folder outside the project>
+```
+
+It joins the Release build to a test home holding 46 open cards,
+14 of them put aside,
+0.93 MB in all (`tests/helpers/phoneFullList.ts`),
+sends five of each arrival,
+throws five cards toward their main choice and comes back from another app three times.
+For each it prints the longest unbroken hold of the main thread,
+in the thread's own processor time,
+which a busy Mac does not stretch,
+and how often the shown card drew;
+the bar is 16.7 ms for a new card at rest and for a sent choice.
+The readings come from the app itself, in a simulator build started for the run only (`PhoneHoldProbe`).
+A simulator's times compare two builds, never a real phone's frame budget.
+
 ### Smooth while the crew works
 
 While the crew works, the computer pushes the task board at each task write, and nothing Home shows draws again for a push that changes nothing it shows (INF-8811, the captain's "i want the app to feel buttery smooth all the time").
@@ -1379,6 +1455,13 @@ It has two slots: `app`, which the app writes, and `push`, written only from the
 Each card push and withdrawal carries the computer's facts as it went (INF-7419, `docs/phone-push.md`, "What the widget is told"): the notification part writes a card push's to the push slot, and the app a withdrawal's as it takes it in the background, each only for the computer the app slot names and when newer than the slot holds of it (`PhoneGlanceStore.keepPushed`), and asks iOS to draw the widget again, so the widget stays current while Infinitary is closed.
 
 While a joined computer shows and its board is read (never the sample, which writes nothing here), each change of what the record holds writes the app slot and asks iOS to draw the widget again (`PhoneGlanceWriter`, watched by `PhoneGlanceWatch` beside Home, which reads the session's record and not its board), and going to the background writes it once more.
+The app makes its changes to the record one at a time on a background queue,
+in the order they were asked (`PhoneGlanceSaves`),
+since the Keychain and iOS's widget service can keep their caller waiting:
+facts still waiting when newer ones come are never written,
+and a removal is never followed by an older save.
+Leaving the app, letting go of a computer and a withdrawal's facts each keep the app awake until their change is made, since iOS may suspend it right after.
+`PhoneGlanceSavesTests` runs every order of up to four changes, with the queue making none, one or all that wait after each, against the record the same changes made at once would leave.
 Each write is stamped with the last time the computer was heard, never later than the write, so facts kept while the computer is out of reach never read as true just now.
 Leaving or forgetting the computer shown, showing none at launch, and the computer removing the phone write a record that names no computer, and empty the push slot, and the widget then says to open Infinitary and join a computer; a push record kept for a computer the phone let go of no longer matches, so it draws nothing.
 Forgetting a kept computer that is not shown empties the push slot when it names that computer; while the app's record still names it, as when the phone switched to a computer whose board is not read yet, it writes a record that names no computer instead (`PhoneGlanceStore.forgot`).

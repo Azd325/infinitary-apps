@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
 /** One of the computer's cards, read whole; the fields Home reads are named here, the rest stays in `value`. */
-class PhoneCard private constructor(val value: JsonObject) {
+class PhoneCard private constructor(val value: JsonObject, internal val worded: PhoneCardWorded = PhoneCardWorded()) {
     val id: String get() = value["id"].text!!
 
     /**
@@ -20,7 +20,7 @@ class PhoneCard private constructor(val value: JsonObject) {
             val saved = value["title"].text!!
             return if (saved == PhoneContract.welcomeTitle && body.contains(PhoneContract.welcomeBodyMark)) {
                 PhoneMessages.`welcomeTitle`()
-            } else PhoneWords.cardText(saved, body)
+            } else worded.text(saved, body)
         }
 
     /**
@@ -28,7 +28,7 @@ class PhoneCard private constructor(val value: JsonObject) {
      * `wordedCardText` and the iPhone's `label(of:)`; null for a button that has none.
      */
     fun label(action: JsonElement): String? = if (action["confirmDiscard"].flag) PhoneMessages.`cardMergeDiscard`()
-        else action["label"].text?.let { worded(PhoneWords.cardText(it, body), action["labelSaid"]) }
+        else action["label"].text?.let { worded.text(it, body, action["labelSaid"]) }
 
     /**
      * A live note's one button, Done or Got it, in the app's language from the fact the computer sent beside its label, as
@@ -39,7 +39,7 @@ class PhoneCard private constructor(val value: JsonObject) {
         get() {
             val done = value["noteDone"]
             val label = done["label"].text ?: return null
-            return worded(label, done["said"]["label"])
+            return worded.text(label, said = done["said"]["label"])
         }
 
     /**
@@ -51,15 +51,8 @@ class PhoneCard private constructor(val value: JsonObject) {
         get() {
             val ended = value["ended"]
             val line = ended["line"].text ?: return null
-            return worded(line, ended["said"])
+            return worded.text(line, said = ended["said"])
         }
-
-    /** Words the computer sent beside the fact they were worded from, in the app's language; as sent without one. */
-    private fun worded(text: String, said: JsonElement?): String {
-        val given = said?.takeUnless { it.isNull } ?: return text
-        val fact = runCatching { PhoneSaid.read(given) }.getOrNull() ?: return text
-        return PhoneWords.word(fact) ?: text
-    }
 
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
@@ -105,7 +98,7 @@ class PhoneCard private constructor(val value: JsonObject) {
             val ending = value["ending"] as? JsonObject ?: return value["ending"]
             val words = ending.toMutableMap()
             if (ending["by"].text == "frame") words["by"] = JsonPrimitive(if (author == "crewmate") "crewmate" else "firstmate")
-            ending["label"].text?.let { words["label"] = JsonPrimitive(worded(PhoneWords.cardText(it, body), ending["labelSaid"])) }
+            ending["label"].text?.let { words["label"] = JsonPrimitive(worded.text(it, body, ending["labelSaid"])) }
             return JsonObject(words)
         }
 
@@ -115,6 +108,14 @@ class PhoneCard private constructor(val value: JsonObject) {
             val ending = endingForWords as? JsonObject ?: return null
             return PhonePastEnding.words(ending["how"].text, ending["by"].text, ending["label"].text, ending["actionId"].text)
         }
+
+    /** Words the card where it is read, off the UI thread for a card the computer sent, so no page searches its body. */
+    internal fun wordAhead() {
+        title; noteDoneLabel; endedLine
+        for (action in actions) label(action)
+        if (isPast) endingForWords
+    }
+
     val minimized: Boolean get() = value["minimized"].flag
 
     /**
@@ -128,7 +129,11 @@ class PhoneCard private constructor(val value: JsonObject) {
     val panelEntryId: String? get() = if (value["panelCard"] is JsonObject) id else null
 
     /** A copy with one field the intent layer folded in, never one the computer sent. */
-    fun with(key: String, field: JsonElement): PhoneCard = PhoneCard(JsonObject(value + (key to field)))
+    fun with(key: String, field: JsonElement): PhoneCard =
+        PhoneCard(JsonObject(value + (key to field)), if (key == "body") PhoneCardWorded() else worded)
+
+    /** A copy without one field the intent layer folded away. */
+    internal fun without(key: String): PhoneCard = PhoneCard(JsonObject(value - key), worded)
 
     /**
      * Whether the card's steps wait for a merge, as the Mac's `stepsWaitForMerge` and the iPhone read it: a merge button,
@@ -148,7 +153,7 @@ class PhoneCard private constructor(val value: JsonObject) {
      */
     fun captainSteps(merges: Boolean): List<JsonElement> {
         val steps = value["requiredActions"].list
-        return if (!merges && PLAN_STEPS_IN_BODY.containsMatchIn(body)) emptyList() else steps
+        return if (steps.isNotEmpty() && !merges && PLAN_STEPS_IN_BODY.containsMatchIn(body)) emptyList() else steps
     }
 
     /** The steps the crew starts on its own once the card's change merges. */
@@ -236,7 +241,7 @@ class PhoneCard private constructor(val value: JsonObject) {
         return lines.take(split) + app + lines.drop(split)
     }
 
-    override fun equals(other: Any?): Boolean = other is PhoneCard && other.value == value
+    override fun equals(other: Any?): Boolean = this === other || (other is PhoneCard && other.value == value)
     override fun hashCode(): Int = value.hashCode()
 
     companion object {

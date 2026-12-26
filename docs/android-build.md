@@ -135,6 +135,11 @@ It also starts with the app uninstalled (`adb uninstall com.getinfinitary.app`):
   It starts the app cold each pass: an app process already running when the trace starts records those sections only some of the time.
 - `cardSwipe` raises three cards through `revised-scroll-card` and flings the card row, tagged `card-row`, with `FrameTimingMetric`.
 - `tasksScroll` seeds 24 crewmates through `scene-drift-card`, answers its card, opens Tasks and flings its list, tagged `tasks-list`, with `FrameTimingMetric`.
+- `cardArrives` fills Home with 46 open cards,
+  0.93 MB,
+  through the test home's `full-list` control (`tests/helpers/phoneFullList.ts`) and has a new card arrive while Home is still,
+  and `choiceSent` throws the shown card toward its main choice on the same list and waits until the computer has the choice.
+  Both read the longest `Choreographer#doFrame` section, the UI thread's work in one frame, with `TraceSectionMetric` beside `FrameTimingMetric` (`docs/android/ui-thread.md`).
 
 Macrobenchmark refuses emulators unless told otherwise, so the module passes `androidx.benchmark.suppressErrors=EMULATOR`.
 

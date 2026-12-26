@@ -210,9 +210,9 @@ fun HomeStage(
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
     val firstRun by session.firstRun.collectAsState()
-    val lastTurn by session.lastTurn.collectAsState()
+    val turned by session.lastTurn.collectPart { it != null }
     // The iPhone's `showsStageGreeting`: once setup is done and before the first mate's first turn.
-    val greets = greetingDraft != null && firstRun?.showsStageGreeting == true && lastTurn == null
+    val greets = greetingDraft != null && firstRun?.showsStageGreeting == true && !turned
     if (stage.isEmpty() && greets) StageGreeting(session, scene, focus, modifier.fillMaxWidth(), frosted, openTask, greetingDraft!!)
     else if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth(), frosted, openTask)
     else if (swipe) CardDeck(session, stage, bodies, fieldPhotos, modifier, panels, pagerKeys, keeper, typing, pagerAside, snug, inView, onHidePast, scene)
@@ -563,15 +563,18 @@ internal fun CardPage(
 ) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
+    val drawn = LocalDrawn.current
+    SideEffect { drawn(card.id) }
     val colorTheme = LocalColorTheme.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val drafts: PhoneCardDrafts = session.drafts
-    val words by drafts.words.collectAsState()
-    val queued by drafts.notes.collectAsState()
+    // Each record a page reads holds every card's, so a page collects only its own part of it.
+    val reply by drafts.words.collectPart(card.id) { it[card.id].orEmpty() }
+    val queuedNotes by drafts.notes.collectPart(card.id) { it[card.id].orEmpty() }
     val takesAttachments by session.homeTakesChoiceAttachments.collectAsState()
     val sets by session.homeTakesPictureSets.collectAsState()
-    val threads by session.threads.collectAsState()
+    val thread by session.threads.collectPart(card.id) { it[card.id] }
     var height by remember { mutableIntStateOf(0) }
     // The body's height as it last drew, kept with the page: a page made again holds the body's place at that height until
     // its body draws, so the card is as tall as it was when its place comes back (`KeepCardPlace`).
@@ -584,13 +587,11 @@ internal fun CardPage(
     var expansion by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val drawnBody = remember { AtomicReference<CardBody?>() }
     // A card shared as a link draws what came in from it beside its options; its input is read again as its count changes.
-    val linkCounts by session.cardLinkCounts.collectAsState()
-    val linkRevision = linkCounts[card.id]?.revision
+    val linkRevision by session.cardLinkCounts.collectPart(card.id) { it[card.id]?.revision }
     var linkInput by remember(card.id) { mutableStateOf<JsonElement?>(null) }
     LaunchedEffect(card.id, linkRevision) { if (linkRevision != null) session.cardLinkInput(card.id)?.let { linkInput = it.value } }
     val density = LocalDensity.current.density
     // INF-3296's phone piece: Point at, Annotate and the note editor, with the notes the card's draft queues for the reply.
-    val queuedNotes = queued[card.id].orEmpty()
     val notes = remember(card.id) { CardNotes(card.id, drafts) { drawnBody.get() } }
     val fieldInView = remember { BringIntoViewRequester() }
     var bodyWidth by remember { mutableStateOf(0f) }
@@ -625,7 +626,7 @@ internal fun CardPage(
     val scroll = rememberScrollState()
     val scrollMeasuresAgain = remember { MeasuresAgain() }
     PhoneMotion.Scroll(scroll)
-    val callArmed = session.call.shown.collectAsState().value.armed
+    val callArmed by session.call.shown.collectPart { it.armed }
     val voiceScroll = rememberCoroutineScope()
     // A call's voice scrolls the shown card most of a screen, as the Mac's scroll keys do (docs/live-voice.md, "From a phone").
     CardScrollKeys.Register(shown) { way ->
@@ -660,7 +661,6 @@ internal fun CardPage(
     val front by rememberUpdatedState(shown)
     val opens: (JsonElement) -> Unit = { if (front) presentation = it }
     val expands: (PhoneCardPlace) -> Unit = { if (front) expansion = it }
-    val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
     // What waits in the card's field besides its words: photos from the library and the notes queued on its body. A
     // press can run a `choose` kept from an earlier composition, since a skipped `CardChoices` keeps its old callback,
@@ -723,7 +723,7 @@ internal fun CardPage(
     // How many lines the back had shown, so the face counts the others' lines since; and the face's offer as it turned.
     var readCount by rememberSaveable { mutableStateOf<Int?>(null) }
     var faceOffer by rememberSaveable { mutableStateOf<String?>(null) }
-    val messages = card.messages(threads[card.id])
+    val messages = card.messages(thread)
     // A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, so its
     // reply is typed on the back, which Chat turns to.
     val hasBack = messages.isNotEmpty() || ask != null
@@ -748,15 +748,13 @@ internal fun CardPage(
     // INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
     val updated = showsBack && faceOffer != null && faceOffer != offer
     // A reply that lands while the face shows lights the latest line and never turns the card.
-    val threadRead = card.isPast || threads.containsKey(card.id)
+    val threadRead = card.isPast || thread != null
     LaunchedEffect(threadRead) { if (threadRead && readCount == null) readCount = messages.size }
     LaunchedEffect(messages.size) { if (showsBack) readCount = messages.size }
     LaunchedEffect(showsBack) { if (showsBack) { readCount = messages.size; faceOffer = offer } }
-    val board by session.taskBoard.collectAsState()
-    val firstmateBusy by session.firstmateBusy.collectAsState()
-    val workActivity = card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity }
-    val working = card.working(firstmateBusy, workActivity)
-    val workingBefore = card.workingBeforeThread(workActivity, messages.size)
+    val activity by session.taskBoard.collectPart(card.workTaskId) { board -> card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity } }
+    val working by session.firstmateBusy.collectPart(card, activity) { busy -> card.working(busy, activity) }
+    val workingBefore = card.workingBeforeThread(activity, messages.size)
     val openers = LocalCardOpeners.current
     val focusManager = LocalFocusManager.current
     // Each side's reply field, and the side whose field takes the caret once it is drawn (true for the back).
@@ -1073,7 +1071,7 @@ internal fun CardPage(
         val held = fieldNow()
         if (!PhoneCard.canSendReply(text, !held.isEmpty) || addingPhotos || unread()) return
         deck?.flush?.invoke()
-        val before = PhoneIntentLedger.captainMessages(threads[card.id])
+        val before = PhoneIntentLedger.captainMessages(session.threads.value[card.id])
         // The field's words are the reply itself, never an answer beside it, as the Mac and the iPhone send a reply: the
         // computer stores a reply's answers as a settings block under its words, which would echo them.
         val payload = JsonObject(buildMap {
@@ -1287,7 +1285,7 @@ internal fun CardPage(
             detectTapGestures { if (keyboardNow()) keyboardDown(); chrome?.showAll() }
         }) {
             CardBar(session, card, enabled = (refusal == null || card.isPast) && !faceAway, onPutAside = ::putAside,
-                count = chrome?.count?.takeIf { tucked && chrome?.hidden == true })
+                count = if (tucked && chrome?.hidden == true) chrome.count else null)
         }
     }
 

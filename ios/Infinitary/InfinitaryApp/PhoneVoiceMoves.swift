@@ -40,7 +40,7 @@ extension PhoneCards {
             guard let front = card, voiceFront != nil else { return .refused(No.noCard) }
             guard PhoneCardPane.hasBack(front, PhoneCardPane.messages(front, session)) else { return .refused(No.noThread) }
             messageContext.showOnHome = front.id
-            sides[front.id, default: PhoneCardSide()].turned.toggle()
+            desks.desk(front.id, session).side.turned.toggle()
             return .ran(card: front.id)
         case "cards.minimize":
             guard let front = voiceFront, voiceHooks.card == front, let putAside = voiceHooks.putAside else { return .refused(No.noCard) }

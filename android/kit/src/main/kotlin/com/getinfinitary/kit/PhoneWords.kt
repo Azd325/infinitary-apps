@@ -71,6 +71,9 @@ object PhoneWords {
 
         /** Items joined as one list, as the Mac's `formatList` joins them in the app's language; `or` joins choices. */
         fun list(items: List<String>, or: Boolean = false): String
+
+        /** The language and region `format` words in now, so words kept for one are worked out again in another. */
+        val language: String get() = ""
     }
 
     @Volatile
@@ -233,21 +236,23 @@ object PhoneWords {
     }
 
     /**
-     * A card's saved title or button label in the app's language, when its body carries the fact it was saved from, as
-     * the Mac's `wordedCardText` words it; otherwise, or when the phone cannot word that fact, the words as saved.
+     * A card's saved title or button label in the app's language, when its body carried the fact it was saved from
+     * (`cardWords`), as the Mac's `wordedCardText` words it; otherwise, or when the phone cannot word that fact, the words
+     * as saved.
      */
-    fun cardText(text: String, body: String?): String {
-        if (body == null) return text
+    internal fun cardText(text: String, words: List<Pair<String, PhoneSaid>>): String =
+        words.firstOrNull { it.first == text }?.let { word(it.second) } ?: text
+
+    /** The saved words a card's body carries a fact for, each beside its fact; a search of the whole body. */
+    internal fun cardWords(body: String): List<Pair<String, PhoneSaid>> {
         val mark = "${PhoneContract.cardWordsMark}=\""
-        val start = body.indexOf(mark).takeIf { it >= 0 }?.plus(mark.length) ?: return text
-        val end = body.indexOf('"', start).takeIf { it >= 0 } ?: return text
+        val start = body.indexOf(mark).takeIf { it >= 0 }?.plus(mark.length) ?: return emptyList()
+        val end = body.indexOf('"', start).takeIf { it >= 0 } ?: return emptyList()
         val raw = body.substring(start, end)
             .replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-        val words = runCatching {
+        return runCatching {
             (PhoneJson.parse(raw) as JsonArray).map { PhoneFields.readString(it["text"]!!) to PhoneSaid.read(it["said"]!!) }
-        }.getOrNull() ?: return text
-        val saved = words.firstOrNull { it.first == text } ?: return text
-        return word(saved.second) ?: text
+        }.getOrDefault(emptyList())
     }
 
     /**

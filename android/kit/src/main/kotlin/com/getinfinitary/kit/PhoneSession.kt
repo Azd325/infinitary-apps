@@ -685,7 +685,7 @@ class PhoneSession(
                     if (welcomed) { hear(); framed = now() }
                     continue
                 }
-                val frame = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name)
+                val frame = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, syncedCards)
                 if (current != generation) break
                 receive(frame, socket)
                 if (frame.kind == "welcome") welcomed = true
@@ -1539,7 +1539,7 @@ class PhoneSession(
         // The strip reads the folded turn, so a message taken back shows struck there at the tap too.
         strip.folded(_lastTurn.value)
         if (held != null) return
-        _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents)
+        _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents, _cards.value)
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)
         _taskBoard.value = PhoneIntentFold.board(syncedBoard, ledger.intents)
     }

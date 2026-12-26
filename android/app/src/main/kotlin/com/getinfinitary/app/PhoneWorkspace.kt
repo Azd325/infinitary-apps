@@ -51,6 +51,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -58,6 +59,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -172,9 +174,10 @@ fun PhoneWorkspace(
     scene: CrewSceneHost = LocalContext.current.let { context -> remember(session) { CrewSceneHost(context, session) } },
 ) {
     val palette = LocalPalette.current
+    val drawn = LocalDrawn.current
+    SideEffect { drawn("workspace") }
     val reach by session.reach.collectAsState()
     val overTailscale by session.overTailscale.collectAsState()
-    val cards by session.cards.collectAsState()
     val notice by session.changeNotice.collectAsState()
     val arrival by session.notice.collectAsState()
     val density = LocalDensity.current
@@ -198,7 +201,7 @@ fun PhoneWorkspace(
     DisposableEffect(keeper) { onDispose { keeper.close() } }
     val typing = remember { CardTyping() }
     val fieldPhotos = remember(session) { CardFieldPhotos() }
-    LaunchedEffect(cards) { fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) }
+    LaunchedEffect(session) { session.cards.collect { cards -> fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) } }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
     val google = remember(session) { home.google(session) }
@@ -271,7 +274,7 @@ fun PhoneWorkspace(
     val focus = rememberProjectFocus(session)
     // The message area's rounds are read for the project focus, as the iPhone's `conversationFocus`: a computer that
     // keeps no board names no project to read for, so the read takes every project's rounds.
-    val conversationFocus = if (focus.board == null) null else focus.focus
+    val conversationFocus = focus.conversation
     LaunchedEffect(session, conversationFocus) { session.focusConversation(conversationFocus) }
     val mac by session.mac.collectAsState()
     val worksOwnThemes by session.homeWorksOwnThemes.collectAsState()
@@ -300,7 +303,7 @@ fun PhoneWorkspace(
     LaunchedEffect(panels, servesPanels) { panels.run() }
     SideEffect { panels.focus = focus.focus }
     // The panels' own cards sit after the computer's cards; the project filter leaves them be, as the desktop's stack does.
-    val stage = focus.cards(onStage(cards)) + panels.stackCards
+    val stage by session.cards.collectPart(focus, panels) { cards -> focus.cards(onStage(cards)) + panels.stackCards }
     val stageIds = stage.map { it.id }
     SideEffect { keeper.onStage(stage) }
     val lastStage = remember(session) { arrayOf(stageIds) }
@@ -332,7 +335,8 @@ fun PhoneWorkspace(
     }
     LaunchedEffect(stageIds) { pastId?.let { if (it in stageIds) pastId = null } }
     val past = pastId?.let { id -> pastCards.firstOrNull { it.id == id } }
-    val homeStage = past?.let(::listOf) ?: stage
+    val pastStage = remember(past) { past?.let(::listOf) }
+    val homeStage = pastStage ?: stage
     // A call's voice runs its window moves on this window's stack (docs/live-voice.md, "From a phone").
     val voiceMover = remember(session) { PhoneVoiceMover(session, scope) }
     SideEffect {
@@ -529,7 +533,11 @@ fun PhoneWorkspace(
         // maximized card keep their own layouts. Panels' own column steps the top bar aside as it is read.
         // As on the iPhone, only a compact width or a phone on its side takes it; an upright tablet keeps its layout.
         val compact = maxWidth < PhoneLayout.REGULAR_WIDTH.dp || onItsSide
-        val rowFits = chrome.pillWidth + PhoneTheme.space2.value + (if (call.on) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value
+        // The answer alone is read here: the pill's width changes as "N new" comes with a new card, and read in the
+        // composition it laid all of Home out again for it (docs/android/ui-thread.md).
+        val rowFits by remember(chrome, contentWidth, call.on) {
+            derivedStateOf { chrome.pillWidth + PhoneTheme.space2.value + (if (call.on) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value }
+        }
         val beside = onHome && !wide && compact && rowFits && pages is PhonePages.Pages.Column && homeStage.isNotEmpty() && !maximized
             && !PhonePages.composerOnTop(pages, room, choices)
         val assistive = rememberAssistiveOn()
@@ -607,9 +615,13 @@ fun PhoneWorkspace(
         LaunchedEffect(holdsFocus, recordShown) { if (!holdsFocus && !recordShown) runCatching { keys.requestFocus() } }
         // Open task in a crewmate's summary: the sidebar's record on a wide window, else the record over Home.
         // A card's task key opens its record where Home opens one from the scene; an asked line's card comes forward on Home.
-        fun cardOpeners(task: (String) -> Unit) = CardOpeners(task, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote)
         // A record in the panel's place restores a maximized card, so the record shows beside it.
         fun openFromScene(id: String) { if (wide) { rail = PhoneTab.Tasks; record = id; if (maximizedChoice) foldPrefs.maximize(false) } else sceneRecord = id }
+        // The same object for as long as the workspace shows, since every card's page reads it.
+        val openScene by rememberUpdatedState<(String) -> Unit> { id -> openFromScene(id) }
+        val cardOpeners = remember(session, focus, draft) {
+            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote)
+        }
         fun openConversation() { conversation.afresh(); sheet = PhoneSheet.Conversation }
 
         // On a wide window a record takes the whole sidebar's place, whichever list opened it.
@@ -688,7 +700,7 @@ fun PhoneWorkspace(
                 if (homeShown) CompositionLocalProvider(
                     LocalWorkspaceFocus provides keys,
                     LocalStylusRoom provides onTop,
-                    LocalCardOpeners provides cardOpeners(::openFromScene),
+                    LocalCardOpeners provides cardOpeners,
                     LocalCardSize provides sizeControl,
                     LocalCardRowWidth provides if (maximized) contentWidth.coerceAtLeast(0f).dp else LocalCardRowWidth.current,
                 ) {

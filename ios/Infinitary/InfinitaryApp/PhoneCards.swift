@@ -1,6 +1,16 @@
 import InfinitaryKit
 import SwiftUI
 
+/// The row at its last change, which only the next change reads: held apart from the view's own state, so noting an
+/// arrival never draws the cards a second time.
+@MainActor private final class PhoneCardsKnown {
+    var previous: [String] = []
+    /// The cards the project focus held off the row at its last change: one it brings back returns to its place and is
+    /// no arrival, so a held `holdsPlace` card never jumps forward on All projects (INF-2820 piece 3, the Mac's
+    /// `reconcileStack`).
+    var held: Set<String> = []
+}
+
 struct PhoneCards<Content: View>: View {
     let session: ReadOnlySession
     let sharedFoot: Bool
@@ -14,19 +24,12 @@ struct PhoneCards<Content: View>: View {
     @Environment(\.verticalSizeClass) private var verticalSize
     @State var selected: String?
     @State var past: PhoneCard?
-    @State private var previousIDs: [String] = []
-    /// The cards the project focus held off the row at its last change: one it brings back returns to its place and is
-    /// no arrival, so a held `holdsPlace` card never jumps forward on All projects (INF-2820 piece 3, the Mac's
-    /// `reconcileStack`).
-    @State private var heldIDs: Set<String> = []
+    @State private var known = PhoneCardsKnown()
     @State var sent = 0
     /// The crew scene's last scroll reading, kept here because the scene is drawn fresh each time the last card leaves.
     @State private var scenePan = PanReading()
-    /// INF-2565, the captain: "i don't think we should auto flip". A revision gives the card a new offer, so its pane is
-    /// built again to draw the new body; the side it shows and the thread it has read live here, per card, and outlast that.
-    @State var sides: [String: PhoneCardSide] = [:]
-    /// INF-5608 piece 2: each card's field photos, kept here past its pane, so a refused press brings them back to it.
-    @State var fieldPhotos: [String: [PhonePhoto]] = [:]
+    /// Each card's side, field photos and draft, which its pane reads and writes.
+    @State var desks = PhoneCardDesks()
     /// INF-3110: where the row of cards stands while a finger or a page turn moves it.
     @State var row = PhoneCardRow()
     /// INF-9611: deck drag, bookmark, popover menu, and 4-second Undo hold when Swipe to decide is on.
@@ -62,7 +65,10 @@ struct PhoneCards<Content: View>: View {
     @State private var newReturned: Set<String> = []
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both.
-    var stack: [PhoneCard] { session.stack + (panels?.stackCards ?? []) }
+    var stack: [PhoneCard] {
+        let own = panels?.stackCards ?? []
+        return own.isEmpty ? session.stack : session.stack + own
+    }
     func hasSeen(_ card: PhoneCard) -> Bool {
         if let entry = card.panelEntryID { return panels?.cards.unread.contains(entry) != true }
         return session.hasSeen(card)
@@ -110,6 +116,7 @@ struct PhoneCards<Content: View>: View {
     }
 
     var body: some View {
+        let _ = PhoneDraws.drew("cards")
         layout(AnyView(stage), AnyView(Group { if hasPager { if messageContext.besideRow { pagerPill } else { pager } } }))
         .onChange(of: hasPager, initial: true) { _, shown in messageContext.pagerShown = shown }
         // INF-3462: no fill of its own, so the crew scene Home draws under the stage shows past the stage's edges.
@@ -118,6 +125,7 @@ struct PhoneCards<Content: View>: View {
         // INF-9611: one light selection tick each time a throw crosses the decide line.
         .sensoryFeedback(.selection, trigger: deck.tickCount)
         .onAppear {
+            PhoneHoldProbe.shared?.throwCard = { throwForProbe() }
             deckBridge.flushBeforeTap = { flushHeld() }
             deckBridge.tapFlyOff = { await playTapFlyOff($0, $1) }
             deckBridge.tapSettled = { tapSettled($0) }
@@ -153,7 +161,7 @@ struct PhoneCards<Content: View>: View {
         }
         .onChange(of: card?.value["width"].text, initial: true) { _, width in messageContext.cardWidth = width }
         .onChange(of: stack.map(\.id), initial: true) { _, ids in
-            if ids.isEmpty && CharacterCues.clearedByPress(previousIDs) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.
+            if ids.isEmpty && CharacterCues.clearedByPress(known.previous) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.
             let decks = swipeToDecide && past == nil
             // INF-11143: the deck's next card for a shown card that closed on another computer: the card drawn under it
             // while a finger or a throw held the deck, read before the deck lets go of it.
@@ -175,29 +183,29 @@ struct PhoneCards<Content: View>: View {
             // A marked arrival comes forward, unless a text box in the shown card holds the keyboard: then it waits as
             // new, as on the Mac (docs/card-authoring.md, "Declared continuity").
             let typing = messageContext.keyboardUp && (messageContext.replyFocused || messageContext.panelCardTyping)
-            if !typing, let marked = stack.first(where: { !previousIDs.contains($0.id) && !heldIDs.contains($0.id) && $0.value["holdsPlace"].flag }) {
+            if !typing, let marked = stack.first(where: { !known.previous.contains($0.id) && !known.held.contains($0.id) && $0.value["holdsPlace"].flag }) {
                 // INF-11143: while a finger or a throw holds the deck it waits, and shows once the deck rests.
                 if decks && deck.holdsDeck { deck.pendingShow = marked.id } else { selected = marked.id; past = nil }
             } else if decks {
                 // INF-11143: the deck's one order: the shown card stays while it is on the deck, else the card drawn under
                 // it comes up; unread cards wait for "N new" (the captain's answer to the plan's next-card question).
-                selected = PhoneCardDeckOrder.keeps(selected, drawn: drawn, previous: previousIDs, ids: ids,
+                selected = PhoneCardDeckOrder.keeps(selected, drawn: drawn, previous: known.previous, ids: ids,
                                                     hidden: deck.hold.hidden)
             } else if selected == nil || !ids.contains(selected!) {
                 // FI3-711 and INF-3155: an unread card first, else the card after the one that left, as on the Mac.
                 let unread = Set(stack.filter { !hasSeen($0) }.map(\.id))
-                selected = PhoneCardDeparture.comesUp(after: selected, previous: previousIDs, ids: ids, unread: unread.contains)
+                selected = PhoneCardDeparture.comesUp(after: selected, previous: known.previous, ids: ids, unread: unread.contains)
             }
             showRestored(ids)
-            previousIDs = ids
-            heldIDs = Set(session.openStack.map(\.id)).subtracting(ids)
+            known.previous = ids
+            known.held = Set(session.openStack.map(\.id)).subtracting(ids)
             if !moving && swipedFrom == nil { bodies.keep(only: ids.isEmpty ? [] : keptCards); bodies.setAside(except: card) }
-            sides = sides.filter { ids.contains($0.key) || $0.key == past?.id }; fieldPhotos = fieldPhotos.filter { ids.contains($0.key) || !$0.value.isEmpty }
+            desks.turnBack(except: Set(ids + [past?.id].compactMap { $0 }))
             if let past, ids.contains(past.id) { self.past = nil }
             reconcileDeckStack()
         }
         // A card that arrives while the focus holds it stirs nothing here, and is kept among the held ones.
-        .onChange(of: session.openStack.map(\.id)) { _, open in heldIDs = Set(open).subtracting(stack.map(\.id)) }
+        .onChange(of: session.openStack.map(\.id)) { _, open in known.held = Set(open).subtracting(stack.map(\.id)) }
         .onChange(of: messageContext.restoring) { _, id in
             // A Tasks row, a record's Cards row or a Conversation tile points at its card, which a project focus then lets
             // through.
@@ -277,13 +285,8 @@ struct PhoneCards<Content: View>: View {
         if let entry = card.panelEntryID, let panels {
             PhonePanelCardPane(entryID: entry, model: panels, shown: shown, visible: visible, row: row)
         } else {
-            PhoneCardPane(card: card, session: session, bodies: card.isPast ? nil : bodies,
-                // INF-5445 piece 2: each card's picks, the words in its field and its queued notes are the card's draft,
-                // which the session shares with every other screen (docs/ios.md, "Unsent picks on the phone").
-                fill: card.isPast ? card.value["answers"] : session.cardDrafts.fill(card.id),
-                reply: Binding(get: { session.cardDrafts.words[card.id] ?? "" }, set: { session.cardDrafts.type(card.id, words: $0) }),
-                notes: Binding(get: { session.cardDrafts.notes[card.id] ?? [] }, set: { session.cardDrafts.note(card.id, notes: $0) }),
-                photos: Binding(get: { fieldPhotos[card.id] ?? [] }, set: { fieldPhotos[card.id] = $0 }),
+            PhoneCardPlaced(pane: PhoneCardPane(card: card, session: session, bodies: card.isPast ? nil : bodies,
+                desk: desks.desk(card.id, session),
                 onSeen: { session.markSeen(card) },
                 onRead: { newRead.insert(Self.newKey(card)) },
                 onHide: { past = nil },
@@ -296,8 +299,8 @@ struct PhoneCards<Content: View>: View {
                     messageContext.voiceTab = .init(task: id, tab: "crewmate"); messageContext.openTask = key
                 },
                 onDraft: { messageContext.draft = $0 },
-                side: Binding(get: { sides[card.id] ?? PhoneCardSide() }, set: { sides[card.id] = $0 }),
-                deckBridge: deckBridge, voice: shown ? voiceHooks : nil)
+                deckBridge: deckBridge, voice: shown ? voiceHooks : nil))
+                .equatable()
         }
     }
 
@@ -591,7 +594,9 @@ struct PhoneCards<Content: View>: View {
     }
     private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
     private var fresh: [PhoneCard] {
-        visibleStack.filter { $0.id != card?.id && !hasSeen($0) }
+        // Read once: finding the shown card goes over the whole stack while a sent choice hides its card.
+        let shown = card?.id
+        return visibleStack.filter { $0.id != shown && !hasSeen($0) }
     }
     /// The new cards "N new" has not yet left or shown; the press shows only these. Once it has shown them all, the ones
     /// it passed before they drew at rest, each once more.
@@ -642,10 +647,6 @@ struct PhoneCards<Content: View>: View {
     }
 }
 
-/// What a card's pane keeps across a revision that builds it again (INF-2565): the side it shows, how much of its thread
-/// the captain has read, and the offer the face last showed, so the back marks a revision that came while it showed.
-/// A Keep that could not finish raises its card again with new passes, which builds the pane again, so the words saying
-/// why are kept here too, until the card's next action.
 /// What a call's voice reaches on the shown card's own pane: its scroller and its minus (`PhoneCards.voiceMove`). Only
 /// the shown pane fills it, naming its card, so a move never reaches a card beside the shown one.
 @MainActor final class PhoneVoiceHooks {
@@ -675,23 +676,17 @@ extension ScrollGeometry {
     }
 }
 
-struct PhoneCardSide: Equatable {
-    var turned = false
-    var readCount: Int?
-    var faceOffer: String?
-    var refused: String?
-}
-
 struct PhoneCardPane: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     let card: PhoneCard
     let session: ReadOnlySession
     /// INF-3460: the row's kept bodies; none for a past card, which stands alone.
     let bodies: PhoneCardBodies?
-    @Binding var reply: String
-    /// INF-3296's phone piece: the notes waiting for this card's reply.
-    @Binding var notes: [PhoneJSON]
-    @Binding var photos: [PhonePhoto]
+    /// The card's side, its field and its queued notes (`PhoneCardDesk`).
+    @Bindable var desk: PhoneCardDesk
+    var reply: String { get { desk.reply } nonmutating set { desk.reply = newValue } }
+    var notes: [PhoneJSON] { get { desk.notes } nonmutating set { desk.notes = newValue } }
+    var photos: [PhonePhoto] { get { desk.photos } nonmutating set { desk.photos = newValue } }
     let onSeen: () -> Void
     /// The card drew while shown at rest, in reach or not, which is what "N new" counts as read (`newRead`).
     let onRead: () -> Void
@@ -730,7 +725,7 @@ struct PhoneCardPane: View {
     @State var problem: String?
     /// INF-1919, the captain's pick: the thread lives on the card's back, and the card turns over to show it.
     /// INF-2565: the side, the read count and the face's offer are the stage's, so a revision never turns the card.
-    @Binding var side: PhoneCardSide
+    var side: PhoneCardSide { get { desk.side } nonmutating set { desk.side = newValue } }
     /// INF-9611: bridges this pane with the deck controller when Swipe to decide is on.
     var deckBridge: PhoneDeckBridge? = nil
     /// The call's voice's reach into the shown card; nil on a card beside it.
@@ -821,12 +816,12 @@ struct PhoneCardPane: View {
 
     enum CardSide { case face, back }
 
-    init(card: PhoneCard, session: ReadOnlySession, bodies: PhoneCardBodies?, fill: PhoneJSON, reply: Binding<String>, notes: Binding<[PhoneJSON]>,
-         photos: Binding<[PhonePhoto]>, onSeen: @escaping () -> Void, onRead: @escaping () -> Void, onHide: @escaping () -> Void, onSent: @escaping () -> Void, shown: Bool, visible: Bool, replyLeaves: Bool,
+    init(card: PhoneCard, session: ReadOnlySession, bodies: PhoneCardBodies?, desk: PhoneCardDesk,
+         onSeen: @escaping () -> Void, onRead: @escaping () -> Void, onHide: @escaping () -> Void, onSent: @escaping () -> Void, shown: Bool, visible: Bool, replyLeaves: Bool,
          row: PhoneCardRow, onTask: @escaping (String) -> Void, onCrewmate: @escaping (String, String) -> Void,
          onDraft: @escaping (String) -> Void,
-         side: Binding<PhoneCardSide>, deckBridge: PhoneDeckBridge? = nil, voice: PhoneVoiceHooks? = nil) {
-        self.card = card; self.session = session; _reply = reply; _notes = notes; _photos = photos
+         deckBridge: PhoneDeckBridge? = nil, voice: PhoneVoiceHooks? = nil) {
+        self.card = card; self.session = session; self.desk = desk
         self.onSeen = onSeen; self.onRead = onRead; self.onHide = onHide; self.onSent = onSent
         self.shown = shown; self.visible = visible; self.replyLeaves = replyLeaves
         self.row = row; self.onTask = onTask; self.onCrewmate = onCrewmate; self.onDraft = onDraft
@@ -834,10 +829,11 @@ struct PhoneCardPane: View {
         self.deckBridge = deckBridge
         self.voice = voice
         // INF-3460: a card the row kept loaded beside the shown one arrives with its body already drawn.
-        _host = State(initialValue: bodies?.body(card) { Self.bodyHost(card, session, fill) } ?? Self.bodyHost(card, session, fill))
-        _side = side
+        // The draft is read only to make a body, so a pick on it never draws the view that makes this pane.
+        let made = { Self.bodyHost(card, session, card.isPast ? card.value["answers"] : session.cardDrafts.fill(card.id)) }
+        _host = State(initialValue: bodies?.body(card, make: made) ?? made())
         // A pane built again while its back shows starts on the back, with no turn.
-        let showsBack = side.wrappedValue.turned && Self.hasBack(card, Self.messages(card, session))
+        let showsBack = desk.side.turned && Self.hasBack(card, Self.messages(card, session))
         _flipped = State(initialValue: showsBack); _backMounted = State(initialValue: showsBack)
     }
     static func bodyHost(_ card: PhoneCard, _ session: ReadOnlySession, _ fill: PhoneJSON,
@@ -861,7 +857,7 @@ struct PhoneCardPane: View {
     }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }
-        let thread = session.threads[card.id]?["messages"].list ?? []
+        let thread = session.thread(card.id)?["messages"].list ?? []
         // INF-3071: a card its author ended carries the computer's app line, as on the Mac, among the
         // messages by when it ended, so a line written after it, naming the work a reply started, reads under it.
         guard let line = card.endedLine else { return thread }
@@ -981,6 +977,7 @@ struct PhoneCardPane: View {
     }
 
     var body: some View {
+        let _ = PhoneDraws.drew(shown ? "card" : "next")
         ZStack(alignment: .top) {
             PhoneCardFace(pane: self).modifier(PhoneCardTurn(angle: turnAngle, back: false))
             if backMounted && hasBack { PhoneCardBack(pane: self).modifier(PhoneCardTurn(angle: turnAngle, back: true)) }
@@ -1063,7 +1060,7 @@ struct PhoneCardPane: View {
         .onChange(of: shown ? PhoneSwipeCardVersion(card) : nil) { _, _ in discardOffer = nil }
         .onChange(of: showsBack) { _, _ in discardOffer = nil }
         // INF-1919: a reply that lands while the face shows lights the latest line and never turns the card.
-        .onChange(of: card.isPast || session.threads[card.id] != nil, initial: true) { _, read in
+        .onChange(of: card.isPast || session.thread(card.id) != nil, initial: true) { _, read in
             if read && readCount == nil { readCount = messages.count }
         }
         .onChange(of: messages.count) { _, count in if showsBack { readCount = count } }
@@ -1094,7 +1091,7 @@ struct PhoneCardPane: View {
             photoSelection = $0
         }
         .task(id: photoSelection) { await loadPhotos() }
-        .waitingPhotoViewer($photos, $look, session: session) { replyFocus = showsBack ? .back : .face }
+        .waitingPhotoViewer($desk.photos, $look, session: session) { replyFocus = showsBack ? .back : .face }
         .fullScreenCover(isPresented: $cameraOpen) {
             PhoneCamera { image in
                 do {

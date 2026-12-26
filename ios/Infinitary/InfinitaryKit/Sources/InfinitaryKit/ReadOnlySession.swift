@@ -15,7 +15,17 @@ import Observation
     /// What the screens show: the home's last snapshot with the captain's pending intents folded over it (INF-2553).
     public private(set) var cards: [PhoneCard] = [] { didSet { settleHome() } }
     public private(set) var activity: [ActivityLine] = []
-    public private(set) var threads: [String: PhoneJSON] = [:]
+    public private(set) var threads: [String: PhoneJSON] = [:] {
+        didSet { for (card, line) in threadLines { line.thread = threads[card] } }
+    }
+    @ObservationIgnored private var threadLines: [String: PhoneThreadLine] = [:]
+    /// One card's thread, which tells its reader only of a change to that thread; `threads` tells of every card's.
+    public func thread(_ card: String) -> PhoneJSON? {
+        if let line = threadLines[card] { return line.thread }
+        let line = PhoneThreadLine(threads[card])
+        threadLines[card] = line
+        return line.thread
+    }
     public internal(set) var pastCards: [PhoneCard] = [] { didSet { homeReadings.settleCardTasks(board: board, cards: cards + pastCards) } }
     public var showCardID: String?
     @ObservationIgnored private var threadRevisions: [String: Int] = [:]
@@ -202,16 +212,26 @@ import Observation
     public private(set) var homePreviewsRule = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
-    public var openStack: [PhoneCard] { cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized } }
+    /// Worked out when the cards change (`settleHome`), not at each reading: one redraw of Home reads it many times.
+    public private(set) var openStack: [PhoneCard] = []
     /// Home's row, pager and NEW count: `openStack` less the cards the project focus holds back (INF-2820 piece 3). A
     /// held card is neither closed, put aside nor written, so every other screen sees it as before.
-    public var stack: [PhoneCard] {
-        let open = openStack, held = homeReadings.heldBack
-        return held.isEmpty ? open : open.filter { !held.contains($0.id) }
+    public private(set) var stack: [PhoneCard] = []
+
+    @Observable final class PhoneThreadLine {
+        var thread: PhoneJSON?
+        init(_ thread: PhoneJSON?) { self.thread = thread }
     }
 
     private func settleHome() {
-        homeReadings.settle(board: board, open: openStack, cards: cards + pastCards, saved: savedProjectFocus, letThrough: letThrough)
+        let open = cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized }
+        // Observation tells a reader only of a list that differs from the one held.
+        openStack = open
+        defer {
+            let held = homeReadings.heldBack
+            stack = held.isEmpty ? open : open.filter { !held.contains($0.id) }
+        }
+        homeReadings.settle(board: board, open: open, cards: cards + pastCards, saved: savedProjectFocus, letThrough: letThrough)
     }
 
     /// The task `id` a card is about (`PhoneHomeReadings.cardTask`).
@@ -1259,7 +1279,7 @@ import Observation
                     continue
                 }
                 // INF-2566: the frame is parsed and its payload decoded off the main thread, then read here in order.
-                let frame = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear)
+                let frame = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: syncedCards)
                 guard current == generation, !Task.isCancelled else { break }
                 try await receive(frame, on: socket)
                 if frame.frame["t"] as? String == "welcome" { welcomed = true }

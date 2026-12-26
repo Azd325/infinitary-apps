@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,16 +55,15 @@ internal val CARD_BAR = 48.dp
 internal fun CardBar(
     session: PhoneSession, card: PhoneCard, enabled: Boolean, onPutAside: () -> Unit,
     links: PhoneCardLinks.View? = session.cardLinks.collectAsState().value,
-    counts: PhoneCardLinks.Counts? = session.cardLinkCounts.collectAsState().value[card.id],
+    counts: PhoneCardLinks.Counts? = session.cardLinkCounts.collectPart(card.id) { it[card.id] }.value,
     /** The captain's full-screen cards: the pager's count, which the bar shows while the pager's pill has stepped aside. */
     count: String? = null,
 ) {
     val palette = LocalPalette.current
-    val board = session.taskBoard.collectAsState()
     val taskId = card.aboutTaskId
     // The computer sends a live card's task by its id; the key comes from the board, and only that key's own change
     // redraws the bar, never another task's move.
-    val key by remember(taskId) { derivedStateOf { taskId?.let { id -> board.value?.tasks?.firstOrNull { it.id == id }?.key } } }
+    val key by session.taskBoard.collectPart(taskId) { board -> taskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.key } }
     Row(
         Modifier.fillMaxWidth().heightIn(min = CARD_BAR).padding(start = PhoneTheme.space4, end = PhoneTheme.space2),
         verticalAlignment = Alignment.CenterVertically,

@@ -28,11 +28,15 @@ class PhoneFrame private constructor(
 
     companion object {
         /** Parses `text` on a worker thread, so a long frame never stalls a swipe; `reads` maps each read the session waits for to its channel. */
-        suspend fun decode(text: String, reads: Map<Int, String>, on: CoroutineDispatcher = Dispatchers.Default, home: String? = null): PhoneFrame =
-            withContext(on) { read(text, reads, home) }
+        suspend fun decode(text: String, reads: Map<Int, String>, on: CoroutineDispatcher = Dispatchers.Default, home: String? = null, held: List<PhoneCard> = emptyList()): PhoneFrame =
+            withContext(on) { read(text, reads, home, held) }
 
-        /** `home` is the computer's name, which the board's activity lines and the cards it wrote itself say in the phone's words. */
-        fun read(text: String, reads: Map<Int, String>, home: String? = null): PhoneFrame {
+        /**
+         * `home` is the computer's name, which the board's activity lines and the cards it wrote itself say in the phone's words.
+         * `held` is the card list the session holds: a card the computer sent again unchanged stays the one held, with the
+         * words worked out for it, so a page drawing it has nothing to draw again.
+         */
+        fun read(text: String, reads: Map<Int, String>, home: String? = null, held: List<PhoneCard> = emptyList()): PhoneFrame {
             val parsed = try { PhoneJson.parse(text) } catch (_: Exception) { throw PhoneError.InvalidReply }
             val obj = parsed as? JsonObject ?: throw PhoneError.InvalidReply
             val channel = when (obj["t"].text) {
@@ -42,7 +46,10 @@ class PhoneFrame private constructor(
             }
             val value: JsonElement? = if (obj["t"].text == "push") obj["payload"] else obj["value"]
             val cards = if (value != null && (channel == "inf:cards" || channel == PhoneContract.cards)) {
-                runCatching { PhoneCard.list(value, home) }
+                runCatching {
+                    val known = held.associateBy { it.id }
+                    PhoneCard.list(value, home).map { card -> known[card.id]?.takeIf { it == card } ?: card.also { it.wordAhead() } }
+                }
             } else null
             val board = if (value != null && (channel == "inf:tasks" || channel == PhoneRequest.`board`.raw)) {
                 runCatching { PhoneBoard.read(value, home) }

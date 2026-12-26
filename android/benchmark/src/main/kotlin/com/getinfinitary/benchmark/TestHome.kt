@@ -3,6 +3,7 @@ package com.getinfinitary.benchmark
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import org.junit.Assume.assumeTrue
 import java.net.HttpURLConnection
@@ -63,6 +64,25 @@ object TestHome {
         // taps, and an alert ask belongs to no timed screen.
         if (question != null) device.wait(Until.findObject(By.res("push-not-now")), 5_000)?.click()
     }
+
+    private var swipes = false
+
+    /** Turns Swipe to decide on under Settings, Appearance, which the app then keeps for the rest of the run. */
+    fun MacrobenchmarkScope.swipeToDecide() {
+        if (swipes) return
+        for (tag in listOf("settings-button", "settings-side-phone", "settings-appearance")) press(tag)
+        val sheet = device.wait(Until.findObject(By.res("settings-sheet")), 5_000)
+        sheet.setGestureMargin(device.displayHeight / 5)
+        repeat(3) { if (!device.hasObject(By.res("phone-swipe-to-decide"))) sheet.fling(Direction.DOWN) }
+        press("phone-swipe-to-decide")
+        swipes = true
+        pressHome()
+        startActivityAndWait()
+        repeat(3) { if (device.hasObject(By.res("settings-sheet"))) device.pressBack().also { device.waitForIdle() } }
+    }
+
+    private fun MacrobenchmarkScope.press(tag: String) =
+        checkNotNull(device.wait(Until.findObject(By.res(tag)), 5_000)) { "$tag never showed" }.click()
 
     /** Answers the card on the stage with its Got it, leaving the stage to the crew scene. */
     fun MacrobenchmarkScope.clearStage() {

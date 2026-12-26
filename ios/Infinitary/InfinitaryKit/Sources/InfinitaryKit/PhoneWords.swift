@@ -119,24 +119,29 @@ public enum PhoneWords {
 
 extension PhoneWords {
     /// One title or button label a card saved, beside the fact it was worded from (the Mac's `cardWordsMark`).
-    private struct CardWord: Decodable {
+    struct CardWord: Decodable, Sendable {
         let text: String
         let said: PhoneSaid
     }
 
-    /// A card's saved title or button label in the phone's language, when its body carries the fact it was saved from,
-    /// as the Mac's `wordedCardText` words it; otherwise, or when the phone cannot word that fact, the words as saved.
-    public static func cardText(_ text: String, body: String?, locale: Locale = PhoneFormats.locale) -> String {
-        guard let body, let mark = body.range(of: "\(PhoneContract.cardWordsMark)=\"") else { return text }
-        guard let end = body[mark.upperBound...].firstIndex(of: "\"") else { return text }
+    /// The facts a card's body carries for its saved title and button labels, none when it carries no mark. It searches
+    /// the whole body, so a card keeps what it found (`PhoneCardWorded`).
+    static func cardWords(in body: String?) -> [CardWord] {
+        guard let body, let mark = body.range(of: "\(PhoneContract.cardWordsMark)=\"") else { return [] }
+        guard let end = body[mark.upperBound...].firstIndex(of: "\"") else { return [] }
         let raw = String(body[mark.upperBound..<end])
             .replacingOccurrences(of: "&quot;", with: "\"")
             .replacingOccurrences(of: "&#39;", with: "'")
             .replacingOccurrences(of: "&lt;", with: "<")
             .replacingOccurrences(of: "&gt;", with: ">")
             .replacingOccurrences(of: "&amp;", with: "&")
-        guard let words = try? JSONDecoder().decode([CardWord].self, from: Data(raw.utf8)),
-              let saved = words.first(where: { $0.text == text }) else { return text }
+        return (try? JSONDecoder().decode([CardWord].self, from: Data(raw.utf8))) ?? []
+    }
+
+    /// A card's saved title or button label in the phone's language, when its body carried the fact it was saved from,
+    /// as the Mac's `wordedCardText` words it; otherwise, or when the phone cannot word that fact, the words as saved.
+    static func cardText(_ text: String, words: [CardWord], locale: Locale) -> String {
+        guard let saved = words.first(where: { $0.text == text }) else { return text }
         return word(saved.said, locale: locale) ?? text
     }
 }

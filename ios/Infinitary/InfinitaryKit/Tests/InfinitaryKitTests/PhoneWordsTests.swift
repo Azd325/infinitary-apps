@@ -31,7 +31,7 @@ struct PhoneWordsTests {
             ["kind": "task_event", "at": 3, "taskKey": "INF-61", "text": "Merged PR #61", "said": ["m": "noSuchMessage"]],
         ]
         let frame = try JSONSerialization.data(withJSONObject: ["t": "result", "id": 4, "ok": true, "value": lines])
-        let decoded = try await PhoneFrame.decode(String(decoding: frame, as: UTF8.self), reads: [4: PhoneContract.feed], home: "Studio Mac")
+        let decoded = try await PhoneFrame.decode([String(decoding: frame, as: UTF8.self)], reads: [4: PhoneContract.feed], home: "Studio Mac")
         #expect(try decoded.feed().map(\.text) == [
             "notes-app runs on Studio Mac now. Its next task starts on Studio Mac.",
             "Paused Studio Mac's crew.",
