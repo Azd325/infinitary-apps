@@ -174,7 +174,7 @@ export async function stackedOnVersions(
  */
 function goesInByItself(tasks: TaskService, taskId: string, head: string): boolean {
   const task = tasks.get(taskId);
-  if (!task || (TaskService.isClosed(task) && !TaskGraph.workMerged(task))) return false;
+  if (!task || TaskGraph.closedUnmerged(task)) return false;
   const versions = tasks.changeFor(taskId)?.versions ?? [];
   return (
     versions.some((version) => version.head === head) &&
