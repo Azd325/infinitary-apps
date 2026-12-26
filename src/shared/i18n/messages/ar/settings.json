@@ -3190,7 +3190,7 @@
   "settingsTwoHomes": "يقول حاسوب آخر أيضًا إنه يشغّل نائب القبطان، بعد أن تولى بنفسه.",
   "settingsTwoHomesNamed": "يقول {other} أيضًا إنه يشغّل نائب القبطان، بعد أن تولى بنفسه.",
   "settingsTwoHomesStay": "يبقى هذا الحاسوب مع {name}. أبقِ على واحد من الإعدادات ← الأجهزة على أي منهما، فيتوقف الآخر عن تشغيل نائب القبطان ويحتفظ بنسخة.",
-  "settingsUpdateChannelAbout": "يتبع Stable الإصدارات المنشورة. ويشمل Alpha الإصدارات المبكرة أيضًا. ولا يثبّت تغيير القناة نسخة أقدم أبدًا.",
+  "settingsUpdateChannelAbout": "تتبع القناة «المستقرة» الإصدارات المنشورة. وتشمل «ألفا» الإصدارات المبكرة أيضًا. ولا يثبّت تغيير القناة نسخة أقدم أبدًا.",
   "settingsUpdateChannelCask": "تتبع هذه النسخة حزمة Homebrew {cask}.",
   "settingsUpdateChannelCommand": "لتحديث هذه النسخة، شغّل",
   "settingsUpdateChannelFollowsHere": "يتبع كل حاسوب نسخة هذا الحاسوب.",

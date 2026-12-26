@@ -2880,7 +2880,7 @@
   "settingsTwoHomes": "另一台电脑在自己接手后，也说它在运行你的大副。",
   "settingsTwoHomesNamed": "{other} 在自己接手后，也说它在运行你的大副。",
   "settingsTwoHomesStay": "这台电脑继续跟随 {name}。请在任意一台的 设置 → 设备 中保留一个；另一个随后会停止运行你的大副并保留一份副本。",
-  "settingsUpdateChannelAbout": "Stable 跟随已发布的版本。Alpha 还包括早期版本。切换渠道绝不会安装更旧的版本。",
+  "settingsUpdateChannelAbout": "“稳定版”跟随已发布的版本。“Alpha 版”还包括早期版本。切换渠道绝不会安装更旧的版本。",
   "settingsUpdateChannelCask": "这份副本跟随 Homebrew cask {cask}。",
   "settingsUpdateChannelCommand": "要更新这份副本，请运行",
   "settingsUpdateChannelFollowsHere": "每台电脑都跟随这台电脑的版本。",

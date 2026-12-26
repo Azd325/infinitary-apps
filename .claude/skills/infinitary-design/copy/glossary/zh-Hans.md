@@ -265,6 +265,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
 | skills (an agent's) | 技能 | |
 | squash (the host's merge method) | 压缩合并 | GitHub's Chinese docs. |
+| Stable, Alpha (the update channels) | 稳定版、Alpha 版 | Quoted in a sentence: “稳定版”渠道. |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回复 | |
 | start | 开始 | |

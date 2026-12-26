@@ -7183,6 +7183,26 @@
       <string>В ветке %1$@ всё ещё есть %3$ld новых коммита, вплоть до %2$@.</string>
     </dict>
   </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Возобновляется работа, приостановленная обновлением, в %1$ld задаче.</string>
+      <key>few</key>
+      <string>Возобновляется работа, приостановленная обновлением, в %1$ld задачах.</string>
+      <key>many</key>
+      <string>Возобновляется работа, приостановленная обновлением, в %1$ld задачах.</string>
+      <key>other</key>
+      <string>Возобновляется работа, приостановленная обновлением, в %1$ld задачах.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

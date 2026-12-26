@@ -5029,6 +5029,20 @@
       <string>%1$@ にはまだ新しいコミットが %3$ld 件あります（%2$@ まで）。</string>
     </dict>
   </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>アップデートで一時停止した%1$ld件のタスクの作業を再開しています。</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

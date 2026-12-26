@@ -2880,7 +2880,7 @@
   "settingsTwoHomes": "別のコンピューターも、自分で引き継いだあと一等航海士を実行していると言っています。",
   "settingsTwoHomesNamed": "{other} も、自分で引き継いだあと一等航海士を実行していると言っています。",
   "settingsTwoHomesStay": "このコンピューターは {name} のままです。どちらかの 設定 → デバイス で一方を残してください。もう一方は一等航海士の実行をやめ、コピーを置きます。",
-  "settingsUpdateChannelAbout": "Stable は公開済みのリリースに従います。Alpha には早期リリースも含まれます。チャンネルを切り替えても、古いバージョンがインストールされることはありません。",
+  "settingsUpdateChannelAbout": "「安定版」は公開済みのリリースに従います。「アルファ版」には早期リリースも含まれます。チャンネルを切り替えても、古いバージョンがインストールされることはありません。",
   "settingsUpdateChannelCask": "このコピーは Homebrew の cask {cask} に従います。",
   "settingsUpdateChannelCommand": "このコピーをアップデートするには、次を実行します:",
   "settingsUpdateChannelFollowsHere": "すべてのコンピューターがこのコンピューターのバージョンに追従します。",

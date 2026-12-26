@@ -5747,6 +5747,22 @@
       <string>%1$@ hat noch %3$ld neuere Commits, bis %2$@.</string>
     </dict>
   </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Die vom Update pausierte Arbeit wird fortgesetzt.</string>
+      <key>other</key>
+      <string>Die vom Update pausierte Arbeit wird für %1$ld Aufgaben fortgesetzt.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

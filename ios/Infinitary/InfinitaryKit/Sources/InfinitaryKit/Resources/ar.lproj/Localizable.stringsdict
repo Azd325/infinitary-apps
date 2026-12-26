@@ -8619,6 +8619,30 @@
       <string>لا يزال في %1$@ %3$ld إيداع أحدث، حتى %2$@.</string>
     </dict>
   </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في %1$ld مهمة.</string>
+      <key>one</key>
+      <string>جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا.</string>
+      <key>two</key>
+      <string>جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في مهمتين.</string>
+      <key>few</key>
+      <string>جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في %1$ld مهام.</string>
+      <key>many</key>
+      <string>جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في %1$ld مهمة.</string>
+      <key>other</key>
+      <string>جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في %1$ld مهمة.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

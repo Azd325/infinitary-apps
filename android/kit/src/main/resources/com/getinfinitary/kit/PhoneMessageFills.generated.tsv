@@ -10002,27 +10002,64 @@ uiVoiceLevel
 uiVoiceRemove	name	
 uiVoiceSubmit		
 uiVoiceTaskPrompt		
+updateAhead		
 updateAlreadyInstalling		
+updateAndRestart		
+updateAppImageMissing		
+updateAppImageNotReplaced	target	
+updateAvailable	version	
 updateCaskFailed	command	
+updateChannelAlpha		
+updateChannelFailed		
+updateChannelLetGo		
 updateChannelNotRecorded		
+updateChannelStable		
+updateChannelWhileInstalling		
+updateCheckFailed		
 updateChecked	age	
 updateCheckedNow		
+updateChecking		
+updateCheckingButton		
 updateDownloadChecksum		
 updateDownloadNoWrite	folder	
+updateDownloadProgress		
 updateDownloadRefused	status	
 updateDownloadStopped		
 updateDownloadUnreachable		
+updateDownloading	version	
+updateDownloadingButton		
+updateFromTerminal		
+updateInstallAsksPassword		
+updateInstallReplaces		
 updateInstallerNoStart		
+updateInstallingButton		
+updateLater		
 updateLinuxInstallerNeeds	needs	
+updateLinuxInstallerNoStart		
+updateLinuxInstallerStopped	said	
+updateLinuxInstallerStoppedSilent		
+updateLinuxNoPrompt		
+updateMacNotInApplications		
+updateMacNotInstalled		
 updateMacNotStaged		
+updateMacTooOld		
+updateNoRelease		
+updateNoneToInstall		
 updateNotFollowed		
+updateNotFromImage		
 updateNotInstalled		
+updateNotRestarted		
+updateNothingNewer		
 updatePasswordFreeAsk		
 updatePasswordFreeAskHint		
 updatePasswordFreeHelp		
 updatePasswordFreeLine		
 updatePasswordFreeOn		
 updatePasswordFreeTurnOff		
+updateReady		
+updateReleasesPage		
+updateRestart		
+updateRestartsSaves		
 updateRootAllowFailed		
 updateRootAsksAgain		
 updateRootForeignRule		
@@ -10036,6 +10073,8 @@ updateRootSourceUnreadable
 updateRootStopped	said	
 updateRootStoppedSilent		
 updateRootTurnOffFailed	command	
+updateRunCommand		
+updateSavingButton		
 updateSavingUntil	time	
 updateSourceAhead	branch	
 updateSourceAlreadyUpdating		
@@ -10052,10 +10091,21 @@ updateSourceStillAvailable	branch,commit,count	count
 updateSourceUpToDate	branch	
 updateStartReturned	name	
 updateStartWaits	handle,here,name	
+updateStillAvailable	version	
+updateUnconfirmed		
+updateUnknownInstallation		
+updateUnwritable		
+updateUpToDate	channel	
+updateUpdatingButton		
+updateViewRelease		
 updateWindowsChannelNotPutBack		
 updateWindowsInstallFailed		
 updateWindowsNoCopy	page	
 updateWindowsShutdownTimeout		
+updateWorkResuming	count	count
+updateWorkSaving		
+updateWorkUpdating		
+updateWorkWaitingFor	task	
 viewBrowserAddressUpdateThere	mac	
 viewBrowserHttpUpdateThere	mac	
 viewControlOnAgain	name	

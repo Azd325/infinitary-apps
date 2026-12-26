@@ -3066,7 +3066,7 @@
   "settingsTwoHomes": "Inny komputer też twierdzi, że działa na nim twój pierwszy oficer, po własnym przejęciu pracy.",
   "settingsTwoHomesNamed": "Komputer {other} też twierdzi, że działa na nim twój pierwszy oficer, po własnym przejęciu pracy.",
   "settingsTwoHomesStay": "Ten komputer pozostaje przy komputerze {name}. Zostaw jeden z nich w sekcji Ustawienia → Urządzenia na dowolnym z tych komputerów; drugi przestanie wtedy uruchamiać twojego pierwszego oficera i będzie przechowywać kopię.",
-  "settingsUpdateChannelAbout": "Stable podąża za opublikowanymi wydaniami. Alpha obejmuje także wczesne wydania. Zmiana kanału nigdy nie instaluje starszej wersji.",
+  "settingsUpdateChannelAbout": "„Stabilny” podąża za opublikowanymi wydaniami. „Alfa” obejmuje także wczesne wydania. Zmiana kanału nigdy nie instaluje starszej wersji.",
   "settingsUpdateChannelCask": "Ta kopia jest aktualizowana przez Homebrew cask {cask}.",
   "settingsUpdateChannelCommand": "Aby zaktualizować tę kopię, uruchom",
   "settingsUpdateChannelFollowsHere": "Każdy komputer podąża za wersją tego komputera.",

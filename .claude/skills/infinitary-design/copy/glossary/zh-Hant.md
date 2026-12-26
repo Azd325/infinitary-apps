@@ -272,6 +272,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
 | skills (an agent's) | 技能 | |
 | squash (the host's merge method) | 壓縮合併 | |
+| Stable, Alpha (the update channels) | 穩定版、Alpha 版 | Quoted in a sentence: 「穩定版」管道. |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回覆 | |
 | start | 開始 | Standard. |

@@ -279,6 +279,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | skills (an agent's) | kỹ năng | |
 | Something else (a card question's last option) | Điều khác | |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
+| Stable, Alpha (the update channels) | Ổn định, Alpha | Quoted in a sentence, as in: trên kênh “Ổn định”. |
 | standing direction | chỉ dẫn cố định | As the card's "Có, và đặt làm chỉ dẫn cố định". |
 | standing reply (your words kept on a task, which pass its holds) | phản hồi cố định | |
 | start | bắt đầu / khởi chạy | "Đã khởi chạy", "Bắt đầu dự án mới". |

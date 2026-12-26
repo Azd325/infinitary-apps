@@ -2090,11 +2090,7 @@
         "issues": [
           "data-settings-section horizontal overflow",
           "data-sharing-section horizontal overflow",
-          "data-update-action text: Check for updates",
-          "data-update-action text: Copy command",
           "data-update-command text: brew update && brew upgrade --cask infinitary-labs/tap/infinitary",
-          "data-update-line text: Version",
-          "data-update-line text: is available. Run this command to update:",
           "div horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",

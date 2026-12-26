@@ -262,6 +262,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Settings | 설정 | |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |
+| Stable, Alpha (the update channels) | 안정, 알파 | Quoted in a sentence: “안정” 채널. |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
 | Start now (a task's or a card's button) | 지금 시작 |  |

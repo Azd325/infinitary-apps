@@ -7183,6 +7183,26 @@
       <string>Gałąź %1$@ nadal ma %3$ld nowszego commita, aż do %2$@.</string>
     </dict>
   </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Wznawianie pracy zapauzowanej przez aktualizację.</string>
+      <key>few</key>
+      <string>Wznawianie pracy zapauzowanej przez aktualizację, w %1$ld zadaniach.</string>
+      <key>many</key>
+      <string>Wznawianie pracy zapauzowanej przez aktualizację, w %1$ld zadaniach.</string>
+      <key>other</key>
+      <string>Wznawianie pracy zapauzowanej przez aktualizację, w %1$ld zadania.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -3004,7 +3004,7 @@
   "settingsTwoHomes": "Outro computador também diz que executa seu imediato, depois de assumir por conta própria.",
   "settingsTwoHomesNamed": "{other} também diz que executa seu imediato, depois de assumir por conta própria.",
   "settingsTwoHomesStay": "Este computador fica com {name}. Mantenha um em Ajustes → Dispositivos em qualquer um dos dois; o outro então deixa de executar seu imediato e mantém uma cópia.",
-  "settingsUpdateChannelAbout": "Stable acompanha as versões publicadas. Alpha inclui também as versões iniciais. Trocar de canal nunca instala uma versão mais antiga.",
+  "settingsUpdateChannelAbout": "“Estável” acompanha as versões publicadas. “Alfa” inclui também as versões iniciais. Trocar de canal nunca instala uma versão mais antiga.",
   "settingsUpdateChannelCask": "Esta cópia segue o cask do Homebrew {cask}.",
   "settingsUpdateChannelCommand": "Para atualizar esta cópia, execute",
   "settingsUpdateChannelFollowsHere": "Todos os computadores acompanham a versão deste computador.",

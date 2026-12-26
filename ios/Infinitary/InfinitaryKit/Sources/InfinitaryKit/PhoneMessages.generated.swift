@@ -10008,27 +10008,64 @@ public enum PhoneMessages {
     public static func `uiVoiceRemove`(`name`: String) -> String { PhoneWords.format("uiVoiceRemove", [`name`]) }
     public static func `uiVoiceSubmit`() -> String { PhoneWords.format("uiVoiceSubmit", []) }
     public static func `uiVoiceTaskPrompt`() -> String { PhoneWords.format("uiVoiceTaskPrompt", []) }
+    public static func `updateAhead`() -> String { PhoneWords.format("updateAhead", []) }
     public static func `updateAlreadyInstalling`() -> String { PhoneWords.format("updateAlreadyInstalling", []) }
+    public static func `updateAndRestart`() -> String { PhoneWords.format("updateAndRestart", []) }
+    public static func `updateAppImageMissing`() -> String { PhoneWords.format("updateAppImageMissing", []) }
+    public static func `updateAppImageNotReplaced`(`target`: String) -> String { PhoneWords.format("updateAppImageNotReplaced", [`target`]) }
+    public static func `updateAvailable`(`version`: String) -> String { PhoneWords.format("updateAvailable", [`version`]) }
     public static func `updateCaskFailed`(`command`: String) -> String { PhoneWords.format("updateCaskFailed", [`command`]) }
+    public static func `updateChannelAlpha`() -> String { PhoneWords.format("updateChannelAlpha", []) }
+    public static func `updateChannelFailed`() -> String { PhoneWords.format("updateChannelFailed", []) }
+    public static func `updateChannelLetGo`() -> String { PhoneWords.format("updateChannelLetGo", []) }
     public static func `updateChannelNotRecorded`() -> String { PhoneWords.format("updateChannelNotRecorded", []) }
+    public static func `updateChannelStable`() -> String { PhoneWords.format("updateChannelStable", []) }
+    public static func `updateChannelWhileInstalling`() -> String { PhoneWords.format("updateChannelWhileInstalling", []) }
+    public static func `updateCheckFailed`() -> String { PhoneWords.format("updateCheckFailed", []) }
     public static func `updateChecked`(`age`: String) -> String { PhoneWords.format("updateChecked", [`age`]) }
     public static func `updateCheckedNow`() -> String { PhoneWords.format("updateCheckedNow", []) }
+    public static func `updateChecking`() -> String { PhoneWords.format("updateChecking", []) }
+    public static func `updateCheckingButton`() -> String { PhoneWords.format("updateCheckingButton", []) }
     public static func `updateDownloadChecksum`() -> String { PhoneWords.format("updateDownloadChecksum", []) }
     public static func `updateDownloadNoWrite`(`folder`: String) -> String { PhoneWords.format("updateDownloadNoWrite", [`folder`]) }
+    public static func `updateDownloadProgress`() -> String { PhoneWords.format("updateDownloadProgress", []) }
     public static func `updateDownloadRefused`(`status`: String) -> String { PhoneWords.format("updateDownloadRefused", [`status`]) }
     public static func `updateDownloadStopped`() -> String { PhoneWords.format("updateDownloadStopped", []) }
     public static func `updateDownloadUnreachable`() -> String { PhoneWords.format("updateDownloadUnreachable", []) }
+    public static func `updateDownloading`(`version`: String) -> String { PhoneWords.format("updateDownloading", [`version`]) }
+    public static func `updateDownloadingButton`() -> String { PhoneWords.format("updateDownloadingButton", []) }
+    public static func `updateFromTerminal`() -> String { PhoneWords.format("updateFromTerminal", []) }
+    public static func `updateInstallAsksPassword`() -> String { PhoneWords.format("updateInstallAsksPassword", []) }
+    public static func `updateInstallReplaces`() -> String { PhoneWords.format("updateInstallReplaces", []) }
     public static func `updateInstallerNoStart`() -> String { PhoneWords.format("updateInstallerNoStart", []) }
+    public static func `updateInstallingButton`() -> String { PhoneWords.format("updateInstallingButton", []) }
+    public static func `updateLater`() -> String { PhoneWords.format("updateLater", []) }
     public static func `updateLinuxInstallerNeeds`(`needs`: String) -> String { PhoneWords.format("updateLinuxInstallerNeeds", [`needs`]) }
+    public static func `updateLinuxInstallerNoStart`() -> String { PhoneWords.format("updateLinuxInstallerNoStart", []) }
+    public static func `updateLinuxInstallerStopped`(`said`: String) -> String { PhoneWords.format("updateLinuxInstallerStopped", [`said`]) }
+    public static func `updateLinuxInstallerStoppedSilent`() -> String { PhoneWords.format("updateLinuxInstallerStoppedSilent", []) }
+    public static func `updateLinuxNoPrompt`() -> String { PhoneWords.format("updateLinuxNoPrompt", []) }
+    public static func `updateMacNotInApplications`() -> String { PhoneWords.format("updateMacNotInApplications", []) }
+    public static func `updateMacNotInstalled`() -> String { PhoneWords.format("updateMacNotInstalled", []) }
     public static func `updateMacNotStaged`() -> String { PhoneWords.format("updateMacNotStaged", []) }
+    public static func `updateMacTooOld`() -> String { PhoneWords.format("updateMacTooOld", []) }
+    public static func `updateNoRelease`() -> String { PhoneWords.format("updateNoRelease", []) }
+    public static func `updateNoneToInstall`() -> String { PhoneWords.format("updateNoneToInstall", []) }
     public static func `updateNotFollowed`() -> String { PhoneWords.format("updateNotFollowed", []) }
+    public static func `updateNotFromImage`() -> String { PhoneWords.format("updateNotFromImage", []) }
     public static func `updateNotInstalled`() -> String { PhoneWords.format("updateNotInstalled", []) }
+    public static func `updateNotRestarted`() -> String { PhoneWords.format("updateNotRestarted", []) }
+    public static func `updateNothingNewer`() -> String { PhoneWords.format("updateNothingNewer", []) }
     public static func `updatePasswordFreeAsk`() -> String { PhoneWords.format("updatePasswordFreeAsk", []) }
     public static func `updatePasswordFreeAskHint`() -> String { PhoneWords.format("updatePasswordFreeAskHint", []) }
     public static func `updatePasswordFreeHelp`() -> String { PhoneWords.format("updatePasswordFreeHelp", []) }
     public static func `updatePasswordFreeLine`() -> String { PhoneWords.format("updatePasswordFreeLine", []) }
     public static func `updatePasswordFreeOn`() -> String { PhoneWords.format("updatePasswordFreeOn", []) }
     public static func `updatePasswordFreeTurnOff`() -> String { PhoneWords.format("updatePasswordFreeTurnOff", []) }
+    public static func `updateReady`() -> String { PhoneWords.format("updateReady", []) }
+    public static func `updateReleasesPage`() -> String { PhoneWords.format("updateReleasesPage", []) }
+    public static func `updateRestart`() -> String { PhoneWords.format("updateRestart", []) }
+    public static func `updateRestartsSaves`() -> String { PhoneWords.format("updateRestartsSaves", []) }
     public static func `updateRootAllowFailed`() -> String { PhoneWords.format("updateRootAllowFailed", []) }
     public static func `updateRootAsksAgain`() -> String { PhoneWords.format("updateRootAsksAgain", []) }
     public static func `updateRootForeignRule`() -> String { PhoneWords.format("updateRootForeignRule", []) }
@@ -10042,6 +10079,8 @@ public enum PhoneMessages {
     public static func `updateRootStopped`(`said`: String) -> String { PhoneWords.format("updateRootStopped", [`said`]) }
     public static func `updateRootStoppedSilent`() -> String { PhoneWords.format("updateRootStoppedSilent", []) }
     public static func `updateRootTurnOffFailed`(`command`: String) -> String { PhoneWords.format("updateRootTurnOffFailed", [`command`]) }
+    public static func `updateRunCommand`() -> String { PhoneWords.format("updateRunCommand", []) }
+    public static func `updateSavingButton`() -> String { PhoneWords.format("updateSavingButton", []) }
     public static func `updateSavingUntil`(`time`: String) -> String { PhoneWords.format("updateSavingUntil", [`time`]) }
     public static func `updateSourceAhead`(`branch`: String) -> String { PhoneWords.format("updateSourceAhead", [`branch`]) }
     public static func `updateSourceAlreadyUpdating`() -> String { PhoneWords.format("updateSourceAlreadyUpdating", []) }
@@ -10058,10 +10097,21 @@ public enum PhoneMessages {
     public static func `updateSourceUpToDate`(`branch`: String) -> String { PhoneWords.format("updateSourceUpToDate", [`branch`]) }
     public static func `updateStartReturned`(`name`: String) -> String { PhoneWords.format("updateStartReturned", [`name`]) }
     public static func `updateStartWaits`(`handle`: String, `here`: String, `name`: String) -> String { PhoneWords.format("updateStartWaits", [`handle`, `here`, `name`]) }
+    public static func `updateStillAvailable`(`version`: String) -> String { PhoneWords.format("updateStillAvailable", [`version`]) }
+    public static func `updateUnconfirmed`() -> String { PhoneWords.format("updateUnconfirmed", []) }
+    public static func `updateUnknownInstallation`() -> String { PhoneWords.format("updateUnknownInstallation", []) }
+    public static func `updateUnwritable`() -> String { PhoneWords.format("updateUnwritable", []) }
+    public static func `updateUpToDate`(`channel`: String) -> String { PhoneWords.format("updateUpToDate", [`channel`]) }
+    public static func `updateUpdatingButton`() -> String { PhoneWords.format("updateUpdatingButton", []) }
+    public static func `updateViewRelease`() -> String { PhoneWords.format("updateViewRelease", []) }
     public static func `updateWindowsChannelNotPutBack`() -> String { PhoneWords.format("updateWindowsChannelNotPutBack", []) }
     public static func `updateWindowsInstallFailed`() -> String { PhoneWords.format("updateWindowsInstallFailed", []) }
     public static func `updateWindowsNoCopy`(`page`: String) -> String { PhoneWords.format("updateWindowsNoCopy", [`page`]) }
     public static func `updateWindowsShutdownTimeout`() -> String { PhoneWords.format("updateWindowsShutdownTimeout", []) }
+    public static func `updateWorkResuming`(`count`: Int) -> String { PhoneWords.format("updateWorkResuming", [`count`]) }
+    public static func `updateWorkSaving`() -> String { PhoneWords.format("updateWorkSaving", []) }
+    public static func `updateWorkUpdating`() -> String { PhoneWords.format("updateWorkUpdating", []) }
+    public static func `updateWorkWaitingFor`(`task`: String) -> String { PhoneWords.format("updateWorkWaitingFor", [`task`]) }
     public static func `viewBrowserAddressUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserAddressUpdateThere", [`mac`]) }
     public static func `viewBrowserHttpUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserHttpUpdateThere", [`mac`]) }
     public static func `viewControlOnAgain`(`name`: String) -> String { PhoneWords.format("viewControlOnAgain", [`name`]) }
@@ -20204,27 +20254,64 @@ extension PhoneWords {
         "uiVoiceRemove": ["name"],
         "uiVoiceSubmit": [],
         "uiVoiceTaskPrompt": [],
+        "updateAhead": [],
         "updateAlreadyInstalling": [],
+        "updateAndRestart": [],
+        "updateAppImageMissing": [],
+        "updateAppImageNotReplaced": ["target"],
+        "updateAvailable": ["version"],
         "updateCaskFailed": ["command"],
+        "updateChannelAlpha": [],
+        "updateChannelFailed": [],
+        "updateChannelLetGo": [],
         "updateChannelNotRecorded": [],
+        "updateChannelStable": [],
+        "updateChannelWhileInstalling": [],
+        "updateCheckFailed": [],
         "updateChecked": ["age"],
         "updateCheckedNow": [],
+        "updateChecking": [],
+        "updateCheckingButton": [],
         "updateDownloadChecksum": [],
         "updateDownloadNoWrite": ["folder"],
+        "updateDownloadProgress": [],
         "updateDownloadRefused": ["status"],
         "updateDownloadStopped": [],
         "updateDownloadUnreachable": [],
+        "updateDownloading": ["version"],
+        "updateDownloadingButton": [],
+        "updateFromTerminal": [],
+        "updateInstallAsksPassword": [],
+        "updateInstallReplaces": [],
         "updateInstallerNoStart": [],
+        "updateInstallingButton": [],
+        "updateLater": [],
         "updateLinuxInstallerNeeds": ["needs"],
+        "updateLinuxInstallerNoStart": [],
+        "updateLinuxInstallerStopped": ["said"],
+        "updateLinuxInstallerStoppedSilent": [],
+        "updateLinuxNoPrompt": [],
+        "updateMacNotInApplications": [],
+        "updateMacNotInstalled": [],
         "updateMacNotStaged": [],
+        "updateMacTooOld": [],
+        "updateNoRelease": [],
+        "updateNoneToInstall": [],
         "updateNotFollowed": [],
+        "updateNotFromImage": [],
         "updateNotInstalled": [],
+        "updateNotRestarted": [],
+        "updateNothingNewer": [],
         "updatePasswordFreeAsk": [],
         "updatePasswordFreeAskHint": [],
         "updatePasswordFreeHelp": [],
         "updatePasswordFreeLine": [],
         "updatePasswordFreeOn": [],
         "updatePasswordFreeTurnOff": [],
+        "updateReady": [],
+        "updateReleasesPage": [],
+        "updateRestart": [],
+        "updateRestartsSaves": [],
         "updateRootAllowFailed": [],
         "updateRootAsksAgain": [],
         "updateRootForeignRule": [],
@@ -20238,6 +20325,8 @@ extension PhoneWords {
         "updateRootStopped": ["said"],
         "updateRootStoppedSilent": [],
         "updateRootTurnOffFailed": ["command"],
+        "updateRunCommand": [],
+        "updateSavingButton": [],
         "updateSavingUntil": ["time"],
         "updateSourceAhead": ["branch"],
         "updateSourceAlreadyUpdating": [],
@@ -20254,10 +20343,21 @@ extension PhoneWords {
         "updateSourceUpToDate": ["branch"],
         "updateStartReturned": ["name"],
         "updateStartWaits": ["handle", "here", "name"],
+        "updateStillAvailable": ["version"],
+        "updateUnconfirmed": [],
+        "updateUnknownInstallation": [],
+        "updateUnwritable": [],
+        "updateUpToDate": ["channel"],
+        "updateUpdatingButton": [],
+        "updateViewRelease": [],
         "updateWindowsChannelNotPutBack": [],
         "updateWindowsInstallFailed": [],
         "updateWindowsNoCopy": ["page"],
         "updateWindowsShutdownTimeout": [],
+        "updateWorkResuming": ["count"],
+        "updateWorkSaving": [],
+        "updateWorkUpdating": [],
+        "updateWorkWaitingFor": ["task"],
         "viewBrowserAddressUpdateThere": ["mac"],
         "viewBrowserHttpUpdateThere": ["mac"],
         "viewControlOnAgain": ["name"],
@@ -20754,6 +20854,7 @@ extension PhoneWords {
         "uiTaskResourceUseProcessors": "processors",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
+        "updateWorkResuming": "count",
         "wrappedRunUnit": "count",
     ]
 }

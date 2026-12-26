@@ -2880,7 +2880,7 @@
   "settingsTwoHomes": "Một máy tính khác cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.",
   "settingsTwoHomesNamed": "{other} cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.",
   "settingsTwoHomesStay": "Máy tính này vẫn đi theo {name}. Hãy chọn giữ một máy trong Cài đặt → Thiết bị trên một trong hai máy; máy còn lại sẽ ngừng chạy thuyền phó và giữ một bản sao.",
-  "settingsUpdateChannelAbout": "Stable theo các bản phát hành chính thức. Alpha có cả các bản phát hành sớm. Đổi kênh không bao giờ cài phiên bản cũ hơn.",
+  "settingsUpdateChannelAbout": "“Ổn định” theo các bản phát hành chính thức. “Alpha” có cả các bản phát hành sớm. Đổi kênh không bao giờ cài phiên bản cũ hơn.",
   "settingsUpdateChannelCask": "Bản này theo cask Homebrew {cask}.",
   "settingsUpdateChannelCommand": "Để cập nhật bản này, hãy chạy",
   "settingsUpdateChannelFollowsHere": "Mọi máy tính đều theo phiên bản của máy tính này.",

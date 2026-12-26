@@ -6465,6 +6465,24 @@
       <string>%1$@ todavía tiene %3$ld confirmaciones más recientes, hasta %2$@.</string>
     </dict>
   </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Reanudando el trabajo que pausó la actualización.</string>
+      <key>many</key>
+      <string>Reanudando el trabajo que pausó la actualización, en %1$ld de tareas.</string>
+      <key>other</key>
+      <string>Reanudando el trabajo que pausó la actualización, en %1$ld tareas.</string>
+    </dict>
+  </dict>
   <key>wrappedRunUnit</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
