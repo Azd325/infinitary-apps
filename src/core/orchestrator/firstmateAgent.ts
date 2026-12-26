@@ -975,11 +975,16 @@ export class FirstmateAgent {
     void this.drainInbox();
   }
 
-  /** The purge control resets the rolling session (captain decision Q4). */
+  /**
+   * The purge control resets the rolling session (captain decision Q4) and
+   * deletes every message sent until then: one still on its way to a turn is
+   * dropped once its record is gone (`TakeBacks.dropped`).
+   */
   async reset(): Promise<void> {
     this.lane.clearCoalesceTimer();
     await this.seat.forget(() => {
       this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
+      this.options.tasks.archive.purgeOpenAsks();
       this.delivery.lanePurged();
     });
   }

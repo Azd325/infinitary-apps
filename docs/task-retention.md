@@ -170,6 +170,8 @@ A start removes no folder the purge did not hold, whatever record it lacks.
 A folder that refuses removal leaves every other task, every row and the rest of the purge to finish, and the purge then answers that refusal.
 `src/core/orchestrator/purgedFolders.bounded.test.ts` runs every way two sessions can close against that wait, never included, and each against every moment the app can quit at before a start; `src/core/dispatcher.purge.test.ts` runs a purge past a folder that refuses removal, and `src/core/core.boot.test.ts` a start after a quit left a held folder.
 The same purge removes the first mate's own transcripts: `firstmate/sessions/`, `firstmate/claude/` (the Claude seat's copies and sidecars) and a retired `supervision/sessions/` directory if one remains.
+It deletes every message sent until those are gone, with its record, wherever the message was on its way to the first mate, so none reaches the conversation that starts next (`FirstmateAgent.reset`).
+`src/core/orchestrator/firstmateOwnTurns.bounded.test.ts` runs the purge against every place such a message can be.
 The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay; the client sweeps those after 30 days (`docs/claude-client.md`).
 `src/core/tasks/closedTaskFiles.test.ts` holds the rule over a scratch userData.
 

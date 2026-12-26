@@ -230,7 +230,9 @@ Otherwise Pi reads its queue once more after a running tool returns and writes t
   One already being opened as it began stops before it makes its folders,
   or is closed as soon as it has opened,
   and the purge waits for that before it removes a folder.
-  A message that was waiting for that client goes to the one attached after the purge.
+  A captain's message still on its way to a turn then rides no row:
+  the purge deletes its record,
+  and the hand-off drops it at its next look (`TakeBacks.dropped`).
 
 ## A quiet look's row
 

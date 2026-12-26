@@ -137,6 +137,15 @@ export class TaskArchive {
   }
 
   /**
+   * The purge's end: messages sent since `purge`, while the first mate's
+   * conversation was still going. One the app answered itself, a /feedback,
+   * is closed and stays with the task it started.
+   */
+  purgeOpenAsks(): void {
+    this.writer.write(() => this.writer.asks.deleteOpen())();
+  }
+
+  /**
    * Reload an export (P5, `src/core/tasks/taskExport.ts`): every row
    * verbatim, in one transaction, through the one writer. Refused before
    * anything is written when a task id or key is already taken, when a

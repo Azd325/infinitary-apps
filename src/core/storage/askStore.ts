@@ -694,4 +694,10 @@ export class AskStore {
   deleteAll(): void {
     this.db.prepare("DELETE FROM captain_asks").run();
   }
+
+  /** Every message no turn has finished with. */
+  deleteOpen(): void {
+    // i18n-exempt: SQL, never shown to a person
+    this.db.prepare("DELETE FROM captain_asks WHERE turn_state = 'open'").run();
+  }
 }
