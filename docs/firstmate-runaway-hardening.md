@@ -64,6 +64,9 @@ as a `command-answered` wake on the first mate's lane.
   A captain's message it runs for reads as still being worked on until the wake, and the turn that reads the wake reads that message too (`docs/task-capture.md`, "How a message ends").
 - **A closed app says so.**
   The commands outside their turns are saved (`getFirstmateLeftCommands`), and the next start queues a wake for each saying its answer is lost and to check what took effect before running it again.
+- **A purge ends the wait.**
+  A command still running as the captain purges task data goes on, but its answer goes to no one and no start says it was lost (`CommandWaits.forgetAll`).
+  The conversation that starts next may run the same command as its own.
 - **A line of commands stops.**
   A command line runs nothing after a command that is still running, and starts no further command once two minutes have passed since the line began; its answer names what did not run.
 - **A cut turn names it.**

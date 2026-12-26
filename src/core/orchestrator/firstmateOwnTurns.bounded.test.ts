@@ -12,9 +12,11 @@ import {
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import type { ModelRuntime } from "../pi/types";
+import { turnTimeoutErrorMessage } from "../session/bounds";
 import type { ModelSession, SessionSpec } from "../session/session";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
+import { FIRSTMATE_TURN_TIMEOUT_MS } from "./seat";
 
 /*
  * The captain's ask (INF-17886): "why you stayed idle after my last message?
@@ -590,14 +592,18 @@ describe("a purge begun while the first mate's client is still opening", () => {
  * Rule: every message sent until the purge is done is deleted with the rest.
  *   Nothing the next conversation is handed holds it, no record of it is
  *   left, and the first message sent after the purge is delivered once.
+ * Rule (INF-18694): no line about a turn the purge or its time limit cut
+ *   reaches the next conversation. The digest of recent turns is empty once
+ *   the purge is done, and the first message after it comes alone.
  *
  * Bounded check, on the same real agent, Claude session and record, with the
  * purge as the app runs it (every task, then the first mate): every order of
  *   where the message was as the purge began: at each read it waits on before
  *     its turn, in its turn (handed to the client, read, or being answered),
  *     sent into a running turn (handed over or read), left with the client
- *     after that turn closed, or on the lane for its retry; or sent while the
- *     purge deletes the tasks, or while it lets the conversation go
+ *     after that turn closed, or on the lane for its retry, its client gone
+ *     or its turn cut by its time limit; or sent while the purge deletes the
+ *     tasks, or while it lets the conversation go
  *   x whether a read it waits on ends while the purge runs or after it
  *   x whether the client let go of closes at once or writes its last copy later.
  * A message waiting on a client that opens is the check above.
@@ -607,21 +613,25 @@ type Way =
   | { at: "read"; read: Read; turn: number; goesOn: "during" | "after" }
   | { at: "turn" | "steer"; told: "handed" | "read" | "answering" }
   | { at: "left with the client" }
-  | { at: "its retry" }
+  | { at: "its retry"; after: "its client exits" | "its time limit" }
   | { at: "tasks go" }
   | { at: "conversation goes" };
 const WAYS: Way[] = [
   ...(["handed", "read", "answering"] as const).map((told) => ({ at: "turn" as const, told })),
   ...(["handed", "read"] as const).map((told) => ({ at: "steer" as const, told })),
-  ...(["left with the client", "its retry", "tasks go", "conversation goes"] as const).map(
-    (at) => ({ at }),
-  ),
+  ...(["its client exits", "its time limit"] as const).map((after) => ({
+    at: "its retry" as const,
+    after,
+  })),
+  ...(["left with the client", "tasks go", "conversation goes"] as const).map((at) => ({ at })),
 ];
 const CLOSES: Closes[] = ["at once", "late"];
 
 /** What is left once a message sent around a purge, and one sent after it, have run their course. */
 const DELETED = {
   leftIn: [],
+  digest: [],
+  besideLater: [],
   saved: [LATER],
   laterReads: 1,
   lane: [],
@@ -686,13 +696,18 @@ async function purgedAround(way: Way, closes: Closes) {
     if (way.at === "read") {
       if (!reached) return undefined;
     } else if (way.at === "its retry") {
-      w.script.harness().end();
+      if (way.after === "its client exits") w.script.harness().end();
+      else {
+        await say(running, take(0), words);
+        await w.opened[0]?.abort(turnTimeoutErrorMessage(FIRSTMATE_TURN_TIMEOUT_MS));
+      }
       await until(() => expect(lane.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(1));
     } else if (way.told !== "handed")
       await say(running, take(0), ...(way.told === "answering" ? [words] : []));
   }
 
   let handedBefore = 0;
+  let digest: unknown[] = [];
   const tasksGone = f.supervisor.purgeAllTasks();
   if (way.at === "tasks go") send();
   const purged = tasksGone
@@ -704,6 +719,7 @@ async function purgedAround(way: Way, closes: Closes) {
     .then(() => {
       done = true;
       handedBefore = handed.length;
+      digest = f.settings.getFirstmateSeatDigest();
     });
   await settle();
   if (way.at === "read" && way.goesOn === "during") goOn();
@@ -719,8 +735,13 @@ async function purgedAround(way: Way, closes: Closes) {
   w.waitOut();
   f.agent.pokeInbox();
   await w.finish();
+  const later = handed.slice(handedBefore).find(({ input }) => delivers(input, LATER));
   return {
     leftIn: w.kept(handedBefore, FIRST),
+    digest,
+    besideLater: (parseServedInput(later ? textOf(later.input) : "") ?? []).filter(
+      (segment) => segment.kind === "wake",
+    ),
     saved: f.tasks.capture.listAsks().map((ask) => ask.text),
     laterReads: w.reads(LATER),
     lane: lane.allFor(FIRSTMATE_RECIPIENT),

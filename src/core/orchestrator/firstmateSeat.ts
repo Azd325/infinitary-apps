@@ -186,6 +186,13 @@ export class FirstmateSeat {
   /** The attached seat: its session's identity on the digest, provider and model. */
   boundSeat: { identity: string; provider: string; model: string } | undefined;
   /**
+   * The seat a closing turn's digest line names. None during a purge: a turn
+   * it cuts closes after `removeConversation` emptied the digest.
+   */
+  get digestSeat(): FirstmateSeat["boundSeat"] {
+    return this.purging ? undefined : this.boundSeat;
+  }
+  /**
    * A move waiting for the attachment that carries it out: that
    * attachment's first turn gets the `seat-moved` wake, which says who
    * chose it.
