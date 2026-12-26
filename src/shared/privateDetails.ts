@@ -255,9 +255,16 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** The pattern for a name in `plainQuotes` form. A script writes a straight apostrophe as `\'` inside its own quotes. */
-function writtenName(name: string): string {
-  return escaped(name).replaceAll("'", String.raw`\\?'`);
+/**
+ * The pattern for any of `texts` however a card writes their apostrophes and quotes, for matching against text in
+ * `plainQuotes` form. The longest comes first, so that one which starts another never leaves the other's end readable.
+ * A script writes a straight apostrophe as `\'` inside its own quotes.
+ */
+export function writtenEitherWay(texts: readonly string[]): string {
+  return [...new Set(texts.map(plainQuotes))]
+    .sort((a, b) => b.length - a.length)
+    .map((text) => escaped(text).replaceAll("'", String.raw`\\?'`))
+    .join("|");
 }
 
 /**
@@ -269,17 +276,10 @@ export class PrivateDetailFinder {
   private readonly computers: RegExp | undefined;
 
   constructor(computerNames: readonly string[]) {
-    const names = [
-      ...new Set(
-        computerNames.map((name) => plainQuotes(name.trim())).filter((name) => name.length >= 3),
-      ),
-    ].sort((a, b) => b.length - a.length);
+    const names = computerNames.map((name) => name.trim()).filter((name) => name.length >= 3);
     this.computers =
       names.length > 0
-        ? new RegExp(
-            `(?<![${LETTER}])(?:${names.map(writtenName).join("|")})(?![${LETTER}])`,
-            "giu",
-          )
+        ? new RegExp(`(?<![${LETTER}])(?:${writtenEitherWay(names)})(?![${LETTER}])`, "giu")
         : undefined;
   }
 

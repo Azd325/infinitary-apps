@@ -21,6 +21,12 @@ const NAMES = [
   ["Sam O", "Brien", "s Mac"],
 ];
 
+/** Words an author may hide, cut the same way. */
+const WORDS = [
+  ["Sam O", "Brien"],
+  ["Sam O", "Brien", "s Bakery"],
+];
+
 /** Every way to write `parts` with one of `apostrophes` between each two. */
 function writings([first = "", ...rest]: readonly string[], apostrophes: readonly string[]) {
   return rest.reduce(
@@ -204,5 +210,51 @@ describe("a path after a colon, with a Windows path's slashes or on a network sh
       for (const [before, readable] of STARTS)
         for (const after of ENDINGS)
           expect(hide(before + address + after)).toBe(readable + address + after);
+  });
+});
+
+/**
+ * The ask: "In a shared card, a word its author types under Words to hide is hidden whether its apostrophe is written
+ * curly or straight." With O'Brien typed, a card that said O’Brien kept the name readable.
+ *
+ * Formal verification, bounded check. The rule: however the author and the card each write the apostrophes in a word the
+ * author hides, a shared card hides the word whole everywhere it appears, in any case, and leaves the words around it as
+ * the card wrote them. Every pair of writings runs, for words with one apostrophe and with two, at seven places.
+ */
+describe("a word its author hides in a shared copy", () => {
+  const finder = new PrivateDetailFinder([]);
+  const hiding = (text: string, words: string[]) => hideIn(finder, text, new Set(), words);
+
+  it("is hidden whole everywhere, for every pair of apostrophes", () => {
+    for (const parts of WORDS)
+      for (const typed of writings(parts, APOSTROPHES))
+        for (const written of writings(parts, IN_A_CARD)) {
+          const text = [
+            written,
+            `Ask ${written}, or don’t.`,
+            `Read ${written}'s "late" order.`,
+            `It’s ‘${written}’ and “${written}” now.`,
+            `say('${written}');`,
+            written.toUpperCase(),
+          ].join("\n");
+          const hidden = [
+            MARK,
+            `Ask ${MARK}, or don’t.`,
+            `Read ${MARK}'s "late" order.`,
+            `It’s ‘${MARK}’ and “${MARK}” now.`,
+            `say('${MARK}');`,
+            MARK,
+          ].join("\n");
+          const said = `the author typing ${typed}, the card saying ${written}`;
+          expect(hiding(text, [typed]), said).toBe(hidden);
+          // A shorter word that starts this one never leaves the rest of it readable.
+          expect(hiding(text, ["Sam", typed]), said).toBe(hidden);
+        }
+  });
+
+  it("stays apart from words that only resemble it, whichever apostrophe the author types", () => {
+    for (const typed of writings(["O", "Brien"], APOSTROPHES))
+      for (const text of ["OBrien", "O Brien", 'O"Brien', "O’Brian", "O'Bri"])
+        expect(hiding(text, [typed]), `the author typing ${typed}`).toBe(text);
   });
 });

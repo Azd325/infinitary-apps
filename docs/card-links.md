@@ -169,7 +169,8 @@ The panel shows, top to bottom:
 
 1. The finished page: the copy's markup under the card stylesheet, in a card frame (`sandbox="allow-scripts"`, never the window's origin, as decision D-9 in `docs/architecture.md` says) whose policy runs the frame's own bridge and none of the card's scripts.
    A card that carries scripts of its own says first that the web shows only the warning page ("Where a card's own scripts run"), by the page's own test, `cardCarriesScripts`.
-2. Words to hide: words selected in the page and pressed Hide selected words, or typed, hidden everywhere they appear as `•••••`.
+2. Words to hide: words selected in the page and pressed Hide selected words, or typed.
+   They are hidden everywhere they appear as `•••••`, in any case and however their apostrophes and quotes are written (`docs/private-details.md`, "The one list").
    The frame's bridge reports the selected words as it reports a note's words in the app (`annotate`), and the panel reads nothing else from the frame.
    The page's wrapper is one marked part around the whole page, so words selected anywhere, the title and a plain-text card's words included, are reported.
    Tab or Enter on selected words moves focus to Hide selected words, and clearing the selection (`selection-cleared`) leaves nothing to hide.

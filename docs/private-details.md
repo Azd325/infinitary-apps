@@ -10,6 +10,7 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 
 - `PrivateDetailFinder` finds what a shared card's page hides (`docs/card-links.md`, "The Share panel"): paths, emails, network addresses, local network names and the first mate's computers' names, and keys by `KEY_FORMATS` (`src/shared/keyFormats.ts`).
   A computer's name is found however its apostrophe is written: macOS names a computer `Sam’s MacBook Pro`, a keyboard types `Sam's MacBook Pro`, and a card's script may write `Sam\'s MacBook Pro`.
+  Words an author hides in the Share panel are found the same way (`writtenEitherWay`): with `O'Brien` typed, `O’Brien` is hidden too.
   Task search and the `/feedback` guard read apostrophes and quotes by the same rule (`plainQuotes`, `src/shared/searchText.ts`).
   The Share panel lists the name once however often and whichever way the card writes it, and showing it shows each place as written.
 - `onScreenDetails` finds what the screen hides, from `ON_SCREEN_PATTERNS`: keys, emails and numbered addresses.

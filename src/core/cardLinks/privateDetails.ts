@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import type { PrivateDetail, PrivateDetailKind } from "@shared/cardLinks";
-import type { FoundDetail, PrivateDetailFinder } from "@shared/privateDetails";
+import {
+  type FoundDetail,
+  type PrivateDetailFinder,
+  writtenEitherWay,
+} from "@shared/privateDetails";
 import { plainQuotes } from "@shared/searchText";
 
 /**
@@ -11,10 +15,6 @@ import { plainQuotes } from "@shared/searchText";
 
 /** What a hidden detail or word reads as in the copy. */
 export const HIDDEN_MARK = "•••••";
-
-function escaped(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 /**
  * A detail's id: its kind and a digest of its words, the same in every preview of them. A computer's name is one detail
@@ -64,7 +64,7 @@ export function detailsIn(
 
 /**
  * `text` with every detail found hidden unless the author showed it - a key always - and every word the author chose
- * to hide hidden wherever it appears, in any case.
+ * to hide hidden wherever it appears, in any case and with its apostrophes and quotes written either way.
  */
 export function hideIn(
   finder: PrivateDetailFinder,
@@ -83,12 +83,12 @@ export function hideIn(
   out += text.slice(at);
   const hidden = words.map((word) => word.trim()).filter(Boolean);
   if (hidden.length === 0) return out;
-  const pattern = new RegExp(
-    [...hidden]
-      .sort((a, b) => b.length - a.length)
-      .map(escaped)
-      .join("|"),
-    "giu",
-  );
-  return out.replace(pattern, HIDDEN_MARK);
+  // Found in the plain form and cut from `out` by place, so the words around each keep the card's own apostrophes.
+  let copy = "";
+  let from = 0;
+  for (const match of plainQuotes(out).matchAll(new RegExp(writtenEitherWay(hidden), "giu"))) {
+    copy += out.slice(from, match.index) + HIDDEN_MARK;
+    from = match.index + match[0].length;
+  }
+  return copy + out.slice(from);
 }
