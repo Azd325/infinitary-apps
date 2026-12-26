@@ -55,11 +55,13 @@ const KEPT_IN_WORK = new Set([
   // Each kept job runs in its kept folder, which the record of kept jobs and
   // the task's keeps name by its path (docs/leftover-programs.md, "A first mate's move").
   "kept",
-  // The running service's own: its lock, its note, its logs and its Chromium folder.
+  // The running service's own: its lock, its note, its logs, its guard's record and its Chromium folder.
   "running.lock",
   "run-note.json",
   "work.log",
   "service.log",
+  "guard.log",
+  "silence-guard.json",
   "chromium",
   // On Linux, its display's key: that display reads it, and the service's
   // later children find the display by it (`XAUTHORITY`).

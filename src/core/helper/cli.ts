@@ -38,6 +38,7 @@ import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedP
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyChangeRecordPath } from "../policy/policyChangeRecord";
 import { appCommandFolders } from "../secrets/commandFolders";
+import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
@@ -101,6 +102,10 @@ export type CliContext = Pick<
   "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
+    /** The guard outside a run (docs/run.md, "When the system pauses it"). */
+    silenceGuard?: SilenceGuardHost;
+    /** Whether the background started this run, and so starts it again once it ends (`runCli`). */
+    byBackground?: boolean;
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
     notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
@@ -409,7 +414,11 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     }
     if (!installed) return await runCommand(args, context, owner);
     const stop = context.stopSignal().then(() => true);
-    const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
+    const wrapped = {
+      ...context,
+      byBackground: true,
+      stopSignal: () => stop.then(() => {}),
+    };
     let code = 0;
     for (;;) {
       if (!someRemoteAllowed(owner.current().effective, workKinds())) {
@@ -791,6 +800,14 @@ async function runCommand(
           : {}),
         diskDiscovery: context.diskDiscovery,
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),
+        ...(context.silenceGuard
+          ? {
+              silenceGuard: {
+                ...context.silenceGuard,
+                startsAgain: context.byBackground === true && inBackground !== null,
+              },
+            }
+          : {}),
         signOutClaude,
         cleanUp: removing,
         ...(serviceManager

@@ -9,6 +9,7 @@ import { helperWords } from "@core/helper/words";
 import type { HostKeychain } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
+import { silenceGuardHost } from "@core/silence/serverSide";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
@@ -27,6 +28,7 @@ import { hostProbes } from "./host/hostProbes";
 import { keepServerUnpaused } from "./host/macPauseMark";
 import { nativeStandbyLock } from "./host/nativeSecrets";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
+import { createSilenceGuardSpawner } from "./host/silenceGuardProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading } from "./presence";
@@ -242,6 +244,10 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
         flavor: place.flavor,
       });
 
+  const guardHost = silenceGuardHost(
+    createSilenceGuardSpawner(join(mainDir, "silenceGuardProcess.js")),
+    { packaged: app.isPackaged, setting: settingFrom(process.env, "SILENCE_GUARD") },
+  );
   // The yes at this computer asks its person with a notification while the work runs here.
   const ask = askNotification({ isolated, packaged: app.isPackaged });
   void runCli(args, {
@@ -335,6 +341,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
     setAsideProcess: createSetAsideProcessSpawner(join(mainDir, "setAsideProcess.js")),
+    ...(guardHost ? { silenceGuard: { ...guardHost, ready: app.whenReady() } } : {}),
     env: process.env,
     stdin: hostPlatform() === "win32" ? windowsStdin() : process.stdin,
     stdout: process.stdout,
