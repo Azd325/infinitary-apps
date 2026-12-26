@@ -764,6 +764,10 @@ struct PhoneCardPane: View {
     /// INF-1524: the choice pressed and still on its way, which shows its pending mark.
     @State var pending: String?
     @State var discardOffer: PhoneSwipeCardVersion?
+    /// INF-16705: Review carefully on someone else's pull request whose author's record covers this version asks first.
+    @State var carefulOffer: PhoneSwipeCardVersion?
+    /// Counts each layout of a question on the card's face (showsWhole).
+    @State var questionLaidOut = 0
     @State var photoSelection: [NSItemProvider] = []
     @State var libraryOpen = false
     @State var look = PhonePhotoLook()
@@ -1057,8 +1061,8 @@ struct PhoneCardPane: View {
         .onDisappear { CardSound.shared.stop(card: card.id) }
         // A same-offer answer keeps the drawn body and local drafts, but reports its new released identity.
         .onChange(of: card.currentUpdateID) { _, _ in connectHost(); markSeen() }
-        .onChange(of: shown ? PhoneSwipeCardVersion(card) : nil) { _, _ in discardOffer = nil }
-        .onChange(of: showsBack) { _, _ in discardOffer = nil }
+        .onChange(of: shown ? PhoneSwipeCardVersion(card) : nil) { _, _ in discardOffer = nil; carefulOffer = nil }
+        .onChange(of: showsBack) { _, _ in discardOffer = nil; carefulOffer = nil }
         // INF-1919: a reply that lands while the face shows lights the latest line and never turns the card.
         .onChange(of: card.isPast || session.thread(card.id) != nil, initial: true) { _, read in
             if read && readCount == nil { readCount = messages.count }
@@ -1318,6 +1322,7 @@ struct PhoneCardPane: View {
                 .onChange(of: revealedNote?.seq) {
                     withAnimation(reduceMotion ? nil : PhoneTheme.surfaceMove) { scroller.scrollTo(Self.noteReveal, anchor: .center) }
                 }
+                .onChange(of: questionLaidOut) { if !pinsFrame { scroller.scrollTo(Self.contentEnd, anchor: .bottom) } }
                 .onChange(of: replyGrew) {
                     if !pinsFrame { scroller.scrollTo(restsWithChoices ? Self.contentEnd : Self.replyRest, anchor: .bottom) }
                 }
@@ -1543,17 +1548,7 @@ struct PhoneCardPane: View {
     /// revised line and the asked lines.
     var headRest: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            if card.modelChip != nil || card.value["risk"]["declared"] != .null {
-                PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: card.author == "firstmate" && card.modelChip != nil) {
-                    if let model = card.modelChip {
-                        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-                            .accessibilityIdentifier("card-model")
-                    }
-                    if card.value["risk"]["declared"] != .null { PhoneRiskDots(declared: card.value["risk"]["declared"]) }
-                }
-            }
+            PhoneCardHeadChips(card: card)
             // A core from before INF-2714 names the task a first mate card speaks about; a crewmate's own name stays off the head.
             if card.author == "firstmate", let meta = card.meta, meta != "firstmate" {
                 Text(meta).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)

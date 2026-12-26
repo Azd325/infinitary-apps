@@ -1,10 +1,14 @@
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
-import { changeNumberLabel, forgeOf } from "@shared/forge";
+import { changeNumberLabel, forgeOf, GITHUB_COM } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
-import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
+import type {
+  AbsentChecksDeclaration,
+  AuthorCarefulRecord,
+  MergeReview,
+} from "@shared/mergeReview";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
@@ -13,12 +17,14 @@ import {
   ForgeBaseMoved,
   type ForgeChange,
   type ForgePull,
+  type ForgePullOptions,
   isForkReview,
   isSignInForgeFailure,
   isTransientForgeFailure,
   whichIs,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
+import { readPipelineAttestation } from "../forge/pipelineAttestation";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { ChangeChecks } from "./changeChecks";
@@ -117,9 +123,22 @@ export class MergeReviews {
     if (!forge.pull) {
       return "Merge review refused: where this project lives has no pull requests to read.";
     }
-    const read = await this.openPull(located, number, `${origin.owner}/${origin.name}`);
+    // Someone else's Infinitary Careful record is read only where the app
+    // writes one, a github.com pull request's description (INF-1793).
+    const recorded = forge.kind === "github" && origin.host === GITHUB_COM;
+    const read = await this.openPull(
+      located,
+      number,
+      `${origin.owner}/${origin.name}`,
+      undefined,
+      recorded ? { description: true } : undefined,
+    );
     if ("said" in read) return read.said;
     const { pull, branch } = read;
+    const authorRecord =
+      recorded && pull.description !== undefined
+        ? readPipelineAttestation(pull.description)
+        : undefined;
     let absentChecks: AbsentChecksDeclaration | undefined;
     if (absent) {
       const evidence = absent.evidence.trim();
@@ -139,6 +158,7 @@ export class MergeReviews {
         ...(located.elsewhere && located.repo ? { repoId: located.repo.id } : {}),
         ...(absentChecks ? { absentChecks } : {}),
         ...(batch ? { batch: true as const } : {}),
+        ...(authorRecord ? { authorRecord } : {}),
       },
     );
     this.context.select(record, review, pull.url ?? null);
@@ -148,6 +168,7 @@ export class MergeReviews {
       checks.text,
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
       selectedChangeWords(),
+      ...(recorded ? [authorRecordWords(authorRecord, pull.headSha)] : []),
       ...(isForkReview(review)
         ? [
             `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
@@ -295,11 +316,12 @@ export class MergeReviews {
     number: number,
     project: string,
     head?: string,
+    options?: ForgePullOptions,
   ): Promise<{ pull: ForgePull; branch: string } | { said: string }> {
     const { forge } = located;
     let pull: ForgePull;
     try {
-      pull = await (forge.pull as NonNullable<Forge["pull"]>)(number);
+      pull = await (forge.pull as NonNullable<Forge["pull"]>)(number, options);
     } catch (caught) {
       if (isSignInForgeFailure(caught))
         return {
@@ -1047,4 +1069,26 @@ export class MergeReviews {
         : {}),
     };
   }
+}
+
+/**
+ * What check_change's answer says of the Infinitary Careful record the pull
+ * request's description carried: the version it names and its live
+ * validation, or that it carried none. The record is its author's word,
+ * shown only on a merge card about someone else's pull request.
+ */
+function authorRecordWords(record: AuthorCarefulRecord | undefined, head: string): string {
+  if (!record)
+    // i18n-exempt: served to the crewmate as check_change's answer
+    return "Its description carries no Infinitary Careful record.";
+  const live = record.liveValidation;
+  // i18n-exempt: served to the crewmate as check_change's answer
+  const counts = live
+    ? `, live validation ${live.verdict}, ${live.live} of ${live.total} live`
+    : "";
+  return record.head === head
+    ? // i18n-exempt: served to the crewmate as check_change's answer
+      `Its description carries its author's Infinitary Careful record for this version${counts}. A merge card shows it, as the author's word, only when someone else opened the pull request; it is no review of yours, sets no care and passes no hold.`
+    : // i18n-exempt: served to the crewmate as check_change's answer
+      `Its description carries its author's Infinitary Careful record for an earlier version, ${record.head}${counts}. A merge card shows it as passed at an earlier version only when someone else opened the pull request; it is no review of yours, sets no care and passes no hold.`;
 }

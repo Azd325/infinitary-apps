@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Badge, type BadgeTone } from "../core/Badge";
 import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
+import { useRestLabel } from "../core/restLabel";
 import { useCardFindField } from "./CardFind";
 import { CardCorner } from "./CardSize";
 
@@ -53,6 +54,14 @@ export type ResponseCardProps = {
    * answer"). Never cut short and never a control.
    */
   quick?: boolean;
+  /**
+   * Someone else's pull request the card is about (docs/delivery-rigor.md,
+   * "Someone else's pull request"): a quiet outline chip after the Quick
+   * mark's place naming its author, a Tab stop whose rest words name the
+   * author and the host (design skill `components/cards/ResponseCard.prompt.md`,
+   * "Someone else's pull request"). Never cut short.
+   */
+  theirs?: { handle: string; host: string; request: "pull" | "merge" };
   /** A short author label keeps its place like a task key; a task title may truncate. */
   meta?: string | { author: string };
   /**
@@ -262,6 +271,7 @@ export function ResponseCard({
   taskKey,
   reviewFinding,
   quick,
+  theirs,
   meta: metadata,
   place,
   model,
@@ -380,6 +390,7 @@ export function ResponseCard({
                     <Badge tone="outline">{m.cardQuickAnswer()}</Badge>
                   </span>
                 )}
+                {theirs && <TheirsChip theirs={theirs} />}
                 {headExtra}
                 {findField ? (
                   <span style={{ display: "flex", alignItems: "center", minWidth: 0, flex: 1 }}>
@@ -709,4 +720,35 @@ function useScrolledUnder(ref: React.RefObject<HTMLDivElement | null>) {
       middle.removeEventListener("scroll", mark);
     };
   });
+}
+
+/**
+ * Whose pull request the card is about, when it is not the captain's own: a
+ * Tab stop of its own whose focus shows the same rest words as the pointer's
+ * rest, the author and host (docs/keyboard.md, "Facts shown on rest").
+ */
+function TheirsChip({
+  theirs,
+}: {
+  theirs: { handle: string; host: string; request: "pull" | "merge" };
+}) {
+  const name =
+    theirs.request === "merge"
+      ? m.cardTheirMergeRequest({ handle: theirs.handle })
+      : m.cardTheirPullRequest({ handle: theirs.handle });
+  const words = m.cardTheirRest({ handle: theirs.handle, host: theirs.host });
+  const rest = useRestLabel(words, { fact: true });
+  return (
+    <span
+      {...rest}
+      data-card-theirs=""
+      role="note"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: its rest words are the stop's content
+      tabIndex={0}
+      aria-label={`${name}. ${words}`}
+      style={{ display: "inline-flex", flexShrink: 0, borderRadius: "var(--radius-s)" }}
+    >
+      <Badge tone="outline">{name}</Badge>
+    </span>
+  );
 }

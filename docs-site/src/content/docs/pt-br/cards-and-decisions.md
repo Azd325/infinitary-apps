@@ -278,6 +278,12 @@ Quando as palavras do cartão precisam do espaço, dois ou mais arquivos se reco
 Um PDF, uma gravação, uma imagem ou um som também tem **Ver**, que abre o arquivo no visualizador do próprio app sobre a janela: passe as páginas ou dê zoom num PDF com as setas e + ou -, toque uma gravação com Espaço, salve de lá e aperte Esc para fechar.
 Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo foi feito a partir de uma versão anterior.
 
+**A solicitação de pull de outra pessoa.**
+Um cartão de mesclagem sobre uma solicitação de pull que outra pessoa abriu diz de quem ela é na linha de cima, como **Solicitação de pull de @octo-crew**.
+Todo o resto aparece como nas suas.
+Se o autor a enviou com a revisão cuidadosa do Infinitary, a linha Revisão mostra o registro dele, que o app lê da descrição da solicitação e não consegue confirmar; a revisão da sua própria tripulação sempre vem primeiro.
+Se o registro já cobre a versão oferecida, **Revisar com cuidado** pergunta mais uma vez antes de começar outra revisão.
+
 **Os botões.**
 **Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** pede confirmação antes de encerrar a tarefa sem mesclar as alterações.
 Seu trabalho fica salvo.

@@ -142,6 +142,7 @@ import com.getinfinitary.kit.PhoneSwipeCardState
 import com.getinfinitary.kit.PhoneSwipeCardVersion
 import com.getinfinitary.kit.PhoneSwipeOutcome
 import com.getinfinitary.kit.PhoneShown
+import com.getinfinitary.kit.PhoneTheirs
 import com.getinfinitary.kit.PhoneTyping
 import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.flag
@@ -1052,9 +1053,12 @@ internal fun CardPage(
     }
 
     var discard by remember(PhoneSwipeCardVersion.of(card), shown, showsBack) { mutableStateOf<JsonElement?>(null) }
+    // INF-16705: Review carefully on someone else's pull request whose author's record covers this version asks first.
+    var careful by remember(PhoneSwipeCardVersion.of(card), shown, showsBack) { mutableStateOf<JsonElement?>(null) }
     fun choose(action: JsonElement) {
         if (!drawNow.ready) return
         if (action["confirmDiscard"].flag) { discard = action; return }
+        if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.flush?.invoke(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.flush?.invoke(); bringSecrets(bring); return }
@@ -1206,10 +1210,18 @@ internal fun CardPage(
     @Composable
     fun Choices(back: Boolean) {
         val question = discard
+        val carefulAsk = careful
+        val carefulWords = carefulAsk?.let { PhoneTheirs.carefulQuestion(card.value, it) }
         if (question != null && back == showsBack && shown && !card.isPast) {
             DiscardQuestion(enabled && draw.ready && !carry.holds) { confirm ->
                 discard = null
                 if (confirm) prepareChoice(question)?.let(::pressNow)
+            }
+        } else if (carefulAsk != null && carefulWords != null && back == showsBack && shown && !card.isPast) {
+            ConfirmQuestion(carefulWords, PhoneMessages.`cardCarefulConfirmYes`(), danger = false, tag = "card-careful",
+                enabled = enabled && draw.ready && !carry.holds) { confirm ->
+                careful = null
+                if (confirm) prepareChoice(carefulAsk)?.let(::pressNow)
             }
         } else if (use != null && secrets != null) {
             ApprovalFoot(card, use, secrets, computer, enabled && draw.ready, ::decide)
@@ -1307,11 +1319,14 @@ internal fun CardPage(
                 if (!barStays) bar()
                 Column(Modifier.fillMaxWidth().tapPutsKeyboardDown(keyboardNow, keyboardDown)
                     .padding(start = PhoneTheme.space4, end = PhoneTheme.space4, bottom = PhoneTheme.space2)) {
-                    // The model chip and, on a merge card, its risk dots share the head's first line, as on the iPhone.
+                    // Someone else's pull request, the model chip and, on a merge card, its risk dots share the head's first
+                    // line, as on the iPhone.
                     val risk = card.value["risk"]["declared"]
-                    if (card.firstmateModelChip != null || !risk.isNull) {
+                    val theirs = PhoneTheirs.of(card.value)
+                    if (card.firstmateModelChip != null || !risk.isNull || theirs != null) {
                         Row(Modifier.padding(bottom = PhoneTheme.space2), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                             verticalAlignment = Alignment.CenterVertically) {
+                            theirs?.let { CardTheirsChip(it, Modifier.weight(1f, fill = false)) }
                             card.firstmateModelChip?.let { label ->
                                 Text(label, style = PhoneFonts.micro, color = palette.secondary, modifier = Modifier
                                     .border(1.dp, palette.line, RoundedCornerShape(50))
@@ -1575,20 +1590,43 @@ private class CardSidesFocus {
     val back = Side()
 }
 
+@Composable
+private fun DiscardQuestion(enabled: Boolean, answer: (Boolean) -> Unit) =
+    ConfirmQuestion(PhoneMessages.`cardMergeDiscardConfirm`(), PhoneMessages.`cardMergeDiscard`(), danger = true,
+        tag = "card-discard", enabled = enabled, answer = answer)
+
+/**
+ * A choice that asks first, in place of the foot's choices: its question, then Cancel, focused, and the choice itself.
+ * It stands taller than the choices it replaces, so it scrolls into view as it opens, its buttons last: they win a card
+ * too short for both.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DiscardQuestion(enabled: Boolean, answer: (Boolean) -> Unit) {
+private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: String, enabled: Boolean, answer: (Boolean) -> Unit) {
     val cancel = remember { FocusRequester() }
-    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
-        Text(PhoneMessages.`cardMergeDiscardConfirm`(), color = LocalPalette.current.secondary)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
+    val whole = remember { BringIntoViewRequester() }
+    val buttons = remember { BringIntoViewRequester() }
+    val chrome = LocalHomeChrome.current
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(whole).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
+        Text(words, color = LocalPalette.current.secondary)
+        FlowRow(Modifier.fillMaxWidth().bringIntoViewRequester(buttons), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
             Box(Modifier.focusRequester(cancel)) {
-                PhoneButton(PhoneMessages.`recordDropCancel`(), tag = "card-discard-cancel") { answer(false) }
+                PhoneButton(PhoneMessages.`recordDropCancel`(), tag = "$tag-cancel") { answer(false) }
             }
             Box(Modifier.onPreviewKeyEvent { it.key == Key.Enter || it.key == Key.NumPadEnter }) {
-                PhoneButton(PhoneMessages.`cardMergeDiscard`(), danger = true, enabled = enabled, tag = "card-discard-confirm") { answer(true) }
+                PhoneButton(yes, primary = !danger, danger = danger, enabled = enabled, tag = "$tag-confirm") { answer(true) }
             }
         }
     }
-    LaunchedEffect(cancel) { cancel.requestFocus() }
+    LaunchedEffect(cancel) {
+        cancel.requestFocus()
+        // While reading holds the chrome aside, the card's drawn edge stands above its scroller's own bottom, where the
+        // buttons would come into view behind the bottom row, so the chrome comes back first and its room settles.
+        chrome?.showAll()
+        if (chrome != null) snapshotFlow { chrome.hidden || chrome.fold == 0f }.first { it }
+        // The first frame lays out that room and the question's height, which the scroller reads in the second.
+        repeat(2) { withFrameNanos {} }
+        whole.bringIntoView()
+        buttons.bringIntoView()
+    }
 }

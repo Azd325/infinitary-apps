@@ -6,7 +6,7 @@ import { sameRequestLink } from "@shared/forge";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
-import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
+import { MERGE_REVIEW_CAP, type MergeReview, type PullAuthor } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
@@ -793,9 +793,12 @@ export function reviewOf(
     title?: string;
     headRepo?: string;
     headRepoId?: number;
+    author?: PullAuthor;
   },
   at: number,
-  more: Partial<Pick<MergeReview, "repoId" | "absentChecks" | "skips" | "batch" | "opened">> = {},
+  more: Partial<
+    Pick<MergeReview, "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord">
+  > = {},
 ): MergeReview {
   const { repoId, ...added } = more;
   return {
@@ -811,6 +814,7 @@ export function reviewOf(
     ...(pull.headRepoId !== undefined ? { headRepoId: pull.headRepoId } : {}),
     base: pull.base,
     branch: pull.branch,
+    ...(pull.author ? { author: pull.author } : {}),
     method: "squash",
     title: pull.title ?? "",
     ...added,

@@ -26,6 +26,7 @@ a tap on its bar,
 a card change,
 focus in the message box,
 keyboard focus moving into the bar or the pill,
+a choice that asks first (`ConfirmQuestion`, whose buttons come into view once that room has settled),
 the keyboard,
 a window size change and the app coming back each bring them back.
 The words being read keep their place on screen while the edges move:
