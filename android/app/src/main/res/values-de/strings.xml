@@ -5336,8 +5336,15 @@
         <item quantity="one">%1$s Aufgabe in %2$s wird jetzt lokal erledigt, ohne Pull Request.</item>
         <item quantity="other">%1$s Aufgaben in %2$s werden jetzt lokal erledigt, ohne Pull Request.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">Die Arbeitskopie unter %1$s gehört zu einem Projektordner, der nicht mehr unter %2$s liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">%2$s nutzt jetzt den verschobenen Ordner. %1$s offene Aufgabe ist mitgekommen.</item>
+        <item quantity="other">%2$s nutzt jetzt den verschobenen Ordner. %1$s offene Aufgaben sind mitgekommen.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s enthält eigene Anmeldungen oder Schlüssel der App, die nie kopiert werden: Nenne einen Ordner, der sie nicht enthält.</string>
     <string name="projectsFolderIsFile">%1$s ist eine Datei, kein Ordner: Nenne den Ordner des Projekts.</string>
+    <string name="projectsFolderLacksWork">Dieser Ordner enthält die Arbeit von %1$s nicht, daher wurde nichts geändert. Wähle den verschobenen Ordner, nicht eine andere Kopie des Projekts.</string>
+    <string name="projectsFolderMoveFirst">Verschieb zuerst den Ordner des Projekts; hier den Ordner zu ändern verschiebt nie Dateien.</string>
     <string name="projectsFolderNotBundled">%1$s konnte nicht gebündelt werden: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.</string>
     <string name="projectsHost">der Host des Projekts</string>
@@ -8980,7 +8987,7 @@
     <string name="settingsProjectsFolderChoose">Ordner wählen</string>
     <string name="settingsProjectsFolderChoosing">Wird gewählt ...</string>
     <string name="settingsProjectsFolderDefault">Standard</string>
-    <string name="settingsProjectsFolderDescription">Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine Aufgaben müssen fertig oder aufgegeben sein.</string>
+    <string name="settingsProjectsFolderDescription">Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine offenen Aufgaben kommen mit.</string>
     <string name="settingsProjectsFolderLabel">Projektordner</string>
     <string name="settingsProjectsFolderLine">Neue Projekte kommen in</string>
     <string name="settingsProjectsFolderPickerFailed">Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.</string>

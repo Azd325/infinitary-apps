@@ -777,6 +777,10 @@ export class WorkspaceService {
       throw new Error("The working copy has edits; nothing was replaced.");
     if (place.refused === "commits")
       throw new Error("The working copy has other commits; nothing was replaced.");
+    if (place.refused === "stranded")
+      throw new Error(
+        m.projectsFolderCopyStranded({ copy: cwd, folder: dirname(place.repository) }),
+      );
     if (place.refused === "other")
       throw new Error(`Worktree path ${cwd} exists but is not on ${branch}; refuse to reuse it.`);
     if (place.place === "reuse") {

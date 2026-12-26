@@ -5686,8 +5686,17 @@
         <item quantity="many">%1$s úkolu v projektu %2$s se teď zpracuje lokálně, bez pull requestu.</item>
         <item quantity="other">%1$s úkolů v projektu %2$s se teď zpracuje lokálně, bez pull requestu.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">Pracovní kopie %1$s patří ke složce projektu, která už není na místě %2$s, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">Projekt %2$s teď používá přesunutou složku. Přešel s ní %1$s otevřený úkol.</item>
+        <item quantity="few">Projekt %2$s teď používá přesunutou složku. Přešly s ní %1$s otevřené úkoly.</item>
+        <item quantity="many">Projekt %2$s teď používá přesunutou složku. Přešlo s ní %1$s otevřeného úkolu.</item>
+        <item quantity="other">Projekt %2$s teď používá přesunutou složku. Přešlo s ní %1$s otevřených úkolů.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s obsahuje vlastní přihlášení nebo klíče aplikace, které se nikdy nekopírují: zadejte složku, která je neobsahuje.</string>
     <string name="projectsFolderIsFile">%1$s je soubor, ne složka: zadejte složku projektu.</string>
+    <string name="projectsFolderLacksWork">Tato složka neobsahuje práci z úkolů: %1$s, takže se nic nezměnilo. Vyberte složku, která se přesunula, ne jinou kopii projektu.</string>
+    <string name="projectsFolderMoveFirst">Nejdřív přesuňte složku projektu; změna složky tady nikdy nepřesouvá soubory.</string>
     <string name="projectsFolderNotBundled">%1$s se nepodařilo zabalit: %2$s.</string>
     <string name="projectsForgeAccountUpdate">Počítač %1$s je třeba aktualizovat, než bude moct pracovat na projektu, který u svého hostitele používá jeden z několika účtů.</string>
     <string name="projectsHost">hostitel projektu</string>
@@ -9560,7 +9569,7 @@
     <string name="settingsProjectsFolderChoose">Vybrat složku</string>
     <string name="settingsProjectsFolderChoosing">Vybírání…</string>
     <string name="settingsProjectsFolderDefault">výchozí</string>
-    <string name="settingsProjectsFolderDescription">Nejdřív složku přesuňte, potom zadejte její nové umístění. Úkoly projektu musí být dokončené nebo vzdané.</string>
+    <string name="settingsProjectsFolderDescription">Nejdřív složku přesuňte, potom zadejte její nové umístění. Otevřené úkoly přejdou s ní.</string>
     <string name="settingsProjectsFolderLabel">Složka projektu</string>
     <string name="settingsProjectsFolderLine">Nové projekty se ukládají do</string>
     <string name="settingsProjectsFolderPickerFailed">Výběr složky se nepodařilo otevřít. Zkuste to prosím znovu.</string>

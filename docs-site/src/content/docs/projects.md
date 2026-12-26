@@ -116,6 +116,18 @@ Its tasks go with it, and every task keeps its key.
 A project left with no repository leaves the list: the rest of its tasks, its tags and its automations join the other project, and its key is never used again.
 To combine two projects, move the repositories of one into the other.
 
+## Move a project's folder
+
+A project can follow its folder to a new place on the computer where your first mate lives.
+
+1. Move or rename the folder yourself first.
+   Changing it in Settings never moves files.
+2. Open the project in **Settings → Projects** and type the new place in **Folder**.
+3. Press **Save details**.
+
+Its open tasks come with it, with their commits and the edits they have not committed yet, and a crewmate in the middle of its work goes on.
+Name the folder that moved, not another copy of the project: when the folder does not hold a started task's work, Infinitary names that task and changes nothing.
+
 ## Tags
 
 Each project keeps its own list of tags, such as bug, feature or idea.

@@ -2186,7 +2186,7 @@
   "settingsProjectsFolderChoose": "Chọn thư mục",
   "settingsProjectsFolderChoosing": "Đang chọn…",
   "settingsProjectsFolderDefault": "mặc định",
-  "settingsProjectsFolderDescription": "Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ của dự án phải đã hoàn tất hoặc bị bỏ qua.",
+  "settingsProjectsFolderDescription": "Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ đang mở sẽ đi cùng.",
   "settingsProjectsFolderLabel": "Thư mục dự án",
   "settingsProjectsFolderLine": "Các dự án mới nằm trong",
   "settingsProjectsFolderPickerFailed": "Không thể mở trình chọn thư mục. Vui lòng thử lại.",

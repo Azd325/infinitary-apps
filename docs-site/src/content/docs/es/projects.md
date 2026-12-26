@@ -116,6 +116,18 @@ Sus tareas van con él, y cada tarea conserva su clave.
 Un proyecto que se queda sin repositorios sale de la lista: el resto de sus tareas, sus etiquetas y sus automatizaciones se unen al otro proyecto, y su clave no vuelve a usarse nunca.
 Para combinar dos proyectos, mueve los repositorios de uno al otro.
 
+## Mover la carpeta de un proyecto {#move-a-projects-folder}
+
+Un proyecto puede seguir a su carpeta a un lugar nuevo en la computadora donde vive tu primer oficial.
+
+1. Primero mueve la carpeta o cámbiale el nombre tú mismo.
+   Cambiarla en Configuración nunca mueve archivos.
+2. Abre el proyecto en **Configuración → Proyectos** y escribe el lugar nuevo en **Carpeta**.
+3. Presiona **Guardar detalles**.
+
+Sus tareas abiertas vienen con ella, con sus commits y los cambios que aún no tienen commit, y un tripulante que está en pleno trabajo sigue adelante.
+Escribe la carpeta que moviste, no otra copia del proyecto: si la carpeta no contiene el trabajo de una tarea empezada, Infinitary nombra esa tarea y no cambia nada.
+
 ## Etiquetas {#tags}
 
 Cada proyecto tiene su propia lista de etiquetas, como error, función o idea.

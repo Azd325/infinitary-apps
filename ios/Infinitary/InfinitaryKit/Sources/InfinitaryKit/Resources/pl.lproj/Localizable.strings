@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "Repozytoria";
 "projectsAddressDiffers" = "Aplikacja znalazła w folderze tego projektu inny adres niż ten, który zapisała.";
 "projectsAddressKept" = "Dopóki nie zastosujesz zmiany, projekt zachowuje zapisany adres.";
+"projectsFolderCopyStranded" = "Kopia robocza %1$@ należy do folderu projektu, którego nie ma już pod ścieżką %2$@, więc pozostała bez zmian. Jeśli folder został przeniesiony, podaj jego nowe położenie w Ustawienia → Projekty.";
 "projectsFolderHoldsSignIns" = "%1$@ zawiera własne logowania lub klucze aplikacji, których nigdy się nie kopiuje: podaj folder, który ich nie zawiera.";
 "projectsFolderIsFile" = "%1$@ to plik, nie folder: podaj folder projektu.";
+"projectsFolderLacksWork" = "Ten folder nie zawiera pracy z zadań: %1$@, więc nic się nie zmieniło. Wybierz folder, który został przeniesiony, a nie inną kopię projektu.";
+"projectsFolderMoveFirst" = "Najpierw przenieś folder projektu; zmiana folderu tutaj nigdy nie przenosi plików.";
 "projectsFolderNotBundled" = "Nie udało się spakować %1$@: %2$@.";
 "projectsForgeAccountUpdate" = "Komputer %1$@ wymaga aktualizacji, zanim będzie mógł pracować nad projektem, który używa jednego z kilku kont na swoim hostingu kodu.";
 "projectsHost" = "hosting projektu";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "Wybierz folder";
 "settingsProjectsFolderChoosing" = "Wybieranie...";
 "settingsProjectsFolderDefault" = "domyślny";
-"settingsProjectsFolderDescription" = "Najpierw przenieś folder, a potem podaj jego nowe położenie. Zadania projektu muszą być ukończone lub porzucone.";
+"settingsProjectsFolderDescription" = "Najpierw przenieś folder, a potem podaj jego nowe położenie. Otwarte zadania przejdą razem z nim.";
 "settingsProjectsFolderLabel" = "Folder projektu";
 "settingsProjectsFolderLine" = "Nowe projekty trafiają do";
 "settingsProjectsFolderPickerFailed" = "Nie udało się otworzyć okna wyboru folderu. Spróbuj ponownie.";

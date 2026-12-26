@@ -3503,6 +3503,26 @@
       <string>%1$ld zadania w projekcie %2$@ jest teraz budowane lokalnie, bez pull requesta.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Projekt %2$@ korzysta teraz z przeniesionego folderu. Razem z nim przeszło %1$ld otwarte zadanie.</string>
+      <key>few</key>
+      <string>Projekt %2$@ korzysta teraz z przeniesionego folderu. Razem z nim przeszły %1$ld otwarte zadania.</string>
+      <key>many</key>
+      <string>Projekt %2$@ korzysta teraz z przeniesionego folderu. Razem z nim przeszło %1$ld otwartych zadań.</string>
+      <key>other</key>
+      <string>Projekt %2$@ korzysta teraz z przeniesionego folderu. Razem z nim przeszło %1$ld otwartego zadania.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

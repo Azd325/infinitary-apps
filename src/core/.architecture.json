@@ -2941,7 +2941,7 @@
     {
       "from": "dispatcher",
       "to": "workspace",
-      "why": "moves repositories between projects and serves a project's page"
+      "why": "moves repositories between projects, takes tasks along to a moved folder and serves a project's page"
     },
     {
       "from": "orchestrator",

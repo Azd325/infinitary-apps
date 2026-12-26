@@ -2236,7 +2236,7 @@
   "settingsProjectsFolderChoose": "Ordner wählen",
   "settingsProjectsFolderChoosing": "Wird gewählt ...",
   "settingsProjectsFolderDefault": "Standard",
-  "settingsProjectsFolderDescription": "Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine Aufgaben müssen fertig oder aufgegeben sein.",
+  "settingsProjectsFolderDescription": "Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine offenen Aufgaben kommen mit.",
   "settingsProjectsFolderLabel": "Projektordner",
   "settingsProjectsFolderLine": "Neue Projekte kommen in",
   "settingsProjectsFolderPickerFailed": "Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.",

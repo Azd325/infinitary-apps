@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "Repositorys";
 "projectsAddressDiffers" = "Die App hat im Ordner dieses Projekts eine andere Adresse gefunden als die gespeicherte.";
 "projectsAddressKept" = "Bis du die Änderung übernimmst, behält das Projekt seine gespeicherte Adresse.";
+"projectsFolderCopyStranded" = "Die Arbeitskopie unter %1$@ gehört zu einem Projektordner, der nicht mehr unter %2$@ liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.";
 "projectsFolderHoldsSignIns" = "%1$@ enthält eigene Anmeldungen oder Schlüssel der App, die nie kopiert werden: Nenne einen Ordner, der sie nicht enthält.";
 "projectsFolderIsFile" = "%1$@ ist eine Datei, kein Ordner: Nenne den Ordner des Projekts.";
+"projectsFolderLacksWork" = "Dieser Ordner enthält die Arbeit von %1$@ nicht, daher wurde nichts geändert. Wähle den verschobenen Ordner, nicht eine andere Kopie des Projekts.";
+"projectsFolderMoveFirst" = "Verschieb zuerst den Ordner des Projekts; hier den Ordner zu ändern verschiebt nie Dateien.";
 "projectsFolderNotBundled" = "%1$@ konnte nicht gebündelt werden: %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.";
 "projectsHost" = "der Host des Projekts";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "Ordner wählen";
 "settingsProjectsFolderChoosing" = "Wird gewählt ...";
 "settingsProjectsFolderDefault" = "Standard";
-"settingsProjectsFolderDescription" = "Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine Aufgaben müssen fertig oder aufgegeben sein.";
+"settingsProjectsFolderDescription" = "Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine offenen Aufgaben kommen mit.";
 "settingsProjectsFolderLabel" = "Projektordner";
 "settingsProjectsFolderLine" = "Neue Projekte kommen in";
 "settingsProjectsFolderPickerFailed" = "Die Ordnerauswahl konnte nicht geöffnet werden. Bitte versuch es erneut.";

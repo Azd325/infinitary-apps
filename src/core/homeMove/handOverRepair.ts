@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { writePrivate } from "../devices/identity";
-import { worktreeAdmin } from "./handOverCopies";
+import { worktreeAdmin } from "../workspace/worktreeLink";
 import { bringObjects, lacking, namedObjects } from "./handOverObjects";
 import { MOVED_AWAY_DIR } from "./record";
 
@@ -37,7 +37,7 @@ export async function repairHandedOver(
   let failed = false;
   for (const id of entries(join(work, "worktrees"))) {
     const copy = join(work, "worktrees", id);
-    const admin = worktreeAdmin(copy);
+    const admin = await worktreeAdmin(copy);
     if (!admin || !existsSync(admin)) continue;
     try {
       const missing = await lacking(copy, (await namedObjects(copy, admin)).all);

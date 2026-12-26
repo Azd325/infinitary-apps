@@ -5686,8 +5686,17 @@
         <item quantity="many">%1$s zadań w projekcie %2$s jest teraz budowanych lokalnie, bez pull requesta.</item>
         <item quantity="other">%1$s zadania w projekcie %2$s jest teraz budowane lokalnie, bez pull requesta.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">Kopia robocza %1$s należy do folderu projektu, którego nie ma już pod ścieżką %2$s, więc pozostała bez zmian. Jeśli folder został przeniesiony, podaj jego nowe położenie w Ustawienia → Projekty.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">Projekt %2$s korzysta teraz z przeniesionego folderu. Razem z nim przeszło %1$s otwarte zadanie.</item>
+        <item quantity="few">Projekt %2$s korzysta teraz z przeniesionego folderu. Razem z nim przeszły %1$s otwarte zadania.</item>
+        <item quantity="many">Projekt %2$s korzysta teraz z przeniesionego folderu. Razem z nim przeszło %1$s otwartych zadań.</item>
+        <item quantity="other">Projekt %2$s korzysta teraz z przeniesionego folderu. Razem z nim przeszło %1$s otwartego zadania.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s zawiera własne logowania lub klucze aplikacji, których nigdy się nie kopiuje: podaj folder, który ich nie zawiera.</string>
     <string name="projectsFolderIsFile">%1$s to plik, nie folder: podaj folder projektu.</string>
+    <string name="projectsFolderLacksWork">Ten folder nie zawiera pracy z zadań: %1$s, więc nic się nie zmieniło. Wybierz folder, który został przeniesiony, a nie inną kopię projektu.</string>
+    <string name="projectsFolderMoveFirst">Najpierw przenieś folder projektu; zmiana folderu tutaj nigdy nie przenosi plików.</string>
     <string name="projectsFolderNotBundled">Nie udało się spakować %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">Komputer %1$s wymaga aktualizacji, zanim będzie mógł pracować nad projektem, który używa jednego z kilku kont na swoim hostingu kodu.</string>
     <string name="projectsHost">hosting projektu</string>
@@ -9560,7 +9569,7 @@
     <string name="settingsProjectsFolderChoose">Wybierz folder</string>
     <string name="settingsProjectsFolderChoosing">Wybieranie...</string>
     <string name="settingsProjectsFolderDefault">domyślny</string>
-    <string name="settingsProjectsFolderDescription">Najpierw przenieś folder, a potem podaj jego nowe położenie. Zadania projektu muszą być ukończone lub porzucone.</string>
+    <string name="settingsProjectsFolderDescription">Najpierw przenieś folder, a potem podaj jego nowe położenie. Otwarte zadania przejdą razem z nim.</string>
     <string name="settingsProjectsFolderLabel">Folder projektu</string>
     <string name="settingsProjectsFolderLine">Nowe projekty trafiają do</string>
     <string name="settingsProjectsFolderPickerFailed">Nie udało się otworzyć okna wyboru folderu. Spróbuj ponownie.</string>

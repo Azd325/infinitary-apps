@@ -137,6 +137,8 @@ The first mate hears one `claude-disconnected` wake naming the tasks moving and 
 
 The conversation's transcript is in the folder it last ran in, so before resuming, at open and at a client attach that finds its account's folder moved, the session copies the copy written last, across every login folder, over the new account's own (`carryTranscript`): copies left in folders the conversation ran in earlier, the Terminal's included, are older and never win; only when no client file remains does a crewmate use the app's saved transcript from the session record directory, which can trail the last client lines.
 With neither source, the session starts fresh.
+The client finds a conversation by its id under whichever place it keeps it for.
+So a crewmate that worked in a project's folder goes on in it after that folder moved, as `claudeFolderMove.integration.test.ts` measures on the real client.
 
 Never let a test or probe start a real Claude sign-in.
 The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_LOGIN_PROBE=1` and stubs the platform opener even then; no test asks a person to authorize a sign-in.

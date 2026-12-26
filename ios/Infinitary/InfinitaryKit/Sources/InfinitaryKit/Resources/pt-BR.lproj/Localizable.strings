@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "Repositórios";
 "projectsAddressDiffers" = "O app encontrou na pasta deste projeto um endereço diferente do que tinha salvo.";
 "projectsAddressKept" = "Até você aplicar a mudança, o projeto mantém o endereço salvo.";
+"projectsFolderCopyStranded" = "A cópia de trabalho em %1$@ pertence a uma pasta de projeto que não está mais em %2$@, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.";
 "projectsFolderHoldsSignIns" = "%1$@ contém logins ou chaves do próprio app, que nunca são copiados: indique uma pasta que não os contenha.";
 "projectsFolderIsFile" = "%1$@ é um arquivo, não uma pasta: indique a pasta do projeto.";
+"projectsFolderLacksWork" = "Esta pasta não contém o trabalho de %1$@, então nada mudou. Escolha a pasta que foi movida, não outra cópia do projeto.";
+"projectsFolderMoveFirst" = "Mova a pasta do projeto primeiro; mudar a pasta aqui nunca move arquivos.";
 "projectsFolderNotBundled" = "Não foi possível empacotar %1$@: %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ precisa ser atualizado antes de poder trabalhar em um projeto que usa uma de várias contas no host de código dele.";
 "projectsHost" = "o host do projeto";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "Escolher pasta";
 "settingsProjectsFolderChoosing" = "Escolhendo...";
 "settingsProjectsFolderDefault" = "padrão";
-"settingsProjectsFolderDescription" = "Mova a pasta primeiro e depois informe o novo local. As tarefas dele precisam estar concluídas ou descartadas.";
+"settingsProjectsFolderDescription" = "Mova a pasta primeiro e depois informe o novo local. As tarefas abertas vão junto.";
 "settingsProjectsFolderLabel" = "Pasta do projeto";
 "settingsProjectsFolderLine" = "Novos projetos vão para";
 "settingsProjectsFolderPickerFailed" = "Não foi possível abrir o seletor de pastas. Tente de novo.";

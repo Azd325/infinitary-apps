@@ -2803,6 +2803,22 @@
       <string>%1$ld Aufgaben in %2$@ werden jetzt lokal erledigt, ohne Pull Request.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ nutzt jetzt den verschobenen Ordner. %1$ld offene Aufgabe ist mitgekommen.</string>
+      <key>other</key>
+      <string>%2$@ nutzt jetzt den verschobenen Ordner. %1$ld offene Aufgaben sind mitgekommen.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -2336,7 +2336,7 @@
   "settingsProjectsFolderChoose": "Wybierz folder",
   "settingsProjectsFolderChoosing": "Wybieranie...",
   "settingsProjectsFolderDefault": "domyślny",
-  "settingsProjectsFolderDescription": "Najpierw przenieś folder, a potem podaj jego nowe położenie. Zadania projektu muszą być ukończone lub porzucone.",
+  "settingsProjectsFolderDescription": "Najpierw przenieś folder, a potem podaj jego nowe położenie. Otwarte zadania przejdą razem z nim.",
   "settingsProjectsFolderLabel": "Folder projektu",
   "settingsProjectsFolderLine": "Nowe projekty trafiają do",
   "settingsProjectsFolderPickerFailed": "Nie udało się otworzyć okna wyboru folderu. Spróbuj ponownie.",

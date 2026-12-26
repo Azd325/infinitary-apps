@@ -116,6 +116,18 @@ As tarefas dele vão junto, e cada uma mantém a própria chave.
 Um projeto que fica sem nenhum repositório sai da lista: as tarefas que restam nele, as etiquetas e as automações dele passam para o outro projeto, e a chave dele nunca mais é usada.
 Para juntar dois projetos, mova os repositórios de um para o outro.
 
+## Mover a pasta de um projeto {#move-a-projects-folder}
+
+Um projeto pode acompanhar a pasta dele até um novo local no computador onde seu imediato vive.
+
+1. Primeiro, mova ou renomeie a pasta você mesmo.
+   Mudar a pasta em Ajustes nunca move arquivos.
+2. Abra o projeto em **Ajustes → Projetos** e digite o novo local em **Pasta**.
+3. Pressione **Salvar detalhes**.
+
+As tarefas abertas vão junto, com os commits e as edições que ainda não têm commit, e um tripulante no meio do trabalho continua.
+Informe a pasta que mudou de lugar, não outra cópia do projeto: se a pasta não tiver o trabalho de uma tarefa começada, o Infinitary diz qual é a tarefa e não muda nada.
+
 ## Etiquetas {#tags}
 
 Cada projeto tem a própria lista de etiquetas, como bug, recurso ou ideia.

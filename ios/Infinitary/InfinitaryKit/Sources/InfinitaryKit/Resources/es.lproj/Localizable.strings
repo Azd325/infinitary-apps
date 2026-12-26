@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "Repositorios";
 "projectsAddressDiffers" = "La app encontró en la carpeta de este proyecto una dirección distinta de la que guardó.";
 "projectsAddressKept" = "Hasta que apliques el cambio, el proyecto conserva su dirección guardada.";
+"projectsFolderCopyStranded" = "La copia de trabajo en %1$@ pertenece a una carpeta de proyecto que ya no está en %2$@, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.";
 "projectsFolderHoldsSignIns" = "%1$@ contiene inicios de sesión o claves propios de la app, que nunca se copian: indica una carpeta que no los contenga.";
 "projectsFolderIsFile" = "%1$@ es un archivo, no una carpeta: indica la carpeta del proyecto.";
+"projectsFolderLacksWork" = "Esta carpeta no contiene el trabajo de %1$@, así que nada cambió. Elige la carpeta que se movió, no otra copia del proyecto.";
+"projectsFolderMoveFirst" = "Primero mueve la carpeta del proyecto; cambiar su carpeta aquí nunca mueve archivos.";
 "projectsFolderNotBundled" = "No se pudo empaquetar %1$@: %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ debe actualizarse antes de poder trabajar en un proyecto que usa una de varias cuentas en el sitio que aloja su código.";
 "projectsHost" = "el sitio que aloja el proyecto";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "Elegir carpeta";
 "settingsProjectsFolderChoosing" = "Eligiendo...";
 "settingsProjectsFolderDefault" = "predeterminada";
-"settingsProjectsFolderDescription" = "Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas deben estar terminadas o abandonadas.";
+"settingsProjectsFolderDescription" = "Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas abiertas vienen con ella.";
 "settingsProjectsFolderLabel" = "Carpeta del proyecto";
 "settingsProjectsFolderLine" = "Los proyectos nuevos van en";
 "settingsProjectsFolderPickerFailed" = "No se pudo abrir el selector de carpetas. Vuelve a intentarlo.";

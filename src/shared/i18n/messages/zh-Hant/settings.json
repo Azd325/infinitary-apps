@@ -2186,7 +2186,7 @@
   "settingsProjectsFolderChoose": "選擇資料夾",
   "settingsProjectsFolderChoosing": "正在選擇…",
   "settingsProjectsFolderDefault": "預設",
-  "settingsProjectsFolderDescription": "先移動資料夾，再輸入它的新位置。它的任務必須已完成或已放棄。",
+  "settingsProjectsFolderDescription": "先移動資料夾，再輸入它的新位置。未完成的任務會隨之轉移。",
   "settingsProjectsFolderLabel": "專案資料夾",
   "settingsProjectsFolderLine": "新專案存放在",
   "settingsProjectsFolderPickerFailed": "無法開啟資料夾選擇器。請再試一次。",

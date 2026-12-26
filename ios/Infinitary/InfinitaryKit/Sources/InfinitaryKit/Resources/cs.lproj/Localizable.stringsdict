@@ -3503,6 +3503,26 @@
       <string>%1$ld úkolů v projektu %2$@ se teď zpracuje lokálně, bez pull requestu.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Projekt %2$@ teď používá přesunutou složku. Přešel s ní %1$ld otevřený úkol.</string>
+      <key>few</key>
+      <string>Projekt %2$@ teď používá přesunutou složku. Přešly s ní %1$ld otevřené úkoly.</string>
+      <key>many</key>
+      <string>Projekt %2$@ teď používá přesunutou složku. Přešlo s ní %1$ld otevřeného úkolu.</string>
+      <key>other</key>
+      <string>Projekt %2$@ teď používá přesunutou složku. Přešlo s ní %1$ld otevřených úkolů.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

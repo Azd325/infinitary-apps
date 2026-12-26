@@ -1017,8 +1017,7 @@ export class RepoRegistry {
       ownFolder = path;
       if (this.list().some((other) => other.id !== id && other.path === path))
         throw new Error("That folder already belongs to another project.");
-      if (path !== repo.path && existsSync(repo.path))
-        throw new Error("Move the project's folder first; changing its folder never moves files.");
+      if (path !== repo.path && existsSync(repo.path)) throw new Error(m.projectsFolderMoveFirst());
     }
     // The delivery the project would have, against the host it would live on:
     // a new address can move a queue-pr project off GitHub too.

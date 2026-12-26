@@ -116,6 +116,18 @@ Seine Aufgaben gehen mit, und jede Aufgabe behält ihr Kürzel.
 Ein Projekt, dem kein Repository bleibt, verlässt die Liste: Seine übrigen Aufgaben, seine Tags und seine Automatisierungen kommen zum anderen Projekt, und sein Kürzel wird nie wieder vergeben.
 Um zwei Projekte zusammenzulegen, verschieb die Repositorys des einen in das andere.
 
+## Den Ordner eines Projekts verschieben {#move-a-projects-folder}
+
+Ein Projekt kann seinem Ordner an einen neuen Ort auf dem Computer folgen, auf dem dein erster Offizier lebt.
+
+1. Verschieb den Ordner zuerst selbst oder benenn ihn um.
+   Die Änderung in den Einstellungen verschiebt nie Dateien.
+2. Öffne das Projekt unter **Einstellungen → Projekte** und gib den neuen Ort bei **Ordner** ein.
+3. Drück auf **Angaben speichern**.
+
+Seine offenen Aufgaben kommen mit, samt ihren Commits und den noch nicht committeten Änderungen, und ein Crewmitglied mitten in der Arbeit macht weiter.
+Gib den verschobenen Ordner an, keine andere Kopie des Projekts: Enthält der Ordner die Arbeit einer begonnenen Aufgabe nicht, nennt Infinitary diese Aufgabe und ändert nichts.
+
 ## Tags {#tags}
 
 Jedes Projekt führt seine eigene Liste von Tags, etwa Fehler, Funktion oder Idee.

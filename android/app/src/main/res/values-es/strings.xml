@@ -5511,8 +5511,16 @@
         <item quantity="many">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
         <item quantity="other">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">La copia de trabajo en %1$s pertenece a una carpeta de proyecto que ya no está en %2$s, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">%2$s ya usa su carpeta movida. %1$s tarea abierta vino con ella.</item>
+        <item quantity="many">%2$s ya usa su carpeta movida. %1$s de tareas abiertas vinieron con ella.</item>
+        <item quantity="other">%2$s ya usa su carpeta movida. %1$s tareas abiertas vinieron con ella.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s contiene inicios de sesión o claves propios de la app, que nunca se copian: indica una carpeta que no los contenga.</string>
     <string name="projectsFolderIsFile">%1$s es un archivo, no una carpeta: indica la carpeta del proyecto.</string>
+    <string name="projectsFolderLacksWork">Esta carpeta no contiene el trabajo de %1$s, así que nada cambió. Elige la carpeta que se movió, no otra copia del proyecto.</string>
+    <string name="projectsFolderMoveFirst">Primero mueve la carpeta del proyecto; cambiar su carpeta aquí nunca mueve archivos.</string>
     <string name="projectsFolderNotBundled">No se pudo empaquetar %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s debe actualizarse antes de poder trabajar en un proyecto que usa una de varias cuentas en el sitio que aloja su código.</string>
     <string name="projectsHost">el sitio que aloja el proyecto</string>
@@ -9270,7 +9278,7 @@
     <string name="settingsProjectsFolderChoose">Elegir carpeta</string>
     <string name="settingsProjectsFolderChoosing">Eligiendo...</string>
     <string name="settingsProjectsFolderDefault">predeterminada</string>
-    <string name="settingsProjectsFolderDescription">Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas deben estar terminadas o abandonadas.</string>
+    <string name="settingsProjectsFolderDescription">Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas abiertas vienen con ella.</string>
     <string name="settingsProjectsFolderLabel">Carpeta del proyecto</string>
     <string name="settingsProjectsFolderLine">Los proyectos nuevos van en</string>
     <string name="settingsProjectsFolderPickerFailed">No se pudo abrir el selector de carpetas. Vuelve a intentarlo.</string>

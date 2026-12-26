@@ -2186,7 +2186,7 @@
   "settingsProjectsFolderChoose": "フォルダを選択",
   "settingsProjectsFolderChoosing": "選択中...",
   "settingsProjectsFolderDefault": "既定",
-  "settingsProjectsFolderDescription": "先にフォルダを移動してから、新しい場所を入力してください。タスクはすべて完了または取りやめ済みである必要があります。",
+  "settingsProjectsFolderDescription": "先にフォルダを移動してから、新しい場所を入力してください。未完了のタスクも一緒に移ります。",
   "settingsProjectsFolderLabel": "プロジェクトのフォルダ",
   "settingsProjectsFolderLine": "新しいプロジェクトの保存先",
   "settingsProjectsFolderPickerFailed": "フォルダの選択画面を開けませんでした。もう一度お試しください。",

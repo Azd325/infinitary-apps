@@ -5511,8 +5511,16 @@
         <item quantity="many">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
         <item quantity="other">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">La copie de travail dans %1$s appartient à un dossier de projet qui n’est plus dans %2$s, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">%2$s utilise désormais son dossier déplacé. %1$s tâche ouverte l’a suivi.</item>
+        <item quantity="many">%2$s utilise désormais son dossier déplacé. %1$s de tâches ouvertes l’ont suivi.</item>
+        <item quantity="other">%2$s utilise désormais son dossier déplacé. %1$s tâches ouvertes l’ont suivi.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s contient les connexions ou les clés propres à l’app, qui ne sont jamais copiées : indique un dossier qui n’en contient pas.</string>
     <string name="projectsFolderIsFile">%1$s est un fichier, pas un dossier : indique le dossier du projet.</string>
+    <string name="projectsFolderLacksWork">Ce dossier ne contient pas le travail de %1$s, donc rien n’a changé. Choisissez le dossier qui a été déplacé, pas une autre copie du projet.</string>
+    <string name="projectsFolderMoveFirst">Déplacez d’abord le dossier du projet ; changer son dossier ici ne déplace jamais de fichiers.</string>
     <string name="projectsFolderNotBundled">%1$s n’a pas pu être empaqueté : %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s doit être mis à jour avant de pouvoir travailler sur un projet qui utilise l’un de plusieurs comptes sur son hébergeur de code.</string>
     <string name="projectsHost">l’hébergeur du projet</string>
@@ -9270,7 +9278,7 @@
     <string name="settingsProjectsFolderChoose">Choisir un dossier</string>
     <string name="settingsProjectsFolderChoosing">Choix en cours...</string>
     <string name="settingsProjectsFolderDefault">par défaut</string>
-    <string name="settingsProjectsFolderDescription">Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches doivent être terminées ou écartées.</string>
+    <string name="settingsProjectsFolderDescription">Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches ouvertes le suivent.</string>
     <string name="settingsProjectsFolderLabel">Dossier du projet</string>
     <string name="settingsProjectsFolderLine">Les nouveaux projets vont dans</string>
     <string name="settingsProjectsFolderPickerFailed">Impossible d’ouvrir le sélecteur de dossier. Veuillez réessayer.</string>

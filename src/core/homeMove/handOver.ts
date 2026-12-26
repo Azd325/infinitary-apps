@@ -24,7 +24,8 @@ import { TaskService } from "../tasks/taskService";
 import { holdsStops, joinedStops, readStops, stopsFile, stopsText } from "../tasks/taskStops";
 import { TaskWriter } from "../tasks/taskWriter";
 import { git } from "../workspace/git";
-import { bringTaskFolders, type CopyHandOver, handOverCopy, worktreeAdmin } from "./handOverCopies";
+import { worktreeAdmin } from "../workspace/worktreeLink";
+import { bringTaskFolders, type CopyHandOver, handOverCopy } from "./handOverCopies";
 import type { HandOverJournal } from "./handOverJournal";
 import { handOverAccounts, handOverForges, handOverWebSignIns } from "./handOverSignIns";
 import { MOVED_AWAY_DIR } from "./record";
@@ -174,7 +175,7 @@ export async function handOverWork(
       let how: CopyHandOver | "none" = "none";
       if (existsSync(copy)) {
         how = "clone";
-        if (worktreeAdmin(copy) && record.repoDir && existsSync(record.repoDir))
+        if ((await worktreeAdmin(copy)) && record.repoDir && existsSync(record.repoDir))
           how = await handOverCopy(
             {
               copy,
@@ -311,7 +312,7 @@ function carryOutbox(folder: string, ledger: string, journal: HandOverJournal): 
 
 /** The clone in the work folder a worktree belongs to, by its path there, or null. */
 async function cloneOf(copy: string): Promise<string | null> {
-  const admin = worktreeAdmin(copy);
+  const admin = await worktreeAdmin(copy);
   if (!admin) return null;
   try {
     const common = await git(copy, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);

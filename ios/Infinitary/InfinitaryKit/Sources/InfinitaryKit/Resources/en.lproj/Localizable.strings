@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "Repositories";
 "projectsAddressDiffers" = "The app found a different address in this project's folder than the one it saved.";
 "projectsAddressKept" = "Until you apply the change, the project keeps its saved address.";
+"projectsFolderCopyStranded" = "The working copy at %1$@ belongs to a project folder that is no longer at %2$@, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.";
 "projectsFolderHoldsSignIns" = "%1$@ holds the app's own sign-ins or keys, which are never copied: name a folder that does not hold them.";
 "projectsFolderIsFile" = "%1$@ is a file, not a folder: name the project's folder.";
+"projectsFolderLacksWork" = "This folder does not hold the work of %1$@, so nothing changed. Choose the folder that moved, not another copy of the project.";
+"projectsFolderMoveFirst" = "Move the project's folder first; changing its folder never moves files.";
 "projectsFolderNotBundled" = "%1$@ could not be bundled: %2$@.";
 "projectsForgeAccountUpdate" = "%1$@ must be updated before it can work on a project that uses one of several accounts on its code host.";
 "projectsHost" = "the project's host";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "Choose folder";
 "settingsProjectsFolderChoosing" = "Choosing...";
 "settingsProjectsFolderDefault" = "default";
-"settingsProjectsFolderDescription" = "Move the folder first, then enter its new location. Its tasks must be finished or dropped.";
+"settingsProjectsFolderDescription" = "Move the folder first, then enter its new location. Its open tasks come with it.";
 "settingsProjectsFolderLabel" = "Project folder";
 "settingsProjectsFolderLine" = "New projects go in";
 "settingsProjectsFolderPickerFailed" = "Could not open the folder picker. Please try again.";

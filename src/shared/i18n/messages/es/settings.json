@@ -2286,7 +2286,7 @@
   "settingsProjectsFolderChoose": "Elegir carpeta",
   "settingsProjectsFolderChoosing": "Eligiendo...",
   "settingsProjectsFolderDefault": "predeterminada",
-  "settingsProjectsFolderDescription": "Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas deben estar terminadas o abandonadas.",
+  "settingsProjectsFolderDescription": "Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas abiertas vienen con ella.",
   "settingsProjectsFolderLabel": "Carpeta del proyecto",
   "settingsProjectsFolderLine": "Los proyectos nuevos van en",
   "settingsProjectsFolderPickerFailed": "No se pudo abrir el selector de carpetas. Vuelve a intentarlo.",

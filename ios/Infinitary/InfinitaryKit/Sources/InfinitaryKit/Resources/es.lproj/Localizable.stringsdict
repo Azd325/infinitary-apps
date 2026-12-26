@@ -3153,6 +3153,24 @@
       <string>%1$ld tareas de %2$@ ahora se hacen en local, sin solicitud de incorporación de cambios.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ ya usa su carpeta movida. %1$ld tarea abierta vino con ella.</string>
+      <key>many</key>
+      <string>%2$@ ya usa su carpeta movida. %1$ld de tareas abiertas vinieron con ella.</string>
+      <key>other</key>
+      <string>%2$@ ya usa su carpeta movida. %1$ld tareas abiertas vinieron con ella.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

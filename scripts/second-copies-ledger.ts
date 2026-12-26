@@ -43,6 +43,9 @@ export const LEDGER: Ledger = {
     "src/core/dispatcher.ts": [
       stands("one record", "a project's Runs on names the computer its work runs on, null for the home", 1),
     ],
+    "src/core/dispatcher/projectFolder.ts": [
+      stands("owns", "a project's folder moves on the home, so a copy on another computer, which has its own link to that computer's clone, has nothing to follow", 1),
+    ],
     "src/core/files/fileRouter.ts": [stands("owns", FILES_THERE, 4)],
     "src/core/homeMove/arriving.ts": [stands("link", HAND_OVER, 1)],
     "src/core/homeMove/wiring.ts": [stands("link", "moving the home finds the tasks that run on the home itself", 1)],
@@ -539,6 +542,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/githubGateway.ts": [stands("one record", FOLDER_RECORD, 3)],
         "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/dispatcher/projectFolder.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/homeMove/handOver.ts": [stands("link", HAND_OVER, 1)],
         "src/core/orchestrator/hostOps.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/intake.ts": [stands("one record", FOLDER_RECORD, 2)],

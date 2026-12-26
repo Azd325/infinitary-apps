@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "Repozitáře";
 "projectsAddressDiffers" = "Aplikace našla ve složce tohoto projektu jinou adresu, než jakou má uloženou.";
 "projectsAddressKept" = "Dokud změnu nepoužijete, projekt si ponechá uloženou adresu.";
+"projectsFolderCopyStranded" = "Pracovní kopie %1$@ patří ke složce projektu, která už není na místě %2$@, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.";
 "projectsFolderHoldsSignIns" = "%1$@ obsahuje vlastní přihlášení nebo klíče aplikace, které se nikdy nekopírují: zadejte složku, která je neobsahuje.";
 "projectsFolderIsFile" = "%1$@ je soubor, ne složka: zadejte složku projektu.";
+"projectsFolderLacksWork" = "Tato složka neobsahuje práci z úkolů: %1$@, takže se nic nezměnilo. Vyberte složku, která se přesunula, ne jinou kopii projektu.";
+"projectsFolderMoveFirst" = "Nejdřív přesuňte složku projektu; změna složky tady nikdy nepřesouvá soubory.";
 "projectsFolderNotBundled" = "%1$@ se nepodařilo zabalit: %2$@.";
 "projectsForgeAccountUpdate" = "Počítač %1$@ je třeba aktualizovat, než bude moct pracovat na projektu, který u svého hostitele používá jeden z několika účtů.";
 "projectsHost" = "hostitel projektu";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "Vybrat složku";
 "settingsProjectsFolderChoosing" = "Vybírání…";
 "settingsProjectsFolderDefault" = "výchozí";
-"settingsProjectsFolderDescription" = "Nejdřív složku přesuňte, potom zadejte její nové umístění. Úkoly projektu musí být dokončené nebo vzdané.";
+"settingsProjectsFolderDescription" = "Nejdřív složku přesuňte, potom zadejte její nové umístění. Otevřené úkoly přejdou s ní.";
 "settingsProjectsFolderLabel" = "Složka projektu";
 "settingsProjectsFolderLine" = "Nové projekty se ukládají do";
 "settingsProjectsFolderPickerFailed" = "Výběr složky se nepodařilo otevřít. Zkuste to prosím znovu.";

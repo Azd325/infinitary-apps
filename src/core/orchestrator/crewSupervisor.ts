@@ -1516,6 +1516,10 @@ export class CrewSupervisor {
     this.placedSessions.placedLetGo(taskId, held, now);
   }
 
+  followFolder(taskIds: readonly string[], from: string, to: string): void {
+    this.placedSessions.followFolder(taskIds, from, to);
+  }
+
   appToolWordsOf(taskId: string): AppToolWordsMode {
     return this.placedSessions.appToolWordsOf(taskId);
   }

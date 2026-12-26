@@ -58,6 +58,11 @@ export const ONE_TIME_CALLERS: Record<string, string> = {
  * why the walk is acceptable.
  */
 export const WALKS: Record<string, { walks: string[]; reason: string }> = {
+  "UPDATE tasks SET repo_dir = ? WHERE repo_id = ? AND repo_dir = ? RETURNING id": {
+    walks: ["SCAN tasks"],
+    reason:
+      "runs once each time a person names the place a project's folder moved to, and an index kept for it would cost every task write",
+  },
   "SELECT COALESCE((SELECT group_concat(task_id) FROM (SELECT task_id FROM task_contracts WHERE json_extract(value_json, '$.unsafe_data_reader') = 1 ORDER BY task_id)), '') || ':' || COALESCE((SELECT MAX(rowid) FROM task_links), 0) || ':' || COALESCE((SELECT MAX(id) FROM task_events), 0) AS mark":
     {
       walks: ["SCAN task_contracts USING INDEX task_contracts_reader"],

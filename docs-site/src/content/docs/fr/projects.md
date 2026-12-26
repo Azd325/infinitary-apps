@@ -116,6 +116,18 @@ Ses tâches le suivent, et chaque tâche garde sa clé.
 Un projet qui se retrouve sans dépôt quitte la liste : les tâches qui lui restent, ses étiquettes et ses automatisations rejoignent l’autre projet, et sa clé ne sert plus jamais.
 Pour réunir deux projets, déplacez les dépôts de l’un dans l’autre.
 
+## Déplacer le dossier d’un projet {#move-a-projects-folder}
+
+Un projet peut suivre son dossier vers un nouvel emplacement sur l’ordinateur où vit votre second.
+
+1. Déplacez ou renommez d’abord le dossier vous-même.
+   Le changer dans les réglages ne déplace jamais de fichiers.
+2. Ouvrez le projet dans **Réglages → Projets** et saisissez le nouvel emplacement dans **Dossier**.
+3. Appuyez sur **Enregistrer les détails**.
+
+Ses tâches ouvertes le suivent, avec leurs commits et leurs modifications pas encore validées, et un équipier en plein travail continue.
+Indiquez le dossier déplacé, pas une autre copie du projet : si le dossier ne contient pas le travail d’une tâche commencée, Infinitary nomme cette tâche et ne change rien.
+
 ## Étiquettes {#tags}
 
 Chaque projet garde sa propre liste d’étiquettes, comme bogue, fonctionnalité ou idée.

@@ -5161,8 +5161,14 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s 中的 %1$s 個任務現在改為在本機建置，不建立 pull request。</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">%1$s 的工作副本屬於一個已不在 %2$s 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="other">%2$s 現在使用移動後的資料夾。%1$s 項未完成的任務隨之轉移。</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s 包含應用程式自己的登入資訊或金鑰，這些永遠不會被複製：請指定不含它們的資料夾。</string>
     <string name="projectsFolderIsFile">%1$s 是檔案，不是資料夾：請指定專案的資料夾。</string>
+    <string name="projectsFolderLacksWork">這個資料夾不含 %1$s 的工作，因此沒有任何變更。請選擇移動後的那個資料夾，而不是專案的另一份副本。</string>
+    <string name="projectsFolderMoveFirst">請先移動專案的資料夾；變更它的資料夾從不移動檔案。</string>
     <string name="projectsFolderNotBundled">無法打包 %1$s：%2$s。</string>
     <string name="projectsForgeAccountUpdate">必須先更新 %1$s，它才能處理在程式碼主機上使用多個帳號之一的專案。</string>
     <string name="projectsHost">專案的主機</string>
@@ -8690,7 +8696,7 @@
     <string name="settingsProjectsFolderChoose">選擇資料夾</string>
     <string name="settingsProjectsFolderChoosing">正在選擇…</string>
     <string name="settingsProjectsFolderDefault">預設</string>
-    <string name="settingsProjectsFolderDescription">先移動資料夾，再輸入它的新位置。它的任務必須已完成或已放棄。</string>
+    <string name="settingsProjectsFolderDescription">先移動資料夾，再輸入它的新位置。未完成的任務會隨之轉移。</string>
     <string name="settingsProjectsFolderLabel">專案資料夾</string>
     <string name="settingsProjectsFolderLine">新專案存放在</string>
     <string name="settingsProjectsFolderPickerFailed">無法開啟資料夾選擇器。請再試一次。</string>

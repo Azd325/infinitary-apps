@@ -2436,7 +2436,7 @@
   "settingsProjectsFolderChoose": "اختيار مجلد",
   "settingsProjectsFolderChoosing": "جارٍ الاختيار...",
   "settingsProjectsFolderDefault": "افتراضي",
-  "settingsProjectsFolderDescription": "انقل المجلد أولًا، ثم أدخل موقعه الجديد. يجب أن تكون مهامه منتهية أو مُسقطة.",
+  "settingsProjectsFolderDescription": "انقل المجلد أولًا، ثم أدخل موقعه الجديد. تنتقل مهامه المفتوحة معه.",
   "settingsProjectsFolderLabel": "مجلد المشروع",
   "settingsProjectsFolderLine": "توضع المشاريع الجديدة في",
   "settingsProjectsFolderPickerFailed": "تعذّر فتح منتقي المجلدات. يُرجى المحاولة مجددًا.",

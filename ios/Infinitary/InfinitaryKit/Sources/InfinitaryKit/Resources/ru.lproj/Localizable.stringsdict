@@ -3503,6 +3503,26 @@
       <string>%1$ld задачи в проекте %2$@ теперь собираются локально, без пул-реквеста.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Проект %2$@ теперь использует перемещённую папку. Вместе с ней перешла %1$ld открытая задача.</string>
+      <key>few</key>
+      <string>Проект %2$@ теперь использует перемещённую папку. Вместе с ней перешли %1$ld открытые задачи.</string>
+      <key>many</key>
+      <string>Проект %2$@ теперь использует перемещённую папку. Вместе с ней перешли %1$ld открытых задач.</string>
+      <key>other</key>
+      <string>Проект %2$@ теперь использует перемещённую папку. Вместе с ней перешло %1$ld открытой задачи.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

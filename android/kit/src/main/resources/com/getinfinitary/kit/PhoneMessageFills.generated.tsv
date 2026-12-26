@@ -4807,8 +4807,12 @@ projectSummaryWorking	count	count
 projectsAddressDiffers		
 projectsAddressKept		
 projectsContributionBuildLocally	count,project	count
+projectsFolderCopyStranded	copy,folder	
+projectsFolderFollowed	count,project	count
 projectsFolderHoldsSignIns	path	
 projectsFolderIsFile	path	
+projectsFolderLacksWork	tasks	
+projectsFolderMoveFirst		
 projectsFolderNotBundled	path,reason	
 projectsForgeAccountUpdate	name	
 projectsHost		

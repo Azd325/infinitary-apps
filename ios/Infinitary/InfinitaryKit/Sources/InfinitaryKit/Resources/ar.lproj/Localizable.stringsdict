@@ -4203,6 +4203,30 @@
       <string>%1$ld مهمة في %2$@ تُنفَّذ الآن محليًا، دون طلب سحب.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يستخدم %2$@ الآن مجلده المنقول. انتقلت معه %1$ld مهمة مفتوحة.</string>
+      <key>one</key>
+      <string>يستخدم %2$@ الآن مجلده المنقول. انتقلت معه %1$ld مهمة مفتوحة.</string>
+      <key>two</key>
+      <string>يستخدم %2$@ الآن مجلده المنقول. انتقلت معه %1$ld مهمة مفتوحة.</string>
+      <key>few</key>
+      <string>يستخدم %2$@ الآن مجلده المنقول. انتقلت معه %1$ld مهام مفتوحة.</string>
+      <key>many</key>
+      <string>يستخدم %2$@ الآن مجلده المنقول. انتقلت معه %1$ld مهمة مفتوحة.</string>
+      <key>other</key>
+      <string>يستخدم %2$@ الآن مجلده المنقول. انتقلت معه %1$ld مهمة مفتوحة.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -4813,8 +4813,12 @@ public enum PhoneMessages {
     public static func `projectsAddressDiffers`() -> String { PhoneWords.format("projectsAddressDiffers", []) }
     public static func `projectsAddressKept`() -> String { PhoneWords.format("projectsAddressKept", []) }
     public static func `projectsContributionBuildLocally`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsContributionBuildLocally", [`count`, `project`]) }
+    public static func `projectsFolderCopyStranded`(`copy`: String, `folder`: String) -> String { PhoneWords.format("projectsFolderCopyStranded", [`copy`, `folder`]) }
+    public static func `projectsFolderFollowed`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsFolderFollowed", [`count`, `project`]) }
     public static func `projectsFolderHoldsSignIns`(`path`: String) -> String { PhoneWords.format("projectsFolderHoldsSignIns", [`path`]) }
     public static func `projectsFolderIsFile`(`path`: String) -> String { PhoneWords.format("projectsFolderIsFile", [`path`]) }
+    public static func `projectsFolderLacksWork`(`tasks`: String) -> String { PhoneWords.format("projectsFolderLacksWork", [`tasks`]) }
+    public static func `projectsFolderMoveFirst`() -> String { PhoneWords.format("projectsFolderMoveFirst", []) }
     public static func `projectsFolderNotBundled`(`path`: String, `reason`: String) -> String { PhoneWords.format("projectsFolderNotBundled", [`path`, `reason`]) }
     public static func `projectsForgeAccountUpdate`(`name`: String) -> String { PhoneWords.format("projectsForgeAccountUpdate", [`name`]) }
     public static func `projectsHost`() -> String { PhoneWords.format("projectsHost", []) }
@@ -14967,8 +14971,12 @@ extension PhoneWords {
         "projectsAddressDiffers": [],
         "projectsAddressKept": [],
         "projectsContributionBuildLocally": ["count", "project"],
+        "projectsFolderCopyStranded": ["copy", "folder"],
+        "projectsFolderFollowed": ["count", "project"],
         "projectsFolderHoldsSignIns": ["path"],
         "projectsFolderIsFile": ["path"],
+        "projectsFolderLacksWork": ["tasks"],
+        "projectsFolderMoveFirst": [],
         "projectsFolderNotBundled": ["path", "reason"],
         "projectsForgeAccountUpdate": ["name"],
         "projectsHost": [],
@@ -20486,6 +20494,7 @@ extension PhoneWords {
         "projectSummaryWaiting": "count",
         "projectSummaryWorking": "count",
         "projectsContributionBuildLocally": "count",
+        "projectsFolderFollowed": "count",
         "projectsMoveAsks": "count",
         "projectsMoveAutomations": "count",
         "projectsMoveFileRules": "count",

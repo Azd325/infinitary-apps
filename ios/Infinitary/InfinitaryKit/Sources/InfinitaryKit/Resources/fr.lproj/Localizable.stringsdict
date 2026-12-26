@@ -3153,6 +3153,24 @@
       <string>%1$ld tâches de %2$@ se font désormais en local, sans demande de tirage.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ utilise désormais son dossier déplacé. %1$ld tâche ouverte l’a suivi.</string>
+      <key>many</key>
+      <string>%2$@ utilise désormais son dossier déplacé. %1$ld de tâches ouvertes l’ont suivi.</string>
+      <key>other</key>
+      <string>%2$@ utilise désormais son dossier déplacé. %1$ld tâches ouvertes l’ont suivi.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

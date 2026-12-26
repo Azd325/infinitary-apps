@@ -2286,7 +2286,7 @@
   "settingsProjectsFolderChoose": "Choisir un dossier",
   "settingsProjectsFolderChoosing": "Choix en cours...",
   "settingsProjectsFolderDefault": "par défaut",
-  "settingsProjectsFolderDescription": "Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches doivent être terminées ou écartées.",
+  "settingsProjectsFolderDescription": "Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches ouvertes le suivent.",
   "settingsProjectsFolderLabel": "Dossier du projet",
   "settingsProjectsFolderLine": "Les nouveaux projets vont dans",
   "settingsProjectsFolderPickerFailed": "Impossible d’ouvrir le sélecteur de dossier. Veuillez réessayer.",

@@ -252,6 +252,7 @@ A task bound for a computer that runs work still starts: the start's read of the
 A missing folder's repair works in the folder that held it, or the nearest folder above that exists, recorded as `in_place.started_in` so a resume opens there again (`nearestFolderAbove`).
 Each start opens a new conversation, so it reads the project's folder at the path the project names now and starts in it when it is there, dropping `started_in` (`InPlaceWork.inPlaceDir`, INF-757).
 Its brief has the crewmate find out why the folder is missing, clone it again into the same path only when it was deleted, and otherwise ask the captain on a card.
+For a folder that moved, that card offers its new place as the project's folder (`docs/fleet.md`, "Following a moved folder").
 A repair that never read a default branch reads it from the folder's own `origin/HEAD` when the minute's read comes round, so it closes once the folder is back, clean, on that branch and level with origin's.
 A project with no address has nothing to clone from and no origin to be level with: its brief has the crewmate add no remote, create no folder in the missing one's place and ask the captain on a card whatever it finds, and its repair closes once the folder is back and clean on its working branch or the branch it has checked out, with a line naming no origin (#1854, #1978).
 

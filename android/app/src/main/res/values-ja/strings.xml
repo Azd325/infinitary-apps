@@ -5161,8 +5161,14 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s のタスク%1$s件は、プルリクエストを作らずにローカルで作業するようになりました。</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">%1$s の作業コピーが属するプロジェクトのフォルダが %2$s にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="other">%2$s は移動先のフォルダを使うようになりました。未完了のタスク%1$s件も一緒に移りました。</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s にはアプリ自身のサインインやキーが含まれており、それらはコピーされません。含まないフォルダを指定してください。</string>
     <string name="projectsFolderIsFile">%1$s はフォルダではなくファイルです。プロジェクトのフォルダを指定してください。</string>
+    <string name="projectsFolderLacksWork">このフォルダには %1$s の作業が入っていないため、何も変更していません。プロジェクトの別のコピーではなく、移動したフォルダを選んでください。</string>
+    <string name="projectsFolderMoveFirst">先にプロジェクトのフォルダを移動してください。フォルダの設定を変えてもファイルは移動しません。</string>
     <string name="projectsFolderNotBundled">%1$s をバンドルできませんでした: %2$s。</string>
     <string name="projectsForgeAccountUpdate">コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、%1$s を更新する必要があります。</string>
     <string name="projectsHost">プロジェクトのホスト</string>
@@ -8690,7 +8696,7 @@
     <string name="settingsProjectsFolderChoose">フォルダを選択</string>
     <string name="settingsProjectsFolderChoosing">選択中...</string>
     <string name="settingsProjectsFolderDefault">既定</string>
-    <string name="settingsProjectsFolderDescription">先にフォルダを移動してから、新しい場所を入力してください。タスクはすべて完了または取りやめ済みである必要があります。</string>
+    <string name="settingsProjectsFolderDescription">先にフォルダを移動してから、新しい場所を入力してください。未完了のタスクも一緒に移ります。</string>
     <string name="settingsProjectsFolderLabel">プロジェクトのフォルダ</string>
     <string name="settingsProjectsFolderLine">新しいプロジェクトの保存先</string>
     <string name="settingsProjectsFolderPickerFailed">フォルダの選択画面を開けませんでした。もう一度お試しください。</string>

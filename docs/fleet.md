@@ -162,8 +162,8 @@ The first mate sees every project scope on attachment, after successful compacti
 Only the first mate judges scope fit; an explicit project wins and follow-ups stay with their work.
 
 Name changes keep the project's id, key, sequence and task history, and update its fleet index without moving its files.
-Folder changes point at an already moved, existing git folder, are refused while tasks are planned or working, and never move files.
-The app refuses a folder belonging to another managed project, or a new folder while the old one still exists.
+Folder changes point at an already moved, existing git folder and never move files; the project's open tasks come along ("Following a moved folder").
+The app refuses a folder belonging to another managed project, or a new folder while the old one still exists, whose only words are to move the folder first.
 Where it lives is the approved address, not whatever git currently says.
 The app notices a changed origin at startup and before starting a task, and proposes the exact address on the same card; no detection writes the registry or moves its API write fence.
 The address must still match git when the captain approves it, and a read failure never clears an address.
@@ -172,6 +172,44 @@ Removing the origin also chooses Local merge and returns Runs on to this compute
 A project with no approved address cannot choose Pull requests in Settings or through the first mate.
 The expanded Settings row offers Name, Scope, Folder and Where it lives with Save details, using the same dispatcher; its hosting field accepts the address the folder already points at rather than editing git configuration.
 How a project joined, its key and its workspace kind are provenance, not editable settings.
+
+### Following a moved folder
+
+Naming the place a project's folder moved to takes its tasks along (`saveFollowingFolder`, `src/core/dispatcher/projectFolder.ts`; #1808).
+Settings, the first mate's proposal and its card all save through it.
+
+- **Who stands in the way.**
+  Only a started task whose working copy is on the computer that keeps the record and whose work the new folder does not hold.
+  A task that waits, one whose copy is gone and one that works on another computer have nothing here to link, so they never do.
+- **What the folder must hold.**
+  Its git keeps the entry the copy's `.git` file names, and that entry is no other copy's.
+  The task's branch is there, and git reads the copy's commit and index through the entry (`heldLink`, `src/core/workspace/folderFollow.ts`).
+  When one copy fails, the change is refused naming each such task, and nothing on disk or in the record changes.
+- **What else comes along.**
+  A copy a closed task still keeps, because its work could not be saved at the close, is linked again too, so the next start can save it.
+  So is one left by a start cut short before the record named it.
+  One the folder does not hold stays as it is and holds nothing up.
+- **What changes on disk.**
+  Only links: `git worktree repair` in the new folder, then both ends of each copy's submodules, which git leaves alone.
+  A copy keeps its place, commit, branch, index, files and any rebase or merge under way.
+  Git also repairs copies the repository lists that have become another project's, so those links are put back.
+  Every started task's copy is then read from its own folder, and one that does not read puts every link file back byte for byte.
+- **What changes in the record.**
+  The project's folder and the folder on every task that names the old one, open and closed, in one write and in the project's own spelling (`TaskService.followFolder`).
+  When that write fails, the links are put back too.
+  A stop between the links and the write leaves links that already work, and naming the folder again does both.
+- **Crewmates at work.**
+  One in a working copy of its own goes on, a running turn included, since its folder never moved.
+  One that works in the project's folder itself lets its session go after the turn it is in (`CrewSessionPlacement.followFolder`).
+  Its next message opens the same conversation in the new place; `docs/claude-client.md` says how Claude's client finds it there.
+- **What it says.**
+  One Activity line with the project and how many open tasks came along, in place of the line a folder change otherwise writes (`src/core/dispatcher/catalogDispatch.ts`).
+  A project with no open task keeps that ordinary line.
+  The missing folder's own repair is one of the tasks that come along, and closes itself at the minute's next read that finds the new folder clean and current.
+
+A folder put back from an older backup holds the same links with older commits, so it cannot be told from the folder that moved unless it lacks a commit a copy is on.
+A start that finds the task's copy naming a repository that is gone refuses in words naming both (`worktreePlace`'s `stranded`).
+It never clears that copy: git reads it as no repository while its work is all there.
 
 ## Decision cards
 

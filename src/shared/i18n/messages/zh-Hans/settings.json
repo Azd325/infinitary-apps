@@ -2186,7 +2186,7 @@
   "settingsProjectsFolderChoose": "选择文件夹",
   "settingsProjectsFolderChoosing": "正在选择...",
   "settingsProjectsFolderDefault": "默认",
-  "settingsProjectsFolderDescription": "先移动文件夹，再输入它的新位置。它的任务必须已完成或已放弃。",
+  "settingsProjectsFolderDescription": "先移动文件夹，再输入它的新位置。未完成的任务会随之转移。",
   "settingsProjectsFolderLabel": "项目文件夹",
   "settingsProjectsFolderLine": "新项目存放在",
   "settingsProjectsFolderPickerFailed": "无法打开文件夹选择器。请重试。",

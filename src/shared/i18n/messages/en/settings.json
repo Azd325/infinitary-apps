@@ -2236,7 +2236,7 @@
   "settingsProjectsFolderChoose": "Choose folder",
   "settingsProjectsFolderChoosing": "Choosing...",
   "settingsProjectsFolderDefault": "default",
-  "settingsProjectsFolderDescription": "Move the folder first, then enter its new location. Its tasks must be finished or dropped.",
+  "settingsProjectsFolderDescription": "Move the folder first, then enter its new location. Its open tasks come with it.",
   "settingsProjectsFolderLabel": "Project folder",
   "settingsProjectsFolderLine": "New projects go in",
   "settingsProjectsFolderPickerFailed": "Could not open the folder picker. Please try again.",

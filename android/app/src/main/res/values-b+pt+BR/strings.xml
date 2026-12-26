@@ -5511,8 +5511,16 @@
         <item quantity="many">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
         <item quantity="other">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">A cópia de trabalho em %1$s pertence a uma pasta de projeto que não está mais em %2$s, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">%2$s agora usa a pasta movida. %1$s tarefa aberta foi junto.</item>
+        <item quantity="many">%2$s agora usa a pasta movida. %1$s tarefas abertas foram junto.</item>
+        <item quantity="other">%2$s agora usa a pasta movida. %1$s tarefas abertas foram junto.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s contém logins ou chaves do próprio app, que nunca são copiados: indique uma pasta que não os contenha.</string>
     <string name="projectsFolderIsFile">%1$s é um arquivo, não uma pasta: indique a pasta do projeto.</string>
+    <string name="projectsFolderLacksWork">Esta pasta não contém o trabalho de %1$s, então nada mudou. Escolha a pasta que foi movida, não outra cópia do projeto.</string>
+    <string name="projectsFolderMoveFirst">Mova a pasta do projeto primeiro; mudar a pasta aqui nunca move arquivos.</string>
     <string name="projectsFolderNotBundled">Não foi possível empacotar %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s precisa ser atualizado antes de poder trabalhar em um projeto que usa uma de várias contas no host de código dele.</string>
     <string name="projectsHost">o host do projeto</string>
@@ -9270,7 +9278,7 @@
     <string name="settingsProjectsFolderChoose">Escolher pasta</string>
     <string name="settingsProjectsFolderChoosing">Escolhendo...</string>
     <string name="settingsProjectsFolderDefault">padrão</string>
-    <string name="settingsProjectsFolderDescription">Mova a pasta primeiro e depois informe o novo local. As tarefas dele precisam estar concluídas ou descartadas.</string>
+    <string name="settingsProjectsFolderDescription">Mova a pasta primeiro e depois informe o novo local. As tarefas abertas vão junto.</string>
     <string name="settingsProjectsFolderLabel">Pasta do projeto</string>
     <string name="settingsProjectsFolderLine">Novos projetos vão para</string>
     <string name="settingsProjectsFolderPickerFailed">Não foi possível abrir o seletor de pastas. Tente de novo.</string>

@@ -6036,8 +6036,19 @@
         <item quantity="many">%1$s مهمةً في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
         <item quantity="other">%1$s مهمة في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">نسخة العمل في %1$s تابعة لمجلد مشروع لم يعد في %2$s، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="zero">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>
+        <item quantity="one">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>
+        <item quantity="two">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>
+        <item quantity="few">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهام مفتوحة.</item>
+        <item quantity="many">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>
+        <item quantity="other">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">يحوي %1$s عمليات تسجيل الدخول أو المفاتيح الخاصة بالتطبيق، وهي لا تُنسخ أبدًا: سمِّ مجلدًا لا يحويها.</string>
     <string name="projectsFolderIsFile">‏%1$s ملف وليس مجلدًا: سمِّ مجلد المشروع.</string>
+    <string name="projectsFolderLacksWork">لا يحتوي هذا المجلد على عمل %1$s، لذلك لم يتغير شيء. اختر المجلد الذي نُقل، لا نسخة أخرى من المشروع.</string>
+    <string name="projectsFolderMoveFirst">انقل مجلد المشروع أولًا؛ تغيير مجلده هنا لا ينقل الملفات أبدًا.</string>
     <string name="projectsFolderNotBundled">تعذّر تجميع %1$s: %2$s.</string>
     <string name="projectsForgeAccountUpdate">يجب تحديث %1$s قبل أن يتمكن من العمل على مشروع يستخدم أحد عدة حسابات على مستضيف الشيفرة الخاص به.</string>
     <string name="projectsHost">مستضيف المشروع</string>
@@ -10140,7 +10151,7 @@
     <string name="settingsProjectsFolderChoose">اختيار مجلد</string>
     <string name="settingsProjectsFolderChoosing">جارٍ الاختيار...</string>
     <string name="settingsProjectsFolderDefault">افتراضي</string>
-    <string name="settingsProjectsFolderDescription">انقل المجلد أولًا، ثم أدخل موقعه الجديد. يجب أن تكون مهامه منتهية أو مُسقطة.</string>
+    <string name="settingsProjectsFolderDescription">انقل المجلد أولًا، ثم أدخل موقعه الجديد. تنتقل مهامه المفتوحة معه.</string>
     <string name="settingsProjectsFolderLabel">مجلد المشروع</string>
     <string name="settingsProjectsFolderLine">توضع المشاريع الجديدة في</string>
     <string name="settingsProjectsFolderPickerFailed">تعذّر فتح منتقي المجلدات. يُرجى المحاولة مجددًا.</string>

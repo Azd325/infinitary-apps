@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "存放庫";
 "projectsAddressDiffers" = "應用程式在此專案的資料夾中發現了與已儲存位址不同的位址。";
 "projectsAddressKept" = "在你套用此變更之前，專案會保留已儲存的位址。";
+"projectsFolderCopyStranded" = "%1$@ 的工作副本屬於一個已不在 %2$@ 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。";
 "projectsFolderHoldsSignIns" = "%1$@ 包含應用程式自己的登入資訊或金鑰，這些永遠不會被複製：請指定不含它們的資料夾。";
 "projectsFolderIsFile" = "%1$@ 是檔案，不是資料夾：請指定專案的資料夾。";
+"projectsFolderLacksWork" = "這個資料夾不含 %1$@ 的工作，因此沒有任何變更。請選擇移動後的那個資料夾，而不是專案的另一份副本。";
+"projectsFolderMoveFirst" = "請先移動專案的資料夾；變更它的資料夾從不移動檔案。";
 "projectsFolderNotBundled" = "無法打包 %1$@：%2$@。";
 "projectsForgeAccountUpdate" = "必須先更新 %1$@，它才能處理在程式碼主機上使用多個帳號之一的專案。";
 "projectsHost" = "專案的主機";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "選擇資料夾";
 "settingsProjectsFolderChoosing" = "正在選擇…";
 "settingsProjectsFolderDefault" = "預設";
-"settingsProjectsFolderDescription" = "先移動資料夾，再輸入它的新位置。它的任務必須已完成或已放棄。";
+"settingsProjectsFolderDescription" = "先移動資料夾，再輸入它的新位置。未完成的任務會隨之轉移。";
 "settingsProjectsFolderLabel" = "專案資料夾";
 "settingsProjectsFolderLine" = "新專案存放在";
 "settingsProjectsFolderPickerFailed" = "無法開啟資料夾選擇器。請再試一次。";

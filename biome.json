@@ -836,6 +836,8 @@
         "!src/core/workspace/sharedFiles.bounded.test.ts",
         "!src/core/workspace/takeBackCopy.bounded.test.ts",
         "!src/core/workspace/detachedReviewCopy.bounded.test.ts",
+        "!src/core/workspace/folderFollow.bounded.test.ts",
+        "!src/core/dispatcher/projectFolder.integration.test.ts",
         "!src/core/workspace/unmergedWork.bounded.test.ts",
         "!src/core/workspace/unmarkedBranch.bounded.test.ts",
         "!src/core/workspace/workMove.test.ts",

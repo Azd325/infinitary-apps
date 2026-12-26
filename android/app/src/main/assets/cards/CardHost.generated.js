@@ -136230,6 +136230,176 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} tasks in ${project} now build locally, without a pull request.`;
     }
   }
+  function projectsFolderCopyStranded(input2) {
+    const copy = input2.copy;
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخة العمل في ${copy} تابعة لمجلد مشروع لم يعد في ${folder}، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.`;
+      case "cs":
+        return `Pracovní kopie ${copy} patří ke složce projektu, která už není na místě ${folder}, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.`;
+      case "de":
+        return `Die Arbeitskopie unter ${copy} gehört zu einem Projektordner, der nicht mehr unter ${folder} liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.`;
+      case "es":
+        return `La copia de trabajo en ${copy} pertenece a una carpeta de proyecto que ya no está en ${folder}, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.`;
+      case "fr":
+        return `La copie de travail dans ${copy} appartient à un dossier de projet qui n’est plus dans ${folder}, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.`;
+      case "ja":
+        return `${copy} の作業コピーが属するプロジェクトのフォルダが ${folder} にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。`;
+      case "ko":
+        return `${copy}에 있는 작업 사본의 프로젝트 폴더가 더 이상 ${folder}에 없어서 그대로 두었어요. 폴더를 옮겼다면 설정 → 프로젝트에서 새 위치를 입력하세요.`;
+      case "pl":
+        return `Kopia robocza ${copy} należy do folderu projektu, którego nie ma już pod ścieżką ${folder}, więc pozostała bez zmian. Jeśli folder został przeniesiony, podaj jego nowe położenie w Ustawienia → Projekty.`;
+      case "pt-BR":
+        return `A cópia de trabalho em ${copy} pertence a uma pasta de projeto que não está mais em ${folder}, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.`;
+      case "ru":
+        return `Рабочая копия ${copy} принадлежит папке проекта, которой больше нет по пути ${folder}, поэтому она оставлена как есть. Если папку переместили, укажите её новое расположение в разделе «Настройки → Проекты».`;
+      case "vi":
+        return `Bản sao làm việc tại ${copy} thuộc về một thư mục dự án không còn ở ${folder}, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.`;
+      case "zh-Hans":
+        return `${copy} 处的工作副本属于一个已不在 ${folder} 的项目文件夹，因此保持原样。如果文件夹已移动，请在“设置 → 项目”中输入它的新位置。`;
+      case "zh-Hant":
+        return `${copy} 的工作副本屬於一個已不在 ${folder} 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。`;
+      case "en-XA":
+        return `[Ţĥé ŵöŕķîñĝ çöþý áţ ${copy} ƀéļöñĝš ţö á þŕöĵéçţ ƒöļðéŕ ţĥáţ îš ñö ļöñĝéŕ áţ ${folder}, šö îţ ŵáš ļéƒţ áš îţ îš. Îƒ ţĥé ƒöļðéŕ ɱöṽéð, éñţéŕ îţš ñéŵ ļöçáţîöñ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The working copy at ‬${copy}‮ belongs to a project folder that is no longer at ‬${folder}‮, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.‬`;
+    }
+    return `The working copy at ${copy} belongs to a project folder that is no longer at ${folder}, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.`;
+  }
+  function projectsFolderFollowed(input2) {
+    const count = formatNumber(input2.count);
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          case "one":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          case "two":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          case "few":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهام مفتوحة.`;
+          case "many":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          default:
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Projekt ${project} teď používá přesunutou složku. Přešel s ní ${count} otevřený úkol.`;
+          case "few":
+            return `Projekt ${project} teď používá přesunutou složku. Přešly s ní ${count} otevřené úkoly.`;
+          case "many":
+            return `Projekt ${project} teď používá přesunutou složku. Přešlo s ní ${count} otevřeného úkolu.`;
+          default:
+            return `Projekt ${project} teď používá přesunutou složku. Přešlo s ní ${count} otevřených úkolů.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} nutzt jetzt den verschobenen Ordner. ${count} offene Aufgabe ist mitgekommen.`;
+          default:
+            return `${project} nutzt jetzt den verschobenen Ordner. ${count} offene Aufgaben sind mitgekommen.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} ya usa su carpeta movida. ${count} tarea abierta vino con ella.`;
+          case "many":
+            return `${project} ya usa su carpeta movida. ${count} de tareas abiertas vinieron con ella.`;
+          default:
+            return `${project} ya usa su carpeta movida. ${count} tareas abiertas vinieron con ella.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} utilise désormais son dossier déplacé. ${count} tâche ouverte l’a suivi.`;
+          case "many":
+            return `${project} utilise désormais son dossier déplacé. ${count} de tâches ouvertes l’ont suivi.`;
+          default:
+            return `${project} utilise désormais son dossier déplacé. ${count} tâches ouvertes l’ont suivi.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} は移動先のフォルダを使うようになりました。未完了のタスク${count}件も一緒に移りました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project}은(는) 이제 옮긴 폴더를 사용해요. 열린 작업 ${count}개도 함께 옮겨졌어요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwarte zadanie.`;
+          case "few":
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszły ${count} otwarte zadania.`;
+          case "many":
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwartych zadań.`;
+          default:
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwartego zadania.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} agora usa a pasta movida. ${count} tarefa aberta foi junto.`;
+          case "many":
+            return `${project} agora usa a pasta movida. ${count} tarefas abertas foram junto.`;
+          default:
+            return `${project} agora usa a pasta movida. ${count} tarefas abertas foram junto.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешла ${count} открытая задача.`;
+          case "few":
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешли ${count} открытые задачи.`;
+          case "many":
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешли ${count} открытых задач.`;
+          default:
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешло ${count} открытой задачи.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} hiện dùng thư mục đã di chuyển. ${count} tác vụ đang mở đi cùng.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} 现在使用移动后的文件夹。${count} 项未完成的任务随之转移。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} 現在使用移動後的資料夾。${count} 項未完成的任務隨之轉移。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${project} ñöŵ ûšéš îţš ɱöṽéð ƒöļðéŕ. ${count} öþéñ ţášķ çáɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${project} ñöŵ ûšéš îţš ɱöṽéð ƒöļðéŕ. ${count} öþéñ ţášķš çáɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${project}‮ now uses its moved folder. ‬${count}‮ open task came with it.‬`;
+          default:
+            return `${project}‮ now uses its moved folder. ‬${count}‮ open tasks came with it.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${project} now uses its moved folder. ${count} open task came with it.`;
+      default:
+        return `${project} now uses its moved folder. ${count} open tasks came with it.`;
+    }
+  }
   function projectsFolderHoldsSignIns(input2) {
     const path = input2.path;
     switch (currentLanguage()) {
@@ -136301,6 +136471,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${path}‮ is a file, not a folder: name the project's folder.‬`;
     }
     return `${path} is a file, not a folder: name the project's folder.`;
+  }
+  function projectsFolderLacksWork(input2) {
+    const tasks = input2.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتوي هذا المجلد على عمل ${tasks}، لذلك لم يتغير شيء. اختر المجلد الذي نُقل، لا نسخة أخرى من المشروع.`;
+      case "cs":
+        return `Tato složka neobsahuje práci z úkolů: ${tasks}, takže se nic nezměnilo. Vyberte složku, která se přesunula, ne jinou kopii projektu.`;
+      case "de":
+        return `Dieser Ordner enthält die Arbeit von ${tasks} nicht, daher wurde nichts geändert. Wähle den verschobenen Ordner, nicht eine andere Kopie des Projekts.`;
+      case "es":
+        return `Esta carpeta no contiene el trabajo de ${tasks}, así que nada cambió. Elige la carpeta que se movió, no otra copia del proyecto.`;
+      case "fr":
+        return `Ce dossier ne contient pas le travail de ${tasks}, donc rien n’a changé. Choisissez le dossier qui a été déplacé, pas une autre copie du projet.`;
+      case "ja":
+        return `このフォルダには ${tasks} の作業が入っていないため、何も変更していません。プロジェクトの別のコピーではなく、移動したフォルダを選んでください。`;
+      case "ko":
+        return `이 폴더에는 ${tasks}의 작업 내용이 없어서 아무것도 바꾸지 않았어요. 프로젝트의 다른 사본이 아니라 옮긴 폴더를 선택하세요.`;
+      case "pl":
+        return `Ten folder nie zawiera pracy z zadań: ${tasks}, więc nic się nie zmieniło. Wybierz folder, który został przeniesiony, a nie inną kopię projektu.`;
+      case "pt-BR":
+        return `Esta pasta não contém o trabalho de ${tasks}, então nada mudou. Escolha a pasta que foi movida, não outra cópia do projeto.`;
+      case "ru":
+        return `В этой папке нет работы по задачам: ${tasks}, поэтому ничего не изменилось. Выберите папку, которую переместили, а не другую копию проекта.`;
+      case "vi":
+        return `Thư mục này không chứa công việc của ${tasks}, nên không có gì thay đổi. Hãy chọn thư mục đã được di chuyển, không phải một bản sao khác của dự án.`;
+      case "zh-Hans":
+        return `此文件夹不包含 ${tasks} 的工作，因此没有任何更改。请选择移动后的那个文件夹，而不是项目的另一份副本。`;
+      case "zh-Hant":
+        return `這個資料夾不含 ${tasks} 的工作，因此沒有任何變更。請選擇移動後的那個資料夾，而不是專案的另一份副本。`;
+      case "en-XA":
+        return `[Ţĥîš ƒöļðéŕ ðöéš ñöţ ĥöļð ţĥé ŵöŕķ öƒ ${tasks}, šö ñöţĥîñĝ çĥáñĝéð. Çĥööšé ţĥé ƒöļðéŕ ţĥáţ ɱöṽéð, ñöţ áñöţĥéŕ çöþý öƒ ţĥé þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This folder does not hold the work of ‬${tasks}‮, so nothing changed. Choose the folder that moved, not another copy of the project.‬`;
+    }
+    return `This folder does not hold the work of ${tasks}, so nothing changed. Choose the folder that moved, not another copy of the project.`;
+  }
+  function projectsFolderMoveFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انقل مجلد المشروع أولًا؛ تغيير مجلده هنا لا ينقل الملفات أبدًا.`;
+      case "cs":
+        return `Nejdřív přesuňte složku projektu; změna složky tady nikdy nepřesouvá soubory.`;
+      case "de":
+        return `Verschieb zuerst den Ordner des Projekts; hier den Ordner zu ändern verschiebt nie Dateien.`;
+      case "es":
+        return `Primero mueve la carpeta del proyecto; cambiar su carpeta aquí nunca mueve archivos.`;
+      case "fr":
+        return `Déplacez d’abord le dossier du projet ; changer son dossier ici ne déplace jamais de fichiers.`;
+      case "ja":
+        return `先にプロジェクトのフォルダを移動してください。フォルダの設定を変えてもファイルは移動しません。`;
+      case "ko":
+        return `먼저 프로젝트 폴더를 옮기세요. 폴더 설정을 바꿔도 파일은 옮겨지지 않아요.`;
+      case "pl":
+        return `Najpierw przenieś folder projektu; zmiana folderu tutaj nigdy nie przenosi plików.`;
+      case "pt-BR":
+        return `Mova a pasta do projeto primeiro; mudar a pasta aqui nunca move arquivos.`;
+      case "ru":
+        return `Сначала переместите папку проекта: изменение папки здесь никогда не перемещает файлы.`;
+      case "vi":
+        return `Hãy di chuyển thư mục của dự án trước; đổi thư mục ở đây không bao giờ di chuyển tệp.`;
+      case "zh-Hans":
+        return `请先移动项目的文件夹；更改它的文件夹从不移动文件。`;
+      case "zh-Hant":
+        return `請先移動專案的資料夾；變更它的資料夾從不移動檔案。`;
+      case "en-XA":
+        return `[Ṁöṽé ţĥé þŕöĵéçţ'š ƒöļðéŕ ƒîŕšţ; çĥáñĝîñĝ îţš ƒöļðéŕ ñéṽéŕ ɱöṽéš ƒîļéš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move the project's folder first; changing its folder never moves files.‬`;
+    }
+    return `Move the project's folder first; changing its folder never moves files.`;
   }
   function projectsFolderNotBundled(input2) {
     const path = input2.path;
@@ -264527,37 +264768,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsFolderDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `انقل المجلد أولًا، ثم أدخل موقعه الجديد. يجب أن تكون مهامه منتهية أو مُسقطة.`;
+        return `انقل المجلد أولًا، ثم أدخل موقعه الجديد. تنتقل مهامه المفتوحة معه.`;
       case "cs":
-        return `Nejdřív složku přesuňte, potom zadejte její nové umístění. Úkoly projektu musí být dokončené nebo vzdané.`;
+        return `Nejdřív složku přesuňte, potom zadejte její nové umístění. Otevřené úkoly přejdou s ní.`;
       case "de":
-        return `Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine Aufgaben müssen fertig oder aufgegeben sein.`;
+        return `Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine offenen Aufgaben kommen mit.`;
       case "es":
-        return `Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas deben estar terminadas o abandonadas.`;
+        return `Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas abiertas vienen con ella.`;
       case "fr":
-        return `Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches doivent être terminées ou écartées.`;
+        return `Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches ouvertes le suivent.`;
       case "ja":
-        return `先にフォルダを移動してから、新しい場所を入力してください。タスクはすべて完了または取りやめ済みである必要があります。`;
+        return `先にフォルダを移動してから、新しい場所を入力してください。未完了のタスクも一緒に移ります。`;
       case "ko":
-        return `먼저 폴더를 옮긴 다음 새 위치를 입력하세요. 이 프로젝트의 작업은 모두 끝났거나 중단된 상태여야 해요.`;
+        return `먼저 폴더를 옮긴 다음 새 위치를 입력하세요. 열린 작업도 함께 옮겨져요.`;
       case "pl":
-        return `Najpierw przenieś folder, a potem podaj jego nowe położenie. Zadania projektu muszą być ukończone lub porzucone.`;
+        return `Najpierw przenieś folder, a potem podaj jego nowe położenie. Otwarte zadania przejdą razem z nim.`;
       case "pt-BR":
-        return `Mova a pasta primeiro e depois informe o novo local. As tarefas dele precisam estar concluídas ou descartadas.`;
+        return `Mova a pasta primeiro e depois informe o novo local. As tarefas abertas vão junto.`;
       case "ru":
-        return `Сначала переместите папку, затем укажите её новое расположение. Задачи проекта должны быть завершены или сняты.`;
+        return `Сначала переместите папку, затем укажите её новое расположение. Открытые задачи перейдут вместе с ней.`;
       case "vi":
-        return `Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ của dự án phải đã hoàn tất hoặc bị bỏ qua.`;
+        return `Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ đang mở sẽ đi cùng.`;
       case "zh-Hans":
-        return `先移动文件夹，再输入它的新位置。它的任务必须已完成或已放弃。`;
+        return `先移动文件夹，再输入它的新位置。未完成的任务会随之转移。`;
       case "zh-Hant":
-        return `先移動資料夾，再輸入它的新位置。它的任務必須已完成或已放棄。`;
+        return `先移動資料夾，再輸入它的新位置。未完成的任務會隨之轉移。`;
       case "en-XA":
-        return `[Ṁöṽé ţĥé ƒöļðéŕ ƒîŕšţ, ţĥéñ éñţéŕ îţš ñéŵ ļöçáţîöñ. Îţš ţášķš ɱûšţ ƀé ƒîñîšĥéð öŕ ðŕöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁöṽé ţĥé ƒöļðéŕ ƒîŕšţ, ţĥéñ éñţéŕ îţš ñéŵ ļöçáţîöñ. Îţš öþéñ ţášķš çöɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Move the folder first, then enter its new location. Its tasks must be finished or dropped.‬`;
+        return `‮Move the folder first, then enter its new location. Its open tasks come with it.‬`;
     }
-    return `Move the folder first, then enter its new location. Its tasks must be finished or dropped.`;
+    return `Move the folder first, then enter its new location. Its open tasks come with it.`;
   }
   function settingsProjectsFolderLabel() {
     switch (currentLanguage()) {
@@ -346543,8 +346784,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsAddressDiffers,
     projectsAddressKept,
     projectsContributionBuildLocally,
+    projectsFolderCopyStranded,
+    projectsFolderFollowed,
     projectsFolderHoldsSignIns,
     projectsFolderIsFile,
+    projectsFolderLacksWork,
+    projectsFolderMoveFirst,
     projectsFolderNotBundled,
     projectsForgeAccountUpdate,
     projectsHost,
@@ -355281,8 +355526,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsAddressDiffers": [],
     "projectsAddressKept": [],
     "projectsContributionBuildLocally": ["count", "project"],
+    "projectsFolderCopyStranded": ["copy", "folder"],
+    "projectsFolderFollowed": ["count", "project"],
     "projectsFolderHoldsSignIns": ["path"],
     "projectsFolderIsFile": ["path"],
+    "projectsFolderLacksWork": ["tasks"],
+    "projectsFolderMoveFirst": [],
     "projectsFolderNotBundled": ["path", "reason"],
     "projectsForgeAccountUpdate": ["name"],
     "projectsHost": [],

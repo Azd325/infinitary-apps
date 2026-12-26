@@ -5336,8 +5336,15 @@
         <item quantity="one">%1$s task in %2$s now builds locally, without a pull request.</item>
         <item quantity="other">%1$s tasks in %2$s now build locally, without a pull request.</item>
     </plurals>
+    <string name="projectsFolderCopyStranded">The working copy at %1$s belongs to a project folder that is no longer at %2$s, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.</string>
+    <plurals name="projectsFolderFollowed">
+        <item quantity="one">%2$s now uses its moved folder. %1$s open task came with it.</item>
+        <item quantity="other">%2$s now uses its moved folder. %1$s open tasks came with it.</item>
+    </plurals>
     <string name="projectsFolderHoldsSignIns">%1$s holds the app\'s own sign-ins or keys, which are never copied: name a folder that does not hold them.</string>
     <string name="projectsFolderIsFile">%1$s is a file, not a folder: name the project\'s folder.</string>
+    <string name="projectsFolderLacksWork">This folder does not hold the work of %1$s, so nothing changed. Choose the folder that moved, not another copy of the project.</string>
+    <string name="projectsFolderMoveFirst">Move the project\'s folder first; changing its folder never moves files.</string>
     <string name="projectsFolderNotBundled">%1$s could not be bundled: %2$s.</string>
     <string name="projectsForgeAccountUpdate">%1$s must be updated before it can work on a project that uses one of several accounts on its code host.</string>
     <string name="projectsHost">the project\'s host</string>
@@ -8980,7 +8987,7 @@
     <string name="settingsProjectsFolderChoose">Choose folder</string>
     <string name="settingsProjectsFolderChoosing">Choosing...</string>
     <string name="settingsProjectsFolderDefault">default</string>
-    <string name="settingsProjectsFolderDescription">Move the folder first, then enter its new location. Its tasks must be finished or dropped.</string>
+    <string name="settingsProjectsFolderDescription">Move the folder first, then enter its new location. Its open tasks come with it.</string>
     <string name="settingsProjectsFolderLabel">Project folder</string>
     <string name="settingsProjectsFolderLine">New projects go in</string>
     <string name="settingsProjectsFolderPickerFailed">Could not open the folder picker. Please try again.</string>

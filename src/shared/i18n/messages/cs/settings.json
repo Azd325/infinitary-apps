@@ -2336,7 +2336,7 @@
   "settingsProjectsFolderChoose": "Vybrat složku",
   "settingsProjectsFolderChoosing": "Vybírání…",
   "settingsProjectsFolderDefault": "výchozí",
-  "settingsProjectsFolderDescription": "Nejdřív složku přesuňte, potom zadejte její nové umístění. Úkoly projektu musí být dokončené nebo vzdané.",
+  "settingsProjectsFolderDescription": "Nejdřív složku přesuňte, potom zadejte její nové umístění. Otevřené úkoly přejdou s ní.",
   "settingsProjectsFolderLabel": "Složka projektu",
   "settingsProjectsFolderLine": "Nové projekty se ukládají do",
   "settingsProjectsFolderPickerFailed": "Výběr složky se nepodařilo otevřít. Zkuste to prosím znovu.",

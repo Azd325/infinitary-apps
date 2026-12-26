@@ -4633,8 +4633,11 @@
 "projectSummaryRepositories" = "المستودعات";
 "projectsAddressDiffers" = "وجد التطبيق في مجلد هذا المشروع عنوانًا مختلفًا عن العنوان الذي حفظه.";
 "projectsAddressKept" = "حتى تطبّق التغيير، يحتفظ المشروع بعنوانه المحفوظ.";
+"projectsFolderCopyStranded" = "نسخة العمل في %1$@ تابعة لمجلد مشروع لم يعد في %2$@، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.";
 "projectsFolderHoldsSignIns" = "يحوي %1$@ عمليات تسجيل الدخول أو المفاتيح الخاصة بالتطبيق، وهي لا تُنسخ أبدًا: سمِّ مجلدًا لا يحويها.";
 "projectsFolderIsFile" = "‏%1$@ ملف وليس مجلدًا: سمِّ مجلد المشروع.";
+"projectsFolderLacksWork" = "لا يحتوي هذا المجلد على عمل %1$@، لذلك لم يتغير شيء. اختر المجلد الذي نُقل، لا نسخة أخرى من المشروع.";
+"projectsFolderMoveFirst" = "انقل مجلد المشروع أولًا؛ تغيير مجلده هنا لا ينقل الملفات أبدًا.";
 "projectsFolderNotBundled" = "تعذّر تجميع %1$@: %2$@.";
 "projectsForgeAccountUpdate" = "يجب تحديث %1$@ قبل أن يتمكن من العمل على مشروع يستخدم أحد عدة حسابات على مستضيف الشيفرة الخاص به.";
 "projectsHost" = "مستضيف المشروع";
@@ -7817,7 +7820,7 @@
 "settingsProjectsFolderChoose" = "اختيار مجلد";
 "settingsProjectsFolderChoosing" = "جارٍ الاختيار...";
 "settingsProjectsFolderDefault" = "افتراضي";
-"settingsProjectsFolderDescription" = "انقل المجلد أولًا، ثم أدخل موقعه الجديد. يجب أن تكون مهامه منتهية أو مُسقطة.";
+"settingsProjectsFolderDescription" = "انقل المجلد أولًا، ثم أدخل موقعه الجديد. تنتقل مهامه المفتوحة معه.";
 "settingsProjectsFolderLabel" = "مجلد المشروع";
 "settingsProjectsFolderLine" = "توضع المشاريع الجديدة في";
 "settingsProjectsFolderPickerFailed" = "تعذّر فتح منتقي المجلدات. يُرجى المحاولة مجددًا.";

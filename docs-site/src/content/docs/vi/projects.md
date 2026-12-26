@@ -116,6 +116,18 @@ Các tác vụ của nó đi cùng, và mọi tác vụ đều giữ nguyên mã
 Một dự án không còn kho lưu trữ nào sẽ rời khỏi danh sách: các tác vụ còn lại, nhãn và các tự động hóa của nó gia nhập dự án kia, và mã của nó không bao giờ được dùng lại.
 Để kết hợp hai dự án, hãy chuyển các kho lưu trữ của dự án này sang dự án kia.
 
+## Di chuyển thư mục của một dự án {#move-a-projects-folder}
+
+Một dự án có thể đi theo thư mục của nó đến vị trí mới trên máy tính nơi thuyền phó của bạn ở.
+
+1. Trước tiên, hãy tự di chuyển hoặc đổi tên thư mục.
+   Việc thay đổi trong Cài đặt không bao giờ di chuyển tệp.
+2. Mở dự án trong **Cài đặt → Dự án** và nhập vị trí mới vào **Thư mục**.
+3. Nhấn **Lưu chi tiết**.
+
+Các tác vụ đang mở sẽ đi cùng, kèm các commit và những chỉnh sửa chưa commit, và một thủy thủ đang làm dở vẫn làm tiếp.
+Hãy nhập thư mục đã di chuyển, không phải một bản sao khác của dự án: nếu thư mục không chứa công việc của một tác vụ đã bắt đầu, Infinitary sẽ nêu tên tác vụ đó và không thay đổi gì.
+
 ## Nhãn {#tags}
 
 Mỗi dự án giữ danh sách nhãn riêng, chẳng hạn bug, feature hoặc idea.

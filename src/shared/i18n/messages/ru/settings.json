@@ -2336,7 +2336,7 @@
   "settingsProjectsFolderChoose": "Выбрать папку",
   "settingsProjectsFolderChoosing": "Выбор…",
   "settingsProjectsFolderDefault": "по умолчанию",
-  "settingsProjectsFolderDescription": "Сначала переместите папку, затем укажите её новое расположение. Задачи проекта должны быть завершены или сняты.",
+  "settingsProjectsFolderDescription": "Сначала переместите папку, затем укажите её новое расположение. Открытые задачи перейдут вместе с ней.",
   "settingsProjectsFolderLabel": "Папка проекта",
   "settingsProjectsFolderLine": "Новые проекты создаются в",
   "settingsProjectsFolderPickerFailed": "Не удалось открыть окно выбора папки. Попробуйте снова.",
