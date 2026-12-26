@@ -668,6 +668,11 @@ export class TaskService {
     return this.writer.store.shapes.movingOffComputer(computerId);
   }
 
+  /** The tasks with a copy of their folder on a computer they left (`TaskOwnedShapeStore.withLeftCopies`). */
+  withLeftCopies(): string[] {
+    return this.writer.store.shapes.withLeftCopies();
+  }
+
   /** Closed plans whose declared chain was never filed nor reminded of. */
   listUnfiledPlans(): TaskRecord[] {
     return this.writer.store.listUnfiledPlans();

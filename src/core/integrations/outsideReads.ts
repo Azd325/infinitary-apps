@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
+import type { LeftCopy } from "./leftCopies";
 
 /**
  * Where fenced words from outside went, and when (INF-952;
@@ -31,6 +32,8 @@ const fileSchema = z.object({
   deleteBefore: z.number().nullable(),
   /** Each kind's last delete by its label, from a removed row or a delete naming the kind: its words read before it are due. */
   deleteBeforeOf: z.record(z.string().min(1).max(64), z.number()).default({}),
+  /** The copies of task folders on computers their tasks left (`LeftCopy`) that `hours` and `files` already follow, by key. */
+  left: z.array(z.string()).default([]),
   /** Each conversation's hours (`at / READ_HOUR_MS`, floored) that hold words not yet replaced. */
   hours: z.record(z.string().min(1).max(64), z.array(z.number().int().nonnegative())),
   /** Each task's files from outside in its hand-over folder: kept name, its kind's label, and when. */
@@ -136,6 +139,37 @@ export class OutsideReads {
     this.write();
   }
 
+  /**
+   * Copies of a task's folder on computers it left are read as conversations
+   * of their own from here on, each starting with every hour and file still
+   * listed for the task. Hour 0 with them has the first read take the whole
+   * copy: what a version that followed none settled for the task may be due there.
+   */
+  followLeft(copies: readonly LeftCopy[]): void {
+    const fresh = copies.filter(({ key }) => !this.state.left.includes(key));
+    if (fresh.length === 0) return;
+    for (const { key, taskId } of fresh) {
+      this.state.hours[key] = [...new Set([0, ...(this.state.hours[taskId] ?? [])])];
+      const files = this.state.files[taskId];
+      if (files) this.state.files[key] = [...files];
+    }
+    this.state.left.push(...fresh.map(({ key }) => key));
+    this.write();
+  }
+
+  /** Every followed copy not in `copies` is gone from its computer. */
+  keepLeft(copies: readonly LeftCopy[]): void {
+    const keys = new Set(copies.map(({ key }) => key));
+    const gone = this.state.left.filter((key) => !keys.has(key));
+    if (gone.length === 0) return;
+    for (const key of gone) {
+      delete this.state.hours[key];
+      delete this.state.files[key];
+    }
+    this.state.left = this.state.left.filter((key) => keys.has(key));
+    this.write();
+  }
+
   /** A conversation that no longer exists. */
   forget(reader: string): void {
     if (!(reader in this.state.hours) && !(reader in this.state.files)) return;
@@ -162,7 +196,7 @@ export class OutsideReads {
     try {
       return fileSchema.parse(JSON.parse(readFileSync(join(this.root, FILE), "utf8")));
     } catch {
-      return { deleteBefore: null, deleteBeforeOf: {}, hours: {}, files: {} };
+      return fileSchema.parse({ deleteBefore: null, hours: {} });
     }
   }
 

@@ -18,6 +18,7 @@ import {
 } from "../storage/outsideDataScrub";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
+import { type LeftCopy, leftCopiesOf, withCopyVisits } from "./leftCopies";
 import {
   ClaudeFiles,
   ClearedFiles,
@@ -44,7 +45,9 @@ import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
  * Every file and every other line stays; the captain's D2 keeps sessions,
  * and their answer on INF-952 chose replacing a passage over removing one.
  * A crewmate's conversation on a computer that runs work is replaced there,
- * through that computer, with this Mac's copy of its record (`placed`).
+ * through that computer, with this Mac's copy of its record (`placed`), and
+ * the copy a task left on a computer it moved off is replaced there too,
+ * until it is removed (`LeftCopy`).
  *
  * `sweep` replaces what is past its kind's days, reading only the
  * conversations the ledger names; `deleteNow` replaces everything read so
@@ -94,6 +97,8 @@ export type SavedOutsideDataOptions = {
   paths: AppPaths;
   reads: OutsideReads;
   task: (taskId: string) => TaskRecord | undefined;
+  /** The tasks with a copy of their folder on a computer they left (`LeftCopy`), by id; absent, none has one. */
+  tasksWithLeftCopies?: () => readonly string[];
   tasks: () => readonly TaskRecord[];
   /** Each fenced kind and how long its words stay (`IntegrationBinding.kept`). */
   kept: () => readonly KeptOutsideData[];
@@ -120,7 +125,9 @@ export type SavedOutsideDataOptions = {
    * (`PlacedSessions.deleteOutside`), with the files from outside due in
    * its hand-over folder there, by kept name. Any answer but `gone` or a
    * later one means that computer removed them, less those in its `stays`.
-   * With `filesOnly`, none of the conversation's words is due.
+   * With `filesOnly`, none of the conversation's words is due. For a record
+   * naming a computer its task no longer runs on, all of it is the copy the
+   * task left there, and nothing here changes.
    */
   placed: (
     record: TaskRecord,
@@ -168,6 +175,8 @@ export class SavedOutsideData {
   private pass: Promise<unknown> = Promise.resolve();
   /** What a visit still to be finished need not read again, by conversation. */
   private readonly unfinished = new Map<string, ClearedFiles>();
+  /** The copies tasks left on other computers, by key, as this pass listed them. */
+  private left: ReadonlyMap<string, LeftCopy> = new Map();
 
   constructor(private readonly options: SavedOutsideDataOptions) {}
 
@@ -190,7 +199,11 @@ export class SavedOutsideData {
       // Beside the live conversations' queue, which a first read of every set-aside folder would hold up.
       const aside = due && this.options.setAside?.delete(due);
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
-      return { readers, visits: await this.visitAll(readers, { full: true }), aside };
+      const visits = await this.visitAll(readers, { full: true });
+      // Listed after the tasks, so one a move left while they were visited is deleted from too.
+      const left = this.followLeft();
+      const copyVisits = await this.visitAll([...left.keys()], { full: true });
+      return { ...withCopyVisits({ readers, visits }, [...left.values()], copyVisits), aside };
     });
     const changed = new Set(await aside);
     const later = new Map<string, Later & { conversations: number }>();
@@ -219,6 +232,7 @@ export class SavedOutsideData {
     await this.queue(async () => {
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
+      this.followLeft();
       this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
       const readers = this.options.reads.due(cutoff, this.cutoffs());
       if (readers.length) await this.visitAll(readers, { full: false });
@@ -235,6 +249,42 @@ export class SavedOutsideData {
         `[outside] panels' stores not cleaned: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
+  }
+
+  /**
+   * Runs `copy`, which brings home the record of the copy a task left on
+   * `from`, once every word due by now is replaced there, and in the passes'
+   * own queue: none this Mac's copy let go of comes back with it, and no
+   * delete falls between. Throws while that computer cannot finish.
+   */
+  leftRecordHome(taskId: string, from: string, copy: () => Promise<void>): Promise<void> {
+    return this.queue(async () => {
+      const due = this.due();
+      const task = this.options.task(taskId);
+      if (due && task) {
+        const answer = await this.options.placed({ ...task, deviceId: from }, due, [], false);
+        const visit = typeof answer === "object" && "visit" in answer ? answer.visit : answer;
+        if (visit !== "changed" && visit !== "unchanged")
+          throw new Error("its words from outside could not be deleted there yet");
+      }
+      await copy();
+    });
+  }
+
+  /** The copies tasks have on computers they left now, each followed in the ledger until it is gone there. */
+  private followLeft(): ReadonlyMap<string, LeftCopy> {
+    const copies = (this.options.tasksWithLeftCopies?.() ?? []).flatMap((id) =>
+      leftCopiesOf(this.options.task(id)),
+    );
+    this.options.reads.keepLeft(copies);
+    this.options.reads.followLeft(copies);
+    this.left = new Map(copies.map((copy) => [copy.key, copy]));
+    return this.left;
+  }
+
+  /** Before a task's hours or files leave the ledger: a copy a move left since the pass began takes them. */
+  private followLeftOf(taskId: string): void {
+    this.options.reads.followLeft(leftCopiesOf(this.options.task(taskId)));
   }
 
   /** One pass at a time: a delete waits for a sweep under way, and the other way round. */
@@ -309,6 +359,7 @@ export class SavedOutsideData {
         );
         visit = "waiting";
       }
+      this.followLeftOf(reader);
       if (visit === "changed" || visit === "unchanged") this.options.reads.settle(reader, cutoff);
       else if (visit === "gone") this.options.reads.forget(reader);
       // A conversation still working, one this pass could not finish, and
@@ -328,6 +379,8 @@ export class SavedOutsideData {
     const { reader, wordsDue } = visiting;
     if (reader === FIRSTMATE_READER)
       return { visit: await this.visitWords(visiting), filesStay: false };
+    const left = this.left.get(reader);
+    if (left) return this.visitLeft(left, visiting);
     const record = this.options.task(reader);
     if (!record) return { visit: "gone", filesStay: false };
     const { there, filesStay } = await this.visitFiles(record, visiting);
@@ -339,34 +392,54 @@ export class SavedOutsideData {
     return { visit: await this.visitWords(visiting, task), filesStay };
   }
 
+  /** The copy a task left on another computer, which that computer alone holds. */
+  private async visitLeft(
+    left: LeftCopy,
+    visiting: Visiting,
+  ): Promise<{ visit: Visit; filesStay: boolean }> {
+    const task = this.options.task(left.taskId);
+    if (!task) return { visit: "gone", filesStay: false };
+    const { there = "gone", filesStay } = await this.visitFiles(
+      { ...task, deviceId: left.from },
+      visiting,
+    );
+    return { visit: there, filesStay };
+  }
+
   /**
    * Files from outside saved into a task's hand-over folder go once their
    * kind's words do, from its set-aside copies too. One that stays, such as
    * one another program holds open, keeps its name in the ledger for the
    * next sweep and holds up none of the conversation's words. For a task on
-   * a computer that runs work, that computer's visit is `there`.
+   * a computer that runs work, that computer's visit is `there`, and the
+   * folder it left here when it moved there is emptied of them first.
    */
   private async visitFiles(
     record: TaskRecord,
     { reader, due, cutoff, wordsDue }: Visiting,
   ): Promise<{ there?: Visit; filesStay: boolean }> {
     const files = this.options.reads.dueFiles(reader, cutoff, this.cutoffs());
+    // A copy left on another computer is read by its own key, and the task's own visit reads here.
+    const here = reader === record.id && files.length > 0 ? files : [];
     const aside =
-      files.length > 0 ? ((await this.options.setAside?.deleteFiles(reader, files)) ?? []) : [];
-    const removedBut = (stays: readonly string[]) =>
+      here.length > 0 ? ((await this.options.setAside?.deleteFiles(reader, here)) ?? []) : [];
+    const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
+    const staysHere = await removeSavedFiles(dir, here);
+    for (const { error } of staysHere)
+      this.options.log(
+        `[outside-data] ${reader}'s saved file stays: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    const kept = new Set([...aside, ...staysHere.map(({ file }) => file)]);
+    const removedBut = (stays: readonly string[]) => {
+      this.followLeftOf(reader);
       this.options.reads.removed(
         reader,
-        files.filter((file) => !stays.includes(file) && !aside.includes(file)),
+        files.filter((file) => !stays.includes(file) && !kept.has(file)),
       );
+    };
     if (!record.deviceId) {
-      const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
-      const stays = await removeSavedFiles(dir, files);
-      for (const { error } of stays)
-        this.options.log(
-          `[outside-data] ${reader}'s saved file stays: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      removedBut(stays.map(({ file }) => file));
-      return { filesStay: stays.length > 0 };
+      removedBut([]);
+      return { filesStay: staysHere.length > 0 };
     }
     // Its conversation is on the computer that runs it: that computer replaces it there.
     const answer = await this.options.placed(record, due, files, !wordsDue);
@@ -376,7 +449,7 @@ export class SavedOutsideData {
     // With that computer no longer on the list (`gone`), nothing can reach a file saved there, so
     // it leaves the ledger as a removed one does.
     removedBut(stays);
-    return { there: visit, filesStay: stays.length > 0 };
+    return { there: visit, filesStay: stays.length > 0 || staysHere.length > 0 };
   }
 
   /** The words due in the files a conversation is saved in on this computer: a task's, or the first mate's without one. */

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { AGY_OWN_TOKEN_FILE_NAMES, ANTIGRAVITY_APP_DATA_DIR_NAME } from "./antigravityFolder";
 
 /** The crewmate's own program folder, at the top of its record folder. */
-const CREW_HOME_NAME = "antigravity";
+export const CREW_HOME_NAME = "antigravity";
 
 /**
  * A crewmate's own folder for the program (`--gemini-dir`), beside its

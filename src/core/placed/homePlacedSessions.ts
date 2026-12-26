@@ -21,6 +21,7 @@ export function startHomePlacedSessions({
   beforeAct,
   homeDevices,
   browsers,
+  leftRecordHome,
   sessionFactories,
   repos,
   workspace,
@@ -34,7 +35,7 @@ export function startHomePlacedSessions({
   policyOf,
 }: Pick<
   PlacedSessionsOptions,
-  "tasks" | "paths" | "browsers" | "now" | "selectors" | "policyOf"
+  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "selectors" | "policyOf"
 > & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
@@ -66,6 +67,7 @@ export function startHomePlacedSessions({
       return !!device && reachedByCaptainKey(device, (address) => devices.ownKeyPlacedIn(address));
     },
     browsers,
+    leftRecordHome,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
       ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),

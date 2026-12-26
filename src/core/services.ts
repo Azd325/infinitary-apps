@@ -580,6 +580,7 @@ async function buildServices(
     beforeAct,
     homeDevices,
     browsers: () => browsersThere,
+    leftRecordHome: (...left) => savedOutsideData.leftRecordHome(...left),
     sessionFactories,
     repos,
     workspace,

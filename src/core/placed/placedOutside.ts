@@ -37,6 +37,8 @@ export type OutsideReach = {
   /** Whether a conversation held here is refused there until accepted again (`PlacedLedger.refused`). */
   refusedHeld(taskId: string): boolean;
   refuseHeld(taskId: string, refused: boolean): void;
+  /** Whether `record`'s conversation on its computer is one the task left there as it moved off, which nothing here follows. */
+  left(record: TaskRecord): boolean;
   /** The supervisor, once it exists. */
   host(): PlacedHost | undefined;
   /** The task's state, kept from the first ask on (`loadPlaced`). */
@@ -57,7 +59,10 @@ export type OutsideReach = {
  * an older computer that opens it by itself, lets its own go first. A file
  * that computer could not remove, or was not asked to, is in the answer's
  * `stays`. With `filesOnly` it is asked for the files alone, whatever the
- * conversation does, where it takes that (`outside-files-stay.md`).
+ * conversation does, where it takes that (`outside-files-stay.md`). The
+ * conversation a task left there as it moved off is cleared there alone:
+ * nothing here opens it again, and what this Mac copied of it is part of the
+ * task's own record now.
  */
 export async function deleteOutside(
   reach: OutsideReach,
@@ -73,10 +78,11 @@ export async function deleteOutside(
     return reach.knowsComputers() ? "gone" : { computer: reach.nameOf(deviceId), until: "reach" };
   const alone = filesOnly && reach.listsChange(deviceId, OUTSIDE_FILES_STAY);
   const rule = dueRule(due.kinds);
-  const placed = reach.load(record.id, deviceId);
-  const answers = alone
-    ? 0
-    : await placed.ledger.rewriteCalls((file) => rewriteOutsideData(file, rule, due.legacy));
+  const placed = reach.left(record) ? undefined : reach.load(record.id, deviceId);
+  const answers =
+    alone || !placed
+      ? 0
+      : await placed.ledger.rewriteCalls((file) => rewriteOutsideData(file, rule, due.legacy));
   const computer = reach.nameOf(deviceId);
   if (!reach.devices.inReach(deviceId)) return { computer, until: "reach" };
   if (!reach.devices.takesCurrentWork(deviceId)) return { computer, until: "update" };
@@ -94,9 +100,14 @@ export async function deleteOutside(
         },
       ]),
     );
-  if (alone) {
+  // An older computer reopens it unchecked: never reattached to (`refusedThere`), let go first.
+  const older = !reach.listsChange(deviceId, REATTACH_ONLY_OPEN);
+  if (alone || !placed) {
     try {
-      return staying("unchanged", (await ask({ filesOnly: true })).stays);
+      const { status, stays } = await ask(
+        alone ? { filesOnly: true } : older ? {} : { holdReopen: true },
+      );
+      return staying(status, stays);
     } catch (caught) {
       if (caught instanceof DeviceOutOfReachError) return { computer, until: "reach" };
       throw caught;
@@ -106,8 +117,6 @@ export async function deleteOutside(
   const [live, refused] = [heldSession(placed), reach.refusedHeld(placed.task)];
   if (placed.asking > 0 || placed.adopting || placed.cleaning || (live && refused))
     return staying("waiting", files);
-  // An older computer reopens it unchecked: never reattached to (`refusedThere`), let go first.
-  const older = !reach.listsChange(deviceId, REATTACH_ONLY_OPEN);
   if (older) reach.refuseHeld(placed.task, true);
   // Only a session held, only at once: one left for a turn's end would wake its words first.
   if (older && live && !live.isStreaming()) reach.host()?.letGo?.(placed.task, true);

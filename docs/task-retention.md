@@ -403,6 +403,7 @@ X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing.
+A task that moved there from this Mac left its hand-over folder here, so the pass first removes the due files from that folder too.
 A file that cannot be removed, such as one open in another program on Windows,
 holds up none of the conversation's words, on either computer:
 it keeps its name in the ledger,
@@ -480,6 +481,20 @@ This Mac then copies each file that computer changed whole into its own copy of 
 The answers this Mac kept for that conversation's callbacks (`crewmates/<taskId>/placed/calls.jsonl`) are replaced here first, whatever that computer can do.
 A computer out of reach or on another contract major is asked again on a later sweep: its own record, and this Mac's copy of it, keep the words until then, since this Mac's copy follows that record by where each file ends and can only take it whole once that computer has replaced them; the answers kept for its callbacks go at once.
 A computer no longer on the list has nothing more to copy, so this Mac's copy is replaced here, as a task of its own is.
+A task moved off a computer that was out of reach leaves its whole folder there until it moves back or closes ([Helper](helper.md#moving-a-task-off-a-computer-that-is-out-of-reach)).
+Each such copy is a reader of its own in the ledger (`LeftCopy`,
+`src/core/integrations/leftCopies.ts`),
+starting with the hours and files its task still has there,
+so its words and saved files go on that computer at the first sweep after it is back,
+wherever the task runs by then.
+Its first read takes the whole copy, since a version that followed none may have settled what is still in it.
+A delete's answer counts the copy as its task's, once.
+When the copy is removed,
+its record comes home only after every word due by then is replaced there,
+in the passes' own queue (`SavedOutsideData.leftRecordHome`),
+so none this Mac's copy let go of comes back.
+`src/core/placed/leftFoldersOutside.test.ts` holds this and the folder a move leaves here, across the real connection,
+and `src/core/integrations/leftCopies.bounded.test.ts` over every walk of up to four reads, moves, returns, passes, deletes and closes.
 
 What a move or a join set aside is read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).
 Under `moved-away/<move>/` the task folders are those in `crewmates/`,

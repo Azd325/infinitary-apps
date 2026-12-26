@@ -204,6 +204,13 @@ export type PlacedSessionsOptions = {
   reachOf?: (deviceId: string) => ComputerReach;
   updatingOf?: (deviceId: string) => boolean;
   /**
+   * Runs a copy home of the record a task left on a computer it moved off,
+   * with no word from outside due by then in it (`SavedOutsideData.leftRecordHome`).
+   * Read when it runs, since the pass is composed after the conversations;
+   * absent, no words from outside are kept for a while.
+   */
+  leftRecordHome?: (taskId: string, from: string, copy: () => Promise<void>) => Promise<void>;
+  /**
    * Where what a task's browser on a computer tells this Mac goes
    * (docs/task-browser.md, "On another computer"): its fact, its pictures
    * and what it has this Mac do once. Read when it arrives, since the
@@ -344,6 +351,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       nameOf: (deviceId) => this.nameOf(deviceId),
       takesOutsideFiles: (deviceId) => this.takesOutsideFiles(deviceId),
       listsChange: (deviceId, change) => this.listsChange(deviceId, change),
+      left: (record) => options.tasks.get(record.id)?.deviceId !== record.deviceId,
       refusedHeld: (taskId) => this.refusedHeld(taskId),
       refuseHeld: (taskId, refused) => this.refuseHeld(taskId, refused),
       host: () => this.host,
@@ -1403,10 +1411,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   /**
    * Brings this Mac's copy of a task's conversation record up to what that
    * computer holds, for a conversation there this Mac no longer follows: the
-   * one a move off that computer, out of reach, left there.
+   * one a move off that computer, out of reach, left there. Words from
+   * outside may have left either copy since, so where a file ends here says
+   * nothing of it there, and none that left this Mac's copy comes back.
    */
   private copyRecordThere(deviceId: string, task: string): Promise<void> {
-    return new RecordCopy(
+    const record = new RecordCopy(
       {
         task,
         deviceId,
@@ -1417,7 +1427,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         callOpen: () => false,
       },
       crewmateSessionsDir(this.options.paths, task),
-    ).copy();
+    );
+    const { leftRecordHome } = this.options;
+    return leftRecordHome
+      ? leftRecordHome(task, deviceId, () => record.copyAgain())
+      : record.copyAgain();
   }
 
   /**

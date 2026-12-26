@@ -2052,9 +2052,18 @@ Nothing moves on its own, and a move between two computers in reach is unchanged
   The task's crewmate is told once, as guidance for its next turn, where that copy is and where its unmerged work is kept (`away-copy-kept`, sent by `TaskMoves.tellAwayCopies` as soon as the copy is kept); on this computer it compares the ref with its working copy, and elsewhere it asks through the first mate.
 - **When the kept copy goes.**
   The kept copy stays there until the task moves back to that computer or closes (INF-4851's review, the captain: "Remove the kept copy there first, then move the task in" and "Remove kept copies when the task closes, after saving their work").
-  Its work is saved here first, if it was not yet (`keepAwayCopy`), and its conversation's record is brought home, since this computer copied it last at a turn's end there and sessions are never pruned (`PlacedSessions.copyRecordThere`); then its working copy is retired there against the kept commit and the task's folder there removed (`PlacedCopies.removeAwayCopy`), and the record notes when (`away_copies[].kept.removed`) with a timeline line.
+  Its work is saved here first,
+  if it was not yet (`keepAwayCopy`),
+  and its conversation's record is brought home,
+  since this computer copied it last at a turn's end there and sessions are never pruned (`PlacedSessions.copyRecordThere`),
+  with the words from outside due by then replaced there first and each file held here copied whole (`RecordCopy.copyAgain`);
+  then its working copy is retired there against the kept commit and the task's folder there removed (`PlacedCopies.removeAwayCopy`),
+  and the record notes when (`away_copies[].kept.removed`) with a timeline line.
   A move back to that computer removes it before the work crosses, since its closed conversation there takes no moved work; a removal that fails ends the move with its reason, and the task stays where it is.
-  Until it goes, that closed conversation is not one this computer waits to catch up on (`PlacedSessions.ready`).
+  Until it goes,
+  words from outside in it and saved files in its hand-over folder still go once due (`docs/task-retention.md`,
+  "Words from outside"),
+  and that closed conversation is not one this computer waits to catch up on (`PlacedSessions.ready`).
   A task that closes removes each kept copy on a computer in reach at once, and one out of reach at that computer's next contact (`PlacedSessions.removeAwayCopiesIfClosed`, `retireLeftover`).
 - **The first mate hears it when the captain asks.**
   No wake carries a task stranded on a computer out of reach.
