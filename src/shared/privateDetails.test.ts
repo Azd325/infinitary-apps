@@ -61,6 +61,7 @@ describe("private details in a card's words", () => {
     ["path", "/Users/sam/runners/*/logs/{first,second}.log"],
     ["path", "/private/tmp/shop-build/node_modules/print@1.62.1_patch_hash=2252/print"],
     ["path", "~/Projects/shop (old)/"],
+    ["path", "C:/Program\\ Files/Git/notes.md"],
     ["path", "/Volumes/Backups of Sam’s Mac/notes.md"],
   ])("finds a %s whole: %s", (kind, detail) => {
     expect(found(`It is at ${detail}, as before.`)).toEqual([[kind, detail]]);
@@ -82,6 +83,17 @@ describe("private details in a card's words", () => {
     ["Set C:\\shop\\a;C:\\shop\\b.", ["C:\\shop\\a", "C:\\shop\\b"]],
     ["(Open file:///Users/sam/plan.md)", ["file:///Users/sam/plan.md"]],
     ["Call f(x)/g(x)/h(x) or match /[a-z]+/g at 20°/s and 14°/s.", []],
+    ["Copy C:\\shop and docs/plan.md.", ["C:\\shop"]],
+    ["Copy C:/, C:/shop and d:/shop.", ["C:/", "C:/shop", "d:/shop"]],
+    ["Move C:/a.md,C:/b.md", ["C:/a.md", "C:/b.md"]],
+    ["Run icacls C:\\shop /grant sam:F.", ["C:\\shop"]],
+    ["docker run -v ~/data:/data/in:ro -v $PWD:/pkg", ["~/data", "/data/in"]],
+    ["Open https://example.com/open:/Users/sam/plan.md", ["/Users/sam/plan.md"]],
+    ["// see docs/plan.md, then <!DOCTYPE plist PUBLIC -//Apple//DTD PLIST 1.0//EN>", []],
+    // Code: a script's patterns, the signs JSON escapes and a file's checksum, which hold a path's or a share's signs.
+    ["const look = { dark:/night/.test(name), day:/noon/i.exec(name), t:/^a/, u:/[b-d]/g };", []],
+    [String.raw`{"find":"\\bshop\\b","say":"It reads on time\\.\\n\\n## What changed\\n"}`, []],
+    ["integrity: sha384-//q1fpsb/VvfP67 or data +//hT49/oqkL", []],
   ])("ends a path before the words after it: %s", (text, paths) => {
     expect(found(text)).toEqual(paths.map((path) => ["path", path]));
   });

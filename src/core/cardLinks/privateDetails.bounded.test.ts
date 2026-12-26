@@ -97,3 +97,112 @@ describe("a computer's name in a shared copy", () => {
     );
   });
 });
+
+/**
+ * The ask: "In a shared card, a path after a colon, a Windows path with forward or doubled slashes, and a network
+ * share's path are hidden whole", while web addresses stay readable.
+ *
+ * Formal verification, bounded check. The rule: wherever a path starts and whichever slashes it is written with, a shared
+ * card hides all of it, leaves the words around it readable and shows it again as written; a web address stays readable
+ * whole. Every start runs with every writing, every folder path of up to two names and every ending.
+ */
+describe("a path after a colon, with a Windows path's slashes or on a network share, in a shared copy", () => {
+  const finder = new PrivateDetailFinder([]);
+  const hide = (text: string) => hideIn(finder, text, new Set(), []);
+
+  /** Words before a path, and how the copy reads them. */
+  const STARTS = [
+    ["", ""],
+    ["It is at ", "It is at "],
+    ["(", "("],
+    ["`", "`"],
+    ["Log:", "Log:"],
+    ["studio:", "studio:"],
+    ["sam@studio:", "sam@studio:"],
+    ['{"path":"', '{"path":"'],
+    ["--out=", "--out="],
+    ["PATH=/usr/bin:", `PATH=${MARK}:`],
+    ["PATH=~/bin:/opt/tools/bin:", `PATH=${MARK}:${MARK}:`],
+    ["Path=D:/tools/bin;", `Path=${MARK};`],
+  ] as const;
+  /** Words after a path or an address, each ending it before a slash of the sentence's own. */
+  const ENDINGS = [
+    "",
+    ".",
+    '"}',
+    "`",
+    ", then docs/plan.md",
+    " (see docs/plan.md)",
+    ") and docs/plan.md",
+    ": see docs/plan.md",
+    " → docs/plan.md",
+    " && node scripts/run.ts",
+    "'s copy",
+    " and its lock",
+  ];
+  const FOLDERS = ["My Files", "shop (old)", "a=b", "Zürich"];
+  const PATHS = [[], ...FOLDERS.map((one) => [one])]
+    .flatMap((path) => [path, ...(path.length > 0 ? FOLDERS.map((two) => [...path, two]) : [])])
+    .map((folders) => [...folders, "notes.md"]);
+  const joined = (root: string, slash: string) => (names: readonly string[]) =>
+    root + names.join(slash);
+  /** Each way to write a path, and which of an address's marks it holds: its two slashes alone, or its scheme too. */
+  const WRITINGS: {
+    write: (names: readonly string[]) => string;
+    address?: "slashes" | "scheme";
+  }[] = [
+    { write: joined("/Users/sam/", "/") },
+    { write: joined("~/", "/") },
+    { write: joined("C:\\Users\\sam\\", "\\") },
+    { write: joined("C:/", "/") },
+    { write: joined("C:/Users/sam/", "/") },
+    { write: joined("C:\\\\Users\\\\sam\\\\", "\\\\") },
+    { write: joined("C:\\Users/sam/", "\\") },
+    { write: joined("C:/Users\\sam\\", "/") },
+    { write: joined("\\\\nas\\team\\", "\\") },
+    { write: joined("\\\\nas.local\\team\\", "\\") },
+    { write: joined("\\\\192.168.1.20\\team\\", "\\") },
+    { write: joined("\\\\wsl$\\Ubuntu\\home\\", "\\") },
+    { write: joined("\\\\?\\UNC\\nas\\team\\", "\\") },
+    { write: joined("\\\\\\\\nas\\\\team\\\\", "\\\\") },
+    { write: joined("//nas/team/", "/"), address: "slashes" },
+    { write: joined("//sam@nas.local/team/", "/"), address: "slashes" },
+    { write: joined("//192.168.1.20/team/", "/"), address: "slashes" },
+    { write: joined("smb://nas/team/", "/"), address: "scheme" },
+    { write: joined("afp://sam@nas.local/team/", "/"), address: "scheme" },
+  ];
+
+  it("is hidden whole and shown again as written, for every start, writing, folder path and ending", () => {
+    for (const [before, readable] of STARTS)
+      for (const { write, address } of WRITINGS) {
+        // A name, a colon and two slashes start an address of that name: `studio://nas/team`.
+        if (address === "slashes" && before.endsWith(":")) continue;
+        for (const names of PATHS) {
+          // An address writes its spaces as %20.
+          const path = write(address === "scheme" ? names.map(encodeURI) : names);
+          const text = ENDINGS.map((after) => before + path + after).join("\n");
+          expect(hide(text), text).toBe(ENDINGS.map((after) => readable + MARK + after).join("\n"));
+          const shown = detailsIn(finder, [text], new Set()).map(({ id }) => id);
+          expect(hideIn(finder, text, new Set(shown), []), text).toBe(text);
+        }
+      }
+  });
+
+  it("leaves a web address readable whole, for every start and ending", () => {
+    for (const address of [
+      "https://example.com/Users/sam/notes.md",
+      "https://example.com:8443/photos/new",
+      "http://localhost:3000/api/orders/7",
+      "https://example.com:/photos/new",
+      "https://example.com/find?in=path:/src/app/main.ts",
+      "https://archive.example/2026/https:/example.com/photos/new",
+      "https:/example.com/photos/new",
+      "wss://example.com:443/live/feed",
+      "postgres://db.example.com:5432/shop/orders",
+      "//cdn.example.com/lib/app.js",
+    ])
+      for (const [before, readable] of STARTS)
+        for (const after of ENDINGS)
+          expect(hide(before + address + after)).toBe(readable + address + after);
+  });
+});

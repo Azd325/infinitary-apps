@@ -24,13 +24,27 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 
 Every counted kind is found by its form, so the screen needs no list of identifiers from the first mate's computer.
 
+### Where a path starts
+
+- After a space, a quote, an opening bracket or a sign such as `=`, and never inside a word.
+- After a colon: a label's (`Log:/Users/sam/run.log`), a computer's (`studio:/Users/sam/notes.md`) or the one before each next folder of a list such as PATH.
+  The words before the colon stay readable.
+- A colon inside a web address starts none, so the address's port, path and query stay readable: `https://example.com:8443/photos/new`.
+  Only a home folder does there (`:/Users/sam`, `:/home/sam`, `:~/notes`), since it names a person.
+- A script's pattern after a colon, as in `{ dark:/night/.test(name) }`, is no path, so the script still runs.
+- A Windows path starts at its drive, and its slashes may lean either way, be doubled as code writes them, or mix: `C:\Users\sam`, `C:/Users/sam`, `C:\\Users\\sam`.
+- A network share's path starts at its computer:
+  `\\nas\team\notes.md`,
+  the same doubled as code writes it,
+  `//nas/team/notes.md`,
+  or an address opening with `smb://`, `cifs://`, `afp://` or `nfs://`.
+  Written with slashes, a computer's name with a dot is a web address without its scheme (`//cdn.example.com/app.js`), unless it is a local network name or a numbered address.
+
 ### Where a path ends
 
 A shared card hides a path whole and leaves the words after it readable, as far as their form tells the two apart (`pathNames`, `src/shared/privateDetails.ts`).
 
-- A folder's name is closed by the slash after it,
-  a backslash in a Windows path,
-  so it may hold single spaces and nearly any sign:
+- A folder's name is closed by the slash after it, so it may hold single spaces and nearly any sign:
   `~/Projects/shop (old)/notes.md`,
   `~/keys/a=b/notes.md`,
   `C:\Program Files (x86)\Shop\notes.md`.
@@ -41,8 +55,10 @@ A shared card hides a path whole and leaves the words after it readable, as far 
   `&&` or the next path.
 - Nothing closes the last name, so it ends at its first space: of `~/Downloads/shop plan.pdf`, ` plan.pdf` stays readable.
 - Where a sentence goes on to a later slash with none of those between, the words up to it read as a folder's name and are hidden too, as in `~/shop and docs/plan.md`.
+  A Windows path goes on that way only to a slash that leans as its first one does, so of `C:\shop and docs/plan.md` the words after `shop` stay readable.
 - A folder's name that holds a comma before a space (`Smith, John`), a quote, `<`, `>`, `|` or `?`, or that opens with a bracket it never closes, is read only up to there.
 - A path from the root holds two names at least, the first in plain letters, so maths and code such as `f(x)/g(x)` are no paths.
+  A Windows path needs one name or none (`C:\`).
 
 The Share panel's preview shows what is hidden, and its author can hide more words or show a detail again.
 

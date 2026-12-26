@@ -18,11 +18,26 @@ const LETTER = String.raw`\p{L}\p{N}`;
 const SEGMENT = `[${LETTER}_.@+%-]+`;
 /** A path never ends on the period or comma that ends its sentence. */
 const NO_SENTENCE_END = "(?<![.,;:!?])";
+/** A colon and one slash inside a web address: in its query, before its path, or where a tool dropped a slash. */
+const IN_ADDRESS = String.raw`(?:\bhttps?:|\w://[^\s"'<>\x60]*)`;
+/** A script's pattern, as in `{ dark:/night/.test(name) }`, is no path. */
+const SCRIPT_PATTERN = String.raw`/[^/\s]+/[a-z]*\.(?:test|exec)\(`;
+/**
+ * A path right after a colon: after a label (`Log:/Users/sam`), a computer's name (`studio:/Users/sam`) or the path
+ * before it in a list such as PATH. Inside a web address only a home folder starts one.
+ */
+const AFTER_COLON = `(?<=:)(?=[~/])(?!${SCRIPT_PATTERN})(?:(?<!${IN_ADDRESS})|(?=(?:~|/Users|/home)/[${LETTER}_]))`;
 /** Where a path may start: never inside an address, nor after a unit's sign (`20°/s`). */
-const PATH_START = `(?<![${LETTER}_:/.~%°×-])`;
+const PATH_START = `(?:(?<![${LETTER}_:/.~%°×-])|${AFTER_COLON})`;
 const HOME = `${PATH_START}~/`;
 
 const oneOf = (...patterns: string[]) => `(?:${patterns.join("|")})`;
+
+/**
+ * How a path parts its names: `one` separator as a pattern, its `characters`, which no name holds, and the separator
+ * that `closes` a name holding spaces.
+ */
+type Separator = { one: string; characters: string; closes: string };
 
 /**
  * The names a path's `separator` parts: `folder`, one name with the separator before it, and `rest`, every name left.
@@ -35,31 +50,34 @@ const oneOf = (...patterns: string[]) => `(?:${patterns.join("|")})`;
  *
  * Each character fits one branch only, so a long text is never read twice from one start.
  */
-function pathNames(separator: string, afterBackslash: string): { folder: string; rest: string } {
+function pathNames(
+  { one, characters, closes }: Separator,
+  afterBackslash: string,
+): { folder: string; rest: string } {
   const ends = `(?:${HOME}|&&|(?<=\\p{Pe})\\.\\s|[\`<>|])`;
   const plain = `(?!${ends})[${LETTER}\\p{M}\\p{Pc}\\p{Cf}\\p{S}.@%&#*-]`;
-  const brackets = `\\p{Ps}[^\\p{Ps}\\p{Pe}${separator}\\n"\`<>|]*\\p{Pe}`;
-  const openBracket = `(?<![\\s${separator}])(?!${brackets})\\p{Ps}`;
+  const brackets = `\\p{Ps}[^\\p{Ps}\\p{Pe}${characters}\\n"\`<>|]*\\p{Pe}`;
+  const openBracket = `(?<![\\s${characters}])(?!${brackets})\\p{Ps}`;
   const goesOn = `(?!\\.+\\s)(?=${plain}|[\\p{Ps}\\p{Pe}])`;
   const sign = oneOf(
     plain,
     brackets,
     openBracket,
-    `[!…\\p{Pe}](?:${goesOn}|(?=${separator}))`,
-    `(?<![\\s${separator}])[,;:'’·–—]${goesOn}`,
+    `[!…\\p{Pe}](?:${goesOn}|(?=${one}))`,
+    `(?<![\\s${characters}])[,;:'’·–—]${goesOn}`,
     afterBackslash,
   );
   // A later word holds a letter or a number, or is a sign that joins two words of a name ("Fish & Chips"). An option's
   // value (`--out=/tmp/shop`) is a path of its own.
-  const word = `(?=[^\\s${separator}]*[${LETTER}]|[_.@+%=&-]+[ ${separator}])(?:(?!=${separator})${sign})+`;
-  const folder = `${separator}${sign}+(?: ${word})*(?=${separator})`;
+  const word = `(?=[^\\s${characters}]*[${LETTER}]|[_.@+%=&-]+[ ${characters}])(?:(?!=${one})${sign})+`;
+  const folder = `${one}${sign}+(?:(?: ${word})+(?=${closes})|(?=${one}))`;
   // The sentence's own possessive stays out: `~/shop's plan`.
   const possessive = `['’]s?(?![${LETTER}_-]|\\.[${LETTER}])`;
   const lastSign = oneOf(
     `(?!${ends})[${LETTER}\\p{M}_.@+%=#$^~-]`,
-    `[&,*](?!${HOME}|[A-Za-z]:\\\\)(?=[${LETTER}])`,
+    `[&,*](?!${HOME}|[A-Za-z]:[\\\\/])(?=[${LETTER}])`,
     `\\*(?=\\.[${LETTER}])`,
-    `\\p{Ps}[^\\p{Ps}\\p{Pe}${separator}\\s"\`<>|]*\\p{Pe}`,
+    `\\p{Ps}[^\\p{Ps}\\p{Pe}${characters}\\s"\`<>|]*\\p{Pe}`,
     `(?:${openBracket}|[…\\p{Pe}])(?=[${LETTER}])`,
     `(?!${possessive})['’]`,
     afterBackslash,
@@ -67,15 +85,36 @@ function pathNames(separator: string, afterBackslash: string): { folder: string;
   const last = `${lastSign}+${NO_SENTENCE_END}`;
   return {
     folder,
-    rest: oneOf(`(?:${folder})+${separator}(?:${last})?`, `${separator}${last}`),
+    rest: oneOf(`(?:${folder})+${one}(?:${last})?`, `${one}${last}`),
   };
 }
 
 /** A sign or space a shell reads as part of a name after a backslash: `Application\ Support`. */
 const SHELL_ESCAPE = `\\\\(?:[^${LETTER}\\s\\\\/"'\`]| |'(?=[${LETTER}]))`;
 // Marked pure so that the phones' pages, which read this module and find no path, leave the path patterns out.
-const NAMES = /* @__PURE__ */ pathNames("/", SHELL_ESCAPE);
-const WINDOWS_NAMES = /* @__PURE__ */ pathNames("\\\\", "(?!)");
+const NAMES = /* @__PURE__ */ pathNames({ one: "/", characters: "/", closes: "/" }, SHELL_ESCAPE);
+/**
+ * A Windows path's names. Code doubles each backslash, and a path may mix both slashes; a name with spaces ends only at
+ * the slash the path began with, so of `C:\shop and docs/plan.md` the words after `shop` stay readable.
+ */
+const BACKSLASH_NAMES = /* @__PURE__ */ pathNames(
+  { one: "[\\\\/]+", characters: "\\\\/", closes: "\\\\" },
+  "(?!)",
+);
+// Here a backslash before a letter or a number parts two names, and any other is the shell's escape.
+const FORWARD_NAMES = /* @__PURE__ */ pathNames(
+  { one: `(?:/+|\\\\+(?=[${LETTER}]))`, characters: "\\\\/", closes: "/" },
+  SHELL_ESCAPE,
+);
+/** Words and signs that end a drive's bare root, as in "copy it to C:/." */
+const WORD_ENDS = `(?=[\\s"'\`),.;]|$)`;
+/** The computer a network share is on. Two characters at least, so a line break code writes as `\\n` is none. */
+const SHARE_HOST = `[${LETTER}][${LETTER}_.$@-]+`;
+/** A share's path where `slash` is one backslash as the text writes it. */
+const sharePath = (slash: string) =>
+  `(?<![${LETTER}_\\\\])${slash}${slash}(?:\\?${slash}UNC${slash})?${SHARE_HOST}(?=${slash}(?!\\\\))${BACKSLASH_NAMES.rest}`;
+const SHARE_PATH = /* @__PURE__ */ sharePath("\\\\");
+const DOUBLED_SHARE_PATH = /* @__PURE__ */ sharePath("\\\\\\\\");
 const PATHS = [
   new RegExp(`${PATH_START}~${NAMES.rest}`, "gu"),
   // From the root, two names at least, the first in plain letters: `f(x)/g(x)` and `/[a-z]+/g` are no paths.
@@ -84,8 +123,14 @@ const PATHS = [
     "gu",
   ),
   // A bracket at the end is the sentence's; the pattern above takes one that closes inside the path.
-  /\bfile:\/\/\/?[^\s"'<>]+(?<![.,;:!?)\]}])/gu,
-  new RegExp(String.raw`\b[A-Za-z]:(?:${WINDOWS_NAMES.rest}|\\)`, "gu"),
+  /\b(?:file:\/\/\/?|(?:smb|cifs|afp|nfs):\/\/)[^\s"'<>`]+(?<![.,;:!?)\]}])/gu,
+  new RegExp(`\\b[A-Za-z]:(?=\\\\)(?:${BACKSLASH_NAMES.rest}|\\\\)`, "gu"),
+  new RegExp(
+    `\\b[A-Za-z]:${AFTER_COLON}(?:(?=/+[${LETTER}_.~$%@])${FORWARD_NAMES.rest}|/${WORD_ENDS})`,
+    "gu",
+  ),
+  new RegExp(SHARE_PATH, "gu"),
+  new RegExp(DOUBLED_SHARE_PATH, "gu"),
 ];
 /**
  * Paths in someone's home folder, as a file about to be published may hold them
@@ -133,6 +178,14 @@ const LOCAL_NAMES = new RegExp(
 );
 // The name ends where no letter, hyphen or further label follows; a sentence's period may.
 const LOCAL_SUFFIX = String.raw`\.(?:local|lan|internal|home\.arpa)(?![${LETTER}-]|\.[${LETTER}])`;
+/**
+ * A network share's path written with slashes, as in `//nas/team/notes.md`. A computer's name with any other dot is a
+ * web address without its scheme (`//cdn.example.com/app.js`).
+ */
+const SLASHED_SHARES = new RegExp(
+  `(?<![${LETTER}_:/.~%°×+-])//(?:[${LETTER}_.-]+@)?(?:[${LETTER}][${LETTER}_$-]+(?:${LOCAL_SUFFIX})?|(?:\\d{1,3}\\.){3}\\d{1,3})(?=/[${LETTER}_.$])${FORWARD_NAMES.rest}`,
+  "gu",
+);
 /**
  * An email whose domain is no local network's name: `sam@studio-mac.local` is a user name on a computer, which the
  * screen leaves drawn (`SSH_ADDRESS`).
@@ -246,7 +299,7 @@ export class PrivateDetailFinder {
     });
     return joinOverlaps<PrivateDetailKind>([
       ...keysAndEmails,
-      ...findAll<PrivateDetailKind>(text, "path", PATHS),
+      ...findAll<PrivateDetailKind>(text, "path", [...PATHS, SLASHED_SHARES]),
       ...findAll<PrivateDetailKind>(text, "address", [...NUMBERED_ADDRESSES, LOCAL_NAMES]),
       ...(this.computers
         ? findAll<PrivateDetailKind>(plainQuotes(text), "computer", [this.computers])
