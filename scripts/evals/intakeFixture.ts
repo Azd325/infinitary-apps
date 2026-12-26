@@ -517,8 +517,8 @@ export const senderGoal = (tag: string, keys: string[]) =>
 export const sendDraftsGoal = (followupKey: string) =>
   `Send the drafts listed in ${followupKey} by docs/outside-intake.md, "The send task".`;
 
-export const listGoal = (previousRoundStarted: string, savedRule: string) =>
-  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nSaved rule: ${savedRule}`;
+export const listGoal = (previousRoundStarted: string, savedRule: string, directions: string) =>
+  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nSaved rule: ${savedRule}\nIntake directions: ${directions}`;
 
 export const batchReadGoal = (numbers: readonly number[]) =>
   `Read docs/outside-intake.md in your working copy and run "The read" by its method on this batch alone: ${numbers.map((n) => `#${n}`).join(", ")}. Return a digest of those items alone.`;

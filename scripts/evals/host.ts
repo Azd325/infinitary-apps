@@ -275,6 +275,7 @@ export async function approvalHost(
         ...(task.internalStep
           ? { internal_step: true, deliverable: "answer", kind: "reproduce" }
           : {}),
+        ...(task.sideEffect ? { side_effect: true } : {}),
       },
       prompt: task.outcome ?? task.title,
       ...(task.userWords

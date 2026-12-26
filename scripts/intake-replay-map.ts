@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { methodSections, ROLES } from "./intake/shadow/agent.mjs";
+import { openModuleRunner } from "./moduleRunner.ts";
 
 export type IntakeStep = "wake" | "list" | "reader" | "proposer" | "picks" | "send" | "thankyou";
 
@@ -79,6 +81,9 @@ export const ALL_STEPS: readonly IntakeStep[] = ["wake", "list", "reader", "prop
 export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> = {
   "Outside intake": ALL_STEPS,
   "The rule": ALL_STEPS,
+  // The table of which side works by each section; no agent's turn reads it.
+  "Which side works by each section": [],
+  "The maintainer's directions": ["list"],
   "A large wave": ["wake"],
   "The intake direction": ["send", "thankyou"],
   "Standing answers": ["proposer", "picks", "send"],
@@ -112,10 +117,10 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "An offer still unanswered": ["proposer", "picks", "send", "thankyou"],
   "A round for waiting tasks": ["wake", "proposer", "thankyou"],
   "What a round never does": ["list", "reader", "proposer", "picks", "send"],
-  // It describes GitHub's side, whose own agents intake-shadow-replay.ts replays.
+  // It describes GitHub's side, whose agents' prompts do not carry it.
   "On GitHub": [],
   "The hand-off": ["list", "proposer"],
-  // Only GitHub's drafter and judge read it; intake-shadow-replay.ts replays them.
+  // Only GitHub's drafter and judge read it.
   "Every answer that fits": [],
   "Before a method change merges": [],
 };
@@ -173,10 +178,22 @@ export type ReplayPlan = {
   steps: IntakeStep[];
   modules: string[];
   cases: string[];
+  /** GitHub's agents whose prompt holds an edited section; intake-shadow-replay.ts replays them. */
+  agents: string[];
 };
 
+/** GitHub's agents whose prompt holds any of the sections, a named section's subsections included. */
+export function agentsForSections(page: string, sections: readonly string[]): string[] {
+  return Object.entries(ROLES)
+    .filter(([, role]) => {
+      const held = parseSectionRanges(methodSections(page, role.sections)).map((range) => range.heading);
+      return sections.some((heading) => held.includes(heading));
+    })
+    .map(([name]) => name);
+}
+
 /** Maps edited section headings to the required steps, evaluation modules, and replay case ids. */
-export function planReplayForSections(sections: readonly string[]): ReplayPlan {
+export function planReplayForSections(page: string, sections: readonly string[]): ReplayPlan {
   const stepSet = new Set<IntakeStep>();
   const unmapped: string[] = [];
   for (const heading of sections) {
@@ -192,14 +209,27 @@ export function planReplayForSections(sections: readonly string[]): ReplayPlan {
   const steps = ALL_STEPS.filter((s) => stepSet.has(s));
   const modules = steps.flatMap((s) => [...STEP_MODULES[s].modules]);
   const cases = steps.flatMap((s) => [...STEP_MODULES[s].cases]);
-  return { sections: [...sections], unmappedSections: unmapped, steps, modules, cases };
+  return { sections: [...sections], unmappedSections: unmapped, steps, modules, cases, agents: agentsForSections(page, sections) };
 }
 
 export function planReplayForDiff(markdown: string, unifiedDiff: string): ReplayPlan {
-  return planReplayForSections(sectionsForLines(markdown, parseChangedLines(unifiedDiff)));
+  return planReplayForSections(markdown, sectionsForLines(markdown, parseChangedLines(unifiedDiff)));
 }
 
-function main() {
+/** The ids of the cases GitHub's agents replay; the case modules import app code plain Node cannot resolve. */
+async function githubCases(): Promise<string[]> {
+  const runner = await openModuleRunner();
+  try {
+    const { shadowCases } = await runner.import<typeof import("./evals/intakeShadowCases.ts")>(
+      fileURLToPath(new URL("./evals/intakeShadowCases.ts", import.meta.url)),
+    );
+    return shadowCases().map((c) => c.id);
+  } finally {
+    await runner.close();
+  }
+}
+
+async function main() {
   const { values } = parseArgs({
     options: {
       base: { type: "string", default: "main" },
@@ -210,18 +240,19 @@ function main() {
   const pageUrl = new URL("../docs/outside-intake.md", import.meta.url);
   const page = readFileSync(pageUrl, "utf8");
   const plan = values.section?.length
-    ? planReplayForSections(values.section)
+    ? planReplayForSections(page, values.section)
     : planReplayForDiff(
         page,
         execFileSync("git", ["diff", "-U0", values.base, "--", "docs/outside-intake.md"], {
           encoding: "utf8",
         }),
       );
+  const shadow = plan.agents.length ? await githubCases() : [];
   if (values.json) {
-    console.log(JSON.stringify(plan, null, 2));
+    console.log(JSON.stringify({ ...plan, githubCases: shadow }, null, 2));
     return;
   }
-  if (plan.cases.length === 0) {
+  if (plan.cases.length === 0 && shadow.length === 0) {
     console.log("No replay cases required for this change.");
     return;
   }
@@ -232,8 +263,12 @@ function main() {
   console.log(`Steps (${plan.steps.length}): ${plan.steps.join(", ")}`);
   console.log(`Modules:\n${plan.modules.map((m) => `  - ${m}`).join("\n")}`);
   console.log(`Cases (${plan.cases.length}): ${plan.cases.join(", ")}`);
+  if (!shadow.length) return;
+  console.log(`GitHub agents: ${plan.agents.join(", ")}`);
+  console.log("GitHub replay: node scripts/evals/intake-shadow-replay.ts --out DIR");
+  console.log(`GitHub cases (${shadow.length}): ${shadow.join(", ")}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  main();
+  await main();
 }

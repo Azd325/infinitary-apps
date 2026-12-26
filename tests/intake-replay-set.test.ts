@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { SHELL_STAND_IN } from "../scripts/evals/commandShell";
 import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
@@ -16,8 +17,11 @@ import { wakeCases } from "../scripts/evals/intakeReplayWake";
 import { STRATEGY_LINE } from "../scripts/evals/intakeScripts";
 import { inToolArm, servedInArm } from "../scripts/evals/toolArm";
 import { checkDraft } from "../scripts/intake/draft-check.mjs";
+import { pageDirections } from "../scripts/intake/rule-text.mjs";
+import { ROLES } from "../scripts/intake/shadow/agent.mjs";
 import {
   ALL_STEPS,
+  agentsForSections,
   parseChangedLines,
   parseSectionRanges,
   planReplayForDiff,
@@ -86,16 +90,95 @@ describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
     const hit = sectionsForLines(PAGE, [10]);
     expect(hit).toEqual(["Outside intake"]);
 
-    const unknown = planReplayForSections(["A brand new unmapped section"]);
+    const unknown = planReplayForSections(PAGE, ["A brand new unmapped section"]);
     expect(unknown.unmappedSections).toEqual(["A brand new unmapped section"]);
     expect(unknown.steps).toEqual([...ALL_STEPS]);
     expect(unknown.cases).toHaveLength(ALL_REPLAY_CASES.length);
   });
 
   it("requires no cases when only non-method replay documentation changes", () => {
-    const plan = planReplayForSections(["Before a method change merges"]);
+    const plan = planReplayForSections(PAGE, ["Before a method change merges"]);
     expect(plan.steps).toEqual([]);
     expect(plan.cases).toEqual([]);
+  });
+});
+
+// INF-18781, from the maintainer's ask that the two intake implementations not diverge: one set of
+// rules, each section marked with the side that works by it.
+describe("outside intake's page marks every section for the side that works by it", () => {
+  const table = PAGE.split("\n## Which side works by each section\n")[1]!.split("\n## ")[0]!;
+  const rows = table
+    .split("\n")
+    .filter((line) => line.startsWith("| "))
+    .slice(2)
+    .map((line) => {
+      const [section, side, onGitHub, why] = line
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim());
+      const appliers = [...onGitHub!.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+      return { section: section!, side: side!, appliers, why: why! };
+    });
+
+  it("has one row for each section of the page, with a side and why", () => {
+    const headings = parseSectionRanges(PAGE).map((r) => r.heading);
+    expect(rows.map((r) => r.section).sort()).toEqual(headings.sort());
+    for (const row of rows) {
+      expect(["shared", "rounds only", "GitHub only"], row.section).toContain(row.side);
+      expect(row.why, row.section).not.toBe("");
+    }
+  });
+
+  it("gives every shared and GitHub section to the agents and files its row names", () => {
+    for (const { section, side, appliers } of rows) {
+      const named = Object.entries(ROLES)
+        .filter(([, role]) => role.sections.includes(section))
+        .map(([name]) => name);
+      if (side === "rounds only") {
+        expect([...appliers, ...named], section).toEqual([]);
+        continue;
+      }
+      expect(appliers, section).not.toEqual([]);
+      expect(appliers, section).toEqual(expect.arrayContaining(named));
+      for (const applier of appliers) {
+        if (applier in ROLES)
+          expect(agentsForSections(PAGE, [section]), `${section}: ${applier}`).toContain(applier);
+        else expect(existsSync(new URL(`../${applier}`, import.meta.url)), applier).toBe(true);
+      }
+    }
+  });
+
+  it("lists each of the maintainer's directions beside a section the page has", () => {
+    const listed = [...PAGE.matchAll(/^\| `(d:[\w-]+)` \| \d+ \| (.+?) \|$/gm)];
+    expect(listed.map((row) => row[1])).toEqual([...pageDirections(PAGE).keys()]);
+    const headings = parseSectionRanges(PAGE).map((r) => r.heading);
+    for (const [, id, section] of listed) expect(headings, id).toContain(section);
+  });
+});
+
+// INF-18781: a page change also names what GitHub's agents replay.
+describe("outside intake section map names GitHub's replay", () => {
+  const map = fileURLToPath(new URL("../scripts/intake-replay-map.ts", import.meta.url));
+  const plan = (section: string) =>
+    JSON.parse(
+      execFileSync(process.execPath, [map, "--section", section, "--json"], { encoding: "utf8" }),
+    ) as { agents: string[]; githubCases: string[] };
+
+  it("names the agents that read a section, its parent's readers included, and their cases", () => {
+    // "After the reproduce step" reaches the drafter and judge inside "Reproduce first".
+    const carried = plan("After the reproduce step");
+    expect(carried.agents).toEqual(["drafter", "judge"]);
+    expect(carried.githubCases).toEqual(
+      expect.arrayContaining(["inc-10-list-new-comment", "wave-reader-batch"]),
+    );
+    // A thank-you case holds no GitHub issue for the agents to read.
+    expect(carried.githubCases).not.toContain("inc-07-thankyou-unreleased-repro-version");
+  });
+
+  it("names no GitHub replay for a section no agent reads", () => {
+    const local = plan("Offers");
+    expect(local.agents).toEqual([]);
+    expect(local.githubCases).toEqual([]);
   });
 });
 
@@ -177,7 +260,7 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     writeFileSync(
       buggyPagePath,
       PAGE.replace(
-        'End that brief with two lines: "Previous round started:", followed by',
+        'End that brief with three lines: "Previous round started:", followed by',
         "Start the list with no extra lines, naming",
       ),
     );

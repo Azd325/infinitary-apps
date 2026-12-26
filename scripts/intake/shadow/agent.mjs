@@ -19,8 +19,8 @@ export const METHOD_PATH = resolve(HERE, "../../../docs/outside-intake.md");
 export const INPUT_DIR = ".intake-shadow";
 
 /**
- * Each role's model, tools and the method's sections its prompt carries. The models are the ones
- * the local steps run on: the reader and proposer on Sonnet 5.5, the send task on Opus 5.5.
+ * Each role's model, tools and the method's sections its prompt carries. The models are pinned here
+ * and do not follow the local steps, which run on whatever model the app picks for each task.
  */
 export const ROLES = {
   reader: {

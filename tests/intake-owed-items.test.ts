@@ -24,7 +24,7 @@ import {
   readsToSave,
   splitDigests,
 } from "../scripts/intake/owed-items.mjs";
-import { ruleText } from "../scripts/intake/rule-text.mjs";
+import { directionMismatches, ruleText } from "../scripts/intake/rule-text.mjs";
 import { renderAppToolReply } from "../src/core/axi/appToolCommands.ts";
 
 const OWED_CLI = fileURLToPath(new URL("../scripts/intake/owed-items.mjs", import.meta.url));
@@ -1213,5 +1213,42 @@ describe("rule-text.mjs, the saved prompt's hash", () => {
       { encoding: "utf8" },
     );
     expect(same.status).toBe(0);
+  });
+
+  // INF-18781: the list step reports a direction the brief carries that the page does not hold.
+  it("fails a brief whose intake direction the page lacks or holds at an older revision", () => {
+    const check = (directions: string) =>
+      spawnSync(process.execPath, [RULE_CLI, "--check", "--directions", directions], {
+        encoding: "utf8",
+      });
+    expect(check("d:d-iv2d2b 1, d:d-m261wr 3").status).toBe(0);
+    expect(check("none").status).toBe(0);
+    const behind = check("d:d-iv2d2b 1, d:d-m261wr 4, d:d-zz9999 1");
+    expect(behind.status).toBe(1);
+    expect(behind.stdout.trim().split("\n")).toEqual([
+      "Direction mismatch: d:d-m261wr is at revision 4, and the page holds 3.",
+      "Direction mismatch: the page does not list d:d-zz9999 (revision 1).",
+    ]);
+    const unread = check("d:d-m261wr revision 4");
+    expect(unread.status).toBe(1);
+    expect(unread.stdout).toContain("cannot read");
+  });
+
+  // INF-18781: the list step reports each direction the brief carries that the page lacks or holds older.
+  it("reports each lacked or older direction for every page and brief of three directions", () => {
+    const ids = ["d:d-aa", "d:d-bb", "d:d-cc"];
+    const every = (choices: number[]) =>
+      ids.reduce<number[][]>((all) => all.flatMap((row) => choices.map((c) => [...row, c])), [[]]);
+    // 0 is absent; the brief carries one revision past any the page holds.
+    for (const held of every([0, 1, 2]))
+      for (const carried of every([0, 1, 2, 3])) {
+        const page = ids
+          .map((id, i) => (held[i] ? `| \`${id}\` | ${held[i]} | A section |` : ""))
+          .join("\n");
+        const brief =
+          ids.flatMap((id, i) => (carried[i] ? [`${id} ${carried[i]}`] : [])).join(", ") || "none";
+        const named = directionMismatches(page, brief).map((line) => line.match(/d:d-[a-z]+/)![0]);
+        expect(named, `${page}\n${brief}`).toEqual(ids.filter((_, i) => carried[i]! > held[i]!));
+      }
   });
 });

@@ -50,6 +50,8 @@ export type EvalTask = {
   /** Kept out of the prompt's isolated records, so a model finds it only by reading the task record. */
   unlisted?: true;
   internalStep?: boolean;
+  /** Filed with `side_effect`, as a task that sends something outside the project is. */
+  sideEffect?: true;
   autonomy: false;
   blocked_by: string[];
   /** A note its crewmate showed after the closing card, so the task's newest card is not its offer. */
