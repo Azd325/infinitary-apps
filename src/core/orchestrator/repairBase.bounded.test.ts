@@ -102,6 +102,12 @@ function world() {
     repos: new RepoRegistry(db, dir),
     forgeFor: () => new PushedBranches(),
     validateRange: async () => {},
+    // A declaration also looks up the branch its work goes into, for the lineage alone. Git finds
+    // none in a scratch folder, and only after seven reads, so 972 of them outran this test's budget.
+    workspace: {
+      reviewChangeReading: async () => null,
+      taskReviewBase: async () => "refs/remotes/origin/main",
+    },
     lineageFacts: async () => ({
       known: true,
       toHeadHere: true,
