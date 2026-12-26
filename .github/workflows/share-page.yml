@@ -7,24 +7,15 @@ name: share-page
 # a desktop's width, against a stand-in of the share service. Firefox starts
 # only on Linux, so this is where its containment measurement runs. It holds
 # no secret and publishes nothing.
+# A pushed task branch runs it through ci.yml, which calls it when the
+# branch's own files are on the list below (scripts/own-files-checks.ts).
 on:
-  push:
-    branches:
-      - "inf/**"
-      - "fm/task-*"
-    paths:
-      - "src/share-page/**"
-      - "src/shared/share/**"
-      - "src/core/cardLinks/**"
-      - "src/shared/plugins/**"
-      - "src/shared/i18n/**"
-      - "src/shared/linkify.ts"
-      - "src/renderer/src/design/tokens/**"
-      - "src/renderer/src/design/assets/fonts/**"
-      - "tests/share-page/**"
-      - "scripts/build-share-page.ts"
-      - "playwright.share-page.config.ts"
-      - ".github/workflows/share-page.yml"
+  workflow_call:
+    inputs:
+      trigger:
+        description: What started the caller's run, which every job name here leads with (scripts/ci-job-names.mjs)
+        type: string
+        required: true
   pull_request:
     paths:
       - "src/share-page/**"
@@ -50,7 +41,7 @@ concurrency:
 jobs:
   # Its name leads with what started it (scripts/ci-job-names.mjs).
   browsers:
-    name: ${{ github.event_name == 'pull_request' && 'Pull request · Shared card page in three browsers (Linux)' || 'Branch push · Shared card page in three browsers (Linux)' }}
+    name: ${{ format('{0} · Shared card page in three browsers (Linux)', inputs.trigger || 'Pull request') }}
     # The browsers run in a container, which GitHub's hosted machines can
     # start; some of the project's own Linux machines are containers
     # themselves.

@@ -76,7 +76,7 @@ describe("who and what starts a publish", () => {
     const own = (paths: string[] = [], file: string) =>
       paths.filter((path) => path !== `.github/workflows/${file}`);
     expect(own(publish.on.push?.paths, "docs-site-publish.yml")).toEqual(
-      own(check.on.push?.paths, "docs-site.yml"),
+      own(check.on.pull_request?.paths, "docs-site.yml"),
     );
     expect(publish.on.push?.paths).toContain(".github/workflows/docs-site-publish.yml");
   });

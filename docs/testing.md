@@ -183,7 +183,7 @@ An entry saved where main's is missing, such as the SDK packages a journeys requ
 
 ## Linux Secrets after a restart
 
-The Linux Secrets workflow (`linux-secrets.yml`) runs on pushes to work branches and pull requests that change its custody, recovery or probe files.
+The Linux Secrets workflow (`linux-secrets.yml`) runs on pushes to work branches and pull requests that change its custody, recovery or probe files (`docs/testing/own-files-checks.md`).
 Three GitHub-hosted Ubuntu runners start fresh QEMU guests from the distribution’s checked cloud image: Ubuntu 24.04 (noble), Debian 13 (trixie) and Ubuntu 26.04 (resolute).
 `scripts/linux-secrets/vm.sh` gives only the disposable Ubuntu 24.04 guest account access through `tss`.
 The guest program bundles the Linux adapters, protected owner and Settings controller, using the guest’s own systemd, GNOME Keyring and a fresh session bus.

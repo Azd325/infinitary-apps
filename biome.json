@@ -928,6 +928,7 @@
         "!tests/apply-skipped-patches.test.ts",
         "!tests/checkout-patience.test.ts",
         "!tests/docs-site-publish-workflow.test.ts",
+        "!tests/own-files-checks.test.ts",
         "!tests/release-checkouts.test.ts",
         "!tests/typecheck.test.ts",
         "!tests/export-tasks.test.ts",

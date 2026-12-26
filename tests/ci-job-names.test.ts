@@ -446,7 +446,7 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   {
     file: "linux-secrets.yml",
     trigger: "Branch push",
-    scenario: { github: { event_name: "push" } },
+    scenario: { github: { event_name: "push" }, inputs: { trigger: "Branch push" } },
   },
   {
     file: "linux-secrets.yml",
@@ -462,14 +462,22 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Pull request",
     scenario: { github: { event_name: "pull_request" } },
   },
-  { file: "docs-site.yml", trigger: "Branch push", scenario: { github: { event_name: "push" } } },
+  {
+    file: "docs-site.yml",
+    trigger: "Branch push",
+    scenario: { github: { event_name: "push" }, inputs: { trigger: "Branch push" } },
+  },
   // The shared card page's browser tests (docs/card-links.md, "Testing the page").
   {
     file: "share-page.yml",
     trigger: "Pull request",
     scenario: { github: { event_name: "pull_request" } },
   },
-  { file: "share-page.yml", trigger: "Branch push", scenario: { github: { event_name: "push" } } },
+  {
+    file: "share-page.yml",
+    trigger: "Branch push",
+    scenario: { github: { event_name: "push" }, inputs: { trigger: "Branch push" } },
+  },
   // The docs site's publish run (docs/docs-site.md, "Publishing"), on main
   // by the operator it is limited to.
   {

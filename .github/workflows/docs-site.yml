@@ -10,23 +10,15 @@ name: docs-site
 # desktop release check never starts for one (main.yml). The site reads the
 # catalog's folder names only, never a message, and a new language also adds
 # its words file under docs-site/, so message edits start nothing here.
+# A pushed task branch runs it through ci.yml, which calls it when the
+# branch's own files are on the list below (scripts/own-files-checks.ts).
 on:
-  push:
-    branches:
-      - "inf/**"
-      - "fm/task-*"
-    paths:
-      - "docs-site/**"
-      - ".claude/skills/infinitary-design/tokens/colors.css"
-      - ".claude/skills/infinitary-design/tokens/fonts.css"
-      - ".claude/skills/infinitary-design/tokens/typography.css"
-      - ".claude/skills/infinitary-design/assets/fonts/**"
-      - ".claude/skills/infinitary-design/assets/app-icon.svg"
-      - ".github/workflows/docs-site.yml"
-      - "scripts/docs-site-whats-new.ts"
-      - "src/shared/i18n/languages.ts"
-      - "release-notes/archive.json"
-      - "release-notes/releases/**"
+  workflow_call:
+    inputs:
+      trigger:
+        description: What started the caller's run, which every job name here leads with (scripts/ci-job-names.mjs)
+        type: string
+        required: true
   pull_request:
     paths:
       - "docs-site/**"
@@ -51,7 +43,7 @@ concurrency:
 jobs:
   # Its name leads with what started it (scripts/ci-job-names.mjs).
   build-and-check:
-    name: ${{ github.event_name == 'pull_request' && 'Pull request · Docs site build and check (Linux)' || 'Branch push · Docs site build and check (Linux)' }}
+    name: ${{ format('{0} · Docs site build and check (Linux)', inputs.trigger || 'Pull request') }}
     # An outside contributor's pull request takes hosted Ubuntu before the
     # variables (docs/public-ci.md, "Outside contributors").
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').light || vars.LINUX_RUNNER || 'ubuntu-24.04' }}

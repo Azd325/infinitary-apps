@@ -1084,6 +1084,10 @@ jobs:
       # The Windows-only test files the change reaches, which windows-tests
       # runs; empty when it reaches none.
       windows-tests: ${{ steps.windows-tests.outputs.tests }}
+      # 'false' when none of the change's files are on that check's list.
+      linux-secrets: ${{ steps.own-files.outputs.linux-secrets }}
+      share-page: ${{ steps.own-files.outputs.share-page }}
+      docs-site: ${{ steps.own-files.outputs.docs-site }}
     steps:
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout
@@ -1110,12 +1114,16 @@ jobs:
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
-      # A held batch's fix asks too, unlike its journeys: the batch's own run
-      # builds no Linux package.
+      # A held batch's fix asks both of the next two steps too, unlike its
+      # journeys: the batch's own run builds no Linux package, and a branch's
+      # push is the only start these three checks have before the batch.
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         if: ${{ steps.base.outputs.batch != '' }}
         with:
           node-version: 24
+      - name: Checks the change's own files start
+        id: own-files
+        run: node scripts/own-files-checks.ts --base "$CHANGE_BASE"
       - name: Linux packages the change requests
         id: packages
         env:
@@ -1175,6 +1183,40 @@ jobs:
       mac_once: ${{ needs.journeys-list.outputs.journeys-mac-once == 'true' }}
       change_base: ${{ needs.journeys-list.outputs.journeys-base }}
       placement: ${{ needs.journeys-list.outputs.journeys-placement }}
+
+  # The three checks a pushed branch runs only for its own files, measured from
+  # the change's base (docs/testing/own-files-checks.md).
+  # A list that was not read, because journeys-list failed first, starts its
+  # check.
+  linux-secrets:
+    needs: journeys-list
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.journeys-list.outputs.linux-secrets != 'false' }}
+    name: Branch push · Linux Secrets
+    permissions:
+      contents: read
+    uses: ./.github/workflows/linux-secrets.yml
+    with:
+      trigger: Branch push
+
+  share-page:
+    needs: journeys-list
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.journeys-list.outputs.share-page != 'false' }}
+    name: Branch push · Shared card page
+    permissions:
+      contents: read
+    uses: ./.github/workflows/share-page.yml
+    with:
+      trigger: Branch push
+
+  docs-site:
+    needs: journeys-list
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.journeys-list.outputs.docs-site != 'false' }}
+    name: Branch push · Docs site
+    permissions:
+      contents: read
+    uses: ./.github/workflows/docs-site.yml
+    with:
+      trigger: Branch push
 
   # The Windows-only tests the change reaches, through windows.yml's tests
   # job alone, on the Windows the batch runs them on: their Windows cases

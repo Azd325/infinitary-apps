@@ -336,6 +336,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --windows',
     );
     gated.push(windowsTests);
+    // INF-18127's development review: journeys-list also says which path-listed
+    // checks the change's own files start (tests/own-files-checks.test.ts).
+    const ownFiles = ci.jobs["journeys-list"]?.steps.find((step) => step.id === "own-files");
+    expect(ownFiles?.run).toBe('node scripts/own-files-checks.ts --base "$CHANGE_BASE"');
+    gated.push(ownFiles);
     const tailscaleTest = gate.find((step) => step.name === "Test built-in Tailscale helper");
     expect(tailscaleTest).toBeDefined();
     const setup = gate.filter(
@@ -429,11 +434,15 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     }
     // INF-2915's plan: the critical path is a step of the build check, so
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
-    // lists, and windows.yml, for the Windows-only tests it reaches
-    // (INF-16142's fix 3), beside the branch check.
+    // lists, windows.yml, for the Windows-only tests it reaches
+    // (INF-16142's fix 3), and the three checks a push starts for its own
+    // files, beside the branch check.
     // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
     expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
       "journeys",
+      "linux-secrets",
+      "share-page",
+      "docs-site",
       "windows-tests",
     ]);
     // Every machine installs from the lockfile before it runs anything but a
@@ -489,9 +498,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           ? [
               count?.run,
               `bash scripts/languages-on-main.sh ${from}`,
-              // A pushed task branch posts the statuses its journeys and Linux packages hold and lists its Windows-only tests; a pull request has none.
+              // A pushed task branch posts the statuses its journeys and Linux packages hold, says which path-listed checks its own files start and lists its Windows-only tests; a pull request has none.
               ...(eventName === "push"
-                ? [journeyStatus?.run, packageStatus?.run, windowsTests?.run]
+                ? [journeyStatus?.run, packageStatus?.run, ownFiles?.run, windowsTests?.run]
                 : []),
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.
@@ -698,9 +707,15 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       ).toEqual(
         id === "code-checks"
           ? [...base, ...setup, ...checked]
-          : // A batch's run builds no Linux package, so a held batch's fix still asks.
+          : // A batch's run builds no Linux package and starts none of the
+            // path-listed checks, so a held batch's fix still asks for both.
             id === "journeys-list"
-            ? [...base, "setup-node", "Linux packages the change requests"]
+            ? [
+                ...base,
+                "setup-node",
+                "Checks the change's own files start",
+                "Linux packages the change requests",
+              ]
             : base,
       );
     }
@@ -730,7 +745,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
                 ...checked,
               ]
             : id === "journeys-list"
-              ? [fetched, 'node scripts/linux-package-status.ts --base "$CHANGE_BASE"']
+              ? [
+                  fetched,
+                  'node scripts/own-files-checks.ts --base "$CHANGE_BASE"',
+                  'node scripts/linux-package-status.ts --base "$CHANGE_BASE"',
+                ]
               : [fetched],
         ]),
     );
