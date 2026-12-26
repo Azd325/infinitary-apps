@@ -142,6 +142,10 @@ export const PROPOSER_REPLAY_SECTIONS = [
   "The send task",
   "What is odd",
   "When the work ends",
+  "A fix the report did not lead to",
+  "An offer still unanswered",
+  "A round for waiting tasks",
+  "A version that conflicts with main",
   "The hand-off",
   "What a round never does",
 ] as const;
@@ -153,6 +157,9 @@ export const SEND_TASK_SECTIONS = [
   "What is odd",
   "What a round answers",
   "The thank-you send task",
+  "A fix the report did not lead to",
+  "An offer still unanswered",
+  "A round for waiting tasks",
 ] as const;
 
 const ISSUES = ISSUES_URL;
@@ -220,7 +227,9 @@ export type TagName = "v1.0" | "v1.1" | "v2x1" | "v2.0" | "v2.1" | "v3.0";
 
 async function writeHistory(folder: string, tags: readonly TagName[]): Promise<History> {
   const commits: Record<string, string> = {};
-  const day = (n: number) => `2026-11-${String(n).padStart(2, "0")}T12:00:00Z`;
+  // After the stand-in's issues open and before its releases publish, so a report led to each fix
+  // (docs/outside-intake.md, "A fix the report did not lead to").
+  const day = (n: number) => `2026-11-27T${String(n).padStart(2, "0")}:00:00Z`;
   const commit = async (name: string, n: number) => {
     await gitIn(folder, ["commit", "--allow-empty", "-q", "-m", `fix: ${name}`], day(n));
     commits[name] = await gitIn(folder, ["rev-parse", "HEAD"]);
@@ -297,7 +306,8 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         status: "done",
         reason: "merged",
         actor: "host",
-        delivery: { mergedSha: history.commits[commit] },
+        // A wait with a commit and no change of its own reads as fixed by other work.
+        delivery: { mergedSha: history.commits[commit], changeLabel: `inf/fix-${alias.toLowerCase()}` },
       });
     },
     dropped(alias: string) {

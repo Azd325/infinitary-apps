@@ -107,6 +107,10 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "When the work ends": ["wake", "proposer", "send", "thankyou"],
   "The thank-you send task": ["send", "thankyou"],
   "A comment after the crew's last reply": ["proposer", "send", "thankyou"],
+  "A version that conflicts with main": ["wake", "proposer"],
+  "A fix the report did not lead to": ["proposer", "send", "thankyou"],
+  "An offer still unanswered": ["proposer", "picks", "send", "thankyou"],
+  "A round for waiting tasks": ["wake", "proposer", "thankyou"],
   "What a round never does": ["list", "reader", "proposer", "picks", "send"],
   // It describes GitHub's side, whose own agents intake-shadow-replay.ts replays.
   "On GitHub": [],

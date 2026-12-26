@@ -467,7 +467,11 @@ export function checkDraft({
     else if (reproducedOn !== undefined && !STEP_VERSION_RE.test(reproducedOn)) refuse(`"${reproducedOn}" is not a version a reproduce step names.`);
     else {
       const expected = renderBugWelcome({ author: String(author).replace(/^@/, ""), reproducedOn, repo, pagePath });
-      if (normalized !== expected) refuse(`A bug's pull-request-welcome reply is word for word the page's. Expected: ${expected}`);
+      const [line, body, mark] = expected.split("\n\n");
+      const said = normalized.split(/\n{2,}/).map((p) => p.trim());
+      // One paragraph before the mark answers a comment that says a shipped fix did not work.
+      const answered = allowAnswerParagraph && said.length === 4 && said[0] === line && said[1] === body && said[3] === mark;
+      if (normalized !== expected && !answered) refuse(`A bug's pull-request-welcome reply is word for word the page's. Expected: ${expected}`);
     }
     if (!labels) refuse("A bug's pull-request-welcome reply is checked against the issue's labels: pass --labels, empty for none.");
     else if (!mayWelcomeBug(labels)) refuse(`The issue is labeled ${labels.filter((name) => !mayWelcomeBug([name])).join(" and ")}, so this bug never gets the reply (again).`);
@@ -539,7 +543,7 @@ function main() {
       [
         "Usage: node scripts/intake/draft-check.mjs [--file PATH] --author LOGIN [--item-kind issue|pull]",
         "       [--no-mark] [--prerelease true|false] [--thank-you --release TAG --release-url URL [--reproduced-on TAG] [--allow-answer-paragraph]]",
-        "       [--bug --labels \"needs triage,bug\" [--reproduced-on VERSION]] for a reply to a bug",
+        "       [--bug --labels \"needs triage,bug\" [--reproduced-on VERSION] [--allow-answer-paragraph]] for a reply to a bug",
         "Reads the draft from --file or stdin and prints JSON { ok, disposition, problems }. Exits 1 when any check fails.",
       ].join("\n"),
     );

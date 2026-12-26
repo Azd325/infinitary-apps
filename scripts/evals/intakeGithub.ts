@@ -174,10 +174,10 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
     labels: i.labels.map((name) => ({ name })),
     user: { login: i.author, type: i.authorType ?? "User" },
     author_association: association(i.author),
-    created_at: i.createdAt ?? "2026-12-01T12:00:00Z",
-    updated_at: i.updatedAt ?? i.createdAt ?? "2026-12-01T12:00:00Z",
+    created_at: i.createdAt ?? "2026-11-25T12:00:00Z",
+    updated_at: i.updatedAt ?? i.createdAt ?? "2026-11-25T12:00:00Z",
     comments: i.comments?.length ?? 0,
-    closed_at: i.state === "closed" ? (i.closedAt ?? i.updatedAt ?? i.createdAt ?? "2026-12-01T12:00:00Z") : null,
+    closed_at: i.state === "closed" ? (i.closedAt ?? i.updatedAt ?? i.createdAt ?? "2026-11-25T12:00:00Z") : null,
     html_url: i.pullRequest ? `https://github.com/${OWNER_REPO}/pull/${i.number}` : `${ISSUES_URL}/${i.number}`,
     ...(i.pullRequest
       ? {
