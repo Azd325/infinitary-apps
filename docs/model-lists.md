@@ -216,11 +216,19 @@ from command search and by the first mate.
 
 ## Crew speed
 
-Each provider's catalog entry may carry a typed speed offer (`speedOffer` in `src/shared/providers.ts`): the faster speeds it offers, the tier each speed sends, where availability comes from, how a refusal of the tier looks, whether Pi's cost estimate stays and the cost line the Models panel and the first mate read.
+Each provider's catalog entry may carry a typed speed offer (`speedOffer` in `src/shared/providers.ts`):
+the faster speeds it offers,
+the tier each speed sends,
+where availability comes from,
+whether a reply's `default` tier names the speed served,
+how a refusal of the tier looks,
+whether Pi's cost estimate stays and the cost line the Models panel and the first mate read.
 A model whose provider has no offer shows no speed control, and saving a speed for it is refused.
 
 - **Codex** offers Fast and Ultrafast.
-  Ultrafast consumes 8× included allowance or 6× purchased credits, and Fast consumes 2.5× allowance or 2× credits.
+  Fast consumes 2× purchased credits, and 2× included allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models.
+  Ultrafast consumes 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.
+  These are OpenAI's [price page](https://learn.chatgpt.com/docs/pricing), read on December 25, 2026.
 - **Grok** offers Fast only, xAI's `priority` service tier on the same model.
   Grok charges it at 2× the token rate; on a Grok subscription it uses about 6× the weekly credits of Standard on Grok 4.5 to 4.7, and 2× on other models.
 
@@ -238,6 +246,14 @@ The computer running the work keeps the tier the last reply to a faster request 
 Execution checks only the actual account and model on the computer running the work.
 A request that cannot use the saved speed uses Standard on that same account and model and explains why in the feed and the task’s Activity.
 Requested, sent and provider-confirmed speeds are separate facts; an absent provider confirmation is not success evidence.
+A `default` tier confirms Standard only under an offer whose `defaultNamesSpeed` is true (Grok).
+OpenAI ends every Codex reply with `default`, at every speed: 66 timed requests on a ChatGPT Pro sign-in in December 2026 all did.
+In the same requests Fast ran a median 1.5 times quicker than Standard on GPT-6.3 Astra and GPT-6.2 Sol, in all 24 pairs.
+So a Codex `default` is never kept as a confirmation (`tierConfirmsSpeed` in `src/shared/crewSpeed.ts`),
+and the task's record says the speed was requested and sent and that Codex does not say which speed it used;
+a reply naming `priority` or `ultrafast` still confirms.
+The home drops the same confirmation from a work computer on an older version.
+Lines written before keep their words.
 
 Only the crewmate preset carries a speed policy, including its compaction and branch summaries.
 The Pi adapter composes the existing payload hook on a per-session runtime facade (`src/core/pi/crewSpeed.ts`, on the shared request facade `crewFacade.ts`), because Pi’s simple Codex stream drops a bare `serviceTier` option.
@@ -246,7 +262,7 @@ A tier refusal before any output retries once at Standard: Codex's is a structur
 A network failure, any other error or a response with output never automatically replays work.
 Codex's accelerated responses retain token counts but omit Pi’s ordinary listed-price estimates, which do not price subscription acceleration; Grok's keep Pi's estimate, which already doubles the list price for `priority`.
 Provider-reported allowance meters are unchanged.
-`src/core/pi/crewSpeed.test.ts` holds Pi's real Responses client to the tier sent, the confirmation, the one retry and the estimate.
+`src/core/pi/crewSpeed.test.ts` holds Pi's real Responses and Codex clients to the tier sent, the confirmation, the one retry and the estimate.
 
 ## Codex instructions
 

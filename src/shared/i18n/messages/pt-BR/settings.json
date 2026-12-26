@@ -2782,7 +2782,7 @@
   "settingsSoundStyleWayfinderNightDescription": "Vozes cantarolando, uma kalimba e um tambor lento sobre ondas suaves.",
   "settingsSoundVolume": "Volume",
   "settingsSoundVolumeDescription": "O volume da música ambiente.",
-  "settingsSpeedCostCodex": "Ultrafast usa 8× a franquia do seu plano ou 6× os créditos comprados. Fast usa 2,5× a franquia ou 2× os créditos.",
+  "settingsSpeedCostCodex": "Fast usa 2× os créditos comprados. Usa 2× a franquia do seu plano no GPT-6.3 Astra e no GPT-6.2, e 2,5× em modelos mais antigos. Ultrafast usa 6× a franquia no GPT-6.2 e 8× em modelos mais antigos. Usa 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.",
   "settingsSpeedCostGrok": "A Grok cobra Fast a 2× a tarifa por token. Numa assinatura da Grok, Fast pode usar cerca de 6× os créditos semanais de Padrão no Grok 4.5 a 4.7, e 2× nos outros modelos.",
   "settingsSpeedCrewSpeed": "Velocidade da tripulação",
   "settingsSpeedLabel": "Velocidade da tripulação com {model}",

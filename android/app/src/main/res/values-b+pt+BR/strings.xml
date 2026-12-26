@@ -6082,6 +6082,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s; %2$s enviada, ainda sem confirmação do provedor.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. Usando Padrão no mesmo modelo e na mesma conta porque %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. Usando Padrão no mesmo modelo e na mesma conta porque %3$s. O provedor confirmou %1$s.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s e enviada. O %2$s não informa qual velocidade usou.</string>
     <string name="recordNoteCrewStartedAsIs">iniciada sem aplicar suas diretrizes permanentes: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">o turno já tinha terminado onde rodava, mas o aviso desse fim nunca chegou; foi encerrado aqui como interrompido</string>
     <string name="recordNoteCrewWaitsForUpdateOn">aguarda a atualização do Infinitary em %1$s</string>
@@ -9809,7 +9810,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">Vozes cantarolando, uma kalimba e um tambor lento sobre ondas suaves.</string>
     <string name="settingsSoundVolume">Volume</string>
     <string name="settingsSoundVolumeDescription">O volume da música ambiente.</string>
-    <string name="settingsSpeedCostCodex">Ultrafast usa 8× a franquia do seu plano ou 6× os créditos comprados. Fast usa 2,5× a franquia ou 2× os créditos.</string>
+    <string name="settingsSpeedCostCodex">Fast usa 2× os créditos comprados. Usa 2× a franquia do seu plano no GPT-6.3 Astra e no GPT-6.2, e 2,5× em modelos mais antigos. Ultrafast usa 6× a franquia no GPT-6.2 e 8× em modelos mais antigos. Usa 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.</string>
     <string name="settingsSpeedCostGrok">A Grok cobra Fast a 2× a tarifa por token. Numa assinatura da Grok, Fast pode usar cerca de 6× os créditos semanais de Padrão no Grok 4.5 a 4.7, e 2× nos outros modelos.</string>
     <string name="settingsSpeedCrewSpeed">Velocidade da tripulação</string>
     <string name="settingsSpeedLabel">Velocidade da tripulação com %1$s</string>

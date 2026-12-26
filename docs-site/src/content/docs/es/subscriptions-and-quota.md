@@ -199,10 +199,11 @@ En **Modelos**, elige un modelo de Codex o Grok y luego su **Velocidad de la tri
 También puedes pedirle a tu primer oficial que cambie la velocidad de una sola tarea.
 El trabajo de la tripulación y los resúmenes de sus conversaciones usan esa elección; tu primer oficial y Decisiones siguen en **Standard**.
 
-- **Codex** ofrece **Fast** y **Ultrafast**. Fast usa 2,5× la asignación de tu plan o 2× los créditos comprados, y Ultrafast 8× o 6×.
+- **Codex** ofrece **Fast** y **Ultrafast**. Fast usa 2× los créditos comprados, y 2× la asignación de tu plan en GPT-6.3 Astra y GPT-6.2 o 2,5× en modelos anteriores. Ultrafast usa 6× la asignación en GPT-6.2 u 8× en modelos anteriores, y 6× los créditos, o 3× en GPT-6.2 hasta el 28 de febrero de 2027.
 - **Grok** ofrece **Fast**, que pide a Grok servicio prioritario en el mismo modelo. Grok lo cobra al doble de su tarifa por token, y con una suscripción de Grok puede usar unas 6 veces los créditos semanales de **Standard** en Grok 4.5 a 4.7, y el doble en otros modelos.
 
 Cada respuesta de Grok indica la velocidad con la que se sirvió, y el panel del modelo dice qué velocidad sirvió Grok por última vez en el último día.
+Las respuestas de Codex no indican la velocidad que usaron, así que la actividad de la tarea solo dice que la velocidad se solicitó y se envió.
 Si la velocidad elegida no está disponible, la tarea usa **Standard** en el mismo modelo y cuenta, y explica el motivo en su Actividad.
 
 ## Razonamiento Persistent {#persistent-reasoning}

@@ -1,10 +1,11 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { CheckChangeInput } from "@shared/checkRepair";
-import { type SpeedSelection, speedNoteSaid } from "@shared/crewSpeed";
+import { type SpeedSelection, speedNoteSaid, tierConfirmsSpeed } from "@shared/crewSpeed";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
 import { englishOf, said } from "@shared/i18n/said";
+import { catalogEntry } from "@shared/providers";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import { planOf } from "@shared/taskPlan";
@@ -1031,7 +1032,16 @@ export class CrewToolHooks {
   ): void {
     const task = this.core.options.tasks.get(taskId);
     if (!task) return;
-    const fact = speedNoteSaid(model, selection);
+    const provider = catalogEntry(model.provider);
+    // A computer on an older version still sends Codex's `default` as a
+    // confirmation, after the same selection without one, whose line stands.
+    if (
+      selection.confirmed &&
+      provider?.speedOffer &&
+      !tierConfirmsSpeed(provider.speedOffer, selection.confirmed)
+    )
+      return;
+    const fact = speedNoteSaid(model, selection, provider);
     const text = englishOf(fact);
     this.core.options.tasks.note(taskId, fact, {
       news: true,

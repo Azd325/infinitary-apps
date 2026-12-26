@@ -422,6 +422,7 @@
   "recordNoteCrewSpeedSent": "{lead}; {sent} gesendet, vom Anbieter noch nicht bestätigt.",
   "recordNoteCrewSpeedStandard": "{lead}. Die Arbeit nutzt Standard mit demselben Modell und Konto, denn {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Die Arbeit nutzt Standard mit demselben Modell und Konto, denn {reason}. Der Anbieter hat {confirmed} bestätigt.",
+  "recordNoteCrewSpeedUnnamed": "{lead} und gesendet. {provider} gibt nicht an, welches Tempo verwendet wurde.",
   "recordNoteCrewStartedAsIs": "gestartet, ohne deine dauerhaften Vorgaben anzuwenden: {why}",
   "recordNoteCrewTurnEndUnheard": "ihr Durchgang war dort, wo er lief, schon zu Ende, aber dieses Ende kam nie an; hier als unterbrochen beendet",
   "recordNoteCrewWaitsForUpdateOn": "wartet darauf, dass Infinitary auf {computer} aktualisiert wird",

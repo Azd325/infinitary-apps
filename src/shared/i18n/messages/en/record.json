@@ -422,6 +422,7 @@
   "recordNoteCrewSpeedSent": "{lead}; {sent} sent, not yet confirmed by the provider.",
   "recordNoteCrewSpeedStandard": "{lead}. Using Standard on the same model and account because {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Using Standard on the same model and account because {reason}. Provider confirmed {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} and sent. {provider} does not say which speed it used.",
   "recordNoteCrewStartedAsIs": "started without applying your standing directions: {why}",
   "recordNoteCrewTurnEndUnheard": "its turn had already ended where it ran, but that end never arrived; ended here as interrupted",
   "recordNoteCrewWaitsForUpdateOn": "waits for Infinitary on {computer} to be updated",

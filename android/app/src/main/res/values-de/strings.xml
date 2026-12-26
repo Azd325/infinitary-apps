@@ -5874,6 +5874,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s; %2$s gesendet, vom Anbieter noch nicht bestätigt.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. Die Arbeit nutzt Standard mit demselben Modell und Konto, denn %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. Die Arbeit nutzt Standard mit demselben Modell und Konto, denn %3$s. Der Anbieter hat %1$s bestätigt.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s und gesendet. %2$s gibt nicht an, welches Tempo verwendet wurde.</string>
     <string name="recordNoteCrewStartedAsIs">gestartet, ohne deine dauerhaften Vorgaben anzuwenden: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">ihr Durchgang war dort, wo er lief, schon zu Ende, aber dieses Ende kam nie an; hier als unterbrochen beendet</string>
     <string name="recordNoteCrewWaitsForUpdateOn">wartet darauf, dass Infinitary auf %1$s aktualisiert wird</string>
@@ -9509,7 +9510,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">Summende Stimmen, ein Daumenklavier und eine langsame Trommel über sanften Wellen.</string>
     <string name="settingsSoundVolume">Lautstärke</string>
     <string name="settingsSoundVolumeDescription">Wie laut die Ambient-Musik spielt.</string>
-    <string name="settingsSpeedCostCodex">Ultrafast verbraucht das 8-Fache des Kontingents deines Tarifs oder das 6-Fache gekauften Guthabens. Fast verbraucht das 2,5-Fache des Kontingents oder das 2-Fache des Guthabens.</string>
+    <string name="settingsSpeedCostCodex">Fast verbraucht das 2-Fache gekauften Guthabens. Vom Kontingent deines Tarifs verbraucht es bei GPT-6.3 Astra und GPT-6.2 das 2-Fache, bei älteren Modellen das 2,5-Fache. Ultrafast verbraucht bei GPT-6.2 das 6-Fache des Kontingents, bei älteren Modellen das 8-Fache. Vom Guthaben verbraucht es das 6-Fache, bei GPT-6.2 bis zum 28. Februar 2027 das 3-Fache.</string>
     <string name="settingsSpeedCostGrok">Grok berechnet für Fast das 2-Fache seines Token-Preises. Mit einem Grok-Abo kann Fast bei Grok 4.5 bis 4.7 etwa das 6-Fache des wöchentlichen Guthabens von Standard verbrauchen, bei anderen Modellen das 2-Fache.</string>
     <string name="settingsSpeedCrewSpeed">Crew-Tempo</string>
     <string name="settingsSpeedLabel">Crew-Tempo für %1$s</string>

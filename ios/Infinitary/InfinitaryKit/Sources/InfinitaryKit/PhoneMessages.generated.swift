@@ -5252,6 +5252,7 @@ public enum PhoneMessages {
     public static func `recordNoteCrewSpeedSent`(`lead`: String, `sent`: String) -> String { PhoneWords.format("recordNoteCrewSpeedSent", [`lead`, `sent`]) }
     public static func `recordNoteCrewSpeedStandard`(`lead`: String, `reason`: String) -> String { PhoneWords.format("recordNoteCrewSpeedStandard", [`lead`, `reason`]) }
     public static func `recordNoteCrewSpeedStandardConfirmed`(`confirmed`: String, `lead`: String, `reason`: String) -> String { PhoneWords.format("recordNoteCrewSpeedStandardConfirmed", [`confirmed`, `lead`, `reason`]) }
+    public static func `recordNoteCrewSpeedUnnamed`(`lead`: String, `provider`: String) -> String { PhoneWords.format("recordNoteCrewSpeedUnnamed", [`lead`, `provider`]) }
     public static func `recordNoteCrewStartedAsIs`(`why`: String) -> String { PhoneWords.format("recordNoteCrewStartedAsIs", [`why`]) }
     public static func `recordNoteCrewTurnEndUnheard`() -> String { PhoneWords.format("recordNoteCrewTurnEndUnheard", []) }
     public static func `recordNoteCrewWaitsForUpdateOn`(`computer`: String) -> String { PhoneWords.format("recordNoteCrewWaitsForUpdateOn", [`computer`]) }
@@ -15498,6 +15499,7 @@ extension PhoneWords {
         "recordNoteCrewSpeedSent": ["lead", "sent"],
         "recordNoteCrewSpeedStandard": ["lead", "reason"],
         "recordNoteCrewSpeedStandardConfirmed": ["confirmed", "lead", "reason"],
+        "recordNoteCrewSpeedUnnamed": ["lead", "provider"],
         "recordNoteCrewStartedAsIs": ["why"],
         "recordNoteCrewTurnEndUnheard": [],
         "recordNoteCrewWaitsForUpdateOn": ["computer"],

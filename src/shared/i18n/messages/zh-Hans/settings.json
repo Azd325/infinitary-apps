@@ -2668,7 +2668,7 @@
   "settingsSoundStyleWayfinderNightDescription": "哼唱的人声、拇指琴和缓慢的鼓点，伴着轻柔的海浪声。",
   "settingsSoundVolume": "音量",
   "settingsSoundVolumeDescription": "环境音乐播放的音量。",
-  "settingsSpeedCostCodex": "Ultrafast 会用掉 8 倍的套餐额度或 6 倍的已购点数。Fast 会用掉 2.5 倍额度或 2 倍点数。",
+  "settingsSpeedCostCodex": "Fast 会用掉 2 倍的已购点数。在 GPT-6.3 Astra 和 GPT-6.2 上会用掉 2 倍的套餐额度，在更早的模型上为 2.5 倍。Ultrafast 在 GPT-6.2 上会用掉 6 倍额度，在更早的模型上为 8 倍。点数会用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日为止为 3 倍。",
   "settingsSpeedCostGrok": "Grok 对 Fast 按 2 倍的 token 价格计费。在 Grok 订阅中，Fast 在 Grok 4.5 到 4.7 上可能用掉约为标准速度 6 倍的每周点数，在其他模型上为 2 倍。",
   "settingsSpeedCrewSpeed": "船员速度",
   "settingsSpeedLabel": "{model} 船员速度",

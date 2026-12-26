@@ -2953,7 +2953,7 @@
   "settingsSoundStyleWayfinderNightDescription": "أصوات تدندن وبيانو إبهام وطبل بطيء فوق أمواج هادئة.",
   "settingsSoundVolume": "مستوى الصوت",
   "settingsSoundVolumeDescription": "مدى ارتفاع صوت الموسيقى الهادئة.",
-  "settingsSpeedCostCodex": "تستهلك Ultrafast ‏8 أضعاف رصيد باقتك أو 6 أضعاف الاعتمادات المشتراة. وتستهلك Fast ‏2.5 ضعف الرصيد أو ضعفَي الاعتمادات.",
+  "settingsSpeedCostCodex": "تستهلك Fast ضعفَي الاعتمادات المشتراة. وتستهلك ضعفَي رصيد باقتك على GPT-6.3 Astra وGPT-6.2، و‏2.5 ضعف على النماذج الأقدم. وتستهلك Ultrafast ‏6 أضعاف الرصيد على GPT-6.2 و‏8 أضعاف على النماذج الأقدم. وتستهلك 6 أضعاف الاعتمادات، أو 3 أضعاف على GPT-6.2 حتى 28 فبراير 2027.",
   "settingsSpeedCostGrok": "تحتسب Grok سرعة Fast بضعفَي سعر الرمز. وفي اشتراك Grok قد تستهلك Fast نحو 6 أضعاف الاعتمادات الأسبوعية للسرعة القياسية على Grok 4.5 إلى 4.7، وضعفَيها على النماذج الأخرى.",
   "settingsSpeedCrewSpeed": "سرعة الطاقم",
   "settingsSpeedLabel": "سرعة الطاقم لـ {model}",

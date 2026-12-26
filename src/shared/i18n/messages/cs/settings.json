@@ -2839,7 +2839,7 @@
   "settingsSoundStyleWayfinderNightDescription": "Broukající hlasy, kalimba a pomalý buben nad jemnými vlnami.",
   "settingsSoundVolume": "Hlasitost",
   "settingsSoundVolumeDescription": "Jak hlasitě ambientní hudba hraje.",
-  "settingsSpeedCostCodex": "Ultrafast čerpá 8× víc z limitu vašeho tarifu nebo 6× víc zakoupených kreditů. Fast čerpá 2,5× víc z limitu nebo 2× víc kreditů.",
+  "settingsSpeedCostCodex": "Fast čerpá 2× víc zakoupených kreditů. Z limitu vašeho tarifu čerpá 2× víc na GPT-6.3 Astra a GPT-6.2 a 2,5× víc na starších modelech. Ultrafast čerpá z limitu 6× víc na GPT-6.2 a 8× víc na starších modelech. Kreditů čerpá 6× víc, na GPT-6.2 do 28. února 2027 jen 3× víc.",
   "settingsSpeedCostGrok": "Grok účtuje Fast za 2× svou sazbu za tokeny. S předplatným Grok může Fast na modelech Grok 4.5 až 4.7 čerpat zhruba 6× víc týdenních kreditů než Standard a na ostatních modelech 2× víc.",
   "settingsSpeedCrewSpeed": "Rychlost posádky",
   "settingsSpeedLabel": "Rychlost posádky pro model {model}",

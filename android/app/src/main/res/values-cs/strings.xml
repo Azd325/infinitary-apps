@@ -6290,6 +6290,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s; odesláno %2$s, poskytovatel zatím nepotvrdil.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. Používá se Standard na stejném modelu a účtu, protože %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. Používá se Standard na stejném modelu a účtu, protože %3$s. Poskytovatel potvrdil: %1$s.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s a odesláno. %2$s neuvádí, jakou rychlost použil.</string>
     <string name="recordNoteCrewStartedAsIs">spuštěn bez uplatnění vašich trvalých zásad: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">jeho kolo už tam, kde běželo, skončilo, ale zpráva o konci nikdy nedorazila; zde ukončeno jako přerušené</string>
     <string name="recordNoteCrewWaitsForUpdateOn">čeká, až se Infinitary na počítači %1$s aktualizuje</string>
@@ -10109,7 +10110,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">Broukající hlasy, kalimba a pomalý buben nad jemnými vlnami.</string>
     <string name="settingsSoundVolume">Hlasitost</string>
     <string name="settingsSoundVolumeDescription">Jak hlasitě ambientní hudba hraje.</string>
-    <string name="settingsSpeedCostCodex">Ultrafast čerpá 8× víc z limitu vašeho tarifu nebo 6× víc zakoupených kreditů. Fast čerpá 2,5× víc z limitu nebo 2× víc kreditů.</string>
+    <string name="settingsSpeedCostCodex">Fast čerpá 2× víc zakoupených kreditů. Z limitu vašeho tarifu čerpá 2× víc na GPT-6.3 Astra a GPT-6.2 a 2,5× víc na starších modelech. Ultrafast čerpá z limitu 6× víc na GPT-6.2 a 8× víc na starších modelech. Kreditů čerpá 6× víc, na GPT-6.2 do 28. února 2027 jen 3× víc.</string>
     <string name="settingsSpeedCostGrok">Grok účtuje Fast za 2× svou sazbu za tokeny. S předplatným Grok může Fast na modelech Grok 4.5 až 4.7 čerpat zhruba 6× víc týdenních kreditů než Standard a na ostatních modelech 2× víc.</string>
     <string name="settingsSpeedCrewSpeed">Rychlost posádky</string>
     <string name="settingsSpeedLabel">Rychlost posádky pro model %1$s</string>

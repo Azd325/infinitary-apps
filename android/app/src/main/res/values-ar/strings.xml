@@ -6706,6 +6706,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s؛ أُرسلت %2$s، ولم يؤكدها المزوّد بعد.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. تُستخدم السرعة القياسية على النموذج والحساب نفسيهما لأن %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. تُستخدم السرعة القياسية على النموذج والحساب نفسيهما لأن %3$s. أكّد المزوّد %1$s.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s وأُرسلت. لا يذكر %2$s السرعة التي استخدمها.</string>
     <string name="recordNoteCrewStartedAsIs">بدأت دون تطبيق توجيهاتك الدائمة: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">كان دورها قد انتهى حيث جرى، لكن خبر انتهائه لم يصل قط؛ أُنهي هنا على أنه منقطع</string>
     <string name="recordNoteCrewWaitsForUpdateOn">تنتظر تحديث Infinitary على %1$s</string>
@@ -10709,7 +10710,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">أصوات تدندن وبيانو إبهام وطبل بطيء فوق أمواج هادئة.</string>
     <string name="settingsSoundVolume">مستوى الصوت</string>
     <string name="settingsSoundVolumeDescription">مدى ارتفاع صوت الموسيقى الهادئة.</string>
-    <string name="settingsSpeedCostCodex">تستهلك Ultrafast ‏8 أضعاف رصيد باقتك أو 6 أضعاف الاعتمادات المشتراة. وتستهلك Fast ‏2.5 ضعف الرصيد أو ضعفَي الاعتمادات.</string>
+    <string name="settingsSpeedCostCodex">تستهلك Fast ضعفَي الاعتمادات المشتراة. وتستهلك ضعفَي رصيد باقتك على GPT-6.3 Astra وGPT-6.2، و‏2.5 ضعف على النماذج الأقدم. وتستهلك Ultrafast ‏6 أضعاف الرصيد على GPT-6.2 و‏8 أضعاف على النماذج الأقدم. وتستهلك 6 أضعاف الاعتمادات، أو 3 أضعاف على GPT-6.2 حتى 28 فبراير 2027.</string>
     <string name="settingsSpeedCostGrok">تحتسب Grok سرعة Fast بضعفَي سعر الرمز. وفي اشتراك Grok قد تستهلك Fast نحو 6 أضعاف الاعتمادات الأسبوعية للسرعة القياسية على Grok 4.5 إلى 4.7، وضعفَيها على النماذج الأخرى.</string>
     <string name="settingsSpeedCrewSpeed">سرعة الطاقم</string>
     <string name="settingsSpeedLabel">سرعة الطاقم لـ %1$s</string>

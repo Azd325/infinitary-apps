@@ -155393,6 +155393,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${lead}. Using Standard on the same model and account because ${reason}. Provider confirmed ${confirmed}.`;
   }
+  function recordNoteCrewSpeedUnnamed(input2) {
+    const lead = input2.lead;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${lead} وأُرسلت. لا يذكر ${provider} السرعة التي استخدمها.`;
+      case "cs":
+        return `${lead} a odesláno. ${provider} neuvádí, jakou rychlost použil.`;
+      case "de":
+        return `${lead} und gesendet. ${provider} gibt nicht an, welches Tempo verwendet wurde.`;
+      case "es":
+        return `${lead} y se envió. ${provider} no indica qué velocidad usó.`;
+      case "fr":
+        return `${lead} et envoyée. ${provider} n’indique pas la vitesse utilisée.`;
+      case "ja":
+        return `${lead}して送信しました。${provider} は実際に使った速度を示しません。`;
+      case "ko":
+        return `${lead}, 전송함. ${provider}는 실제로 쓴 속도를 알려주지 않아요.`;
+      case "pl":
+        return `${lead} i wysłano. ${provider} nie podaje, jakiej szybkości użyto.`;
+      case "pt-BR":
+        return `${lead} e enviada. O ${provider} não informa qual velocidade usou.`;
+      case "ru":
+        return `${lead}, запрос отправлен. ${provider} не сообщает, какая скорость использовалась.`;
+      case "vi":
+        return `${lead} và đã gửi. ${provider} không cho biết đã dùng tốc độ nào.`;
+      case "zh-Hans":
+        return `${lead}并已发送。${provider} 不会说明实际使用的速度。`;
+      case "zh-Hant":
+        return `${lead}並已送出。${provider} 不會說明實際使用的速度。`;
+      case "en-XA":
+        return `[${lead} áñð šéñţ. ${provider} ðöéš ñöţ šáý ŵĥîçĥ šþééð îţ ûšéð. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${lead}‮ and sent. ‬${provider}‮ does not say which speed it used.‬`;
+    }
+    return `${lead} and sent. ${provider} does not say which speed it used.`;
+  }
   function recordNoteCrewStartedAsIs(input2) {
     const why = input2.why;
     switch (currentLanguage()) {
@@ -283374,37 +283411,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSpeedCostCodex() {
     switch (currentLanguage()) {
       case "ar":
-        return `تستهلك Ultrafast ‏8 أضعاف رصيد باقتك أو 6 أضعاف الاعتمادات المشتراة. وتستهلك Fast ‏2.5 ضعف الرصيد أو ضعفَي الاعتمادات.`;
+        return `تستهلك Fast ضعفَي الاعتمادات المشتراة. وتستهلك ضعفَي رصيد باقتك على GPT-6.3 Astra وGPT-6.2، و‏2.5 ضعف على النماذج الأقدم. وتستهلك Ultrafast ‏6 أضعاف الرصيد على GPT-6.2 و‏8 أضعاف على النماذج الأقدم. وتستهلك 6 أضعاف الاعتمادات، أو 3 أضعاف على GPT-6.2 حتى 28 فبراير 2027.`;
       case "cs":
-        return `Ultrafast čerpá 8× víc z limitu vašeho tarifu nebo 6× víc zakoupených kreditů. Fast čerpá 2,5× víc z limitu nebo 2× víc kreditů.`;
+        return `Fast čerpá 2× víc zakoupených kreditů. Z limitu vašeho tarifu čerpá 2× víc na GPT-6.3 Astra a GPT-6.2 a 2,5× víc na starších modelech. Ultrafast čerpá z limitu 6× víc na GPT-6.2 a 8× víc na starších modelech. Kreditů čerpá 6× víc, na GPT-6.2 do 28. února 2027 jen 3× víc.`;
       case "de":
-        return `Ultrafast verbraucht das 8-Fache des Kontingents deines Tarifs oder das 6-Fache gekauften Guthabens. Fast verbraucht das 2,5-Fache des Kontingents oder das 2-Fache des Guthabens.`;
+        return `Fast verbraucht das 2-Fache gekauften Guthabens. Vom Kontingent deines Tarifs verbraucht es bei GPT-6.3 Astra und GPT-6.2 das 2-Fache, bei älteren Modellen das 2,5-Fache. Ultrafast verbraucht bei GPT-6.2 das 6-Fache des Kontingents, bei älteren Modellen das 8-Fache. Vom Guthaben verbraucht es das 6-Fache, bei GPT-6.2 bis zum 28. Februar 2027 das 3-Fache.`;
       case "es":
-        return `Ultrafast usa 8× la asignación de tu plan o 6× los créditos comprados. Fast usa 2,5× la asignación o 2× los créditos.`;
+        return `Fast usa 2× los créditos comprados. Usa 2× la asignación de tu plan en GPT-6.3 Astra y GPT-6.2, y 2,5× en modelos anteriores. Ultrafast usa 6× la asignación en GPT-6.2 y 8× en modelos anteriores. Usa 6× los créditos, o 3× en GPT-6.2 hasta el 28 de febrero de 2027.`;
       case "fr":
-        return `Ultrafast utilise 8× l’allocation de votre forfait ou 6× les crédits achetés. Fast utilise 2,5× l’allocation ou 2× les crédits.`;
+        return `Fast utilise 2× les crédits achetés. Il utilise 2× l’allocation de votre forfait sur GPT-6.3 Astra et GPT-6.2, et 2,5× sur les modèles plus anciens. Ultrafast utilise 6× l’allocation sur GPT-6.2 et 8× sur les modèles plus anciens. Il utilise 6× les crédits, ou 3× sur GPT-6.2 jusqu’au 28 février 2027.`;
       case "ja":
-        return `Ultrafast はプランの利用枠を 8 倍、または購入したクレジットを 6 倍使います。Fast は利用枠を 2.5 倍、またはクレジットを 2 倍使います。`;
+        return `Fast は購入したクレジットを 2 倍使います。プランの利用枠は、GPT-6.3 Astra と GPT-6.2 で 2 倍、それより古いモデルで 2.5 倍使います。Ultrafast は利用枠を GPT-6.2 で 6 倍、それより古いモデルで 8 倍使います。クレジットは 6 倍、GPT-6.2 では 2027 年 2 月 28 日まで 3 倍使います。`;
       case "ko":
-        return `Ultrafast는 사용 한도를 8배, 또는 구매한 크레딧을 6배 써요. Fast는 한도를 2.5배, 또는 크레딧을 2배 써요.`;
+        return `Fast는 구매한 크레딧을 2배 써요. 사용 한도는 GPT-6.3 Astra와 GPT-6.2에서 2배, 이전 모델에서 2.5배 써요. Ultrafast는 한도를 GPT-6.2에서 6배, 이전 모델에서 8배 써요. 크레딧은 6배 쓰고, GPT-6.2에서는 2027년 2월 28일까지 3배 써요.`;
       case "pl":
-        return `Ultrafast zużywa 8 razy więcej limitu twojego planu lub 6 razy więcej kupionych kredytów. Fast zużywa 2,5 raza więcej limitu lub 2 razy więcej kredytów.`;
+        return `Fast zużywa 2 razy więcej kupionych kredytów. Limitu twojego planu zużywa 2 razy więcej na GPT-6.3 Astra i GPT-6.2, a na starszych modelach 2,5 raza więcej. Ultrafast zużywa 6 razy więcej limitu na GPT-6.2 i 8 razy więcej na starszych modelach. Kredytów zużywa 6 razy więcej, a na GPT-6.2 do 28 lutego 2027 r. 3 razy więcej.`;
       case "pt-BR":
-        return `Ultrafast usa 8× a franquia do seu plano ou 6× os créditos comprados. Fast usa 2,5× a franquia ou 2× os créditos.`;
+        return `Fast usa 2× os créditos comprados. Usa 2× a franquia do seu plano no GPT-6.3 Astra e no GPT-6.2, e 2,5× em modelos mais antigos. Ultrafast usa 6× a franquia no GPT-6.2 e 8× em modelos mais antigos. Usa 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.`;
       case "ru":
-        return `Ultrafast расходует в 8 раз больше лимита вашего тарифа или в 6 раз больше купленных кредитов. Fast расходует в 2,5 раза больше лимита или в 2 раза больше кредитов.`;
+        return `Fast расходует в 2 раза больше купленных кредитов. Лимита вашего тарифа она расходует в 2 раза больше на GPT-6.3 Astra и GPT-6.2 и в 2,5 раза больше на более старых моделях. Ultrafast расходует в 6 раз больше лимита на GPT-6.2 и в 8 раз больше на более старых моделях. Кредитов она расходует в 6 раз больше, а на GPT-6.2 до 28 февраля 2027 г. включительно — в 3 раза больше.`;
       case "vi":
-        return `Ultrafast dùng gấp 8 lần hạn mức gói của bạn hoặc gấp 6 lần tín dụng đã mua. Fast dùng gấp 2,5 lần hạn mức hoặc gấp 2 lần tín dụng.`;
+        return `Fast dùng gấp 2 lần tín dụng đã mua. Fast dùng gấp 2 lần hạn mức gói của bạn trên GPT-6.3 Astra và GPT-6.2, và gấp 2,5 lần trên các mô hình cũ hơn. Ultrafast dùng gấp 6 lần hạn mức trên GPT-6.2 và gấp 8 lần trên các mô hình cũ hơn. Ultrafast dùng gấp 6 lần tín dụng, hoặc gấp 3 lần trên GPT-6.2 đến hết ngày 28 tháng 2 năm 2027.`;
       case "zh-Hans":
-        return `Ultrafast 会用掉 8 倍的套餐额度或 6 倍的已购点数。Fast 会用掉 2.5 倍额度或 2 倍点数。`;
+        return `Fast 会用掉 2 倍的已购点数。在 GPT-6.3 Astra 和 GPT-6.2 上会用掉 2 倍的套餐额度，在更早的模型上为 2.5 倍。Ultrafast 在 GPT-6.2 上会用掉 6 倍额度，在更早的模型上为 8 倍。点数会用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日为止为 3 倍。`;
       case "zh-Hant":
-        return `Ultrafast 會用掉 8 倍的方案額度或 6 倍的已購點數。Fast 會用掉 2.5 倍額度或 2 倍點數。`;
+        return `Fast 會用掉 2 倍的已購點數。在 GPT-6.3 Astra 和 GPT-6.2 上會用掉 2 倍的方案額度，在更早的模型上為 2.5 倍。Ultrafast 在 GPT-6.2 上會用掉 6 倍額度，在更早的模型上為 8 倍。點數會用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日為止為 3 倍。`;
       case "en-XA":
-        return `[Ûļţŕáƒášţ ûšéš 8× ýöûŕ þļáñ’š áļļöŵáñçé öŕ 6× þûŕçĥášéð çŕéðîţš. Ƒášţ ûšéš 2.5× áļļöŵáñçé öŕ 2× çŕéðîţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ƒášţ ûšéš 2× þûŕçĥášéð çŕéðîţš. Îţ ûšéš 2× ýöûŕ þļáñ’š áļļöŵáñçé öñ ĜÞŢ-6.3 Åšţŕá áñð ĜÞŢ-6.2, áñð 2.5× öñ öļðéŕ ɱöðéļš. Ûļţŕáƒášţ ûšéš 6× áļļöŵáñçé öñ ĜÞŢ-6.2 áñð 8× öñ öļðéŕ ɱöðéļš. Îţ ûšéš 6× çŕéðîţš, öŕ 3× öñ ĜÞŢ-6.2 ţĥŕöûĝĥ Ƒéƀŕûáŕý 28, 2027. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.‬`;
+        return `‮Fast uses 2× purchased credits. It uses 2× your plan’s allowance on GPT-6.3 Astra and GPT-6.2, and 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 and 8× on older models. It uses 6× credits, or 3× on GPT-6.2 through February 28, 2027.‬`;
     }
-    return `Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.`;
+    return `Fast uses 2× purchased credits. It uses 2× your plan’s allowance on GPT-6.3 Astra and GPT-6.2, and 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 and 8× on older models. It uses 6× credits, or 3× on GPT-6.2 through February 28, 2027.`;
   }
   function settingsSpeedCostGrok() {
     switch (currentLanguage()) {
@@ -350898,6 +350935,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordNoteCrewSpeedSent,
     recordNoteCrewSpeedStandard,
     recordNoteCrewSpeedStandardConfirmed,
+    recordNoteCrewSpeedUnnamed,
     recordNoteCrewStartedAsIs,
     recordNoteCrewTurnEndUnheard,
     recordNoteCrewWaitsForUpdateOn,
@@ -359728,6 +359766,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordNoteCrewSpeedSent": ["lead", "sent"],
     "recordNoteCrewSpeedStandard": ["lead", "reason"],
     "recordNoteCrewSpeedStandardConfirmed": ["confirmed", "lead", "reason"],
+    "recordNoteCrewSpeedUnnamed": ["lead", "provider"],
     "recordNoteCrewStartedAsIs": ["why"],
     "recordNoteCrewTurnEndUnheard": [],
     "recordNoteCrewWaitsForUpdateOn": ["computer"],

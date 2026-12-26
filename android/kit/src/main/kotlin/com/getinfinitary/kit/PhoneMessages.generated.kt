@@ -5252,6 +5252,7 @@ object PhoneMessages {
     fun `recordNoteCrewSpeedSent`(`lead`: String, `sent`: String): String = PhoneWords.format("recordNoteCrewSpeedSent", listOf(`lead`, `sent`))
     fun `recordNoteCrewSpeedStandard`(`lead`: String, `reason`: String): String = PhoneWords.format("recordNoteCrewSpeedStandard", listOf(`lead`, `reason`))
     fun `recordNoteCrewSpeedStandardConfirmed`(`confirmed`: String, `lead`: String, `reason`: String): String = PhoneWords.format("recordNoteCrewSpeedStandardConfirmed", listOf(`confirmed`, `lead`, `reason`))
+    fun `recordNoteCrewSpeedUnnamed`(`lead`: String, `provider`: String): String = PhoneWords.format("recordNoteCrewSpeedUnnamed", listOf(`lead`, `provider`))
     fun `recordNoteCrewStartedAsIs`(`why`: String): String = PhoneWords.format("recordNoteCrewStartedAsIs", listOf(`why`))
     fun `recordNoteCrewTurnEndUnheard`(): String = PhoneWords.format("recordNoteCrewTurnEndUnheard", listOf())
     fun `recordNoteCrewWaitsForUpdateOn`(`computer`: String): String = PhoneWords.format("recordNoteCrewWaitsForUpdateOn", listOf(`computer`))

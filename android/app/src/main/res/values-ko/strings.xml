@@ -5666,6 +5666,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s. %2$s 속도로 보냈지만 아직 제공자가 확인하지 않았어요.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. 같은 모델과 계정에서 Standard로 작업해요. 이유: %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. 같은 모델과 계정에서 Standard로 작업해요. 이유: %3$s. 제공자가 %1$s 속도를 확인했어요.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s, 전송함. %2$s는 실제로 쓴 속도를 알려주지 않아요.</string>
     <string name="recordNoteCrewStartedAsIs">지침을 적용하지 않고 시작했어요: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">실행되던 곳에서는 차례가 이미 끝났지만 그 끝을 알리는 소식이 도착하지 않았어요. 여기에서 중단된 것으로 끝냈어요</string>
     <string name="recordNoteCrewWaitsForUpdateOn">%1$s의 Infinitary가 업데이트되기를 기다려요</string>
@@ -9209,7 +9210,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">허밍하는 목소리, 엄지 피아노, 느린 북소리에 잔잔한 파도 소리가 흐릅니다.</string>
     <string name="settingsSoundVolume">음량</string>
     <string name="settingsSoundVolumeDescription">앰비언트 음악을 재생하는 음량입니다.</string>
-    <string name="settingsSpeedCostCodex">Ultrafast는 사용 한도를 8배, 또는 구매한 크레딧을 6배 써요. Fast는 한도를 2.5배, 또는 크레딧을 2배 써요.</string>
+    <string name="settingsSpeedCostCodex">Fast는 구매한 크레딧을 2배 써요. 사용 한도는 GPT-6.3 Astra와 GPT-6.2에서 2배, 이전 모델에서 2.5배 써요. Ultrafast는 한도를 GPT-6.2에서 6배, 이전 모델에서 8배 써요. 크레딧은 6배 쓰고, GPT-6.2에서는 2027년 2월 28일까지 3배 써요.</string>
     <string name="settingsSpeedCostGrok">Grok은 Fast에 토큰 요금의 2배를 청구해요. Grok 구독에서는 Grok 4.5~4.7에서 Fast가 표준 속도보다 주간 크레딧을 약 6배, 다른 모델에서는 2배 쓸 수 있어요.</string>
     <string name="settingsSpeedCrewSpeed">선원 속도</string>
     <string name="settingsSpeedLabel">%1$s 선원 속도</string>

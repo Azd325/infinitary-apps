@@ -6290,6 +6290,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s; отправлен запрос скорости %2$s, провайдер её ещё не подтвердил.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. Используется стандартная скорость с той же моделью и в том же аккаунте. Причина: %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. Используется стандартная скорость с той же моделью и в том же аккаунте. Причина: %3$s. Провайдер подтвердил скорость %1$s.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s, запрос отправлен. %2$s не сообщает, какая скорость использовалась.</string>
     <string name="recordNoteCrewStartedAsIs">запущена без применения ваших постоянных указаний: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">его ход уже закончился там, где выполнялся, но сообщение об этом так и не пришло; здесь ход завершён как прерванный</string>
     <string name="recordNoteCrewWaitsForUpdateOn">ждёт, пока Infinitary на компьютере %1$s обновится</string>
@@ -10109,7 +10110,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">Напевающие голоса, калимба и медленный барабан поверх тихих волн.</string>
     <string name="settingsSoundVolume">Громкость</string>
     <string name="settingsSoundVolumeDescription">Насколько громко звучит фоновая музыка.</string>
-    <string name="settingsSpeedCostCodex">Ultrafast расходует в 8 раз больше лимита вашего тарифа или в 6 раз больше купленных кредитов. Fast расходует в 2,5 раза больше лимита или в 2 раза больше кредитов.</string>
+    <string name="settingsSpeedCostCodex">Fast расходует в 2 раза больше купленных кредитов. Лимита вашего тарифа она расходует в 2 раза больше на GPT-6.3 Astra и GPT-6.2 и в 2,5 раза больше на более старых моделях. Ultrafast расходует в 6 раз больше лимита на GPT-6.2 и в 8 раз больше на более старых моделях. Кредитов она расходует в 6 раз больше, а на GPT-6.2 до 28 февраля 2027 г. включительно — в 3 раза больше.</string>
     <string name="settingsSpeedCostGrok">Grok берёт за Fast двойную цену токенов. В подписке Grok скорость Fast может расходовать примерно в 6 раз больше недельных кредитов, чем стандартная, на Grok 4.5–4.7 и в 2 раза больше на других моделях.</string>
     <string name="settingsSpeedCrewSpeed">Скорость экипажа</string>
     <string name="settingsSpeedLabel">Скорость экипажа для модели %1$s</string>

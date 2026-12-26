@@ -438,6 +438,7 @@
   "recordNoteCrewSpeedSent": "{lead} ; {sent} envoyé, pas encore confirmé par le fournisseur.",
   "recordNoteCrewSpeedStandard": "{lead}. Passage à Standard sur le même modèle et le même compte : {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Passage à Standard sur le même modèle et le même compte : {reason}. Le fournisseur a confirmé {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} et envoyée. {provider} n’indique pas la vitesse utilisée.",
   "recordNoteCrewStartedAsIs": "démarrée sans appliquer vos consignes : {why}",
   "recordNoteCrewTurnEndUnheard": "son tour s’était déjà terminé là où il s’exécutait, mais cette fin n’est jamais parvenue ; il a été clos ici comme interrompu",
   "recordNoteCrewWaitsForUpdateOn": "attend la mise à jour d’Infinitary sur {computer}",

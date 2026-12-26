@@ -486,6 +486,7 @@
   "recordNoteCrewSpeedSent": "{lead}؛ أُرسلت {sent}، ولم يؤكدها المزوّد بعد.",
   "recordNoteCrewSpeedStandard": "{lead}. تُستخدم السرعة القياسية على النموذج والحساب نفسيهما لأن {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. تُستخدم السرعة القياسية على النموذج والحساب نفسيهما لأن {reason}. أكّد المزوّد {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} وأُرسلت. لا يذكر {provider} السرعة التي استخدمها.",
   "recordNoteCrewStartedAsIs": "بدأت دون تطبيق توجيهاتك الدائمة: {why}",
   "recordNoteCrewTurnEndUnheard": "كان دورها قد انتهى حيث جرى، لكن خبر انتهائه لم يصل قط؛ أُنهي هنا على أنه منقطع",
   "recordNoteCrewWaitsForUpdateOn": "تنتظر تحديث Infinitary على {computer}",

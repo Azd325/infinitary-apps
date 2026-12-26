@@ -199,10 +199,11 @@ In **Models**, choose a Codex or Grok model, then pick its **Crew speed**: **Sta
 You can also ask your first mate to change the speed for one task.
 Crew work and its conversation summaries use the choice; your first mate and Decisions stay **Standard**.
 
-- **Codex** offers **Fast** and **Ultrafast**. Fast uses 2.5× your plan's allowance or 2× purchased credits, and Ultrafast 8× or 6×.
+- **Codex** offers **Fast** and **Ultrafast**. Fast uses 2× purchased credits, and 2× your plan's allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.
 - **Grok** offers **Fast**, which asks Grok for priority service on the same model. Grok charges it at 2× its token rate, and on a Grok subscription it can use about 6× the weekly credits of **Standard** on Grok 4.5 to 4.7, and 2× on other models.
 
 Each Grok reply names the speed it served, and the model's panel says which speed Grok last served in the past day.
+Codex replies do not name the speed they ran at, so a task's Activity says only that the speed was requested and sent.
 When the chosen speed is unavailable, the task uses **Standard** on the same model and account and says why in its Activity.
 
 ## Persistent reasoning

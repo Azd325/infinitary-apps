@@ -406,6 +406,7 @@
   "recordNoteCrewSpeedSent": "{lead}. {sent} 속도로 보냈지만 아직 제공자가 확인하지 않았어요.",
   "recordNoteCrewSpeedStandard": "{lead}. 같은 모델과 계정에서 Standard로 작업해요. 이유: {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. 같은 모델과 계정에서 Standard로 작업해요. 이유: {reason}. 제공자가 {confirmed} 속도를 확인했어요.",
+  "recordNoteCrewSpeedUnnamed": "{lead}, 전송함. {provider}는 실제로 쓴 속도를 알려주지 않아요.",
   "recordNoteCrewStartedAsIs": "지침을 적용하지 않고 시작했어요: {why}",
   "recordNoteCrewTurnEndUnheard": "실행되던 곳에서는 차례가 이미 끝났지만 그 끝을 알리는 소식이 도착하지 않았어요. 여기에서 중단된 것으로 끝냈어요",
   "recordNoteCrewWaitsForUpdateOn": "{computer}의 Infinitary가 업데이트되기를 기다려요",

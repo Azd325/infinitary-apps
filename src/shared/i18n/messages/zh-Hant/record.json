@@ -406,6 +406,7 @@
   "recordNoteCrewSpeedSent": "{lead}；已送出 {sent}，供應商尚未確認。",
   "recordNoteCrewSpeedStandard": "{lead}。在同一個模型和帳號上使用標準速度，原因：{reason}。",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}。在同一個模型和帳號上使用標準速度，原因：{reason}。供應商確認為 {confirmed}。",
+  "recordNoteCrewSpeedUnnamed": "{lead}並已送出。{provider} 不會說明實際使用的速度。",
   "recordNoteCrewStartedAsIs": "已開始，但沒有套用你的長期指引：{why}",
   "recordNoteCrewTurnEndUnheard": "它這一輪在執行的地方早已結束，但結束的消息始終沒有傳來；在這裡以中斷結束",
   "recordNoteCrewWaitsForUpdateOn": "等待 {computer} 上的 Infinitary 更新",

@@ -199,10 +199,11 @@ Trong **Mô hình**, chọn một mô hình Codex hoặc Grok, rồi chọn **T�
 Bạn cũng có thể nhờ thuyền phó đổi tốc độ cho một nhiệm vụ.
 Công việc của thủy thủ đoàn và phần tóm tắt cuộc trò chuyện của họ dùng lựa chọn này; thuyền phó và Quyết định vẫn dùng **Standard**.
 
-- **Codex** có **Fast** và **Ultrafast**. Fast dùng gấp 2,5 lần hạn mức của gói hoặc gấp 2 lần tín dụng đã mua, còn Ultrafast gấp 8 hoặc 6 lần.
+- **Codex** có **Fast** và **Ultrafast**. Fast dùng gấp 2 lần tín dụng đã mua, và gấp 2 lần hạn mức của gói trên GPT-6.3 Astra và GPT-6.2 hoặc gấp 2,5 lần trên các mô hình cũ hơn. Ultrafast dùng gấp 6 lần hạn mức trên GPT-6.2 hoặc gấp 8 lần trên các mô hình cũ hơn, và gấp 6 lần tín dụng, hoặc gấp 3 lần trên GPT-6.2 đến hết ngày 28 tháng 2 năm 2027.
 - **Grok** có **Fast**, yêu cầu Grok phục vụ ưu tiên trên cùng mô hình. Grok tính gấp đôi giá mỗi token, và với gói đăng ký Grok, nó có thể dùng khoảng gấp 6 lần tín dụng hằng tuần của **Standard** trên Grok 4.5 đến 4.7, và gấp 2 lần trên các mô hình khác.
 
 Mỗi câu trả lời của Grok cho biết tốc độ đã phục vụ, và bảng của mô hình cho biết tốc độ Grok phục vụ gần nhất trong một ngày qua.
+Phản hồi của Codex không cho biết đã dùng tốc độ nào, nên Hoạt động của nhiệm vụ chỉ nói rằng tốc độ đã được yêu cầu và gửi đi.
 Khi tốc độ đã chọn không có sẵn, nhiệm vụ dùng **Standard** trên cùng mô hình và tài khoản, và giải thích lý do trong Hoạt động của nó.
 
 ## Suy luận Persistent {#persistent-reasoning}

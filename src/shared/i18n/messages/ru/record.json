@@ -454,6 +454,7 @@
   "recordNoteCrewSpeedSent": "{lead}; отправлен запрос скорости {sent}, провайдер её ещё не подтвердил.",
   "recordNoteCrewSpeedStandard": "{lead}. Используется стандартная скорость с той же моделью и в том же аккаунте. Причина: {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Используется стандартная скорость с той же моделью и в том же аккаунте. Причина: {reason}. Провайдер подтвердил скорость {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead}, запрос отправлен. {provider} не сообщает, какая скорость использовалась.",
   "recordNoteCrewStartedAsIs": "запущена без применения ваших постоянных указаний: {why}",
   "recordNoteCrewTurnEndUnheard": "его ход уже закончился там, где выполнялся, но сообщение об этом так и не пришло; здесь ход завершён как прерванный",
   "recordNoteCrewWaitsForUpdateOn": "ждёт, пока Infinitary на компьютере {computer} обновится",

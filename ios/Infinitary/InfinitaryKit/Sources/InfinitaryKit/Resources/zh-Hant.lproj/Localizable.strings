@@ -5039,6 +5039,7 @@
 "recordNoteCrewSpeedSent" = "%1$@；已送出 %2$@，供應商尚未確認。";
 "recordNoteCrewSpeedStandard" = "%1$@。在同一個模型和帳號上使用標準速度，原因：%2$@。";
 "recordNoteCrewSpeedStandardConfirmed" = "%2$@。在同一個模型和帳號上使用標準速度，原因：%3$@。供應商確認為 %1$@。";
+"recordNoteCrewSpeedUnnamed" = "%1$@並已送出。%2$@ 不會說明實際使用的速度。";
 "recordNoteCrewStartedAsIs" = "已開始，但沒有套用你的長期指引：%1$@";
 "recordNoteCrewTurnEndUnheard" = "它這一輪在執行的地方早已結束，但結束的消息始終沒有傳來；在這裡以中斷結束";
 "recordNoteCrewWaitsForUpdateOn" = "等待 %1$@ 上的 Infinitary 更新";
@@ -8306,7 +8307,7 @@
 "settingsSoundStyleWayfinderNightDescription" = "哼唱的人聲、拇指琴和緩慢的鼓點，伴著輕柔的海浪聲。";
 "settingsSoundVolume" = "音量";
 "settingsSoundVolumeDescription" = "環境音樂播放的音量。";
-"settingsSpeedCostCodex" = "Ultrafast 會用掉 8 倍的方案額度或 6 倍的已購點數。Fast 會用掉 2.5 倍額度或 2 倍點數。";
+"settingsSpeedCostCodex" = "Fast 會用掉 2 倍的已購點數。在 GPT-6.3 Astra 和 GPT-6.2 上會用掉 2 倍的方案額度，在更早的模型上為 2.5 倍。Ultrafast 在 GPT-6.2 上會用掉 6 倍額度，在更早的模型上為 8 倍。點數會用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日為止為 3 倍。";
 "settingsSpeedCostGrok" = "Grok 對 Fast 以 2 倍的 token 價格計費。在 Grok 訂閱中，Fast 在 Grok 4.5 到 4.7 上可能用掉約為標準速度 6 倍的每週點數，在其他模型上為 2 倍。";
 "settingsSpeedCrewSpeed" = "船員速度";
 "settingsSpeedLabel" = "%1$@ 船員速度";

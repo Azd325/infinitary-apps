@@ -454,6 +454,7 @@
   "recordNoteCrewSpeedSent": "{lead}; wysłano {sent}, dostawca jeszcze tego nie potwierdził.",
   "recordNoteCrewSpeedStandard": "{lead}. Na tym samym modelu i koncie używana jest szybkość Standard. Powód: {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Na tym samym modelu i koncie używana jest szybkość Standard. Powód: {reason}. Dostawca potwierdził: {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} i wysłano. {provider} nie podaje, jakiej szybkości użyto.",
   "recordNoteCrewStartedAsIs": "uruchomione bez zastosowania twoich stałych wytycznych: {why}",
   "recordNoteCrewTurnEndUnheard": "jego tura zakończyła się już tam, gdzie działała, ale informacja o tym nie dotarła; tutaj zakończono ją jako przerwaną",
   "recordNoteCrewWaitsForUpdateOn": "czeka na aktualizację Infinitary na komputerze {computer}",

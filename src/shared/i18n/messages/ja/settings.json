@@ -2668,7 +2668,7 @@
   "settingsSoundStyleWayfinderNightDescription": "ハミングの声、親指ピアノ、ゆっくりした太鼓に、やさしい波の音が重なります。",
   "settingsSoundVolume": "音量",
   "settingsSoundVolumeDescription": "アンビエント音楽を再生する音量です。",
-  "settingsSpeedCostCodex": "Ultrafast はプランの利用枠を 8 倍、または購入したクレジットを 6 倍使います。Fast は利用枠を 2.5 倍、またはクレジットを 2 倍使います。",
+  "settingsSpeedCostCodex": "Fast は購入したクレジットを 2 倍使います。プランの利用枠は、GPT-6.3 Astra と GPT-6.2 で 2 倍、それより古いモデルで 2.5 倍使います。Ultrafast は利用枠を GPT-6.2 で 6 倍、それより古いモデルで 8 倍使います。クレジットは 6 倍、GPT-6.2 では 2027 年 2 月 28 日まで 3 倍使います。",
   "settingsSpeedCostGrok": "Grok は Fast をトークン料金の 2 倍で課金します。Grok のサブスクリプションでは、Grok 4.5〜4.7 で Fast が標準の速度の約 6 倍、その他のモデルで 2 倍の週間クレジットを使うことがあります。",
   "settingsSpeedCrewSpeed": "乗組員の速度",
   "settingsSpeedLabel": "{model} の乗組員の速度",

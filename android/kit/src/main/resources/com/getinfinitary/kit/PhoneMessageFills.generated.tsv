@@ -5246,6 +5246,7 @@ recordNoteCrewSpeedRequestedOn	model,speed
 recordNoteCrewSpeedSent	lead,sent	
 recordNoteCrewSpeedStandard	lead,reason	
 recordNoteCrewSpeedStandardConfirmed	confirmed,lead,reason	
+recordNoteCrewSpeedUnnamed	lead,provider	
 recordNoteCrewStartedAsIs	why	
 recordNoteCrewTurnEndUnheard		
 recordNoteCrewWaitsForUpdateOn	computer	

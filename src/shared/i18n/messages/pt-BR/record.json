@@ -438,6 +438,7 @@
   "recordNoteCrewSpeedSent": "{lead}; {sent} enviada, ainda sem confirmação do provedor.",
   "recordNoteCrewSpeedStandard": "{lead}. Usando Padrão no mesmo modelo e na mesma conta porque {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Usando Padrão no mesmo modelo e na mesma conta porque {reason}. O provedor confirmou {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} e enviada. O {provider} não informa qual velocidade usou.",
   "recordNoteCrewStartedAsIs": "iniciada sem aplicar suas diretrizes permanentes: {why}",
   "recordNoteCrewTurnEndUnheard": "o turno já tinha terminado onde rodava, mas o aviso desse fim nunca chegou; foi encerrado aqui como interrompido",
   "recordNoteCrewWaitsForUpdateOn": "aguarda a atualização do Infinitary em {computer}",

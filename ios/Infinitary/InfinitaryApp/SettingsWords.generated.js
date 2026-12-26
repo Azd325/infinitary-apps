@@ -25169,12 +25169,13 @@ ${events}` : prompt;
         speeds: ["fast", "ultrafast"],
         tiers: { standard: "default", fast: "priority", ultrafast: "ultrafast" },
         availability: "list",
+        defaultNamesSpeed: false,
         refusal: "stream-code",
         keepsCostEstimate: false,
         // i18n-exempt: served to the first mate; the window reads settingsSpeedCostCodex.
-        costLine: "Codex Ultrafast uses 8× plan allowance or 6× purchased credits; Fast uses 2.5× allowance or 2× credits.",
-        costBrief: "Ultrafast 8× allowance/6× credits",
+        costLine: "Codex Fast uses 2× purchased credits, and 2× plan allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models; Ultrafast uses 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.",
         // i18n-exempt: served to the first mate
+        costBrief: "Fast 2× credits, 2× allowance or 2.5× on models before GPT-6.2; Ultrafast 6× allowance on GPT-6.2, 8× on older, 6× credits or 3× on GPT-6.2 through Feb 28, 2027",
         costMessage: "codex"
       }
     },
@@ -25193,6 +25194,7 @@ ${events}` : prompt;
         speeds: ["fast"],
         tiers: { standard: "default", fast: "priority" },
         availability: "replies",
+        defaultNamesSpeed: true,
         refusal: "http-body",
         keepsCostEstimate: true,
         // i18n-exempt: served to the first mate; the window reads settingsSpeedCostGrok.

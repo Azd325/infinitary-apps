@@ -438,6 +438,7 @@
   "recordNoteCrewSpeedSent": "{lead}; se envió {sent}, aún sin confirmar por el proveedor.",
   "recordNoteCrewSpeedStandard": "{lead}. Se usa Estándar en el mismo modelo y la misma cuenta porque {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Se usa Estándar en el mismo modelo y la misma cuenta porque {reason}. El proveedor confirmó {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} y se envió. {provider} no indica qué velocidad usó.",
   "recordNoteCrewStartedAsIs": "se inició sin aplicar tus directrices permanentes: {why}",
   "recordNoteCrewTurnEndUnheard": "su turno ya había terminado donde se ejecutaba, pero ese final nunca llegó; aquí se dio por terminado como interrumpido",
   "recordNoteCrewWaitsForUpdateOn": "espera a que se actualice Infinitary en {computer}",

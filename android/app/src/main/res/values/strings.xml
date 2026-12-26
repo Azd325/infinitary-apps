@@ -5874,6 +5874,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s; %2$s sent, not yet confirmed by the provider.</string>
     <string name="recordNoteCrewSpeedStandard">%1$s. Using Standard on the same model and account because %2$s.</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s. Using Standard on the same model and account because %3$s. Provider confirmed %1$s.</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s and sent. %2$s does not say which speed it used.</string>
     <string name="recordNoteCrewStartedAsIs">started without applying your standing directions: %1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">its turn had already ended where it ran, but that end never arrived; ended here as interrupted</string>
     <string name="recordNoteCrewWaitsForUpdateOn">waits for Infinitary on %1$s to be updated</string>
@@ -9509,7 +9510,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">Humming voices, a thumb piano and a slow drum over soft waves.</string>
     <string name="settingsSoundVolume">Volume</string>
     <string name="settingsSoundVolumeDescription">How loud the ambient music plays.</string>
-    <string name="settingsSpeedCostCodex">Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.</string>
+    <string name="settingsSpeedCostCodex">Fast uses 2× purchased credits. It uses 2× your plan’s allowance on GPT-6.3 Astra and GPT-6.2, and 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 and 8× on older models. It uses 6× credits, or 3× on GPT-6.2 through February 28, 2027.</string>
     <string name="settingsSpeedCostGrok">Grok charges Fast at 2× its token rate. On a Grok subscription, Fast can use about 6× the weekly credits of Standard on Grok 4.5 to 4.7, and 2× on other models.</string>
     <string name="settingsSpeedCrewSpeed">Crew speed</string>
     <string name="settingsSpeedLabel">%1$s crew speed</string>

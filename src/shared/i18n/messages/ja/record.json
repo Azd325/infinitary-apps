@@ -406,6 +406,7 @@
   "recordNoteCrewSpeedSent": "{lead}。{sent} で送信しましたが、プロバイダーはまだ確認していません。",
   "recordNoteCrewSpeedStandard": "{lead}。同じモデルとアカウントで標準の速度を使います。理由：{reason}。",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}。同じモデルとアカウントで標準の速度を使います。理由：{reason}。プロバイダーが {confirmed} を確認しました。",
+  "recordNoteCrewSpeedUnnamed": "{lead}して送信しました。{provider} は実際に使った速度を示しません。",
   "recordNoteCrewStartedAsIs": "方針を適用せずに開始しました：{why}",
   "recordNoteCrewTurnEndUnheard": "実行先ではターンがすでに終わっていましたが、その終了が届かなかったため、ここで中断として終了しました",
   "recordNoteCrewWaitsForUpdateOn": "{computer} の Infinitary のアップデートを待っています",

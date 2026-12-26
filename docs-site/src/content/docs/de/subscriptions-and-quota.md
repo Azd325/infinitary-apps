@@ -199,10 +199,11 @@ Wähle in **Modelle** ein Codex- oder Grok-Modell und dann sein **Crew-Tempo**: 
 Du kannst deinen ersten Offizier auch bitten, das Tempo für eine einzelne Aufgabe zu ändern.
 Crew-Arbeit und ihre Gesprächszusammenfassungen nutzen die Wahl; dein erster Offizier und Entscheidungen bleiben bei **Standard**.
 
-- **Codex** bietet **Fast** und **Ultrafast**. Fast verbraucht das 2,5-Fache des Kontingents deines Tarifs oder das 2-Fache gekaufter Credits, Ultrafast das 8- oder 6-Fache.
+- **Codex** bietet **Fast** und **Ultrafast**. Fast verbraucht das 2-Fache gekaufter Credits und bei GPT-6.3 Astra und GPT-6.2 das 2-Fache des Kontingents deines Tarifs, bei älteren Modellen das 2,5-Fache. Ultrafast verbraucht bei GPT-6.2 das 6-Fache des Kontingents, bei älteren Modellen das 8-Fache, und das 6-Fache der Credits, bei GPT-6.2 bis zum 28. Februar 2027 das 3-Fache.
 - **Grok** bietet **Fast**, das Grok um bevorzugte Bearbeitung auf demselben Modell bittet. Grok berechnet dafür das 2-Fache seines Tokenpreises, und mit einem Grok-Abo kann es auf Grok 4.5 bis 4.7 etwa das 6-Fache der wöchentlichen Credits von **Standard** verbrauchen, auf anderen Modellen das 2-Fache.
 
 Jede Antwort von Grok nennt das Tempo, mit dem sie bearbeitet wurde, und das Feld des Modells zeigt, welches Tempo Grok am letzten Tag zuletzt geliefert hat.
+Antworten von Codex nennen das verwendete Tempo nicht, deshalb steht in der Aktivität der Aufgabe nur, dass das Tempo angefordert und gesendet wurde.
 Ist das gewählte Tempo nicht verfügbar, nutzt die Aufgabe **Standard** auf demselben Modell und Konto und erklärt den Grund in ihrer Aktivität.
 
 ## Persistent-Denkaufwand {#persistent-reasoning}

@@ -2662,7 +2662,7 @@
   "settingsSoundStyleWayfinderNightDescription": "허밍하는 목소리, 엄지 피아노, 느린 북소리에 잔잔한 파도 소리가 흐릅니다.",
   "settingsSoundVolume": "음량",
   "settingsSoundVolumeDescription": "앰비언트 음악을 재생하는 음량입니다.",
-  "settingsSpeedCostCodex": "Ultrafast는 사용 한도를 8배, 또는 구매한 크레딧을 6배 써요. Fast는 한도를 2.5배, 또는 크레딧을 2배 써요.",
+  "settingsSpeedCostCodex": "Fast는 구매한 크레딧을 2배 써요. 사용 한도는 GPT-6.3 Astra와 GPT-6.2에서 2배, 이전 모델에서 2.5배 써요. Ultrafast는 한도를 GPT-6.2에서 6배, 이전 모델에서 8배 써요. 크레딧은 6배 쓰고, GPT-6.2에서는 2027년 2월 28일까지 3배 써요.",
   "settingsSpeedCostGrok": "Grok은 Fast에 토큰 요금의 2배를 청구해요. Grok 구독에서는 Grok 4.5~4.7에서 Fast가 표준 속도보다 주간 크레딧을 약 6배, 다른 모델에서는 2배 쓸 수 있어요.",
   "settingsSpeedCrewSpeed": "선원 속도",
   "settingsSpeedLabel": "{model} 선원 속도",

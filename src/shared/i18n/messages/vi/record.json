@@ -406,6 +406,7 @@
   "recordNoteCrewSpeedSent": "{lead}; đã gửi {sent}, nhà cung cấp chưa xác nhận.",
   "recordNoteCrewSpeedStandard": "{lead}. Đang dùng mức Chuẩn trên cùng mô hình và tài khoản vì {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Đang dùng mức Chuẩn trên cùng mô hình và tài khoản vì {reason}. Nhà cung cấp đã xác nhận {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} và đã gửi. {provider} không cho biết đã dùng tốc độ nào.",
   "recordNoteCrewStartedAsIs": "đã khởi chạy mà không áp dụng các chỉ dẫn cố định của bạn: {why}",
   "recordNoteCrewTurnEndUnheard": "lượt của nó đã kết thúc ở nơi nó chạy, nhưng tín hiệu kết thúc đó không bao giờ tới; đã kết thúc ở đây với trạng thái bị gián đoạn",
   "recordNoteCrewWaitsForUpdateOn": "đang chờ Infinitary trên {computer} được cập nhật",

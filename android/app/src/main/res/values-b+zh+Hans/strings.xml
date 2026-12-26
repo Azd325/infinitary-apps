@@ -5666,6 +5666,7 @@
     <string name="recordNoteCrewSpeedSent">%1$s；已发送 %2$s，服务商尚未确认。</string>
     <string name="recordNoteCrewSpeedStandard">%1$s。由于 %2$s，在同一模型和账户上使用标准速度。</string>
     <string name="recordNoteCrewSpeedStandardConfirmed">%2$s。由于 %3$s，在同一模型和账户上使用标准速度。服务商确认为 %1$s。</string>
+    <string name="recordNoteCrewSpeedUnnamed">%1$s并已发送。%2$s 不会说明实际使用的速度。</string>
     <string name="recordNoteCrewStartedAsIs">未应用你的长期指引就开始了：%1$s</string>
     <string name="recordNoteCrewTurnEndUnheard">它的这一轮在运行的地方已经结束，但结束的消息一直没有传来；已在这里按中断结束</string>
     <string name="recordNoteCrewWaitsForUpdateOn">等待 %1$s 上的 Infinitary 更新</string>
@@ -9209,7 +9210,7 @@
     <string name="settingsSoundStyleWayfinderNightDescription">哼唱的人声、拇指琴和缓慢的鼓点，伴着轻柔的海浪声。</string>
     <string name="settingsSoundVolume">音量</string>
     <string name="settingsSoundVolumeDescription">环境音乐播放的音量。</string>
-    <string name="settingsSpeedCostCodex">Ultrafast 会用掉 8 倍的套餐额度或 6 倍的已购点数。Fast 会用掉 2.5 倍额度或 2 倍点数。</string>
+    <string name="settingsSpeedCostCodex">Fast 会用掉 2 倍的已购点数。在 GPT-6.3 Astra 和 GPT-6.2 上会用掉 2 倍的套餐额度，在更早的模型上为 2.5 倍。Ultrafast 在 GPT-6.2 上会用掉 6 倍额度，在更早的模型上为 8 倍。点数会用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日为止为 3 倍。</string>
     <string name="settingsSpeedCostGrok">Grok 对 Fast 按 2 倍的 token 价格计费。在 Grok 订阅中，Fast 在 Grok 4.5 到 4.7 上可能用掉约为标准速度 6 倍的每周点数，在其他模型上为 2 倍。</string>
     <string name="settingsSpeedCrewSpeed">船员速度</string>
     <string name="settingsSpeedLabel">%1$s 船员速度</string>

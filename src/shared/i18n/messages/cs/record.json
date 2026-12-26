@@ -454,6 +454,7 @@
   "recordNoteCrewSpeedSent": "{lead}; odesláno {sent}, poskytovatel zatím nepotvrdil.",
   "recordNoteCrewSpeedStandard": "{lead}. Používá se Standard na stejném modelu a účtu, protože {reason}.",
   "recordNoteCrewSpeedStandardConfirmed": "{lead}. Používá se Standard na stejném modelu a účtu, protože {reason}. Poskytovatel potvrdil: {confirmed}.",
+  "recordNoteCrewSpeedUnnamed": "{lead} a odesláno. {provider} neuvádí, jakou rychlost použil.",
   "recordNoteCrewStartedAsIs": "spuštěn bez uplatnění vašich trvalých zásad: {why}",
   "recordNoteCrewTurnEndUnheard": "jeho kolo už tam, kde běželo, skončilo, ale zpráva o konci nikdy nedorazila; zde ukončeno jako přerušené",
   "recordNoteCrewWaitsForUpdateOn": "čeká, až se Infinitary na počítači {computer} aktualizuje",

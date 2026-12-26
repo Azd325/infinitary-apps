@@ -2839,7 +2839,7 @@
   "settingsSoundStyleWayfinderNightDescription": "Nucące głosy, kalimba i powolny bęben na tle łagodnych fal.",
   "settingsSoundVolume": "Głośność",
   "settingsSoundVolumeDescription": "Jak głośno gra muzyka w tle.",
-  "settingsSpeedCostCodex": "Ultrafast zużywa 8 razy więcej limitu twojego planu lub 6 razy więcej kupionych kredytów. Fast zużywa 2,5 raza więcej limitu lub 2 razy więcej kredytów.",
+  "settingsSpeedCostCodex": "Fast zużywa 2 razy więcej kupionych kredytów. Limitu twojego planu zużywa 2 razy więcej na GPT-6.3 Astra i GPT-6.2, a na starszych modelach 2,5 raza więcej. Ultrafast zużywa 6 razy więcej limitu na GPT-6.2 i 8 razy więcej na starszych modelach. Kredytów zużywa 6 razy więcej, a na GPT-6.2 do 28 lutego 2027 r. 3 razy więcej.",
   "settingsSpeedCostGrok": "Grok nalicza za Fast dwukrotność swojej stawki za tokeny. W subskrypcji Grok szybkość Fast może zużywać około 6 razy więcej tygodniowych kredytów niż szybkość standardowa w modelach od Grok 4.5 do 4.7, a w pozostałych modelach 2 razy więcej.",
   "settingsSpeedCrewSpeed": "Szybkość załogi",
   "settingsSpeedLabel": "Szybkość załogi dla modelu {model}",
