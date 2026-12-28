@@ -478,7 +478,7 @@ Bookkeeping commits with no author-supplied name carry a plain description.
 Runbook guidance may decide author choices on the cards it describes, such as voice, length, layout, opening and button names.
 The fixed card shape, merge authorization, consent, delivery and care facts remain core.
 Delivery judgment supplies only crewmates on pull request delivery (direct-pr or queue-pr) with the checks, repair, readiness and stopping guidance.
-It also tells them to prepare a story before its first publication and to write the project's pull request template,
+It also tells them to look in the project's files for a pull request template first, to prepare a story where one exists, and to write the project's pull request template,
 which that answer names,
 into the words above the story;
 such a project takes the full story,

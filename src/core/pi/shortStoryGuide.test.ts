@@ -39,9 +39,11 @@ it("writes out a story the call takes", () => {
   expect(shortStorySchema.safeParse(JSON.parse(story)).error).toBeUndefined();
 });
 
-// Intent: INA-4's approved plan, "crew pull requests on projects with a template follow that template":
+// Intent: #694 (the template request), "crew pull requests on projects with a template follow that template":
 // a short story has no projectText, so the ordinary ending sends such a project to the full story.
 it("sends a project with a pull request template to the full story, which has projectText", () => {
   expect(shortStoryGuide()).toContain("pull request template");
   expect(shortStoryGuide()).toContain("has no projectText");
+  expect(shortStoryGuide()).toContain("merge_request_templates");
+  expect(shortStoryGuide()).toContain("with none, this command ends the change");
 });
