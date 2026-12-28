@@ -4544,7 +4544,7 @@ These keep the full story:
 
 - Careful work, whose story needs a validation row for each recorded scenario: the short form is refused, and one saved before the task was raised to Careful shows no card (`CAREFUL_STORY_WORDS`).
 - A change that needs required actions, steps after the merge, sections, files, its own commit text or a map view.
-- A change in a project whose files hold a pull request template:
+- A change that goes through a pull request in a project whose files hold a pull request template (local work keeps the short story):
   the story's `projectText` carries the template's answers,
   and a short story has no such field (Delivery judgment's words and `shortStoryGuide` both say so).
 
