@@ -1038,6 +1038,13 @@ describe("runbooks over existing prompt and skill doors", () => {
     books.set("delivery", false);
     expect(new Runbooks(root, new SettingsStore(db)).crew(code).text).not.toContain(passage);
   });
+  // Intent: INA-4's approved plan, "crew pull requests on projects with a template follow that template".
+  it("tells pull request crew that a project with a template takes the full story, not the short one", () => {
+    const { books } = fixture();
+    expect(books.crew({ ...code, delivery: "direct-pr" }).text).toContain(
+      "takes this full story and no short story after it",
+    );
+  });
   it("removes delivery judgments from actual crew prompts on both backends without removing consent", () => {
     const { books } = fixture();
     const passage = renderAppToolMentions(
