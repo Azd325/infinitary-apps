@@ -320,7 +320,7 @@ describe("a crewmate's card that asks to send a kept write", () => {
   it("refuses a send for an ask that is not this task's, an integration's, one already sent, and two sends on one card", async () => {
     const h = await crewmateOn();
     await expect(h.emitCard.run(sendCard("wa-unknown"))).rejects.toThrow(
-      "Card refused: ask wa-unknown is not on this task. Name the id github_write or an integration's call answered with.",
+      "Card refused: ask wa-unknown is not on this task. Name the id infinitary-forge-axi write or an integration's call answered with.",
     );
     h.tasks.delivery.keepWriteAsk(h.taskId, heldCall("ia000000000001"));
     await expect(h.emitCard.run(sendCard("ia000000000001"))).rejects.toThrow(

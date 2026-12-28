@@ -151,6 +151,7 @@ const PATCH_COLUMNS = {
   startNotice: "start_notice",
   pinnedAt: "pinned_at",
   backlogSince: "backlog_since",
+  runsIn: "runs_in",
 } as const;
 
 type PatchField = keyof typeof PATCH_COLUMNS;

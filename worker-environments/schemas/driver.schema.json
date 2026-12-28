@@ -175,6 +175,10 @@
             "enum": ["shared", "inside"]
           }
         },
+        "folders": {
+          "description": "Whether host folders beside the workspace can appear inside. Absent means they cannot.",
+          "type": "boolean"
+        },
         "egress": {
           "type": "array",
           "minItems": 1,
@@ -301,6 +305,14 @@
               "type": "string",
               "pattern": "^/"
             }
+          }
+        },
+        "folders": {
+          "description": "The path inside of each host folder shown beside the workspace.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/"
           }
         },
         "leaseEndsAt": {

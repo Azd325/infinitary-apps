@@ -1363,21 +1363,19 @@ export class SettleFacts {
   /**
    * Where a crew filing stands with the first mate, as its Backlog wait
    * reads it (`crewFilingStateOf`): its verdict, or that it has none yet.
-   * Undefined for a row with no filing state, such as work a crewmate is on.
+   * Undefined for a normal filing the first mate owes no reading, and for a
+   * row with no filing state, such as work a crewmate is on.
    */
   private filingSentence(followUp: TaskRecord): string | undefined {
     const { tasks } = this.options;
-    const filing = crewFilingStateOf(
-      followUp,
-      tasks.crewFilingOrigin(followUp.id) !== undefined,
-      () => tasks.starts.stoppedByCaptain(followUp),
+    const filing = crewFilingStateOf(followUp, tasks.crewFilingOrigin(followUp.id), () =>
+      tasks.starts.stoppedByCaptain(followUp),
     );
     if (filing === "unread") return `${englishOf(said("taskQueueWaitFilingUnread"))}.`;
-    if (filing === "yours")
-      return englishOf(
-        said("settleFollowupFilingVerdict", { verdict: followUp.verdict?.trim() ?? "" }),
-      );
-    return undefined;
+    const verdict = followUp.verdict?.trim();
+    return filing === "yours" && verdict
+      ? englishOf(said("settleFollowupFilingVerdict", { verdict }))
+      : undefined;
   }
 }
 

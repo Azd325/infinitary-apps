@@ -981,6 +981,27 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing/workspace-watch.md: the panels service's workspace watch is in an owner only the service
+  // imports, and a module that owner imports and the service does not still selects the tests that start it.
+  it("keeps the tests that start the panels service selected for what only its workspace watch imports", () => {
+    const readers = [
+      "src/core/personal/panelRemoval.test.ts",
+      "src/core/personal/personalExtensions.lostEvent.test.ts",
+      "src/core/personal/personalExtensions.presses.test.ts",
+      "src/core/personal/personalExtensions.projectPanels.test.ts",
+      "src/core/personal/personalExtensions.startAsk.test.ts",
+      "src/core/personal/personalExtensions.stop.bounded.test.ts",
+      "src/core/personal/personalExtensions.test.ts",
+      "src/core/personal/personalExtensions.twoBuilds.test.ts",
+      "src/core/personal/personalExtensionsKeptFiles.test.ts",
+      "src/core/session/refusalSites.test.ts",
+    ];
+    const owner = "src/core/folderWatch.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // The split of core.projects.test.ts keeps its project, panel and theme cases
   // selected for every action module that selected them in the one file: they
   // change settings through the started core's dispatcher, and only the
@@ -1112,6 +1133,29 @@ describe("local direct unit reach", () => {
       "tests/helpers/piStubRuntime.ts",
       "tests/helpers/placedCodex.ts",
       "tests/helpers/placedWorld.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "The split tasks": the size warning's split of release-workflows-handoff.test.ts
+  // moved the publication job's fetch-back into a file of its own, and both stay selected for what
+  // both run.
+  it("keeps both files of the release handoff's tests selected for the files they run", () => {
+    const readers = [
+      "tests/release-workflows-fetch-back.test.ts",
+      "tests/release-workflows-handoff.test.ts",
+    ];
+    for (const owner of [
+      ".github/workflows/release.yml",
+      "packaging/linux/aur/PKGBUILD.in",
+      "packaging/linux/nix/package.nix.in",
+      "packaging/release-source.json",
+      "scripts/linux-recipes.ts",
+      "tests/helpers/publicationCheckout.ts",
+      "tests/helpers/releaseWorkflows.ts",
     ]) {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
@@ -1325,7 +1369,11 @@ describe("local direct unit reach", () => {
   // INF-16309 turned commands on for one more first mate and INF-17177 added a Settings section:
   // each passed its branch check, and merge batch #2794 failed a test that pins the changed words.
   it.each([
-    { folder: "src/core/axi", name: "appToolSwitch.ts", broke: "src/core/core.lineWait.test.ts" },
+    {
+      folder: "src/core/axi",
+      name: "servedAppCommands.ts",
+      broke: "src/core/core.lineWait.test.ts",
+    },
     { folder: "src/shared", name: "showActions.ts", broke: "src/core/pi/cardTool.test.ts" },
     { folder: "src/shared", name: "settingsPlaces.ts", broke: "src/core/pi/cardTool.test.ts" },
   ])("routes $name to $broke, which failed in the merge batch", ({ folder, name, broke }) => {

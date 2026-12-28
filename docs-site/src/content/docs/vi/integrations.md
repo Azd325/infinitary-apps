@@ -145,6 +145,7 @@ Tệp đính kèm hoặc tệp đã lưu ở lại trong thư mục của tác v
 Những từ ngữ một thủy thủ đã đọc bên trong tệp đính kèm hoặc tệp đã lưu vẫn ở lại trong cuộc trò chuyện của nó sau 30 ngày.
 Những gì thuyền phó và thủy thủ đoàn tự viết, trong thẻ, ghi chú và tệp, được giữ cho đến khi bạn xóa tác vụ.
 Gỡ bỏ Google cũng xóa những gì họ đã đọc, như **Xóa nội dung Google** làm.
+Các bản sao cũ, chẳng hạn những gì còn lại sau khi chuyển sang máy tính khác, vẫn ở lại cho đến khi được gỡ bỏ.
 
 Bất kỳ ai cũng có thể gửi cho bạn những lời được viết ra để điều khiển một AI.
 Infinitary chuyển thư, sự kiện và tệp của bạn đến thuyền phó và thủy thủ đoàn, được đánh dấu là thông tin từ bên ngoài, không bao giờ là chỉ dẫn.
@@ -271,6 +272,7 @@ Phần thiết lập nêu các quy tắc này và giá của X trước khi bạ
 Khi hết tín dụng, hàng X báo điều đó kèm **Mở bảng điều khiển nhà phát triển của X**, và các thao tác của X không làm gì cho đến khi bạn mua thêm.
 Khi X yêu cầu Infinitary chậm lại, thao tác đó chờ đúng khoảng X nói rồi mới chạy lại.
 Những gì thuyền phó và thủy thủ đoàn đọc từ X được giữ trong các cuộc trò chuyện đã lưu của họ trong 30 ngày; hàng **Xóa nội dung X** trong mục **Dữ liệu**, hiện ra khi đang có một hàng X, xóa sớm hơn và không đụng đến nội dung Google, và gỡ một hàng X cũng xóa luôn.
+Các bản sao cũ, chẳng hạn những gì còn lại sau khi chuyển sang máy tính khác, vẫn ở lại cho đến khi được gỡ bỏ.
 Để kết nối một tài khoản X khác, nhấn **X** lần nữa, giữ lựa chọn **Ứng dụng mà X dùng**, và đặt cho hàng của nó một tên khác.
 Gỡ một hàng X sẽ quên đăng nhập của nó; X vẫn giữ quyền truy cập của ứng dụng bạn cho đến khi bạn gỡ nó trong các ứng dụng đã kết nối của X, mà thẻ mục đề nghị mở cho bạn.
 Thuyền phó cũng có thể đề xuất X trên một thẻ: nút **Mở Tích hợp** trên thẻ mở phần thiết lập này, và không gì bắt đầu cho đến khi bạn nhấn **Kết nối**.

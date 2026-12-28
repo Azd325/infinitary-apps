@@ -115,7 +115,7 @@ Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer t
 ## Adónde fue el tiempo de una tarea {#where-a-tasks-time-went}
 
 En el registro de una tarea, **Cronología** va después de **Info** y muestra adónde fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora.
-Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos.
+Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando otro trabajo, Esperando a Iniciar, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos. Las esperas antes del inicio dicen por qué la tarea no había empezado: necesitaba antes otro trabajo, nadie había pedido aún su inicio o esperaba su turno.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 
@@ -195,8 +195,10 @@ Ninguna acción responde una tarjeta ni cambia tu trabajo.
 ## Configuración en el teléfono {#settings-on-the-phone}
 
 La Configuración del teléfono tiene dos lados, que se eligen en su parte superior.
-**Primer oficial** reúne los ajustes de tu computadora: su fila, luego **Proyectos**, **Inteligencia**, **Manuales**, **Uso**, **Automatización** e **Integraciones**, con las propias palabras de tu computadora.
+**Primer oficial** reúne los ajustes de tu computadora: su fila, luego **Proyectos**, **Inteligencia**, **Manuales**, **Uso**, **Automatización**, **Integraciones** y **Comunidad**, con las propias palabras de tu computadora.
 La página de tu computadora también dice lo que este teléfono puede hacer allí, muestra Infinitary en esa computadora y contiene **Tailscale en esta app**.
+**Comunidad** muestra los manuales y paneles que comparte la gente, y allí **Agregar** abre la misma tarjeta que en tu computadora.
+Para actualizar o quitar un manual que agregaste, abre **Manuales** aquí; para un panel, usa Configuración en tu computadora o pídeselo a tu primer oficial.
 **Este teléfono** (**Este iPad** en un iPad) reúne los del propio dispositivo: **Notificaciones**, **Apariencia**, **Aprobaciones de Secretos** y **Acerca de**, con la versión de la app y nuestra política de privacidad.
 Cuando tu teléfono se ha unido a una computadora, las palabras del propio teléfono la nombran, como en «Studio Mac mini está fuera de alcance», en lugar de decir «tu computadora».
 Cuando tu computadora tiene una actualización lista, el teléfono puede iniciarla, después de preguntarte primero.

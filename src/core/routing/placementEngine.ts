@@ -25,6 +25,7 @@ import {
   validMemoryUsedBytes,
   validResourceMemory,
 } from "@shared/resources";
+import { type RunsIn, runtimeTool } from "@shared/runsIn";
 import type { ComputerResourceReading } from "../placed/computerResources";
 import { resourceCapacity } from "../placed/resourceCapacity";
 import type { RoutePreview, RouteResult } from "./router";
@@ -50,6 +51,8 @@ export function resolvePlacementRequirements(input: {
   home: { system?: DeviceSystem; chip?: DeviceChip };
   /** Git is a substrate requirement for a project working copy. */
   workingCopy: boolean;
+  /** The runtime the task's commands run in, which its computer must have ready. */
+  runsIn?: RunsIn;
 }): ResolvedPlacementRequirements {
   const { project, task, home } = input;
   const intersect = <T>(base: T[] | undefined, refinement: T[] | undefined, fallback: T[]): T[] =>
@@ -80,6 +83,7 @@ export function resolvePlacementRequirements(input: {
     tools: [
       ...new Set([
         ...(input.workingCopy ? ["git"] : []),
+        ...(input.runsIn ? [runtimeTool(input.runsIn)] : []),
         ...(project?.tools ?? []),
         ...(task?.tools ?? []),
       ]),

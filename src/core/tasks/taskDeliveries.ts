@@ -52,6 +52,7 @@ import {
   storyLedgers,
   storyNeverSent,
 } from "../storage/changeProjection";
+import type { RowScrub } from "../storage/outsideDataScrub";
 import {
   HISTORY_FIELDS,
   PERMISSION_COLUMNS,
@@ -861,6 +862,36 @@ export class TaskDeliveries {
       this.writer.patch(id, { delivery: this.writer.mergeDelivery(record, kept), updatedAt: at });
     });
     run();
+  }
+
+  /**
+   * Every kept call holding words from outside - what a place asked or
+   * answered - written again through `scrub`, which answers it with what is
+   * due replaced (docs/task-retention.md, "Words from outside"). Answers the
+   * tasks whose calls changed, whose updated time stays, or undefined while
+   * they cannot be read yet.
+   */
+  rewriteOutsideAsks(scrub: RowScrub): Set<string> | undefined {
+    const ids = this.writer.store.delivery.outsideAskTaskIds();
+    if (!ids) return undefined;
+    const changed = new Set<string>();
+    this.writer.write(() => {
+      for (const id of ids) {
+        const record = this.writer.store.get(id);
+        const asks = record?.delivery?.writeAsks;
+        if (!record || !asks) continue;
+        let replaced = 0;
+        const writeAsks = asks.map((ask) => {
+          const done = scrub(ask, ask.at);
+          replaced += done.replaced;
+          return done.value;
+        });
+        if (replaced === 0) continue;
+        this.writer.patch(id, { delivery: this.writer.mergeDelivery(record, { writeAsks }) });
+        changed.add(id);
+      }
+    })();
+    return changed;
   }
 
   /**

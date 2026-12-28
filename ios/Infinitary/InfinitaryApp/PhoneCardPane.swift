@@ -205,7 +205,7 @@ struct PhoneCardPane: View {
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }
         let thread = session.thread(card.id)?["messages"].list ?? []
-        // INF-3071: a card its author ended carries the computer's app line, as on the Mac, among the
+        // A card its author or its task's close ended carries the computer's app line, as on the Mac, among the
         // messages by when it ended, so a line written after it, naming the work a reply started, reads under it.
         guard let line = card.endedLine else { return thread }
         let at = card.value["ended"]["at"]
@@ -505,7 +505,7 @@ struct PhoneCardPane: View {
 
     /// The one note editor, under the part or in the foot, with the place the card's scroller keeps in view.
     var noteEditor: some View {
-        PhoneNoteEditor(pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote)
+        PhoneNoteEditor(pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote, onCancel: cancelNote)
             .background(alignment: .top) {
                 Color.clear.frame(height: noteEditorHeight + PhoneTyping.margin).allowsHitTesting(false).id(Self.noteRest)
             }

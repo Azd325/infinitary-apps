@@ -23,14 +23,17 @@ The existing private project keeps its variables until it is archived, since Git
 The Windows installer's unsigned build runs on hosted `windows-2025` whenever `WINDOWS_RUNNER` is unset (`docs/windows.md`, "The checks"); leave it unset.
 The batch and the alpha run the Mac lanes (the Mac's unit tests,
 replay and package,
-seven parallel journeys groups and twelve of thirteen desktop journey groups) on GitHub's `macos-15` Macs;
+eight parallel journeys groups and twelve of thirteen desktop journey groups) on GitHub's `macos-15` Macs;
 the thirteenth desktop group,
 the journeys GitHub's Mac runs too close to a fixed line,
 runs on the project's own Mac (`docs/testing.md`,
 "Each Mac job's kind and size"),
 and crew requests keep the `native` kind there.
 A journey request's Mac part (`journeys.yml`) runs on GitHub's `macos-15` too, unless it holds one of those journeys (`docs/testing.md`, "Journeys on the pull request").
-GitHub runs up to 50 of the organization's Mac jobs at once, so a batch's 18 hosted Mac jobs, crew requests and outside contributor Mac lanes run side by side, and the project's own Macs are left to phone checks and that one group.
+GitHub runs up to 50 of the organization's Mac jobs at once,
+so a batch's 22 hosted Mac jobs,
+crew requests and outside contributor Mac lanes run side by side,
+and the project's own Macs are left to phone checks and that one group.
 The other Mac jobs, the fresh Windows 11 check, signing and TestFlight keep their runner variables and stay on the project's own machines.
 Use neutral runner registration names that identify platform and queue, not people or machines.
 Keep routing labels intact, and verify an ordinary internal batch and release rehearsal select their existing lanes.
@@ -354,8 +357,12 @@ It holds `listings/`,
 one file an item (`listingSchema` in `src/shared/listings.ts`),
 `index.json`,
 made from those files for the app to read with no sign-in from GitHub's raw address (`docs/personal-panels.md`, "Adding a listed one"),
-and a README;
+a README,
+`details.json` and `adds.json` ("What the list says beside each listing"),
+and, once the nightly job has had a list too long for one night, `checked.json`;
 its first two files are `scripts/registry/branch/`.
+`index.json` holds one listing a line,
+so the 16 MB the app takes at most holds about 30,000.
 A branch rule keeps it from being deleted or force pushed, and only an account that can write to the project, or a workflow's own token, can push to it.
 `main`, its rule and its batches are untouched by it.
 
@@ -376,7 +383,9 @@ and reads a submission only as data (`tests/registry-workflow.test.ts`).
    GIF or WebP picture small enough,
    in pixels and bytes,
    to reach the model unchanged,
-   at most 20 of them (`scripts/registry/pictures.mjs`).
+   at most 20 of them (`scripts/registry/pictures.mjs`);
+   a panel's preview that breaks a rule below refuses the version, and a panel with none passes.
+   It also counts what the item holds, for `details.json`.
    A take-back lists nothing new, so it goes from here to the merge.
 2. **Count**: at most 3 reviews an author and 60 in all start in a day, counted one at a time from the registry's own comments; a later one waits.
 3. **Review**:
@@ -385,6 +394,8 @@ and reads a submission only as data (`tests/registry-workflow.test.ts`).
    reads the files,
    pictures as pictures,
    once for harm and once for whether they do what the listing says (`scripts/registry/review.mjs`).
+   The second reading also asks whether each preview shows what the panel's code draws, in the theme its name says,
+   with no private details, no claim the code cannot keep and no other company's brand.
    Anything but two clear passes lists nothing,
    and a reading the model's safeguards stop counts as unsure,
    so such a listing is refused and a report on it reaches a maintainer;
@@ -394,7 +405,7 @@ and reads a submission only as data (`tests/registry-workflow.test.ts`).
    A passing listing merges with no person once the "Contributor License Agreement" status passes,
    as one commit on `registry` with the pull request's commit as a parent,
    so GitHub reads it merged,
-   and the same commit rewrites `index.json` from the listing files.
+   and the same commit rewrites `index.json` from the listing files and the item's line of `details.json`.
 
 A new pull request carries the label `registry listing`, which keeps it out of outside intake; the check-file flag and the Careful review check leave it alone.
 An author who replies `/appeal` to their refused listing gets it labeled `needs maintainer`.
@@ -414,12 +425,85 @@ and `registry-upkeep.yml` started by hand does at once.
   with the report as data.
   Only a harmful verdict withdraws the listing (`withdrawn`, reason `harmful`) and labels the issue `needs maintainer`.
   One it is not sure of, one naming an unlisted version or files that cannot be fetched or read, and one whose review fails three times also reach a maintainer, and change nothing.
+  A report whose reason is the picture is read the same way, and one that is not harmful then waits for a maintainer with `needs maintainer`.
   A report with nothing to review is answered and closed.
-- Every hour it starts again each listing and report that waits: for the day's cap, a review that could not run, a run that failed, or the agreement.
-  After the agreement check finishes, on any pull request, it starts only a listing that passed and waited for the agreement.
+- Every hour it starts again the listings and reports that wait: for the day's cap, a review that could not run, a run that failed, or the agreement.
+  It starts reports first, then listings oldest first, and no more than the day's cap still holds;
+  once the day's reviews are spent it starts none, only a passed listing whose agreement has come.
+  It reads the listings in line 40 a request, with all it needs to know of each, so 1,000 in line cost 25 requests.
+  A listing whose newest version has waited three days for its review gets `needs maintainer`, once a version and at most 50 an hour.
+  It also starts `registry.yml` to count up to 5 listings whose newest version has no line in `details.json`, such as one a maintainer merged by hand.
+  After the agreement check finishes, on any pull request, it starts only a listing that passed and waited for the agreement, among the 80 changed last.
 - Each night it marks a listing `withdrawn` with the reason `gone` when its repository is gone or private,
   or a fresh clone no longer holds its newest commit,
-  and makes `index.json` again from the listing files.
+  and makes `index.json` again from the listing files (`scripts/registry/gone.mjs`).
+  It asks GitHub about 50 repositories a request and clones only one whose commit is not in its default branch's history.
+  A question GitHub or git did not answer marks nothing, and neighbors GitHub cannot answer for do not end the night while it answers anything else.
+  It sends at most 400 requests,
+  which leaves the repository's other workflows most of the hour even at GitHub's standard allowance of 1,000 REST requests and 1,000 GraphQL points,
+  and starts nothing new after 20 minutes;
+  5,000 listings take about 200.
+  It commits what it found after each 1,000 listings,
+  and when it cannot look at the whole list it keeps the day it last looked at each in `checked.json`, so the next night starts with those unchecked longest.
+  A night GitHub stops answering keeps what it found and fails its run.
+  Past 8 MB of `index.json` it opens one issue labeled `needs maintainer`.
+  Its last commit holds `adds.json` too.
+
+GitHub ends a request after 10 seconds, so listing files are read 250 a request.
+Past 250 files, `index.json` is read first and gives the text of every file whose git blob id it matches, so a merge or a withdrawal asks only for the files the index does not hold as they are.
+
+### What the list says beside each listing
+
+The app refuses a listing with a field it does not know,
+so `index.json` and the listing files gain none,
+and two more files say the rest.
+Neither job that writes them runs anything a person submitted.
+
+`details.json` holds one item a line:
+its `id`,
+the `commit` it was read from,
+and its number of `skills`,
+`cardParts` and `panels`.
+A line counts only while its commit is the listing's newest.
+The check job reads the numbers from the files, never from the author's words, and `scripts/registry/inside.mjs` is the one owner of how:
+
+- a skill is a folder directly in the runbook's skills folder that holds a `SKILL.md`, as the app serves it;
+- a card part is an `.html` file in the runbook's parts folder or in a skill's folder;
+- a panel is a folder the runbook's manifest names; a listed panel is one panel.
+
+A panel's line also names its `pictures`, each with its `path`, `sha256`, `bytes`, `width` and `height`.
+They are `preview-dark.png` and `preview-light.png` at the panel's top folder, each a whole still PNG,
+640 pixels wide,
+at most 300 KB,
+in sRGB colors with no color profile,
+and with no hidden details, such as an author's name or a place, beside the picture.
+Whoever shows one checks its bytes against `sha256`, so a file changed after the review is not shown.
+
+A maintainer takes a panel's pictures down, and leaves the panel listed, by starting `registry.yml` with its id as `pictures_down`.
+Its line then keeps their SHA-256 under `takenDown`, so a later version with the same picture does not bring it back.
+The run fails and says why when there was nothing it could take down:
+no listing has the id,
+the item never listed a picture,
+or its newest version has no line yet, which starting `registry.yml` with the id as `details` gives it.
+Taking a digest out of `takenDown` on the branch and starting `registry.yml` with the id as `details` shows the picture again.
+A hand edit that leaves `details.json` unreadable stops new listings until it is mended, since making the file again would forget what was taken down.
+
+`adds.json` holds how often people added each item:
+its `id`,
+the `total` and the last 30 days as `month`,
+and once for the file the day the numbers run `through`.
+The nightly job asks the add counter for them in one request (`scripts/registry/adds.mjs`) and rounds each down to two figures.
+An item with fewer than ten has no line, and a month under ten reads 0.
+Only ids on the list and not withdrawn are kept.
+When the counter does not answer, answers something else, an older day or no item at all, the file stays as it was and the run's log says why.
+The counter leaves out a total under ten,
+so once every item in the file is corrected to under ten its true answer holds no item, and the old totals stay:
+a maintainer then takes those items' lines out of `adds.json` on the branch, and the next night keeps them out.
+While the counter says days are flagged, because an item's adds jumped far above its usual,
+the job keeps one issue open,
+"The add counter flagged days for a maintainer",
+labeled `needs maintainer`:
+that is how a maintainer hears of them.
 
 ## Release environments
 

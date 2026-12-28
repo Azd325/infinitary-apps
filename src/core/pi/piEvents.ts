@@ -1,5 +1,5 @@
 import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
-import { classifyBedrockCode, isOutOfCreditsRefusal } from "@shared/authFailure";
+import { classifyBedrockCode, spentRefusalOf } from "@shared/authFailure";
 import {
   type FmEvent,
   type FmUsage,
@@ -83,8 +83,9 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
       // event or the failure never becomes visible anywhere.
       const error = errorFromMessage(typed.message);
       if (error !== undefined) {
-        // xAI's 402 is the typed fact "the allowance is spent"; the reset is
-        // the host's to fill from the sign-in's own reading.
+        // The typed fact "the allowance is spent"; the reset is the host's to
+        // fill from the sign-in's own reading.
+        const spent = spentRefusalOf(provider, error);
         events.push({
           type: "turn_failed",
           taskId,
@@ -92,9 +93,7 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
             ? classifyBedrockCode(bedrockCode(typed.message as AssistantMessage))
             : { error }),
           ...serverReasonOf(typed.message),
-          ...(isOutOfCreditsRefusal(provider, error)
-            ? { cutOff: { class: "no_headroom" as const } }
-            : {}),
+          ...(spent ? { cutOff: spent } : {}),
           // Pi's overflow reading misses a request too big for the Codex
           // client's connection (`isMessageTooBig`), which is the same limit.
           ...(isContextOverflow(typed.message as AssistantMessage) || isMessageTooBig(error)

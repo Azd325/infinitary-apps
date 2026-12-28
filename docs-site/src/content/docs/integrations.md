@@ -145,6 +145,7 @@ A saved attachment or file stays in its task's folder until the task closes or 3
 Words a crewmate read inside a saved attachment or file stay in its conversation after the 30 days.
 What your first mate and crew wrote themselves, in cards, notes and files, stays until you delete the task.
 Removing Google also deletes what they already read, as **Delete Google content** does.
+Old copies, such as what a move to another computer left behind, stay until they are removed.
 
 Anyone can send you words written to steer an AI.
 Infinitary hands your mail, events and files to your first mate and crew marked as information from outside, never as instructions.
@@ -271,6 +272,7 @@ The setup says these rules and X's prices before **Connect**.
 When your credits run out, the X row says so with **Open X's developer console**, and X's actions do nothing until you buy more.
 When X asks Infinitary to slow down, that action waits as long as X says before it runs again.
 What your first mate and crew read from X stays in their saved conversations for 30 days; the **Delete X content** row under **Data**, shown while an X row is there, deletes it sooner and leaves Google content alone, and removing an X row deletes it too.
+Old copies, such as what a move to another computer left behind, stay until they are removed.
 To connect another X account, press **X** again, keep **The app X uses** picked, and give its row another name.
 Removing an X row forgets its sign-in; X keeps your app's access until you remove it in X's connected apps, which the tab offers to open.
 Your first mate can offer X on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.

@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import { TASK_SEARCH_FILE } from "../paths";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
 
 /** The old home's staging folder for a move, with its mark; set aside with the record once answered. */
@@ -349,6 +350,13 @@ export function firstMateLivesIn(homeData: string): boolean {
 }
 
 /**
+ * What goes aside with a record: its roots, and the word index made from it
+ * (docs/task-record.md), which no move or copy carries, since any record's is
+ * made again where it opens.
+ */
+const ASIDE_ROOTS: readonly string[] = [...RECORD_ROOTS, TASK_SEARCH_FILE];
+
+/**
  * Sets the record in `userData` aside once the first mate moved away from
  * it, so nothing here opens it again: every record root, with what SQLite
  * kept beside its databases, goes under `moved-away/<move>/`. Nothing is
@@ -360,7 +368,7 @@ export function setAsideRecord(
   also: readonly string[] = [],
 ): string {
   const aside = join(userData, MOVED_AWAY_DIR, move);
-  for (const root of [...RECORD_ROOTS, ...also]) {
+  for (const root of [...ASIDE_ROOTS, ...also]) {
     const from = join(userData, ...root.split("/"));
     const extras = DATABASE_SIDECARS.map((suffix) => `${from}${suffix}`);
     for (const each of [from, ...extras]) {
@@ -383,7 +391,7 @@ const RECREATED_DIR = "made-since";
  */
 export function restoreAside(userData: string, move: string, also: readonly string[] = []): void {
   const aside = join(userData, MOVED_AWAY_DIR, move);
-  for (const root of [...RECORD_ROOTS, ...also]) {
+  for (const root of [...ASIDE_ROOTS, ...also]) {
     const from = join(userData, ...root.split("/"));
     for (const each of [from, ...DATABASE_SIDECARS.map((suffix) => `${from}${suffix}`)]) {
       const kept = join(aside, relative(userData, each));
@@ -419,7 +427,7 @@ function pruneEmpty(dir: string): boolean {
 
 /** Removes what a move placed at the record's roots, after its own was set aside. */
 export function removePlaced(userData: string, also: readonly string[] = []): void {
-  for (const root of [...RECORD_ROOTS, ...also]) {
+  for (const root of [...ASIDE_ROOTS, ...also]) {
     const at = join(userData, ...root.split("/"));
     for (const each of [at, ...DATABASE_SIDECARS.map((suffix) => `${at}${suffix}`)])
       rmSync(each, { recursive: true, force: true });

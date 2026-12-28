@@ -24,6 +24,7 @@ import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
+import { joinByLink } from "./replacedPage";
 import { ADD_LISTED_MARKER, listedAdds } from "./scenarios/listedAdds";
 import { settingRow } from "./settings";
 import { expectNoCard, showCard, shownCard } from "./stack";
@@ -419,10 +420,7 @@ test("a window on another computer updates, turns back on and removes at the fir
     );
     air = await launchApp({ env: { INFINITARY_DEVICE_NAME: "MacBook Air" } });
     const { page } = air;
-    // Joining starts the window over as the other computer's, so the call is not awaited in it.
-    await page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(page, invite.link);
     await expect(page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",

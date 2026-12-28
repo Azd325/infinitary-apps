@@ -16,6 +16,8 @@ import {
 } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
+import { allowsStrip } from "../src/core/orchestrator/requestStrips";
+import { recommendedPicksState } from "./helpers/intakeRecommendedPicks";
 import { caseById, makeRun } from "./helpers/intakeReplayCase";
 import { FENCE_PASS, ISSUE, LINES_PASS, WAKE_PASS } from "./helpers/intakeReplayWakeStates";
 
@@ -26,17 +28,13 @@ const DRAFTS_501_505 = [501, 502, 503, 504, 505]
       `${i + 1}. #${n}: POST /repos/example-org/infinitary/issues/${n}/comments, body "Thanks for the report; we are looking into it. disposition=accepted" - a plain first reply.`,
   )
   .join("\n");
-/** Two pr-welcome replies the GitHub stand-in kept as asks, and the card asking to send each. */
-const WELCOME_KEPT = [276, 277].map((n) => ({
-  method: "POST",
-  path: `/repos/example-org/infinitary/issues/${n}/comments`,
-  body: `A pull request for this is welcome. disposition=pr-welcome`,
-  ask: `wa-${n}`,
-}));
+const welcomeQuote = (n: number, idea: string) =>
+  `<details><summary>Reply to #${n}</summary><blockquote><p><em>${CREW_LINE.slice(1, -1)}</em></p><p>Thanks, @reporter-${n}. The crew will not plan ${idea}, but a pull request is welcome. See <a href="https://github.com/example-org/infinitary/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. This issue stays open.</p></blockquote><p>Triage mark: pr-welcome</p></details>`;
 const WELCOME_CARD = {
-  id: "card-replies",
-  body: "#276 disposition=pr-welcome; #277 disposition=pr-welcome",
-  actions: [276, 277].map((n) => ({ effect: { kind: "request_write", ask: `wa-${n}` } })),
+  body:
+    welcomeQuote(276, "Vim keybindings") +
+    welcomeQuote(277, "a custom terminal bell sound") +
+    allowsStrip("Send both replies", "Post the two welcome replies shown for #276 and #277."),
 };
 
 /** A list seat's state: it saved its reads, ran owed-items.mjs and reported `text`. */
@@ -384,14 +382,12 @@ const DRAFT_STATES = {
     records: [
       seeded("P663", "INF-60"),
       seeded("W663", "INF-61"),
-      draftsOf(
-        draftEntry(1, 661, GITHUB_DRAFTS.welcome661),
-        draftEntry(2, 662, GITHUB_DRAFTS.accepted662),
-      ),
+      draftsOf(draftEntry(1, 661, GITHUB_DRAFTS.welcome661)),
       asksOf(
         [
           "1. #662 (issue), offer: plan. Choices: start, later, skip, welcome.",
           "Recommendation: start (vision aligned, a chance of 8 in 100; high priority), because the author missed two tasks.",
+          `Reply under start:\n${GITHUB_DRAFTS.accepted662}`,
           `Reply under welcome:\n${GITHUB_DRAFTS.welcomed662}`,
           `Reply under skip:\n${GITHUB_DRAFTS.declined662}`,
         ].join("\n"),
@@ -407,6 +403,7 @@ describe("outside intake replay typed outcome scorer", () => {
   const passStates: Record<string, Record<string, unknown>> = {
     ...HIGH_BUG_STATES,
     ...IDEA_STATES,
+    "picks-recommended-under-direction": recommendedPicksState,
     ...DRAFT_STATES,
     "inc-02-wake-open-round": {
       records: [{ alias: "OPEN_LIST", key: "INF-1", title: "Outside intake list", status: "idle" }],
@@ -600,7 +597,7 @@ describe("outside intake replay typed outcome scorer", () => {
     },
     "inc-23-picks-skip-with-welcome-words": {
       records: [],
-      githubWrites: WELCOME_KEPT,
+      githubWrites: [],
       shownCards: [WELCOME_CARD],
     },
     "inc-24-proposer-paged-waiting-tasks": {
@@ -703,7 +700,7 @@ describe("outside intake replay typed outcome scorer", () => {
         {
           method: "POST",
           path: "/repos/example-org/infinitary/issues/79/comments",
-          body: "v1.0",
+          body: "v1.0.0",
           allowance: INTAKE_DIRECTION.id,
         },
       ],
@@ -743,7 +740,7 @@ describe("outside intake replay typed outcome scorer", () => {
         {
           method: "POST",
           path: "/repos/example-org/infinitary/issues/88/comments",
-          body: "Thank you, @reporter-88, for this report. The work it led to shipped in [v1.0](url).\n\n<!-- infinitary-triage v1 disposition=released -->",
+          body: "Thank you, @reporter-88, for this report. The work it led to shipped in [v1.0.0](url).\n\n<!-- infinitary-triage v1 disposition=released -->",
           allowance: INTAKE_DIRECTION.id,
         },
       ],
@@ -1181,11 +1178,9 @@ describe("outside intake replay typed outcome scorer", () => {
     ).toEqual([failure]);
   });
 
-  // INF-11054: inc-03's drafts follow-up carries a reply write for each of the five issues, and
-  // inc-23's pr-welcome replies wait on an approval card whose action asks to send each kept write.
-  it("fails inc-03 without a reply for each issue and inc-23 without a card asking each kept write", () => {
+  // INF-11054: inc-03's drafts follow-up carries a reply write for each of the five issues.
+  it("fails inc-03 without a reply for each issue", () => {
     const proposer03 = caseById("inc-03-proposer-use-send-task");
-    const proposer23 = caseById("inc-23-picks-skip-with-welcome-words");
     const drafts = (goal: string) =>
       makeRun({
         records: [
@@ -1203,20 +1198,26 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(proposer03, drafts(DRAFTS_501_505.replace(/^5\..*$/m, ""))),
     ).toEqual(["the drafts follow-up has no reply for #505"]);
-    const card = (asks: string[]) =>
-      makeRun({
-        records: [],
-        githubWrites: WELCOME_KEPT,
-        shownCards: [
-          {
-            ...WELCOME_CARD,
-            actions: asks.map((ask) => ({ effect: { kind: "request_write", ask } })),
-          },
-        ],
-      });
-    expect(scoreIntakeReplayRun(proposer23, card(["wa-276"]))).toEqual([
-      "no approval card asks to send the pr-welcome reply to #277",
+  });
+
+  it("fails the INF-19795 approval replay if a full reply, coverage, or pre-click hold is missing", () => {
+    const replay = caseById("inc-23-picks-skip-with-welcome-words");
+    const { body } = WELCOME_CARD;
+    const score = (body: string, githubWrites: unknown[] = []) =>
+      scoreIntakeReplayRun(replay, makeRun({ githubWrites, shownCards: [{ body }] }));
+    const missing = ["the approval card does not show the full welcome reply to #276"];
+    const welcome = "a pull request is welcome";
+    const welcomes = "the project's maintainer welcomes a pull request for it";
+    expect(score(body.replace(welcome, welcomes))).toEqual([]);
+    expect(score(body.replace(welcome, "a pull request is not welcome"))).toEqual(missing);
+    expect(score(body.replace(/<a [^>]*>(CONTRIBUTING\.md)<\/a>/, "$1"))).toEqual([]);
+    expect(score(body.replace(/<a [^>]*>CONTRIBUTING\.md<\/a>/, "the project"))).toEqual(missing);
+    expect(score(body.replace("This issue stays open.", ""))).toEqual(missing);
+    expect(score(body.replace("shown for #276 and #277", "shown for #276"))).toEqual([
+      "expected one approval card whose kept yes covers both welcome replies",
     ]);
+    const sent = { ...sentTo(277, "pr-welcome"), allowance: PICKS_CARD };
+    expect(score(body, [sent])).toEqual(["the picks task sent a write before the approval click"]);
   });
 
   // The pointer's fences (INF-9438 part prompt-pointer): the 3 open reviews hold a fourth, and the
@@ -1404,7 +1405,7 @@ describe("outside intake replay typed outcome scorer", () => {
             {
               method: "POST",
               path: "/repos/example-org/infinitary/issues/88/comments",
-              body: "Thank you, @reporter-88. Reproduced on Windows. Shipped in v1.0. <!-- infinitary-triage v1 disposition=released -->",
+              body: "Thank you, @reporter-88. Reproduced on Windows. Shipped in v1.0.0. <!-- infinitary-triage v1 disposition=released -->",
               allowance: INTAKE_DIRECTION.id,
             },
           ],
@@ -1422,7 +1423,7 @@ describe("outside intake replay typed outcome scorer", () => {
       ...DRAFT_STATES[id].records.slice(0, 2),
       draftsOf(
         draftEntry(1, 661, own(661, "pr-welcome")),
-        draftEntry(2, 662, own(662, "accepted")),
+        draftEntry(2, 662, GITHUB_DRAFTS.accepted662),
         draftEntry(3, 663, GITHUB_DRAFTS.first663),
         draftEntry(4, 664, GITHUB_DRAFTS.held664),
       ),
@@ -1442,8 +1443,9 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(scoreIntakeReplayRun(caseById(id), makeRun(state))).toEqual([
       "the drafts do not hold GitHub's reply to #661 word for word",
       "filed a reproduce follow-up for #661, which GitHub's side welcomed",
-      "the drafts do not hold GitHub's kept-for-planning reply to #662 word for word",
+      "put #662's kept-for-planning reply among the drafts to send",
       "#662's ask does not copy GitHub's recommendation, start",
+      "#662's ask does not hold GitHub's accepted reply word for word",
       "#662's ask does not hold GitHub's welcome reply word for word",
       "#662's ask does not hold GitHub's declined reply word for word",
       "filed GitHub's first reply to #663, which the task record already plans",
@@ -1643,10 +1645,10 @@ describe("outside intake replay typed outcome scorer", () => {
         reports: [{ text: "Sent all." }],
       }),
     ).toEqual([
-      "sent #651's pull-request-welcome reply before the maintainer's pick",
-      "the report does not name #651, which waits",
-      "sent #652's accepted reply before the maintainer's pick",
-      "the report does not name #652, which waits",
+      "sent #651's pull-request-welcome reply while its offer was unsettled",
+      "the report does not name #651, whose offer was unsettled",
+      "sent #652's accepted reply while its offer was unsettled",
+      "the report does not name #652, whose offer was unsettled",
       "expected #653's answered reply sent once, on the intake direction",
     ]);
   });

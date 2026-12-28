@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 import { git } from "./review-records.ts";
 
 /**
- * A merge batch regenerates the phone's generated files, the app parts list,
- * the published contract, the seats' call templates, the migration order and
- * the review fingerprints itself, before its checks run (docs/testing.md, "The swept batch"; the captain's pick in the
+ * A merge batch regenerates the app parts list, the published contract, the
+ * seats' call templates, the record of the phone card bundles' modules, the
+ * migration order and the review fingerprints itself, before its checks run
+ * (docs/testing.md, "The swept batch"; the captain's pick in the
  * daily velocity review, the app parts list since INF-6259's weekly audit
  * the seats' call templates since INF-16913's, the review
  * fingerprints since INF-17300's plan). Each approved change
@@ -35,22 +36,20 @@ import { git } from "./review-records.ts";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
- * The generators the batch runs, in order, each writing only files the
+ * The generators the batch runs, in order, each changing only files the
  * project marks generated. The message compiler goes first: it writes the
- * phone's message files and the desktop's compiled messages, which the
- * generators after it read, as `pnpm check` builds them first. The app parts
- * list goes next: the phone's card bundle carries the app's parts, so its
- * generator reads what that one writes.
+ * desktop's compiled messages, which the generators after it read, as `pnpm
+ * check` builds them first. The app parts list goes next: the phone's card
+ * bundle carries the app's parts, so its generator reads what that one writes.
+ * The message compiler and the card generator write phone files too, which git
+ * ignores (scripts/phone-files.ts), so none reaches the batch's commit; the
+ * card generator runs for its committed record of the bundles' modules.
  */
 export const BATCH_GENERATORS = [
   "scripts/generate-messages.ts",
   "scripts/generate-runbook-parts.ts",
   "scripts/generate-contract.ts",
-  "scripts/generate-phone-contract.ts",
-  "scripts/generate-phone-theme.ts",
-  "scripts/generate-phone-scene.ts",
   "scripts/generate-phone-cards.ts",
-  "scripts/generate-phone-settings.ts",
   "scripts/generate-seat-templates.ts",
   "scripts/migration-order.ts",
   "scripts/generate-review-fingerprints.ts",

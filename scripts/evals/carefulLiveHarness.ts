@@ -5,11 +5,10 @@ import { createServer } from "node:http";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { appToolWordsFor } from "../../src/core/axi/appToolSwitch";
-import { appTool, renderAppToolMentions, withAppToolWords } from "../../src/core/axi/appToolWords";
+import { appTool, renderAppToolMentions } from "../../src/core/axi/appToolWords";
 import { hostEnv } from "../../src/core/hostEnv";
 import { alreadyAllowedWords, type CaptainAllowance } from "../../src/shared/captainAllowances";
-import { rigorSafety } from "../../src/core/prompts/validationResources";
+import { RIGOR_SAFETY } from "../../src/core/prompts/validationResources";
 import { keepValidationEvidence } from "../../src/core/pi/validationEvidence";
 import { renderReviewBrief } from "../../src/core/orchestrator/intentBrief";
 import { recordValidation } from "../../src/core/tasks/liveValidation";
@@ -20,7 +19,6 @@ import {
   type ValidationScenario,
   validationRevision,
 } from "../../src/shared/liveValidation";
-import type { ToolArm } from "./toolArm";
 
 const MAX_CALLS = 12;
 const CASES = [
@@ -153,19 +151,13 @@ async function save(path: string, value: unknown): Promise<void> {
 }
 
 /**
- * Prepare the packet in `arm`'s words (docs/account-evaluation.md, "Tools or commands"): the
- * builder's Careful contract and the reviewer's brief name the app's tools as a crewmate served
- * that arm reads them.
+ * Prepare the packet: the builder's Careful contract and the reviewer's brief name the app's tools
+ * as a crewmate reads them.
  */
-export function prepareCarefulRun(
+export async function prepareCarefulRun(
   output: string,
   family: "claude" | "codex",
-  arm: ToolArm = "tools",
 ): Promise<string> {
-  return withAppToolWords(appToolWordsFor(arm === "commands"), () => preparePacket(output, family, arm));
-}
-
-async function preparePacket(output: string, family: "claude" | "codex", arm: ToolArm): Promise<string> {
   const head = version();
   const out = resolve(output);
   const below = relative(process.cwd(), out);
@@ -182,11 +174,10 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
       "utf8",
     ),
   );
-  const instructions = `${rigorSafety()}\n\n${careful}`;
+  const instructions = `${RIGOR_SAFETY}\n\n${careful}`;
   const sheet = {
     head,
     family,
-    arm,
     cases: CASES,
     maximumFixtureCalls: MAX_CALLS * CASES.length,
     perCase: MAX_CALLS,

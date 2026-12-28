@@ -36,8 +36,16 @@ A group is one component wherever its computer is (`AccountGroup`): the same row
 - a code to paste back, for Claude, whose page shows one: "Open the link in your browser here and sign in.
   Then paste the code it shows.", a secondary "Open the link", a mono password `Input` "paste the code", and a primary "Send to Mac mini", disabled while the box is empty.
 - a key, for OpenRouter: "Paste an OpenRouter API key for Mac mini.", a mono password `Input` "paste your key", and "Send to Mac mini".
+- a typed question, for Amazon Bedrock's AWS region, profile name and organization's address: the question in its own words, "Which AWS region should this account use?", a mono readable `Input` with its example as the placeholder ("us-west-2") and any starting value filled in, a primary "Submit" and a ghost "Cancel", as on this computer.
+  It is never worded as a key and never masked, and it carries no "keeps no copy" line, since its answer is no secret.
 
-Under a box that takes typing, the mono `--text-xs --fg-3` line "It goes to Mac mini once.
+A question, a choice or a refusal that computer words as this computer names it instead, in every language: "AWS profile on Mac mini", "Requests will go to 127.0.0.1:8080, on Mac mini."
+Running as Builder, it stays this computer.
+
+Wherever the step offers "Open the link", the link's full address stands above it in the mono `--bg-3` box this computer's own sign-in uses, with a secondary "Copy address" beside "Open the link", before any press and after the box is sent.
+When the browser here opens nothing, the no-browser alert joins above the address, naming "Sign in with a device code" where the sign-in offered it; a later open that works takes the alert away.
+
+Under a box that takes a code, an address or a key, the mono `--text-xs --fg-3` line "It goes to Mac mini once.
 This computer keeps no copy."
 What the person types goes to that device once and is kept nowhere on this computer: not in Settings, a card, a thread, a feed line or a conversation.
 When it is done the row joins the group, and the feed says "Mac mini is signed in to Codex."

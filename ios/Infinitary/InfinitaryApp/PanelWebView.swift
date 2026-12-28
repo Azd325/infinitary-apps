@@ -72,6 +72,12 @@ import SwiftUI
     private var stops = PhonePanelStops()
     /// The pushes its page has not heard while nobody saw it.
     private var hold = PhonePanelHold()
+    @ObservationIgnored private lazy var handover = PhonePanelHandover { [weak self] list in
+        guard let self, stand == .drawn, let view else { return }
+        // One call however many there are, so the page's reads run once for them all. Text, not a value: WebKit copies a
+        // value's every member on the main thread.
+        view.callAsyncJavaScript("window.phonePanel.pushes(JSON.parse(list))", arguments: ["list": list], in: nil, in: .page, completionHandler: nil)
+    }
     /// The granted settings its page was mounted with (`PhonePanel.grantedChanges`): a page holds them in its frame's
     /// config, so a change of grant mounts it again; nil before its first load.
     private var granted: [String]?
@@ -242,7 +248,7 @@ import SwiftUI
         assets?.cancel(); assets = nil
         view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view = nil
         // What a self-deciding panel said stays through a remount, as the desktop keeps it until the panel leaves.
-        input = nil; stand = .loading; hold.clear()
+        input = nil; stand = .loading; hold.clear(); handover.clear()
     }
 
     func updateTheme(_ theme: String, colorTheme: PhoneDrawnTheme?) {
@@ -319,12 +325,13 @@ import SwiftUI
 
     private var hearsNow: Bool { PhonePanelHold.hears(stops.sight, said: said) }
 
-    /// Whether the page is handed these pushes as they land; its hold notes the ones it is not.
-    func hears(_ pushes: [PhonePanelPush]) -> Bool {
-        guard stand == .drawn else { return false }
-        if hearsNow { return true }
-        hold.miss(pushes, keep: card == nil && panel.actsOutOfSight)
-        return false
+    /// The computer's pushes, one live or a replay's in order: the ones its panel hears reach the page now, or its hold
+    /// notes them.
+    func hear(_ pushes: [PhonePanelPush]) {
+        guard stand == .drawn else { return }
+        let own = pushes.filter(panel.hears)
+        guard !own.isEmpty else { return }
+        if hearsNow { handover.pushes(own) } else { hold.miss(own, keep: card == nil && panel.actsOutOfSight) }
     }
 
     /// One of the panels' turns (`PhonePanelHold.turnSeconds`): a page in view takes any reread that waited for reach.
@@ -338,22 +345,9 @@ import SwiftUI
         guard stand == .drawn else { return }
         switch hold.take(hears: hearsNow, acts: card == nil && panel.actsOutOfSight, inReach: session.contact == "in-reach") {
         case .nothing: break
-        case .pushes(let missed): pushes(PhonePanelsModel.pageForm(missed))
-        case .reread: reread()
+        case .pushes(let missed): handover.pushes(missed)
+        case .reread: handover.then { [weak self] in self?.reread() }
         }
-    }
-
-    /// A push from the computer the page may hear.
-    func push(_ channel: String, _ payload: PhoneJSON) {
-        guard stand == .drawn, let view, let value = try? payload.foundation else { return }
-        view.callAsyncJavaScript("window.phonePanel.push(channel, payload)", arguments: ["channel": channel, "payload": value],
-                                 in: nil, in: .page, completionHandler: nil)
-    }
-
-    /// A replay's pushes, each `channel` and `payload`, in order in one call, so the page's reads run once for them all.
-    func pushes(_ list: [[String: Any]]) {
-        guard stand == .drawn, let view else { return }
-        view.callAsyncJavaScript("window.phonePanel.pushes(list)", arguments: ["list": list], in: nil, in: .page, completionHandler: nil)
     }
 
     /// The phone reloaded what it held: every read the page made runs again, once it shows.
@@ -413,8 +407,12 @@ import SwiftUI
             contentHeight = max(1, min(20_000, payload["height"].numeric ?? 1))
             replyHandler(true, nil)
         case "shown":
-            decidedShown = payload["shown"] == .bool(true); said = true
-            look()
+            let shown = payload["shown"] == .bool(true)
+            // A panel may say it again after each of its reads, which moves nothing and asks for no hand-over of its own.
+            if !said || shown != decidedShown {
+                decidedShown = shown; said = true
+                look()
+            }
             replyHandler(true, nil)
         case "unresponsive":
             follow(stops.stopped())

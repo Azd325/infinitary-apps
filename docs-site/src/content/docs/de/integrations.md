@@ -145,6 +145,7 @@ Ein gespeicherter Anhang oder eine gespeicherte Datei bleibt im Ordner der Aufga
 Worte, die ein Crewmitglied in einem gespeicherten Anhang oder einer gespeicherten Datei gelesen hat, bleiben auch nach den 30 Tagen in seiner Unterhaltung.
 Was dein erster Offizier und deine Crew selbst geschrieben haben, in Karten, Notizen und Dateien, bleibt, bis du die Aufgabe löschst.
 Wenn du Google entfernst, wird auch gelöscht, was sie schon gelesen haben, so wie bei **Google-Inhalte löschen**.
+Alte Kopien, etwa was ein Umzug auf einen anderen Computer zurückließ, bleiben, bis sie entfernt werden.
 
 Jeder kann dir Worte schicken, die geschrieben sind, um eine KI zu lenken.
 Infinitary übergibt deine Mails, Termine und Dateien an deinen ersten Offizier und deine Crew als Informationen von außen gekennzeichnet, nie als Anweisungen.
@@ -271,6 +272,7 @@ Die Einrichtung nennt diese Regeln und die Preise von X, bevor du **Verbinden** 
 Wenn dein Guthaben aufgebraucht ist, sagt das die Zeile für X mit **Entwicklerkonsole von X öffnen**, und die Aktionen von X tun nichts, bis du neues kaufst.
 Wenn X Infinitary bittet, langsamer zu machen, wartet diese Aktion so lange, wie X sagt, bevor sie wieder läuft.
 Was dein erster Offizier und deine Crew von X lesen, bleibt 30 Tage in ihren gespeicherten Unterhaltungen; die Zeile **X-Inhalte löschen** unter **Daten**, die erscheint, solange es eine Zeile für X gibt, löscht es früher und lässt Google-Inhalte in Ruhe, und das Entfernen einer Zeile für X löscht es auch.
+Alte Kopien, etwa was ein Umzug auf einen anderen Computer zurückließ, bleiben, bis sie entfernt werden.
 Für ein weiteres X-Konto drück **X** noch einmal, lass **Die App, die X verwendet** ausgewählt und gib seiner Zeile einen anderen Namen.
 Das Entfernen einer Zeile für X vergisst ihre Anmeldung; X behält den Zugriff deiner App, bis du ihn bei den verbundenen Apps von X entfernst, die der Tab dir zu öffnen anbietet.
 Dein erster Offizier kann dir X auch auf einer Karte anbieten: ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bevor du **Verbinden** drückst.

@@ -22,6 +22,7 @@ import { tickedRequests } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
 import { isTurnReferencedFile } from "@shared/pictureSets";
 import { keptDraftOfAnswers } from "@shared/putOff";
+import { asksSecondRead } from "@shared/reviewAdvice";
 import { hasModelMenu } from "@shared/reviewModels";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS, SECRET_USE_CARD, secretRowsProblem } from "@shared/secrets";
@@ -60,6 +61,7 @@ import {
   withoutCarried,
 } from "./cardSubmissionValue";
 import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
+import { yesSaid } from "./cardYeses";
 import { recordMergeClick } from "./carefulRepair";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
@@ -71,6 +73,7 @@ import { MergeCardActions } from "./mergeCardActions";
 import { filesRefusal as taskFilesRefusal } from "./messageHandover";
 import { PlanCritiques } from "./planCritiques";
 import type { ProjectFilter } from "./projectFilter";
+import { ReviewAdvices } from "./reviewAdvices";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
 import { ReviewModelMenu } from "./reviewModelMenu";
@@ -149,7 +152,7 @@ export { forgeHostOfSignIn } from "./cardForgeSignIns";
 
 export class CardActions {
   readonly merges: MergeCardActions;
-  /** The model menu on Critique and Review carefully (docs/delivery-rigor.md, "Choosing the model that reviews"). */
+  /** The model menu on Critique, Advise and Review carefully (docs/delivery-rigor.md, "Choosing the model that reviews"). */
   readonly reviewModels: ReviewModelMenu;
   private readonly decisions: CardDecisionActions;
   private readonly browsers: CardBrowserClicks;
@@ -413,7 +416,7 @@ export class CardActions {
     const decisionTaskId = card.taskId ?? associated?.id;
     if (
       source === "frame" &&
-      (chosen.effect || chosen.care || chosen.critique || chosen.sendDraft)
+      (chosen.effect || chosen.care || asksSecondRead(chosen) || chosen.sendDraft)
     ) {
       throw new Error("This action is available only from the card controls.");
     }
@@ -422,6 +425,8 @@ export class CardActions {
     const pickTarget = () => reviewModel && this.reviewModels.target(card, chosen, reviewModel);
     if (chosen.critique)
       return new PlanCritiques(this.core).press(card, anythingElseOf(answers), pickTarget());
+    if (chosen.advise)
+      return new ReviewAdvices(this.core).press(card, anythingElseOf(answers), pickTarget());
     // An approval card's rows are read off these answers once the card
     // resolves, so a row that reads as no choice the card offers refuses the
     // click here, before any row is taken or any write runs.
@@ -693,6 +698,9 @@ export class CardActions {
         throw new CardChoiceUnavailableError("action-changed");
       }
     }
+    // The button sends the card's answers too, so the click alone is no yes:
+    // it keeps one only when they hold an answer the card named.
+    const allowed = allowanceOffer && yesSaid(card.body, allowanceOffer.when, answers);
     // A crewmate's approval card lists the asks that joined it while it
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no
@@ -861,9 +869,9 @@ export class CardActions {
             head: associated?.delivery?.validationHead ?? "",
             ticked: tickedRequests(answers),
           });
-        if (allowanceOffer && card.taskId)
+        if (allowanceOffer && allowed && card.taskId)
           this.core.options.tasks.delivery.recordAllowance(card.taskId, {
-            words: choiceWords(chosen.label, card.title, anythingElseOf(answers)),
+            words: choiceWords(chosen.label, card.title, allowed.words),
             covers: allowanceOffer.covers,
             card: card.id,
             at: this.core.now(),
@@ -931,8 +939,7 @@ export class CardActions {
     const stillAsks = stillAskingOf(answered);
     // The yes waits on the crewmate's lane ahead of the choice, as the
     // whole list it now reads; a yes to a check joins that list (INF-4446).
-    if ((allowanceOffer || checkYes) && card.taskId)
-      this.core.overrides.allowedNoticed(card.taskId);
+    if ((allowed || checkYes) && card.taskId) this.core.overrides.allowedNoticed(card.taskId);
     // INF-11899 part G: the first mate's card answered the task's gaps,
     // which its crewmate never saw, so the app tells it what was accepted.
     if (validationDecision && card.author === "firstmate" && card.taskId)
@@ -1432,6 +1439,9 @@ export class CardActions {
     choice: WakeChoice,
     kept?: KeptCarried,
   ): void {
+    void new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
+      console.warn("[crew] the advice on an answered finding card did not stop:", caught);
+    });
     const review = this.core.options.tasks.get(reviewId);
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;

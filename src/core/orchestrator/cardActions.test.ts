@@ -780,7 +780,7 @@ describe('Yes, and make it standing on a crewmate\'s kept write (docs/forge.md, 
     expect(told).toHaveLength(1);
     expect(told[0]).toContain("sent the task's write, which where the project lives answered 201");
     expect(told[0]).toContain(`"${COVERS}"`);
-    expect(told[0]).toContain("app_change direction, op add, scope meter");
+    expect(told[0]).toContain("infinitary-app-axi change direction, op add, scope meter");
     expect(told[0]).toContain(`from ${h.card.id}`);
     // The click is the captain's words on that card, so the first mate's
     // citation of it is heard there, for the card's own words and project.

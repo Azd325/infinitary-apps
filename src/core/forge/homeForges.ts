@@ -59,6 +59,8 @@ import { StarRead } from "./starRead";
 export type HomeForges = {
   /** The app's own sign-ins where projects live (PR 1.2): optional, one per host. */
   signIns: ForgeSignIns;
+  /** How many calls each sign-in has left, which paces the watches (`WatchGate`). */
+  calls: HostCalls;
   /** Each project's forge, by its host's kind; a kind with none here is a plain Git host. */
   forgeFor: ReturnType<typeof createForgeResolver>;
   /** A host's own GitHub or GitLab, with no project: what the gateway reads and writes as the account. */
@@ -458,6 +460,7 @@ export function startHomeForges(options: {
     forgeSignIns.accounts(hostOfSignInKey(key)).length > 1 && login ? `${name} (${login})` : name;
   return {
     signIns: forgeSignIns,
+    calls: hostCalls,
     forgeFor,
     accountForge: (target = GITHUB_COM) => {
       // A host names its first account; a key names that account alone.

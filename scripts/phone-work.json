@@ -457,12 +457,12 @@
   },
   "call": {
     "iphone": {
-      "reads": 253,
-      "launches": 2
+      "reads": 659,
+      "launches": 4
     },
     "ipad": {
-      "reads": 268,
-      "launches": 2
+      "reads": 573,
+      "launches": 4
     }
   },
   "big-home": {

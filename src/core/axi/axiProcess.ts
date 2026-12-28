@@ -3,7 +3,6 @@ import { SHARE_COMMAND } from "@shared/listingShare";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
 import { type AppToolOp, appToolAxi } from "./appToolCommands";
 import { isAppToolCommand } from "./appToolRegistry";
-import { withAppToolWords } from "./appToolWords";
 import { browserAxi } from "./browserCommands";
 import { captainAxi, withRenamedNotice } from "./captainCommands";
 import { runTaskAxiCli, type TaskAxiCli } from "./cli";
@@ -142,18 +141,16 @@ async function run(message: AxiRunMessage): Promise<void> {
       }),
   });
   try {
-    await withAppToolWords(message.appToolWords ?? "tools", async () => {
-      const tool = make
-        ? make(message.version, connect, message.cwd)
-        : (appToolAxi(
-            message.tool,
-            message.toolSpecs ?? [],
-            message.version,
-            connect as never,
-            message.cwd,
-          ) as unknown as TaskAxiCli<Connection>);
-      await runTaskAxiCli(tool, message.argv, capture);
-    });
+    const tool = make
+      ? make(message.version, connect, message.cwd)
+      : (appToolAxi(
+          message.tool,
+          message.toolSpecs ?? [],
+          message.version,
+          connect as never,
+          message.cwd,
+        ) as unknown as TaskAxiCli<Connection>);
+    await runTaskAxiCli(tool, message.argv, capture);
   } catch (error) {
     stdout += `error: ${error instanceof Error ? error.message : String(error)}\ncode: UNKNOWN\n`;
     process.exitCode = 1;

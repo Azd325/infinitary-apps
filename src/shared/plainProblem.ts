@@ -126,6 +126,11 @@ export type TypedFailure = {
    * words the provider used.
    */
   contextOverflow?: true;
+  /**
+   * The system had no room to start the crewmate's client for now
+   * (`ClientStartShortage`): no model read its words, and the app tries again.
+   */
+  startShortage?: true;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -200,6 +205,11 @@ const GIT_RULES: readonly WordedRule[] = [
   {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
     line: saidPart("settleProblemLocalConflict"),
+  },
+  {
+    test: (error) =>
+      /^Git could not merge \S+ into \S+, and nothing of the merge is left in .+: /m.test(error),
+    line: saidPart("settleProblemLocalMergeFailed"),
   },
   {
     test: (error) =>
@@ -582,6 +592,7 @@ export function crewProblemSaid(
   // Many providers word the limit in ways no rule below names (Pi's
   // `isContextOverflow` reads dozens), and a 400 beside them would read as a refusal.
   if (typed?.contextOverflow) return CREW_CONVERSATION_FULL_LINE;
+  if (typed?.startShortage) return saidPart("feedProblemClientStartShortage");
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblemSaid(error, typed);
   if (line === CONVERSATION_FULL_LINE) return CREW_CONVERSATION_FULL_LINE;
@@ -740,7 +751,11 @@ export function typedFailureOf(
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
   const typed = typedClassOf(data);
-  return data.contextOverflow === true ? { ...typed, contextOverflow: true } : typed;
+  return {
+    ...typed,
+    ...(data.contextOverflow === true ? { contextOverflow: true as const } : {}),
+    ...(data.startShortage === true ? { startShortage: true as const } : {}),
+  };
 }
 
 function typedClassOf(data: Record<string, unknown>): TypedFailure {

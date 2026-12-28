@@ -234,7 +234,7 @@ export class PlacedTasks {
     migrateConversations(dataDir);
   }
 
-  /** The task's folders, by the layout the home writes instructions with. */
+  /** The task's folders, by the layout the home names them with in the crewmate's messages. */
   folders(task: string) {
     return placedTaskFolders(this.tasksDir, this.checked(task), this.worktreesDir);
   }

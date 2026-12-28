@@ -294,6 +294,8 @@ export const REQUEST_COPY = {
   "inf:retention:kept-files:set": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:retention:kept-files:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:retention:set-aside:remove": { fallback: m.settingsGeneralSetAsideFailed(), prefix: "" },
+  // Stop shows why it asked nothing, in the first mate's language.
+  "inf:app:stop-command": { fallback: m.settingsCommandStopFailed(), prefix: "" },
   "inf:app:open-kept-files": { fallback: m.settingsRunbooksOpenFailed(), prefix: "" },
   "inf:keyboard:save": {
     fallback: "Could not save these keys. Please try again.",

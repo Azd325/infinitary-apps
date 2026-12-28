@@ -687,6 +687,7 @@ Its row there says **From this computer** (the first mate's computer, by name on
 
 `customApiPolicy`, `customApiTransport`, protocol/check, account, routing and session fixtures use disposable HOME/state and synthetic keys.
 Desktop journeys (`tests/e2e/custom-api.spec.ts`, through the one fill-and-save helper `tests/e2e/customApi.ts`) cover stage and Intelligence entry, the network read from the address, the one-press `/v1`, failures beside their field, paused restart, Edit in the dialog, explicit first mate placement and crew placement on the Models board, a real first mate card and crew report.
+`tests/e2e/device-custom-api.spec.ts` uses a typed connection and one from the connection file on another computer, and `tests/e2e/device-sign-ins.spec.ts` adds one there.
 `older-profile.spec.ts` opens a custom-only profile whose checks an older release saved, for each protocol, and checks that the gate asks for that connection's fresh check right after the upgrade and that the check brings it back without a restart (`docs/saved-data-compatibility.md`, "Profiles saved by an older release").
 A change to a check profile adds the new one to `CUSTOM_CHECK_PROFILES` in `tests/e2e/olderProfile.ts`, so that journey keeps opening checks the previous release saved.
 The probes write fresh request transcripts, persisted views and screenshots under `test-results/`, outside committed docs.

@@ -8,7 +8,7 @@ import {
   type AuditBody,
   type AuditEvent,
 } from "@shared/auditEvents";
-import { isAuthFailureMessage, isOutOfCreditsRefusal } from "@shared/authFailure";
+import { isAuthFailureMessage, spentRefusalOf } from "@shared/authFailure";
 import type { FmEvent } from "@shared/events";
 import { MANAGED_POLICY_KEYS, type ManagedPolicy, POLICY_KEY_RULES } from "@shared/managedPolicy";
 import { cutText } from "@shared/textCut";
@@ -617,7 +617,7 @@ export function turnFailureKind(
   if (event.bypassWithheld) return "bypass_withheld";
   if (event.cut) return event.unexpected ? "computer_ended" : "computer_stopped";
   if (isAuthFailureMessage(event.error)) return "signed_out";
-  if (isOutOfCreditsRefusal(provider, event.error)) return "no_headroom";
+  if (spentRefusalOf(provider, event.error)) return "no_headroom";
   return "provider_error";
 }
 

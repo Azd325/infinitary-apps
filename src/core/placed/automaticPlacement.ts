@@ -48,6 +48,7 @@ import {
 } from "../routing/placementEngine";
 import type { RouteResult, Router } from "../routing/router";
 import type { TaskRecord } from "../storage/taskRecords";
+import { runsInOf } from "../tasks/taskRunsIn";
 import type { TaskService } from "../tasks/taskService";
 import {
   type ComputerAnswer,
@@ -442,6 +443,7 @@ export class AutomaticPlacement {
       task: shape.placement_requirements,
       home,
       workingCopy: true,
+      runsIn: runsInOf(record, repo),
     });
     // The same round that views use, finished before the probes below start: a
     // quiet feed's first window is a quarter second, which the processes those
@@ -1094,7 +1096,15 @@ export class AutomaticPlacement {
           latest.origin,
           latest.runsOn,
           latest.placementRequirements,
-        ]) === JSON.stringify([repo.path, repo.origin, repo.runsOn, repo.placementRequirements]),
+          latest.runsIn,
+        ]) ===
+          JSON.stringify([
+            repo.path,
+            repo.origin,
+            repo.runsOn,
+            repo.placementRequirements,
+            repo.runsIn,
+          ]),
     );
   }
 
@@ -1199,7 +1209,7 @@ export class AutomaticPlacement {
    * Undefined when nothing stops it.
    */
   async moveRefusal(
-    record: Pick<TaskRecord, "shape">,
+    record: Pick<TaskRecord, "shape" | "startedAt" | "runsIn">,
     repo: RepoView | undefined,
     computerId: string | null,
     name: string,
@@ -1211,6 +1221,7 @@ export class AutomaticPlacement {
         : {}),
       home: this.options.home?.() ?? thisDeviceSystem(),
       workingCopy: true,
+      runsIn: runsInOf(record, repo),
     });
     const there = computerId === null ? null : name;
     const origin = repo?.origin ? withoutSignIn(repo.origin) : undefined;

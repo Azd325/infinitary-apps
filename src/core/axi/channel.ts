@@ -34,6 +34,7 @@ import {
 } from "../integrations";
 import { JOB_ID } from "../jobs/jobManager";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
+import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
@@ -66,7 +67,6 @@ import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import { answerAppToolOp } from "./appToolCalls";
 import type { AppToolAnswer, BridgeToolSpec } from "./appToolCommands";
 import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
-import { type AppToolWordsMode, appToolWordsChosen, withAppToolWords } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
@@ -238,6 +238,12 @@ export type AxiChannelOptions = {
    * running until its task closes. Without it, nothing is kept.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which a command's answer waits for. Absent on a computer that
+   * runs work, whose answers come from the first mate's own.
+   */
+  onDisk?: () => Promise<void>;
   /** On Windows, the Git Bash the task commands' `.cmd` launchers run in (tests); absent asks `windowsBash`. */
   windowsBash?: () => string | undefined;
   /** Platform override for tests; defaults to `hostPlatform()`. */
@@ -252,6 +258,16 @@ const KEY_HEADER = AXI_KEY_HEADER;
 
 /** Time a command needs around its operation: the launcher, the process, the answer's way back. */
 const CAP_MARGIN_MS = 750;
+/**
+ * How long an operation is given at the least, however late in its shell it
+ * starts: its answer waits for the disk (`onDisk`), and one put by for that would
+ * have the shell's next command read it back instead of running. It covers a disk
+ * that keeps up, where the wait measured 20 ms at the middle and 168 at most; an
+ * overloaded one took seconds, and still has a late command put by. Past the
+ * shell's limit is safe, since a shell told its command reached the app waits up to
+ * one limit more (`answering`).
+ */
+const LATE_ANSWER_MS = 250;
 /** A command process that has not answered by now is stopped. */
 const PROCESS_BOUND_MS = 60_000;
 /** The largest request a command sends: its arguments and working folder. */
@@ -276,8 +292,6 @@ type Grant = {
   keyFile: string;
   digest: string;
   tools: TaskTools;
-  /** How served app-tool mentions render for this task's command processes, captured when granted. */
-  appToolWords: AppToolWordsMode;
   /**
    * Operations that ran past their shell's limit, oldest first, each kept for
    * one later command of the same tool: a browser's answer never reaches an
@@ -337,6 +351,11 @@ async function within<T>(
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+/** When an operation that starts now is put by: at its shell's deadline, or `LATE_ANSWER_MS` from now if that is later. */
+function startedDeadline(deadline: number | undefined): number | undefined {
+  return deadline === undefined ? undefined : Math.max(deadline, Date.now() + LATE_ANSWER_MS);
 }
 
 /**
@@ -470,16 +489,12 @@ export class AxiChannel {
         keyFile,
         digest: digestOf(key),
         tools,
-        appToolWords: appToolWordsChosen() ?? "tools",
         parked: new Map(),
       };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
     } else {
       grant.tools = tools;
-      // A grant made outside any session's words, such as a browser's later
-      // start, keeps the words its session's open chose.
-      grant.appToolWords = appToolWordsChosen() ?? grant.appToolWords;
     }
     const bash =
       (this.options.platform ?? hostPlatform()) === "win32"
@@ -574,7 +589,6 @@ export class AxiChannel {
           keyFile: "",
           digest: "",
           tools,
-          appToolWords: "tools",
           parked: new Map(),
         },
         {
@@ -793,7 +807,6 @@ export class AxiChannel {
         cwd: command.cwd,
         version: this.options.version,
         ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
-        appToolWords: grant.appToolWords,
       });
     });
   }
@@ -880,8 +893,7 @@ export class AxiChannel {
         return { kind: "earlier", command: parked.command, answer: settled };
       }
     }
-    // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
-    const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
+    const work: Promise<OpAnswer> = (
       tool === LOAD_COMMAND
         ? this.load(grant, message, command.cwd, signal)
         : tool === INTEGRATIONS_COMMAND
@@ -906,16 +918,31 @@ export class AxiChannel {
                       ? this.share(grant, message)
                       : isAppToolCommand(tool)
                         ? this.appTool(grant, tool, message)
-                        : this.operate(grant, message, command.cwd),
-    );
+                        : this.operate(grant, message, command.cwd)
+    ).then(async (answer) => {
+      // An app tool's own answer waited already (`onceOnDisk`), and a refused
+      // command saved nothing. Any other waits, a read too: nothing here says
+      // which of them saved something. A secret's answer has no `refused`, and
+      // waits: a use that ends tells its task through the record. The refusal
+      // itself is in the journal of Secrets, which syncs on its own.
+      const refused = "refused" in answer && answer.refused !== undefined;
+      if (isAppToolCommand(tool) || refused) return answer;
+      try {
+        await this.options.onDisk?.();
+      } catch (error) {
+        return { text: errorText(error), refused: "refused" };
+      }
+      return answer;
+    });
     // A copy or bridged app-tool verb may outlast the command's process: park it
     // before the 60-second process bound even on shells with no cap (such as
     // Claude's) so a slow write never loses its answer while its effect lands.
+    const putBy = startedDeadline(deadline);
     const settled = await within(
       work,
       tool === FILES_COMMAND || isAppToolCommand(tool)
-        ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
-        : deadline,
+        ? Math.min(putBy ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
+        : putBy,
     );
     if (settled === TIMEOUT) {
       const kept = grant.parked.get(parkedKey);
@@ -982,6 +1009,13 @@ export class AxiChannel {
           ahead: run.ahead,
           // Its task's priority when not normal (2), which ranks it in the line.
           ...("priority" in run && run.priority !== undefined ? { priority: run.priority } : {}),
+          ...("rebuild" in run && run.rebuild
+            ? // i18n-exempt: a wait the crewmate's command prints, served to a model in English
+              {
+                goesAhead:
+                  "after urgent runs and before high ones, as an approved change's rebuild",
+              }
+            : {}),
           // Whole minutes, so the wrapper can tell a new minute from a new reading.
           // A started run's wait ends at its admission, so the wrapper can say how
           // long it waited when it starts the program.

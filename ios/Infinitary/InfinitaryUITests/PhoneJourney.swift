@@ -764,7 +764,7 @@ import XCTest
         // holds still. The touch owner records delivery but is forbidden to repeat this press.
         waitForSteadyTarget(setUp)
         picture("secrets-settings")
-        tapOnPhone(setUp, repeatDiscarded: false)
+        toggleOnPhone(setUp, repeatDiscarded: false)
         let code = app.staticTexts["approval-code"]
         XCTAssertTrue(code.waitForPresence(timeout: 20), app.debugDescription)
         let shown = code.label.replacingOccurrences(of: "Code ", with: "")

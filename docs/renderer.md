@@ -451,6 +451,15 @@ An unchanged view leaves an open card alone, and the card overlay always keeps t
 The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
 then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
 scrolling past four rows when open.
+On a surface too short for all of them,
+the waiting rows keep one row and the open fold its line and one row,
+each scrolling the rest,
+and the room left goes to the fold's rows first,
+up to their four.
+Both scroll only downward:
+where the system's bars take room,
+the bar narrows a box by 12 px while its subgrid rows keep the surface's columns,
+and a sideways bar for that empty last gap would cover the last row's foot.
 The whole surface keeps within `min(60vh, 528px)` and the stage's card cap (`CARD_MAX_HEIGHT`), so on a short window it never reaches the pager under it.
 Every row takes the surface's columns as a subgrid, so the key column is as wide as the widest key drawn, at least 72 px: a first mate row's projects stay whole, every title starts in line, and a card put aside widens nothing while its fold is closed.
 Each row's left 6 px cell shows an orange working dot (`StatusDot` tone `busy`, labelled "Crewmate working" on rest and in the row's description) while `entryCrewmateWorking` (`stage/entryWorking.ts`) holds for that entry (a crewmate-answered card or a task's held view whose crewmate activity is starting or running, put-aside rows included), taking precedence over the blue unread dot while keeping an unread title bright and bold; `CardLayer` passes `workingIds` beside `unreadIds`.
@@ -531,6 +540,7 @@ Under that mark `CARD_MAXIMIZED_STYLE` (`src/renderer/src/cards/prototypeSrcdoc.
 A table, code, a picture group, a lone picture or a drawing whose parent is the body, or a section or article directly in the body with no class or style of its own, breaks out of the column, centered: tables, code and pictures to their own width up to 2,400px, a table never narrower than a Full card, and a drawing at the width `capFigures` gives it (its viewBox width).
 One inside a folded section, a panel, a grid, a row, a list item, a table cell, a control or any other box keeps to its box at the column's width, as on the stage.
 A table with a fixed layout, such as a change story's Before and After, takes the whole room so its columns stay even, and a picture stands up to 720px tall instead of 360px, in a table cell too.
+A picture offered as an option breaks out as its whole box, which is never narrower than the column, and its heading wraps inside that box.
 A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out moves left with that part.
 A preview keeps the layout its author wrote for a Full card: the whole body is centered at 1,040px.
 Cards on the stage never carry the mark, so they lay out as before; a panel's card and a task's browser have no card body and keep their whole width.

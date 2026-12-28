@@ -2,6 +2,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { UsageStore } from "../storage/usageStore";
 import { savedStartNotice } from "../tasks/roomRetry";
 import { TaskService } from "../tasks/taskService";
+import { latestCaptainAnswer } from "./captainAnswers";
 
 /**
  * The standstill clock (docs/automation.md, "The standstill clock"): when a task last took a
@@ -29,10 +30,10 @@ export function newestLook(step: number, now: number): number | undefined {
   return step + standing;
 }
 
-/** Whether a look is owed: one came due and none was given since. */
-export function lookDue(step: number, now: number, lookedAt: number | undefined): boolean {
-  const look = newestLook(step, now);
-  return look !== undefined && (lookedAt === undefined || lookedAt < look);
+/** When work standing since `step` is next due a look: at 2 hours, then at each doubling. */
+export function nextLook(step: number, now: number): number {
+  const last = newestLook(step, now);
+  return step + (last === undefined ? FIRST_LOOK_MS : (last - step) * 2);
 }
 
 export type RealStep = { what: StepName; at: number };
@@ -81,7 +82,7 @@ export function lastRealStep({ tasks, usage }: StepHost, record: TaskRecord): Re
     ["start failed", savedStartNotice(record.startNotice)?.at],
     ["checks started", record.delivery?.ciStartedAt],
     ["checks finished", record.delivery?.ciFinishedAt],
-    ["card answered", tasks.turns.latestCardAnswer(record.id)?.at],
+    ["card answered", latestCaptainAnswer(tasks, record.id)?.at],
     ["blocking task closed", tasks.graph.latestBlockerClose(record.id)],
     ...tasks.graph
       .children(record.id)

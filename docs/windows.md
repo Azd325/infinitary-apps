@@ -287,6 +287,22 @@ An unreadable change runs the check.
 It also runs on request (`workflow_dispatch`).
 An outside contributor's pull request that reaches Windows-relevant files builds the installer on GitHub's hosted `windows-2025` instead and skips this check, which waits for the next alpha's release check (`contributors.yml`; `docs/public-ci.md`, "Outside contributors").
 
+### A program that stopped answering
+
+A failed `installed-windows` journey keeps the work folder's `work.log`,
+its run note and,
+once the guard has written one,
+its `guard.log` in `on-failure.json`.
+Last,
+for each work run still going,
+it keeps what each thread waits on in `on-failure-stacks.json` and a small dump of their stacks in `on-failure-work-run-<pid>.dmp` (`keepStacks`, `tests/windows/windowsMachine.ts`).
+A dump that takes longer than a minute is given up,
+and `on-failure-stacks.json` says so.
+Open the dump with `cdb -z <dump>`,
+with Microsoft's symbol server and Electron's (`https://symbols.electronjs.org`) on the symbol path;
+`~*k` prints every thread's stack,
+and the first is the main one.
+
 ### Named journeys
 
 A request may name the journeys it runs (`journeys`): the file names under `tests/windows` without `.spec.ts`, such as `installed-windows`, separated by spaces or commas.

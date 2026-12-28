@@ -17,6 +17,7 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import { checksModelsFree, type ModelCheck } from "@shared/modelCheck";
 import { catalogEntry, keepsOneAccount } from "@shared/providers";
+import { learnsCredits } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
 import {
   type ComputerSignIns,
@@ -72,6 +73,8 @@ import type { WorkDevices } from "../placed/workDevices";
 
 /** A computer that takes Keep going on credits for its own accounts (`computer-keep-going.md`). */
 const COMPUTER_KEEP_GOING = contractChange("computer-keep-going");
+/** A computer that takes it for its OpenCode Go accounts, and ends a refusal it holds on a Recheck (`opencode-go-credits.md`). */
+const OPENCODE_GO_CREDITS = contractChange("opencode-go-credits");
 /** A computer that runs an allowance reader for its own accounts (`allowance-reader.md`). */
 const ALLOWANCE_READER = contractChange("allowance-reader");
 /** A computer that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
@@ -221,6 +224,7 @@ export class DeviceSignIns {
         customApi: speaksCustomApi(this.lastVersion(device.id)?.contract ?? ""),
         ...(this.takesCustomFromHome(device.id) ? { customFromHome: true } : {}),
         keepGoing: this.takesKeepGoing(device.id),
+        ...(this.takesLearnedCredits(device.id) ? { learnedCredits: true } : {}),
         allowanceReader: this.takesAllowanceReader(device.id),
         ...(this.takesUseOn(device.id) ? { useOn: true } : {}),
         ...(this.takesNewProjectChoices(device.id) ? { allowNewProject: true } : {}),
@@ -691,9 +695,15 @@ export class DeviceSignIns {
     const who = this.who(deviceId);
     if (!this.options.work.inReach(deviceId))
       throw new Error(`${who} is out of reach, so nothing was sent.`);
-    if (!this.takesKeepGoing(deviceId))
+    const account = this.said
+      .get(deviceId)
+      ?.signIns?.accounts.find((entry) => entry.id === accountId);
+    if (
+      !this.takesKeepGoing(deviceId) ||
+      (account && learnsCredits(account.providerId) && !this.takesLearnedCredits(deviceId))
+    )
       throw new Error(`Update Infinitary on ${who} to keep going on credits there.`);
-    if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
+    if (!account)
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
     try {
       await this.options.work.ask(deviceId, "inf:sign-ins:keep-going", [{ accountId, on }]);
@@ -1132,6 +1142,11 @@ export class DeviceSignIns {
     return this.takes(deviceId, COMPUTER_KEEP_GOING);
   }
 
+  /** Whether that computer takes the switch for its OpenCode Go accounts (`opencode-go-credits.md`). */
+  takesLearnedCredits(deviceId: string): boolean {
+    return this.takes(deviceId, OPENCODE_GO_CREDITS);
+  }
+
   /**
    * Renames, pauses or resumes, or prefers one of that computer's own
    * accounts (docs/helper.md, "Its own sign-ins"), saved only there. Its
@@ -1178,8 +1193,10 @@ export class DeviceSignIns {
    * Has every computer in reach read its accounts' allowance now, as
    * Settings' Refresh and the first mate's refresh read this Mac's
    * (docs/quota.md). A computer without `computer-account-settings` is
-   * only asked for its sign-ins again. Resolves once each answered or
-   * could not; a refusal leaves that computer's last reading as it was.
+   * only asked for its sign-ins again. The person's own Refresh also ends
+   * the refusals held there that only their press ends; opening the page
+   * never does. Resolves once each answered or could not; a refusal leaves
+   * that computer's last reading as it was.
    */
   async readAllowance(trigger: "refresh" | "opened" = "refresh"): Promise<void> {
     await Promise.all(
@@ -1193,7 +1210,13 @@ export class DeviceSignIns {
         .map(async (device) => {
           if (this.takesAccountSettings(device.id))
             await this.options.work
-              .ask(device.id, "inf:sign-ins:read-allowance", [])
+              .ask(
+                device.id,
+                "inf:sign-ins:read-allowance",
+                trigger === "refresh" && this.takesLearnedCredits(device.id)
+                  ? [{ recheck: true }]
+                  : [],
+              )
               .catch(() => undefined);
           await this.refresh(device.id);
         }),

@@ -19,7 +19,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { INTEGRATIONS_WORDS } from "@shared/integrations";
 import { encodeDeclineOffer, normalizeOfferChoices } from "@shared/offerAnswers";
-import { SAVED_RESETS_PAGE } from "@shared/quota";
+import { type CreditsOffered, SAVED_RESETS_PAGE } from "@shared/quota";
 import type { PlaceWords, SignInPlace } from "@shared/signIns";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import type { SeatPauseClass } from "./seat";
@@ -88,10 +88,10 @@ export type FirstmatePauseCard = {
    */
   attempt?: boolean;
   /**
-   * The provider says the paused account has credits and its Keep going on
-   * credits switch is off (docs/quota.md): the card offers to turn it on.
+   * What the paused account's credits offer (`Flagship.creditsOffer`) while
+   * its Keep going on credits switch is off: the card offers to turn it on.
    */
-  credits?: { usedPercent?: number; balance?: string };
+  credits?: CreditsOffered;
   /**
    * The paused account has saved Codex resets that would apply now
    * (docs/codex-client.md): the card offers to use one.
@@ -131,8 +131,9 @@ export const RECHECK_ALLOWANCE_LABEL = "Recheck allowance";
 /** A run-out card's offer to spend the account's credits (docs/quota.md). */
 export const KEEP_GOING_ON_CREDITS_LABEL = "Keep going on credits";
 
-/** What a run-out card says of the credits it offers, as one sentence. */
-export function creditsOfferSentence(credits: { usedPercent?: number; balance?: string }): string {
+/** What a run-out card says of the credits it offers: the first mate's words where its provider never says. */
+export function creditsOfferSentence(credits: CreditsOffered): string {
+  if (credits.unknown) return saidMark(said("cardCreditsUnknownFirstmate"));
   if (credits.usedPercent !== undefined)
     return `Extra usage is on for this account; ${Math.round(credits.usedPercent)}% of your monthly limit is used.`;
   if (credits.balance !== undefined)
@@ -459,18 +460,18 @@ export function creditsOfferChoices(input: {
 /**
  * The crew's run-out card (INF-4104 piece 2; INF-9313 part 2): crew work
  * would drop to a weaker model or wait because an account's allowance is
- * spent, while its provider says the account has credits or a saved reset
- * and its Keep going on credits switch is off. Keep waiting records a no for
+ * spent, while its provider says the account has credits or a saved reset,
+ * or never says whether it has credits, and its Keep going on credits switch is off. Keep waiting records a no for
  * that account and computer while the card offers the same choices.
  */
 export function creditsOfferCard(input: {
   accountId: string;
   /** The account, as its row names it: provider and label. */
   name: string;
-  /** When its allowance resets, in clock time, when known. */
+  /** When its allowance resets, its day too when not today (`clockDay`), when known. */
   resetsAt?: string;
-  /** Its credits past the allowance, when its provider says it has some and the switch is off. */
-  credits?: { usedPercent?: number; balance?: string };
+  /** Its credits past the allowance (`creditsOfferOf`), while the switch is off. */
+  credits?: CreditsOffered;
   /** Saved resets that would apply now, by its provider and count (`savedResetsWords`). */
   savedResets?: { provider: string; count: number };
   /**
@@ -506,6 +507,9 @@ export function creditsOfferCard(input: {
   const waits = computer
     ? saidMark(said("cardSavedResetCrewWaitsThere", { where: computer.said.where }))
     : saidMark(said("cardSavedResetCrewWaits"));
+  const unknown = computer
+    ? said("cardCreditsUnknownCrewThere", { where: computer.said.where })
+    : said("cardCreditsUnknownCrew");
   return {
     id: creditsOfferCardId(input.accountId, computer?.deviceId),
     title: computer
@@ -514,9 +518,11 @@ export function creditsOfferCard(input: {
     meta: "Crew work",
     body: !credits
       ? `${waits}${resets}`
-      : computer
-        ? `${creditsOfferSentence(credits)} Crew work ${computer.where} drops to a weaker model or waits until then unless you keep going on credits. Crew work there would then spend them only after every included allowance.${resets}`
-        : `${creditsOfferSentence(credits)} Crew work drops to a weaker model or waits until then unless you keep going on credits. Your first mate and crew would then spend them only after every included allowance.${resets}`,
+      : credits.unknown
+        ? `${saidMark(unknown)}${resets}`
+        : computer
+          ? `${creditsOfferSentence(credits)} Crew work ${computer.where} drops to a weaker model or waits until then unless you keep going on credits. Crew work there would then spend them only after every included allowance.${resets}`
+          : `${creditsOfferSentence(credits)} Crew work drops to a weaker model or waits until then unless you keep going on credits. Your first mate and crew would then spend them only after every included allowance.${resets}`,
     actions: [
       ...(credits ? [keepGoingAction(key, true)] : []),
       ...(resetsPage ? [redeemSavedResetAction(key, !credits)] : []),
@@ -733,8 +739,8 @@ export function forgeSignInCard(
 }
 
 /**
- * The Firstmate's own quiet card (P4 extension): informational only - the
- * orchestrator is steer-only, so there is no interrupt to offer.
+ * The Firstmate's own quiet card (P4 extension): informational only,
+ * since it holds no control that interrupts the turn.
  */
 export function firstmateQuietCard(body: string): HostCard {
   return hostCard(

@@ -28,6 +28,7 @@ import com.getinfinitary.kit.PhonePanelFailure
 import com.getinfinitary.kit.PhonePanelFile
 import com.getinfinitary.kit.PhonePanelFiles
 import com.getinfinitary.kit.PhonePanelGate
+import com.getinfinitary.kit.PhonePanelHandover
 import com.getinfinitary.kit.PhonePanelHold
 import com.getinfinitary.kit.PhonePanelLibrary
 import com.getinfinitary.kit.PhonePanelPush
@@ -128,6 +129,8 @@ class PanelPage(
     private val stops = PhonePanelStops()
     /** The pushes its page has not heard while nobody saw it. */
     private val hold = PhonePanelHold()
+    // One call however many there are, so the page's reads run once for them all.
+    private val handover = PhonePanelHandover(scope) { list -> if (stand == Stand.Drawn) call("window.phonePanel.pushes($list)") }
     /** Its page ended out of sight: the column keeps its room without a view, since a closed WebView may not stay in it. */
     var waiting by mutableStateOf(false)
         private set
@@ -279,6 +282,7 @@ class PanelPage(
         input = null
         stand = Stand.Loading
         hold.clear()
+        handover.clear()
     }
 
     /** The page and its file go: the panel left the column, or its card left Home. */
@@ -379,28 +383,20 @@ class PanelPage(
         if (stand != Stand.Drawn) return
         when (val due = hold.take(hearsNow, acts = card == null && panel.actsOutOfSight, inReach = session.inReach)) {
             PhonePanelHold.Due.Nothing -> Unit
-            is PhonePanelHold.Due.Pushes -> hand(due.list)
-            PhonePanelHold.Due.Reread -> call("window.phonePanel?.resync()")
+            is PhonePanelHold.Due.Pushes -> handover.pushes(due.list)
+            PhonePanelHold.Due.Reread -> handover.then { call("window.phonePanel?.resync()") }
         }
     }
 
     /**
-     * Pushes from the computer the page may hear: one alone, or a replay's in order in one call. A page nobody sees hears
-     * them later ([PhonePanelHold]).
+     * The computer's pushes, one live or a replay's in order: the ones its panel hears reach the page now, or its hold
+     * notes them.
      */
-    fun push(pushes: List<PhonePanelPush>) {
-        if (stand != Stand.Drawn || pushes.isEmpty()) return
-        if (hearsNow) hand(pushes) else hold.miss(pushes, keep = card == null && panel.actsOutOfSight)
-    }
-
-    private fun hand(pushes: List<PhonePanelPush>) {
-        if (pushes.size == 1) {
-            val push = pushes[0]
-            call("window.phonePanel.push(${PhoneJson.write(JsonPrimitive(push.channel))}, ${PhoneJson.write(push.payload)})")
-            return
-        }
-        val list = JsonArray(pushes.map { PhoneJson.obj("channel" to JsonPrimitive(it.channel), "payload" to it.payload) })
-        call("window.phonePanel.pushes(${PhoneJson.write(list)})")
+    fun hear(pushes: List<PhonePanelPush>) {
+        if (stand != Stand.Drawn) return
+        val own = pushes.filter(panel::hears)
+        if (own.isEmpty()) return
+        if (hearsNow) handover.pushes(own) else hold.miss(own, keep = card == null && panel.actsOutOfSight)
     }
 
     /** The phone reloaded what it held: every read the page made runs again, once it shows. */
@@ -466,7 +462,12 @@ class PanelPage(
                 contentHeight = (payload["height"].numeric ?: 1.0).coerceIn(1.0, 20_000.0).toInt()
                 answer(null)
             }
-            "shown" -> { said = payload["shown"] == JsonPrimitive(true); look(); answer(null) }
+            "shown" -> {
+                val shows = payload["shown"] == JsonPrimitive(true)
+                // A panel may say it again after each of its reads, which moves nothing and asks for no hand-over of its own.
+                if (said != shows) { said = shows; look() }
+                answer(null)
+            }
             // The page goes after its answer, never inside WebView's own call.
             "unresponsive" -> { answer(null); main.post { if (view === web) follow(stops.stopped()) } }
             "steady" -> { stops.steady(); answer(null) }

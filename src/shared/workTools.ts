@@ -95,6 +95,8 @@ export const WORK_TOOL_REQUESTS = {
         goal: z.string(),
         why: z.string(),
         blocksMe: z.boolean().optional(),
+        // `followup-priority.md`
+        priority: z.enum(["high", "normal"]).optional(),
         testFailure: z.boolean().optional(),
         testPath: z.string().optional(),
         // An unsafe data reader's offer row (`followup-build-rows.md`, `followup-offer.md`).

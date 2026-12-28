@@ -209,8 +209,8 @@ export function gitLogTool(folder: string, runs: ScriptRun[]) {
 
 /**
  * A proposer seat's file reads (docs/outside-intake.md, "The proposals": it reads the project's
- * own code, docs and STRATEGY.md in its working copy). The seat has no shell to read them with in
- * either arm, so this one typed tool reads them the same way in both. It serves only files git
+ * own code, docs and STRATEGY.md in its working copy). The seat has no shell to read them with,
+ * so this one tool reads them. It serves only files git
  * tracks on the checked-out main, so a path can name nothing outside the working copy and no file
  * an intake_script run wrote for itself.
  */

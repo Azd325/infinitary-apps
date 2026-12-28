@@ -21,6 +21,16 @@ import { wakeTakenBy } from "./wakes";
 /** The progress a shortening of the conversation reports itself by. */
 const [FOLD_TOOL] = PROGRESS_TOOL_NAMES;
 
+/** What an interrupted turn no longer hears of its session; its usage and its tools' ends still count. */
+const DEAF_ONCE_INTERRUPTED: ReadonlySet<SessionEvent["type"]> = new Set([
+  "input_read",
+  "context_compacted",
+  "assistant_delta",
+  "tool_start",
+  "turn_closed",
+  "turn_failed",
+]);
+
 /** What the session's events reach of the agent, which owns the running turn. */
 export type FirstmateSessionEventsHost = {
   options: FirstmateAgentOptions;
@@ -71,9 +81,23 @@ export class FirstmateSessionEvents {
   /**
    * The turn about to be served opens with why the last one stopped, when
    * the seat's own time limit cut it: the row is queued here, not at the
-   * cut, so it rides that turn instead of draining as a turn of its own.
+   * cut, so it rides that turn instead of draining as a turn of its own. An
+   * interrupt is announced the same way, from the settings, so a restart
+   * before that turn still says it.
    */
   announceLimitCut(): void {
+    const { inbox, settings } = this.host.options;
+    const run = settings.getFirstmateInterrupted();
+    if (run)
+      inbox.transaction(() => {
+        inbox.enqueue(
+          FIRSTMATE_RECIPIENT,
+          { facts: { kind: "turn-resumed", stopped: "interrupted", run } },
+          undefined,
+          "agent",
+        );
+        settings.setFirstmateInterrupted(null);
+      });
     const limit = this.limitCut;
     if (!limit) return;
     this.limitCut = undefined;
@@ -86,7 +110,16 @@ export class FirstmateSessionEvents {
     );
   }
 
+  /** The captain interrupted the turn: nothing it half wrote or met reaches the next one. */
+  turnInterrupted(): void {
+    this.limitCut = undefined;
+    this.marks.restart();
+    this.writingFrom = 0;
+    this.written = "";
+  }
+
   onSessionEvent(event: SessionEvent): void {
+    if (this.host.turn.interrupted && DEAF_ONCE_INTERRUPTED.has(event.type)) return;
     if (event.type === "context_compacted") {
       this.afterFold(event.turn);
       return;
@@ -219,7 +252,7 @@ export class FirstmateSessionEvents {
         this.host.seat.raiseSessionFailureCard(event.error);
       }
     } else if (event.type === "turn_end" || event.type === "tool_end") {
-      if (event.type === "turn_end" && !this.host.turn.failed) {
+      if (event.type === "turn_end" && !this.host.turn.failed && !this.host.turn.interrupted) {
         this.host.seat.runawayStreak = 0;
         this.host.seat.runawayRefused = false;
       }

@@ -15,6 +15,8 @@ internal object PhoneHello {
         PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses, PhoneContract.callVoiceCardIds,
         // The call's voice comes between the parts of a long board or card list, never behind all of it.
         PhoneContract.callBetweenParts,
+        // A call's exchanges come whole, each under one key, and each piece of speech names its reply.
+        PhoneContract.callTurns,
         PhoneContract.crewmateTranscriptTails, // A read naming the revision it holds gets only the lines after it.
         // A past card's `carried`, the notes, pictures and files that went with its closing choice, which the computer
         // leaves out for a phone that does not list it.
@@ -28,6 +30,8 @@ internal object PhoneHello {
         // No grouping in it, which a computer sends a phone that does not list it as by computer.
         PhoneContract.crewGrouping,
         PhoneContract.crewGroupingNone,
+        // An own theme's look, which a computer leaves out for a phone that does not list it.
+        PhoneContract.themeLooks,
         // A phone that lists it is asked to dial a move's addresses before the move.
         PhoneContract.homeMoveReachPhone,
         // Which stop a waiting automation rule has, so Settings names Use on for one it keeps out, and each

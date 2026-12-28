@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,7 +58,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.getinfinitary.kit.PhoneCardFileOpening
 import com.getinfinitary.kit.PhoneFileSize
 import com.getinfinitary.kit.PhoneMessages
@@ -211,12 +209,11 @@ internal fun PanelView(page: PanelPage, tag: String, modifier: Modifier, measure
  */
 @Composable
 internal fun PanelPageView(page: Any, generation: Int, modifier: Modifier, measuresAgain: MeasuresAgain?, make: (Context) -> View, update: () -> Unit) {
-    val inputMode = LocalInputModeManager.current
     // A card's page released while its card stayed in the row (another card showed for a moment) comes back as a new page
     // at generation 0: keyed on the generation alone, the old holder would keep the destroyed view and never load the new.
     key(page, generation) {
-        AndroidView(
-            modifier = modifier.focusLeavesPageOnPress(inputMode),
+        PressPage(
+            modifier = modifier,
             factory = make,
             update = { update() },
             // The page outlives its view: the model closes it when its panel or card goes.

@@ -373,6 +373,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
         if: ${{ !steps.reuse.outputs.run }}
         timeout-minutes: 20
+        env:
+          INFINITARY_PHONE_FILES: skip
       # The update check's test versions read their releases from the clean
       # machine's own feed; nothing this run builds then is published.
       - name: Point the test versions at the clean machine's feed

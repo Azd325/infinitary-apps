@@ -170,10 +170,11 @@ class PhoneSession(
     val call = PhoneCall(scope, callLink, now)
     private val strip = PhoneSessionStrip(scope, { contact }, { generation }, { channel, args -> read(channel, args) },
         call::turned)
+    init { call.recorded = { strip.recordedUntil } }
     private val grouping = PhoneSessionCrewGrouping(scope, { contact }) { read(it) }
     private val sites = PhoneSessionPrivateSites(scope, { contact }) { read(it) }
     /**
-     * INF-6366, the iPhone's `stripRounds`: the message area's rounds, newest first, from the conversation's newest page
+     * INF-6366, the iPhone's `stripRounds`: the newest recorded rounds the message area draws from, newest first, from the conversation's newest page
      * with each message's reply taken from the last turn (`PhoneConversation.strip`); the last turn's two messages alone
      * before the first read and while the computer cannot answer it.
      */
@@ -305,6 +306,12 @@ class PhoneSession(
     val settingsRevision: StateFlow<Int> = _settingsRevision.asStateFlow()
     /** The computer previews an automation's dates from its own next run when named beside its schedule (`automation-preview-rule`). */
     var homePreviewsRule = false; private set
+
+    /**
+     * Whether the computer reads the public list of shared runbooks and panels and adds from it (`community-lists`);
+     * Community asks an older one for neither.
+     */
+    var homeSharesLists = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -926,6 +933,7 @@ class PhoneSession(
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
+        homeSharesLists = PhoneContract.communityLists in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         update.welcomed(frame["protocolVersion"].text, changes)
@@ -1024,6 +1032,7 @@ class PhoneSession(
                 // A page opens only as it is asked; an ending still ends the wait after a reconnect.
                 channel == "inf:app:sign-in-page" && !replayed -> PhoneSignInPage.read(payload)?.let { onSignInPage?.invoke(it) }
                 channel == "inf:app:sign-in-ended" -> payload["id"].text?.let { onSignInEnded?.invoke(it) }
+                channel == "inf:save:unconfirmed" -> say(PhoneMessages.`recordNotOnDisk`())
                 channel == "inf:secrets:changed" -> onSecretsChanged?.invoke()
                 channel == "inf:card-links" && homeSharesCards -> PhoneCardLinks.View.read(payload)?.let { _cardLinks.value = it }
                 channel == "inf:browser:private-sites" && payload != null -> sites.heard(payload)
@@ -1075,8 +1084,11 @@ class PhoneSession(
         calls.remove(id)?.let { (_, continuation) ->
             waitingSince.remove(id)
             val value = frame["value"]
-            if (frame["ok"].flag && value != null) continuation.resume(value)
-            else continuation.resumeWithException(PhoneError.Refused(
+            if (frame["ok"].flag && value != null) {
+                // `save-unconfirmed`: the change is made, but the computer's disk did not confirm its save.
+                if (frame["unconfirmed"].flag) say(PhoneMessages.`recordNotOnDisk`())
+                continuation.resume(value)
+            } else continuation.resumeWithException(PhoneError.Refused(
                 frame["error"]["message"].text ?: frame["error"].text ?: PhoneMessages.`phoneSessionRequestRefused`(`computer` = _mac.value.name),
             ))
             return

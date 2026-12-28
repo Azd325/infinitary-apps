@@ -333,9 +333,9 @@ extension PhoneCardPane {
         let titleNames = phrases.contains { card.title.contains($0) }
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             ForEach(titleNames ? [] : use.secrets, id: \.ref) { secret in
-                let name = Text(secret.label).font(PhoneFont.headline).foregroundStyle(PhoneTheme.text)
-                let detail = Text(use.detail(secret).joined(separator: " · ")).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
-                Text("\(name)  \(detail)")
+                let said = PhoneWords.row([secret.label, PhoneWords.row(use.detail(secret)).joined()], between: "  ")
+                (Text(said[0]).font(PhoneFont.headline).foregroundStyle(PhoneTheme.text)
+                    + Text(said[1]).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary))
                     .accessibilityLabel(use.named(secret)).accessibilityIdentifier("approval-secret-\(secret.ref)")
             }
             let choices = footerOrder.map { ($0, secrets.choice($0["id"].text, for: use)) }, computer = session.mac.name, choose = { (action: PhoneJSON, choice: PhoneSecrets.Choice) in

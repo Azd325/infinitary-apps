@@ -1404,14 +1404,15 @@ describe("rule-text.mjs, the intake prompts' one home", () => {
       spawnSync(process.execPath, [RULE_CLI, "--check", "--directions", directions], {
         encoding: "utf8",
       });
-    expect(check("d:d-iv2d2b 1, d:d-m261wr 3").status).toBe(0);
+    expect(check("d:d-iv2d2b 3, d:d-m261wr 3").status).toBe(0);
     expect(check("none").status).toBe(0);
     // The page has the list step pass the brief's whole line.
-    expect(check("Intake directions: d:d-iv2d2b 1, d:d-m261wr 3").status).toBe(0);
+    expect(check("Intake directions: d:d-iv2d2b 3, d:d-m261wr 3").status).toBe(0);
     expect(check("Intake directions: none").status).toBe(0);
-    const behind = check("d:d-iv2d2b 1, d:d-m261wr 4, d:d-zz9999 1");
+    const behind = check("d:d-iv2d2b 4, d:d-m261wr 4, d:d-zz9999 1");
     expect(behind.status).toBe(1);
     expect(behind.stdout.trim().split("\n")).toEqual([
+      "Direction mismatch: d:d-iv2d2b is at revision 4, and the page holds 3.",
       "Direction mismatch: d:d-m261wr is at revision 4, and the page holds 3.",
       "Direction mismatch: the page does not list d:d-zz9999 (revision 1).",
     ]);

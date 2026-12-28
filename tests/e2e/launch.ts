@@ -598,12 +598,6 @@ export function hermeticEnv(input: {
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",
-    // Every runtime's crewmates and first mate are served the app's tools, not
-    // commands, unless the spec names another setting (docs/axi-commands.md,
-    // "The switch"): a journey runs at a release version, where Claude crewmates
-    // are served commands, and the stand-in models script tool calls. A spec
-    // that reads the shipped switch names an empty setting.
-    INFINITARY_APP_TOOL_COMMANDS: "none",
     // The computer's size is the common 16 GB, eight-processor one's, never
     // the runner's own (src/core/browser/browserLimit.ts): it runs four task
     // browsers, where a small runner would run one or two. A spec names

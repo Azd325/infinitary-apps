@@ -695,10 +695,12 @@ export const signInOrders = {
    * Reads every account's allowance there now, rather than at its next
    * tick (`computer-account-settings`); the reading reaches the home as
    * that computer's sign-ins, whole, and this answers once it is read.
+   * `recheck` says the person pressed for it, which also ends a refusal held
+   * on an account that keeps going on credits (`opencode-go-credits`).
    */
   "inf:sign-ins:read-allowance": {
     effect: "change",
-    request: z.tuple([]),
+    request: z.union([z.tuple([]), z.tuple([z.object({ recheck: z.literal(true) })])]),
     response: okSchema,
   },
 } as const satisfies Record<
@@ -809,6 +811,12 @@ export const deviceSignInsSchema = z.object({
    * `computer-keep-going`). Absent means it does not, so the item stays dim.
    */
   keepGoing: z.boolean().optional(),
+  /**
+   * It takes that switch for its OpenCode Go accounts too (the contract
+   * change `opencode-go-credits`). Absent means it does not, so the item
+   * stays dim on those.
+   */
+  learnedCredits: z.boolean().optional(),
   /**
    * It runs an allowance reader for its own accounts (the contract change
    * `allowance-reader`). Absent means it does not, so the item stays dim.

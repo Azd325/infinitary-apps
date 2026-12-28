@@ -4,6 +4,7 @@ import type { TurnFailureReason } from "@shared/diagnostics";
 import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { TurnOrigin } from "./askCapture";
+import type { InterruptedRun } from "./firstmateInterrupt";
 import type { ReplyFacts } from "./replyLine";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import type { HeldRead } from "./turnSources";
@@ -60,6 +61,8 @@ export type FirstmateTurn = {
   pausing: boolean;
   /** The captain's live words the running turn carries on no inbox row. */
   liveCaptain?: AcceptedSteer;
+  /** The captain interrupted the turn, and what it was doing then: it takes in and runs nothing more. */
+  interrupted?: InterruptedRun;
 };
 
 /** What each turn starts afresh: its card and live words were stamped before it. */
@@ -79,6 +82,7 @@ export function beginTurn(turn: FirstmateTurn): void {
     cutOff: undefined,
     refusal: undefined,
     pausing: false,
+    interrupted: undefined,
   } satisfies Partial<FirstmateTurn>);
   turn.read.clear();
 }

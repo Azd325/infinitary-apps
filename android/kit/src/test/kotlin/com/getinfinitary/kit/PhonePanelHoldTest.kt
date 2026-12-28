@@ -2,9 +2,14 @@ package com.getinfinitary.kit
 
 import com.getinfinitary.kit.PhonePanelHold.Due
 import com.getinfinitary.kit.PhonePanelStops.Sight
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -65,7 +70,7 @@ class PhonePanelHoldTest {
                 Event.Push -> {
                     if (!inReach) return false
                     computer += 1
-                    val push = PhonePanelPush("inf:tasks", JsonPrimitive(computer))
+                    val push = PhonePanelPush("inf:tasks:delta", JsonPrimitive(computer))
                     if (hears) hear(push) else hold.miss(listOf(push), keep = acts)
                 }
                 Event.Reload -> {
@@ -112,4 +117,126 @@ class PhonePanelHoldTest {
     @Test fun aPanelThatShowsHasMissedNothingInAnyOrderOfUpToSevenEvents() = walk(acts = false)
 
     @Test fun aPanelThatActsOutOfSightHasMissedNothingInAnyOrderOfUpToSevenEvents() = walk(acts = true)
+
+    /**
+     * What a panel's page holds once it heard [pushes]: the board, which a change moves only from the change before it, the
+     * newest of each other list, each event in order, and the store keys it was told of.
+     */
+    private fun held(pushes: List<PhonePanelPush>): List<Any> {
+        var board = 0
+        val newest = sortedMapOf<String, JsonElement>()
+        val lines = mutableListOf<JsonElement>()
+        val told = sortedSetOf<String>()
+        for (push in pushes) when (push.channel) {
+            "inf:tasks" -> board = push.payload.jsonPrimitive.int
+            "inf:tasks:delta" -> { val change = push.payload.jsonPrimitive.int; board = if (change == board + 1) change else -1 }
+            "inf:event" -> lines += push.payload
+            "inf:plugins:db" -> told += push.payload.toString()
+            else -> newest[push.channel] = push.payload
+        }
+        return listOf(board, newest, lines, told)
+    }
+
+    private fun store(owner: String, draft: Boolean = false) = PhonePanelPush(
+        "inf:plugins:db",
+        PhoneJson.obj("extensionId" to JsonPrimitive(owner), "key" to JsonPrimitive("now"), "draft" to if (draft) JsonPrimitive(true) else null),
+    )
+
+    /**
+     * The captain's "it freezes the entire UI for a split second" (INF-20378): a panel out of sight is handed only what it
+     * has a use for, and ends with what it would hold had it heard every update as it came.
+     */
+    @Test fun aPanelHandedWhatItMissedHoldsWhatEveryUpdateWouldHaveLeftInAnyOrderOfUpToSix() {
+        var orders = 0
+        fun go(past: List<PhonePanelPush>, computer: Int) {
+            if (past.size == 6) return
+            for (kind in 0 until 7) {
+                val count = JsonPrimitive(past.size + 1)
+                val board = if (kind < 2) computer + 1 else computer
+                val push = when (kind) {
+                    0 -> PhonePanelPush("inf:tasks", JsonPrimitive(board))
+                    1 -> PhonePanelPush("inf:tasks:delta", JsonPrimitive(board))
+                    2 -> PhonePanelPush("inf:cards", JsonArray(listOf(count)))
+                    3 -> PhonePanelPush("inf:event", count)
+                    4 -> PhonePanelPush("inf:shell:preferences", count)
+                    5 -> store("tally")
+                    else -> store("tally", draft = true)
+                }
+                val every = past + push
+                val hold = PhonePanelHold()
+                for (each in every) hold.miss(listOf(each), keep = true)
+                val handed = (hold.take(hears = false, acts = true, inReach = true) as Due.Pushes).list
+                orders += 1
+                assertEquals("${every.map { it.channel }}", held(every), held(handed))
+                go(every, board)
+            }
+        }
+        go(emptyList(), 0)
+        assertEquals(137_256, orders)
+    }
+
+    private fun panel(id: String, reads: List<String>, sql: List<String>): PhonePanel {
+        val names = { values: List<String> -> values.joinToString(",", "[", "]") { "\"$it\"" } }
+        return PhonePanelList.decode(PhoneJson.parse("""{"extensions":[{"id":"$id","source":"personal","by":null,"title":"$id",
+            "placement":{"x":"left","y":"top"},"order":0,"size":"content","present":true,"ownPresence":true,"moves":false,"running":false,
+            "reads":${names(reads)},"sql":${names(sql)},"panel":null,"frame":{"version":"0123456789abcdef"},"cardViews":[],"cards":{},
+            "header":[],"commands":[],"server":null,"error":null}]}""")).single()
+    }
+
+    /**
+     * A minute of a working crew's updates, as many of each as the captain's computer sends (INF-20377), and how many of
+     * each one panel out of sight is handed in its turn.
+     */
+    @Test fun onePanelsTurnHandsItOnlyWhatItsOwnReadsAndStoreHear() {
+        fun turn(id: String, reads: List<String>, sql: List<String>, expected: Map<String, Int>) {
+            val panel = panel(id, reads, sql)
+            val hold = PhonePanelHold()
+            fun send(push: PhonePanelPush) { if (panel.hears(push)) hold.miss(listOf(push), keep = true) }
+            for (n in 0 until 70) {
+                send(PhonePanelPush("inf:tasks:delta", JsonPrimitive(n)))
+                if (n == 20) send(PhonePanelPush("inf:tasks", JsonPrimitive("whole board")))
+                if (n < 30) send(PhonePanelPush("inf:event", JsonPrimitive(n)))
+                if (n < 5) send(PhonePanelPush("inf:cards", JsonPrimitive("list ${n + 1}")))
+                if (n < 6) send(PhonePanelPush("inf:computers:resources", JsonPrimitive(n)))
+                if (n < 2) {
+                    send(PhonePanelPush("inf:quota", JsonPrimitive(n)))
+                    send(store(id)); send(store("another"))
+                }
+            }
+            val handed = (hold.take(hears = false, acts = true, inReach = true) as Due.Pushes).list
+            assertEquals(id, expected, handed.groupingBy { it.channel }.eachCount())
+            assertTrue(id, handed.filter { it.channel == "inf:cards" }.all { it.payload == JsonPrimitive("list 5") })
+        }
+        turn("automation", listOf("automation.list", "automation.kept"), emptyList(), mapOf("inf:event" to 30, "inf:plugins:db" to 1))
+        turn("board", listOf("tasks.board"), emptyList(), mapOf("inf:cards" to 1, "inf:tasks" to 1, "inf:tasks:delta" to 49, "inf:plugins:db" to 1))
+        turn("tally", emptyList(), listOf("tasks"), mapOf("inf:event" to 30, "inf:quota" to 1, "inf:plugins:db" to 1))
+        turn("machines", listOf("computers.resources"), emptyList(), mapOf("inf:computers:resources" to 1, "inf:plugins:db" to 1))
+        turn("notes", emptyList(), emptyList(), mapOf("inf:plugins:db" to 1))
+    }
+
+    /** A page is handed its pushes in the order they came, however long each takes to write, and none once it closed. */
+    @Test fun aPageHearsItsPushesInOrderAndNothingOnceItClosed() = runBlocking {
+        val heard = mutableListOf<String>()
+        val handover = PhonePanelHandover(this) { heard += it }
+        val long = JsonArray(List(20_000) { JsonPrimitive("sounding $it") })
+        val done = CompletableDeferred<Unit>()
+        handover.pushes(listOf(PhonePanelPush("inf:cards", long)))
+        handover.then { heard += "read again" }
+        handover.pushes(listOf(PhonePanelPush("inf:event", JsonPrimitive(1)), PhonePanelPush("inf:event", JsonPrimitive("a \"b\""))))
+        handover.then { done.complete(Unit) }
+        done.await()
+        assertEquals(3, heard.size)
+        assertEquals(JsonArray(listOf(PhoneJson.obj("channel" to JsonPrimitive("inf:cards"), "payload" to long))), PhoneJson.parse(heard[0]))
+        assertEquals("read again", heard[1])
+        assertEquals("""[{"channel":"inf:event","payload":1},{"channel":"inf:event","payload":"a \"b\""}]""", heard[2])
+
+        heard.clear()
+        val closed = CompletableDeferred<Unit>()
+        handover.pushes(listOf(PhonePanelPush("inf:cards", long)))
+        handover.clear()
+        handover.pushes(listOf(PhonePanelPush("inf:event", JsonPrimitive(2))))
+        handover.then { closed.complete(Unit) }
+        closed.await()
+        assertEquals(listOf("""[{"channel":"inf:event","payload":2}]"""), heard)
+    }
 }

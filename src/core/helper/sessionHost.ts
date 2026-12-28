@@ -370,7 +370,11 @@ export class SessionHost {
     if (channel === WORK_RELEASE_ORDER)
       return this.updates.releaseUpdate() as Promise<WorkOrderResponse<C>>;
     if (channel === "inf:session:personal")
-      return keepOrdered(this.options.personal, request as never) as WorkOrderResponse<C>;
+      return keepOrdered(
+        this.options.personal,
+        request as never,
+        this.options.policy?.()?.disablePersonalResources === true,
+      ) as Promise<WorkOrderResponse<C>>;
     // Outside the task's order of orders: an order waiting on the stuck turn never holds it.
     if (channel === "inf:session:answer-reads") {
       const [ask] = request as WorkOrderRequest<"inf:session:answer-reads">;

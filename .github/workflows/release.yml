@@ -134,6 +134,13 @@ concurrency:
   cancel-in-progress: ${{ inputs.dry_run == true }}
 
 env:
+  # A git fetch that stops receiving data never fails on its own, so the
+  # checkout's tries never start and the job ends at its time limit. git gives
+  # up when its downloads average under 1000 bytes a second for 60 seconds; a
+  # healthy fetch from GitHub starts its pack within a second and moves
+  # megabytes a second.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
   BUNDLE_ID: com.getinfinitary.infinitary
   APP_NAME: "Infinitary.app"
   # The private alpha (roadmap 1.2, docs/alpha.md): the product repository
@@ -947,6 +954,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - name: Build the shared card page
         run: node scripts/build-share-page.ts --out "$RUNNER_TEMP/share-page" --archive "$RUNNER_TEMP/share-page-release" --version "$VERSION"
@@ -1188,6 +1196,8 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+        env:
+          INFINITARY_PHONE_FILES: skip
 
       # INF-1613: private source never blocks the public Homebrew/Linux path.
       # Direct installers activate only after the storage setup supplies every setting.
@@ -2040,6 +2050,7 @@ jobs:
           - verify-lane-parallel-5
           - verify-lane-parallel-6
           - verify-lane-parallel-7
+          - verify-lane-parallel-8
           - verify-lane-desktop-1
           - verify-lane-desktop-2
           - verify-lane-desktop-3
@@ -2963,6 +2974,8 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+        env:
+          INFINITARY_PHONE_FILES: skip
 
       # What every copy must be, before anything is fetched: the upload job's
       # list of names and checksums, whose zip is the one the signing job

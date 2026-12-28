@@ -235,6 +235,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # A release's build carries the same diagnostics settings as its Mac
       # build (docs/sharing.md); a package made to try carries none.
@@ -455,6 +456,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # The packages, checked against the build's own SHA256SUMS before
       # anything installs them; a damaged copy is fetched once more
@@ -587,6 +589,7 @@ jobs:
       - uses: ./.release-tooling/.github/actions/electron-download
       - run: pnpm install --frozen-lockfile
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - run: pnpm build
         env:
@@ -717,6 +720,7 @@ jobs:
       - uses: ./.release-tooling/.github/actions/electron-download
       - run: pnpm install --frozen-lockfile
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - id: packages
         name: Fetch the Linux packages

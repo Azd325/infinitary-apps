@@ -240,7 +240,7 @@ describe("a reader's offer rows", () => {
       {},
     );
     expect(declined).toContain(
-      "sent nothing: The captain chose Not now. Nothing was filed. To ask again, call file_followup again with its issue and offer.",
+      "sent nothing: The captain chose Not now. Nothing was filed. To ask again, call infinitary-task-axi followup again with its issue and offer.",
     );
   });
 

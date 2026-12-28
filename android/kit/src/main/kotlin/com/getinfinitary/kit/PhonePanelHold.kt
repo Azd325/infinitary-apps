@@ -7,22 +7,31 @@ package com.getinfinitary.kit
 class PhonePanelHold {
     sealed class Due {
         data object Nothing : Due()
-        /** Every push it missed, in order. */
+        /** Every push it missed that no later one replaces, in order. */
         data class Pushes(val list: List<PhonePanelPush>) : Due()
         /** What it missed was not kept: every read it made runs again. */
         data object Reread : Due()
     }
 
-    private var held = emptyList<PhonePanelPush>()
+    private var held = mutableListOf<PhonePanelPush>()
     private var missed = false
 
     /** Its page did not hear these. Only a page handed them soon keeps them, so a page out of sight all day holds none. */
     fun miss(pushes: List<PhonePanelPush>, keep: Boolean) {
-        if (keep && !missed) held = held + pushes else missReload()
+        if (!keep || missed) return missReload()
+        for (push in pushes) {
+            if (push.channel == PhonePanelPush.STORE) {
+                // A store's change names its key and never the value, so the same change twice is one.
+                held.removeAll { it == push }
+            } else PhonePanelRequest.replacing[push.channel]?.let { replaced ->
+                held.removeAll { it.channel in replaced }
+            }
+            held += push
+        }
     }
 
     /** The phone reloaded what it held, which no push it kept brings. */
-    fun missReload() { missed = true; held = emptyList() }
+    fun missReload() { missed = true; held = mutableListOf() }
 
     /**
      * What its page is handed now, once: all it missed when it [hears] or [acts] out of sight, nothing otherwise. A
@@ -36,12 +45,12 @@ class PhonePanelHold {
             return Due.Reread
         }
         val owed = held
-        held = emptyList()
+        held = mutableListOf()
         return if (owed.isEmpty()) Due.Nothing else Due.Pushes(owed)
     }
 
     /** Its page reads everything anew. */
-    fun clear() { missed = false; held = emptyList() }
+    fun clear() { missed = false; held = mutableListOf() }
 
     companion object {
         /**

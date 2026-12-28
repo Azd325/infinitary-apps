@@ -12,9 +12,9 @@ import { RUN_EVENT, RUN_NUMBER, RUN_RULE } from "./runTasks";
 export { hasQueryIndex, indexedBy };
 
 import { savedWorkNote } from "./savedWork";
-import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
+import { OUTSIDE_ASK, UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
-import { ORIGIN_EVENT, START_GO_LINE, STEER_READS } from "./taskEventStore";
+import { ORIGIN_EVENT, OUTSIDE_EVENT, START_GO_LINE, STEER_READS } from "./taskEventStore";
 import { EVERY_STATUS, everyTask, MISSING_INVARIANTS } from "./taskInvariants";
 import { STOP_LINE } from "./taskStopLine";
 
@@ -157,6 +157,10 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * card's line count asks of every commit under its change in the minute
  * pass (`ChangeStore.recordedAt`), instead of reading every version of
  * the project once for each card.
+ *
+ * The outside indexes hold only the events and the kept calls with words
+ * from outside in them, a handful in a million, which the pass that
+ * replaces those past their days reads each hour (`rewriteOutside`).
  *
  * The reader index holds only the unsafe data readers, which each agent's
  * query over the record's views reads to know whose words to hold
@@ -343,6 +347,16 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_events_saved_work",
     table: "task_events",
     sql: `CREATE INDEX task_events_saved_work ON task_events (id) WHERE ${savedWorkNote()}`,
+  },
+  {
+    name: "task_events_outside",
+    table: "task_events",
+    sql: `CREATE INDEX task_events_outside ON task_events (id) WHERE ${OUTSIDE_EVENT}`,
+  },
+  {
+    name: "task_permissions_outside",
+    table: "task_permissions",
+    sql: `CREATE INDEX task_permissions_outside ON task_permissions (task_id) WHERE ${OUTSIDE_ASK}`,
   },
   {
     name: "task_permissions_unresolved_send",

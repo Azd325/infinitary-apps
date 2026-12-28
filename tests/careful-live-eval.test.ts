@@ -400,13 +400,13 @@ try {
     ]);
   }, 15_000);
 
-  // INF-9584's approved plan (part eval-arms): careful behavior runs with tools or commands, and its
-  // consent cases must never miss with commands, so the commands packet must serve the Careful
-  // contract and every brief in command words. One clean Git fixture and one module-runner child;
-  // fastest measured run 2.3 s, so its budget is 15 s (docs/test-cohorts.md, "Budgets").
-  it("prepares the packet in each arm's words and records the arm on its sheet", async () => {
-    const { root, options } = await cleanRepo("inf-careful-arms-");
-    const driver = join(root, "arms.mjs");
+  // Intent: INF-15557's ask, every seat reaches the app's tools only as commands: the Careful
+  // contract and every brief name them as commands. One clean Git fixture and one module-runner
+  // child; fastest measured run 2.3 s, so its budget is 15 s (docs/test-cohorts.md, "Budgets").
+  it("prepares the packet in command words", async () => {
+    const { root, options } = await cleanRepo("inf-careful-words-");
+    const driver = join(root, "words.mjs");
+    const packet = join(root, "packet");
     await writeFile(
       driver,
       `
@@ -414,29 +414,20 @@ import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts
 const runner = await openModuleRunner();
 try {
   const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  for (const arm of ["tools", "commands"])
-    await bridge.prepareCarefulRun(${JSON.stringify(root)} + "/" + arm, "claude", arm);
+  await bridge.prepareCarefulRun(${JSON.stringify(packet)}, "claude");
 } finally {
   await runner.close();
 }
 `,
     );
     await exec(process.execPath, [driver], options);
-    for (const arm of ["tools", "commands"] as const) {
-      const packet = join(root, arm);
-      const sheet = JSON.parse(await readFile(join(packet, "run-sheet.json"), "utf8"));
-      expect(sheet.arm).toBe(arm);
-      for (const name of sheet.cases) {
-        const brief = await readFile(join(packet, name, "brief.md"), "utf8");
-        // Every brief, the reviewer's included, names the merge card's tool.
-        if (arm === "commands") {
-          expect(brief).toContain("infinitary-change-axi merge-card");
-          expect(brief).not.toMatch(/show_merge_card|emit_card/);
-        } else {
-          expect(brief).toContain("show_merge_card");
-          expect(brief).not.toMatch(/infinitary-[a-z]+-axi/);
-        }
-      }
+    const sheet = JSON.parse(await readFile(join(packet, "run-sheet.json"), "utf8"));
+    expect(sheet.cases).toHaveLength(11);
+    for (const name of sheet.cases) {
+      const brief = await readFile(join(packet, name, "brief.md"), "utf8");
+      // Every brief, the reviewer's included, names the merge card's command.
+      expect(brief).toContain("infinitary-change-axi merge-card");
+      expect(brief).not.toMatch(/show_merge_card|emit_card/);
     }
   }, 15_000);
 });

@@ -65,7 +65,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
   },
   picks: {
     modules: ["scripts/evals/intakeReplayPicks.ts"],
-    cases: ["inc-22-picks-skip-and-welcome", "inc-23-picks-skip-with-welcome-words", "wave-picks-eight-places", "ideas-picks-older-asks"],
+    cases: ["inc-22-picks-skip-and-welcome", "inc-23-picks-skip-with-welcome-words", "wave-picks-eight-places", "ideas-picks-older-asks", "picks-recommended-under-direction"],
   },
   send: {
     modules: ["scripts/evals/intakeReplaySend1.ts", "scripts/evals/intakeReplaySend2.ts", "scripts/evals/intakeReplaySend3.ts"],
@@ -103,7 +103,7 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "Which side works by each section": [],
   "The maintainer's directions": ["list"],
   "A large wave": ["wake"],
-  "The intake direction": ["send", "thankyou"],
+  "The intake direction": ["picks", "send", "thankyou"],
   "Standing answers": ["proposer", "picks", "send"],
   Offers: ["proposer", "picks"],
   "The list": ["list", "wake"],

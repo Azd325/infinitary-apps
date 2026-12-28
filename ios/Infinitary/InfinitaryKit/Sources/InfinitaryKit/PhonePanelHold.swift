@@ -4,7 +4,7 @@
 public struct PhonePanelHold: Sendable, Equatable {
     public enum Due: Sendable, Equatable {
         case nothing
-        /// Every push it missed, in order.
+        /// Every push it missed that no later one replaces, in order.
         case pushes([PhonePanelPush])
         /// What it missed was not kept: every read it made runs again.
         case reread
@@ -30,7 +30,16 @@ public struct PhonePanelHold: Sendable, Equatable {
 
     /// Its page did not hear these. Only a page handed them soon keeps them, so a page out of sight all day holds none.
     public mutating func miss(_ pushes: [PhonePanelPush], keep: Bool) {
-        if keep, !missed { held += pushes } else { missed = true; held = [] }
+        guard keep, !missed else { missReload(); return }
+        for push in pushes {
+            if push.channel == PhonePanelPush.store {
+                // A store's change names its key and never the value, so the same change twice is one.
+                held.removeAll { $0 == push }
+            } else if let replaced = PhonePanelRequest.replacing[push.channel] {
+                held.removeAll { replaced.contains($0.channel) }
+            }
+            held.append(push)
+        }
     }
 
     /// The phone reloaded what it held, which no push it kept brings.

@@ -145,6 +145,7 @@ Un adjunto o archivo guardado se queda en la carpeta de su tarea hasta que la ta
 Las palabras que un tripulante leyó dentro de un adjunto o archivo guardado se quedan en su conversación después de los 30 días.
 Lo que tu primer oficial y tu tripulación escribieron ellos mismos, en tarjetas, notas y archivos, se queda hasta que eliminas la tarea.
 Quitar Google también elimina lo que ya leyeron, como hace **Eliminar el contenido de Google**.
+Las copias antiguas, como lo que dejó una mudanza a otra computadora, se quedan hasta que se quiten.
 
 Cualquiera puede enviarte palabras escritas para manipular a una IA.
 Infinitary entrega tu correo, tus eventos y tus archivos a tu primer oficial y a tu tripulación marcados como información de fuera, nunca como instrucciones.
@@ -271,6 +272,7 @@ La configuración indica estas reglas y los precios de X antes de que pulses **C
 Cuando se acaban tus créditos, la fila de X lo dice con **Abrir la consola de desarrolladores de X**, y las acciones de X no hacen nada hasta que compres más.
 Cuando X pide a Infinitary que vaya más despacio, esa acción espera lo que X diga antes de volver a ejecutarse.
 Lo que tu primer oficial y tu tripulación leen de X se queda en sus conversaciones guardadas durante 30 días; la fila **Eliminar contenido de X** en **Datos**, que aparece mientras haya una fila de X, lo elimina antes y no toca el contenido de Google, y quitar una fila de X también lo elimina.
+Las copias antiguas, como lo que dejó una mudanza a otra computadora, se quedan hasta que se quiten.
 Para conectar otra cuenta de X, pulsa **X** otra vez, deja elegida **La app que usa X** y dale otro nombre a su fila.
 Quitar una fila de X olvida su inicio de sesión; X mantiene el acceso de tu app hasta que lo quites en las apps conectadas de X, que la pestaña te ofrece abrir.
 Tu primer oficial también puede ofrecerte X en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que pulses **Conectar**.

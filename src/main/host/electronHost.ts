@@ -27,6 +27,7 @@ import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
 import { diskDiscovery } from "./diskDiscovery";
 import { createDesktopKeychain } from "./electronKeychain";
+import { createGraphicsProcessSpawner } from "./graphicsProcess";
 import { hostProbes } from "./hostProbes";
 import { openExternalOnLinux } from "./linuxOpenExternal";
 import { createLinuxSecretClipboard } from "./linuxSecretClipboard";
@@ -96,6 +97,8 @@ export type ElectronHostOptions = {
   /** The built `sqlProcess` entry: the query process behind the `sql` read. */
   sqlProcessPath?: string | undefined;
   diskVolumeProcessPath?: string | undefined;
+  /** The built `graphicsProcess` entry: the process that reads a Mac's graphics chip. */
+  graphicsProcessPath?: string | undefined;
   recordProcessPath?: string | undefined;
   /** The built `axiProcess` entry: the process that runs one task command. */
   axiProcessPath?: string | undefined;
@@ -217,6 +220,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     keychainProcessPath,
     sqlProcessPath,
     diskVolumeProcessPath,
+    graphicsProcessPath,
     recordProcessPath,
     axiProcessPath,
     programProcessPath,
@@ -402,6 +406,9 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       return picked.canceled ? [] : picked.filePaths;
     }, openExternal),
     ...(diskVolumeProcessPath ? { diskDiscovery: diskDiscovery(diskVolumeProcessPath) } : {}),
+    ...(graphicsProcessPath && hostPlatform() === "darwin"
+      ? { graphicsProcess: createGraphicsProcessSpawner(graphicsProcessPath) }
+      : {}),
     // Staying awake while this computer's crew works (docs/helper.md, "Staying awake while it works").
     awake: electronAwakePort({
       electron: { powerSaveBlocker, powerMonitor },

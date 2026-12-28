@@ -11,7 +11,7 @@ import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedRunbookCopy } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { requestToolNames } from "./providerRequest";
+import { crewmateToolNames } from "./providerRequest";
 import { settingRow, settingsSection } from "./settings";
 import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
@@ -259,7 +259,7 @@ test("Administrator policy: turning off personal resources holds the switch, the
     const crewRequests = () =>
       app.mockProvider
         ?.requestBodies()
-        .filter((body) => requestToolNames(body).includes("report")) ?? [];
+        .filter((body) => crewmateToolNames(body).includes("report")) ?? [];
     seedRunbookCopy(userDataDir, "sequences", "my-workflows", "My workflows");
     await page.evaluate(() => window.infinitary.settings.setRunbook("my-workflows", true));
     await page.evaluate(() => window.infinitary.settings.setPersonalResources(true));

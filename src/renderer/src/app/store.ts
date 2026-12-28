@@ -832,6 +832,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         ...(event.eligibility ? { eligibility: event.eligibility } : {}),
         ...(event.words ? { words: event.words } : {}),
         ...(event.withdrawn ? { withdrawn: true as const } : {}),
+        ...(event.interrupted ? { interrupted: true as const } : {}),
       };
       set((s) => {
         const turn = s.lastTurn;

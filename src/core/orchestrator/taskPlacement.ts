@@ -220,7 +220,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images"> = {},
     publish?: (routed: RouteResult | undefined) => void,
   ): Promise<RouteResult | undefined> {
     const router = this.options.router;
@@ -286,7 +286,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images" | "taskId"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images" | "taskId"> = {},
   ): Promise<ReturnType<Router["reviewerModels"]> | undefined> {
     const prepared = await this.prepared(machine, route);
     return prepared?.router.reviewerModels(prompt, shape, prepared.options);
@@ -304,7 +304,7 @@ export class TaskPlacement {
     shape: WorkShape,
     shapeAt: (level: Slot) => WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images" | "taskId"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images" | "taskId"> = {},
   ): Promise<
     | {
         models: ReturnType<Router["reviewerModels"]>["models"];
@@ -331,7 +331,7 @@ export class TaskPlacement {
    */
   private async prepared(
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images" | "taskId"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "avoidAlso" | "images" | "taskId"> = {},
   ): Promise<{ router: Router; options: PreparedRouteOptions } | undefined> {
     const router = this.options.router;
     if (!router) return undefined;
@@ -385,7 +385,7 @@ export class TaskPlacement {
       if (!own)
         throw new Error(
           m.accountsAntigravitySignedOut({
-            here: this.options.machines?.nameOf?.(machine) ?? COMPUTER.one,
+            here: this.options.machines?.nameOf?.(machine) ?? m.placeOtherComputer(),
           }),
         );
       return { backend: "antigravity", accountId: own };

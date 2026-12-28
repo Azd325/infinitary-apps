@@ -8,7 +8,7 @@ extension PhoneJourney {
     /// the board and the computer's music, shows its store's tally and adds one through its background work; a second fixture
     /// (tests/fixtures/phone-panels/phone-shy) decides for itself whether it shows. Completion: the tab is absent with no
     /// panel, and appears and leaves as the self-deciding panel says it shows and does not; a library file the build did not make leaves the panel's place saying so; the panel draws, follows a write
-    /// on the computer, runs one press exactly once, stays folded across a relaunch, shows the computer's stop as a dot on the title's line whose details hold Retry,
+    /// on the computer, runs one press exactly once, draws again after a new link joins the same computer, stays folded across a relaunch, shows the computer's stop as a dot on the title's line whose details hold Retry,
     /// and, as on the desktop, starts no sound before its first tap, which the computer keeps as its press, so its page after
     /// the relaunch may start sound with no tap while its note on Home still may not (docs/live-prototype-security.md, "Sound"),
     /// starts a message and opens Settings from its own presses, and the tab leaves once the panel is gone. INF-6295: with a rule saved on the test home's real core (`panel-automation-on`),
@@ -83,6 +83,17 @@ extension PhoneJourney {
         XCTAssertTrue(tally(41).waitForPresence(timeout: 20), "The write made while Panels was away shows: \(app.debugDescription)")
         tapOnPhone(add, repeatDiscarded: false)
         XCTAssertTrue(tally(42).waitForPresence(timeout: 20), app.debugDescription)
+        // A new link for the computer already joined connects afresh, and the panel draws on the new connection.
+        try await join()
+        tab("Panels", repeatDiscarded: false)
+        XCTAssertTrue(header.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(tally(42).waitForPresence(timeout: 30), "Joined again, the panel draws under its title: \(app.debugDescription)")
+        // A page still on the connection the join stopped would show its last tally and never hear the computer again.
+        _ = try await home("panel-write")
+        XCTAssertTrue(tally(41).waitForPresence(timeout: 20), "Joined again, the panel hears the computer: \(app.debugDescription)")
+        tapOnPhone(add, repeatDiscarded: false)
+        XCTAssertTrue(tally(42).waitForPresence(timeout: 20), "Joined again, the panel's press reaches the computer: \(app.debugDescription)")
+        try await appearances("panels-joined-again", showing: header)
 
         tapOnPhone(header, repeatDiscarded: false)
         XCTAssertTrue(tally(42).waitForAbsence(timeout: 10), "Folded, the panel's body leaves the column")

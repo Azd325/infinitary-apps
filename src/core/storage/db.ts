@@ -17,7 +17,7 @@ import {
 } from "./cardMigrations";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { addCrewResponses } from "./inboxMigrations";
-import { limitLogFile } from "./logFold";
+import { limitLogFile, syncFoldsFully } from "./logFold";
 import { migrateChanges } from "./migrateChanges";
 import { addCardAppNote } from "./migration-steps/card-app-note";
 import { addCardRowEndings } from "./migration-steps/card-row-endings";
@@ -221,6 +221,7 @@ export function openCheckedDatabase(
   const db = new Database(join(userDataDir, "firstmate.db"));
   db.pragma("journal_mode = WAL");
   limitLogFile(db);
+  syncFoldsFully(db);
   db.pragma("foreign_keys = ON");
   // Keep hot housekeeping pages in SQLite instead of repeatedly copying
   // them through the small default cache. Negative units are KiB (128 MiB),

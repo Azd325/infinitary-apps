@@ -22,7 +22,13 @@ import {
   integrationRule,
 } from "@shared/integrations";
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
-import { type Fence, fencedAnswer } from "@shared/outsideData";
+import {
+  type Fence,
+  fenced,
+  fencedAnswer,
+  fencedListReminder,
+  spansLeftOut,
+} from "@shared/outsideData";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
@@ -52,6 +58,7 @@ import {
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type PanelCaller,
+  PlaceError,
   requiredInputs,
 } from "./binding";
 import { BrowserSignInWait } from "./browserSignInWait";
@@ -155,6 +162,8 @@ export class IntegrationsService {
   private readonly keeps: IntegrationPlaceKeeps;
   private readonly grants: PanelGrants;
   private readonly consent: CallConsent;
+  /** The names calls reached a removed row by, which its binding no longer says while its words are deleted. */
+  private readonly removedCalls: LegacyCalls[] = [];
   readonly keyHandOver: KeyHandOver;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
@@ -495,7 +504,13 @@ export class IntegrationsService {
         { ...answer.confirm, unasked: true },
         this.options.asks,
       );
-    this.panelRead(caller, row, view.name, action, answer.refused ? answer.text : null);
+    this.panelRead(
+      caller,
+      row,
+      view.name,
+      action,
+      answer.refused ? spansLeftOut(answer.text) : null,
+    );
     return caller.kind === "firstmate" && spec.effect !== "reads" && !answer.refused
       ? { ...answer, ran: spec.effect }
       : answer;
@@ -932,7 +947,14 @@ export class IntegrationsService {
     // Only a label kept for a while is noted as read: the binding's own
     // (`IntegrationBinding.kept`) or a connection's that declares its days
     // (`IntegrationConnection.kept`); the reader's stand-in label is not.
-    const noted = keptLabelOf(row) !== undefined;
+    const keptLabel = keptLabelOf(row);
+    const noted = keptLabel !== undefined;
+    // The place's own words in a refusal go when an answer's do; the app's beside them stay as advice.
+    const quoted = (message: string, said: string | undefined, within = (told: string) => told) => {
+      if (!said || !keptLabel || !message.endsWith(said)) return redact(within(message));
+      const marked = `${message.slice(0, -said.length)}${fenced(said, this.fence(keptLabel, caller))}`;
+      return `${redact(within(marked))}\n${fencedListReminder(keptLabel)}`;
+    };
     try {
       if (
         row.connection.canEditRuns &&
@@ -945,31 +967,49 @@ export class IntegrationsService {
       const called = await (confirmed
         ? row.binding.call(row.connection.id, action, input, caller, confirmed)
         : row.binding.call(row.connection.id, action, input, caller));
-      // The place's question: nothing ran, and its words go to the captain alone.
-      if (called.confirm) return { answer: { text: "", confirm: called.confirm } };
-      const { file: delivered, parts, ...answer } = called;
+      // The place's question: nothing ran, and its words go to the captain
+      // alone, kept in the ask until an answer read now would go.
+      if (called.confirm) {
+        const { message, question } = called.confirm;
+        const kept = (words: string) =>
+          keptLabel ? fenced(redact(words), this.fence(keptLabel, caller, false)) : redact(words);
+        return {
+          answer: {
+            text: "",
+            confirm: {
+              ...called.confirm,
+              message: kept(message),
+              ...(question === undefined ? {} : { question: kept(question) }),
+            },
+          },
+        };
+      }
+      const { file: delivered, parts, said, ...answer } = called;
       if (delivered && !answer.refused)
         answer.text = await saveDeliveredFile(this.options, row, caller, delivered);
       else if (parts && !answer.refused)
         answer.text = await answerWithMedia(this.options, row, caller, reader, parts);
+      if (answer.refused && !reader)
+        return { answer: { ...answer, text: quoted(answer.text, said) } };
       const text = redact(answer.text);
-      const label = reader ? readerLabel : answer.refused ? undefined : ownLabel;
+      const label = reader ? readerLabel : ownLabel;
       // A too-long answer is withheld, not refused: a change behind it still ran.
       const marked = label ? fencedAnswer(text, this.fence(label, caller, noted)) : text;
       return { answer: { ...answer, text: served(marked) } };
     } catch (error) {
-      const text = redact(
-        error instanceof IntegrationOutcomeUnknown
-          ? `${name}'s ${action} has an unknown outcome: ${error.message}
+      const unknown = error instanceof IntegrationOutcomeUnknown;
+      const within = (told: string) =>
+        unknown
+          ? `${name}'s ${action} has an unknown outcome: ${told}
 Do not repeat this call; read ${name} to check what happened first.`
-          : `${name} could not do that: ${error instanceof Error ? error.message : String(error)}`,
-      );
+          : `${name} could not do that: ${told}`;
+      const message = error instanceof Error ? error.message : String(error);
+      const text = reader
+        ? served(fencedAnswer(redact(within(message)), this.fence(readerLabel, caller, noted)))
+        : quoted(message, error instanceof PlaceError ? error.said : undefined, within);
       return {
-        answer: {
-          text: reader ? served(fencedAnswer(text, this.fence(readerLabel, caller, noted))) : text,
-          refused: "refused",
-        },
-        ...(error instanceof IntegrationOutcomeUnknown ? { unknown: true as const } : {}),
+        answer: { text, refused: "refused" },
+        ...(unknown ? { unknown: true as const } : {}),
       };
     }
   }
@@ -1367,8 +1407,14 @@ Do not repeat this call; read ${name} to check what happened first.`
       throw new IntegrationRefusal("This event does not declare that filter.");
     const consent = event === ANSWER_CHANGED && this.watchConsent(row, event, filter);
     if (typeof consent === "object") throw new IntegrationRefusal(consent.off);
-    const look = await row.binding.look(row.connection.id, event, cursor, filter);
-    return raw ? look : fenceLook(this.options, row, event, look, reader);
+    const looking = row.binding.look(row.connection.id, event, cursor, filter);
+    if (raw) return looking;
+    // Why a look failed reaches the rule's notice, its row and the app's log, none kept by the day.
+    const look = await looking.catch((error: unknown) => {
+      if (error instanceof PlaceError && error.said && keptLabelOf(row)) throw new Error(error.own);
+      throw error;
+    });
+    return fenceLook(this.options, row, event, look, reader);
   }
 
   /** A fresh fence for words anyone can write (`freshFence`). */
@@ -1392,7 +1438,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   legacyCalls(): LegacyCalls[] {
-    return legacyOutsideCalls(this.options.bindings, this.options.store);
+    return [...legacyOutsideCalls(this.options.bindings, this.options.store), ...this.removedCalls];
   }
 
   /** True once every connection's keys are reachable (`KeysReady`). */
@@ -1485,6 +1531,9 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    // Only the removed row's kind goes: another service's words keep their days.
+    const label = row.binding.kept || row.connection.kept ? keptLabelOf(row) : undefined;
+    const called = this.legacyCalls().filter((calls) => calls.label === label);
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
@@ -1506,8 +1555,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     }
     // A conversation in a turn is replaced once it pauses, so the row goes
     // without waiting for it.
-    // Only the removed row's kind goes: another service's words keep their days.
-    const label = row.binding.kept || row.connection.kept ? keptLabelOf(row) : undefined;
+    this.removedCalls.push(...called);
     if (label && this.options.deleteOutside)
       this.options
         .deleteOutside(label)

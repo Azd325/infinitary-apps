@@ -1,7 +1,7 @@
 import type { EventEmitter } from "node:events";
 import { access } from "node:fs/promises";
 import { app, autoUpdater } from "electron";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { releaseSource } from "../../core/update/releaseSource";
 import { INFINITARY_TAP } from "../../core/update/updateChannels";
 import { readMacInstallation } from "./macInstallation";
@@ -15,11 +15,16 @@ const state = vi.hoisted(() => ({
     allowPrerelease: boolean;
     channel: string;
     disableDifferentialDownload: boolean;
+    httpExecutor: {
+      createRequest: (options: object, answer: (response: object) => void) => unknown;
+    };
   },
   checked: vi.fn(),
   downloaded: vi.fn(),
   quit: vi.fn(),
   cancel: vi.fn(),
+  fetched: vi.fn(),
+  requested: vi.fn(),
 }));
 vi.mock("./macInstallation", () => ({ readMacInstallation: vi.fn(() => ({ kind: "direct" })) }));
 vi.mock("node:fs/promises", () => ({ access: vi.fn(async () => {}), rm: vi.fn(async () => {}) }));
@@ -34,6 +39,7 @@ vi.mock("electron", async () => {
       getPath: () => "/Users/someone/Library/Application Support/infinitary",
     },
     autoUpdater: native,
+    session: { fromPartition: () => ({ fetch: state.fetched }) },
   };
 });
 vi.mock("electron-updater", async () => {
@@ -41,12 +47,16 @@ vi.mock("electron-updater", async () => {
   return {
     // The base of the exact-version feed; macUpdateFeed.test.ts reads that feed through the real one.
     Provider: class {},
+    CancellationToken: class {
+      cancel = state.cancel;
+    },
     MacUpdater: class extends EventEmitter {
       autoDownload = true;
       autoInstallOnAppQuit = true;
       allowDowngrade = false;
       allowPrerelease = false;
       disableDifferentialDownload = false;
+      httpExecutor = { createRequest: state.requested };
       private chosen = "";
       set channel(value: string) {
         this.chosen = value;
@@ -66,17 +76,22 @@ vi.mock("electron-updater", async () => {
   };
 });
 
+/** What the library answers for a published version, its one file at the feed's address. */
+function published(version: string) {
+  const url = `https://downloads.getinfinitary.com/releases/v${version}/Infinitary-${version}-universal.zip`;
+  return {
+    isUpdateAvailable: true,
+    updateInfo: { version, files: [{ url, sha512: "published" }] },
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readMacInstallation).mockReturnValue({ kind: "direct" });
   autoUpdater.removeAllListeners();
   vi.mocked(app.isInApplicationsFolder).mockReturnValue(true);
   vi.mocked(access).mockResolvedValue();
-  state.checked.mockResolvedValue({
-    isUpdateAvailable: true,
-    updateInfo: { version: "0.5.0-alpha.10" },
-    cancellationToken: { cancel: state.cancel },
-  });
+  state.checked.mockResolvedValue(published("0.5.0-alpha.10"));
   state.downloaded.mockResolvedValue([]);
 });
 
@@ -281,11 +296,7 @@ describe("Mac updater native effects", () => {
     expect(await kept).toBe("staged");
     // A newer version is read but not downloaded: nothing stages it under the older one's name.
     const newer = "0.5.0-alpha.11";
-    state.checked.mockResolvedValue({
-      isUpdateAvailable: true,
-      updateInfo: { version: newer },
-      cancellationToken: { cancel: state.cancel },
-    });
+    state.checked.mockResolvedValue(published(newer));
     await driver.check("alpha");
     await expect(driver.install(newer, () => true)).rejects.toThrow("offer changed");
     expect(autoUpdater.checkForUpdates).toHaveBeenCalledTimes(1);
@@ -323,5 +334,124 @@ describe("Mac updater native effects", () => {
     await driver.install(version);
     expect(autoUpdater.checkForUpdates).toHaveBeenCalledTimes(1);
     expect(state.quit).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The approved plan "app updates on networks that reach Cloudflare badly": a Mac
+// update that crawls or loses our host finishes from GitHub's copy.
+describe("a Mac update's two places", () => {
+  const HOST =
+    "https://downloads.getinfinitary.com/releases/v0.5.0-alpha.10/Infinitary-0.5.0-alpha.10-universal.zip";
+  const GITHUB =
+    "https://github.com/infinitary-labs/infinitary-apps/releases/download/v0.5.0-alpha.10/Infinitary-0.5.0-alpha.10-universal.zip";
+
+  /** Runs one download, answering the addresses the library was asked for, in order. */
+  async function download(answer: (url: string) => Promise<void>, signal?: AbortSignal) {
+    const offered = published("0.5.0-alpha.10");
+    state.checked.mockResolvedValue(offered);
+    const driver = createMacUpdateDriver(vi.fn());
+    const offer = await driver.check("alpha");
+    if (!offer) throw new Error("fixture must offer the next alpha");
+    const asked: string[] = [];
+    state.downloaded.mockImplementation(async () => {
+      const [file] = offered.updateInfo.files;
+      if (!file) throw new Error("fixture must name a file");
+      expect(file.sha512).toBe("published");
+      asked.push(file.url);
+      await answer(file.url);
+    });
+    const run = driver.download(offer, vi.fn(), signal ?? new AbortController().signal);
+    run.catch(() => {});
+    // The driver loads the library first, which a pretend clock does not wait for.
+    await vi.waitUntil(() => asked.length > 0);
+    return { run, asked, offered };
+  }
+
+  it("goes to GitHub at once when our host cannot be reached, and leaves the offer as published", async () => {
+    const { run, asked, offered } = await download(async (url) => {
+      if (url === HOST) throw new Error("net::ERR_CONNECTION_REFUSED");
+    });
+    await run;
+    expect(asked).toEqual([HOST, GITHUB]);
+    expect(offered.updateInfo.files[0]?.url).toBe(HOST);
+    expect(state.fetched).not.toHaveBeenCalled();
+  });
+
+  it("keeps to our host for a wrong checksum, a full disk and an update let go", async () => {
+    const checksum = Object.assign(new Error("sha512 checksum mismatch"), {
+      code: "ERR_CHECKSUM_MISMATCH",
+    });
+    const full = Object.assign(new Error("ENOSPC: no space left on device, write"), {
+      code: "ENOSPC",
+      syscall: "write",
+    });
+    for (const error of [checksum, full]) {
+      const { run, asked } = await download(async () => {
+        throw error;
+      });
+      await expect(run).rejects.toBe(error);
+      expect(asked).toEqual([HOST]);
+    }
+    const letGo = new AbortController();
+    const { run, asked } = await download(async () => {
+      letGo.abort();
+      throw new Error("cancelled");
+    }, letGo.signal);
+    await expect(run).rejects.toThrow("cancelled");
+    expect(asked).toEqual([HOST]);
+  });
+
+  it("cancels a crawl once GitHub tested faster, then downloads GitHub's copy", async () => {
+    vi.useFakeTimers({
+      toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "performance"],
+    });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    state.fetched.mockImplementation(async () => new Response(new Uint8Array(2_000_000)));
+    let stop: (() => void) | undefined;
+    state.cancel.mockImplementation(() => stop?.());
+    const { run, asked } = await download((url) =>
+      url === GITHUB
+        ? Promise.resolve()
+        : new Promise((_, reject) => {
+            stop = () => reject(new Error("cancelled"));
+          }),
+    );
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(state.fetched).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_000);
+    await run;
+    expect(state.fetched.mock.calls.map(([url]) => url)).toEqual([GITHUB]);
+    expect(state.cancel).toHaveBeenCalledTimes(1);
+    expect(asked).toEqual([HOST, GITHUB]);
+    const [crawled, moved] = state.downloaded.mock.calls.map(([token]) => token);
+    expect(moved).not.toBe(crawled);
+  });
+
+  // The library reopens its temporary file by name when a request answers, so one left waiting
+  // empties the next download's file (the late-answer fault found in review).
+  it("stops a request our host never answered before the next download, and leaves one that answered", async () => {
+    const requests: { answer: (response: object) => void; abort: ReturnType<typeof vi.fn> }[] = [];
+    state.requested.mockImplementation((_options, answer) => {
+      const request = { answer, abort: vi.fn() };
+      requests.push(request);
+      return request;
+    });
+    for (const answers of [false, true]) {
+      requests.length = 0;
+      const answered = vi.fn();
+      const letGo = new AbortController();
+      const { run } = await download(async () => {
+        state.engine.httpExecutor.createRequest({}, answered);
+        if (answers) requests[0]?.answer({ statusCode: 200 });
+        letGo.abort();
+        throw new Error("cancelled");
+      }, letGo.signal);
+      await expect(run).rejects.toThrow("cancelled");
+      expect(requests).toHaveLength(1);
+      expect(answered.mock.calls).toEqual(answers ? [[{ statusCode: 200 }]] : []);
+      expect(requests[0]?.abort).toHaveBeenCalledTimes(answers ? 0 : 1);
+    }
   });
 });

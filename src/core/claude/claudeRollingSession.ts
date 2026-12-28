@@ -19,6 +19,7 @@ import {
 } from "../session/personalResources";
 import { projectSkillNames } from "../session/projectResources";
 import {
+  ClientStartShortage,
   type ContractStamp,
   type ModelSession,
   type SafeStopOptions,
@@ -36,15 +37,17 @@ import {
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import type { SessionRecordStore } from "../storage/sessionRecordStore";
 import {
+  accessForClient,
   CLAUDE_BYPASS_TURNED_OFF_TEXT,
   CLAUDE_BYPASS_WITHHELD_TEXT,
-  readClaudeWorkSettings,
+  sessionPolicy,
 } from "./claudeAccess";
 import { claudeActionGate } from "./claudeActionGate";
 import { ClaudeBackgroundWork } from "./claudeBackgroundWork";
 import { ClaudeCallUsage, requestTokens } from "./claudeCallUsage";
-import { resolveClaudeExecutable } from "./claudeCli";
+import { claudeEnvFor, resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
+import { moveShellCommands } from "./claudeCommandMove";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
 import {
   type ClaudeNormalizeResult,
@@ -53,11 +56,11 @@ import {
 } from "./claudeEvents";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
+import { withClaudeNetwork, withoutProxyAddresses } from "./claudeNetwork";
 import { clientRunsOnce } from "./claudeOrganizationHooks";
 import {
-  type ClaudeModePolicy,
   type ClaudeModeRole,
-  type ClaudeRequestedMode,
+  type ClaudePermissionRead,
   claudeModeVerdict,
   claudeRequestedMode,
   OPEN_CLAUDE_MODE_POLICY,
@@ -83,9 +86,11 @@ import { ClaudeSafeStop } from "./claudeSafeStop";
 import {
   autoModeSettings,
   CLAUDE_STEER_PRIORITY,
+  claudeFreesTurn,
   claudeSessionOptions,
 } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
+import { type HandedSettings, handedSettings } from "./claudeSettingsFile";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
@@ -109,23 +114,12 @@ const ENDED_TEXT = "This Claude session has ended.";
 const STOPPED_TEXT = "Claude stopped before the turn finished.";
 
 /**
- * How long the client may take to move a command. A computer that runs work
- * answers a task's orders one after another, so a longer wait would hold the
- * wake and a Stop behind it; under the home's own five seconds, so it hears.
- */
-const MOVE_ANSWER_MS = 3_000;
-
-/**
  * How long a client may take to go once its session is disposed: its
  * background tasks stopped, its turn cut and its transcript written, 0.1 s
  * measured on 2.1.234. Past it the client is stopped outright. It has its own
  * timer because a quit stops the app's ticker first, and waits for the client.
  */
 export const DISPOSE_LIMIT_MS = 5_000;
-
-/** The client's own shells: PowerShell stands in for Bash on a Windows computer without Git Bash. */
-// i18n-exempt: the client's tool names.
-const SHELL_TOOLS: ReadonlySet<string> = new Set(["Bash", "PowerShell"]);
 
 type Connection = {
   /** The session id this client runs, which a renewal can leave behind. */
@@ -135,15 +129,19 @@ type Connection = {
   input: MessageQueue;
   /** The effort the client is serving at right now. */
   effort: ThinkingLevel | "off";
+  /** The client moves a command that holds the turn by itself (`claudeFreesTurn`). */
+  freesTurn: boolean;
   /** The session is ending this attachment itself; its stream's end is expected. */
   closing: boolean;
   /** When the session ended its input; a client still running a tick later is stopped. */
   closedAt?: number;
   /** Resolves once the stream is over, the client has exited and the lease is back. */
   done: Promise<void>;
-  /** Hands this client's lease on the account's store back. */
+  /** Hands this client's lease on the account's store back, and removes its settings file. */
   release: () => void;
   costReports?: ClaudeCostSubscription;
+  /** Watches the clients this attachment spawned, and whether the system refused to start one. */
+  exit: ClaudeClientExit;
 };
 
 /** One prompt's caller, owned by its starting or running turn. */
@@ -163,18 +161,6 @@ type Questioned = {
  * (`notePermissionMode`), because a Claude Code policy left it there.
  */
 type Interrupt = { at: number; cut?: string; withheld?: "policy" };
-/**
- * The mode a client was asked for and why, the one it last reported, once
- * it did, and whether the session moved it to auto mode itself
- * (`bypassTurnedOff`).
- */
-type PermissionRead = {
-  requested: ClaudeRequestedMode;
-  role: ClaudeModeRole;
-  policy: ClaudeModePolicy;
-  reported?: string;
-  movedToAuto?: true;
-};
 type Starting = {
   kind: "starting";
   completion: Completion;
@@ -234,7 +220,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * The mode the newest client was asked for, from the policy read before it
    * started, which its init message confirms (`notePermissionMode`).
    */
-  private permission: PermissionRead | undefined;
+  private permission: ClaudePermissionRead | undefined;
   /**
    * A client of this session turned bypass off although the policy read
    * before it started allowed it (`bypassTurnedOff`): every later client is
@@ -632,32 +618,17 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   /**
    * Asks the client for each waiting shell command by its call, since asking
-   * for all of them would move a running subagent too. A command moved this
-   * way outlives its own time limit (measured on 2.1.234 and 2.1.358).
+   * for all of them would move a running subagent too. A client that frees
+   * the turn by itself is never asked: its own move keeps the command's time
+   * limit, and this one leaves it 30 minutes, even of 3 days (measured on
+   * 2.1.358), so a steer waits at most those two minutes for it.
    */
   async backgroundCommands(): Promise<boolean> {
     const connection = this.connection;
     if (this.life !== "open" || !connection || connection.closing) return false;
+    if (connection.freesTurn) return false;
     if (this.turn.kind !== "running" || this.safeStop.stopping) return false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<false>((resolve) => {
-      timer = setTimeout(() => resolve(false), MOVE_ANSWER_MS);
-    });
-    const moved = await Promise.all(
-      this.safeStop.running
-        .filter((call) => SHELL_TOOLS.has(call.toolName))
-        .map(async (call) => {
-          try {
-            return await Promise.race([connection.query.backgroundTasks(call.callId), late]);
-          } catch (caught) {
-            // i18n-exempt: a line in the client's log.
-            this.note(`a waiting command was not moved to the background: ${String(caught)}`);
-            return false;
-          }
-        }),
-    );
-    clearTimeout(timer);
-    return moved.includes(true);
+    return moveShellCommands(connection.query, this.safeStop.running, (line) => this.note(line));
   }
 
   hasUnreadPrompt(): boolean {
@@ -762,10 +733,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   dispose(): void {
     if (this.life !== "open") return;
     this.life = "disposing";
-    this.disposeLimit = setTimeout(() => {
-      if (this.isStreaming()) this.abandon();
-      if (this.connection) this.close(this.connection, true);
-    }, DISPOSE_LIMIT_MS);
+    this.disposeLimit = setTimeout(() => this.letGoNow(), DISPOSE_LIMIT_MS);
     const finish = () => {
       this.life = "disposed";
       const connection = this.connection;
@@ -778,6 +746,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     } else {
       finish();
     }
+  }
+
+  /** `dispose` without its wait: the client is stopped now, and what it still says reaches no turn. */
+  letGoNow(): void {
+    this.dispose();
+    if (this.isStreaming()) this.abandon();
+    if (this.connection) this.close(this.connection, true);
   }
 
   /**
@@ -953,19 +928,24 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     await this.record.refreshMirror(this.id);
     this.stillServing(mine);
     this.reopen = false;
-    const env = this.config.env;
+    let env = this.config.env;
     // The machine's own client (F14), checked at every attachment: refuse
     // with its sentence, before anything is leased, when it is gone or old.
-    await refuseMissingClient(this.deps, env);
+    const clientVersion = await refuseMissingClient(this.deps, env);
     this.stillServing(mine);
     // This client holds the account's store for as long as it runs: it
     // refreshes its own login inside the run, and the refresh token behind
     // it is single use. A sign-in in progress is waited out first.
-    const release = await acquireSessionLease(configDirFor(this.deps, this.config.accountId), () =>
+    const lease = await acquireSessionLease(configDirFor(this.deps, this.config.accountId), () =>
       this.record.refreshMirror(this.connection?.sessionId ?? this.id),
     );
+    let flags: HandedSettings | undefined;
     // Every exit before the connection holds the lease hands it back: a
     // resume reads its transcript copy here, and that read can fail.
+    const release = () => {
+      void flags?.remove();
+      lease();
+    };
     const input = new MessageQueue();
     const exit = new ClaudeClientExit();
     let query: Query;
@@ -986,14 +966,18 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       if (this.asked === undefined && recorded) this.asked = this.record.swappedFrom(this.id);
       const project = await this.projectResources();
       const folder = recorded ? this.shellFolder() : undefined;
-      const read = await readClaudeWorkSettings(this.deps.resolveWorkSettings, configDir);
-      const policy = this.bypassRefused ? { ...read, bypassOff: true } : read;
+      const policy = await sessionPolicy(this.deps, configDir, this.spec.shell, this.bypassRefused);
       const role: ClaudeModeRole = this.spec.builtins === "coding" ? "crew" : "app-tools";
       const approval = this.spec.approval?.() ?? FULL_ACCESS;
       const requested = claudeRequestedMode(policy, role);
-      const permission: PermissionRead = { requested, role, policy };
+      const permission: ClaudePermissionRead = { requested, role, policy };
       this.permission = permission;
-      const access = await this.deps.accessSettings?.().catch(() => undefined);
+      const access = await accessForClient(
+        await this.deps.accessSettings?.().catch(() => undefined),
+        claudeEnvFor(env, configDir),
+      );
+      const network = await this.deps.network?.().catch(() => undefined);
+      if (network) env = withClaudeNetwork(env, network);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
       // to step aside; any other reporting choice there still is.
@@ -1017,6 +1001,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         }
         this.stillServing(mine);
       }
+      const shown = withoutProxyAddresses(env);
       const options = claudeSessionOptions({
         // Under a policy whose sandbox no command leaves, the crew's commands ride the app's tool,
         // and none of its tools starts a program outside the sandbox.
@@ -1025,7 +1010,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         env,
         configDir,
         executable: resolveClaudeExecutable(env),
-        stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
+        ...(clientVersion ? { clientVersion } : {}),
+        stderr: (data) => this.note(shown(costReports?.redact(data) ?? data).trimEnd()),
         exit,
         ...(access ? { access } : {}),
         mode: requested,
@@ -1065,6 +1051,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       // The client reports only to the receiver: the setup's own keys leave its environment.
       if (costReports)
         options.env = { ...withoutReportingKeys(options.env ?? {}), ...costReports.env };
+      flags = await handedSettings(options.settings);
+      options.settings = flags.settings;
       this.stillServing(mine);
       query = (this.deps.query ?? sdkQuery)({ prompt: input, options });
     } catch (caught) {
@@ -1089,9 +1077,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       query,
       input,
       effort: this.spec.thinking.quick ? "off" : this.spec.thinking.level,
+      freesTurn: claudeFreesTurn(clientVersion),
       closing: false,
       done: Promise.resolve(),
       release,
+      exit,
       ...(costReports ? { costReports } : {}),
     };
     this.connection = connection;
@@ -1469,7 +1459,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * A fenced crewmate's reads and the app's own tools run in ask-first mode
    * as they are.
    */
-  private bypassTurnedOff(permission: PermissionRead): void {
+  private bypassTurnedOff(permission: ClaudePermissionRead): void {
     this.bypassRefused = true;
     this.reopen = true;
     if (this.spec.builtins !== "coding" || this.spec.fenced) return;
@@ -1560,7 +1550,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const turn = this.turn;
     if (turn.kind === "idle") return;
     if (!this.promptAcked() && this.backToWhole(message)) return;
-    this.settle(turn.kind === "running" && turn.failed ? undefined : caught);
+    // The child's error event came before the SDK's wrapped error, so the
+    // typed fact is already there.
+    const shortage = connection.exit.startShortage();
+    const failure = shortage !== undefined ? new ClientStartShortage(shortage, message) : caught;
+    this.settle(turn.kind === "running" && turn.failed ? undefined : failure);
   }
 
   protected streamEnded(stream: AsyncIterable<unknown>): void {

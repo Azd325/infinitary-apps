@@ -423,10 +423,10 @@ describe("each Mac job's kind", () => {
           ...PARALLEL_GROUPS,
           ...DESKTOP_GROUPS,
         ]);
-        // 21 of GitHub's Macs at once (INF-18909): the organization's
-        // 50 also hold an alpha's run, journey requests and contributors'.
+        // A batch shares the organization's 50 hosted Mac slots
+        // with journey requests and contributors.
         expect(Object.values(placed).filter((runner) => runner === "macos-15").length).toBe(
-          named === compute ? 21 : 22,
+          named === compute ? 22 : 23,
         );
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
@@ -445,9 +445,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-7",
+          "parallel-8",
         ).placed,
-      ).toEqual({ "parallel-7": "macos-15" });
+      ).toEqual({ "parallel-8": "macos-15" });
     },
   );
 
@@ -679,8 +679,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:share-page",
     // Its browsers run in a container, and some of the project's own Linux machines are containers themselves.
     "share-page.yml:browsers",
-    // It starts containers, for the same reason.
+    // They start containers, for the same reason.
     "worker-environments.yml:kit",
+    "worker-environments.yml:journey",
     "ios-release.yml:resolve",
     // The Apple readiness job must not bring its credentials onto the fleet.
     "ios-release.yml:preflight",
@@ -774,6 +775,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android-release-launch.yml:build",
     "android-release-launch.yml:launch",
     "batch-checks.yml:android-paths",
+    "batch-checks.yml:desktop-paths",
     // The deletion of the Gradle cache a failed Android cache fill, or its second try, saved, which holds an Actions
     // write token (docs/testing.md, "The Android check on request").
     "android-cache.yml:discard",
@@ -792,6 +794,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // An outside contributor's pull request reads what its change reaches
     // on GitHub's machines alone (docs/public-ci.md, "Outside contributors").
     "contributors.yml:paths",
+    "contributors.yml:android-paths",
     "contributor-stop.yml:watch",
     "contributor-stop.yml:stop",
     // The contributor agreement check, which holds a write token for an
@@ -883,6 +886,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     light_gate: [
       "journeys.yml:replace-older-request",
       "phone.yml:replace-older-request",
+      "phone.yml:replace-older-version",
       "journeys.yml:mark-the-change-proved",
       "ci.yml:cancel-journeys",
       "ci.yml:hold-for-journeys",

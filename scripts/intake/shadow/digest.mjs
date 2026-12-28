@@ -106,8 +106,8 @@ function checkItem(item, batch) {
 
 /**
  * Checks a reader's answer against the schema for `batch`, the item numbers it was given. Returns
- * the digest to store and each item left out with its reason; an item the reader did not return
- * counts as unread, which a later run lists again.
+ * the digest to store and each item left out with its reason, the reader's own under `unread` when
+ * it gave one; an item the reader did not return counts as unread, which a later run lists again.
  */
 export function checkDigest(answer, batch) {
   const items = [];
@@ -126,8 +126,19 @@ export function checkDigest(answer, batch) {
       unread.push({ number, reason: error.message });
     }
   }
+  // The reader names each item it could not read with its reason; a reason that breaks the schema
+  // is dropped, never carried.
+  const named = new Map();
+  for (const entry of Array.isArray(answer?.unread) ? answer.unread : []) {
+    if (!Number.isInteger(entry?.number) || !batch.includes(entry.number) || seen.has(entry.number)) continue;
+    try {
+      named.set(entry.number, `the reader could not read it: ${text(entry.reason, "unread reason", 300)}`);
+    } catch (error) {
+      if (!(error instanceof Refused)) throw error;
+    }
+  }
   for (const number of batch) {
-    if (!seen.has(number) && !unread.some((u) => u.number === number)) unread.push({ number, reason: "not in the digest" });
+    if (!seen.has(number) && !unread.some((u) => u.number === number)) unread.push({ number, reason: named.get(number) ?? "not in the digest" });
   }
   return { items, unread };
 }

@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import releaseConfig from "../packaging/release-source.json" with { type: "json" };
+import { DESKTOP_GROUPS, PARALLEL_GROUPS } from "../scripts/check-lanes.mjs";
 import { legacyJobName, splitLevel, TRIGGERS } from "../scripts/ci-job-names.mjs";
 import { coveringBatch, verifyMainEvidence } from "../scripts/main-alpha-proof.mjs";
 import { runJobNames, type Scenario } from "./helpers/ciJobNames";
@@ -1029,19 +1030,15 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
         "Main push · Desktop checks / Main push · Environment checks (Linux; group 2/2)",
         "Main push · Desktop checks / Main push · Browser tests (Linux; group 1/2)",
         "Main push · Desktop checks / Main push · Browser tests (Linux; group 2/2)",
-        // On GitHub's Macs, which a project with no Mac queues of its own
-        // reaches, the parallel journeys are seven groups beside the replay
-        // and package job and the Mac's unit tests job, and the desktop
-        // journeys thirteen (the approved batch bottleneck plan, INF-18909).
         "Main push · Desktop checks / Main push · Replay and package (Mac)",
         "Main push · Desktop checks / Main push · Unit tests (Mac)",
-        ...[1, 2, 3, 4, 5, 6, 7].map(
-          (group) =>
-            `Main push · Desktop checks / Main push · Parallel journeys (Mac; group ${group}/7)`,
+        ...PARALLEL_GROUPS.map(
+          (_, at) =>
+            `Main push · Desktop checks / Main push · Parallel journeys (Mac; group ${at + 1}/${PARALLEL_GROUPS.length})`,
         ),
-        ...Array.from({ length: 13 }, (_, at) => at + 1).map(
-          (group) =>
-            `Main push · Desktop checks / Main push · Desktop journeys (Mac; group ${group}/13)`,
+        ...DESKTOP_GROUPS.map(
+          (_, at) =>
+            `Main push · Desktop checks / Main push · Desktop journeys (Mac; group ${at + 1}/${DESKTOP_GROUPS.length})`,
         ),
       ]),
     );
@@ -1070,14 +1067,13 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
       runId: 1,
       journeys: false,
     });
-    // A missing Mac lane is still an incomplete check, and so is any one of its
-    // twenty-two jobs: two native, seven parallel and thirteen desktop groups.
+    // Inherited verification must refuse a run missing any Mac job, including a single shard.
     const short = jobs.filter((job) => !job.name.includes("(Mac"));
     expect(() => verifyMainEvidence(run, short, "infinitary-labs/infinitary-apps", source)).toThrow(
       "every full-check owner",
     );
     const macJobs = jobs.filter((job) => job.name.includes("(Mac"));
-    expect(macJobs).toHaveLength(22);
+    expect(macJobs).toHaveLength(2 + PARALLEL_GROUPS.length + DESKTOP_GROUPS.length);
     for (const missing of macJobs)
       expect(
         () =>

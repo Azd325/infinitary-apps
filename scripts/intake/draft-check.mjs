@@ -105,6 +105,18 @@ function templatesFrom(pagePath) {
   };
 }
 
+/**
+ * The page's replies write the item's author as `@author`. A drafter that copies them word for word
+ * can keep that placeholder, which would mention a stranger's account named "author", so a reply
+ * names the item's own login there. A longer login such as `@author-x` is not the placeholder, and
+ * the lookbehind matches `extractMentions`, so an address such as `me@author.org` is left alone.
+ */
+export function fillAuthor(body, author) {
+  const login = typeof author === "string" ? author.replace(/^@/, "") : "";
+  if (typeof body !== "string" || !login) return body;
+  return body.replace(/(^|[^A-Za-z0-9._+-])@author(?![A-Za-z0-9-])/g, (_, before) => `${before}@${login}`);
+}
+
 function fillRelease(template, author, release, releaseUrl) {
   return template
     .replace("@author", () => `@${author}`)

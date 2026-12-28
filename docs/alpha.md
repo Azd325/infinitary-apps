@@ -90,6 +90,40 @@ The host enables native replacement only for an installed release Mac, not a dev
   A computer controlling another whose first mate lists `home-update-check` checks and changes the channel of the first mate's computer, which its own copy then follows, and never offers or installs a version newer than that computer says it runs (`docs/view.md`, "Following the home's version"); against an older first mate it changes and checks its own installed app.
   The release indicator and Settings share one renderer status store.
 
+## An update that crawls
+
+Some networks reach `downloads.getinfinitary.com` badly while GitHub answers them well,
+so an update's file has two places:
+the download host first,
+then the same release's file on GitHub,
+at `https://github.com/infinitary-labs/infinitary-apps/releases/download/v<version>/<same name>`.
+`src/core/update/updateSource.ts` owns the address,
+the speed watch and the choice,
+for a direct Mac copy (`src/main/host/macUpdates.ts`) and for the .deb,
+.rpm,
+AppImage and Windows downloads (`downloadUpdate` in `src/core/update/updateDownload.ts`).
+
+- **What is trusted.**
+  The download host stays the only source of feeds and checksums.
+  A file from either place installs only when it matches the checksum our feed published, and on a Mac Apple's signature too.
+- **A crawl.**
+  A download under 250 KB a second for 30 seconds is tested against the other place: at most 2 MB of the same file in at most 15 seconds, while the first download keeps going.
+  It moves only when the other place is at least three times as fast and would finish the whole file before the rest of this one arrives, since a move starts the file again.
+  Otherwise it stays, and the test repeats every ten minutes while the download is still that slow.
+  A computer that slept starts its 30 seconds again.
+- **A host that fails.**
+  A host that cannot be reached, answers with an error or breaks off sends the download to GitHub at once.
+- **No back and forth.**
+  GitHub is held to the same rule, with one way back to the download host, where the file then stays.
+  When the download host failed and GitHub fails too, the update says the download host's own failure, unless GitHub's file did not match the published checksum, which it says instead.
+- **A place left behind.**
+  On a Mac, a request the place never answered is stopped before the next download starts, since a late answer would empty the file that download is writing.
+- **What never moves.**
+  A file from the download host that does not match its checksum, a disk this computer cannot write and an update the person let go each end the download where it is.
+
+Nothing on the screen names the place, and there is no setting for it; a move starts the progress from the beginning.
+The password-free Linux updater (`packaging/linux/updater`), the downloads of paired computers and a Homebrew copy keep their own sources.
+
 ## Builds by system and chip
 
 The selected Cloudflare snapshot serves `feeds/latest-mac.yml` for Stable and `feeds/alpha-mac.yml` for Alpha, using standard updater metadata with the finalized ZIP's URL, size and SHA-512.
@@ -162,9 +196,13 @@ A Windows installation updates through the same update reader, from the builds f
   The installer replaces the copy for this person alone, with no administrator, and keeps the data folder and the Task Scheduler tasks, which name the same program.
   The new copy opens on the data folder the old one was opened on: the person's own through the Start menu entry, as the installer's `--force-run` opens it, whose window starts the scheduled command again, and a folder named with `--user-data-dir` by the hand-over, with that folder again, whose window runs its own first mate as it did before, since a switched data folder starts no command (`docs/run.md`).
 - **Who the installer trusts.**
-  Until the Windows package is signed, an update trusts the download site and the published checksum alone, as a Linux package does; requiring the expected publisher's signature is a later piece of the Windows plan.
+  Until the Windows package is signed,
+  an update trusts only the checksum the download site published,
+  as a Linux package does,
+  whichever place sent the file ("An update that crawls" above);
+  requiring the expected publisher's signature is a later piece of the Windows plan.
 - **When installing cannot finish.**
-  A download that stops, a refused checksum, or an installer that cannot start each say so on the Version row, nothing changes, and the crew's work carries on.
+  A download that stops at both of its places, a refused checksum, or an installer that cannot start each say so on the Version row, nothing changes, and the crew's work carries on.
   An app still running five minutes after the hand-over began has not finished saving, so the hand-over installs nothing; once the app ends it opens it again.
   An installer that exits with an error leaves the copy in place, and the hand-over opens it again.
   Either way the hand-over first puts back the channel marker the kept copy followed, then ends that data folder's windows still open, as the installer would, and only windows: a command or a work run has none, and another data folder's are left alone.
@@ -202,6 +240,10 @@ The Mac updater asks once the download is done and before native installation; t
 - **What it records.**
   Each turn it stops gets one `turn-resumed` lane row, `stopped: "update"` with no computer, written before the stop (`docs/inbox.md`, "A turn a quit or crash cut").
   A turn a crewmate carries on by itself after its earlier turn stopped stops too, the same row carries both on, and the save waits for it.
+  A request a Claude client sends its model by itself within the stopped turn,
+  such as one telling it a subagent finished,
+  is cut as it starts,
+  so the save does not wait on its answer (`docs/claude-client.md`).
   The feed says once that the task paused while Infinitary is updated and carries on after the update, naming no computer (`updatePauseLine`).
   Nothing else is copied: the conversation, the task, its files, its approvals and its pause stay with their owners, and an idle or separately paused task gets no row.
 - **Closing.**

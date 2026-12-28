@@ -1,8 +1,10 @@
 # Files a generator writes, which a merge batch's own check may regenerate as
 # its own commit and the app takes only when every file it changes is marked
 # here (docs/forge.md, "A generated commit"). GitHub folds them in a diff.
+# Git holds none of the phone's files listed below, but for the Tailscale notice:
+# `pnpm install` and every phone build write them (scripts/phone-files.ts).
 ios/**/*.generated.* linguist-generated
-# `pnpm generate:messages` writes the phone's strings from the translation
+# `pnpm generate:messages` also writes the phone's strings from the translation
 # catalogs, which stay hand-written and unmarked.
 ios/**/Localizable.strings linguist-generated
 ios/**/Localizable.stringsdict linguist-generated

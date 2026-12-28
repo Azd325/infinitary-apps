@@ -24,6 +24,7 @@ import {
   MOCK_KNOWLEDGE_CONCEPT,
   MOCK_KNOWLEDGE_FINDING,
 } from "./scenarios/knowledgeRecord";
+import { asScripted } from "./scriptedView";
 
 /**
  * Knowledge (docs/knowledge.md) through the real app, its real crewmate
@@ -81,7 +82,7 @@ function harborRepo(): string {
 function crewmateMessages(bodies: readonly string[], marker: string): string[] {
   return bodies
     .filter((body) => !body.includes(FIRSTMATE_PERSONA) && body.includes(marker))
-    .flatMap((body) => providerMessages(body).map((message) => message.text));
+    .flatMap((body) => providerMessages(asScripted(body)).map((message) => message.text));
 }
 
 test("what one crewmate records outlives its task and a restart, and the next finds it in other words", async () => {
