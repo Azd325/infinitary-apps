@@ -59,7 +59,7 @@ export function rewriteJsonPaths(
   return value;
 }
 
-/** A nested project's own landing wins over its parent's; only original path components match. */
+/** Use the most specific original root, so a project enclosing the data folder cannot take its paths. */
 export function arrivedPath(
   value: string,
   projectPaths: ReadonlyMap<string, string>,
@@ -68,10 +68,14 @@ export function arrivedPath(
   fromSep: string,
 ): string | undefined {
   for (let end = value.length; end > 0; end = value.lastIndexOf(fromSep, end - 1)) {
-    const landing = projectPaths.get(value.slice(0, end));
+    const root = value.slice(0, end);
+    const clone = projectPaths.get(root);
+    const data = froms.includes(root) ? to : undefined;
+    // If a repository is the data folder itself, its exact project path still names its clone.
+    const landing = end === value.length ? (clone ?? data) : (data ?? clone);
     if (landing !== undefined) return landing + value.slice(end).split(fromSep).join(sep);
   }
-  return movedPath(value, froms, to, fromSep);
+  return undefined;
 }
 
 /**

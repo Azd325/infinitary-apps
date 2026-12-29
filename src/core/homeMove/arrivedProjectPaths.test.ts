@@ -1,5 +1,5 @@
 import { lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join, posix, sep, win32 } from "node:path";
+import { basename, dirname, join, posix, sep, win32 } from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   destination,
@@ -9,9 +9,12 @@ import {
   oldHome,
   sh,
 } from "../../../tests/helpers/homeMoveHarness";
+import { PluginRecords } from "../plugins/pluginRecords";
 import { openDatabase } from "../storage/db";
+import { SettingsStore } from "../storage/settingsStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { RepoRegistry } from "../workspace/repoRegistry";
 import { OutgoingRecord } from "./outgoingRecord";
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -195,3 +198,102 @@ it.each(cases)(
   },
   10_000,
 );
+
+// The ordinary data-root translation in issue #995 also applies when that root
+// sits inside an adopted repository, as with a project for configuration files.
+it("keeps the placed data folder separate from a project enclosing it", async () => {
+  const old = oldHome();
+  const to = destination();
+  const project = dirname(old.userData);
+  sh(project, "init", "-qb", "main");
+  writeFileSync(join(project, ".editorconfig"), "root = true\n\n[*]\nindent_style = space\n");
+  sh(project, "add", ".editorconfig");
+  sh(
+    project,
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.com",
+    "commit",
+    "-qm",
+    "Keep editor settings",
+  );
+  const tip = sh(project, "rev-parse", "HEAD");
+  const session = join("crewmates", "task-1", "sessions", "one.jsonl");
+  const plugin = join("plugins", "writing-board");
+  const firstmateSession = join("firstmate", "sessions", "writing.jsonl");
+  const db = openDatabase(old.userData);
+  try {
+    db.prepare("UPDATE repos SET path = ?, name = 'dotfiles' WHERE id = 'r1'").run(project);
+    new RepoRegistry(db, join(old.userData, "fleet")).ensurePersonal(
+      join(old.userData, "fleet", "personal"),
+    );
+    const tasks = new TaskService({ db });
+    tasks.projects.ensureForRepo({ id: "r1", name: "dotfiles" });
+    for (const id of ["home-task", "remote-task"]) {
+      seedTask(tasks, {
+        id,
+        title: id === "home-task" ? "Organize editor settings" : "Document shell settings",
+        repoId: "r1",
+        repoDir: project,
+        worktreeDir: join(old.userData, "worktrees", id),
+        branch: "main",
+        sessionFile:
+          id === "home-task"
+            ? join(old.userData, session)
+            : join(old.userData, "crewmates", id, "sessions", "work.jsonl"),
+        ...(id === "remote-task" ? { deviceId: "work-laptop" } : {}),
+        status: "idle",
+      });
+    }
+    new SettingsStore(db).setFirstmateSessionFile(join(old.userData, firstmateSession));
+    new PluginRecords(db).commit("writing-board", {
+      source: "path",
+      spec: join(old.userData, plugin),
+      pinned: "sha256:fixture",
+      name: "Writing board",
+      version: "1.0.0",
+      title: "Writing board",
+      capabilities: {},
+      stagedAt: 1,
+    });
+  } finally {
+    db.close();
+  }
+  const { outgoing, progress } = move(old, to, {
+    projects: () => [{ id: "r1", path: project }],
+    providers: () => [],
+  });
+  await outgoing.start("mini");
+  expect(await finished(progress)).toMatchObject({ stage: "moved" });
+  to.firstMate.stop();
+
+  const clone = join(to.homeData, "fleet", basename(project));
+  expect(sh(clone, "rev-parse", "HEAD")).toBe(tip);
+  const reopened = openDatabase(to.homeData);
+  try {
+    const repos = new RepoRegistry(reopened, join(to.homeData, "fleet"));
+    expect.soft(repos.get("r1")?.path).toBe(clone);
+    expect.soft(repos.personal()?.path).toBe(join(to.homeData, "fleet", "personal"));
+    const tasks = new TaskService({ db: reopened });
+    expect.soft(tasks.get("home-task")).toMatchObject({
+      repoDir: clone,
+      worktreeDir: join(to.homeData, "worktrees", "home-task"),
+      sessionFile: join(to.homeData, session),
+    });
+    expect.soft(tasks.get("remote-task")).toMatchObject({
+      repoDir: clone,
+      worktreeDir: join(to.homeData, "worktrees", "remote-task"),
+      sessionFile: join(old.userData, "crewmates", "remote-task", "sessions", "work.jsonl"),
+    });
+    expect
+      .soft(new SettingsStore(reopened).getFirstmateSessionFile())
+      .toBe(join(to.homeData, firstmateSession));
+    expect
+      .soft(new PluginRecords(reopened).get("writing-board")?.spec)
+      .toBe(join(to.homeData, plugin));
+    expect(readFileSync(join(to.homeData, session), "utf8")).toBe('{"a":1}\n');
+  } finally {
+    reopened.close();
+  }
+}, 10_000);

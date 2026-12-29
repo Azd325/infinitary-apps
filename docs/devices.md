@@ -1343,8 +1343,9 @@ puts the record in place,
 clones each project,
 rewrites the record’s paths (`rewriteDatabases`),
 writes the next home number and starts the first mate in the background (`startRunAgent`).
-The path rewrite uses each project’s actual clone folder for paths belonging to that project, including its tasks’ saved project folders.
-It reads each original path once, with the old home’s separator, and uses the ordinary data-folder translation for other paths, writing the result with the destination’s separator.
+The path rewrite uses each project's actual clone folder for paths belonging to that project, including its tasks' saved project folders.
+If a project encloses the data folder, paths in that data folder still name the placed record, except for any more specific project inside it.
+The rewrite reads each original path once with the old home's separator and writes the result with the destination's separator.
 Before that start it sets Start at login there as the manifest says, on or off, through the same files the switch in any controlling window sets (`setRunAgentAtLogin`, `homeAtLogin` in `src/core/helper/cli.ts`; `docs/run.md`, "The window starts it"): a Mac's agent file, a Linux user service's link or a Windows task's sign-in trigger.
 A manifest that says nothing, as from a home without the choice, leaves Start at login there as it was, and so does a takeover; one the system refuses to set is logged and never undoes the move.
 It then leaves the new home a note, `moved-here.json` (`src/core/homeMove/movedToTell.ts`), and the new home's first start says once in Activity where the first mate came from and whether it starts when that computer signs in, read as it was set; when it does not, the line names the switch that turns it on.
