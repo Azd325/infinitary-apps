@@ -371,10 +371,14 @@ export class ChangePublication {
       return { tip, cut };
     };
     // A copy placed on another computer is read there: its branch name means nothing in this project.
-    const there = record.deviceId ? await this.options.checkedOut?.(taskId).catch(() => null) : null;
+    const there = record.deviceId
+      ? await this.options.checkedOut?.(taskId).catch(() => null)
+      : null;
     if (record.deviceId && !there?.head)
       throw new Error("The task's working copy on another computer could not be read.");
-    const branch = record.deviceId ? undefined : await this.presentationBranch(taskId, "own").catch(() => undefined);
+    const branch = record.deviceId
+      ? undefined
+      : await this.presentationBranch(taskId, "own").catch(() => undefined);
     const head =
       there?.head ??
       (branch
@@ -390,7 +394,9 @@ export class ChangePublication {
       base: async () => {
         const { tip, cut } = await target(head);
         if (!cut && record.deviceId)
-          throw new Error("The task's working copy on another computer shares no commit with the target here.");
+          throw new Error(
+            "The task's working copy on another computer shares no commit with the target here.",
+          );
         return cut || tip;
       },
     });
