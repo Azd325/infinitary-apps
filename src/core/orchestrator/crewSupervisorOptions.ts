@@ -760,6 +760,8 @@ export type CrewSupervisorOptions = {
   /** Settles on an event-loop turn of its own (`src/core/ownTurns.ts`), for the sweep a task's close ends with. */
   ownTurn?: () => Promise<void>;
   sendDraftOnly?: import("./changeDelivery").ChangeDelivery["sendDraftOnly"];
+  /** The base a task's story is measured from (`ChangePublication.storyBase`), for the template a crewmate is told of. */
+  storyBase?: (taskId: string) => Promise<string>;
   /**
    * Put the change in where the project lives (the forge seam), injected
    * beside check_pr_ci; a merge under the captain's kept approval passes

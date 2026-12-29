@@ -15,7 +15,7 @@ import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
+import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import { appTool, renderSavedAppToolMentions } from "../axi/appToolWords";
 import { CONTRIBUTION_DELIVERY_WORDS } from "../forge";
@@ -32,8 +32,8 @@ import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import { isAncestor, resolveCommit, reviewDiffBase } from "../workspace/changeReading";
-import { git, gitFailure } from "../workspace/git";
+import { isAncestor, resolveCommit } from "../workspace/changeReading";
+import { gitFailure } from "../workspace/git";
 import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
@@ -1138,37 +1138,15 @@ export class CrewBrief {
       return;
     const kind = repo.host.kind as ForgeKind;
     try {
-      // The order a first publication measures its base in (`shortStoryBase`): its saved story, the approved
-      // version the work starts from, then the branch the work goes into.
-      const saved = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1)?.base;
-      const base =
-        saved ??
-        this.options.tasks.graph.startedOn(record)?.head ??
-        (await this.measuredBase(repo.path, branchWorkGoesInto(record, repo), record.branch));
+      // The base a first publication measures its story from, so both read one template.
+      if (!this.options.storyBase) throw new Error("The story's base is not known here.");
+      const base = await this.options.storyBase(taskId);
       const read = await templateWords(repo.path, kind, base);
       if (read.words) this.templates.set(taskId, read);
     } catch (error) {
       console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
       this.templates.set(taskId, unreadableTemplate(kind, gitFailure(error)));
     }
-  }
-
-  /**
-   * Where the story's base is measured from where nothing is saved or approved yet, as a first publication
-   * does (`shortStoryBase`): the branch work goes into as origin has it (`reviewDiffBase`, so a local
-   * commit not yet pushed is not read), and for a task with its branch already, where that branch was cut.
-   */
-  private async measuredBase(
-    dir: string,
-    goesInto: string | undefined,
-    branch: string | undefined,
-  ): Promise<string> {
-    const onto = await reviewDiffBase(dir, undefined, goesInto);
-    if (branch) {
-      const merged = await git(dir, ["merge-base", onto, branch]).catch(() => "");
-      if (merged.trim()) return merged.trim();
-    }
-    return (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
   }
 
   /** What `readTemplate` found, for the crewmate's instructions; undefined where there is nothing to say. */

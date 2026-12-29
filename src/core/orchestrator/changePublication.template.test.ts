@@ -153,4 +153,51 @@ describe("a prepared story names the project's pull request template", () => {
     expect(did.join("\n")).toContain("Prepared story revision 1");
     expect(did.join("\n")).not.toContain("template");
   });
+
+  // Review of #758: the crewmate's instructions and the first publication read the template at one base.
+  describe("the base its instructions are read at (storyBase)", () => {
+    const addOnMain = (run: (...a: string[]) => string, repoPath: string, branch = "main") => {
+      run("checkout", "-q", branch);
+      mkdirSync(join(repoPath, ".github"), { recursive: true });
+      writeFileSync(join(repoPath, ".github/pull_request_template.md"), "## Later\n");
+      run("add", ".");
+      run("commit", "-qm", "docs: a template added later");
+      const tip = run("rev-parse", "HEAD");
+      run("checkout", "-q", "fm/task-ab12cd34");
+      return tip;
+    };
+
+    it("is where the task's branch was cut, not a target that moved on", async () => {
+      const { at, run, base, repo } = await project(["README.md"]);
+      const tip = addOnMain(run, repo.path);
+      expect(tip).not.toBe(base);
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("is origin's copy of the target, not a local commit that is not pushed", async () => {
+      const { at, run, base, repo } = await project(["README.md"]);
+      run("update-ref", "refs/remotes/origin/main", base);
+      addOnMain(run, repo.path);
+      // The task started from the local working branch, which is ahead of origin with the template.
+      run("checkout", "-q", "-B", "fm/task-ab12cd34", "main");
+      run("commit", "-q", "--allow-empty", "-m", "fix: make the change");
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("skips a saved base the project no longer holds, as a first publication does", async () => {
+      const { at, base, prepare } = await project(["README.md"]);
+      await prepare();
+      const gone = "a".repeat(40);
+      at.tasks.delivery.updateChangePresentation(
+        "ab12cd34",
+        (saved) => ({
+          ...saved,
+          revisions: (saved?.revisions ?? []).map((revision) => ({ ...revision, base: gone })),
+          receipts: saved?.receipts ?? [],
+        }),
+        "fm/task-ab12cd34",
+      );
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+  });
 });

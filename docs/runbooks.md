@@ -496,11 +496,11 @@ Delivery judgment supplies only crewmates on pull request delivery (direct-pr or
 A second section (`template.md`) is served only to such a crewmate whose change opens a pull request of its own on a host with templates (GitHub or GitLab) in a project whose files hold a pull request template (the `pullRequestTemplate` fact,
 `CrewBrief.readTemplate`).
 The look lists only the template folders,
-at the base its saved story already has,
-else the approved version its work is built on,
+at the story's base, which `ChangePublication.storyBase` gives from the rule a first publication measures its story with (`shortStoryBase`):
+the base its saved story already has, if the project still holds it,
+else the approved version its work is built on, if the branch descends from it,
 else where its branch was cut from the branch its work goes into, as origin has it (their merge base, so neither a template the target adds later nor a local commit not yet pushed is read),
 else the tip of that branch as origin has it, for a task with no branch yet,
-the order a first publication measures its base in,
 and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`,
 with the delivery its crewmate is served),
 so no other task reads anything for it.

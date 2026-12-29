@@ -354,7 +354,31 @@ export class ChangePublication {
     };
   }
 
-  private async shortStoryBase(taskId: string, staged: StagedChangePresentation): Promise<string> {
+  /**
+   * The base a story is measured from before there is a story to measure: the one `shortStoryBase` gives
+   * for the task's checked-out branch, so a crewmate's instructions and its first publication read the
+   * same project files. A task with no branch yet starts at the tip of the branch its work goes into.
+   */
+  async storyBase(taskId: string): Promise<string> {
+    const record = this.options.tasks.get(taskId);
+    if (!record) throw new Error("No such task.");
+    const dir = this.context.projectDir(record.repoId, record.repoDir);
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const onto = await reviewDiffBase(dir, undefined, branchWorkGoesInto(record, repo));
+    const tip = (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
+    const branch = await this.presentationBranch(taskId, "own").catch(() => undefined);
+    const head = branch
+      ? (await git(dir, ["rev-parse", "--verify", `${branch}^{commit}`]).catch(() => "")).trim()
+      : "";
+    if (!head) return this.shortStoryBase(taskId, { base: tip, head: tip });
+    const cut = (await git(dir, ["merge-base", onto, head]).catch(() => "")).trim();
+    return this.shortStoryBase(taskId, { base: cut || tip, head });
+  }
+
+  private async shortStoryBase(
+    taskId: string,
+    staged: Pick<StagedChangePresentation, "base" | "head">,
+  ): Promise<string> {
     const { base, head } = staged;
     // The branch's own first base stands for every later revision (`ChangePresentations.prepare`).
     const branch = await this.presentationBranch(taskId).catch(() => undefined);

@@ -589,6 +589,7 @@ export function startHomeCrew({
     heldPartSince: (taskId, since) => ledger.heldPartSince(taskId, since),
     ...changeDelivery.settleHooks,
     sendDraftOnly: changeDelivery.sendDraftOnly,
+    storyBase: (taskId) => changeDelivery.publication.storyBase(taskId),
     // An integration's ask runs through its binding, a reader's web page
     // through its page reader; every other is a forge write.
     sendWriteAsk: (taskId, askId, choice) => {
