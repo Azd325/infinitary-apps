@@ -9,5 +9,5 @@
   "terminalStepFrom": "Do seu passo: {title}",
   "terminalStepNotRun": "Escreveu algo antes de Return, por isso nada foi executado.",
   "terminalStepPress": "Prima Return para o executar, ou feche esta janela para cancelar.",
-  "terminalStepVersion": "Na versão {version}, sem nada por fazer commit."
+  "terminalStepVersion": "Na versão {version}, sem nada pendente de commit."
 }

@@ -14,8 +14,8 @@ Tarefas, à direita da janela, lista as suas tarefas pelo ponto em que estão:
 
 - **À sua espera**: um cartão da tarefa precisa da sua decisão.
 - **Em curso**: um tripulante está a tratar dela agora.
-  Uma tarefa que só outra pessoa pode fazer avançar, como os responsáveis de outro projeto, aparece no fim, em **à espera de outras pessoas**, e uma que adiou até dizer aparece em **adiado por si**; nenhuma delas conta como em curso.
-  Uma tarefa que adiou sai de **adiado por si** assim que volta ao trabalho por iniciativa própria.
+  Uma tarefa que só outra pessoa pode fazer avançar, como os responsáveis de outro projeto, aparece no fim, em **à espera de outras pessoas**, e uma que adiou até dizer aparece em **adiadas por si**; nenhuma delas conta como em curso.
+  Uma tarefa que adiou sai de **adiadas por si** assim que volta ao trabalho por iniciativa própria.
 - **Na fila**: começa automaticamente quando estiver feito aquilo de que está à espera, como outra tarefa.
 - **Backlog**: espera que a inicie.
   Prima **Iniciar** na linha dela quando quiser que comece.
@@ -90,14 +90,14 @@ Para ler por palavras o estado de uma tarefa e a razão dele, pare o ponteiro na
 Para uma vista mais completa, prima **Abrir o quadro de tarefas** no cabeçalho de Tarefas.
 O quadro mostra À sua espera em cima e depois três colunas: Backlog, Na fila e Em curso.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: uma fila com as etiquetas do projeto, uma tarefa à sua espera em cima e, depois, as colunas Backlog, Na fila e Em curso." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma fila com as etiquetas do projeto, uma tarefa à sua espera em cima e, depois, as colunas Backlog, Na fila e Em curso." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: uma linha com as etiquetas do projeto, uma tarefa à sua espera em cima e, depois, as colunas Backlog, Na fila e Em curso." width="876" height="493" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma linha com as etiquetas do projeto, uma tarefa à sua espera em cima e, depois, as colunas Backlog, Na fila e Em curso." width="876" height="493" />
 
 As vistas do quadro também listam o backlog inteiro, Concluídas · 7 d e o trabalho abandonado esta semana.
 **Os seus pedidos** lista cada uma das suas mensagens que iniciou trabalho no quadro, da mais recente para a mais antiga, com as tarefas que iniciou.
 Uma tarefa com o merge feito diz se a sua app já a tem, e as tarefas concluídas recolhem-se numa linha que pode abrir.
 Escreva palavras em **Procurar uma tarefa** para reduzir todas as colunas por chave ou título; **Resultados anteriores** lista trabalho concluído mais antigo que contém as palavras em qualquer ponto do registo.
-Quando o seu projeto tem etiquetas, o quadro mostra uma fila com elas, e premir uma reduz o quadro às tarefas que a levam; consulte [Etiquetas](#tags).
+Quando o seu projeto tem etiquetas, o quadro mostra uma linha com elas, e premir uma reduz o quadro às tarefas que a levam; consulte [Etiquetas](#tags).
 
 Para mover uma tarefa, arraste o mosaico dela para outra coluna ou use o menu ⋯:
 
@@ -118,7 +118,7 @@ A **Atividade** diz quem a voltou a iniciar e com base em quê.
 ## O cartão da tarefa {#a-tasks-card}
 
 Abra uma tarefa para ver o cartão.
-Por baixo do título há uma fila de separadores:
+Por baixo do título há uma barra de separadores:
 
 - **Info**: o que pediu, em que ponto está, as etiquetas e como é entregue.
 - **Cronologia**: para onde foi o tempo da tarefa, desde que foi criada até fechar, ou até agora. Cada faixa - Em curso, Verificações, Revisão, À sua espera, À espera de outro trabalho, À espera de Iniciar, À espera na fila, A fazer merge e Nada registado - mostra os seus períodos num mesmo relógio e o seu total. As esperas antes de um início dizem porque é que a tarefa ainda não tinha começado: precisava primeiro de outro trabalho, ainda ninguém tinha pedido o início ou estava na fila à espera da sua vez. As faixas podem sobrepor-se, por isso os totais podem somar mais do que o todo. Passe de uma faixa para outra com as setas para cima e para baixo para ouvir o total de cada uma e ver os seus períodos. Quando uma tarefa fecha, a app guarda o tempo todo dela e o total de cada faixa. Assim, pode perguntar ao imediato para onde foi o tempo das tarefas de uma semana ou mostrá-lo num gráfico num painel seu.
@@ -157,12 +157,12 @@ Também pode pedir ao seu imediato que etiquete uma tarefa.
 
 Pode encontrar tarefas por etiqueta em três sítios:
 
-- **Procurar tarefas**, no cabeçalho de Tarefas, mostra uma fila com as etiquetas do projeto.
+- **Procurar tarefas**, no cabeçalho de Tarefas, mostra uma linha com as etiquetas do projeto.
   Prima uma etiqueta para listar só as tarefas que a levam, **Sem etiqueta** para as que não levam nenhuma ou **Todas as etiquetas** para voltar a ver todas as tarefas.
 - **Agrupar tarefas**, ao lado, lista as suas tarefas **Por etiqueta** em vez de **Por estado**.
   Cada etiqueta é um grupo, recolhido até o abrir.
   Em cada grupo, as tarefas mais urgentes aparecem primeiro; uma tarefa à sua espera continua na lista mesmo com o grupo recolhido.
-- O quadro de tarefas tem a sua própria fila de etiquetas, e a vista **Por etiqueta** conta as tarefas de cada etiqueta pelo ponto em que estão.
+- O quadro de tarefas tem a sua própria linha de etiquetas, e a vista **Por etiqueta** conta as tarefas de cada etiqueta pelo ponto em que estão.
 
 As etiquetas aparecem para um projeto de cada vez: o projeto em foco ou o único dos seus projetos com etiquetas.
 Para pôr um projeto em foco, consulte [Projetos](/pt-pt/projects/#focus-on-one-project).
@@ -319,7 +319,7 @@ A maioria das tarefas fecha automaticamente:
 Também pode fechar uma tarefa a partir do cartão dela:
 
 - **Abandonar tarefa** termina-a.
-  Um tripulante que esteja a trabalhar para, e o trabalho inacabado fica guardado.
+  Um tripulante que esteja a trabalhar é interrompido, e o trabalho inacabado fica guardado.
 - **Fechar como concluída**, numa tarefa que já começou, diz que o trabalho está feito.
 
 Uma tarefa fechada mantém o seu registo.

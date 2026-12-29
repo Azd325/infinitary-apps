@@ -32,7 +32,7 @@ A demonstração mostra um telemóvel a ligar-se com **Colar o link** e depois a
 O código funciona uma vez, durante dez minutos.
 Se a câmara não tiver permissão, cole antes o link.
 **Ligar-se pelo endereço** alcança um Mac ou um computador Linux.
-Aceita o endereço que usa com SSH para esse computador, como `you@desktop.local`, quando o Início de sessão remoto está ativado no Mac ou o servidor SSH está ativado no Linux.
+Aceita o endereço que usa com SSH para esse computador, como `you@desktop.local`, quando o Acesso remoto está ativado no Mac ou o servidor SSH está ativado no Linux.
 
 O seu telemóvel e o seu computador têm de partilhar uma rede: o mesmo Wi-Fi, ou a mesma rede privada quando está fora.
 Ligue-se só ao seu próprio computador.
@@ -104,7 +104,7 @@ Com cinco ou mais ficheiros, o cartão mostra os três primeiros; **Mostrar tudo
 **Abrir** traz o ficheiro do seu computador e mostra quanto já chegou, com **Cancelar** para parar.
 O ficheiro abre depois no visualizador do telemóvel, onde **Partilhar** o envia para outra app, para Ficheiros ou, no caso de uma imagem ou um vídeo, para Fotografias.
 O seu telemóvel só guarda o ficheiro enquanto o visualizador o mostra.
-Um cartão passado a que já respondeu mantém as mesmas linhas da sua versão mais recente, para poder voltar a abrir os ficheiros mais tarde.
+Um cartão anterior a que já respondeu mantém as mesmas linhas da sua versão mais recente, para poder voltar a abrir os ficheiros mais tarde.
 Um painel que lhe mostra um ficheiro, como um relatório que obteve, faz o mesmo: prima o botão dele, como **Mostrar**, e o ficheiro vem do seu computador, com **Cancelar** por baixo do painel. Depois abre no visualizador do telemóvel, com **Partilhar**.
 
 ## Os ficheiros de uma tarefa num só lugar {#a-tasks-files-in-one-place}
@@ -207,7 +207,7 @@ Veja [Atualizar e remover o Infinitary](/pt-pt/update-and-remove/#your-other-com
 
 ## Quando o seu computador está fora de alcance {#when-your-computer-is-out-of-reach}
 
-O telemóvel precisa do seu computador ativo, com o Infinitary aberto.
+O telemóvel precisa do seu computador acordado, com o Infinitary aberto.
 Se não o conseguir alcançar, diz “O seu computador está fora de alcance. Verifique se o Infinitary está aberto e se os dois dispositivos estão na mesma rede.”
 
 Se o seu computador responde agora noutro endereço, por exemplo depois de o seu imediato se mudar, abra as Definições do telemóvel, toque no nome do seu computador e use **Alcançar noutro endereço**: escreva o endereço e toque em **Experimentar**.
@@ -225,7 +225,7 @@ Cada computador continua a enviá-las enquanto mostra outro. Sempre que a permis
 
 Se o seu iPhone ou iPad já usa outra app de VPN, o iOS só deixa uma app de VPN funcionar de cada vez. Abra as Definições no Infinitary, toque no nome do seu computador e ative **Tailscale nesta app** (desativado por predefinição) para entrar na sua rede Tailscale diretamente no Infinitary, sem ter a app do Tailscale instalada e sem ocupar o lugar de VPN do iOS. A primeira ligação por link pode falhar antes de o seu computador responder, com um endereço Tailscale no link e o Tailscale desativado. Nesse caso, o erro oferece **Ativar o Tailscale nesta app**, para iniciar sessão e tentar o link outra vez quando o Tailscale estiver em execução.
 
-Inicie sessão na página do Tailscale, na folha do navegador dentro da app; é precisa uma conta gratuita do Tailscale. O Infinitary entra na rede como `infinitary-` mais o nome do seu dispositivo, com o envio de registos do Tailscale desativado; o servidor de coordenação do Tailscale continua a saber os nomes dos dispositivos, os endereços e quando estão online. O Infinitary tenta primeiro os endereços diretos guardados do seu computador e, 1,5 segundos depois, na mesma ronda, começa o endereço Tailscale, para que ganhe o primeiro a abrir; na ligação seguinte, volta a começar pelos diretos. Os atalhos, vários computadores e a ligação por link funcionam através dele; **Assumir** continua direto. Quando a ligação é feita assim, a linha de alcance diz **Em direto pelo Tailscale**, e uma chave expirada pede **Iniciar sessão outra vez**.
+Inicie sessão na página do Tailscale, na folha do navegador dentro da app; é precisa uma conta gratuita do Tailscale. O Infinitary entra na rede como `infinitary-` mais o nome do seu dispositivo, com o envio de registos do Tailscale desativado; o servidor de coordenação do Tailscale continua a saber os nomes dos dispositivos, os endereços e quando estão online. O Infinitary tenta primeiro os endereços diretos guardados do seu computador e, 1,5 segundos depois, na mesma ronda, começa a tentar o endereço Tailscale, para que ganhe o primeiro a abrir; na ligação seguinte, volta a começar pelos diretos. Os atalhos, vários computadores e a ligação por link funcionam através dele; **Assumir** continua direto. Quando a ligação é feita assim, a linha de alcance diz **Em direto pelo Tailscale**, e uma chave expirada pede **Iniciar sessão outra vez**.
 
 ## Sair ou remover {#leave-or-remove}
 

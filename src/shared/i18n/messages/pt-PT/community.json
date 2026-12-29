@@ -160,7 +160,7 @@
   "communityTryAgain": "Tentar novamente",
   "communityUnreadable": "Esta versão do Infinitary não consegue ler a lista mais recente. Atualize o Infinitary para a ver.",
   "communityUpdateThere": "Atualize o Infinitary em {computer} para ver o que as pessoas partilham.",
-  "communityVersionShared": "{version}, partilhada em {day}",
+  "communityVersionShared": "{version}, partilhada a {day}",
   "communityVersions": {
     "plural": "count",
     "one": "Versão",

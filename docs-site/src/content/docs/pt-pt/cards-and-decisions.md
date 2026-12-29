@@ -292,7 +292,7 @@ Uma gravação de demonstração tem um botão para reproduzir.
 No canto superior direito do cartão, um pequeno desenho avalia a alteração em sete aspetos: Alcance, Comportamento, Desfazer, Provas, Sensibilidade, Novidade e Dependências.
 Cada um é baixo, médio ou alto, e a forma cresce para os mais altos.
 Pare o ponteiro num ponto para ler a razão do tripulante.
-Não há uma nota global.
+Não há uma pontuação global.
 As suas diretrizes permanentes podem usar estas avaliações para definir o [Rigor](/pt-pt/tasks-and-crewmates/#rigor) de uma tarefa ou [quem faz o merge](/pt-pt/projects/).
 
 **Ficheiros para guardar.**
@@ -385,7 +385,7 @@ Quando o passo indica o computador Mac ou Linux do seu imediato, também pode es
 Confirme o computador, a conta e o comando, escreva a palavra-passe de administrador se for precisa e escolha **Executar comando**.
 Só o sudo recebe essa palavra-passe; não a recebem nem o comando nem o seu imediato.
 O cartão fica a saber se o comando foi bem-sucedido, mas não o que ele escreveu.
-Precisa de uma chave SSH que lhe permita iniciar sessão a partir do computador que está a usar e do Início de sessão remoto no Mac ou de um servidor SSH no Linux.
+Precisa de uma chave SSH que lhe permita iniciar sessão a partir do computador que está a usar e do Acesso remoto no Mac ou de um servidor SSH no Linux.
 Se o computador de destino for Windows, no telemóvel ou sem SSH, use **Copiar** e execute o comando à mão.
 Se já executou o comando, escolha **Já o executei** no cartão, em qualquer janela ou no telemóvel, e o passo fica concluído com a sua palavra.
 Quando um tripulante precisa de um passo assim antes de haver alguma aprovação, como um relatório do disco que só um administrador pode obter, o cartão do próprio passo aparece logo, e o cartão do tripulante diz que ele já está à vista.

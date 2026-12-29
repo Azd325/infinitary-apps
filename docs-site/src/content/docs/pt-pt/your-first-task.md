@@ -85,7 +85,7 @@ O tripulante responde numa conversa ao lado do cartão e atualiza o cartão quan
 A tarefa fecha-se e passa para Concluídas em Tarefas.
 O registo dela guarda o que pediu, o que mudou, as provas e o que decidiu.
 
-Se a alteração precisar de algo que só o capitão pode fazer depois do merge, o cartão de merge di-lo a seguir à descrição da alteração, em “Depois do merge, tem de…”.
+Se a alteração precisar de algo que só pode ser feito por si depois do merge, o cartão de merge di-lo a seguir à descrição da alteração, em “Depois do merge, tem de…”.
 Veja [Cartões e decisões](/pt-pt/cards-and-decisions/).
 
 ## Fazer merge sem perguntar {#merging-without-asking}

@@ -79,7 +79,7 @@
   "mergeSentForReviewUnnamed": "{change} seguiu para revisão no {place}.",
   "mergeSetByFirstMate": "Definido pelo seu imediato para esta tarefa.",
   "mergeSetInProject": "Definido nas definições deste projeto.",
-  "mergeStartHoldChanged": "A sua diretriz {id} mudou ou foi retirada depois de esta tarefa começar, por isso a decisão deste merge é sua.",
+  "mergeStartHoldChanged": "A sua diretriz {id} mudou ou foi desativada depois de esta tarefa começar, por isso a decisão deste merge é sua.",
   "mergeStartHoldRisk": "As avaliações de risco desta alteração não cumprem a regra de risco da sua diretriz {id}, por isso a decisão deste merge é sua.",
   "mergeStartHoldUnpermitted": "A sua diretriz {id} não diz que se pode fazer merge de alterações sem a sua intervenção, por isso a decisão deste merge é sua.",
   "mergeStartHoldUnread": "O modelo de decisão não tem uma leitura clara do que a sua diretriz {id} diz sobre merges, por isso a decisão deste merge é sua.",

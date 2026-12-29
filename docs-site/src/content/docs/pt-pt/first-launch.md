@@ -44,7 +44,7 @@ Se a sua organização desativou o acesso remoto, **Este computador** é a únic
 Por baixo, em vez da linha sobre mudar o seu imediato mais tarde, a linha da sua organização diz:
 
 > Definido pela sua organização · Ligações de outros dispositivos: Desativadas.
-> Só a janela e a linha de comando deste computador alcançam o seu imediato.
+> Só a janela e a linha de comandos deste computador alcançam o seu imediato.
 
 <img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="A primeira abertura num computador gerido: o imediato, as suas palavras de boas-vindas e a pergunta sobre onde deve viver, por cima de uma única opção, Este computador, com a linha Definido pela sua organização · Ligações de outros dispositivos: Desativadas por baixo." width="924" height="497" />
 <img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="A primeira abertura num computador gerido: o imediato, as suas palavras de boas-vindas e a pergunta sobre onde deve viver, por cima de uma única opção, Este computador, com a linha Definido pela sua organização · Ligações de outros dispositivos: Desativadas por baixo." width="924" height="497" />
@@ -71,7 +71,7 @@ Aparece um botão para cada fornecedor que o seu imediato pode usar: Codex, Grok
 3. Espere enquanto a janela diz que está a ligar.
    Quando a subscrição pode responder, o ecrã de boas-vindas desvanece-se e a caixa de mensagem abre.
 
-Se usar o Claude, o Infinitary usa o Claude Code que instalou no computador onde o seu imediato vive.
+Se usar o Claude, o Infinitary usa o Claude Code que instalou no computador onde está o seu imediato.
 Sem ele, o botão do Claude diz que instale primeiro o Claude Code.
 
 Se uma subscrição estiver ligada mas ainda não puder responder, a janela mostra **Configure o seu imediato neste computador**, abre em Este computador e diz o que ainda falta.
@@ -82,7 +82,7 @@ Escolha **Outro computador** para que o seu imediato viva num computador que fic
 A janela mostra **Configure-me noutro computador**.
 
 1. Escreva a conta e o computador tal como inicia sessão nele por SSH, como `you@mini.local`, e a porta, se não for a 22.
-   O Início de sessão remoto tem de estar ativado lá; no Linux, o servidor SSH.
+   O Acesso remoto tem de estar ativado lá; no Linux, o servidor SSH.
    Os computadores da mesma rede aparecem em **Nesta rede**, para poder escolher um.
 2. Prima **Continuar**.
 
@@ -134,9 +134,9 @@ Escolha **Um que já está em execução**.
 Um grupo diz “O seu imediato está noutro computador” e oferece estas formas de se ligar:
 
 - **Configurar a partir do computador do seu imediato**, num Mac ou num computador Linux x64 ou ARM64, vem primeiro.
-  Mostra o endereço do computador que está a usar, para o escrever no computador onde o seu imediato vive.
+  Mostra o endereço do computador que está a usar, para o escrever no computador onde está o seu imediato.
   Assim que esse computador adicionar este, esta janela abre o seu imediato automaticamente, desde que ainda nada tenha sido configurado nela, como um início de sessão ou um projeto.
-- **Colar o link**: cole um link criado no computador onde o seu imediato vive, em Definições → Dispositivos ou pedindo ao seu imediato, e depois prima **Continuar**.
+- **Colar o link**: cole um link criado no computador onde está o seu imediato, em Definições → Dispositivos ou pedindo ao seu imediato, e depois prima **Continuar**.
 - **Ligar-se pelo endereço**: escreva o endereço com que inicia sessão nesse computador por SSH.
   Se o Infinitary não estiver aberto lá, **Configurar a partir daqui** configura antes o seu imediato nele, como em [Configurar noutro computador](#set-it-up-on-another-computer).
 
@@ -171,7 +171,7 @@ Por baixo de **Ou comece por um destes:** há quatro pontos de partida:
 - **Descobrir algo** põe “Descubra ” na caixa de mensagem.
 
 Complete a frase e envie-a.
-Um ponto de partida, por si, não envia nada.
+Um ponto de partida, só por si, não envia nada.
 Num computador que controla um imediato noutro computador, ou no iPhone e iPad, **Trabalhar numa pasta do meu computador** põe antes “Trabalhe na pasta ” na caixa de mensagem, porque o seletor de pastas mostraria as pastas do computador errado.
 Por baixo dos quatro pontos de partida há uma opção mais discreta para quem vem do `kunchenguid/firstmate`. **Trazer os meus projetos** abre o seletor de pastas do seu computador e prepara o pedido de migração na caixa de mensagem, com o caminho dessa pasta (ou só o texto, a partir de outro computador ou do seu telemóvel); veja [Mudar do kunchenguid/firstmate](/pt-pt/from-firstmate/).
 

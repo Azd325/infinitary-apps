@@ -12,7 +12,7 @@ O seu próprio estúdio de IA
 
 ## Promotional text
 
-Agentes a uma velocidade extrema. Responda aos cartões do imediato, inicie tarefas e siga a tripulação onde quer que esteja. Experimente o exemplo sem computador.
+Execute agentes a uma velocidade extrema. Responda aos cartões do imediato, inicie tarefas e siga a tripulação onde quer que esteja. Experimente o exemplo sem computador.
 
 ## Keywords
 
@@ -32,7 +32,7 @@ O seu trabalho continua a ser seu. As suas mensagens e respostas vão apenas par
 
 Para começar: instale o Infinitary no seu computador Mac, Windows ou Linux a partir de getinfinitary.com, abra Definições, Dispositivos, Um telemóvel, e leia o código com esta app.
 
-Ainda não tem um computador? Toque em Ver um exemplo para experimentar a app com trabalho inventado.
+Ainda não tem um computador? Toque em Explorar um exemplo para experimentar a app com trabalho inventado.
 
 ## What's New
 

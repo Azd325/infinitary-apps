@@ -74,7 +74,7 @@ Nunca pergunta enquanto a política `disableCardSharing` de um administrador est
 
 ## Integrações que liga {#integrations-you-connect}
 
-Uma integração que liga em Definições → **Integrações**, como a Google, é alcançada com o seu próprio início de sessão, que fica no computador em que o fez.
+Uma integração que liga em Definições → **Integrações**, como a do Google, é alcançada com o seu próprio início de sessão, que fica no computador em que o fez.
 O seu imediato e a sua tripulação só a leem depois de a ligar.
 Veja [Integrações](/pt-pt/integrations/).
 

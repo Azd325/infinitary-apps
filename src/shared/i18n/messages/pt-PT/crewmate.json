@@ -24,7 +24,7 @@
   "crewmateContainerWindowsHere": "Este computador usa Windows, onde o Infinitary ainda não consegue abrir um contentor, e os comandos desta tarefa são executados num. Mova a tarefa para um Mac ou um computador com Linux.",
   "crewmateCut": {
     "plural": "count",
-    "one": "Falta mostrar {count} caráter.",
+    "one": "Falta mostrar {count} carácter.",
     "many": "Falta mostrar {count} caracteres.",
     "other": "Falta mostrar {count} caracteres."
   },
@@ -60,10 +60,10 @@
   "crewmateModelSwitchAskedFirstmate": "o seu imediato pediu para a passar para {to} quando terminar a resposta em curso",
   "crewmateModelSwitchKeptCaptain": "manteve {running}; a troca para {to} terminou",
   "crewmateModelSwitchKeptFirstmate": "o seu imediato manteve {running}; a troca para {to} terminou",
-  "crewmateModelSwitchedCaptain": "trocou-o de {from} para {to}",
-  "crewmateModelSwitchedFirstmate": "o seu imediato trocou-o de {from} para {to}",
-  "crewmateModelSwitchedProviderCaptain": "trocou-o de {from} para {to} em {provider}",
-  "crewmateModelSwitchedProviderFirstmate": "o seu imediato trocou-o de {from} para {to} em {provider}",
+  "crewmateModelSwitchedCaptain": "passou-a de {from} para {to}",
+  "crewmateModelSwitchedFirstmate": "o seu imediato passou-a de {from} para {to}",
+  "crewmateModelSwitchedProviderCaptain": "passou-a de {from} para {to} em {provider}",
+  "crewmateModelSwitchedProviderFirstmate": "o seu imediato passou-a de {from} para {to} em {provider}",
   "crewmateMoreLines": {
     "plural": "count",
     "one": "+{count} linha",
@@ -82,7 +82,7 @@
   "crewmateMoveForkNeedsUpdate": "{computer} tem de ser atualizado antes de poder enviar contribuições pelo seu fork.",
   "crewmateMoveHoldsNone": "este computador não tem nenhum dos commits da tarefa",
   "crewmateMoveInterrupted": "o Infinitary parou enquanto o trabalho da tarefa era movido",
-  "crewmateMoveLeavesWork": "{task} não foi movida: {from} está fora de alcance. {left} Mova-a para {to}, deixando isso para trás, só com o sim do capitão, ou espere que {from} volte e a tarefa será movida com tudo.",
+  "crewmateMoveLeavesWork": "{task} não foi movida: {from} está fora de alcance. {left} Mova-a para {to}, deixando isso para trás, só com a autorização do capitão, ou espere que {from} volte e a tarefa será movida com tudo.",
   "crewmateMoveLeftCopyFirst": "não foi possível remover primeiro a cópia de trabalho que a tarefa deixou em {computer}: {error}",
   "crewmateMoveLeftCopyStays": "a cópia de trabalho que a tarefa deixou em {computer} ainda não foi removida: {error}",
   "crewmateMoveLeftCopyStaysHere": "a cópia de trabalho que a tarefa deixou neste computador ainda não foi removida: {error}",

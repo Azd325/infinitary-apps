@@ -3,7 +3,7 @@ title: Manuais
 description: As orientações escritas que o seu imediato e a sua tripulação seguem em cada tipo de trabalho, e como as ativar ou desativar, ler, criar ou adicionar as suas.
 ---
 
-Um manual é uma orientação escrita que o seu imediato e a sua tripulação seguem num tipo de trabalho, como planear uma alteração, dar uma lição ou dar nome a commits.
+Um manual é uma orientação escrita que o seu imediato e a sua tripulação seguem num tipo de trabalho, como planear uma alteração, dar uma aula ou dar nome a commits.
 Contém palavras, exemplos e imagens, e não executa nada no seu computador.
 O Infinitary traz manuais próprios, e pode criar ou adicionar mais.
 

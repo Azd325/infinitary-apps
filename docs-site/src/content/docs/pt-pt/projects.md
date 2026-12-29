@@ -161,7 +161,7 @@ Uma tarefa que já começou fica onde está quando muda esta definição.
 ## Focar um projeto {#focus-on-one-project}
 
 Com dois ou mais projetos, a barra superior mostra um botão com o projeto.
-Prima-o, ou prima ⇧⌘P (Ctrl+Shift+P no Linux e no Windows), para abrir uma fila com os seus projetos.
+Prima-o, ou prima ⇧⌘P (Ctrl+Shift+P no Linux e no Windows), para abrir uma linha com os seus projetos.
 Cada botão conta as tarefas à sua espera, a tripulação que está a trabalhar e as tarefas paradas em “Em curso”, como uma que aguarda as suas verificações.
 Escolha um projeto para focar a janela nele.
 
@@ -182,7 +182,7 @@ Feche o resumo e a luz volta.
 
 Cada chave de tarefa tem uma parte do projeto, como `WEB` em `WEB-12`. É assim no cabeçalho, no texto, no título e na conversa de um cartão, na página de uma tarefa, no painel Atividade e nas Definições. Aponte para essa parte para ver as contagens e os repositórios do projeto.
 
-Prima o **×** ao lado do botão (**Mostrar todos os projetos**), ou escolha **Todos os projetos** na fila, para voltar a ver tudo.
+Prima o **×** ao lado do botão (**Mostrar todos os projetos**), ou escolha **Todos os projetos** na linha, para voltar a ver tudo.
 O Infinitary lembra-se do seu foco quando o reinicia.
 
 No seu iPhone ou iPad, toque em **Filtro** à direita da barra superior para focar o telemóvel num projeto.
@@ -243,7 +243,7 @@ Esses ficheiros mantêm a cópia do lote, o lote volta a escrevê-los, e a descr
 **Perguntar antes de fazer merge** decide quem faz o merge.
 Está ativado num projeto novo.
 Quando um tripulante propõe um merge, o modelo de decisão compara as suas diretrizes permanentes com o cartão e com a lista de ficheiros alterados, não com o diff.
-Também lê o desenho de risco do cartão, por isso uma diretriz pode referir as avaliações dele. Por exemplo, “faz merge sem perguntar de uma alteração avaliada como baixa em tudo” ou “pergunta-me primeiro sobre qualquer alteração avaliada como alta em Desfazer”. Uma avaliação que o tripulante deixou de fora nunca conta como baixa.
+Também lê o desenho de risco do cartão, por isso uma diretriz pode referir as avaliações dele. Por exemplo, “faça merge, sem perguntar, de uma alteração avaliada como baixa em tudo” ou “pergunte-me primeiro sobre qualquer alteração avaliada como alta em Desfazer”. Uma avaliação que o tripulante deixou de fora nunca conta como baixa.
 Começa por ler o que a própria diretriz diz sobre o merge, por isso uma diretriz sobre a forma de fazer o trabalho, como a ordem das capturas de ecrã, não aprova nenhum merge.
 Se uma diretriz que permite o merge de alterações sem a sua intervenção abranger esta alteração, a app faz o merge da versão proposta e mostra-lhe que diretriz seguiu.
 Se as suas diretrizes disserem para perguntar, ou proibirem a app de fazer merge desta alteração, o merge espera pelo seu clique.
@@ -267,7 +267,7 @@ Com esta definição desativada, uma tarefa pode ainda enviar para revisão o ra
 
 **Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
 **Perguntar-me**, a predefinição, espera por si em todos os cartões.
-**Recomendar predefinições** continua a esperar por si, com as respostas recomendadas de cada cartão já escolhidas, para que um só toque na opção sugerida as aceite.
+**Recomendar predefinições** continua a esperar por si, com as respostas recomendadas de cada cartão já escolhidas, para que baste premir uma vez a opção sugerida para as aceitar.
 **Decidir automaticamente** aceita de imediato a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi decidido; responda por baixo dela para mudar de rumo.
 Os merges, os segredos, os gastos, os inícios de sessão e outros consentimentos pedem sempre a sua decisão.
 Para o definir só numa tarefa, peça ao seu imediato.
@@ -306,7 +306,7 @@ Se o projeto ainda tiver tarefas, o Infinitary indica quais são, e tem de as te
 
 Num projeto com vários repositórios, **Remover** tira o repositório cujo separador está escolhido, e o projeto mantém os outros.
 
-## Próximos passos {#next}
+## A seguir {#next}
 
 - [Tarefas e tripulantes](/pt-pt/tasks-and-crewmates/)
 - [Cartões e decisões](/pt-pt/cards-and-decisions/)

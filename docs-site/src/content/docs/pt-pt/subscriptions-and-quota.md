@@ -170,7 +170,7 @@ Abra o menu de uma conta, os três pontos na linha dela, para encontrar estas op
 Primeiro vêm as definições da conta, cada uma com um interruptor que mostra se está ativada; escolher uma ativa-a ou desativa-a e deixa o menu aberto.
 
 - **Preferir para o trabalho da tripulação** faz com que a sua tripulação use primeiro esta conta.
-  Quando lhe resta 10% ou menos e outra conta da sua tripulação com o mesmo fornecedor tem mais, o novo trabalho da tripulação usa a outra, e a Atividade di-lo uma vez.
+  Quando lhe restam 10% ou menos e outra conta da sua tripulação com o mesmo fornecedor tem mais, o novo trabalho da tripulação usa a outra, e a Atividade di-lo uma vez.
   Um ✱ assinala-a.
 - **Pausada** para todo o trabalho nesta conta enquanto o interruptor estiver ativado.
 - **Usar em** define que projetos podem usar esta conta: **Todos os projetos**, a predefinição, ou **Projetos escolhidos**, assinalados numa lista que se abre por baixo da linha.
@@ -209,7 +209,7 @@ Também pode pedir ao seu imediato que mude a velocidade de uma única tarefa.
 O trabalho da tripulação e os resumos das suas conversas usam essa escolha; o seu imediato e as Decisões continuam em **Padrão**.
 
 - **Codex** oferece **Fast** e **Ultrafast**. Fast gasta 2× os créditos comprados e, do plafond do seu plano, 2× no GPT-6.3 Astra e no GPT-6.2 ou 2,5× em modelos mais antigos. Ultrafast gasta 6× o plafond no GPT-6.2 ou 8× em modelos mais antigos, e 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.
-- **Grok** oferece **Fast**, que pede ao Grok serviço prioritário no mesmo modelo. A Grok cobra-o a 2× a tarifa por token. Numa subscrição da Grok, pode gastar cerca de 6× os créditos semanais de **Padrão** no Grok 4.5 a 4.7, e 2× noutros modelos.
+- **Grok** oferece **Fast**, que pede ao Grok serviço prioritário no mesmo modelo. O Grok cobra-o a 2× a tarifa por token. Numa subscrição do Grok, pode gastar cerca de 6× os créditos semanais de **Padrão** no Grok 4.5 a 4.7, e 2× noutros modelos.
 
 Cada resposta do Grok indica a velocidade com que foi dada, e o painel do modelo diz que velocidade o Grok usou mais recentemente no último dia.
 As respostas do Codex não indicam a velocidade a que foram dadas, por isso a Atividade de uma tarefa só diz que a velocidade foi pedida e enviada.
@@ -230,7 +230,7 @@ Uma versão mais antiga do Infinitary, ou outro computador que ainda não foi at
 
 ## Modelos de decisão {#decision-models}
 
-Definições → **Inteligência** → **Decisões** é onde escolhe o modelo que responde às perguntas de decisão do Infinitary, como que tipo de trabalho é uma tarefa.
+Definições → **Inteligência** → **Decisões** é onde escolhe o modelo que responde às perguntas de decisão do Infinitary, por exemplo, que tipo de trabalho é uma tarefa.
 Todas as opções estão à vista. **Automático** é o modelo mais barato que tem colocado num nível, e **Um modelo específico** é um dos que lá colocou. **Jev**, da TypeSafe, e **Gemini Decision 1**, da Google, usam cada um a sua própria chave. Há ainda os modelos de decisão do **OpenRouter** e do **OpenCode Go**, com o número de modelos que cada um oferece.
 Uma opção que ainda não pode usar diz do que precisa, como uma chave ou um início de sessão, e o botão dela começa esse passo.
 Quando a opção que guardou ainda não pode responder, a linha no topo do grupo di-lo e indica que modelo responde até lá.
@@ -246,7 +246,7 @@ O trabalho que já começou espera que o seu plafond renove, a não ser que o se
 Ele compara o tempo que falta para a renovação com o trabalho em causa. Uma tarefa que teria de esperar dias pode continuar com outra conta ou com outro modelo do mesmo nível, nunca de um nível inferior. Já uma renovação dentro de minutos costuma valer a espera.
 Uma revisão continua a evitar o fornecedor que fez o trabalho.
 A tarefa mantém o ramo, os ficheiros e o registo, e a sua Atividade indica o plafond que se esgotou e quando renova.
-Para tomar esta decisão, diga ao seu imediato que espere pelas renovações, ou que lhe pergunte primeiro.
+Para ser o capitão a decidir, diga ao seu imediato que espere pelas renovações, ou que lhe pergunte primeiro.
 
 Quando a conta do seu próprio imediato esgota o plafond, ele passa primeiro para outra conta do mesmo fornecedor que ainda o tenha.
 Se não houver nenhuma, um cartão diz **O seu imediato esgotou o plafond**.
@@ -265,7 +265,7 @@ Depois de mudar isso em opencode.ai, prima **Atualizar** em Definições → **I
 ### Reposições guardadas do Codex {#saved-codex-resets}
 
 O ChatGPT pode dar reposições guardadas a uma conta Codex.
-Cada uma volta a encher um plafond antes de ele renovar por si.
+Cada uma volta a encher um plafond antes de ele se renovar sozinho.
 A linha da conta diz quantas tem e onde usar uma, como “1 reposição guardada · use-a em chatgpt.com”.
 
 Enquanto for possível usar uma, o menu da conta tem **Usar uma reposição guardada**.
@@ -428,7 +428,7 @@ Para remover um serviço, escolha **Remover** na linha dele e depois **Remover s
 Em **Inteligência**, a seguir a **Pesquisa na web**, **Geração de imagens** lista aquilo com que a sua tripulação pode criar imagens, cada opção com um interruptor.
 
 - **Codex** cria imagens com o modelo de imagens da OpenAI através do seu plano do Codex e conta para o plafond dele; o prompt do tripulante e as imagens que ele indica vão para a OpenAI. Aparece enquanto houver uma subscrição do Codex com um plano pago ligada, no computador onde o seu imediato está ou num que execute o seu trabalho.
-- **Grok** cria imagens com o Grok Imagine da xAI através da sua subscrição da Grok e conta para o plafond dela; o prompt do tripulante e as imagens que ele indica vão para a xAI. Aparece enquanto houver uma subscrição da Grok ligada, no computador onde o seu imediato está ou num que execute o seu trabalho; uma chave de API da Grok nunca cria imagens.
+- **Grok** cria imagens com o Grok Imagine da xAI através da sua subscrição do Grok e conta para o plafond dele; o prompt do tripulante e as imagens que ele indica vão para a xAI. Aparece enquanto houver uma subscrição do Grok ligada, no computador onde o seu imediato está ou num que execute o seu trabalho; uma chave de API do Grok nunca cria imagens.
 
 Ambos começam ativados.
 Um tripulante cria uma imagem quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração. Guarda-a como um novo PNG ou JPEG na cópia de trabalho ou na pasta da tarefa, nunca por cima de um ficheiro.
@@ -442,16 +442,16 @@ Tab chega a cada interruptor, e Espaço ativa-o ou desativa-o.
 
 ## Geração de vídeos {#video-generation}
 
-Em **Inteligência**, a seguir a **Geração de imagens**, **Geração de vídeos** permite que a sua tripulação crie vídeos curtos com o Grok Imagine da xAI através da sua subscrição da Grok.
-Aparece enquanto houver uma subscrição da Grok ligada, no computador onde o seu imediato está ou num que execute o seu trabalho; uma chave de API da Grok nunca cria vídeos.
+Em **Inteligência**, a seguir a **Geração de imagens**, **Geração de vídeos** permite que a sua tripulação crie vídeos curtos com o Grok Imagine da xAI através da sua subscrição do Grok.
+Aparece enquanto houver uma subscrição do Grok ligada, no computador onde o seu imediato está ou num que execute o seu trabalho; uma chave de API do Grok nunca cria vídeos.
 
 Começa ativada.
 Um tripulante só cria um vídeo quando o trabalho precisa de um, como um vídeo de lançamento ou um fundo em movimento. Guarda-o como um novo MP4 na cópia de trabalho ou na pasta da tarefa, nunca por cima de um ficheiro.
 Um vídeo dura de 1 a 15 segundos: 6 segundos a 720p e sem som, a não ser que o trabalho peça outra coisa.
 **Modelo** escolhe com que modelo se cria cada vídeo, e cada opção mostra o preço da xAI por segundo.
-Os vídeos contam para o seu plafond da Grok e gastam muito mais do que as imagens.
+Os vídeos contam para o seu plafond do Grok e gastam muito mais do que as imagens.
 A sua tripulação só começa um vídeo enquanto o medidor do Grok mostrar pelo menos 10% disponível, e cria um de cada vez em cada subscrição.
-Um tripulante que trabalha noutro dos seus computadores cria lá os vídeos, com a subscrição da Grok ligada nesse computador.
+Um tripulante que trabalha noutro dos seus computadores cria lá os vídeos, com a subscrição do Grok ligada nesse computador.
 Se desativar o interruptor, a sua tripulação não cria vídeos.
 Tab chega ao interruptor e ao modelo, e Espaço ativa ou desativa o interruptor.
 

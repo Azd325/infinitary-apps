@@ -8,7 +8,7 @@ Se quiser verificar uma descarga, compare a soma de verificação SHA-256 com a 
 
 ## Num Mac {#on-a-mac}
 
-Descarregue a **imagem de disco (.dmg)** para um Mac com Apple silicon ou com Intel.
+Descarregue a **imagem de disco (.dmg)** para um Mac com processador Apple ou Intel.
 Abra-a e arraste o Infinitary para **Aplicações**.
 Se preferir o **ZIP**, abra-o e mova a app Infinitary extraída para **Aplicações**.
 
@@ -68,7 +68,7 @@ Veja [iPhone e iPad](/pt-pt/iphone-and-ipad/) para saber como se ligar ao seu co
 4. Quando uma subscrição pode responder, a caixa de mensagem abre-se e o seu imediato está pronto.
 
 Configure o seu imediato num computador que fique ligado o mais tempo possível.
-Os seus outros dispositivos precisam do seu imediato ativo.
+Os seus outros dispositivos precisam do seu imediato acordado.
 Para que viva noutro computador que fica ligado, escolha antes **Outro computador**.
 Se o seu imediato já é executado noutro computador, escolha **Um que já está em execução** para o controlar a partir do computador que está a usar.
 Veja [Primeira abertura](/pt-pt/first-launch/) para saber mais sobre cada opção.

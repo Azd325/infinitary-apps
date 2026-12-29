@@ -16,15 +16,15 @@ Abra as Definições com ⌘, (Ctrl+, no Linux e no Windows).
 ## O computador onde está o seu imediato {#the-computer-where-your-first-mate-lives}
 
 Escolha um computador que fique ligado o máximo de tempo possível.
-Os seus outros computadores e o seu telemóvel precisam que ele esteja ativo, com o Infinitary aberto.
+Os seus outros computadores e o seu telemóvel precisam que ele esteja acordado, com o Infinitary aberto.
 A primeira abertura do Infinitary pergunta onde deve ficar o seu imediato: **Este computador**, **Outro computador** ou **Um que já está em execução** (veja [Primeira abertura](/pt-pt/first-launch/)).
 Mais tarde, pode [mudar o seu imediato](#move-your-first-mate).
 
-Enquanto esse computador estiver em repouso ou fora de alcance:
+Enquanto esse computador estiver em suspensão ou fora de alcance:
 
 - Outro computador mostra o que viu da última vez e diz “As alterações estão desativadas”.
   Uma mensagem que lá escreva não é enviada, e as suas palavras ficam na caixa de mensagem até esse computador voltar.
-- As automações só são executadas enquanto o Infinitary estiver lá aberto e o computador estiver ativo.
+- As automações só são executadas enquanto o Infinitary estiver lá aberto e o computador estiver acordado.
   Uma execução perdida entretanto acontece uma vez, quando ele volta.
 
 ## O mapa dos seus dispositivos {#the-map-of-your-devices}
@@ -61,9 +61,9 @@ Com o teclado, Tab chega a **Mapa**, a **Lista** e aos dispositivos; num disposi
 2. Prima **+ Um computador**.
 3. Escreva o endereço do outro computador e prima **Adicionar**.
 
-Comece por adicionar o computador pelo endereço: o computador onde está o seu imediato passa a mantê-lo atualizado e a chegar a ele por si, sem que tenha de lá voltar depois da configuração.
+Comece por adicionar o computador pelo endereço: o computador onde está o seu imediato passa a mantê-lo atualizado e a chegar a ele sozinho, sem que tenha de lá voltar depois da configuração.
 Escreva o endereço que usa com SSH para o outro computador, como `you@mini.local`.
-O Início de sessão remoto tem de estar ativado lá; no Linux, o servidor SSH.
+O Acesso remoto tem de estar ativado lá; no Linux, o servidor SSH.
 Os computadores da mesma rede aparecem em **Nesta rede**, para poder escolher um.
 Também pode pedir ao seu imediato que adicione um computador, e ele recomenda o endereço.
 
@@ -74,7 +74,7 @@ Uma janela em que já iniciou sessão, adicionou um projeto ou falou com o imedi
 Se o Infinitary estava fechado nesse computador quando foi adicionado, abre o seu imediato da próxima vez que iniciar, seja o que for que lá tenha sido configurado.
 Um PC com Windows liga-se antes com **Colar o link**, também em **Um que já está em execução**.
 
-Por baixo do endereço, **Não consegue ativar lá o Início de sessão remoto?** oferece outras duas formas.
+Por baixo do endereço, **Não consegue ativar lá o Acesso remoto?** oferece outras duas formas.
 Cada uma adiciona um computador que pode fazer o que dizem os interruptores por cima delas (veja [Adicionar um computador que só aceita trabalho](#add-a-computer-that-only-takes-work)).
 
 **Colar um link no Infinitary desse computador**, quando está junto desse computador ou quando se trata de um PC com Windows.
@@ -83,7 +83,7 @@ Quando o seu imediato perguntar onde deve ficar, escolha **Um que já está em e
 Depois, em **O seu imediato está noutro computador**, escolha **Colar o link**, cole-o e prima **Continuar**.
 O Infinitary pergunta uma vez se quer controlar o seu imediato a partir dali; prima **Controlar a partir daqui**.
 
-**Executar lá um comando**, quando pode escrever no Terminal desse computador, mas o Início de sessão remoto está desativado.
+**Executar lá um comando**, quando pode escrever no Terminal desse computador, mas o Acesso remoto está desativado.
 Copie o comando e execute-o uma vez no Terminal do outro computador, com o utilizador que deve executar o trabalho.
 O comando obtém o Infinitary a partir do computador onde está o seu imediato, por isso os dois têm de estar na mesma rede.
 
@@ -139,7 +139,7 @@ A linha de cada navegador diz se as notificações dele estão ativadas e quando
 Nada é enviado enquanto está num computador ou numa página que mostra o seu imediato.
 Num iPhone ou iPad, adicione primeiro a página ao Ecrã principal a partir do menu **Partilhar** do Safari. Depois, emparelhe-a lá com um link novo de **Controlar a partir de um navegador web**.
 
-Para cortar o acesso de um navegador, prima **Remover** na linha dele; qualquer separador que tenha aberto para de imediato.
+Para cortar o acesso de um navegador, prima **Remover** na linha dele; qualquer separador que tenha aberto deixa logo de funcionar.
 
 ## Manter vários imediatos {#keep-several-first-mates}
 
@@ -248,20 +248,20 @@ Um computador em que o Infinitary teve de usar uma palavra-passe para lá pôr a
 Num deles, usa primeiro ações das Definições, como atualizar ou reiniciar.
 Para um passo que nenhuma ação cobre, como ler lá um registo, inicia uma tarefa no computador onde está. Essa tarefa faz só esse passo através do seu SSH e deixa tudo o resto como está.
 
-Um computador Linux ligado que executa o Infinitary a partir de um pacote pode atualizar-se por si, se conseguir executar uma cópia sem desativar a sandbox.
+Um computador Linux ligado que executa o Infinitary a partir de um pacote pode atualizar-se sozinho, se conseguir executar uma cópia sem desativar a sandbox.
 Dispositivos diz então que ele executa uma cópia própria do Infinitary.
 O pacote e o comando `infinitary` ficam na versão instalada; remover o computador apaga a cópia e deixa o pacote.
 Num computador que não consegue manter a sua própria cópia, atualizar o pacote do Ubuntu continua a exigir um clique e a palavra-passe da conta.
 
-## Manter um computador ativo enquanto trabalha {#keep-a-computer-awake-while-it-works}
+## Manter um computador acordado enquanto trabalha {#keep-a-computer-awake-while-it-works}
 
-Enquanto a sua tripulação trabalha num computador, o Infinitary impede que ele entre em repouso por inatividade, desde que esteja ligado à corrente.
+Enquanto a sua tripulação trabalha num computador, o Infinitary impede que ele entre em suspensão por inatividade, desde que esteja ligado à corrente.
 Isto inclui um comando que a sua tripulação tenha deixado em execução em segundo plano, até terminar.
-Com a bateria, entra em repouso como habitualmente.
-O ecrã pode apagar-se na mesma, e fechar a tampa de um portátil continua a pô-lo em repouso.
-A linha de cada computador em Definições → **Dispositivos** diz o que ele faz, como **Fica ativo enquanto trabalha** ou **Entra em repouso como habitualmente: a usar a bateria**, e cita a diretriz permanente que o decidiu, se houver.
-Para mudar isto, diga ao seu imediato, por exemplo, “Deixe o meu MacBook entrar em repouso depois das 22h” ou “Mantenha o Mac mini ativo mesmo com a bateria”, e guarde-o como diretriz permanente.
-Um computador Linux cujo ambiente de trabalho não oferece forma de impedir o repouso, e que não tem `systemd-inhibit`, não pode ser mantido ativo, e a linha dele di-lo.
+A usar a bateria, entra em suspensão como habitualmente.
+O ecrã pode apagar-se na mesma, e fechar a tampa de um portátil continua a pô-lo em suspensão.
+A linha de cada computador em Definições → **Dispositivos** diz o que ele faz, como **Fica acordado enquanto trabalha** ou **Entra em suspensão como habitualmente: a usar a bateria**, e cita a diretriz permanente que o decidiu, se houver.
+Para mudar isto, diga ao seu imediato, por exemplo, “Deixe o meu MacBook entrar em suspensão depois das 22:00” ou “Mantenha o Mac mini acordado mesmo a usar a bateria”, e guarde-o como diretriz permanente.
+Um computador Linux cujo ambiente de trabalho não oferece forma de impedir a suspensão, e que não tem `systemd-inhibit`, não pode ser mantido acordado, e a linha dele di-lo.
 
 ## Deixar as execuções pesadas esperar pela sua vez {#let-heavy-runs-wait-their-turn}
 
@@ -366,7 +366,7 @@ Nada assume por iniciativa própria, e nenhum temporizador decide: só o seu cli
 Abra o Infinitary num computador que possa executar o seu imediato e abra Definições → **Dispositivos**.
 Se esse computador não puder controlar o seu imediato, **Assumir** aparece antes no meio da janela.
 Se a janela dele mostrar outro imediato, **Assumir** aparece na linha do imediato que não pode controlar, no menu no topo da janela e em Definições → **Dispositivos**.
-Em **A controlar**, **Assumir** diz de quando é esta cópia e se o computador do seu imediato avisou que ia entrar em repouso ou que o Infinitary foi encerrado lá.
+Em **A controlar**, **Assumir** diz de quando é esta cópia e se o computador do seu imediato avisou que ia entrar em suspensão ou que o Infinitary foi encerrado lá.
 Também lista cada uma das outras cópias, marcada com **pode ser mais recente** quando pode ter mais alterações.
 Se houver uma cópia mais recente ao alcance, o computador que está a usar vai buscá-la primeiro.
 

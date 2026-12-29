@@ -9,7 +9,7 @@
   "projectFilesFaultInvalid": "{path} tem um valor inválido em {field}.",
   "projectFilesFaultLongKey": {
     "plural": "limit",
-    "one": "{path} tem um nome com mais de {limit} caráter; um nome mais curto funciona.",
+    "one": "{path} tem um nome com mais de {limit} carácter; um nome mais curto funciona.",
     "many": "{path} tem um nome com mais de {limit} caracteres; um nome mais curto funciona.",
     "other": "{path} tem um nome com mais de {limit} caracteres; um nome mais curto funciona."
   },

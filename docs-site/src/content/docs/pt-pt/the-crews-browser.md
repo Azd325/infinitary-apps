@@ -39,7 +39,7 @@ A um site que peça uma chave de acesso, diz que não há nenhuma, para que ofer
 No Linux, isto também se aplica enquanto tem o controlo, por isso um site em que inicia sessão com uma chave de segurança precisa ali da sua outra forma.
 Quando uma página precisa de um início de sessão, de um código ou de um pagamento, o tripulante pede-lho ([abaixo](#when-a-page-needs-you)).
 
-O navegador para quando o tripulante o fecha, quando prime **Parar o navegador**, quando a tarefa se fecha, depois de 30 minutos sem uso e sem ninguém a ver, ou quando o Infinitary é encerrado.
+O navegador termina quando o tripulante o fecha, quando prime **Parar o navegador**, quando a tarefa se fecha, depois de 30 minutos sem uso e sem ninguém a ver, ou quando o Infinitary é encerrado.
 Cada computador executa ao mesmo tempo tantos navegadores de tarefas quantos a memória permite: um por cada 4 GB, no máximo um por processador, e nunca mais de 16.
 Um computador de 16 GB executa quatro, e um de 8 GB executa dois.
 
@@ -86,7 +86,7 @@ Nada mais muda o controlo de mãos: nem um clique na página, um início de sess
 
 Enquanto tem o controlo:
 
-- nada do que faz na página é registado, e o tripulante nunca fica a saber o que a página disse durante o seu tempo, exceto o nome de um site que tentou abrir outra app;
+- nada do que faz na página é registado, e o tripulante nunca fica a saber o que a página disse enquanto teve o controlo, exceto o nome de um site que tentou abrir outra app;
 - pode escrever ou colar um endereço web no campo de endereço, a que chega com um clique ou com ⌥⌘L (Ctrl+Alt+L no Linux e no Windows), e premir Enter para o abrir; nada regista o que lá escreve, por isso um link de início de sessão do seu e-mail nunca precisa de passar por um cartão;
 - um site que não responde por https, ou um link que leva a http simples, oferece **Abrir por http** na linha por baixo do campo de endereço; o seu clique abre esse site por http até devolver o controlo, o campo diz **Não seguro** enquanto lá está, e o tripulante continua a abrir sites só por https;
 - uma página que pede a sua câmara, o microfone, a área de transferência ou notificações pergunta-lhe numa linha por cima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controlo retira o que permitiu;
@@ -148,7 +148,7 @@ Quando prime **Devolver o controlo**, uma pergunta por cima da página quer sabe
 
 Uma regra aplica-se às tarefas de todos os projetos nesse computador.
 Um navegador que usa um site com sessão iniciada só abre assim esse site e as páginas de início de sessão por que passou; qualquer outro site abre sem sessão iniciada.
-Uma tarefa mantém os sites com sessão iniciada que pode usar quando o navegador dela para por si ou a app reinicia, até premir **Parar o navegador** ou a tarefa se fechar.
+Uma tarefa mantém os sites com sessão iniciada que pode usar quando o navegador dela termina sozinho ou a app reinicia, até premir **Parar o navegador** ou a tarefa se fechar.
 Quando inicia sessão por qualquer outro motivo, como depois de premir **Assumir o controlo** por iniciativa sua, a sessão costuma durar só até esse navegador parar.
 A linha por baixo da página diz qual é o caso, como “temporário · mantém as sessões que iniciou até parar”.
 

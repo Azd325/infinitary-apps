@@ -1,5 +1,5 @@
 {
-  "footLabel": "Formal verification",
+  "footLabel": "Verificação formal",
   "footRules": {
     "plural": "count",
     "one": "{count} regra",

@@ -255,7 +255,7 @@
   "knowledgePanelRelationTitle": "{relation}: {title}",
   "knowledgePanelRelationshipClaimed": "A relação que afirma",
   "knowledgePanelResetView": "Repor a vista",
-  "knowledgePanelRetired": "Fora de uso",
+  "knowledgePanelRetired": "Desativada",
   "knowledgePanelRevisionHead": "Versão {revision} · {op} por {by} · {when}",
   "knowledgePanelRevisionLabel": "Versão {revision}",
   "knowledgePanelRevisions": "Versões",

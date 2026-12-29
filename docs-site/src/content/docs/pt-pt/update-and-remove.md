@@ -87,14 +87,14 @@ Uma cópia do Homebrew, Arch, Omarchy ou NixOS segue o canal que o seu pacote in
 
 ## Os seus outros computadores e o seu telemóvel {#your-other-computers-and-your-phone}
 
-Um computador que adicionou atualiza-se a partir do computador onde o seu imediato vive.
+Um computador que adicionou atualiza-se a partir do computador onde está o seu imediato.
 Quando se liga com uma versão mais antiga, recebe automaticamente a versão desse computador.
 O trabalho que tem em curso é guardado primeiro e continua depois.
 Quando não consegue atualizar-se automaticamente, por exemplo quando a atualização pede lá uma palavra-passe, um cartão pergunta-lhe.
 Um computador Ubuntu ou Fedora cujas atualizações se instalam sem palavra-passe, como descrito acima em Linux, atualiza-se automaticamente.
 Até ser atualizado, uma tarefa que precise lá da versão mais recente espera: fica aberta, a Atividade diz uma vez que está à espera da atualização desse computador, e continua automaticamente quando ela estiver feita.
 Em Definições → **Dispositivos**, um computador com outra versão mostra **Igualar** na sua linha.
-Prima-o para pôr esse computador na versão do computador onde o seu imediato vive, seja ela mais recente ou mais antiga.
+Prima-o para pôr esse computador na versão do computador onde está o seu imediato, seja ela mais recente ou mais antiga.
 
 A app aberta num computador que controla o seu imediato segue a mesma versão.
 Quando é mais antiga, obtém essa versão automaticamente e reinicia nela quando ninguém a estiver a usar lá.
@@ -104,15 +104,15 @@ Uma cópia do Homebrew executa a sua atualização do Homebrew quando o Homebrew
 Num PC com Windows, o trabalho mantém a sua própria cópia do Infinitary, separada da app instalada, desde a primeira atualização; a app executa depois o seu instalador, que deixa esse trabalho em execução.
 Quando essa app não consegue atualizar-se automaticamente, como uma cópia de um pacote .deb ou .rpm, que pede uma palavra-passe, a linha dela e um cartão dizem o que fazer lá.
 
-Num computador que controla o seu imediato, as atualizações começam no computador onde o seu imediato vive, já que todos os outros computadores seguem depois a versão dele.
+Num computador que controla o seu imediato, as atualizações começam no computador onde está o seu imediato, já que todos os outros computadores seguem depois a versão dele.
 No fim de Definições → **Geral**, a área de atualização abre com a linha desse computador, marcada **Imediato**: a versão dele, em que ponto está a atualização e quando procurou pela última vez.
 **Procurar atualizações**, ao lado, procura agora para esse computador, tal como **Procurar atualizações** na pesquisa de comandos, **Procurar atualizações…** no menu Infinitary e o botão redondo no canto superior direito.
 Quando ele tem uma atualização pronta, prima **Atualizar** seguido do nome dele.
 O Infinitary procura mais uma vez e depois pergunta primeiro: indica a versão, os computadores que o seguem e o trabalho em curso que termina antes do reinício, e diz que alguém tem de estar junto desse computador se a nova versão não iniciar.
 Enquanto esse trabalho é guardado, **Atualizar mais tarde** deixa a atualização para depois.
 Por baixo, uma linha para cada um dos seus outros computadores mostra a versão e até onde já a seguiu. O computador em que está tem a marca **Este computador**, e um computador que precise de si junto dele oferece **Abrir Dispositivos**.
-No computador em que está, **Canal de atualização** define o canal do computador onde o seu imediato vive, que todos os outros computadores seguem.
-O computador em que está nunca oferece nem instala uma versão mais recente do que a do computador onde o seu imediato vive.
+No computador em que está, **Canal de atualização** define o canal do computador onde está o seu imediato, que todos os outros computadores seguem.
+O computador em que está nunca oferece nem instala uma versão mais recente do que a do computador onde está o seu imediato.
 O seu telemóvel também pode procurar essa atualização e iniciá-la, depois de lhe perguntar.
 Veja [Os seus outros computadores](/pt-pt/your-other-computers/) e [iPhone e iPad](/pt-pt/iphone-and-ipad/).
 
@@ -157,7 +157,7 @@ Para limpar só as tarefas, use **Eliminar dados das tarefas**, a linha acima de
 4. O Infinitary fecha e depois abre no ecrã de boas-vindas, como se tivesse acabado de ser instalado.
 
 Um computador que executa trabalho para outro sai desse outro computador como parte da reposição.
-Num computador que controla o seu imediato, a linha repõe o Infinitary nos dois computadores: nesse e no computador onde o seu imediato vive.
+Num computador que controla o seu imediato, a linha repõe o Infinitary nos dois computadores: nesse e no computador onde está o seu imediato.
 Se esse computador não responder, nada é reposto em nenhum dos dois.
 
 Quando o Infinitary não consegue abrir, ainda o pode repor: veja [O Infinitary não conseguiu iniciar](/pt-pt/troubleshooting/#infinitary-could-not-start).

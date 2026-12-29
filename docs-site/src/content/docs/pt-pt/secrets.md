@@ -335,7 +335,7 @@ Veja [O navegador da tripulação](/pt-pt/the-crews-browser/#signed-in-sites).
 
 ## Quando o seu imediato muda de computador {#when-your-first-mate-moves}
 
-Antes da mudança, verifique se os seus Segredos vão junto. Ao premir **Mudar agora**, confirme uma vez no computador que está a usar.
+Antes da mudança, verifique se os seus Segredos também vão. Ao premir **Mudar agora**, confirme uma vez no computador que está a usar.
 Pode ser o computador que o seu imediato deixa, ou um Mac ou PC com Windows configurado para aprovar usos de segredos. Use o Touch ID ou a sua palavra-passe num Mac, o Windows Hello no Windows, ou a sua palavra-passe no computador Linux que o seu imediato deixa.
 Também pode mudar o seu imediato a partir de outra janela que não possa aprovar. Os seus Segredos ficam onde estão, a menos que o computador de destino já os guarde com a cópia que tem.
 Quando confirma, os seus Segredos viajam selados, para que só o novo computador os possa abrir.

@@ -31,7 +31,7 @@ O Infinitary funciona no seu computador, através das subscrições de IA que j�
 - **O seu registo.**
   Cada tarefa deixa um registo: o que pediu, o que mudou, as provas e o que decidiu.
 
-## Próximos passos {#next}
+## A seguir {#next}
 
 - [Instalar o Infinitary](/pt-pt/install/)
 - [Primeira abertura](/pt-pt/first-launch/)

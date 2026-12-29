@@ -88,7 +88,7 @@ Só prime um botão ou escolhe uma opção quando lhe pede exatamente o que isso
 Quando pede algo que nenhum deles faz, como só uma parte do que um botão faria, ele põe as suas palavras na conversa do cartão. O seu imediato ou o tripulante a quem o cartão pertence age então de acordo com elas, tal como as disse.
 Um botão que espera o seu clique, como o de um merge, precisa do seu sim. O seu imediato ilumina o botão, lê-lho e pergunta se tem a certeza, e só o prime quando disser que sim logo a seguir.
 Qualquer outra coisa pelo meio, como outro cartão que passa para a frente ou uma alteração no cartão, apaga a luz e não prime nada.
-Mesmo assim, alguns botões continuam a depender do seu clique: **Permitir sempre**, **Sim, tornar permanente**, um merge que ultrapassa as regras do ramo, um passo que executa no Terminal, guardar ou trazer segredos, e botões que abrem as Definições.
+Mesmo assim, alguns botões continuam a depender do seu clique: **Permitir sempre**, **Sim, e tornar permanente**, um merge que ultrapassa as regras do ramo, um passo que executa no Terminal, guardar ou trazer segredos, e botões que abrem as Definições.
 Numa chamada a partir de um telemóvel, os botões que abrem as Definições, lhe entregam o navegador de uma tarefa ou decidem um pedido de segredos esperam o seu clique no computador.
 Com os modelos em direto do Gemini e o Nova Sonic, que não marcam onde começam as suas falas, um botão que espera o seu clique continua a depender dele.
 Um cartão que indique pelo título passa para a frente onde quer que esteja, mesmo que o tenha posto de lado ou que apareça dentro do cartão de uma automação.
@@ -126,7 +126,7 @@ A primeira vez, cada voz e ritmo usa alguns segundos de uma chamada; a amostra f
 
 Em Padrão, as chamadas soam como sempre soaram.
 Uma voz sem definição de velocidade recebe nas suas instruções o pedido para manter o ritmo, e uma voz sem definição para o tempo de espera diz isso por baixo da linha dela.
-Uma alteração chega a uma chamada já em curso na pausa seguinte. Também pode pedir ao seu imediato, por exemplo, “a partir de agora, fala um pouco mais devagar nas chamadas”.
+Uma alteração chega a uma chamada já em curso na pausa seguinte. Também pode pedir ao seu imediato, por exemplo, “a partir de agora, fale um pouco mais devagar nas chamadas”.
 Quando o pede numa chamada, o Gemini 4 Live às vezes diz que o vai fazer e não muda nada; com essa voz, defina **Ritmo** nas Definições ou escreva o pedido ao seu imediato.
 Se um fornecedor recusar uma definição, a chamada continua em Padrão e a linha por baixo da voz diz que definição foi recusada.
 
@@ -140,7 +140,7 @@ Durante a chamada:
 
 Prima **Terminar chamada**, ou ⌥⌘C outra vez, para desligar; Esc nunca termina uma chamada.
 Se uma chamada cair ou não conseguir começar, uma linha por baixo da caixa de mensagem diz porquê, com um botão para o que fazer a seguir.
-Prima **Dispensar** para retirar a linha.
+Prima **Fechar** para retirar a linha.
 Com **Mostrar cartões sobre outras apps** ativado em Definições → Teclado, também pode ligar a partir da caixa de mensagem por baixo dos cartões, mesmo sobre um jogo em ecrã inteiro. Essa chamada termina quando os cartões desaparecem. Uma chamada feita na janela do Infinitary continua, e um pequeno indicador no topo do ecrã mostra-a enquanto outra app está à frente. Durante uma chamada, ⌃⇧M (Ctrl+Shift+M no Windows) silencia e reativa o microfone a partir de qualquer app.
 As apps para iPhone, iPad e Android ligam ao seu imediato da mesma forma, através do seu computador ([iPhone e iPad](/pt-pt/iphone-and-ipad/#talk-to-your-first-mate)).
 O que uma chamada envia, e para quem, está em [O que sai do seu computador](/pt-pt/what-leaves-your-computer/#calls-with-your-first-mate).
@@ -196,7 +196,7 @@ O seu imediato vive num só computador.
 O seu telemóvel e os seus outros computadores ligam-se a ele aí.
 Configure-o num computador que fique ligado o máximo de tempo possível.
 
-Quando esse computador está em repouso ou o Infinitary está fechado nele, o seu imediato não pode responder.
+Quando esse computador está em suspensão ou o Infinitary está fechado nele, o seu imediato não pode responder.
 Para abrir o Infinitary quando inicia sessão no computador, ative **Abrir ao iniciar sessão** em Definições → Geral.
 
 Para chegar ao seu imediato a partir de outro lugar, veja [Os seus outros computadores](/pt-pt/your-other-computers/) e [iPhone e iPad](/pt-pt/iphone-and-ipad/).

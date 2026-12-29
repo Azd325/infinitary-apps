@@ -102,7 +102,7 @@ Say which ones to drop.
   Sem ele, uma automação diária ou semanal é executada no fuso horário do computador onde está o seu imediato.
 
 O Infinitary lista cada automação em **Definições → Automação** com o ficheiro e a versão de onde veio.
-Uma automação nova começa como rascunho e só é executada depois de a ativar, como qualquer outra (veja [Ativar](/pt-pt/automation/#turn-it-on)).
+Uma automação nova começa como rascunho e só é executada depois de a ativar, como qualquer outra (veja [Ativá-la](/pt-pt/automation/#turn-it-on)).
 **Configuração** mostra o nome, as horas e a instrução, mas não os edita: mude antes os ficheiros.
 Pode, ainda assim, pô-la em pausa e retomá-la.
 Para a eliminar, remova os dois ficheiros do ramo predefinido.
@@ -110,7 +110,7 @@ Para a eliminar, remova os dois ficheiros do ramo predefinido.
 ## Manuais {#runbooks}
 
 Cada pasta em `runbooks`, como `runbooks/release/`, é um manual do projeto em que o repositório está.
-Escreve-se como qualquer manual que faça (veja [Criar os seus](/pt-pt/runbooks/#make-your-own)): um `runbook.json` cujo `id` é o nome da pasta, e os ficheiros que ele indica.
+Escreve-se como qualquer manual que faça (veja [Criar o seu](/pt-pt/runbooks/#make-your-own)): um `runbook.json` cujo `id` é o nome da pasta, e os ficheiros que ele indica.
 Uma pasta de manual contém no máximo 400 ficheiros e 8 MB.
 Um repositório traz no máximo 20 manuais.
 

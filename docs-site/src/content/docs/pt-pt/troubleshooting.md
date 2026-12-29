@@ -80,10 +80,10 @@ Há tarefas que fazem merge por iniciativa própria e correções abrangidas por
 
 ## Outro computador está fora de alcance {#another-computer-is-out-of-reach}
 
-Uma janela noutro computador diz “Alterações desativadas até” o outro computador “voltar. Pode estar em repouso ou noutra rede.”
+Uma janela noutro computador diz “Alterações desativadas até” o outro computador “voltar. Pode estar em suspensão ou noutra rede.”
 Ou então: “O Infinitary está fechado em” e o nome desse computador.
 
-1. Ative o computador onde está o seu imediato e abra o Infinitary nele.
+1. Tire da suspensão o computador onde está o seu imediato e abra o Infinitary nele.
 2. Ligue os dois computadores à mesma rede, ou à mesma rede privada.
 3. Em Definições → **Dispositivos**, prima **Tentar novamente** na linha dele.
 
@@ -135,7 +135,7 @@ Quando não abre nenhuma janela, saia do Infinitary e execute isto num terminal:
 infinitary reset
 ```
 
-Num Mac, escreva `/Applications/Infinitary.app/Contents/MacOS/Infinitary` em vez de `infinitary`; para um AppImage, escreva o caminho do ficheiro.
+Num Mac, escreva `/Applications/Infinitary.app/Contents/MacOS/Infinitary` em vez de `infinitary`; para uma AppImage, escreva o caminho do ficheiro.
 O seu computador confirma a sua identidade, e o comando responde “O Infinitary foi reposto. Da próxima vez, abre no ecrã de boas-vindas.”
 Enquanto o Infinitary estiver aberto nesse computador, ou quando não confirma, o comando diz que nada foi reposto.
 

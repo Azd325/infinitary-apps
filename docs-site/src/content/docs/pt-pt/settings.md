@@ -7,7 +7,7 @@ Abra as Definições com ⌘, (Ctrl+, no Linux e no Windows), com o botão **Def
 As secções estão listadas à esquerda.
 As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar** sai das Definições.
 
-Também pode pedir ao seu imediato que mude uma definição por si, como “muda para o tema claro” ou “ativa a música ambiente”.
+Também pode pedir ao seu imediato que mude uma definição por si, como “mude para o tema claro” ou “ative a música ambiente”.
 
 Quando um cartão lhe pede que mude uma definição, o botão indica onde essa definição está, como **Definições › Integrações › Comando do Infinitary**, quando para o ponteiro sobre ele ou chega a ele com Tab.
 Ao premi-lo, essa secção abre com a definição à vista e o controlo pronto a usar, e mudá-la continua a ser uma escolha sua.

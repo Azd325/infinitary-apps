@@ -112,7 +112,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | discard | descartar |  |
 | Dock (macOS) | a Dock | Feminine, as Apple writes it in Portugal. |
 | download | descarregar, descarga | Apple's word in Portugal. |
-| Downloads folder | Descargas | The folder macOS and browsers name so in Portugal. |
+| Downloads folder | Descargas | The folder macOS names so in Portugal; Windows and Chrome say "Transferências". |
 | draft | rascunho | As in GitHub's Portuguese docs. |
 | drop (a task) | abandonar | "Abandonada", as the board's lines say. |
 | dropdown (a card question's closed list of options) | lista pendente | A long list of like names, such as projects, on a card. |
@@ -247,7 +247,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | push | push, fazer push | Kept as Git says it: "Fez push do ramo". |
 | Put aside (a card) | Pôr de lado, posto de lado |  |
 | put off (a card, until a time, an event or your word) | adiado |  |
-| put off by you (sub-line under Working) | adiado por si |  |
+| put off by you (sub-line under Working) | adiadas por si |  |
 | queued | na fila | "Enter põe na fila". |
 | Quick answer (a card's mark) | Resposta rápida | The chip on a quick answer's card. |
 | quota, rate limit, usage (avoided) | plafond |  |
@@ -259,7 +259,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | relay (Infinitary's push relay) | retransmissor do Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "nota selada". |
 | released (a task's close) | publicada | Closed through an outside release process. |
 | remote access | acesso remoto | What `disableRemoteAccess` turns off: every connection from or to another device. |
-| Remote Login (macOS's own name) | Início de sessão remoto | macOS's own name in Portugal, in Sharing. |
+| Remote Login (macOS's own name) | Acesso remoto | macOS's own name in Portugal, in Sharing. |
 | remote, origin (avoided) | onde o projeto está |  |
 | Remove / Leave (a device) | Remover / Sair |  |
 | repair (the task repairing a held batch) | reparação | "{key} está a reparar" for the task at work; the change it makes stays correção. |

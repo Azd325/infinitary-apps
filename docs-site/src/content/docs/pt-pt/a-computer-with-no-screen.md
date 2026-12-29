@@ -145,7 +145,7 @@ Volta a iniciar sessão lá nas suas subscrições, e os [Segredos](/pt-pt/secre
 ## Atualizar {#update-it}
 
 Instale o novo pacote da mesma forma que no passo 1.
-O Infinitary de lá deteta a nova versão, para e volta a arrancar nela automaticamente.
+O Infinitary de lá deteta a nova versão, termina e volta a arrancar nela automaticamente.
 
 Para permitir atualizações sem palavra-passe de um pacote do Ubuntu ou do Fedora, escolha **Executar por SSH** ao lado do comando, na linha de atualização do seu imediato.
 Reveja a conta, o endereço e o comando, introduza a palavra-passe de administrador e escolha **Executar comando**.
@@ -185,6 +185,6 @@ O cartão desaparece de todas as janelas assim que os Segredos abrirem.
   `infinitary status` diz porque parou da última vez, e o log indicado por `infinitary start-at-boot` diz o resto.
 - **Uma tarefa está à espera do macOS num Mac que ninguém usa diretamente.**
   O macOS pergunta no ecrã desse Mac, e a tarefa indica a pergunta.
-  Veja [O macOS pergunta sobre ficheiros ou pastas](/pt-pt/troubleshooting/#macos-asks-about-files-or-folders).
+  Veja [O macOS faz perguntas sobre ficheiros ou pastas](/pt-pt/troubleshooting/#macos-asks-about-files-or-folders).
 
 Veja também [Os seus outros computadores](/pt-pt/your-other-computers/) e [Resolução de problemas](/pt-pt/troubleshooting/).

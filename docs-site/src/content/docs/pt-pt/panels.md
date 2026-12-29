@@ -43,7 +43,7 @@ Pode mudar qualquer painel para outro lugar, em qualquer das barras laterais.
   Arraste uma linha para mudar o painel de lugar, ou use o interruptor dela para o ocultar ou mostrar.
   **Repor predefinições** volta a pôr todos os painéis onde começaram.
 - **A pedido.**
-  Diga ao seu imediato onde quer um painel, como “muda Tarefas para a barra lateral esquerda”.
+  Diga ao seu imediato onde quer um painel, como “mude Tarefas para a barra lateral esquerda”.
 
 Um painel que oculte continua na lista das **Definições**, por isso pode voltar a mostrá-lo.
 Quando falta espaço numa barra lateral, os painéis mais próximos do meio são os primeiros a recolher-se.
@@ -65,7 +65,7 @@ A linha passa a dizer em quantos projetos o painel aparece; pare o ponteiro sobr
 Enquanto a janela estiver concentrada noutro projeto, o painel sai da barra lateral e a linha dele diz **Desativado em** esse projeto.
 Escolha um dos projetos do painel, ou **Todos os projetos**, para o trazer de volta ao mesmo lugar.
 Todos os painéis começam em **Todos os projetos**, que os mostra com qualquer filtro.
-Também pode pedir ao seu imediato, por exemplo “mostra Tarefas só no meu projeto do site”.
+Também pode pedir ao seu imediato, por exemplo “mostre Tarefas só no meu projeto do site”.
 Um painel novo que peça sobre alguns dos seus projetos começa só nesses, e a nota dele diz como mudar isso.
 
 ## Remover um painel {#remove-a-panel}
@@ -146,7 +146,7 @@ Nada é atualizado até premir esse botão ou pedir ao seu imediato.
 - A atualização de um manual mostra um cartão com cada ficheiro alterado, antes e depois, e **Atualizar** instala a nova versão.
 - A atualização de um painel entra logo quando o que ele pode ler e fazer se mantém igual; caso contrário, pergunta primeiro num cartão.
 
-Se algo que adicionou for retirado por ser nocivo, a sua cópia para, e um cartão diz porquê.
+Se algo que adicionou for retirado por ser nocivo, a sua cópia deixa de funcionar, e um cartão diz porquê.
 Não faz nada até escolher: **Remover** elimina-a com os dados que guardou, e **Ativar novamente** volta a usar a sua cópia, sem alterações.
 Se for o autor a retirá-lo, ou se já não estiver no repositório do autor, a linha di-lo e a sua cópia continua a funcionar.
 

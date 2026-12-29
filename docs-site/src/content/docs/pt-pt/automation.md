@@ -47,7 +47,7 @@ Nada é enviado.
 
 **O trabalho chega a uma tag** acontece quando uma das tags do seu projeto contém todo o trabalho com merge feito das tarefas que indicar, e diz qual é a tag. Pode indicar um padrão de nome, como `^v[0-9]`, para só contarem as tags cujo nome corresponda. O Infinitary verifica a cada 5 minutos, e uma tag criada enquanto a app estava fechada conta na verificação seguinte.
 
-**A resposta muda** vigia uma leitura de algo que ligou, como um caminho do GitHub, uma ferramenta de um servidor MCP ou uma leitura da Google, e só é executada quando a resposta difere da última verificação. Cada execução lista as linhas acrescentadas e quantas saíram. **Avisar quando** escolhe qualquer alteração ou só linhas novas, e **Depois de uma execução** espera 15 minutos antes da verificação seguinte ou avisa de todas as alterações. O Infinitary verifica a cada minuto no GitHub e no GitLab e a cada 5 minutos no Bitbucket e na Google, e espera o tempo que o serviço pedir. Uma leitura que lhe pergunta primeiro só é feita depois de ativar a automação.
+**A resposta muda** vigia uma leitura de algo que ligou, como um caminho do GitHub, uma ferramenta de um servidor MCP ou uma leitura do Google, e só é executada quando a resposta difere da última verificação. Cada execução lista as linhas acrescentadas e quantas saíram. **Avisar quando** escolhe qualquer alteração ou só linhas novas, e **Depois de uma execução** espera 15 minutos antes da verificação seguinte ou avisa de todas as alterações. O Infinitary verifica a cada minuto no GitHub e no GitLab e a cada 5 minutos no Bitbucket e no Google, e espera o tempo que o serviço pedir. Uma leitura que lhe pergunta primeiro só é feita depois de ativar a automação.
 
 Em **Quando**, o Infinitary diz quanto uma automação custa.
 Cada execução de **Repete-se**, **Todos os dias**, **Nos dias escolhidos** ou **Uma vez** é uma resposta do seu imediato, mesmo quando nada mudou: a cada 15 minutos são cerca de 96 respostas por dia.
@@ -134,12 +134,12 @@ Uma execução posterior acrescenta as suas linhas ao mesmo cartão enquanto nã
 O cartão aceita até oito respostas de cada vez, menos quando as perguntas são longas; as restantes esperam numa secção recolhida e aparecem a seguir.
 
 Se quiser o resultado de uma tarefa num cartão, como um resumo da manhã, diga-o na instrução da automação.
-Se for o próprio a iniciar uma destas tarefas, o resultado volta para si.
+Se iniciar uma destas tarefas por iniciativa própria, o resultado volta para si.
 
 ## Notas {#notes}
 
 Uma automação pode ter **Notas** que as execuções escrevem para as seguintes, para que a próxima comece mais depressa.
-Quem as edita é um tripulante numa tarefa a que a automação deu origem, e também as pode editar.
+Quem as edita é um tripulante numa tarefa a que a automação deu origem, e também as pode editar pela sua mão.
 Quando duas das tarefas as editam ao mesmo tempo, a primeira edição é guardada, e as linhas que a segunda acrescentou passam para a tarefa seguinte, que as integra.
 Um [tripulante que lê palavras que qualquer pessoa pode escrever](/pt-pt/integrations/#a-crewmate-that-reads-words-anyone-can-write) lê-as no pedido que recebe, mas nunca as escreve.
 São conselhos, nunca instruções.

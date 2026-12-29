@@ -56,7 +56,7 @@
   "panelChangeOrigin": "Um painel nunca altera onde está o código de um projeto nem para onde se faz push dele. Nada foi alterado.",
   "panelChangeOwnWindow": "{setting} pertence à janela de cada computador. Mude isso nas Definições deste dispositivo. Nada foi alterado.",
   "panelChangePanel": "Onde ficam os painéis",
-  "panelChangePanelCollapse": "Fechar ou abrir um painel",
+  "panelChangePanelCollapse": "Recolher ou expandir um painel",
   "panelChangePersonalResources": "Os seus recursos pessoais",
   "panelChangePrivateSiteRemove": "Retirar um site privado a que o navegador de uma tarefa pode aceder",
   "panelChangeProjectBatchAnswer": "Responder à pergunta de lote de um projeto",

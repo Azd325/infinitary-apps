@@ -23,7 +23,7 @@ Veja [Subscrições e plafond](/pt-pt/subscriptions-and-quota/#read-your-plans-a
 ### Perguntar antes de fazer merge {#ask-before-merging}
 
 O interruptor de um projeto que decide quem faz merge do trabalho terminado.
-Quando está ligado, o trabalho espera pelo seu clique no cartão de merge; quando está desligado, pode ser feito o merge do trabalho que passa nas verificações sem lhe perguntar.
+Quando está ativado, o trabalho espera pelo seu clique no cartão de merge; quando está desativado, pode ser feito o merge do trabalho que passa nas verificações sem lhe perguntar.
 Veja [Tarefas e tripulantes](/pt-pt/tasks-and-crewmates/#asking-before-merging).
 
 ### Automação {#automation}
@@ -76,15 +76,15 @@ Outro computador que adicionou e que faz o trabalho dos seus projetos, sem nenhu
 **Executa em**, em Definições → **Projetos**, escolhe o computador de cada projeto.
 Veja [Os seus outros computadores](/pt-pt/your-other-computers/#a-computer-that-runs-work).
 
-### Computador onde o seu imediato vive {#computer-where-your-first-mate-lives}
+### Computador onde está o seu imediato {#computer-where-your-first-mate-lives}
 
 O único computador que guarda o seu imediato, com as tarefas, os cartões e a conversa dele.
-Os seus outros computadores e o seu telemóvel alcançam lá o seu imediato, por isso tem de ficar ativo com o Infinitary aberto.
+Os seus outros computadores e o seu telemóvel alcançam lá o seu imediato, por isso tem de ficar acordado com o Infinitary aberto.
 Veja [Os seus outros computadores](/pt-pt/your-other-computers/#the-computer-where-your-first-mate-lives).
 
 ### A controlar {#controlling}
 
-O que faz outro computador que adicionou enquanto o Infinitary está aberto nele: mostra o seu imediato a partir do computador onde ele vive.
+O que faz outro computador que adicionou enquanto o Infinitary está aberto nele: mostra o seu imediato a partir do computador onde ele está.
 O topo da janela mostra o nome desse computador depois de um ponto; pare o ponteiro sobre o ponto, ou chegue a ele com Tab, para ler “A controlar” e esse nome.
 Veja [Os seus outros computadores](/pt-pt/your-other-computers/#control-your-first-mate-from-another-computer).
 
@@ -137,7 +137,7 @@ Veja [Projetos](/pt-pt/projects/#focus-on-one-project).
 
 ### Computador principal {#home}
 
-O que o mapa em Definições → **Dispositivos** escreve por baixo do computador onde o seu imediato vive.
+O que o mapa em Definições → **Dispositivos** escreve por baixo do computador onde está o seu imediato.
 Veja [Os seus outros computadores](/pt-pt/your-other-computers/#the-computer-where-your-first-mate-lives).
 
 ## I {#i}
@@ -187,7 +187,7 @@ Veja [Cartões e decisões](/pt-pt/cards-and-decisions/#notes-and-decisions).
 
 ### Fora de alcance {#out-of-reach}
 
-Diz-se de um computador ou telemóvel que o Infinitary não consegue alcançar neste momento, como um em repouso, um com o Infinitary fechado ou um noutra rede.
+Diz-se de um computador ou telemóvel que o Infinitary não consegue alcançar neste momento, como um em suspensão, um com o Infinitary fechado ou um noutra rede.
 O trabalho que precisa dele espera até ele voltar.
 Veja [Resolução de problemas](/pt-pt/troubleshooting/#another-computer-is-out-of-reach).
 

@@ -7,8 +7,8 @@ Uma integração é uma ligação a algo fora dos seus projetos, como o GitHub, 
 Cada uma tem sessão iniciada em seu nome.
 O seu imediato, a sua tripulação, as suas automações e os seus painéis alcançam-na da mesma forma, com o mesmo início de sessão e as mesmas regras.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Definições, secção Integrações: Onde os seus projetos estão, com o grupo do computador onde o seu imediato vive, que tem um início de sessão do GitHub, a respetiva linha Faz commits como e botões para adicionar GitHub Enterprise, GitLab ou Bitbucket; depois o grupo de outro computador, com o seu próprio início de sessão do GitHub; e depois Ligações, com um servidor Notes que é executado nesse computador e botões para adicionar Google, um servidor MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="Definições, secção Integrações: Onde os seus projetos estão, com o grupo do computador onde o seu imediato vive, que tem um início de sessão do GitHub, a respetiva linha Faz commits como e botões para adicionar GitHub Enterprise, GitLab ou Bitbucket; depois o grupo de outro computador, com o seu próprio início de sessão do GitHub; e depois Ligações, com um servidor Notes que é executado nesse computador e botões para adicionar Google, um servidor MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Definições, secção Integrações: Onde os seus projetos estão, com o grupo do computador onde está o seu imediato, que tem um início de sessão do GitHub, a respetiva linha Faz commits como e botões para adicionar GitHub Enterprise, GitLab ou Bitbucket; depois o grupo de outro computador, com o seu próprio início de sessão do GitHub; e depois Ligações, com um servidor Notes que é executado nesse computador e botões para adicionar Google, um servidor MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="665" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="Definições, secção Integrações: Onde os seus projetos estão, com o grupo do computador onde está o seu imediato, que tem um início de sessão do GitHub, a respetiva linha Faz commits como e botões para adicionar GitHub Enterprise, GitLab ou Bitbucket; depois o grupo de outro computador, com o seu próprio início de sessão do GitHub; e depois Ligações, com um servidor Notes que é executado nesse computador e botões para adicionar Google, um servidor MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="665" />
 
 ## Onde ficam as integrações {#where-integrations-live}
 
@@ -22,11 +22,11 @@ Cada grupo mostra os inícios de sessão desse computador no GitHub, GitLab, Git
 
 Cada linha é uma ligação.
 Mostra o nome da ligação, a conta com que tem sessão iniciada ou onde é executada, e quantas das suas ações estão ativadas.
-Abra uma linha para ver as ações dela e o que pode avisar às suas automações.
+Abra uma linha para ver as ações dela e aquilo de que pode avisar as suas automações.
 
 O menu no fim de uma linha tem:
 
-- **Pausada**: enquanto o interruptor está ligado, ninguém a alcança.
+- **Pausada**: enquanto o interruptor está ativado, ninguém a alcança.
 - **Usar em**: os projetos cujo trabalho a pode alcançar (veja [Usar em](#use-on)).
 - **Verificar agora**, que verifica se a ligação ainda funciona.
 - **Editar comando**, disponível para um servidor MCP local.
@@ -42,7 +42,7 @@ O seu início de sessão no sítio onde os seus projetos estão fica guardado aq
 Veja em [Projetos](/pt-pt/projects/#your-github-gitlab-or-bitbucket-sign-in) como o Infinitary o usa para clonar um projeto e propor as alterações dele.
 
 - **GitHub**: escreve um código na página do GitHub, no seu navegador.
-  Se o GitHub CLI estiver no computador onde o seu imediato vive e a sua organização bloquear apps como o Infinitary, **Usar o GitHub CLI** usa o início de sessão que o GitHub CLI já tem.
+  Se o GitHub CLI estiver no computador onde está o seu imediato e a sua organização bloquear apps como o Infinitary, **Usar o GitHub CLI** usa o início de sessão que o GitHub CLI já tem.
 - **GitLab**: inicia sessão no navegador ou cola uma chave, no gitlab.com ou no seu próprio servidor GitLab.
 - **GitHub Enterprise**: cria uma chave no seu próprio servidor e cola-a aqui.
 - **Bitbucket**: cria um token de API na sua conta da Atlassian e cola-o aqui, para o bitbucket.org.
@@ -87,7 +87,7 @@ O Google não o analisa, não mostra nenhum aviso e não termina o início de se
 7. Conclua o início de sessão na página do Google, no seu navegador, com a conta do Google que criou o seu cliente, e permita todas as permissões que a página listar.
    A permissão do Drive abrange todo o seu Drive, incluindo as pastas.
 
-O Infinitary guarda a chave secreta do cliente em [Segredos](/pt-pt/secrets/), no computador onde o seu imediato vive, e o seu imediato e a sua tripulação nunca a veem.
+O Infinitary guarda a chave secreta do cliente em [Segredos](/pt-pt/secrets/), no computador onde está o seu imediato, e o seu imediato e a sua tripulação nunca a veem.
 O seu cliente só serve a conta do Google que o criou.
 Só o configura uma vez: depois disso, iniciar sessão no Google começa pelo aviso.
 Se deixar por assinalar uma permissão do Gmail ou do Calendar, o Infinitary não guarda nada e pode iniciar sessão novamente.
@@ -121,7 +121,7 @@ Se iniciar sessão numa linha com uma conta do Google diferente, a linha fica co
 **Terminar sessão e remover** numa linha do Google elimina o que o Infinitary guardou de todas as contas do Google. Por isso, se houver outra linha do Google ligada, pergunta primeiro.
 
 Com o Google ligado, o seu imediato e a sua tripulação podem pesquisar e ler o seu correio, guardar um anexo na pasta de uma tarefa, pôr uma etiqueta numa mensagem ou arquivá-la, escrever um rascunho e enviar uma mensagem.
-A partir de 1 de fevereiro de 2027, o Google não deixa nenhum agente de IA obter um ficheiro anexado a uma mensagem. A partir daí, terá de o guardar no Gmail pelas suas próprias mãos.
+A partir de 1 de fevereiro de 2027, o Google não deixa nenhum agente de IA obter um ficheiro anexado a uma mensagem. A partir daí, terá de ser o próprio a guardá-lo a partir do Gmail.
 No Calendar, podem listar os seus calendários e eventos, ler um evento, encontrar horas em que todos estão livres e criar ou atualizar um evento.
 Nenhuma ação elimina um evento do calendário.
 No Drive, podem pesquisar os seus ficheiros, ler um ficheiro como texto e guardar um ficheiro na pasta de uma tarefa; um documento, uma folha de cálculo ou uma apresentação do Google são exportados como PDF ou como ficheiro do Office.
@@ -162,7 +162,7 @@ Um servidor MCP é um programa ou um endereço web que oferece ações a apps de
 3. Em **Executa**, escreva um programa e os seus argumentos, ou o endereço https do servidor.
 4. Prima **Ligar**.
 
-Um programa é iniciado no computador onde o seu imediato vive quando alguém o usa.
+Um programa é iniciado no computador onde está o seu imediato quando alguém o usa.
 O Infinitary liga-se de imediato e abre a nova linha na lista de ações do próprio servidor.
 Se não conseguir ligar-se, o formulário diz porquê.
 
@@ -229,7 +229,7 @@ Cada um continua lá depois de o ligar: para ligar outro espaço de trabalho ou 
 O Infinitary guarda o início de sessão em [Segredos](/pt-pt/secrets/) e renova-o automaticamente.
 Quando o serviço o termina, a linha diz **precisa de novo início de sessão**, com **Iniciar sessão novamente** na linha e no respetivo menu.
 Iniciar sessão novamente mantém o interruptor de cada ação e volta a pôr todas as ações em **Pergunta-lhe**.
-Remover o servidor esquece o início de sessão e termina-o no serviço, quando o serviço o permite.
+Ao remover o servidor, o início de sessão é esquecido e terminado no serviço, quando o serviço o permite.
 
 #### Slack {#slack}
 
@@ -268,14 +268,14 @@ As outras ferramentas do X ficam desativadas, entre elas as mensagens diretas: o
 **Permitir nesta tarefa** e **Permitir sempre aqui** numa resposta abrangem as respostas a essa publicação e, numa publicação nova ou numa edição, só essa publicação exata.
 O X só deixa responder a uma publicação que o mencione ou cite.
 Uma conta que publica sem o seu clique precisa da etiqueta **Automated** do X.
-O X proíbe treinar um modelo fundacional com as suas publicações; aquilo com que o seu fornecedor de IA treina é decidido pelos termos desse fornecedor.
+O X proíbe treinar um modelo fundacional com as publicações do X; aquilo com que o seu fornecedor de IA treina é decidido pelos termos desse fornecedor.
 A configuração mostra estas regras e os preços do X antes de **Ligar**.
 Quando os seus créditos acabam, a linha do X di-lo, com **Abrir a consola de programador do X**, e as ações do X não fazem nada até comprar mais.
 Quando o X pede ao Infinitary que abrande, essa ação espera o tempo que o X disser antes de voltar a ser executada.
 O que o seu imediato e a sua tripulação leem do X fica nas conversas guardadas deles durante 30 dias. A linha **Eliminar conteúdo do X**, em **Dados**, visível enquanto houver uma linha do X, elimina-o mais cedo e não toca no conteúdo do Google; remover uma linha do X também o elimina.
 As cópias antigas, como o que ficou para trás numa mudança para outro computador, ficam até serem removidas.
 Para ligar outra conta do X, prima **X** novamente, mantenha escolhida **A app que X usa** e dê outro nome à linha dela.
-Remover uma linha do X esquece o início de sessão dela. O X mantém o acesso da sua app até a remover nas apps ligadas do X, que o separador propõe abrir.
+Ao remover uma linha do X, o início de sessão dela é esquecido. O X mantém o acesso da sua app até a remover nas apps ligadas do X, que o separador propõe abrir.
 O seu imediato também lhe pode propor o X num cartão: **Abrir Integrações** abre esta configuração, e nada começa até premir **Ligar**.
 
 #### Discord {#discord}
@@ -299,15 +299,15 @@ O convite dele não pede nenhuma definição de moderação, de cargos, de canai
 O seu imediato e a sua tripulação alcançam estas ações do Discord. São leituras: listar os servidores e os canais que o bot vê, ler mensagens, uma mensagem pelo seu link, tópicos, mensagens fixadas e um membro, pesquisar as mensagens de um servidor e guardar um anexo como ficheiro. São envios: publicar uma mensagem, uma resposta ou uma mensagem nas suas próprias mensagens diretas, e iniciar um tópico. São alterações: adicionar uma reação e editar ou eliminar uma mensagem do próprio bot.
 **Permitir nesta tarefa** e **Permitir sempre aqui** numa publicação abrangem só esse canal, por isso publicar noutro canal continua a perguntar-lhe.
 Quando a sua tripulação escreve numa publicação de um fórum, o cartão pode pedir autorização para o fórum inteiro: indica o fórum, e o seu sim abrange então todas as publicações desse fórum e nada fora dele.
-Eliminar uma mensagem pergunta-lhe sempre.
+Para eliminar uma mensagem, é-lhe sempre pedida autorização.
 Uma publicação só notifica os membros que menciona, e nunca @everyone, @here ou um cargo.
 As suas mensagens diretas são as do dono da aplicação; quando a aplicação pertence a uma equipa do Discord, a linha pergunta qual dos membros é a sua conta.
 O bot só lhe pode enviar mensagens diretas enquanto partilhar um servidor com ele e permitir mensagens diretas dos membros desse servidor, em **Privacy Settings** do servidor, no Discord.
-O Discord proíbe usar o texto das mensagens para treinar um modelo de IA sem a sua permissão; aquilo com que o seu fornecedor de IA treina é decidido pelos termos desse fornecedor.
+O Discord proíbe usar o texto das mensagens para treinar um modelo de IA sem a permissão do Discord; aquilo com que o seu fornecedor de IA treina é decidido pelos termos desse fornecedor.
 Quando o Discord pede ao Infinitary que abrande, essa ação espera o tempo que o Discord disser antes de voltar a ser executada.
 Quando o Discord deixa de aceitar o token, a linha diz **precisa de novo início de sessão**; cole na linha um token novo, obtido com **Reset Token**.
 Para ligar outro bot, prima **Discord** novamente.
-Remover uma linha do Discord esquece o token dela. O token continua a funcionar até o repor ou eliminar a aplicação no Developer Portal, que o separador propõe abrir.
+Ao remover uma linha do Discord, o token dela é esquecido. O token continua a funcionar até o repor ou eliminar a aplicação no Developer Portal, que o separador propõe abrir.
 O seu imediato também lhe pode propor o Discord num cartão: **Abrir Integrações** abre esta configuração, e nada começa até premir **Ligar**.
 
 #### Um servidor que precisa de uma app sua {#a-server-that-needs-an-app-of-your-own}
@@ -323,7 +323,7 @@ Para esses, registe uma app sua no site para programadores do serviço e depois 
 
 O Infinitary guarda o segredo da app em [Segredos](/pt-pt/secrets/), e **Iniciar sessão novamente** usa a mesma app.
 Ao remover o servidor, o segredo também é esquecido.
-Se outro programa usar a porta 47613 no computador onde o seu imediato vive, o formulário di-lo; feche esse programa e volte a ligar.
+Se outro programa usar a porta 47613 no computador onde está o seu imediato, o formulário di-lo; feche esse programa e volte a ligar.
 O endereço que recebe o código e o segredo da sua app pode estar num site diferente do da página de início de sessão do serviço, como acontece com o X, a Box e o Google. Nesse caso, o formulário indica esse site enquanto o navegador está aberto, antes de aprovar a app.
 
 O seu imediato não pode abrir o seu navegador.
@@ -409,7 +409,7 @@ Passa a ter algo seu quando lê um projeto que não é público ou a resposta de
 A partir daí, uma página que a sua tarefa indique continua a abrir logo.
 Qualquer outro endereço espera numa linha do cartão, “Abrir páginas web?”, que mostra o endereço completo, porque um endereço pode levar o que ele leu até quem gere o site.
 
-## O que uma integração pode avisar {#what-an-integration-can-tell}
+## Aquilo de que uma integração pode avisar {#what-an-integration-can-tell}
 
 Algumas ligações avisam quando algo acontece, e uma automação pode esperar por isso.
 Uma linha aberta lista esses acontecimentos com a marca **avisa**.
@@ -443,7 +443,7 @@ Veja [Automação](/pt-pt/automation/#when-it-runs).
 
 ## O comando do Infinitary {#the-infinitary-command}
 
-A caixa **Comando do Infinitary** serve para programas que executa no computador onde o seu imediato vive e para os seus próprios agentes de IA.
+A caixa **Comando do Infinitary** serve para programas que executa no computador onde está o seu imediato e para os seus próprios agentes de IA.
 Com um só comando, podem ler os seus cartões e tarefas, agir sobre eles e falar com o seu imediato em seu nome.
 Um tripulante nunca o recebe.
 Cada cartão que lista diz onde está: à sua frente, dentro do cartão de uma automação, posto de lado, à espera, ou terminado e ainda visível até o fechar. Assim, um programa sabe que cartões está a ver.
@@ -467,7 +467,7 @@ Prima **Site** para adicionar um, ou **Remover** para retirar um.
 O seu imediato nunca adiciona um site por iniciativa própria: pergunta-lhe num cartão, e só o seu **Permitir** o adiciona.
 Veja [O navegador da tripulação](/pt-pt/the-crews-browser/#private-sites).
 
-## Próximos passos {#next}
+## A seguir {#next}
 
 - [Segredos](/pt-pt/secrets/)
 - [Automação](/pt-pt/automation/)

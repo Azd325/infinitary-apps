@@ -11,7 +11,7 @@
   "automationDaysWeekends": "Nos fins de semana",
   "automationEventsSkipped": "Eventos ignorados",
   "automationKeptOffer": "A automação passa a responder a “{offer}” com “{choice}”, sem cartão - {rule}",
-  "automationLooksFailing": "Todas as procuras de novos eventos falham desde {since}, por isso nada de novo chega ao seu imediato. A automação volta a funcionar por si assim que uma procura resultar.",
+  "automationLooksFailing": "Todas as procuras de novos eventos falham desde {since}, por isso nada de novo chega ao seu imediato. A automação volta a funcionar sozinha assim que uma procura resultar.",
   "automationLooksFailingAnswer": "A resposta mais recente: {reason}",
   "automationNotesCarried": "As notas da automação “{rule}” mudaram depois de terem sido entregues a esta tarefa; as linhas que ela acrescentou e que faltam nas notas mais recentes vão para a próxima tarefa dessa automação",
   "automationPanelActiveCount": {

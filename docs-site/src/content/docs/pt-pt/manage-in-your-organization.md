@@ -14,15 +14,15 @@ Cada definição é um interruptor: `true` desativa a parte correspondente, e `f
 | Chave | O que `true` desativa |
 | --- | --- |
 | `disableBrowser` | O navegador da tripulação. Nenhuma tarefa abre uma página web num navegador próprio, e as tarefas não têm o separador **Navegador**. Um navegador que já esteja aberto é fechado. |
-| `disableRemoteAccess` | Todas as ligações de ou para outro dispositivo. Telemóveis, tablets e outros computadores não podem emparelhar-se nem ligar-se. Também param o Tailscale integrado, as ligações por SSH, as cópias do imediato guardadas noutro computador e as notificações no telemóvel. Só a janela e a linha de comando do próprio computador gerido alcançam o seu imediato. |
+| `disableRemoteAccess` | Todas as ligações de ou para outro dispositivo. Telemóveis, tablets e outros computadores não podem emparelhar-se nem ligar-se. Também param o Tailscale integrado, as ligações por SSH, as cópias do imediato guardadas noutro computador e as notificações no telemóvel. Só a janela e a linha de comandos do próprio computador gerido alcançam o seu imediato. |
 | `disableDiagnostics` | O Diagnóstico. O Infinitary não guarda nem envia dados de Diagnóstico do computador gerido nem dos telemóveis emparelhados com ele, e esquece o ID de instalação e os eventos à espera de envio. |
 | `disableCardSharing` | A partilha de cartões como links. Nenhum cartão oferece **Partilhar**, e os links abertos continuam na lista das Definições, para os copiar ou terminar. |
 | `disableUsageConnection` | Os relatórios de utilização próprios da pessoa. Não é possível adicionar nem editar nenhuma ligação de relatórios nas Definições, e uma que já esteja guardada não envia nada, embora **Remover** continue disponível. Uma configuração de relatórios da empresa nas definições geridas do Claude Code não é esta ligação e continua a enviar relatórios. |
 | `disableSecretsWithoutAsking` | **Sempre permitido** para os segredos guardados. Definições → **Segredos** mostra a opção desativada, o cartão de um segredo não oferece **Permitir sempre**, e cada segredo que estava em “Sempre permitido” volta a perguntar antes de cada uso. A definição continua guardada e volta a aplicar-se quando a política for retirada. |
 
 Cada computador lê a sua própria política.
-Quando uma tarefa é executada noutro dos computadores da pessoa, segue a mais restritiva das políticas dos dois computadores. Assim, uma política no computador onde o imediato vive também se aplica ao trabalho que ele envia para outro lado.
-O Diagnóstico, a ligação de relatórios de utilização e os cartões partilhados só enviam dados do computador onde o imediato vive, por isso é aí que se aplicam `disableDiagnostics`, `disableUsageConnection` e `disableCardSharing`.
+Quando uma tarefa é executada noutro dos computadores da pessoa, segue a mais restritiva das políticas dos dois computadores. Assim, uma política no computador onde está o imediato também se aplica ao trabalho que ele envia para outro lado.
+O Diagnóstico, a ligação de relatórios de utilização e os cartões partilhados só enviam dados do computador onde está o imediato, por isso é aí que se aplicam `disableDiagnostics`, `disableUsageConnection` e `disableCardSharing`.
 É também nesse computador que os Segredos decidem cada uso, por isso `disableSecretsWithoutAsking` aplica-se aí.
 
 Uma versão do Infinitary que não conheça uma chave mostra-a nas Definições e não desativa nada por causa dela.
@@ -56,7 +56,7 @@ Há mais um interruptor, `requireLocalApproval`, que mantém o acesso remoto ati
 Num computador cuja própria política o defina como `true`, nenhum outro dispositivo controla o Infinitary enquanto a pessoa que está junto desse computador não autorizar:
 
 - o imediato de outro computador, quando quer abrir aí uma conversa da tripulação, enviar-lhe mensagens, copiar um ficheiro dela ou atualizar aí o Infinitary;
-- uma janela noutro computador, ou um telemóvel ou tablet, que controle o imediato que vive aí.
+- uma janela noutro computador, ou um telemóvel ou tablet, que controle o imediato que aí está.
 
 A pessoa responde na janela do Infinitary nesse computador ou numa notificação do sistema com **Permitir** e **Agora não**. Num computador sem ecrã, responde com `work allow` e `work end` num terminal.
 Para permitir que uma janela ou um telemóvel controle um imediato sem ecrã, execute `infinitary allow` num terminal no computador do imediato.
@@ -139,11 +139,11 @@ São executados antes dos hooks próprios de cada pessoa, em todas as ações qu
 Cada evento contém grupos de hooks, e o `matcher` de cada grupo indica as ações que abrange em todos os modelos, como `Bash` para comandos de shell ou `Edit|Write` para edições e ficheiros novos.
 Todos os tripulantes chamam as ferramentas do próprio Infinitary, como os relatórios e os cartões, através de comandos de shell como `infinitary-task-axi report`, por isso um hook de `Bash` também vê essas chamadas. Um hook de proteção que recuse comandos que não conhece tem de as deixar passar, ou a tripulação não consegue enviar relatórios.
 O Infinitary executa hooks `command` em `PreToolUse`, antes de uma ação, e em `PostToolUse`, depois dela. As Definições mostram como não executado um hook de qualquer outro evento ou tipo.
-Um hook responde como no Claude Code. Antes de uma ação, o código de saída 2 ou `deny` para-a, e `ask` suspende-a à espera do sim da pessoa. Depois de uma ação, o código de saída 2 ou `block` faz falhar o resultado dela.
-Um hook que não consiga arrancar, ou que ultrapasse o seu `timeout` em segundos (60 quando omitido), para a ação ou, se já for depois dela, faz falhar o resultado.
+Um hook responde como no Claude Code. Antes de uma ação, o código de saída 2 ou `deny` impede-a, e `ask` suspende-a à espera do sim da pessoa. Depois de uma ação, o código de saída 2 ou `block` faz falhar o resultado dela.
+Um hook que não consiga arrancar, ou que ultrapasse o seu `timeout` em segundos (60 quando omitido), impede a ação ou, se já for depois dela, faz falhar o resultado.
 
 Instale cada programa que um hook executa num caminho absoluto, numa pasta onde só os administradores possam escrever, porque quem pode alterar o programa decide o que o hook faz.
-Um hook que o Infinitary não consiga executar tal como está escrito para todas as ações que abrange, para que um erro nunca deixe passar uma ação. É o caso de um programa ou script indicado sem o caminho absoluto, um ficheiro da pasta do projeto, um `matcher` que não é uma expressão regular ou um `timeout` que não está entre 1 e 600 segundos.
+Um hook que o Infinitary não consiga executar tal como está escrito impede todas as ações que abrange, para que um erro nunca deixe passar uma ação. É o caso de um programa ou script indicado sem o caminho absoluto, um ficheiro da pasta do projeto, um `matcher` que não é uma expressão regular ou um `timeout` que não está entre 1 e 600 segundos.
 O Infinitary não lê o filtro `if` do Claude Code, por isso um hook que o tenha é executado em todas as ações que o seu `matcher` abrange.
 
 Os hooks de todos os locais são reunidos, e cada hook é executado uma vez, por muitos que sejam os locais que o indicam.
@@ -152,7 +152,7 @@ Quando uma tarefa é executada noutro dos computadores da pessoa, os hooks da po
 No Claude, um hook que também esteja nas definições geridas do próprio Claude Code fica a cargo do Claude Code. Este executa-o uma vez, segundo as suas próprias regras, a par dos hooks da pessoa e não antes deles.
 
 Cada exemplo traz as duas chaves. No perfil do Mac, elimine as duas linhas do comentário à volta delas. No Windows, ative **Run your organization's hooks**, com os hooks como texto JSON numa só linha, e **Run only your organization's hooks**. Com ficheiros, adicione `hooks.json` a `managed-policy.d`.
-Substitua o comando do exemplo pelo caminho do programa que instalou, porque, enquanto não houver lá um programa, o hook de exemplo para todos os comandos de shell.
+Substitua o comando do exemplo pelo caminho do programa que instalou, porque, enquanto não houver lá um programa, o hook de exemplo impede todos os comandos de shell.
 
 ## Permitir só alguns servidores MCP {#allow-only-some-mcp-servers}
 
@@ -179,7 +179,7 @@ Uma ferramenta recusada por qualquer local fica recusada.
 O nome de uma ferramenta também pode conter `*`, por isso `delete_*` recusa todas as ferramentas cujo nome comece por `delete_`.
 O Notion, o Linear, a Atlassian, o Slack e os serviços da Google também se ligam através de servidores MCP, reconhecidos por endereços como `https://mcp.slack.com/mcp` e `https://gmailmcp.googleapis.com/mcp/v1`.
 Enquanto `allowedMcpServers` estiver definida, é recusado qualquer comando que defina `PATH` ou uma variável que carregue outro código, como `NODE_OPTIONS`, `LD_PRELOAD` ou `DYLD_INSERT_LIBRARIES`. Assim, um comando da lista executa só o seu próprio programa.
-Um servidor que a lista deixa de fora não pode ser adicionado. Um que tenha sido adicionado antes para e mostra **Bloqueado pela sua organização**, mantendo as chaves e o início de sessão, até a pessoa o remover ou a lista o permitir.
+Um servidor que a lista deixa de fora não pode ser adicionado. Um que tenha sido adicionado antes deixa de funcionar e mostra **Bloqueado pela sua organização**, mantendo as chaves e o início de sessão, até a pessoa o remover ou a lista o permitir.
 A linha do Google mostra **Bloqueado pela sua organização** quando a lista não permite nenhum dos serviços da Google, e o início de sessão é mantido. Enquanto a lista permitir alguns, as ações da tripulação nos outros são recusadas.
 No Windows, escreva cada entrada como texto JSON numa linha própria, como `{"serverUrl":"https://mcp.notion.com/*"}`.
 O Infinitary lê só estas chaves: `allowedMcpServers` e `deniedMcpServers` nas definições geridas do Claude Code limitam o Claude Code, não o Infinitary.
@@ -209,7 +209,7 @@ Um início de sessão do Google sem o Drive alcança só o Gmail e o Calendar, e
 
 `restrictLoopbackMcp` definida como `true` limita um servidor MCP no computador gerido a um endereço escrito com `localhost` ou `127.0.0.1` e uma porta de 1024 a 65535, como `http://localhost:3000/mcp`.
 Qualquer outra forma de escrever um endereço nesse computador é recusada antes de se estabelecer qualquer ligação: `[::1]`, outro endereço `127.`, `0.0.0.0`, outro nome desse computador, um endereço sem porta e uma porta abaixo de 1024.
-Um servidor adicionado antes com um endereço desses continua na lista com **Remover**, mas não arranca. Um que já esteja em execução para, até a pessoa o remover ou a chave ser retirada.
+Um servidor adicionado antes com um endereço desses continua na lista com **Remover**, mas não arranca. Um que já esteja em execução deixa de funcionar, até a pessoa o remover ou a chave ser retirada.
 Uma página de início de sessão nesse computador indicada por um servidor segue a mesma regra.
 Um servidor que o Infinitary inicia como programa não é alcançado por um endereço, por isso esta chave não o afeta; é `allowedMcpServers` que o limita.
 Os pontos de escuta do próprio Infinitary nesse computador, como aquele a que um início de sessão regressa, não são servidores MCP e ficam como estão.
@@ -226,13 +226,13 @@ Há mais três interruptores, que decidem o que um tripulante lê além da sua t
 
 Uma conversa da tripulação lê estas chaves quando abre. Por isso, uma alteração aplica-se a partir do próximo início de uma tarefa, e uma conversa já aberta mantém o que leu.
 Uma tarefa segue-as em todos os computadores em que é executada. Um computador que execute trabalho com `disablePersonalResources` não lê nenhum dos recursos da pessoa, nem a cópia enviada do computador do imediato nem os seus próprios.
-O Antigravity carrega por si as skills do próprio projeto, por isso, com `disableRepositorySkills`, nenhum tripulante arranca num modelo do Antigravity. Os modelos Claude e os dos outros fornecedores continuam a funcionar.
+O Antigravity carrega automaticamente as skills do próprio projeto, por isso, com `disableRepositorySkills`, nenhum tripulante arranca num modelo do Antigravity. Os modelos Claude e os dos outros fornecedores continuam a funcionar.
 Um computador que execute trabalho com uma versão demasiado antiga para deixar de fora as skills do projeto não dá nenhuma resposta com `disableRepositorySkills`, e a tarefa espera até esse computador se atualizar. Um que seja demasiado antigo para deixar de fora as skills de plugins não recebe nenhum dos recursos da pessoa.
 
 ## Limitar o que o navegador da tripulação abre {#limit-what-the-crews-browser-opens}
 
 Há mais cinco chaves que limitam o navegador da tripulação no computador onde é executado, sem o desativar.
-Também para estas chaves, como para todas as outras, uma tarefa noutro dos computadores da pessoa segue a mais restritiva entre a política desse computador e a do computador onde o imediato vive.
+Também para estas chaves, como para todas as outras, uma tarefa noutro dos computadores da pessoa segue a mais restritiva entre a política desse computador e a do computador onde está o imediato.
 
 | Chave | O que faz |
 | --- | --- |
@@ -321,7 +321,7 @@ Cada entrada é uma linha de texto:
 Uma lista vazia não permite nenhum sítio, e um local de política que não possa ser lido também não.
 Quando vários locais definem a lista, uma origem tem de corresponder a uma entrada em cada um.
 O Infinitary verifica a origem antes de descarregar seja o que for, e novamente quando a pessoa prime **Adicionar**.
-Um manual ou painel adicionado antes de um sítio que a lista deixa de fora deixa de funcionar, e as Definições mostram-no como **Bloqueado pela sua organização**, com **Remover**.
+Um manual ou painel adicionado anteriormente a partir de um sítio que a lista deixa de fora deixa de funcionar, e as Definições mostram-no como **Bloqueado pela sua organização**, com **Remover**.
 Os manuais integrados continuam a funcionar, tal como os manuais e painéis que a pessoa cria.
 Cada exemplo traz a lista. No perfil do Mac, elimine as duas linhas do comentário à volta dela. No Windows, ative **Allow runbooks and panels only from some places** e ponha uma entrada em cada linha. Com ficheiros, adicione `install-sources.json` a `managed-policy.d`.
 
@@ -339,7 +339,7 @@ Cada um traz também exemplos dos hooks da sua organização, de uma lista de se
 ## Onde está a política {#where-the-policy-lives}
 
 O Infinitary lê todos os locais abaixo que contenham uma política, a cada arranque e novamente até 30 segundos depois de uma alteração, sem reiniciar.
-Nada na pasta pessoal da pessoa nem nos dados do próprio Infinitary é alguma vez lido como política.
+Nada na pasta pessoal de quem usa o computador nem nos dados do próprio Infinitary é alguma vez lido como política.
 
 | Computador | Local | Quem o escreve |
 | --- | --- | --- |
@@ -455,7 +455,7 @@ Quando um perfil ou uma chave do registo já lidos uma vez não respondem em 10 
 - Com o acesso remoto desativado, Definições → **Dispositivos** diz que a sua organização o desativou e não oferece forma de emparelhar.
   Os dispositivos emparelhados continuam na lista e voltam a ligar-se quando a política for retirada, sem emparelhar outra vez.
   O iPhone ou iPad da pessoa mostra o computador gerido como fora de alcance.
-  A primeira abertura oferece só **Este computador** como local onde o imediato vive, com a linha da sua organização por baixo (veja [Primeira abertura](/pt-pt/first-launch/#on-a-computer-your-organization-manages)).
+  A primeira abertura oferece só **Este computador** como local onde está o imediato, com a linha da sua organização por baixo (veja [Primeira abertura](/pt-pt/first-launch/#on-a-computer-your-organization-manages)).
 - Com só alguns tipos de ligação remota permitidos, Definições → **Dispositivos** indica os tipos que a sua organização permite e só oferece adicionar esses.
   O interruptor **Pode controlar o seu imediato** ou **Pode aceitar trabalho** de um computador emparelhado aparece desativado quando o seu tipo fica de fora, com a sua organização como motivo.
   A primeira abertura oferece só as opções que esses tipos deixam abertas: **Este computador** sempre, e **Outro computador** e **Um que já está em execução** só quando `computer-windows` é permitido.
@@ -494,7 +494,7 @@ Não tem uma definição própria para isto: lê a configuração de relatórios
 Nada nas definições da própria pessoa se sobrepõe a isto, e ela não pode retirá-lo na app.
 
 Cada computador lê as suas próprias definições geridas e envia os seus próprios erros, sinal de vida e eventos de auditoria.
-O computador onde o imediato vive envia a utilização de todas as tarefas, incluindo as que executa nos outros computadores da pessoa.
+O computador onde está o imediato envia a utilização de todas as tarefas, incluindo as que executa nos outros computadores da pessoa.
 Definições → **Geral** indica o host do seu coletor em **Definido pela sua organização**.
 
 ### O ficheiro de definições geridas {#the-managed-settings-file}
@@ -552,12 +552,12 @@ O Claude Code só usa os cabeçalhos do comando com `http/protobuf` e `http/json
 
 ### O que chega {#what-arrives}
 
-Todos os registos trazem `infinitary.computer` (`home` no computador onde o imediato vive, `work` num que executa as suas tarefas), o nome do computador como `host.name`, a conta em que o Infinitary é executado como `user.name` e, quando existe, o e-mail de início de sessão da pessoa no Claude Code como `user.email`.
+Todos os registos trazem `infinitary.computer` (`home` no computador onde está o imediato, `work` num que executa as suas tarefas), o nome do computador como `host.name`, a conta em que o Infinitary é executado como `user.name` e, quando existe, o e-mail de início de sessão da pessoa no Claude Code como `user.email`.
 
 - **Utilização**: as métricas `claude_code.cost.usage` e `claude_code.token.usage` e um registo de log `claude_code.api_request` para cada pedido de IA, cada um com o seu `provider`, tal como o Claude Code dá nome aos seus.
 - **Erros**: um registo de log `infinitary.error` para cada passo falhado do imediato ou de um tripulante, cada tarefa que termina em falha e cada falha grave dos processos do próprio Infinitary. Traz `error.source`, `error.kind`, a função, o fornecedor e o modelo.
   Com `OTEL_LOG_TOOL_DETAILS` ativada, acrescenta a `message` do erro, com as chaves ocultas e cortada aos 1000 caracteres.
-- **Pulsação**: a métrica `infinitary.heartbeat` a cada 5 minutos, e `infinitary.report.waiting` (“Detetar um computador que deixa de enviar relatórios”, abaixo).
+- **Sinal de vida**: a métrica `infinitary.heartbeat` a cada 5 minutos, e `infinitary.report.waiting` (“Detetar um computador que deixa de enviar relatórios”, abaixo).
 - **Eventos de auditoria**: os registos de log indicados abaixo.
 
 ### Os eventos de auditoria {#the-audit-events}
@@ -625,7 +625,7 @@ Substitua os endereços do exemplo pelos seus e defina `SIEM_TOKEN` onde o colet
 ### Detetar um computador que deixa de enviar relatórios {#notice-a-computer-that-stops-reporting}
 
 Cada computador envia `infinitary.heartbeat` quando o Infinitary arranca e, depois disso, a cada 5 minutos. Leva `host.name`, `user.name`, a versão como `infinitary.version`, um resumo criptográfico da política que lê como `infinitary.policy.digest` e as partes que a política desativa como `infinitary.policy.on`.
-Crie um alerta para um computador cujo sinal de vida pare durante mais tempo do que espera que um computador esteja em repouso ou desligado. Crie outro para um resumo diferente do resto do seu grupo, que revela uma política que alguém alterou ou removeu.
+Crie um alerta para um computador cujo sinal de vida pare durante mais tempo do que espera que um computador esteja em suspensão ou desligado. Crie outro para um resumo diferente do resto do seu grupo, que revela uma política que alguém alterou ou removeu.
 
 Quando não é possível alcançar o seu coletor, o Infinitary guarda no computador o que enviaria, até 7 dias ou 100 MB, e envia-o assim que o coletor responder. Depois envia um `infinitary.error` com `error.kind` `report_dropped`, que conta o que teve de descartar.
 `infinitary.report.waiting` conta os lotes à espera, por isso uma lacuna seguida de uma rajada indica uma falha de serviço, e não um computador que ficou em silêncio.

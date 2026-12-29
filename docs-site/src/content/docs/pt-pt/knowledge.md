@@ -16,7 +16,7 @@ Contém três tipos de coisas:
 ## Dar uma diretriz permanente {#give-a-standing-direction}
 
 Diga ao seu imediato, nas suas próprias palavras, como quer que algo seja feito daqui em diante.
-Por exemplo, “a partir de agora, pergunta-me antes de fazer merge de qualquer coisa no website” ou “usa o Claude em todas as tarefas do projeto docs”.
+Por exemplo, “a partir de agora, pergunte-me antes de fazer merge de qualquer coisa no website” ou “use o Claude em todas as tarefas do projeto docs”.
 O seu imediato decide quando as suas palavras são para durar, e guarda-as como uma diretriz.
 Também pode guardar uma a partir de uma escolha que faça num cartão, quando essa escolha deva valer para trabalho futuro.
 Quando corrige a sua tripulação numa resposta, o seu imediato pode propor, num cartão com o título **Guardar isto para trabalhos futuros?**, guardar a sua correção onde ela se aplica: num projeto, em todo o lado ou só para o seu imediato.
@@ -36,7 +36,7 @@ Uma diretriz destina-se a uma destas opções, que diz quem a lê:
 - **Só o imediato**: lê-a o seu imediato, e nenhum tripulante.
 - Um projeto: lê-a o seu imediato, tal como todos os tripulantes nas tarefas desse projeto.
 
-Para alargar uma diretriz que guardou antes, peça ao seu imediato nas suas próprias palavras, como “guarda essa regra em todo o lado”.
+Para alargar uma diretriz que guardou antes, peça ao seu imediato nas suas próprias palavras, como “guarde essa regra em todo o lado”.
 Ele muda a diretriz de lugar e mantém o histórico.
 
 Uma regra sobre como se escreve, testa ou regista em commits o código de um projeto não é guardada como diretriz.
@@ -64,7 +64,7 @@ Ao lado de cada uma, indica a quem se destina a diretriz, como o nome de um proj
 Uma diretriz **Em todo o lado** não tem nenhum nome ao lado, porque todos a leem.
 Clique numa diretriz para a ler, ou no link que as conta, como **Todas as diretrizes (6)**, para as ver todas.
 
-Para mudar ou desativar uma diretriz, diga-o ao seu imediato, como “deixa de me perguntar antes de fazer merge no website”.
+Para mudar ou desativar uma diretriz, diga-o ao seu imediato, como “deixe de me perguntar antes de fazer merge no website”.
 O Conhecimento não tem nenhum botão que mude uma diretriz diretamente.
 Quando o seu imediato percebe que uma diretriz pode já não se aplicar, pode propor desativá-la num cartão, e a escolha é sua.
 Quando deu a mesma diretriz para vários projetos, ele propõe uma vez, num cartão, guardá-la antes como uma única diretriz **Em todo o lado**.
@@ -84,7 +84,7 @@ Com as diretrizes é diferente: são lidas sempre.
 
 ## Guardar uma fonte {#save-a-source}
 
-Peça ao seu imediato para guardar uma página que queira conservar, como “guarda este artigo para mais tarde”, com o link.
+Peça ao seu imediato para guardar uma página que queira conservar, como “guarde este artigo para mais tarde”, com o link.
 Um tripulante lê a página e guarda o link, o título, o autor e a data de publicação, quando a página os indica, e um pequeno excerto.
 Também regista as ideias que a página refere e o que ela diz sobre elas, cada uma associada a essa fonte.
 A página em si não é copiada.

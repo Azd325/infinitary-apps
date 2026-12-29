@@ -9,7 +9,7 @@ Nunca precisa de indicar o tipo.
 
 ## Uma alteração num projeto {#a-change-to-a-project}
 
-“No site, torna o botão de registo mais fácil de ver no telemóvel.”
+“No site, torne o botão de registo mais fácil de ver no telemóvel.”
 
 Um tripulante faz a alteração na sua própria cópia de trabalho do seu projeto.
 Quando está verificada, o tripulante traz um cartão de merge com a história da alteração.
@@ -98,13 +98,13 @@ A análise só lê.
 Lista o que cada tarefa concluída deixou em execução, e outros programas com o custo de os parar.
 Termina apenas os que escolher, e usa o plafond do seu plano.
 
-## Um trabalho mantido em execução {#a-job-kept-running}
+## Uma rotina mantida em execução {#a-job-kept-running}
 
 “Faça uma cópia de segurança da minha pasta Documentos no meu disco externo todas as noites.”
 
-Um tripulante configura o trabalho com o agendador do seu próprio computador, para que continue a ser executado depois de a tarefa fechar.
-O cartão indica o trabalho, o computador onde é executado, quando é executado, como o verificar e como o remover.
-Mais tarde, encontra-o em **Continuam em execução**, em Definições → **Automação**.
+Um tripulante configura a rotina com o agendador do seu próprio computador, para que continue a ser executada depois de a tarefa fechar.
+O cartão indica a rotina, o computador onde é executada, quando é executada, como a verificar e como a remover.
+Mais tarde, encontra-a em **Continuam em execução**, em Definições → **Automação**.
 Veja [Automação](/pt-pt/automation/#kept-running).
 
 ## As orientações por detrás disto {#the-guidance-behind-these}
