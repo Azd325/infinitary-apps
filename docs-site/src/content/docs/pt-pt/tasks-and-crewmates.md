@@ -22,7 +22,7 @@ Tarefas, à direita da janela, lista as suas tarefas pelo ponto em que estão:
   Uma tarefa atribuída ao seu imediato, como um passo que ele próprio dá depois de um merge, também espera aqui: o **Iniciar** dela entrega-a ao seu imediato em vez de a um tripulante. Quando o seu imediato a tem, passa para **Em curso**, diz *Com o seu imediato*, já não tem **Iniciar** e fica assim até o seu imediato a fechar.
 - **Concluídas · 7 d**: terminadas esta semana.
 
-Uma linha pode acrescentar uma palavra a seguir ao título, como “bloqueada”, “retida”, “verificações” ou “não arrancou”.
+Uma linha pode acrescentar uma palavra a seguir ao título, como “bloqueada”, “suspensa”, “verificações” ou “não arrancou”.
 Uma tarefa que não arrancou oferece **Tentar novamente**.
 A linha dela diz porquê.
 Se nenhuma subscrição do computador em que é executada tinha plafond disponível, recomeça automaticamente quando uma delas o tiver.
@@ -181,22 +181,22 @@ Pode dizer alguma coisa a um tripulante de três formas:
 Para parar a resposta de um tripulante, prima **Parar** no separador Tripulante.
 A tarefa continua aberta, e pode dizer-lhe o que fazer a seguir.
 
-## Cuidado {#rigor}
+## Rigor {#rigor}
 
-O cuidado é o grau de rigor com que o trabalho é verificado antes de chegar até si.
+O rigor é o grau de cuidado com que o trabalho é verificado antes de chegar até si.
 Tem três níveis:
 
 - **Rápido**: as verificações passam, e pouco mais.
 - **Padrão**: o tripulante mostra a alteração a funcionar, com imagens, e executa os testes que importam.
 - **Cuidadoso**: o Padrão e, depois, uma revisão independente e a prova de que a alteração funciona, antes do cartão de merge.
 
-Cada projeto tem o seu próprio Cuidado, em Definições → Projetos.
-Para uma só tarefa, diga no pedido quanto cuidado é preciso, por exemplo “tenha cuidado com esta”.
+Cada projeto tem o seu próprio Rigor, em Definições → Projetos.
+Para uma só tarefa, diga no pedido quanto rigor é preciso, por exemplo “tenha cuidado com esta”.
 Num cartão de merge, **Rever com cuidado** sobe essa tarefa para Cuidadoso.
 
-Uma [diretriz permanente](/pt-pt/knowledge/) pode definir o Cuidado a partir do desenho de risco de um cartão de merge. Por exemplo: “uma alteração com Sensibilidade alta tem uma revisão cuidadosa” ou “uma alteração baixa em tudo pode ficar em Padrão”.
-O tripulante compara as suas próprias avaliações com as suas diretrizes antes de publicar, e o seu imediato muda o Cuidado dessa tarefa, e indica a diretriz.
-Uma diretriz que baixa o Cuidado nunca o baixa numa tarefa em que o tenha pedido expressamente ou em que outra diretriz o tenha definido.
+Uma [diretriz permanente](/pt-pt/knowledge/) pode definir o Rigor a partir do desenho de risco de um cartão de merge. Por exemplo: “uma alteração com Sensibilidade alta tem uma revisão cuidadosa” ou “uma alteração baixa em tudo pode ficar em Padrão”.
+O tripulante compara as suas próprias avaliações com as suas diretrizes antes de publicar, e o seu imediato muda o Rigor dessa tarefa, e indica a diretriz.
+Uma diretriz que baixa o Rigor nunca o baixa numa tarefa em que o tenha pedido expressamente ou em que outra diretriz o tenha definido.
 Uma avaliação que o tripulante deixou de fora nunca conta como baixa e, sem uma diretriz dessas, o desenho não muda nada.
 
 ### Quando é feita uma nova revisão {#when-a-new-review-runs}
@@ -204,7 +204,7 @@ Uma avaliação que o tripulante deixou de fora nunca conta como baixa e, sem um
 Em Cuidadoso, a revisão independente e a prova abrangem a versão que leram.
 Um push posterior mantém ambas quando os ficheiros são os mesmos, como um push que só muda mensagens de commit, reordena commits ou os junta.
 A linha **Revisão** da tarefa diz então “os mesmos ficheiros desta versão”.
-As verificações que o seu projeto exige antes de um push, como repetir a execução dos testes, decorrem ao lado da revisão em vez de a reter. O revisor aprova o código enquanto elas estão em execução, e a última revisão antes do push confirma que passaram nessa versão.
+As verificações que o seu projeto exige antes de um push, como repetir a execução dos testes, decorrem ao lado da revisão em vez de a suspender. O revisor aprova o código enquanto elas estão em execução, e a última revisão antes do push confirma que passaram nessa versão.
 Um push que atualiza a tarefa com o ramo principal mantém a revisão do código quando a alteração em si continua igual, e o revisor avalia se a prova ainda é válida.
 Um push que refaz a alteração sobre outras alterações aprovadas cujo merge é feito com ela mantém a revisão do código da mesma forma. Só contam as linhas da própria alteração, e ficam de fora os ficheiros que o projeto marca como gerados.
 Antes de aprovar o merge, um push que muda o trabalho pode precisar de uma revisão da diferença e de novas provas para os cenários afetados.
@@ -223,7 +223,7 @@ O cartão também indica uma verificação planeada que ainda precisa do seu sim
 
 ### Quando não é possível fazer uma verificação real {#when-a-live-check-cannot-run}
 
-Quando não é possível fazer uma verificação da prova, como uma que precisa de um segundo computador, o tripulante pergunta-lhe num só cartão quais podem avançar sem prova real; as restantes ficam retidas.
+Quando não é possível fazer uma verificação da prova, como uma que precisa de um segundo computador, o tripulante pergunta-lhe num só cartão quais podem avançar sem prova real; as restantes ficam suspensas.
 O seu imediato pode fazer a mesma pergunta num cartão dele, e a sua resposta aí conta para essa tarefa.
 O tripulante pode continuar a corrigir o trabalho enquanto o cartão espera: a sua resposta continua a contar desde que as verificações que o cartão indica digam o mesmo e nada mais recente as tenha executado.
 

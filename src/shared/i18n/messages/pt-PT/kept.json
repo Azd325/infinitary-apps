@@ -31,7 +31,7 @@
   },
   "keptOpenWorkUnnamed": "a tarefa espera que outro trabalho feche primeiro",
   "keptOpenWorkWaits": "a tarefa depende do fecho prévio de {keys}",
-  "keptProtected": "Ainda não é possível fazer merge: o {place} retém a alteração por uma revisão obrigatória ou outra regra do ramo principal. O seu merge fica guardado e é feito assim que o {place} o permitir.",
+  "keptProtected": "Ainda não é possível fazer merge: o {place} mantém a alteração suspensa por uma revisão obrigatória ou outra regra do ramo principal. O seu merge fica guardado e é feito assim que o {place} o permitir.",
   "keptQuestions": "Ainda não é possível fazer merge: a revisão ainda está à espera da sua resposta. O seu merge fica guardado e é feito assim que responder.",
   "keptQueueOwn": "À espera da verificação em lote: o merge desta versão é feito com o das suas outras alterações aprovadas, num único pull request em lote. O seu merge fica guardado. A app faz merge do lote depois de as verificações passarem.",
   "keptRefused": "Ainda não é possível fazer merge: o {place} recusou-o. O seu merge fica guardado e volta a ser tentado assim que o tripulante corrigir a causa.",
@@ -55,7 +55,7 @@
   "keptReview": "À espera de revisão: o merge está à espera da aprovação de {who}. O seu merge fica guardado e é feito assim que houver aprovação.",
   "keptReviewChanges": "Alterações pedidas por {who}: o merge está à espera de uma nova revisão. O seu merge fica guardado e é feito assim que houver aprovação.",
   "keptReviewChangesUnnamed": "Alterações pedidas: um revisor pediu alterações, e o merge está à espera da revisão dele. O seu merge fica guardado e é feito assim que houver aprovação.",
-  "keptReviewUnnamed": "À espera de revisão: o {place} retém o merge por falta de uma aprovação obrigatória. O seu merge fica guardado e é feito assim que houver aprovação.",
+  "keptReviewUnnamed": "À espera de revisão: o {place} mantém o merge suspenso por falta de uma aprovação obrigatória. O seu merge fica guardado e é feito assim que houver aprovação.",
   "keptSignIn": "Ainda não é possível fazer merge: a app precisa do início de sessão do {place}. O seu merge fica guardado e é feito assim que iniciar sessão novamente.",
   "keptUnclear": "Ainda não é possível fazer merge: o {place} não deu uma resposta clara. O seu merge fica guardado e a app volta a tentar daqui a pouco."
 }

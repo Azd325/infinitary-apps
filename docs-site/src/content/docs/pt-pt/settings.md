@@ -29,7 +29,7 @@ Palavras como caixa de entrada, tema ou gastos encontram a definição mesmo qua
 | **Aparência** | Tamanho, cartões, tema, tipos de letra, idioma e música ambiente | [Abaixo](#appearance) |
 | **Painéis** | Onde fica cada painel nas partes laterais da janela, quais aparecem e como remover os seus | [Painéis](/pt-pt/panels/#arrange-your-panels) |
 | **Teclado** | O seu conjunto de teclas, as teclas de cada comando e **Mostrar a dica de tecla quando a caixa de mensagem não está ativa** | [Teclado](/pt-pt/keyboard/) |
-| **Projetos** | Os seus projetos e, para cada um, o nível de cuidado, como faz merge e onde é executado | [Projetos](/pt-pt/projects/) |
+| **Projetos** | Os seus projetos e, para cada um, o nível de rigor, como faz merge e onde é executado | [Projetos](/pt-pt/projects/) |
 | **Inteligência** | As suas subscrições de IA, o modelo do seu imediato, os modelos que a sua tripulação usa e um limite de gastos | [Subscrições e plafond](/pt-pt/subscriptions-and-quota/) |
 | **Manuais** | Orientações que o seu imediato segue em cada tipo de trabalho, incluindo as suas | [Manuais](/pt-pt/runbooks/) |
 | **Utilização** | Quanto usaram o seu imediato e a sua tripulação | [Utilização](/pt-pt/subscriptions-and-quota/#usage) |

@@ -204,7 +204,7 @@ O GitHub, o GitLab, o GitHub Enterprise e o Bitbucket servem sempre todos os pro
 A sua organização pode limitar os servidores MCP desse computador a `localhost` ou `127.0.0.1`, com uma porta de 1024 a 65535 escrita no endereço, como `http://localhost:3000/mcp`.
 **Definições**, **Geral** passa então a mostrar **Servidores MCP neste computador** em **Definido pela sua organização**.
 Outro endereço nesse computador, como `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp` ou `http://localhost/mcp`, é recusado, e o formulário diz porquê.
-Um servidor que tenha adicionado antes num endereço desses continua na lista, retido, até o remover ou a sua organização levantar o limite.
+Um servidor que tenha adicionado antes num endereço desses continua na lista, suspenso, até o remover ou a sua organização levantar o limite.
 O mesmo limite aplica-se a uma página de início de sessão nesse computador.
 
 A sua organização também pode permitir só alguns servidores MCP e bloquear algumas das ferramentas deles.

@@ -20,9 +20,9 @@ Se não indicar uma pasta, o seu imediato pede o caminho numa linha e nunca proc
 
 ## O que é trazido {#what-comes-over}
 
-- **Projetos**: cada projeto registado com um clone local torna-se um projeto em Definições → **Projetos**, com sugestões de entrega, merge e cuidado baseadas na sua configuração no `kunchenguid/firstmate`.
+- **Projetos**: cada projeto registado com um clone local torna-se um projeto em Definições → **Projetos**, com sugestões de entrega, merge e rigor baseadas na sua configuração no `kunchenguid/firstmate`.
   Um clone limpo com um repositório remoto chega como um clone novo na sua pasta de projetos. Um projeto sem repositório remoto ou com alterações só locais é associado no sítio onde está, com uma nota a dizê-lo.
-- **Tarefas na fila**: os itens na fila tornam-se tarefas planeadas, com as suas dependências e notas. Os itens retidos à espera da sua decisão tornam-se tarefas de plano que lhe perguntam num cartão.
+- **Tarefas na fila**: os itens na fila tornam-se tarefas planeadas, com as suas dependências e notas. Os itens suspensos à espera da sua decisão tornam-se tarefas de plano que lhe perguntam num cartão.
 - **Preferências permanentes**: as preferências de `data/captain.md` e os âmbitos dos segundos imediatos são oferecidos um a um, para escolher o que se torna uma diretriz permanente.
   Uma preferência que deixasse os agentes agir sem perguntar nunca vem pré-selecionada.
 - **Ficheiros de segredos**: os ficheiros `.env` são oferecidos só pelo caminho e nunca são abertos durante a mudança.

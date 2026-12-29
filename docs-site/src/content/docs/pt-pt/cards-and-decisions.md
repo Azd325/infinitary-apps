@@ -179,7 +179,7 @@ Cada cartão tem no canto um sinal de menos, **Pôr de lado**.
 Oculta o cartão sem lhe responder.
 As suas seleções e tudo o que tiver escrito ficam com ele.
 O cartão espera em À sua espera, em Tarefas, e volta quando o autor o altera.
-Numa decisão, o trabalho que espera por essa decisão continua retido até responder ou premir **Recusar**.
+Numa decisão, o trabalho que espera por essa decisão continua suspenso até responder ou premir **Recusar**.
 
 - **Pôr o cartão de lado**: ⇧⌘M (Ctrl+Shift+M no Linux e no Windows).
 - **Pôr todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
@@ -293,7 +293,7 @@ No canto superior direito do cartão, um pequeno desenho avalia a alteração em
 Cada um é baixo, médio ou alto, e a forma cresce para os mais altos.
 Pare o ponteiro num ponto para ler a razão do tripulante.
 Não há uma nota global.
-As suas diretrizes permanentes podem usar estas avaliações para definir o [Cuidado](/pt-pt/tasks-and-crewmates/#rigor) de uma tarefa ou [quem faz o merge](/pt-pt/projects/).
+As suas diretrizes permanentes podem usar estas avaliações para definir o [Rigor](/pt-pt/tasks-and-crewmates/#rigor) de uma tarefa ou [quem faz o merge](/pt-pt/projects/).
 
 **Ficheiros para guardar.**
 Uma alteração pode trazer ficheiros para guardar, como um documento que edita ou uma imagem feita a partir dela.

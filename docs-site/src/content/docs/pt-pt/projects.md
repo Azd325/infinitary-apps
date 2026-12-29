@@ -98,7 +98,7 @@ Pode adicionar um repositório a um projeto de duas formas.
 
 As tarefas do repositório usam a chave das tarefas do projeto.
 Cada tarefa trabalha num só repositório, e o separador **Info** da tarefa indica-o ao lado do projeto.
-Cada repositório mantém as suas próprias definições, como **Para onde vão as alterações**, **Perguntar antes de fazer merge** e **Cuidado**: escolha o separador dele para as mudar.
+Cada repositório mantém as suas próprias definições, como **Para onde vão as alterações**, **Perguntar antes de fazer merge** e **Rigor**: escolha o separador dele para as mudar.
 Um projeto com vários repositórios tem um nome próprio, que se muda em **Nome**, na caixa **Projeto**.
 
 ## Mover um repositório para outro projeto {#move-a-repository-to-another-project}
@@ -217,12 +217,12 @@ Se as verificações ainda estiverem em execução, o botão diz **Fazer merge q
 
 Num projeto com pull requests em lote, o painel **Lotes** permite-lhe gerir os lotes à mão, e o seu imediato faz o mesmo quando lhe pedir.
 **Começar agora** começa o lote em espera antes de acabar a espera entre lotes.
-**Pausar** retém os novos lotes, mesmo depois dessa espera e de um reinício, até premir **Retomar**.
+**Pausar** suspende os novos lotes, mesmo depois dessa espera e de um reinício, até premir **Retomar**.
 Estes botões funcionam da mesma forma na janela do Infinitary noutro computador que controla o seu imediato.
 **Parar** fecha o lote em verificação, depois de perguntar: as alterações voltam para o início da fila, mantêm a aprovação e esperam em pausa até as começar.
 As verificações do lote ainda em execução onde o projeto está são canceladas, exceto no Bitbucket Data Center, onde é outro serviço que as executa.
-**Tentar novamente** aparece em primeiro lugar num lote retido quando uma definição bloqueia o merge, nenhuma reparação está a tratar dele ou nada o faz avançar (a reparação parou, nenhuma verificação está em execução e não vem nenhuma correção a caminho). Volta a combinar o lote e a executar todas as verificações.
-Quando nada faz avançar um lote retido, o seu imediato é avisado uma vez e trata disso: dá um toque à reparação, tenta o lote novamente ou diz-lhe o que o impede.
+**Tentar novamente** aparece em primeiro lugar num lote suspenso quando uma definição bloqueia o merge, nenhuma reparação está a tratar dele ou nada o faz avançar (a reparação parou, nenhuma verificação está em execução e não vem nenhuma correção a caminho). Volta a combinar o lote e a executar todas as verificações.
+Quando nada faz avançar um lote suspenso, o seu imediato é avisado uma vez e trata disso: dá um toque à reparação, tenta o lote novamente ou diz-lhe o que o impede.
 Um lote espera pelas verificações do seu próprio pull request, mesmo que o ramo de cada alteração não tenha executado nenhuma.
 Quando um lote espera duas horas sem que nenhuma verificação comece, o seu imediato é avisado uma vez e propõe uma saída. Pode ser, por exemplo, desativar **Exigir verificações nos pull requests** num projeto cujos pull requests não executam verificações.
 Quando as verificações de um lote passam, o painel **Lotes** diz **a fazer merge** em vez de **a verificar**.
@@ -230,12 +230,12 @@ Se o merge falhar onde o projeto está, por exemplo durante uma falha do serviç
 Quando as verificações de um lote passaram e meia hora depois o merge ainda não foi feito, o seu imediato é avisado uma vez e indica-lhe a saída adequada. Pode ser esperar, parar o lote e começá-lo de novo, ou fazer o merge diretamente onde o projeto está.
 Enquanto uma reparação está em curso ou uma correção espera pela sua aprovação, o painel **Lotes** mostra só o estado (com **Rever a correção** ou **Abrir o cartão** quando um cartão está à sua espera). As ações manuais ficam em **Definições → Projetos**, em **Intervir pessoalmente**.
 O painel diz o que está a acontecer, como **em reparação há 14 min** ou **precisa de si há 14 min**, quem tem o passo seguinte e o último relatório da reparação. Só mostra a barra de verificações enquanto houver verificações em execução.
-Por baixo das alterações em espera, uma linha conta quantas cabem no próximo lote, estão a ser refeitas, esperam por uma reparação, esperam por outra alteração em que assentam (indicada pela chave) ou ainda não foram verificadas. Também indica a correção de um lote retido que aí esteja à espera, para que as contagens somem o total de alterações em espera.
+Por baixo das alterações em espera, uma linha conta quantas cabem no próximo lote, estão a ser refeitas, esperam por uma reparação, esperam por outra alteração em que assentam (indicada pela chave) ou ainda não foram verificadas. Também indica a correção de um lote suspenso que aí esteja à espera, para que as contagens somem o total de alterações em espera.
 Essa linha também diz quantas estão em conflito com outra alteração ou com o ramo para onde vai o seu trabalho, não podem entrar tal como foram aprovadas, estão agora a ser testadas ou mudaram desde que as aprovou.
 O resultado de cada alteração aparece assim que o teste dela termina, e fica até ao fim do teste seguinte.
 As contagens mantêm-se após um reinício e depois do merge de um lote. A linha termina então com há quanto tempo a verificação foi feita, como **verificado há 8 min**, até uma nova a substituir.
-Enquanto as verificações de um lote retido voltam a ser executadas com a correção, essa linha compara as alterações em espera com a versão dessa execução, com a marca **na execução antecipada**. Não pede a nenhuma alteração que se refaça até essa execução passar a ser a versão do lote. Sem uma execução dessas, diz quantas esperam pela reparação do lote.
-O cartão de detalhes abre pelo botão do cabeçalho do painel ou pela linha de um lote, que o abre nesse lote. Lista cada verificação falhada, a correção e as alterações do lote, e como cada alteração em espera se encaixa no próximo lote. Isso inclui a comparação com o instantâneo de um lote retido, sem misturar o trabalho em espera na reparação.
+Enquanto as verificações de um lote suspenso voltam a ser executadas com a correção, essa linha compara as alterações em espera com a versão dessa execução, com a marca **na execução antecipada**. Não pede a nenhuma alteração que se refaça até essa execução passar a ser a versão do lote. Sem uma execução dessas, diz quantas esperam pela reparação do lote.
+O cartão de detalhes abre pelo botão do cabeçalho do painel ou pela linha de um lote, que o abre nesse lote. Lista cada verificação falhada, a correção e as alterações do lote, e como cada alteração em espera se encaixa no próximo lote. Isso inclui a comparação com o instantâneo de um lote suspenso, sem misturar o trabalho em espera na reparação.
 
 As verificações do seu projeto podem voltar a escrever os ficheiros gerados num lote (os que o `.gitattributes` marca como `linguist-generated`). Nesse caso, uma alteração em conflito com o lote só nesses ficheiros entra na mesma.
 Esses ficheiros mantêm a cópia do lote, o lote volta a escrevê-los, e a descrição do pull request em lote indica-os.
@@ -247,10 +247,10 @@ Também lê o desenho de risco do cartão, por isso uma diretriz pode referir as
 Começa por ler o que a própria diretriz diz sobre o merge, por isso uma diretriz sobre a forma de fazer o trabalho, como a ordem das capturas de ecrã, não aprova nenhum merge.
 Se uma diretriz que permite o merge de alterações sem a sua intervenção abranger esta alteração, a app faz o merge da versão proposta e mostra-lhe que diretriz seguiu.
 Se as suas diretrizes disserem para perguntar, ou proibirem a app de fazer merge desta alteração, o merge espera pelo seu clique.
-Uma diretriz que proíbe alguns merges, como “nunca faça merge de alterações de faturação por iniciativa própria”, também os retém num projeto que faz merge por iniciativa própria. Aí, uma alteração também espera quando o modelo de decisão não consegue perceber se essa diretriz a abrange.
-Uma reparação pode mudar trabalho que já aprovou, como a correção de um lote retido, refeita sobre trabalho mais recente. O novo cartão de merge é então comparado com as suas diretrizes da mesma forma, e o merge de uma correção que elas abranjam é feito sem o seu clique.
+Uma diretriz que proíbe alguns merges, como “nunca faça merge de alterações de faturação por iniciativa própria”, também os suspende num projeto que faz merge por iniciativa própria. Aí, uma alteração também espera quando o modelo de decisão não consegue perceber se essa diretriz a abrange.
+Uma reparação pode mudar trabalho que já aprovou, como a correção de um lote suspenso, refeita sobre trabalho mais recente. O novo cartão de merge é então comparado com as suas diretrizes da mesma forma, e o merge de uma correção que elas abranjam é feito sem o seu clique.
 Quando nenhuma diretriz decide, aplica-se a definição do projeto.
-O seu imediato também pode definir, logo no início, que uma tarefa faça merge por iniciativa própria, quando uma das suas diretrizes refere esse tipo de trabalho, como a correção de um lote retido. O cartão de merge continua à espera do seu clique em quatro casos: a diretriz não diz que se pode fazer merge sem a sua intervenção, ou diz para perguntar sobre a alteração; as avaliações de risco não cumprem essa diretriz; o modelo de decisão não a consegue ler com clareza; ou outra diretriz proíbe o merge. Depois de o cartão aparecer, uma mudança posterior nessa diretriz não impede o merge, mas uma nova diretriz que o proíba, sim.
+O seu imediato também pode definir, logo no início, que uma tarefa faça merge por iniciativa própria, quando uma das suas diretrizes refere esse tipo de trabalho, como a correção de um lote suspenso. O cartão de merge continua à espera do seu clique em quatro casos: a diretriz não diz que se pode fazer merge sem a sua intervenção, ou diz para perguntar sobre a alteração; as avaliações de risco não cumprem essa diretriz; o modelo de decisão não a consegue ler com clareza; ou outra diretriz proíbe o merge. Depois de o cartão aparecer, uma mudança posterior nessa diretriz não impede o merge, mas uma nova diretriz que o proíba, sim.
 Quando adiciona ou muda uma diretriz enquanto um merge aprovado por uma delas ainda espera, o modelo de decisão volta a ler essa mesma versão. O merge avança se uma diretriz ainda o permitir. Se não, espera por si, e a tarefa diz que diretriz mudou.
 Desative-o, e pode ser feito merge do trabalho que passa nas verificações sem lhe perguntar.
 
@@ -272,7 +272,7 @@ Com esta definição desativada, uma tarefa pode ainda enviar para revisão o ra
 Os merges, os segredos, os gastos, os inícios de sessão e outros consentimentos pedem sempre a sua decisão.
 Para o definir só numa tarefa, peça ao seu imediato.
 
-**Cuidado** define com que rigor o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
+**Rigor** define com que cuidado o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de um pull request contém a história da alteração, sem linhas ocultas.
 No GitHub, uma alteração em **Cuidadoso** termina a descrição com um registo de revisão, oculto na página, só quando as verificações do projeto leem um.
 
@@ -282,7 +282,7 @@ Mude a linha e prima **Guardar**, ou desligue o interruptor para a deixar de for
 
 ## Definições a partir dos ficheiros de um projeto {#settings-from-a-projects-files}
 
-Um repositório pode definir o seu próprio **Âmbito**, **Cuidado**, **Exigir verificações nos pull requests** e **Ramo de trabalho** em `.infinitary/settings.json`, no ramo predefinido, para que todos os que trabalham nele os partilhem.
+Um repositório pode definir o seu próprio **Âmbito**, **Rigor**, **Exigir verificações nos pull requests** e **Ramo de trabalho** em `.infinitary/settings.json`, no ramo predefinido, para que todos os que trabalham nele os partilhem.
 Uma definição indicada no ficheiro aparece na página do projeto com o ficheiro e a versão de onde veio, e só muda no ficheiro.
 Uma alteração cujo merge não foi feito pelo Infinitary espera por **Aplicar** na página do projeto.
 Veja [Ficheiros do projeto](/pt-pt/project-files/) para conhecer cada definição, um exemplo e o que fica nas Definições.

@@ -99,7 +99,7 @@ Prima-o para pôr esse computador na versão do computador onde o seu imediato v
 A app aberta num computador que controla o seu imediato segue a mesma versão.
 Quando é mais antiga, obtém essa versão automaticamente e reinicia nela quando ninguém a estiver a usar lá.
 A linha desse computador em Definições → **Dispositivos** diz até onde já chegou, e **Atualizar app** obtém a versão de imediato.
-As palavras escritas lá e ainda não enviadas retêm o reinício até serem enviadas ou apagadas.
+As palavras escritas lá e ainda não enviadas adiam o reinício até serem enviadas ou apagadas.
 Uma cópia do Homebrew executa a sua atualização do Homebrew quando o Homebrew oferece essa versão, e uma AppImage substitui o seu ficheiro.
 Num PC com Windows, o trabalho mantém a sua própria cópia do Infinitary, separada da app instalada, desde a primeira atualização; a app executa depois o seu instalador, que deixa esse trabalho em execução.
 Quando essa app não consegue atualizar-se automaticamente, como uma cópia de um pacote .deb ou .rpm, que pede uma palavra-passe, a linha dela e um cartão dizem o que fazer lá.

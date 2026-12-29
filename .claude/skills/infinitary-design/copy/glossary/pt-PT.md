@@ -150,10 +150,10 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | header (a request's) | cabeçalho |  |
 | heartbeat (a computer's regular report to the collector) | sinal de vida |  |
 | heavy run (a build, a test suite or another heavy command a crewmate declares) | execução pesada | As in "a fila de execuções pesadas", the heavy-run line. |
-| held (a batch that stopped) | retido | "Lote retido", "Retido desde as {since}"; the same verb as "a retém" on a merge a rule holds. |
+| held (a batch that stopped) | suspenso | "Lote suspenso", "Suspenso desde as {since}"; a rule that holds a merge "mantém-no suspenso". Never "retido". |
 | held button (a card button held for the captain's click) | botão que espera o seu clique | A live voice confirms it by voice or leaves it to the click. |
-| hold (on a task) | retenção | "está retida", "quando a retenção acabar"; as in "a retém" for a merge. |
-| holds an override passes (named on a task's Activity) | asking first: a consulta prévia; the open decisions: as decisões em aberto; the waits: as esperas; the open parts: as partes em aberto; the checks: as verificações; the delivery proof: a prova de entrega; the saved story: a história guardada; the heavy-run line: a fila de execuções pesadas; the cost limit: o limite de custo; a retired hold: uma retenção que já não existe | Joined as one list in the reader's language on the line. |
+| hold (on a task) | suspensão | "está suspensa", "quando a suspensão acabar". A cache's retention stays "retenção", and a computer that sleeps "entra em suspensão". |
+| holds an override passes (named on a task's Activity) | asking first: a consulta prévia; the open decisions: as decisões em aberto; the waits: as esperas; the open parts: as partes em aberto; the checks: as verificações; the delivery proof: a prova de entrega; the saved story: a história guardada; the heavy-run line: a fila de execuções pesadas; the cost limit: o limite de custo; a retired hold: uma suspensão que já não existe | Joined as one list in the reader's language on the line. |
 | Holds up (what waits for a task) | Bloqueia |  |
 | hook (Claude Code's, run before or after a call) | hook | Masculine, plural "hooks", as Claude Code names it; the setting is “Hooks”. |
 | host (a network address) | host | "host:porta"; where a project lives is "alojamento do projeto". |
@@ -276,7 +276,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Review carefully (a merge card's button) | Rever com cuidado |  |
 | reviewer (the automatic review's) | revisor | The model that checks each action under Revisão automática, as Settings calls it. |
 | revision (of a knowledge record) | versão | Kept apart from "revisão", which is review. |
-| rigor levels | Rápido, Padrão, Cuidadoso | "{care} rigor" is "Cuidado {care}"; the feed says "cuidado: Rápido". |
+| rigor levels | Rápido, Padrão, Cuidadoso | "{care} rigor" is "Rigor {care}"; the feed says "rigor: Rápido". Never "Cuidado", which also warns. |
 | rule set (the host's own) | conjunto de regras | GitHub's Portuguese docs. |
 | run (an automation's) | execução, executar | "Próxima execução", "Última execução"; an automation that is on is "em execução". |
 | Run command | Executar comando | The final press in an administrator step names what will run. |
@@ -294,6 +294,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Secrets | Segredos | The Settings section's name. |
 | Secrets approvals (the phone's Settings row) | Aprovações de Segredos | Under This phone. |
 | section (of a card) | secção | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |
+| Self-improvement (a runbook) | Melhoria contínua | |
 | send back (a change out of a batch) | devolver | "Devolver com um motivo"; the change "volta" to its crewmate. |
 | server (a Discord server) | servidor | Discord's own word in Portugal. |
 | server, address (a custom API's) | servidor, endereço | Said only where English names the person's own server and its address. |

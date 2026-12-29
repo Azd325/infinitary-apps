@@ -61,7 +61,7 @@ As suas mensagens ficam guardadas e são respondidas depois da mudança, e o mod
 Uma tarefa que diz **À sua espera** tem um cartão para si.
 Abra a tarefa, prima **Mostrar o cartão** e decida.
 
-Outras palavras numa tarefa dizem o que a retém:
+Outras palavras numa tarefa dizem o que a suspende:
 
 - “À espera das verificações”: o tripulante espera pelas verificações do pull request dele.
 - “A tentar novamente no fornecedor”: o fornecedor falhou, e a app volta a tentar automaticamente.

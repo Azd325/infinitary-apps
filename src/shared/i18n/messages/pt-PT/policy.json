@@ -1,6 +1,6 @@
 {
   "policyAsksFirst": "Pergunta primeiro",
-  "policyCareBound": "O merge local usa o cuidado Padrão; o Cuidadoso continua pedido para pull requests.",
+  "policyCareBound": "O merge local usa o rigor Padrão; o Cuidadoso continua pedido para pull requests.",
   "policyHelper": "Peça ao seu imediato que mude isto nesta tarefa.",
   "policySourceParent": "Tarefa principal",
   "policySourceProject": "Definição do projeto",

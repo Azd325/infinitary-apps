@@ -84,7 +84,7 @@ Num Mac com a app ou o IDE Antigravity mas sem o Antigravity CLI, basta parar o 
 Um computador emparelhado que executa trabalho também pode usar a sua própria instalação do Antigravity e o seu próprio início de sessão do Google.
 Depois de atualizar os dois computadores, escolha **Antigravity** nas opções de **Adicionar conta** desse computador.
 Antes de iniciar sessão, o Infinitary mostra o que dizem os termos da Google: permitem que outra app execute o Antigravity sem alterações, e só os seus tripulantes o usam. Se a Google decidir que uma utilização viola os termos, pode suspender o seu acesso ao Antigravity, decisão de que pode recorrer.
-Quando o trabalho de um tripulante volta com a recusa de um fornecedor, como essa suspensão, o seu imediato passa a tarefa para outro fornecedor e retém essa conta. Nenhum trabalho novo da tripulação começa nela, e o que já lá está fica à espera. Um cartão cita as palavras do fornecedor, e **Retomar o trabalho da tripulação lá**, nesse cartão, acaba com a retenção. A conta em que o seu próprio imediato funciona nunca é retida desta forma.
+Quando o trabalho de um tripulante volta com a recusa de um fornecedor, como essa suspensão, o seu imediato passa a tarefa para outro fornecedor e suspende o uso dessa conta. Nenhum trabalho novo da tripulação começa nela, e o que já lá está fica à espera. Um cartão cita as palavras do fornecedor, e **Retomar o trabalho da tripulação lá**, nesse cartão, acaba com a suspensão. A conta em que o seu próprio imediato funciona nunca é suspensa desta forma.
 O Infinitary usa a conta Google com que o Antigravity CLI tem sessão iniciada em cada computador e não guarda nenhum início de sessão próprio, por isso nunca vê a sua palavra-passe nem os seus tokens.
 Se o Antigravity CLI ainda não tiver sessão iniciada, **Iniciar sessão com o Google** abre o início de sessão do próprio Antigravity CLI: abra o link do Google e cole o código nas Definições. No caso de um computador que executa trabalho, faça-o no computador onde o seu imediato está.
 Cada computador liga uma conta do Antigravity, que tem de ser o seu próprio plano Google AI. A linha dela mostra o nível do seu plano e o nome que lhe der, nunca o seu endereço do Google.
@@ -223,7 +223,7 @@ A escolha é só sua: o seu imediato nunca escolhe Persistent por iniciativa pr�
 
 Uma tarefa em Persistent trabalha até 24 horas a contar da primeira resposta em Persistent, e cada resposta indica ao tripulante o prazo e a hora atual.
 Depois do prazo, a tarefa continua em **Máximo**.
-Com cuidado Rápido, uma escolha de Persistent feita em **Modelos** é executada em **Máximo**, enquanto uma tarefa para a qual pediu Persistent o mantém.
+Com rigor Rápido, uma escolha de Persistent feita em **Modelos** é executada em **Máximo**, enquanto uma tarefa para a qual pediu Persistent o mantém.
 Os resumos das conversas, o seu imediato e as Decisões ficam no nível que usam agora.
 Quando a OpenAI recusa Persistent, ou a lista da sua conta deixa de o oferecer, a tarefa usa **Máximo** no mesmo modelo e na mesma conta, e diz porquê na sua Atividade.
 Uma versão mais antiga do Infinitary, ou outro computador que ainda não foi atualizado, executa a escolha como **Máximo**.

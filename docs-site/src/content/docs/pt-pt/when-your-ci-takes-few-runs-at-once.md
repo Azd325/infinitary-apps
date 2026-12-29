@@ -10,7 +10,7 @@ Esta página dá-lhe as linhas para GitHub Actions, GitLab CI e Bitbucket Pipeli
 
 ## Como o Infinitary lê uma execução em espera {#how-infinitary-reads-a-waiting-run}
 
-Uma execução que o seu CI retém até outra terminar aparece como à espera na fila do seu CI, não como em execução.
+Uma execução que o seu CI suspende até outra terminar aparece como à espera na fila do seu CI, não como em execução.
 Dizem-no a linha de verificações da tarefa, as Verificações do cartão de merge, o painel Lotes e o que a tripulação lê, com o tempo que já esperou, como “à espera na fila do seu CI há 40 min”.
 A alteração de um tripulante é acompanhada durante duas horas enquanto as verificações estão em execução.
 O tempo que a execução espera enquanto outra do mesmo projeto está em curso não conta para essas duas horas. Assim, uma fila longa não termina o acompanhamento antes de a execução começar.
@@ -48,7 +48,7 @@ Estas linhas foram executadas tal como estão num repositório de teste: as exec
 ### Manter queue: max num grupo partilhado {#keep-queue-max-on-a-shared-group}
 
 Sem `queue: max`, o GitHub só mantém uma execução à espera num grupo: uma execução em espera mais recente cancela a mais antiga.
-O Infinitary lê uma verificação cancelada como falhada, por isso a execução de um lote cancelada desta forma retém esse lote até ser executada outra vez.
+O Infinitary lê uma verificação cancelada como falhada, por isso a execução de um lote cancelada desta forma suspende esse lote até ser executada outra vez.
 
 ## GitLab CI {#gitlab-ci}
 

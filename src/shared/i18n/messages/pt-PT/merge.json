@@ -49,7 +49,7 @@
   "mergeRecheckNone": "{changes} e, numa nova leitura nesta versão, as suas diretrizes já não abrangem este merge",
   "mergeRecheckOther": "a definição de merge do projeto, o lote da alteração ou o que iniciou a tarefa mudou",
   "mergeRecheckReview": "a revisão nesta versão mudou",
-  "mergeRecheckRigor": "o cuidado da tarefa mudou",
+  "mergeRecheckRigor": "o rigor da tarefa mudou",
   "mergeRecheckUnasked": "{changes} e não foi possível voltar a ler as suas diretrizes nesta versão",
   "mergeRecheckUnsure": "{changes} e, numa nova leitura nesta versão, o modelo de decisão não conseguiu perceber se alguma diretriz abrange este merge",
   "mergeRecheckWords": "as suas palavras sobre a tarefa mudaram",

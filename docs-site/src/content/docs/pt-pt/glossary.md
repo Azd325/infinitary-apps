@@ -260,9 +260,9 @@ Uma pasta sua, mantida com git, que faz parte de um projeto.
 Um projeto tem um ou vários repositórios, e cada tarefa trabalha num deles.
 Veja [Projetos](/pt-pt/projects/#several-repositories-in-one-project).
 
-### Cuidado {#rigor}
+### Rigor {#rigor}
 
-O rigor com que o trabalho é verificado antes de lhe chegar: **Rápido**, **Padrão** ou **Cuidadoso**.
+O cuidado com que o trabalho é verificado antes de lhe chegar: **Rápido**, **Padrão** ou **Cuidadoso**.
 Cada projeto tem o seu, em Definições → **Projetos**.
 Veja [Tarefas e tripulantes](/pt-pt/tasks-and-crewmates/#rigor).
 

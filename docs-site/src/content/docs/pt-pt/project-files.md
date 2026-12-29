@@ -50,8 +50,8 @@ Cada uma é opcional:
 ```
 
 - `scope` é o **Âmbito** do projeto: o trabalho que lhe pertence, tal como o seu imediato o lê, com 4000 caracteres no máximo.
-- `rigor` é o seu **Cuidado**: `quick`, `standard` ou `reviewed`, para **Rápido**, **Padrão** ou **Cuidadoso**.
-  As tarefas novas do projeto começam com este cuidado.
+- `rigor` é o seu **Rigor**: `quick`, `standard` ou `reviewed`, para **Rápido**, **Padrão** ou **Cuidadoso**.
+  As tarefas novas do projeto começam com este rigor.
 - `requireChecks` é **Exigir verificações nos pull requests**.
   `false` diz que o repositório não executa verificações nos seus pull requests, por isso o merge das alterações é feito sem esperar por verificações.
 - `workingBranch` é o seu **Ramo de trabalho**: o ramo de onde parte e para onde vai o trabalho novo.
@@ -147,7 +147,7 @@ Veja [Painéis dos seus projetos](/pt-pt/panels/#panels-from-your-projects) para
   Uma versão que pede mais nunca entra em vigor por um merge: a versão que adicionou continua a aparecer, o ponto dela diz que uma versão mais recente pede mais, e **Permitir**, ali ou em **Definições → Painéis**, volta a mostrar o cartão.
 - Mover um repositório para outro projeto desativa lá os seus manuais e painéis até os adicionar novamente. Remover o repositório para-os de imediato e apaga os dados guardados dos painéis.
 
-Antes de fazer merge de uma alteração à pasta, o cartão de merge diz o que o merge faz, como “O merge define o cuidado deste repositório como Cuidadoso.”
+Antes de fazer merge de uma alteração à pasta, o cartão de merge diz o que o merge faz, como “O merge define o rigor deste repositório como Cuidadoso.”
 
 ## O que fica nas Definições {#what-stays-in-settings}
 
@@ -159,7 +159,7 @@ Um ficheiro que indique um destes não é usado, e a página do projeto diz que 
 
 Um ficheiro que o Infinitary não consegue usar é indicado na página do projeto em **Definições → Projetos**, com a versão que o Infinitary leu. É o caso de um que não é JSON válido, indica uma definição desconhecida, é um ficheiro de automação sem o seu par, tem uma instrução vazia ou repete a automação mais vezes do que de 15 em 15 minutos.
 O seu imediato também o avisa numa nota, uma vez por cada versão com um problema.
-Um problema só retém o seu próprio ficheiro: uma automação mantém a última versão aplicada, as definições mantêm a delas, e tudo o resto na pasta continua a aplicar-se.
+Um problema só suspende o seu próprio ficheiro: uma automação mantém a última versão aplicada, as definições mantêm a delas, e tudo o resto na pasta continua a aplicar-se.
 
 ## Verificar um ficheiro enquanto o escreve {#check-a-file-as-you-write-it}
 

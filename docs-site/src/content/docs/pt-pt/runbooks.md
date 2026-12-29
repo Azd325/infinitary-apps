@@ -7,8 +7,8 @@ Um manual é uma orientação escrita que o seu imediato e a sua tripulação se
 Contém palavras, exemplos e imagens, e não executa nada no seu computador.
 O Infinitary traz manuais próprios, e pode criar ou adicionar mais.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Definições, secção Manuais: a lista Incluídos com Fluxos de trabalho comuns, Critério de entrega, Regras de teste, Níveis de cuidado, Nomes de commits e PRs, Interface limpa e Programas, cada um com uma descrição curta, um botão Ver e um interruptor ativado." width="1264" height="642" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Definições, secção Manuais: a lista Incluídos com Fluxos de trabalho comuns, Critério de entrega, Regras de teste, Níveis de cuidado, Nomes de commits e PRs, Interface limpa e Programas, cada um com uma descrição curta, um botão Ver e um interruptor ativado." width="1264" height="642" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Definições, secção Manuais: a lista Incluídos com Fluxos de trabalho comuns, Critério de entrega, Regras de teste, Níveis de rigor, Nomes de commits e PRs, Interface limpa e Programas, cada um com uma descrição curta, um botão Ver e um interruptor ativado." width="1264" height="642" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Definições, secção Manuais: a lista Incluídos com Fluxos de trabalho comuns, Critério de entrega, Regras de teste, Níveis de rigor, Nomes de commits e PRs, Interface limpa e Programas, cada um com uma descrição curta, um botão Ver e um interruptor ativado." width="1264" height="642" />
 
 ## Onde estão os manuais {#where-runbooks-live}
 
@@ -37,14 +37,14 @@ Um manual desativado não orienta ninguém, mas continua na lista, por isso pode
 ## Os manuais incluídos {#the-built-in-runbooks}
 
 A maioria dos manuais incluídos começa ativada.
-Sete começam desativados, até os ativar: **Pull requests em lote**, **Comentários de pull requests**, **Pulsação**, **Autoaperfeiçoamento**, **Limpeza do computador**, **Arquitetura avançada** e **Verificação formal**.
+Sete começam desativados, até os ativar: **Pull requests em lote**, **Comentários de pull requests**, **Pulsação**, **Melhoria contínua**, **Limpeza do computador**, **Arquitetura avançada** e **Verificação formal**.
 **Limpeza do computador** só começa desativado numa instalação nova: se já usava o Infinitary, mantém a definição que tinha.
 
 - **Fluxos de trabalho comuns**: como o seu imediato aborda o planeamento, a implementação, as correções e a pesquisa.
 - **Critério de entrega**: como os tripulantes avaliam as verificações, as reparações e se uma alteração está pronta para o merge, em trabalho que passa por um pull request.
 - **Regras de teste**: o que testar quando um tripulante planeia ou altera um projeto.
-- **Níveis de cuidado**: o que cada nível pede de uma alteração: **Rápido**, **Padrão** e **Cuidadoso**.
-  Consulte [Cuidado](/pt-pt/tasks-and-crewmates/#rigor).
+- **Níveis de rigor**: o que cada nível pede de uma alteração: **Rápido**, **Padrão** e **Cuidadoso**.
+  Consulte [Rigor](/pt-pt/tasks-and-crewmates/#rigor).
 - **Nomes de commits e PRs**: como se dá nome aos commits, aos pull requests e aos ramos de trabalho.
   Os agentes seguem primeiro as instruções do projeto e as diretrizes permanentes aplicáveis. O manual fornece as predefinições; os padrões de manuais mais antigos não rejeitam nomes.
 - **Interface limpa**: o que mantém um ecrã limpo, como dizer cada facto uma só vez e dar a cada vista um único botão principal.
@@ -68,7 +68,7 @@ Sete começam desativados, até os ativar: **Pull requests em lote**, **Comentá
 - **Pulsação**: quando um trabalho iniciado não avança de facto durante 2 horas, ou depois de um longo período sem atividade, o seu imediato vê o que o está a bloquear, fá-lo avançar ou pergunta-lhe uma vez.
   Volta a ver sempre que essa espera duplica, e nunca traz à baila trabalho que adiou, a menos que algo nele tenha mudado.
   Traz uma automação que pode pausar em Definições → **Automação**, e desativar o manual remove-a.
-- **Autoaperfeiçoamento**: revisões de como correu o seu trabalho, que propõem alterações à sua configuração, cada uma num só cartão em que escolhe o que acontece a cada constatação.
+- **Melhoria contínua**: revisões de como correu o seu trabalho, que propõem alterações à sua configuração, cada uma num só cartão em que escolhe o que acontece a cada constatação.
   Traz uma revisão semanal da tripulação às segundas-feiras de manhã e um cartão de planeamento. Nesse cartão, o seu imediato propõe para cada um dos seus projetos de código uma revisão do desenvolvimento, uma revisão da arquitetura e a manutenção do backlog, cada uma no seu dia da semana.
   Uma revisão só lê e não muda nada até escolher; desativar o manual remove as suas automações.
 - **Limpeza do computador**: uma análise só de leitura, depois de a autorizar, e um cartão para escolher que restos parar.

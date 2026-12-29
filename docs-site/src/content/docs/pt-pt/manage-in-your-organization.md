@@ -139,7 +139,7 @@ São executados antes dos hooks próprios de cada pessoa, em todas as ações qu
 Cada evento contém grupos de hooks, e o `matcher` de cada grupo indica as ações que abrange em todos os modelos, como `Bash` para comandos de shell ou `Edit|Write` para edições e ficheiros novos.
 Todos os tripulantes chamam as ferramentas do próprio Infinitary, como os relatórios e os cartões, através de comandos de shell como `infinitary-task-axi report`, por isso um hook de `Bash` também vê essas chamadas. Um hook de proteção que recuse comandos que não conhece tem de as deixar passar, ou a tripulação não consegue enviar relatórios.
 O Infinitary executa hooks `command` em `PreToolUse`, antes de uma ação, e em `PostToolUse`, depois dela. As Definições mostram como não executado um hook de qualquer outro evento ou tipo.
-Um hook responde como no Claude Code. Antes de uma ação, o código de saída 2 ou `deny` para-a, e `ask` retém-na à espera do sim da pessoa. Depois de uma ação, o código de saída 2 ou `block` faz falhar o resultado dela.
+Um hook responde como no Claude Code. Antes de uma ação, o código de saída 2 ou `deny` para-a, e `ask` suspende-a à espera do sim da pessoa. Depois de uma ação, o código de saída 2 ou `block` faz falhar o resultado dela.
 Um hook que não consiga arrancar, ou que ultrapasse o seu `timeout` em segundos (60 quando omitido), para a ação ou, se já for depois dela, faz falhar o resultado.
 
 Instale cada programa que um hook executa num caminho absoluto, numa pasta onde só os administradores possam escrever, porque quem pode alterar o programa decide o que o hook faz.
