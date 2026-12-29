@@ -55,12 +55,12 @@ import {
   reviewOf,
 } from "./changeContext";
 import type { StartingCommit } from "./changePresentations";
-import { checkedOutHead } from "./checkedOutHead";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import { storyHead } from "./storyHead";
 import { batchSquash } from "./storySquash";
 import { templateWords } from "./templateWords";
 import { followsPullRequestTemplate } from "./workShape";
@@ -365,47 +365,22 @@ export class ChangePublication {
     if (!record) throw new Error("No such task.");
     const dir = this.context.projectDir(record.repoId, record.repoDir);
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const target = async (head?: string) => {
-      const onto = await reviewDiffBase(dir, undefined, branchWorkGoesInto(record, repo));
-      const tip = (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
-      const cut = head ? (await git(dir, ["merge-base", onto, head]).catch(() => "")).trim() : "";
-      return { tip, cut };
-    };
-    // A copy placed on another computer is read there: its branch name means nothing in this project.
-    const placed = Boolean(record.deviceId);
-    let head =
-      (await checkedOutHead(
-        {
-          machines: { checkedOut: async (id) => (await this.options.checkedOut?.(id)) ?? null },
-          workspace: this.options.workspace,
-        },
-        record,
-      ).catch(() => undefined)) ?? "";
-    if (placed && !head)
-      throw new Error("The task's working copy on another computer could not be read.");
+    const { head, measure } = await storyHead(
+      {
+        machines: { checkedOut: async (id) => (await this.options.checkedOut?.(id)) ?? null },
+        workspace: this.options.workspace,
+        branchOf: () => this.presentationBranch(taskId, "own"),
+      },
+      record,
+      repo,
+      dir,
+    );
+    // The target is read only where no saved or approved base answers first.
     if (!head) {
-      const branch = await this.presentationBranch(taskId, "own").catch(() => undefined);
-      if (branch)
-        head = (
-          await git(dir, ["rev-parse", "--verify", `${branch}^{commit}`]).catch(() => "")
-        ).trim();
-    }
-    if (!head) {
-      const { tip } = await target();
+      const tip = await measure();
       return this.shortStoryBase(taskId, { base: tip, head: tip });
     }
-    // The target is read only where no saved or approved base answers first.
-    return this.shortStoryBase(taskId, {
-      head,
-      base: async () => {
-        const { tip, cut } = await target(head);
-        if (!cut && placed)
-          throw new Error(
-            "The task's working copy on another computer shares no commit with the target here.",
-          );
-        return cut || tip;
-      },
-    });
+    return this.shortStoryBase(taskId, { head, base: measure });
   }
 
   private async shortStoryBase(
