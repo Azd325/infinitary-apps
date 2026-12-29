@@ -213,10 +213,11 @@ describe("a prepared story names the project's pull request template", () => {
 
     it("keeps a saved base for a copy on another computer, which it can check against that copy's commit", async () => {
       let there: string | undefined;
-      const { at, base, prepare } = await project(["README.md"], "direct-pr", {
+      const { at, base, repo, prepare } = await project(["README.md"], "direct-pr", {
         head: () => there,
       });
       there = base;
+      at.repos.configure(repo.id, { workingBranch: "main" });
       await prepare();
       expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
     });
