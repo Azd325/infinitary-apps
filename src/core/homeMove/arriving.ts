@@ -1258,7 +1258,7 @@ export class IncomingHomeMove {
       }
       // The old home's paths in its own form: a Windows home's on Linux or a Mac, or back (#1550).
       const fromSep = pathRulesOf(manifest.from.userData).sep;
-      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep);
+      const projectPaths = new Map<string, string>();
       // The new home asks for each sign-in the old one had: none crossed.
       if (manifest.signIns) keepSignInsToAsk(homeData, manifest.name, manifest.signIns);
       for (const [index, project] of manifest.projects.entries()) {
@@ -1281,8 +1281,11 @@ export class IncomingHomeMove {
           },
           this.fromCopy.has(order.move),
         );
-        if (to !== project.path) rewriteDatabases(homeData, [project.path], to, fromSep);
+        projectPaths.set(project.path, to);
       }
+      // Resolve the original values: translating the data root first would lose the project
+      // path, and applying each clone in turn could mistake its suffix for another project.
+      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep, projectPaths);
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);
       if (checked && !ownAddresses.includes(checked.at)) {

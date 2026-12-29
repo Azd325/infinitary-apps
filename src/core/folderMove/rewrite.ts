@@ -63,13 +63,15 @@ export class DatabaseCheckError extends Error {
  * rewrites the main one's paths, folds the log in, and checks the result:
  * the same rows in every table, and SQLite's own check passes. `fromSep` is
  * the separator of the computer that wrote the paths: another kind of
- * computer's on a home move from it (`pathRulesOf`).
+ * computer's on a home move from it (`pathRulesOf`). Arrivals also supply
+ * actual clone locations for paths that belong to a moved project.
  */
 export function rewriteDatabases(
   staged: string,
   from: Froms,
   to: string,
   fromSep: string = sep,
+  projectPaths?: ReadonlyMap<string, string>,
 ): string[] {
   const rewritten: string[] = [];
   for (const name of DATABASES) {
@@ -79,7 +81,7 @@ export function rewriteDatabases(
     try {
       const before = rowCounts(db);
       if (name === "firstmate.db") {
-        db.transaction(() => rewriteRecordPaths(db, from, to, fromSep))();
+        db.transaction(() => rewriteRecordPaths(db, from, to, fromSep, projectPaths))();
         rewritten.push(name);
       }
       db.pragma("wal_checkpoint(TRUNCATE)");

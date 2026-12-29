@@ -43,13 +43,35 @@ export function movedPath(
 }
 
 export function movedJson(value: unknown, from: Froms, to: string, fromSep: string = sep): unknown {
-  if (typeof value === "string") return movedPath(value, from, to, fromSep) ?? value;
-  if (Array.isArray(value)) return value.map((item) => movedJson(item, from, to, fromSep));
+  return rewriteJsonPaths(value, (path) => movedPath(path, from, to, fromSep));
+}
+
+export function rewriteJsonPaths(
+  value: unknown,
+  relocate: (path: string) => string | undefined,
+): unknown {
+  if (typeof value === "string") return relocate(value) ?? value;
+  if (Array.isArray(value)) return value.map((item) => rewriteJsonPaths(item, relocate));
   if (value && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, movedJson(item, from, to, fromSep)]),
+      Object.entries(value).map(([key, item]) => [key, rewriteJsonPaths(item, relocate)]),
     );
   return value;
+}
+
+/** A nested project's own landing wins over its parent's; only original path components match. */
+export function arrivedPath(
+  value: string,
+  projectPaths: ReadonlyMap<string, string>,
+  froms: Froms,
+  to: string,
+  fromSep: string,
+): string | undefined {
+  for (let end = value.length; end > 0; end = value.lastIndexOf(fromSep, end - 1)) {
+    const landing = projectPaths.get(value.slice(0, end));
+    if (landing !== undefined) return landing + value.slice(end).split(fromSep).join(sep);
+  }
+  return movedPath(value, froms, to, fromSep);
 }
 
 /**
