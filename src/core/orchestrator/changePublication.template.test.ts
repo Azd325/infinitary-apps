@@ -229,6 +229,7 @@ describe("a prepared story names the project's pull request template", () => {
       });
       addOnMain(run, repo.path);
       there = base;
+      at.repos.configure(repo.id, { workingBranch: "main" });
       await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow(
         "may differ from the one here",
       );
