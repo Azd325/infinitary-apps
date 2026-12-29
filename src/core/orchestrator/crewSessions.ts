@@ -251,14 +251,16 @@ export class CrewSessions {
     let servedRunbooks: SessionSpec["runbooks"];
     if (this.core.options.runbooks) {
       await this.core.briefs.readProjectFiles(task.id);
-      await this.core.briefs.readTemplate(task.id);
+      await this.core.briefs.readTemplate(task.id, briefed.procedure.delivery);
       const served = this.core.options.runbooks.crew(
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
         crewServing(policy, this.core.options.computerPolicyOf?.(task.id)),
       );
       servedRunbooks = runbooksUnder(served.served, policy);
       Object.assign(briefed, {
-        runbookText: crewRunbookText(served),
+        runbookText: [crewRunbookText(served), this.core.briefs.templateNote(task.id)]
+          .filter(Boolean)
+          .join("\n\n"),
       });
       runbookSkills = served.skills;
       // The host's wakes follow what this conversation was told (docs/forge.md,

@@ -4,6 +4,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import type { TurnImage } from "@shared/cards";
+import type { ForgeKind } from "@shared/forge";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -84,7 +85,7 @@ import {
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
-import { templateAt } from "./templateWords";
+import { templateWords } from "./templateWords";
 import {
   basisFacts,
   branchFromSource,
@@ -194,8 +195,8 @@ export type CrewBriefHost = {
 export class CrewBrief {
   /** Each repository's tracked file names as last read, for the runbooks that name `files`. */
   private readonly projectFiles = new Map<string, readonly string[]>();
-  /** Per task: whether its project holds a pull request template at its story's base (`readTemplate`). */
-  private readonly templates = new Map<string, boolean>();
+  /** Per task: what its crewmate is told of the project's pull request template at its story's base (`readTemplate`). */
+  private readonly templates = new Map<string, string>();
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -1092,7 +1093,7 @@ export class CrewBrief {
       ...(projectFiles ? { projectFiles } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
-      pullRequestTemplate: this.templates.get(taskId) === true,
+      pullRequestTemplate: this.templateNote(taskId) !== undefined,
     };
   }
 
@@ -1116,35 +1117,45 @@ export class CrewBrief {
   }
 
   /**
-   * Whether the project's files hold a pull request template where the task's
-   * story will be based (its `into` branch, else where the project's work
-   * starts), for a change that opens a pull request of its own. It lists only
-   * the template folders, so a task no runbook asks about reads nothing.
+   * Looks for the project's pull request template where the task's story is
+   * based: the base its saved story already has, else the branch its work
+   * goes into, else where the project's work starts. It lists only the
+   * template folders, and only for a change that opens a pull request of its
+   * own, so every other task reads nothing. The crewmate is told what it
+   * finds, or that the read failed, with its instructions (`templateNote`).
    */
-  async readTemplate(taskId: string): Promise<void> {
+  async readTemplate(taskId: string, delivery: string): Promise<void> {
     const record = this.options.tasks.get(taskId);
     const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const kind = repo?.host?.kind;
     this.templates.delete(taskId);
     if (
       !record ||
-      !repo ||
-      !kind ||
+      !repo?.host ||
       !this.options.runbooks?.asksTemplate(repo.id, this.runbookServing(taskId)) ||
-      !followsPullRequestTemplate(record, repo)
+      !followsPullRequestTemplate(record, repo, delivery)
     )
       return;
     try {
+      const saved = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1)?.base;
       const into = record.shape?.into?.trim();
-      const { sha } = await this.options.workspace.dispatchBase(repo.path, "origin", {
-        fetch: false,
-        hostDefault: true,
-        ...(into ? { named: into } : {}),
-      });
-      this.templates.set(taskId, await templateAt(repo.path, kind, sha));
+      const base =
+        saved ??
+        (
+          await this.options.workspace.dispatchBase(repo.path, "origin", {
+            fetch: false,
+            ...(into ? { named: into } : {}),
+          })
+        ).sha;
+      const words = await templateWords(repo.path, repo.host.kind as ForgeKind, base);
+      if (words) this.templates.set(taskId, words);
     } catch (error) {
       console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
     }
+  }
+
+  /** What `readTemplate` found, for the crewmate's instructions; undefined where there is nothing to say. */
+  templateNote(taskId: string): string | undefined {
+    return this.templates.get(taskId);
   }
 
   /**

@@ -41,6 +41,8 @@ type How = {
   into?: string;
   checkTarget?: object;
   asks?: boolean;
+  /** The story already saved at the project's first commit, whatever the branches say now. */
+  saved?: boolean;
 };
 
 async function factFor(files: string[], how: How = {}, later: string[] = []) {
@@ -66,17 +68,23 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
   };
   const brief = new CrewBrief(
     {
-      tasks: { get: () => record },
+      tasks: {
+        get: () => record,
+        delivery: {
+          changePresentation: () => (how.saved ? { revisions: [{ base }] } : undefined),
+        },
+      },
       repos: { get: () => repo },
       runbooks: { asksTemplate: () => how.asks ?? true },
       workspace: { dispatchBase },
     } as never,
     {} as never,
   );
-  await brief.readTemplate("t1");
+  await brief.readTemplate("t1", how.delivery ?? "direct-pr");
   const procedure = { delivery: how.delivery ?? "direct-pr", rigor: "standard" } as never;
   return {
     fact: brief.runbookFacts("t1", procedure, "pi").pullRequestTemplate,
+    note: brief.templateNote("t1"),
     read: dispatchBase.mock.calls.length > 0,
   };
 }
@@ -100,9 +108,52 @@ describe("the pull request template fact", () => {
     expect((await factFor(["README.md"], { into: "release" }, [TEMPLATE])).fact).toBe(false);
   });
 
+  it("reads the base its saved story has before the branch tips", async () => {
+    expect((await factFor(["README.md"], { saved: true }, [TEMPLATE])).fact).toBe(false);
+    expect((await factFor([TEMPLATE], { saved: true }, ["README.md"])).fact).toBe(true);
+  });
+
+  it("gives the crewmate the template's names, with its instructions", async () => {
+    const { note } = await factFor([TEMPLATE]);
+    expect(note).toContain('filled in by default: ".github/pull_request_template.md"');
+  });
+
+  it("says a failed read, and does not drop it as no template", async () => {
+    const { dir } = project([TEMPLATE]);
+    const brief = new CrewBrief(
+      {
+        tasks: {
+          get: () => ({ id: "t1", repoId: "shop", shape: {} }),
+          delivery: { changePresentation: () => undefined },
+        },
+        repos: {
+          get: () => ({
+            id: "shop",
+            name: "shop",
+            path: dir,
+            delivery: "direct-pr",
+            host: { kind: "github", name: "github.com" },
+          }),
+        },
+        runbooks: { asksTemplate: () => true },
+        workspace: { dispatchBase: async () => ({ sha: "0".repeat(40) }) },
+      } as never,
+      {} as never,
+    );
+    await brief.readTemplate("t1", "direct-pr");
+    expect(brief.templateNote("t1")).toContain("Could not read the project's files");
+  });
+
+  it("reads nothing on a host with no documented templates", async () => {
+    expect(await factFor([TEMPLATE], { host: "bitbucket" })).toMatchObject({
+      fact: false,
+      read: false,
+    });
+  });
+
   it("does not hold, and reads nothing, for a change with no pull request of its own", async () => {
     for (const how of [{ delivery: "local" }, { repoDelivery: "queue-pr" as const }]) {
-      expect(await factFor([TEMPLATE], how)).toEqual({ fact: false, read: false });
+      expect(await factFor([TEMPLATE], how)).toMatchObject({ fact: false, read: false });
     }
   });
 
@@ -115,6 +166,6 @@ describe("the pull request template fact", () => {
   });
 
   it("reads nothing while no runbook that is on has a template section", async () => {
-    expect(await factFor([TEMPLATE], { asks: false })).toEqual({ fact: false, read: false });
+    expect(await factFor([TEMPLATE], { asks: false })).toMatchObject({ fact: false, read: false });
   });
 });

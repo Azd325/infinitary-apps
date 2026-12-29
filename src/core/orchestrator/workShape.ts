@@ -2,7 +2,7 @@ import { cardAnswerLines, replyWithSettings } from "@shared/cardAnswerLines";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { type Card, type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
 import { type ContributionRoute, contributesUpstream } from "@shared/contributions";
-import { hasChangeRequests } from "@shared/forge";
+import type { ForgeKind } from "@shared/forge";
 import { softHoldWords } from "@shared/holds";
 import { isForkReview } from "@shared/mergeReview";
 import { deliveryForRecord, opensPullRequest, ownsBatches, type RepoView } from "@shared/repos";
@@ -15,6 +15,7 @@ import {
 } from "@shared/routingPolicy";
 import { inSeatCommands } from "../axi/appToolWords";
 import { recordsCopy } from "../computers/recordsCopy";
+import { templateFolders } from "../forge/pullRequestTemplates";
 import { withoutFirstmateHint } from "../overflow";
 import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
 import { KIND_SOURCE, type KindInput, resolveKind } from "../routing/kindClassifier";
@@ -94,12 +95,15 @@ export function mergesInOwnBatch(
 export function followsPullRequestTemplate(
   record: TaskRecord | undefined,
   repo: RepoView | undefined,
+  delivery: string | undefined = record && repo
+    ? deliveryForRecord(record, repo.delivery, repo)
+    : undefined,
 ): boolean {
-  if (!record || !repo || !hasChangeRequests(repo.host?.kind)) return false;
+  if (!record || !repo || templateFolders(repo.host?.kind as ForgeKind).length === 0) return false;
   const selected = record.delivery?.checkTarget;
   if (selected && isForkReview(selected)) return false;
   if (mergesInOwnBatch(record, repo, "own")) return false;
-  return opensPullRequest(deliveryForRecord(record, repo.delivery, repo));
+  return opensPullRequest(delivery);
 }
 
 /**

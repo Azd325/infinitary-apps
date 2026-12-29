@@ -30,18 +30,8 @@ async function templateFiles(dir: string, base: string, kind: ForgeKind): Promis
   return [...listed, ...(await list(templateFolders(kind, listed).slice(first.length)))];
 }
 
-/** Whether the project's files at `base` hold a pull request template; a failed read says none. */
-export async function templateAt(dir: string, kind: ForgeKind, base: string): Promise<boolean> {
-  try {
-    const { byDefault, choices } = pullRequestTemplates(kind, await templateFiles(dir, base, kind));
-    return byDefault !== undefined || choices.length > 0;
-  } catch {
-    return false;
-  }
-}
-
 /**
- * What prepare_change says of the project's pull request template at the
+ * What prepare_change and the crewmate's instructions say of the project's pull request template at the
  * story's base, read in the project's own folder `dir`. Empty when there is
  * none; a failed read says so, never that there is none.
  */
@@ -63,5 +53,5 @@ export async function templateWords(dir: string, kind: ForgeKind, base: string):
     ? `The project has a ${change} template at the story's base, filled in by default: ${JSON.stringify(byDefault)}.${named ? ` Others to choose from: ${named}.` : ""}`
     : `The project has ${change} templates at the story's base to choose from, none filled in by default: ${named}.`;
   // i18n-exempt: served to the crewmate in prepare_change's answer
-  return `${which} Its words go in the story's projectText before the first publication; after it, change them with ${appTool("open_change")} around.`;
+  return `${which} Where the story's own headings do not answer its questions, the answers go in the full story's projectText before the first publication (a short story has none); after it, change them with ${appTool("open_change")} around.`;
 }

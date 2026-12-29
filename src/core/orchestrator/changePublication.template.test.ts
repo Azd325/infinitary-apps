@@ -57,8 +57,9 @@ describe("a prepared story names the project's pull request template", () => {
       head,
     };
     const prepare = () => at.service.publication.prepareStory("ab12cd34", story);
-    const walk = () => at.service.mergeCard.walk("ab12cd34", story);
-    return { run, base, repo, prepare, walk, at };
+    const walk = (given: StagedChangePresentation | undefined = story) =>
+      at.service.mergeCard.walk("ab12cd34", given);
+    return { run, base, repo, prepare, walk, story, at };
   }
 
   it("names the default template and the choices at the story's base", async () => {
@@ -69,7 +70,7 @@ describe("a prepared story names the project's pull request template", () => {
     const { said, revision } = await prepare();
     expect(revision).toBe(1);
     expect(said).toContain(
-      'The project has a pull request template at the story\'s base, filled in by default: ".github/pull_request_template.md". Others to choose from: ".github/PULL_REQUEST_TEMPLATE/release.md". Its words go in the story\'s projectText before the first publication',
+      'The project has a pull request template at the story\'s base, filled in by default: ".github/pull_request_template.md". Others to choose from: ".github/PULL_REQUEST_TEMPLATE/release.md". Where the story\'s own headings do not answer its questions, the answers go in the full story\'s projectText before the first publication',
     );
     expect(said).not.toContain("docs/pull_request_template.md");
   });
@@ -132,9 +133,24 @@ describe("a prepared story names the project's pull request template", () => {
     );
   });
 
+  it("names the template on the short story route, which has no projectText of its own", async () => {
+    const { walk, story } = await project([".github/pull_request_template.md"]);
+    const { did } = await walk({ ...story, brief: true });
+    expect(did.join("\n")).toContain("pull request template");
+    expect(did.join("\n")).toContain("a short story has none");
+  });
+
+  it("names the template where show_merge_card reuses a story saved before its first publication", async () => {
+    const { prepare, walk } = await project([".github/pull_request_template.md"]);
+    await prepare();
+    const { did } = await walk(undefined);
+    expect(did.join("\n")).toContain('filled in by default: ".github/pull_request_template.md"');
+  });
+
   it("names none in show_merge_card's answer where the base holds none", async () => {
     const { walk } = await project([".github/CODEOWNERS"]);
     const { did } = await walk();
+    expect(did.join("\n")).toContain("Prepared story revision 1");
     expect(did.join("\n")).not.toContain("template");
   });
 });
