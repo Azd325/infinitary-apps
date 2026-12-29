@@ -57,7 +57,8 @@ describe("a prepared story names the project's pull request template", () => {
       head,
     };
     const prepare = () => at.service.publication.prepareStory("ab12cd34", story);
-    return { run, base, repo, prepare, at };
+    const walk = () => at.service.mergeCard.walk("ab12cd34", story);
+    return { run, base, repo, prepare, walk, at };
   }
 
   it("names the default template and the choices at the story's base", async () => {
@@ -120,5 +121,20 @@ describe("a prepared story names the project's pull request template", () => {
     } as never);
     const { said } = await prepare();
     expect(said).not.toContain("template");
+  });
+
+  // Review of #758: show_merge_card prepares the story itself, so its answer names the template too.
+  it("names the template in show_merge_card's own answer, where prepare_change was not called", async () => {
+    const { walk } = await project([".github/pull_request_template.md"]);
+    const { did } = await walk();
+    expect(did.join("\n")).toContain(
+      'The project has a pull request template at the story\'s base, filled in by default: ".github/pull_request_template.md".',
+    );
+  });
+
+  it("names none in show_merge_card's answer where the base holds none", async () => {
+    const { walk } = await project([".github/CODEOWNERS"]);
+    const { did } = await walk();
+    expect(did.join("\n")).not.toContain("template");
   });
 });

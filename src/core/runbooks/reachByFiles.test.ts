@@ -193,9 +193,16 @@ describe("a runbook of your own that names files", () => {
     const own = books();
     expect(own.asksProjectFiles("shop")).toBe(true);
     own.set("clean-ui", false);
-    // Delivery judgment's template section selects by the project's files too.
-    expect(own.asksProjectFiles("shop")).toBe(true);
-    own.set("delivery", false);
     expect(own.asksProjectFiles("shop")).toBe(false);
+  });
+
+  // Review of #758: the template section reads no project's tree, only the folders a template lives in.
+  it("asks for no file names for Delivery judgment's template section, which asks for its own look", () => {
+    const own = books();
+    own.set("clean-ui", false);
+    expect(own.asksProjectFiles("shop")).toBe(false);
+    expect(own.asksTemplate("shop")).toBe(true);
+    own.set("delivery", false);
+    expect(own.asksTemplate("shop")).toBe(false);
   });
 });

@@ -364,10 +364,16 @@ export class MergeCardSteps {
           ? `Story revision ${prepared.revision} already says these words at this version, so no revision was added.`
           : `Prepared story revision ${prepared.revision} at the committed version.`,
         ...(prepared.fallback ? [prepared.fallback] : []),
+        ...(prepared.template ? [prepared.template] : []),
       );
     }
     const record = ledger();
     const newest = record?.revisions.at(-1);
+    // A saved story reused as it is still meets the project's template before its first publication.
+    if (!story && !local && newest && !record?.published) {
+      const template = await this.publication.templateNote(taskId, newest.base);
+      if (template) did.push(template);
+    }
     if (!record || !newest) {
       // INF-3995: the current change on another branch keeps the story.
       const elsewhere = local ? undefined : this.publication.currentStoryWords(taskId, branch);

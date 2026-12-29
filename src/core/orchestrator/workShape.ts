@@ -3,6 +3,8 @@ import { cardPictureFiles } from "@shared/cardPictures";
 import { type Card, type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
 import { type ContributionRoute, contributesUpstream } from "@shared/contributions";
 import { softHoldWords } from "@shared/holds";
+import { hasChangeRequests } from "@shared/forge";
+import { isForkReview } from "@shared/mergeReview";
 import { deliveryForRecord, opensPullRequest, ownsBatches, type RepoView } from "@shared/repos";
 import {
   type Deliverable,
@@ -80,6 +82,24 @@ export function mergesInOwnBatch(
   if (change === "current" && record.delivery?.checkTarget) return false;
   if (taskContributesUpstream(record, repo)) return false;
   return ownsBatches(deliveryForRecord(record, repo.delivery, repo), repo);
+}
+
+/**
+ * Whether the task's change opens a pull request of its own where the project
+ * lives and so can follow the project's pull request template: a batched
+ * change has none of its own, and a selected contributor review posts a
+ * comment on someone else's. One answer for the crewmate's instructions and
+ * for prepare_change's.
+ */
+export function followsPullRequestTemplate(
+  record: TaskRecord | undefined,
+  repo: RepoView | undefined,
+): boolean {
+  if (!record || !repo || !hasChangeRequests(repo.host?.kind)) return false;
+  const selected = record.delivery?.checkTarget;
+  if (selected && isForkReview(selected)) return false;
+  if (mergesInOwnBatch(record, repo, "own")) return false;
+  return opensPullRequest(deliveryForRecord(record, repo.delivery, repo));
 }
 
 /**

@@ -30,6 +30,16 @@ async function templateFiles(dir: string, base: string, kind: ForgeKind): Promis
   return [...listed, ...(await list(templateFolders(kind, listed).slice(first.length)))];
 }
 
+/** Whether the project's files at `base` hold a pull request template; a failed read says none. */
+export async function templateAt(dir: string, kind: ForgeKind, base: string): Promise<boolean> {
+  try {
+    const { byDefault, choices } = pullRequestTemplates(kind, await templateFiles(dir, base, kind));
+    return byDefault !== undefined || choices.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * What prepare_change says of the project's pull request template at the
  * story's base, read in the project's own folder `dir`. Empty when there is

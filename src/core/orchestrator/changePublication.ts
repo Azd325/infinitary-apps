@@ -62,6 +62,7 @@ import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 import { batchSquash } from "./storySquash";
 import { templateWords } from "./templateWords";
+import { followsPullRequestTemplate } from "./workShape";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -210,7 +211,7 @@ export class ChangePublication {
     taskId: string,
     given: StagedChangePresentation,
     how: { reuseSame?: boolean } = {},
-  ): Promise<{ revision?: number; said: string; fallback?: string }> {
+  ): Promise<{ revision?: number; said: string; fallback?: string; template?: string }> {
     const said = (text: string) => ({ said: text });
     let staged = given;
     try {
@@ -294,14 +295,7 @@ export class ChangePublication {
           ?.revisions.find((entry) => entry.revision === revision);
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
-        const template =
-          (fork && isForkReview(fork)) || this.context.ownBatch(taskId, "own")
-            ? ""
-            : await templateWords(
-                this.context.projectDir(located.record.repoId, located.record.repoDir),
-                located.forge.kind,
-                staged.base,
-              );
+        const template = await this.templateNote(taskId, staged.base, located);
         const restarts =
           saved && !(fork && isForkReview(fork))
             ? this.willRestartChecks(located, branch, saved)
@@ -309,6 +303,7 @@ export class ChangePublication {
         return {
           revision,
           ...(fallback ? { fallback } : {}),
+          ...(template ? { template } : {}),
           said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}${template ? `${template} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${fallback ? ` ${fallback}` : ""}${restarts ? ` ${restarts}` : ""}`,
         };
       } catch (caught) {
@@ -474,6 +469,26 @@ export class ChangePublication {
     return git(dir, ["merge-base", "--is-ancestor", base, head]).then(
       () => "descends" as const,
       () => "unrelated" as const,
+    );
+  }
+
+  /**
+   * What the crewmate is told of the project's pull request template at the
+   * story's `base`, for a change that opens a pull request of its own;
+   * `show_merge_card` gives it too, since it prepares the story itself.
+   */
+  async templateNote(
+    taskId: string,
+    base: string,
+    found?: Located,
+  ): Promise<string> {
+    const located = found ?? this.context.locate(taskId, "open", "own");
+    if ("said" in located) return "";
+    if (!followsPullRequestTemplate(located.record, located.repo)) return "";
+    return templateWords(
+      this.context.projectDir(located.record.repoId, located.record.repoDir),
+      located.forge.kind,
+      base,
     );
   }
 

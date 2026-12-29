@@ -9,7 +9,7 @@ import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { ridingAndMore } from "@shared/pictureSets";
 import { isHostAssessment } from "@shared/planCritique";
-import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
+import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
@@ -18,7 +18,6 @@ import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import { appTool, renderSavedAppToolMentions } from "../axi/appToolWords";
 import { CONTRIBUTION_DELIVERY_WORDS } from "../forge";
-import { pullRequestTemplates } from "../forge/pullRequestTemplates";
 import { renderBriefKnowledge, renderReferenceImport, savedKnowledge } from "../knowledge/context";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { MessageFile } from "../overflow";
@@ -92,10 +91,11 @@ import {
   keptRefOf,
   type MergeSource,
   mergeFromSources,
-  mergesInOwnBatch,
+  followsPullRequestTemplate,
   sourceFacts,
   taskContributesUpstream,
 } from "./workShape";
+import { templateAt } from "./templateWords";
 
 /** Where `task` stands in a `merge_from` list, which names each part by key. */
 function listedAt(merging: readonly string[], task: TaskRecord): number {
@@ -194,6 +194,8 @@ export type CrewBriefHost = {
 export class CrewBrief {
   /** Each repository's tracked file names as last read, for the runbooks that name `files`. */
   private readonly projectFiles = new Map<string, readonly string[]>();
+  /** Per task: whether its project holds a pull request template at its story's base (`readTemplate`). */
+  private readonly templates = new Map<string, boolean>();
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -1090,31 +1092,8 @@ export class CrewBrief {
       ...(projectFiles ? { projectFiles } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
-      pullRequestTemplate: this.opensOwnTemplatedPullRequest(
-        record,
-        repo,
-        procedure.delivery,
-        projectFiles,
-      ),
+      pullRequestTemplate: this.templates.get(taskId) === true,
     };
-  }
-
-  /**
-   * Whether the task's change opens a pull request of its own in a project
-   * whose files hold a pull request template: a batched change has none of
-   * its own, and its batch takes the story without `projectText`.
-   */
-  private opensOwnTemplatedPullRequest(
-    record: TaskRecord | undefined,
-    repo: RepoView | undefined,
-    delivery: string,
-    projectFiles: readonly string[] | undefined,
-  ): boolean {
-    const kind = repo?.host?.kind;
-    if (!record || !repo || !kind || !projectFiles || !opensPullRequest(delivery)) return false;
-    if (mergesInOwnBatch(record, repo, "own")) return false;
-    const { byDefault, choices } = pullRequestTemplates(kind, [...projectFiles]);
-    return byDefault !== undefined || choices.length > 0;
   }
 
   /**
@@ -1133,6 +1112,38 @@ export class CrewBrief {
     } catch (error) {
       this.projectFiles.delete(repo.id);
       console.warn(`Could not read the file names of project ${repo.name}`, error);
+    }
+  }
+
+  /**
+   * Whether the project's files hold a pull request template where the task's
+   * story will be based (its `into` branch, else where the project's work
+   * starts), for a change that opens a pull request of its own. It lists only
+   * the template folders, so a task no runbook asks about reads nothing.
+   */
+  async readTemplate(taskId: string): Promise<void> {
+    const record = this.options.tasks.get(taskId);
+    const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const kind = repo?.host?.kind;
+    this.templates.delete(taskId);
+    if (
+      !record ||
+      !repo ||
+      !kind ||
+      !this.options.runbooks?.asksTemplate(repo.id, this.runbookServing(taskId)) ||
+      !followsPullRequestTemplate(record, repo)
+    )
+      return;
+    try {
+      const into = record.shape?.into?.trim();
+      const { sha } = await this.options.workspace.dispatchBase(repo.path, "origin", {
+        fetch: false,
+        hostDefault: true,
+        ...(into ? { named: into } : {}),
+      });
+      this.templates.set(taskId, await templateAt(repo.path, kind, sha));
+    } catch (error) {
+      console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
     }
   }
 

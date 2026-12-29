@@ -1039,14 +1039,14 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(new Runbooks(root, new SettingsStore(db)).crew(code).text).not.toContain(passage);
   });
   // Outside request #694 and review of #758: the template words ride only a crewmate whose own
-  // pull request is in a project that holds a template, so every other crewmate pays nothing.
+  // pull request is in a project that holds a template, so a crewmate of a project with none is served none of it.
   it("serves the template words only to a pull request crewmate in a project with a template", () => {
     const { books } = fixture();
     const text = (facts: Partial<RunbookFacts>) =>
       books.crew({ ...code, delivery: "direct-pr", ...facts }).text;
     const rule = "answer each of its questions for this change in place of its prompts";
     expect(text({ pullRequestTemplate: true })).toContain(rule);
-    expect(text({ pullRequestTemplate: true })).toContain("a short story has no `projectText`");
+    expect(text({ pullRequestTemplate: true })).toContain("the short story ends the change as written");
     expect(text({})).not.toContain(rule);
     expect(text({ pullRequestTemplate: false })).not.toContain("projectText");
     expect(text({ pullRequestTemplate: true, delivery: "local" })).not.toContain(rule);

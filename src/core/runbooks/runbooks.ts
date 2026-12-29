@@ -944,10 +944,12 @@ export class Runbooks {
    * worth reading before `crew`. Answered from the last walk.
    */
   asksProjectFiles(project: string, serving: CrewServing = {}): boolean {
-    return this.active(project, true, serving).some(
-      ({ manifest }) =>
-        manifest.files ||
-        crewSectionsOf(manifest).some((section) => section.when?.pullRequestTemplate),
+    return this.active(project, true, serving).some(({ manifest }) => manifest.files);
+  }
+  /** Whether a runbook on for the project has a crew section only for a project with a pull request template. */
+  asksTemplate(project: string, serving: CrewServing = {}): boolean {
+    return this.active(project, true, serving).some(({ manifest }) =>
+      crewSectionsOf(manifest).some((section) => section.when?.pullRequestTemplate),
     );
   }
   /** Each on runbook for the facts with the crew sections they select, in runbook then manifest order. */
