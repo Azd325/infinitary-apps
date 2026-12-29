@@ -43,6 +43,9 @@ type How = {
   asks?: boolean;
   /** The story already saved at the project's first commit, whatever the branches say now. */
   saved?: boolean;
+  /** The approved version the work is built on, where it is not the project's own first commit. */
+  builtOn?: "first";
+  failBase?: boolean;
 };
 
 async function factFor(files: string[], how: How = {}, later: string[] = []) {
@@ -54,9 +57,10 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
     delivery: how.repoDelivery ?? "direct-pr",
     host: { kind: how.host ?? "github", name: "github.com" },
   };
-  const dispatchBase = vi.fn(async (_dir: string, _remote: string, opts: { named?: string }) => ({
-    sha: opts.named ? base : next,
-  }));
+  const dispatchBase = vi.fn(async (_dir: string, _remote: string, opts: { named?: string }) => {
+    if (how.failBase) throw new Error("fatal: no origin");
+    return { sha: opts.named ? base : next };
+  });
   const record = {
     id: "t1",
     repoId: "shop",
@@ -70,6 +74,7 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
     {
       tasks: {
         get: () => record,
+        graph: { startedOn: () => (how.builtOn ? { head: base } : undefined) },
         delivery: {
           changePresentation: () => (how.saved ? { revisions: [{ base }] } : undefined),
         },
@@ -124,6 +129,7 @@ describe("the pull request template fact", () => {
       {
         tasks: {
           get: () => ({ id: "t1", repoId: "shop", shape: {} }),
+          graph: { startedOn: () => undefined },
           delivery: { changePresentation: () => undefined },
         },
         repos: {
@@ -142,6 +148,23 @@ describe("the pull request template fact", () => {
     );
     await brief.readTemplate("t1", "direct-pr");
     expect(brief.templateNote("t1")).toContain("Could not read the project's files");
+    expect(
+      brief.runbookFacts("t1", { delivery: "direct-pr", rigor: "standard" } as never, "pi")
+        .pullRequestTemplate,
+    ).toBe(false);
+  });
+
+  it("says so, and does not claim a template, where the base itself could not be found", async () => {
+    const { fact, note } = await factFor([TEMPLATE], { failBase: true });
+    expect(fact).toBe(false);
+    expect(note).toContain("Could not read the project's files");
+    expect(note).toContain("fatal: no origin");
+  });
+
+  it("reads the approved version the work is built on before the branch tips", async () => {
+    // The approved parent holds no template; the branch tip adds one.
+    expect((await factFor(["README.md"], { builtOn: "first" }, [TEMPLATE])).fact).toBe(false);
+    expect((await factFor(["README.md"], {}, [TEMPLATE])).fact).toBe(true);
   });
 
   it("reads nothing on a host with no documented templates", async () => {

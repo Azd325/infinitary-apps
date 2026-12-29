@@ -57,8 +57,8 @@ describe("a prepared story names the project's pull request template", () => {
       head,
     };
     const prepare = () => at.service.publication.prepareStory("ab12cd34", story);
-    const walk = (given: StagedChangePresentation | undefined = story) =>
-      at.service.mergeCard.walk("ab12cd34", given);
+    const walk = (given: StagedChangePresentation | null = story) =>
+      at.service.mergeCard.walk("ab12cd34", given ?? undefined);
     return { run, base, repo, prepare, walk, story, at };
   }
 
@@ -143,7 +143,7 @@ describe("a prepared story names the project's pull request template", () => {
   it("names the template where show_merge_card reuses a story saved before its first publication", async () => {
     const { prepare, walk } = await project([".github/pull_request_template.md"]);
     await prepare();
-    const { did } = await walk(undefined);
+    const { did } = await walk(null);
     expect(did.join("\n")).toContain('filled in by default: ".github/pull_request_template.md"');
   });
 

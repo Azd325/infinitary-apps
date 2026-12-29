@@ -481,11 +481,13 @@ export class ChangePublication {
     const located = found ?? this.context.locate(taskId, "open", "own");
     if ("said" in located) return "";
     if (!followsPullRequestTemplate(located.record, located.repo)) return "";
-    return templateWords(
-      this.context.projectDir(located.record.repoId, located.record.repoDir),
-      located.forge.kind,
-      base,
-    );
+    return (
+      await templateWords(
+        this.context.projectDir(located.record.repoId, located.record.repoDir),
+        located.forge.kind,
+        base,
+      )
+    ).words;
   }
 
   /**

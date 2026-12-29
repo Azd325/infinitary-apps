@@ -33,6 +33,7 @@ import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
+import { gitFailure } from "../workspace/git";
 import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
@@ -85,7 +86,7 @@ import {
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
-import { templateWords } from "./templateWords";
+import { type TemplateWords, templateWords, unreadableTemplate } from "./templateWords";
 import {
   basisFacts,
   branchFromSource,
@@ -196,7 +197,7 @@ export class CrewBrief {
   /** Each repository's tracked file names as last read, for the runbooks that name `files`. */
   private readonly projectFiles = new Map<string, readonly string[]>();
   /** Per task: what its crewmate is told of the project's pull request template at its story's base (`readTemplate`). */
-  private readonly templates = new Map<string, string>();
+  private readonly templates = new Map<string, TemplateWords>();
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -1093,7 +1094,7 @@ export class CrewBrief {
       ...(projectFiles ? { projectFiles } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
-      pullRequestTemplate: this.templateNote(taskId) !== undefined,
+      pullRequestTemplate: this.templates.get(taskId)?.present === true,
     };
   }
 
@@ -1135,27 +1136,32 @@ export class CrewBrief {
       !followsPullRequestTemplate(record, repo, delivery)
     )
       return;
+    const kind = repo.host.kind as ForgeKind;
     try {
+      // The order a first publication measures its base in (`shortStoryBase`): its saved story, the approved
+      // version the work starts from, then the branch the work goes into.
       const saved = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1)?.base;
       const into = record.shape?.into?.trim();
       const base =
         saved ??
+        this.options.tasks.graph.startedOn(record)?.head ??
         (
           await this.options.workspace.dispatchBase(repo.path, "origin", {
             fetch: false,
             ...(into ? { named: into } : {}),
           })
         ).sha;
-      const words = await templateWords(repo.path, repo.host.kind as ForgeKind, base);
-      if (words) this.templates.set(taskId, words);
+      const read = await templateWords(repo.path, kind, base);
+      if (read.words) this.templates.set(taskId, read);
     } catch (error) {
       console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
+      this.templates.set(taskId, unreadableTemplate(kind, gitFailure(error)));
     }
   }
 
   /** What `readTemplate` found, for the crewmate's instructions; undefined where there is nothing to say. */
   templateNote(taskId: string): string | undefined {
-    return this.templates.get(taskId);
+    return this.templates.get(taskId)?.words;
   }
 
   /**

@@ -497,12 +497,15 @@ A second section (`template.md`) is served only to such a crewmate whose change 
 `CrewBrief.readTemplate`).
 The look lists only the template folders,
 at the base its saved story already has,
+else the approved version its work is built on,
 else the branch its work goes into,
 else where the project's work starts,
+the order a first publication measures its base in,
 and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`,
 with the delivery its crewmate is served),
 so no other task reads anything for it.
 What it finds, or that the read failed, rides the crewmate's instructions after the runbook text, so it is read before the first publication.
+A failed read, including one that cannot find the base, tells the crewmate to look for a template itself and does not serve the section, which claims one is present.
 The section tells the crewmate to keep the short story on an ordinary change where its own headings answer the template,
 and otherwise,
 or where the full story is kept anyway,
