@@ -31,8 +31,9 @@ function project(files: string[], later: string[] = []) {
   };
   const base = commit(files);
   run("branch", "fm/task-t1", base);
+  run("branch", "release", base);
   const next = later.length ? commit(later) : base;
-  return { dir, base, next };
+  return { dir, base, next, run };
 }
 
 type How = {
@@ -47,23 +48,23 @@ type How = {
   /** The approved version the work is built on, where it is not the project's own first commit. */
   builtOn?: "first";
   failBase?: boolean;
+  /** The local main is ahead of origin's, which stands at the project's first commit. */
+  originBehind?: boolean;
   /** The task already has its branch, cut at the project's first commit. */
   branched?: boolean;
 };
 
 async function factFor(files: string[], how: How = {}, later: string[] = []) {
-  const { dir, base, next } = project(files, later);
+  const { dir, base, next, run } = project(files, later);
+  // Origin has the first commit only; the local main is ahead with what `later` adds.
+  if (how.originBehind) run("update-ref", "refs/remotes/origin/main", base);
   const repo = {
     id: "shop",
     name: "shop",
-    path: dir,
+    path: how.failBase ? `${dir}-missing` : dir,
     delivery: how.repoDelivery ?? "direct-pr",
     host: { kind: how.host ?? "github", name: "github.com" },
   };
-  const dispatchBase = vi.fn(async (_dir: string, _remote: string, opts: { named?: string }) => {
-    if (how.failBase) throw new Error("fatal: no origin");
-    return { sha: opts.named ? base : next };
-  });
   const record = {
     id: "t1",
     repoId: "shop",
@@ -85,7 +86,6 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
       },
       repos: { get: () => repo },
       runbooks: { asksTemplate: () => how.asks ?? true },
-      workspace: { dispatchBase },
     } as never,
     {} as never,
   );
@@ -94,7 +94,6 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
   return {
     fact: brief.runbookFacts("t1", procedure, "pi").pullRequestTemplate,
     note: brief.templateNote("t1"),
-    read: dispatchBase.mock.calls.length > 0,
   };
 }
 
@@ -140,13 +139,12 @@ describe("the pull request template fact", () => {
           get: () => ({
             id: "shop",
             name: "shop",
-            path: dir,
+            path: `${dir}-missing`,
             delivery: "direct-pr",
             host: { kind: "github", name: "github.com" },
           }),
         },
         runbooks: { asksTemplate: () => true },
-        workspace: { dispatchBase: async () => ({ sha: "0".repeat(40) }) },
       } as never,
       {} as never,
     );
@@ -162,12 +160,16 @@ describe("the pull request template fact", () => {
     const { fact, note } = await factFor([TEMPLATE], { failBase: true });
     expect(fact).toBe(false);
     expect(note).toContain("Could not read the project's files");
-    expect(note).toContain("fatal: no origin");
   });
 
   it("reads where the task's branch was cut, not a template its target added after", async () => {
     expect((await factFor(["README.md"], { branched: true }, [TEMPLATE])).fact).toBe(false);
     expect((await factFor([TEMPLATE], { branched: true }, ["README.md"])).fact).toBe(true);
+  });
+
+  it("reads origin's copy of the target, not a local commit that has not been pushed", async () => {
+    expect((await factFor(["README.md"], { originBehind: true }, [TEMPLATE])).fact).toBe(false);
+    expect((await factFor(["README.md"], {}, [TEMPLATE])).fact).toBe(true);
   });
 
   it("reads the approved version the work is built on before the branch tips", async () => {
@@ -179,13 +181,13 @@ describe("the pull request template fact", () => {
   it("reads nothing on a host with no documented templates", async () => {
     expect(await factFor([TEMPLATE], { host: "bitbucket" })).toMatchObject({
       fact: false,
-      read: false,
+      note: undefined,
     });
   });
 
   it("does not hold, and reads nothing, for a change with no pull request of its own", async () => {
     for (const how of [{ delivery: "local" }, { repoDelivery: "queue-pr" as const }]) {
-      expect(await factFor([TEMPLATE], how)).toMatchObject({ fact: false, read: false });
+      expect(await factFor([TEMPLATE], how)).toMatchObject({ fact: false, note: undefined });
     }
   });
 
@@ -193,11 +195,11 @@ describe("the pull request template fact", () => {
     const review = { owner: "x", name: "y", headRepo: "contributor/y" };
     expect(await factFor([TEMPLATE], { checkTarget: review })).toEqual({
       fact: false,
-      read: false,
+      note: undefined,
     });
   });
 
   it("reads nothing while no runbook that is on has a template section", async () => {
-    expect(await factFor([TEMPLATE], { asks: false })).toMatchObject({ fact: false, read: false });
+    expect(await factFor([TEMPLATE], { asks: false })).toMatchObject({ fact: false, note: undefined });
   });
 });
