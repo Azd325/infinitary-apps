@@ -24,6 +24,13 @@ describe("resolveLanguage", () => {
     expect(resolveLanguage(["iw-IL"], PLANNED)).toBe("he");
   });
 
+  // Issue 875: Portuguese as written in Portugal is a language of its own beside Brazil's.
+  it("tells the two written forms of Portuguese apart by region", () => {
+    const both = [...PLANNED, "pt-PT"];
+    expect(resolveLanguage(["pt-PT"], both)).toBe("pt-PT");
+    expect(resolveLanguage(["pt-BR"], both)).toBe("pt-BR");
+  });
+
   it("speaks English when nothing matches, and never picks a pseudo-language", () => {
     expect(resolveLanguage(["nl-NL", "sv-SE"], PLANNED)).toBe("en");
     expect(resolveLanguage([], PLANNED)).toBe("en");

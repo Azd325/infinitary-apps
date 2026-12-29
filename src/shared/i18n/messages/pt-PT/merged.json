@@ -1,0 +1,20 @@
+{
+  "mergedAt": "Merge feito às {at}",
+  "mergedChangeNewerOn": "Merge de {change} feito no {place}, com um push posterior à versão aprovada",
+  "mergedChangeOn": "Merge de {change} feito no {place}",
+  "mergedChangeOnHost": "Merge de {change} feito no alojamento do projeto",
+  "mergedChangeSkippedReview": "Merge de {change} feito no {place}. O {place} deixou o seu início de sessão ignorar a revisão pedida a {who}",
+  "mergedChangeSkippedReviewUnnamed": "Merge de {change} feito no {place}. O {place} deixou o seu início de sessão ignorar a revisão que exige",
+  "mergedChangeSkippingRules": "Merge de {change} feito no {place}, com as regras do ramo ignoradas",
+  "mergedChangeWhereItLives": "Merge de {change} feito onde o projeto está",
+  "mergedChangeWithFailedChecks": "Merge de {change} feito no {place} com verificações falhadas",
+  "mergedFiledNoShownStep": "O cartão de merge em que clicou indicava passos para depois do merge, mas nenhum deles foi registado: {steps}. O seu imediato foi avisado.",
+  "mergedInCommit": "Merge feito no commit {commit}",
+  "mergedInPull": "Merge feito no pull request {change}",
+  "mergedOn": "Merge feito no {place}",
+  "mergedOnItsOwnAt": "Merge feito por iniciativa própria às {at}",
+  "mergedOutsideNewerOpen": "Merge da versão aprovada de {change} feito no {place}; continua por fechar, com um push posterior que precisa de uma nova revisão",
+  "mergedWhereItLives": "Merge feito onde o projeto está",
+  "mergedWithBatchOn": "Merge feito com o lote {change} no {place}",
+  "mergedWithBatchWhereItLives": "Merge feito com o lote {change} onde o projeto está"
+}

@@ -490,6 +490,7 @@ Ran the meter's unit tests three times\\.`);
         "ko",
         "pl",
         "pt-BR",
+        "pt-PT",
         "ru",
         "vi",
         "zh-Hans",

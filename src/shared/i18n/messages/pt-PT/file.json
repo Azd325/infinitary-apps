@@ -1,0 +1,15 @@
+{
+  "fileAdd": "Adicionar ficheiros",
+  "fileCancel": "Cancelar a preparação de {name}",
+  "fileDropHere": "Largue ficheiros para os adicionar",
+  "filePathsAnnounce": {
+    "plural": "count",
+    "one": "{count} caminho de ficheiro adicionado como texto",
+    "many": "{count} caminhos de ficheiro adicionados como texto",
+    "other": "{count} caminhos de ficheiro adicionados como texto"
+  },
+  "filePreparing": "A preparar",
+  "fileReady": "Pronto",
+  "fileReadyAnnounce": "{name} pronto",
+  "fileStaysOnComputer": "Fica neste computador"
+}

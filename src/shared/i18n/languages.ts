@@ -76,8 +76,8 @@ function likelySubtags(tag: string): Subtags | undefined {
  * `preferred`, most preferred first, out of the languages the catalog has.
  * Each preferred language is tried in turn: first a catalog language with
  * its script and, when the catalog language names one, its region (so
- * `zh-TW` finds `zh-Hant` and `pt-BR` finds `pt-BR`), then one with its
- * script alone (so `pt-PT` finds `pt-BR`). A pseudo-language is never
+ * `zh-TW` finds `zh-Hant` and `pt-PT` finds `pt-PT`), then one with its
+ * script alone (so `pt-AO` finds `pt-BR`). A pseudo-language is never
  * picked this way, and nothing matching means English.
  */
 export function resolveLanguage(

@@ -60,6 +60,14 @@ export const HERE_IN: Readonly<Record<string, readonly (string | readonly [strin
     ["deste computador", "de {name}"],
     ["desse computador", "de {name}"],
   ],
+  "pt-PT": [
+    "este computador",
+    "esse computador",
+    ["neste computador", "em {name}"],
+    ["nesse computador", "em {name}"],
+    ["deste computador", "de {name}"],
+    ["desse computador", "de {name}"],
+  ],
   ru: [
     "этот компьютер",
     "этом компьютере",

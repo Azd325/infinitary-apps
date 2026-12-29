@@ -1,0 +1,17 @@
+{
+  "privateDetailsFocusAddress": "Endereço de rede oculto. Prima {key} para o mostrar.",
+  "privateDetailsFocusEmail": "E-mail oculto. Prima {key} para o mostrar.",
+  "privateDetailsFocusKey": "Chave oculta. Prima {key} para a mostrar.",
+  "privateDetailsFocusSecret": "Segredo oculto. Prima {key} para o mostrar.",
+  "privateDetailsOutsideAddress": "[endereço de rede oculto]",
+  "privateDetailsOutsideEmail": "[e-mail oculto]",
+  "privateDetailsOutsideKey": "[chave oculta]",
+  "privateDetailsPointAddress": "Endereço de rede oculto. Clique para o mostrar.",
+  "privateDetailsPointEmail": "E-mail oculto. Clique para o mostrar.",
+  "privateDetailsPointKey": "Chave oculta. Clique para a mostrar.",
+  "privateDetailsPointSecret": "Segredo oculto. Clique para o mostrar.",
+  "privateDetailsSecretGone": "Segredo oculto. O seu valor já não está guardado.",
+  "privateDetailsStandInAddress": "Endereço {number}",
+  "privateDetailsStandInEmail": "E-mail {number}",
+  "privateDetailsStandInKey": "Chave {number}"
+}

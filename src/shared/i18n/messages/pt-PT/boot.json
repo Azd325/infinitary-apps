@@ -1,0 +1,5 @@
+{
+  "bootOffRunAgain": "Execute isto novamente para a parar.",
+  "bootOffStopRefusedLinux": "O Infinitary já não é iniciado no arranque como {user}, mas o systemd não parou a execução em curso: {reason}",
+  "bootOffStopRefusedMac": "O launchd não parou a execução do Infinitary, por isso continua a ser iniciado no arranque como {user}: {reason}"
+}

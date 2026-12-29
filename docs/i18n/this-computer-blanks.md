@@ -9,7 +9,7 @@ A catalog message whose blank can hold this computer gets the catalog's own word
   so its blank follows a preposition that takes the dative,
   and Czech,
   Polish,
-  Russian and Brazilian Portuguese keep theirs where the nominative or accusative reads.
+  Russian and both Portuguese keep theirs where the nominative or accusative reads.
 - `This` is `placeThisComputerLead`, for a blank that leads a sentence as its subject, such as "{here} keeps no copy", where German reads "Dieser Computer".
 
 A computer's name fills the same blanks, so a translation reads with either.

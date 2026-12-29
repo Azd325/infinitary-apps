@@ -42,6 +42,7 @@ describe("the level the person asks for", () => {
     ko: "온디맨드",
     pl: "Na żądanie",
     "pt-BR": "Sob demanda",
+    "pt-PT": "A pedido",
     ru: "По запросу",
     vi: "Theo yêu cầu",
     "zh-Hans": "按需",

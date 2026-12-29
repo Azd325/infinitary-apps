@@ -1,0 +1,22 @@
+{
+  "bedrockAddressInvalid": "Não é possível usar esse endereço: escreva-o completo, a começar por https://, sem início de sessão, consulta nem #.",
+  "bedrockAddressMoved": "{host} aponta agora para um sítio diferente daquele que aprovou. Inicie novamente sessão no Amazon Bedrock para o aprovar.",
+  "bedrockAddressNotFound": "Não foi possível encontrar {host}.",
+  "bedrockAddressPlainHttp": "O http simples serve só para um endereço neste computador: use o endereço https da sua organização.",
+  "bedrockAddressRefused": "{host} aponta para um sítio a que o Infinitary não se liga.",
+  "bedrockSecureConnectionFailed": "Não foi possível tornar segura a ligação a {host}. Verifique se este computador confia no certificado dele.",
+  "bedrockSignInAddress": "Escreva o endereço do Amazon Bedrock da sua organização.",
+  "bedrockSignInApproveLocal": "Os pedidos vão para {host}, neste computador.",
+  "bedrockSignInApprovePrivate": "Os pedidos vão para {host}, na rede da sua organização.",
+  "bedrockSignInApprovePublic": "Os pedidos vão para {host}, na internet pública.",
+  "bedrockSignInChooseWhere": "Escolha para onde vão os pedidos do Amazon Bedrock.",
+  "bedrockSignInFromClaudeSettings": "Preenchido a partir das suas definições do Claude Code.",
+  "bedrockSignInFromOrganization": "Preenchido a partir das definições do Claude Code da sua organização.",
+  "bedrockSignInNoKey": "Sem chave: o endereço da minha organização assina os pedidos",
+  "bedrockSignInOrganization": "O endereço da minha organização",
+  "bedrockSignInSend": "Enviar os pedidos para lá",
+  "bedrockSignInSettingsNoKey": "Estas definições do Claude Code enviam os pedidos do Amazon Bedrock sem chave.",
+  "bedrockSignInStraightToAws": "Diretamente para a AWS",
+  "bedrockSignInWhere": "Para onde devem ir os pedidos do Amazon Bedrock?",
+  "bedrockUnreachable": "Não foi possível alcançar {host}. Verifique a sua rede e o endereço."
+}
