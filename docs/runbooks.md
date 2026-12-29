@@ -501,7 +501,12 @@ the base its saved story already has, if the project still holds it (the target 
 else the approved version its work is built on, if the branch descends from it,
 else where its branch was cut from the branch its work goes into, as origin has it (their merge base, so neither a template the target adds later nor a local commit not yet pushed is read),
 else the tip of that branch as origin has it, for a task with no branch yet;
-a task whose working copy is on another computer is read at the commit that copy has checked out, never at a branch of the same name here, and when that copy cannot be read the crewmate is told so,
+a task whose working copy is on another computer keeps only a saved story's base,
+checked against the commit that copy has checked out:
+that copy may have fetched a different target than this computer holds,
+so with no saved story,
+or when the copy cannot be read,
+the crewmate is told so and checks its own working copy,
 and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`,
 with the delivery its crewmate is served),
 so no other task reads anything for it.

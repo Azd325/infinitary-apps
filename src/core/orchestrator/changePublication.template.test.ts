@@ -211,19 +211,29 @@ describe("a prepared story names the project's pull request template", () => {
       expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
     });
 
-    it("reads the working copy on another computer, not a branch of the same name here", async () => {
+    it("keeps a saved base for a copy on another computer, which it can check against that copy's commit", async () => {
+      let there: string | undefined;
+      const { at, base, prepare } = await project(["README.md"], "direct-pr", {
+        head: () => there,
+      });
+      there = base;
+      await prepare();
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("does not name a base for a copy on another computer that has no saved story, whose target may differ from the one here", async () => {
       let there: string | undefined;
       const { at, run, base, repo } = await project(["README.md"], "direct-pr", {
         head: () => there,
       });
-      // Here the branch and the target moved on; the copy there is still at the first commit.
       addOnMain(run, repo.path);
-      run("checkout", "-q", "-B", "fm/task-ab12cd34", "main");
       there = base;
-      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+      await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow(
+        "may differ from the one here",
+      );
     });
 
-    it("says so, rather than reading the target here, when the copy on another computer cannot be read", async () => {
+    it("says so when the copy on another computer cannot be read", async () => {
       const { at } = await project(["README.md"], "direct-pr", { head: () => undefined });
       await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow(
         "could not be read",
