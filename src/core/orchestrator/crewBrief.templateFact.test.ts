@@ -30,6 +30,7 @@ function project(files: string[], later: string[] = []) {
     return run("rev-parse", "HEAD");
   };
   const base = commit(files);
+  run("branch", "fm/task-t1", base);
   const next = later.length ? commit(later) : base;
   return { dir, base, next };
 }
@@ -46,6 +47,8 @@ type How = {
   /** The approved version the work is built on, where it is not the project's own first commit. */
   builtOn?: "first";
   failBase?: boolean;
+  /** The task already has its branch, cut at the project's first commit. */
+  branched?: boolean;
 };
 
 async function factFor(files: string[], how: How = {}, later: string[] = []) {
@@ -64,6 +67,7 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
   const record = {
     id: "t1",
     repoId: "shop",
+    ...(how.branched ? { branch: "fm/task-t1" } : {}),
     shape: {
       ...(how.delivery ? { delivery_ask: how.delivery } : {}),
       ...(how.into ? { into: how.into } : {}),
@@ -159,6 +163,11 @@ describe("the pull request template fact", () => {
     expect(fact).toBe(false);
     expect(note).toContain("Could not read the project's files");
     expect(note).toContain("fatal: no origin");
+  });
+
+  it("reads where the task's branch was cut, not a template its target added after", async () => {
+    expect((await factFor(["README.md"], { branched: true }, [TEMPLATE])).fact).toBe(false);
+    expect((await factFor([TEMPLATE], { branched: true }, ["README.md"])).fact).toBe(true);
   });
 
   it("reads the approved version the work is built on before the branch tips", async () => {

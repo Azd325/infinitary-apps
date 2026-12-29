@@ -33,7 +33,7 @@ import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
-import { gitFailure } from "../workspace/git";
+import { git, gitFailure } from "../workspace/git";
 import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
@@ -1145,18 +1145,28 @@ export class CrewBrief {
       const base =
         saved ??
         this.options.tasks.graph.startedOn(record)?.head ??
-        (
-          await this.options.workspace.dispatchBase(repo.path, "origin", {
-            fetch: false,
-            ...(into ? { named: into } : {}),
-          })
-        ).sha;
+        (await this.measuredBase(repo.path, record.branch, into));
       const read = await templateWords(repo.path, kind, base);
       if (read.words) this.templates.set(taskId, read);
     } catch (error) {
       console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
       this.templates.set(taskId, unreadableTemplate(kind, gitFailure(error)));
     }
+  }
+
+  /**
+   * Where work on the branch the task already has began: the merge base of that branch with the tip it goes
+   * into, as a first publication measures it (`shortStoryBase`), so a template the target adds later is not
+   * read. A task with no branch yet starts at the tip.
+   */
+  private async measuredBase(dir: string, branch: string | undefined, into?: string): Promise<string> {
+    const { sha: tip } = await this.options.workspace.dispatchBase(dir, "origin", {
+      fetch: false,
+      ...(into ? { named: into } : {}),
+    });
+    if (!branch) return tip;
+    const merged = await git(dir, ["merge-base", tip, branch]).catch(() => "");
+    return merged.trim() || tip;
   }
 
   /** What `readTemplate` found, for the crewmate's instructions; undefined where there is nothing to say. */
