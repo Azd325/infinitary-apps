@@ -1159,7 +1159,11 @@ export class CrewBrief {
    * into, as a first publication measures it (`shortStoryBase`), so a template the target adds later is not
    * read. A task with no branch yet starts at the tip.
    */
-  private async measuredBase(dir: string, branch: string | undefined, into?: string): Promise<string> {
+  private async measuredBase(
+    dir: string,
+    branch: string | undefined,
+    into?: string,
+  ): Promise<string> {
     const { sha: tip } = await this.options.workspace.dispatchBase(dir, "origin", {
       fetch: false,
       ...(into ? { named: into } : {}),
