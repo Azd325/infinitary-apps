@@ -4725,8 +4725,16 @@ so an owner's shared `.github` repository and GitLab's group,
 instance and settings templates are not found,
 and a failed read is said as failed,
 never as no template.
-The answer, and `show_merge_card`'s, names none for a review of someone else's pull request, whose story is a comment on theirs, or for a change that merges in a batch, whose story is taken without `projectText`.
-What to write from a template is the Delivery judgment runbook's, served only where the project has one (`docs/runbooks.md`), which keeps the short story where it already answers the template, and the app checks none of it.
+The answer,
+and `show_merge_card`'s,
+names none for a review of someone else's pull request,
+whose story is a comment on theirs,
+or for a change that merges in a batch,
+whose story is taken without `projectText`.
+What to write from a template is the Delivery judgment runbook's,
+served only where the project has one (`docs/runbooks.md`),
+which keeps the short story where it already answers the template,
+and the app checks none of it.
 A saved story carries its own squash subject and body, independent of the public description.
 The author supplies intended footers in `squash`; omitting it at preparation chooses the title and `whatChanged` paragraphs.
 When a public title or description differs from the prepared one, or an older saved story has no squash text, delivery waits for the agent to reconcile the message against the current reading.

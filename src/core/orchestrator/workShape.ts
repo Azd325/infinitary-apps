@@ -2,8 +2,8 @@ import { cardAnswerLines, replyWithSettings } from "@shared/cardAnswerLines";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { type Card, type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
 import { type ContributionRoute, contributesUpstream } from "@shared/contributions";
-import { softHoldWords } from "@shared/holds";
 import { hasChangeRequests } from "@shared/forge";
+import { softHoldWords } from "@shared/holds";
 import { isForkReview } from "@shared/mergeReview";
 import { deliveryForRecord, opensPullRequest, ownsBatches, type RepoView } from "@shared/repos";
 import {

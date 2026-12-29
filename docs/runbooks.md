@@ -493,8 +493,12 @@ Bookkeeping commits with no author-supplied name carry a plain description.
 Runbook guidance may decide author choices on the cards it describes, such as voice, length, layout, opening and button names.
 The fixed card shape, merge authorization, consent, delivery and care facts remain core.
 Delivery judgment supplies only crewmates on pull request delivery (direct-pr or queue-pr) with the checks, repair, readiness and stopping guidance.
-A second section (`template.md`) is served only to such a crewmate whose change opens a pull request of its own in a project whose files hold a pull request template (the `pullRequestTemplate` fact, `CrewBrief.readTemplate`):
-it lists only the template folders at the story's base (the task's `into` branch, else where the project's work starts), and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`), so no other task reads anything for it.
+A second section (`template.md`) is served only to such a crewmate whose change opens a pull request of its own in a project whose files hold a pull request template (the `pullRequestTemplate` fact,
+`CrewBrief.readTemplate`):
+it lists only the template folders at the story's base (the task's `into` branch,
+else where the project's work starts),
+and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`),
+so no other task reads anything for it.
 It tells the crewmate to keep the short story where its own headings answer the template, and otherwise to write the template's answers into the full story's `projectText`.
 A project with no template, a change merged in a batch, a change with no pull request and a selected review of someone else's pull request are served none of it.
 Its switch removes those judgments from new crew prompts without changing check facts, merge authorization, consent or the care names on the record.

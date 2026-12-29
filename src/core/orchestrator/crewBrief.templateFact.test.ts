@@ -13,7 +13,10 @@ const TEMPLATE = ".github/pull_request_template.md";
 /** A real project whose first commit holds `files`; `main` is its base. */
 function project(files: string[], later: string[] = []) {
   const dir = scratchDir("inf-template-fact-");
-  const run = (...args: string[]) => execFileSync("git", ["-C", dir, ...args]).toString().trim();
+  const run = (...args: string[]) =>
+    execFileSync("git", ["-C", dir, ...args])
+      .toString()
+      .trim();
   run("init", "-q", "-b", "main");
   run("config", "user.email", "t@example.com");
   run("config", "user.name", "T");
@@ -105,7 +108,10 @@ describe("the pull request template fact", () => {
 
   it("does not hold for a selected review of someone else's pull request", async () => {
     const review = { owner: "x", name: "y", headRepo: "contributor/y" };
-    expect(await factFor([TEMPLATE], { checkTarget: review })).toEqual({ fact: false, read: false });
+    expect(await factFor([TEMPLATE], { checkTarget: review })).toEqual({
+      fact: false,
+      read: false,
+    });
   });
 
   it("reads nothing while no runbook that is on has a template section", async () => {

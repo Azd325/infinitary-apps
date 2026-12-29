@@ -84,18 +84,18 @@ import {
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
+import { templateAt } from "./templateWords";
 import {
   basisFacts,
   branchFromSource,
   deliverableOf,
+  followsPullRequestTemplate,
   keptRefOf,
   type MergeSource,
   mergeFromSources,
-  followsPullRequestTemplate,
   sourceFacts,
   taskContributesUpstream,
 } from "./workShape";
-import { templateAt } from "./templateWords";
 
 /** Where `task` stands in a `merge_from` list, which names each part by key. */
 function listedAt(merging: readonly string[], task: TaskRecord): number {

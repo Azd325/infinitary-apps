@@ -1046,7 +1046,9 @@ describe("runbooks over existing prompt and skill doors", () => {
       books.crew({ ...code, delivery: "direct-pr", ...facts }).text;
     const rule = "answer each of its questions for this change in place of its prompts";
     expect(text({ pullRequestTemplate: true })).toContain(rule);
-    expect(text({ pullRequestTemplate: true })).toContain("the short story ends the change as written");
+    expect(text({ pullRequestTemplate: true })).toContain(
+      "the short story ends the change as written",
+    );
     expect(text({})).not.toContain(rule);
     expect(text({ pullRequestTemplate: false })).not.toContain("projectText");
     expect(text({ pullRequestTemplate: true, delivery: "local" })).not.toContain(rule);

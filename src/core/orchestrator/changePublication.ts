@@ -477,11 +477,7 @@ export class ChangePublication {
    * story's `base`, for a change that opens a pull request of its own;
    * `show_merge_card` gives it too, since it prepares the story itself.
    */
-  async templateNote(
-    taskId: string,
-    base: string,
-    found?: Located,
-  ): Promise<string> {
+  async templateNote(taskId: string, base: string, found?: Located): Promise<string> {
     const located = found ?? this.context.locate(taskId, "open", "own");
     if ("said" in located) return "";
     if (!followsPullRequestTemplate(located.record, located.repo)) return "";
