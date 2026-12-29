@@ -308,7 +308,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Stable, Alpha (the update channels) | Estável, Alfa | Quoted in a sentence, as in: no canal “Estável”. |
 | standing reply (your words kept on a task, which pass its holds) | resposta permanente | Feminine. |
 | start | iniciar, começar |  |
-| Start now (a task's or a card's button) | Começar agora | As the card and the batches panel say it; the Now panel's board says "Iniciar agora". |
+| Start now (a task's or a card's button) | Começar agora | As the card, the batches panel and the Now panel's board say it. |
 | starter | ponto de partida |  |
 | Startup disk | Disco de arranque | The system volume, not a user-chosen disk name. |
 | Steer (button) | Orientar |  |

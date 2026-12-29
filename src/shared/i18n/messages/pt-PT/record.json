@@ -575,7 +575,7 @@
   "recordNoteHostKeptWork": "o trabalho da tarefa",
   "recordNoteHostOverrideForTask": "As suas palavras dispensam {holds} no resto desta tarefa: “{words}”",
   "recordNoteHostOverrideForVersion": "As suas palavras dispensam {holds} nesta versão: “{words}”",
-  "recordNoteHostOverrideTakenBack": "Retirou as suas palavras sobre {holds}: voltam a aplicar-se.",
+  "recordNoteHostOverrideTakenBack": "Retirou as suas palavras sobre {holds}: volta a aplicar-se o que elas dispensavam.",
   "recordNoteHostProgramAsked": "perguntou: {prompt}",
   "recordNoteHostProgramBound": "parado no seu limite de {bound} partes",
   "recordNoteMergeApprovedApp": "A app aprovou o merge de {change} na versão {head}, porque esta tarefa faz merge por iniciativa própria.",
