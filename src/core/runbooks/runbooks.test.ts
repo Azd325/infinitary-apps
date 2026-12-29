@@ -1038,15 +1038,18 @@ describe("runbooks over existing prompt and skill doors", () => {
     books.set("delivery", false);
     expect(new Runbooks(root, new SettingsStore(db)).crew(code).text).not.toContain(passage);
   });
-  // Outside request #694: a pull request crewmate in a project with a template takes the full story.
-  it("tells pull request crew that a project with a template takes the full story, not the short one", () => {
+  // Outside request #694 and review of #758: the template words ride only a crewmate whose own
+  // pull request is in a project that holds a template, so every other crewmate pays nothing.
+  it("serves the template words only to a pull request crewmate in a project with a template", () => {
     const { books } = fixture();
-    const text = books.crew({ ...code, delivery: "direct-pr" }).text;
-    expect(text).toContain("takes this full story and no short story after it");
-    expect(text).toContain("look in the project's own files for a pull request template");
-    expect(text).toContain(
-      "where nothing else needs the full story, a project without one ends with the one command",
-    );
+    const text = (facts: Partial<RunbookFacts>) =>
+      books.crew({ ...code, delivery: "direct-pr", ...facts }).text;
+    const rule = "answer each of its questions for this change in place of its prompts";
+    expect(text({ pullRequestTemplate: true })).toContain(rule);
+    expect(text({ pullRequestTemplate: true })).toContain("a short story has no `projectText`");
+    expect(text({})).not.toContain(rule);
+    expect(text({ pullRequestTemplate: false })).not.toContain("projectText");
+    expect(text({ pullRequestTemplate: true, delivery: "local" })).not.toContain(rule);
   });
   it("removes delivery judgments from actual crew prompts on both backends without removing consent", () => {
     const { books } = fixture();

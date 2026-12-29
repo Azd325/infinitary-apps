@@ -732,8 +732,9 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         JSON.stringify(INTAKE_DIRECTION),
       ].join("\n");
     }
+    // The list's sweep reads the commits' lines from origin/main, as the closed-check scripts read tags.
+    if (scriptSeat || step.turn.kind === "list") await standInOrigin(repo.path, join(dir, "origin.git"), releases);
     if (scriptSeat) {
-      await standInOrigin(repo.path, join(dir, "origin.git"), releases);
       tools = [...tools, intakeScriptTool(repo.path, scriptRuns), gitLogTool(repo.path, scriptRuns)];
     }
     stopRows();

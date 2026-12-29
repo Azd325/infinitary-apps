@@ -105,7 +105,8 @@ export type IntegrationsServiceOptions = {
    * A request inside a job the captain allowed (INF-7339 piece 6,
    * `insideJob.ts`): the decision models, read only once a crewmate's call
    * would raise a card, and the task's timeline, which names each call a
-   * model placed inside a job. Absent, every such call raises its card.
+   * model placed inside a job and each send held back with no click to say
+   * so. Absent, every such call raises its card.
    */
   jobs?: {
     models: () => InsideJobModels;
@@ -164,6 +165,8 @@ export type TaskIntegrations = {
     input: unknown,
     signal?: AbortSignal,
     reason?: string,
+    /** The task's own waiting ask this call takes the place of. */
+    replaces?: string,
   ) => Promise<IntegrationAnswer>;
   /** Ask ahead (docs/integrations.md, "Asking ahead"); absent where the computer holding the sign-ins predates it. */
   ahead?: (rows: unknown, signal?: AbortSignal) => Promise<AheadAnswer>;

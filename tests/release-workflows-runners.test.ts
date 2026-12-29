@@ -545,7 +545,12 @@ describe("each Mac job's kind", () => {
             ? [
                 ...new Set(
                   [{}, { MAC_QUEUES: JSON.stringify(queues) }].flatMap(
-                    (vars) => workflowValue(values, { inputs: {}, vars }) as unknown[],
+                    (vars) =>
+                      workflowValue(values, {
+                        github: { event_name: "push" },
+                        inputs: {},
+                        vars,
+                      }) as unknown[],
                   ),
                 ),
               ]
@@ -704,8 +709,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "app-store.yml:prepare",
     "app-store.yml:apple",
     "app-store-watch.yml:watch",
-    // The read-only watch cannot wait on a fleet runner before reaching its hosted job.
+    // The read-only watch cannot wait on a fleet runner before reaching its hosted job,
+    // and the records it finds finished are closed beside it.
     "app-store-watch.yml:submitted-version",
+    "app-store-watch.yml:close-finished",
     "app-store-preflight.yml:tool",
     "app-store-preflight.yml:contact",
     // It writes the computer's own Chrome policy as root, so it runs only on a
@@ -755,8 +762,15 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:stop",
     // A cut's reading of the hosted Mac lanes GitHub never placed, as the batch's.
     "release.yml:read-mac-retry",
-    // A release's last job, an echo that fails a run which published nothing.
+    // An echo that fails a release run which published nothing.
     "release.yml:published",
+    // A cut's report of the checks that needed a second look, which holds an
+    // Actions write token to start the run that names them.
+    "release.yml:second-look",
+    // Its readings of which first tries failed, for a second try on a new machine.
+    "linux-packages.yml:read-first-tries",
+    "mac-installer.yml:read-first-tries",
+    "mac-update.yml:read-first-tries",
     // The batch's reading of its Windows-relevant files (INF-4243's pick:
     // "On each combined batch that touches Windows-relevant files").
     "batch-checks.yml:windows-paths",
@@ -813,9 +827,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // token on any issue or pull request (docs/public-ci.md, "Intake").
     "triage-mark.yml:mark",
     "waiting-on-author.yml:tick",
+    // The recheck of whose turn each outside item is, which holds a write
+    // token on any issue or pull request (docs/outside-intake.md, "Whose turn it is").
+    "whose-turn.yml:recheck",
     // The failed-check note, which holds a write token for an outside pull
     // request (docs/public-ci.md, "Outside contributors").
     "failed-checks.yml:note",
+    // It decides when a stranger's code runs, and its token may start runs (docs/public-ci.md, "Outside contributors").
+    "outside-start.yml:start",
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
@@ -823,6 +842,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // write token (docs/testing/daily-phone-run.md).
     "phone-daily.yml:result",
     "phone-daily-result.yml:read",
+    // The run that names a cut's checks that needed a second look, which reads
+    // a release's logs (docs/alpha.md, "Failed alpha checks").
+    "cut-second-look.yml:name",
     // The end of a merged change's waiting requests, which holds an Actions
     // write token (docs/testing/ended-requests.md).
     "ended-requests.yml:end",
@@ -857,11 +879,16 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-shadow.yml:post",
     "intake-shadow.yml:hand-off",
     "intake-handoff.yml:hand-off",
+    "intake-thank-yous.yml:thank",
     "intake-lab.yml:read-lab",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
   // GitHub's free ubuntu-24.04-arm runner, never on x64 LINUX_RUNNER.
-  const hostedAlwaysArm64 = ["linux-packages.yml:build-arm64", "linux-packages.yml:check-arm64"];
+  const hostedAlwaysArm64 = [
+    "linux-packages.yml:build-arm64",
+    "linux-packages.yml:check-arm64",
+    "linux-packages.yml:check-arm64-again",
+  ];
   // The check images' fill: one matrix job fills each chip's images, x64 and ARM64, on GitHub's free hosted runners
   // (an Actions cache entry is restored only by a runner of the same chip, and the fill must reach main's cache).
   const hostedAlwaysEitherChip = ["check-images.yml:linux"];
@@ -918,6 +945,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:code-checks",
       "ci.yml:reached-tests",
       "ci.yml:reached-tests-parts",
+      "ci.yml:reached-tests-later-parts",
       "ci.yml:reached-tests-wide-parts",
       "ci.yml:browser-tests",
       "ci.yml:build",

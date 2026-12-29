@@ -306,6 +306,7 @@ None runs before the home answered this launch as to a Mac on its list,
 with a welcome or by refusing its window for Can control alone,
 which it does only to a Mac it admitted (`ViewBackend.listed`),
 so a Mac removed while its app was closed sets nothing up again and hears it was removed instead.
+Only work this Mac's own update stopped is set up without that answer ("Its work while its app updates" below).
 A refusal sets the work up whatever Can take work says, as a welcome does: with that switch off the run stands idle, and still keeps the copy of a Mac whose Can run your first mate is on.
 One check runs at a time, and one asked meanwhile runs once more after it.
 A window that only controls, or a computer that runs no work, checks nothing; a Windows PC whose window joined runs work and checks it as a Mac does, with Task Scheduler as its background (`docs/helper.md`, "Running").
@@ -442,7 +443,13 @@ A card's demo recording plays in this app's picture viewer a range at a time (a 
 ## What the first mate asks of a window
 
 A window's own settings are its computer's, so the first mate changes them at the window the captain names, never at its own computer's in their place (the captain's pick on the Settings parity review).
-`app_state` marks those lines `window: true`: a window's look and layout, update check and channel, key reminder, dictation and speech model (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`).
+`app_state` marks those actions,
+`a window's own` on an area's line and `window: true` on the action's own page:
+a window's look and layout,
+update check and channel,
+key reminder,
+dictation and speech model (`WINDOW_CHANNELS`,
+`src/shared/windowAsks.ts`).
 The home's Devices (`DeviceTailscaleHub`, `src/core/tailscale/deviceTailscale.ts`) also asks a connected window its local built-in Tailscale channels (`inf:devices:local-tailscale:get`, `:set`, and `:logout` in `WINDOW_CHANNELS`) when that window lists the `computer-tailnet` change, so Settings → Devices on the home or any controlling app can turn built-in Tailscale on or off, open its sign-in link, and sign out for that computer.
 When Move now in this window needs confirmation to carry Secrets, the first mate asks only this paired computer over `inf:view:ask` (`inf:devices:confirm-move`, `move-from-a-view`).
 The window's program checks its pending destination before asking its own approval signer; its page and the first mate's tools cannot call the signer (`docs/secrets.md`, "Remote decisions").
@@ -720,6 +727,9 @@ Only once it no longer controls that home does it offer its own channel's newest
 Catching up and installing run one at a time: an install resumed by the row's Update or by nobody using the app waits behind work under way, and the home's version is read again once that ends.
 It tells the home each step with `inf:devices:app-follow`: `getting` with how far, `waiting` (with `pressed` while a press of Update app waits only for words left unsent), `restarting`, `cannot` with why, and `failed` with the app's own words (`appFollowReportSchema`, `src/shared/appFollow.ts`), which on a direct Mac copy name what its error's typed facts say, and whose error itself stays in that computer's update record (`docs/mac-installation.md`, "When an update does not go through").
 A catching up or an install that does not go through, such as a download the network ended partway, is tried again by itself after 30 seconds, 2 minutes and 10 minutes while the connection lasts, saying `getting` meanwhile, and only one after the last says `failed` (`TRY_AGAIN_AFTER_MS`); a `cannot` or `unpublished` answer is not tried again, Update app tries at once with the tries still left, and a new connection starts them over.
+An install macOS never answered says `failed` at once,
+with words to quit Infinitary on that computer and open it again,
+since another try in the same run most likely gets no answer either (`FollowedInstallResult`'s `reopen`).
 A direct Mac copy whose install failed with nothing staged downloads and checks the version again at its next try rather than install the archive it had, which may be what failed.
 An AppImage gets that exact version's AppImage from the builds file, or the checksum its release publishes beside it, checks its SHA-256, saves the crew's work and renames it into place, then starts it, as its own update does (`versionDownload`, `src/core/update/updateChecker.ts`); a version that published none answers `unpublished`.
 A Homebrew copy runs its own cask's upgrade, `brew update && brew upgrade --cask`, once the work is saved, and only while its cask offers exactly the home's version, which the upgrade installs; it looks at the cask again once the work is saved, and a failed upgrade answers `failed` with the command and keeps the copy running (`upgradeCask`).
@@ -739,6 +749,43 @@ Update app on the home's Devices row sends the live frame `inf:devices:update-ap
 The press holds for that catching up and the version it got while that waits, so one that ends short of installing leaves the next one to wait for nobody to use the app.
 The app follows any home that answers its version (`homeAnswersUpdate`), and tells its steps only to a home that lists the change or speaks a later major: a home from before is followed with no step on its row, and an app from before neither follows nor answers the frame.
 A development or end-to-end run stands in its installed version with `INFINITARY_UPDATE_CURRENT_VERSION`, which its connection's hello says too, its update with `INFINITARY_MAC_UPDATE_STAND_IN`, and downloads that stop partway before one finishes with `INFINITARY_MAC_UPDATE_STAND_IN_FAILS`, how many (`tests/e2e/app-follows-home.spec.ts`).
+
+### Its work while its app updates
+
+macOS's installer replaces no app a process still runs from: it waits, or gives up, and the old version opens again.
+A Mac that joined in its window runs its work from the installed app itself,
+so a direct copy's update ends that work before the app quits and starts it again after,
+for Update and restart and for a followed version alike (`src/core/helper/workForUpdate.ts`;
+`Shell.quitForUpdate`,
+which the update driver asks for in `src/main/host/macUpdates.ts`).
+Work that runs from a copy of its own, which `installed.json` names, holds nothing up and runs on.
+
+1. The work folder gets a note, `stopped-for-update.json`, and a shell outside the app is left waiting five minutes to load the work's agent again.
+2. launchd lets the agent go.
+   The run it ends reads the note and gives its turns up to 15 seconds to stop where nothing is lost: the calls running finish and keep their results, and no other starts.
+   Each turn then ends as interrupted, as at any restart there, so the home runs it again with no attempt spent.
+3. The app quits only once the run's process has ended and launchd no longer holds the agent.
+   A run that has not ended in 30 seconds is started again,
+   the app stays open and the update stays ready to try again;
+   so it does when someone came back to a Mac that follows its home while the work was ending.
+
+The note is what starts the work again, and a run that takes the work folder removes it:
+
+- The next window to open,
+  on the new version or the old one,
+  sets the work up as it opens,
+  whichever first mate it shows,
+  without waiting for its home to answer,
+  since the work was running when the update stopped it.
+- An update that does not go ahead, such as a relaunch the installer refuses, starts it at once.
+- With neither,
+  as when the app ended partway,
+  the waiting shell loads the agent,
+  only while the note still names the stop it was left for,
+  so a shell from an earlier try starts nothing during a later install.
+
+A Mac its home removed meanwhile keeps no grant in the work folder, and nothing starts there again.
+Every way an update can go is checked on the real shell, driver and folder lock in `src/main/shell.workUpdate.bounded.test.ts`.
 
 ## Notifications
 
@@ -781,6 +828,8 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   One that sends a message waits up to 30 seconds for the next connection, asks there whether it arrived,
   and is refused only when it did not or nobody can say (`docs/connection.md`,
   "A message whose answer was lost").
+  A change whose own answer never came is refused with a `LostAnswerError`,
+  so the window keeps its press drawn until a list read after the drop says whether it was done (`primitives/predicted-changes.md`).
   Only a read asked while the device is still reaching the other Mac - at its start, or in the one attempt right after a drop - waits for that attempt.
 - **Catching up**: a welcome that replays sends the missed pushes in order and nothing else is needed.
   A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").

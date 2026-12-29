@@ -68,7 +68,7 @@ In order; the order IS the rule.
 | 1a | The report declared its work finished: the captain has read its outcome and nothing is left (FI3-435) | the first mate's, which closes the task | wake | `rule:finished` |
 | 2 | The turn filed a follow-up the first mate reads unasked, or started a program ("A filing the first mate reads", below) | the first mate's | wake | `rule:filed-followups` |
 | 2a | The task waits on work nobody has started: a task its standing baseline wait names, or a blocker holding its close, that only a start begins (FI3-671) | the first mate's, which starts it, folds the fix in or asks | wake, naming that work | `rule:waits-unstarted` |
-| 2b | The task is a running program's part and the report carries the answer its program waits for: its checked result, or, with no result shape, a report that hands the turn to nobody; a report that names a check-back carries no answer (INF-799, INF-2037, `docs/programs.md`) | the program's, which reads the answer and closes the part | no wake | `rule:program-part` |
+| 2b | The task is a running program's part and the report carries the answer its program waits for: its checked result, or, with no result shape, a report that hands the turn to nobody; a report that names a check-back carries no answer (INF-799, INF-2037, `docs/programs.md`) | the program's, which reads the answer and closes the part, on replay after a quit too | no wake | `rule:program-part` |
 | 2c | This report declares a wait on the captain and no card is up (INF-11), and neither guidance its lane will still deliver that a turn would serve nor a captured settle will start its crewmate again | the first mate's, which owes the card | wake, whatever else of row 3 moves (#2004) | `rule:captain-gate` |
 | 3 | A job running inside its bound, guidance its lane will still deliver that a turn would serve, inside its bound, a captured settle, a timed wait on its gate, the host watching its change's checks or a named run (`docs/forge.md`), the captain's kept merge approval waiting in the batch line, the host's merge queue, the review its host requires, its checks still running with none failed or the host working out the merge while its version is the task's current one (`mergeInLine`), or a wait on work underway (FI3-250) | the crewmate's | no wake | `rule:still-moving` |
 | 4 | The gate holds it for the captain with no card up, and this report declares no wait itself, as while its reviewer's question card is still being written | the first mate's, which owes the card | wake | `rule:captain-gate` |
@@ -347,7 +347,9 @@ so a rule above marked "may ride" still goes at once when the report carries som
 
 ## Reports that woke nobody
 
-A report call the sort leaves quiet, or one a later call in its turn replaced, still says something the first mate has not heard (#2004).
+A report call the sort leaves quiet still says something the first mate has not heard (#2004);
+a later call in the same turn joins its words rather than replacing them (`docs/task-record.md`,
+"A typed result and where a working copy starts").
 The task keeps count of them, and its next report wake names them, so nothing wakes for a routine report and nothing in one is lost.
 
 - **What is kept.**

@@ -9,7 +9,7 @@ import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { ridingAndMore } from "@shared/pictureSets";
 import { isHostAssessment } from "@shared/planCritique";
-import { deliveryForRecord, opensPullRequest } from "@shared/repos";
+import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
@@ -18,6 +18,7 @@ import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import { appTool, renderSavedAppToolMentions } from "../axi/appToolWords";
 import { CONTRIBUTION_DELIVERY_WORDS } from "../forge";
+import { pullRequestTemplates } from "../forge/pullRequestTemplates";
 import { renderBriefKnowledge, renderReferenceImport, savedKnowledge } from "../knowledge/context";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { MessageFile } from "../overflow";
@@ -51,9 +52,11 @@ import {
   type CodeElsewhere,
   joinParts,
   type LeftQuestionFacts,
+  previousWorkLine,
   renderAnswerBasisSection,
   renderAnswerShapeSection,
   renderBranchFromCarriedLine,
+  renderBranchFromEarlierLine,
   renderBranchFromLine,
   renderBuiltOnLine,
   renderFiledAtLine,
@@ -86,8 +89,10 @@ import {
   basisFacts,
   branchFromSource,
   deliverableOf,
+  keptRefOf,
   type MergeSource,
   mergeFromSources,
+  mergesInOwnBatch,
   sourceFacts,
   taskContributesUpstream,
 } from "./workShape";
@@ -407,7 +412,7 @@ export class CrewBrief {
       const machines = this.options.machines;
       if (machine === LOCAL_MACHINE_ID) {
         await this.giveHere(record, branchFrom.ref);
-        sections.push([renderBranchFromLine(source)]);
+        sections.push([await this.startsAtLine(record, source, branchFrom.sha)]);
       } else {
         if (!machines?.sourceRef)
           throw new Error("Update Infinitary on the work computer to carry starting work.");
@@ -538,7 +543,7 @@ export class CrewBrief {
         sections.push([
           facts.startingRef
             ? renderBranchFromCarriedLine({ ...source, carried: facts.startingRef })
-            : renderBranchFromLine(source),
+            : await this.startsAtLine(record, source, restart.ref),
         ]);
         // The starting line owns recovery. The ordinary provenance line would ask for it a second time.
         delete facts.keptRef;
@@ -604,14 +609,13 @@ export class CrewBrief {
         if (!sha)
           throw new Error(`${named.key}'s work names no commit here, so it cannot be combined.`);
         await this.giveHere(record, sha);
-        // A part closed here whose copy is still being retired names its
-        // branch; one with no commit past where this task starts saves
-        // nothing when it retires, so it is left out as it will be then.
-        if (record.worktreeDir && (await isAncestor(record.worktreeDir, sha, "HEAD"))) {
+        // A part whose copy could not go names its branch still; one with no
+        // commit past where this task starts brings nothing in.
+        if ((await this.copyHere(record, sha))?.holds) {
           leftOut.push({ task: source.task, why: "nothing-saved" });
           continue;
         }
-        // The commit, not the branch: a retire here deletes the branch once its work is saved.
+        // The commit, not the branch: the branch goes once the app's next start has saved a copy that stayed.
         sources.push({ ...named, ref: sha });
         continue;
       }
@@ -637,6 +641,32 @@ export class CrewBrief {
         })),
       record.shape?.program_part ? "part" : "task",
     );
+  }
+
+  /**
+   * What a copy here holds of the work it starts from, read from the copy: a
+   * source that closes once its commit is taken saves its uncommitted edits
+   * as a later one, and a retry reuses the copy an earlier start left.
+   */
+  private async startsAtLine(
+    record: TaskRecord | undefined,
+    source: { key: string; title: string; ref: string },
+    work: string | null,
+  ): Promise<string> {
+    const copy = work ? await this.copyHere(record, work) : undefined;
+    return copy && !copy.holds
+      ? renderBranchFromEarlierLine({ ...source, startedAt: copy.head })
+      : renderBranchFromLine(source);
+  }
+
+  /** The commit a task's copy here is at, and whether it holds `work`; undefined when no copy here can be read. */
+  private async copyHere(
+    record: TaskRecord | undefined,
+    work: string,
+  ): Promise<{ head: string; holds: boolean } | undefined> {
+    const folder = record?.worktreeDir;
+    const head = folder ? await resolveCommit(folder, "HEAD") : null;
+    return folder && head ? { head, holds: await isAncestor(folder, work, head) } : undefined;
   }
 
   /** Where a source's work is here now, past a retire that is putting it away (`sourceCommitHere`). */
@@ -666,8 +696,9 @@ export class CrewBrief {
    * A stronger-model retry's brief names the earlier attempt's kept ref, which
    * the home holds once that attempt's save answered. On a computer that runs
    * work the ref crosses first and the brief names it there, as a part's
-   * starting work does. A save that never reached the home leaves the brief as
-   * written: there is nothing here to carry.
+   * starting work does. The brief was written before that save, so it loses
+   * the line when the attempt's record names no save by now: its copy held
+   * nothing of its own, stayed, or is on a computer out of reach.
    */
   private async carryPreviousWork(
     taskId: string,
@@ -681,6 +712,8 @@ export class CrewBrief {
     if (!previous) return brief;
     const kept = keptRefFor(previous.id);
     if (!brief.includes(kept)) return brief;
+    if (!keptRefOf(this.options.tasks, previous.id))
+      return brief.replace(`\n${previousWorkLine(kept)}`, "");
     if (machine === LOCAL_MACHINE_ID) {
       await this.giveHere(record, kept);
       return brief;
@@ -1057,7 +1090,31 @@ export class CrewBrief {
       ...(projectFiles ? { projectFiles } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
+      pullRequestTemplate: this.opensOwnTemplatedPullRequest(
+        record,
+        repo,
+        procedure.delivery,
+        projectFiles,
+      ),
     };
+  }
+
+  /**
+   * Whether the task's change opens a pull request of its own in a project
+   * whose files hold a pull request template: a batched change has none of
+   * its own, and its batch takes the story without `projectText`.
+   */
+  private opensOwnTemplatedPullRequest(
+    record: TaskRecord | undefined,
+    repo: RepoView | undefined,
+    delivery: string,
+    projectFiles: readonly string[] | undefined,
+  ): boolean {
+    const kind = repo?.host?.kind;
+    if (!record || !repo || !kind || !projectFiles || !opensPullRequest(delivery)) return false;
+    if (mergesInOwnBatch(record, repo, "own")) return false;
+    const { byDefault, choices } = pullRequestTemplates(kind, [...projectFiles]);
+    return byDefault !== undefined || choices.length > 0;
   }
 
   /**

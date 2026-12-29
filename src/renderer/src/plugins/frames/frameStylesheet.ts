@@ -428,6 +428,7 @@ export const FRAME_BASE_STYLE = `
   /* Why a state needs the captain, such as the batch's own words, wrapped whole (INF-3208). */
   .inf-foot-why { margin: 0; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-foot-why a { white-space: nowrap; }
+  .inf-foot-why details { border: 0; padding: 0; margin: var(--space-1) 0 0; }
   /* A failed check: the verdict, never broken, then the name on the same line, cut by
      an ellipsis; an open row shows the whole name. */
   .inf-foot-needs > .inf-check-verdict { min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; font-size: var(--text-sm); }
@@ -557,6 +558,21 @@ export const FRAME_BASE_STYLE = `
   .inf-check-list .inf-ask-input { font-family: var(--font-ui); }
   .inf-check-list .inf-asks { max-width: none; }
   .inf-ask-input dd { margin: 0; overflow-wrap: anywhere; }
+  /* Fields inside a field, and a list's items, step in behind a hairline. */
+  .inf-ask-input dl { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); margin: 0; }
+  ul.inf-ask-input, .inf-ask-input ul { list-style: none; }
+  .inf-ask-input ul { margin: 0; padding: 0; }
+  .inf-ask-input li { margin: 0; }
+  .inf-ask-input :is(dd, li) > dl { padding-inline-start: var(--space-2); border-inline-start: 1px solid var(--line-1); }
+  .inf-ask-input li + li:has(> :is(dl, ul)) { margin-top: var(--space-1); }
+  /* A long value shows its first two lines and opens in place, its opener in the interface's face. */
+  .inf-ask-long { border: 0; padding: 0; margin: 0; }
+  .inf-ask-long > summary { display: block; }
+  .inf-ask-long > summary::before { content: none; }
+  .inf-ask-start { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--fg-1); }
+  /* An inline block takes no line through from an unticked row: its opener still works. */
+  :is(.inf-ask-all, .inf-ask-less) { display: inline-block; font-family: var(--font-ui); color: var(--accent); }
+  .inf-ask-long:not([open]) .inf-ask-less, .inf-ask-long[open] :is(.inf-ask-start, .inf-ask-all) { display: none; }
   /* A consent card's rows (ConsentDialog.prompt.md, "On a card"): what is added, a label beside
      each value; a panel's permission lines under its name; one quiet line under the rows and
      Full details folded below it, borderless. */
@@ -633,6 +649,8 @@ export const FRAME_BASE_STYLE = `
   label > textarea, label > select, label > input:not([type="radio"], [type="checkbox"], [type="range"]) {
     display: block; margin-top: var(--space-1);
   }
+  /* A shared card's page hides a select behind its vote buttons; the rule above would otherwise outrank its hidden. */
+  label > select[hidden] { display: none; }
   label[data-inf-recommended-label]::after, label[data-inf-default-label]::after, [data-inf-recommendation] {
     content: "Recommended"; display: inline-block; color: var(--accent);
     background: var(--accent-dim); border-radius: var(--radius-pill);

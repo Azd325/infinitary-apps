@@ -1182,14 +1182,17 @@ describe("integration calls held for the captain", () => {
     })) as NonNullable<CrewSupervisorOptions["sendTakenIntegrationAsk"]>;
     const h = setup(fakeCrewmate(), { sendTakenIntegrationAsk, panelAskAnswered });
     const ask = heldCall("ia000000000020", "panel");
-    const cardId = h.supervisor.integrationAsks.askIntegrationForPanel(ask);
+    const { card: cardId } = h.supervisor.integrationAsks.askIntegrationForPanel(ask);
     const row = h.tasks.capture.openCardTaskFor(cardId);
     expect(row?.delivery?.writeAsks).toEqual([expect.objectContaining({ id: ask.id })]);
     expect(
       h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.taskId,
     ).toBeUndefined();
 
-    h.supervisor.cardActions.act(cardId, "once");
+    h.supervisor.cardActions.act(cardId, "once", "chrome", undefined, {
+      id: "gesture-0001",
+      offerId: h.supervisor.cards.get(cardId)?.offerId,
+    });
     await tick();
     expect(sendTakenIntegrationAsk).toHaveBeenCalledTimes(1);
     expect(panelAskAnswered.mock.calls).toEqual([[ask.id, false]]);
@@ -1204,7 +1207,10 @@ describe("integration calls held for the captain", () => {
     const ask = heldCall("ia000000000030", "firstmate");
     const cardId = h.supervisor.integrationAsks.askIntegrationForFirstmate(ask);
     const row = h.tasks.capture.openCardTaskFor(cardId);
-    h.supervisor.cardActions.act(cardId, "once");
+    h.supervisor.cardActions.act(cardId, "once", "chrome", undefined, {
+      id: "gesture-0001",
+      offerId: h.supervisor.cards.get(cardId)?.offerId,
+    });
     await tick();
     expect(sendTakenIntegrationAsk).toHaveBeenCalledTimes(1);
     expect(h.tasks.get(row?.id ?? "")?.delivery?.writeAsks?.[0]?.outcome).toEqual({

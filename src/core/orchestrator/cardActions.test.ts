@@ -9,8 +9,8 @@
  */
 
 import { cardAnswerer, type HostEffect, withAnythingElse } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import {
-  ASK_ROW_WORDS,
   allowFieldOf,
   INTEGRATION_APPROVAL_WORDS,
   type IntegrationApprovalChoice,
@@ -411,7 +411,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     ]);
     for (const ask of asks) expect(folded?.body).toContain(`data-inf-ask-row="${ask.id}"`);
     // The last revision marks the row that joined in it.
-    expect(folded?.body.split(ASK_ROW_WORDS.joined)).toHaveLength(2);
+    expect(folded?.body.split(m.secretsRowsJoined())).toHaveLength(2);
     const prompts = crewmate.promptCalls.length;
 
     expect(

@@ -11,11 +11,13 @@ public struct PhoneCardDraft: Equatable, Sendable {
     public var answers: [PhoneJSON]
     public var words: String
     public var notes: [PhoneJSON]
+    /// The model picked on the card's review button (`PhoneReviewPick`), as the computer keeps it; `.null` is Auto.
+    public var reviewModel: PhoneJSON
 
     public init(cardID: String, lifecycle: String? = nil, revision: Int = 0, answers: [PhoneJSON] = [], words: String = "",
-                notes: [PhoneJSON] = []) {
+                notes: [PhoneJSON] = [], reviewModel: PhoneJSON = .null) {
         self.cardID = cardID; self.lifecycle = lifecycle; self.revision = revision
-        self.answers = answers; self.words = words; self.notes = notes
+        self.answers = answers; self.words = words; self.notes = notes; self.reviewModel = reviewModel
     }
 
     /// A draft as the computer sent it; nil for anything else in its place.
@@ -26,7 +28,7 @@ public struct PhoneCardDraft: Equatable, Sendable {
               answers.allSatisfy({ $0["name"].text != nil }) else { return nil }
         if value["lifecycle"] != .null && value["lifecycle"].text == nil { return nil }
         self.init(cardID: cardID, lifecycle: value["lifecycle"].text, revision: Int(revision), answers: answers, words: words,
-                  notes: notes)
+                  notes: notes, reviewModel: value["reviewModel"])
     }
 }
 
@@ -42,18 +44,25 @@ public struct PhoneDraftParts: Equatable, Sendable {
     public var answers: [PhoneJSON]?
     public var words: String?
     public var notes: [PhoneJSON]?
-    public init(answers: [PhoneJSON]? = nil, words: String? = nil, notes: [PhoneJSON]? = nil) {
-        self.answers = answers; self.words = words; self.notes = notes
+    /// The review button's model pick; `.null` takes it back to Auto.
+    public var reviewModel: PhoneJSON?
+    public init(answers: [PhoneJSON]? = nil, words: String? = nil, notes: [PhoneJSON]? = nil, reviewModel: PhoneJSON? = nil) {
+        self.answers = answers; self.words = words; self.notes = notes; self.reviewModel = reviewModel
     }
 }
 
 /// This phone's own state of a card: what it holds, each nil where it holds nothing.
 public struct PhoneDraftLocal: Equatable, Sendable {
     public var answers: [PhoneJSON]?
+    /// The preview settings among `answers` the card's page set itself, by name (`FrameAnswers.pageSet` on the Mac).
+    public var pageSet: Set<String>
     public var words: String?
     public var notes: [PhoneJSON]?
-    public init(answers: [PhoneJSON]? = nil, words: String? = nil, notes: [PhoneJSON]? = nil) {
-        self.answers = answers; self.words = words; self.notes = notes
+    /// The review button's model pick, `.null` for Auto; nil while the computer reads none, so none is sent or taken.
+    public var reviewModel: PhoneJSON?
+    public init(answers: [PhoneJSON]? = nil, pageSet: Set<String> = [], words: String? = nil, notes: [PhoneJSON]? = nil,
+                reviewModel: PhoneJSON? = nil) {
+        self.answers = answers; self.pageSet = pageSet; self.words = words; self.notes = notes; self.reviewModel = reviewModel
     }
 }
 
@@ -104,7 +113,10 @@ public struct PhoneDraftLocal: Equatable, Sendable {
 @MainActor public final class PhoneDraftSync {
     private static let words = "words"
     private static let notes = "notes"
-    private static func answerPart(_ name: String) -> String { "answer:" + name }
+    private static let reviewModel = "reviewModel"
+    private static let answerMark = "answer:"
+    private static func answerPart(_ name: String) -> String { answerMark + name }
+    private static func isAnswer(_ part: String) -> Bool { part.hasPrefix(answerMark) }
 
     typealias Parts = [String: PhoneJSON]
     /// The revision a waiting part goes against: the newest the phone took, for a part changed in reach, which is the
@@ -172,6 +184,8 @@ public struct PhoneDraftLocal: Equatable, Sendable {
     /// The phone's state of a card changed: each part that now differs from the draft, as it will stand once the request
     /// in flight is kept, waits to go, and one that came back to it goes nowhere. `read` says the body read its answers,
     /// even ones the phone already holds: only such a reading can show the words typed under an answer placed over them.
+    /// A setting the card's page set itself never waits to go: a page that opens with an older draft, or before its draft
+    /// is read, shows its own value, which would replace another screen's newer one.
     public func changed(_ cardID: String, before: PhoneDraftLocal, after: PhoneDraftLocal, read: Bool = false) {
         let was = Self.parts(before, presentOnly: false)
         let now = Self.parts(after, presentOnly: false)
@@ -179,13 +193,15 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         for (part, value) in flying[cardID]?.parts ?? [:] { expected[part] = value }
         // Only the body's first reading after the placing can be one holding it back.
         let held = read ? placed.removeValue(forKey: cardID) ?? [:] : [:]
+        let byPage = Self.pageSet(after)
         var marked = dirty[cardID] ?? [:]
         var moved = false
         for (part, value) in now where was[part] != value {
             if let placing = held[part], was[part] == placing.taken, value == placing.shown { continue }
             moved = true
+            if byPage.contains(part) { marked[part] = nil; continue }
             // The body's first reading has no answer before it, so an authored default is never a pick.
-            if part != Self.words, part != Self.notes, let before = was[part], !Self.hasPick(before), Self.hasPick(value) {
+            if Self.isAnswer(part), let before = was[part], !Self.hasPick(before), Self.hasPick(value) {
                 picked[cardID, default: []].insert(part)
             }
             let own = picked[cardID]?.contains(part) == true
@@ -244,11 +260,16 @@ public struct PhoneDraftLocal: Equatable, Sendable {
 
     private func send(_ cardID: String, change: PhoneJSON, key: PhoneJSON, since: Int, flight: Flight) {
         flying[cardID] = flight
-        // A change that did not go waits out of reach, against the revision it went with.
+        // A change that did not go waits out of reach, against the revision it went with, unless the card's page has since
+        // put its own value in its place.
         let unsent = { [weak self] in
             guard let self else { return }
             var again = self.dirty[cardID] ?? [:]
-            for part in flight.bases.keys where again[part] == nil { again[part] = .at(since) }
+            let byPage = Self.pageSet(self.deps.local(cardID))
+            let now = self.localParts(cardID, presentOnly: false)
+            for (part, value) in flight.parts where again[part] == nil && (!byPage.contains(part) || now[part] == value) {
+                again[part] = .at(since)
+            }
             self.dirty[cardID] = again
         }
         Task { @MainActor [weak self] in
@@ -277,7 +298,8 @@ public struct PhoneDraftLocal: Equatable, Sendable {
             // draft took the phone's change, not where a newer change passed it over.
             let passedAnswers = answer["passed"]["answers"].list.compactMap(\.text).map(Self.answerPart)
             let passed = Set(passedAnswers + (answer["passed"]["words"].flag ? [Self.words] : [])
-                + (answer["passed"]["notes"].flag ? [Self.notes] : []))
+                + (answer["passed"]["notes"].flag ? [Self.notes] : [])
+                + (answer["passed"]["reviewModel"].flag ? [Self.reviewModel] : []))
             if var again = self.dirty[cardID] {
                 for part in flight.parts.keys where !passed.contains(part) {
                     if case .at(let base) = again[part] { again[part] = .at(max(base, draft.revision)) }
@@ -303,6 +325,8 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         let flown = flying[cardID]?.parts
         var take: Parts = [:]
         for (part, value) in Self.parts(of: latest) {
+            // A phone whose computer reads no model pick holds none, and takes none either.
+            if part == Self.reviewModel && local[part] == nil { continue }
             let elsewhere = was == nil || was?[part] != value
             let refusedHere = sent?[part] != nil && sent?[part] != value
             if !elsewhere && !refusedHere { continue }
@@ -323,8 +347,8 @@ public struct PhoneDraftLocal: Equatable, Sendable {
     private func notePlaced(_ cardID: String, _ take: Parts, _ local: Parts) {
         var held = placed[cardID] ?? [:]
         let now = localParts(cardID, presentOnly: false)
-        // No body reads the card's words or notes back over what `apply` wrote.
-        for (part, taken) in take where part != Self.words && part != Self.notes {
+        // No body reads the card's words, notes or model pick back over what `apply` wrote.
+        for (part, taken) in take where Self.isAnswer(part) {
             let shown = if let entry = held[part] { entry.shown } else { local[part] }
             // A preview's setting a body took stays out of the answers here, so nothing was put in its place.
             if now[part] != taken || shown == taken { held[part] = nil } else { held[part] = (taken, shown) }
@@ -346,6 +370,9 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         !answer["skipped"].flag && (answer["changed"].flag || answer["written"].text != nil)
     }
 
+    /// The parts a card's page set itself, never the captain's own change.
+    private static func pageSet(_ local: PhoneDraftLocal) -> Set<String> { Set(local.pageSet.map(answerPart)) }
+
     /// Whether an answer holds a pick: a skip's Default is the card's, never one.
     static func hasPick(_ answer: PhoneJSON) -> Bool {
         !answer["skipped"].flag && (!answer["values"].list.isEmpty || answer["written"].text != nil)
@@ -362,6 +389,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         for answer in draft.answers { if let name = answer["name"].text { parts[answerPart(name)] = answer } }
         parts[words] = .string(draft.words)
         parts[notes] = .array(draft.notes)
+        parts[reviewModel] = draft.reviewModel
         return parts
     }
 
@@ -371,6 +399,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         for answer in local.answers ?? [] { if let name = answer["name"].text { parts[answerPart(name)] = answer } }
         if local.words != nil || !presentOnly { parts[words] = .string(local.words ?? "") }
         if local.notes != nil || !presentOnly { parts[notes] = .array(local.notes ?? []) }
+        if let pick = local.reviewModel, pick != .null || !presentOnly { parts[reviewModel] = pick }
         return parts
     }
 
@@ -381,6 +410,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
             let value = parts[part]!
             if part == words { named.words = value.text ?? "" }
             else if part == notes { named.notes = value.list }
+            else if part == reviewModel { named.reviewModel = value }
             else { answers.append(value) }
         }
         if !answers.isEmpty { named.answers = answers }
@@ -395,6 +425,7 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         if let answers = named.answers { fields["answers"] = .array(answers) }
         if let words = named.words { fields["words"] = .string(words) }
         if let notes = named.notes { fields["notes"] = .array(notes) }
+        if let pick = named.reviewModel { fields["reviewModel"] = pick }
         return .object(fields)
     }
 

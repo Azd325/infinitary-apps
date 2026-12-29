@@ -14,6 +14,7 @@ import { stoppedCall } from "../policy/actionGateService";
 import { CardRefusedError, type DeclaredCardInput, type EmittedAction } from "../session/tools";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { reviewBuilderOf } from "../tasks/taskView";
 import { escapeCardText } from "./cardText";
 import { allowsStrip, gateStrip } from "./requestStrips";
 
@@ -147,6 +148,22 @@ export function yesSaid(
     anythingElseOf(answers),
   ];
   return { words: words.filter(Boolean).join("; ") };
+}
+
+/**
+ * A review's card keeps no yes (#2277): the yes would stand on the review's
+ * own task, which the reviewed work never reads, so its builder would ask the
+ * captain again. A stopped call's yes (`gate`) is the review's own call and
+ * stays.
+ */
+export function reviewYesRefusal(
+  input: Pick<DeclaredCardInput, "allows">,
+  record: Pick<TaskRecord, "shape" | "parentId"> | undefined,
+): void {
+  if (!input.allows || input.allows.gate?.trim() || !record || !reviewBuilderOf(record)) return;
+  // i18n-exempt: a refusal served to the reviewer, never shown to a person
+  const why = `a review's card keeps no yes: allows would keep it on this review alone, and the crewmate who built the reviewed work never sees it. For a live check, take the question off this card and record the missing check as an auto-fix finding on ${appTool("report")}.validation with kind review; the builder plans it and asks the captain once on its own check card. For any other question, show the card without allows; the app sends the captain's choice to the builder.`;
+  throw new CardRefusedError(`Card refused: ${why}`, "shape", why);
 }
 
 /**

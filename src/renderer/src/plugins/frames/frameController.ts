@@ -1,11 +1,12 @@
 import { windowFrameMessage } from "@shared/browserFrames";
+import { type CardAnswer, questionAnswers } from "@shared/cardAnswers";
 import type { CardSection } from "@shared/cardSectionName";
-import type { CardAnswer, CardWidth } from "@shared/cards";
+import type { CardWidth } from "@shared/cardWidth";
 import type { MoveKey } from "@shared/keyboard";
 import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
   personalStoreRequestSchema,
-} from "@shared/personal/manifest";
+} from "@shared/personal/storeRequest";
 import type { FrameAnnotationTarget } from "@shared/plugins/bridge";
 import {
   ACTION_VALUE_MAX_BYTES,
@@ -30,7 +31,7 @@ import {
 } from "@shared/plugins/bridge";
 import type { CaptureAsk, CapturePermissions } from "@shared/plugins/capture";
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
-import type { ReadGrant } from "@shared/reads";
+import type { ReadGrant } from "@shared/plugins/frameReads";
 import type { FrameBirthSpec } from "./frameBirth";
 import {
   captureAnswer,
@@ -128,8 +129,11 @@ export type FrameMountSpec = DocumentSpec & {
    * action's result (a panel's `cards.emit` answers the card's id).
    */
   onAction: (actionId: string, value: unknown, frame?: DOMRect) => unknown;
-  /** The page's height, measured at a width: a reading at width 0 is never passed on. */
-  onResize?: (height: number) => void;
+  /**
+   * The page's height, measured at a width: a reading at width 0 is never passed on. Until
+   * `initialized`, a page can report the height of only the part it has read so far.
+   */
+  onResize?: (height: number, initialized: boolean) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
   /** Whether the page scrolls a list of its own, with each reading of its height. */
@@ -426,6 +430,8 @@ export class FrameController {
   private retiredDocuments = new Set<string>();
   /** Counts the documents the mount was pointed at, so an answer finds the one that asked. */
   private births = 0;
+  /** Whether the document has read its form: one not started yet, such as a held page's, posts no reading. */
+  private formRead = false;
   private disposed = false;
   private inFlight = 0;
   private readonly subscriptions: FrameSubscriptions;
@@ -442,7 +448,7 @@ export class FrameController {
   /** Presses the frame said began in its window (`pressed`), counted from its birth. */
   private pressed = 0;
   /** Each `heard` waiting on the pong to its own ping, by that ping's number. */
-  private readonly hearing = new Map<number, () => void>();
+  private readonly hearing = new Map<number, (answered: boolean) => void>();
   private missed = 0;
   /** Pings this document answered in a row, until it is steady (`onSteady`). */
   private kept = 0;
@@ -681,6 +687,7 @@ export class FrameController {
         this.dropSubscriptions();
         this.storeSeen.forget();
         this.births += 1;
+        this.formRead = false;
         this.ready = true;
         this.reuseReads = message.reuseReads === true;
         this.documentId = message.document;
@@ -827,7 +834,7 @@ export class FrameController {
       }
       case "pong":
         if (message.seq > this.answeredSeq) this.answeredSeq = message.seq;
-        for (const [seq, heard] of this.hearing) if (seq <= message.seq) heard();
+        for (const [seq, heard] of this.hearing) if (seq <= message.seq) heard(true);
         return;
       case "resize":
         if (message.document !== this.documentId) return;
@@ -839,7 +846,7 @@ export class FrameController {
         // every frame's width under its drawing (INF-4619). The page
         // reports again once it has its width.
         if (message.width !== 0) {
-          this.spec.onResize?.(message.height);
+          this.spec.onResize?.(message.height, message.initialized === true);
           this.spec.onFactsLine?.(message.line);
         }
         this.spec.onScrollsItself?.(message.scrolls === true);
@@ -943,8 +950,9 @@ export class FrameController {
       }
       case "answers": {
         if (!this.spec.form) return;
-        const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
-        if (answered > of || changed > of || picked > of || answers.length !== of) return;
+        const { answered, of, changed, picked, defaults, steps, answers, pageSet, seq } = message;
+        if (answered > of || changed > of || picked > of) return;
+        if (questionAnswers(answers).length !== of) return;
         if (steps !== undefined && steps > of) return;
         if (defaults !== undefined && defaults > of) return;
         const reading = {
@@ -955,7 +963,9 @@ export class FrameController {
           ...(defaults ? { defaults } : {}),
           ...(steps !== undefined ? { steps } : {}),
           answers,
+          ...(pageSet?.length ? { pageSet } : {}),
         };
+        this.formRead = true;
         this.spec.form.onAnswers(reading);
         if (seq !== undefined) {
           this.collecting.get(seq)?.({ ...reading, ...questionsOf(message) });
@@ -1117,13 +1127,16 @@ export class FrameController {
   /**
    * Another window's change to the card's draft (docs/card-authoring.md,
    * "Unsent picks follow you"): the bridge applies the answers by name to the
-   * body on screen. False for a mount that watches no form, a read-only
-   * body, or a document not yet born, which takes the draft at its birth.
+   * body on screen, and to a page whose form has not started, such as one
+   * prepared off screen, as it starts. True once this document has read its
+   * form, whose next reading then says what it made of them. False for a
+   * mount that watches no form, a read-only body, or a document not yet
+   * born, which takes the draft at its birth.
    */
   fill(answers: CardAnswer[]): boolean {
     if (this.disposed || !this.ready || !this.spec.form || this.spec.form.readOnly) return false;
     this.port.post({ fm: V, type: "fill", answers });
-    return true;
+    return this.formRead;
   }
 
   /**
@@ -1211,20 +1224,20 @@ export class FrameController {
    * press that began in the frame before the ping reached it (`pressed`,
    * app/presses.ts). A document not yet born has begun none; one that is
    * gone, or silent for FRAME_COLLECT_TIMEOUT_MS (a wedged frame), resolves
-   * it too.
+   * it too. Resolves with whether the frame itself answered.
    */
-  heard(): Promise<void> {
-    if (this.disposed || !this.ready) return Promise.resolve();
+  heard(): Promise<boolean> {
+    if (this.disposed || !this.ready) return Promise.resolve(false);
     this.pingSeq += 1;
     const seq = this.pingSeq;
     return new Promise((resolve) => {
-      const timer = globalThis.setTimeout(() => answered(), FRAME_COLLECT_TIMEOUT_MS);
-      const answered = () => {
+      const timer = globalThis.setTimeout(() => settle(false), FRAME_COLLECT_TIMEOUT_MS);
+      const settle = (answered: boolean) => {
         globalThis.clearTimeout(timer);
         this.hearing.delete(seq);
-        resolve();
+        resolve(answered);
       };
-      this.hearing.set(seq, answered);
+      this.hearing.set(seq, settle);
       this.port.post({ fm: V, type: "ping", seq });
     });
   }
@@ -1248,7 +1261,7 @@ export class FrameController {
     this.find.stop();
     for (const resolve of this.collecting.values()) resolve(undefined);
     this.collecting.clear();
-    for (const heard of this.hearing.values()) heard();
+    for (const heard of this.hearing.values()) heard(false);
     this.disarmWatchdog();
     this.dropSubscriptions();
     this.stopStoreNotices?.();
@@ -1328,6 +1341,7 @@ export class FrameController {
     this.documentId = undefined;
     this.spec.form?.onDocumentChange?.();
     this.births += 1;
+    this.formRead = false;
     this.ready = false;
     this.spec.capture?.documentGone();
     this.dropSubscriptions();
@@ -1473,7 +1487,7 @@ export class FrameController {
     this.disarmWatchdog();
     this.ready = false;
     this.spec.capture?.documentGone();
-    for (const heard of this.hearing.values()) heard();
+    for (const heard of this.hearing.values()) heard(false);
     this.dropSubscriptions();
     this.spec.onUnresponsive?.();
   }

@@ -46,6 +46,11 @@ export const runbookMatchSchema = z.strictObject({
   /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
   reader: z.array(z.boolean()).optional(),
   /**
+   * Whether the task opens a pull request of its own in a project whose files
+   * hold a pull request template (docs/runbooks.md, "Reach by file names").
+   */
+  pullRequestTemplate: z.array(z.boolean()).optional(),
+  /**
    * Patterns of file names: the section reaches only a review, and only while
    * the change it reads touches a match (docs/runbooks.md, "Reach by file names").
    */
@@ -62,6 +67,8 @@ export type RunbookFacts = {
   sideEffect?: boolean;
   /** Absent reads as false, as `sideEffect` does. */
   reader?: boolean;
+  /** Absent reads as false, as `sideEffect` does. */
+  pullRequestTemplate?: boolean;
   /**
    * The names of the files the task's project tracks, which a runbook's
    * `files` reads; absent when no runbook asks or they could not be read, and
@@ -346,7 +353,7 @@ export function runbookMatches(
   if (changes && !facts.changes?.some(fileNameMatcher(changes))) return false;
   return Object.entries(known).every(([key, values]) =>
     (values as readonly (string | boolean)[]).includes(
-      key === "sideEffect" || key === "reader"
+      key === "sideEffect" || key === "reader" || key === "pullRequestTemplate"
         ? facts[key] === true
         : ((facts[key as keyof typeof known] as string | undefined) ?? ""),
     ),

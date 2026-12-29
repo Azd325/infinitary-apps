@@ -1,6 +1,7 @@
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { FmEvent } from "@shared/events";
 import { servedTextBlocks } from "@shared/servedFrame";
+import type { JobManager } from "../jobs/jobManager";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
 import { bareToolName } from "../storage/sessionReader";
@@ -114,7 +115,7 @@ export type ClaudeSessionDeps = {
   /**
    * The client reported at start a mode in which a crewmate's work would
    * stop: a Claude Code policy leaves it in neither permission bypass nor
-   * auto mode on this account (`ClaudeRollingSession.notePermissionMode`).
+   * auto mode on this account (`ClaudeSessionMode.notePermissionMode`).
    */
   onBypassWithheld?: (accountId: string) => void;
   /** A turn succeeded on this account: the provider accepted its login. */
@@ -141,6 +142,11 @@ export type ClaudeSessionDeps = {
    */
   network?: () => Promise<ClaudeNetwork>;
   resolveWorkSettings?: ResolveClaudeSettings;
+  /**
+   * Runs the commands of a session whose working copy is inside an
+   * environment (`ClaudeInsideTools`). Absent, no such session opens.
+   */
+  runBash?: JobManager["run"];
 };
 
 export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {

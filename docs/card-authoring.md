@@ -90,7 +90,12 @@ It is not a separate kind.
 **When a card shows options, the options are that card's actions.**
 
 Such a card is a decision because it has actions: the same chrome, exactly the declared actions, one `default`.
-What reads the body's shape instead is whether it is a playable preview (`isPlayableBody` in `src/shared/cards.ts`: the body carries a `<canvas>` or a `<script>` outside every `<figure>`): the change bars and the revision's question comparison leave it alone, the first mate's on-screen and open-card lines quote no excerpt from it, and an internal step's run card draws it on its own card, never as a row.
+What reads the body's shape instead is whether it is a playable preview (`isPlayableBody` in `src/shared/cardBodyShape.ts`:
+the body carries a `<canvas>` or a `<script>` outside every `<figure>`):
+the change bars and the revision's question comparison leave it alone,
+the first mate's on-screen and open-card lines quote no excerpt from it,
+and an internal step's run card draws it on its own card,
+never as a row.
 A body without one of those is prose, and is held to the prose rules however it is laid out, its own `<style>` sheet included (INF-16969, the captain's pick on INF-16680's review); the first mate's excerpts leave its sheet and scripts out, and a run card's row draws it without its sheet, which would restyle every row.
 A style sheet alone changes only the card's layout (`isPreviewBody`: a sheet, or a playable preview): the card asks to be wide and, maximized, keeps the layout its author wrote ("Card width" below).
 A named control is a question on every card, whatever its shape (INF-8777's approved plan): on a preview it arrives unpicked, a skippable one marks the option a skip sends and is tagged Default, it ends with a Something else row, it is a step for the keys and the footer, and the footer counts it in a decision's words.
@@ -301,6 +306,9 @@ The strip is at most two parts: the status line, and under it what needs the cap
 - What needs the captain stands under the status line, in the open (`inf-foot-needs`), and only under a state that is not passing.
   A batch check that failed or paused says its batch's own words there, wrapped whole, followed by the link to the batch's pull request (`data-why="batch"`, `docs/forge.md` "Batches of your own").
   Checks the app could not read say why there (`data-why="checks"`).
+  A change its batches sent back carries one line saying how often (`data-history="batch"`), which opens on each send-back's batch, reason and the batch checks that never ran there, oldest first.
+  Its `data-inf-disclosure` identity is the same in every reading, so an opened one stays open through a refresh, even one that adds a send-back.
+  A line that appears above it still closes it, since the bridge matches elements by position (`morphChildren` in `src/shared/plugins/frameScript.ts`).
   A failed reading adds one row per failed check at the offered version (`checkVerdicts`, `src/core/orchestrator/checkVerdicts.ts`; nightly session audit finding 3).
   The row leads with the crewmate's recorded `check_change` classification - Caused by this change, Broken on main too, Suspected intermittent failure, or Cause not established - then the check's name in mono, on one line, the name cut by an ellipsis where the card is too narrow, so no verdict breaks inside a word.
   A check without a diagnosis says Not diagnosed yet; the host never infers a verdict from a report or the logs, and a suspected flake is not presented as a proven intermittent failure.
@@ -367,7 +375,10 @@ The app's merge decision reads the same declaration at the merge offer.
 
 The app validates the declaration and adds no measurements of the change.
 The assessment rides the card (`Card.risk`, `cards.risk_json`) and the task's delivery facts (`delivery.risk`), and a revision replaces both.
-A self-merging task's story note keeps them the same way; it is the one card with a risk and no actions, which is how the host and the stage know it takes the fact strip (`takesTaskFacts`, `src/shared/cards.ts`).
+A self-merging task's story note keeps them the same way;
+it is the one card with a risk and no actions,
+which is how the host and the stage know it takes the fact strip (`takesTaskFacts`,
+`src/shared/cardStanding.ts`).
 
 **The chart.**
 The card's chrome draws it (`RiskChart` in `src/renderer/src/design/cards/`), never the body: 128 px tall, level with the headline's top and flush with the card's content edge, as wide as its labels need (216 px for the seven names), with rings 80 px across (`riskRadarGeometry`).
@@ -758,7 +769,8 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A JSON block named by a URL, such as another card's `app-frame://data/` address, is left as written, and the bridge answers it as a name the body carries, as with pictures.
   The copies never ride the body, SQLite or the `inf:cards` push; they stay beside the task's pictures until the Settings purge.
   A first mate card names one only from a task it names ("A first mate card's files", above).
-  A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`).
+  A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`),
+  and before a change story whose free-form part or sections name it (`src/core/helper/placedStoryMedia.ts`).
   A paired view and the phone read the home's copy by name (`inf:cards:data`, `docs/view.md`, `docs/ios.md`); a view or phone too old to know the verb draws the card with its script unable to read the file.
 - **Code and binary files by reference.**
   A card's own code can bring a library and the files it needs, as a website's does: a tracker of a face, hands or a body, or a game engine.
@@ -1491,12 +1503,31 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   A preview's staged setting, live or at a birth (after a restart too), goes through the `apply` the preview staged it with, and a press sends only what the preview stages back, so it sends what the preview shows.
   While the captain types in one of the preview's own text fields, a live setting waits like a typed question, and any words typed there after it arrived drop it, even where the preview stages them only later.
   A preview that staged a setting with no `apply`, or whose `apply` refuses or fails on it, keeps what it shows and sends (`src/shared/plugins/frameFormScript.ts`).
+  A setting the page set itself - as it opened, from a draft, or later with the captain having done nothing in it - never goes to the draft.
+  Each reading names those settings (`pageSet`), so a page that opens with an older draft, or before its draft is read, sends nothing over another window's newer one (INF-21585).
+  A key the window hands the page, such as the card cursor's or a movement command's, is the captain's act there as much as a press inside it.
+  A page cannot tell an opening setting it stages late, after the captain has pressed or scrolled in it, from a move of theirs, so that one goes.
+  A page whose form has not started, such as one prepared off screen, takes every change as it starts, so it shows the newest draft once it comes forward.
   Another window's words wait the same way while this window's field holds focus in a focused window, and whatever waits goes when the card leaves the window.
 - A window whose home lacks the `card-drafts` change keeps its picks and words to itself, as before.
 - A window or phone whose hello does not list `review-model-menu` gets every draft without its model pick,
   since it reads a draft strictly (`src/core/connection/reviewModelDraftCompatibility.ts`);
   a window whose home does not read a pick neither sends nor takes one.
 - The phone follows the same rules, keeping what it changed out of reach in memory only (`docs/ios.md`, "Unsent picks on the phone").
+- A text the card folds under a mark of its own (`<details data-inf-fold="<mark>">`),
+  as an approval card's row does for a long value,
+  is kept open the same way:
+  the bridge names each opened one beside the body's questions (`OPENED_TEXT_ANSWER`,
+  `src/shared/plugins/frameFormScript.ts`),
+  and the card's next version,
+  whose text keeps its mark,
+  draws it open.
+  The question the captain last used is named there too (`LAST_QUESTION_ANSWER`),
+  so a step from the keyboard goes on from it,
+  but as unchanged:
+  its window keeps it and the shared draft never holds it.
+  Neither is a question: they are never counted as one, and no press or reply carries them (`questionAnswers`,
+  `src/shared/cardAnswers.ts`).
 
 ## An answer task's card is its deliverable
 
@@ -1994,6 +2025,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
      The merge's link says whether it filed the task or set one that already existed to start (`TaskGraph.mergesThatFiled`, INF-5647), so an existing task keeps its own line even when the merge linked it in the millisecond it was filed.
      A message whose only effect on a task was a merge or other settle, an interruption, or a sweep across several tasks it did not file or start is never quoted.
   5. The walk names, and never quotes, the task a crewmate found a follow-up on (`file_followup`, the `discovered-from` link a crewmate writes, `foundOn` in `src/core/tasks/taskOrigin.ts`, INF-10811): a follow-up records a defect or risk found outside that task's work, so the message that started that work never asked for it, as a message's own work leaves a crewmate's follow-ups out (`docs/task-capture.md`, "How a message ends").
+     A task the first mate filed for what a change's story left open (`found_on`) reads the same way; one that already existed when it was named keeps its own line.
      With no origin saved on the follow-up itself and no message aimed at it alone, its cards read "From" the task it was found on, even when the first mate started it on that task's report.
      A program a crewmate started is part of its own work, which waits on it, so the program and its parts still read the message that started the crewmate's task; so does a takeover branched from the task it continues, through the work it took over.
 - **What the app saves.**
@@ -2129,7 +2161,14 @@ The renderer keeps answers and reply drafts in their existing stores while a car
 A person's own scroll before a saved place is reachable ends the pending restore: a wheel, touch or key the card's own page hears, or a scroll through the body's frame, whose wheel and keys reach only the frame's page, read from the body standing above both where the restore left it and its own end (INF-11003).
 So a body that ends short of its saved place, such as one whose fold read last visit reloads closed, stands at its end and still scrolls to its top.
 Only the shown copy of a live card saves its place or ends its restore: the copy the stage prepares unseen is bare, so its body has less room to scroll, and whatever its scroller does there, such as a restore its final height cuts short, saves nothing, and the restore runs again once the copy is shown (INF-2043).
-A record also keeps the sections the captain opened, per task, and hands them to its frame at birth (`openSections` view state), until the record is closed, which reopens compact; a live card's own `<details>` still reload closed.
+A record also keeps the sections the captain opened,
+per task,
+and hands them to its frame at birth (`openSections` view state),
+until the record is closed,
+which reopens compact;
+a live card's own `<details>` still reload closed,
+except a text marked `data-inf-fold`,
+which the card's draft keeps open ("Unsent picks follow you").
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.
 The first mate’s asked `show-card` action uses `inf:cards:show`: an open card returns, and a closed card opens read-only.
 The first mate has no action that puts a card aside.

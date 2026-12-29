@@ -478,6 +478,8 @@ export class SessionHostOpen {
               this.host.tellWorking();
               return;
             }
+            // Cut by the save of a computer that is stopping: `close` ends it as interrupted.
+            if (event.type === "continuation_ended" && this.host.stopped()) return;
             this.host.record(held, event);
             // A turn its crewmate carries on by itself while the save holds stops too.
             if (event.type === "continuation_started") this.host.updates.carriedOn(held);

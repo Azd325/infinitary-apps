@@ -723,6 +723,14 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     : m.placeOnThisComputer();
   const hostNames = [...new Set(codeHosts.map((integration) => integration.name))];
   const githubAddable = view.addable.find((entry) => entry.kind === "github");
+  /** A host's open sign-in names no account, so of its rows one draws it: the one to sign in again, else the last. */
+  const drawsSignIn = (integration: IntegrationView) => {
+    const onHost = codeHosts.filter(
+      (row) => row.kind === integration.kind && row.host === integration.host,
+    );
+    const drawn = onHost.find((row) => row.health === "needs_reauth") ?? onHost.at(-1);
+    return drawn?.id === integration.id;
+  };
 
   const connectionBlock = (integration: IntegrationView, place: IntegrationRowPlace) => {
     const client =
@@ -1002,8 +1010,8 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
           />
         )}
         {forge && <CommitsAs connection={forge} hostName={integration.name} where={homeWhere} />}
-        {integration.host && hostSignIn.asideFor(integration.host)}
-        {integration.kind === "github" && aside}
+        {integration.host && drawsSignIn(integration) && hostSignIn.asideFor(integration.host)}
+        {integration.kind === "github" && drawsSignIn(integration) && aside}
         {integration.kind === "google" && googleAt.place === integration.id && setupAside}
         {notice === integration.kind && googleHere(notice, integration.id) && noticeAside}
         {browser === integration.kind && googleHere(browser, integration.id) && browserAside}

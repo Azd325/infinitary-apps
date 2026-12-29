@@ -18,14 +18,17 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // Outside request #694: prepare_change's answer names the project's pull request
 // template as it stands at the story's base.
 describe("a prepared story names the project's pull request template", () => {
-  async function project(files: string[]) {
+  async function project(files: string[], delivery: "direct-pr" | "queue-pr" = "direct-pr") {
     const forge = Object.assign(new FakeForge(), {
       storyDestination: async () => storyFixture().destination,
     });
     forge.change = null;
     const at = setup({ forge });
     const { repo } = await at.repos.setup({ kind: "init", name: "story-template" });
-    at.repos.configure(repo.id, { delivery: "direct-pr" });
+    at.repos.configure(repo.id, {
+      origin: "https://github.com/x/y.git",
+      delivery,
+    });
     insertTask(at.tasks, { repoId: repo.id, repoDir: repo.path, worktreeDir: repo.path });
     const run = (...args: string[]) =>
       execFileSync("git", ["-C", repo.path, ...args])
@@ -54,7 +57,7 @@ describe("a prepared story names the project's pull request template", () => {
       head,
     };
     const prepare = () => at.service.publication.prepareStory("ab12cd34", story);
-    return { run, base, repo, prepare };
+    return { run, base, repo, prepare, at };
   }
 
   it("names the default template and the choices at the story's base", async () => {
@@ -87,5 +90,35 @@ describe("a prepared story names the project's pull request template", () => {
     expect(said).toContain(
       "Could not read the project's files at the story's base to look for a pull request template (",
     );
+  });
+
+  // Review of #758: a batch takes each story without its projectText, so nobody reads the answers.
+  it("says nothing of a template where the change merges in a batch of the project's own", async () => {
+    const { prepare } = await project([".github/pull_request_template.md"], "queue-pr");
+    const { said, revision } = await prepare();
+    expect(revision).toBe(1);
+    expect(said).not.toContain("template");
+  });
+
+  // Review of #758: a review of someone else's pull request posts its story as a comment on
+  // theirs, and projectText goes into it, so it would post a second template there.
+  it("says nothing of a template while the task reviews another contributor's pull request", async () => {
+    const { prepare, at } = await project([".github/pull_request_template.md"]);
+    at.tasks.delivery.recordPermissionRecords("ab12cd34", {
+      checkTarget: {
+        id: "mr1",
+        kind: "github",
+        host: "github.com",
+        owner: "x",
+        name: "y",
+        number: 151,
+        headSha: "0".repeat(40),
+        headRepo: "contributor/y",
+        base: "main",
+        branch: "fm/task-ab12cd34",
+      },
+    } as never);
+    const { said } = await prepare();
+    expect(said).not.toContain("template");
   });
 });

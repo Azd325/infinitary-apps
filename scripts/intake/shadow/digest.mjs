@@ -1,7 +1,8 @@
 /**
  * The schema of the reader's digest (docs/outside-intake.md, "The read"), checked by a script so the
  * reader's words reach the drafter only in the digest's fields. Keys outside the schema are dropped;
- * an item whose fields break the schema, or that holds a link, leaves the digest and is named unread.
+ * an item whose fields break the schema, or hold a link outside its quoted errors, leaves the digest
+ * and is named unread.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,8 +17,15 @@ const STATUS_STATES = ["success", "failure", "error", "pending", "missing"];
 const TEXT = 1_500;
 const QUOTE = 600;
 const LIST = 20;
-/** Raw links in items stay with the reader ("The read"). */
-const LINK = /\bhttps?:\/\/|\bwww\.[a-z0-9-]+\.[a-z]/i;
+/**
+ * Raw links in items stay with the reader ("The read"). No word boundary before the address:
+ * GitHub draws a link in `_https://…_` and right after a letter or digit too. The reproduce agent's
+ * answer check reads this same pattern.
+ */
+export const LINK = /https?:\/\/|www\.[a-z0-9-]+\.[a-z]/i;
+/** The rest of an address, up to white space, a quote mark, an angle bracket or a backslash, so the error's words after it stay. */
+const ADDRESS_REST = /[^\s"'`<>\\]*/;
+const ADDRESS = new RegExp(`(?:${LINK.source})${ADDRESS_REST.source}`, "gi");
 
 class Refused extends Error {}
 
@@ -27,6 +35,15 @@ const text = (value, field, max = TEXT, { nullable = false } = {}) => {
   if (value.length > max) throw new Refused(`${field} is longer than ${max} characters`);
   if (LINK.test(value)) throw new Refused(`${field} holds a link`);
   return value;
+};
+/**
+ * An error is the item's own text, quoted, so a link or its length is no reason to lose the item.
+ * Links go before the cut: a cut inside one would leave part of its address.
+ */
+const quote = (value) => {
+  if (typeof value !== "string") return value;
+  const plain = value.replace(ADDRESS, "[link]");
+  return plain.length > QUOTE ? `${plain.slice(0, QUOTE - 1)}…` : plain;
 };
 const list = (value, field, each) => {
   if (!Array.isArray(value)) throw new Refused(`${field} is not a list`);
@@ -93,7 +110,7 @@ function checkItem(item, batch) {
     steps: list(item.steps ?? [], "steps", (s, field) => text(s, field, 400)),
     seen: text(item.seen ?? "", "seen"),
     expected: text(item.expected ?? "", "expected"),
-    errors: list(item.errors ?? [], "errors", (e, field) => text(e, field, QUOTE)),
+    errors: list(item.errors ?? [], "errors", (e, field) => text(quote(e), field, QUOTE)),
     measurements: list(item.measurements ?? [], "measurements", (m, field) => ({
       what: text(m?.what, `${field}.what`, 400),
       kind: oneOf(m?.kind, `${field}.kind`, ["measured", "estimated"]),
@@ -144,12 +161,19 @@ export function checkDigest(answer, batch) {
 }
 
 /**
- * The digest with each item's `actAt`, the newest outside act fetch-items.mjs had read when the
- * reader saw the item, never the reader's own word. A reply answers no act after it.
+ * The digest with what fetch-items.mjs had read of each item, never the reader's own word: `actAt`,
+ * the newest outside act when the reader saw it, since a reply answers no act after it, and whose
+ * an issue filed from Discord is.
  */
 export function dateDigest(digest, read) {
-  const acts = new Map(read.items.map((item) => [item.number, item.actAt]));
-  return { ...digest, items: digest.items.map((item) => ({ ...item, actAt: acts.get(item.number) ?? null })) };
+  const known = new Map(read.items.map((item) => [item.number, item]));
+  return {
+    ...digest,
+    items: digest.items.map((item) => {
+      const { actAt = null, fromDiscord, author } = known.get(item.number) ?? {};
+      return { ...item, ...(fromDiscord ? { author, authorCanWrite: false, fromDiscord } : {}), actAt };
+    }),
+  };
 }
 
 function main() {

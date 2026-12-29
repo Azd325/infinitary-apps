@@ -1152,7 +1152,10 @@ On a computer that runs work, a task's `secret-receipts.json` may carry the same
 
 ## A reword and a full approval card
 
-A reword keeps its ask's id and adds `revision` to the `ForgeWriteAsk` in a task's `writeAsks`, and an approval card's ninth ask waits there unpruned until its own card comes up (`docs/forge.md`, "A write that asks"); both ride the existing delivery JSON.
+A reword keeps its ask's id and adds `revision` to the `ForgeWriteAsk` in a task's `writeAsks`,
+and an ask past a full approval card waits there unpruned until its own card comes up (`docs/forge.md`,
+"A write that asks");
+both ride the existing delivery JSON.
 A migration that changes nothing marks the boundary (`guardStableWriteAsks`), and an older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 That build would otherwise send a reword from a card still showing its earlier words, and prune asks past eight that nobody answered.
 Removing the migration's history row undoes it; the older build then reads `revision` as an unknown field it drops, and the two risks above come back for any ask still waiting.
@@ -1347,7 +1350,7 @@ An answer recorded before the question read the radar names the earlier question
 `merge1`,
 so it is never reused;
 the current version names each question's version,
-such as `merge15+reading11+words1`,
+such as `merge16+reading11+words2`,
 the merge question's served-bytes hash beside the first,
 so a change to either asks again;
 raising the reading version from `reading5` leaves earlier kept readings unread,

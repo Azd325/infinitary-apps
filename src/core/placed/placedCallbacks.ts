@@ -219,6 +219,7 @@ export async function answerCall(
         input.input,
         undefined,
         input.reason,
+        input.replaces,
       );
     }
     case "inf:work:ask-integrations-ahead": {

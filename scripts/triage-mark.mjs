@@ -14,10 +14,12 @@
  *
  * One more rule moves the queue: when an item's own author replies while it
  * is labeled "waiting on author", the label comes off and "needs triage"
- * goes on, so the next round reads the answer.
+ * goes on, so the next round reads the answer. On an issue the crew filed
+ * from Discord its author has no account here: only a comment that carries
+ * their words over is their reply, and a triage mark in one never acts.
  *
  * The workflow that runs it (triage-mark.yml) checks out only this project's
- * own copy of this file and intake-labels.mjs, never a pull request's code,
+ * own copy of this file and the two it imports, never a pull request's code,
  * and reads the comment only as data. A workflow's own comment starts no
  * workflow, so intake's posting job applies its reply's disposition itself,
  * through `applyDisposition` (scripts/intake/shadow/post.mjs).
@@ -31,10 +33,11 @@ import {
   RELEASED,
   removeLabel,
   WAITING,
+  WRITERS,
 } from "./intake-labels.mjs";
+import { discordAuthor, relayedFor } from "./intake/discord-mark.mjs";
 
 const MARK = /<!-- infinitary-triage v1 disposition=([a-z-]+)(?: [^>]*)?-->/;
-const WRITERS = new Set(["admin", "write"]);
 
 /**
  * What each disposition does: labels to add, labels to take off beside the
@@ -96,8 +99,8 @@ function labeler({ github, owner, repo, issue }) {
 }
 
 /**
- * Applies a disposition to an item: its labels, then whether it is open. The caller has judged that the
- * reply carrying it may set it. `keep` names a hand-off label to leave on, for a reply that also
+ * Applies a disposition to an item: old labels off, then whether it is open, then new labels on. The
+ * caller has judged that the reply carrying it may set it. `keep` names a hand-off label to leave on, for a reply that also
  * hands the item on. Returns the disposition, or why it does not apply to this kind of item.
  */
 export async function applyDisposition({ github, owner, repo, issue, disposition, keep = [] }) {
@@ -112,7 +115,6 @@ export async function applyDisposition({ github, owner, repo, issue, disposition
     ...(rule.add.includes(WAITING) ? [] : [WAITING]),
     ...(rule.remove ?? []),
   ]);
-  await add(rule.add);
   if (rule.close && issue.state === "open")
     await github.rest.issues.update({
       owner,
@@ -126,6 +128,8 @@ export async function applyDisposition({ github, owner, repo, issue, disposition
   // over one that stays closed as not planned.
   else if (!rule.close && !isPull && issue.state === "closed" && issue.state_reason === "not_planned")
     await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "open" });
+  // Last, since the thank-yous pass over an item labeled "released": one whose close failed must not carry it.
+  await add(rule.add);
   return disposition;
 }
 
@@ -138,7 +142,9 @@ export async function applyMark({ github, context, core }) {
   const { issue, comment } = context.payload;
   if (!issue || !comment) return "no comment";
 
-  const disposition = readMark(comment.body);
+  const onDiscord = discordAuthor(issue);
+  const relayed = relayedFor(comment, onDiscord);
+  const disposition = relayed ? null : readMark(comment.body);
   if (disposition && (await canWrite({ github, owner, repo, login: comment.user?.login }))) {
     const applied = await applyDisposition({ github, owner, repo, issue, disposition });
     if (applied !== disposition)
@@ -147,7 +153,8 @@ export async function applyMark({ github, context, core }) {
   }
 
   const waits = (issue.labels ?? []).some((label) => label.name === WAITING);
-  if (issue.user?.id != null && comment.user?.id === issue.user.id && waits) {
+  const byAuthor = onDiscord ? relayed === onDiscord : issue.user?.id != null && comment.user?.id === issue.user.id;
+  if (byAuthor && waits) {
     const { add, remove } = labeler({ github, owner, repo, issue });
     await remove([WAITING]);
     await add([NEEDS_TRIAGE]);

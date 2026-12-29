@@ -159,7 +159,14 @@ A budget holds only on a run that grades budgets, `INFINITARY_PERF_BUDGETS=1` on
 On every other run a busy Mac can freeze a test's processes for seconds at a time, so a test's and a hook's limit and an `expect.poll` or `vi.waitFor` window run on the load clock, as a journey's waits do (INF-1083, the captain's choice for unit tests: "Yes, as a third piece after these two: today a stuck unit test waits with no clock until GitHub's six-hour limit").
 `tests/helpers/waitWindow.ts`, a setup file of every project whose tests run in Node, starts the clock in each worker with `startUnitLoadClock` (`tests/helpers/budgets.ts`, its core in `tests/helpers/loadClock.ts`), before any test can fake the timers, and our patches to `@vitest/runner` and `vitest` read it at each limit and window.
 The runner reads it as each limit starts, not when its test or hook registers, so a hook that a setup file listed before `waitWindow.ts` registers, such as `statementCheck.ts`'s and `scratchDirCleanup.ts`'s, runs on the clock too.
-A frozen worker's limits stop with it, and each ends by its wall cap, 20 times its budget and at most 10 minutes or its own budget where that is longer, so a stuck test fails by its own message; each test step in `ci.yml` ends at 30 minutes, and each `pnpm test` step in `verify.yml` at 60, which each Linux test group finishes well inside on GitHub's hosted two-processor machine.
+A frozen worker's limits stop with it,
+and each ends by its wall cap,
+20 times its budget and at most 10 minutes or its own budget where that is longer,
+so a stuck test fails by its own message;
+each test step in `ci.yml` ends at 60 minutes,
+the browser tests' at 30,
+and each `pnpm test` step in `verify.yml` at 60,
+which each Linux test group finishes well inside on GitHub's hosted two-processor machine.
 A worker waiting on a disk sync is not frozen: Node runs the sync on its own threads, so the worker's timer keeps its beat and the one-minute load stays low while a starved disk holds the test.
 So on Linux a worker's clock also counts only the share of time in which no work on the computer waited on its disk, which `startUnitLoadClock` reads from the kernel's I/O pressure counter (`/proc/pressure/io`, `linuxDiskWaits` in `tests/helpers/budgets.ts`).
 A job machine whose disk other work starves then holds a test's limit instead of failing it, and the limit still ends by its wall cap; where the kernel keeps no such counter, as on a Mac, the clock counts as before, and no other load clock, a journey's or the browser project's, reads it.
@@ -201,7 +208,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/eval-task-shell.test.ts` | the app's own launchers run in a real shell, 64 times, from environments the evaluation runner has left, against a stand-in app's task channel and HTTPS local door on loopback | 30 s (Mac whole file 1.2 s) |
 | `src/core/update/sourceUpdates.test.ts` | real git: a throwaway project where it lives and a clone of it, at the run's own priority | 5 s default (Mac slowest case 0.32 s) |
 | `src/core/tasks/firstTag.integration.test.ts` | real git: throwaway projects with tags, some with a local origin, at the run's own priority | 5 s default (Mac slowest case 0.66 s) |
-| `src/core/workspace/gitCleanup.integration.test.ts` | real git: throwaway projects fetched until git's cleanup is due, and git's own trace of the programs it started, at the run's own priority | 5 s default (Mac slowest case 0.81 s) |
+| `src/core/workspace/gitCleanup.integration.test.ts` | real git: throwaway projects fetched until git's cleanup is due, and git's own trace of the programs it started, at the run's own priority; one case cleans 48 copies of a project up side by side, one for each setup | 20 s for the case over every setup (Linux fastest 3.0 s), 10 s for the two on the project's settings (1.4 s), 5 s default for the others (0.7 s) |
 | `src/core/workspace/gitFetchLocks.integration.test.ts` | real git: throwaway clones fetched through the app's own git past an empty lock beside a branch, at the run's own priority | 5 s default (Mac slowest case 0.33 s) |
 | `src/core/workspace/projectTags.integration.test.ts` | real git: throwaway folders, a clone and a shallow clone, whose ancestry answers a tag look keeps, at the run's own priority | 5 s default (Mac slowest case 0.19 s) |
 | `src/core/workspace/projectTags.bounded.test.ts` | real git: one throwaway folder holding every history of up to four commits, asked 400 times which commits hold each one, at the run's own priority | 25 s for its one case (Mac 4.3 s) |
@@ -357,7 +364,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/main/ownDisplay.integration.test.ts` | the system's Xvfb started as the work mode's own display, twice on one work folder as the run and the home's controller start, and once with another start's key written as it writes its own, with a scratch socket folder this user may not write or a link standing in for WSLg's read-only mount, reached through Linux's abstract socket as an X client, beside a stand-in for Hyprland's Xwayland holding the lowest free display by its lock and socket file alone, beside a lock naming a process that has ended, as this user's own or as another user's it may not remove, or one still running, and the same Xvfb with no keymap failing to start (Linux only) | 5 s default |
 | `tests/helpers/axiProcessBundle.test.ts` | the command process's Vite build in a Node process of its own, which Vitest's own process starts once per run for every file that forks the command process (`tests/helpers/axiProcessRunBundle.ts`) | 5 s default (Mac slowest case 2 ms; the build ends while the file loads) |
 | `tests/helpers/processTable.test.ts` | 56 real shells, each holding a 24 KiB argument and waiting on the test's pipe, and `ps` listing every process | 5 s default (Mac: the shells start in 0.02 s and `ps` lists 2,700 processes in 0.16 s) |
-| `tests/serviceManagerStandIn.test.ts` | the journeys' stand-in service manager running a real job under its detached supervisor, which dies before its run exits (Mac and Linux) | 15 s |
+| `tests/serviceManagerStandIn.test.ts` | the journeys' stand-in service manager running a real job under its detached supervisor, which dies before its run exits, or takes a stop as its failed job is due to start again (Mac and Linux) | 15 s |
 | `src/core/claude/claudeModelProbe.test.ts` | the installed Claude client | 10 s |
 | `tests/replay-captain-session.test.ts` | the replay CLI, git | 60 to 240 s |
 | `tests/replay-synthetic-recordings.test.ts` | the replay engine's git, over recordings each test writes | 5 s default, 10 s on the card retirements (Linux fastest 1.9 s for the slowest), 60 s on each card-thread, crewmate-turn and labels-and-surfaces replay |
@@ -396,7 +403,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/radar-care-eval.test.ts` | real git: the raise case's disposable project with its builder's committed branch, and the review started from it | 25 s |
 | `tests/conditional-handoff.integration.test.ts` | a first mate choice and report with native source attribution in a disposable Git project; queue the measurement without starting the switch | 30 s per host case |
 | `tests/heartbeat-handoffs.integration.test.ts` | the disconnected first mate and crew sessions in disposable Git projects; ask coverage, an accepted steer and a reachable decision | 30 s per host case |
-| `tests/intake-replay-set.test.ts` | real Git and closed-check scripts in disposable replay seats; the in-memory scorer runs separately in `tests/intake-replay-score.test.ts` | 15 s |
+| `tests/intake-replay-set.test.ts` | real Git and closed-check scripts in disposable replay seats; the in-memory scorer runs separately in `tests/intake-replay-score.test.ts` and, for how a proposer words its follow-ups, `tests/intake-replay-follow-up-score.test.ts` | 15 s |
 | `tests/heartbeat-recovery.integration.test.ts` | the production Heartbeat over isolated task and card stores, including real disposable Git worktrees for an automation review | 30 s per host case |
 | `tests/intake-round-brief-eval.test.ts` | real git: the disposable project's history and tags the intake host writes, at the run's own priority | 10 s (Mac fastest of three 1.6 s) |
 | `tests/intake-senders-eval.test.ts` | real git: the four thank-you senders' and the replay thank-you's disposable projects, their history and release tags, at the run's own priority | 20 s |

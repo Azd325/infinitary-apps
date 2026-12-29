@@ -25,7 +25,9 @@ import type {
 } from "electron-updater";
 import type { ElectronHttpExecutor } from "electron-updater/out/electronHttpExecutor";
 import type { ProviderRuntimeOptions } from "electron-updater/out/providers/Provider";
+import { runsReplacedCopy, startInstalledCopy } from "../installedCopy";
 import { readMacInstallation } from "./macInstallation";
+import { StagingLimit } from "./macStagingLimit";
 
 /**
  * Where electron-updater keeps a random per-install ID, in the data folder, to place a copy in a
@@ -76,8 +78,19 @@ function downloadFailure(error: unknown): DownloadFailure {
   return (error as NodeJS.ErrnoException).syscall ? "computer" : "source";
 }
 
+/** How the app ends before Squirrel replaces it, and what it does when that does not go ahead. */
+export type UpdateRestart = {
+  /**
+   * Ends what runs from this copy, then the app's own work; false keeps the
+   * app running, when the update is no longer wanted once that ended.
+   */
+  prepare: (stillWanted?: () => boolean) => Promise<boolean>;
+  /** The app was not replaced after `prepare`: what it stopped starts again. */
+  notReplaced: () => Promise<void>;
+};
+
 /** Electron/Squirrel owns signed app replacement; core owns subscription and consent (INF-640). */
-export function createMacUpdateDriver(prepareRestart: () => Promise<void>): MacUpdateDriver {
+export function createMacUpdateDriver(restart: UpdateRestart): MacUpdateDriver {
   // The library's own place for it this run; nothing reads it any more.
   void rm(join(app.getPath("userData"), UPDATER_ID_FILE), { force: true }).catch(() => {});
   let updater: MacUpdater | undefined;
@@ -87,6 +100,7 @@ export function createMacUpdateDriver(prepareRestart: () => Promise<void>): MacU
   let nativeReady: string | undefined;
   /** The version whose archive the last download finished and checked, the only one Squirrel can stage. */
   let archive: string | undefined;
+  const stagingLimit = new StagingLimit();
   let queue: Promise<unknown> = Promise.resolve();
   // The library shares the checked offer with downloadUpdate. Serialize checks so an older
   // channel request can never replace a newer request's provider or download target.
@@ -281,9 +295,16 @@ export function createMacUpdateDriver(prepareRestart: () => Promise<void>): MacU
       // and only when it is the version asked for; a version staged already quits as it is.
       if (nativeReady !== version && archive !== version)
         throw new Error("The update offer changed.");
-      if (nativeReady !== version)
+      // Squirrel took no feed at the download when this program's file is deleted ("Could not get
+      // code signature for running application"), and then answers no check at all. So a copy
+      // replaced under this process starts the installed one, which updates.
+      const replaced = runsReplacedCopy();
+      const stages = !replaced && nativeReady !== version;
+      if (stages) stagingLimit.refuseAnother(version);
+      if (stages)
         await new Promise<void>((resolve, reject) => {
           const cleanup = () => {
+            stopLimit();
             autoUpdater.removeListener("error", failed);
             autoUpdater.removeListener("update-downloaded", ready);
           };
@@ -294,9 +315,14 @@ export function createMacUpdateDriver(prepareRestart: () => Promise<void>): MacU
           };
           const ready = () => {
             nativeReady = version;
+            stagingLimit.answered();
             cleanup();
             resolve();
           };
+          const stopLimit = stagingLimit.start(version, (error) => {
+            cleanup();
+            reject(error);
+          });
           autoUpdater.once("error", failed);
           autoUpdater.once("update-downloaded", ready);
           try {
@@ -308,12 +334,22 @@ export function createMacUpdateDriver(prepareRestart: () => Promise<void>): MacU
       // Asked again once staged, before shutdown: someone who came back while Squirrel staged
       // keeps the app running. The staged version stays, so a later install of it quits with
       // no staging, and one of another version stages that one in its place.
-      if (stillWanted && !stillWanted()) return "staged";
+      if (stillWanted && !stillWanted()) return replaced ? "unstaged" : "staged";
       // Squirrel's quitAndInstall must not outrun the app's asynchronous task/session shutdown.
+      const notReplaced = () => void restart.notReplaced();
       try {
-        await prepareRestart();
+        if (!(await restart.prepare(stillWanted))) return replaced ? "unstaged" : "staged";
+        if (replaced) {
+          startInstalledCopy([]);
+          app.quit();
+          return;
+        }
+        // Squirrel says a relaunch it could not make as an error event, after the call returned.
+        autoUpdater.once("error", notReplaced);
         current.quitAndInstall();
       } catch {
+        autoUpdater.removeListener("error", notReplaced);
+        await restart.notReplaced();
         throw new MacUpdateReadyProblem(UPDATE_PROBLEMS.staged);
       }
     },

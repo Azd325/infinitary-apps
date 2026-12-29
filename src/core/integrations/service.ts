@@ -1,6 +1,7 @@
 import type { ReviewVerdict } from "@shared/actionGate";
 import type { ApprovalMode } from "@shared/approvalMode";
 import * as m from "@shared/i18n/messages.generated";
+import { said } from "@shared/i18n/said";
 import {
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
@@ -95,6 +96,7 @@ import { PanelGrants } from "./panelGrants";
 import { panelReach } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
+import { isPanelConnectionId, panelConnectionId } from "./providers/panelOffers";
 import { readerIntegrations } from "./readerIntegrations";
 import {
   READER_INTEGRATION_ANSWER_MAX,
@@ -207,7 +209,7 @@ export class IntegrationsService {
     return {
       integrations: rows.map((row) => this.viewOf(row)),
       addable: this.options.bindings
-        .filter((binding) => !binding.one || !connected.has(binding.kind))
+        .filter((binding) => !binding.panels && (!binding.one || !connected.has(binding.kind)))
         .map((binding) => ({
           kind: binding.kind,
           name: INTEGRATION_KIND_NAMES[binding.kind],
@@ -439,6 +441,12 @@ export class IntegrationsService {
      * write once.
      */
     reviewed?: ReviewVerdict,
+    /**
+     * The caller's own waiting ask this call takes the place of on its card.
+     * It always waits there, even under a yes that would let it run: running
+     * it would leave the earlier version waiting to run as well.
+     */
+    replaces?: string,
   ): Promise<IntegrationAnswer> {
     if (!(await this.keysReady())) return { text: KEYS_NOT_READY_WORDS, refused: "refused" };
     const checked = await this.checked(caller, name, action, input);
@@ -466,38 +474,63 @@ export class IntegrationsService {
     if (spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
       return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
     const mode = modeKeepOf(covered);
-    const asks = () =>
+    const asks = (words?: string) =>
       keepAsk(
         {
-          ...this.asked(caller, row, view.name, spec, parsed),
+          ...this.asked(caller, row, view.name, spec, parsed, words),
           reason:
             caller.kind === "panel"
-              ? this.grants.entryOf(caller.panel, row, this.rows())?.why
+              ? this.grants.entryOf(caller.panel, row, this.rowsForPanels())?.why
               : reason,
           ...(standing !== undefined ? { standing } : {}),
           ...(mode ? { mode } : {}),
         },
         this.options.asks,
+        replaces,
       );
-    const yes = "goes" in covered ? covered.goes : undefined;
+    const yes = "goes" in covered && replaces === undefined ? covered.goes : undefined;
     const runs = yes !== undefined;
     const placed =
-      "screen" in covered && covered.screen && caller.kind === "task"
+      replaces === undefined && "screen" in covered && covered.screen && caller.kind === "task"
         ? await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason)
         : undefined;
-    if (!runs && !placed) return audit(asks(), checked, "none", "asked");
+    if (!runs && !placed) {
+      const named = await this.consent.scopeWords(caller, row, spec, parsed);
+      if ("refused" in named)
+        return audit(this.redacted(named.refused), checked, "none", "refused");
+      // The place answers in its own time, in which the action may have changed.
+      if (named.words !== undefined && !sameAction(this.rows(), checked, parsed))
+        return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
+      return audit(asks(named.words), checked, "none", "asked");
+    }
     const at = placed ?? { row, view, spec };
-    const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
+    const { answer: ended, unknown } = await this.run(
+      at.row,
+      at.view.name,
+      at.spec.name,
+      parsed,
+      caller,
+    );
+    const { heldBack, ...answer } = ended;
     audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
+    if (heldBack && caller.kind === "task")
+      this.options.jobs?.note(
+        caller.taskId,
+        said("recordNoteSendHeldBack", {
+          place: at.view.name,
+          call: at.spec.name,
+          why: spansLeftOut(answer.text),
+        }),
+      );
     if (answer.confirm)
       return keepConfirm(
         {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
           reason:
             caller.kind === "panel"
-              ? this.grants.entryOf(caller.panel, row, this.rows())?.why
+              ? this.grants.entryOf(caller.panel, row, this.rowsForPanels())?.why
               : reason,
         },
         // No card of the app's own came before this call (INF-9048).
@@ -597,7 +630,7 @@ export class IntegrationsService {
     | { row: Row; view: IntegrationView; spec: IntegrationActionSpec; parsed: unknown }
     | IntegrationAnswer
   > {
-    const rows = this.rows();
+    const rows = caller.kind === "panel" ? this.rowsForPanels() : this.rows();
     let row =
       caller.kind === "panel"
         ? this.grants.find(caller.panel, name, rows)
@@ -628,7 +661,12 @@ export class IntegrationsService {
       this.panelRead(caller, row, this.names.rowName(row), action, text);
       return { text, refused: "refused" };
     }
-    row = this.find(name, undefined, false, caller);
+    row = this.find(
+      name,
+      caller.kind === "panel" ? this.rowsForPanels() : undefined,
+      false,
+      caller,
+    );
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
     const limited = this.useOn.refused(caller, row);
@@ -690,7 +728,9 @@ export class IntegrationsService {
         // Under Ask first no yes lets a change or send go, so none is kept ahead.
         if ("once" in covered)
           return { refused: { text: AHEAD_WORDS.askFirst, refused: "refused" } };
-        return { call: this.asked(caller, row, view.name, spec, parsed) };
+        const named = await this.consent.scopeWords(caller, row, spec, parsed);
+        if ("refused" in named) return { refused: this.redacted(named.refused) };
+        return { call: this.asked(caller, row, view.name, spec, parsed, named.words) };
       },
     });
   }
@@ -849,9 +889,11 @@ export class IntegrationsService {
     if (choice === "always" && ask.always === "none")
       return done({ kind: "refused", why: NO_LASTING_YES });
     if (choice === "always" && ask.always === "place") {
-      const scope = scopeOf(spec, parsed.data);
-      if (lastingYes(spec, scope) !== "place" || scope.key !== ask.scope?.key)
+      const own = scopeOf(spec, parsed.data);
+      if (lastingYes(spec, own) !== "place" || own.key !== ask.scope?.key)
         return done({ kind: "refused", why: NO_LASTING_YES });
+      // The card may have named the place in words only the place could give (`scopeWords`).
+      const scope = { ...own, words: ask.scope.words };
       if (!this.yeses.keepPlace(row.ref, spec, scope, ask.card ?? `integration-ask-${ask.id}`))
         return done({ kind: "refused", why: PLACE_TOO_LONG });
       this.changed();
@@ -898,7 +940,10 @@ export class IntegrationsService {
       ? done({ kind: "unknown", why: answer.text })
       : answer.refused
         ? done({ kind: "refused", why: answer.text })
-        : done({ kind: "ran" }, answer.text);
+        : {
+            ...done({ kind: "ran" }, answer.text),
+            ...(keptLabelOf(row) === undefined ? {} : { dated: true as const }),
+          };
     return allowance ? { ...sent, allowance } : sent;
   }
 
@@ -915,6 +960,10 @@ export class IntegrationsService {
   /** Text with every key a kind holds in memory replaced, for whatever leaves the service. */
   private redact(text: string): string {
     return this.options.bindings.reduce((out, binding) => binding.redact?.(out) ?? out, text);
+  }
+
+  private redacted(answer: IntegrationAnswer): IntegrationAnswer {
+    return { ...answer, text: this.redact(answer.text) };
   }
 
   /**
@@ -1040,8 +1089,14 @@ Do not repeat this call; read ${name} to check what happened first.`
    * crewmate and for the first mate or a panel where Always allow keeps a
    * place or none, and what Always allow saves (INF-7339 piece 2).
    */
-  private offered(caller: IntegrationCaller, spec: IntegrationActionSpec, input: unknown) {
-    const scope = scopeOf(spec, input);
+  private offered(
+    caller: IntegrationCaller,
+    spec: IntegrationActionSpec,
+    input: unknown,
+    words?: string,
+  ) {
+    const own = scopeOf(spec, input);
+    const scope = words === undefined ? own : { ...own, words };
     const always = lastingYes(spec, scope);
     return {
       ...(caller.kind === "task" || always ? { scope } : {}),
@@ -1056,6 +1111,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     name: string,
     spec: IntegrationActionSpec,
     input: unknown,
+    /** The scope's words as the place named it (`CallConsent.scopeWords`). */
+    words?: string,
   ): Omit<AskedCall, "reason"> {
     const reader = this.consent.isReader(caller);
     return {
@@ -1068,20 +1125,20 @@ Do not repeat this call; read ${name} to check what happened first.`
       input,
       reader,
       signature: actionSignature(spec),
-      ...(reader ? {} : this.offered(caller, spec, input)),
+      ...(reader ? {} : this.offered(caller, spec, input, words)),
       now: this.options.now ?? Date.now,
     };
   }
 
   /** The panels saved when this build first starts, tied once (`PanelGrants.tieSaved`). */
   tieSavedPanels(panels: PanelCaller[]): void {
-    this.grants.tieSaved(panels, this.rows());
+    this.grants.tieSaved(panels, this.rowsForPanels());
   }
 
   /** One panel's reach (`panelReach`, docs/integrations.md, "Panels"). */
   forPanel(panel: PanelCaller): PanelIntegrationsReach {
     return panelReach(panel, {
-      rows: () => this.rows(),
+      rows: () => this.rowsForPanels(),
       grants: this.grants,
       rosterEntry: (row) => this.rosterEntry(row),
       show: (name) => this.show(name),
@@ -1161,8 +1218,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       // Use on leaves out of the list every connection this task's project may not use.
       list: async () => this.roster((row) => !this.useOn.refused(caller, row)),
       show: async (name) => this.show(name, caller),
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
+      call: (name, action, input, _signal, reason, replaces) =>
+        this.call(caller, name, action, input, reason, undefined, undefined, replaces),
       ahead: (rows) => this.ahead(taskId, rows),
     };
   }
@@ -1177,7 +1234,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       rosterEntry: (row) => this.rosterEntry(row),
       listedAction,
       show: (name) => this.show(name),
-      call: (caller, name, action, input, reason) => this.call(caller, name, action, input, reason),
+      call: (caller, name, action, input, reason, replaces) =>
+        this.call(caller, name, action, input, reason, undefined, undefined, replaces),
       ahead: (rows) => this.ahead(taskId, rows),
     });
   }
@@ -1531,6 +1589,11 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    if (row.binding.panels)
+      throw new IntegrationRefusal(
+        // i18n-exempt: a refusal the first mate reads, which stays English
+        `${this.names.rowName(row)} is one of the captain's own panels: it leaves this list when the panel is removed or offers nothing. Pause it here, or turn its actions off.`,
+      );
     // Only the removed row's kind goes: another service's words keep their days.
     const label = row.binding.kept || row.connection.kept ? keptLabelOf(row) : undefined;
     const called = this.legacyCalls().filter((calls) => calls.label === label);
@@ -1546,7 +1609,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       delete all[id];
       this.options.store.write(all);
     }
-    this.useOn.forget(row);
+    this.useOn.forget(id);
     // A connection added later under the same id is another one.
     const refs = this.options.store.connections();
     if (refs[id]) {
@@ -1565,6 +1628,30 @@ Do not repeat this call; read ${name} to check what happened first.`
           ),
         );
     return this.changed();
+  }
+
+  /**
+   * The person's own panels there are now: whatever was kept for the
+   * connection of one since deleted goes, its Always allow included, so a
+   * panel made later under the same id starts at Asks you. One that only
+   * stopped offering, or that is off, keeps what it had.
+   */
+  ownPanels(ids: readonly string[]): void {
+    const standing = new Set(ids.map(panelConnectionId));
+    const gone = Object.keys(this.options.store.connections()).filter(
+      (id) => isPanelConnectionId(id) && !standing.has(id),
+    );
+    if (gone.length === 0) return;
+    const settings = this.options.store.read();
+    const refs = this.options.store.connections();
+    for (const id of gone) {
+      this.useOn.forget(id);
+      delete settings[id];
+      delete refs[id];
+    }
+    this.options.store.write(settings);
+    this.options.store.writeConnections(refs);
+    this.changed();
   }
 
   /** Ask the place now, and show its answer as the row's health. */
@@ -1600,6 +1687,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.yeses.prune(rows.map(yesRow), away);
     this.keeps.prune(rows.map((row) => row.ref));
     return rows;
+  }
+
+  /** What a panel's names can reach: never another panel (`IntegrationBinding.panels`). */
+  private rowsForPanels(): Row[] {
+    return this.rows().filter((row) => !row.binding.panels);
   }
 
   private viewOf(row: Row, reads = this.options.store.ruleReads()): IntegrationView {

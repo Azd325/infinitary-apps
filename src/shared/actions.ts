@@ -32,6 +32,7 @@ import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
 import { type DictationKey, type DictationSettings, dictationKeySchema } from "./dictation";
 import { FONT_SLOTS, type FontChoices, type FontSlot, fontFamilySchema } from "./fonts";
 import { hostOfAddress, kindByName } from "./forge";
+import { hostOfSignInKey } from "./forgeAccounts";
 import { signInHost } from "./forgeKinds";
 import type { ForgesView } from "./forges";
 import { handoverLines } from "./handoverActions";
@@ -108,7 +109,7 @@ export function integrationSignInValue(
   if (channel === "inf:integrations:sign-in" || channel === "inf:integrations:other-account")
     return { kind: args[0] as IntegrationKind };
   if (channel === "inf:forges:sign-in") {
-    const host = String(args[0]);
+    const host = hostOfSignInKey(String(args[0]));
     if (host === INTEGRATIONS_SIGN_IN_HOST) return { kind: "github" };
     const kind = signInHost(kindByName(host))?.serverIntegration;
     return kind ? { kind, host } : { host };

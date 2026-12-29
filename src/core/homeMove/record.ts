@@ -14,6 +14,7 @@ import {
   rmSync,
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
+import { CREW_SIGN_IN } from "../antigravity/antigravityHomes";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { TASK_SEARCH_FILE } from "../paths";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
@@ -29,6 +30,12 @@ export const HOME_ARRIVING_DIR = "home-arriving";
 
 /** The record in a move's folder of `HOME_ARRIVING_DIR`, laid out as the data folder it came from. */
 export const ARRIVING_FILES = "files";
+
+/**
+ * The home's record of kept jobs (`KeptJobs`), which a copy carries only to
+ * a computer that lists `standby-kept-jobs` (`StandbyStream`).
+ */
+export const KEPT_JOBS_RECORD = "kept/jobs.json";
 
 /**
  * The record a home move carries (docs/devices.md, "Moving the first
@@ -86,7 +93,8 @@ export const RECORD_ROOTS = [
   "devices/take-over.json",
   "devices/returning.json",
   "sign-in-again.json",
-  "kept/jobs.json",
+  KEPT_JOBS_RECORD,
+  "kept/left-out.json",
 ] as const;
 
 /**
@@ -97,22 +105,12 @@ export const RECORD_ROOTS = [
 export const COPY_ONLY_ROOTS: readonly string[] = ["devices/take-over.json"];
 
 /**
- * The home's record of kept jobs (`KeptJobs`), which names the computer
- * each job runs on by its entry in this home's device list, and the home's
- * own computer as none (docs/leftover-programs.md, "A first mate's move"):
- * a move carries it, the old home's own jobs named under the entry it makes
- * for itself at the stop and the destination's own named as none in the
- * hand-over, but a copy does not, since a computer taking over from it is
- * not the one the old home's own jobs run on.
- */
-export const MOVE_ONLY_ROOTS: readonly string[] = ["kept/jobs.json"];
-
-/**
  * Whether a move carries the record's file at `path`: neither what only a
  * copy keeps, nor a task's registered stops and keeps (`stops.json`, and
  * the file a write of it renames into place), which run on the computer
  * they were registered on, so the computer the move leaves keeps them for
- * its own work (`takeStopsLeftHere`). A copy still carries a task's stops.
+ * its own work (`takeStopsLeftHere`). A copy still carries a task's stops,
+ * which a takeover sets aside for the old home (`takeOverKept`).
  */
 export function crossesInMove(path: string): boolean {
   if (COPY_ONLY_ROOTS.includes(path)) return false;
@@ -153,6 +151,26 @@ export const CLAUDE_PREFIX = "claude";
 /** A task's own folders that are this computer's only: its temporary files and a move's packs. */
 export const SKIPPED_IN_TASK = new Set(["temp", "move"]);
 
+/**
+ * The Antigravity sign-in's places in the record, by a file's path there: in
+ * a task's sessions, and in the folder of a first mate that an earlier
+ * version ran. One expression, since the record's thread reads it too
+ * (`RecordPlaces`).
+ */
+export const SIGN_IN_PLACES = new RegExp(
+  `^(?:firstmate|crewmates/[^/]+/sessions)/${CREW_SIGN_IN.source.slice(1)}`,
+  "i",
+);
+
+/**
+ * Whether the record's file at `path` is a sign-in, which belongs to this
+ * computer (docs/devices.md, "What stays"): no move or copy carries it,
+ * whatever kind of file stands there.
+ */
+export function signInStays(path: string): boolean {
+  return SIGN_IN_PLACES.test(path);
+}
+
 /** What SQLite keeps beside a database, which a database's own backup already holds. */
 export const DATABASE_SIDECARS = ["-wal", "-shm", "-journal"] as const;
 
@@ -189,9 +207,10 @@ function toRecordPath(path: string): string {
 /**
  * Every file of the record in `userData`, and of the first mate's Claude
  * conversations in `claudeDir`, as it stands now. Links and anything that is
- * not a plain file are left out, and so is what SQLite keeps beside a
- * database. With `kinds` false it reads only each file's size, opening none,
- * for the Ready list, and calls every file a plain one.
+ * not a plain file are left out, and so are what SQLite keeps beside a
+ * database and a sign-in (`signInStays`). With `kinds` false it reads only
+ * each file's size, opening none, for the Ready list, and calls every file a
+ * plain one.
  */
 export function listRecord(
   userData: string,
@@ -266,7 +285,7 @@ function* recordEntries(
       yield* walk(abs, path);
       return;
     }
-    if (!facts.isFile()) return;
+    if (!facts.isFile() || signInStays(path)) return;
     if (DATABASE_SIDECARS.some((suffix) => path.endsWith(suffix))) {
       const base = path.slice(0, path.lastIndexOf("-"));
       if (existsSync(join(dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;

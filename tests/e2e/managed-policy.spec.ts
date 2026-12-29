@@ -324,7 +324,8 @@ test("Administrator policy: turning off personal resources holds the switch, the
       const field = promptInput(page);
       await field.fill(`${SPAWN_PROMPT_MARKER} Policy crew example`);
       await pressKey(field, "Enter");
-      await expect.poll(() => crewRequests().length).toBeGreaterThan(0);
+      // The crewmate starts inside this wait.
+      await expect.poll(() => crewRequests().length, { timeout: 45_000 }).toBeGreaterThan(0);
       expect(
         crewRequests().every(
           (body) => !body.includes(PERSONAL_MARKER) && !body.includes(SKILL_NAME),

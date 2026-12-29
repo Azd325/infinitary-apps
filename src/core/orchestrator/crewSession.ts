@@ -307,7 +307,7 @@ export type CrewmateRestart =
   | { from: string; changed: "unopenable" }
   /** The earlier one reached its model's context limit and could not go on (`CrewRenewals.recoverContext`). */
   | { from: string; changed: "context" }
-  /** The provider kept refusing its requests the same way, and the first mate restarted it (`CrewRenewals.unstick`). */
+  /** Refused until another try could not help, by its provider or by the app's own custom reply rules, and the first mate restarted it (`CrewRenewals.unstick`). */
   | { from: string; changed: "refused" }
   /**
    * The app, or the computer that runs work it ran on, stopped unexpectedly
@@ -451,7 +451,7 @@ export function crewmateRestartText(input: {
       : restart.changed === "context"
         ? "your earlier conversation reached the model's context limit, so you continue in a new one."
         : restart.changed === "refused"
-          ? "the provider refused your earlier conversation's requests the same way several times in a row, so the first mate restarted you in a new one."
+          ? "another try in your earlier conversation would likely have been refused again, so the first mate restarted you in a new one."
           : restart.changed === "repair"
             ? // i18n-exempt: served to the crewmate, never shown to a person
               `${mergeApprover(restart.issuer)} approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it.`

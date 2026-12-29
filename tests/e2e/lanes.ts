@@ -63,6 +63,7 @@ export const APPLICATION_SUITES = [
   "firstmate-fold-context.spec.ts",
   "firstmate-reopen-context.spec.ts",
   "firstmate-summary-point.spec.ts",
+  "integrations-discord-forum.spec.ts",
   "integrations-discord.spec.ts",
   "listed-adds.spec.ts",
   "named-task-wake.spec.ts",

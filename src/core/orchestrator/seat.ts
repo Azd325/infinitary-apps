@@ -1,8 +1,8 @@
 import type { CutOffClass } from "@shared/authFailure";
 import { HERE } from "@shared/deviceNames";
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said } from "@shared/i18n/said";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { commandWaitedOn } from "@shared/plainProblem";
 import { seatCommandsNote } from "../axi/seatCommands";
 import { appToolTextTokens, unservedToolTokens } from "../axi/servedAppCommands";
@@ -283,7 +283,8 @@ export type ServedState = {
          * was actually sent, not a rebuild of the file. System prompt and
          * tools are fingerprinted by the contract instead. Null when the
          * backend's record does not hold the prompt yet (a Claude client
-         * writes its transcript on its own schedule).
+         * writes its transcript on its own schedule), or when the app cannot
+         * read its saved copy of that record.
          */
         prefix: { messageCount: number; sha256: string } | null;
       })

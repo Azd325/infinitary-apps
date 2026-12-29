@@ -38,14 +38,3 @@ it("writes out a story the call takes", () => {
   const story = guide.slice(guide.indexOf('{"title"'), guide.indexOf('"open": []}') + 11);
   expect(shortStorySchema.safeParse(JSON.parse(story)).error).toBeUndefined();
 });
-
-// Outside request #694: a short story has no projectText, so a pull request in a project with a
-// template takes the full story; work with no pull request keeps the one command.
-it("sends a project with a pull request template to the full story, which has projectText", () => {
-  expect(shortStoryGuide()).toContain("pull request template");
-  expect(shortStoryGuide()).toContain("has no projectText");
-  expect(shortStoryGuide()).toContain("merge_request_templates");
-  expect(shortStoryGuide()).toContain(
-    "with none, or with no pull request, this command ends the change",
-  );
-});

@@ -234,6 +234,13 @@ export const turnFailedSchema = z.object({
    */
   serverReason: z.string().optional(),
   /**
+   * The app itself refused a custom connection's reply, or the conversation
+   * that holds one, by the named rule (`ReplyRefused`): `error` says the same
+   * in words, and neither holds anything from the reply. Absent from every
+   * other backend, and on an older side.
+   */
+  replyRefused: z.object({ rule: z.string(), conversation: z.literal(true).optional() }).optional(),
+  /**
    * A Claude Code policy left the client in neither permission bypass nor
    * auto mode, so a crewmate's commands and edits would each wait for a yes
    * nobody can give: the turn stopped before its work (docs/claude-client.md, "A
@@ -243,7 +250,7 @@ export const turnFailedSchema = z.object({
   /**
    * The computer that ran the turn stopped or crashed before it ended, as
    * the home's own quit cuts one: no provider failed it, so its messages go
-   * again with their attempt given back (`InboxStore.releaseCut`). Set by
+   * again with their attempt given back (`LaneHolds.releaseCut`). Set by
    * the home on a conversation held on another computer (`cut-turn.md`).
    */
   cut: z.literal(true).optional(),
@@ -251,7 +258,7 @@ export const turnFailedSchema = z.object({
    * Beside `cut`: the computer stopped without its stop, a crash, a kill or
    * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
    * Two in a row while one lane's turn runs hold that lane
-   * (`InboxStore.releaseCut`).
+   * (`LaneHolds.releaseCut`).
    */
   unexpected: z.literal(true).optional(),
   /**

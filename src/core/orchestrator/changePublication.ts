@@ -36,7 +36,6 @@ import {
   uncreditedCommitWords,
   whichIs,
 } from "../forge";
-import { pullRequestTemplates, templateFolders } from "../forge/pullRequestTemplates";
 import { noteStep } from "../session/requestLimit";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -62,6 +61,7 @@ import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 import { batchSquash } from "./storySquash";
+import { templateWords } from "./templateWords";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -294,7 +294,14 @@ export class ChangePublication {
           ?.revisions.find((entry) => entry.revision === revision);
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
-        const template = await this.templateWords(located.record, located.forge, staged.base);
+        const template =
+          (fork && isForkReview(fork)) || this.context.ownBatch(taskId, "own")
+            ? ""
+            : await templateWords(
+                this.context.projectDir(located.record.repoId, located.record.repoDir),
+                located.forge.kind,
+                staged.base,
+              );
         const restarts =
           saved && !(fork && isForkReview(fork))
             ? this.willRestartChecks(located, branch, saved)
@@ -468,33 +475,6 @@ export class ChangePublication {
       () => "descends" as const,
       () => "unrelated" as const,
     );
-  }
-
-  /**
-   * What prepare_change says of the project's pull request template at the
-   * story's base, read in the project's own folder as `startingCommit` is.
-   * Empty when there is none; a failed read says so, never that there is none.
-   */
-  private async templateWords(record: TaskRecord, forge: Forge, base: string): Promise<string> {
-    const change = changeHostOf(forge.kind).changeWord;
-    let found: ReturnType<typeof pullRequestTemplates>;
-    try {
-      const dir = this.context.projectDir(record.repoId, record.repoDir);
-      found = pullRequestTemplates(forge.kind, await templateFiles(dir, base, forge.kind));
-    } catch (caught) {
-      // i18n-exempt: served to the crewmate in prepare_change's answer
-      return `Could not read the project's files at the story's base to look for a ${change} template (${gitFailure(caught)}): look for one yourself before the first publication.`;
-    }
-    const { byDefault, choices } = found;
-    if (!byDefault && !choices.length) return "";
-    // Quoted, so a file's name cannot add a line of its own to the answer.
-    const named = choices.map((path) => JSON.stringify(path)).join(", ");
-    // i18n-exempt: served to the crewmate in prepare_change's answer
-    const which = byDefault
-      ? `The project has a ${change} template at the story's base, filled in by default: ${JSON.stringify(byDefault)}.${named ? ` Others to choose from: ${named}.` : ""}`
-      : `The project has ${change} templates at the story's base to choose from, none filled in by default: ${named}.`;
-    // i18n-exempt: served to the crewmate in prepare_change's answer
-    return `${which} Its words go in the story's projectText before the first publication; after it, change them with ${appTool("open_change")} around.`;
   }
 
   /**
@@ -1537,7 +1517,7 @@ export class ChangePublication {
     // Ahead of the 403 words: a sign-in held at a limit needs no write access to contribute.
     const limited = openLimitWords(place, message, facts);
     if (limited) return limited;
-    // A spent allowance is a wait the host named, not missing write access.
+    // A rate limit refusal is a wait the host named, not missing write access.
     if (
       caught instanceof ForgeError &&
       caught.failure === "permission" &&
@@ -1733,32 +1713,6 @@ function keepsNoDescription(forge: Forge): string {
 function sameDescription(held: string | undefined, body: string): boolean {
   const plain = (text: string) => text.replace(/\r\n?/g, "\n").trimEnd();
   return plain(held ?? "") === plain(body);
-}
-
-/** The files of the folders a host reads templates from, as they stood at `base`. */
-async function templateFiles(dir: string, base: string, kind: ForgeKind): Promise<string[]> {
-  const list = async (folders: string[]) =>
-    (
-      await Promise.all(
-        folders.map((folder) =>
-          git(
-            dir,
-            [
-              "ls-tree",
-              "--full-tree",
-              "--name-only",
-              "-z",
-              base,
-              ...(folder ? [`${folder}/`] : []),
-            ],
-            { trim: false },
-          ),
-        ),
-      )
-    ).flatMap((listing) => listing.split("\0").filter(Boolean));
-  const first = templateFolders(kind);
-  const listed = await list(first);
-  return [...listed, ...(await list(templateFolders(kind, listed).slice(first.length)))];
 }
 
 /**

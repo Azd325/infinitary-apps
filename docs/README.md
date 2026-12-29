@@ -179,6 +179,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
   what GitHub's own side answers and hands over,
   how a large wave is paced,
   and how an accepted pull request's review starts.
+- `discord-feedback.md`: how posts in the three Discord feedback forums are acknowledged, asked about, filed as issues and answered, the check before each write, and the trial.
 
 ## Tests, checks and releases
 

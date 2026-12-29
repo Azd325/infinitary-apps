@@ -95,13 +95,17 @@ Settings → Projects holds no sign-in, this computer's or a device's (the capta
 Where that device has GitHub CLI installed, the aside closes as GitHub's own does on this computer (`components/integrations/IntegrationRow.prompt.md`): below a `--line-1` hairline, one `--text-sm --fg-3` line, "If your organization blocks apps like Infinitary, use the GitHub sign-in that GitHub CLI already holds on Mac mini.", and a small "Use GitHub CLI" that asks that device's own GitHub CLI; its row then reads "clones and pushes · through GitHub CLI", and when that sign-in lapses the row says so with a "Check now" that asks Mac mini's GitHub CLI again, in place of "Sign in again".
 The first mate's computer's own GitHub connection, in the group above, is the one pull requests are still opened, checked and merged with.
 The group's foot holds a `HostChip` per kind of server that device signs in to, "+ GitHub Enterprise" and "+ GitLab", whose spoken names add "on Mac mini".
-A chip opens the same key form, or GitLab's browser setup, as this computer's own (`components/integrations/IntegrationRow.prompt.md`), its words naming that device ("It stays on Mac mini."); the signed-in host then joins the device's rows as "github.example.com · mona" over "clones and pushes".
+Once that device is signed in to GitHub, "+ GitHub" comes first there and adds another account, whose code opens under the chips.
+Each account has its own row, and an open sign-in is drawn once: under the row it signs in, or at the foot when it adds an account.
+A refused sign-out says why in one `--text-sm --danger` line under its row.
+A server's chip opens the same key form, or GitLab's browser setup, as this computer's own (`components/integrations/IntegrationRow.prompt.md`), its words naming that device ("It stays on Mac mini."); the signed-in host then joins the device's rows as "github.example.com · mona" over "clones and pushes".
 When a project is set to run on a device with no GitHub sign-in, the app raises its own card (chip "Attention"), "Sign in to GitHub on Mac mini": "website runs on Mac mini now.
 Mac mini needs its own GitHub sign-in to clone it and push." and "Its next task waits for it.
 This computer's GitHub sign-in is not sent there.", with one primary "Sign in to GitHub on Mac mini" that opens Integrations with that sign-in started.
 The feed says "website's next task waits for Mac mini's own GitHub sign-in."
-The same card is raised when a task is about to start there, and when that device's clone is refused for want of the sign-in; while the device's setup card is up (`FinishSetup.prompt.md`), its own GitHub row asks instead and no second card goes up.
+The same card is raised when a task is about to start there, and when that device's clone is refused for want of the sign-in; while the device's setup card is up (`FinishSetup.prompt.md`), its own GitHub row asks instead and no second card goes up, unless the project uses an account beside the one already signed in there.
 The card comes down, and the task starts, the moment the device reports its GitHub sign-in.
+A project that uses one account waits for that account: the card stays while the device reports only another.
 It also comes down once no task waits for that sign-in there and no project on GitHub runs there, and goes up again the next time a task is held there.
 Never the words credential, token, secret or keychain for what the person types (`copy/Vocabulary.prompt.md`).
 

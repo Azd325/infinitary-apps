@@ -482,6 +482,7 @@ so none is part of what the card asks (`docs/delivery-rigor.md`,
 "Critiquing a plan" and "Advising on review findings").
 A note asks nothing, and a card whose button merges or discards work acts on the version it shows, so neither has a quiet revision.
 An update released on the stage is quiet when what it asks is what the update released before it on the lifecycle asked, and nobody but the app wrote in the thread between the two (`QuietUpdates` in `src/core/storage/quietUpdates.ts`, a reader of the observations `CardStore` writes).
+A card that left the stage between the two is not quiet on its return, so one back from its critique or its advice is unread until it is seen again, though it asks what it asked.
 The captain read a quiet update when they read any update of the quiet run it ends, back to the last update that was not quiet (`QuietUpdates.read`), so `currentUpdateSeen` holds for it on every view, the phone's push included (`docs/card-evidence.md`, "What the captain saw"), and a sighting of an earlier update in that run still counts as seeing the card when a message's work ends (`seenCards`).
 A card the captain put aside stays aside through a revision that would be quiet against the update the stage last released, with no answer, whoever wrote it (`QuietUpdates.next`, read by the revision's `aside` and by the close-out's release).
 A write that changes nothing on the card is no revision but its author showing the card again, so it brings the card back as a revision that is not quiet does.
@@ -794,7 +795,9 @@ This does not change acceptance receipts, the wire contract, or the shell's refu
 A hidden or associated closed-task card refuses an action before resolution, author guidance or an effect.
 The emit boundary agrees, so no choice shows that this would refuse: a card with actions whose `task_id` names a closed task is refused at emit (the first mate's lint names its ways out, `CardService` holds it for every author), while a review relay may still name a closed task and a note may name one in `related`.
 A choice naming no action declared by the shown offer also refuses before bookkeeping, leaving both the card and its task open; an unseen action from a pending revision is not yet offered.
-Refusal is typed internally and transported as `refusal` text, not the empty acceptance receipt: the shell retains an open card and shows the refusal without a transport wrapper, rather than removing it optimistically.
+Refusal is typed internally and transported as `refusal` text, not the empty acceptance receipt:
+the shell draws the card gone at the press (`primitives/predicted-changes.md`),
+and a refusal brings it back to its place with the refusal's words and no transport wrapper.
 Valid choices still use the shown offer, including when a newer stored revision changes its actions.
 Gate-backed decisions/operations use their existing typed card-raised task association after closure (closure clears the live gate).
 Submission metadata, required-answer rules and routing are unchanged.

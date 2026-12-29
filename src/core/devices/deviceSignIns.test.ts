@@ -719,6 +719,11 @@ describe("a computer's sign-ins view", () => {
       await expect(signIns.signOutForge(MINI.id, "gitlab.com")).rejects.toThrow(
         "Mac mini has no sign-in to gitlab.com. Signed in: github.com.",
       );
+      // An account already gone there is named by its host, never by its key (#2834).
+      const gone = signIns.signOutForge(MINI.id, "github.com+96e8e841738464d4");
+      await expect(gone).rejects.toThrow(
+        "Mac mini has no sign-in to that account on github.com. Signed in: github.com.",
+      );
       expect(sent("inf:sign-ins:forge-out")).toEqual([]);
     } finally {
       signIns.dispose();

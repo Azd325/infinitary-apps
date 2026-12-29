@@ -193,6 +193,9 @@ describe("a runbook of your own that names files", () => {
     const own = books();
     expect(own.asksProjectFiles("shop")).toBe(true);
     own.set("clean-ui", false);
+    // Delivery judgment's template section selects by the project's files too.
+    expect(own.asksProjectFiles("shop")).toBe(true);
+    own.set("delivery", false);
     expect(own.asksProjectFiles("shop")).toBe(false);
   });
 });

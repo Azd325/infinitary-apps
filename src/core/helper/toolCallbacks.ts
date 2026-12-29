@@ -29,7 +29,7 @@ import type { SecretsCatalog } from "../secrets/requests";
 import { answersInWords, fieldsOf, forwardedCallbacks } from "../session/toolCrossing";
 import { CardRefusedError, type CrewmateToolDelegate, callWithSignal } from "../session/tools";
 import { HANDOVER_OUT_DIR_NAME } from "../tasks/handoverFiles";
-import { integrationsAskedOfHome } from "./integrationsThere";
+import { CALL_REPLACES_REFUSAL, integrationsAskedOfHome } from "./integrationsThere";
 import {
   carryStory,
   ownCardLibraries,
@@ -88,6 +88,7 @@ const TASKS_TAG = contractChange("tasks-tag");
 const REVIEW_WINDOW_READS = contractChange("review-window-reads");
 /** A tasks query's `side_effect` filter reaches a home only once it reads it. */
 const TASKS_SIDE_EFFECT = contractChange("tasks-side-effect");
+const TASKS_BATCHES = contractChange("tasks-batches");
 /** A follow-up's markers and a tasks query's marker finds reach a home only once it keeps them. */
 const TASK_MARKERS = contractChange("task-markers");
 /** A reword of a waiting write (`github-write-replaces.md`). */
@@ -98,6 +99,9 @@ const PLACED_REPLACES_REFUSAL =
 
 /** A crewmate's query over the record's views, asked of the home (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
+
+/** A read of several runs together (`read-many-runs.md`). */
+const READ_MANY_RUNS = contractChange("read-many-runs");
 
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
@@ -384,6 +388,12 @@ export function toolCallbacks(
         throw new Error(
           `${HOME.the} runs an older Infinitary that cannot list tasks by side_effect.`,
         );
+      // An older home drops batches and would list every task.
+      if (input.batches && !listsChange(options.homeChanges?.() ?? null, TASKS_BATCHES))
+        // i18n-exempt: served to the crewmate as a tool error
+        throw new Error(
+          `${HOME.the} runs an older Infinitary that cannot read the batches yet. Update Infinitary there, or read one change's task with tasks and its key.`,
+        );
       // An older home drops the window and would list tasks outside it.
       if (
         (input.since !== undefined || input.until !== undefined) &&
@@ -538,6 +548,38 @@ export function toolCallbacks(
                 ),
         }
       : {}),
+    ...(forwarded.onUseIntegration
+      ? {
+          onUseIntegration: (
+            input: Parameters<NonNullable<typeof forwarded.onUseIntegration>>[0],
+            signal?: AbortSignal,
+          ) =>
+            input.replaces !== undefined &&
+            !listsChange(options.homeChanges?.() ?? null, INTEGRATION_CALL_REPLACES)
+              ? Promise.resolve(CALL_REPLACES_REFUSAL)
+              : callWithSignal(
+                  forwarded.onUseIntegration as NonNullable<typeof forwarded.onUseIntegration>,
+                  [input],
+                  signal,
+                ),
+        }
+      : {}),
+    onReadWorkflow: (input, signal) => {
+      const [runId, ...more] = [input.runId].flat();
+      const read = { ...input, runId: runId as number };
+      if (more.length === 0) return words("inf:work:read-workflow", [read], signal);
+      // An older home drops the other runs and would answer the first alone.
+      if (!listsChange(options.homeChanges?.() ?? null, READ_MANY_RUNS))
+        return Promise.resolve(
+          // i18n-exempt: served to the crewmate as a tool answer
+          `Refused: ${HOME.the} runs an older Infinitary that reads one workflow run at a time. Nothing was read; give one run id a call.`,
+        );
+      return words(
+        "inf:work:read-workflow",
+        [{ ...read, runIds: [runId as number, ...more] }],
+        signal,
+      );
+    },
     onGithubRead: (input, signal) => {
       // An older home drops fields it does not know and would answer whole.
       if (
@@ -652,11 +694,14 @@ export function integrationsCommand(
         signal,
       ),
     () => listsChange(homeChanges?.() ?? null, INTEGRATIONS_ASK_AHEAD),
+    () => listsChange(homeChanges?.() ?? null, INTEGRATION_CALL_REPLACES),
   );
 }
 
 /** A home that keeps rows asked ahead (`integrations-ask-ahead.md`). */
 const INTEGRATIONS_ASK_AHEAD = contractChange("integrations-ask-ahead");
+/** A home that reads a changed call's `replaces` (`integration-call-replaces.md`). */
+const INTEGRATION_CALL_REPLACES = contractChange("integration-call-replaces");
 
 /**
  * The secrets a task's command lists here (docs/secrets.md, "Current
