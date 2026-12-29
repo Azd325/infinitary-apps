@@ -55,6 +55,7 @@ import {
   reviewOf,
 } from "./changeContext";
 import type { StartingCommit } from "./changePresentations";
+import { checkedOutHead } from "./checkedOutHead";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
@@ -371,19 +372,24 @@ export class ChangePublication {
       return { tip, cut };
     };
     // A copy placed on another computer is read there: its branch name means nothing in this project.
-    const there = record.deviceId
-      ? await this.options.checkedOut?.(taskId).catch(() => null)
-      : null;
-    if (record.deviceId && !there?.head)
+    const placed = Boolean(record.deviceId);
+    let head =
+      (await checkedOutHead(
+        {
+          machines: { checkedOut: async (id) => (await this.options.checkedOut?.(id)) ?? null },
+          workspace: this.options.workspace,
+        },
+        record,
+      ).catch(() => undefined)) ?? "";
+    if (placed && !head)
       throw new Error("The task's working copy on another computer could not be read.");
-    const branch = record.deviceId
-      ? undefined
-      : await this.presentationBranch(taskId, "own").catch(() => undefined);
-    const head =
-      there?.head ??
-      (branch
-        ? (await git(dir, ["rev-parse", "--verify", `${branch}^{commit}`]).catch(() => "")).trim()
-        : "");
+    if (!head) {
+      const branch = await this.presentationBranch(taskId, "own").catch(() => undefined);
+      if (branch)
+        head = (
+          await git(dir, ["rev-parse", "--verify", `${branch}^{commit}`]).catch(() => "")
+        ).trim();
+    }
     if (!head) {
       const { tip } = await target();
       return this.shortStoryBase(taskId, { base: tip, head: tip });
@@ -393,7 +399,7 @@ export class ChangePublication {
       head,
       base: async () => {
         const { tip, cut } = await target(head);
-        if (!cut && record.deviceId)
+        if (!cut && placed)
           throw new Error(
             "The task's working copy on another computer shares no commit with the target here.",
           );
