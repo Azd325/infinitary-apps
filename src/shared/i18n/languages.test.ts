@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { languageArgument, languageFromArgv, resolveLanguage, textDirection } from "./languages.ts";
+import {
+  languageArgument,
+  languageFromArgv,
+  ownLanguageName,
+  resolveLanguage,
+  textDirection,
+} from "./languages.ts";
 
 // The approved plan (INF-3674, question 3): the app follows this computer's
 // language, falling back to English. These lists are what macOS answers for
@@ -56,6 +62,18 @@ describe("textDirection", () => {
     expect(
       ["en", "en-XA", "zh-Hans", "ja", "ko", "de", "pt-BR", "not a tag"].map(textDirection),
     ).toEqual(Array(8).fill("ltr"));
+  });
+});
+
+// Issue 875's requester asked for Portugal's Portuguese to be named as Brazil's is.
+describe("ownLanguageName", () => {
+  it("names both Portuguese by their country, and the Chinese by their script's own name", () => {
+    expect(["pt-PT", "pt-BR", "zh-Hans", "zh-Hant"].map(ownLanguageName)).toEqual([
+      "Português (Portugal)",
+      "Português (Brasil)",
+      "简体中文",
+      "繁體中文",
+    ]);
   });
 });
 

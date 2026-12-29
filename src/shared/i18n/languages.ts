@@ -191,12 +191,16 @@ export function servedLanguageName(tag: string): string {
 /**
  * A language named in its own words, as a person who reads it looks for it
  * in a list: `简体中文`, `Español`, `العربية`. A tag the runtime has no name
- * for is named by the tag.
+ * for is named by the tag. A tag with a region takes the standard form:
+ * the default one gives `português europeu` beside `português (Brasil)`.
+ * The rest keep the default, since the standard form turns `简体中文` into
+ * `中文（简体）`.
  */
 export function ownLanguageName(tag: string): string {
   let name: string | undefined;
   try {
-    name = new Intl.DisplayNames([tag], { type: "language" }).of(tag);
+    const languageDisplay = new Intl.Locale(tag).region ? "standard" : "dialect";
+    name = new Intl.DisplayNames([tag], { type: "language", languageDisplay }).of(tag);
   } catch {
     return tag;
   }
