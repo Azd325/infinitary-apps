@@ -200,6 +200,9 @@ describe("the pull request template fact", () => {
   });
 
   it("reads nothing while no runbook that is on has a template section", async () => {
-    expect(await factFor([TEMPLATE], { asks: false })).toMatchObject({ fact: false, note: undefined });
+    expect(await factFor([TEMPLATE], { asks: false })).toMatchObject({
+      fact: false,
+      note: undefined,
+    });
   });
 });
