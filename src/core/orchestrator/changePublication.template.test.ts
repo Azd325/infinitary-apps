@@ -18,18 +18,38 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // Outside request #694: prepare_change's answer names the project's pull request
 // template as it stands at the story's base.
 describe("a prepared story names the project's pull request template", () => {
-  async function project(files: string[], delivery: "direct-pr" | "queue-pr" = "direct-pr") {
+  async function project(
+    files: string[],
+    delivery: "direct-pr" | "queue-pr" = "direct-pr",
+    /** The task's working copy is on another computer, at `head()` there. */
+    placed?: { head: () => string | undefined },
+  ) {
     const forge = Object.assign(new FakeForge(), {
       storyDestination: async () => storyFixture().destination,
     });
     forge.change = null;
-    const at = setup({ forge });
+    const at = setup({
+      forge,
+      ...(placed
+        ? {
+            checkedOut: async () => {
+              const head = placed.head();
+              return head ? { branch: "fm/task-ab12cd34", head, dirty: false } : null;
+            },
+          }
+        : {}),
+    });
     const { repo } = await at.repos.setup({ kind: "init", name: "story-template" });
     at.repos.configure(repo.id, {
       origin: "https://github.com/x/y.git",
       delivery,
     });
-    insertTask(at.tasks, { repoId: repo.id, repoDir: repo.path, worktreeDir: repo.path });
+    insertTask(at.tasks, {
+      repoId: repo.id,
+      repoDir: repo.path,
+      worktreeDir: repo.path,
+      ...(placed ? { deviceId: "remote-mac" } : {}),
+    });
     const run = (...args: string[]) =>
       execFileSync("git", ["-C", repo.path, ...args])
         .toString()
@@ -182,6 +202,32 @@ describe("a prepared story names the project's pull request template", () => {
       run("checkout", "-q", "-B", "fm/task-ab12cd34", "main");
       run("commit", "-q", "--allow-empty", "-m", "fix: make the change");
       expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("keeps a valid saved base when the target ref is not there", async () => {
+      const { at, base, repo, prepare } = await project(["README.md"]);
+      await prepare();
+      at.repos.configure(repo.id, { workingBranch: "gone" });
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("reads the working copy on another computer, not a branch of the same name here", async () => {
+      let there: string | undefined;
+      const { at, run, base, repo } = await project(["README.md"], "direct-pr", {
+        head: () => there,
+      });
+      // Here the branch and the target moved on; the copy there is still at the first commit.
+      addOnMain(run, repo.path);
+      run("checkout", "-q", "-B", "fm/task-ab12cd34", "main");
+      there = base;
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("says so, rather than reading the target here, when the copy on another computer cannot be read", async () => {
+      const { at } = await project(["README.md"], "direct-pr", { head: () => undefined });
+      await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow(
+        "could not be read",
+      );
     });
 
     it("skips a saved base the project no longer holds, as a first publication does", async () => {

@@ -364,22 +364,45 @@ export class ChangePublication {
     if (!record) throw new Error("No such task.");
     const dir = this.context.projectDir(record.repoId, record.repoDir);
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const onto = await reviewDiffBase(dir, undefined, branchWorkGoesInto(record, repo));
-    const tip = (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
-    const branch = await this.presentationBranch(taskId, "own").catch(() => undefined);
-    const head = branch
-      ? (await git(dir, ["rev-parse", "--verify", `${branch}^{commit}`]).catch(() => "")).trim()
-      : "";
-    if (!head) return this.shortStoryBase(taskId, { base: tip, head: tip });
-    const cut = (await git(dir, ["merge-base", onto, head]).catch(() => "")).trim();
-    return this.shortStoryBase(taskId, { base: cut || tip, head });
+    const target = async (head?: string) => {
+      const onto = await reviewDiffBase(dir, undefined, branchWorkGoesInto(record, repo));
+      const tip = (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
+      const cut = head ? (await git(dir, ["merge-base", onto, head]).catch(() => "")).trim() : "";
+      return { tip, cut };
+    };
+    // A copy placed on another computer is read there: its branch name means nothing in this project.
+    const there = record.deviceId ? await this.options.checkedOut?.(taskId).catch(() => null) : null;
+    if (record.deviceId && !there?.head)
+      throw new Error("The task's working copy on another computer could not be read.");
+    const branch = record.deviceId ? undefined : await this.presentationBranch(taskId, "own").catch(() => undefined);
+    const head =
+      there?.head ??
+      (branch
+        ? (await git(dir, ["rev-parse", "--verify", `${branch}^{commit}`]).catch(() => "")).trim()
+        : "");
+    if (!head) {
+      const { tip } = await target();
+      return this.shortStoryBase(taskId, { base: tip, head: tip });
+    }
+    // The target is read only where no saved or approved base answers first.
+    return this.shortStoryBase(taskId, {
+      head,
+      base: async () => {
+        const { tip, cut } = await target(head);
+        if (!cut && record.deviceId)
+          throw new Error("The task's working copy on another computer shares no commit with the target here.");
+        return cut || tip;
+      },
+    });
   }
 
   private async shortStoryBase(
     taskId: string,
-    staged: Pick<StagedChangePresentation, "base" | "head">,
+    staged: { base: string | (() => Promise<string>); head: string },
   ): Promise<string> {
-    const { base, head } = staged;
+    const { head } = staged;
+    const measuredBase = async () =>
+      typeof staged.base === "string" ? staged.base : await staged.base();
     // The branch's own first base stands for every later revision (`ChangePresentations.prepare`).
     const branch = await this.presentationBranch(taskId).catch(() => undefined);
     const first = this.options.tasks.delivery
@@ -393,16 +416,16 @@ export class ChangePublication {
     if (
       builtOn &&
       (await this.startingCommit(taskId, builtOn, head)) === "descends" &&
-      (await this.startingCommit(taskId, base, builtOn)) === "descends"
+      (await this.startingCommit(taskId, await measuredBase(), builtOn)) === "descends"
     )
       return builtOn;
     const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
     const goesInto = branchWorkGoesInto(record, repo);
-    if (!repo || !goesInto) return base;
+    if (!repo || !goesInto) return measuredBase();
     const measured = await reviewDiffBase(repo.path, undefined, goesInto)
       .then((onto) => git(repo.path, ["merge-base", onto, head]))
       .catch(() => "");
-    return measured.trim() || base;
+    return measured.trim() || (await measuredBase());
   }
 
   /**

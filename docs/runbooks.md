@@ -497,10 +497,11 @@ A second section (`template.md`) is served only to such a crewmate whose change 
 `CrewBrief.readTemplate`).
 The look lists only the template folders,
 at the story's base, which `ChangePublication.storyBase` gives from the rule a first publication measures its story with (`shortStoryBase`):
-the base its saved story already has, if the project still holds it,
+the base its saved story already has, if the project still holds it (the target is read only when nothing saved or approved answers first),
 else the approved version its work is built on, if the branch descends from it,
 else where its branch was cut from the branch its work goes into, as origin has it (their merge base, so neither a template the target adds later nor a local commit not yet pushed is read),
-else the tip of that branch as origin has it, for a task with no branch yet,
+else the tip of that branch as origin has it, for a task with no branch yet;
+a task whose working copy is on another computer is read at the commit that copy has checked out, never at a branch of the same name here, and when that copy cannot be read the crewmate is told so,
 and only while a runbook that is on has such a section and the task is eligible (`followsPullRequestTemplate`,
 with the delivery its crewmate is served),
 so no other task reads anything for it.
