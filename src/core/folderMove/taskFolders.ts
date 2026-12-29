@@ -51,6 +51,7 @@ function arrivalRewrites(db: Database.Database, relocate: Relocate): ReturnType<
     columns(db, table).has(column)
       ? [
           [
+            // i18n-exempt: SQL
             `UPDATE ${table} SET ${column} = arrived_path(${column})
          WHERE (${where}) AND arrived_path(${column}) IS NOT NULL`,
           ],
@@ -59,11 +60,13 @@ function arrivalRewrites(db: Database.Database, relocate: Relocate): ReturnType<
 }
 
 function rewriteArrivedRepos(db: Database.Database, relocate: Relocate): void {
+  // i18n-exempt: SQL
   const repos = db.prepare("SELECT id, path FROM repos").all() as { id: string; path: string }[];
   const moved = repos.flatMap(({ id, path }) => {
     const landing = relocate(path);
     return landing !== undefined && landing !== path ? [{ id, landing }] : [];
   });
+  // i18n-exempt: SQL
   const write = db.prepare("UPDATE repos SET path = ? WHERE id = ?");
   // Two computers can use the same path names. Free the UNIQUE keys in this transaction
   // before assigning landings; a temporary key cannot name a real folder (NUL is illegal).
