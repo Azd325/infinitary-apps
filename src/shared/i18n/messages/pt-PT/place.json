@@ -37,6 +37,7 @@
   "placeHoursWaitTuesdayHere": "À espera do horário em que este computador aceita o trabalho que a app lhe envia, que volta a abrir na terça-feira às {time}. O trabalho existente fica onde começou.",
   "placeHoursWaitWednesday": "À espera do horário em que {computer} aceita o trabalho que a app lhe envia, que volta a abrir na quarta-feira às {time}. O trabalho existente fica onde começou.",
   "placeHoursWaitWednesdayHere": "À espera do horário em que este computador aceita o trabalho que a app lhe envia, que volta a abrir na quarta-feira às {time}. O trabalho existente fica onde começou.",
+  "placeLevelsWait": "À espera: nenhum modelo dos seus níveis está disponível onde esta tarefa é executada. Em Definições → Inteligência, reative uma conta que ofereça um deles ou coloque outro modelo num nível.",
   "placeModelWait": "À espera de um computador com um modelo que possa ficar com esta tarefa. O trabalho existente fica onde começou.",
   "placeNamedModelWait": "À espera de um computador cujos inícios de sessão ofereçam {model}, o modelo que pediu. O trabalho existente fica onde começou.",
   "placeOn": "em {computer}",

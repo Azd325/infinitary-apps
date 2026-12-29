@@ -445,12 +445,15 @@ export type HostKeptProfiles = {
   /**
    * In each kept profile, remove the cookies `pick` chooses from all it
    * holds, and clear the local storage, page databases and caches of each
-   * of `origins`. A profile whose engine is not on this computer is left
-   * alone.
+   * of `origins`, on its own pages and inside any other site's. `shownIn`
+   * holds the origins of the pages the profiles showed, for an engine that
+   * clears what a site kept inside another's page only by naming that page's
+   * site. A profile whose engine is not on this computer is left alone.
    */
   forget: (
     pick: (cookies: readonly HostCookie[]) => HostCookie[],
     origins: readonly string[],
+    shownIn: readonly string[],
   ) => Promise<void>;
   /**
    * Empty each kept profile: every cookie and every origin's site data,

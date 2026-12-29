@@ -448,6 +448,12 @@ The first 10 points decide: travel at least 1.5 times as far sideways as up or d
 A finger that rests half a second before it moves selects text, two fingers never swipe, and a past card stays put.
 The row reads the rest and the travel from the touch's own samples (`PhoneTouchTrail`): the rest ends at the first sample 10 points from where the finger landed, and the row follows the finger's travel from the landing less those first 10 points, which move nothing, so a swipe the app hears late, all at once after a busy moment or after the system hands the touch over late, still moves the row as far as the finger went.
 Letting go past 35 percent of the card's width, or faster than 500 points a second, slides to the next card, swiping left bringing the one after and right the one before; anything less glides back.
+In a right-to-left language the row is mirrored,
+the card after resting at the left,
+so swiping right brings the one after and left the one before:
+the row turns the finger's travel and speed around as it takes them (`PhoneCardRowMotion.along`),
+since SwiftUI mirrors the `offset` and `rotationEffect` that draw its travel and lean,
+and so in either direction the row moves and leans with the finger and the card it brings in comes from the side the finger leaves (INF-16968).
 The count changes the moment the finger lifts, and the row glides the rest of the way on a spring with no bounce that starts at the finger's speed and settles over the page time (`--dur-page`), never overshooting (`PhoneCardRowGlide`); a release that glides back follows the same spring.
 The app moves the row frame by frame through the glide, as the drag moves it, so it moves in the first frame after the lift (`PhoneCardRowDriver`); the glide's clock counts drawn frames, so a late frame slows the glide for that frame and never makes it jump.
 The lift only starts the glide: the row is built again around the new card once the glide ends, or as soon as a finger touches it, and a page turn while it glides carries on from where the row stands.
@@ -456,7 +462,10 @@ While the keyboard is up the swipe waits, and the chevrons still change cards; a
 The chevrons and Shift-Command-[ and ] slide the row one card, as a swipe does, and go round past either end, as the Mac's arrows do; while two or more cards are on Home the chevrons are never greyed out.
 Option-Shift-Command-] shows the next new card, as `cards.next-new` does on the Mac.
 "N new" shows each new card besides the shown one once, in the stack's order, and goes away once it has shown them all, whether or not their sightings reached the computer, rather than going round again; before it goes, it comes back once to each card it passed before that card's body drew while shown at rest, in reach or not; a card update that arrives later is new to it again (INF-7399).
-Under Reduce Motion the row stays still: the shown card dims as the finger moves and a chevron brightens at the side it heads to, and a page turn fades the new row in over `--dur-fade`.
+Under Reduce Motion the row stays still:
+the shown card dims as the finger moves and a chevron at the side it heads to brightens,
+pointing forward or backward as the row runs,
+and a page turn fades the new row in over `--dur-fade`.
 With **Swipe to decide** on under Settings → Appearance (INF-9611's approved plan, off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck: up to two peeking card edges show 8 points apart above the shown card at 97% scale, and the chevrons, the count's menu and Shift-Command-[ and ] change cards.
 The deck has one order (`PhoneCardDeckOrder`,
 INF-11143):
@@ -1689,6 +1698,16 @@ Edit puts the message's words in the box, in front of anything typed, marked Rep
 A mark already shown stays even if the minute ends while the captain edits, as on the Mac (`docs/task-capture.md`, "Taking back a message"), and goes once that message is no longer the newest or is taken back (`PhoneTakeBack.replaces`).
 The send carries `replaces`, so the computer takes the old message back as it keeps the new one, and the strip shows both at the tap.
 A message taken back reads Reverted before its faint bubble, its words struck, on the strip and in the Conversation, and a replacement folds the words it replaced under Edited in the Conversation; a reply withdrawn before any turn read the message reads Reverted before your first mate read it.
+While the first mate works, the box offers Interrupt (`PhoneInterrupt.swift`; `docs/composer.md`, "Interrupting your first mate"), as the computer says in `inf:firstmate:turn`.
+A computer too old to say so shows none, and neither does a phone that may change nothing.
+The button is a neutral circle with a filled rounded square (`interrupt-first-mate`), just before Call or Send, and before the button that puts the keyboard down while it is up.
+In an empty box it takes the field's end, so the hint stays where it was, or takes a shorter form that fits whole.
+A press names the turn the phone shows (`ReadOnlySession.interruptFirstmate`) and keeps the draft, its photos and its Replaces your last message mark.
+The button then rests and the first mate's line reads Interrupting… until the turn ends; a call goes on.
+Control-C on a hardware keyboard does the same while the box holds focus, before the button shows too, and a held key presses once.
+After three minutes without a word, a line under the box says for how long, with its own Interrupt, below any other notice there.
+Try again stands beside Interrupted on the strip and in the Conversation (`PhoneConversationRound.waitsAsk`), and the phone reads the last turn again after the press.
+When it was pressed on another screen, the next turn's start brings that read.
 Command-Return sends from either message field; native controls retain hardware-keyboard focus, VoiceOver and Dynamic Type.
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
 

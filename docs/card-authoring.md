@@ -1777,6 +1777,10 @@ another end,
 a direction retired or no longer in the captain's words,
 a merge question turned off,
 or a task set to ask first.
+When such an end leaves the version on offer to the captain,
+the note gets its merge card's buttons back and ends with why the app's approval ended,
+so it is a merge card again and reaches the stack (`docs/delivery-rigor.md`,
+"Changing policy on open work").
 The crewmate's merge card for the newer version revises the held note under its own id (`CrewmateCards.heldNote`):
 approved,
 it stays off the stack for its merge;

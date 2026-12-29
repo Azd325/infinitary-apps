@@ -580,7 +580,7 @@ A table, code, a picture group, a lone picture or a drawing whose parent is the 
 One inside a folded section, a panel, a grid, a row, a list item, a table cell, a control or any other box keeps to its box at the column's width, as on the stage.
 A table with a fixed layout, such as a change story's Before and After, takes the whole room so its columns stay even, and a picture stands up to 720px tall instead of 360px, in a table cell too.
 A picture offered as an option breaks out as its whole box, which is never narrower than the column, and its heading wraps inside that box.
-A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out moves left with that part.
+A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out, or whose figure holds a drawing or picture that does, moves left with it.
 A preview keeps the layout its author wrote for a Full card: the whole body is centered at 1,040px.
 Cards on the stage never carry the mark, so they lay out as before; a panel's card and a task's browser have no card body and keep their whole width.
 The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) sends no mark, so its body lays out as before.

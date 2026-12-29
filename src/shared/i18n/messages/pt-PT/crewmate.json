@@ -20,7 +20,7 @@
   "crewmateContainerNoAntigravity": "O Antigravity executa os seus comandos no próprio computador, e os comandos desta tarefa são executados num contentor. Escolha outro modelo para ela.",
   "crewmateContainerStopped": "{runtime} não está em execução em {computer}, e os comandos desta tarefa são executados nele. Inicie-o lá e volte a tentar a tarefa.",
   "crewmateContainerStoppedHere": "{runtime} não está em execução neste computador, e os comandos desta tarefa são executados nele. Inicie-o e volte a tentar a tarefa.",
-  "crewmateContainerUnread": "O Git dentro do contentor desta tarefa não consegue ler {names}, por isso o contentor fica com o que tem lá dentro.",
+  "crewmateContainerUnread": "O Git dentro do contentor ou da máquina virtual desta tarefa não consegue ler {names}, por isso tudo continua lá como está.",
   "crewmateContainerWindows": "{computer} usa Windows, onde o Infinitary ainda não consegue abrir um contentor, e os comandos desta tarefa são executados num. Mova a tarefa para um Mac ou um computador com Linux.",
   "crewmateContainerWindowsHere": "Este computador usa Windows, onde o Infinitary ainda não consegue abrir um contentor, e os comandos desta tarefa são executados num. Mova a tarefa para um Mac ou um computador com Linux.",
   "crewmateCut": {
@@ -52,6 +52,9 @@
   "crewmateFirstmate": "Imediato",
   "crewmateFold": "recolher",
   "crewmateGitTookTooLong": "O Git demorou demasiado a responder, por isso o Infinitary parou-o.",
+  "crewmateGuestNoAntigravity": "O Antigravity executa os seus comandos no próprio computador, e os comandos desta tarefa são executados numa máquina virtual. Escolha outro modelo para a tarefa.",
+  "crewmateGuestUnsupported": "{computer} não consegue abrir uma máquina virtual para os comandos desta tarefa: para isso é preciso um Mac com processador Apple. Mova a tarefa para um.",
+  "crewmateGuestUnsupportedHere": "Este computador não consegue abrir uma máquina virtual para os comandos desta tarefa: para isso é preciso um Mac com processador Apple. Mova a tarefa para um.",
   "crewmateIdle": "Parado",
   "crewmateInterruptHint": "para interromper",
   "crewmateModelChoiceKeptCaptain": "escolheu {choice}, que a mantém em {running}",

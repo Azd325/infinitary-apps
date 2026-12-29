@@ -137,6 +137,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | folder picker (the computer's own) | seletor de pastas | What Work in a folder on my computer opens; as the file picker is "seletor de ficheiros". |
 | font (Settings → Appearance) | tipo de letra | Plural "tipos de letra"; never "fonte", which is a source. |
 | forget (a computer, on the phone) | Esquecer | Pairs with "Sair" for Leave. |
+| forward (another computer's connection passed on) | reencaminhamento | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | moldura | In the administrator guide's section on the crew's browser. |
 | Full access | Acesso total | a Crew actions mode |
 | gate | crivo | What work passes before it merges: "passar por um crivo"; never "verificações", which are the checks. |
@@ -358,6 +359,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | user (another user account on this computer) | utilizador | "as {user}" is "como {user}", as in "A executar como outro utilizador". |
 | version (replaces SHA, hash) | versão | Feminine, and a bare {version} takes the article: "a {version}", "uma versão mais nova". |
 | video generation, video (Settings > Intelligence list) | geração de vídeos, vídeo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | máquina virtual | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | voto, votar | Voting is "a votação". |
 | waiting on others (sub-line under Working) | à espera de outras pessoas |  |
 | warm working copy | cópia de trabalho já preparada |  |

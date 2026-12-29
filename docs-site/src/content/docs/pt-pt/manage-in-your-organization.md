@@ -47,6 +47,9 @@ Quando vários locais definem a lista, só continuam permitidos os tipos que tod
 Um local que não possa ser lido não permite nenhum tipo.
 Uma ligação de um tipo que sai da lista fecha-se de imediato.
 
+`this-computer-users` não resiste a um reencaminhamento: se alguém passar pelo computador gerido uma ligação vinda de outro computador, esse outro computador conta como outra conta do computador gerido e pode receber trabalho.
+O Infinitary não consegue distinguir os dois casos de forma fiável. Por isso, onde não se permite que outro computador execute trabalho, deixe de fora tanto `work-computers` como `this-computer-users`.
+
 Cada exemplo traz a lista. No perfil do Mac, elimine `disableRemoteAccess` e as duas linhas do comentário à volta da lista. No Windows, ative **Allow only some kinds of remote access** e ponha um tipo em cada linha. Com ficheiros, elimine `disableRemoteAccess` de `managed-policy.json` e adicione `remote-access.json` a `managed-policy.d`.
 No Windows, pôr essa política em **Desativado**, ou ativá-la sem nenhuma linha, não limita nada, tal como **Não configurado**. Para não permitir aí nenhum tipo, ative **Turn off remote access** (`disableRemoteAccess`).
 

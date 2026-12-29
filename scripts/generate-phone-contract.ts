@@ -70,6 +70,8 @@ const requests = {
   devicesPhoneTailscale: "inf:devices:phone-tailscale",
   // INF-6763's plan, part 3: the revert icon takes back the newest message (docs/task-capture.md, "Taking back a message").
   takeBack: "inf:conversation:take-back",
+  // Interrupt in the message box, and Try again on the message it set aside (docs/composer.md, "Interrupting your first mate").
+  interruptFirstmate: "inf:firstmate:interrupt", tryAgain: "inf:firstmate:try-again",
   // A call with the first mate, held through the home (docs/live-voice.md, "From a phone").
   liveVoice: "inf:settings:live-voice",
   callShown: "inf:call:shown", callStart: "inf:call:start", callAudio: "inf:call:audio", callCard: "inf:call:card", callEnd: "inf:call:end",
@@ -260,6 +262,8 @@ try {
   const { CALL_TURNS_KEPT } = await runner.import<typeof import("../src/shared/callShare.ts")>(join(REPO_ROOT, "src/shared/callShare.ts"));
   const callLive = "inf:call:live";
   if (!contract.pushes[callLive]) throw new Error(`The home pushes no ${callLive}`);
+  const firstmateTurn = "inf:firstmate:turn";
+  if (!contract.pushes[firstmateTurn]) throw new Error(`The home pushes no ${firstmateTurn}`);
   // The phone asks for pictures at its own pace only of a home that lists the first, and lists the second itself, so
   // its home holds a page's dialog for the person's answer.
   const browserPicturesChange = "paced-browser-pictures";
@@ -490,6 +494,7 @@ public enum PhoneContract {
     public static let callEndLimited = ${JSON.stringify(callEndLimitedChange)}
     public static let voiceCardActs: Set<String> = ${JSON.stringify(voiceMoves.VOICE_CARD_ACTS)}
     public static let callLive = ${JSON.stringify(callLive)}
+    public static let firstmateTurn = ${JSON.stringify(firstmateTurn)}
 ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${name} = ${JSON.stringify(value)}`).join("\n")}
     public static let callAudioInRate = ${CALL_AUDIO_IN_RATE}
     public static let callAudioOutRate = ${CALL_AUDIO_OUT_RATE}
@@ -788,7 +793,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ktConst("connectionPort", CONNECTION_PORT),
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
-      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
+      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,

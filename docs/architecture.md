@@ -365,7 +365,17 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   A crewmate's card may carry a door to that view, which the host draws as chrome outside the card's sandboxed body: it only opens the view, never answers the card, and no body script can see or press it.
   The captain takes control of the page from the view and hands it back there; while the captain holds it, the captain's pointer and keys reach the page through the core, which records none of them, and the crewmate's commands refuse and hear nothing of the page.
   A crewmate asks the captain to take over only on a card whose open-browser action is chrome no body script can press; returning wakes the crewmate once through its durable lane.
-  A website's sign-in the captain makes on a crewmate's sign-in request stays in that computer's own kept browser profile, never a personal browser profile, with the cookie encryption fuse on, and `userData/web-sign-ins/` (`WebSignIns`) lists only the site and the captain's rule for it; a browser starts signed out in an empty context of its own and opens a site in the kept profile only after the captain's click on its own task's request card, which the host adds and no body script can press, or by the site's rule; an entry is the registrable site the sign-in's cookies cover, what a task was allowed stays with the task until the captain's Stop browser or the task's close, and nothing copies a sign-in anywhere.
+  A website's sign-in the captain makes on a crewmate's sign-in request stays in that computer's own kept browser profile,
+  never a personal browser profile,
+  with the cookie encryption fuse on,
+  and `userData/web-sign-ins/` (`WebSignIns`) lists only the site and the captain's rule for it,
+  beside the names of the sites that profile showed;
+  a browser starts signed out in an empty context of its own and opens a site in the kept profile only after the captain's click on its own task's request card,
+  which the host adds and no body script can press,
+  or by the site's rule;
+  an entry is the registrable site the sign-in's cookies cover,
+  what a task was allowed stays with the task until the captain's Stop browser or the task's close,
+  and nothing copies a sign-in anywhere.
   The captain makes every final submission personally, on the page under the captain's control, after a crewmate's review card; the host never reloads a page that answers a form that was sent, so the browser never sends a form twice, and no redelivered wake or restart replays a browser command or reopens a page.
 - **IPC discipline**: `senderFrame` validation, zod payloads, capability-shaped methods, one frozen `window.infinitary` API.
   Pi's raw events never cross IPC - main normalizes to our own event union first (defensive `unknown` in, narrow out).
@@ -682,7 +692,13 @@ Persistence:
   A Pi record reopens with an answer for a tool call the process ended in the middle of (a quit, restart or crash before the tool returned): the answer says its outcome is unknown, so the model checks before repeating it, and turns a provider refused since are written again after it (`src/core/pi/unansweredCalls.ts`, INF-3089).
   A retired `supervision/sessions/` directory stays readable until the Settings purge removes it with those.
   `task_execution.session_file` is the backend's resume token, not always a path (`src/core/observe/transcriptSource.ts`).
-- `userData/settings.json` (a file the person writes and the app only reads, for the first mate's effort; `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each, 0700 with one 0600 file per site; `docs/task-browser.md`, "Signed-in sites").
+- `userData/settings.json` (a file the person writes and the app only reads,
+  for the first mate's effort;
+  `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
+  with the names of the sites it showed,
+  0700 with one 0600 file per site and one for those names;
+  `docs/task-browser.md`,
+  "Signed-in sites").
 - **Retention (decision D-13,
   amended by D2 on 2026-09-08)**:
   a person's voice audio,

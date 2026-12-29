@@ -438,7 +438,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       resourcesForUse: () => invoke("inf:computers:resources", RESOURCE_TASK_USE_DEMAND),
       directions: () => invoke("inf:computers:directions"),
-      containerApps: (deviceId) => invoke("inf:computers:container-apps", deviceId),
+      containerApps: (deviceId, guests) =>
+        invoke("inf:computers:container-apps", deviceId, ...(guests ? [guests] : [])),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),

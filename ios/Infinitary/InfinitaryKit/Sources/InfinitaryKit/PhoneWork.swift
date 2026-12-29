@@ -29,8 +29,16 @@ public struct PhoneLastTurn: Decodable, Sendable {
         /// The captain took the message back before any turn read it: the phone words the line itself
         /// (`shellLastTurnRevertedUnread`); `text` keeps the same words in English for a reader that words nothing.
         public var withdrawn: Bool? = nil
-        /// The line as the phone shows it: its own words for a message withdrawn unread.
-        public var shown: String { withdrawn == true ? PhoneMessages.shellLastTurnRevertedUnread() : text }
+        /// The captain interrupted the turn that read it, and the message waits for Try again: the phone words this line
+        /// too, and `text` keeps it in English.
+        public var interrupted: Bool? = nil
+        /// The line as the phone shows it: its own words for a message withdrawn unread or interrupted.
+        public var shown: String { Self.line(text, withdrawn: withdrawn, interrupted: interrupted) }
+
+        static func line(_ text: String, withdrawn: Bool?, interrupted: Bool?) -> String {
+            if withdrawn == true { return PhoneMessages.shellLastTurnRevertedUnread() }
+            return interrupted == true ? PhoneMessages.shellLastTurnInterrupted() : text
+        }
     }
 
     /// This newest round as the older one, once a newer message is sent.

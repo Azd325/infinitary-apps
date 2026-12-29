@@ -98,8 +98,8 @@ O cartão diz exatamente o que o receberia:
 
 - **Segredo**: cada segredo, e o nome com que o programa o recebe.
 - **Executa**: o comando exato.
-- **Executa dentro de**: o contentor da própria tarefa, quando os comandos dela [são executados num](/pt-pt/projects/#working-copies).
-  O programa inicia-se aí, e o segredo não fica protegido dos outros programas desse contentor enquanto estiver em execução.
+- **Executa dentro de**: o contentor ou a máquina virtual da própria tarefa, quando os comandos dela [são executados aí](/pt-pt/projects/#working-copies).
+  O programa inicia-se aí e, enquanto estiver em execução, o segredo não fica protegido dos outros programas que lá estejam.
 - **Motivo do tripulante**: o motivo do tripulante, nas palavras dele.
 
 **Tudo o que foi verificado** lista o que o Infinitary verificou sobre o programa, e o que não conseguiu verificar.
@@ -276,6 +276,7 @@ Pode ter um computador Linux com o pacote .deb, .rpm ou Arch sem ambiente de tra
 Num PC com Windows nessa situação, o aviso indica que defina uma palavra-passe nas Definições do Windows, em Contas → Opções de início de sessão, onde também pode configurar o Windows Hello.
 Depois de cada arranque do Infinitary, o aviso aparece quando prime OK na Segurança do Windows sem escrever uma palavra-passe.
 **Adicionar segredo** e **Trazer de outra ferramenta** ficam desativados. O mesmo acontece a **Aprova usos de segredos** em Definições → **Dispositivos** nesse computador, a **Remover** em **Decisões guardadas** e a **Parar aprovações**.
+**Guardar cópia de segurança encriptada** e **Restaurar da cópia de segurança** também ficam desativados, porque cada um exige que esse computador confirme a sua identidade.
 Um uso abrangido por uma decisão guardada, ou cujos segredos estão todos em “Sempre permitido”, continua a ser executado.
 Se um telemóvel, Mac ou PC com Windows já aprova usos de segredos, a secção indica o nome dele, tal como cada uso em espera. Permita cada uso a partir daí, uma vez ou para a respetiva tarefa. **Adicionar segredo** e **Trazer de outra ferramenta** continuam ativos.
 Num Mac ou PC com Windows que aprova, também pode escolher **Permitir sempre** ou **Permitir durante 10 minutos** quando forem oferecidos, ou ativar ou desativar **Sempre permitido** para uma chave.

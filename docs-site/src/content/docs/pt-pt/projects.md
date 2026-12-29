@@ -170,6 +170,8 @@ Na página do projeto em **Definições → Projetos**, **Executa dentro de** es
 Num contentor, os comandos alcançam a rede e a cópia e as pastas da própria tarefa, não os outros ficheiros do seu computador.
 Instale a app de contentores e mantenha-a aberta em cada computador que executa as tarefas do projeto; caso contrário, essas tarefas não começam.
 O Antigravity executa os comandos no próprio computador, por isso não aceita tarefas num projeto destes.
+Num Mac com processador Apple, a lista também oferece uma máquina virtual com Linux ou com macOS no **Tart**, cuja instalação fica a seu cargo. A de macOS já traz o Xcode.
+A primeira máquina virtual de um computador descarrega o respetivo sistema, muitas vezes com dezenas de gigabytes, e o macOS permite no máximo duas máquinas virtuais com macOS ao mesmo tempo em cada Mac.
 Uma tarefa que já começou fica onde está quando muda esta definição.
 
 ## Focar um projeto {#focus-on-one-project}

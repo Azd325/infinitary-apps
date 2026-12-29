@@ -62,6 +62,7 @@ Prima-o, prima ⌃C (Ctrl+C no Linux e no Windows) na caixa de mensagem, ou use 
 Ele para em poucos segundos e não desfaz nada do que já fez, e o que estava a escrever mantém-se.
 A sua mensagem passa a dizer **Interrompida**, com **Tentar novamente** ao lado, que a entrega ao seu imediato mais uma vez.
 Quando o seu imediato está há 3 minutos sem dizer nada, uma linha por baixo da caixa de mensagem avisa disso, com um botão **Interromper**.
+As apps para iPhone, iPad e Android têm o mesmo botão, a mesma linha e **Tentar novamente**.
 
 ### Adicionar imagens e ficheiros {#add-pictures-and-files}
 

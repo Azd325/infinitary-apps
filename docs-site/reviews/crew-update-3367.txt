@@ -33,3 +33,12 @@ reviewed pt-pt/runbooks.md #the-built-in-runbooks read=0b87a12018fa1a20 lines=9f
 reviewed pt-pt/settings.md #community read=b15fcbb3dafb5aa6 lines=6bb53ef3
 reviewed pt-pt/what-leaves-your-computer.md #shared-panels-and-runbooks read=98e2af3a4b851705 lines=68866208
 reviewed pt-br/settings.md #community read=b15fcbb3dafb5aa6 lines=6bb53ef3
+reviewed pt-pt/a-computer-with-no-screen.md #1-install-infinitary read=92912f6edff63931 lines=6a0c8deb,d8734f86,4fccd067,aa71d546,564815b1,0fca243b,6ada300a,b8928d73,93c344e6,d0ec8a09
+reviewed pt-pt/a-computer-with-no-screen.md #update-it read=d045396005e9ea7e lines=4b5ec01d,e6146d8e
+reviewed pt-pt/manage-in-your-organization.md #allow-only-some-kinds-of-remote-connection read=b0270b2b45cef28d lines=2c77c963,745ed68d
+reviewed pt-pt/projects.md #working-copies read=c2e31ec3b781394f lines=229e22a9,f0dab157
+reviewed pt-pt/secrets.md #allow-a-use read=b0812114ab29581a lines=e0611d79,ab99f44b,f4e39f3a,3d38cf30
+reviewed pt-pt/secrets.md #when-your-computer-cannot-confirm-you read=6f651bb66e7cbf3d lines=4e8a621c
+reviewed pt-pt/subscriptions-and-quota.md #new-models read=463b2e78fbfbebcf lines=f67fc2d1,36bb9013,57e57025
+reviewed pt-pt/the-first-mate.md #interrupt-your-first-mate read=cb4ef06031111a82 lines=cbcdd087
+reviewed pt-pt/update-and-remove.md #linux read=6ff034cefd2b291d lines=f1e24959,01cb55d9,0e88ac79

@@ -66,6 +66,9 @@ O Homebrew fecha o Infinitary enquanto o substitui, por isso volte a abrir o Inf
   Tem de poder alterar a pasta em que a AppImage está.
 - **Arch, Omarchy e NixOS** atualizam-se através do seu próprio gestor de pacotes.
   O aviso mostra o comando, com **Copiar comando**; execute-o num terminal.
+  No NixOS, só mostra um comando para uma cópia no seu próprio perfil do Nix.
+  Para uma cópia que a sua configuração do Nix instala, diz para substituir lá a receita e voltar a compilar; depois, abra novamente o Infinitary.
+  [Atualizar](/pt-pt/a-computer-with-no-screen/#update-it) tem os passos para o NixOS.
 
 Se não for possível concluir a instalação, nada muda e o trabalho da sua tripulação continua.
 O aviso mostra então um comando que instala a mesma versão manualmente.

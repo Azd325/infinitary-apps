@@ -203,6 +203,10 @@ Em qualquer conta, indica cada modelo que é novo no quadro **Modelos** e onde e
 Uma conta com sessão iniciada noutro dos seus computadores que executam trabalho tem a mesma opção no separador desse computador, e a verificação é feita nesse computador.
 Se o Infinitary desse computador for mais antigo, a opção diz-lhe que atualize primeiro o Infinitary lá.
 
+Depois de mudar manualmente o nível de um modelo em **Modelos**, um modelo em **Não usados** nunca é escolhido automaticamente.
+Quando nenhum modelo dos seus níveis está disponível, porque as respetivas contas estão em pausa, desligadas ou com a sessão terminada, o trabalho da tripulação e as revisões esperam e dizem porquê até um deles voltar, e as perguntas de decisão do Infinitary ficam sem resposta.
+Um modelo que indique para uma tarefa é usado na mesma.
+
 ## Velocidade da tripulação {#crew-speed}
 
 Os modelos do Codex e do Grok podem pôr a sua tripulação a trabalhar mais depressa, a um custo mais alto.

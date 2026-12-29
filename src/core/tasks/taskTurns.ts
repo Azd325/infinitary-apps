@@ -756,6 +756,7 @@ export class TaskTurns {
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
           ...(typed?.contextOverflow ? { contextOverflow: true } : {}),
+          ...(typed?.windowTooSmall ? { windowTooSmall: true } : {}),
           ...(spentConversation ? { conversationSpent: spentConversation } : {}),
           ...(typed?.startShortage ? { startShortage: true } : {}),
           ...(typed?.replyRefused ? { replyRefused: typed.replyRefused } : {}),

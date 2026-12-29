@@ -41,14 +41,25 @@ data class PhoneLastTurn(
          * (`shellLastTurnRevertedUnread`); `text` keeps the same words in English for a reader that words nothing.
          */
         val withdrawn: Boolean? = null,
+        /**
+         * The captain interrupted the turn that read it, and the message waits for Try again: the phone words this line
+         * too, and `text` keeps it in English.
+         */
+        val interrupted: Boolean? = null,
     ) {
-        /** The line as the phone shows it: its own words for a message withdrawn unread. */
-        val shown: String get() = if (withdrawn == true) PhoneMessages.shellLastTurnRevertedUnread() else text
+        /** The line as the phone shows it: its own words for a message withdrawn unread or interrupted. */
+        val shown: String get() = line(text, withdrawn, interrupted)
 
         companion object {
             fun read(value: JsonElement): Reply {
                 val f = PhoneFields.of(value)
-                return Reply(f.string("text"), f.boolOr("problem"), f.stringOr("eligibility"), f.stringOr("words"), f.boolOr("withdrawn"))
+                return Reply(f.string("text"), f.boolOr("problem"), f.stringOr("eligibility"), f.stringOr("words"), f.boolOr("withdrawn"), f.boolOr("interrupted"))
+            }
+
+            internal fun line(text: String, withdrawn: Boolean?, interrupted: Boolean?): String = when {
+                withdrawn == true -> PhoneMessages.shellLastTurnRevertedUnread()
+                interrupted == true -> PhoneMessages.shellLastTurnInterrupted()
+                else -> text
             }
         }
     }

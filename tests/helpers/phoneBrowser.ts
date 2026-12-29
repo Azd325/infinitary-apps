@@ -12,6 +12,7 @@ import { type ChromeEngine, createChromeEngine } from "../../src/main/host/chrom
 import { findChrome } from "../../src/main/host/chrome/findChrome";
 import type { Scenario, ScenarioAnswer } from "../e2e/mockProvider";
 import { providerMessages } from "../e2e/providerRequest";
+import { hangsOnce } from "../e2e/scenarios/interruptFirstmate";
 import { buildAxiProcess } from "./axiProcessBuild";
 import { BEFORE_CALLS, callAsks } from "./phoneCall";
 import { clearPhoneCards } from "./phoneCrewCards";
@@ -154,7 +155,7 @@ function chromeHost(root: string) {
       return page;
     },
     kept: {
-      forget: async (pick, origins) => engines.kept.forget?.(pick, origins),
+      forget: async (...asked) => engines.kept.forget?.(...asked),
       forgetAll: async () => engines.kept.forgetAll?.(),
     },
   };
@@ -358,5 +359,9 @@ export async function phoneBrowser(root: string, { browser }: { browser?: boolea
 export const olderHome = (command: string | undefined): readonly string[] =>
   command === "browser-older-home" ? ["paced-browser-pictures"] : BEFORE_CALLS;
 
-/** The scripted crewmates the browser part and the call part ask for. */
-export const crewAsks = (options: { call?: boolean }) => [phoneBrowserCrew, ...callAsks(options)];
+/** The scripted answers the browser, call and talk-compose parts ask for. */
+export const crewAsks = (options: { call?: boolean }) => [
+  phoneBrowserCrew,
+  hangsOnce,
+  ...callAsks(options),
+];

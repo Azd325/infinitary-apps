@@ -1,4 +1,5 @@
 {
+  "mergeApprovalEnded": "A aprovação deste merge pela app terminou: {why}.",
   "mergeButtonAfterFixing": "Fazer merge depois de corrigir os erros",
   "mergeButtonAnyway": "Fazer merge mesmo assim",
   "mergeButtonBatch": "Fazer merge no próximo lote",

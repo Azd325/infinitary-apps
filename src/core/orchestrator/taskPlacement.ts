@@ -194,11 +194,13 @@ export class TaskPlacement {
   /**
    * Whether a start with this routing finds a model where it runs, as the
    * start itself decides (`starts.ts`): a routed model, or with none, this
-   * Mac's runtime serving without an account; never a computer that runs work.
+   * Mac's runtime serving without an account; never a computer that runs
+   * work, nor one whose person's own levels leave it none (`RouteResult.ownLevels`).
    */
   startFindsModel(machine: string | null, routed: RouteResult | undefined): boolean {
     if (!routed || routed.choice) return true;
-    if (machine !== null && machine !== LOCAL_MACHINE_ID) return false;
+    if (routed.levelsWait || routed.ownLevels || (machine !== null && machine !== LOCAL_MACHINE_ID))
+      return false;
     return this.options.accountlessServes?.() !== false;
   }
 
@@ -253,16 +255,17 @@ export class TaskPlacement {
    * that the allowance is back before its reset (`SpentStarts.allowanceRead`).
    * With `taskId`, it routes as that task's start would, among the accounts
    * whose Use on names its project too. False with no routing or an unread
-   * computer.
+   * computer, and for a placed models.json model, which shows no allowance back.
    */
   async routesOnLadder(deviceId: string, shape: WorkShape, taskId?: string): Promise<boolean> {
-    return (await this.ladderChoice(deviceId, shape, taskId)) !== undefined;
+    return (await this.onLadder(deviceId, shape, taskId))?.choice !== undefined;
   }
 
   /**
    * The model, as `provider/id`, that work of this shape would route to on
    * its usual ladder where it runs now, by the same dry run as
-   * `routesOnLadder`; undefined when nothing would take it. A failed start's
+   * `routesOnLadder`, or the placed models.json model it would open on
+   * (`RouteResult.runtimeModel`); undefined when nothing would take it. A failed start's
    * retry reads it as the room it would start on (`RoomRetries`).
    */
   async ladderChoice(
@@ -270,11 +273,19 @@ export class TaskPlacement {
     shape: WorkShape,
     taskId?: string,
   ): Promise<string | undefined> {
+    const result = await this.onLadder(deviceId, shape, taskId);
+    const model = result?.choice ?? result?.runtimeModel;
+    return model ? `${model.provider}/${model.id}` : undefined;
+  }
+
+  private async onLadder(
+    deviceId: string,
+    shape: WorkShape,
+    taskId?: string,
+  ): Promise<RouteResult | undefined> {
     const route = taskId === undefined ? {} : { taskId };
     const prepared = await this.prepared(deviceId === LOCAL_MACHINE_ID ? null : deviceId, route);
-    const choice = prepared?.router.preview("", shape, { ...prepared.options, ...route }).result
-      .choice;
-    return choice ? `${choice.provider}/${choice.id}` : undefined;
+    return prepared?.router.preview("", shape, { ...prepared.options, ...route }).result;
   }
 
   /**

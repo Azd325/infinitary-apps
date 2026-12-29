@@ -331,6 +331,18 @@ the card's kept offer moves to the version it comes back as,
 so the captain's press is the one it offers,
 and a crewmate already idle has the card shown at once,
 since no close-out is coming to show it (`CrewmateCardMerges.restoreButtons`).
+An approval the app gave itself from the card that ends before the merge gives the card its buttons back the same way (INF-20428,
+the captain's pick "Give the buttons back,
+and say why the approval ended"):
+a direction that now forbids the merge,
+the task no longer merging on its own,
+a hold,
+or the direction no longer approving the version still on offer.
+The card loses its merging line, gets back the buttons its approved offer showed,
+ends with one muted line saying why the approval ended,
+and reads its checks again (`CrewmateCardMerges.giveBack`, which `KeptApproval.endAuthorization` calls through `appApprovalEnded`,
+and `CrewSupervisor.policiesChanged` calls when a policy edit that turns merging on its own off ended the approval itself).
+A newer version still gets a new card, and a card its crewmate already replaced stays as it is.
 Its Activity line names the hold that refused it in the reader's language, for a local merge and for one where the project lives alike (`mergeHoldSaid` and `plainProblem`'s merge hold rules, #1408).
 Any other refusal carries its reason as a fact (`PrOutcome.plainSaid`),
 and a raw failure reads as what it means for the project's host or this computer (`settleProblemSaid`),
