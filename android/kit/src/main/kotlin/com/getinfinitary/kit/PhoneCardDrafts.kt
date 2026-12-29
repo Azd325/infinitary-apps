@@ -60,6 +60,8 @@ data class PhoneDraftParts(
 /** This phone's own state of a card: what it holds, each null where it holds nothing. */
 data class PhoneDraftLocal(
     val answers: List<JsonElement>? = null, val words: String? = null, val notes: List<JsonElement>? = null,
+    /** The preview settings among [answers] the card's page set itself, by name (`FrameAnswers.pageSet` on the Mac). */
+    val pageSet: Set<String> = emptySet(),
     /** The review button's model pick, JSON's null for Auto; null while the computer reads none, so none is sent or taken. */
     val reviewModel: JsonElement? = null,
 )
@@ -138,7 +140,8 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
 
     /**
      * `read` says the body read its answers, even ones the phone already holds: only such a reading can show the words
-     * typed under an answer placed over them.
+     * typed under an answer placed over them. A setting the card's page set itself never waits to go: a page that opens
+     * with an older draft, or before its draft is read, shows its own value, which would replace another screen's newer one.
      */
     fun changed(cardId: String, before: PhoneDraftLocal, after: PhoneDraftLocal, read: Boolean = false) {
         val was = parts(before)
@@ -147,6 +150,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
         flying[cardId]?.parts?.let(expected::putAll)
         // Only the body's first reading after the placing can be one holding it back.
         val held = if (read) placed.remove(cardId).orEmpty() else emptyMap()
+        val byPage = pageSet(after)
         val marked = dirty[cardId] ?: mutableMapOf()
         var moved = false
         for ((part, value) in now) {
@@ -154,6 +158,7 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
             val placing = held[part]
             if (placing != null && was[part] == placing.taken && value == placing.shown) continue
             moved = true
+            if (part in byPage) { marked.remove(part); continue }
             // The body's first reading has no answer before it, so an authored default is never a pick.
             val prior = was[part]
             if (isAnswer(part) && prior != null && !hasPick(prior) && hasPick(value)) {
@@ -210,10 +215,14 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
 
     private fun send(cardId: String, change: JsonElement, key: JsonElement, since: Int, flight: Flight) {
         flying[cardId] = flight
-        // A change that did not go waits out of reach, against the revision it went with.
+        // A change that did not go waits out of reach, against the revision it went with, unless the card's page has since
+        // put its own value in its place.
         val unsent = {
             val again = dirty.getOrPut(cardId) { mutableMapOf() }
-            for (part in flight.bases.keys) if (part !in again) again[part] = Base.At(since)
+            val held = deps.local(cardId)
+            val byPage = pageSet(held)
+            val now = parts(held)
+            for ((part, value) in flight.parts) if (part !in again && (part !in byPage || now[part] == value)) again[part] = Base.At(since)
         }
         deps.scope.launch {
             val answer = try { deps.send(cardId, change) } catch (error: Throwable) {
@@ -305,6 +314,9 @@ class PhoneDraftSync(private val deps: PhoneDraftDeps) {
         /** An answer worth a draft where the draft holds none for its question: the person's own. */
         fun ownAnswer(answer: JsonElement) = !answer["skipped"].flag && (answer["changed"].flag || answer["written"].text != null)
 
+        /** The parts a card's page set itself, never the person's own change. */
+        private fun pageSet(local: PhoneDraftLocal): Set<String> = local.pageSet.map(::answerPart).toSet()
+
         /** Whether an answer holds a pick: a skip's Default is the card's, never one. */
         fun hasPick(answer: JsonElement) = !answer["skipped"].flag && (answer["values"].list.isNotEmpty() || answer["written"].text != null)
 
@@ -394,6 +406,8 @@ class PhoneCardDrafts(
      * is refused whole by a computer that does not.
      */
     val takesReviewModels: StateFlow<Boolean> = _takesReviewModels.asStateFlow()
+    /** The preview settings each card's page set itself, as its body last read them (`FrameAnswers.pageSet` on the Mac). */
+    private val pageSet = mutableMapOf<String, Set<String>>()
     private val bodies = mutableMapOf<String, MutableMap<Any, (JsonElement) -> Boolean>>()
     private val typing = mutableSetOf<String>()
     private val waitingWords = mutableMapOf<String, Pair<String, String?>>()
@@ -412,10 +426,12 @@ class PhoneCardDrafts(
 
     /**
      * The card's body read its answers. A reading the phone already holds still reaches the rules: it shows the body took
-     * another screen's answer, which `PhoneDraftSync` then stops holding over the body's words.
+     * another screen's answer, which `PhoneDraftSync` then stops holding over the body's words. [settings] names the
+     * preview settings the page set itself.
      */
-    fun read(cardId: String, reading: JsonElement) {
+    fun read(cardId: String, reading: JsonElement, settings: Set<String> = emptySet()) {
         val before = local(cardId)
+        if (settings.isEmpty()) pageSet.remove(cardId) else pageSet[cardId] = settings
         if (_answers.value[cardId] != reading) _answers.value = _answers.value + (cardId to reading)
         sync.changed(cardId, before, local(cardId), read = true)
     }
@@ -490,11 +506,11 @@ class PhoneCardDrafts(
         sync.forget(cardId)
         openings.remove(cardId)
         _answers.value -= cardId; _words.value -= cardId; _notes.value -= cardId; _reviewModels.value -= cardId
-        waitingWords.remove(cardId); typing -= cardId
+        pageSet.remove(cardId); waitingWords.remove(cardId); typing -= cardId
     }
 
     private fun local(cardId: String) = PhoneDraftLocal(
-        _answers.value[cardId]?.list, _words.value[cardId], _notes.value[cardId],
+        _answers.value[cardId]?.list, _words.value[cardId], _notes.value[cardId], pageSet[cardId].orEmpty(),
         if (_takesReviewModels.value) _reviewModels.value[cardId] ?: JsonNull else null,
     )
 

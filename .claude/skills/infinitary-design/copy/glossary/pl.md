@@ -203,6 +203,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | model | model | |
 | Models (Settings section) | Modele | |
 | Models board | Tablica modeli | The board of models under Inteligencja in Settings. |
+| Most added (an order of Community's Find) | Najczęściej dodawane | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | zamontowanie | "limit zamontowań" for FUSE's limit. |
 | move (a task or a project to another computer) | przeniesienie / przenieść | |
 | Move to a computer (the button on a task's record) | Przenieś na komputer | Opens the picker beside Przenieś na; its confirm button is Przenieś. |
@@ -213,6 +214,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na żądanie / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Kolejność | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | poza zasięgiem | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Wyjątek | An exception your words make to a hold. |
 | packages (software an update installs) | zależności | "Pakiet" names a batch; Infinitary's Ubuntu package is "pakiet Infinitary dla Ubuntu". |
@@ -315,6 +317,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | tag (a project's name for a kind of task) | etykieta | As GitHub's Polish pages name labels; a task "ma" its tags. |
 | tailnet (a person's Tailscale network) | twoja sieć Tailscale | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Wycofaj | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Przejmij sterowanie / Oddaj sterowanie | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | Take over (become your first mate's computer) | Przejmij rolę | The button; "przejąć pracę" in a sentence. |
 | task | zadanie | Neuter: "1 zadanie", "2 zadania", "5 zadań". |
 | task board | tablica zadań | "Tablica" alone for the board itself. |

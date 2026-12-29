@@ -130,6 +130,17 @@ export function questionAnswers(answers: readonly CardAnswer[]): CardAnswer[] {
   );
 }
 
+/** The answers with each changed one in its place, by name, and any new one after them. */
+export function answersWith(
+  answers: readonly CardAnswer[],
+  changed: readonly CardAnswer[],
+): CardAnswer[] {
+  const byName = new Map(changed.map((answer) => [answer.name, answer]));
+  const kept = answers.map((answer) => byName.get(answer.name) ?? answer);
+  const known = new Set(kept.map((answer) => answer.name));
+  return [...kept, ...changed.filter((answer) => !known.has(answer.name))];
+}
+
 /**
  * The answers with the card's field's words joined as one more answer, the
  * captain's own and so changed; words of only whitespace add nothing. A

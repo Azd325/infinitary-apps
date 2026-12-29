@@ -186,6 +186,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | 我的 | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | 模型 | |
+| Most added (an order of Community's Find) | 添加最多 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 挂载 | |
 | Move to a computer (the button on a task's record) | 移到一台电脑 | Opens the picker beside 移到; its confirm button is 移动. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 不带它移动 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -197,6 +198,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Observe | 观测 | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 按需 / 困难 / 普通 / 简单, 难度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 仅此一次 | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | 排序 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 无法联系 | Used instead of offline or disconnected. |
 | Override (a merge card's state where your words pass a hold) | 越过暂缓 | Names what your words do: pass a hold (暂缓). |
 | Overruled (the Wrapped number) | 推翻建议 | |
@@ -297,6 +299,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | tag (a project's name for a kind of task) | 标签 | The app's own word in Settings → Projects and in Tasks, and GitHub's Simplified Chinese word for a label; counted with 个. A tab is written 标签页 to keep the two apart. |
 | tailnet (a person's Tailscale network) | 你的 Tailscale 网络 | Never “tailnet”, as the Tailscale rows already say. |
 | Take back (a listing the person shared) | 撤回 | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | 接管控制 / 交还控制 | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | take over (another computer's first mate) | 接手 | The app's own button. |
 | task | 任务 | |
 | task board | 任务看板 | 看板 alone for the Board view. |

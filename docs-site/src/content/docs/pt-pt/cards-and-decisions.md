@@ -313,7 +313,8 @@ Quando o registo dessa pessoa já abrange a versão proposta, **Rever com cuidad
 **Os botões.**
 **Fazer merge do pull request** faz o merge, **Rever com cuidado** pede primeiro uma revisão independente, e **Descartar** pede confirmação antes de terminar a tarefa sem merge.
 O seu trabalho fica guardado.
-**Rever com cuidado** também aparece num projeto que faz merge por iniciativa própria quando o tripulante, ao seguir uma das suas diretrizes, lhe deixa este merge.
+**Rever com cuidado** também aparece num projeto que faz merge por iniciativa própria sempre que um merge espera o seu clique, como quando uma das suas diretrizes lhe deixa esse merge ou quando o Infinitary não consegue saber o que as suas diretrizes dizem sobre ele.
+Se depois for o próprio Infinitary a fazer o merge da alteração, os botões do cartão desaparecem.
 Quando o alojamento do projeto ainda precisa da revisão de uma pessoa, o botão diz **Fazer merge quando houver aprovação**. O seu clique fica guardado, a tarefa espera pelos revisores que indica e o merge é feito assim que eles aprovarem. Se o GitHub permitir ao seu início de sessão fazer merge sem a revisão, o botão continua a dizer **Fazer merge do pull request**, a linha Aprovação diz que pode fazer merge sem ela, e o seu clique faz logo o merge.
 Quando os merges de um projeto precisam de uma revisão, o pull request abre como rascunho e o botão diz **Enviar para revisão**. O seu clique marca-o como pronto para os revisores que o cartão indica, ou diz quem pode aprovar quando o alojamento não pede a ninguém, e o merge é feito depois da aprovação.
 Consulte [A sua primeira tarefa](/pt-pt/your-first-task/) para saber o que cada botão faz enquanto as verificações estão em execução ou depois de falharem.

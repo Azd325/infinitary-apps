@@ -105,24 +105,24 @@ import Testing
         #expect(PhoneSwipeToDecide.saved(in: defaults) == false)
     }
 
-    @Test func motionThresholdsFollowSubmittedSettings() {
-        // 40% of 320 pt = 128 pt (below 160 pt cap)
-        #expect(PhoneSwipeDecideMotion.decideDistance(cardWidth: 320) == 128)
-        // 40% of 560 pt = 224 pt -> capped at 160 pt
-        #expect(PhoneSwipeDecideMotion.decideDistance(cardWidth: 560) == 160)
+    /// INF-20912, the captain: "right now it takes too much finger movement to trigger". 30% of the card, at most 120
+    /// points, or INF-9611's flick of 800 points a second with 10% travel the same way. A 402-point-wide iPhone's card is
+    /// 370 wide, an iPad's in its column 560.
+    @Test func aThrowDecidesPastTheLineOrOnAFlick() {
+        #expect(PhoneSwipeDecideMotion.decideDistance(cardWidth: 370) == 111)
+        #expect(PhoneSwipeDecideMotion.decideDistance(cardWidth: 560) == 120)
 
-        // Past decide line decides even with zero velocity
-        #expect(PhoneSwipeDecideMotion.decides(offset: 128, velocity: 0, cardWidth: 320))
-        #expect(!PhoneSwipeDecideMotion.decides(offset: 127, velocity: 0, cardWidth: 320))
+        #expect(PhoneSwipeDecideMotion.decides(offset: 111, velocity: 0, cardWidth: 370))
+        #expect(PhoneSwipeDecideMotion.decides(offset: -120, velocity: 0, cardWidth: 560))
+        // A hesitant drag let go early, however near the line.
+        #expect(!PhoneSwipeDecideMotion.decides(offset: 110, velocity: 799, cardWidth: 370))
+        #expect(!PhoneSwipeDecideMotion.decides(offset: -119, velocity: -799, cardWidth: 560))
 
-        // Flick >= 800 pt/s in same direction with >= 10% travel decides
-        #expect(PhoneSwipeDecideMotion.decides(offset: 32, velocity: 800, cardWidth: 320))
-        // Under 10% travel does not decide even with fast flick
-        #expect(!PhoneSwipeDecideMotion.decides(offset: 31, velocity: 1200, cardWidth: 320))
-        // Opposite velocity does not decide
-        #expect(!PhoneSwipeDecideMotion.decides(offset: 40, velocity: -1000, cardWidth: 320))
-        // Cancelled drag (nil velocity) under line does not decide
-        #expect(!PhoneSwipeDecideMotion.decides(offset: 100, velocity: nil, cardWidth: 320))
+        #expect(PhoneSwipeDecideMotion.decides(offset: 37, velocity: 800, cardWidth: 370))
+        #expect(!PhoneSwipeDecideMotion.decides(offset: 36, velocity: 1200, cardWidth: 370))
+        // Thrown back toward rest, and cancelled.
+        #expect(!PhoneSwipeDecideMotion.decides(offset: 60, velocity: -1000, cardWidth: 370))
+        #expect(!PhoneSwipeDecideMotion.decides(offset: 100, velocity: nil, cardWidth: 370))
     }
 
     @Test func sidesAndStampAnglesMirrorInRightToLeftLayouts() {
@@ -310,6 +310,20 @@ import Testing
 
         #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: PhoneSwipeCardState()) == .resist(.onComputer))
         #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState()) == .pressAction(notNow))
+    }
+
+    /// The captain's answer on the phone browser's plan, "Ask for Face ID, a fingerprint or the passcode each time": the
+    /// press takes a page, so only its own button presses it, never a throw.
+    @Test func aThrowNeverOpensTheTasksBrowser() throws {
+        let waiting = action("later", label: "Leave waiting", declines: true)
+        let open = action("open", label: "Open browser and sign in", default: true,
+                          effect: .object(["kind": .string("open"), "target": .string("browser")]))
+        #expect(PhoneSwipeDecision.resolve(try makeCard(actions: [waiting, open]), side: .towardMain, state: PhoneSwipeCardState()) == .resist(.takesATap))
+
+        let approve = action("ok", label: "Approve", default: true)
+        let beside = action("open", label: "Open browser", effect: .object(["kind": .string("open"), "target": .string("browser")]))
+        let thrown = PhoneSwipeDecision.resolve(try makeCard(actions: [beside, approve]), side: .towardOther, state: PhoneSwipeCardState())
+        #expect(thrown != .pressAction(beside))
     }
 
     @Test func menuPlacesDangerFirstThenMiddleThenNo() throws {

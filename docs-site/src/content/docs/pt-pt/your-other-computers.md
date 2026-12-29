@@ -305,6 +305,7 @@ Quando o outro computador volta, deixa de trabalhar na tarefa e guarda o trabalh
 
 Um tripulante pode copiar um ficheiro de outro dos seus computadores para a tarefa dele, para o ler.
 Só lê: nada é escrito noutro computador.
+Um tripulante que é executado como outro utilizador no computador onde está o seu imediato só copia ficheiros desse computador, e pede ao seu imediato os que estão em qualquer outro.
 Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do ficheiro e o computador de onde veio.
 
 ## Mudar o seu imediato {#move-your-first-mate}

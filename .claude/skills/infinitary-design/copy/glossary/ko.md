@@ -181,6 +181,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Mine (Community's tab, and the mark on the person's own item) | 만든 항목 | What the person made, whether or not it is shared; the mark on one item in Find is "내가 만듦". |
 | model | 모델 | |
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
+| Most added (an order of Community's Find) | 많이 추가된 순 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
 | Move to a computer (the button on a task's record) | 컴퓨터로 옮기기 | Opens the picker beside 옮길 곳; its confirm button is 옮기기. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 그것 없이 옮기기 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -192,6 +193,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | offline, disconnected | (not used) | 연락 닿지 않음 instead |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 온디맨드 / 어려움 / 보통 / 간단, 난이도 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 이번만 | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | 정렬 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 연락 닿지 않음 | Avoids 오프라인 and 연결 끊김 |
 | Override (a merge card's state where your words pass a hold) | 보류 넘기기 | Names what your words do: pass a hold (보류). |
 | Overruled (the Wrapped number) | 추천 변경 | |
@@ -293,6 +295,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | tag (a project's name for a kind of task) | 태그 | The app's own word and the usual Korean software loanword, never 라벨; no plural form. "Tag a task" is 작업에 태그를 붙이다, taking one off is 태그를 떼다, "By tag" is 태그별. |
 | tailnet (a person's Tailscale network) | Tailscale 네트워크 | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | 내리기 | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | 제어 넘겨받기 / 제어 돌려주기 | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | 작업 | |
 | task board | 작업 보드 | 보드 alone for the board itself. |
 | task key (a project's task numbering, "INF") | 작업 키 | The project's own key is 프로젝트의 키 |

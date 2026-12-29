@@ -30,6 +30,17 @@ Um cartão que execute scripts próprios mostra só uma página de aviso na web,
 
 Os cartões que iniciam sessão, pagam, abrem um segredo ou pedem o seu consentimento não podem ser partilhados, nem os cartões que o próprio Infinitary mostra.
 
+## Pré-visualização em publicações e conversas {#preview-in-posts-and-chats}
+
+Quando publica um link, as apps mostram com ele uma imagem e um título.
+O painel de partilha mostra exatamente o que elas vão mostrar: o seu nome, se o cartão pede uma opinião ou é só para ler, quantas opções tem e até quando está aberto, nunca uma palavra do cartão.
+Quem vir o link vê a imagem e o título, as apps podem guardá-los depois de o link terminar, e o nosso serviço de partilha pode lê-los enquanto responde a um pedido do link.
+
+Desative **Pré-visualização em publicações e conversas** para mostrar a mesma imagem que todos os outros links; o link seguinte começa com a sua última escolha.
+Um cartão que execute scripts mostra sempre essa imagem.
+Para adicionar uma pré-visualização a um link que já criou, prima **Atualizar link** e depois copie o link novamente, porque o endereço dele mudou.
+O painel só oferece isto enquanto o nosso serviço de partilha aceitar pré-visualizações.
+
 ## Depois de partilhar {#after-you-share}
 
 Prima **Copiar link** e envie o link como quiser.
@@ -70,6 +81,7 @@ Na sua primeira semana de partilha, o limite é de 3 links de até 7 dias; o pai
 O cartão é selado no seu computador com uma chave que faz parte do link, depois do `#`.
 Os navegadores nunca enviam essa parte, por isso o serviço de partilha guarda só aquilo que não consegue abrir.
 Na primeira vez que um navegador abre um link, a página comunica-o e o serviço de partilha conta mais uma pessoa, sem endereço nem nada que identifique o link ou o navegador.
+A imagem e o título em **Pré-visualização em publicações e conversas** são a única parte que consegue ler, e só enquanto responde a um pedido do link.
 Veja [O que sai do seu computador](/pt-pt/what-leaves-your-computer/#a-card-you-share-as-a-link).
 
 Uma organização pode desativar a partilha com `disableCardSharing`; veja [Gerir o Infinitary na sua organização](/pt-pt/manage-in-your-organization/).

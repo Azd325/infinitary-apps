@@ -191,6 +191,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | middle half (Usage, Cost per task) | nửa giữa | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | Của tôi | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | mô hình | |
+| Most added (an order of Community's Find) | Được thêm nhiều nhất | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | điểm gắn kết | |
 | Move to a computer (the button on a task's record) | Chuyển sang một máy tính | Opens the picker beside Chuyển sang; its confirm button is Chuyển. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Chuyển mà không có phần đó | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -201,6 +202,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | offline, disconnected (never said) | ngoài tầm với | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Theo yêu cầu / Khó / Thường / Đơn giản, Độ khó | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | Chỉ lần này | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Thứ tự | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | ngoài tầm với | Never "ngoại tuyến" or "mất kết nối". |
 | Override (a merge card's state where your words pass a hold) | Ngoại lệ | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Đã điều chỉnh | |

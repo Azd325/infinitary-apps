@@ -186,6 +186,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | middle half (Usage, Cost per task) | mitad central | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | Míos | What the person made, whether or not it is shared; the mark on one item in Find is "Mío". |
 | model | modelo | |
+| Most added (an order of Community's Find) | Más agregados | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montaje | "límite de montajes" for FUSE's limit. |
 | Move to a computer (the button on a task's record) | Mover a una computadora | Opens the picker beside Mover a; its confirm button is Mover. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Mover sin eso | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -196,6 +197,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Bajo demanda / Difícil / Normal / Simple, Dificultad | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
 | Only this time (secrets approval button) | Solo esta vez | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Orden | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | fuera de alcance | Never "desconectado" or "sin conexión". |
 | Override (a merge card's state where your words pass a hold) | Excepción | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Corregidas | |
@@ -291,6 +293,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | tag (a project's name for a kind of task) | etiqueta | The app's own word ("Etiquetas", "Por etiqueta"), the usual Spanish for a label that sorts things; feminine, plural "etiquetas"; the verb is "etiquetar" and a task "lleva" a tag ("las tareas que la llevan"). |
 | tailnet (a person's Tailscale network) | tu red de Tailscale | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Retirar | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Tomar el control / Devolver el control | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | tarea | Feminine, so feed lines agree: "Iniciada", "Terminada", "Fusionada". |
 | task board / its lanes | tablero de tareas / Esperándote, Pendientes, En cola, Trabajando, Terminadas · 7 d | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Pendientes / En cola / Iniciándose / Trabajando / En reposo / Interrumpida / Esperándote / Hecha / Abandonada | The word beside a task's status mark, on the desktop and the phone alike. |

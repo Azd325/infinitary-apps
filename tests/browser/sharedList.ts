@@ -1,4 +1,13 @@
-import type { ListedAbout, ListedAsk, ListedFound, ListedRow, Listing } from "@shared/listings";
+import {
+  LISTED_ORDERS,
+  type ListedAbout,
+  type ListedAdds,
+  type ListedAsk,
+  type ListedFound,
+  type ListedHolds,
+  type ListedRow,
+  type Listing,
+} from "@shared/listings";
 import { newestListed } from "@shared/newestListed";
 import {
   listedHistory,
@@ -17,6 +26,9 @@ export type SharedList = {
   mine?: string[];
   /** Added at an older version than the list's newest. */
   behind?: string[];
+  /** Each item's adds, or null when no totals were ever read; absent, a home older than orders. */
+  adds?: Record<string, ListedAdds> | null;
+  holds?: Record<string, ListedHolds>;
 };
 
 /**
@@ -25,9 +37,16 @@ export type SharedList = {
  * states is `src/core/plugins/communityLists.integration.test.ts`'s.
  */
 export function foundIn(list: SharedList, ask: ListedAsk): ListedFound {
-  const { listings, ...page } = searchListed(list.listings, ask);
+  const { listings, ...page } = searchListed(
+    list.listings,
+    ask,
+    list.adds ? new Map(Object.entries(list.adds)) : null,
+  );
   return {
     ...page,
+    ...(list.adds === undefined
+      ? {}
+      : { orders: LISTED_ORDERS.filter((order) => order !== "added" || list.adds !== null) }),
     state: list.state,
     readAt: list.readAt,
     rows: listings.map((one) => rowIn(list, one)),
@@ -49,6 +68,8 @@ function rowIn(list: SharedList, one: Listing): ListedRow {
   const has = (ids: string[] | undefined) => ids?.includes(one.id) ?? false;
   return {
     ...listedRow(one),
+    ...(list.adds ? { adds: list.adds[one.id] ?? { total: 0, month: 0 } } : {}),
+    ...(list.holds?.[one.id] ? { holds: list.holds[one.id] } : {}),
     ...(has(list.added) || has(list.behind) ? { added: true } : {}),
     ...(has(list.blocked) ? { blocked: true } : {}),
     ...(has(list.mine) ? { mine: true } : {}),

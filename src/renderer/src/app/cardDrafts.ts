@@ -3,6 +3,7 @@ import { fillShownBodies } from "../cards/draftFill";
 import { changesOff, isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
 import { type DraftBase, type DraftLocal, DraftSync, withDraftAnswers } from "./draftSync";
+import { homeCardsOf } from "./predictedCards";
 import { homeTakesReviewModels } from "./reviewModelPicks";
 import { withoutKey } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
@@ -44,6 +45,7 @@ function typingReply(cardId: string): boolean {
 
 const localOf = (state: ShellState, cardId: string): DraftLocal => ({
   answers: state.cardAnswers[cardId]?.answers ?? null,
+  pageSet: state.cardAnswers[cardId]?.pageSet,
   words: state.replyDrafts[cardId] ?? null,
   notes: state.replyNotes[cardId] ?? null,
   reviewModel: homeTakesReviewModels(state.thisMac)
@@ -72,7 +74,7 @@ export function startCardDrafts(
   const sync = new DraftSync({
     local: (cardId) => localOf(get(), cardId),
     lifecycle: (cardId) => {
-      const card = get().cards.find((shown) => shown.id === cardId);
+      const card = homeCardsOf(get()).find((shown) => shown.id === cardId);
       return card ? (card.lifecycleId ?? null) : undefined;
     },
     apply: (cardId, parts) => {
@@ -158,7 +160,7 @@ export function startCardDrafts(
       const drafts = await round.ask("inf:cards:drafts", [], read);
       const s = get();
       sync.welcome(drafts, [
-        ...s.cards.map((card) => card.id),
+        ...homeCardsOf(s).map((card) => card.id),
         ...Object.keys(s.cardAnswers),
         ...Object.keys(s.replyDrafts),
         ...Object.keys(s.replyNotes),
@@ -216,22 +218,24 @@ export function startCardDrafts(
         continue;
       sync.changed(cardId, localOf(previous, cardId), localOf(state, cardId));
     }
-    if (state.cards !== previous.cards) {
+    // The home's list, not the drawn one: a card pressed away keeps its draft until the home has it.
+    const [listed, listedBefore] = [homeCardsOf(state), homeCardsOf(previous)];
+    if (listed !== listedBefore) {
       // A card that left lets its draft here go; one opened anew under the
       // same id, now or before this window started, also drops the picks,
       // words and notes this window held for its earlier opening, before
       // its body draws.
-      const present = new Set(state.cards.map((card) => card.id));
-      for (const card of previous.cards)
+      const present = new Set(listed.map((card) => card.id));
+      for (const card of listedBefore)
         if (!present.has(card.id)) {
           sync.forget(card.id);
           waitingWords.delete(card.id);
           forgetTaken(card.id);
         }
       const anew: string[] = [];
-      const before = new Map(previous.cards.map((card) => [card.id, card.lifecycleId ?? null]));
+      const before = new Map(listedBefore.map((card) => [card.id, card.lifecycleId ?? null]));
       let arrived = false;
-      for (const card of state.cards) {
+      for (const card of listed) {
         const opening = card.lifecycleId ?? null;
         const known = knownOpening(card.id);
         openings.set(card.id, opening);

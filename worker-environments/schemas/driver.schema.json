@@ -405,6 +405,12 @@
       "additionalProperties": false,
       "properties": {}
     },
+    "environment/start.params": {
+      "$ref": "#/$defs/owned"
+    },
+    "environment/start.result": {
+      "$ref": "#/$defs/environment"
+    },
     "lease/renew.params": {
       "$ref": "#/$defs/owned"
     },

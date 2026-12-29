@@ -194,6 +194,8 @@ export type AppPaths = {
   installedCacheDir: string;
   /** The public list of shared panels and runbooks as last read, written only by `ListingIndex`. */
   listingsFile: string;
+  /** What the registry says of its items beside the list, written only by `ListingFacts`. */
+  listingFactsDir: string;
   /** The app-managed default local-only repo for repo-less tasks. */
   defaultWorkspaceDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
@@ -264,6 +266,7 @@ export function appPathsFor(userData: string): AppPaths {
     pluginsStagingDir: join(userData, "plugins-staging"),
     installedCacheDir: join(userData, "cache", "installed"),
     listingsFile: join(userData, "cache", "listings.json"),
+    listingFactsDir: join(userData, "cache", "listing-facts"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),

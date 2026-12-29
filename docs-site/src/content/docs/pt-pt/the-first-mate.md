@@ -54,6 +54,15 @@ Na [conversa inteira](#the-whole-conversation), uma mensagem revertida aparece r
 Num iPhone ou iPad, o mesmo ícone fica ao lado da mensagem.
 Toque sem soltar na mensagem para **Reverter a sua última mensagem** ou **Editar a sua última mensagem**, que volta a pôr as palavras na caixa para as enviar em vez dela.
 
+### Interromper o seu imediato {#interrupt-your-first-mate}
+
+Se o seu imediato parecer bloqueado, pode pará-lo.
+Enquanto ele trata da sua mensagem, há um botão quadrado no fim da caixa de mensagem, mesmo antes do telefone ou do botão de enviar.
+Prima-o, prima ⌃C (Ctrl+C no Linux e no Windows) na caixa de mensagem, ou use **Interromper o seu imediato** na pesquisa de comandos.
+Ele para em poucos segundos e não desfaz nada do que já fez, e o que estava a escrever mantém-se.
+A sua mensagem passa a dizer **Interrompida**, com **Tentar novamente** ao lado, que a entrega ao seu imediato mais uma vez.
+Quando o seu imediato está há 3 minutos sem dizer nada, uma linha por baixo da caixa de mensagem avisa disso, com um botão **Interromper**.
+
 ### Adicionar imagens e ficheiros {#add-pictures-and-files}
 
 Arraste ficheiros para a caixa de mensagem ou prima **Adicionar ficheiros**.
@@ -89,13 +98,13 @@ Quando pede algo que nenhum deles faz, como só uma parte do que um botão faria
 Um botão que espera o seu clique, como o de um merge, precisa do seu sim. O seu imediato ilumina o botão, lê-lho e pergunta se tem a certeza, e só o prime quando disser que sim logo a seguir.
 Qualquer outra coisa pelo meio, como outro cartão que passa para a frente ou uma alteração no cartão, apaga a luz e não prime nada.
 Mesmo assim, alguns botões continuam a depender do seu clique: **Permitir sempre**, **Sim, e tornar permanente**, um merge que ultrapassa as regras do ramo, um passo que executa no Terminal, guardar ou trazer segredos, e botões que abrem as Definições.
-Numa chamada a partir de um telemóvel, os botões que abrem as Definições, lhe entregam o navegador de uma tarefa ou decidem um pedido de segredos esperam o seu clique no computador.
+Numa chamada a partir de um telemóvel, os botões que abrem as Definições ou decidem um pedido de segredos esperam o seu clique no computador, e um que lhe entrega o navegador de uma tarefa espera o seu toque no telemóvel.
 Com os modelos em direto do Gemini e o Nova Sonic, que não marcam onde começam as suas falas, um botão que espera o seu clique continua a depender dele.
 Um cartão que indique pelo título passa para a frente onde quer que esteja, mesmo que o tenha posto de lado ou que apareça dentro do cartão de uma automação.
 Não precisa de dizer o título exato: indique o cartão por palavras suas, ou pela tarefa, pela chave da tarefa ou pelo sítio onde está.
 Quando as suas palavras servem para mais de um cartão, o seu imediato pergunta a qual se refere. Quando não servem para nenhum, diz-lho e indica o mais próximo.
 Numa chamada a partir do computador, peça para ver os cartões em lista ou em pilha, ou para ver a conversa. Quando as vistas estão lado a lado, o teclado passa para a coluna que pedir.
-Numa chamada a partir do computador, peça também para ver uma parte do cartão da frente, como um título, uma parte recolhida, uma pergunta ou uma figura. Essa parte passa para o topo do cartão, e abre-se se estava recolhida.
+Numa chamada, peça também para ver uma parte do cartão da frente, como um título, uma parte recolhida, uma pergunta ou uma figura. Essa parte passa para o topo do cartão, e abre-se se estava recolhida.
 Diga também palavras dessa parte, e o seu imediato assinala-as. Só move o cartão quando lhe pede para ver alguma coisa, e pergunta a que parte se refere quando há duas possíveis.
 Isto funciona com todos os modelos de voz em direto, exceto o GPT-Live, que só conversa.
 

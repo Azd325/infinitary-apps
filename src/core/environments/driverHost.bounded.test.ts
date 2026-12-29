@@ -93,6 +93,7 @@ class CarelessDriver {
         this.environments.delete(id);
         return {};
       },
+      "environment/start": ({ id }) => this.environments.get(id) as Environment,
       "lease/renew": ({ id }) => this.environments.get(id) as Environment,
     };
     return {

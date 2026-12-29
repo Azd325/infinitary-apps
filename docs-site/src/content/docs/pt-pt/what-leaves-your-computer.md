@@ -66,6 +66,7 @@ Veja [Os seus outros computadores](/pt-pt/your-other-computers/).
 Quando prime **Criar link** ou **Atualizar link** no painel de partilha de um cartão, esse cartão vai para o nosso serviço de partilha. Vai selado no seu computador com uma chave que faz parte do link, por isso não o podemos ler.
 Leva apenas o que o painel lhe mostrou: o que ocultou continua oculto, e a conversa, a tarefa e os ficheiros anexados ficam no seu computador.
 Os votos e as notas na página são selados da mesma forma, e o seu computador vai buscá-los e lê-os para os mostrar no cartão.
+A imagem e o título que o painel mostra em **Pré-visualização em publicações e conversas** são a exceção: quem vir o link vê-os, e o nosso serviço de partilha pode lê-los enquanto responde a um pedido do link.
 **Terminar link** apaga tudo isso.
 Veja [Partilhar um cartão como link](/pt-pt/share-a-card/).
 
@@ -151,6 +152,10 @@ O pedido indica a versão da lista que já tem, para que uma lista sem alteraç�
 Não leva nenhuma conta, nenhum ID e nenhuma contagem, nem nada sobre si, o seu trabalho ou o que procura.
 O GitHub vê o endereço de Internet de onde vem, como qualquer site.
 Quando abre um da lista ou pede para o adicionar, os ficheiros vêm do repositório público do autor no GitHub.
+Mais dois ficheiros ao lado da lista, um com quantas vezes cada item foi adicionado e outro com o que cada manual contém, são lidos da mesma forma.
+Quando adiciona um com o **Diagnóstico** ativado, a Infinitary Labs fica a saber qual foi, pelo ID público e nada mais, para que o total dele possa ser mostrado a todos.
+Nada é contado enquanto o **Diagnóstico** estiver desativado, e uma contagem que não chegue ao destino é descartada.
+O cartão em que o adiciona diz quando vai ser contado.
 
 ## Ditado {#dictation}
 
@@ -201,6 +206,7 @@ Cada evento leva a versão da app e um ID de instalação aleatório.
 O ID não está associado a nada sobre si nem sobre o seu computador, e é substituído sempre que o Diagnóstico é desativado e ativado novamente.
 Nenhum texto escrito por si, nenhum nome e nenhum caminho são enviados: nunca uma conversa, código ou um cartão.
 O seu telemóvel não envia nada por si próprio; é o seu computador que envia os eventos dele, com o mesmo interruptor.
+O mesmo interruptor abrange a contagem do que é adicionado a partir da **Comunidade**; veja [Painéis e manuais partilhados](#shared-panels-and-runbooks).
 
 Para ver exatamente o que seria enviado, abra **O que este computador enviaria** em **Partilha**.
 Mostra o ID de instalação, o que está à espera de ser enviado, o que foi enviado e todos os eventos que o Diagnóstico pode enviar.

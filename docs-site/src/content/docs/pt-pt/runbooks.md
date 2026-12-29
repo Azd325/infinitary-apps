@@ -67,6 +67,7 @@ Sete começam desativados, até os ativar: **Pull requests em lote**, **Comentá
   Consulte [Um passo que espera por trabalho](/pt-pt/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Pulsação**: quando um trabalho iniciado não avança de facto durante 2 horas, ou depois de um longo período sem atividade, o seu imediato vê o que o está a bloquear, fá-lo avançar ou pergunta-lhe uma vez.
   Volta a ver sempre que essa espera duplica, e nunca traz à baila trabalho que adiou, a menos que algo nele tenha mudado.
+  Quando algo fora do controlo da sua tripulação, como um serviço que recusa todos os pedidos, bloqueia trabalho em curso há mais de um dia, diz-lhe uma vez o que o bloqueia, há quanto tempo, e as formas de contornar o problema, com o custo de cada uma.
   Traz uma automação que pode pausar em Definições → **Automação**, e desativar o manual remove-a.
 - **Melhoria contínua**: revisões de como correu o seu trabalho, que propõem alterações à sua configuração, cada uma num só cartão em que escolhe o que acontece a cada constatação.
   Traz uma revisão semanal da tripulação às segundas-feiras de manhã e um cartão de planeamento. Nesse cartão, o seu imediato propõe para cada um dos seus projetos de código uma revisão do desenvolvimento, uma revisão da arquitetura e a manutenção do backlog, cada uma no seu dia da semana.

@@ -70,6 +70,10 @@ Outras palavras numa tarefa dizem o que a suspende:
 - “À espera enquanto outra tarefa está em curso”: esse Mac tem pouca memória e começa uma tarefa de cada vez. Esta começa automaticamente assim que a que lá está em curso fizer uma pausa ou terminar.
 - “À espera de” e algo fora da app, como uma versão de outro projeto: uma parte de um plano aprovado começa quando isso chegar.
 
+Uma tarefa na fila que só espera porque nenhum computador tem memória ou processadores livres suficientes oferece **Começar agora** no menu e no registo dela.
+Pergunta uma vez, com o nome do computador e o que lhe falta, e depois inicia a tarefa lá mesmo assim.
+Também pode dizer ao seu imediato que a inicie mesmo assim.
+
 ## As verificações falharam num pull request {#the-checks-failed-on-a-pull-request}
 
 Quando as verificações falham, o tripulante que fez o pull request corrige o que falhou e traz uma nova versão.

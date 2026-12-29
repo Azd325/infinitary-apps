@@ -123,6 +123,8 @@
   "commandFirstMatesOpen": "Mudar para outro imediato",
   "commandFirstMatesOpenWords": "imediato, computador, trocar, outro",
   "commandFirstMatesShow": "Mostrar o seu imediato em {name}",
+  "commandFirstmateInterrupt": "Interromper o seu imediato",
+  "commandFirstmateInterruptWords": "interromper, parar, cancelar, terminar, bloqueado, desbloquear, encravado, preso, imediato",
   "commandFirstmateReply": "Abrir a conversa",
   "commandFirstmateReplyWords": "conversa, chat, histórico, resposta, mensagem, cartões",
   "commandFocusCardActions": "Ir para os botões do cartão",

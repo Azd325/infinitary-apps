@@ -20,6 +20,7 @@
   "crewmateContainerNoAntigravity": "O Antigravity executa os seus comandos no próprio computador, e os comandos desta tarefa são executados num contentor. Escolha outro modelo para ela.",
   "crewmateContainerStopped": "{runtime} não está em execução em {computer}, e os comandos desta tarefa são executados nele. Inicie-o lá e volte a tentar a tarefa.",
   "crewmateContainerStoppedHere": "{runtime} não está em execução neste computador, e os comandos desta tarefa são executados nele. Inicie-o e volte a tentar a tarefa.",
+  "crewmateContainerUnread": "O Git dentro do contentor desta tarefa não consegue ler {names}, por isso o contentor fica com o que tem lá dentro.",
   "crewmateContainerWindows": "{computer} usa Windows, onde o Infinitary ainda não consegue abrir um contentor, e os comandos desta tarefa são executados num. Mova a tarefa para um Mac ou um computador com Linux.",
   "crewmateContainerWindowsHere": "Este computador usa Windows, onde o Infinitary ainda não consegue abrir um contentor, e os comandos desta tarefa são executados num. Mova a tarefa para um Mac ou um computador com Linux.",
   "crewmateCut": {

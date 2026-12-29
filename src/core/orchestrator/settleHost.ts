@@ -1,6 +1,7 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import type { CardPlace } from "@shared/cardPlace";
-import { type Card, type CardThread, mergeEffectOf } from "@shared/cards";
+import type { Card, CardThread } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import type { FolderNoticed, FolderRefreshRefusal } from "@shared/folderRefresh";
 import { mergeActionsOf } from "@shared/mergeHeld";

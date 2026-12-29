@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "nod
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import type { Listing } from "../../src/shared/listings";
+import type { ListedAdds, ListedHolds, Listing } from "../../src/shared/listings";
 import { scratchDir } from "../helpers/scratchDirs";
 
 /**
@@ -98,10 +98,37 @@ export function expectListedFiles(userDataDir: string, id: string, local: string
     );
 }
 
-/** The public index, as the registry branch serves it, with every request it was sent. */
-export async function standInIndex(listings: Listing[]) {
+/** What the registry writes beside its index: how often each item was added, and what each holds. */
+export type RegistryFacts = {
+  adds?: Record<string, ListedAdds>;
+  holds?: Record<string, ListedHolds>;
+};
+
+/**
+ * The public index, as the registry branch serves it, with every request it was sent. The files
+ * beside it answer as GitHub does for ones the branch does not have, until `tell` gives them.
+ */
+export async function standInIndex(listings: Listing[], facts: RegistryFacts = {}) {
   const requests: { method?: string; url?: string; headers: IncomingHttpHeaders }[] = [];
   let served = listings;
+  let told = facts;
+  const fileAt = (url: string | undefined): unknown => {
+    if (url === "/index.json") return { version: 1, listings: served };
+    if (url === "/adds.json" && told.adds)
+      return {
+        version: 1,
+        through: "2026-12-26",
+        items: Object.entries(told.adds).map(([id, adds]) => ({ id, ...adds })),
+      };
+    if (url === "/details.json" && told.holds)
+      return {
+        version: 1,
+        items: Object.entries(told.holds).map(([id, holds]) => ({
+          ...{ id, ...holds },
+          commit: served.find((one) => one.id === id)?.versions.at(-1)?.commit,
+        })),
+      };
+  };
   let failing = false;
   let held: Promise<void> | undefined;
   const server = createServer(async (request, response) => {
@@ -111,7 +138,12 @@ export async function standInIndex(listings: Listing[]) {
       response.writeHead(503).end();
       return;
     }
-    const body = JSON.stringify({ version: 1, listings: served });
+    const file = fileAt(request.url);
+    if (!file) {
+      response.writeHead(404).end();
+      return;
+    }
+    const body = JSON.stringify(file);
     // GitHub names each version of the file, and sends none a reader already holds.
     const etag = `"${createHash("sha256").update(body).digest("hex")}"`;
     if (request.headers["if-none-match"] === etag) {
@@ -127,6 +159,9 @@ export async function standInIndex(listings: Listing[]) {
     requests,
     serve: (next: Listing[]) => {
       served = next;
+    },
+    tell: (next: RegistryFacts) => {
+      told = next;
     },
     /** Out of reach, or back. */
     fail: (now: boolean) => {
@@ -144,5 +179,52 @@ export async function standInIndex(listings: Listing[]) {
       };
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}
+
+/**
+ * The add counter on this computer, with every byte it was sent after each request's own address.
+ * Diagnostics goes to the same place, which is what lets a run send anything at all; its events are
+ * only numbered, which says the app is up and sending.
+ */
+export async function standInCounter() {
+  const adds: { line: string; headers: IncomingHttpHeaders; body: string }[] = [];
+  let events = 0;
+  let answer: number | "silent" = 204;
+  const server = createServer((request, response) => {
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", (part: string) => {
+      body += part;
+    });
+    request.on("end", () => {
+      if (request.url === "/api/send") {
+        events += 1;
+        response.writeHead(200).end();
+        return;
+      }
+      adds.push({ line: `${request.method} ${request.url}`, headers: request.headers, body });
+      if (answer !== "silent") response.writeHead(answer).end();
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return {
+    adds,
+    events: () => events,
+    /** What each count is answered from now on: a status, or nothing at all. */
+    answers: (next: number | "silent") => {
+      answer = next;
+    },
+    env: {
+      INFINITARY_ADD_COUNTER_URL: `${origin}/v1/adds`,
+      INFINITARY_UMAMI_HOST: origin,
+      INFINITARY_UMAMI_WEBSITE_ID: "e2e-site",
+    },
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.close(() => resolve());
+        server.closeAllConnections();
+      }),
   };
 }

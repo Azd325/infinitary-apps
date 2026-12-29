@@ -118,7 +118,7 @@ It is filed when each label names a part of the same repository, and refused in 
 
 It starts at the branch work goes into, as it stands at the start, on this Mac or on a computer that runs work, Mac, Linux or Windows alike.
 Its `blocks` links hold the start until every listed part has closed, and the start then reads each listed part in order (`mergeFromSources`): one closed done with saved work is brought in, one dropped or closed with nothing saved is left out and named so, and one closed on a computer that runs work whose work is not home yet makes the start wait for it with the same saved wait a `branch_from` source takes (`sourceHomeWait`).
-A listed part whose branch is gone while its close is still putting its copy away is read again once that close has finished,
+A listed part whose close is still putting its copy away is read once that close has finished,
 as a `branch_from` source is (`sourceCommitHere`,
 `src/core/orchestrator/sourceCommit.ts`),
 so it is brought in at its saved commit or left out with nothing saved.

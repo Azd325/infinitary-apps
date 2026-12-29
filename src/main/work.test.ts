@@ -18,7 +18,11 @@ const electronApp = vi.hoisted(() => {
     }),
     setActivationPolicy: vi.fn(),
     disableHardwareAcceleration: vi.fn(),
-    commandLine: { appendSwitch: vi.fn(), getSwitchValue: vi.fn(() => "x11") },
+    commandLine: {
+      appendSwitch: vi.fn(),
+      getSwitchValue: vi.fn(() => "x11"),
+      hasSwitch: vi.fn(() => false),
+    },
     setPath: vi.fn(),
     getAppPath: vi.fn(() => "/Applications/Infinitary.app/Contents/Resources/app.asar"),
     getVersion: vi.fn(() => "0.0.0"),
@@ -30,6 +34,7 @@ const electronApp = vi.hoisted(() => {
 });
 const platform = vi.hoisted(() => ({ current: process.platform as NodeJS.Platform }));
 const execFile = vi.hoisted(() => vi.fn());
+const readKeyring = vi.hoisted(() => vi.fn());
 
 vi.mock("electron", () => ({
   app: electronApp,
@@ -56,6 +61,11 @@ vi.mock("./workContext", () => ({
   })),
 }));
 vi.mock("./mediaProbe", () => ({ createMediaProbe: vi.fn(), createTypefaceProbe: vi.fn() }));
+// Only the read of this computer's own keyring is stood in; what is chosen from it is the app's.
+vi.mock("./host/linuxPasswordStore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./host/linuxPasswordStore")>()),
+  readDefaultKeyring: readKeyring,
+}));
 vi.mock("./host/taskBrowser", () => ({ createTaskBrowserHost: vi.fn() }));
 vi.mock("./host/axiProcess", () => ({ createAxiProcessSpawner: vi.fn() }));
 vi.mock("./host/localDialProcess", () => ({ createLocalDialProcessSpawner: vi.fn() }));
@@ -226,9 +236,9 @@ it.each([
  * left no reason behind when an error ended it, or when one nothing caught
  * left it going without its home.
  */
-function runOn(dataDir: string, args: string[]) {
-  // One start on every host: Linux's own reads a keyring, which these do not check.
-  platform.current = "darwin";
+function runOn(dataDir: string, args: string[], on: NodeJS.Platform = "darwin") {
+  // One start on every host: Linux's own reads a keyring, which only its own test checks.
+  platform.current = on;
   vi.mocked(workContext).mockReturnValueOnce({
     place: { dataDir },
     launcher: {},
@@ -266,3 +276,25 @@ it.each(["uncaughtException", "unhandledRejection"])(
     expect(electronApp.exit).not.toHaveBeenCalled();
   },
 );
+
+/**
+ * #2413: on a Linux server whose keyring is locked, `work version` printed a
+ * note about it on stdout before the version, and the command that adds that
+ * computer took the note for the version. The note belongs in the work log,
+ * with every other note (`noteToLog`, ./work.ts).
+ */
+it("a note about a locked keyring goes to the work log, never to the terminal", () => {
+  vi.stubEnv("XDG_CURRENT_DESKTOP", "");
+  readKeyring.mockReturnValue("locked");
+  const terminal = vi.spyOn(console, "info").mockImplementation(() => {});
+  try {
+    const { log } = runOn(scratchDir("infinitary-work-log-"), ["version"], "linux");
+    expect(terminal).not.toHaveBeenCalled();
+    expect(log()).toContain("default keyring locked");
+    // Chromium still starts on its basic store.
+    expect(electronApp.commandLine.appendSwitch).toHaveBeenCalledWith("password-store", "basic");
+  } finally {
+    terminal.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});

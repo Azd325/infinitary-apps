@@ -197,10 +197,6 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   app.disableHardwareAcceleration();
   app.commandLine.appendSwitch("in-process-gpu");
   app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
-  // A work computer is often a Linux server with no display, where a locked
-  // keyring's prompt can hold the task browser's kept profile forever
-  // (./chromiumPasswordStore.ts).
-  chooseChromiumPasswordStore(app.commandLine);
   const { place, launcher, serviceManager, backgroundEnv } = workContext();
   // Chromium's own files, which Electron makes even with no window, go in
   // the work folder, never in the app's own userData: the folder the work is
@@ -214,6 +210,11 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // in now: an older spelling's until the one-time move brings it over.
   let workingIn = place.dataDir;
   noteToLog(() => workingIn);
+  // A work computer is often a Linux server with no display, where a locked
+  // keyring's prompt can hold the task browser's kept profile forever
+  // (./chromiumPasswordStore.ts). After `noteToLog`: its note on the terminal would
+  // come before what the command answers, such as `work version`'s version.
+  chooseChromiumPasswordStore(app.commandLine);
 
   // Ctrl-C, or a service stopping it, quits the app; the command ends
   // first and says so, then the app exits with its code.

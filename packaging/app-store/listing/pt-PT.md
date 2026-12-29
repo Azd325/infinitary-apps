@@ -36,21 +36,13 @@ Ainda não tem um computador? Toque em Explorar um exemplo para experimentar a a
 
 ## What's New
 
-- Ligue ao seu imediato com o botão junto à caixa de mensagem e trate das coisas a conversar. Durante a chamada, peça-lhe para percorrer os seus cartões ou responder ao que está à frente. É preciso escolher um modelo de voz em direto no computador.
-- Os cartões enchem o ecrã enquanto lê no iPhone e em janelas estreitas do iPad.
-- Partilhe um cartão como link na web, que outras pessoas podem ler, votar e anotar.
-- Copie de um cartão um rascunho de e-mail, uma resposta ou um comando com um toque.
-- Veja em ecrã inteiro uma fotografia pendente antes de a enviar.
-- As Definições têm agora dois lados, “Imediato” e “Este telemóvel”, e é aí que pode procurar atualizações do computador.
-- Denuncie algo ofensivo ou nocivo que um modelo tenha escrito.
-- A app agora fala polaco e checo.
-- Menos calor e menos bateria gasta: os painéis que não está a ver descansam até os abrir, e a animação da tripulação trabalha muito menos.
-- Deslocamento e gestos mais fluidos enquanto a tripulação trabalha.
-- Anotar abre agora uma nota sobre quaisquer palavras que selecionar num cartão.
-- O separador Tarefas já não bloqueia quando tem muitas tarefas.
-- O vídeo de um cartão agora tem som mesmo com o modo silencioso.
+- Corrigimos um bloqueio momentâneo que podia acontecer cerca de uma vez por minuto enquanto a app estava inativa.
+- Encontre e adicione manuais e painéis partilhados em Comunidade, nas Definições.
+- Encontre tarefas anteriores ao procurar palavras nas mensagens, nos cartões e nos relatórios.
+- Ao deslizar para responder a um cartão de merge, a sua escolha mantém-se se só o estado das verificações mudar.
+- Cancelar uma nota agora limpa a seleção de texto no cartão.
 
-Algumas destas novidades precisam da versão mais recente do Infinitary no seu computador.
+Algumas destas alterações precisam da versão mais recente do Infinitary no seu computador.
 
 ## URLs
 

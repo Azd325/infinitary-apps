@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import type { ListedFound } from "@shared/listings";
+import type { ListedAdds, ListedFound } from "@shared/listings";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -11,6 +11,7 @@ import {
 } from "../../../tests/helpers/listedAdds";
 import { installSources } from "../../../tests/helpers/pluginInstallerHarness";
 import { communityLists } from "./communityLists";
+import { addsCounted, type CountedAdds } from "./listedCount";
 import { consentCardId } from "./pluginInstaller";
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -22,17 +23,26 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // added" and "Blocked by your organization", through the real installer. Which commit a look shows is
 // listedAdd.bounded.test.ts's. INF-19239's approved plan: Find answers "each with added, blocked, mine
 // and update state".
+/** A registry that says nothing beside its list. */
+const NO_FACTS = { refresh: async () => {}, held: async () => ({ adds: null, of: () => ({}) }) };
+
 async function community(
   policy: { now: ManagedPolicy } = { now: UNMANAGED },
   made: Parameters<typeof communityLists>[0]["made"] = {
     items: async () => [],
     login: () => undefined,
   },
+  counted?: CountedAdds,
+  facts: Parameters<typeof communityLists>[0]["facts"] = NO_FACTS,
 ) {
   const desk = authorDesk();
-  const h = await listedHarness(desk.dir, { policy: () => policy.now });
+  const h = await listedHarness(desk.dir, {
+    policy: () => policy.now,
+    ...(counted ? { counted } : {}),
+  });
   const lists = communityLists({
     listings: h.listings,
+    facts,
     installer: h.installer,
     records: h.records,
     made,
@@ -153,6 +163,83 @@ describe("Community's lists", () => {
         }),
       );
       expect(await lists.add("tokyo-clock")).toEqual({ state: "refused", why: "taken" });
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
+  // INF-19745's approved plan: "Sent once, when Add finishes", "Updates are not adds", "Your own
+  // computer's adds of your own items never count", and the add card says so first.
+  it("counts a finished add its card named, once, and no update, decline, address or own item", async () => {
+    const counts: string[] = [];
+    const counter = { on: true };
+    const me = { login: undefined as string | undefined };
+    const { desk, h, lists } = await community(
+      undefined,
+      undefined,
+      addsCounted({
+        counter: { countsAdds: () => counter.on, countAdd: (id) => counts.push(id) },
+        login: () => me.login,
+      }),
+    );
+    const NAMED = "Adding counts once toward this item's total, without saying who you are.";
+    const body = (id: string) => h.cards().find((one) => one.id === consentCardId(id))?.body ?? "";
+    const press = async (id: string, action: "add" | "decline") => {
+      const named = body(id).includes(NAMED);
+      h.supervisor.cardActions.act(consentCardId(id), action);
+      await h.settled();
+      return named;
+    };
+    try {
+      const clock = desk.commit("tokyo-clock", itemFiles("panel", "tokyo-clock", "1.0.0", "x"));
+      const notes = desk.commit(
+        "standup-notes",
+        itemFiles("runbook", "standup-notes", "1.0.0", "x"),
+      );
+      const list = [
+        listed("panel", "tokyo-clock", [["1.0.0", clock]]),
+        listed("runbook", "standup-notes", [["1.0.0", notes]]),
+      ];
+      h.list(...list);
+      await lists.add("tokyo-clock");
+      expect(await press("tokyo-clock", "decline")).toBe(true);
+      expect(counts).toEqual([]);
+      await lists.add("tokyo-clock");
+      expect(counts).toEqual([]);
+      expect(await press("tokyo-clock", "add")).toBe(true);
+      expect(counts).toEqual(["tokyo-clock"]);
+
+      const second = desk.commit(
+        "standup-notes",
+        itemFiles("runbook", "standup-notes", "1.1.0", "y"),
+      );
+      await lists.add("standup-notes");
+      expect(await press("standup-notes", "add")).toBe(true);
+      expect(counts).toEqual(["tokyo-clock", "standup-notes"]);
+      h.list(
+        listed("runbook", "standup-notes", [
+          ["1.0.0", notes],
+          ["1.1.0", second],
+        ]),
+      );
+      await lists.view(true);
+      await h.installer.update("standup-notes");
+      expect(await press("standup-notes", "add")).toBe(false);
+      expect(h.records.view("standup-notes")?.version).toBe("1.1.0");
+
+      // Turned off, or their own: the card says nothing of a count, and turning it on before the click adds none.
+      h.list(...list);
+      await h.installer.uninstallPanel("tokyo-clock");
+      counter.on = false;
+      await lists.add("tokyo-clock");
+      counter.on = true;
+      expect(await press("tokyo-clock", "add")).toBe(false);
+      await h.installer.uninstallPanel("tokyo-clock");
+      me.login = "Ana-R";
+      await lists.add("tokyo-clock");
+      expect(await press("tokyo-clock", "add")).toBe(false);
+      expect(h.records.view("tokyo-clock")?.version).toBe("1.0.0");
+      expect(counts).toEqual(["tokyo-clock", "standup-notes"]);
     } finally {
       h.personal.dispose();
     }
@@ -284,6 +371,24 @@ describe("Community's lists", () => {
       expect((await lists.view(false)).blocked).toEqual([]);
       expect(await lists.look("tokyo-clock")).toMatchObject({ state: "panel" });
       expect(h.state.fetched[0]?.spec).toBe(`${DESK}#${clock}`);
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
+  // INF-19745's approved plan, part "most-added": Find's Order menu, and "a missing file".
+  it("offers the most added only once the totals were read", async () => {
+    const read = { adds: null as ReadonlyMap<string, ListedAdds> | null };
+    const { h, lists } = await community(undefined, undefined, undefined, {
+      refresh: async () => {},
+      held: async () => ({ ...read, of: () => ({}) }),
+    });
+    try {
+      h.list(listed("panel", "tokyo-clock", [["1.0.0", "a".repeat(40)]]));
+      const offered = async () => (await lists.find({ words: "", read: "newest" })).orders;
+      expect(await offered()).toEqual(["newest", "updated"]);
+      read.adds = new Map([["tokyo-clock", { total: 1200, month: 45 }]]);
+      expect(await offered()).toEqual(["newest", "added", "updated"]);
     } finally {
       h.personal.dispose();
     }

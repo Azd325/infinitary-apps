@@ -11,7 +11,7 @@ The app says share, listing and take back to people, never registry, plugin or e
 - Share in the ⋯ menu of a row of the person's own in Settings → Panels, or S on the focused row, and Share on a runbook under Yours in Settings → Runbooks (`src/renderer/src/settings/ShareItem.tsx`).
   A panel added from elsewhere, a runbook's panel, a built-in and the app's own panels have none.
   The row goes by where the panel's files are, never by a missing maker: a panel added from a folder that names no maker has no Share either.
-- Share, Share new version and Take back in Settings → Community → Mine ("Mine").
+- Share, Share new version and Take back in Settings → Community → Mine ("Mine"), in a window or a phone app.
 - Asking the first mate, whose Share runbook guide starts the same task.
 
 The press is `inf:settings:share`, which starts one task on this computer in no project (`startShare`, `src/core/listings/shareFromApp.ts`).
@@ -32,7 +32,7 @@ Settings → Community → Mine lists what `infinitary-share-axi list` does, eac
 | --- | --- | --- |
 | Not shared | No listing is theirs | Share |
 | Being shared, or being taken back | The item's share task is open | None |
-| Shared as version … | Their listing is in the list | Share new version, Take back |
+| Shared as version …, with how many times it was added once the totals were read | Their listing is in the list | Share new version, Take back |
 | You took it back | They withdrew it | Share new version |
 | Its files are gone | The registry withdrew it because its files are gone | Share new version |
 | Withdrawn as harmful | The registry withdrew it, and takes no change from its author | None |

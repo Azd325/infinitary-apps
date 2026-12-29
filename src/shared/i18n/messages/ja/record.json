@@ -233,13 +233,13 @@
   "recordDeliveredCopyClean": "作業コピーに変更はありません",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "other": "メインブランチにないコミット{count}件を保存しました"
+    "other": "メインブランチにないコミット{count}件を残しました"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "other": "メインブランチにないコミット{count}件と未コミットの変更を保存しました"
+    "other": "メインブランチにないコミット{count}件と未コミットの変更を残しました"
   },
-  "recordDeliveredCopyEdits": "未コミットの変更を保存しました",
+  "recordDeliveredCopyEdits": "未コミットの変更を残しました",
   "recordDeliveredCopyUnread": "作業コピーを読み取れませんでした",
   "recordDeliveredOwnPullMerged": "このタスク自身のプルリクエスト {change} はマージ済みです",
   "recordDeliveredOwnPullOpen": "このタスク自身のプルリクエスト {change} はまだ開いています",
@@ -515,6 +515,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "{site} でタスクのブラウザーの操作を引き継ぐ依頼を取り下げました",
   "recordNoteHostCopyKept": "作業コピーを残しました - 先に作業を保存できなかったためです。削除するには破棄してください",
   "recordNoteHostCopyLeftOn": "作業コピーは {computer} に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります",
+  "recordNoteHostCopyNotRemoved": "作業コピーを残しました - 削除できなかったためです。アプリは開くたびにもう一度試します",
   "recordNoteHostCopyRemoved": "作業コピーを削除しました - 先に{saved}を保存しました",
   "recordNoteHostCopyRemovedThere": "{computer} の作業コピーを削除しました - 先に{saved}をこちらに保存しました",
   "recordNoteHostDraftReadinessHeld": "ドラフトの準備完了への切り替えを保留しています：{problem}",
@@ -689,6 +690,7 @@
   "recordNoteReviewRepairAssessmentStarted": "バージョン {head} への修復について、独立した評価を開始しました：「{title}」。",
   "recordNoteReviewReturnWaitsForComputer": "修正をレビュー担当向けに読み取っている間に {computer} と連絡がつかなくなりました。{computer} が戻りしだい、レビュー担当に送ります",
   "recordNoteReviewSameChange": "バージョン {reviewed} でのレビューはバージョン {head} にも適用されます：同じ変更です",
+  "recordNoteSendHeldBack": "{place} の {call} では何も送信されませんでした：{why}",
   "recordNoteTaskBacklogFirstmate": "一等航海士が、開始済みのこのタスクをバックログに戻しました。作業は保存されており、あなたの指示を待ちます。",
   "recordNoteTaskBacklogFirstmateWhy": "一等航海士が、開始済みのこのタスクをバックログに戻しました。作業は保存されており、あなたの指示を待ちます。{why}",
   "recordNoteTaskBacklogYou": "あなたが、開始済みのこのタスクをバックログに戻しました。作業は保存されており、あなたの指示を待ちます。",
@@ -711,10 +713,12 @@
   "recordNoteTaskHeavyRunLeftLine": "重い実行が順番待ちから外れました（{how}）。",
   "recordNoteTaskHeavyRunRefused": "受け付けられず",
   "recordNoteTaskHeavyRunReleased": "実行済み",
+  "recordNoteTaskHoldsFinding": "「{title}」（{key}）で残った課題を担当",
   "recordNoteTaskLeftBacklogFirstmate": "一等航海士がこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftBacklogYou": "あなたがこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftoverFoldersUnread": "タスクのフォルダを使っているプログラムを確認できませんでした",
   "recordNoteTaskLeftoverJobKept": "ジョブ「{label}」は実行を続けます",
+  "recordNoteTaskLeftoverJobLeftWith": "ジョブ「{label}」は、一等航海士の引き継ぎ元である {computer} に残ります",
   "recordNoteTaskLeftoverJobNotRemoved": "ジョブ「{label}」を削除できませんでした",
   "recordNoteTaskLeftoverJobNotRemovedExit": "ジョブ「{label}」を削除できませんでした（終了コード {code}）",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "ジョブ「{label}」は時間内に削除されませんでした",
@@ -729,6 +733,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name}（{pid}）はまだ実行中です",
   "recordNoteTaskLeftoverStopFailed": "停止処理「{label}」が失敗しました",
   "recordNoteTaskLeftoverStopFailedExit": "停止処理「{label}」が失敗しました（終了コード {code}）",
+  "recordNoteTaskLeftoverStopLeftWith": "停止処理「{label}」は実行されていません: 一等航海士が引き継ぐ前に {computer} で登録されたもので、{computer} が戻ればそこで実行されます",
   "recordNoteTaskLeftoverStopRan": "停止処理「{label}」を実行しました",
   "recordNoteTaskLeftoverStopTimedOut": "停止処理「{label}」は時間内に終わりませんでした",
   "recordNoteTaskLeftoverStopsHanded": {
@@ -864,6 +869,7 @@
   "recordSourceGone": "この過去の出典はもう利用できません。",
   "recordStart": "開始",
   "recordStartAgain": "もう一度開始",
+  "recordStartNow": "今すぐ開始",
   "recordStarted": "{who} が開始しました。",
   "recordStartedCrewmate": "乗組員が開始しました。",
   "recordStartedCrewmateOn": "乗組員が {model} で開始しました。",

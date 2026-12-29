@@ -797,6 +797,44 @@
           "by": "capture"
         }
       ]
+    },
+    {
+      "name": "a pressed change",
+      "in": "app",
+      "about": "One press the window draws as done, until the first mate's computer shows it",
+      "states": ["sent", "accepted", "lost", "over"],
+      "moves": [
+        {
+          "from": "sent",
+          "to": "accepted",
+          "why": "the first mate's computer takes it",
+          "by": "preload"
+        },
+        {
+          "from": "sent",
+          "to": "lost",
+          "why": "the connection goes before the answer",
+          "by": "preload"
+        },
+        {
+          "from": "sent",
+          "to": "over",
+          "why": "it is refused and the card comes back, or a list already shows it",
+          "by": "app"
+        },
+        {
+          "from": "accepted",
+          "to": "over",
+          "why": "a list shows it, or 15 seconds pass",
+          "by": "app"
+        },
+        {
+          "from": "lost",
+          "to": "over",
+          "why": "a list read since shows it, or brings the card back",
+          "by": "app"
+        }
+      ]
     }
   ]
 }

@@ -1,4 +1,5 @@
 import {
+  LISTED_ORDERS,
   type ListedAddAnswer,
   type ListedAsk,
   type ListedFound,
@@ -12,6 +13,7 @@ import type { ManagedPolicy } from "@shared/managedPolicy";
 import { ownListing } from "../listings/madeItems";
 import type { ShareHost } from "../listings/shareCommand";
 import { gitSourceOf, judgeSource, limitsSources } from "./installSources";
+import type { ListedFacts, ListingFacts } from "./listingFacts";
 import type { ListingIndex } from "./listingIndex";
 import { listedHistory, listedRow, moreBy, searchListed } from "./listingSearch";
 import type { PluginInstaller } from "./pluginInstaller";
@@ -32,16 +34,20 @@ export type CommunityLists = {
   held: () => Promise<readonly Listing[] | null>;
   look: (id: string) => Promise<ListedLook>;
   add: (id: string) => Promise<ListedAddAnswer>;
+  /** What the registry says of its items beside the list, as last read. */
+  facts: () => Promise<ListedFacts>;
 };
 
 export function communityLists({
   listings,
+  facts,
   installer,
   records,
   made,
   policy,
 }: {
   listings: Pick<ListingIndex, "view" | "keptView" | "held">;
+  facts: Pick<ListingFacts, "refresh" | "held">;
   installer: Pick<PluginInstaller, "addListed" | "lookListed" | "holdsListed">;
   records: Pick<PluginRecords, "view">;
   /** The captain's own items and github.com sign-in, which say whose a listing is. */
@@ -54,7 +60,10 @@ export function communityLists({
     if (!limits || !limitsSources(limits)) return () => false;
     return (one) => !judgeSource(limits, [gitSourceOf(one.repository)]).allowed;
   };
-  const rowsOf = async (listings: readonly Listing[]): Promise<ListedRow[]> => {
+  const rowsOf = async (
+    listings: readonly Listing[],
+    { of }: ListedFacts,
+  ): Promise<ListedRow[]> => {
     const blocked = blocks();
     const login = made.login();
     // Their folders are read from disk, so only for a row that could be one of them.
@@ -65,6 +74,7 @@ export function communityLists({
       const update = added ? records.view(listing.id)?.update : undefined;
       return {
         ...listedRow(listing),
+        ...of(listing),
         ...(added ? { added: true } : {}),
         ...(update === undefined ? {} : { update }),
         ...(blocked(listing) ? { blocked: true } : {}),
@@ -83,13 +93,17 @@ export function communityLists({
       };
     },
     async find({ read, ...ask }) {
-      const {
-        state,
-        readAt,
-        listings: all,
-      } = read === undefined ? await listings.keptView() : await listings.view(read === "newest");
-      const { listings: page, ...found } = searchListed(all, ask);
-      return { state, readAt, ...found, rows: await rowsOf(page) };
+      const [{ state, readAt, listings: all }] = await Promise.all([
+        read === undefined ? listings.keptView() : listings.view(read === "newest"),
+        read === undefined ? undefined : facts.refresh(read === "newest" ? "now" : "daily"),
+      ]);
+      const known = await facts.held();
+      const { listings: page, ...found } = searchListed(all, ask, known.adds);
+      return {
+        ...{ state, readAt, ...found },
+        orders: LISTED_ORDERS.filter((order) => order !== "added" || known.adds !== null),
+        rows: await rowsOf(page, known),
+      };
     },
     held: () => listings.held(),
     async look(id) {
@@ -98,9 +112,10 @@ export function communityLists({
       const all = (await listings.held()) ?? [];
       const listing = all.find((one) => one.id === id);
       if (!listing) return look;
-      const [row, ...more] = await rowsOf([listing, ...moreBy(all, listing)]);
+      const [row, ...more] = await rowsOf([listing, ...moreBy(all, listing)], await facts.held());
       return row ? { ...look, about: { row, more, ...listedHistory(listing) } } : look;
     },
     add: (id) => installer.addListed(id),
+    facts: () => facts.held(),
   };
 }

@@ -39,7 +39,19 @@
   },
   "feedBatchFormedOne": "{project}: uma alteração aprovada foi enviada como {label}.",
   "feedBatchHeldChecks": "{project}: {label} está suspenso porque estas verificações falharam: {checks}. As alterações aprovadas entretanto esperam por ele.",
+  "feedBatchHeldFirst": {
+    "plural": "count",
+    "one": "{project}: {label} está suspenso: {check} falhou primeiro e, depois, mais {count}. As alterações aprovadas entretanto esperam por ele.",
+    "many": "{project}: {label} está suspenso: {check} falhou primeiro e, depois, mais {count}. As alterações aprovadas entretanto esperam por ele.",
+    "other": "{project}: {label} está suspenso: {check} falhou primeiro e, depois, mais {count}. As alterações aprovadas entretanto esperam por ele."
+  },
   "feedBatchHeldNoWay": "{project}: {label} está suspenso porque o projeto não permite nenhum merge que mantenha um commit por alteração.",
+  "feedBatchHeldNotPassed": {
+    "plural": "count",
+    "one": "{project}: {label} está suspenso porque {count} verificação não passou. As alterações aprovadas entretanto esperam por ele.",
+    "many": "{project}: {label} está suspenso porque {count} verificações não passaram. As alterações aprovadas entretanto esperam por ele.",
+    "other": "{project}: {label} está suspenso porque {count} verificações não passaram. As alterações aprovadas entretanto esperam por ele."
+  },
   "feedBatchHeldRefused": "{project}: {label} está suspenso porque o merge foi recusado onde o projeto está: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} está suspenso porque o merge foi recusado onde o projeto está: o {place} tirou o pull request da fila de merge sem fazer o merge; a página dele lá diz porquê.",
   "feedBatchHeldRemovedHost": "{project}: {label} está suspenso porque o merge foi recusado onde o projeto está: o alojamento do projeto tirou o pull request da fila de merge sem fazer o merge; a página dele lá diz porquê.",
@@ -65,6 +77,18 @@
   "feedBatchStoryTooLong": "{project}: {label} está aberto sem a história de {titles}: é mais longa do que cabe numa descrição ou num comentário onde o projeto está, por isso o lote não a pode levar.",
   "feedBatchTrial": "{project}: {label} executa as verificações com a correção declarada antes de esta ser aprovada. Quando a correção for aprovada nesta versão e estas verificações passarem, o merge do lote é feito tal como está.",
   "feedBatchTrialFailed": "{project}: {label} continua suspenso porque estas verificações falharam com a correção declarada: {checks}. O tripulante da correção repara-a numa nova versão.",
+  "feedBatchTrialFailedFirst": {
+    "plural": "count",
+    "one": "{project}: {label} continua suspenso: com a correção declarada, {check} falhou primeiro e, depois, mais {count}. O tripulante da correção repara-a numa nova versão.",
+    "many": "{project}: {label} continua suspenso: com a correção declarada, {check} falhou primeiro e, depois, mais {count}. O tripulante da correção repara-a numa nova versão.",
+    "other": "{project}: {label} continua suspenso: com a correção declarada, {check} falhou primeiro e, depois, mais {count}. O tripulante da correção repara-a numa nova versão."
+  },
+  "feedBatchTrialFailedNotPassed": {
+    "plural": "count",
+    "one": "{project}: {label} continua suspenso porque {count} verificação não passou com a correção declarada. O tripulante da correção repara-a numa nova versão.",
+    "many": "{project}: {label} continua suspenso porque {count} verificações não passaram com a correção declarada. O tripulante da correção repara-a numa nova versão.",
+    "other": "{project}: {label} continua suspenso porque {count} verificações não passaram com a correção declarada. O tripulante da correção repara-a numa nova versão."
+  },
   "feedBatchTrialFailedUnnamed": "{project}: {label} continua suspenso porque as verificações falharam com a correção declarada. O tripulante da correção repara-a numa nova versão.",
   "feedBatchWaitsForWords": "{project}: {label} passou nas verificações e espera por {task}, cujo tripulante ainda não respondeu às suas palavras mais recentes. O merge é feito assim que ele responder, ou segue sem {task} passados 30 minutos.",
   "feedBranchPushed": "Fez push do ramo",
@@ -218,6 +242,7 @@
   "feedPersonalized": "Imediato · personalizado: {text}",
   "feedProblem": "Problema: {problem}",
   "feedProblemClientStartShortage": "o computador não tinha espaço para iniciar o programa do tripulante - tente novamente daqui a pouco",
+  "feedProblemCrewConversationStopped": "a conversa ficou demasiado longa para o modelo, por isso parou - uma mensagem ou “Dar um toque” inicia uma nova",
   "feedProblemFirstMateTold": "algo correu mal - o seu imediato foi avisado",
   "feedProblemNamedFirstMateTold": "{problem} - o seu imediato foi avisado",
   "feedProblemRetriedOnItsOwn": "{problem} - a app volta a tentar automaticamente",
@@ -307,6 +332,8 @@
     "other": "{project}: etiquetas verificadas em {count} tarefas; sem resposta e ainda por verificar: {missed}."
   },
   "feedUndelivered": "Mensagem não entregue: {why}",
+  "feedUnrecordedTaskJobs": "As rotinas mantidas da tarefa {task}, da qual o seu imediato não tem registo, continuam em execução em {name} e aparecem em “Continuam em execução”: {jobs}.",
+  "feedUnrecordedTaskStops": "{name} executou os comandos de paragem da tarefa {task}, da qual o seu imediato não tem registo: {stops}.",
   "feedUnsafeDataReaderReported": "O leitor de dados não fiáveis apresentou o relatório; as suas palavras estão no registo dele.",
   "feedUpdated": "Atualizada: {text}",
   "feedWorkHoursCleared": "{who}{computer} volta a aceitar a qualquer hora o trabalho que a app lhe envia por iniciativa própria",

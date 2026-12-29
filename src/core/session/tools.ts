@@ -47,6 +47,7 @@ import type { TaskIntegrations } from "../integrations";
 import type { RecordInput } from "../knowledge/writes";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
+import type { BatchLine } from "../prompts/batchLines";
 import type { SecretsCatalog, UseComputer } from "../secrets/requests";
 import type { AgentSqlInput } from "../sql/agentSql";
 import type { CardRefusal, CardRefusalReason } from "../storage/taskRecords";
@@ -576,6 +577,7 @@ export type CrewmateToolDelegate = {
     rows: TaskQueryRow[];
     total: number;
     projects?: TaskQueryProject[];
+    batches?: BatchLine[];
     order?: string[];
     /** A review window's first page (`TaskQueryInput.since`). */
     summary?: TaskWindowSummary;

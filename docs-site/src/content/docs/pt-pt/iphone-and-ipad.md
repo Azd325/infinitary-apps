@@ -63,8 +63,10 @@ Com dois ou mais projetos, **Filtro**, à direita na barra superior, foca o tele
 - **Início** mostra os seus cartões, um de cada vez; deslize para passar ao seguinte.
   Responda a um cartão no telemóvel tal como faria no computador.
   **Criticar**, **Aconselhar** e **Rever com cuidado** também têm ali a sua pequena seta: toque nela, ou mantenha o botão premido, para escolher o modelo.
+  Quando um cartão lhe pedir que inicie sessão no navegador de uma tarefa, também o pode fazer no telemóvel; veja [A partir do telemóvel ou tablet](/pt-pt/the-crews-browser/#from-your-phone-or-tablet).
 - **Tarefas** lista as suas tarefas nos mesmos grupos que o seu computador, como **À sua espera**, **Em curso** e **Na fila**.
   Toque numa tarefa para abrir o cartão ou o registo dela, onde a pode iniciar ou continuar.
+  No topo, **Os seus pedidos** lista cada uma das suas mensagens que deram início a trabalho, a começar pela mais recente, com as tarefas por baixo; toque numa tarefa para abrir o registo dela, ou na linha das concluídas para ver as que terminaram.
 - **Atividade** mostra o que aconteceu, com o mais recente em baixo.
 
 Quando os seus painéis estão ativados, um quarto separador, **Painéis**, mostra-os uns por baixo dos outros.
@@ -198,8 +200,8 @@ Nenhuma ação responde a um cartão nem altera o seu trabalho.
 As Definições do telemóvel têm dois lados, que se escolhem no topo.
 **Imediato** reúne as definições do seu computador: a linha dele e depois **Projetos**, **Inteligência**, **Manuais**, **Utilização**, **Automação**, **Integrações** e **Comunidade**, com as mesmas palavras do seu computador.
 A página do seu computador também diz o que este telemóvel pode fazer lá, mostra o Infinitary nesse computador e tem **Tailscale nesta app**.
-**Comunidade** lista os manuais e painéis que as pessoas partilham, e **Adicionar** abre ali o mesmo cartão que no seu computador.
-Para atualizar ou remover um manual que adicionou, abra **Manuais** aqui; para um painel, use as Definições no seu computador ou peça ao seu imediato.
+**Comunidade** tem três lados: **Procurar** pesquisa os manuais e painéis que as pessoas partilham, **Adicionados** atualiza ou remove os que adicionou, e **Meus** partilha o que criou ou retira-o.
+Adicionar, partilhar e retirar perguntam-lhe sempre primeiro num cartão, o mesmo que no seu computador.
 **Este telemóvel** (**Este iPad** num iPad) reúne as do próprio dispositivo: **Notificações**, **Aparência**, **Aprovações de Segredos** e **Sobre**, com a versão da app e a nossa política de privacidade.
 Depois de o seu telemóvel se ligar a um computador, as palavras do próprio telemóvel tratam esse computador pelo nome, como em “Studio Mac mini está fora de alcance”, em vez de dizerem “o seu computador”.
 Quando o seu computador tem uma atualização pronta, o telemóvel pode iniciá-la, depois de lhe perguntar.

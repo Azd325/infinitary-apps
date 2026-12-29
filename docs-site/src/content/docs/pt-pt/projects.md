@@ -69,6 +69,20 @@ O seu início de sessão fica no computador onde está o seu imediato.
 Se um início de sessão deixar de funcionar, um cartão pede-lhe que inicie sessão novamente.
 O trabalho que precisa dele espera até o fazer.
 
+### Uma organização que bloqueia o Infinitary {#an-organization-that-blocks-infinitary}
+
+Uma organização do GitHub pode limitar as apps que abrem os projetos privados dela, e o GitHub oculta-os ao Infinitary até a organização o aprovar.
+Quando o GitHub indica a organização, **Adicionar projeto** e o seu imediato também a indicam, e uma tarefa que não pode começar espera num cartão que diz qual é.
+Há duas formas de avançar:
+
+- Um dos proprietários da organização aprova o Infinitary na página do GitHub para isso, que o cartão abre com um link.
+  Um membro pode pedir essa aprovação na mesma página.
+- Em alternativa, escolha **Usar o GitHub CLI** em **Definições → Integrações**, no computador onde a tarefa é executada.
+  O Infinitary só pede ao GitHub CLI o início de sessão dele depois dessa sua escolha.
+
+Se o que a organização pede é o início de sessão único dela, o cartão tem um link para essa página no GitHub.
+A tarefa começa automaticamente assim que o GitHub abrir o projeto.
+
 ### Várias contas no mesmo alojamento {#several-accounts-on-one-host}
 
 Pode iniciar sessão no GitHub, no GitLab, no GitHub Enterprise ou no Bitbucket com mais de uma conta. Cada projeto usa exatamente uma delas para tudo: clonar, fazer push, os pull requests e o nome que os commits levam.
@@ -235,7 +249,8 @@ Essa linha também diz quantas estão em conflito com outra alteração ou com o
 O resultado de cada alteração aparece assim que o teste dela termina, e fica até ao fim do teste seguinte.
 As contagens mantêm-se após um reinício e depois do merge de um lote. A linha termina então com há quanto tempo a verificação foi feita, como **verificado há 8 min**, até uma nova a substituir.
 Enquanto as verificações de um lote suspenso voltam a ser executadas com a correção, essa linha compara as alterações em espera com a versão dessa execução, com a marca **na execução antecipada**. Não pede a nenhuma alteração que se refaça até essa execução passar a ser a versão do lote. Sem uma execução dessas, diz quantas esperam pela reparação do lote.
-O cartão de detalhes abre pelo botão do cabeçalho do painel ou pela linha de um lote, que o abre nesse lote. Lista cada verificação falhada, a correção e as alterações do lote, e como cada alteração em espera se encaixa no próximo lote. Isso inclui a comparação com o instantâneo de um lote suspenso, sem misturar o trabalho em espera na reparação.
+O cartão de detalhes abre pelo botão do cabeçalho do painel ou pela linha de um lote, que o abre nesse lote. Diz que verificação falhou primeiro e quantas mais falharam, quem está a corrigir o lote e com que correção, e como cada alteração em espera se encaixa no próximo lote. Isso inclui a comparação com o instantâneo de um lote suspenso, sem misturar o trabalho em espera na reparação.
+**Verificações** e **Alterações** ficam recolhidas por baixo, com as respetivas contagens, e as listas mais longas mostram cinco linhas até pedir as restantes.
 
 As verificações do seu projeto podem voltar a escrever os ficheiros gerados num lote (os que o `.gitattributes` marca como `linguist-generated`). Nesse caso, uma alteração em conflito com o lote só nesses ficheiros entra na mesma.
 Esses ficheiros mantêm a cópia do lote, o lote volta a escrevê-los, e a descrição do pull request em lote indica-os.

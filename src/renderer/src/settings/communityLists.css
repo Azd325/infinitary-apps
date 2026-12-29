@@ -74,6 +74,66 @@
   font-size: var(--text-sm);
 }
 
+.fm-shared-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  margin-top: var(--space-1);
+  color: var(--settings-quiet-fg, var(--fg-3));
+}
+
+/* Its adds beside how it stands, one above the other once they would take half the row. */
+.fm-shared-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-4);
+  max-width: 50%;
+  padding-block: var(--space-2);
+  text-align: end;
+}
+
+.fm-shared-adds {
+  color: var(--settings-quiet-fg, var(--fg-3));
+  font-size: var(--text-sm);
+}
+
+/* The room Add takes with its pending word, in English, so a row with a quiet word ends its adds where the others do. */
+.fm-shared-stands {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 86px;
+}
+
+/* Which kind on one side, the order on the other; on a narrow window one above the other. */
+.fm-shared-asks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.fm-shared-order {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  color: var(--settings-quiet-fg, var(--fg-3));
+  font-size: var(--text-sm);
+}
+
+.fm-shared-order > select {
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--field-line, var(--line-1));
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font: inherit;
+}
+
 .fm-shared-link {
   padding: 0;
   border: none;
@@ -124,6 +184,10 @@
 
 .fm-item-head > div {
   min-width: 0;
+}
+
+.fm-item-head > .fm-shared-side {
+  padding-block: 0;
 }
 
 .fm-item-head h2 {

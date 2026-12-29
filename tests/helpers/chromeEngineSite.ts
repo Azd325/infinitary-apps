@@ -244,6 +244,33 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.end(`<!doctype html><title>App sent</title><iframe src="${APP}"></iframe>`);
     return;
   }
+  // The site's other name in a frame, another site to Chrome, which signs in
+  // there with a cookie that outlives the browser and is kept for that page
+  // alone, or only reads its account.
+  if (path === "/embeds-sign-in" || path === "/embeds-account") {
+    const embedded =
+      request.headers.host === `localhost:${site.port}`
+        ? `http://127.0.0.1:${site.port}`
+        : `http://localhost:${site.port}`;
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(
+      `<!doctype html><title>Embeds</title><iframe src="${embedded}${path.replace("embeds-", "embedded-")}"></iframe>`,
+    );
+    return;
+  }
+  if (path === "/embedded-sign-in" || path === "/embedded-account") {
+    response.writeHead(200, {
+      "content-type": "text/html",
+      ...(path === "/embedded-sign-in"
+        ? {
+            "set-cookie":
+              "sid=sam; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=None; Partitioned",
+          }
+        : {}),
+    });
+    response.end("<!doctype html><title>Embedded</title><p>embedded</p>");
+    return;
+  }
   if (path === "/sent") {
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<title>Sent</title><p>sent</p>");
@@ -366,6 +393,7 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  env: () => NodeJS.ProcessEnv = chromiumTempEnv,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
@@ -377,7 +405,7 @@ export function engine(
     downloadsDir: join(dir, "downloads"),
     // What Chrome leaves in its own temporary folder goes with the run's
     // Chromium folder (tests/helpers/browserChromiumTemp.ts).
-    env: chromiumTempEnv,
+    env,
     clipboard: NO_CLIPBOARD,
     log: () => undefined,
   });

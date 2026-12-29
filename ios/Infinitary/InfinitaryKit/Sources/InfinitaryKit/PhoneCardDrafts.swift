@@ -18,6 +18,8 @@ import Observation
     /// Whether the computer reads a model pick (`review-model-menu`), as its welcome said: a draft or a press carrying one
     /// is refused whole by a computer that does not.
     public internal(set) var takesReviewModels = false
+    /// The preview settings each card's page set itself, as its body last read them (`FrameAnswers.pageSet` on the Mac).
+    @ObservationIgnored private var pageSet: [String: Set<String>] = [:]
     /// The bodies on screen for each card, which take another screen's answers at once (the bridge's `fill`).
     @ObservationIgnored private var bodies: [String: [UUID: @MainActor (PhoneJSON) -> Bool]] = [:]
     /// The cards whose field holds the keyboard: another screen's words wait until it lets go.
@@ -47,9 +49,11 @@ import Observation
     public func fill(_ cardID: String) -> PhoneJSON { answers[cardID] ?? .array([]) }
 
     /// The card's body read its answers. A reading the phone already holds still reaches the rules: it shows the body
-    /// took another screen's answer, which `PhoneDraftSync` then stops holding over the body's words.
-    public func read(_ cardID: String, answers reading: PhoneJSON) {
+    /// took another screen's answer, which `PhoneDraftSync` then stops holding over the body's words. `pageSet` names the
+    /// preview settings the page set itself.
+    public func read(_ cardID: String, answers reading: PhoneJSON, pageSet settings: Set<String> = []) {
         let before = local(cardID)
+        pageSet[cardID] = settings.isEmpty ? nil : settings
         if answers[cardID] != reading { answers[cardID] = reading }
         sync.changed(cardID, before: before, after: local(cardID), read: true)
     }
@@ -127,13 +131,13 @@ import Observation
     private func drop(_ cardID: String) {
         sync.forget(cardID)
         openings[cardID] = nil
-        answers[cardID] = nil; words[cardID] = nil; notes[cardID] = nil; reviewModels[cardID] = nil
+        answers[cardID] = nil; pageSet[cardID] = nil; words[cardID] = nil; notes[cardID] = nil; reviewModels[cardID] = nil
         waitingWords[cardID] = nil; typing.remove(cardID)
     }
 
     private func local(_ cardID: String) -> PhoneDraftLocal {
-        PhoneDraftLocal(answers: answers[cardID].map(\.list), words: words[cardID], notes: notes[cardID],
-                        reviewModel: takesReviewModels ? reviewModels[cardID] ?? .null : nil)
+        PhoneDraftLocal(answers: answers[cardID].map(\.list), pageSet: pageSet[cardID] ?? [], words: words[cardID],
+                        notes: notes[cardID], reviewModel: takesReviewModels ? reviewModels[cardID] ?? .null : nil)
     }
 
     private func apply(_ cardID: String, _ parts: PhoneDraftParts) {

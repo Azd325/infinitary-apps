@@ -57,6 +57,43 @@
   "uiCardStackShowNew": "Mostrar o próximo cartão novo",
   "uiCardTaskRecord": "Registo da tarefa",
   "uiCardViews": "Vistas",
+  "uiChecksCancelledHeading": "Canceladas antes de terminarem",
+  "uiChecksCountCancelled": "{count} canceladas",
+  "uiChecksCountFailed": "{count} falhadas",
+  "uiChecksCountNotPassed": "{count} sem passar",
+  "uiChecksCountPassed": "{count} aprovadas",
+  "uiChecksCountRunning": "{count} em execução",
+  "uiChecksFailed": "{check} falhou",
+  "uiChecksFailedCount": {
+    "plural": "count",
+    "one": "{count} verificação falhou",
+    "many": "{count} verificações falharam",
+    "other": "{count} verificações falharam"
+  },
+  "uiChecksFailedFirst": "{check} falhou primeiro",
+  "uiChecksFailedFirstMore": {
+    "plural": "count",
+    "one": "{check} falhou primeiro e, depois, mais {count}",
+    "many": "{check} falhou primeiro e, depois, mais {count}",
+    "other": "{check} falhou primeiro e, depois, mais {count}"
+  },
+  "uiChecksFailedList": "Verificações falhadas",
+  "uiChecksFailedRunning": "{check} falhou. As outras verificações ainda estão em execução.",
+  "uiChecksFold": "Verificações",
+  "uiChecksNoneFailed": {
+    "plural": "count",
+    "one": "Nenhuma verificação falhou. {count} foi cancelada antes de terminar.",
+    "many": "Nenhuma verificação falhou. {count} foram canceladas antes de terminarem.",
+    "other": "Nenhuma verificação falhou. {count} foram canceladas antes de terminarem."
+  },
+  "uiChecksNotPassed": {
+    "plural": "count",
+    "one": "{count} verificação não passou",
+    "many": "{count} verificações não passaram",
+    "other": "{count} verificações não passaram"
+  },
+  "uiChecksNotPassedList": "Verificações que não passaram",
+  "uiChecksPassedOnRerun": "Passaram numa nova execução",
   "uiConsentNotNow": "Agora não",
   "uiFileViewerNextPage": "Página seguinte",
   "uiFileViewerNotViewable": "Este ficheiro não é um PDF, uma gravação, uma imagem ou um som que o visualizador possa mostrar. Guarde-o para o abrir.",
@@ -66,6 +103,13 @@
   "uiFileViewerUnreadable": "Não foi possível mostrar este ficheiro. Guarde-o para o abrir.",
   "uiFileViewerZoomIn": "Ampliar",
   "uiFileViewerZoomOut": "Reduzir",
+  "uiListShowFewer": "Mostrar menos",
+  "uiListShowMore": {
+    "plural": "count",
+    "one": "Mostrar mais {count}",
+    "many": "Mostrar mais {count}",
+    "other": "Mostrar mais {count}"
+  },
   "uiLogReaderClose": "Fechar o log",
   "uiLogReaderDone": "Concluído",
   "uiLogReaderFrom": "Log de {title}",

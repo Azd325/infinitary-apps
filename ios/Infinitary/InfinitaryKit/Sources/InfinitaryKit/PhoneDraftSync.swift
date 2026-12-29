@@ -54,12 +54,15 @@ public struct PhoneDraftParts: Equatable, Sendable {
 /// This phone's own state of a card: what it holds, each nil where it holds nothing.
 public struct PhoneDraftLocal: Equatable, Sendable {
     public var answers: [PhoneJSON]?
+    /// The preview settings among `answers` the card's page set itself, by name (`FrameAnswers.pageSet` on the Mac).
+    public var pageSet: Set<String>
     public var words: String?
     public var notes: [PhoneJSON]?
     /// The review button's model pick, `.null` for Auto; nil while the computer reads none, so none is sent or taken.
     public var reviewModel: PhoneJSON?
-    public init(answers: [PhoneJSON]? = nil, words: String? = nil, notes: [PhoneJSON]? = nil, reviewModel: PhoneJSON? = nil) {
-        self.answers = answers; self.words = words; self.notes = notes; self.reviewModel = reviewModel
+    public init(answers: [PhoneJSON]? = nil, pageSet: Set<String> = [], words: String? = nil, notes: [PhoneJSON]? = nil,
+                reviewModel: PhoneJSON? = nil) {
+        self.answers = answers; self.pageSet = pageSet; self.words = words; self.notes = notes; self.reviewModel = reviewModel
     }
 }
 
@@ -181,6 +184,8 @@ public struct PhoneDraftLocal: Equatable, Sendable {
     /// The phone's state of a card changed: each part that now differs from the draft, as it will stand once the request
     /// in flight is kept, waits to go, and one that came back to it goes nowhere. `read` says the body read its answers,
     /// even ones the phone already holds: only such a reading can show the words typed under an answer placed over them.
+    /// A setting the card's page set itself never waits to go: a page that opens with an older draft, or before its draft
+    /// is read, shows its own value, which would replace another screen's newer one.
     public func changed(_ cardID: String, before: PhoneDraftLocal, after: PhoneDraftLocal, read: Bool = false) {
         let was = Self.parts(before, presentOnly: false)
         let now = Self.parts(after, presentOnly: false)
@@ -188,11 +193,13 @@ public struct PhoneDraftLocal: Equatable, Sendable {
         for (part, value) in flying[cardID]?.parts ?? [:] { expected[part] = value }
         // Only the body's first reading after the placing can be one holding it back.
         let held = read ? placed.removeValue(forKey: cardID) ?? [:] : [:]
+        let byPage = Self.pageSet(after)
         var marked = dirty[cardID] ?? [:]
         var moved = false
         for (part, value) in now where was[part] != value {
             if let placing = held[part], was[part] == placing.taken, value == placing.shown { continue }
             moved = true
+            if byPage.contains(part) { marked[part] = nil; continue }
             // The body's first reading has no answer before it, so an authored default is never a pick.
             if Self.isAnswer(part), let before = was[part], !Self.hasPick(before), Self.hasPick(value) {
                 picked[cardID, default: []].insert(part)
@@ -253,11 +260,16 @@ public struct PhoneDraftLocal: Equatable, Sendable {
 
     private func send(_ cardID: String, change: PhoneJSON, key: PhoneJSON, since: Int, flight: Flight) {
         flying[cardID] = flight
-        // A change that did not go waits out of reach, against the revision it went with.
+        // A change that did not go waits out of reach, against the revision it went with, unless the card's page has since
+        // put its own value in its place.
         let unsent = { [weak self] in
             guard let self else { return }
             var again = self.dirty[cardID] ?? [:]
-            for part in flight.bases.keys where again[part] == nil { again[part] = .at(since) }
+            let byPage = Self.pageSet(self.deps.local(cardID))
+            let now = self.localParts(cardID, presentOnly: false)
+            for (part, value) in flight.parts where again[part] == nil && (!byPage.contains(part) || now[part] == value) {
+                again[part] = .at(since)
+            }
             self.dirty[cardID] = again
         }
         Task { @MainActor [weak self] in
@@ -357,6 +369,9 @@ public struct PhoneDraftLocal: Equatable, Sendable {
     static func ownAnswer(_ answer: PhoneJSON) -> Bool {
         !answer["skipped"].flag && (answer["changed"].flag || answer["written"].text != nil)
     }
+
+    /// The parts a card's page set itself, never the captain's own change.
+    private static func pageSet(_ local: PhoneDraftLocal) -> Set<String> { Set(local.pageSet.map(answerPart)) }
 
     /// Whether an answer holds a pick: a skip's Default is the card's, never one.
     static func hasPick(_ answer: PhoneJSON) -> Bool {

@@ -187,6 +187,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | middle half (Usage, Cost per task) | moitié centrale | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | De moi | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | modèle | |
+| Most added (an order of Community's Find) | Les plus ajoutés | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |
 | Move to a computer (the button on a task's record) | Déplacer vers un ordinateur | Opens the picker beside Déplacer vers; its confirm button is Déplacer. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Déplacer sans cela | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -196,6 +197,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | offline, disconnected (never said) | hors de portée | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | À la demande / Difficile / Normale / Simple, Difficulté | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | Seulement cette fois | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Ordre | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | hors de portée | Never "hors ligne" or "déconnecté". |
 | Override (a merge card's state where your words pass a hold) | Dérogation | The formal word for an exception to a rule; "exception" reads as an error. |
 | Overruled (the Wrapped number) | Corrigées | |
@@ -294,6 +296,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | tag (a project's name for a kind of task) | étiquette | The catalog's own word ("Étiquettes", "Ajouter une étiquette"), plain French for a label put on a thing; feminine, so "une étiquette renommée"; a task "porte" one and the verb is "étiqueter". |
 | tailnet (a person's Tailscale network) | votre réseau Tailscale | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Retirer | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Prendre le contrôle / Rendre le contrôle | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | tâche | Feminine, so feed lines about a task agree ("Terminée", "Écartée"). |
 | task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées · 7 j | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Réserve / En attente / Démarrage / Au travail / Au repos / Interrompue / En attente de vous / Terminée / Écartée | The word beside a task's status mark, on the desktop and the phone alike. |

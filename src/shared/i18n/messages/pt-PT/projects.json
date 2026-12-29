@@ -7,6 +7,8 @@
     "many": "{count} tarefas em {project} passam a ser feitas localmente, sem pull request.",
     "other": "{count} tarefas em {project} passam a ser feitas localmente, sem pull request."
   },
+  "projectsFirstCommitNotSigned": "{name} foi adicionado, mas o seu git assina os commits e não conseguiu assinar o primeiro commit do projeto, por isso a app criou-o sem assinatura, com o nome Infinitary. Desbloqueie ou corrija a sua chave de assinatura antes do próximo commit.",
+  "projectsFirstCommitSigningUnanswered": "{name} foi adicionado, mas o seu git assina os commits e o seu programa de assinatura não respondeu em {seconds} segundos, por isso a app criou o primeiro commit do projeto sem assinatura, com o nome Infinitary. Desbloqueie o programa antes do próximo commit.",
   "projectsFolderCopyStranded": "A cópia de trabalho em {copy} pertence a uma pasta de projeto que já não está em {folder}, por isso ficou como está. Se a pasta mudou de lugar, indique a nova localização em Definições → Projetos.",
   "projectsFolderFollowed": {
     "plural": "count",

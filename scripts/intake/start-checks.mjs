@@ -25,7 +25,7 @@
 
 import { isBatchPullRun } from "../batch-pull.mjs";
 import { failed, jobsOf, leaveOutMain, mainJobs, WORKFLOWS } from "../failed-checks.mjs";
-import { ACCEPTED, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
+import { ACCEPTED, readPass, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
 import { readMark } from "../triage-mark.mjs";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "./sending.mjs";
 
@@ -69,15 +69,6 @@ const STAY = 5 * 60 * 60_000;
 const BOT = "github-actions[bot]";
 /** Room for everything, which leaves a verdict only the reasons that waiting does not end. */
 const ROOM = { busy: false, othersRunning: 0, authorRunning: false };
-
-/** The hidden last line of a review's comment that passes one exact version. */
-export const passMark = (sha) => `<!-- infinitary-review-pass v1 sha=${sha} -->`;
-
-/** The version a comment passes, or null. The mark counts only alone on the last line, so a comment quoting one passes nothing. */
-export function readPass(body) {
-  const last = String(body ?? "").trimEnd().split("\n").at(-1);
-  return /^<!-- infinitary-review-pass v1 sha=([0-9a-f]{40}) -->$/.exec(last)?.[1] ?? null;
-}
 
 /** Whether a changed path is in .github/. A Mac or a Windows PC reads the folder's name in any case. */
 const inGitHub = (path) => /^\.github(\/|$)/i.test(path ?? "");
@@ -200,20 +191,26 @@ function reader({ github, owner, repo, now }) {
       }
       return [...newest.values()];
     },
-    /** What the comments of accounts that can write last decided: `passed` and `turned` are positions in time. */
-    async decided(pull) {
-      const comments = await github.paginate(issues.listComments, { ...at, issue_number: pull.number, per_page: 100 });
+    /**
+     * What accounts that can write last decided on one version, in comments listed oldest first. `passed`
+     * and `turned` are positions in time; passing a version again keeps its first pass, and so its place in line.
+     */
+    async decision(comments, sha) {
       let passed = null;
       let turned = null;
       for (const comment of comments) {
         const mark = readMark(comment.body);
         const turnsBack = mark !== null && mark !== "accepted";
-        const passes = readPass(comment.body) === pull.head.sha;
+        const passes = readPass(comment.body) === sha;
         if (!(turnsBack || passes) || !(await reads.canWrite(comment.user))) continue;
         if (turnsBack) [passed, turned] = [null, Date.parse(comment.created_at)];
-        else [passed, turned] = [Date.parse(comment.created_at), null];
+        else [passed, turned] = [passed ?? Date.parse(comment.created_at), null];
       }
       return { passed, turned };
+    },
+    async decided(pull) {
+      const comments = await github.paginate(issues.listComments, { ...at, issue_number: pull.number, per_page: 100 });
+      return reads.decision(comments, pull.head.sha);
     },
     /** One workflow's ended outside runs of the last 30 days, by how they ended, each list read once a look. */
     async ended(name, conclusions) {
@@ -344,7 +341,11 @@ function reader({ github, owner, repo, now }) {
         return { run, why: now, held: why === null && now !== null };
       });
     },
-    /** Accepted open pull requests with a pass for their newest version among their last 100 comments, in the order they opened. */
+    /**
+     * Accepted open pull requests with a pass for their newest version among their last 100 comments, the
+     * longest passed first. GitHub lists them by number, and room is short, so by number one opened late
+     * could wait without end. A pass that does not count comes last: its author could have typed it early.
+     */
     async passedCandidates() {
       const found = [];
       for (let after = null; ; ) {
@@ -352,7 +353,7 @@ function reader({ github, owner, repo, now }) {
           `query($owner: String!, $repo: String!, $label: String!, $after: String) {
             repository(owner: $owner, name: $repo) {
               pullRequests(states: OPEN, labels: [$label], first: 50, after: $after) {
-                nodes { number headRefOid comments(last: 100) { nodes { body } } }
+                nodes { number headRefOid comments(last: 100) { nodes { body createdAt author { __typename login } } } }
                 pageInfo { hasNextPage endCursor }
               }
             }
@@ -360,10 +361,16 @@ function reader({ github, owner, repo, now }) {
           { ...at, label: ACCEPTED, after },
         );
         const { nodes, pageInfo } = repository.pullRequests;
-        for (const pull of nodes)
-          if (pull.comments.nodes.some((comment) => readPass(comment.body) === pull.headRefOid))
-            found.push({ number: pull.number, sha: pull.headRefOid });
-        if (!pageInfo.hasNextPage) return found;
+        for (const { number, headRefOid: sha, comments } of nodes) {
+          if (!comments.nodes.some((comment) => readPass(comment.body) === sha)) continue;
+          const said = comments.nodes.map(({ body, createdAt, author }) => ({
+            body,
+            created_at: createdAt,
+            user: { login: author?.login, type: author?.__typename },
+          }));
+          found.push({ number, sha, passed: (await reads.decision(said, sha)).passed ?? Number.MAX_VALUE });
+        }
+        if (!pageInfo.hasNextPage) return found.toSorted((a, b) => a.passed - b.passed);
         after = pageInfo.endCursor;
       }
     },

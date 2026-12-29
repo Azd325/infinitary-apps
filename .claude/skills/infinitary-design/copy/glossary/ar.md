@@ -196,6 +196,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Mine (Community's tab, and the mark on the person's own item) | من صنعي | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | نموذج | Plural "نماذج"; "نموذج أقوى" for a stronger model. |
 | Models board | جدول النماذج | Not "لوحة", which names a panel. |
+| Most added (an order of Community's Find) | الأكثر إضافة | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | نقطة ربط | Plural "نقاط الربط"; FUSE's limit is "حدّه من نقاط الربط". |
 | Move to a computer (the button on a task's record) | النقل إلى حاسوب | Opens the picker beside النقل إلى; its confirm button is نقل. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | النقل بدونه | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -206,6 +207,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | offline, disconnected (never said) | خارج المتناول | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | عند الطلب / صعبة / عادية / بسيطة, الصعوبة | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | هذه المرة فقط | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | الترتيب | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | خارج المتناول | Chosen over "غير متصل", which is the "offline" the vocabulary avoids. |
 | Override (a merge card's state where your words pass a hold) | استثناء | An exception your words make to a hold, not a reversal of it. |
 | Overruled (the Wrapped number) | خالفت التوصية | |
@@ -307,6 +309,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | tag (a project's name for a kind of task) | وسم | The word the catalog already uses ("الوسوم", "إضافة وسم"); masculine, plural "وسوم". A task carries one ("تحمله"), and tagging a task is "وضع وسم على مهمة". |
 | tailnet (a person's Tailscale network) | شبكة Tailscale الخاصة بك | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | سحب | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | تولّي التحكم / إعادة التحكم | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | take over (another computer's first mate) | التولّي | |
 | task | مهمة | Feminine, plural "مهام"; feed lines about a task agree in the feminine. |
 | task key (a project's task numbering, "INF") | رمز المهام | "رمزه" for a project's own; kept apart from "مفتاح", which unlocks something. |

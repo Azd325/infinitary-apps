@@ -35,7 +35,8 @@ import { commandSearch, pressKey, pressWindowKey, runFromSearch } from "./window
  * is read on by pointer and by keys (INF-19239's approved plan, "With
  * thousands shared"; docs/personal-panels.md, "Finding one"). Each item opens
  * on a page of its own, "shown by pointer and keyboard", and goes back to its
- * row (docs/personal-panels.md, "An item's page"). The index and the author's repository are this
+ * row (docs/personal-panels.md, "An item's page"). Find is put in each of its orders, with how many
+ * adds each item has (INF-19745's approved plan, part "most-added"). The index and the author's repository are this
  * computer's own (./listedItems.ts).
  */
 
@@ -125,6 +126,8 @@ test("a listed runbook and a listed panel are found, read and added from Communi
       );
       await find(page).pressSequentially("standup");
       await expect(row(page, CLOCK_ID)).toHaveCount(0);
+      await page.keyboard.press("Tab");
+      await expect(page.locator("[data-community-order]")).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(open(page, NOTES_ID)).toBeFocused();
       await page.keyboard.press("Enter");
@@ -328,13 +331,24 @@ test("Community says when the list is slow, empty or out of reach, and Runbooks,
 test("Find opens a list of thousands on the newest, searches it and reads on, by pointer and by keys", async () => {
   test.setTimeout(120_000);
   const listings = findableListings(3000);
+  // Two in five were never added ten times, and every other total is held by several items.
+  const total = (at: number) => (at % 5 < 2 ? 0 : 10 * (1 + (at % 90)));
+  const adds = Object.fromEntries(
+    listings.flatMap(({ id }, at) => (total(at) ? [[id, { total: total(at), month: 0 }]] : [])),
+  );
   const newest = (kind: "runbook" | "panel") =>
     listings
       .filter((one) => one.kind === kind)
       .map(({ id, versions }) => ({ id, day: versions[0]?.listedOn ?? "" }))
       .sort((a, b) => b.day.localeCompare(a.day) || (a.id < b.id ? -1 : 1))
       .map(({ id }) => id);
-  const index = await standInIndex(listings);
+  const mostAdded = (kind: "runbook" | "panel") =>
+    newest(kind).sort((a, b) => (adds[b]?.total ?? 0) - (adds[a]?.total ?? 0));
+  const updated = (kind: "runbook" | "panel") => {
+    const last = new Map(listings.map(({ id, versions }) => [id, versions.at(-1)?.listedOn ?? ""]));
+    return newest(kind).sort((a, b) => (last.get(b) ?? "").localeCompare(last.get(a) ?? ""));
+  };
+  const index = await standInIndex(listings, { adds });
   const at = await launchApp({ env: { INFINITARY_LISTINGS_URL: index.url } });
   const { app, page } = at;
   const drawn = () =>
@@ -392,6 +406,21 @@ test("Find opens a list of thousands on the newest, searches it and reads on, by
       await expect.poll(drawn).toEqual(newest("panel").slice(0, 40));
     });
 
+    await test.step("in each other order it reads on where it left off, equal ones newest first", async () => {
+      const order = page.locator("[data-community-order]");
+      for (const [chosen, ids] of [
+        ["added", mostAdded("panel")],
+        ["updated", updated("panel")],
+      ] as const) {
+        await order.selectOption(chosen);
+        await expect.poll(drawn).toEqual(ids.slice(0, 20));
+        for (const rows of [40, 60]) {
+          await button(m.communityShowMoreCount({ count: 20 })).click();
+          await expect.poll(drawn).toEqual(ids.slice(0, rows));
+        }
+      }
+    });
+
     await test.step("a landing on a list shows it as Find opens", async () => {
       await find(page).fill("clock");
       await runFromSearch(app, page, "settings.runbooks");
@@ -399,6 +428,109 @@ test("Find opens a list of thousands on the newest, searches it and reads on, by
       await expect(open(page, newest("runbook")[0] ?? "")).toBeFocused();
       await expect(find(page)).toHaveValue("");
       await expect(kind("all")).toBeChecked();
+    });
+  } finally {
+    await at.close();
+    await index.close();
+  }
+});
+
+test("Find's Order puts the most added or the last updated first, and says each item's adds", async () => {
+  test.setTimeout(120_000);
+  const { repo } = twoAndALostOne();
+  const v = (listedOn: string, version = "1.0.0") => ({ version, commit: repo.listed, listedOn });
+  const runbook = (id: string, versions: ReturnType<typeof v>[]) =>
+    listing({ id, kind: "runbook", name: id.replaceAll("-", " "), versions });
+  const index = await standInIndex([
+    runbook("garden-log", [v("2026-12-25")]),
+    runbook("trip-notes", [v("2026-12-20")]),
+    runbook("release-notes", [v("2026-09-12")]),
+    runbook("receipt-filer", [v("2026-10-04"), v("2026-12-26", "1.2.0")]),
+  ]);
+  const at = await launchApp({ env: { INFINITARY_LISTINGS_URL: index.url } });
+  const { app, page } = at;
+  const drawn = () =>
+    page
+      .locator("[data-shared-item]")
+      .evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.sharedItem));
+  const order = page.locator("[data-community-order]");
+  const offered = () => order.locator("option").allTextContents();
+  const holds = (id: string) => row(page, id).locator("[data-shared-facts] > span");
+  const adds = (id: string) => row(page, id).locator("[data-shared-adds]");
+  const newest = ["garden-log", "trip-notes", "receipt-filer", "release-notes"];
+  try {
+    await test.step("with no totals to read, it opens on the newest and offers no Most added", async () => {
+      await openCommunity(app, page);
+      await expect.poll(drawn).toEqual(newest);
+      expect(await offered()).toEqual([m.communityOrderNewest(), m.communityOrderUpdated()]);
+      await expect(holds("release-notes")).toHaveCount(0);
+      await expect(adds("release-notes")).toHaveCount(0);
+    });
+
+    await test.step("once they are there, each row says its adds and what it holds", async () => {
+      index.tell({
+        adds: {
+          "release-notes": { total: 1200, month: 45 },
+          "receipt-filer": { total: 41, month: 0 },
+        },
+        holds: { "release-notes": { skills: 2, cardParts: 1, panels: 0 } },
+      });
+      await runFromSearch(app, page, "settings.usage");
+      await openCommunity(app, page);
+      await expect(holds("release-notes")).toHaveText([
+        m.communitySkillCount({ count: 2 }),
+        m.communityPartCount({ count: 1 }),
+      ]);
+      await expect(adds("release-notes")).toHaveText(m.communityAddCount({ count: 1200 }));
+      await expect(adds("garden-log")).toHaveText(m.communityAddsFew());
+      expect(await drawn()).toEqual(newest);
+    });
+
+    await test.step("reached by Tab and picked by a letter, each order puts its own first, equal totals newest first", async () => {
+      await find(page).press("Tab");
+      await expect(order).toBeFocused();
+      // A letter picks on every system; an arrow opens the menu on a Mac.
+      await order.press("m");
+      await expect(order).toHaveValue("added");
+      await expect
+        .poll(drawn)
+        .toEqual(["release-notes", "receipt-filer", "garden-log", "trip-notes"]);
+      await expect(list(page, "runbooks")).toContainText(m.communityMostAddedRunbooks());
+      // A second letter within a second would be read as one word with the first.
+      await order.selectOption("updated");
+      await expect
+        .poll(drawn)
+        .toEqual(["receipt-filer", "garden-log", "trip-notes", "release-notes"]);
+      await expect(list(page, "runbooks")).toContainText(m.communityUpdatedRunbooks());
+    });
+
+    await test.step("while words are typed, Best match takes Newest's place", async () => {
+      await order.selectOption("newest");
+      await find(page).fill("notes");
+      await expect.poll(drawn).toEqual(["trip-notes", "release-notes"]);
+      expect((await offered())[0]).toBe(m.communityOrderBest());
+      await order.selectOption("added");
+      await expect.poll(drawn).toEqual(["release-notes", "trip-notes"]);
+    });
+
+    await test.step("an item's page says its adds, and the last 30 days when there are any", async () => {
+      await pressKey(open(page, "release-notes"), "Enter");
+      await expect(itemPage(page, "release-notes").locator("[data-shared-adds]")).toHaveText(
+        m.communityAddCount({ count: 1200 }),
+      );
+      await expect(inside(page, "adds")).toHaveText(
+        m.communityAddsMonth({ total: "1,200", month: "45" }),
+      );
+      await page.keyboard.press("Escape");
+      await expect(open(page, "release-notes")).toBeFocused();
+      await expect(order).toHaveValue("added");
+    });
+
+    await test.step("opened again, Find is on Newest", async () => {
+      await runFromSearch(app, page, "settings.usage");
+      await openCommunity(app, page);
+      await expect(order).toHaveValue("newest");
+      await expect.poll(drawn).toEqual(newest);
     });
   } finally {
     await at.close();

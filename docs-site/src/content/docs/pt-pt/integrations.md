@@ -19,6 +19,7 @@ O separador tem duas listas.
 **Onde os seus projetos estão** tem um grupo para cada um dos seus computadores, a começar pelo do seu imediato.
 Cada grupo mostra os inícios de sessão desse computador no GitHub, GitLab, GitHub Enterprise ou Bitbucket e, por baixo de cada um, **Faz commits como**: o nome e o e-mail que os novos commits das tarefas levam ali.
 **Ligações** tem tudo o resto que o seu imediato e a sua tripulação alcançam, a partir de todos os computadores.
+Um painel que pediu e que oferece ações à sua tripulação também tem ali uma linha (veja [Painéis](/pt-pt/panels/#let-your-crew-use-a-panel)).
 
 Cada linha é uma ligação.
 Mostra o nome da ligação, a conta com que tem sessão iniciada ou onde é executada, e quantas das suas ações estão ativadas.
@@ -43,6 +44,7 @@ Veja em [Projetos](/pt-pt/projects/#your-github-gitlab-or-bitbucket-sign-in) com
 
 - **GitHub**: escreve um código na página do GitHub, no seu navegador.
   Se o GitHub CLI estiver no computador onde está o seu imediato e a sua organização bloquear apps como o Infinitary, **Usar o GitHub CLI** usa o início de sessão que o GitHub CLI já tem.
+  Veja [Uma organização que bloqueia o Infinitary](/pt-pt/projects/#an-organization-that-blocks-infinitary) para saber o que vê nesse caso e qual é a outra forma de avançar.
 - **GitLab**: inicia sessão no navegador ou cola uma chave, no gitlab.com ou no seu próprio servidor GitLab.
 - **GitHub Enterprise**: cria uma chave no seu próprio servidor e cola-a aqui.
 - **Bitbucket**: cria um token de API na sua conta da Atlassian e cola-o aqui, para o bitbucket.org.
@@ -133,6 +135,9 @@ O próprio Google pergunta-lhe antes de o seu imediato ou a sua tripulação ler
 Por isso, as leituras e alterações do Google começam em **Google pergunta**: o Infinitary não pergunta, e a pergunta do Google é a única.
 As etiquetas, os rascunhos e as alterações aos seus próprios eventos, documentos e folhas de cálculo avançam então sem pergunta.
 Enviar uma mensagem continua a começar em **Pergunta-lhe**, por isso o Infinitary pergunta antes de cada envio.
+Depois do seu sim, o Infinitary guarda a mensagem como rascunho, relê o que o Gmail guardou e só envia esse rascunho se quem o ler receber as palavras que aprovou.
+O nome de um site segue como um link com essas mesmas palavras, e um clique nele abre primeiro uma página de aviso do Google, que leva ao endereço: o servidor do Gmail para agentes de IA põe essa página por trás de todos os links, e o cartão de aprovação diz isso.
+Se o Gmail tiver mudado mais alguma coisa, nada é enviado: a tarefa diz que palavras mudaram e onde está o rascunho, e é no Gmail que o corrige e envia.
 Ponha qualquer ação em **Pergunta-lhe** para que o Infinitary também pergunte antes dela; **Permitir nesta tarefa** abrange então um documento ou uma folha de cálculo.
 
 Quando o Google pergunta, o Infinitary mostra a pergunta num cartão que indica quem pergunta: o Gmail, o Calendar, o Drive, o Docs ou o Sheets. O cartão traz o motivo que o seu imediato ou tripulante deu e cada opção do Google num botão próprio, nas palavras do Google.

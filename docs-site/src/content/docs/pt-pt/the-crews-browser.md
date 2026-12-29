@@ -212,3 +212,23 @@ Pode vê-lo e assumir o controlo a partir de qualquer janela, como faria com um 
 Esse computador mantém os seus próprios sites com sessão iniciada, e a lista de [sites privados](#private-sites) também se aplica lá.
 Uma página de lá que peça um ficheiro enquanto tem o controlo espera pelo tripulante, já que o seletor de ficheiros do Infinitary não chega a esse computador.
 Veja [Os seus outros computadores](/pt-pt/your-other-computers/).
+
+## A partir do telemóvel ou tablet {#from-your-phone-or-tablet}
+
+As apps do Infinitary para iPhone, iPad e Android também mostram o navegador de uma tarefa, por isso pode iniciar sessão num site só com o telemóvel à mão.
+Prima o botão de um cartão de pedido, como “Abrir o navegador e iniciar sessão”, ou **Abrir navegador** num cartão, ou escolha **Navegador** no registo da tarefa.
+
+Sempre que assume o controlo, o telemóvel pede primeiro o Face ID, a sua impressão digital ou o seu código.
+Se assumiu o controlo noutro ecrã, o telemóvel mostra a página e pede isso uma vez antes de a poder usar ali.
+A página adapta-se então ao seu telemóvel:
+
+- toque para clicar, arraste com um dedo para deslocar, e junte ou afaste dois dedos para reduzir ou ampliar a imagem;
+- toque num campo para escrever, com o teclado e as palavras-passe guardadas do próprio telemóvel;
+- mantenha um dedo na página para copiar e colar.
+
+**Devolver o controlo** pergunta o que podem fazer as próximas tarefas, como no seu computador, e o tripulante continua.
+
+Se sair da app, mantém o controlo, e qualquer uma das suas janelas pode devolvê-lo.
+O seletor de apps não mostra a página, e o seu telemóvel não guarda as imagens da página nem o que escreve.
+Para usar uma chave de acesso ou dar um ficheiro à página, assuma o controlo a partir de um computador.
+Se um site também permitir iniciar sessão com um código curto, o tripulante pode oferecer isso no cartão dele.
