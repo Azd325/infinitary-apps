@@ -44595,6 +44595,10 @@
                 "answers": {
                   "type": "boolean",
                   "const": true
+                },
+                "quiet": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -46754,6 +46758,10 @@
                     "const": true
                   },
                   "answers": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "quiet": {
                     "type": "boolean",
                     "const": true
                   }
@@ -50655,6 +50663,11 @@
                 "actionId",
                 "pick"
               ]
+            },
+            "unsentPicks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 256
             }
           },
           "required": [
@@ -51507,6 +51520,11 @@
                       "actionId",
                       "pick"
                     ]
+                  },
+                  "unsentPicks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 256
                   }
                 },
                 "required": [
@@ -51909,6 +51927,10 @@
                             "place": {
                               "type": "string",
                               "const": "aside"
+                            },
+                            "ended": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -52045,6 +52067,10 @@
                                 "place": {
                                   "type": "string",
                                   "const": "aside"
+                                },
+                                "ended": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -54045,6 +54071,10 @@
                       "const": true
                     },
                     "answers": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "quiet": {
                       "type": "boolean",
                       "const": true
                     }
@@ -160590,6 +160620,41 @@
                     "cardParts",
                     "panels"
                   ]
+                },
+                "pictures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "theme": {
+                        "type": "string",
+                        "enum": [
+                          "dark",
+                          "light"
+                        ]
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "height": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "theme",
+                      "sha256",
+                      "width",
+                      "height"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -161048,6 +161113,41 @@
                           "cardParts",
                           "panels"
                         ]
+                      },
+                      "pictures": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "theme": {
+                              "type": "string",
+                              "enum": [
+                                "dark",
+                                "light"
+                              ]
+                            },
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "width": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "height": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "theme",
+                            "sha256",
+                            "width",
+                            "height"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -161211,6 +161311,41 @@
                             "cardParts",
                             "panels"
                           ]
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "theme": {
+                                "type": "string",
+                                "enum": [
+                                  "dark",
+                                  "light"
+                                ]
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "theme",
+                              "sha256",
+                              "width",
+                              "height"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -161432,6 +161567,41 @@
                           "cardParts",
                           "panels"
                         ]
+                      },
+                      "pictures": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "theme": {
+                              "type": "string",
+                              "enum": [
+                                "dark",
+                                "light"
+                              ]
+                            },
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "width": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "height": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "theme",
+                            "sha256",
+                            "width",
+                            "height"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -161595,6 +161765,41 @@
                             "cardParts",
                             "panels"
                           ]
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "theme": {
+                                "type": "string",
+                                "enum": [
+                                  "dark",
+                                  "light"
+                                ]
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "theme",
+                              "sha256",
+                              "width",
+                              "height"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -161756,6 +161961,41 @@
                           "cardParts",
                           "panels"
                         ]
+                      },
+                      "pictures": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "theme": {
+                              "type": "string",
+                              "enum": [
+                                "dark",
+                                "light"
+                              ]
+                            },
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "width": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "height": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "theme",
+                            "sha256",
+                            "width",
+                            "height"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -161919,6 +162159,41 @@
                             "cardParts",
                             "panels"
                           ]
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "theme": {
+                                "type": "string",
+                                "enum": [
+                                  "dark",
+                                  "light"
+                                ]
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "theme",
+                              "sha256",
+                              "width",
+                              "height"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -161947,6 +162222,55 @@
               "why"
             ]
           }
+        ]
+      }
+    },
+    "inf:settings:listings:picture": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 48,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "png": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "png"
         ]
       }
     },
@@ -211809,6 +212133,10 @@
                 "answers": {
                   "type": "boolean",
                   "const": true
+                },
+                "quiet": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -213164,6 +213492,11 @@
               "actionId",
               "pick"
             ]
+          },
+          "unsentPicks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256
           }
         },
         "required": [

@@ -153,6 +153,7 @@ Não leva nenhuma conta, nenhum ID e nenhuma contagem, nem nada sobre si, o seu 
 O GitHub vê o endereço de Internet de onde vem, como qualquer site.
 Quando abre um da lista ou pede para o adicionar, os ficheiros vêm do repositório público do autor no GitHub.
 Mais dois ficheiros ao lado da lista, um com quantas vezes cada item foi adicionado e outro com o que cada manual contém, são lidos da mesma forma.
+Na **Comunidade**, a imagem de um painel também vem do repositório do autor, à medida que se desloca até ele, e o segundo desses ficheiros também diz qual é a imagem certa.
 Quando adiciona um com o **Diagnóstico** ativado, a Infinitary Labs fica a saber qual foi, pelo ID público e nada mais, para que o total dele possa ser mostrado a todos.
 Nada é contado enquanto o **Diagnóstico** estiver desativado, e uma contagem que não chegue ao destino é descartada.
 O cartão em que o adiciona diz quando vai ser contado.

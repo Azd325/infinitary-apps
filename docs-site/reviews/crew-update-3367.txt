@@ -27,3 +27,9 @@ reviewed pt-pt/your-other-computers.md #files-on-another-computer read=cf950664d
 reviewed pt-pt/settings.md #community read=b4d733649d296428 lines=-
 reviewed pt-br/settings.md #language read=8c624717d1965bbb lines=45c40c0f,bd3c660d
 reviewed pt-br/settings.md #community read=b4d733649d296428 lines=-
+reviewed pt-pt/cards-and-decisions.md #the-reply-field-and-the-thread read=ba7f43c5630caf88 lines=13be742a,0d7aa9f1,9fae3d91,b07a54a5
+reviewed pt-pt/cards-and-decisions.md #get-advice-on-a-reviews-findings read=72fea3495a8fa68e lines=c01b3bac,2bcf0102,fe4f86a6,36d8d815
+reviewed pt-pt/runbooks.md #the-built-in-runbooks read=0b87a12018fa1a20 lines=9fa0d216
+reviewed pt-pt/settings.md #community read=b15fcbb3dafb5aa6 lines=6bb53ef3
+reviewed pt-pt/what-leaves-your-computer.md #shared-panels-and-runbooks read=98e2af3a4b851705 lines=68866208
+reviewed pt-br/settings.md #community read=b15fcbb3dafb5aa6 lines=6bb53ef3

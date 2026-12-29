@@ -110,6 +110,8 @@
     "plural": "count",
     "other": "{count}件のカードパーツ"
   },
+  "communityPictureMadeUp": "このパネルが架空のデータを描いたものです。",
+  "communityPictureOf": "{name}の画像",
   "communityPlaceWords": "検索, 追加, 見て回る, ほかの人",
   "communityReading": "一覧を読み取り中…",
   "communityReadingFiles": "ファイルを読み取り中…",

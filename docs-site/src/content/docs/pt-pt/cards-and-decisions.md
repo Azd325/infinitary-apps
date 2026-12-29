@@ -132,6 +132,11 @@ O cartão sai de À sua espera e, nesse momento, volta automaticamente o mesmo c
 As suas seleções e tudo o que tiver escrito voltam com ele.
 Se já o tinha visto, fica à sua frente com a marca “Adiado pela sua resposta até 16:30”, ou com o que o traz de volta, e um único botão, **Fechar**.
 
+Quando o autor de um cartão o retira, ou o trabalho dele termina, antes da sua resposta, o que escolheu ou escreveu nele mantém-se, mesmo depois de um reinício.
+O cartão diz quantas escolhas estão por enviar e mostra **Enviar as minhas respostas** ao lado de **Fechar**.
+**Enviar as minhas respostas** envia-as ao autor numa só resposta; **Fechar** elimina as escolhas por enviar e envia como resposta o que escreveu.
+Pode pôr esse cartão de lado sem perder nada disso, e um que já tinha posto de lado continua lá, marcado como terminado.
+
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
 Para dizer de que parte de um cartão falam as suas palavras, aponte para ela.
@@ -344,7 +349,9 @@ Quando uma revisão independente precisa da sua escolha, o cartão **Constataç�
 Prima-o para que outro modelo pondere as constatações antes de responder. Lê a alteração, o cartão, as suas palavras e os relatórios, nunca a conversa do revisor nem a de quem fez a alteração. Para cada pergunta, diz se a constatação está correta, que opção escolheria e se falta uma melhor.
 Nada é respondido nem fechado.
 O cartão sai da sua pilha e volta quando o revisor tiver respondido ao conselho, ou logo, se não tiver sido possível obter o conselho; pode abri-lo antes das mesmas formas que um plano que está a ser criticado.
-O revisor revê o mesmo cartão: muda a recomendação, acrescenta uma opção ou retira uma constatação onde concorda, diz porquê onde não concorda e reúne o conselho no cartão.
+O revisor revê o mesmo cartão: muda a recomendação, acrescenta uma opção ou retira uma constatação onde concorda, e diz porquê onde não concorda.
+O cartão começa então pelo que o conselheiro disse: se concorda, que opção escolhe e porquê, e o que o revisor mudou.
+A escolha do conselheiro também aparece marcada nessa opção, e o que ele verificou fica recolhido.
 Se a revisão já tiver fechado, o cartão mostra o conselho tal como foi dado.
 Depois de o cartão mudar, o botão diz **Aconselhar novamente**.
 Decidir automaticamente e deslizar nunca premem este botão.

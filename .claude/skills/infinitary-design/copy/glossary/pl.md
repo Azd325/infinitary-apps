@@ -25,6 +25,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | administrative template (Windows) | szablon administracyjny | Windows' own Polish word; the Group Policy editor's folder is „Szablony administracyjne”. |
 | administrator password | Hasło administratora | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | porada | The Advise button: "Doradź". |
+| adviser (the model an Advise press asks) | doradca | On its finding card's Advice block. |
 | agent plugins | wtyczki agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent oparty na AI | "Agenci AI" for AI agents in general; AI stays AI, never SI. |
 | alias (another name a knowledge entry is found by) | inna nazwa | "Inne nazwy: …" for "Also found as"; "alias" reads as a shell word. |

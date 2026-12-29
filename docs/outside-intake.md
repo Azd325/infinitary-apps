@@ -857,7 +857,8 @@ Count the total distinct items considered, recommendations taken, items flagged 
 Draw the card with the shared card stylesheet, in this order:
 
 1. Open with one sentence saying what needs the maintainer's picks, then one overview table with a row for every place.
-   Show the number, kind and ask, what makes the choice unclear, what a wrong choice would cost, and the recommendation.
+   Show the item's own number as `#N`, never the row's place in the table,
+   then its kind and ask, what makes the choice unclear, what a wrong choice would cost, and the recommendation.
    Draw no other figure.
 2. Give each place one `<section class="inf-panel" style="margin-bottom: var(--space-3)">`.
    Use the inline margin, never a `<style>` sheet, which lays the card out as a preview.
@@ -1705,10 +1706,14 @@ Just before each start it reads GitHub again and starts the version only while a
 - fewer than two other outside versions are running, none of them by the same author;
 - fewer than 20 other outside versions started in the last 24 hours, whoever started them.
 
+A lost run counts for none of these and holds no start and no rerun:
+one GitHub still lists as `queued` whose `updated_at` is more than 24 hours old.
+GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it, so waiting for its end would never stop.
+
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 A new push needs a new review and a new pass.
-When room opens, the version whose review passed it first starts first, whatever its pull request number.
-One that may not start even then, such as one whose author has another version running, holds back no other.
+When room opens, the version whose review passed it first goes first, whatever its pull request number and whether its checks start or run again.
+One that may not go even then, such as one whose author has another version running, holds back no other.
 Passing the same version again keeps its place; a pass after a later triage mark other than `accepted`, or on a new version, joins the end of the line.
 
 **A version that changes `.github/`** starts on the maintainer's click on the review's run card ("The review").
@@ -1716,7 +1721,9 @@ Passing the same version again keeps its place; a pass after a later triage mark
 **A crew update** that only brings the pull request up to date with `main` starts on the pass or click its reviewed version had, or after the maintainer's merge click ("Carrying it to the merge").
 
 **A failed or cancelled run** that a pass or a click once started runs its failed jobs again with no click, up to 3 times for each run of a version (the maintainer's direction `d:d-m261wr`).
-The same workflow asks for it, once every run of the version ended, under the same limits on batches, releases, versions and authors, and starts new versions first.
+The same workflow asks for it, once every run of the version ended, under the same limits on batches, releases, versions and authors.
+Such a version waits in one line with the new ones and takes its turn by when its review passed it;
+one with no pass of its own, such as one a click started, comes after every passed version.
 It asks for none after a later triage mark other than `accepted`, on an older version, or while every check that failed also fails on `main` ("Once main passes").
 It also reruns a run someone cancelled by hand, so close the pull request or ask for changes to stop one for good.
 
@@ -2024,6 +2031,7 @@ which opens with "The outside pull request (#N)" ("The outside request first") a
 Its actions are Run its checks (the default), Ask for changes and Not now.
 The maintainer's click on Run its checks is the yes for those runs: the crewmate approves each run waiting on the version the card showed (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`) and nothing else, and a newer push needs a new review and a new card.
 While a run of the project's own batch (a branch named `infinitary-batch/...`), of `main.yml` or of its alpha release (`release.yml`) is queued or in progress,
+and is no lost run ("Check starts"),
 the crewmate watches that run with `read_workflow` and approves only once it ends,
 so those checks still finish first.
 It then waits for the runs: once every check passed it shows a merge card with `asks_first`; a check that fails because of the change sends the pull request back to its author ("Check starts"), and the crewmate reports that and stops.
@@ -2357,6 +2365,9 @@ It checks each draft:
 - **A rerun**: the write is `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs` on a run of `ci`, `contributors` or `docs-site` for the newest version of a pull request from another copy of the project, labeled `accepted` and not `waiting on author`; that run finished with a failed job; the hidden first line of the failed-check note's comment names that version and `waits=main` (`docs/public-ci.md`, "The failed-check note"); and `main`'s newest finished run of `main.yml` that checked something concluded `success` ("What a round reads").
   A rerun answers no outside act, so the one-reply test under every write applies to replies only.
   A batch or alpha run queued or in progress ("The review") is a wait, not a question: the send task watches that run with `read_workflow`, ends its turn, and checks and sends the rerun once the run ends, asking nothing; a rerun still unsent when the watch ends is named in its report, and the next round drafts it again.
+  A lost run is no wait ("Check starts"):
+  one listed as `queued` whose `updated_at` is more than 24 hours old holds no rerun,
+  so the send task reads both fields before it watches a queued run.
 - **A label write**,
   which finishes a hand-over that is owed no reply ("The hand-off"):
   the write adds a label (`POST /repos/{owner}/{repo}/issues/{number}/labels`),

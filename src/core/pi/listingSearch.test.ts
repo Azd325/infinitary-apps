@@ -30,6 +30,11 @@ async function search(
         of: ({ id }) => (adds ? { adds: adds.get(id) ?? { total: 0, month: 0 } } : {}),
       }),
     },
+    pictures: {
+      refresh: async () => {},
+      recorded: async () => () => [],
+      read: async () => null,
+    },
     installer: {
       holdsListed: () => false,
       lookListed: () => Promise.reject(new Error("no look")),

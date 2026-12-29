@@ -110,6 +110,8 @@
     "plural": "count",
     "other": "카드 조각 {count}개"
   },
+  "communityPictureMadeUp": "지어낸 데이터를 이 패널이 그린 모습이에요.",
+  "communityPictureOf": "{name} 그림",
   "communityPlaceWords": "찾기, 추가, 둘러보기, 다른 사람",
   "communityReading": "목록 읽는 중…",
   "communityReadingFiles": "파일 읽는 중…",

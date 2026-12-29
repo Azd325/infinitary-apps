@@ -257,6 +257,15 @@ import Testing
         #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState()) == .putAside)
     }
 
+    /// Intent (docs/card-authoring.md, "What you left on a card that ended"): what the captain left unsent goes only when they
+    /// send it or press Close, so no throw closes the card over it.
+    @Test func anEndedCardHoldingUnsentAnswersTakesNoThrow() throws {
+        let card = try makeCard(actions: [], noteDoneLabel: "Close")
+        let unsent = PhoneSwipeCardState(unsentAnswers: true)
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: unsent) == .resist(.takesATap))
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: unsent) == .resist(.takesATap))
+    }
+
     /// INF-14163: a live note's Done or Got it takes no press until the card's body is revealed at its drawn height, so a
     /// throw toward it resists until then; the minus reads nothing from the body, so a throw away still puts it aside.
     @Test func undrawnNoteResistsItsButtonAndStillPutsAside() throws {

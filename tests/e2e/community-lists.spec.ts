@@ -6,6 +6,7 @@ import { panelConsentTitle } from "../../src/core/plugins/consentWords";
 import { runbookAddedLine, runbookConsentTitle } from "../../src/core/runbooks/words";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { findableListings } from "../helpers/findableListings";
+import { pngOf } from "../helpers/pngs";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
 import { redirectGitClones } from "./homeFixtures";
@@ -19,6 +20,7 @@ import {
   standInIndex,
 } from "./listedItems";
 import { recordOpened } from "./openedPages";
+import { themed } from "./pictures";
 import { feedLine } from "./rails";
 import { joinByLink } from "./replacedPage";
 import { COACH_ID, COACH_SKILLS, COACH_WHEN, QUIZ_TEXT, sharedKinds } from "./sharedKinds";
@@ -36,7 +38,10 @@ import { commandSearch, pressKey, pressWindowKey, runFromSearch } from "./window
  * thousands shared"; docs/personal-panels.md, "Finding one"). Each item opens
  * on a page of its own, "shown by pointer and keyboard", and goes back to its
  * row (docs/personal-panels.md, "An item's page"). Find is put in each of its orders, with how many
- * adds each item has (INF-19745's approved plan, part "most-added"). The index and the author's repository are this
+ * adds each item has (INF-19745's approved plan, part "most-added"). A shared panel shows its
+ * own picture only when its bytes are the ones listed, and a plain tile when
+ * it is "missing, failed or mismatched" (the approved plan for a picture of
+ * every shared panel; docs/personal-panels.md, "A panel's picture"). The index and the author's repository are this
  * computer's own (./listedItems.ts).
  */
 
@@ -52,8 +57,9 @@ async function shared(kinds = twoAndALostOne()) {
   const index = await standInIndex(listings);
   const homeDir = scratchDir("infinitary-community-home-");
   redirectGitClones(homeDir, [{ origin: repo.address, local: repo.local }]);
-  const launch = (env: Record<string, string> = {}) =>
+  const launch = (env: Record<string, string> = {}, userDataDir?: string) =>
     launchApp({
+      ...(userDataDir ? { userDataDir } : {}),
       withMockProvider: true,
       homeDir,
       env: {
@@ -102,6 +108,9 @@ const tab = (page: Page, id: "find" | "added" | "mine" | "links") =>
   page.locator(`[data-community-tab="${id}"]`);
 const list = (page: Page, kind: "runbooks" | "panels") =>
   page.locator(`[data-setting="community-${kind}"]`);
+
+const tilePicture = (page: Page, id: string) => row(page, id).locator("[data-panel-picture]");
+const base64 = (png: Buffer) => `data:image/png;base64,${png.toString("base64")}`;
 
 /** Community from command search, with its field ready to type in. */
 async function openCommunity(app: ElectronApplication, page: Page): Promise<void> {
@@ -618,6 +627,88 @@ test("each kind of item opens on a page that says what its files hold, by pointe
   }
 });
 
+test("a shared panel shows its listed picture in both themes, a plain tile without one, and keeps it offline", async () => {
+  test.setTimeout(150_000);
+  const { repo, listings: some } = twoAndALostOne();
+  const other = (id: string, name: string) =>
+    listing({
+      id,
+      kind: "panel",
+      name,
+      versions: [{ version: "1.0.0", commit: repo.listed, listedOn: "2026-12-24" }],
+    });
+  const swapped = other("swapped-clock", "Swapped clock");
+  const missing = other("missing-clock", "Missing clock");
+  const clock = some.find((one) => one.id === CLOCK_ID) as (typeof some)[number];
+  const { index, launch } = await shared({ repo, listings: [clock, swapped, missing] });
+  // Kept by fingerprint, a picture two panels share is drawn for both, so each here lists its own.
+  const shades = (dark: number, light: number) => ({
+    dark: pngOf(640, 1200, { shade: dark }),
+    light: pngOf(640, 1200, { shade: light }),
+  });
+  const pictures = shades(20, 90);
+  index.draw(clock, pictures);
+  index.draw(swapped, shades(30, 100), { dark: pngOf(640, 1200, { shade: 7 }) });
+  index.draw(missing, shades(40, 110), {});
+  const userDataDir = scratchDir("infinitary-community-pictures-");
+  const image = (page: Page) => tilePicture(page, CLOCK_ID).locator("img");
+  const plain = async (page: Page, id: string, name: string) => {
+    await expect(tilePicture(page, id)).toHaveAttribute("data-panel-picture", "plain");
+    await expect(tilePicture(page, id)).toHaveText(name);
+  };
+  let at: LaunchedApp | undefined = await launch({}, userDataDir);
+  try {
+    await test.step("Find draws the picture for the window's theme, and names a panel without one", async () => {
+      const { app, page } = at as LaunchedApp;
+      await openCommunity(app, page);
+      await expect(image(page)).toHaveAttribute("src", base64(pictures.dark), { timeout: 30_000 });
+      await expect(image(page)).toHaveAccessibleName(m.communityPictureOf({ name: CLOCK }));
+      // Each of the two was asked for and answered before its tile is read as plain.
+      for (const [id, name] of [
+        ["swapped-clock", "Swapped clock"],
+        ["missing-clock", "Missing clock"],
+      ] as const) {
+        await expect
+          .poll(() => index.requests.some(({ url }) => url?.endsWith(`${id}/preview-dark.png`)))
+          .toBe(true);
+        await plain(page, id, name);
+      }
+      await themed(app, page, "light");
+      await expect(image(page)).toHaveAttribute("src", base64(pictures.light), {
+        timeout: 30_000,
+      });
+      await plain(page, "swapped-clock", "Swapped clock");
+      await themed(app, page);
+    });
+
+    await test.step("by keys, its page shows the whole picture and says it is made up", async () => {
+      const { page } = at as LaunchedApp;
+      await pressKey(open(page, CLOCK_ID), "Enter");
+      const whole = itemPage(page, CLOCK_ID).locator("[data-panel-picture] img");
+      const box = await whole.boundingBox();
+      expect((box?.height ?? 0) / (box?.width ?? 1)).toBeCloseTo(1200 / 640, 1);
+      await expect(itemPage(page, CLOCK_ID)).toContainText(m.communityPictureMadeUp());
+      await page.keyboard.press("Escape");
+      await expect(open(page, CLOCK_ID)).toBeFocused();
+    });
+
+    await test.step("opened again with nothing in reach, it still draws what it kept", async () => {
+      await at?.close();
+      at = undefined;
+      index.fail(true);
+      at = await launch({}, userDataDir);
+      await openCommunity(at.app, at.page);
+      await expect(image(at.page)).toHaveAttribute("src", base64(pictures.dark), {
+        timeout: 30_000,
+      });
+      await plain(at.page, "swapped-clock", "Swapped clock");
+    });
+  } finally {
+    await at?.close();
+    await index.close();
+  }
+});
+
 test("what the organization does not allow reads Blocked by your organization, with no Add", async () => {
   const { index, launch } = await shared();
   const policyDir = scratchDir("infinitary-community-policy-");
@@ -643,7 +734,9 @@ test("what the organization does not allow reads Blocked by your organization, w
 
 test("a window on another computer reads and adds what the first mate's computer lists", async () => {
   test.setTimeout(150_000);
-  const { repo, index, launch } = await shared();
+  const { repo, listings, index, launch } = await shared();
+  const pictures = { dark: pngOf(640, 460), light: pngOf(640, 460, { shade: 90 }) };
+  index.draw(listings.find((one) => one.id === CLOCK_ID) as (typeof listings)[number], pictures);
   const home = await launch({
     INFINITARY_DEVICE_NAME: "Mac mini",
     INFINITARY_JOINS_FROM_ANOTHER_MAC: "1",
@@ -662,6 +755,11 @@ test("a window on another computer reads and adds what the first mate's computer
       "in-reach",
     );
     await openCommunity(app, page);
+    await expect(tilePicture(page, CLOCK_ID).locator("img")).toHaveAttribute(
+      "src",
+      base64(pictures.dark),
+      { timeout: 30_000 },
+    );
     await pressKey(open(page, NOTES_ID), "Enter");
     await expect(files(page)).toBeVisible({ timeout: 30_000 });
     await pressKey(files(page), "Enter");

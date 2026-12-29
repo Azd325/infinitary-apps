@@ -25,6 +25,7 @@ import { communityLists } from "./communityLists";
 import { type AddCounter, addsCounted } from "./listedCount";
 import { ListingFacts } from "./listingFacts";
 import { LISTINGS_URL, ListingIndex } from "./listingIndex";
+import { ListingPictures, PUBLIC_FILES_URL } from "./listingPictures";
 import { PluginInstaller, readTitle } from "./pluginInstaller";
 import type { PluginRecords } from "./pluginRecords";
 
@@ -108,9 +109,14 @@ export async function startHomePlugins({
     now: ticker.now,
     read: (listed) => added.read(listed),
   });
-  const facts = new ListingFacts({
-    dir: paths.listingFactsDir,
-    listUrl: sharing.listUrl ?? LISTINGS_URL,
+  const listUrl = sharing.listUrl ?? LISTINGS_URL;
+  const facts = new ListingFacts({ dir: paths.listingFactsDir, listUrl, now: ticker.now });
+  const listingPictures = new ListingPictures({
+    dir: paths.listingPicturesDir,
+    // The registry writes both files side by side.
+    detailsUrl: new URL("details.json", listUrl).href,
+    // A stand-in list stands in for the file host too, so an isolated run reaches nobody.
+    filesUrl: sharing.listUrl ? new URL("files/", listUrl).href : PUBLIC_FILES_URL,
     now: ticker.now,
   });
   // Install by talking (Phase A, A2a): the installer stages a plugin and
@@ -244,6 +250,7 @@ export async function startHomePlugins({
     listings: communityLists({
       listings,
       facts,
+      pictures: listingPictures,
       installer: pluginInstaller,
       records: pluginRecords,
       made: sharing.made,

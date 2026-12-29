@@ -153,6 +153,7 @@ No lleva cuenta, ID ni recuento, ni nada sobre ti, tu trabajo o lo que buscas.
 GitHub ve la dirección de internet de la que proviene, como cualquier sitio web.
 Cuando abres uno en la lista o pides agregarlo, sus archivos vienen del repositorio público de su autor en GitHub.
 Otros dos archivos junto a la lista, cuántas veces se agregó cada elemento y qué contiene cada manual, se leen de la misma manera.
+En **Comunidad**, la imagen de un panel también viene del repositorio de su autor cuando te desplazas hasta él, y el segundo de esos archivos dice además cuál es la imagen correcta.
 Cuando agregas uno con **Diagnósticos** activado, se le indica a Infinitary Labs cuál fue, con su ID público y nada más, para poder mostrar su total a todos.
 No se cuenta nada mientras **Diagnósticos** está desactivado, y un recuento que no llega se descarta.
 La tarjeta desde la que lo agregas dice cuándo se contará.

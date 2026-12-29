@@ -21,6 +21,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
 | administrator password | 管理者パスワード | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | 助言 | The Advise button: "助言". |
+| adviser (the model an Advise press asks) | 助言役 | On its finding card's Advice block. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
 | Allow for this task (secrets approval button) | このタスクで許可 | Lets any program in one task use the secret until the task closes. |

@@ -128,6 +128,8 @@
     "many": "{count} partes de cartão",
     "other": "{count} partes de cartão"
   },
+  "communityPictureMadeUp": "Dados inventados, como este painel os desenha.",
+  "communityPictureOf": "Imagem de {name}",
   "communityPlaceWords": "buscar, adicionar, explorar, outras pessoas",
   "communityReading": "Lendo a lista…",
   "communityReadingFiles": "Lendo os arquivos…",

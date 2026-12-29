@@ -137,6 +137,8 @@
     "many": "{count} části karty",
     "other": "{count} částí karet"
   },
+  "communityPictureMadeUp": "Vymyšlená data, jak je tento panel vykreslí.",
+  "communityPictureOf": "Obrázek: {name}",
   "communityPlaceWords": "najít, přidat, procházet, ostatní lidé",
   "communityReading": "Načítání seznamu…",
   "communityReadingFiles": "Načítání souborů…",

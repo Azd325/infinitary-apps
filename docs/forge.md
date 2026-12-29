@@ -1313,6 +1313,14 @@ The click sends exactly what was kept, through the same sign-in, after the same 
 The click's call takes nothing of the task's share, and goes in the last tenth too ("Sharing the calls that are left").
 The outcome is recorded on the ask: the host's status, nothing sent (a refusal or a missing sign-in), or unknown - a call that may have reached the host without an answer - which is never sent again.
 The crewmate hears it once (`write-answered`), with the host's answer within the gateway's caps, and the task's timeline keeps one line.
+The click takes the ask as a press of its own (`WriteAsk.untold`),
+so a stop while it is sent,
+or after its outcome is kept and before the crewmate hears,
+is told once at the next start,
+a kept outcome as it is and any other as unknown,
+and nothing is sent again (`CardWriteAsks.tellCutPresses`,
+docs/integrations.md);
+a share keeps the words it is finished under (`docs/listing-share.md`).
 A task's close drops its asks that were never sent.
 A crewmate on another computer asks the same way: its write and its card reach the home, which keeps the ask and sends it (protocol 5.0, `docs/contract.md`).
 

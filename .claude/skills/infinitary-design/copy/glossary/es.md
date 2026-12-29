@@ -22,6 +22,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | administrative template (Windows) | plantilla administrativa | Windows' own Spanish word; the Group Policy editor's folder is «Plantillas administrativas». |
 | administrator password | Contraseña de administrador | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | consejo | The Advise button: "Aconsejar". |
+| adviser (the model an Advise press asks) | asesor | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente con IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir para esta tarea | Lets any program in one task use the secret until the task closes. |

@@ -137,6 +137,8 @@
     "many": "{count} частей карточек",
     "other": "{count} части карточки"
   },
+  "communityPictureMadeUp": "Вымышленные данные, как их рисует эта панель.",
+  "communityPictureOf": "Изображение: {name}",
   "communityPlaceWords": "найти, добавить, обзор, другие люди",
   "communityReading": "Чтение списка…",
   "communityReadingFiles": "Чтение файлов…",

@@ -146,7 +146,7 @@ export const PHONE_PARTS = [
   { name: "cards-secret", test: "testSecretAskKeptFromPhone", photos: false },
   { name: "cards-secret-bring", test: "testSecretBringFromPhone", photos: false, devices: ["ipad"], why: "an iPad with a keyboard reaches a bring card's tick rows by Tab, ticks with Space and brings with Return" },
   // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
-  { name: "cards-drafts", test: "testCardDrafts", photos: false },
+  { name: "cards-drafts", test: "testCardDrafts", photos: false, devices: ["ipad"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the iPad's wide layout" },
   // A rule's run card: its rows drawn, a pick kept on its row when an earlier row leaves and cleared when its row's own
   // card changes, and Send my picks answering each row's own card (docs/automation.md, "A run's card").
   { name: "cards-run", test: "testRunCard", photos: false },

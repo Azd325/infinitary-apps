@@ -20,6 +20,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
 | administrator password | 관리자 암호 | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | 조언 | The Advise button: "조언". |
+| adviser (the model an Advise press asks) | 조언자 | On its finding card's Advice block. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
 | Allow for this task (secrets approval button) | 이 작업에 허용 | Lets any program in one task use the secret until the task closes. |

@@ -29,6 +29,7 @@ export function useFound(older: boolean) {
   const [answered, setAnswered] = useState(lastOpening);
   const [asking, setAsking] = useState(!older);
   const [failed, setFailed] = useState(false);
+  const [readings, setReadings] = useState(0);
   const asked = useRef(question);
   /** How many rows the person asked to see, which a later reading brings back. */
   const depth = useRef(LISTED_ROWS);
@@ -73,6 +74,7 @@ export function useFound(older: boolean) {
     // One that never answers is `look`'s to say, which asks the same computer next.
     await window.infinitary.listings.find({ ...asks(OPENING), read: "newest" }).catch(() => {});
     await look();
+    setReadings((count) => count + 1);
     if (mine === refreshing.current) setAsking(false);
   }, [older, look]);
 
@@ -124,6 +126,8 @@ export function useFound(older: boolean) {
     answered: landed ? lastOpening : answered,
     asking,
     failed,
+    /** How many times the public list was read again, after which a picture that could not be drawn may be. */
+    readings,
     ask,
     more,
     look,

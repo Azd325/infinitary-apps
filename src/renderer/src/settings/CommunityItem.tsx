@@ -25,6 +25,7 @@ import { LINE } from "./CommunityLists";
 import { refusalWords } from "./communityWords";
 import { crewReachWords } from "./crewReachWords";
 import { ListedSide, useListedStands } from "./ListedStands";
+import { PanelPicture } from "./PanelPicture";
 import { FileButtons, useFileReader } from "./RunbookFiles";
 import { ROW_GAP, SectionLabel } from "./settingRows";
 import type { Community } from "./useCommunity";
@@ -68,6 +69,7 @@ export function CommunityItem({
 }) {
   const { id, kind } = item;
   const [look, setLook] = useState<ListedLook | null>(null);
+  const [tries, setTries] = useState(0);
   const back = useRef<HTMLButtonElement>(null);
   const newest = useRef(0);
   const inFind = community.find.answered?.found.rows.find(
@@ -107,6 +109,7 @@ export function CommunityItem({
     // Try again goes as it is pressed, so its focus needs another place.
     if (back.current) focusWithRing(back.current);
     setLook(null);
+    setTries((count) => count + 1);
     void ask();
   };
   return (
@@ -149,6 +152,9 @@ export function CommunityItem({
         <p className="fm-item-line">
           <bdi>{row.description}</bdi>
         </p>
+      )}
+      {row?.kind === "panel" && !gone && (
+        <PanelPicture row={row} reading={community.find.readings + tries} whole />
       )}
       <div
         className="fm-item-part"

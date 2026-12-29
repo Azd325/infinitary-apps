@@ -21,6 +21,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | administrative template (Windows) | 系統管理範本 | Microsoft's own Taiwan name, as Group Policy's「系統管理範本」node shows it. |
 | administrator password | 管理員密碼 | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | 意見 | The Advise button: "徵求意見". |
+| adviser (the model an Advise press asks) | 顧問 | On its finding card's Advice block. |
 | agent plugins | 代理程式外掛 | Only the plugins turned on in the person's coding agent; a panel stays 面板, never 外掛. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 代理程式 | The same 代理程式 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任務中允許 | Lets any program in one task use the secret until the task closes. |

@@ -181,6 +181,8 @@ public struct PhoneSwipeCardState: Equatable, Sendable {
     public var requiredUnanswered: Bool
     public var carryHolds: Bool
     public var isSecretsApproval: Bool
+    /// An ended card that holds what the captain has not sent. A throw either way would close it and delete that.
+    public var unsentAnswers: Bool
 
     public init(
         canChange: Bool = true,
@@ -189,7 +191,8 @@ public struct PhoneSwipeCardState: Equatable, Sendable {
         showsBack: Bool = false,
         requiredUnanswered: Bool = false,
         carryHolds: Bool = false,
-        isSecretsApproval: Bool = false
+        isSecretsApproval: Bool = false,
+        unsentAnswers: Bool = false
     ) {
         self.canChange = canChange
         self.changing = changing
@@ -198,6 +201,7 @@ public struct PhoneSwipeCardState: Equatable, Sendable {
         self.requiredUnanswered = requiredUnanswered
         self.carryHolds = carryHolds
         self.isSecretsApproval = isSecretsApproval
+        self.unsentAnswers = unsentAnswers
     }
 }
 
@@ -302,6 +306,7 @@ public enum PhoneSwipeDecision {
 
         // Live note (no footer actions)
         if card.actions.isEmpty {
+            if state.unsentAnswers { return .resist(.takesATap) }
             switch side {
             case .towardMain:
                 guard let label = card.noteDone?.label else { return .resist(.takesATap) }

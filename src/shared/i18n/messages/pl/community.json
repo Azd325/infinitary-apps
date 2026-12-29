@@ -137,6 +137,8 @@
     "many": "{count} części kart",
     "other": "{count} części karty"
   },
+  "communityPictureMadeUp": "Zmyślone dane, tak jak rysuje je ten panel.",
+  "communityPictureOf": "Obraz: {name}",
   "communityPlaceWords": "znajdź, dodaj, przeglądaj, inni",
   "communityReading": "Odczytywanie listy…",
   "communityReadingFiles": "Odczytywanie plików…",

@@ -375,6 +375,9 @@ export class CrewToolHooks {
             ...this.sqlHooks(machine),
             ...this.knowledgeHooks(task, machine),
             ...this.panelToolHooks(task, personal),
+            ...(machine === LOCAL_MACHINE_ID && (personal || !record?.repoId)
+              ? this.panelPreviewHook(task)
+              : {}),
           }),
       ...this.forgeToolHooks(task),
       ...(reader ? this.readerIntegrationHooks(task) : this.taskCommandHooks(task, machine)),
@@ -996,6 +999,13 @@ export class CrewToolHooks {
         personal.capture({ id: input.id, taskId: task.id }, task.turn.stopOf(signal)),
       edits: (path) => personal.wrote(task.id, path),
     };
+  }
+
+  /** `capture_panel`'s made-up side, which a share uses (docs/listing-share.md, "A panel's pictures"). */
+  private panelPreviewHook(task: TaskRuntime): Pick<CrewmateSpec, "onPreviewPanel"> {
+    const draw = this.core.options.share?.previewPanel?.(task.id);
+    if (!draw) return {};
+    return { onPreviewPanel: (input, signal) => draw(input, task.turn.stopOf(signal)) };
   }
 
   /**

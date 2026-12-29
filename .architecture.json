@@ -220,7 +220,7 @@
     {
       "from": "main",
       "to": "renderer",
-      "why": "loads the window's page and the frame realm"
+      "why": "loads the window's page, a shared panel's preview page and the frame realm"
     },
     {
       "from": "main",

@@ -153,6 +153,7 @@ Nó không mang theo tài khoản, ID hay số đếm nào, cũng không có gì
 GitHub thấy địa chỉ internet nơi yêu cầu được gửi đi, như mọi trang web khác.
 Khi bạn mở một mục trong danh sách hoặc yêu cầu thêm mục đó, các tệp của nó đến từ kho công khai của tác giả trên GitHub.
 Hai tệp khác bên cạnh danh sách, số lần mỗi mục được thêm và những gì mỗi quy trình chứa, cũng được đọc theo cách đó.
+Trong **Cộng đồng**, hình ảnh của một bảng cũng đến từ kho của tác giả khi bạn cuộn tới bảng, và tệp thứ hai trong hai tệp đó cũng cho biết hình nào là đúng.
 Khi bạn thêm một mục lúc **Chẩn đoán** đang bật, Infinitary Labs được cho biết đó là mục nào, chỉ bằng ID công khai của nó, để hiển thị tổng số của mục đó cho mọi người.
 Không có gì được tính khi **Chẩn đoán** đang tắt, và một lượt tính không gửi đến được sẽ bị bỏ.
 Thẻ mà bạn dùng để thêm mục cho biết khi nào lượt thêm được tính.

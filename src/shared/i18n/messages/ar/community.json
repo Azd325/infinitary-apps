@@ -155,6 +155,8 @@
     "many": "{count} جزء بطاقة",
     "other": "{count} جزء بطاقة"
   },
+  "communityPictureMadeUp": "بيانات مختلقة كما ترسمها هذه اللوحة.",
+  "communityPictureOf": "صورة {name}",
   "communityPlaceWords": "بحث, إضافة, تصفح, أشخاص آخرون",
   "communityReading": "جارٍ قراءة القائمة…",
   "communityReadingFiles": "جارٍ قراءة ملفاته…",

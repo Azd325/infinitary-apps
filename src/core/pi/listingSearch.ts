@@ -87,8 +87,14 @@ const STALE = {
   unreadable: "This version of the app cannot read the newest list; this is the last reading.",
 } as const;
 
-/** The files' place is the add's own business, which takes an id alone. */
-function row({ folder: _folder, commit: _commit, adds, ...rest }: ListedRow): string {
+/** The files' place is the add's own business, which takes an id alone, and only a window draws the pictures. */
+function row({
+  folder: _folder,
+  commit: _commit,
+  pictures: _pictures,
+  adds,
+  ...rest
+}: ListedRow): string {
   return JSON.stringify({ ...rest, ...(adds ? { adds: addsOf(adds) } : {}) });
 }
 

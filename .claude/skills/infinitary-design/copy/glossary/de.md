@@ -21,6 +21,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
 | administrator password | Administratorpasswort | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | Rat | The Advise button: "Beraten". |
+| adviser (the model an Advise press asks) | Berater | On its finding card's Advice block. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |

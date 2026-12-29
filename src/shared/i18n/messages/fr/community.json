@@ -128,6 +128,8 @@
     "many": "{count} parties de carte",
     "other": "{count} parties de carte"
   },
+  "communityPictureMadeUp": "Données inventées, telles que ce panneau les dessine.",
+  "communityPictureOf": "Image de {name}",
   "communityPlaceWords": "rechercher, ajouter, parcourir, autres personnes",
   "communityReading": "Lecture de la liste…",
   "communityReadingFiles": "Lecture des fichiers…",

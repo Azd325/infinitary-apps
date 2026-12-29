@@ -20,6 +20,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | administrative template (Windows) | قالب إداري | Windows' own Arabic word; the Group Policy editor's folder is «القوالب الإدارية». |
 | administrator password | كلمة مرور المسؤول | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | مشورة | The Advise button: "مشورة". |
+| adviser (the model an Advise press asks) | مستشار | On its finding card's Advice block. |
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
 | Allow (secrets approval button) | «سماح» |  |

@@ -119,6 +119,8 @@
     "one": "{count} Kartenteil",
     "other": "{count} Kartenteile"
   },
+  "communityPictureMadeUp": "Erfundene Daten, wie dieses Panel sie zeichnet.",
+  "communityPictureOf": "Bild von {name}",
   "communityPlaceWords": "suchen, hinzufügen, stöbern, andere",
   "communityReading": "Die Liste wird gelesen …",
   "communityReadingFiles": "Die Dateien werden gelesen …",

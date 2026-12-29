@@ -85,6 +85,7 @@ Sete começam desativados, até os ativar: **Pull requests em lote**, **Comentá
   Leva factos sobre a app e o seu sistema, nunca os seus nomes, caminhos ou projetos.
 - **Partilhar**: prima **Partilhar** num painel ou manual que criou, ou peça ao seu imediato, e um tripulante prepara-o para que qualquer pessoa o possa adicionar.
   Um só cartão mostra todos os ficheiros e a ficha tal como ficarão públicos, e nada é enviado antes de premir **Partilhar publicamente**.
+  Um painel só é partilhado com duas imagens dele, uma escura e uma clara, que o Infinitary desenha com dados inventados; quando não as consegue desenhar, o cartão diz porquê e nada é partilhado.
 - **Arquitetura avançada**: mapeia as partes de um projeto e a forma como se ligam, e mostra o que uma alteração muda nesse mapa.
   É experimental.
 - **Verificação formal**: aplica-se quando uma alteração cria ou muda uma regra que tem de se cumprir em todos os casos, como quem pode fazer o quê ou por que ordem as coisas podem acontecer. Um tripulante verifica essa regra no código real do seu projeto com o método mais forte que sirva: uma prova, uma verificação de todas as ordens de eventos ou de todos os casos até um limite ou, em último caso, muitos casos gerados. O cartão de merge indica a regra, como foi verificada e o que ficou por verificar.

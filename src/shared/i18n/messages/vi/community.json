@@ -110,6 +110,8 @@
     "plural": "count",
     "other": "{count} thành phần thẻ"
   },
+  "communityPictureMadeUp": "Dữ liệu bịa ra, như bảng này vẽ.",
+  "communityPictureOf": "Hình của {name}",
   "communityPlaceWords": "tìm, thêm, duyệt, người khác",
   "communityReading": "Đang đọc danh sách…",
   "communityReadingFiles": "Đang đọc các tệp…",

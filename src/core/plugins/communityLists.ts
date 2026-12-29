@@ -4,6 +4,8 @@ import {
   type ListedAsk,
   type ListedFound,
   type ListedLook,
+  type ListedPictureAnswer,
+  type ListedPictureAsk,
   type ListedRow,
   type Listing,
   type ListingsView,
@@ -15,6 +17,7 @@ import type { ShareHost } from "../listings/shareCommand";
 import { gitSourceOf, judgeSource, limitsSources } from "./installSources";
 import type { ListedFacts, ListingFacts } from "./listingFacts";
 import type { ListingIndex } from "./listingIndex";
+import type { ListingPictures } from "./listingPictures";
 import { listedHistory, listedRow, moreBy, searchListed } from "./listingSearch";
 import type { PluginInstaller } from "./pluginInstaller";
 import type { PluginRecords } from "./pluginRecords";
@@ -33,6 +36,8 @@ export type CommunityLists = {
   /** The listings as last read, asking for nothing, or null when none ever were. */
   held: () => Promise<readonly Listing[] | null>;
   look: (id: string) => Promise<ListedLook>;
+  /** A listed panel's picture, or null for one its listing does not record or whose bytes do not match. */
+  picture: (ask: ListedPictureAsk) => Promise<ListedPictureAnswer>;
   add: (id: string) => Promise<ListedAddAnswer>;
   /** What the registry says of its items beside the list, as last read. */
   facts: () => Promise<ListedFacts>;
@@ -41,6 +46,7 @@ export type CommunityLists = {
 export function communityLists({
   listings,
   facts,
+  pictures,
   installer,
   records,
   made,
@@ -48,6 +54,7 @@ export function communityLists({
 }: {
   listings: Pick<ListingIndex, "view" | "keptView" | "held">;
   facts: Pick<ListingFacts, "refresh" | "held">;
+  pictures: Pick<ListingPictures, "refresh" | "recorded" | "read">;
   installer: Pick<PluginInstaller, "addListed" | "lookListed" | "holdsListed">;
   records: Pick<PluginRecords, "view">;
   /** The captain's own items and github.com sign-in, which say whose a listing is. */
@@ -69,7 +76,9 @@ export function communityLists({
     // Their folders are read from disk, so only for a row that could be one of them.
     const mayOwn = login !== undefined && listings.some((one) => sameLogin(one.author, login));
     const items = mayOwn ? await made.items() : [];
+    const recorded = await pictures.recorded();
     return listings.map((listing) => {
+      const shots = blocked(listing) ? [] : recorded(listing);
       const added = installer.holdsListed(listing);
       const update = added ? records.view(listing.id)?.update : undefined;
       return {
@@ -77,6 +86,16 @@ export function communityLists({
         ...of(listing),
         ...(added ? { added: true } : {}),
         ...(update === undefined ? {} : { update }),
+        ...(shots.length > 0
+          ? {
+              pictures: shots.map(({ theme, sha256, width, height }) => ({
+                theme,
+                sha256,
+                width,
+                height,
+              })),
+            }
+          : {}),
         ...(blocked(listing) ? { blocked: true } : {}),
         ...(items.some((item) => ownListing([listing], item, login)) ? { mine: true } : {}),
       };
@@ -96,6 +115,8 @@ export function communityLists({
       const [{ state, readAt, listings: all }] = await Promise.all([
         read === undefined ? listings.keptView() : listings.view(read === "newest"),
         read === undefined ? undefined : facts.refresh(read === "newest" ? "now" : "daily"),
+        // A window opening Find, which draws them; the first mate's daily read shows none.
+        read === "newest" ? pictures.refresh() : undefined,
       ]);
       const known = await facts.held();
       const { listings: page, ...found } = searchListed(all, ask, known.adds);
@@ -114,6 +135,12 @@ export function communityLists({
       if (!listing) return look;
       const [row, ...more] = await rowsOf([listing, ...moreBy(all, listing)], await facts.held());
       return row ? { ...look, about: { row, more, ...listedHistory(listing) } } : look;
+    },
+    async picture({ id, sha256 }) {
+      const listing = (await listings.held())?.find((one) => one.id === id);
+      // A place the organization does not allow is never reached, to look or to add.
+      if (!listing || blocks()(listing)) return { png: null };
+      return { png: (await pictures.read(listing, sha256))?.toString("base64") ?? null };
     },
     add: (id) => installer.addListed(id),
     facts: () => facts.held(),

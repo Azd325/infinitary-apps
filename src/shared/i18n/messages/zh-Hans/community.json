@@ -110,6 +110,8 @@
     "plural": "count",
     "other": "{count} 个卡片部件"
   },
+  "communityPictureMadeUp": "虚构数据，由此面板绘制。",
+  "communityPictureOf": "{name} 的图片",
   "communityPlaceWords": "查找, 添加, 浏览, 其他人",
   "communityReading": "正在读取列表…",
   "communityReadingFiles": "正在读取文件…",

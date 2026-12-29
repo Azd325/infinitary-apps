@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LISTING_WITHDRAWN_REASONS } from "./addedItems";
 import type { MineItem } from "./listingShare";
 import { newestListed } from "./newestListed";
+import { PANEL_PREVIEW_THEMES } from "./panelPreviewFiles";
 import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/storeRequest";
 
 /**
@@ -216,6 +217,31 @@ export const listedHoldsSchema = z.object({
 
 export type ListedHolds = z.infer<typeof listedHoldsSchema>;
 
+/** The most bytes a shared panel's picture holds, as the registry's check has it (scripts/registry/inside.mjs). */
+export const LISTED_PICTURE_BYTES_MAX = 300_000;
+
+const pictureHashSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** A shared panel's picture in one theme: the fingerprint the registry recorded and its size in pixels. */
+export const listedPictureSchema = z.object({
+  theme: z.enum(PANEL_PREVIEW_THEMES),
+  sha256: pictureHashSchema,
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+
+export type ListedPicture = z.infer<typeof listedPictureSchema>;
+
+/** Which picture a window asks for; the home answers one the list records for the item now. */
+export const listedPictureAskSchema = z.strictObject({ id, sha256: pictureHashSchema });
+
+export type ListedPictureAsk = z.infer<typeof listedPictureAskSchema>;
+
+/** The picture's PNG in base64, only when its bytes have that fingerprint; null when it cannot be shown. */
+export const listedPictureAnswerSchema = z.object({ png: z.string().nullable() });
+
+export type ListedPictureAnswer = z.infer<typeof listedPictureAnswerSchema>;
+
 /** One found item: its newest version alone, and how it stands with this home. */
 export const listedRowSchema = z.object({
   ...{ id, kind, name, description, author, repository, folder, license },
@@ -232,6 +258,8 @@ export const listedRowSchema = z.object({
   adds: listedAddsSchema.optional(),
   /** A runbook's contents at this version; absent until the registry has read them. */
   holds: listedHoldsSchema.optional(),
+  /** A panel's pictures at this version; absent when it has none, and from a home older than pictures. */
+  pictures: z.array(listedPictureSchema).optional(),
 });
 
 export type ListedRow = z.infer<typeof listedRowSchema>;
@@ -385,6 +413,8 @@ export type ListingsApi = {
   mine: () => Promise<MineItem[]>;
   /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
   look: (id: string) => Promise<ListedLook>;
+  /** A shared panel's picture; asked only for one its row names, which an older home's never does. */
+  picture: (ask: ListedPictureAsk) => Promise<ListedPictureAnswer>;
   /** Ask to add a listed item: its consent card comes up, as when asking the first mate. */
   add: (id: string) => Promise<ListedAddAnswer>;
 };

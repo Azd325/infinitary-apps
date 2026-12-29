@@ -6,8 +6,9 @@ import { z } from "zod";
 /**
  * One file of the public registry as this home keeps it: read from GitHub's plain file host with the same
  * request from every install, kept on disk so a start with no network still has it, and not sent again
- * while it has not changed. The list (./listingIndex.ts), and its add totals and contents (./listingFacts.ts),
- * are each one of these; this class is the one writer of the kept file.
+ * while it has not changed. The list (./listingIndex.ts), its add totals and contents (./listingFacts.ts)
+ * and what its pictures are (./listingPictures.ts) are each one of these; this class is the one writer
+ * of the kept file.
  */
 
 /** A person waits on some of these reads, so a silent network gives up soon. */
@@ -156,13 +157,16 @@ export async function writeWhole(file: string, bytes: string | Uint8Array): Prom
   }
 }
 
+export class AnswerTooBig extends Error {}
+
 /** The answer's bytes, given up on as soon as they pass `cap`. */
 export async function boundedBytes(response: Response, cap: number): Promise<Buffer> {
   const parts: Uint8Array[] = [];
   let bytes = 0;
   for await (const part of response.body ?? []) {
     bytes += part.byteLength;
-    if (bytes > cap) throw new Error("the answer is too big");
+    // i18n-exempt: a log line's words
+    if (bytes > cap) throw new AnswerTooBig("the answer is too big");
     parts.push(part);
   }
   return Buffer.concat(parts);

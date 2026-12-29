@@ -401,7 +401,7 @@ Measured on GitHub's Ubuntu 24.04 with Electron 43: the work mode with no displa
 So the work mode on Linux draws on a display of its own, as Orca's windowless mode does (`startOwnDisplay`, `src/main/ownDisplay.ts`):
 
 - **Before Chromium opens one.**
-  The main entry awaits it before the work mode loads (`prepareWorkMode`, `src/main/work.ts`), for each command that lives past Chromium's start (`join`, `run`, `update`, `remove`, `connect`); `version` and `status` end before Chromium draws anything and need none.
+  The entry awaits it before the work mode loads (`prepareWorkMode`, `src/main/work.ts`) for each command living past Chromium's start: `join`, `run`, `update`, `remove`, `connect`, `allow`, `end`.
 - **Xvfb, with a key of its own.**
   It starts Xvfb with no network listener, and an MIT-MAGIC-COOKIE-1 in `display.auth`, which only this user may read and which `XAUTHORITY` names; Xvfb with no key lets any user on the computer look at what it draws, and a task's browser there may hold a sign-in.
   The first work mode that finds no whole key there makes one, linked into place once written, and every later one on the folder uses it: the run, the controller the home's SSH connection starts and an update often start together, and a start that removed and re-created the key would fail on the file another start had just made, leaving that work mode running with nothing on stdout or in its work log, or replace the key another's Xvfb had loaded, so that work mode's next connections would be refused.
@@ -885,7 +885,7 @@ A process missing from the first reading that was born earlier, or whose birth c
 Processes that ended between the two readings are not counted.
 Resident bytes sum RSS, so shared pages can appear in more than one process; neither they nor held bytes are unique physical memory or the placement memory figure.
 A Mac reads its table with `ps`,
-each program's footprint from the kernel (`src/core/placed/macFootprints.ts`) and its graphics time from the chip's driver, in a process apart (`src/core/placed/graphicsReader.ts`),
+each program's footprint from the kernel (`src/core/placed/macFootprints.ts`) and its graphics time from the chip's driver, in a small program apart (`src/core/placed/graphicsReader.ts`),
 and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
 Linux starts no ps: one synchronous pass over `/proc` on a thread of its own reads each process's `stat`, `statm` and `cwd` link (`src/core/placed/linuxProcesses.ts`), so the pass takes as long as the files do, whatever the helper's main thread is doing; a read on the main thread would wait for a turn of that thread at every file, which on a busy helper stretches a listing of 800 processes to tens of seconds.
 It reads one file at a time, so a large process table cannot exhaust open file descriptors, and leaves out a process that exits during the pass or whose `stat` it cannot parse.

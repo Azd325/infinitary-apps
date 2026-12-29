@@ -174,6 +174,8 @@ data class PhoneSwipeCardState(
     val carryHolds: Boolean = false,
     /** The card is a Secrets approval this phone may answer. */
     val isSecretsApproval: Boolean = false,
+    /** An ended card that holds what the person has not sent. A throw either way would close it and delete that. */
+    val unsentAnswers: Boolean = false,
 )
 
 /**
@@ -256,6 +258,7 @@ object PhoneSwipeDecision {
             return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.Unavailable)
         }
         if (card.actions.isEmpty()) {
+            if (state.unsentAnswers) return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
             return when (side) {
                 PhoneSwipeSide.TowardMain -> {
                     val label = card.noteDoneLabel ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)

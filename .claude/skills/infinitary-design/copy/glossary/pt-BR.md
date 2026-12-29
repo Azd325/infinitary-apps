@@ -20,6 +20,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
 | administrator password | Senha de administrador | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | conselho | The Advise button: "Aconselhar". |
+| adviser (the model an Advise press asks) | conselheiro | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets any program in one task use the secret until the task closes. |

@@ -126,6 +126,7 @@ export const DESKTOP_SUITES = [
   "devices.spec.ts",
   "done-close.spec.ts",
   "effort-switch.spec.ts",
+  "ended-card-picks.spec.ts",
   "ended-with-task.spec.ts",
   "event-screen-offer.spec.ts",
   "external-merge.spec.ts",

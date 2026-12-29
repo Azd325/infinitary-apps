@@ -118,6 +118,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      # owed-items.mjs reads saved answers with this one package. It installs in
+      # a folder of its own: beside the checkout's package.json, npm resolves
+      # the whole project and stops with ERESOLVE.
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/toon" --no-save --no-package-lock --ignore-scripts @toon-format/toon@4.1.1
+          mkdir -p node_modules/@toon-format
+          cp -R "$RUNNER_TEMP/toon/node_modules/@toon-format/toon" node_modules/@toon-format/
       # Any run of the repository may upload an artifact by these names, an
       # outside pull request's included, so newest-artifact.mjs takes only one
       # that a run of the named workflow on main made.

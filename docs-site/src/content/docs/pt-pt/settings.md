@@ -185,6 +185,7 @@ A Comunidade tem quatro separadores e abre no último que usou, até fechar a ja
   Escreva em **Procurar um manual ou painel** para pesquisar nas duas listas, com os resultados mais próximos primeiro.
   **Ordem** põe primeiro os mais recentes, os mais adicionados ou os atualizados há menos tempo.
   Cada um, aqui, na respetiva página e em **Meus**, diz quantas vezes foi adicionado, ou que foram menos de 10.
+  Cada painel aparece com uma imagem dele, que o Infinitary desenha com dados inventados quando é partilhado.
   Prima um para abrir a página dele, que diz o que contém, lido dos próprios ficheiros: quando um manual é usado e por quem, as skills e todos os ficheiros, ou o que um painel lê, usa e altera.
   A página tem ainda as versões, a licença e o repositório, **Denunciar** e outros itens da mesma pessoa; o botão de voltar ou Esc leva-o de volta ao ponto da lista onde estava.
   **Adicionar** abre o mesmo cartão que um pedido ao seu imediato, e nada é adicionado até premir **Adicionar** nesse cartão.

@@ -25,6 +25,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
 | administrator password | Пароль администратора | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | совет | The Advise button: "Посоветовать". |
+| adviser (the model an Advise press asks) | советник | On its finding card's Advice block. |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | агент на базе ИИ | "ИИ-агенты" for AI agents in general. |
 | alias (another name a knowledge entry is found by) | синоним | "Другие названия: …" for "Also found as"; "псевдоним" reads as a pen name. |

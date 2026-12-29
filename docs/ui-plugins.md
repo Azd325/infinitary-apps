@@ -711,7 +711,7 @@ Four pieces:
 
 The compiler points every panel's host imports at `app-frame://lib/<file>`; the allowlist is the same for every source.
 `FramedPanelBody` is that frame for every panel; what the host knows about the captain's own that its code cannot say, such as background work it stopped, is the status mark beside the title (`FramedPanelStatus`; `docs/personal-panels.md`, "The status mark"), never a line above the frame.
-`capture_panel` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
+`capture_panel` with an `id` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
 
 The evidence: `tests/e2e/installed-panels.spec.ts` (an added panel drawn in its frame from its consented view), `tests/e2e/installed-panel-containment.spec.ts` (a hostile panel refused at every way out, and a runaway one torn down while its sibling draws), and `docs/live-prototype-security.md` ("The frame realm") for the review.
 

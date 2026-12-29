@@ -153,6 +153,7 @@ Ela não leva conta, ID nem contagem, nem nada sobre você, seu trabalho ou o qu
 O GitHub vê o endereço de internet de onde ela vem, como qualquer site.
 Quando você abre um item da lista ou pede para adicioná-lo, os arquivos vêm do repositório público do autor no GitHub.
 Outros dois arquivos ao lado da lista, quantas vezes cada item foi adicionado e o que cada manual contém, são lidos da mesma forma.
+Em **Comunidade**, a imagem de um painel também vem do repositório do autor quando você rola até ele, e o segundo desses arquivos também diz qual imagem é a certa.
 Quando você adiciona um item com o **Diagnóstico** ativado, a Infinitary Labs é informada de qual foi, pelo ID público dele e nada mais, para que o total possa ser mostrado a todos.
 Nada é contado enquanto o **Diagnóstico** está desativado, e uma contagem que não chega é descartada.
 O cartão pelo qual você adiciona o item diz quando ele será contado.

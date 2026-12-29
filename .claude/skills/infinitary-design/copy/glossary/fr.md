@@ -20,6 +20,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
 | administrator password | Mot de passe administrateur | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | conseil | The Advise button: "Conseiller". |
+| adviser (the model an Advise press asks) | conseiller | On its finding card's Advice block. |
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
 | Allow (secrets approval button) | « Autoriser » |  |

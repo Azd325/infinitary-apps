@@ -153,6 +153,7 @@ Elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous, votr
 GitHub voit l’adresse internet d’où elle vient, comme n’importe quel site web.
 Quand vous ouvrez un élément de la liste ou demandez de l’ajouter, ses fichiers viennent du dépôt public de son auteur sur GitHub.
 Deux autres fichiers à côté de la liste, le nombre d’ajouts de chaque élément et le contenu de chaque procédure, sont lus de la même façon.
+Dans **Communauté**, l’image d’un panneau vient aussi du dépôt de son auteur quand vous faites défiler jusqu’à lui, et le second de ces fichiers dit aussi quelle image est la bonne.
 Quand vous ajoutez un élément alors que **Diagnostics** est activé, Infinitary Labs apprend lequel, par son identifiant public et rien d’autre, afin d’en afficher le total à tout le monde.
 Rien n’est compté quand **Diagnostics** est désactivé, et un décompte qui n’arrive pas est abandonné.
 La carte depuis laquelle vous l’ajoutez précise quand il sera compté.

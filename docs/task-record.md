@@ -1048,7 +1048,11 @@ A task's cards leave with it, so a close can take down a question nobody answere
   Its `data.lostQuestion` holds the card's id, title and choices, and compaction keeps it.
   Activity words it from the catalog (`recordNoteQuestionLost`).
 - **What stays in front of the captain.**
-  A question they had seen stays on the stack, marked ended with what ended it, until they close it (`docs/card-authoring.md`, "A question its task's close took down").
+  A question they had seen stays on the stack,
+  marked ended with what ended it,
+  until they close it,
+  and so does any crew card holding something they entered and never sent (`docs/card-authoring.md`,
+  "A question its task's close took down").
 - **What the first mate is told.**
   The answers of `settle_task`,
   `interrupt_crewmate` cancel and `update_task drop`,

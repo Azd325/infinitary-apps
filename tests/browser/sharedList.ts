@@ -29,6 +29,8 @@ export type SharedList = {
   /** Each item's adds, or null when no totals were ever read; absent, a home older than orders. */
   adds?: Record<string, ListedAdds> | null;
   holds?: Record<string, ListedHolds>;
+  /** The pictures the registry records for a panel. */
+  pictures?: Record<string, NonNullable<ListedRow["pictures"]>>;
 };
 
 /**
@@ -66,10 +68,12 @@ export function aboutIn(list: SharedList, id: string): ListedAbout {
 
 function rowIn(list: SharedList, one: Listing): ListedRow {
   const has = (ids: string[] | undefined) => ids?.includes(one.id) ?? false;
+  const pictures = list.pictures?.[one.id];
   return {
     ...listedRow(one),
     ...(list.adds ? { adds: list.adds[one.id] ?? { total: 0, month: 0 } } : {}),
     ...(list.holds?.[one.id] ? { holds: list.holds[one.id] } : {}),
+    ...(pictures ? { pictures } : {}),
     ...(has(list.added) || has(list.behind) ? { added: true } : {}),
     ...(has(list.blocked) ? { blocked: true } : {}),
     ...(has(list.mine) ? { mine: true } : {}),

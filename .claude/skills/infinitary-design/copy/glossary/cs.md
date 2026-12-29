@@ -28,6 +28,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | administrative template (Windows) | šablona pro správu | Windows' own Czech word; the Group Policy editor's folder is „Šablony pro správu“. |
 | administrator password | Heslo správce | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | rada | The Advise button: "Poradit". |
+| adviser (the model an Advise press asks) | poradce | On its finding card's Advice block. |
 | agent plugins | pluginy agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent s umělou inteligencí | "agenti AI" for AI agents in general. |
 | Allow (secrets approval button) | „Povolit“ |  |

@@ -193,6 +193,10 @@ GitHub sees the address it comes from; nothing reaches a service of ours, and no
 `adds.json` and `details.json` beside the list are asked for in the same way, the same two files for every install (`docs/personal-panels.md`, "How many adds").
 `src/core/plugins/listingIndex.test.ts` and `src/core/plugins/listingFacts.test.ts` hold the requests to that.
 
+Opening Community also asks for the pictures of the panels scrolled to, which `details.json` records,
+each a plain GET with the one `User-Agent` to its author's public repository on GitHub's file host.
+Every install sends the same request for a picture, and a kept one is not asked for again (`docs/personal-panels.md`, "A panel's picture").
+
 ### The add count
 
 The person chose Infinitary Labs' own counter over GitHub's download counts, and chose that Diagnostics off means nothing is counted (INF-19745's approved plan, questions 3 and 4).

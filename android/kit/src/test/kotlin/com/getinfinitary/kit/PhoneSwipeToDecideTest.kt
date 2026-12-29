@@ -156,6 +156,17 @@ class PhoneSwipeToDecideTest {
         assertEquals(PhoneSwipeOutcome.PutAside, PhoneSwipeDecision.resolve(note, other, PhoneSwipeCardState()))
     }
 
+    /**
+     * Intent (docs/card-authoring.md, "What you left on a card that ended"): what the person left unsent goes only when they
+     * send it or press Close, so no throw closes the card over it.
+     */
+    @Test fun anEndedCardHoldingUnsentAnswersTakesNoThrow() {
+        val ended = card(noteDone = "Close")
+        val stays = PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
+        assertEquals(stays, PhoneSwipeDecision.resolve(ended, main, PhoneSwipeCardState(unsentAnswers = true)))
+        assertEquals(stays, PhoneSwipeDecision.resolve(ended, other, PhoneSwipeCardState(unsentAnswers = true)))
+    }
+
     /** INF-14156: a note's button takes no press until its body draws, so a throw toward it waits too and says why. */
     @Test fun aNoteThrowWaitsForItsBody() {
         val note = card(noteDone = "Got it")

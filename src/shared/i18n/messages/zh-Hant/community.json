@@ -110,6 +110,8 @@
     "plural": "count",
     "other": "{count} 個卡片元件"
   },
+  "communityPictureMadeUp": "虛構資料，由此面板繪製。",
+  "communityPictureOf": "{name} 的圖片",
   "communityPlaceWords": "尋找, 新增, 瀏覽, 其他人",
   "communityReading": "正在讀取清單…",
   "communityReadingFiles": "正在讀取檔案…",

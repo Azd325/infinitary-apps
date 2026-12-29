@@ -153,6 +153,7 @@ It carries no account, no ID and no count, and nothing about you, your work or w
 GitHub sees the internet address it comes from, as any website does.
 When you open one in the list or ask to add it, its files come from its author's public repository on GitHub.
 Two more files beside the list, how often each one was added and what each runbook holds, are read the same way.
+In **Community**, a panel's picture comes from its author's repository too, as you scroll to it, and the second of those files also says which picture is the right one.
 When you add one while **Diagnostics** is on, Infinitary Labs is told which one it was, by its public ID and nothing else, so that its total can be shown to everyone.
 Nothing is counted while **Diagnostics** is off, and a count that does not get through is dropped.
 The card you add it from says when it will be counted.

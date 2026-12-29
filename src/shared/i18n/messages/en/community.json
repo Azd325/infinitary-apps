@@ -119,6 +119,8 @@
     "one": "{count} card part",
     "other": "{count} card parts"
   },
+  "communityPictureMadeUp": "Made-up data, as this panel draws it.",
+  "communityPictureOf": "Picture of {name}",
   "communityPlaceWords": "find, add, browse, other people",
   "communityReading": "Reading the list…",
   "communityReadingFiles": "Reading its files…",

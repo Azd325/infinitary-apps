@@ -16,7 +16,7 @@ Find always opens on "Newest"; the menu goes when neither kind holds more than o
 **The lists.**
 Under All, runbooks then panels, each a `SectionLabel` over six rows at most: "Newest runbooks" and "Newest panels", and with words "Runbooks" and "Panels", best match first.
 Another order says so in their place: "Most added runbooks", "Recently updated panels".
-Each row is its own `SettingRow` box, `ROW_GAP` apart.
+Each runbook is a row, its own `SettingRow` box, `ROW_GAP` apart; panels are a grid of tiles.
 A list with more ends in a ghost `sm` Button that says its total, "Show all 2,140 runbooks", which chooses that kind's pill and moves focus to it.
 One kind is one list twenty rows at a time, headed "2,140 runbooks, newest first", "31 runbooks, best match first" or "2,140 runbooks, most added first"; its last button, "Show 20 more", says how many it adds and moves focus to the first new one.
 With words, a list with no match goes; when nothing is left, one quiet line says "Nothing shared matches “{words}”.", or "No runbooks match “{words}”." for one kind.
@@ -30,13 +30,19 @@ An added item with a newer version listed offers a primary `sm` Button "Update" 
 Why an Add was refused shows under the row as every Settings row shows an error.
 The chevron points at the item's page and never turns.
 
+**A panel's tile.**
+The same box as a row, `ROW_GAP` apart, three across the settings column and two in the smallest window, never under 256 px wide.
+One button holds the panel's picture, edge to edge from its top in a 4:3 space, on `--bg-0` where a short one ends, with a `--line-1` hairline under it, then the name, author and version and the line as a row says them; Under it the item's adds stand quiet at `--text-sm` at one end and Add, Update or the quiet word at the other.
+The picture is the one for the window's theme, and nothing marks it as still being read.
+With no picture, the same space is `--bg-2` with the panel's name at `--text-sm` / `--fg-3`: no icon, no words about why.
+
 **An item's page.**
 It takes the whole section's place, the tab strip included; Back and Esc return to the row, the scroll and the words typed.
 Top to bottom, on the section's own ground:
 
 1. A quiet button, a 12 px chevron-left and the tab's name, named "Back to Find"; the page opens with focus on it.
 2. The name at `--text-lg` / 500 over "by {author}", with the row's adds and its Add, Update or quiet word at the other end.
-3. The item's line at `--text-base`.
+3. The item's line at `--text-base`, then a panel's whole picture at the rail's 320 px with a `--line-1` border and `--radius-m`, over the quiet line "Made-up data, as this panel draws it."
 4. "What is in it", then "About", each a `SectionLabel` over one `SettingRow` box holding a two-column list of quiet labels and values, `--space-3` between rows; the label column is at most 168 px.
 5. "More by {author}", a plain list with no box: each item's name at 500, then its line, the first six with a ghost "Show all" after.
 
