@@ -46,7 +46,7 @@
   "settingsAddProjectPrivate": "· privado",
   "settingsAddProjectReading": "A ler os seus repositórios...",
   "settingsAddProjectSignIn": "Iniciar sessão no {host}",
-  "settingsAddProjectSomeAccountsUnconfirmed": "{project} adicionado. Não foi possível confirmar o acesso de {accounts}. Verifique Usar em em Definições → Inteligência.",
+  "settingsAddProjectSomeAccountsUnconfirmed": "{project} adicionado. Não foi possível confirmar o acesso de {accounts}. Verifique “Usar em” em Definições → Inteligência.",
   "settingsAddProjectStart": "Iniciar projeto",
   "settingsAddProjectStartedGit": "O git foi iniciado nesta pasta com um primeiro commit vazio.",
   "settingsAddProjectTaskKey": "Chave das tarefas",

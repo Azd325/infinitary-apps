@@ -187,4 +187,4 @@ O cartão desaparece de todas as janelas assim que os Segredos abrirem.
   O macOS pergunta no ecrã desse Mac, e a tarefa indica a pergunta.
   Veja [O macOS pergunta sobre ficheiros ou pastas](/pt-pt/troubleshooting/#macos-asks-about-files-or-folders).
 
-Veja também [Os seus outros computadores](/pt-pt/your-other-computers/) e [Reresolução de problemas](/pt-pt/troubleshooting/).
+Veja também [Os seus outros computadores](/pt-pt/your-other-computers/) e [Resolução de problemas](/pt-pt/troubleshooting/).

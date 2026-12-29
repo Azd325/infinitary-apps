@@ -1,5 +1,5 @@
 ---
-title: Reresolução de problemas
+title: Resolução de problemas
 description: Problemas comuns no Infinitary, as palavras que a app mostra para cada um e o que fazer.
 ---
 

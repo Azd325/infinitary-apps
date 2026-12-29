@@ -12,14 +12,14 @@ Também pode pedir ao seu imediato que mude uma definição por si, como “muda
 Quando um cartão lhe pede que mude uma definição, o botão indica onde essa definição está, como **Definições › Integrações › Comando do Infinitary**, quando para o ponteiro sobre ele ou chega a ele com Tab.
 Ao premi-lo, essa secção abre com a definição à vista e o controlo pronto a usar, e mudá-la continua a ser uma escolha sua.
 
-Para encontrar uma definição pelas palavras, escreva em **Procurar uma definição**, no topo da lista de secções, ou prima ⌘K (Ctrl+K no Linux e no Windows) e escreva aí.
+Para encontrar uma definição pelas palavras, escreva em **Procurar definição**, no topo da lista de secções, ou prima ⌘K (Ctrl+K no Linux e no Windows) e escreva aí.
 Palavras como caixa de entrada, tema ou gastos encontram a definição mesmo quando o nome não as inclui. Escolha uma com as setas e prima Enter para a abrir como faz o botão de um cartão.
 
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="A pesquisa de comandos depois de escrever inbox: um grupo Definições lista Comando do Infinitary, com a secção a que pertence, Integrações, na linha de baixo. Por cima aparece um comando da janela cujas palavras incluem inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="A pesquisa de comandos depois de escrever inbox: um grupo Definições lista Comando do Infinitary, com a secção a que pertence, Integrações, na linha de baixo. Por cima aparece um comando da janela cujas palavras incluem inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="As Definições abertas em Geral: as secções à esquerda em três grupos, de Geral a Observar, com o campo Procurar uma definição por cima, e ao lado as definições de Geral em linhas curtas." width="1280" height="920" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="As Definições abertas em Geral: as secções à esquerda em três grupos, de Geral a Observar, com o campo Procurar uma definição por cima, e ao lado as definições de Geral em linhas curtas." width="1280" height="920" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="As Definições abertas em Geral: as secções à esquerda em três grupos, de Geral a Observar, com o campo Procurar definição por cima, e ao lado as definições de Geral em linhas curtas." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="As Definições abertas em Geral: as secções à esquerda em três grupos, de Geral a Observar, com o campo Procurar definição por cima, e ao lado as definições de Geral em linhas curtas." width="1280" height="920" />
 
 ## As secções {#the-sections}
 
@@ -119,7 +119,7 @@ Nada do que lá está pode ser alterado na app; consulte [Gerir o Infinitary na 
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome dado pelos seus autores, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   A linha mostra alguns; prima **Mostrar todos os 15 temas** para ver os restantes.
   Uma escolha muda logo as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
-  Para criar um tema seu, descreva-o ao seu imediato, como “um terminal verde antigo”: ele guarda o tema em **Seus** e aplica-o logo, e o Infinitary mantém todas as cores fáceis de ler.
+  Para criar um tema seu, descreva-o ao seu imediato, como “um terminal verde antigo”: ele guarda o tema em **Os seus** e aplica-o logo, e o Infinitary mantém todas as cores fáceis de ler.
   Um tema seu também pode mudar o aspeto do Infinitary: peça cantos retos, linhas mais fortes, nenhum brilho, texto mais branco nos cartões ou uma barra de deslocamento mais larga.
   **Descrever o seu** começa essa mensagem, e **Remover** retira o tema seu que está a usar.
   Os seus temas estão em todos os computadores, por isso **Remover** retira um de todos eles, e um computador que o estivesse a usar volta a **Escuro** ou **Claro**.

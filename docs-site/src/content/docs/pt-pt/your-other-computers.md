@@ -419,4 +419,4 @@ Enquanto o Tailscale integrado estiver ativado, o computador aparece na sua rede
 
 O Tailscale vê apenas que o computador está online na sua rede Tailscale e retransmite pacotes WireGuard encriptados quando a ligação direta não é possível. Nunca vê as suas tarefas, mensagens, ficheiros ou chaves, e o envio de registos do Tailscale é excluído na compilação.
 
-Veja também [iPhone e iPad](/pt-pt/iphone-and-ipad/) e [Reresolução de problemas](/pt-pt/troubleshooting/).
+Veja também [iPhone e iPad](/pt-pt/iphone-and-ipad/) e [Resolução de problemas](/pt-pt/troubleshooting/).

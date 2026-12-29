@@ -189,7 +189,7 @@ Veja [Cartões e decisões](/pt-pt/cards-and-decisions/#notes-and-decisions).
 
 Diz-se de um computador ou telemóvel que o Infinitary não consegue alcançar neste momento, como um em repouso, um com o Infinitary fechado ou um noutra rede.
 O trabalho que precisa dele espera até ele voltar.
-Veja [Reresolução de problemas](/pt-pt/troubleshooting/#another-computer-is-out-of-reach).
+Veja [Resolução de problemas](/pt-pt/troubleshooting/#another-computer-is-out-of-reach).
 
 ## P {#p}
 
