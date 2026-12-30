@@ -41,6 +41,7 @@ import {
   storyBodies,
 } from "./placedStoryMedia";
 import type { PlacedTasks } from "./placedTasks";
+import type { WorkingCopies } from "./workingCopies";
 
 /**
  * What a crewmate's tools and commands ask of its home from a computer that
@@ -73,6 +74,7 @@ export type ToolCallbackOptions = {
   typefaceProbe?: TypefaceProbe;
   homeVersion?: () => string | null;
   homeChanges?: () => readonly string[] | null;
+  copies?: Pick<WorkingCopies, "createdBranches">;
 };
 
 /** A follow-up's issue and start, which only the home's own unsafe data reader may give (`followup-build-rows.md`). */
@@ -131,8 +133,10 @@ const STORY_SECTIONS = contractChange("story-sections");
 /** A story's map packed with brotli (`story-map-packing.md`). */
 const STORY_MAP_PACKING = contractChange("story-map-packing");
 const STORY_SQUASH_TEXT = contractChange("story-squash-text");
-/** A story marked as written in the short form (`short-story.md`). */
+/** A story marked as written in the retired six-field form (`short-story.md`). */
 const SHORT_STORY = contractChange("short-story");
+/** A story whose base the app measured (`story-base-measured.md`). */
+const STORY_BASE_MEASURED = contractChange("story-base-measured");
 
 /** Several check requests on one card (`check-list-card.md`). */
 const CHECK_LIST_CARD = contractChange("check-list-card");
@@ -149,8 +153,8 @@ const OLDER_HOME_PART_KINDS: readonly (string | undefined)[] = [undefined, "impl
 
 /**
  * The story as its home reads it: an older home's strict schema refuses a
- * kind on a file, a map's packing and the short form's mark, so they go as
- * that home reads them.
+ * kind on a file, a map's packing and either mark, so they go as that home
+ * reads them.
  */
 function storyForHome<Story extends StagedChangePresentation | undefined>(
   story: Story,
@@ -161,9 +165,11 @@ function storyForHome<Story extends StagedChangePresentation | undefined>(
   const views = listsChange(homeChanges, STORY_MAP_PACKING)
     ? {}
     : { views: viewsForOlderHome(story.views) };
-  const { brief, ...rest } = story;
+  const { brief, baseMeasured, ...rest } = story;
   const short = brief && listsChange(homeChanges, SHORT_STORY) ? { brief } : {};
-  return { ...rest, ...short, ...files, ...views } as Story;
+  const measured =
+    baseMeasured && listsChange(homeChanges, STORY_BASE_MEASURED) ? { baseMeasured } : {};
+  return { ...rest, ...short, ...measured, ...files, ...views } as Story;
 }
 
 /**
@@ -566,7 +572,9 @@ export function toolCallbacks(
       : {}),
     onReadWorkflow: (input, signal) => {
       const [runId, ...more] = [input.runId].flat();
-      const read = { ...input, runId: runId as number };
+      // An older home's request schema drops `created`, as it drops any field it does not know.
+      const created = options.copies?.createdBranches(asks.task) ?? [];
+      const read = { ...input, runId: runId as number, created };
       if (more.length === 0) return words("inf:work:read-workflow", [read], signal);
       // An older home drops the other runs and would answer the first alone.
       if (!listsChange(options.homeChanges?.() ?? null, READ_MANY_RUNS))

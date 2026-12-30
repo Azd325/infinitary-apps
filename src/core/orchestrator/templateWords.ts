@@ -71,6 +71,6 @@ export async function templateWords(
     ? `The project has a ${change} template at the story's base, filled in by default: ${JSON.stringify(byDefault)}.${named ? ` Others to choose from: ${named}.` : ""}`
     : `The project has ${change} templates at the story's base to choose from, none filled in by default: ${named}.`;
   // i18n-exempt: served to the crewmate in prepare_change's answer
-  const words = `${which} Where the story's own headings do not answer its questions, the answers go in the full story's projectText before the first publication (a short story has none); after it, change them with ${appTool("open_change")} around.`;
+  const words = `${which} Where the story's own headings do not answer its questions, the answers go in the story's projectText before the first publication; after it, change them with ${appTool("open_change")} around.`;
   return { present: true, words };
 }

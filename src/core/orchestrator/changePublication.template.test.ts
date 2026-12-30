@@ -90,7 +90,7 @@ describe("a prepared story names the project's pull request template", () => {
     const { said, revision } = await prepare();
     expect(revision).toBe(1);
     expect(said).toContain(
-      'The project has a pull request template at the story\'s base, filled in by default: ".github/pull_request_template.md". Others to choose from: ".github/PULL_REQUEST_TEMPLATE/release.md". Where the story\'s own headings do not answer its questions, the answers go in the full story\'s projectText before the first publication',
+      'The project has a pull request template at the story\'s base, filled in by default: ".github/pull_request_template.md". Others to choose from: ".github/PULL_REQUEST_TEMPLATE/release.md". Where the story\'s own headings do not answer its questions, the answers go in the story\'s projectText before the first publication',
     );
     expect(said).not.toContain("docs/pull_request_template.md");
   });
@@ -153,11 +153,10 @@ describe("a prepared story names the project's pull request template", () => {
     );
   });
 
-  it("names the template on the short story route, which has no projectText of its own", async () => {
+  it("names the template on the brief route kept for work already running", async () => {
     const { walk, story } = await project([".github/pull_request_template.md"]);
     const { did } = await walk({ ...story, brief: true });
     expect(did.join("\n")).toContain("pull request template");
-    expect(did.join("\n")).toContain("a short story has none");
   });
 
   it("names the template where show_merge_card reuses a story saved before its first publication", async () => {

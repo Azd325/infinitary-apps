@@ -12,7 +12,7 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 // page's readers); Settings opens on a press, so its sheet is no part's launch path.
 const SETTINGS = [
   "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "settings-pages",
-  "settings-community", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
+  "settings-community", "settings-items", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
 ];
 const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // The launch path: what every part builds, signs, starts and draws from launch through joining to Home's first card,
@@ -43,6 +43,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneConversation.swift",
     // Which newest message the revert icon and Edit may name on every part's strip (MessageComposer.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTakeBack.swift",
+    // Interrupt in every part's message box, and the turn it names (MessageComposer.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneInterrupt.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneFirstmateTurn.swift",
     "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/include/tailscale.h",
     "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/shim.c",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTailscale.swift",
@@ -257,7 +260,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // An open question's hold on a card that loses room, at a large text size in the swipe part.
   { parts: ["cards-swipe"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneQuestionHold.swift"] },
   // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
-  { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
+  { parts: ["cards-stack", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
   // The typeface the test home holds to keep a body undrawn, in the swipe part's late cards and the new cards walk.
   { parts: ["cards-swipe", "cards-new"], files: ["tests/helpers/phoneLateFontCards.ts"] },
   // INF-6865 and INF-18817: the cards-revised-scroll part's long card and approval card on the test home.
@@ -465,6 +468,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   { parts: family("settings"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneAutomationPage.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCommunityItemPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCommunityPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneIntelligencePage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneProjectsPage.swift",
@@ -491,6 +495,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: [...family("talk"), "tasks-rest", ...family("task"), "big-home"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneAsks.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
+    // A long list's short sentence and the rows it opens to, as the record draws them.
+    "ios/Infinitary/InfinitaryApp/PhoneNamedLines.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneNamedLine.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneAskList.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",
@@ -550,7 +557,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["move-reach"], files: ["ios/Infinitary/InfinitaryApp/PhoneAddressSheet.swift"] },
   { parts: ["join-read", "talk-drafts", "cards-media", "talk-compose"], files: ["ios/Infinitary/InfinitaryApp/PhoneCallViews.swift"] },
   { parts: ["keyboard-pinned", "keyboard-scrolling"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardNotes.swift"] },
-  { parts: ["join-activity", "cards-merge", "scene-drift", "call", "talk-compose"], files: [
+  { parts: ["join-activity", "cards-stack", "scene-drift", "call", "talk-compose"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneCharacter.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCrewScene.swift",
   ] },

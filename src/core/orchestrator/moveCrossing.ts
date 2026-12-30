@@ -338,7 +338,7 @@ export const MOVE_CROSSING = {
         "they stay in the task's folder on the first mate's computer and run at the task's close, but for those registered in a container, which run in it before the old copy's retire destroys it",
       told: "the stops you registered there, which run at your task's close",
       toldInContainer:
-        "the stops you registered there, which run at your task's close, or in your container there before it goes",
+        "the stops you registered there, which run at your task's close, or in your container or virtual machine there before it goes",
     },
     away: {
       ends: "the close of the kept copy runs them once that computer is back",
@@ -668,4 +668,6 @@ export const NOT_A_TASK_STORE = {
   "home-arriving": "a moving first mate's own files, not a task's",
   downloads: "a folder inside a task's evidence, which crosses whole",
   standby: "a kept copy of the first mate's record, not a task's",
+  "first-mate-left":
+    "what a moved first mate's closes could not stop, kept for that computer's own cleanup look, since it runs there whichever computer the task is on",
 } as const satisfies Record<string, string>;

@@ -320,7 +320,9 @@ one this phone has not shown at rest,
 and else the next one in the stack,
 `PhoneSwipeFlights` cancels a throw that lands after Undo or a turn,
 and `PhoneSwipeWait` names why a card cannot take a press yet.
-A sideways throw on the shown card leans it up to 8 degrees about its foot and decides past 40% of the card's width (160 dp at most) or after a flick of 800 dp a second with 10% travel; the bookmark tab behind the card names the choice on the edge the card moves away from.
+A sideways throw on the shown card leans it up to 8 degrees about its foot and decides past 30% of the card's width (120 dp at most,
+after the 10 dp that move nothing) or after a flick of 800 dp a second with 10% travel;
+the bookmark tab behind the card names the choice on the edge the card moves away from.
 Toward the main choice presses the card's default or a note's one button; the other way puts a note aside, presses a lone other choice that is not a danger one, or opens a menu of the other choices, danger ones first in red, the card's no last, whose rows wake 300 ms after the throw.
 A throw alone never presses a danger choice, one that must happen on the computer, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, its reason shows in a pill at the deck's top and the card returns, stepping to the unanswered question; on the other side the menu opens.
 Before the card's body draws, a throw toward its choices or a note's one button resists with still loading in the pill, as their taps wait ("Home").
@@ -702,7 +704,11 @@ Each of the computer's Google accounts is its own row, with the iPhone's Add ano
 
 The computer's page in Settings shows Infinitary on the computer, with where its update stands, Update as the main button, Check for updates beside it where the computer answers one, and Update later; the line under the message box shows the same words while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
 Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
-While the computer saves work, the line counts the running tasks it waits for, and the row keeps their names closed under Running tasks in the same box (`HomeUpdateNames`).
+While the update waits for words typed or dictated at the computer,
+the line says so;
+while the computer saves work,
+it counts the running tasks it waits for,
+and the row keeps their names closed under Running tasks in the same box (`HomeUpdateNames`).
 
 ### Card alerts
 
@@ -863,7 +869,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+Alt+U | Mute or unmute yourself during a call |
 | Ctrl+backslash | Turn the shown card over to its thread, or back to its face |
 | Ctrl+Z on Home | Undo a choice Swipe to decide holds |
-| Ctrl+C in the Crewmate tab | Stop |
+| Ctrl+C | Stop in the Crewmate tab, and Interrupt in the message box with nothing selected (`docs/android/interrupt.md`) |
 | Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |
 | Left and right arrows on a Settings page's choice | Step the choice, such as Usage's period or a project's rigor |
@@ -871,7 +877,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+[ | Back: from a task's record to Tasks, from a record over Home, and from a Settings page to its list |
 | Escape | Close the record or the sheet on top; with a record's drop question open, Cancel |
 
-The Meta key works in place of Ctrl, except for Stop, and every control is reached with Tab and pressed with Enter or Space.
+The Meta key works in place of Ctrl, except for Stop and Interrupt, and every control is reached with Tab and pressed with Enter or Space.
 One table holds each command's keys and words (`PhoneKeyCommand`, `PhoneKeyCommands.kt`): the workspace matches presses against it, and the activity gives Android's own shortcut list, which Meta+/ or a keyboard's shortcut key opens, the same rows in the app's language (`onProvideKeyboardShortcuts`).
 A command never takes a key a text field needs: the new chords all hold Ctrl with Shift or Alt, which no field types, and Ctrl+Z stays the field's own undo while a field holds the focus.
 Tab leaves a field of several lines, such as a card's reply on its face or back, a note's comment, the message box or the Steer box, for the next control rather than typing a tab, and Shift+Tab leaves it for the one before (`TabLeavesField.kt`).
@@ -980,7 +986,10 @@ No paid cloud phone lab runs; adding one waits for a new answer from the captain
 
 1. **Logic tests** run on the JVM and replay the iPhone kit's fixtures and the Android outputs of the phone generators, on every Android change.
 2. **Screen pictures** are taken with Roborazzi in light and dark, in Arabic, at 200% font size, and at compact, wide and folded sizes, on every Android change; they are the before and after pictures each changed view needs (`docs/testing.md`, "Capturing pictures of a change").
-3. **Emulator journeys** drive whole flows with Compose UI tests against a disposable desktop home launched through `tests/e2e/launch.ts`, on request, dealt into jobs by the parts a change reaches.
+3. **Emulator journeys** drive whole flows with Compose UI tests against a disposable desktop home launched through `tests/e2e/launch.ts`,
+   on request,
+   dealt into jobs by the parts a change reaches;
+   before every upload one of them also joins a computer on each of Android 10 through 15 (`docs/android/older-versions.md`).
 4. **The release launch check** installs the release bundle, shrunk and renamed by R8 as Play's is, on an emulator, walks the sample's first steps and holds that the app keeps running, wherever the journeys run and before every upload (`docs/android-build.md`, "The release launch check").
 5. **Emulator tiers** stand in for a low, mid, high, foldable and tablet phone by memory, screen size and refresh rate, run the tablet's journeys and fold the foldable, and hold the crew scene to a frame budget; an emulator draws with neither a real phone's graphics driver nor its heat, so a pass catches regressions, not every phone's behavior ("The emulator tiers").
 6. **Play's pre-launch report** installs every uploaded build on Google's own phones and reports crashes, ANRs, accessibility warnings and screenshots.
@@ -1057,7 +1066,7 @@ An upload whose outcome is unknown is never sent again: Play Console's internal 
 An upload runs six jobs in order, each only after the one before passed:
 
 1. **Android checks.**
-   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part and the release launch check on an unsigned bundle.
+   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part, the join on Android 10 through 15 and the release launch check on an unsigned bundle.
 2. **The bundle.**
    `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
    The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without a Baseline Profile or the R8 mapping Play needs to read its crash reports.
@@ -1078,7 +1087,9 @@ The upload key and the service account's key are kept in Infinitary's Secrets an
 
 A move sends a build the internal track already holds to the closed test (Play's `alpha` track) or to production: dispatch with `move` and `build`, the upload run's number.
 Each move asks the captain first, as TestFlight's external groups and the App Store do.
-The move job captures and validates the localized listing before it publishes the supported assets and moves the build.
+The move job captures and validates the localized listing,
+then sends its supported assets and the build to Play in one commit,
+so Google's review of the listing never refuses the build (`docs/android/play-commits-in-review.md`).
 Play reviews the build before testers or people get it.
 Foldable pictures are staged separately in Play Console ("The listing").
 The closed test's testers are the people from issue #201, as a Google Group the crew makes and adds to the closed track in Play Console in the task's browser, after the captain signs in and on their yes.

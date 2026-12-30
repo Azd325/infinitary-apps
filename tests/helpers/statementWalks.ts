@@ -21,7 +21,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
   ask_thread_carries:
     "filled once by its migration with the messages open at the update to one thread per message; nothing adds a row after",
   card_drafts:
-    "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
+    "rows only for cards in front of the captain: its triggers delete a card's rows when the card is resolved, closed after it ended there, or removed",
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
   task_event_sets: "one row per timeline set TASK_EVENT_SETS defines (taskEventSets.ts)",
@@ -204,7 +204,7 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       reason:
         "the job rows a previous process left, read once at start; each row goes once its end is told (JobEnds.recover)",
     },
-  "SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired, d.created_at AS createdAt, d.updated_at AS updatedAt, h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision ORDER BY d.created_at, d.id":
+  "SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired, d.created_at AS createdAt, d.updated_at AS updatedAt, h.revision AS marked, h.heard AS heard, h.heard_at AS heardAt, u.task_id AS untilTask, u.task_key AS untilKey FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision ORDER BY d.created_at, d.id":
     {
       walks: ["SCAN d USING INDEX sqlite_autoindex_directions_1", "USE TEMP B-TREE FOR ORDER BY"],
       reason: "one row per standing direction the captain keeps",

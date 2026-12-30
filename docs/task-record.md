@@ -475,7 +475,7 @@ The Info tab's More row shows three read-only rows and `This task` or `Project s
 For Automatic work or once a computer that runs work is on the list, a fourth read-only row, Runs on, says where the task runs and whether that came from `This task`, its `Parent task` or the `Project setting` (`TaskDetail.runsOn`; `docs/helper.md`, "A task's own Runs on"); `update_task` `runs_on` changes it before the task starts.
 A local merge keeps Careful as asked; a closed snapshot whose shipped care differs from the care asked for explains it in More.
 Queued, interrupted and waiting work stays in place; the existing durable inbox carries policy notices to active and later resumed crews without starting a crew solely for that notice.
-A restart recovers a notice from the committed event if the app quit before enqueueing it (`CrewSupervisor.recoverPolicyNotices`).
+A restart recovers a notice from the committed event if the app quit before enqueueing it (`LiveTaskNotices.recoverPolicyNotices`).
 The edit's once-name, `task-policies:<revision>`, is saved after its notice and everything else the edit does, such as ending kept merge approvals, so a quit partway has the next start do all of it again.
 A start sends nothing for an edit whose name is saved and reads none of its task's history; for any other it reads the task's newest policy edit alone.
 Newly closed work snapshots its effective policies beside the closed outcome (`delivery.closedPolicies`), without creating or rewriting a routing shape; policy edits refuse closed tasks, reviews, answers and the personal workspace.
@@ -1013,6 +1013,8 @@ saving its work and removing the copy can take minutes on a busy computer.
   A close as done says what the copy held as kept, which is so before the save, after it, and when the save fails and the copy stays.
 - **A copy that stays is told.**
   When the save or the removal fails,
+  or something is mounted in the copy (`docs/task-retention.md`,
+  "What is mounted in a task's folder"),
   the task's record says so on the feed and the first mate gets a `closed-copy-stays` wake naming why,
   in one write (`tellCopyStays`,
   `src/core/orchestrator/copyStays.ts`).
@@ -1041,14 +1043,19 @@ A task's cards leave with it, so a close can take down a question nobody answere
   An approval card also counts while such an ask waits its turn behind it, past the eight it lists, since that ask's own card is not up yet.
   A card the captain put off counts like one still up, since the close lets it go (`docs/card-authoring.md`, "Not until").
   A merge card counts when the task stops without merging, never after a merge.
-  A reviewer's open question stays up when its review ends as done, so that close names nothing.
+  A reviewer's open question about the change stays up when its review ends as done, so that close names nothing.
+  A permission the reviewer asked for itself leaves with the review, so any close of it names that question (`docs/delivery-rigor.md`, "Whose choice a permission card's is").
   A note, a step only the captain can do, a page to open and a call that only reads do not count, and a card the captain answered has already left the stack.
 - **What the record keeps.**
   `TaskClosing.closeAndPurge` reads the open questions before the close, since the close strips the asks an approval card listed, and writes one news `note` for each in the same commit.
   Its `data.lostQuestion` holds the card's id, title and choices, and compaction keeps it.
   Activity words it from the catalog (`recordNoteQuestionLost`).
 - **What stays in front of the captain.**
-  A question they had seen stays on the stack, marked ended with what ended it, until they close it (`docs/card-authoring.md`, "A question its task's close took down").
+  A question they had seen stays on the stack,
+  marked ended with what ended it,
+  until they close it,
+  and so does any crew card holding something they entered and never sent (`docs/card-authoring.md`,
+  "A question its task's close took down").
 - **What the first mate is told.**
   The answers of `settle_task`,
   `interrupt_crewmate` cancel and `update_task drop`,
@@ -1133,6 +1140,8 @@ The record's Info tab is shaped like the crew summary a task's circle shows on h
 The window draws its overview from the shared task facts (`TaskFactRows`, `TaskFactStrip`, `src/renderer/src/design/core/TaskFacts.tsx`), in this order:
 
 1. The attention sentence, when something is wrong or the task waits: a failure, an interruption, a hold or a wait (`recordAttentionOf`, `src/shared/recordAttention.ts`), with a charted filing's Why and a closed task's one line (`recordClosedLineOf`) beside it (`RecordAttention`, `src/renderer/src/cards/RecordHead.tsx`).
+   A sentence waiting on more than three tasks names three and how many more, and a button under it opens those tasks, one a row (`docs/named-lists.md`).
+   A start time or an allowance among them keeps its own words.
    A task whose start failed leaves the sentence to the bar's Could not start notice, which says why and, for a want of room, that it starts again by itself: neither its wait line nor its Waiting for Start shows there or beside the pill (`recordAttentionWaits`, `taskWaitStatus`), as its board tile hides them.
    A backlog parent with open parts, one that waits for your Start and runs no program of its own, neither blocked nor waiting on a dropped task, says what its parts wait on: its last part by name (`Its last part waits for your Start`, `Its last part is waiting on you`, `Waiting for its last part`), or how many are open with each status counted, most pressing first, and that the parent closes by itself once its parts close; the status pill shows no reason beside it.
    The open work under its finished parts, the record's `partsUnderFinished` (down each line from a finished part, the nearest open task), is counted the same way after the open parts (`Under its finished parts: 1 working`), and alone under `Waiting for the work under its finished parts` when no part of its own is open, so the sentence names the work its pill reads (INF-13436).
@@ -1180,6 +1189,7 @@ saved as English text,
 keeps the same figures in English (`englishUse` in `src/core/placed/resourcePressure.ts`).
 The row stays live while the record is open, including when a background job continues after the model turn ends, and changes no task status or idle clock.
 The cell reads as a Use cell (`resourcesForUse`), so while it is all that asks and no crew work goes on its figure refreshes every four seconds, and every two while crew work runs or anything else reads (`docs/helper.md`, "Shared live readings").
+It asks for nothing while its window cannot be seen, and at once when it can again.
 The sampler and pressure notices are owned by `docs/helper.md`, "Running tasks’ resource use".
 A separate Run cell beside Use shows each caller-declared heavy run's computer, waiting or admitted state, and declared processor and memory amounts (`docs/heavy-runs.md`).
 A waiting run says what it awaits or how many runs are ahead; unavailable remote facts keep the last-known run explicitly unavailable, never completed.
@@ -1848,7 +1858,9 @@ An expression runs over the tag names on a thread of its own with a one-second l
 A rule looks every five minutes (`TAG_LOOK_MINUTES`), and the host looks at the open tag-moment tasks whose waits all finished on the same cadence; only those rules' and tasks' projects are read.
 Each look of the tag-moment tasks replaces the graph's last answer (`TaskGraph.holdTagged`), which lives only in memory, so after a restart such a task waits for the first look.
 Each answer is bound to the expression and the exact merges the look read (`TaskGraph.tagInputs`), so a task whose expression or waits changed meanwhile keeps waiting for the next look.
-A tag-moment task with nothing merged, with work merged in more than one project, or with a wait still open or dropped, a wait added after the match included, never qualifies, the captain's Start and the first mate's `start_now` are refused on the same condition the automatic start reads (`TaskGraph.tagStartable`), and every start, a program's included, checks it on entering dispatch and again as the record stands just before a crewmate starts (`Starts.dispatchOnce`), whichever path brought it there.
+A tag-moment task with nothing merged, with work merged in more than one project, or with a wait still open or dropped, a wait added after the match included, never qualifies.
+The captain's Start and the first mate's `start_now` are refused on the same condition the automatic start reads (`TaskGraph.tagStartable`).
+Every start, a program's included, checks it on entering dispatch and again as the record stands just before a crewmate starts (`QueuedStarts.dispatchOnce`), whichever path brought it there.
 
 ## A task waiting to start
 

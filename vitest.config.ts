@@ -76,6 +76,9 @@ const isolatedUnit = [
   "src/core/personal/personalExtensions.lostEvent.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
+  // Holds each step of the pool of working copies by mocking ./git, ./linkOut and
+  // node:fs/promises, which a shared worker may already hold through the pool's other importers.
+  "src/core/workspace/worktreePool.bounded.test.ts",
   // Holds a read, or changes a file just after its check, by autospying
   // node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/session/projectResources.test.ts",
@@ -85,9 +88,22 @@ const isolatedUnit = [
   // Reads as Windows by mocking ../platform, which a shared worker may
   // already hold through another file's import.
   "src/core/claude/claudeCli.windowsHome.test.ts",
+  // Reads as a Mac by mocking @core/platform, which a shared worker may
+  // already hold through another file's import.
+  "src/main/reset/atStart.test.ts",
+  // Each reads as a Mac by mocking the platform module, which the modules it
+  // loads first would keep for every later file of a shared worker.
+  "src/main/host/electronKeychain.test.ts",
+  "src/main/presence.test.ts",
   // Runs as Windows with its saved Path stood in for by mocking ./platform and
   // ./windowsSavedPath, which a shared worker may already hold through hostEnv.
   "src/core/hostEnv.windowsSavedPath.test.ts",
+  // Stands in for a computer something is mounted on by mocking ./platform,
+  // ./plainFs and node:child_process, which a shared worker may already hold.
+  "src/core/folderMounts.bounded.test.ts",
+  // Stands in for a computer something is mounted on by mocking ../platform and
+  // ../plainFs, which later files of a shared worker would keep.
+  "src/core/reset/finish.test.ts",
   // Counts the resolver's walks by mocking ../claude/claudeTranscript, which a
   // shared worker may already hold through the resolver's other importers.
   "src/core/observe/transcriptSource.test.ts",
@@ -357,8 +373,6 @@ const isolatedUnit = [
   "src/core/session/answerFiles.test.ts",
   // It loads the Claude SDK through the eval runner's Claude session factory.
   "tests/before-after-pictures-eval.test.ts",
-  // It loads the Claude SDK through the eval runner's Claude session factory.
-  "tests/served-commands-eval.test.ts",
   // It loads the Claude SDK through the eval runner's Claude session factory.
   "tests/own-build-eval.test.ts",
   // It loads the Claude SDK through claudeAuth.ts, which reads the account folder record it seeds.

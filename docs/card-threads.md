@@ -8,7 +8,7 @@ Captain-approved on the Lavish board on 2026-09-20 ("cards-as-threads over a dec
 This file is the one home for the feature as built (phase 1 and phase 2).
 
 Only a card's own author withdraws it.
-Minus puts decisions and pending notes aside and reads ordinary completed notes; it never chooses or ends work.
+Minus puts decisions and pending notes aside and reads ordinary completed notes; it closes an ended card with nothing unsent on it, and it never chooses or ends work.
 The first mate does not close someone else's card to relay the captain's words (`CardService.close` refuses that and names the door).
 
 ## The record
@@ -31,7 +31,15 @@ The buttons stay pinned; explicit choices, task endings and author withdrawals r
 The captain’s minimize corner is presentation only (INF-1879): a decision or a note stays open, and a note is read only by its own Done or Got it (INF-2794).
 A minimized decision or pending note sends no close steer, and consent waits rather than becoming a refusal.
 Reading an ordinary completed note still notifies its live crewmate author through the existing durable turn path; that acknowledgement never completes its task.
-A crewmate that already declared its work finished is not given that turn, since nothing is left for it, unless words rode the press, which it hears with the read in one turn: once no card of its own is up, the idle ladder wakes the first mate for its close at once (`IdleLadder.finishedRead`, INF-2718; after an update, INF-2662's turn ran in a fresh conversation that raised the closed note again).
+A crewmate that already declared its work finished is not given that turn,
+since nothing is left for it,
+unless words rode the press,
+which it hears with the read in one turn:
+once no card of its own is up,
+the idle ladder wakes the first mate for its close at once (`IdleRungs.finishedRead`,
+INF-2718;
+after an update,
+INF-2662's turn ran in a fresh conversation that raised the closed note again).
 A marked saved answer keeps its receipt and ending for explicit Done.
 The host draws Done on a marked answer note and in its record; Done alone receipts that answer.
 Putting a decision away retains the card’s drafts and the task’s gate until an explicit choice, withdrawal or task ending.
@@ -54,6 +62,7 @@ Its field moves from above the card's buttons to the thread's foot and keeps the
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
 Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field, with Add files inside it at its left end (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
 The slot is narrower than the card, so its buttons wrap as one row, the default and Chat together on the last line at the trailing edge.
+Only a default with a menu, such as an approval card's Allow, may leave Chat the line below, where the two do not fit side by side (`withFooterEnd`).
 A card with a secret's masked fields keeps its buttons under them instead (`EntryView.chatFirst`), so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
 With no buttons under the thread's field, Chat sits alone at the right edge of a row under it, as on a card with no buttons, and so it does in a request docked beside a task's browser page.
 The field is the card's one place to write (`docs/card-authoring.md`, "The card's one field"): Enter or Chat sends its words as the reply, and words left in it when the captain clicks a button go with that choice instead.
@@ -202,7 +211,7 @@ The card resolves under the `settled-by-reply` action through the sign-off's pat
 The ended record keeps the captain's message as its answer, as written-in words, so the past card reads "Settled by your reply" with their words, and `answeredQuestionRefusal` counts the card as answered: every choice question on it is settled, as the app's Decline settles one, and a repeat is refused quoting their words.
 Unlike a sign-off, the mark ends a card still `asking` or `continues`, since the captain answered it in words instead of a choice.
 On a crewmate's answer task,
-a card without `continues` closes its task as answered once no other card on it still asks,
+a card without `continues` closes its task as answered once no other card on it still asks and no newer message to its crewmate waits,
 as the captain's choice on it would,
 and the close's wake to the first mate (`answer_task_closed`) carries the captain's words and the crewmate's line as `settled`,
 since the close ends the crewmate's turn before it could report;
@@ -231,7 +240,7 @@ Every open card has one place, and every reader says it in the same words, so no
 The card service reads it once (`CardService.place`, `cardPlaceOf` in `src/core/orchestrator/cardPlace.ts`) from the card's saved wait, its `StageHold` and the automation card that draws it (`RunCards.showing`), the same facts the views' stack draws from (`stagedVersion`, `EndedCards.stack`, `visibleCards`):
 
 - `on_stack`: the stack draws it;
-- `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`);
+- `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`), with `ended` on an ended card kept there for what they have not sent, which the first mate's moves never list;
 - `waiting`: held off the stack for a story note's merge (`StageHold.forMerge`; "When a card reaches the stage"), for its writer's close-out, named as the first mate's turn end or the crewmate on its task reporting or ending its turn (`StageHold.writer`, else the card's author), or for its author's answer to a reply an older version sent it away on;
 - `inside`: a row of an automation card (`docs/automation.md`, "A run's card"), which the views draw only inside that card, so it takes that card's place, named beside it;
 - `ended`: closed by its author, or with its task before the captain answered, after they saw it, drawn marked ended until the captain closes it (`EndedCards`).
@@ -473,8 +482,7 @@ A line saved before revisions kept their links says its links are unavailable (`
 **A quiet revision** updates a decision without bringing it back or counting it as new.
 What a decision asks is its title, the fields its body asks in (`cardFormKey` in `src/shared/cardQuestions.ts`: inputs, selects, text areas, their labels and legends, and the body's scripts), its buttons, and, when its body has no field or is a playable preview, the body itself, as a plan the buttons agree to is (`askedChange` in `src/shared/quietRevision.ts`).
 A plan card's Critique button and Critique line,
-and a Review finding card's Advise button,
-Advice line and unanswered advice,
+and a Review finding card's Advise button and Advice block,
 are the app's own,
 redrawn as a second read starts,
 runs and ends,
@@ -923,6 +931,7 @@ A closed card keeps its offered words, choices and decision history.
 A required action's words change only through `revise_required_action` (`docs/required-actions.md`, "Correcting the words").
 The app's own cards are not prose anyone revises.
 A choice that carries an effect is checked against its own task, checks and version, so only its author's path changes it, and a saved change story belongs to its own crewmate.
+A card still asking about an unanswered validation request takes a revision only from its author, since its buttons answer only the version bound to that request (outside request #3225).
 Each of those still takes a reply in its thread when it has one.
 What a card's script may read and the files it hands the captain are its author's too:
 a write naming `reads`,

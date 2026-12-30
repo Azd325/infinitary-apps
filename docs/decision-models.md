@@ -80,7 +80,7 @@ and a date reminder to the user message),
 no tools,
 no MCP servers,
 none of the person's Claude notes and none of their settings but their company access,
-proxy and certificate authority (`tools: []`,
+proxy, certificate authority and privacy choices (`tools: []`,
 `strictMcpConfig`,
 `settingSources: []`,
 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`),
@@ -213,6 +213,17 @@ A failed call leaves it as it was (rule 5), and a home that does not send the us
 The line names a pinned model only while it is the model answering: the view's `pinned` state comes from the same checks the call makes before it picks an account (`AdaptedDecisionModel.pinState`).
 A pick no signed-in account serves reads `chosen model unavailable · using your cheapest slotted model`, and the walk answers in its place; a named custom connection that cannot answer reads `chosen model unavailable · decisions go unanswered`, because it never moves to another account.
 Neither names the model, since a model that is gone may have only its id left.
+On Auto,
+while the levels hold no available model and nothing stands in for them (`docs/routing.md`,
+"The fallback"),
+`pinned` is `held` and the line reads `no model in your levels is available · decisions go unanswered until one is`;
+a pick that is gone reads held too then.
+With nothing signed in both still read held for a person who changed a level, and neither does for one who never did.
+No work waits on an unanswered question:
+each use takes its own way for no answer,
+such as asking the captain about a merge,
+leaving a message check undone,
+or running a task as unclear and asking its kind when it starts later.
 
 ### Every provider in the list
 
@@ -239,7 +250,7 @@ not at the foot of Intelligence;
 while the group is not drawn (the Decisions view not read,
 or no model placed) it and a failed read show in the board's always-shown body,
 or beside Live voice when no board is drawn,
-and while any write on the Models board is out the board says "Saving…" above its levels (INF-10279).
+and while a change only the first mate's computer can judge is out, such as a decision key, a provider's pick or a reset of the levels, the board says "Saving…" above its levels (INF-10279).
 Secrets' Manage on a kept key opens Decisions on the key menu of the first maker whose key is kept, Jev's before Gemini Decision 1's.
 Its view records the current approval screen in the existing settings owner; the key call alone records the first.
 

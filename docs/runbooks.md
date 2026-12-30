@@ -496,7 +496,7 @@ Delivery judgment supplies only crewmates on pull request delivery (direct-pr or
 A second section (`template.md`) is served only to such a crewmate whose change opens a pull request of its own on a host with templates (GitHub or GitLab) in a project whose files hold a pull request template (the `pullRequestTemplate` fact,
 `CrewBrief.readTemplate`).
 The look lists only the template folders,
-at the story's base, which `ChangePublication.storyBase` gives from the rule a first publication measures its story with (`shortStoryBase`):
+at the story's base, which `ChangePublication.storyBase` gives from the rule a first publication measures its story with (`truerBase`):
 the base its saved story already has, if the project still holds it (the target is read only when nothing saved or approved answers first),
 else the approved version its work is built on, if the branch descends from it,
 else where its branch was cut from the branch its work goes into, as origin has it (their merge base, so neither a template the target adds later nor a local commit not yet pushed is read),
@@ -512,10 +512,8 @@ with the delivery its crewmate is served),
 so no other task reads anything for it.
 What it finds, or that the read failed, rides the crewmate's instructions after the runbook text, so it is read before the first publication.
 A failed read, including one that cannot find the base, tells the crewmate to look for a template itself and does not serve the section, which claims one is present.
-The section tells the crewmate to keep the short story on an ordinary change where its own headings answer the template,
-and otherwise,
-or where the full story is kept anyway,
-to write the template's answers into the full story's `projectText`.
+The section tells the crewmate to write the template's answers into the story's `projectText`,
+leaving out each section the story's own headings already answer.
 A project with no template, a change merged in a batch, a change with no pull request and a selected review of someone else's pull request are served none of it.
 Its switch removes those judgments from new crew prompts without changing check facts, merge authorization, consent or the care names on the record.
 The host tools carry check facts and record declarations; the runbook holds the judgments, including when repairs stop: once an attempt shows nothing new, with no fixed count.

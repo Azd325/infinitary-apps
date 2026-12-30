@@ -119,7 +119,7 @@ A panel's `point.peekTask` uses it: the panel names a row's box in its own page,
 A srcdoc document inherits the app's CSP, whose `script-src` admits `'self'` and one hash: a template's own script could never run there, and with `font-src 'self'` no font could load in an opaque-origin frame either.
 So a template mount is a document the host **serves** over its own privileged scheme, `app-frame:` (`src/main/frames/`; the voice model's `app-model:` is the pattern), with the frame's CSP as a response header: `default-src 'none'; style-src 'unsafe-inline'; font-src app-frame:; img-src data: app-frame:; script-src '<bridge hash>' '<this mount's script hash>'` (`frameCsp` in `src/shared/plugins/containment.ts`).
 The renderer hands the host a template over `inf:frames:mount` (a `surface: "host"` channel - a shell without a desktop frame would answer with its own vehicle), gets back `app-frame://mount/<random id>`, and loads it in an `<iframe sandbox="allow-scripts">`; `inf:frames:unmount` forgets it, and a renderer navigation forgets them all.
-`FrameMountRegistry` (`frameMounts.ts`) is plain Node and bounded (`FRAME_MOUNT_CAP`); the scheme handler (`frameProtocol.ts`) is the thin Electron half.
+`FrameMountRegistry` (`frameMounts.ts`) is plain Node and bounded (its per-kind mount caps, "The frame realm" below); the scheme handler (`frameProtocol.ts`) is the thin Electron half.
 A plugin template runs only its one `template.script`, opening with the frames' WebRTC guard (`docs/live-prototype-security.md`, "WebRTC"); inline scripts inside its markup remain unhashed and do not run.
 A card body without a script stays on srcdoc: it is data, so the inherited policy plus the bridge hash is exactly right for it - and it gets the same document builder, stylesheet, and bridge.
 A card body carrying the agent's own inline script (WI-16) rides this vehicle instead, as a `kind: "card"` mount at a host of its own (`app-frame://card-<id>/`, its own renderer process and its own cap); each inline script the card markup runs is hash-pinned in place, opening with the frames' WebRTC guard, and the frame is watched by the watchdog.
@@ -193,6 +193,27 @@ That ordering was a real bug for a day: posting `ready` at `load` dropped the su
 The host side is `FrameController` (`src/renderer/src/plugins/frames/frameController.ts`), framework-free and one per frame whichever vehicle carries it: source-identity is checked by the caller, the closed envelope is zod-parsed, every request of the current document gets exactly one correlated response, refusals carry a code from `FRAME_ERROR_CODES`, and `FRAME_MAX_IN_FLIGHT` caps unanswered async requests.
 An answer finished after the document that asked was replaced (`expectDocument`, or a new `ready`) is dropped, but its request counts against `FRAME_MAX_IN_FLIGHT` until it settles, so a document that replaces itself cannot escape the cap.
 `FrameMount` (React) owns a template mount's lifetime; `HtmlCardBody` uses the same controller over srcdoc.
+A mount given `keepsPage`,
+as every panel's and a panel card's is,
+replaces its document with nothing blank between:
+the page on screen stays until the newer one,
+laid out transparent,
+`inert` and last in the DOM (`data-frame-waits`),
+has settled (`PageSettling`,
+`src/renderer/src/plugins/frames/pageSettling.ts`:
+everything it first asked for is answered and it has drawn since) or ten seconds have passed (`PAGE_SETTLE_MOST_MS`).
+Focus moves to the new page only when it really is in the old one (`focusIsIn`),
+and view state sent once the new page is born, such as a header press, waits for the swap and goes to the new page alone.
+A page's gestures count by its own frame's focus (`framePanelActions`),
+so a page out of sight acts on nothing.
+A picture of a docked panel (`capture_panel`) waits for the swap (`data-frame-renewing`) and leaves the waiting page out.
+Two pages are never kept on:
+one the watchdog stopped,
+whose script may still be running away,
+and a crewmate's draft,
+whose capture must be of the newest page;
+a newer version that cannot be mounted shows its failure line at once.
+`tests/browser/panel-page-swap.test.tsx` holds the swap, `panel-page-swap-press.test.tsx` whose press and focus count during it, and `panel-page-swap-picture.test.tsx` what a picture shows.
 
 ### The read catalog, v0
 
@@ -238,7 +259,11 @@ memory and disk space observations,
 with receiver-owned age and unknown reasons,
 through `inf:computers:resources` and its same-named value push (`docs/helper.md`,
 "Shared live readings").
-Its polling only renews a bounded demand lease; the core's `ComputerResourceFeed`, not a subscriber's executor, owns the single per-computer sampling cadence.
+Its polling only renews a bounded demand lease,
+and rests while the window cannot be seen (`pollWhileSeen`);
+the core's `ComputerResourceFeed`,
+not a subscriber's executor,
+owns the single per-computer sampling cadence.
 The renderer shares its upstream resource push and fans the same frozen value out to every local subscriber.
 Personal panels may declare this read; no undeclared frame or panel can subscribe.
 No resource refresh writes the task record or the panel store.
@@ -662,18 +687,21 @@ Four pieces:
   is plain ASCII before its pin is taken,
   as the main build's are (`docs/architecture.md`,
   "Loading the main code"),
-  except the one chunk that holds the word catalog:
-  it carries every language's words,
-  and escaping them saved little of its memory while its file grew by half and took longer to compile;
-  the build fails,
+  and the build fails,
   naming the file,
-  when any other script holds a letter past ASCII (`tests/frame-lib.test.ts`).
+  when a script holds a letter past ASCII (`tests/frame-lib.test.ts`).
   The app's own file viewer is built beside it into `viewer/` (`buildFileViewer`): its entry, `src/renderer/src/frameRealm/viewer/view.ts`, and PDF.js, pinned the same way and loaded by no panel; a view of a card's file mounts at a host of its own, `app-frame://view-<32 hex>/`, under a policy that admits only `app-frame://lib/viewer/` and its one file (`fileViewerCsp`; `docs/live-prototype-security.md`, "The file viewer's frame").
 - **The mount** (`FrameMountRegistry.mountPanel`, `inf:frames:mount` with `kind: "panel"`, `PROTOCOL_VERSION` 1.31.0): a document at a host of its own, `app-frame://panel-<random id>/` - its own site, so its own renderer process, like a scripted card.
   For an added panel or one of the captain's own the shell asks the first mate for the compiled graph's files (`inf:plugins:files`, answered through `PersonalExtensions.framePanelDir`: only a panel of that source it serves right now, at exactly that version, and a crewmate's draft only when the mount asks for the draft), and serves exactly those bytes under the mount's host.
   The first mate reads the `.mjs` files once where they are and sends them with the version of the app they were built for, naming no folder, so a window on its own computer, one opened beside a command and one on another computer mount from the same answer (`docs/view.md`, "Panels in every window").
   The files import the panel library of the version they were built for: a window on another version of the app than the first mate's asks the first mate for that library (`inf:plugins:library`), holds it in memory only if every file matches the pin the answer names, one copy per version while a mount draws from it, and serves it at that version's own host, `app-frame://lib-<16 hex of the version's SHA-256>/` (`frameLibVersionHost`); without it the mount answers `other-version` (`docs/view.md`, "Panels in every window").
   A panel mount the shell refuses answers a typed reason instead of a mount (`PANEL_MOUNT_REFUSALS`: `other-version`, `first-mate-out-of-reach`, `not-served-now`, `too-large`, `no-entry`, `too-many-open`), which the window words from its catalog; a mount this build cannot assemble at all, such as one without its panel library, rejects, and the window shows its one line for an unexpected failure (`docs/view.md`, "A panel that cannot open").
+  Panel mounts held at once are sized from the computer's memory as its task browsers are (`panelMountLimit`,
+  `src/main/frames/panelMountLimit.ts`):
+  one mount per 256 MiB of installed memory rounded to the nearest GB,
+  from 32 up to 256,
+  so a 16 GB computer holds 64 and both rails hold a full arrangement on every computer (`PANEL_MOUNT_CAP`).
+  A mount past that limit answers `too-many-open`, and the next one mounts once a panel closes.
   A phone, which never carries the first mate's build, asks for that library the same way (`docs/view.md`, "Panels on the phone").
   The document carries the bridge, an inline import map whose `integrity` pins every lib file and every one of the mount's files, a JSON config block, and one module script, the lib's `boot.mjs`.
   On another version's library the import map's `imports` also sends each `app-frame://lib/<file>` the panel's files may name to that file at the version host, one exact key per file: a single `app-frame://lib/` prefix key does not remap this scheme's URLs in Chromium.
@@ -707,7 +735,7 @@ Four pieces:
 
 The compiler points every panel's host imports at `app-frame://lib/<file>`; the allowlist is the same for every source.
 `FramedPanelBody` is that frame for every panel; what the host knows about the captain's own that its code cannot say, such as background work it stopped, is the status mark beside the title (`FramedPanelStatus`; `docs/personal-panels.md`, "The status mark"), never a line above the frame.
-`capture_panel` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
+`capture_panel` with an `id` photographs a framed panel by reading each frame's own markup and CSS inside that frame and setting it back as a script-free `srcdoc` frame in the hidden capture document (`src/main/host/panelCapture.ts`).
 
 The evidence: `tests/e2e/installed-panels.spec.ts` (an added panel drawn in its frame from its consented view), `tests/e2e/installed-panel-containment.spec.ts` (a hostile panel refused at every way out, and a runaway one torn down while its sibling draws), and `docs/live-prototype-security.md` ("The frame realm") for the review.
 
@@ -749,7 +777,7 @@ From the captain's own click or key - the app's header button or command, or ins
 That is the panel's frame holding the window's focus (`framePanelCardAction`, `frameHoldsFocus`); a header button or command is the window's own gesture (`windowPanelCards`, `windowGesture`).
 The stage draws `PanelCardView`: the app's one row of chrome - the title, the maker's name when an added panel names one, Hide - and the panel binding's `CardBody` under it.
 A card runs where its panel runs, in a frame of its own (`framedCardBody`, a `kind: "panel"` mount whose `panel.view` names the card view - the module `cards/<view>.mjs` beside `panel.mjs` - and whose config carries the card's id; its data rides view state).
-Only the shown card runs a page: the stage prepares no held entry, so waiting cards cost nothing and the 16-mount cap is never met by them.
+Only the shown card runs a page: the stage prepares no held entry, so waiting cards cost nothing and take no panel mount.
 Hide or an Escape nothing in the card used hides it (the bridge's `escape`), F6 lands on it and gives the card's page focus (`enterCard`), and a panel that leaves the core's snapshot - removed, or every panel taken back by the switch or safe mode - takes its cards with it (`PersonalPlugins.closeCards`).
 
 **What the frame realm gained.**
@@ -888,6 +916,13 @@ Every panel of the one shape keeps its body mounted while its dock is collapsed 
   A line with new words rises in over `--dur-med` by `--move-stack` while the one it replaces lifts out over `--dur-fast`; each holds the header at least 0.7 seconds and a burst keeps its newest two, the removed whisper's timing (`git show 2044d5ca^:src/renderer/src/app/wisp.ts`).
   The line on mounting rests, and reduced motion makes both moves a cut.
   A line that holds focus as a newer one replaces it hands focus to the newer line, read as the old line leaves in the commit that draws the swap, so a Shift+Tab that lands on it while the swap waits to draw keeps its place (`tests/browser/collapsed-line-focus-swap.test.tsx`).
+  What a panel's earlier page said stays until its newer page has settled,
+  and then the newer page's last words are taken whole,
+  an honest null included;
+  so a page that says null before its first read answers,
+  as one born again after it was let go does,
+  never empties the header.
+  `rail.show` and `rail.refuse` wait the same way (`hear`, `src/renderer/src/plugins/panelRail.ts`).
 - `rail.show(shown, why?)`: only a panel whose `presence` is `{ "code": true }` decides; it starts off its rail until it says `show(true)`, and off it, its section stays in the rail, `hidden`, its page running.
   Off its rail, `why` (at most 60 characters) is what command search says beside a command that would press into it, as the Tasks panel's "There are no tasks yet"; without one the app says the panel has nothing to show.
 - `rail.refuse(command, why | null)`: while `why` (at most 60 characters) is set, command search lists the panel's own command but says why it cannot run, as the Tasks panel's Filter tasks by tag says "Choose a project to see its tags"; null lets it run again.
